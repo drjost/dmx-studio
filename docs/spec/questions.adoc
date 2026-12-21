@@ -164,3 +164,23 @@ Recommended:: a warning in the user interface when an intensity animation is set
 Answer:: A warning in the user interface above 3 flashes per second, without blocking.
 Answered by:: drjost, 2026-12-21
 Applied in:: <<FR-043>>
+
+[#Q-017]
+== Q-017: How does the operator find a server that has no screen?
+Status:: answered
+Traces to:: <<FR-050>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: the server announces itself in the local network under a name that the operator can change, by default `dmx-studio.local`, because a Raspberry Pi often gets a changing address and has no screen to show it
+Answer:: A network name, `dmx-studio.local` by default, that the operator can change.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-050>>
+
+[#Q-018]
+== Q-018: When a palette colour is changed, do the scenes that use it change too?
+Status:: answered
+Traces to:: <<FR-060>>, <<FR-061>>, <<FR-062>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: yes, scenes keep a reference to the palette colour, so that one change updates the colour everywhere, as in ChamSys MagicQ and grandMA; a scene keeps the last colour if the palette colour is deleted
+Answer:: Yes, scenes keep a reference to the palette colour.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-060>>, <<FR-061>>, <<FR-062>>

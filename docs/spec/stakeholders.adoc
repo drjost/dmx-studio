@@ -222,7 +222,8 @@ that each device can choose from.
 
 [#NEED-016]
 === NEED-016: Configure the system from any device
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<STK-001>>, <<STK-002>>
 Priority:: must
 Source:: requested by drjost, 2026-12-22 ("general configuration (ip addresses, ports, universes, etc.) shall be possible in every client interface")
@@ -234,7 +235,8 @@ to the server computer or its files.
 
 [#NEED-017]
 === NEED-017: Run the server without a screen
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<STK-001>>, <<STK-002>>
 Priority:: must
 Source:: requested by drjost, 2026-12-22 ("the server can be headless")
@@ -245,7 +247,8 @@ the server can stay out of sight and out of the way at the venue.
 
 [#NEED-018]
 === NEED-018: Work with groups of fixtures
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<STK-001>>
 Priority:: must
 Source:: requested by drjost, 2026-12-22 ("animations and their ui shall be able to use multiple fixtures as a group")
@@ -257,7 +260,8 @@ group and a change to the group applies everywhere it is used.
 
 [#NEED-019]
 === NEED-019: Define colour palettes
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<STK-001>>
 Priority:: must
 Source:: requested by drjost, 2026-12-22 ("predefined color palettes shall be definable")

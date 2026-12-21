@@ -413,6 +413,197 @@ When the operator sets an intensity or colour animation to more than 3
 flashes per second, the system shall show a warning about photosensitive
 seizures and apply the setting.
 
+[#FR-044]
+=== FR-044: Assign a universe to an output
+Status:: draft
+Traces to:: <<NEED-016>>
+Priority:: must
+
+When the operator changes the protocol, target address, protocol universe
+number or sACN priority of a universe on a device, the system shall send
+that universe with the new settings from the next frame on.
+
+[#FR-045]
+=== FR-045: Change the network settings of the server
+Status:: draft
+Traces to:: <<NEED-016>>
+Priority:: must
+
+When the operator changes the web port or the network interface for DMX
+output on a device, the system shall apply the new settings and show the
+address under which the user interface is reachable afterwards.
+
+[#FR-046]
+=== FR-046: Return to working network settings
+Status:: draft
+Traces to:: <<NEED-016>>, <<NEED-017>>
+Priority:: must
+
+If no device connects through the new web port within 60 seconds after a
+change of the network settings, then the system shall return to the
+previous network settings.
+
+[#FR-047]
+=== FR-047: Reject invalid settings
+Status:: draft
+Traces to:: <<NEED-016>>
+Priority:: must
+
+If the operator enters an invalid setting, such as a malformed network
+address, a port outside 1 to 65535 or a universe number outside the range of
+the protocol, then the system shall keep the current settings and name the
+invalid value.
+
+[#FR-048]
+=== FR-048: Show the settings on every device
+Status:: draft
+Traces to:: <<NEED-016>>
+Priority:: must
+
+When a setting changes, the system shall show the new settings on every
+connected device.
+
+[#FR-049]
+=== FR-049: Run without screen, keyboard or mouse
+Status:: draft
+Traces to:: <<NEED-017>>
+Priority:: must
+
+The system shall start, run and be configured through the user interface in
+the browser while no screen, keyboard or mouse is connected to the server
+computer.
+
+[#FR-050]
+=== FR-050: Announce the server in the network
+Status:: draft
+Traces to:: <<NEED-017>>
+Priority:: must
+
+While the server runs, the system shall announce its user interface in the
+local network under the configured host name, `dmx-studio.local` by default.
+
+[#FR-051]
+=== FR-051: Save a group
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: must
+
+When the operator saves the selected fixtures as a group under a name, the
+system shall store the group with its fixtures in the order of selection.
+
+[#FR-052]
+=== FR-052: Select a group
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: must
+
+When the operator selects a group, the system shall select every fixture of
+the group in the order of the group.
+
+[#FR-053]
+=== FR-053: Run an animation on a group
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-004>>
+Priority:: must
+
+While an animation is assigned to a group, the system shall run the
+animation on the current fixtures of the group in the order of the group.
+
+[#FR-054]
+=== FR-054: Link a control to a group
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-015>>
+Priority:: must
+
+When the operator links an on-screen control for an attribute or an
+animation to a group, the system shall apply the control to every current
+fixture of the group.
+
+[#FR-055]
+=== FR-055: Maintain groups
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: must
+
+When the operator renames a group or adds, removes or reorders its fixtures,
+the system shall store the change and apply it wherever the group is used.
+
+[#FR-056]
+=== FR-056: Confirm deleting a group in use
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: must
+
+If the operator deletes a group that an animation or an on-screen control
+uses, then the system shall name these users and delete the group only after
+the operator confirms.
+
+[#FR-057]
+=== FR-057: Save a colour palette
+Status:: draft
+Traces to:: <<NEED-019>>
+Priority:: must
+
+When the operator saves a list of named colours as a palette under a name,
+the system shall store the palette with its colours in their order.
+
+[#FR-058]
+=== FR-058: Apply a palette colour
+Status:: draft
+Traces to:: <<NEED-019>>
+Priority:: must
+
+When the operator chooses a palette colour for a selection of fixtures, the
+system shall set every selected fixture that has a colour attribute to the
+colour within its range that is closest to the palette colour.
+
+[#FR-059]
+=== FR-059: Show a palette on a control page
+Status:: draft
+Traces to:: <<NEED-019>>, <<NEED-015>>
+Priority:: must
+
+When the operator adds a palette to a control page, the system shall show
+one button per colour of the palette that applies this colour to the
+selected fixtures.
+
+[#FR-060]
+=== FR-060: Refer to palette colours in scenes
+Status:: draft
+Traces to:: <<NEED-019>>, <<NEED-003>>
+Priority:: must
+
+When the operator saves a scene while fixtures show a palette colour, the
+system shall store a reference to that palette colour in the scene instead
+of the colour value.
+
+[#FR-061]
+=== FR-061: Follow a changed palette colour
+Status:: draft
+Traces to:: <<NEED-019>>, <<NEED-003>>
+Priority:: must
+
+When the operator changes a palette colour, the system shall output the new
+colour in every scene that refers to it, including active scenes.
+
+[#FR-062]
+=== FR-062: Keep the colour of a deleted palette colour
+Status:: draft
+Traces to:: <<NEED-019>>
+Priority:: must
+
+If the operator deletes a palette colour that scenes refer to, then the
+system shall store its last colour value in these scenes.
+
+[#FR-063]
+=== FR-063: Maintain palettes
+Status:: draft
+Traces to:: <<NEED-019>>
+Priority:: must
+
+When the operator renames a palette or adds, renames, reorders or removes
+its colours, the system shall store the change.
+
 == Non-functional requirements
 
 [#NFR-001]

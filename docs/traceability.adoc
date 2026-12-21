@@ -9,8 +9,8 @@
 |Need |Title |Stakeholders |Requirements
 |<<NEED-001>> |Control lights and fixtures |<<STK-001>> |<<FR-001>>, <<FR-002>>, <<FR-003>>, <<FR-004>>, <<FR-005>>, <<FR-006>>, <<FR-007>>, <<NFR-001>>, <<NFR-002>>
 |<<NEED-002>> |Operate from the devices at hand |<<STK-001>>, <<STK-002>> |<<FR-008>>, <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-007>>, <<NFR-008>>, <<NFR-009>>, <<NFR-010>>
-|<<NEED-003>> |Recall prepared looks |<<STK-001>> |<<FR-005>>, <<FR-012>>, <<FR-013>>, <<FR-014>>, <<FR-015>>, <<NFR-006>>
-|<<NEED-004>> |Lights that move and change by themselves |<<STK-001>> |<<FR-005>>, <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-043>>, <<NFR-001>>
+|<<NEED-003>> |Recall prepared looks |<<STK-001>> |<<FR-005>>, <<FR-012>>, <<FR-013>>, <<FR-014>>, <<FR-015>>, <<FR-060>>, <<FR-061>>, <<NFR-006>>
+|<<NEED-004>> |Lights that move and change by themselves |<<STK-001>> |<<FR-005>>, <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-043>>, <<FR-053>>, <<NFR-001>>
 |<<NEED-005>> |Use fixtures without describing them by hand |<<STK-001>> |<<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>, <<NFR-011>>
 |<<NEED-006>> |Darken or freeze the rig at once |<<STK-001>> |<<FR-026>>, <<FR-027>>, <<FR-028>>, <<NFR-003>>, <<NFR-010>>
 |<<NEED-007>> |Take a show to the next venue |<<STK-001>> |–
@@ -21,11 +21,11 @@
 |<<NEED-012>> |Operate without looking at a screen |<<STK-001>> |<<FR-031>>, <<FR-032>>, <<FR-033>>, <<NFR-002>>
 |<<NEED-013>> |Prepare a show away from the rig |<<STK-001>> |<<FR-034>>, <<FR-035>>
 |<<NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001>> |<<FR-004>>, <<FR-014>>, <<FR-017>>, <<FR-036>>, <<FR-037>>, <<FR-038>>
-|<<NEED-015>> |Arrange the controls to suit the event |<<STK-001>> |<<FR-039>>, <<FR-040>>, <<FR-041>>, <<FR-042>>, <<NFR-006>>, <<NFR-009>>
-|<<NEED-016>> |Configure the system from any device |<<STK-001>>, <<STK-002>> |–
-|<<NEED-017>> |Run the server without a screen |<<STK-001>>, <<STK-002>> |–
-|<<NEED-018>> |Work with groups of fixtures |<<STK-001>> |–
-|<<NEED-019>> |Define colour palettes |<<STK-001>> |–
+|<<NEED-015>> |Arrange the controls to suit the event |<<STK-001>> |<<FR-039>>, <<FR-040>>, <<FR-041>>, <<FR-042>>, <<FR-054>>, <<FR-059>>, <<NFR-006>>, <<NFR-009>>
+|<<NEED-016>> |Configure the system from any device |<<STK-001>>, <<STK-002>> |<<FR-044>>, <<FR-045>>, <<FR-046>>, <<FR-047>>, <<FR-048>>
+|<<NEED-017>> |Run the server without a screen |<<STK-001>>, <<STK-002>> |<<FR-046>>, <<FR-049>>, <<FR-050>>
+|<<NEED-018>> |Work with groups of fixtures |<<STK-001>> |<<FR-051>>, <<FR-052>>, <<FR-053>>, <<FR-054>>, <<FR-055>>, <<FR-056>>
+|<<NEED-019>> |Define colour palettes |<<STK-001>> |<<FR-057>>, <<FR-058>>, <<FR-059>>, <<FR-060>>, <<FR-061>>, <<FR-062>>, <<FR-063>>
 |===
 
 == Requirements
@@ -76,6 +76,26 @@
 |<<FR-041>> |Protect a layout during the event |draft |<<NEED-015>> |<<US-014>> |– |– |–
 |<<FR-042>> |Choose a layout per device |draft |<<NEED-015>> |<<US-015>> |– |– |–
 |<<FR-043>> |Warn about flashing light |draft |<<NEED-004>> |<<US-011>> |– |– |–
+|<<FR-044>> |Assign a universe to an output |draft |<<NEED-016>> |– |– |– |–
+|<<FR-045>> |Change the network settings of the server |draft |<<NEED-016>> |– |– |– |–
+|<<FR-046>> |Return to working network settings |draft |<<NEED-016>>, <<NEED-017>> |– |– |– |–
+|<<FR-047>> |Reject invalid settings |draft |<<NEED-016>> |– |– |– |–
+|<<FR-048>> |Show the settings on every device |draft |<<NEED-016>> |– |– |– |–
+|<<FR-049>> |Run without screen, keyboard or mouse |draft |<<NEED-017>> |– |– |– |–
+|<<FR-050>> |Announce the server in the network |draft |<<NEED-017>> |– |– |– |–
+|<<FR-051>> |Save a group |draft |<<NEED-018>> |– |– |– |–
+|<<FR-052>> |Select a group |draft |<<NEED-018>> |– |– |– |–
+|<<FR-053>> |Run an animation on a group |draft |<<NEED-004>>, <<NEED-018>> |– |– |– |–
+|<<FR-054>> |Link a control to a group |draft |<<NEED-015>>, <<NEED-018>> |– |– |– |–
+|<<FR-055>> |Maintain groups |draft |<<NEED-018>> |– |– |– |–
+|<<FR-056>> |Confirm deleting a group in use |draft |<<NEED-018>> |– |– |– |–
+|<<FR-057>> |Save a colour palette |draft |<<NEED-019>> |– |– |– |–
+|<<FR-058>> |Apply a palette colour |draft |<<NEED-019>> |– |– |– |–
+|<<FR-059>> |Show a palette on a control page |draft |<<NEED-015>>, <<NEED-019>> |– |– |– |–
+|<<FR-060>> |Refer to palette colours in scenes |draft |<<NEED-003>>, <<NEED-019>> |– |– |– |–
+|<<FR-061>> |Follow a changed palette colour |draft |<<NEED-003>>, <<NEED-019>> |– |– |– |–
+|<<FR-062>> |Keep the colour of a deleted palette colour |draft |<<NEED-019>> |– |– |– |–
+|<<FR-063>> |Maintain palettes |draft |<<NEED-019>> |– |– |– |–
 |<<NFR-001>> |Steady output |draft |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |– |–
 |<<NFR-002>> |Reaction time |draft |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>> |– |–
 |<<NFR-003>> |Blackout time |draft |<<NEED-006>> |<<US-008>> |<<ADR-0012>> |– |–
@@ -110,4 +130,6 @@
 |<<Q-014>> |Which Raspberry Pi is the slowest server that must meet the time limits? |answered |<<NFR-001>> |<<NFR-001>>, <<NFR-005>> |drjost, 2026-12-21
 |<<Q-015>> |Is a two-dimensional preview enough for preparing a show? |answered |<<FR-034>> |<<FR-034>> |drjost, 2026-12-21
 |<<Q-016>> |How should dmx-studio deal with flashing animations that can trigger seizures? |answered |<<FR-016>> |<<FR-043>> |drjost, 2026-12-21
+|<<Q-017>> |How does the operator find a server that has no screen? |answered |<<FR-050>> |<<FR-050>> |drjost, 2026-12-22
+|<<Q-018>> |When a palette colour is changed, do the scenes that use it change too? |answered |<<FR-060>>, <<FR-061>>, <<FR-062>> |<<FR-060>>, <<FR-061>>, <<FR-062>> |drjost, 2026-12-22
 |===
