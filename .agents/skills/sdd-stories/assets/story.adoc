@@ -1,0 +1,12 @@
+// One story per file: docs/spec/stories/US-NNN-short-title.adoc
+[#US-NNN]
+= US-NNN: <Short title>
+Status:: draft
+Traces to:: <<FR-NNN>>, <<NFR-NNN>>
+
+As a <role>, I want <goal>, so that <benefit>.
+
+== Acceptance criteria
+
+* Given <context>, when <action>, then <observable result>.
+* Given <context>, when <action>, then <observable result>.

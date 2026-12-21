@@ -1,0 +1,23 @@
+name: Requirement change
+description: Change or add a requirement (fast lane for small changes)
+labels: ["requirement"]
+body:
+  - type: input
+    id: ids
+    attributes:
+      label: Affected IDs
+      description: e.g. FR-012, NFR-003, or "new"
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed change
+      description: The new or changed requirement, ideally as an EARS sentence
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Reason
+      description: Which need or finding makes this necessary?

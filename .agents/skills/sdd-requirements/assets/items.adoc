@@ -1,0 +1,20 @@
+// Functional requirement, under == Functional requirements (EARS: references/ears.md).
+[#FR-001]
+=== FR-001: Export report as CSV
+Status:: draft
+Traces to:: <<NEED-001>>
+Priority:: must
+
+When the operator requests the monthly report, the system shall return the
+report as a UTF-8 CSV file with one row per day.
+
+// Non-functional requirement, under == Non-functional requirements
+// (Quality: an ISO/IEC 25010 characteristic, references/iso25010.md).
+[#NFR-001]
+=== NFR-001: Report export time
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-001>>
+
+When the operator requests a report covering up to 31 days, the system shall
+deliver it within 2 seconds at the 95th percentile.

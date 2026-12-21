@@ -1,0 +1,821 @@
+#!/usr/bin/env python3
+"""Traceability checker for spec-driven development.
+
+Reads specification items (STK, NEED, FR, NFR, US, TC, ADR, Q) from AsciiDoc
+(or Markdown) files under docs/, reads `@req` markers from source and test files, and
+checks that the chain stakeholder -> need -> requirement -> story/test/code
+is complete and consistent.
+
+`next` lists the open work per workflow phase (.sdd/workflow.toml) for an
+orchestrating agent or a person.
+
+Standard library only, Python 3.11+. Run `python tools/sdd_trace.py -h`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+# --------------------------------------------------------------------------
+# Model
+# --------------------------------------------------------------------------
+
+PREFIXES = ("STK", "NEED", "FR", "NFR", "US", "TC", "ADR", "Q")
+REQ_PREFIXES = ("FR", "NFR")
+STATUSES = {"draft", "approved", "implemented", "obsolete"}
+ADR_STATUSES = {"proposed", "accepted", "rejected", "deprecated", "superseded"}
+Q_STATUSES = {"open", "answered", "obsolete"}
+# ISO/IEC 25010:2023 product quality characteristics.
+QUALITY = {
+    "functional suitability",
+    "performance efficiency",
+    "compatibility",
+    "interaction capability",
+    "reliability",
+    "security",
+    "maintainability",
+    "flexibility",
+    "safety",
+}
+
+ID_RE = r"(?<![\w-])(?:{})-\d+".format("|".join(PREFIXES))
+HEADING_RE = re.compile(rf"^(#{{1,6}}|={{1,6}})\s+({ID_RE})\b[\s:.\-]*(.*)$")
+ANY_HEADING_RE = re.compile(r"^(#{1,6}|={1,6})\s")
+FIELD_RE = re.compile(r"^\s*[-*]?\s*\**([A-Za-z ]+?)\**\s*::?\s*\**\s*(.*?)\s*$")
+ATTR_RE = re.compile(r"^:([\w-]+):\s*(.*?)\s*$")
+FIELDS = {"status", "traces to", "quality", "priority", "owner", "approved by",
+          "asked", "recommended", "answer", "answered by", "applied in"}
+REF_RE = re.compile(ID_RE)
+MARKER_RE = re.compile(rf"@req\s+((?:{ID_RE})(?:\s*,\s*{ID_RE})*)")
+# Comments and verbatim blocks in Markdown and AsciiDoc; their content is ignored.
+COMMENT_RES = (
+    re.compile(r"<!--.*?-->", re.S),
+    re.compile(r"^////+$.*?^////+$", re.S | re.M),
+    re.compile(r"^//(?!/).*$", re.M),
+)
+FENCE_RES = (
+    re.compile(r"^```.*?^```", re.S | re.M),
+    re.compile(r"^----+$.*?^----+$", re.S | re.M),
+    re.compile(r"^\.\.\.\.+$.*?^\.\.\.\.+$", re.S | re.M),
+)
+GWT_RE = re.compile(r"\bgiven\b.*\bwhen\b.*\bthen\b", re.I | re.S)
+APPROVER_RE = re.compile(r"\w.*\d{4}-\d{2}-\d{2}")
+ANCHOR_LINE_RE = re.compile(r"^\[#[\w.-]+\]\s*$", re.M)
+ADR_FILE_RE = re.compile(r"^(\d{4})-.+\.(adoc|md)$")
+DOC_EXTS = ("adoc", "md")
+
+SPEC_GLOBS = tuple(f"docs/spec/**/*.{e}" for e in DOC_EXTS) + tuple(f"docs/test-plan.{e}" for e in DOC_EXTS)
+MATRIX = "docs/traceability.adoc"
+STORY_INDEX = "docs/spec/stories/_index.adoc"
+ADR_INDEX = "docs/decisions/_index.adoc"
+ADR_DIR = "docs/decisions"
+CODE_EXTS = {
+    ".py", ".java", ".kt", ".cs", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp",
+    ".hh", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".css",
+    ".go", ".rs", ".feature", ".robot",
+}
+
+
+@dataclass
+class Item:
+    id: str
+    title: str
+    path: Path
+    line: int
+    fields: dict[str, str] = field(default_factory=dict)
+    body: str = ""
+
+    @property
+    def prefix(self) -> str:
+        return self.id.split("-", 1)[0]
+
+    @property
+    def status(self) -> str:
+        return self.fields.get("status", "").strip().lower()
+
+    @property
+    def traces(self) -> list[str]:
+        return REF_RE.findall(self.fields.get("traces to", ""))
+
+
+@dataclass
+class Marker:
+    ids: list[str]
+    path: Path
+    line: int
+    is_test: bool
+
+
+@dataclass
+class Finding:
+    level: str  # "error" | "warning"
+    where: str
+    message: str
+
+    def __str__(self) -> str:
+        return f"{self.level.upper():7} {self.where}: {self.message}"
+
+
+# --------------------------------------------------------------------------
+# Parsing
+# --------------------------------------------------------------------------
+
+
+def _strip(text: str) -> str:
+    """Blank out comments and verbatim blocks but keep line numbers."""
+
+    def blank(m: re.Match[str]) -> str:
+        return re.sub(r"[^\n]", "", m.group(0))
+
+    for rx in COMMENT_RES + FENCE_RES:
+        text = rx.sub(blank, text)
+    return text
+
+
+def parse_markdown(path: Path, root: Path) -> list[Item]:
+    lines = _strip(path.read_text(encoding="utf-8")).splitlines()
+    items: list[Item] = []
+    current: Item | None = None
+    level = 0
+    for no, line in enumerate(lines, 1):
+        m = HEADING_RE.match(line)
+        h = ANY_HEADING_RE.match(line)
+        if m:
+            current = Item(m.group(2), m.group(3).strip(), path.relative_to(root), no)
+            level = len(m.group(1))
+            items.append(current)
+            continue
+        if h and current and len(h.group(1)) <= level:
+            current = None
+            continue
+        if current is None:
+            continue
+        f = FIELD_RE.match(line)
+        if f and f.group(1).strip().lower() in FIELDS:
+            current.fields[f.group(1).strip().lower()] = f.group(2)
+        else:
+            current.body += line + "\n"
+    for it in items:  # the anchor of the next item is not part of this one
+        it.body = ANCHOR_LINE_RE.sub("", it.body)
+    return items
+
+
+def parse_adr(path: Path, root: Path) -> Item | None:
+    m = ADR_FILE_RE.match(path.name)
+    if not m:
+        return None
+    text = path.read_text(encoding="utf-8")
+    item = Item(f"ADR-{m.group(1)}", "", path.relative_to(root), 1)
+    fm = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if fm:  # Markdown front matter
+        for line in fm.group(1).splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                item.fields[k.strip().lower()] = v.strip().strip("\"'")
+    for line in text.splitlines():  # AsciiDoc header attributes (:status: accepted)
+        a = ATTR_RE.match(line)
+        if a:
+            item.fields.setdefault(a.group(1).lower(), a.group(2))
+    title = re.search(r"^[#=]\s+(.+)$", text, re.M)
+    item.title = title.group(1).strip() if title else path.stem
+    for line in _strip(text).splitlines():
+        f = FIELD_RE.match(line)
+        if f and f.group(1).strip().lower() == "traces to":
+            item.fields["traces to"] = f.group(2)
+    return item
+
+
+def scan_markers(root: Path, code_dirs: list[str], test_dirs: list[str]) -> list[Marker]:
+    markers: list[Marker] = []
+    for d, is_test in [(d, False) for d in code_dirs] + [(d, True) for d in test_dirs]:
+        base = root / d
+        if not base.is_dir():
+            continue
+        for p in sorted(base.rglob("*")):
+            if not p.is_file() or p.suffix.lower() not in CODE_EXTS:
+                continue
+            try:
+                text = p.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+            for no, line in enumerate(text.splitlines(), 1):
+                for m in MARKER_RE.finditer(line):
+                    ids = REF_RE.findall(m.group(1))
+                    markers.append(Marker(ids, p.relative_to(root), no, is_test))
+    return markers
+
+
+@dataclass
+class Model:
+    items: dict[str, Item]
+    markers: list[Marker]
+    findings: list[Finding]
+
+
+def load(root: Path, code_dirs: list[str], test_dirs: list[str]) -> Model:
+    findings: list[Finding] = []
+    items: dict[str, Item] = {}
+    files: list[Path] = []
+    for g in SPEC_GLOBS:
+        files.extend(sorted(root.glob(g)))
+    parsed: list[Item] = []
+    for f in dict.fromkeys(files):
+        parsed.extend(parse_markdown(f, root))
+    adr_dir = root / ADR_DIR
+    if adr_dir.is_dir():
+        for f in sorted(p for e in DOC_EXTS for p in adr_dir.glob(f"*.{e}")):
+            adr = parse_adr(f, root)
+            if adr:
+                parsed.append(adr)
+    for it in parsed:
+        if it.id in items:
+            other = items[it.id]
+            findings.append(Finding("error", f"{it.path}:{it.line}",
+                                    f"duplicate ID {it.id} (first at {other.path}:{other.line})"))
+            continue
+        items[it.id] = it
+    return Model(items, scan_markers(root, code_dirs, test_dirs), findings)
+
+
+# --------------------------------------------------------------------------
+# Checks
+# --------------------------------------------------------------------------
+
+
+def check(model: Model) -> list[Finding]:
+    out = list(model.findings)
+    items = model.items
+
+    def err(it: Item, msg: str) -> None:
+        out.append(Finding("error", f"{it.path}:{it.line} {it.id}", msg))
+
+    def warn(it: Item, msg: str) -> None:
+        out.append(Finding("warning", f"{it.path}:{it.line} {it.id}", msg))
+
+    def active(i: Item) -> bool:
+        return i.status != "obsolete"
+
+    derived: dict[str, set[str]] = {k: set() for k in items}
+    for it in items.values():
+        for ref in it.traces:
+            if ref not in items:
+                err(it, f"traces to unknown ID {ref}")
+            else:
+                derived[ref].add(it.id)
+
+    tests: dict[str, list[Marker]] = {k: [] for k in items}
+    code: dict[str, list[Marker]] = {k: [] for k in items}
+    for mk in model.markers:
+        for ref in mk.ids:
+            where = f"{mk.path}:{mk.line}"
+            if ref not in items:
+                out.append(Finding("error", where, f"@req references unknown ID {ref}"))
+                continue
+            (tests if mk.is_test else code)[ref].append(mk)
+            target = items[ref]
+            if not mk.is_test and target.prefix in REQ_PREFIXES and target.status in {"draft", "obsolete"}:
+                out.append(Finding("error", where,
+                                   f"code implements {ref} which is '{target.status}' (needs approval first)"))
+
+    for it in items.values():
+        p, refs = it.prefix, it.traces
+        if p in REQ_PREFIXES + ("NEED",) and it.status and it.status not in STATUSES:
+            err(it, f"unknown status '{it.status}' (use {', '.join(sorted(STATUSES))})")
+        if p == "Q" and it.status not in Q_STATUSES:
+            err(it, f"unknown or missing question status '{it.status}' (use {', '.join(sorted(Q_STATUSES))})")
+        if p == "ADR" and it.status and it.status not in ADR_STATUSES:
+            err(it, f"unknown ADR status '{it.status}' (use {', '.join(sorted(ADR_STATUSES))})")
+        if not active(it):
+            continue
+        if p == "NEED":
+            if not any(r.startswith("STK-") for r in refs):
+                err(it, "must trace to at least one stakeholder (STK)")
+            if not any(items[d].prefix in REQ_PREFIXES and active(items[d]) for d in derived[it.id]):
+                warn(it, "no requirement (FR/NFR) derives from this need yet")
+        elif p in REQ_PREFIXES:
+            if not it.status:
+                err(it, "missing Status")
+            if not any(r.startswith("NEED-") for r in refs):
+                err(it, "must trace to at least one need (NEED)")
+            verified = tests[it.id] or any(items[d].prefix == "TC" for d in derived[it.id])
+            if it.status in {"approved", "implemented"} and not verified:
+                err(it, f"is '{it.status}' but has no test (@req in tests or a TC)")
+            if it.status == "implemented" and not code[it.id]:
+                warn(it, "is 'implemented' but no @req marker in code")
+            if p == "NFR":
+                q = it.fields.get("quality", "").strip().lower()
+                if q not in QUALITY:
+                    warn(it, "Quality should name an ISO/IEC 25010 characteristic")
+        elif p == "US":
+            if not any(r.split("-")[0] in REQ_PREFIXES for r in refs):
+                err(it, "must trace to at least one requirement (FR/NFR)")
+        elif p == "Q":
+            if not refs:
+                err(it, "must trace to the item(s) it is about")
+            applied = REF_RE.findall(it.fields.get("applied in", ""))
+            for ref in applied:
+                if ref not in items:
+                    err(it, f"applied in unknown ID {ref}")
+            if it.status == "answered":
+                if not it.fields.get("answer", "").strip():
+                    err(it, "is 'answered' but has no Answer")
+                if not it.fields.get("answered by", "").strip():
+                    err(it, "is 'answered' but has no 'Answered by' (name, date)")
+                if not applied:
+                    err(it, "is 'answered' but has no 'Applied in' (the FR/NFR/US/ADR that holds the answer)")
+        elif p == "TC" and not any(r.split("-")[0] in REQ_PREFIXES + ("US",) for r in refs):
+            err(it, "must trace to a requirement or story (FR/NFR/US)")
+    return out
+
+
+# --------------------------------------------------------------------------
+# Outputs
+# --------------------------------------------------------------------------
+
+
+def _sort_key(i: str) -> tuple[int, int]:
+    p, n = i.split("-", 1)
+    return (PREFIXES.index(p), int(n))
+
+
+def matrix(model: Model) -> str:
+    """Traceability matrix as AsciiDoc; IDs become cross references."""
+    items = model.items
+    derived: dict[str, list[str]] = {k: [] for k in items}
+    for it in items.values():
+        for ref in it.traces:
+            if ref in derived:
+                derived[ref].append(it.id)
+    tests: dict[str, set[str]] = {k: set() for k in items}
+    code: dict[str, set[str]] = {k: set() for k in items}
+    for mk in model.markers:
+        for ref in mk.ids:
+            if ref in items:
+                (tests if mk.is_test else code)[ref].add(str(mk.path))
+
+    def ids(xs: list[str], prefix: tuple[str, ...]) -> str:
+        sel = sorted({x for x in xs if x.split("-")[0] in prefix}, key=_sort_key)
+        return ", ".join(f"<<{x}>>" for x in sel) or "–"
+
+    def paths(xs: list[str]) -> str:
+        return " +\n".join(f"`+{x}+`" for x in xs) or "–"
+
+    lines = [
+        "= Traceability matrix",
+        "",
+        "// Generated by `python tools/sdd_trace.py matrix`. Do not edit by hand.",
+        "",
+        "== Needs",
+        "",
+        '[cols="1,3,2,3",options="header"]',
+        "|===",
+        "|Need |Title |Stakeholders |Requirements",
+    ]
+    for i in sorted((k for k in items if k.startswith("NEED-")), key=_sort_key):
+        it = items[i]
+        lines.append(f"|<<{i}>> |{it.title} |{ids(it.traces, ('STK',))} |{ids(derived[i], REQ_PREFIXES)}")
+    lines += [
+        "|===",
+        "",
+        "== Requirements",
+        "",
+        '[cols="1,3,1,1,1,1,3,3",options="header"]',
+        "|===",
+        "|Requirement |Title |Status |Needs |Stories |Decisions |Tests |Code",
+    ]
+    for i in sorted((k for k in items if k.split("-")[0] in REQ_PREFIXES), key=_sort_key):
+        it = items[i]
+        tcs = sorted((d for d in derived[i] if d.startswith("TC-")), key=_sort_key)
+        verif = " +\n".join([f"<<{x}>>" for x in tcs] + [f"`+{x}+`" for x in sorted(tests[i])]) or "–"
+        lines.append(
+            f"|<<{i}>> |{it.title} |{it.status or '–'} |{ids(it.traces, ('NEED',))} "
+            f"|{ids(derived[i], ('US',))} |{ids(derived[i], ('ADR',))} "
+            f"|{verif} |{paths(sorted(code[i]))}"
+        )
+    lines.append("|===")
+    qs = sorted((k for k in items if k.startswith("Q-")), key=_sort_key)
+    if qs:
+        lines += [
+            "",
+            "== Questions",
+            "",
+            '[cols="1,3,1,2,2,2",options="header"]',
+            "|===",
+            "|Question |Title |Status |About |Applied in |Answered by",
+        ]
+        for i in qs:
+            it = items[i]
+            lines.append(
+                f"|<<{i}>> |{it.title} |{it.status or '–'} |{ids(it.traces, PREFIXES)} "
+                f"|{ids(REF_RE.findall(it.fields.get('applied in', '')), PREFIXES)} "
+                f"|{it.fields.get('answered by', '') or '–'}"
+            )
+        lines.append("|===")
+    return "\n".join(lines) + "\n"
+
+
+def story_index(root: Path) -> str:
+    """Include list for all story files, so docs/index.adoc can render them."""
+    d = root / "docs" / "spec" / "stories"
+    files = sorted(p.name for p in d.glob("US-*.adoc")) if d.is_dir() else []
+    lines = [
+        "// Generated by `python tools/sdd_trace.py matrix`. Do not edit by hand.",
+        "[#user-stories]",
+        "= User stories",
+        "",
+    ]
+    lines += [f"include::{f}[leveloffset=+1]\n" for f in files] or ["_No user stories yet._", ""]
+    return "\n".join(lines)
+
+
+def adr_index(root: Path) -> str:
+    """Include list for all ADR files."""
+    d = root / ADR_DIR
+    files = sorted(p.name for p in d.glob("*.adoc") if ADR_FILE_RE.match(p.name)) if d.is_dir() else []
+    lines = [
+        "// Generated by `python tools/sdd_trace.py matrix`. Do not edit by hand.",
+        "[#decisions]",
+        "= Architecture decisions",
+        "",
+    ]
+    lines += [f"include::{f}[leveloffset=+1]\n" for f in files] or ["_No decisions yet._", ""]
+    return "\n".join(lines)
+
+
+def generated(model: Model, root: Path) -> dict[str, str]:
+    return {MATRIX: matrix(model), STORY_INDEX: story_index(root), ADR_INDEX: adr_index(root)}
+
+
+def next_id(model: Model, prefix: str) -> str:
+    nums = [int(k.split("-")[1]) for k in model.items if k.startswith(prefix + "-")]
+    width = 4 if prefix == "ADR" else 3
+    return f"{prefix}-{(max(nums) + 1 if nums else 1):0{width}d}"
+
+
+def impact(model: Model, ident: str) -> str:
+    """Everything that depends on an item, transitively: items, tests, code."""
+    if ident not in model.items:
+        return f"{ident}: not found"
+    seen: set[str] = set()
+    todo = [ident]
+    while todo:
+        cur = todo.pop()
+        for o in model.items.values():
+            if cur in o.traces and o.id not in seen and o.id != ident:
+                seen.add(o.id)
+                todo.append(o.id)
+    affected = sorted(seen, key=_sort_key)
+    ids = {ident, *seen}
+    tests = sorted({str(m.path) for m in model.markers if m.is_test and ids & set(m.ids)})
+    code = sorted({str(m.path) for m in model.markers if not m.is_test and ids & set(m.ids)})
+    out = [f"impact of {ident}: {model.items[ident].title}"]
+    for p in PREFIXES:
+        sel = [i for i in affected if i.startswith(p + "-")]
+        if sel:
+            listed = ", ".join(f"{i} ({model.items[i].status or '-'})" for i in sel)
+            out.append(f"  {p:5} {listed}")
+    out.append(f"  tests {', '.join(tests) or '-'}")
+    out.append(f"  code  {', '.join(code) or '-'}")
+    return "\n".join(out)
+
+
+def listing(model: Model, prefix: str | None, status: str | None) -> str:
+    """One line per item: ID, status, title. Cheaper than reading spec files."""
+    sel = [i for i in model.items.values() if (not prefix or i.prefix == prefix)
+           and (not status or i.status == status.lower())]
+    def title(i: Item) -> str:
+        return i.title.split(": ", 1)[1] if i.title.startswith(i.id + ":") else i.title
+
+    return "\n".join(f"{i.id:9} {i.status or '-':12} {title(i)}" for i in sorted(sel, key=lambda i: _sort_key(i.id)))
+
+
+def show(model: Model, ident: str, brief: bool = False) -> str:
+    it = model.items.get(ident)
+    if not it:
+        return f"{ident}: not found"
+    if brief:
+        down = sorted((o.id for o in model.items.values() if ident in o.traces), key=_sort_key)
+        files = sorted({f"{m.path}" for m in model.markers if ident in m.ids})
+        text = " ".join(it.body.split())
+        text = text if len(text) <= 200 else text[:197] + "..."
+        parts = [f"{it.id} [{it.status or '-'}] {it.title}", f"up: {', '.join(it.traces) or '-'}",
+                 f"down: {', '.join(down) or '-'}", f"files: {', '.join(files) or '-'}"]
+        return " | ".join(parts) + (f"\n  {text}" if text else "")
+    out = [f"{it.id}: {it.title}  ({it.path}:{it.line})"]
+    out += [f"  {k}: {v}" for k, v in it.fields.items()]
+    body = it.body.strip()
+    if body:
+        out.append("  " + body.replace("\n", "\n  "))
+    down = sorted((o.id for o in model.items.values() if ident in o.traces), key=_sort_key)
+    if down:
+        out.append(f"  derived: {', '.join(down)}")
+    refs = [f"{m.path}:{m.line}" for m in model.markers if ident in m.ids]
+    if refs:
+        out.append(f"  markers: {', '.join(refs)}")
+    return "\n".join(out)
+
+
+WORKFLOW = ".sdd/workflow.toml"
+
+
+def open_questions(model: Model) -> dict[str, list[str]]:
+    """Open questions (Q items with Status open) per item ID they are about."""
+    out: dict[str, list[str]] = {}
+    for q in sorted((i for i in model.items.values() if i.prefix == "Q" and i.status == "open"),
+                    key=lambda i: _sort_key(i.id)):
+        for ref in q.traces:
+            out.setdefault(ref, []).append(q.id)
+    return out
+
+
+def _open_work(model: Model, root: Path) -> dict[str, list[str] | None]:
+    """Open work per phase id: None = nothing to do, [] = the whole phase, else item IDs."""
+    items = [i for i in model.items.values() if i.status != "obsolete"]
+    derived: dict[str, set[str]] = {i.id: set() for i in items}
+    for it in items:
+        for ref in it.traces:
+            derived.setdefault(ref, set()).add(it.id)
+    tested = {r for m in model.markers if m.is_test for r in m.ids}
+    tested |= {r for i in items if i.prefix == "TC" for r in i.traces}
+    coded = {r for m in model.markers if not m.is_test for r in m.ids}
+    asked = set(open_questions(model))
+    reqs = [i for i in items if i.prefix in REQ_PREFIXES]
+
+    def of(prefix: str) -> list[Item]:
+        return [i for i in items if i.prefix == prefix]
+
+    def derives(it: Item, prefixes: tuple[str, ...]) -> bool:
+        return any(d.split("-")[0] in prefixes for d in derived.get(it.id, ()))
+
+    def ids(sel: list[Item]) -> list[str] | None:
+        return sorted((i.id for i in sel), key=_sort_key) or None
+
+    approved = [r for r in reqs if r.status == "approved"]
+    return {
+        "init": [] if not (root / ".sdd" / "profile").exists() else None,
+        "stakeholders": [] if not of("STK") or not of("NEED") else None,
+        "approve-needs": ids([n for n in of("NEED") if n.status in {"", "draft"}]),
+        "requirements": ids([n for n in of("NEED") if n.status == "approved" and not derives(n, REQ_PREFIXES)]),
+        "clarify": [f"{q.id} ({', '.join(q.traces) or '-'})" for q in of("Q") if q.status == "open"] or None,
+        "stories": ids([r for r in reqs if r.prefix == "FR" and r.status in {"draft", "approved"}
+                        and not derives(r, ("US",))]),
+        "tests": ids([r for r in reqs if r.status in {"draft", "approved"} and r.id not in tested]),
+        "approve-requirements": ids([r for r in reqs if r.status in {"", "draft"} and r.id in tested
+                                     and r.id not in asked]),
+        "accept-decisions": ids([a for a in of("ADR") if a.status == "proposed"]),
+        "implement": ids([r for r in approved if r.id in tested and r.id not in coded
+                          and all(c.ok is not False for c in readiness(model, r.id))]),
+        "verify": ids([r for r in reqs if r.status in {"approved", "implemented"} and r.id in tested
+                       and (r.id in coded or r.status == "implemented")
+                       and any(c.ok is False for c in doneness(model, root, r.id, generated_files=False))]),
+    }
+
+
+@dataclass
+class Criterion:
+    id: str
+    ok: bool | None  # None: manual, a person or a skill has to judge it
+    text: str
+
+    def __str__(self) -> str:
+        mark = "manual" if self.ok is None else "ok" if self.ok else "FAIL"
+        return f"{mark:7}{self.id}: {self.text}"
+
+
+def _miss(label: str, ids: list[str]) -> str:
+    return f" - {label} {', '.join(ids)}" if ids else ""
+
+
+def scope(model: Model, ident: str) -> tuple[list[Item], list[Item]]:
+    """Stories and requirements covered by a story or requirement ID."""
+    items = model.items
+    it = items[ident]
+    active = [i for i in items.values() if i.status != "obsolete"]
+    if it.prefix == "US":
+        return [it], [items[r] for r in it.traces if r in items and items[r].prefix in REQ_PREFIXES]
+    if it.prefix in REQ_PREFIXES:
+        return [i for i in active if i.prefix == "US" and ident in i.traces], [it]
+    raise ValueError(f"{ident}: give a story (US) or requirement (FR/NFR)")
+
+
+def _tested(model: Model) -> set[str]:
+    out = {r for m in model.markers if m.is_test for r in m.ids}
+    return out | {r for i in model.items.values() if i.prefix == "TC" and i.status != "obsolete" for r in i.traces}
+
+
+def readiness(model: Model, ident: str) -> list[Criterion]:
+    """Definition of ready (docs/constitution.adoc), automatic criteria plus manual reminders."""
+    stories, reqs = scope(model, ident)
+    ids = {i.id for i in stories + reqs}
+    names = ", ".join(sorted(ids, key=_sort_key))
+    bad1 = [r.id for r in reqs if r.status not in {"approved", "implemented"}
+            or not APPROVER_RE.search(r.fields.get("approved by", ""))
+            or not any(t.startswith("NEED-") for t in r.traces)]
+    open_q = open_questions(model)
+    asked = sorted({q for i in ids for q in open_q.get(i, [])}, key=_sort_key)
+    gwt = {i.id for i in model.items.values() if i.prefix == "US" and i.status != "obsolete"
+           and GWT_RE.search(i.body)}
+    bad3 = [r.id for r in reqs if r.prefix == "FR"
+            and not any(u in gwt for u in (s.id for s in model.items.values() if r.id in s.traces))]
+    tested = _tested(model)
+    bad4 = [r.id for r in reqs if r.id not in tested]
+    return [
+        Criterion("DOR-1", bool(reqs) and not bad1,
+                  "requirements approved with 'Approved by' and traced to a need"
+                  + (f" - missing for {', '.join(bad1)}" if bad1 else "" if reqs else " - no requirement in scope")),
+        Criterion("DOR-2", not asked, "no open questions" + (f" - open: {', '.join(asked)}" if asked else "")),
+        Criterion("DOR-3", not bad3, "story with Given/When/Then for every FR"
+                  + (f" - missing for {', '.join(bad3)}" if bad3 else "")),
+        Criterion("DOR-4", not bad4, "tests with @req exist" + (f" - missing for {', '.join(bad4)}" if bad4 else "")),
+        Criterion("DOR-5", None, f"new tests for {names} fail for the missing behaviour (run the tests)"),
+        Criterion("DOR-6", None, "risks and architecture considered if components, data or interfaces are added"),
+    ]
+
+
+def doneness(model: Model, root: Path, ident: str, generated_files: bool = True) -> list[Criterion]:
+    """Definition of done (docs/constitution.adoc), automatic criteria plus manual reminders."""
+    stories, reqs = scope(model, ident)
+    ids = {i.id for i in stories + reqs}
+    tested = _tested(model)
+    coded = {r for m in model.markers if not m.is_test for r in m.ids}
+    bad1 = [r.id for r in reqs if r.id not in tested]
+    bad2 = [r.id for r in reqs if r.prefix == "FR" and r.id not in coded]
+    own = stories + reqs if model.items[ident].prefix == "US" else reqs  # a story may cover more requirements
+    bad3 = [i.id for i in own if i.status != "implemented"]
+    log = root / "CHANGELOG.adoc"
+    text = log.read_text(encoding="utf-8") if log.exists() else ""
+    in_log = any(re.search(rf"(?<![\w-]){re.escape(i)}(?!\d)", text) for i in ids)
+    adrs = [a.id for a in model.items.values() if a.prefix == "ADR" and a.status == "proposed"
+            and ids & set(a.traces)]
+    out = [
+        Criterion("DOD-1", not bad1, "tests with @req exist (pass: --code or CI)"
+                  + (f" - missing for {', '.join(bad1)}" if bad1 else "")),
+        Criterion("DOD-2", not bad2, "@req in code for every FR" + _miss("missing for", bad2)),
+        Criterion("DOD-3", not bad3, "status implemented" + (f" - not yet: {', '.join(bad3)}" if bad3 else "")),
+        Criterion("DOD-4", in_log, "CHANGELOG.adoc names the story or a requirement"),
+    ]
+    if generated_files:
+        stale = [rel for rel, t in generated(model, root).items()
+                 if not (root / rel).exists() or (root / rel).read_text(encoding="utf-8") != t]
+        out.append(Criterion("DOD-5", not stale, "generated files current" + _miss("stale:", stale)))
+    out += [
+        Criterion("DOD-6", not adrs, "no related ADR still proposed" + _miss("proposed:", adrs)),
+        Criterion("DOD-7", None, "architecture and ADRs describe the design as built"),
+    ]
+    return out
+
+
+def load_workflow(root: Path) -> list[dict]:
+    path = root / WORKFLOW
+    if path.exists():
+        import tomllib
+
+        return tomllib.loads(path.read_text(encoding="utf-8")).get("phase", [])
+    order = ["init", "stakeholders", "approve-needs", "requirements", "clarify", "stories", "tests",
+             "approve-requirements", "accept-decisions", "implement", "verify"]
+    return [{"id": i, "actor": "human" if i.startswith(("approve", "accept")) else "agent",
+             "skill": "" if i.startswith(("approve", "accept")) else f"sdd-{i}"} for i in order]
+
+
+def next_steps(model: Model, root: Path) -> list[dict]:
+    """Open work in workflow order; parallel phases are grouped by user story."""
+    work = _open_work(model, root)
+    stories: dict[str, list[str]] = {}
+    for it in model.items.values():
+        if it.prefix == "US" and it.status != "obsolete":
+            for ref in it.traces:
+                stories.setdefault(ref, []).append(it.id)
+    steps = []
+    for ph in load_workflow(root):
+        todo = work.get(ph.get("id", ""))
+        if todo is None:
+            continue
+        step = {k: ph.get(k, "") for k in ("id", "actor", "skill", "role", "action")}
+        step["items"] = todo
+        if ph.get("parallel"):
+            units: dict[str, list[str]] = {}
+            for i in todo:
+                key = sorted(stories.get(i, [i]), key=_sort_key)[0]
+                units.setdefault(key, []).append(i)
+            step["units"] = units
+        steps.append(step)
+    return steps
+
+
+def format_steps(steps: list[dict]) -> str:
+    if not steps:
+        return "no open work detected; next: sdd-risk / sdd-architecture for new stories, sdd-review, sdd-release"
+    out = []
+    for n, s in enumerate(steps, 1):
+        who = "HUMAN GATE" if s["actor"] == "human" else f"{s['skill']} ({s['role'] or 'agent'})"
+        out.append(f"{n}. {s['id']}: {who} - {s['action']}".rstrip(" -"))
+        if "units" in s and len(s["units"]) > 1:
+            out += [f"   parallel {k}: {', '.join(v)}" for k, v in s["units"].items()]
+        elif s["items"]:
+            out.append(f"   {', '.join(s['items'])}")
+    return "\n".join(out)
+
+
+# --------------------------------------------------------------------------
+# CLI
+# --------------------------------------------------------------------------
+
+
+def profile_dirs(root: Path) -> tuple[list[str], list[str]]:
+    """Code and test directories from the active profile (default: src, tests)."""
+    state = root / ".sdd" / "profile"
+    if state.exists():
+        toml = root / "profiles" / state.read_text(encoding="utf-8").strip() / "profile.toml"
+        if toml.exists():
+            import tomllib
+
+            cfg = tomllib.loads(toml.read_text(encoding="utf-8"))
+            return cfg.get("trace_code", ["src"]), cfg.get("trace_tests", ["tests"])
+    return ["src"], ["tests"]
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--root", default=".", help="repository root (default: .)")
+    ap.add_argument("--code", action="append", help="code directory (default: from profile, else src)")
+    ap.add_argument("--tests", action="append", help="test directory (default: from profile, else tests)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("check", help="validate the trace chain")
+    c.add_argument("--strict", action="store_true", help="treat warnings as errors")
+    m = sub.add_parser("matrix", help=f"write {MATRIX} and {STORY_INDEX}")
+    m.add_argument("--check", action="store_true", help="fail if the file is out of date")
+    n = sub.add_parser("next-id", help="print the next free ID for a prefix")
+    n.add_argument("prefix", choices=PREFIXES)
+    i = sub.add_parser("impact", help="list everything that depends on an item (for change requests)")
+    i.add_argument("id")
+    s = sub.add_parser("show", help="print one item with its links")
+    s.add_argument("id")
+    s.add_argument("--brief", action="store_true", help="two lines: links, files and the first 200 characters")
+    li = sub.add_parser("list", help="one line per item: ID, status, title")
+    li.add_argument("prefix", nargs="?", choices=PREFIXES)
+    li.add_argument("--status", help="only items with this status")
+    x = sub.add_parser("next", help=f"list the next workflow steps (phases from {WORKFLOW})")
+    x.add_argument("--json", action="store_true", help="machine-readable output for orchestrators")
+    a = ap.parse_args(argv)
+
+    root = Path(a.root).resolve()
+    code_dirs, test_dirs = profile_dirs(root)
+    model = load(root, a.code or code_dirs, a.tests or test_dirs)
+
+    if a.cmd == "check":
+        findings = check(model)
+        for f in findings:
+            print(f)
+        errors = sum(f.level == "error" for f in findings)
+        warnings = len(findings) - errors
+        counts = {p: sum(k.startswith(p + "-") for k in model.items) for p in PREFIXES}
+        print("items: " + ", ".join(f"{p}={n}" for p, n in counts.items()) + f"; markers={len(model.markers)}")
+        print(f"{errors} error(s), {warnings} warning(s)")
+        return 1 if errors or (a.strict and warnings) else 0
+    if a.cmd == "matrix":
+        stale = []
+        for rel, text in generated(model, root).items():
+            path = root / rel
+            current = path.read_text(encoding="utf-8") if path.exists() else None
+            if a.check:
+                if current != text:
+                    stale.append(rel)
+            elif current != text:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+                print(f"wrote {rel}")
+        if stale:
+            print(f"out of date: {', '.join(stale)}; run `python tools/sdd_trace.py matrix`")
+            return 1
+        print("generated files are up to date" if a.check else "done")
+        return 0
+    if a.cmd == "next-id":
+        print(next_id(model, a.prefix))
+        return 0
+    if a.cmd == "impact":
+        print(impact(model, a.id))
+        return 0 if a.id in model.items else 1
+    if a.cmd == "next":
+        steps = next_steps(model, root)
+        if a.json:
+            import json
+
+            print(json.dumps(steps, indent=1))
+        else:
+            print(format_steps(steps))
+        return 0
+    if a.cmd == "list":
+        print(listing(model, a.prefix, a.status) or "no items")
+        return 0
+    if a.cmd == "show":
+        print(show(model, a.id, a.brief))
+        return 0 if a.id in model.items else 1
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

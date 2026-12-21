@@ -1,0 +1,15 @@
+name: Bug
+description: The system does not do what a requirement says
+labels: ["bug"]
+body:
+  - type: input
+    id: ids
+    attributes:
+      label: Violated requirement
+      description: FR/NFR/US ID, or "unknown" (then a requirement may be missing)
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce and expected vs. actual result
+    validations:
+      required: true

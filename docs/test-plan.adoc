@@ -1,0 +1,30 @@
+[#test-plan]
+= Test plan
+
+Test approach in the spirit of ISO/IEC/IEEE 29119-3. Automated tests are
+the default; they reference what they verify with an `@req` comment, for
+example `# @req FR-001` (Python) or `// @req FR-001` (Java, C#, C/C++,
+JavaScript).
+
+== Levels
+
+[cols="2,4,3",options="header"]
+|===
+|Level |What |Where (Python layout; other profiles analogous)
+|Unit |single functions and classes |`tests/unit/`
+|Integration |components together, real I/O where cheap |`tests/integration/`
+|Acceptance |user stories end to end |`tests/acceptance/`
+|Non-functional |performance, security, reliability checks for NFRs |`tests/nfr/`
+|===
+
+== Entry and exit criteria
+
+* A test exists for every requirement before it moves to `approved`.
+* CI is green: lint, tests, spec validation and trace check.
+* Line coverage stays at or above the target in the constitution.
+* Every fixed bug has a regression test that failed before the fix.
+
+== Manual test cases
+
+Only for what cannot reasonably be automated. Each one traces to a
+requirement or story.

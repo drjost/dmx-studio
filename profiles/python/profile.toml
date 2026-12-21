@@ -1,0 +1,8 @@
+description = "Python 3.13+, uv, pytest, ruff"
+setup = "uv sync"
+lint = "uv run ruff check . && uv run ruff format --check ."
+format = "uv run ruff format . && uv run ruff check --fix ."
+test = "uv run pytest"
+dependabot = "uv"
+version_file = "pyproject.toml"
+version_pattern = '(?m)^version = "([^"]+)"'

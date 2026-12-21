@@ -1,0 +1,40 @@
+[#ADR-0004]
+= ADR-0004: Web profile with plain ES modules, Vitest, ESLint, Prettier and html-validate
+:status: proposed
+:date: 2026-12-06
+:decision-makers: agent (overnight work), to be confirmed by the maintainer
+
+Status:: {status}
+Traces to:: <<ADR-0002>>, <<ADR-0003>>
+
+== Context and problem statement
+
+The template needs a profile for HTML and JavaScript. Projects range from a
+static page to a framework application. Which default toolchain keeps the
+skeleton small and still enforces tests, coverage and formatting?
+
+== Considered options
+
+* Plain HTML and ES modules; Vitest with jsdom; ESLint, Prettier, html-validate
+* A framework starter (React, Vue or Svelte with Vite)
+* Jest instead of Vitest
+
+== Decision outcome
+
+Chosen option: "Plain HTML and ES modules with Vitest", because it adds no
+framework decision to every project, runs tests in Node without a browser,
+and Vitest has native ES module support and built-in V8 coverage.
+html-validate uses its Prettier preset so the two tools do not disagree.
+
+=== Consequences
+
+* Good, because the skeleton has 7 files and no build step.
+* Bad, because projects that use a framework must add it themselves; that
+  choice is an ADR of the project, not of the template.
+* Bad, because browser end-to-end tests (Playwright) are not included by
+  default, to keep CI fast; projects add them when a story needs them.
+
+=== Confirmation
+
+The CI profile self-test applies the web profile and runs setup, lint and
+test on every push to the template.

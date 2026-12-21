@@ -1,0 +1,13 @@
+[#stakeholders]
+= Stakeholders and needs
+
+Stakeholder requirements (ISO/IEC/IEEE 29148 StRS). Needs describe problems
+and goals, never solutions.
+
+== Stakeholders
+
+== Business context
+
+// Purpose, scope, business goals, constraints from the organisation or law.
+
+== Needs

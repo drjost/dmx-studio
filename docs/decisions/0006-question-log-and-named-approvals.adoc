@@ -1,0 +1,50 @@
+[#ADR-0006]
+= ADR-0006: Log questions as Q items and name the person at every approval
+:status: accepted
+:date: 2026-12-07
+:decision-makers: maintainer (Franz), proposed by agent
+
+Status:: {status}
+Traces to:: <<ADR-0002>>, <<ADR-0005>>
+
+== Context and problem statement
+
+Questions to people were list lines (`* Q-001 (FR-001): ...`) in the
+requirements file and were deleted once answered, so the question, the
+answer and who gave it survived only in Git history. Approvals were status
+changes without a name. With an orchestrator and sub-agents, more questions
+are asked and more gates are passed, so both need a durable record.
+
+== Considered options
+
+* Keep list lines; rely on Git history and pull request comments
+* A question log with Q items in the spec, plus `Approved by::` on gated items
+* An external tracker (issues) for questions and approvals
+
+== Decision outcome
+
+Chosen option: "Question log with Q items, plus named approvals", because
+the record stays next to the spec it changes, is checked by the same tools
+(`sdd_trace.py`, `sdd_validate.py`), appears in the traceability matrix and
+the rendered specification, and needs no service. Q items follow the ID
+rules: never deleted, `open` → `answered` or `obsolete`; an answered
+question names the answer, the person, the date and the item where it was
+applied. Approved needs and requirements carry `Approved by:: <name>,
+<date>`; accepted ADRs name the person in `:decision-makers:`.
+
+=== Consequences
+
+* Good, because "why is this requirement like this?" is answered by the
+  spec itself (`sdd_trace.py show FR-001` lists its questions).
+* Good, because an agent cannot pass a gate silently: the validator fails
+  without a named person, and agents are told never to invent one.
+* Bad, because existing projects must move `* Q-` lines into the log (the
+  validator warns about them) and add `Approved by` to approved items.
+* Bad, because the name is self-declared text, not a signature; pull
+  request reviews remain the access control.
+
+=== Confirmation
+
+`sdd_trace.py check` validates Q items; `sdd_validate.py` fails approved
+items without `Approved by` and approved items with open questions; unit
+tests cover both.

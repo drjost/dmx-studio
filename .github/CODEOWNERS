@@ -1,0 +1,8 @@
+# Owners are asked to review changes in these paths.
+# Replace with your own GitHub users or teams after creating a project from the template.
+
+*                  @drjost
+/docs/spec/        @drjost
+/docs/decisions/   @drjost
+/AGENTS.md         @drjost
+/.agents/skills/   @drjost

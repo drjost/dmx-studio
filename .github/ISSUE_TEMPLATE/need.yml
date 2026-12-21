@@ -1,0 +1,23 @@
+name: Stakeholder need
+description: Something a stakeholder needs from the system
+labels: ["need"]
+body:
+  - type: input
+    id: stakeholder
+    attributes:
+      label: Stakeholder
+      description: Who needs it (role, or STK ID if known)
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: Need
+      description: What they need and why, in their words. No solution yet.
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options: [must, should, could]

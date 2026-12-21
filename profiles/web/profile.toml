@@ -1,0 +1,10 @@
+description = "HTML and JavaScript (ES modules), Node 24, Vitest with jsdom and V8 coverage, ESLint, Prettier, html-validate"
+setup = "npm install --no-fund --no-audit"
+lint = "npm run lint"
+format = "npm run format"
+test = "npm test"
+trace_code = ["src"]
+trace_tests = ["tests"]
+dependabot = "npm"
+version_file = "package.json"
+version_pattern = '(?m)^  "version": "([^"]+)"'

@@ -1,0 +1,29 @@
+= Contributing
+
+Thank you for helping. This project is developed spec-anchored: every change
+starts in the specification. The short version:
+
+. Open an issue with the matching form: *Stakeholder need*, *Requirement
+change* or *Bug*.
+. Work on a branch. Commit messages follow
+https://www.conventionalcommits.org[Conventional Commits]
+(`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `ci:`, `chore:`), and
+name the requirement IDs in the body, e.g. `Refs: FR-012`.
+. Change the spec first (`docs/spec/`), then tests, then code. Coding
+agents follow `AGENTS.md` and the skills in `.agents/skills/`.
+. Run the checks before you push, or install the pre-commit hooks once:
++
+[source,bash]
+----
+pip install pre-commit && pre-commit install
+python tools/sdd_validate.py
+python tools/sdd_trace.py check
+python tools/sdd_profile.py run lint
+python tools/sdd_profile.py run test
+----
+. Open a pull request; the template asks for decision, risks and
+verification. A person reviews every change to `docs/spec/` and
+`docs/decisions/`.
+
+Process details: link:docs/process.adoc[process], rules:
+link:docs/constitution.adoc[constitution].

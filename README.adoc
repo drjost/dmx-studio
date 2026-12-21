@@ -1,0 +1,121 @@
+= sdd-template
+:toc: macro
+:icons: font
+
+A language- and agent-neutral Git template for *spec-anchored development*:
+every line of code traces back through tests, stories and requirements to a
+stakeholder need, every decision is recorded, and CI checks both the chain
+and the quality of the specification.
+
+toc::[]
+
+== The process
+
+[source]
+----
+Stakeholder needs → Requirements → Clarify → Stories → Risks → Architecture → Tests → Code → Verify → Review → Release
+   (29148 StRS)     (29148 SRS,                         (31000,  (42010,       (29119)
+                     25010, EARS)                        STRIDE)  arc42)
+                                every decision → ADR (MADR 4 structure)
+----
+
+Each step has an https://agentskills.io[Agent Skill] in `.agents/skills/`,
+usable by any agent that reads that standard. `AGENTS.md` holds the rules
+for coding agents; `CLAUDE.md` and `GEMINI.md` only point to it.
+
+== Quick start
+
+New here? Follow link:docs/quickstart.adoc[the quickstart]: one need, one
+requirement, one story, tests first, green CI, in about 15 minutes.
+
+. Click *Use this template* on GitHub to create a new repository.
+. Pick a language profile:
++
+[source,bash]
+----
+python tools/sdd_profile.py list
+python tools/sdd_profile.py apply python
+python tools/sdd_profile.py run setup
+----
+. Fill in `docs/constitution.adoc`, then follow `docs/process.adoc`, with
+the `sdd-*` skills or by hand.
+. Ask your agent to continue (skill `sdd-orchestrate`) or name a step.
+Every skill runs the checks itself when it finishes: it regenerates the
+traceability matrix, validates the spec and checks the trace chain. CI and
+the pre-commit hooks run the same checks again. Working without an agent,
+run them in one go with `python tools/sdd_check.py`.
+
+== What is inside
+
+[cols="2,5",options="header"]
+|===
+|Path |Purpose
+|`AGENTS.md` |Rules for coding agents, tool-neutral
+|`.agents/skills/` |17 skills, one per process step plus `sdd-orchestrate` (`.claude/skills` links here)
+|`.agents/roles/` |Sub-agent roles; copied to `.claude/agents/` and `.github/agents/` by `sdd_skills.py sync`
+|`.sdd/workflow.toml` |Workflow phases: order, skill, role, human gates, parallel work
+|`docs/index.adoc` |Whole specification rendered as one linked document
+|`docs/constitution.adoc` |Principles, quality targets, definitions of ready and done
+|`docs/process.adoc` |Phases, gates, fast lane, change control, roles
+|`docs/spec/` |Stakeholders, needs, requirements, question log with answers, user stories
+|`docs/architecture.adoc` |arc42 structure, risks
+|`docs/decisions/` |Architecture decision records
+|`docs/test-plan.adoc` |Test levels, criteria, manual test cases
+|`docs/traceability.adoc` |Generated matrix need → requirement → story → test → code
+|`tools/sdd_check.py` |All spec checks in one command, run by every skill
+|`tools/sdd_validate.py` |Spec validator: requirement quality, skills, AsciiDoc build
+|`tools/sdd_trace.py` |Trace checker, matrix generator, ID helper, next workflow steps
+|`tools/sdd_profile.py` |Applies a language profile and runs its commands
+|`tools/sdd_docs.py` |Builds the specification as one linked HTML and PDF document
+|`tools/sdd_release.py` |Next SemVer version, changelog and version bump from Conventional Commits
+|`profiles/` |Python, Java, C#, C/C++, web (see `profiles/README.adoc`)
+|`.github/` |CI, Dependabot, CODEOWNERS, security policy, issue forms, pull request template
+|`.pre-commit-config.yaml` |Local hooks: hygiene, secret scan, spec checks
+|===
+
+All tools are Python 3.11+ standard library only.
+
+== Traceability in one minute
+
+Spec items are AsciiDoc sections with an ID and an anchor:
+
+[source,asciidoc]
+----
+[#FR-001]
+=== FR-001: Export report as CSV
+Status:: approved
+Traces to:: <<NEED-001>>
+
+When the operator requests the monthly report, the system shall return it as CSV.
+----
+
+Tests and code point back with a comment in any language:
+
+[source,python]
+----
+# @req FR-001, US-001
+def test_report_is_csv(): ...
+----
+
+`sdd_trace.py check` fails when a need has no stakeholder, a requirement has
+no need, an approved requirement has no test, code implements a draft
+requirement, or an ID is unknown or duplicated. `sdd_validate.py` fails when
+a requirement has no "shall", an approved item has a placeholder or an open
+question, a story has no acceptance criterion, a cross reference points
+nowhere, a skill breaks the Agent Skills specification, or the spec does not
+build. CI publishes the rendered specification (HTML and PDF) as a build
+artifact named `specification`.
+
+== Standards and sources
+
+The templates follow the structure of ISO/IEC/IEEE 12207, 29148, 42010,
+29119, ISO/IEC 25010 and ISO 31000 without copying their text. Building
+blocks: https://arc42.org[arc42] (CC BY-SA 4.0),
+https://adr.github.io/madr[MADR] (MIT/CC0), EARS requirement patterns,
+STRIDE, https://agentskills.io[Agent Skills], https://agents.md[AGENTS.md],
+and ideas from https://github.github.com/spec-kit/[GitHub Spec Kit] and Kiro.
+
+== License
+
+MIT, see link:LICENSE[]. `docs/architecture.adoc` follows the arc42
+structure, licensed CC BY-SA 4.0.

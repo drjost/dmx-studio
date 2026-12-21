@@ -1,0 +1,83 @@
+= Project constitution
+
+The rules every contributor and every agent follows in this project.
+Keep it short; change it only through a decision record.
+
+== Project
+
+Name:: <project name>
+Purpose:: <one sentence>
+Language profile:: <python | java | csharp | cpp | web>
+Specification rigor:: spec-anchored
+Documentation:: English, AsciiDoc
+
+== Principles
+
+. *Spec first, spec anchored.* Code is written only for an approved
+requirement, and spec and code change together for the system's lifetime.
+. *Just enough spec.* Use the least formality that removes ambiguity: a
+small change needs one requirement and one test, not a new document.
+. *Traceable.* Every need traces to a stakeholder, every requirement to a
+need, every approved requirement to a test. `@req` markers link code and
+tests to the spec.
+. *Tests before code.* Acceptance criteria become failing tests first.
+. *Questions before code.* Open questions are resolved, or recorded as
+assumptions in an ADR, before implementation starts. Every question put to
+a person is logged with its answer in `docs/spec/questions.adoc`.
+. *People pass the gates.* Approvals name the person and the date
+(`Approved by::`, ADR `:decision-makers:`).
+. *Decisions are recorded.* Any choice someone might later question is an ADR.
+. *Small steps.* One pull request covers one story or one change.
+. *Fix the system, not the symptom.* When an agent or person repeats a
+mistake, add a check, test or rule so it cannot happen again.
+
+== Quality targets
+
+[cols="3,1",options="header"]
+|===
+|Target |Value
+|Line coverage (unit and integration) |≥ 80 %
+|Lint warnings on main |0
+|Spec validation (`sdd_validate.py`) |no errors
+|Traceability check (`sdd_trace.py check`) |no errors
+|===
+
+== Definition of ready (before implementation)
+
+`python tools/sdd_check.py --ready <ID>` checks the automatic criteria for a
+story or requirement and lists the manual ones. `sdd-implement` starts only
+when it passes; `sdd_trace.py next` offers only ready items for
+implementation.
+
+[cols="1,6,2",options="header"]
+|===
+|ID |Criterion |Check
+|DOR-1 |Every requirement in scope is `approved`, names who approved it (`Approved by::`) and traces to a need |automatic
+|DOR-2 |No open question (`Q-` item) concerns the story or its requirements |automatic
+|DOR-3 |Every functional requirement has a story with a Given/When/Then acceptance criterion |automatic
+|DOR-4 |Tests with `@req` markers exist for every requirement in scope |automatic
+|DOR-5 |The new tests fail for the missing behaviour, not for a setup error |manual (`sdd-tests`)
+|DOR-6 |Risks and architecture are considered if the story adds components, data, interfaces or personal data |manual (`sdd-risk`, `sdd-architecture`)
+|===
+
+== Definition of done
+
+`python tools/sdd_check.py --done <ID>` checks the automatic criteria and
+lists the manual ones; add `--code` to run lint and tests as well.
+Without an ID it checks every story and requirement marked `implemented`;
+every `sdd_check.py` run does that for the automatic criteria, so a skill
+cannot finish while an item claims to be done but is not. The Release
+workflow runs it before publishing. `sdd_trace.py next` lists approved
+items with code that are not done yet under *verify*.
+
+[cols="1,6,2",options="header"]
+|===
+|ID |Criterion |Check
+|DOD-1 |Tests with `@req` markers exist for every requirement in scope and pass, coverage target met |automatic (`--code`, CI)
+|DOD-2 |Code carries `@req` markers for every functional requirement in scope |automatic
+|DOD-3 |The requirements in scope and the story are `implemented` |automatic
+|DOD-4 |`CHANGELOG.adoc` names the story or a requirement in scope |automatic
+|DOD-5 |Generated files are current (`sdd_trace.py matrix`) |automatic
+|DOD-6 |No ADR that traces to the scope is still `proposed` |automatic
+|DOD-7 |Architecture and ADRs describe the design as built |manual (`sdd-review`)
+|===

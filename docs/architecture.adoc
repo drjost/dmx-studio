@@ -1,0 +1,63 @@
+[#architecture]
+= Architecture
+
+Structured after https://arc42.org[arc42] (CC BY-SA 4.0) and the
+architecture description concepts of ISO/IEC/IEEE 42010. Fill in only the
+sections the project needs; keep the headings so the structure stays stable.
+Reference requirement IDs wherever a section answers one, e.g. `<<FR-003>>`.
+
+== Introduction and goals
+
+// What the system does; top three quality goals (NFR IDs); stakeholders: see <<stakeholders>>.
+
+== Constraints
+
+// Technical, organisational and legal constraints.
+
+== Context and scope
+
+// System boundary: users and neighbouring systems with their interfaces. A context diagram helps.
+
+== Solution strategy
+
+// Key technology and structure choices, each linked to its ADR.
+
+== Building block view
+
+// Main components, their responsibilities and the FR/NFR IDs they realise.
+
+== Runtime view
+
+// Important scenarios as sequences, linked to user stories.
+
+== Deployment view
+
+// Where it runs: environments, infrastructure, mapping of components.
+
+== Crosscutting concepts
+
+// Logging, error handling, security, persistence, configuration.
+
+== Architecture decisions
+
+All decisions are in <<decisions>>. List only the most important ones here.
+
+== Quality requirements
+
+// One quality scenario per important NFR: source, stimulus, artefact, environment, response, measure.
+
+== Risks and technical debt
+
+// Filled by sdd-risk. One row per risk.
+
+[cols="1,4,1,1,4,2",options="header"]
+|===
+|ID |Risk or threat |Likelihood |Impact |Mitigation (requirement, test or ADR) |Owner
+|===
+
+== Glossary
+
+[cols="1,3",options="header"]
+|===
+|Term |Meaning
+|===

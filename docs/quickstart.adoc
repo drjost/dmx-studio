@@ -1,0 +1,221 @@
+= Quickstart: from a stakeholder need to a green test
+:toc:
+:icons: font
+
+This walk-through builds a tiny word counter with the Python profile, in
+about 15 minutes. Every step was run exactly like this against the
+template. With a coding agent, the same steps happen when you ask it to use
+the skill named in each heading; doing them by hand once shows what the
+skills do. Delete this file once your project has its own spec.
+
+Prerequisites: Python 3.11+, Git, https://docs.astral.sh/uv/[uv] for the
+Python profile, and optionally Asciidoctor (`gem install asciidoctor`).
+
+== 1. Create the project (`sdd-init`)
+
+On GitHub, click *Use this template*, clone the new repository, then:
+
+[source,bash]
+----
+python tools/sdd_profile.py apply python
+python tools/sdd_profile.py run setup
+python tools/sdd_profile.py run test      # 1 smoke test passes
+----
+
+Fill in *Project* in `docs/constitution.adoc`, empty the template's lines
+under *Unreleased* in `CHANGELOG.adoc`, and put your own owners into
+`.github/CODEOWNERS`.
+
+== 2. Capture the stakeholder and the need (`sdd-stakeholders`)
+
+In `docs/spec/stakeholders.adoc`, under *Stakeholders*, add:
+
+[source,asciidoc]
+----
+[#STK-001]
+=== STK-001: Writer
+Role:: Writes articles with a word limit
+Interest:: Quick feedback on length
+Influence:: high
+----
+
+and under *Needs*:
+
+[source,asciidoc]
+----
+[#NEED-001]
+=== NEED-001: Know the length of a draft
+Status:: approved
+Approved by:: Jane Doe, 2026-12-07
+Traces to:: <<STK-001>>
+Priority:: must
+
+The writer needs to know how many words a draft has, so that they can stay
+within the publisher's word limit.
+----
+
+`Approved by::` names the person who approved the need and the date; use
+your own name. Agents never fill it in themselves.
+
+[source,bash]
+----
+python tools/sdd_validate.py spec   # 0 errors
+python tools/sdd_trace.py check     # WARNING ... NEED-001: no requirement derives from this need yet
+----
+
+The warning is the process talking: a need without a requirement is open scope.
+
+== 3. Derive a requirement (`sdd-requirements`)
+
+In `docs/spec/requirements.adoc`, under *Functional requirements*:
+
+[source,asciidoc]
+----
+[#FR-001]
+=== FR-001: Count words
+Status:: draft
+Traces to:: <<NEED-001>>
+Priority:: must
+
+When the writer passes a text file, the system shall print the number of
+words, where words are separated by whitespace.
+----
+
+Try a bad version first to see the validator at work, for example
+_"The tool should count words fast."_:
+
+[source]
+----
+ERROR   ... FR-001: no 'shall': state the requirement as '... the system shall ...'
+WARNING ... FR-001: weak modal verb(s) should: use 'shall' only
+WARNING ... FR-001: ambiguous term(s): fast; replace with a measurable statement
+----
+
+== 4. Write the story (`sdd-stories`)
+
+Create `docs/spec/stories/US-001-word-count.adoc`:
+
+[source,asciidoc]
+----
+[#US-001]
+= US-001: Check the word count of a draft
+Status:: draft
+Traces to:: <<FR-001>>
+
+As a writer, I want to run the tool on my draft, so that I see its word count.
+
+== Acceptance criteria
+
+* Given a file with "Hello  big" and "world" on two lines, when I run the tool, then it prints 3.
+* Given an empty file, when I run the tool, then it prints 0.
+----
+
+[source,bash]
+----
+python tools/sdd_trace.py matrix    # adds the story to the rendered spec
+python tools/sdd_validate.py        # 0 errors, 0 warnings
+----
+
+== 5. Tests first (`sdd-tests`)
+
+Create `tests/acceptance/test_word_count.py`:
+
+[source,python]
+----
+from app.cli import main
+
+
+# @req US-001, FR-001
+def test_counts_words_separated_by_any_whitespace(tmp_path, capsys):
+    draft = tmp_path / "draft.adoc"
+    draft.write_text("Hello  big\nworld")
+    assert main([str(draft)]) == 0
+    assert capsys.readouterr().out.strip() == "3"
+
+
+# @req US-001, FR-001
+def test_empty_file_has_zero_words(tmp_path, capsys):
+    draft = tmp_path / "empty.adoc"
+    draft.write_text("")
+    assert main([str(draft)]) == 0
+    assert capsys.readouterr().out.strip() == "0"
+----
+
+`python tools/sdd_profile.py run test` now fails with
+`ModuleNotFoundError: No module named 'app.cli'`. That is the point: the
+test exists before the code. Now set `Status:: approved` on FR-001 and US-001,
+and add `Approved by:: Jane Doe, 2026-12-07` (your name, today) below the status of FR-001:
+only a person passes this gate, and the validator checks that one is named.
+
+== 6. Implement (`sdd-implement`)
+
+`python tools/sdd_check.py --ready US-001` now reports the definition of
+ready as met.
+
+Create `src/app/cli.py`:
+
+[source,python]
+----
+"""Command line entry point: python -m app.cli FILE"""
+
+import sys
+from pathlib import Path
+
+
+# @req FR-001
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    text = Path(args[0]).read_text(encoding="utf-8")
+    print(len(text.split()))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+----
+
+[source,bash]
+----
+python tools/sdd_profile.py run lint    # All checks passed!
+python tools/sdd_profile.py run test    # 3 passed, coverage 90 %
+----
+
+== 7. Verify and close (`sdd-verify`)
+
+Set `Status:: implemented` on FR-001 and US-001, and add a line under
+*Unreleased* in `CHANGELOG.adoc`:
+
+[source,asciidoc]
+----
+=== Added
+
+* Word count of a draft (US-001, FR-001).
+----
+
+Then check everything and the definition of done (with an agent, the skills
+run these for you):
+
+[source,bash]
+----
+python tools/sdd_check.py                     # all checks passed
+python tools/sdd_check.py --done US-001 --code  # => met (automatic criteria); confirm manually: DOD-7
+----
+
+`docs/traceability.adoc` now shows the whole chain:
+
+[source]
+----
+|<<FR-001>> |Count words |implemented |<<NEED-001>> |<<US-001>> |– |tests/acceptance/test_word_count.py |src/app/cli.py
+----
+
+`python tools/sdd_docs.py` renders it all into `build/docs/specification.html`.
+Commit with `feat: count words in a draft` and `Refs: FR-001, US-001` in the
+body; CI runs the same checks, and `python tools/sdd_release.py next` will
+propose version 0.1.0 for this first feature.
+
+== Where to go next
+
+* Missing error handling (a file that does not exist) is a gap: try
+  `sdd-clarify`, then `sdd-bugfix`, and watch the spec grow with it.
+* A full example in Java with risks, an ADR and an NFR is on the branch
+  `example/java-password-policy`.

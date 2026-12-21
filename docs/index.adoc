@@ -1,0 +1,29 @@
+= Project specification
+:doctype: book
+:toc: left
+:toclevels: 2
+:sectanchors:
+:xrefstyle: short
+:icons: font
+
+// Master document: renders the whole specification with working cross references.
+// Build: asciidoctor --failure-level WARN docs/index.adoc   (or python tools/sdd_validate.py)
+
+include::constitution.adoc[leveloffset=+1]
+
+include::process.adoc[leveloffset=+1]
+
+include::spec/stakeholders.adoc[leveloffset=+1]
+
+include::spec/requirements.adoc[leveloffset=+1]
+include::spec/questions.adoc[leveloffset=+1]
+
+include::spec/stories/_index.adoc[leveloffset=+1]
+
+include::architecture.adoc[leveloffset=+1]
+
+include::test-plan.adoc[leveloffset=+1]
+
+include::decisions/_index.adoc[leveloffset=+1]
+
+include::traceability.adoc[leveloffset=+1]

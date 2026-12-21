@@ -1,0 +1,11 @@
+# Dependabot keeps GitHub Actions current. `tools/sdd_profile.py apply`
+# adds the package ecosystem of the chosen language profile below.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

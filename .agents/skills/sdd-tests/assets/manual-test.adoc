@@ -1,0 +1,7 @@
+// Manual test case, under == Manual test cases in docs/test-plan.adoc.
+[#TC-001]
+=== TC-001: Report opens in spreadsheet tool
+Traces to:: <<FR-001>>
+
+Steps:: Download the report, open it in LibreOffice Calc and Excel.
+Expected:: Columns are split correctly, umlauts display correctly.

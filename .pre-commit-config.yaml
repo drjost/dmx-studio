@@ -1,0 +1,36 @@
+# Install once: pip install pre-commit && pre-commit install
+# Runs the same spec checks as CI, plus basic hygiene and a secret scan.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: detect-private-key
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: sdd-validate
+        name: spec validation
+        entry: python tools/sdd_validate.py spec skills
+        language: system
+        pass_filenames: false
+        files: ^(docs/|\.agents/skills/)
+      - id: sdd-trace
+        name: trace check and generated files
+        entry: python tools/sdd_trace.py check
+        language: system
+        pass_filenames: false
+      - id: sdd-matrix
+        name: generated files up to date
+        entry: python tools/sdd_trace.py matrix --check
+        language: system
+        pass_filenames: false

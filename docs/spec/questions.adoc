@@ -1,0 +1,6 @@
+[#questions]
+= Question log
+
+Every question put to a person about the specification, with the answer,
+who gave it and where it was applied. Status: `open` → `answered`, or
+`obsolete`. Questions are never deleted.

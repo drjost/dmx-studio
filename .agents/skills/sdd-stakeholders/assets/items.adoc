@@ -1,0 +1,17 @@
+// Stakeholder, under == Stakeholders in docs/spec/stakeholders.adoc:
+[#STK-001]
+=== STK-001: Operator
+Role:: Runs the service day to day
+Interest:: Few incidents, clear alerts
+Influence:: high
+
+// Need, under == Needs; a problem or goal from the stakeholder's view, never a solution.
+// Status:: draft until the person approves; then add Approved by:: <name>, <YYYY-MM-DD>.
+[#NEED-001]
+=== NEED-001: Export monthly report
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: must
+
+The operator needs the monthly usage figures in a format their spreadsheet
+tool can open, so that they can report to management without manual copying.

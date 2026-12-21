@@ -1,0 +1,50 @@
+[#ADR-0007]
+= ADR-0007: Check the definitions of ready and done per story with one command
+:status: accepted
+:date: 2026-12-07
+:decision-makers: maintainer (Franz), proposed by agent
+
+Status:: {status}
+Traces to:: <<ADR-0002>>, <<ADR-0005>>
+
+== Context and problem statement
+
+The constitution listed the definitions of ready and done as checklists.
+Some items were enforced indirectly (tests via the trace check, coverage
+via the profiles), others not at all (status `implemented`, changelog,
+open ADRs). Agents ticked them by hand, and the orchestrator could not tell
+whether a story was ready or done.
+
+== Considered options
+
+* Keep the checklists; rely on `sdd-implement` and the pull request template
+* Give each criterion an ID and a check type; one command checks a story or requirement
+* Enforce everything globally in `sdd_trace.py check` for all items
+
+== Decision outcome
+
+Chosen option: "IDs and one command per story or requirement", because a
+global check would fail on every item that is legitimately in progress,
+while a per-item check fits the moment it is needed: before
+implementation (`sdd_check.py --ready ID`) and before review or merge
+(`sdd_check.py --done ID --code`). Criteria are automatic or manual; the
+command reports manual ones as reminders, never as passed.
+`sdd_trace.py next` offers only ready items for implementation and lists
+approved or implemented items that are not done under *verify*.
+
+Errors versus warnings: a failed automatic criterion fails the command
+(exit code 1). Global CI stays as before; the per-item checks run in the
+skills, the orchestrator and the pull request template.
+
+=== Consequences
+
+* Good, because "ready" and "done" have the same meaning for people,
+  agents and the orchestrator, and every criterion can be referenced.
+* Bad, because DOR-5 (tests fail for the right reason) and DOD-7 (design as
+  built) stay manual.
+* Bad, because the changelog criterion only checks that an ID is named,
+  not that the entry is good.
+
+=== Confirmation
+
+Unit tests for each criterion; the quickstart reaches *met* for US-001.

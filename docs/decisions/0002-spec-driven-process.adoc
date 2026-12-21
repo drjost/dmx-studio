@@ -1,0 +1,40 @@
+[#ADR-0002]
+= ADR-0002: Develop spec-anchored from stakeholder needs with ID-based traceability
+:status: accepted
+:date: 2026-12-06
+:decision-makers: project maintainers
+
+Status:: {status}
+
+== Context and problem statement
+
+Code written by people and agents drifts away from what stakeholders need
+unless the link is explicit and checked. Which process and which mechanism
+keep that link?
+
+== Decision drivers
+
+* Works for any programming language and any coding agent
+* Cheap for agents: few tokens, plain text, deterministic scripts
+* Close to ISO/IEC/IEEE 29148, 42010 and 29119 without their full formalism
+
+== Considered options
+
+* AsciiDoc with IDs and `@req` markers, checked by small scripts
+* A requirements tool with its own format (StrictDoc, Doorstop, Sphinx-Needs)
+* Issues in the tracker as the only specification
+
+== Decision outcome
+
+Chosen option: "AsciiDoc with IDs and `@req` markers", because it needs no
+dependencies, works in every language through comments, renders as one
+linked document, and agents can read single items with `sdd_trace.py show`.
+
+=== Consequences
+
+* Good, because CI fails on a broken chain or a badly written requirement.
+* Bad, because there is no graphical editor; migrating to StrictDoc or Sphinx-Needs stays possible since IDs are stable.
+
+=== Confirmation
+
+CI runs `sdd_validate.py`, `sdd_trace.py check` and `sdd_trace.py matrix --check`.

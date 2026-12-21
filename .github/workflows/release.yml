@@ -1,0 +1,47 @@
+name: Release
+
+# Push a tag vX.Y.Z after `python tools/sdd_release.py prepare` was committed.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install Asciidoctor
+        run: sudo gem install asciidoctor asciidoctor-pdf --no-document
+      - name: Verify spec and traceability
+        run: |
+          python tools/sdd_validate.py --require-render
+          python tools/sdd_trace.py check
+          python tools/sdd_trace.py matrix --check
+      - name: Definition of done for every implemented item
+        run: python tools/sdd_check.py --done
+      - name: Release notes from CHANGELOG.adoc
+        run: python tools/sdd_release.py section "${GITHUB_REF_NAME#v}" > release-notes.md
+      - name: Build specification
+        run: python tools/sdd_docs.py --pdf
+      - name: SBOM
+        uses: anchore/sbom-action@v0.24.4
+        with:
+          format: spdx-json
+          output-file: build/sbom.spdx.json
+          upload-artifact: false
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file release-notes.md \
+            build/docs/specification.pdf build/docs/specification.html build/sbom.spdx.json

@@ -1,0 +1,40 @@
+// Copy to NNNN-title-with-dashes.adoc (number: python tools/sdd_trace.py next-id ADR).
+// Structure follows MADR 4 (https://adr.github.io/madr, MIT or CC0).
+[#ADR-NNNN]
+= ADR-NNNN: <Short title: problem and chosen solution>
+:status: proposed
+:date: YYYY-MM-DD
+:decision-makers: <names or roles>
+
+Status:: {status}
+Traces to:: <FR-/NFR-/ADR- IDs this decision serves or supersedes, as <<ID>> references>
+
+== Context and problem statement
+
+<Two or three sentences. Which question has to be answered, and why now?>
+
+== Decision drivers
+
+* <driver, e.g. an NFR ID or a constraint>
+
+== Considered options
+
+* <option 1>
+* <option 2>
+
+== Decision outcome
+
+Chosen option: "<option>", because <justification>.
+
+=== Consequences
+
+* Good, because <…>
+* Bad, because <…>
+
+=== Confirmation
+
+<How compliance is checked: a test, a review, a CI rule.>
+
+== More information
+
+<Links, follow-ups, when to revisit.>

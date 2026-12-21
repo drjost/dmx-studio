@@ -1,0 +1,53 @@
+[#ADR-0005]
+= ADR-0005: Orchestrator skill with sub-agent roles; people keep every gate
+:status: accepted
+:date: 2026-12-07
+:decision-makers: maintainer (Franz), proposed by agent
+
+Status:: {status}
+Traces to:: <<ADR-0002>>
+
+== Context and problem statement
+
+The template had one skill per phase but nothing that decides which skill
+comes next, whether work can run in parallel, or how several agents share
+the work. Agents that support sub-agents can work faster and with less
+context per agent, but need a plan, clear roles and limits.
+
+== Decision drivers
+
+* Token economy: a sub-agent should load item IDs, not whole files.
+* Agent neutrality: no format that only one tool understands as the source.
+* People keep the decisions listed under "Ask a person before" in AGENTS.md.
+
+== Considered options
+
+* A single agent that follows `docs/process.adoc` by reading it
+* An orchestrator skill driven by machine-readable phases, with sub-agent roles
+* An external workflow engine or framework (for example a multi-agent SDK)
+
+== Decision outcome
+
+Chosen option: "An orchestrator skill with sub-agent roles", because it
+works with any agent that reads Agent Skills, keeps the process data in one
+file (`.sdd/workflow.toml`) that a script can evaluate (`sdd_trace.py
+next`), and needs no new dependency. Roles are written once in
+`.agents/roles/` and copied to tool folders (`.claude/agents/`,
+`.github/agents/`) by `sdd_skills.py sync`. Human gates are phases with
+`actor = "human"`; the orchestrator reports them and never passes them.
+Parallel work is one branch per user story, with IDs reserved centrally.
+
+=== Consequences
+
+* Good, because the next step is computed from the spec instead of guessed,
+  and the same output serves people (`next`) and scripts (`next --json`).
+* Good, because roles limit what each sub-agent may change.
+* Bad, because risk, architecture, review and release cannot be detected
+  from the spec; the orchestrator triggers them by rule, not by data.
+* Bad, because tools without sub-agents run all roles in one session; the
+  roles then only structure the work.
+
+=== Confirmation
+
+Unit tests for `next`; `sdd_skills.py check` in CI fails when a role
+adapter is out of date; `sdd-review` checks that no gate was passed by an agent.

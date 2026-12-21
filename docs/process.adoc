@@ -1,0 +1,128 @@
+= Development process
+
+The life cycle follows the technical processes of ISO/IEC/IEEE 12207 in a
+lightweight form. Each phase produces one artefact and has one skill.
+
+[cols="1,3,4,3,4",options="header"]
+|===
+|# |Phase |Artefact |Skill |Standard
+|0 |Project setup |`constitution.adoc`, language profile |`sdd-init` |–
+|1 |Stakeholder needs |`spec/stakeholders.adoc` |`sdd-stakeholders` |ISO/IEC/IEEE 29148 (StRS)
+|2 |Requirements |`spec/requirements.adoc` |`sdd-requirements` |ISO/IEC/IEEE 29148 (SRS), ISO/IEC 25010, EARS
+|3 |Clarification |open questions resolved, ADRs |`sdd-clarify` |–
+|4 |User stories |`spec/stories/` |`sdd-stories` |–
+|5 |Risk and threat analysis |`architecture.adoc` §11 |`sdd-risk` |ISO 31000, STRIDE
+|6 |Architecture |`architecture.adoc` |`sdd-architecture` |ISO/IEC/IEEE 42010, arc42
+|7 |Tests first |tests, `test-plan.adoc` |`sdd-tests` |ISO/IEC/IEEE 29119
+|8 |Implementation |source code |`sdd-implement` |–
+|9 |Verification and review |CI, pull request |`sdd-verify`, `sdd-review` |–
+|10 |Release |`CHANGELOG.adoc`, tag |`sdd-release` |SemVer, Keep a Changelog
+|– |Any decision |`decisions/NNNN-*.adoc` |`sdd-decision` |MADR 4 structure
+|– |Change request |impact analysis |`sdd-change` |–
+|– |Bug |regression test, fix |`sdd-bugfix` |–
+|– |Status question |summary |`sdd-status` |–
+|– |Drive the workflow |next steps, hand-off notes |`sdd-orchestrate` |stops at every gate
+|===
+
+== Gates
+
+Needs → requirements:: needs reviewed with the stakeholders.
+Story → implementation:: definition of ready met (`sdd_check.py --ready <ID>`).
+Story → done:: definition of done met (`sdd_check.py --done <ID> --code`).
+Requirement → approved:: passes `sdd_validate.py`, no open questions, a test exists;
+the person who approves is named in `Approved by::` with the date.
+Pull request → merge:: CI green (lint, tests, spec validation, trace check,
+generated files current) and a human review of the spec changes.
+
+== Fast lane
+
+A small change to an existing requirement (bug fix, wording, threshold) may
+start at phase 2 with `sdd-change` or `sdd-bugfix`: update the requirement,
+its tests and code in one pull request. It still needs an ID, a test and, if
+a choice was made, an ADR.
+
+== Change control
+
+Requirements are never deleted or renumbered. Set `Status:: obsolete` and add
+a new one. Changes to approved requirements are explained in the pull request
+and, if they change the design, in an ADR.
+
+== Roles of people and agents
+
+Agents draft, check and implement. People approve: needs, the move of a
+requirement to `approved`, ADRs that change scope or architecture, merges
+and releases.
+
+== Orchestration
+
+`.sdd/workflow.toml` lists the phases in order with their skill, sub-agent
+role, human gates and whether open items may be worked on in parallel.
+`python tools/sdd_trace.py next` derives the open work from the spec, the
+`@req` markers and the open questions (`Q-` items), and prints it in that order. The
+`sdd-orchestrate` skill runs it in a loop: it runs or delegates the next
+agent step, collects a hand-off note, runs `sdd_check.py`, commits, and
+stops at every human gate (see <<ADR-0005>>).
+
+Question log:: every question put to a person is a `Q-` item in
+`docs/spec/questions.adoc`, logged before it is asked and completed with
+the answer, who gave it, the date and where it was applied. Questions are
+never deleted (see <<ADR-0006>>).
+
+Roles:: specifier (needs, requirements, clarification, stories), architect
+(risks, architecture, decisions), tester (tests first), implementer
+(code, bug fixes), reviewer (verification, review, status). Definitions in
+`.agents/roles/`.
+Parallel work:: one unit per user story, one branch (or worktree) per unit.
+IDs and ADR numbers are assigned by the orchestrator before the fan-out;
+generated files are regenerated after each merge, never merged by hand.
+Hand-off notes:: each delegated step ends with a short note (result,
+changed files, item statuses, checks, decisions, open questions). Lasting
+results belong in the spec and ADRs, not in the notes.
+
+== Where things are
+
+[cols="3,4",options="header"]
+|===
+|What |Path
+|Rules, quality targets, definitions of ready and done |`docs/constitution.adoc`
+|Stakeholders (STK), needs (NEED) |`docs/spec/stakeholders.adoc`
+|Requirements (FR, NFR) |`docs/spec/requirements.adoc`
+|Questions to people and their answers (Q) |`docs/spec/questions.adoc`
+|User stories (US) |`docs/spec/stories/US-NNN-*.adoc`
+|Architecture (arc42), risks |`docs/architecture.adoc`
+|Decisions (ADR) |`docs/decisions/NNNN-*.adoc`
+|Workflow phases, sub-agent roles |`.sdd/workflow.toml`, `.agents/roles/`
+|Test plan, manual tests (TC) |`docs/test-plan.adoc`
+|Whole spec rendered |`docs/index.adoc`
+|===
+
+== Commands
+
+[source,bash]
+----
+python tools/sdd_check.py                      # matrix + validator + trace check + done
+python tools/sdd_check.py --code               # ... plus profile lint and test
+python tools/sdd_check.py --ready US-003       # definition of ready
+python tools/sdd_check.py --done US-003 --code # definition of done (no ID: all implemented)
+python tools/sdd_trace.py next                 # open work per phase, human gates
+python tools/sdd_trace.py list FR --status draft  # IDs, status, title
+python tools/sdd_trace.py show FR-012 --brief  # one item with its links
+python tools/sdd_trace.py impact NEED-003      # everything that depends on an item
+python tools/sdd_trace.py next-id FR           # next free ID
+python tools/sdd_skills.py sync                # after editing .agents/skills or .agents/roles
+python tools/sdd_docs.py                       # build/docs/specification.html
+----
+
+== Token budget
+
+Agents load `AGENTS.md` and every skill description in each session, and
+read tool output into their context. Budgets, checked by
+`python tools/sdd_validate.py skills` (about 4 characters per token):
+
+* `AGENTS.md`: at most 2,400 characters (~600 tokens)
+* skill and role descriptions: at most 200 characters
+* `SKILL.md`: at most 4,000 characters (~1,000 tokens); details go to
+  `references/`, read only when the skill says so
+* spec files hold items only; explanations live in the skills' references
+* tool output: one line per passing step; failing steps show the last
+  30 lines and the command to see the rest

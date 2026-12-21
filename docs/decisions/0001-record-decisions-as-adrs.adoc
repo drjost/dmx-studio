@@ -1,0 +1,34 @@
+[#ADR-0001]
+= ADR-0001: Record decisions as AsciiDoc ADRs with the MADR structure
+:status: accepted
+:date: 2026-12-06
+:decision-makers: project maintainers
+
+Status:: {status}
+
+== Context and problem statement
+
+Decisions about requirements, architecture and process must stay
+understandable later, for people and for coding agents. Where and how are
+they recorded?
+
+== Considered options
+
+* AsciiDoc files with the MADR 4 structure in `docs/decisions/`
+* Wiki pages outside the repository
+* Issue comments only
+
+== Decision outcome
+
+Chosen option: "AsciiDoc files with the MADR 4 structure", because they are
+versioned with the code, reviewed in pull requests, rendered together with
+the specification, and cheap for agents to read one at a time.
+
+=== Consequences
+
+* Good, because every decision has a stable ID (`ADR-NNNN` from the file name).
+* Bad, because writing an ADR takes a few minutes; the `sdd-decision` skill keeps that short.
+
+=== Confirmation
+
+`tools/sdd_trace.py check` validates ADR status values and links.

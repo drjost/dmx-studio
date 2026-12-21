@@ -1,0 +1,50 @@
+= Language profiles
+
+[cols="1,1,2,2,2,2,2",options="header"]
+|===
+|Profile |Status |Build |Tests |Coverage (≥ 80 % lines) |Lint / format |Trace dirs (code, tests)
+|`python` |ready |uv |pytest |pytest-cov |ruff |`src`, `tests`
+|`java` |ready |Maven, Java 21 |JUnit 6 (Jupiter) |JaCoCo |Spotless + google-java-format |`src/main`, `src/test`
+|`csharp` |ready |.NET 10 SDK, `App.slnx` |xUnit v3 on Microsoft.Testing.Platform |coverlet.MTP |dotnet format |`src`, `tests`
+|`cpp` |ready |CMake ≥ 3.24, C17 / C++20 |GoogleTest via CTest |gcov + gcovr |clang-format (Google style) |`src`, `tests`
+|`web` |ready |npm, Node 24, ES modules |Vitest with jsdom |V8 coverage |ESLint, Prettier, html-validate |`src`, `tests`
+|===
+
+A profile is a folder with `profile.toml` and a `skeleton/` that
+`tools/sdd_profile.py apply <name>` copies into the repository root.
+
+[cols="1,3",options="header"]
+|===
+|Key in `profile.toml` |Meaning
+|`setup`, `lint`, `format`, `test` |Shell commands run by `tools/sdd_profile.py run <step>`
+|`trace_code`, `trace_tests` |Directories `tools/sdd_trace.py` scans for `@req` markers
+|`dependabot` |Package ecosystem added to `.github/dependabot.yml` on apply
+|`version_file`, `version_pattern` |Where `tools/sdd_release.py prepare` writes the version
+|===
+
+The spec under `docs/` and all checks are the same for every language.
+
+== Notes per profile
+
+java:: Rename `groupId`, `artifactId` and the package `app`. Tests live in
+`src/test/java`, so the trace tool reads code from `src/main` only.
+csharp:: Rename the `App` folder, project and namespace, and update
+`version_file` in the profile if the project file moves. `global.json`
+switches `dotnet test` to Microsoft.Testing.Platform, which .NET 10 needs
+for xUnit v3.
+cpp:: All logic goes into `app_lib` so tests can link it; `main.cpp` stays
+thin and is excluded from coverage. C files can be added to `app_lib`. An
+installed GoogleTest is used if found, otherwise CMake downloads v1.18.0.
+Coverage needs GCC or Clang. The `lint` command uses `find` and `xargs`, so
+on Windows run it from Git Bash or WSL.
+web:: Plain HTML and JavaScript without a framework or bundler (ADR-0004).
+Logic goes into importable modules (`src/app.js`) so tests run in Node with
+jsdom; `src/main.js` only wires the page and is excluded from coverage. Add
+Playwright when a story needs browser end-to-end tests. Commit
+`package-lock.json` after the first `setup` and switch `setup` to `npm ci`.
+
+== Self-test
+
+While the template has no profile applied (`.sdd/profile` missing), CI
+applies every profile and runs setup, lint and test, so a broken profile is
+caught on the next push.

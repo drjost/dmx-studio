@@ -1,0 +1,11 @@
+// Append to docs/spec/questions.adoc. Before asking: Status:: open, no Answer lines.
+// After the answer: Status:: answered plus Answer, Answered by (the person), Applied in.
+[#Q-001]
+== Q-001: Which CSV separator do the operators' tools expect?
+Status:: answered
+Traces to:: <<FR-001>>
+Asked:: 2026-12-01, sdd-clarify
+Recommended:: semicolon, because the operators use German Excel
+Answer:: Semicolon; files are opened in German Excel.
+Answered by:: Dana Example, 2026-12-02
+Applied in:: <<FR-001>>

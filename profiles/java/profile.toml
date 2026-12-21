@@ -1,0 +1,10 @@
+description = "Java 21, Maven, JUnit 6 (Jupiter), JaCoCo, Spotless with google-java-format"
+setup = "mvn -B -q -DskipTests compile"
+lint = "mvn -B -q spotless:check"
+format = "mvn -B -q spotless:apply"
+test = "mvn -B verify"
+trace_code = ["src/main"]
+trace_tests = ["src/test"]
+dependabot = "maven"
+version_file = "pom.xml"
+version_pattern = '(?s)<modelVersion>.*?<version>([^<]+)</version>'

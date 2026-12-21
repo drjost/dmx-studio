@@ -1,0 +1,40 @@
+[#ADR-0003]
+= ADR-0003: Use Maven, .NET 10 with Microsoft.Testing.Platform, and CMake with GoogleTest for the Java, C# and C/C++ profiles
+:status: accepted
+:date: 2026-12-06
+:decision-makers: project maintainers
+
+Status:: {status}
+Traces to:: <<ADR-0002>>
+
+== Context and problem statement
+
+The template needs ready profiles for Java, C# and C/C++ besides Python.
+Each must build, lint, test and enforce 80 % line coverage with one command
+each, locally and in CI, without binary files in the template.
+
+== Considered options
+
+* Java: Maven, or Gradle (wrapper jar in the repository)
+* C#: xUnit v3 on Microsoft.Testing.Platform with coverlet.MTP, or VSTest with coverlet.msbuild
+* C/C++: CMake with GoogleTest and gcovr, or Meson with Catch2
+
+== Decision outcome
+
+Chosen: *Maven* (JUnit 6, JaCoCo, Spotless), *.NET 10 with
+Microsoft.Testing.Platform* (xUnit v3, coverlet.MTP, dotnet format) and
+*CMake with GoogleTest and gcovr* (clang-format), because they are the most
+common choice in each ecosystem, are preinstalled on GitHub's Ubuntu runners
+or one setup action away, and need only text files in the template.
+
+=== Consequences
+
+* Good, because all ready profiles enforce the same coverage target.
+* Good, because Maven needs no wrapper binary; Gradle users can switch later.
+* Bad, because .NET 10's `dotnet test` no longer supports VSTest with xUnit v3, so the profile depends on `global.json` selecting the new runner.
+* Bad, because C/C++ coverage needs GCC or Clang; MSVC users get no report.
+
+=== Confirmation
+
+Each profile was applied to a fresh copy; `setup`, `lint` and `test` passed
+locally and in CI, and a removed test made the C# coverage threshold fail.

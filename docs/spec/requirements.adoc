@@ -1,0 +1,10 @@
+[#requirements]
+= Requirements
+
+Software requirements (ISO/IEC/IEEE 29148 SRS) in EARS form; NFRs name an
+ISO/IEC 25010 characteristic. Status: `draft` → `approved` → `implemented`,
+or `obsolete`. Open questions: <<questions>>.
+
+== Functional requirements
+
+== Non-functional requirements

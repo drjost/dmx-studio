@@ -1,0 +1,43 @@
+[#ADR-0008]
+= ADR-0008: Token budgets for everything agents load or read
+:status: accepted
+:date: 2026-12-07
+:decision-makers: maintainer (Franz), proposed by agent
+
+Status:: {status}
+Traces to:: <<ADR-0002>>, <<ADR-0005>>
+
+== Context and problem statement
+
+Every session and every sub-agent loads `AGENTS.md` and all skill
+descriptions (about 2,600 tokens before this decision). Skills repeated the
+same finish instructions, spec files carried instructions and examples that
+agents re-read on every edit, and failing checks printed whole logs.
+
+== Considered options
+
+* Leave it; agent context windows are large
+* Budgets checked by the validator, plus commands that read less
+* Generate a minimal agent file per tool from a richer source
+
+== Decision outcome
+
+Chosen option: "Budgets checked by the validator", because cost and
+attention scale with every session and sub-agent, and a budget that CI
+checks keeps it from growing back. `AGENTS.md` keeps only rules, format,
+four commands and the finish rule (warning above 2,400 characters, since
+projects extend it); skill and role descriptions are at most 200
+characters and `SKILL.md` at most 4,000 (errors). Formats and examples
+moved from the spec files into skill `assets/`; `sdd_trace.py list` and
+`show --brief` replace reading files; `sdd_check.py` shows at most 30
+lines per failing step.
+
+=== Consequences
+
+* Good, because the fixed load per session drops to roughly 1,300 tokens.
+* Bad, because explanations moved out of the spec files; people find them
+  in `docs/process.adoc` and the skills.
+
+=== Confirmation
+
+`python tools/sdd_validate.py skills` checks the budgets in CI.

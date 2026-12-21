@@ -1,0 +1,53 @@
+= Skills
+
+https://agentskills.io[Agent Skills] for each step of the spec-driven
+process. Canonical location: `.agents/skills/`, read by Codex, Gemini CLI,
+GitHub Copilot, Cursor, OpenCode and others. `.claude/skills` is a symlink
+to this folder; where symlinks are not available (Windows without developer
+mode), run `python tools/sdd_skills.py sync`.
+
+[cols="2,2",options="header"]
+|===
+|Step |Skill
+|Set up |`sdd-init`
+|Stakeholders and needs |`sdd-stakeholders`
+|Requirements |`sdd-requirements`
+|Clarification |`sdd-clarify`
+|User stories |`sdd-stories`
+|Risks and threats |`sdd-risk`
+|Architecture |`sdd-architecture`
+|Decisions |`sdd-decision`
+|Tests first |`sdd-tests`
+|Implementation |`sdd-implement`
+|Verification |`sdd-verify`
+|Review |`sdd-review`
+|Release |`sdd-release`
+|Change request |`sdd-change`
+|Bug fix |`sdd-bugfix`
+|Status |`sdd-status`
+|Drive the whole workflow |`sdd-orchestrate`
+|===
+
+== Rules for every skill
+
+* Portable frontmatter only (`name`, `description`); the description says
+  what the skill does *and when to use it*, in at most 200 characters.
+* `SKILL.md` short (at most 4,000 characters) with steps or a checklist.
+* Details in `references/`, with a sentence saying *when* to read each file.
+* Templates in `assets/`, copied rather than retyped.
+* A *Finish* section that runs `python tools/sdd_check.py` and ends the answer
+  with the next steps it prints (next skill, gates waiting for the person,
+  hints) plus the usual next step after this skill.
+* A *Gotchas* section that grows each time agents repeat a mistake.
+
+`python tools/sdd_validate.py skills` checks the format against the
+specification. Skill files stay Markdown, as the standard requires.
+
+== Sub-agent roles
+
+`.agents/roles/` holds one file per role (frontmatter `name`,
+`description`, then instructions): specifier, architect, tester,
+implementer, reviewer. `sdd-orchestrate` delegates by role; the phase-to-role
+mapping is in `.sdd/workflow.toml`. `python tools/sdd_skills.py sync` copies
+the roles into the folders that tools read (`.claude/agents/*.md`,
+`.github/agents/*.agent.md`); edit only the files in `.agents/roles/`.

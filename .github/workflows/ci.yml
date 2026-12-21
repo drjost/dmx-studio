@@ -1,0 +1,179 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  spec:
+    name: Spec and traceability
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install Asciidoctor
+        run: sudo gem install asciidoctor --no-document
+      - name: Validate spec, skills and AsciiDoc build
+        run: python tools/sdd_validate.py --require-render
+      - name: Check skill links
+        run: python tools/sdd_skills.py check
+      - name: Check trace chain
+        run: python tools/sdd_trace.py check
+      - name: Check generated files are up to date
+        run: python tools/sdd_trace.py matrix --check
+      - name: Definition of done for every implemented item
+        run: python tools/sdd_check.py --done
+      - name: Lint the tools
+        run: pip install --quiet ruff && ruff check tools
+      - name: Test the tools
+        run: python -m unittest discover -s tools/tests -v
+
+  pr-title:
+    name: Pull request title (Conventional Commits)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "$TITLE" | grep -Eq '^(feat|fix|perf|refactor|revert|security|docs|test|ci|chore|build|style)(\([^)]+\))?!?: .+' \
+            || { echo "::error::Title must follow Conventional Commits, e.g. 'feat: export CSV (FR-001)'"; exit 1; }
+
+  security:
+    name: Secret scan and SBOM
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Scan history for secrets (gitleaks)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+      - name: Software bill of materials with licenses (SPDX)
+        uses: anchore/sbom-action@v0.24.4
+        with:
+          format: spdx-json
+          artifact-name: sbom.spdx.json
+
+  dependency-review:
+    name: Dependency review (licenses and vulnerabilities)
+    # Needs the dependency graph; free for public repositories.
+    if: github.event_name == 'pull_request' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: high
+          deny-licenses: AGPL-3.0-only, AGPL-3.0-or-later, GPL-3.0-only, GPL-3.0-or-later
+
+  docs:
+    name: Specification document
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Asciidoctor
+        run: sudo gem install asciidoctor asciidoctor-pdf --no-document
+      - name: Build HTML and PDF
+        run: python3 tools/sdd_docs.py --pdf
+      - uses: actions/upload-artifact@v7
+        with:
+          name: specification
+          path: build/docs/
+          retention-days: 30
+
+  build:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Detect profile
+        id: profile
+        run: echo "name=$(python3 tools/sdd_profile.py current)" >> "$GITHUB_OUTPUT"
+
+      # Toolchains per profile. Add a block when a new profile is added.
+      - if: steps.profile.outputs.name == 'python' || steps.profile.outputs.name == 'cpp'
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+      - if: steps.profile.outputs.name == 'java'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - if: steps.profile.outputs.name == 'csharp'
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - if: steps.profile.outputs.name == 'web'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      # cpp: cmake, gcc and clang-format come with ubuntu-latest; gcovr runs via uvx.
+
+      - name: Setup
+        run: python3 tools/sdd_profile.py run setup
+      - name: Lint
+        run: python3 tools/sdd_profile.py run lint
+      - name: Test
+        run: python3 tools/sdd_profile.py run test
+
+  # Only in the template itself (no profile applied yet): prove every
+  # language profile still sets up, lints and tests cleanly.
+  detect:
+    name: Detect template state
+    runs-on: ubuntu-latest
+    outputs:
+      template: ${{ steps.state.outputs.template }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: state
+        run: |
+          if [ -f .sdd/profile ]; then echo "template=false"; else echo "template=true"; fi >> "$GITHUB_OUTPUT"
+
+  profiles:
+    name: Profile self-test (${{ matrix.profile }})
+    needs: detect
+    if: needs.detect.outputs.template == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [python, java, csharp, cpp, web]
+    steps:
+      - uses: actions/checkout@v7
+      - if: matrix.profile == 'python' || matrix.profile == 'cpp'
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+      - if: matrix.profile == 'java'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - if: matrix.profile == 'csharp'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - if: matrix.profile == 'web'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Apply profile
+        run: python3 tools/sdd_profile.py apply ${{ matrix.profile }}
+      - name: Setup
+        run: python3 tools/sdd_profile.py run setup
+      - name: Lint
+        run: python3 tools/sdd_profile.py run lint
+      - name: Test
+        run: python3 tools/sdd_profile.py run test
+      - name: Trace check with profile directories
+        run: python3 tools/sdd_trace.py check

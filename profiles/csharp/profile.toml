@@ -1,0 +1,10 @@
+description = ".NET 10 (C#), xUnit v3 on Microsoft.Testing.Platform, coverlet, dotnet format"
+setup = "dotnet restore"
+lint = "dotnet format --verify-no-changes --no-restore"
+format = "dotnet format"
+test = "dotnet test --no-restore --coverlet --coverlet-threshold 80 --coverlet-threshold-type line --coverlet-output-format cobertura"
+trace_code = ["src"]
+trace_tests = ["tests"]
+dependabot = "nuget"
+version_file = "src/App/App.csproj"
+version_pattern = '<Version>([^<]+)</Version>'

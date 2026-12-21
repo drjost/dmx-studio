@@ -1,0 +1,86 @@
+# Phases of the spec-driven workflow, in order. Read by
+# `python tools/sdd_trace.py next` and by the sdd-orchestrate skill.
+#
+# id        phase name; `next` knows how to detect open work for the ids below
+# actor     "agent" (a skill does the work) or "human" (a gate: a person decides)
+# skill     skill that does the work (agent phases)
+# role      sub-agent role from .agents/roles/ that runs the skill
+# parallel  true if open items can be worked on at the same time (one branch each)
+# action    one line: what has to happen
+#
+# Reorder or remove phases to fit the project; record the change as an ADR.
+# Risk, architecture, review and release have no automatic detection: the
+# orchestrator runs them when a story adds components or when asked.
+
+[[phase]]
+id = "init"
+actor = "agent"
+skill = "sdd-init"
+role = "specifier"
+action = "choose a language profile and fill the constitution"
+
+[[phase]]
+id = "stakeholders"
+actor = "agent"
+skill = "sdd-stakeholders"
+role = "specifier"
+action = "capture stakeholders and their needs"
+
+[[phase]]
+id = "approve-needs"
+actor = "human"
+action = "review the draft needs with the stakeholders; set Status:: approved"
+
+[[phase]]
+id = "requirements"
+actor = "agent"
+skill = "sdd-requirements"
+role = "specifier"
+action = "derive FR/NFR from the approved needs"
+
+[[phase]]
+id = "clarify"
+actor = "agent"
+skill = "sdd-clarify"
+role = "specifier"
+action = "resolve the open questions (ask the person where needed)"
+
+[[phase]]
+id = "stories"
+actor = "agent"
+skill = "sdd-stories"
+role = "specifier"
+action = "write user stories for the functional requirements"
+
+[[phase]]
+id = "tests"
+actor = "agent"
+skill = "sdd-tests"
+role = "tester"
+parallel = true
+action = "write failing tests before the code"
+
+[[phase]]
+id = "approve-requirements"
+actor = "human"
+action = "review requirements that have tests and no open questions; set Status:: approved"
+
+[[phase]]
+id = "accept-decisions"
+actor = "human"
+action = "accept or reject the proposed ADRs"
+
+[[phase]]
+id = "implement"
+actor = "agent"
+skill = "sdd-implement"
+role = "implementer"
+parallel = true
+action = "make the failing tests pass, one branch per story (only items that meet the definition of ready)"
+
+[[phase]]
+id = "verify"
+actor = "agent"
+skill = "sdd-verify"
+role = "reviewer"
+action = "bring items up to the definition of done (sdd_check.py --done ID)"
