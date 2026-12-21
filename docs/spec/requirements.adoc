@@ -403,6 +403,16 @@ Priority:: must
 When the operator chooses a named layout on a device, the system shall show
 that layout on this device until another one is chosen there.
 
+[#FR-043]
+=== FR-043: Warn about flashing light
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: must
+
+When the operator sets an intensity or colour animation to more than 3
+flashes per second, the system shall show a warning about photosensitive
+seizures and apply the setting.
+
 == Non-functional requirements
 
 [#NFR-001]

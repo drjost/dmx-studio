@@ -1,8 +1,8 @@
 [#ADR-0016]
 = ADR-0016: Svelte for the web client
-:status: proposed
+:status: accepted
 :date: 2026-12-21
-:decision-makers: proposed by agent, to be confirmed by drjost
+:decision-makers: drjost, proposed by agent
 
 Status:: {status}
 Traces to:: <<FR-009>>, <<FR-039>>, <<FR-040>>, <<NFR-004>>, <<NFR-009>>, <<ADR-0010>>

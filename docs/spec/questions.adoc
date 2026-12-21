@@ -157,7 +157,10 @@ Applied in:: <<FR-034>>
 
 [#Q-016]
 == Q-016: How should dmx-studio deal with flashing animations that can trigger seizures?
-Status:: open
+Status:: answered
 Traces to:: <<FR-016>>
 Asked:: 2026-12-21, sdd-risk
 Recommended:: a warning in the user interface when an intensity animation is set to more than 3 flashes per second, without blocking it, because strobe effects are common at events and the operator is responsible for warning the audience
+Answer:: A warning in the user interface above 3 flashes per second, without blocking.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<FR-043>>

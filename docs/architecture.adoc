@@ -80,7 +80,7 @@ flowchart TB
 |library |Fixture descriptions and one importer per format, with size limits |<<FR-021>> to <<FR-025>>, <<NFR-011>>
 |store |Saves and restores show, scenes, layouts, library and last state |<<FR-029>>, <<NFR-005>>, <<NFR-006>>
 |main |Starts the blocks; sets up automatic start |<<FR-030>>, <<NFR-007>>
-|client |Operating pages, layout editor, show set-up, stage plan, connection status |<<FR-011>>, <<FR-034>>, <<FR-039>> to <<FR-042>>, <<NFR-008>>, <<NFR-009>>
+|client |Operating pages, layout editor, show set-up, stage plan, connection status |<<FR-011>>, <<FR-034>>, <<FR-039>> to <<FR-043>>, <<NFR-008>>, <<NFR-009>>
 |===
 
 The blocks up to `main` are modules in `server/`; `client/` is the client.
@@ -164,7 +164,7 @@ thread) and <<ADR-0017>> (trusted network).
 |R-03 |A damaged or malicious fixture file exhausts memory and stops the show |medium |high |<<NFR-011>>, <<FR-025>>, fixture files with errors as test data |drjost
 |R-04 |The server or its computer fails during a show |medium |high |<<FR-029>>, <<FR-030>>, <<NFR-005>>, <<NFR-006>> |drjost
 |R-05 |The output stutters because the computer is busy |medium |high |<<NFR-001>>, <<ADR-0012>>; measure early with US-001 |drjost
-|R-06 |Flashing animations trigger seizures in photosensitive people |low |high |Open, see <<Q-016>> |drjost
+|R-06 |Flashing animations trigger seizures in photosensitive people |low |high |<<FR-043>>; the operator warns the audience (<<Q-016>>) |drjost
 |R-07 |Someone controls hoists, flames or similar devices with dmx-studio; DMX has no error detection for such uses |low |high |Out of scope; warning in the documentation |drjost
 |R-08 |MIDI does not work on Windows or macOS when the server starts without a login |medium |medium |Try it out before US-013; if confirmed, change <<FR-030>> |drjost
 |R-09 |Fixture files from other applications deviate from their description, above all DDF |high |medium |<<FR-025>>, real files of each format as test data |drjost

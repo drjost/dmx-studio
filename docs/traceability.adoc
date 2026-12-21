@@ -10,7 +10,7 @@
 |<<NEED-001>> |Control lights and fixtures |<<STK-001>> |<<FR-001>>, <<FR-002>>, <<FR-003>>, <<FR-004>>, <<FR-005>>, <<FR-006>>, <<FR-007>>, <<NFR-001>>, <<NFR-002>>
 |<<NEED-002>> |Operate from the devices at hand |<<STK-001>>, <<STK-002>> |<<FR-008>>, <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-007>>, <<NFR-008>>, <<NFR-009>>, <<NFR-010>>
 |<<NEED-003>> |Recall prepared looks |<<STK-001>> |<<FR-005>>, <<FR-012>>, <<FR-013>>, <<FR-014>>, <<FR-015>>, <<NFR-006>>
-|<<NEED-004>> |Lights that move and change by themselves |<<STK-001>> |<<FR-005>>, <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<NFR-001>>
+|<<NEED-004>> |Lights that move and change by themselves |<<STK-001>> |<<FR-005>>, <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-043>>, <<NFR-001>>
 |<<NEED-005>> |Use fixtures without describing them by hand |<<STK-001>> |<<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>, <<NFR-011>>
 |<<NEED-006>> |Darken or freeze the rig at once |<<STK-001>> |<<FR-026>>, <<FR-027>>, <<FR-028>>, <<NFR-003>>, <<NFR-010>>
 |<<NEED-007>> |Take a show to the next venue |<<STK-001>> |–
@@ -71,6 +71,7 @@
 |<<FR-040>> |Link an on-screen control |draft |<<NEED-015>> |<<US-014>> |<<ADR-0016>> |– |–
 |<<FR-041>> |Protect a layout during the event |draft |<<NEED-015>> |<<US-014>> |– |– |–
 |<<FR-042>> |Choose a layout per device |draft |<<NEED-015>> |<<US-015>> |– |– |–
+|<<FR-043>> |Warn about flashing light |draft |<<NEED-004>> |<<US-011>> |– |– |–
 |<<NFR-001>> |Steady output |draft |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |– |–
 |<<NFR-002>> |Reaction time |draft |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>> |– |–
 |<<NFR-003>> |Blackout time |draft |<<NEED-006>> |<<US-008>> |<<ADR-0012>> |– |–
@@ -104,5 +105,5 @@
 |<<Q-013>> |How many DMX universes and connected devices must the first version handle? |answered |<<NFR-001>> |<<NFR-001>>, <<NFR-002>>, <<NFR-004>> |drjost, 2026-12-21
 |<<Q-014>> |Which Raspberry Pi is the slowest server that must meet the time limits? |answered |<<NFR-001>> |<<NFR-001>>, <<NFR-005>> |drjost, 2026-12-21
 |<<Q-015>> |Is a two-dimensional preview enough for preparing a show? |answered |<<FR-034>> |<<FR-034>> |drjost, 2026-12-21
-|<<Q-016>> |How should dmx-studio deal with flashing animations that can trigger seizures? |open |<<FR-016>> |– |–
+|<<Q-016>> |How should dmx-studio deal with flashing animations that can trigger seizures? |answered |<<FR-016>> |<<FR-043>> |drjost, 2026-12-21
 |===
