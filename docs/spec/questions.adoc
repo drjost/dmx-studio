@@ -54,3 +54,23 @@ Recommended:: Windows, macOS and Linux, including a Raspberry Pi (64-bit ARM), b
 Answer:: Windows, macOS and Linux, including a 64-bit Raspberry Pi.
 Answered by:: drjost, 2026-12-21
 Applied in:: <<ADR-0009>>, <<ADR-0010>>
+
+[#Q-006]
+== Q-006: From which sources must fixture data be imported first?
+Status:: answered
+Traces to:: <<NEED-005>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: Open Fixture Library, because it is openly licensed (MIT), uses JSON and already collects fixtures from several applications
+Answer:: Open Fixture Library, GDTF, QLC+ (.qxf) and DMXControl 3 (DDF).
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NEED-005>>
+
+[#Q-007]
+== Q-007: Which kinds of animation must the first version support?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: colour and dimmer effects plus movement patterns for moving heads, because these cover typical small stages; pixel patterns can follow
+Answer:: Colour and dimmer effects, and movement patterns. Pixel patterns and a timeline were not selected.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NEED-004>>

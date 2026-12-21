@@ -9,6 +9,17 @@
 |Need |Title |Stakeholders |Requirements
 |<<NEED-001>> |Control lights and fixtures |<<STK-001>> |–
 |<<NEED-002>> |Operate from the devices at hand |<<STK-001>>, <<STK-002>> |–
+|<<NEED-003>> |Recall prepared looks |<<STK-001>> |–
+|<<NEED-004>> |Lights that move and change by themselves |<<STK-001>> |–
+|<<NEED-005>> |Use fixtures without describing them by hand |<<STK-001>> |–
+|<<NEED-006>> |Darken or freeze the rig at once |<<STK-001>> |–
+|<<NEED-007>> |Take a show to the next venue |<<STK-001>> |–
+|<<NEED-008>> |Follow the running order of the event |<<STK-001>> |–
+|<<NEED-009>> |Light in time with the music |<<STK-001>> |–
+|<<NEED-010>> |Keep strangers away from the lights |<<STK-001>> |–
+|<<NEED-011>> |Continue after an interruption |<<STK-001>> |–
+|<<NEED-012>> |Operate without looking at a screen |<<STK-001>> |–
+|<<NEED-013>> |Prepare a show away from the rig |<<STK-001>> |–
 |===
 
 == Requirements
@@ -28,4 +39,6 @@
 |<<Q-003>> |Which DMX outputs must the first version support? |answered |<<NEED-001>> |<<ADR-0009>> |drjost, 2026-12-21
 |<<Q-004>> |Is there a preferred or excluded programming language? |answered |<<NEED-002>> |<<ADR-0010>> |drjost, 2026-12-21
 |<<Q-005>> |On which machines must the server run? |answered |<<NEED-002>> |<<ADR-0009>>, <<ADR-0010>> |drjost, 2026-12-21
+|<<Q-006>> |From which sources must fixture data be imported first? |answered |<<NEED-005>> |<<NEED-005>> |drjost, 2026-12-21
+|<<Q-007>> |Which kinds of animation must the first version support? |answered |<<NEED-004>> |<<NEED-004>> |drjost, 2026-12-21
 |===
