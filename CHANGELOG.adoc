@@ -9,16 +9,4 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
-* Specification in AsciiDoc with generated traceability matrix and include lists.
-* Spec validator `tools/sdd_validate.py` (requirement quality, skills, AsciiDoc build).
-* Agent-neutral skills in `.agents/skills/` (17 skills); each ends with `tools/sdd_check.py` and reports the next steps, gates and hints.
-* Orchestrator skill `sdd-orchestrate` with workflow phases in `.sdd/workflow.toml`, `sdd_trace.py next`, and sub-agent roles in `.agents/roles/` copied to `.claude/agents/` and `.github/agents/`.
-* Question log `docs/spec/questions.adoc` (Q items) and named approvals (`Approved by::`).
-* Token budgets: shorter `AGENTS.md` and skill descriptions, item formats in skill assets, `sdd_trace.py list` and `show --brief`, capped check output; checked by the validator.
-* Definition of ready and done with IDs (DOR-n, DOD-n), checked by `sdd_check.py --ready` / `--done`.
-* Language profiles for Python, Java, C#, C/C++ and web (HTML/JavaScript), with a CI self-test.
-* Language profile `rust-ts`: Rust server and TypeScript client (ADR-0010, ADR-0011); profiles can register several Dependabot directories.
-* Quality and security: pre-commit hooks, gitleaks secret scan, SPDX SBOM with licenses, dependency review for public repositories, Dependabot per profile, CODEOWNERS, security policy, contributing guide.
-* Release process: `tools/sdd_release.py` (SemVer from Conventional Commits, changelog, version bump), tag-triggered Release workflow, pull request title check.
-* Quickstart tutorial `docs/quickstart.adoc`, every step verified.
-* Specification document build (`tools/sdd_docs.py`, HTML and PDF) as CI artifact.
+* Rust server and TypeScript client skeleton from the `rust-ts` profile (ADR-0010, ADR-0011).
