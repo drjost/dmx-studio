@@ -114,3 +114,43 @@ Recommended:: several named layouts stored on the server, and each device choose
 Answer:: Named layouts stored on the server, chosen per device.
 Answered by:: drjost, 2026-12-21
 Applied in:: <<NEED-015>>
+
+[#Q-012]
+== Q-012: Which value wins when a scene, an animation and a manual change set the same attribute?
+Status:: answered
+Traces to:: <<FR-005>>
+Asked:: 2026-12-21, sdd-requirements
+Recommended:: the most recently triggered source, because the operator then always sees the effect of the last action
+Answer:: The most recently triggered source.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<FR-005>>
+
+[#Q-013]
+== Q-013: How many DMX universes and connected devices must the first version handle?
+Status:: answered
+Traces to:: <<NFR-001>>
+Asked:: 2026-12-21, sdd-requirements
+Recommended:: 4 universes and 5 devices, because small stages rarely fill more than 4 universes of 512 channels
+Answer:: 4 universes and 5 devices.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NFR-001>>, <<NFR-002>>, <<NFR-004>>
+
+[#Q-014]
+== Q-014: Which Raspberry Pi is the slowest server that must meet the time limits?
+Status:: answered
+Traces to:: <<NFR-001>>
+Asked:: 2026-12-21, sdd-requirements
+Recommended:: Raspberry Pi 4, because it is common and leaves room for the time limits
+Answer:: Raspberry Pi 4.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NFR-001>>, <<NFR-005>>
+
+[#Q-015]
+== Q-015: Is a two-dimensional preview enough for preparing a show?
+Status:: answered
+Traces to:: <<FR-034>>
+Asked:: 2026-12-21, sdd-requirements
+Recommended:: yes, because three dimensions need far more work and the need is only a 'could'
+Answer:: Yes, a two-dimensional stage plan.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<FR-034>>

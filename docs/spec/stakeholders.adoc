@@ -195,7 +195,8 @@ are available, so that the short set-up time at the venue is enough.
 
 [#NEED-014]
 === NEED-014: Aim and move the moving parts of fixtures
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-21
 Traces to:: <<STK-001>>
 Priority:: must
 Source:: requested by drjost, 2026-12-21 ("moving heads, or moving parts in general")
@@ -207,7 +208,8 @@ the beam (gobo and colour wheels, prism, zoom, focus, iris).
 
 [#NEED-015]
 === NEED-015: Arrange the controls to suit the event
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-21
 Traces to:: <<STK-001>>
 Priority:: must
 Source:: requested by drjost, 2026-12-21 ("the UI for controlling the lights shall be user customizable")

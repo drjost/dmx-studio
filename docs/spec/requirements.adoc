@@ -7,4 +7,481 @@ or `obsolete`. Open questions: <<questions>>.
 
 == Functional requirements
 
+[#FR-001]
+=== FR-001: Add a fixture
+Status:: draft
+Traces to:: <<NEED-001>>
+Priority:: must
+
+When the operator adds a fixture with a name, mode, universe and start
+address, the system shall include that fixture in the show.
+
+[#FR-002]
+=== FR-002: Confirm overlapping addresses
+Status:: draft
+Traces to:: <<NEED-001>>
+Priority:: must
+
+If the address range of a new or changed fixture overlaps the range of
+another fixture, then the system shall name the affected fixtures and apply
+the change only after the operator confirms it.
+
+[#FR-003]
+=== FR-003: Reject addresses beyond the universe
+Status:: draft
+Traces to:: <<NEED-001>>
+Priority:: must
+
+If the address range of a new or changed fixture extends beyond channel 512,
+then the system shall reject the change and state the highest valid start
+address.
+
+[#FR-004]
+=== FR-004: Set attributes of selected fixtures
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-014>>
+Priority:: must
+
+When the operator sets an attribute (such as intensity, colour, zoom, focus
+or iris) for a selection of fixtures, the system shall output the value on
+every selected fixture that has this attribute.
+
+[#FR-005]
+=== FR-005: Resolve competing values
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-003>>, <<NEED-004>>
+Priority:: must
+
+When a scene, an animation or a manual change sets an attribute that another
+source already controls, the system shall output the value of the most
+recently triggered source.
+
+[#FR-006]
+=== FR-006: Send Art-Net
+Status:: draft
+Traces to:: <<NEED-001>>
+Priority:: must
+
+Where a universe is assigned to Art-Net, the system shall send the values of
+that universe as ArtDmx packets to the configured network address.
+
+[#FR-007]
+=== FR-007: Send sACN
+Status:: draft
+Traces to:: <<NEED-001>>
+Priority:: must
+
+Where a universe is assigned to sACN, the system shall send the values of
+that universe as ANSI E1.31 data packets with the configured priority.
+
+[#FR-008]
+=== FR-008: Deliver the user interface to browsers
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: must
+
+When a browser opens the address of the server, the system shall deliver the
+complete user interface without an installation on the device.
+
+[#FR-009]
+=== FR-009: Show the same state on every device
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: must
+
+When a value, scene or animation changes, the system shall show the new
+state on every connected device.
+
+[#FR-010]
+=== FR-010: Keep the lights running without devices
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-011>>
+Priority:: must
+
+While no device is connected, the system shall continue the output of all
+active values, scenes and animations.
+
+[#FR-011]
+=== FR-011: Show a lost connection
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: must
+
+If a device loses its connection to the server, then the system shall show
+on that device that the displayed state is outdated.
+
+[#FR-012]
+=== FR-012: Save a scene
+Status:: draft
+Traces to:: <<NEED-003>>
+Priority:: must
+
+When the operator saves a scene under a name, the system shall store the
+current attribute values of the selected fixtures in that scene.
+
+[#FR-013]
+=== FR-013: Recall a scene
+Status:: draft
+Traces to:: <<NEED-003>>
+Priority:: must
+
+When the operator recalls a scene, the system shall change every stored
+continuous attribute linearly from its current value to the stored value
+over the fade time of the scene.
+
+[#FR-014]
+=== FR-014: Switch stepped attributes at once
+Status:: draft
+Traces to:: <<NEED-003>>, <<NEED-014>>
+Priority:: must
+
+When the operator recalls a scene, the system shall set every stored stepped
+attribute (such as a gobo or colour wheel position) at the start of the
+fade.
+
+[#FR-015]
+=== FR-015: Maintain scenes
+Status:: draft
+Traces to:: <<NEED-003>>
+Priority:: must
+
+When the operator renames, overwrites or deletes a scene, the system shall
+apply the change to the stored scenes.
+
+[#FR-016]
+=== FR-016: Animate colour and intensity
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: must
+
+When the operator starts a colour or intensity animation, the system shall
+vary the attribute on the assigned fixtures according to the pattern, speed
+and size of the animation until it is stopped.
+
+[#FR-017]
+=== FR-017: Animate movement
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-014>>
+Priority:: must
+
+When the operator starts a movement animation, the system shall move the
+assigned fixtures around their current position along a circle, figure eight
+or line with the set size and speed until it is stopped.
+
+[#FR-018]
+=== FR-018: Spread an animation across fixtures
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: must
+
+While an animation runs on two or more fixtures, the system shall delay the
+pattern from one fixture to the next by the set offset.
+
+[#FR-019]
+=== FR-019: Adjust a running animation
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: must
+
+When the operator changes the speed, size or offset of a running animation,
+the system shall apply the change without restarting the pattern.
+
+[#FR-020]
+=== FR-020: Stop an animation
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: must
+
+When the operator stops an animation, the system shall return its attributes
+to the values that apply without the animation.
+
+[#FR-021]
+=== FR-021: Import from Open Fixture Library
+Status:: draft
+Traces to:: <<NEED-005>>
+Priority:: must
+
+When the operator imports a fixture file in the JSON format of Open Fixture
+Library, the system shall add the fixture with its modes, channels and named
+value ranges to the fixture library.
+
+[#FR-022]
+=== FR-022: Import GDTF
+Status:: draft
+Traces to:: <<NEED-005>>
+Priority:: must
+
+When the operator imports a GDTF file according to DIN SPEC 15800, the
+system shall add the fixture with its modes, channels and named value ranges
+to the fixture library.
+
+[#FR-023]
+=== FR-023: Import from QLC+
+Status:: draft
+Traces to:: <<NEED-005>>
+Priority:: must
+
+When the operator imports a QLC+ fixture file (.qxf), the system shall add
+the fixture with its modes, channels and named value ranges to the fixture
+library.
+
+[#FR-024]
+=== FR-024: Import from DMXControl 3
+Status:: draft
+Traces to:: <<NEED-005>>
+Priority:: must
+
+When the operator imports a DMXControl 3 device definition (DDF), the system
+shall add the fixture with its modes, channels and named value ranges to the
+fixture library.
+
+[#FR-025]
+=== FR-025: Reject unreadable fixture files
+Status:: draft
+Traces to:: <<NEED-005>>
+Priority:: must
+
+If a fixture file is damaged, incomplete or in an unknown format, then the
+system shall leave the fixture library unchanged and state the file name and
+the reason.
+
+[#FR-026]
+=== FR-026: Blackout
+Status:: draft
+Traces to:: <<NEED-006>>
+Priority:: must
+
+While blackout is active, the system shall output zero intensity on every
+fixture, regardless of active scenes, animations, manual changes and freeze.
+
+[#FR-027]
+=== FR-027: Release blackout
+Status:: draft
+Traces to:: <<NEED-006>>
+Priority:: must
+
+When the operator releases blackout, the system shall output the values that
+the active scenes, animations and manual changes have at that moment.
+
+[#FR-028]
+=== FR-028: Freeze
+Status:: draft
+Traces to:: <<NEED-006>>
+Priority:: must
+
+While freeze is active, the system shall hold every channel at the value it
+had when freeze was activated.
+
+[#FR-029]
+=== FR-029: Restore the last state
+Status:: draft
+Traces to:: <<NEED-011>>
+Priority:: should
+
+When the server starts, the system shall restore the show and the values,
+scenes and animations that were active before it stopped.
+
+[#FR-030]
+=== FR-030: Start with the computer
+Status:: draft
+Traces to:: <<NEED-011>>
+Priority:: should
+
+Where automatic start is enabled, the system shall start the server when the
+operating system starts, without a login.
+
+[#FR-031]
+=== FR-031: Assign a MIDI control
+Status:: draft
+Traces to:: <<NEED-012>>
+Priority:: must
+
+While the operator assigns a function, when a button or fader of a MIDI
+controller connected to the server is moved, the system shall link that
+button or fader to the function.
+
+[#FR-032]
+=== FR-032: Act on MIDI input
+Status:: draft
+Traces to:: <<NEED-012>>
+Priority:: must
+
+When a linked button or fader of a MIDI controller is moved, the system
+shall carry out the linked function with the received value.
+
+[#FR-033]
+=== FR-033: Reconnect a MIDI controller
+Status:: draft
+Traces to:: <<NEED-012>>
+Priority:: must
+
+When a known MIDI controller is connected again, the system shall use its
+links without a restart of the server.
+
+[#FR-034]
+=== FR-034: Preview the show
+Status:: draft
+Traces to:: <<NEED-013>>
+Priority:: could
+
+While fixtures are placed on the stage plan, the system shall show the
+current intensity, colour and direction of each fixture on a two-dimensional
+view.
+
+[#FR-035]
+=== FR-035: Prepare without output
+Status:: draft
+Traces to:: <<NEED-013>>
+Priority:: could
+
+While output is switched off, the system shall accept all operations and
+show their effect in the preview without sending DMX data.
+
+[#FR-036]
+=== FR-036: Aim fixtures
+Status:: draft
+Traces to:: <<NEED-014>>
+Priority:: must
+
+When the operator moves a position pad, the system shall set pan and tilt of
+the selected fixtures with the resolution of the fixture (8 or 16 bit).
+
+[#FR-037]
+=== FR-037: Invert or swap pan and tilt
+Status:: draft
+Traces to:: <<NEED-014>>
+Priority:: must
+
+Where pan or tilt of a fixture is set to inverted or swapped, the system
+shall apply this setting to every position it outputs for that fixture.
+
+[#FR-038]
+=== FR-038: Choose gobo, colour wheel and prism positions by name
+Status:: draft
+Traces to:: <<NEED-014>>
+Priority:: must
+
+When the operator chooses a named position of a gobo wheel, colour wheel or
+prism, the system shall output the value that the fixture description
+assigns to that position.
+
+[#FR-039]
+=== FR-039: Edit a control page
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: must
+
+While a layout is in edit mode, when the operator adds, moves, resizes or
+removes a button, fader, colour picker or position pad, the system shall
+change the page accordingly.
+
+[#FR-040]
+=== FR-040: Link an on-screen control
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: must
+
+When the operator links an on-screen control to a function, scene, animation
+or attribute, the system shall operate that target through the control.
+
+[#FR-041]
+=== FR-041: Protect a layout during the event
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: must
+
+While a layout is not in edit mode, the system shall keep the position, size
+and link of every control unchanged.
+
+[#FR-042]
+=== FR-042: Choose a layout per device
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: must
+
+When the operator chooses a named layout on a device, the system shall show
+that layout on this device until another one is chosen there.
+
 == Non-functional requirements
+
+[#NFR-001]
+=== NFR-001: Steady output
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-001>>, <<NEED-004>>
+
+While 4 universes run animations on a Raspberry Pi 4, the system shall send
+each universe 40 times per second with no gap longer than 50 ms.
+
+[#NFR-002]
+=== NFR-002: Reaction time
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-001>>, <<NEED-012>>
+
+When the operator uses an on-screen or MIDI control while 5 devices are
+connected over a local network, the system shall send the changed DMX value
+within 100 ms at the 95th percentile.
+
+[#NFR-003]
+=== NFR-003: Blackout time
+Status:: draft
+Quality:: safety
+Traces to:: <<NEED-006>>
+
+When the operator activates blackout or freeze, the system shall send the
+resulting DMX values within 100 ms in 99.9 % of cases.
+
+[#NFR-004]
+=== NFR-004: Same state on all devices
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-002>>
+
+When a state changes while 5 devices are connected over a local network, the
+system shall show it on all of them within 200 ms at the 95th percentile.
+
+[#NFR-005]
+=== NFR-005: Recovery time
+Status:: draft
+Quality:: reliability
+Traces to:: <<NEED-011>>
+
+When the server process starts on a Raspberry Pi 4, the system shall send
+the restored state within 10 seconds.
+
+[#NFR-006]
+=== NFR-006: Limit of lost changes
+Status:: draft
+Quality:: reliability
+Traces to:: <<NEED-003>>, <<NEED-011>>, <<NEED-015>>
+
+If the server loses power, then the system shall lose no change to the show,
+scenes, animations or layouts that is older than 1 second.
+
+[#NFR-007]
+=== NFR-007: Server platforms
+Status:: draft
+Quality:: flexibility
+Traces to:: <<NEED-002>>
+
+The system shall run the server on Windows 11, on the two latest major
+versions of macOS, and on 64-bit Debian 13 and Raspberry Pi OS.
+
+[#NFR-008]
+=== NFR-008: Browsers
+Status:: draft
+Quality:: compatibility
+Traces to:: <<NEED-002>>
+
+The system shall provide all functions in the two latest major versions of
+Chrome, Edge, Firefox and Safari on desktop, Android and iOS.
+
+[#NFR-009]
+=== NFR-009: Touch operation
+Status:: draft
+Quality:: interaction capability
+Traces to:: <<NEED-002>>, <<NEED-015>>
+
+The system shall show every control with a touch area of 44 by 44 CSS pixels
+or larger on screens from 360 CSS pixels in width.

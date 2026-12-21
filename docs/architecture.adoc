@@ -54,7 +54,7 @@ All decisions are in <<decisions>>. List only the most important ones here.
 |===
 |ID |Risk or threat |Likelihood |Impact |Mitigation (requirement, test or ADR) |Owner
 
-|R-01 |Anyone on the same network can change the lights, because access control (<<NEED-010>>) is postponed |medium |high |Open: run the first version on a separate, password-protected network, or add an access requirement |drjost
+|R-01 |Anyone on the same network can change the lights and the saved scenes and layouts (<<NEED-015>>), because access control (<<NEED-010>>) is postponed |medium |high |Open: run the first version on a separate, password-protected network, or add an access requirement |drjost
 |===
 
 == Glossary
