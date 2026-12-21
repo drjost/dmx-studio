@@ -1,0 +1,21 @@
+[#US-004]
+= US-004: Use several devices together
+Status:: draft
+Traces to:: <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-008>>, <<NFR-009>>
+
+As a lighting operator, I want to operate the same show from laptop, tablet
+and phone, so that I can move around the room.
+
+== Acceptance criteria
+
+* Given 5 connected devices, when I change a value on one of them, then all
+of them show it within 200 ms in 95 % of cases.
+* Given a running animation, when the last device disconnects, then the
+output continues unchanged.
+* Given a connected device, when its connection to the server is lost, then
+it shows that the displayed state is outdated.
+* Given a device that shows an outdated state, when the connection returns,
+then it shows the current state without a reload.
+* Given a phone with a screen 360 CSS pixels wide, when I open the user
+interface, then every control has a touch area of 44 by 44 CSS pixels or
+larger.

@@ -1,0 +1,15 @@
+[#US-003]
+= US-003: Send sACN
+Status:: draft
+Traces to:: <<FR-007>>
+
+As a lighting operator, I want to send a universe as sACN, so that I can use
+network nodes that expect this protocol.
+
+== Acceptance criteria
+
+* Given universe 2 is assigned to sACN with priority 120, when values
+change, then E1.31 data packets for universe 2 carry these values and
+priority 120.
+* Given universe 1 is assigned to Art-Net and universe 2 to sACN, when both
+change, then each universe is sent only with its own protocol.

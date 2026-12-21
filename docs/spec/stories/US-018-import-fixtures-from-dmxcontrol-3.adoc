@@ -1,0 +1,14 @@
+[#US-018]
+= US-018: Import fixtures from DMXControl 3
+Status:: draft
+Traces to:: <<FR-024>>
+
+As a lighting operator, I want to import DMXControl 3 device definitions, so
+that I can keep using fixtures I described there.
+
+== Acceptance criteria
+
+* Given a valid DDF file, when I import it, then the library contains the
+fixture with its modes, channels and named value ranges.
+* Given a file that is valid XML but not a device definition, when I import
+it, then the library is unchanged and I see the file name and the reason.

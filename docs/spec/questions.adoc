@@ -54,3 +54,103 @@ Recommended:: Windows, macOS and Linux, including a Raspberry Pi (64-bit ARM), b
 Answer:: Windows, macOS and Linux, including a 64-bit Raspberry Pi.
 Answered by:: drjost, 2026-12-21
 Applied in:: <<ADR-0009>>, <<ADR-0010>>
+
+[#Q-006]
+== Q-006: From which sources must fixture data be imported first?
+Status:: answered
+Traces to:: <<NEED-005>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: Open Fixture Library, because it is openly licensed (MIT), uses JSON and already collects fixtures from several applications
+Answer:: Open Fixture Library, GDTF, QLC+ (.qxf) and DMXControl 3 (DDF).
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NEED-005>>
+
+[#Q-007]
+== Q-007: Which kinds of animation must the first version support?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: colour and dimmer effects plus movement patterns for moving heads, because these cover typical small stages; pixel patterns can follow
+Answer:: Colour and dimmer effects, and movement patterns. Pixel patterns and a timeline were not selected.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NEED-004>>
+
+[#Q-008]
+== Q-008: To which machine is the MIDI controller connected?
+Status:: answered
+Traces to:: <<NEED-012>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: the server, because faders then keep working when a browser closes, and not every browser gives web pages access to MIDI
+Answer:: The server.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NEED-012>>
+
+[#Q-009]
+== Q-009: Which moving parts must the first version support?
+Status:: answered
+Traces to:: <<NEED-014>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: pan and tilt plus the parts that shape the beam (gobo and colour wheels, zoom, focus), because most moving heads combine them
+Answer:: Pan and tilt, and beam parts (gobo and colour wheels, prism, zoom, focus, iris). Multi-head fixtures and motors outside fixtures were not selected.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NEED-014>>
+
+[#Q-010]
+== Q-010: What must be customisable in the user interface?
+Status:: answered
+Traces to:: <<NEED-015>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: own pages with freely placed buttons, faders, colour pickers and position pads, because QLC+ proves the idea with its virtual console
+Answer:: Own control pages with freely placed buttons, faders, colour pickers and position pads. Look of single controls, hiding areas and themes were not selected.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NEED-015>>
+
+[#Q-011]
+== Q-011: To whom does a customised layout belong?
+Status:: answered
+Traces to:: <<NEED-015>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: several named layouts stored on the server, and each device chooses one, because a phone and a laptop need different layouts and there are no user accounts
+Answer:: Named layouts stored on the server, chosen per device.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NEED-015>>
+
+[#Q-012]
+== Q-012: Which value wins when a scene, an animation and a manual change set the same attribute?
+Status:: answered
+Traces to:: <<FR-005>>
+Asked:: 2026-12-21, sdd-requirements
+Recommended:: the most recently triggered source, because the operator then always sees the effect of the last action
+Answer:: The most recently triggered source.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<FR-005>>
+
+[#Q-013]
+== Q-013: How many DMX universes and connected devices must the first version handle?
+Status:: answered
+Traces to:: <<NFR-001>>
+Asked:: 2026-12-21, sdd-requirements
+Recommended:: 4 universes and 5 devices, because small stages rarely fill more than 4 universes of 512 channels
+Answer:: 4 universes and 5 devices.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NFR-001>>, <<NFR-002>>, <<NFR-004>>
+
+[#Q-014]
+== Q-014: Which Raspberry Pi is the slowest server that must meet the time limits?
+Status:: answered
+Traces to:: <<NFR-001>>
+Asked:: 2026-12-21, sdd-requirements
+Recommended:: Raspberry Pi 4, because it is common and leaves room for the time limits
+Answer:: Raspberry Pi 4.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NFR-001>>, <<NFR-005>>
+
+[#Q-015]
+== Q-015: Is a two-dimensional preview enough for preparing a show?
+Status:: answered
+Traces to:: <<FR-034>>
+Asked:: 2026-12-21, sdd-requirements
+Recommended:: yes, because three dimensions need far more work and the need is only a 'could'
+Answer:: Yes, a two-dimensional stage plan.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<FR-034>>

@@ -1,0 +1,19 @@
+[#US-009]
+= US-009: Aim moving heads
+Status:: draft
+Traces to:: <<FR-036>>, <<FR-037>>
+
+As a lighting operator, I want to aim moving heads with a position pad, so
+that the light falls on the right person or place.
+
+== Acceptance criteria
+
+* Given a selected fixture with 16-bit pan and tilt, when I move the
+position pad, then the coarse and fine channels of pan and tilt carry the
+chosen position.
+* Given a fixture with inverted pan, when I move the pad to the right, then
+its pan value decreases instead of increasing.
+* Given a fixture with swapped pan and tilt, when I recall a scene with a
+position, then the swap is applied to that position too.
+* Given a selection that includes a fixture without pan and tilt, when I
+move the pad, then the channels of that fixture do not change.

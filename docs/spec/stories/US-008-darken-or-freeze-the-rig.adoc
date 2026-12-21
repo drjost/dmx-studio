@@ -1,0 +1,20 @@
+[#US-008]
+= US-008: Darken or freeze the rig
+Status:: draft
+Traces to:: <<FR-026>>, <<FR-027>>, <<FR-028>>, <<NFR-003>>
+
+As a lighting operator, I want to darken or freeze all lights at once, so
+that a mistake or incident on stage does not get worse.
+
+== Acceptance criteria
+
+* Given active scenes and animations, when I activate blackout, then every
+fixture is sent zero intensity within 100 ms.
+* Given a fixture without an intensity channel but with red, green and blue
+channels, when blackout is active, then these three channels are 0.
+* Given blackout is active, when I recall a scene and release blackout, then
+the output shows the recalled scene.
+* Given a running animation, when I activate freeze, then no channel changes
+until I release freeze.
+* Given freeze is active, when I activate and release blackout, then the
+frozen values are output again.

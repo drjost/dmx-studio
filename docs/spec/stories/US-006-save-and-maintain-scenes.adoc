@@ -1,0 +1,16 @@
+[#US-006]
+= US-006: Save and maintain scenes
+Status:: draft
+Traces to:: <<FR-012>>, <<FR-015>>, <<NFR-006>>
+
+As a lighting operator, I want to save the current look as a named scene, so
+that I can use it again during the event.
+
+== Acceptance criteria
+
+* Given three selected fixtures with set values, when I save the scene
+"Ballad", then it contains the values of exactly these three fixtures.
+* Given a scene "Ballad", when I overwrite, rename or delete it, then every
+connected device shows the changed list of scenes.
+* Given a scene saved more than 1 second ago, when the server loses power
+and starts again, then the scene still exists.

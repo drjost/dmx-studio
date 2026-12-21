@@ -1,0 +1,18 @@
+[#US-013]
+= US-013: Operate with a MIDI controller
+Status:: draft
+Traces to:: <<FR-031>>, <<FR-032>>, <<FR-033>>
+
+As a lighting operator, I want to operate the lights with buttons and
+faders, so that I can keep my eyes on the stage.
+
+== Acceptance criteria
+
+* Given a MIDI controller connected to the server, when I start an
+assignment for blackout and press a button, then this button switches
+blackout.
+* Given a fader linked to an intensity, when I move it to its upper end,
+then the intensity is 100 %.
+* Given a linked controller, when it is unplugged and connected again, then
+its links work without a restart of the server.
+* Given a button without a link, when I press it, then no value changes.

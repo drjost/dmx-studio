@@ -1,0 +1,15 @@
+[#US-010]
+= US-010: Choose gobos, colours and prisms by name
+Status:: draft
+Traces to:: <<FR-038>>
+
+As a lighting operator, I want to choose gobos, wheel colours and prisms by
+name, so that I do not have to remember DMX values.
+
+== Acceptance criteria
+
+* Given a fixture whose description assigns the values 10 to 19 to the gobo
+"Stars", when I choose "Stars", then its gobo channel carries a value from
+10 to 19.
+* Given two selected fixtures of different types, when I choose "Stars" and
+only one of them has it, then the other fixture does not change.

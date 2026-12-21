@@ -24,6 +24,18 @@ Purpose:: dmx-studio controls DMX lights and fixtures.
 Constraint (product owner, 2026-12-21):: dmx-studio is a multi-platform
 client-server application.
 
+Comparable products, used as references for the needs (looked up 2026-12-21):
+
+[cols="1,4",options="header"]
+|===
+|Product |Relevant to dmx-studio
+|https://www.qlcplus.org[QLC+] |Scenes, chasers, movement effects, pixel patterns, cue lists; remapping a show to other fixtures; MIDI and OSC input
+|https://www.dmxcontrol.org[DMXControl 3] |Separate server and user interface, moving towards several users; presets, groups, cue lists
+|https://lightkeyapp.com[Lightkey] |Tempo from tap, MIDI clock or Ableton Link; preview of the lights without hardware
+|https://rekordbox.com/en/2026/09/rekordbox-for-mac-windows-and-pro-dj-link-bridge-support-soundswitch/[SoundSwitch] |Lights follow the beat and phrases of the DJ's music
+|https://chamsyslighting.com[ChamSys MagicQ] |Remote control from phone and tablet; battery in the console against power interruptions
+|===
+
 == Needs
 
 [#NEED-001]
@@ -48,3 +60,162 @@ The lighting operator needs to control the same lights from different
 devices and operating systems, away from the place where the lighting
 hardware is connected, so that they are not tied to one computer or one
 position in the room.
+
+[#NEED-003]
+=== NEED-003: Recall prepared looks
+Status:: approved
+Approved by:: drjost, 2026-12-21
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-21 ("scenes")
+
+The lighting operator needs to prepare looks for the whole rig and recall
+each of them in one step, so that the lighting changes at the right moment
+without setting every fixture by hand.
+
+[#NEED-004]
+=== NEED-004: Lights that move and change by themselves
+Status:: approved
+Approved by:: drjost, 2026-12-21
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-21 ("animations")
+
+The lighting operator wants light that moves and changes continuously, such
+as colour changes and movement patterns, so that the stage looks alive while
+their hands are free for other tasks. The first version covers colour and
+dimmer effects and movement patterns; pixel patterns and a timeline are not
+included.
+
+[#NEED-005]
+=== NEED-005: Use fixtures without describing them by hand
+Status:: approved
+Approved by:: drjost, 2026-12-21
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-21 ("import fixture data from other apps")
+
+The lighting operator needs to reuse fixture descriptions that already exist
+for other lighting applications, so that a new fixture is ready for use
+without copying channel tables from its manual. First sources: Open Fixture
+Library, GDTF, QLC+ (.qxf) and DMXControl 3 (DDF).
+
+[#NEED-006]
+=== NEED-006: Darken or freeze the rig at once
+Status:: approved
+Approved by:: drjost, 2026-12-21
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: suggested by agent, from the question what must never happen
+
+The lighting operator needs to darken or hold all lights immediately,
+whatever is running, so that a mistake or an incident on stage does not get
+worse.
+
+[#NEED-007]
+=== NEED-007: Take a show to the next venue
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: won't
+Postponed:: drjost, 2026-12-21; not in the first version, proposed as must
+Source:: suggested by agent, from QLC+ fixture remapping
+
+The lighting operator needs to keep a prepared show and use it again with
+the fixtures of another venue, so that the preparation is not lost after
+each event.
+
+[#NEED-008]
+=== NEED-008: Follow the running order of the event
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: won't
+Postponed:: drjost, 2026-12-21; not in the first version, proposed as should
+Source:: suggested by agent, from QLC+ and DMXControl 3 cue lists
+
+The lighting operator needs to step through prepared looks in the order of
+the event, so that they do not have to search for the next look during a
+song or a speech.
+
+[#NEED-009]
+=== NEED-009: Light in time with the music
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: won't
+Postponed:: drjost, 2026-12-21; not in the first version, proposed as should
+Source:: suggested by agent, from SoundSwitch and Lightkey
+
+The lighting operator wants the light changes to match the tempo of the
+music, so that light and music feel like one performance.
+
+[#NEED-010]
+=== NEED-010: Keep strangers away from the lights
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: won't
+Postponed:: drjost, 2026-12-21; not in the first version, proposed as should
+Source:: suggested by agent, from the use of browsers on a shared network
+
+The lighting operator wants only people they trust to be able to change the
+lights, so that guests on the same network cannot disturb the event.
+
+[#NEED-011]
+=== NEED-011: Continue after an interruption
+Status:: approved
+Approved by:: drjost, 2026-12-21
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: suggested by agent, from ChamSys console battery
+
+The lighting operator wants the lighting to return to its last state quickly
+after a crash or power cut, so that the audience is not left in the dark or
+in a wrong look.
+
+[#NEED-012]
+=== NEED-012: Operate without looking at a screen
+Status:: approved
+Approved by:: drjost, 2026-12-21
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: suggested by agent, from MIDI and OSC input in QLC+ and Lightkey
+
+The lighting operator needs to trigger and adjust lights with physical
+buttons and faders on a MIDI controller connected to the server, so that
+they can keep their eyes on the stage.
+
+[#NEED-013]
+=== NEED-013: Prepare a show away from the rig
+Status:: approved
+Approved by:: drjost, 2026-12-21
+Traces to:: <<STK-001>>
+Priority:: could
+Source:: suggested by agent, from Lightkey preview and ChamSys MagicVis
+
+The lighting operator needs to see how a show will look before the fixtures
+are available, so that the short set-up time at the venue is enough.
+
+[#NEED-014]
+=== NEED-014: Aim and move the moving parts of fixtures
+Status:: approved
+Approved by:: drjost, 2026-12-21
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-21 ("moving heads, or moving parts in general")
+
+The lighting operator needs to aim moving heads and set the other moving
+parts of fixtures, so that light falls on the right person or place at the
+right moment. The first version covers pan and tilt and the parts that shape
+the beam (gobo and colour wheels, prism, zoom, focus, iris).
+
+[#NEED-015]
+=== NEED-015: Arrange the controls to suit the event
+Status:: approved
+Approved by:: drjost, 2026-12-21
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-21 ("the UI for controlling the lights shall be user customizable")
+
+The lighting operator needs to arrange the on-screen controls to suit the
+event and their way of working, so that the controls they need are in reach
+and nothing else distracts them. The first version covers own pages with
+buttons, faders, colour pickers and position pads, saved as named layouts
+that each device can choose from.

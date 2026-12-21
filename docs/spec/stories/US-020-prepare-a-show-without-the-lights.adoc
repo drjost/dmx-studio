@@ -1,0 +1,16 @@
+[#US-020]
+= US-020: Prepare a show without the lights
+Status:: draft
+Traces to:: <<FR-034>>, <<FR-035>>
+
+As a lighting operator, I want to see the show on a stage plan, so that I
+can prepare it before I am at the venue.
+
+== Acceptance criteria
+
+* Given fixtures placed on the stage plan, when I recall a scene, then the
+plan shows the intensity, colour and direction of each fixture.
+* Given output is switched off, when I recall a scene, then the plan changes
+and no DMX packet is sent.
+* Given output is switched off, when I switch it on, then the current values
+are sent.
