@@ -22,6 +22,10 @@
 |<<NEED-013>> |Prepare a show away from the rig |<<STK-001>> |<<FR-034>>, <<FR-035>>
 |<<NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001>> |<<FR-004>>, <<FR-014>>, <<FR-017>>, <<FR-036>>, <<FR-037>>, <<FR-038>>
 |<<NEED-015>> |Arrange the controls to suit the event |<<STK-001>> |<<FR-039>>, <<FR-040>>, <<FR-041>>, <<FR-042>>, <<NFR-006>>, <<NFR-009>>
+|<<NEED-016>> |Configure the system from any device |<<STK-001>>, <<STK-002>> |–
+|<<NEED-017>> |Run the server without a screen |<<STK-001>>, <<STK-002>> |–
+|<<NEED-018>> |Work with groups of fixtures |<<STK-001>> |–
+|<<NEED-019>> |Define colour palettes |<<STK-001>> |–
 |===
 
 == Requirements

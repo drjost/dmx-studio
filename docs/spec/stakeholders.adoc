@@ -219,3 +219,49 @@ event and their way of working, so that the controls they need are in reach
 and nothing else distracts them. The first version covers own pages with
 buttons, faders, colour pickers and position pads, saved as named layouts
 that each device can choose from.
+
+[#NEED-016]
+=== NEED-016: Configure the system from any device
+Status:: draft
+Traces to:: <<STK-001>>, <<STK-002>>
+Priority:: must
+Source:: requested by drjost, 2026-12-22 ("general configuration (ip addresses, ports, universes, etc.) shall be possible in every client interface")
+
+The lighting operator needs to change the general configuration, such as
+network addresses, ports and the assignment of universes to Art-Net or
+sACN, from every device they operate with, so that they never need access
+to the server computer or its files.
+
+[#NEED-017]
+=== NEED-017: Run the server without a screen
+Status:: draft
+Traces to:: <<STK-001>>, <<STK-002>>
+Priority:: must
+Source:: requested by drjost, 2026-12-22 ("the server can be headless")
+
+The lighting operator needs the server to run on a computer without screen,
+keyboard or mouse, such as a Raspberry Pi next to the DMX nodes, so that
+the server can stay out of sight and out of the way at the venue.
+
+[#NEED-018]
+=== NEED-018: Work with groups of fixtures
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-22 ("animations and their ui shall be able to use multiple fixtures as a group")
+
+The lighting operator needs to combine fixtures into named groups and use a
+group wherever fixtures are chosen, in particular for animations and the
+controls that operate them, so that one action reaches every fixture of the
+group and a change to the group applies everywhere it is used.
+
+[#NEED-019]
+=== NEED-019: Define colour palettes
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-22 ("predefined color palettes shall be definable")
+
+The lighting operator needs to define named colour palettes in advance and
+apply a colour from a palette to fixtures in one step, so that colours stay
+consistent during the event and can be reached quickly.
