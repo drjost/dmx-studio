@@ -34,16 +34,16 @@
 [cols="1,3,1,1,1,1,3,3",options="header"]
 |===
 |Requirement |Title |Status |Needs |Stories |Decisions |Tests |Code
-|<<FR-001>> |Add a fixture |draft |<<NEED-001>> |<<US-001>> |– |`+server\tests\artnet.rs+` +
+|<<FR-001>> |Add a fixture |approved |<<NEED-001>> |<<US-001>> |– |`+server\tests\artnet.rs+` +
 `+server\tests\engine.rs+` |–
 |<<FR-002>> |Confirm overlapping addresses |draft |<<NEED-001>> |<<US-002>> |– |– |–
 |<<FR-003>> |Reject addresses beyond the universe |draft |<<NEED-001>> |<<US-002>> |– |– |–
-|<<FR-004>> |Set attributes of selected fixtures |draft |<<NEED-001>>, <<NEED-014>> |<<US-001>> |– |`+server\tests\artnet.rs+` +
+|<<FR-004>> |Set attributes of selected fixtures |approved |<<NEED-001>>, <<NEED-014>> |<<US-001>> |– |`+server\tests\artnet.rs+` +
 `+server\tests\engine.rs+` |–
 |<<FR-005>> |Resolve competing values |draft |<<NEED-001>>, <<NEED-003>>, <<NEED-004>> |<<US-007>> |<<ADR-0012>> |– |–
-|<<FR-006>> |Send Art-Net |draft |<<NEED-001>> |<<US-001>> |<<ADR-0015>> |`+server\tests\artnet.rs+` |–
+|<<FR-006>> |Send Art-Net |approved |<<NEED-001>> |<<US-001>> |<<ADR-0015>> |`+server\tests\artnet.rs+` |–
 |<<FR-007>> |Send sACN |draft |<<NEED-001>> |<<US-003>> |<<ADR-0015>> |– |–
-|<<FR-008>> |Deliver the user interface to browsers |draft |<<NEED-002>> |<<US-001>> |<<ADR-0015>> |`+server\tests\web.rs+` |–
+|<<FR-008>> |Deliver the user interface to browsers |approved |<<NEED-002>> |<<US-001>> |<<ADR-0015>> |`+server\tests\web.rs+` |–
 |<<FR-009>> |Show the same state on every device |draft |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>> |– |–
 |<<FR-010>> |Keep the lights running without devices |draft |<<NEED-002>>, <<NEED-011>> |<<US-004>> |<<ADR-0012>> |– |–
 |<<FR-011>> |Show a lost connection |draft |<<NEED-002>> |<<US-004>> |– |– |–
@@ -103,9 +103,9 @@
 |<<FR-065>> |Show the channels of a universe |draft |<<NEED-020>> |<<US-028>> |– |– |–
 |<<FR-066>> |Set a channel directly |draft |<<NEED-020>> |<<US-028>> |– |– |–
 |<<FR-067>> |Release a channel |draft |<<NEED-020>> |<<US-028>> |– |– |–
-|<<NFR-001>> |Steady output |draft |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
+|<<NFR-001>> |Steady output |approved |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
 `+server\tests\timing.rs+` |–
-|<<NFR-002>> |Reaction time |draft |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>> |<<TC-002>> +
+|<<NFR-002>> |Reaction time |approved |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>> |<<TC-002>> +
 `+server\tests\timing.rs+` |–
 |<<NFR-003>> |Blackout time |draft |<<NEED-006>> |<<US-008>> |<<ADR-0012>> |– |–
 |<<NFR-004>> |Same state on all devices |draft |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>> |– |–
