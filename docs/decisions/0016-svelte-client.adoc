@@ -1,0 +1,41 @@
+[#ADR-0016]
+= ADR-0016: Svelte for the web client
+:status: accepted
+:date: 2026-12-21
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-009>>, <<FR-039>>, <<FR-040>>, <<NFR-004>>, <<NFR-009>>, <<ADR-0010>>
+
+== Context and problem statement
+
+Control pages show many faders and pads that change constantly, and users
+build these pages themselves. Does the client use a framework, and which
+one?
+
+== Considered options
+
+* Svelte 5
+* React 19
+* Lit 3
+* TypeScript without a framework
+
+== Decision outcome
+
+Chosen option: "Svelte 5", because it updates single values without
+comparing whole pages, needs little code per control, and has checks for
+ESLint, Prettier and TypeScript that fit the `rust-ts` profile. React is the
+fallback: it has the larger community. Without a framework, the layout
+editor would need much code of our own. No performance comparison was made.
+
+=== Consequences
+
+* Good, because one component per control type serves both editing and
+operating.
+* Bad, because contributors need to learn Svelte.
+* Bad, because the profile needs `svelte`, its Vite plugin, `svelte-check`
+and two formatter plugins in this project.
+
+=== Confirmation
+
+NFR-004 and NFR-009 are tested in real browsers with a page of 50 controls.

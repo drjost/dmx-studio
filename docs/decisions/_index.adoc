@@ -23,3 +23,15 @@ include::0009-server-owns-dmx-output-web-clients.adoc[leveloffset=+1]
 include::0010-rust-server-typescript-client.adoc[leveloffset=+1]
 
 include::0011-rust-ts-profile-toolchain.adoc[leveloffset=+1]
+
+include::0012-single-engine-thread.adoc[leveloffset=+1]
+
+include::0013-sqlite-for-shows.adoc[leveloffset=+1]
+
+include::0014-json-messages-types-from-rust.adoc[leveloffset=+1]
+
+include::0015-server-libraries.adoc[leveloffset=+1]
+
+include::0016-svelte-client.adoc[leveloffset=+1]
+
+include::0017-trusted-network-first-version.adoc[leveloffset=+1]

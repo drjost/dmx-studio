@@ -1,0 +1,38 @@
+[#ADR-0017]
+= ADR-0017: Trust the local network in the first version, but reject foreign websites
+:status: accepted
+:date: 2026-12-21
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<NEED-010>>, <<NFR-010>>, <<NFR-011>>, <<ADR-0009>>
+
+== Context and problem statement
+
+Access control (<<NEED-010>>) is postponed, so everyone who reaches the
+server can operate it (risk R-01). What protects the first version?
+
+== Considered options
+
+* Trust the network; reject foreign websites and oversized files
+* One shared password for all devices
+* Accept connections from the server computer only
+
+== Decision outcome
+
+Chosen option: "Trust the network", because the person responsible postponed
+access control. The risk is limited: the documentation demands a separate,
+password-protected network, connections started by other websites are
+rejected (<<NFR-010>>), and imported files have size limits (<<NFR-011>>). A
+shared password is the next step when <<NEED-010>> is taken up; the first
+message of a connection leaves room for it.
+
+=== Consequences
+
+* Good, because devices connect without any set-up.
+* Bad, because one guest on the same network is enough to disturb a show.
+
+=== Confirmation
+
+Tests for NFR-010 and NFR-011; the start page of the documentation shows the
+network warning.

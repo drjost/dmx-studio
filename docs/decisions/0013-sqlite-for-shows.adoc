@@ -1,0 +1,40 @@
+[#ADR-0013]
+= ADR-0013: Store shows, library and last state in SQLite
+:status: accepted
+:date: 2026-12-21
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-012>>, <<FR-029>>, <<NFR-006>>
+
+== Context and problem statement
+
+At most 1 second of changes is lost in a power cut (<<NFR-006>>). The server
+often runs on a Raspberry Pi with an SD card. How is data stored?
+
+== Considered options
+
+* SQLite through `rusqlite`, in one file per server
+* JSON files, replaced as a whole on every change
+* No storage; export and import by hand
+
+== Decision outcome
+
+Chosen option: "SQLite", because with a write-ahead log and
+`synchronous=FULL` each committed change survives a power cut and only
+changed records are written. Changes are collected and committed every 500
+ms by a separate thread, so storage never delays the output.
+
+=== Consequences
+
+* Good, because scenes, layouts and the fixture library share one safe
+mechanism.
+* Bad, because the build compiles SQLite and therefore needs a C compiler.
+* Bad, because data is not readable in a text editor; an export needs its
+own requirement.
+
+=== Confirmation
+
+A test ends the server process during changes and checks that nothing older
+than 1 second is missing; a real power cut is tested by hand on a Raspberry
+Pi.

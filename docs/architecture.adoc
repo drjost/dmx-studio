@@ -8,53 +8,167 @@ Reference requirement IDs wherever a section answers one, e.g. `<<FR-003>>`.
 
 == Introduction and goals
 
-// What the system does; top three quality goals (NFR IDs); stakeholders: see <<stakeholders>>.
+dmx-studio controls DMX lights at small live events. One server computes and
+sends the light values; people operate it from browsers and a MIDI
+controller. Stakeholders: <<stakeholders>>. The top quality goals:
+
+. Steady output that no device can disturb (<<NFR-001>>, <<FR-010>>)
+. Immediate reaction, above all for blackout (<<NFR-002>>, <<NFR-003>>)
+. Light returns by itself after an interruption (<<NFR-005>>, <<NFR-006>>)
 
 == Constraints
 
-// Technical, organisational and legal constraints.
+* Multi-platform client-server application (product owner)
+* Rust server and TypeScript client (<<ADR-0010>>)
+* DMX output only over Art-Net and sACN (<<Q-003>>)
+* Slowest server: Raspberry Pi 4 (<<Q-014>>)
+* A universe has 512 channels with values from 0 to 255 and repeats at most
+  about 44 times per second (DMX512)
 
 == Context and scope
 
-// System boundary: users and neighbouring systems with their interfaces. A context diagram helps.
+[source,mermaid]
+----
+flowchart LR
+  operator([Lighting operator]) --> browser[Browser on laptop, tablet, phone]
+  operator --> midi[MIDI controller]
+  browser <-->|HTTP, WebSocket| server[dmx-studio server]
+  midi -->|USB| server
+  files[Fixture files: OFL, GDTF, QLC+, DDF] -->|import| server
+  server -->|Art-Net, UDP 6454| nodes[DMX network nodes]
+  server -->|sACN, UDP 5568| nodes
+  nodes -->|DMX512| fixtures[Lights]
+----
+
+Outside the scope: USB DMX interfaces, music analysis, internet access, and
+the control of hoists, flames or other hazardous devices (R-07).
 
 == Solution strategy
 
-// Key technology and structure choices, each linked to its ADR.
+* One server process owns all state and the output; devices only send
+  intentions and show state (<<ADR-0009>>).
+* One engine thread computes every frame, separate from web, MIDI and
+  storage (<<ADR-0012>>).
+* Shows and the last state are kept in SQLite (<<ADR-0013>>).
+* JSON messages with TypeScript types generated from Rust (<<ADR-0014>>).
+* Libraries for protocols and platforms (<<ADR-0015>>); Svelte for the
+  client (<<ADR-0016>>).
+* The local network is trusted in the first version (<<ADR-0017>>).
 
 == Building block view
 
-// Main components, their responsibilities and the FR/NFR IDs they realise.
+[source,mermaid]
+----
+flowchart TB
+  client[Client] <--> web[web]
+  midi[midi] --> engine
+  web <--> engine[engine]
+  web --> library[library]
+  library --> engine
+  engine --> output[output]
+  engine --> store[store]
+  library --> store
+----
+
+[cols="1,4,3",options="header"]
+|===
+|Block |Responsibility |Realises
+|engine |Show, active sources per attribute, fades, animations, blackout, freeze; computes the channel values of each frame |<<FR-001>> to <<FR-005>>, <<FR-010>>, <<FR-012>> to <<FR-020>>, <<FR-026>> to <<FR-028>>, <<FR-036>> to <<FR-038>>, <<NFR-001>>
+|output |Sends frames as Art-Net or sACN; can be switched off |<<FR-006>>, <<FR-007>>, <<FR-035>>
+|web |Delivers the client, checks the origin, exchanges commands and state |<<FR-008>>, <<FR-009>>, <<NFR-004>>, <<NFR-010>>
+|midi |Finds controllers, turns their input into commands |<<FR-031>> to <<FR-033>>
+|library |Fixture descriptions and one importer per format, with size limits |<<FR-021>> to <<FR-025>>, <<NFR-011>>
+|store |Saves and restores show, scenes, layouts, library and last state |<<FR-029>>, <<NFR-005>>, <<NFR-006>>
+|main |Starts the blocks; sets up automatic start |<<FR-030>>, <<NFR-007>>
+|client |Operating pages, layout editor, show set-up, stage plan, connection status |<<FR-011>>, <<FR-034>>, <<FR-039>> to <<FR-043>>, <<NFR-008>>, <<NFR-009>>
+|===
+
+The blocks up to `main` are modules in `server/`; `client/` is the client.
 
 == Runtime view
 
-// Important scenarios as sequences, linked to user stories.
+Set a value (<<US-001>>, <<US-004>>); MIDI takes the same way:
+
+[source,mermaid]
+----
+sequenceDiagram
+  participant A as Device A
+  participant W as web
+  participant E as engine
+  participant O as output
+  participant B as Device B
+  A->>W: set intensity of fixtures 1, 2 to 50 %
+  W->>E: command (queue)
+  E->>E: next frame: latest source wins
+  E->>O: channel values
+  O->>O: send Art-Net or sACN
+  E->>W: changed state
+  W->>A: state
+  W->>B: state
+----
+
+Each frame runs in this order: active sources, invert or swap pan and tilt,
+freeze, blackout, output. Blackout comes after freeze, so it always wins
+(<<FR-026>>).
+
+Start after an interruption (<<US-019>>): `store` loads show and last state,
+`engine` activates the saved sources, `output` starts, then `web` and `midi`
+open. Light therefore does not wait for devices.
 
 == Deployment view
 
-// Where it runs: environments, infrastructure, mapping of components.
+One program file contains the server and the client files. It runs on
+Windows, macOS, Linux or a Raspberry Pi in the same local network as the DMX
+nodes and devices (<<NFR-007>>). With automatic start it runs as a service of
+the operating system (<<FR-030>>). A wired connection to the DMX nodes is
+recommended.
 
 == Crosscutting concepts
 
-// Logging, error handling, security, persistence, configuration.
+Errors:: A fault in `web`, `midi` or `store` is logged and the block is
+restarted; the engine keeps running. User errors name the cause.
+Time:: The engine reads time from a clock that tests replace.
+Persistence:: Changes are committed every 500 ms; the database has a version
+number and is upgraded at the start.
+Security:: The origin and host of every connection are checked; imported
+files are read in memory and never unpacked to disk (<<ADR-0017>>).
+Fixture model:: All importers create the same internal description, so the
+engine does not know the file formats.
 
 == Architecture decisions
 
-All decisions are in <<decisions>>. List only the most important ones here.
+All decisions are in <<decisions>>. The most important ones: <<ADR-0009>>
+(server owns the output), <<ADR-0010>> (languages), <<ADR-0012>> (engine
+thread) and <<ADR-0017>> (trusted network).
 
 == Quality requirements
 
-// One quality scenario per important NFR: source, stimulus, artefact, environment, response, measure.
+[cols="1,5,2",options="header"]
+|===
+|NFR |Scenario |Verified by
+|<<NFR-001>> |4 universes with running animations on a Raspberry Pi 4: 40 frames per second, no gap over 50 ms |10-minute measurement
+|<<NFR-002>> |Operator moves a control with 5 devices connected: new value sent within 100 ms (95 %) |automatic test
+|<<NFR-003>> |Operator activates blackout during a show: sent within 100 ms (99.9 %) |automatic test
+|<<NFR-005>> |Server process starts on a Raspberry Pi 4: restored light within 10 s |measurement
+|<<NFR-006>> |Power is cut during changes: nothing older than 1 s is lost |automatic and manual test
+|===
 
 == Risks and technical debt
-
-// Filled by sdd-risk. One row per risk.
 
 [cols="1,4,1,1,4,2",options="header"]
 |===
 |ID |Risk or threat |Likelihood |Impact |Mitigation (requirement, test or ADR) |Owner
 
-|R-01 |Anyone on the same network can change the lights and the saved scenes and layouts (<<NEED-015>>), because access control (<<NEED-010>>) is postponed |medium |high |Open: run the first version on a separate, password-protected network, or add an access requirement |drjost
+|R-01 |Anyone on the same network can change the lights and the saved scenes and layouts (<<NEED-015>>), because access control (<<NEED-010>>) is postponed |medium |high |<<ADR-0017>>: separate, password-protected network; shared password later |drjost
+|R-02 |A website open in the operator's browser secretly connects to the server and controls the lights |low |high |<<NFR-010>> |drjost
+|R-03 |A damaged or malicious fixture file exhausts memory and stops the show |medium |high |<<NFR-011>>, <<FR-025>>, fixture files with errors as test data |drjost
+|R-04 |The server or its computer fails during a show |medium |high |<<FR-029>>, <<FR-030>>, <<NFR-005>>, <<NFR-006>> |drjost
+|R-05 |The output stutters because the computer is busy |medium |high |<<NFR-001>>, <<ADR-0012>>; measure early with US-001 |drjost
+|R-06 |Flashing animations trigger seizures in photosensitive people |low |high |<<FR-043>>; the operator warns the audience (<<Q-016>>) |drjost
+|R-07 |Someone controls hoists, flames or similar devices with dmx-studio; DMX has no error detection for such uses |low |high |Out of scope; warning in the documentation |drjost
+|R-08 |MIDI does not work on Windows or macOS when the server starts without a login |medium |medium |Try it out before US-013; if confirmed, change <<FR-030>> |drjost
+|R-09 |Fixture files from other applications deviate from their description, above all DDF |high |medium |<<FR-025>>, real files of each format as test data |drjost
+|R-10 |The first version is large for a small team and is not finished |medium |medium |Stories in build order, each usable by itself; US-001 to US-008 as first milestone |drjost
 |===
 
 == Glossary
@@ -62,4 +176,18 @@ All decisions are in <<decisions>>. List only the most important ones here.
 [cols="1,3",options="header"]
 |===
 |Term |Meaning
+
+|Universe |512 DMX channels that share one line or network stream
+|Fixture |A light or other device with one or more DMX channels
+|Mode |One of the channel arrangements a fixture offers
+|Attribute |A property of a fixture, such as intensity, colour or pan
+|Scene |Saved attribute values of chosen fixtures
+|Animation |A pattern that changes attributes continuously
+|Source |A scene, animation or manual change that sets attributes
+|Blackout |All lights dark, whatever is running
+|Freeze |The output holds its current values
+|Gobo |A stencil in the light beam that projects a shape
+|Layout |A named set of control pages
+|Art-Net, sACN |Two protocols that carry DMX over a network
+|GDTF, OFL, DDF, .qxf |Fixture file formats: General Device Type Format, Open Fixture Library, DMXControl 3, QLC+
 |===

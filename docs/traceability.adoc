@@ -8,11 +8,11 @@
 |===
 |Need |Title |Stakeholders |Requirements
 |<<NEED-001>> |Control lights and fixtures |<<STK-001>> |<<FR-001>>, <<FR-002>>, <<FR-003>>, <<FR-004>>, <<FR-005>>, <<FR-006>>, <<FR-007>>, <<NFR-001>>, <<NFR-002>>
-|<<NEED-002>> |Operate from the devices at hand |<<STK-001>>, <<STK-002>> |<<FR-008>>, <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-007>>, <<NFR-008>>, <<NFR-009>>
+|<<NEED-002>> |Operate from the devices at hand |<<STK-001>>, <<STK-002>> |<<FR-008>>, <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-007>>, <<NFR-008>>, <<NFR-009>>, <<NFR-010>>
 |<<NEED-003>> |Recall prepared looks |<<STK-001>> |<<FR-005>>, <<FR-012>>, <<FR-013>>, <<FR-014>>, <<FR-015>>, <<NFR-006>>
-|<<NEED-004>> |Lights that move and change by themselves |<<STK-001>> |<<FR-005>>, <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<NFR-001>>
-|<<NEED-005>> |Use fixtures without describing them by hand |<<STK-001>> |<<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>
-|<<NEED-006>> |Darken or freeze the rig at once |<<STK-001>> |<<FR-026>>, <<FR-027>>, <<FR-028>>, <<NFR-003>>
+|<<NEED-004>> |Lights that move and change by themselves |<<STK-001>> |<<FR-005>>, <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-043>>, <<NFR-001>>
+|<<NEED-005>> |Use fixtures without describing them by hand |<<STK-001>> |<<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>, <<NFR-011>>
+|<<NEED-006>> |Darken or freeze the rig at once |<<STK-001>> |<<FR-026>>, <<FR-027>>, <<FR-028>>, <<NFR-003>>, <<NFR-010>>
 |<<NEED-007>> |Take a show to the next venue |<<STK-001>> |–
 |<<NEED-008>> |Follow the running order of the event |<<STK-001>> |–
 |<<NEED-009>> |Light in time with the music |<<STK-001>> |–
@@ -33,14 +33,14 @@
 |<<FR-002>> |Confirm overlapping addresses |draft |<<NEED-001>> |<<US-002>> |– |– |–
 |<<FR-003>> |Reject addresses beyond the universe |draft |<<NEED-001>> |<<US-002>> |– |– |–
 |<<FR-004>> |Set attributes of selected fixtures |draft |<<NEED-001>>, <<NEED-014>> |<<US-001>> |– |– |–
-|<<FR-005>> |Resolve competing values |draft |<<NEED-001>>, <<NEED-003>>, <<NEED-004>> |<<US-007>> |– |– |–
-|<<FR-006>> |Send Art-Net |draft |<<NEED-001>> |<<US-001>> |– |– |–
-|<<FR-007>> |Send sACN |draft |<<NEED-001>> |<<US-003>> |– |– |–
-|<<FR-008>> |Deliver the user interface to browsers |draft |<<NEED-002>> |<<US-001>> |– |– |–
-|<<FR-009>> |Show the same state on every device |draft |<<NEED-002>> |<<US-004>> |– |– |–
-|<<FR-010>> |Keep the lights running without devices |draft |<<NEED-002>>, <<NEED-011>> |<<US-004>> |– |– |–
+|<<FR-005>> |Resolve competing values |draft |<<NEED-001>>, <<NEED-003>>, <<NEED-004>> |<<US-007>> |<<ADR-0012>> |– |–
+|<<FR-006>> |Send Art-Net |draft |<<NEED-001>> |<<US-001>> |<<ADR-0015>> |– |–
+|<<FR-007>> |Send sACN |draft |<<NEED-001>> |<<US-003>> |<<ADR-0015>> |– |–
+|<<FR-008>> |Deliver the user interface to browsers |draft |<<NEED-002>> |<<US-001>> |<<ADR-0015>> |– |–
+|<<FR-009>> |Show the same state on every device |draft |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>> |– |–
+|<<FR-010>> |Keep the lights running without devices |draft |<<NEED-002>>, <<NEED-011>> |<<US-004>> |<<ADR-0012>> |– |–
 |<<FR-011>> |Show a lost connection |draft |<<NEED-002>> |<<US-004>> |– |– |–
-|<<FR-012>> |Save a scene |draft |<<NEED-003>> |<<US-006>> |– |– |–
+|<<FR-012>> |Save a scene |draft |<<NEED-003>> |<<US-006>> |<<ADR-0013>> |– |–
 |<<FR-013>> |Recall a scene |draft |<<NEED-003>> |<<US-007>> |– |– |–
 |<<FR-014>> |Switch stepped attributes at once |draft |<<NEED-003>>, <<NEED-014>> |<<US-007>> |– |– |–
 |<<FR-015>> |Maintain scenes |draft |<<NEED-003>> |<<US-006>> |– |– |–
@@ -48,38 +48,41 @@
 |<<FR-017>> |Animate movement |draft |<<NEED-004>>, <<NEED-014>> |<<US-012>> |– |– |–
 |<<FR-018>> |Spread an animation across fixtures |draft |<<NEED-004>> |<<US-011>> |– |– |–
 |<<FR-019>> |Adjust a running animation |draft |<<NEED-004>> |<<US-011>> |– |– |–
-|<<FR-020>> |Stop an animation |draft |<<NEED-004>> |<<US-011>> |– |– |–
+|<<FR-020>> |Stop an animation |draft |<<NEED-004>> |<<US-011>> |<<ADR-0012>> |– |–
 |<<FR-021>> |Import from Open Fixture Library |draft |<<NEED-005>> |<<US-005>> |– |– |–
-|<<FR-022>> |Import GDTF |draft |<<NEED-005>> |<<US-016>> |– |– |–
-|<<FR-023>> |Import from QLC+ |draft |<<NEED-005>> |<<US-017>> |– |– |–
-|<<FR-024>> |Import from DMXControl 3 |draft |<<NEED-005>> |<<US-018>> |– |– |–
+|<<FR-022>> |Import GDTF |draft |<<NEED-005>> |<<US-016>> |<<ADR-0015>> |– |–
+|<<FR-023>> |Import from QLC+ |draft |<<NEED-005>> |<<US-017>> |<<ADR-0015>> |– |–
+|<<FR-024>> |Import from DMXControl 3 |draft |<<NEED-005>> |<<US-018>> |<<ADR-0015>> |– |–
 |<<FR-025>> |Reject unreadable fixture files |draft |<<NEED-005>> |<<US-005>> |– |– |–
 |<<FR-026>> |Blackout |draft |<<NEED-006>> |<<US-008>> |– |– |–
 |<<FR-027>> |Release blackout |draft |<<NEED-006>> |<<US-008>> |– |– |–
 |<<FR-028>> |Freeze |draft |<<NEED-006>> |<<US-008>> |– |– |–
-|<<FR-029>> |Restore the last state |draft |<<NEED-011>> |<<US-019>> |– |– |–
+|<<FR-029>> |Restore the last state |draft |<<NEED-011>> |<<US-019>> |<<ADR-0013>> |– |–
 |<<FR-030>> |Start with the computer |draft |<<NEED-011>> |<<US-019>> |– |– |–
-|<<FR-031>> |Assign a MIDI control |draft |<<NEED-012>> |<<US-013>> |– |– |–
+|<<FR-031>> |Assign a MIDI control |draft |<<NEED-012>> |<<US-013>> |<<ADR-0015>> |– |–
 |<<FR-032>> |Act on MIDI input |draft |<<NEED-012>> |<<US-013>> |– |– |–
-|<<FR-033>> |Reconnect a MIDI controller |draft |<<NEED-012>> |<<US-013>> |– |– |–
+|<<FR-033>> |Reconnect a MIDI controller |draft |<<NEED-012>> |<<US-013>> |<<ADR-0015>> |– |–
 |<<FR-034>> |Preview the show |draft |<<NEED-013>> |<<US-020>> |– |– |–
 |<<FR-035>> |Prepare without output |draft |<<NEED-013>> |<<US-020>> |– |– |–
 |<<FR-036>> |Aim fixtures |draft |<<NEED-014>> |<<US-009>> |– |– |–
 |<<FR-037>> |Invert or swap pan and tilt |draft |<<NEED-014>> |<<US-009>> |– |– |–
 |<<FR-038>> |Choose gobo, colour wheel and prism positions by name |draft |<<NEED-014>> |<<US-010>> |– |– |–
-|<<FR-039>> |Edit a control page |draft |<<NEED-015>> |<<US-014>> |– |– |–
-|<<FR-040>> |Link an on-screen control |draft |<<NEED-015>> |<<US-014>> |– |– |–
+|<<FR-039>> |Edit a control page |draft |<<NEED-015>> |<<US-014>> |<<ADR-0016>> |– |–
+|<<FR-040>> |Link an on-screen control |draft |<<NEED-015>> |<<US-014>> |<<ADR-0016>> |– |–
 |<<FR-041>> |Protect a layout during the event |draft |<<NEED-015>> |<<US-014>> |– |– |–
 |<<FR-042>> |Choose a layout per device |draft |<<NEED-015>> |<<US-015>> |– |– |–
-|<<NFR-001>> |Steady output |draft |<<NEED-001>>, <<NEED-004>> |<<US-001>> |– |– |–
-|<<NFR-002>> |Reaction time |draft |<<NEED-001>>, <<NEED-012>> |<<US-001>> |– |– |–
-|<<NFR-003>> |Blackout time |draft |<<NEED-006>> |<<US-008>> |– |– |–
-|<<NFR-004>> |Same state on all devices |draft |<<NEED-002>> |<<US-004>> |– |– |–
+|<<FR-043>> |Warn about flashing light |draft |<<NEED-004>> |<<US-011>> |– |– |–
+|<<NFR-001>> |Steady output |draft |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |– |–
+|<<NFR-002>> |Reaction time |draft |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>> |– |–
+|<<NFR-003>> |Blackout time |draft |<<NEED-006>> |<<US-008>> |<<ADR-0012>> |– |–
+|<<NFR-004>> |Same state on all devices |draft |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>> |– |–
 |<<NFR-005>> |Recovery time |draft |<<NEED-011>> |<<US-019>> |– |– |–
-|<<NFR-006>> |Limit of lost changes |draft |<<NEED-003>>, <<NEED-011>>, <<NEED-015>> |<<US-006>> |– |– |–
+|<<NFR-006>> |Limit of lost changes |draft |<<NEED-003>>, <<NEED-011>>, <<NEED-015>> |<<US-006>> |<<ADR-0013>> |– |–
 |<<NFR-007>> |Server platforms |draft |<<NEED-002>> |<<US-019>> |– |– |–
 |<<NFR-008>> |Browsers |draft |<<NEED-002>> |<<US-004>> |– |– |–
-|<<NFR-009>> |Touch operation |draft |<<NEED-002>>, <<NEED-015>> |<<US-004>> |– |– |–
+|<<NFR-009>> |Touch operation |draft |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0016>> |– |–
+|<<NFR-010>> |Reject foreign websites |draft |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>> |– |–
+|<<NFR-011>> |Limit imported files |draft |<<NEED-005>> |<<US-016>> |<<ADR-0017>> |– |–
 |===
 
 == Questions
@@ -102,4 +105,5 @@
 |<<Q-013>> |How many DMX universes and connected devices must the first version handle? |answered |<<NFR-001>> |<<NFR-001>>, <<NFR-002>>, <<NFR-004>> |drjost, 2026-12-21
 |<<Q-014>> |Which Raspberry Pi is the slowest server that must meet the time limits? |answered |<<NFR-001>> |<<NFR-001>>, <<NFR-005>> |drjost, 2026-12-21
 |<<Q-015>> |Is a two-dimensional preview enough for preparing a show? |answered |<<FR-034>> |<<FR-034>> |drjost, 2026-12-21
+|<<Q-016>> |How should dmx-studio deal with flashing animations that can trigger seizures? |answered |<<FR-016>> |<<FR-043>> |drjost, 2026-12-21
 |===

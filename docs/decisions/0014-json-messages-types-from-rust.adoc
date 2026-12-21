@@ -1,0 +1,39 @@
+[#ADR-0014]
+= ADR-0014: JSON messages over WebSocket with TypeScript types generated from Rust
+:status: accepted
+:date: 2026-12-21
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-009>>, <<NFR-002>>, <<NFR-004>>, <<ADR-0009>>, <<ADR-0010>>
+
+== Context and problem statement
+
+Server and client exchange commands and state in two languages
+(<<ADR-0010>>). How do both sides stay in agreement?
+
+== Considered options
+
+* JSON with types generated from the Rust code by `ts-rs`
+* Protocol Buffers with generated code on both sides
+* JSON with types written by hand twice
+
+== Decision outcome
+
+Chosen option: "JSON with generated types", because it has one source of
+truth, no extra compiler, and messages readable in the browser's developer
+tools. A new device first gets the full state, then only changes, each with
+a sequence number; on a gap it asks for the full state again. State updates
+are limited to 25 per second.
+
+=== Consequences
+
+* Good, because a changed message breaks the TypeScript build instead of the
+show.
+* Bad, because JSON is larger than a binary format; at 4 universes this is
+acceptable.
+
+=== Confirmation
+
+CI generates the types again and fails if they differ from the committed
+ones.

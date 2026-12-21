@@ -1,0 +1,41 @@
+[#ADR-0015]
+= ADR-0015: Server libraries: axum, tokio, sacn, midir, rusqlite, zip and roxmltree
+:status: accepted
+:date: 2026-12-21
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-006>>, <<FR-007>>, <<FR-008>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-031>>, <<FR-033>>, <<ADR-0010>>
+
+== Context and problem statement
+
+The server needs HTTP and WebSocket, two DMX protocols, MIDI, storage and
+readers for fixture files. Which parts are taken from libraries?
+
+== Considered options
+
+* Established libraries for each part, own code only for Art-Net output
+* The `artnet_protocol` library as well
+* Own code for all protocols
+
+== Decision outcome
+
+Chosen option: "Libraries, with own Art-Net output". `axum` and `tokio`
+(web), `sacn` (E1.31), `midir` (MIDI on Windows, macOS and Linux),
+`rusqlite` (storage), `serde` and `ts-rs` (messages), `zip` and `roxmltree`
+(GDTF, QLC+ and DDF). Only one simple Art-Net packet type is sent, so a
+library with its last release in October 2025 is not worth a dependency. All
+licences are MIT, or MIT or Apache-2.0.
+
+=== Consequences
+
+* Good, because the tested `sacn` library also ends streams correctly.
+* Bad, because `midir` does not report newly connected devices, so the
+server checks the list of ports every second and recognises devices by name.
+* Bad, because `sacn` is a small project; it stays behind the output
+interface.
+
+=== Confirmation
+
+Dependabot and the CI licence and vulnerability checks watch the libraries;
+Art-Net packets are compared with byte sequences from the specification.

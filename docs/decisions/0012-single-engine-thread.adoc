@@ -1,0 +1,40 @@
+[#ADR-0012]
+= ADR-0012: One engine thread owns the show state and computes every frame
+:status: accepted
+:date: 2026-12-21
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-005>>, <<FR-010>>, <<FR-020>>, <<NFR-001>>, <<NFR-002>>, <<NFR-003>>, <<ADR-0009>>
+
+== Context and problem statement
+
+Browsers, MIDI and running animations change the same values while DMX
+frames leave 40 times per second. How do these parts share state without
+delaying the output?
+
+== Considered options
+
+* One dedicated engine thread that owns the state; others send it commands
+* Shared state behind locks, used by all tasks
+* An asynchronous task on the same runtime as the web server
+
+== Decision outcome
+
+Chosen option: "One dedicated engine thread", because no lock or web request
+can hold up a frame. The other parts send commands through a queue and
+receive copies of the state. For each attribute the engine keeps the active
+sources in the order they were triggered; the latest one wins, and stopping
+it reveals the one below.
+
+=== Consequences
+
+* Good, because the engine can be tested with a simulated clock and without
+a network.
+* Good, because the rule 'latest action wins' exists in one place.
+* Bad, because every feature needs a command and a state message.
+
+=== Confirmation
+
+Tests drive the engine with a simulated clock; NFR-001 is measured on a
+Raspberry Pi 4 while devices are connected.

@@ -403,6 +403,16 @@ Priority:: must
 When the operator chooses a named layout on a device, the system shall show
 that layout on this device until another one is chosen there.
 
+[#FR-043]
+=== FR-043: Warn about flashing light
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: must
+
+When the operator sets an intensity or colour animation to more than 3
+flashes per second, the system shall show a warning about photosensitive
+seizures and apply the setting.
+
 == Non-functional requirements
 
 [#NFR-001]
@@ -486,3 +496,23 @@ Traces to:: <<NEED-002>>, <<NEED-015>>
 
 The system shall show every control with a touch area of 44 by 44 CSS pixels
 or larger on screens from 360 CSS pixels in width.
+
+[#NFR-010]
+=== NFR-010: Reject foreign websites
+Status:: draft
+Quality:: security
+Traces to:: <<NEED-002>>, <<NEED-006>>
+
+If a WebSocket connection is requested by a web page that the server did not
+deliver, or for a host name that is not configured, then the system shall
+reject the connection.
+
+[#NFR-011]
+=== NFR-011: Limit imported files
+Status:: draft
+Quality:: security
+Traces to:: <<NEED-005>>
+
+If an imported file is larger than 50 MB or unpacks to more than 200 MB,
+then the system shall reject it without unpacking more than 200 MB and
+without interrupting the output.
