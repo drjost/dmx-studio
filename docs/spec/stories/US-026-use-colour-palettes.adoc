@@ -1,0 +1,20 @@
+[#US-026]
+= US-026: Use colour palettes
+Status:: draft
+Traces to:: <<FR-057>>, <<FR-058>>, <<FR-059>>, <<FR-063>>
+
+As a lighting operator, I want to prepare the colours of an event as
+palettes, so that I reach them in one touch and they look the same every
+time.
+
+== Acceptance criteria
+
+* Given a palette "Brand" with the colours "Blue" and "Gold", when I open it,
+then the colours appear in this order with their names.
+* Given an RGB fixture and a fixture with a colour wheel selected, when I
+choose "Gold", then the RGB fixture shows gold and the wheel turns to the
+slot closest to gold.
+* Given palette "Brand" on a control page, when I touch the "Blue" button,
+then the selected fixtures turn blue.
+* Given palette "Brand", when I move "Gold" before "Blue", then the palette
+and its buttons show "Gold" first.

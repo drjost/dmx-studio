@@ -1,0 +1,21 @@
+[#US-028]
+= US-028: Check the channels of a universe
+Status:: draft
+Traces to:: <<FR-065>>, <<FR-066>>, <<FR-067>>
+
+As a lighting operator, I want to see and set every channel of a universe,
+so that I can find out whether a fault lies in the show, the cabling or the
+fixture.
+
+== Acceptance criteria
+
+* Given a fixture at universe 1, address 10 at full intensity, when I open
+the channel view of universe 1, then channel 10 shows 255 and every other
+channel shows 0.
+* Given the channel view of universe 1, when I set channel 20 to 128, then
+the Art-Net packets for universe 1 carry 128 on channel 20.
+* Given channel 10 set to 50 in the channel view, when I release it, then
+it returns to 255 from the fixture.
+* Given a channel set in the channel view, when the operator sets the
+intensity of the fixture on that channel, then the channel follows the
+fixture again.

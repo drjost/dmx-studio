@@ -1,0 +1,16 @@
+[#US-025]
+= US-025: Animate and operate groups
+Status:: draft
+Traces to:: <<FR-053>>, <<FR-054>>
+
+As a lighting operator, I want animations and on-screen controls to act on a
+group, so that a change to the group reaches all of them at once.
+
+== Acceptance criteria
+
+* Given a colour animation assigned to group "Front", when it runs, then
+every fixture of the group follows the animation in the order of the group.
+* Given the animation runs on group "Front", when I add a fixture to the
+group, then the new fixture joins the animation without a restart.
+* Given a fader linked to the intensity of group "Front", when I move it to
+50 %, then every fixture of the group is at 50 % intensity.

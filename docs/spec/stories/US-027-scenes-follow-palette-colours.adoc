@@ -1,0 +1,16 @@
+[#US-027]
+= US-027: Scenes follow palette colours
+Status:: draft
+Traces to:: <<FR-060>>, <<FR-061>>, <<FR-062>>
+
+As a lighting operator, I want scenes to use the current colour of a
+palette, so that I change a colour once for the whole show.
+
+== Acceptance criteria
+
+* Given a scene saved while fixtures showed "Gold", when I change "Gold" to a
+darker tone and recall the scene, then the fixtures show the darker tone.
+* Given an active scene that uses "Gold", when I change "Gold", then the
+output changes to the new colour without recalling the scene.
+* Given a scene that uses "Gold", when I delete "Gold" from the palette, then
+the scene keeps showing the last colour of "Gold".

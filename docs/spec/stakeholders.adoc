@@ -269,3 +269,15 @@ Source:: requested by drjost, 2026-12-22 ("predefined color palettes shall be de
 The lighting operator needs to define named colour palettes in advance and
 apply a colour from a palette to fixtures in one step, so that colours stay
 consistent during the event and can be reached quickly.
+
+[#NEED-020]
+=== NEED-020: Check and set single channels
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<STK-001>>, <<STK-002>>
+Priority:: must
+Source:: requested by drjost, 2026-12-22 ("a standard interface that shows all channels of a universe, allowing to change the value sent out, for debugging purposes")
+
+The lighting operator needs to see the value of every channel of a universe
+and to set single channels directly, so that they can find faults in the
+addressing, the cabling or a fixture.

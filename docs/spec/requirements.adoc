@@ -604,6 +604,45 @@ Priority:: must
 When the operator renames a palette or adds, renames, reorders or removes
 its colours, the system shall store the change.
 
+[#FR-064]
+=== FR-064: Built-in generic fixture types
+Status:: draft
+Traces to:: <<NEED-005>>, <<NEED-001>>
+Priority:: must
+
+The system shall provide the built-in fixture types generic dimmer
+(intensity), generic RGB (red, green, blue), generic RGBW (red, green, blue,
+white) and generic RGB with dimmer (intensity, red, green, blue), each with
+one mode whose channels follow this order.
+
+[#FR-065]
+=== FR-065: Show the channels of a universe
+Status:: draft
+Traces to:: <<NEED-020>>
+Priority:: must
+
+While the operator views the channel view of a universe, the system shall
+show the current output value of each of its 512 channels.
+
+[#FR-066]
+=== FR-066: Set a channel directly
+Status:: draft
+Traces to:: <<NEED-020>>
+Priority:: must
+
+When the operator sets a channel to a value from 0 to 255 in the channel
+view, the system shall output that value on this channel until the channel
+is released or another source changes it.
+
+[#FR-067]
+=== FR-067: Release a channel
+Status:: draft
+Traces to:: <<NEED-020>>
+Priority:: must
+
+When the operator releases a channel in the channel view, the system shall
+output the value that the fixtures and other sources give this channel.
+
 == Non-functional requirements
 
 [#NFR-001]

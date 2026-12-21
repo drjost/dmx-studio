@@ -1,0 +1,18 @@
+[#US-023]
+= US-023: Run the server out of sight
+Status:: draft
+Traces to:: <<FR-049>>, <<FR-050>>
+
+As a lighting operator, I want to run the server on a small computer without
+screen, keyboard or mouse and find it by name, so that it can stay next to
+the nodes, out of the way.
+
+== Acceptance criteria
+
+* Given a Raspberry Pi without screen, keyboard or mouse, when it starts,
+then the server starts and the user interface can be opened from a phone.
+* Given the server runs with the default settings, when I open
+http://dmx-studio.local on a device in the same network, then the user
+interface appears.
+* Given I change the host name to stage-left, when I open
+http://stage-left.local, then the user interface appears.
