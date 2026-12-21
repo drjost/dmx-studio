@@ -4,3 +4,53 @@
 Every question put to a person about the specification, with the answer,
 who gave it and where it was applied. Status: `open` → `answered`, or
 `obsolete`. Questions are never deleted.
+
+[#Q-001]
+== Q-001: Where will dmx-studio mainly be used?
+Status:: answered
+Traces to:: <<NEED-001>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: small live events (bands, DJs, small stages), because it needs live control but not console-scale universe counts
+Answer:: Small live events.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NEED-001>>
+
+[#Q-002]
+== Q-002: Which client devices must be supported, and must they be installed apps?
+Status:: answered
+Traces to:: <<NEED-002>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: any current browser on desktop, tablet and phone, because one client covers all platforms
+Answer:: Browser on any device.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<ADR-0009>>
+
+[#Q-003]
+== Q-003: Which DMX outputs must the first version support?
+Status:: answered
+Traces to:: <<NEED-001>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: Art-Net and sACN plus one USB interface (ENTTEC DMX USB Pro protocol), because that covers network nodes and the common entry-level hardware
+Answer:: Art-Net and sACN (E1.31). USB interfaces were not selected.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<ADR-0009>>
+
+[#Q-004]
+== Q-004: Is there a preferred or excluded programming language?
+Status:: answered
+Traces to:: <<NEED-002>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: Rust for the server and TypeScript for the client, because output timing has no garbage-collection pauses and one web client serves all devices
+Answer:: Rust and TypeScript.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<ADR-0010>>
+
+[#Q-005]
+== Q-005: On which machines must the server run?
+Status:: answered
+Traces to:: <<NEED-002>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: Windows, macOS and Linux, including a Raspberry Pi (64-bit ARM), because the server sits next to the lighting hardware
+Answer:: Windows, macOS and Linux, including a 64-bit Raspberry Pi.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<ADR-0009>>, <<ADR-0010>>
