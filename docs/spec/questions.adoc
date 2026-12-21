@@ -74,3 +74,13 @@ Recommended:: colour and dimmer effects plus movement patterns for moving heads,
 Answer:: Colour and dimmer effects, and movement patterns. Pixel patterns and a timeline were not selected.
 Answered by:: drjost, 2026-12-21
 Applied in:: <<NEED-004>>
+
+[#Q-008]
+== Q-008: To which machine is the MIDI controller connected?
+Status:: answered
+Traces to:: <<NEED-012>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: the server, because faders then keep working when a browser closes, and not every browser gives web pages access to MIDI
+Answer:: The server.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NEED-012>>

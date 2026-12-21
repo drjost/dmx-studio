@@ -41,4 +41,5 @@
 |<<Q-005>> |On which machines must the server run? |answered |<<NEED-002>> |<<ADR-0009>>, <<ADR-0010>> |drjost, 2026-12-21
 |<<Q-006>> |From which sources must fixture data be imported first? |answered |<<NEED-005>> |<<NEED-005>> |drjost, 2026-12-21
 |<<Q-007>> |Which kinds of animation must the first version support? |answered |<<NEED-004>> |<<NEED-004>> |drjost, 2026-12-21
+|<<Q-008>> |To which machine is the MIDI controller connected? |answered |<<NEED-012>> |<<NEED-012>> |drjost, 2026-12-21
 |===

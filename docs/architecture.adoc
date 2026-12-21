@@ -53,6 +53,8 @@ All decisions are in <<decisions>>. List only the most important ones here.
 [cols="1,4,1,1,4,2",options="header"]
 |===
 |ID |Risk or threat |Likelihood |Impact |Mitigation (requirement, test or ADR) |Owner
+
+|R-01 |Anyone on the same network can change the lights, because access control (<<NEED-010>>) is postponed |medium |high |Open: run the first version on a separate, password-protected network, or add an access requirement |drjost
 |===
 
 == Glossary

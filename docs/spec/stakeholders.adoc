@@ -63,7 +63,8 @@ position in the room.
 
 [#NEED-003]
 === NEED-003: Recall prepared looks
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-21
 Traces to:: <<STK-001>>
 Priority:: must
 Source:: requested by drjost, 2026-12-21 ("scenes")
@@ -74,7 +75,8 @@ without setting every fixture by hand.
 
 [#NEED-004]
 === NEED-004: Lights that move and change by themselves
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-21
 Traces to:: <<STK-001>>
 Priority:: must
 Source:: requested by drjost, 2026-12-21 ("animations")
@@ -83,11 +85,12 @@ The lighting operator wants light that moves and changes continuously, such
 as colour changes and movement patterns, so that the stage looks alive while
 their hands are free for other tasks. The first version covers colour and
 dimmer effects and movement patterns; pixel patterns and a timeline are not
-included (<<Q-007>>).
+included.
 
 [#NEED-005]
 === NEED-005: Use fixtures without describing them by hand
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-21
 Traces to:: <<STK-001>>
 Priority:: must
 Source:: requested by drjost, 2026-12-21 ("import fixture data from other apps")
@@ -95,11 +98,12 @@ Source:: requested by drjost, 2026-12-21 ("import fixture data from other apps")
 The lighting operator needs to reuse fixture descriptions that already exist
 for other lighting applications, so that a new fixture is ready for use
 without copying channel tables from its manual. First sources: Open Fixture
-Library, GDTF, QLC+ (.qxf) and DMXControl 3 (DDF) (<<Q-006>>).
+Library, GDTF, QLC+ (.qxf) and DMXControl 3 (DDF).
 
 [#NEED-006]
 === NEED-006: Darken or freeze the rig at once
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-21
 Traces to:: <<STK-001>>
 Priority:: must
 Source:: suggested by agent, from the question what must never happen
@@ -112,7 +116,8 @@ worse.
 === NEED-007: Take a show to the next venue
 Status:: draft
 Traces to:: <<STK-001>>
-Priority:: must
+Priority:: won't
+Postponed:: drjost, 2026-12-21; not in the first version, proposed as must
 Source:: suggested by agent, from QLC+ fixture remapping
 
 The lighting operator needs to keep a prepared show and use it again with
@@ -123,7 +128,8 @@ each event.
 === NEED-008: Follow the running order of the event
 Status:: draft
 Traces to:: <<STK-001>>
-Priority:: should
+Priority:: won't
+Postponed:: drjost, 2026-12-21; not in the first version, proposed as should
 Source:: suggested by agent, from QLC+ and DMXControl 3 cue lists
 
 The lighting operator needs to step through prepared looks in the order of
@@ -134,7 +140,8 @@ song or a speech.
 === NEED-009: Light in time with the music
 Status:: draft
 Traces to:: <<STK-001>>
-Priority:: should
+Priority:: won't
+Postponed:: drjost, 2026-12-21; not in the first version, proposed as should
 Source:: suggested by agent, from SoundSwitch and Lightkey
 
 The lighting operator wants the light changes to match the tempo of the
@@ -144,7 +151,8 @@ music, so that light and music feel like one performance.
 === NEED-010: Keep strangers away from the lights
 Status:: draft
 Traces to:: <<STK-001>>
-Priority:: should
+Priority:: won't
+Postponed:: drjost, 2026-12-21; not in the first version, proposed as should
 Source:: suggested by agent, from the use of browsers on a shared network
 
 The lighting operator wants only people they trust to be able to change the
@@ -152,7 +160,8 @@ lights, so that guests on the same network cannot disturb the event.
 
 [#NEED-011]
 === NEED-011: Continue after an interruption
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-21
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: suggested by agent, from ChamSys console battery
@@ -163,17 +172,20 @@ in a wrong look.
 
 [#NEED-012]
 === NEED-012: Operate without looking at a screen
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-21
 Traces to:: <<STK-001>>
-Priority:: could
+Priority:: must
 Source:: suggested by agent, from MIDI and OSC input in QLC+ and Lightkey
 
 The lighting operator needs to trigger and adjust lights with physical
-buttons and faders, so that they can keep their eyes on the stage.
+buttons and faders on a MIDI controller connected to the server, so that
+they can keep their eyes on the stage.
 
 [#NEED-013]
 === NEED-013: Prepare a show away from the rig
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-21
 Traces to:: <<STK-001>>
 Priority:: could
 Source:: suggested by agent, from Lightkey preview and ChamSys MagicVis
