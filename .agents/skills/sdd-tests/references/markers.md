@@ -11,6 +11,7 @@ any file with a code extension in the profile's code and test directories
 | csharp | `// @req FR-001` above the `[Fact]` | `tests/<Project>.Tests/` | xUnit v3 |
 | cpp | `// @req FR-001` above the `TEST(...)` | `tests/*.cpp` | GoogleTest via CTest |
 | web | `// @req FR-001` above the `it(...)` | `tests/*.test.js` | Vitest (jsdom for DOM tests) |
+| rust-ts | `// @req FR-001` above `#[test]` or `it(...)` | `server/tests/*.rs`, `client/tests/*.test.ts` | cargo test, Vitest |
 
 Tips:
 

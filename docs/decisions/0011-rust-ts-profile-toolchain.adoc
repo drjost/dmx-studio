@@ -1,0 +1,37 @@
+[#ADR-0011]
+= ADR-0011: One combined rust-ts profile with Cargo, cargo-llvm-cov, Vite and Vitest
+:status: accepted
+:date: 2026-12-21
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<ADR-0003>>, <<ADR-0004>>, <<ADR-0010>>
+
+== Context and problem statement
+
+<<ADR-0010>> needs a Rust server and a TypeScript client in one repository.
+The template applies one profile per project and had none for Rust.
+
+== Considered options
+
+* One combined profile `rust-ts` with `server/` and `client/`
+* Two profiles, and tools changed to apply several at once
+* The `web` profile with Rust added by hand
+
+== Decision outcome
+
+Chosen option: "One combined profile", because it keeps the tools' rule of
+one active profile and enforces 80 % line coverage on both halves. Server:
+Cargo, clippy, rustfmt, cargo-llvm-cov. Client: Vite, Vitest, ESLint with
+typescript-eslint, Prettier and html-validate, as in <<ADR-0004>>. No user
+interface framework and no server libraries are chosen here.
+
+=== Consequences
+
+* Good, because one command each sets up, lints and tests both halves.
+* Bad, because `setup` compiles cargo-llvm-cov once per machine.
+* Bad, because TypeScript stays at 6.0 until typescript-eslint supports 7.
+
+=== Confirmation
+
+The CI profile self-test applies the profile and runs setup, lint and test.

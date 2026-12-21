@@ -1,0 +1,17 @@
+description = "Rust server and TypeScript client, Cargo, cargo-llvm-cov, clippy, rustfmt; Node 24, Vite, Vitest, ESLint, Prettier"
+setup = "rustup toolchain install && cargo install cargo-llvm-cov --locked && cargo fetch --manifest-path server/Cargo.toml && npm --prefix client install --no-fund --no-audit"
+lint = "cargo fmt --manifest-path server/Cargo.toml --check && cargo clippy --manifest-path server/Cargo.toml --all-targets -- -D warnings && npm --prefix client run lint"
+format = "cargo fmt --manifest-path server/Cargo.toml && npm --prefix client run format"
+test = "cargo llvm-cov --manifest-path server/Cargo.toml --ignore-filename-regex main.rs --fail-under-lines 80 && npm --prefix client test && npm --prefix client run build"
+trace_code = ["server/src", "client/src"]
+trace_tests = ["server/tests", "client/tests"]
+version_file = "server/Cargo.toml"
+version_pattern = '(?m)^version = "([^"]+)"'
+
+[[dependabot]]
+ecosystem = "cargo"
+directory = "/server"
+
+[[dependabot]]
+ecosystem = "npm"
+directory = "/client"

@@ -5,9 +5,9 @@ Keep it short; change it only through a decision record.
 
 == Project
 
-Name:: <project name>
-Purpose:: <one sentence>
-Language profile:: <python | java | csharp | cpp | web>
+Name:: dmx-studio
+Purpose:: Multi-platform client-server application for controlling DMX lights and fixtures
+Language profile:: <python | java | csharp | cpp | web | rust-ts>
 Specification rigor:: spec-anchored
 Documentation:: English, AsciiDoc
 

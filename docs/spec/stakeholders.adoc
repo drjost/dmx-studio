@@ -6,8 +6,45 @@ and goals, never solutions.
 
 == Stakeholders
 
+[#STK-001]
+=== STK-001: Lighting operator
+Role:: Sets up and runs the lights, before and during an event
+Interest:: Immediate, predictable control; no unintended light changes
+Influence:: high
+
+[#STK-002]
+=== STK-002: Product owner and maintainer
+Role:: Decides the scope of dmx-studio, develops and maintains it
+Interest:: One maintainable code base for all platforms
+Influence:: high
+
 == Business context
 
-// Purpose, scope, business goals, constraints from the organisation or law.
+Purpose:: dmx-studio controls DMX lights and fixtures.
+Constraint (product owner, 2026-12-21):: dmx-studio is a multi-platform
+client-server application.
 
 == Needs
+
+[#NEED-001]
+=== NEED-001: Control lights and fixtures
+Status:: approved
+Approved by:: drjost, 2026-12-21
+Traces to:: <<STK-001>>
+Priority:: must
+
+The lighting operator needs to control DMX lights and fixtures at small live
+events (bands, DJs, small stages), so that the lighting does what the event
+requires at the moment it is required.
+
+[#NEED-002]
+=== NEED-002: Operate from the devices at hand
+Status:: approved
+Approved by:: drjost, 2026-12-21
+Traces to:: <<STK-001>>, <<STK-002>>
+Priority:: must
+
+The lighting operator needs to control the same lights from different
+devices and operating systems, away from the place where the lighting
+hardware is connected, so that they are not tied to one computer or one
+position in the room.

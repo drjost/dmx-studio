@@ -1,8 +1,8 @@
 [#ADR-0004]
 = ADR-0004: Web profile with plain ES modules, Vitest, ESLint, Prettier and html-validate
-:status: proposed
+:status: accepted
 :date: 2026-12-06
-:decision-makers: agent (overnight work), to be confirmed by the maintainer
+:decision-makers: drjost, proposed by agent
 
 Status:: {status}
 Traces to:: <<ADR-0002>>, <<ADR-0003>>

@@ -113,10 +113,11 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - if: steps.profile.outputs.name == 'web'
+      - if: steps.profile.outputs.name == 'web' || steps.profile.outputs.name == 'rust-ts'
         uses: actions/setup-node@v7
         with:
           node-version: "24"
+      # rust-ts: rustup comes with ubuntu-latest; rust-toolchain.toml selects the version.
       # cpp: cmake, gcc and clang-format come with ubuntu-latest; gcovr runs via uvx.
 
       - name: Setup
@@ -147,7 +148,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [python, java, csharp, cpp, web]
+        profile: [python, java, csharp, cpp, web, rust-ts]
     steps:
       - uses: actions/checkout@v7
       - if: matrix.profile == 'python' || matrix.profile == 'cpp'
@@ -163,7 +164,7 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
-      - if: matrix.profile == 'web'
+      - if: matrix.profile == 'web' || matrix.profile == 'rust-ts'
         uses: actions/setup-node@v7
         with:
           node-version: "24"

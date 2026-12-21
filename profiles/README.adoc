@@ -8,6 +8,7 @@
 |`csharp` |ready |.NET 10 SDK, `App.slnx` |xUnit v3 on Microsoft.Testing.Platform |coverlet.MTP |dotnet format |`src`, `tests`
 |`cpp` |ready |CMake ≥ 3.24, C17 / C++20 |GoogleTest via CTest |gcov + gcovr |clang-format (Google style) |`src`, `tests`
 |`web` |ready |npm, Node 24, ES modules |Vitest with jsdom |V8 coverage |ESLint, Prettier, html-validate |`src`, `tests`
+|`rust-ts` |ready |Cargo, Rust 1.100; npm, Node 24, Vite |cargo test; Vitest with jsdom |cargo-llvm-cov; V8 coverage |rustfmt, clippy; tsc, ESLint, Prettier, html-validate |`server/src`, `client/src`; `server/tests`, `client/tests`
 |===
 
 A profile is a folder with `profile.toml` and a `skeleton/` that
@@ -18,7 +19,7 @@ A profile is a folder with `profile.toml` and a `skeleton/` that
 |Key in `profile.toml` |Meaning
 |`setup`, `lint`, `format`, `test` |Shell commands run by `tools/sdd_profile.py run <step>`
 |`trace_code`, `trace_tests` |Directories `tools/sdd_trace.py` scans for `@req` markers
-|`dependabot` |Package ecosystem added to `.github/dependabot.yml` on apply
+|`dependabot` |Package ecosystem added to `.github/dependabot.yml` on apply, or a list of tables with `ecosystem` and `directory`
 |`version_file`, `version_pattern` |Where `tools/sdd_release.py prepare` writes the version
 |===
 
@@ -42,6 +43,14 @@ Logic goes into importable modules (`src/app.js`) so tests run in Node with
 jsdom; `src/main.js` only wires the page and is excluded from coverage. Add
 Playwright when a story needs browser end-to-end tests. Commit
 `package-lock.json` after the first `setup` and switch `setup` to `npm ci`.
+rust-ts:: Rust server in `server/`, browser client without a framework in
+`client/` (ADR-0011). Needs rustup and Node; `rust-toolchain.toml` pins Rust.
+On Windows, Rust also needs the Visual Studio Build Tools (C++ workload);
+the `windows-gnu` toolchain cannot measure coverage. Put requirement tests in `server/tests`, because markers inside
+`server/src` count as code. `main.rs` and `main.ts` stay thin and are
+excluded from coverage. The project version is in `server/Cargo.toml`.
+TypeScript stays at 6.0 until typescript-eslint supports 7. Commit
+`Cargo.lock` and `package-lock.json` after the first `setup`.
 
 == Self-test
 

@@ -1,0 +1,60 @@
+[#ADR-0009]
+= ADR-0009: One server owns the DMX output; browser clients control it over WebSocket
+:status: accepted
+:date: 2026-12-21
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<NEED-001>>, <<NEED-002>>
+
+== Context and problem statement
+
+Several devices control the same lights at small live events (<<Q-001>>,
+<<Q-002>>). Which part computes and sends the DMX values, and how do the
+clients reach it? Browsers cannot send the UDP packets of Art-Net and sACN.
+
+== Decision drivers
+
+* Lights keep running, with one shared state, when a client disconnects.
+* Full DMX universes repeat up to 44 times per second (23 ms per frame);
+  sACN receivers treat a source as lost after 2.5 s without data.
+
+== Considered options
+
+* A: Own server with the lighting engine and output; web client served by it
+* B: Desktop application with an added web remote (model of QLC+)
+* C: Own server on top of the Open Lighting Architecture daemon (OLA)
+* D: Do not build; use or extend QLC+ (Apache-2.0, runs on Windows, macOS, Linux, Raspberry Pi)
+
+== Decision outcome
+
+Chosen option: "A", because it serves every device with one client and keeps
+output independent of any client. A fixed-rate output loop runs apart from
+HTTP (web client) and WebSocket (commands, state). Clients send intentions
+("dimmer 3 to 50 %"), never DMX frames. The first version sends Art-Net and
+sACN only (<<Q-003>>); USB is out of scope.
+
+Rejected: B, because the user interface would exist twice. C, because OLA
+supports Windows only in part, its last release is 0.10.9 (February 2023) and
+its daemon is GPL. D stays the fallback: it already covers much of the need.
+
+=== Consequences
+
+* Bad, because the server is a single point of failure during a show.
+* Bad, because USB-only users need a network DMX node.
+* Bad, because browsers allow offline and install features only over HTTPS,
+  which is awkward on a local network; the first version does without them.
+
+=== Confirmation
+
+A test disconnects all clients and checks that output continues unchanged;
+frame timing is measured on a 64-bit Raspberry Pi, the slowest supported
+server besides Windows, macOS and Linux computers (<<Q-005>>).
+
+== More information
+
+https://github.com/mcallegari/qlcplus[QLC+],
+https://github.com/OpenLightingProject/ola[OLA],
+https://support.etcconnect.com/ETC/FAQ/DMX_Speed[DMX speed],
+https://etclabs.github.io/sACNDocs/2.0.2/source_loss_behavior.html[sACN source loss],
+https://developer.chrome.com/docs/iwa/direct-sockets[UDP in browsers].

@@ -68,7 +68,7 @@ run them in one go with `python tools/sdd_check.py`.
 |`tools/sdd_profile.py` |Applies a language profile and runs its commands
 |`tools/sdd_docs.py` |Builds the specification as one linked HTML and PDF document
 |`tools/sdd_release.py` |Next SemVer version, changelog and version bump from Conventional Commits
-|`profiles/` |Python, Java, C#, C/C++, web (see `profiles/README.adoc`)
+|`profiles/` |Python, Java, C#, C/C++, web, Rust with TypeScript (see `profiles/README.adoc`)
 |`.github/` |CI, Dependabot, CODEOWNERS, security policy, issue forms, pull request template
 |`.pre-commit-config.yaml` |Local hooks: hygiene, secret scan, spec checks
 |===
