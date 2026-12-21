@@ -9,8 +9,8 @@
 
 A profile lives in profiles/<name>/ and has a profile.toml with the commands
 `setup`, `lint`, `test` (and optionally `format`), optional `trace_code`,
-`trace_tests` and `dependabot` (package ecosystem), plus a skeleton/ folder
-that is copied into the repository root without overwriting existing files.
+`trace_tests` and `dependabot` (package ecosystem, or a list of tables with
+`ecosystem` and `directory`), plus a skeleton/ folder that is copied into the repository root without overwriting existing files.
 Standard library only, Python 3.11+.
 """
 
@@ -55,16 +55,16 @@ def apply(name: str, files: bool = True) -> int:
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
         print(f"create {dst.relative_to(ROOT)}")
-    eco = load(name).get("dependabot")
-    if eco:
-        add_dependabot(eco)
+    eco = load(name).get("dependabot", [])
+    for entry in [{"ecosystem": eco}] if isinstance(eco, str) else eco:
+        add_dependabot(entry["ecosystem"], entry.get("directory", "/"))
     STATE.parent.mkdir(exist_ok=True)
     STATE.write_text(name + "\n", encoding="utf-8")
     print(f"profile '{name}' active; next: python tools/sdd_profile.py run setup")
     return 0
 
 
-def add_dependabot(ecosystem: str) -> None:
+def add_dependabot(ecosystem: str, directory: str = "/") -> None:
     """Append the profile's package ecosystem to .github/dependabot.yml once."""
     path = ROOT / ".github" / "dependabot.yml"
     if not path.exists():
@@ -74,7 +74,7 @@ def add_dependabot(ecosystem: str) -> None:
         return
     block = (
         f"  - package-ecosystem: {ecosystem}\n"
-        "    directory: /\n"
+        f"    directory: {directory}\n"
         "    schedule:\n"
         "      interval: weekly\n"
         "    open-pull-requests-limit: 5\n"

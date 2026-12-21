@@ -21,3 +21,5 @@ include::0008-token-budgets-for-agent-context.adoc[leveloffset=+1]
 include::0009-server-owns-dmx-output-web-clients.adoc[leveloffset=+1]
 
 include::0010-rust-server-typescript-client.adoc[leveloffset=+1]
+
+include::0011-rust-ts-profile-toolchain.adoc[leveloffset=+1]

@@ -46,6 +46,17 @@ class ProfileTest(unittest.TestCase):
         self.quiet("apply", "demo", "--files")
         self.assertTrue((self.root / "src" / "a.txt").exists())
 
+    def test_dependabot_list_sets_directories(self):
+        (self.root / "profiles" / "demo" / "profile.toml").write_text(
+            '[[dependabot]]\necosystem = "cargo"\ndirectory = "/server"\n'
+            '[[dependabot]]\necosystem = "npm"\ndirectory = "/client"\n'
+        )
+        self.quiet("apply", "demo")
+        self.quiet("apply", "demo")
+        dep = (self.root / ".github" / "dependabot.yml").read_text()
+        self.assertEqual(dep.count("package-ecosystem: cargo\n    directory: /server\n"), 1)
+        self.assertEqual(dep.count("package-ecosystem: npm\n    directory: /client\n"), 1)
+
     def test_existing_files_are_kept(self):
         (self.root / "src").mkdir()
         (self.root / "src" / "a.txt").write_text("mine")
