@@ -1,0 +1,49 @@
+// Helpers shared by the integration tests.
+#![allow(dead_code)]
+
+use std::net::{SocketAddr, UdpSocket};
+use std::time::Duration;
+
+use dmx_studio::engine::{Attribute, FixtureType, Mode};
+
+/// A fixture type with one mode whose channels are `channels`.
+pub fn fixture_type(name: &str, channels: &[Attribute]) -> FixtureType {
+    FixtureType {
+        name: name.to_string(),
+        modes: vec![Mode {
+            name: "Standard".to_string(),
+            channels: channels.to_vec(),
+        }],
+    }
+}
+
+/// A UDP socket on localhost that stands in for an Art-Net node.
+pub fn node() -> (UdpSocket, SocketAddr) {
+    let socket = UdpSocket::bind("127.0.0.1:0").expect("bind test node");
+    socket
+        .set_read_timeout(Some(Duration::from_millis(500)))
+        .expect("set timeout");
+    let addr = socket.local_addr().expect("node address");
+    (socket, addr)
+}
+
+/// Port-Address and channel data of an ArtDmx packet, or `None` for other packets.
+pub fn parse_art_dmx(packet: &[u8]) -> Option<(u16, Vec<u8>)> {
+    if packet.len() < 18 || &packet[..8] != b"Art-Net\0" || packet[8..10] != [0x00, 0x50] {
+        return None;
+    }
+    let port_address = u16::from(packet[14]) | (u16::from(packet[15]) << 8);
+    let length = (usize::from(packet[16]) << 8) | usize::from(packet[17]);
+    Some((port_address, packet[18..18 + length].to_vec()))
+}
+
+/// Receives the next ArtDmx packet, or `None` after the read timeout.
+pub fn receive_art_dmx(socket: &UdpSocket) -> Option<(u16, Vec<u8>)> {
+    let mut buffer = [0u8; 1024];
+    loop {
+        let (length, _) = socket.recv_from(&mut buffer).ok()?;
+        if let Some(packet) = parse_art_dmx(&buffer[..length]) {
+            return Some(packet);
+        }
+    }
+}

@@ -28,3 +28,24 @@ JavaScript).
 
 Only for what cannot reasonably be automated. Each one traces to a
 requirement or story.
+
+[#TC-001]
+=== TC-001: Steady output on a Raspberry Pi 4
+Traces to:: <<NFR-001>>, <<US-001>>
+
+Steps:: Run the server on a Raspberry Pi 4 with 4 universes assigned to
+Art-Net and changing values on every universe. Record the packets for
+10 minutes with Wireshark on a second computer in the same wired network.
+Expected:: Each universe is sent 40 times per second; no gap between two
+packets of a universe is longer than 50 ms.
+
+[#TC-002]
+=== TC-002: Reaction time with 5 devices
+Traces to:: <<NFR-002>>, <<US-001>>
+
+Steps:: Run the server on a Raspberry Pi 4 and connect 5 browsers on
+different devices over the local network. Move a fader on one device 100
+times while Wireshark records the Art-Net packets and the WebSocket
+messages on the server.
+Expected:: In at least 95 of 100 cases the changed value is sent within
+100 ms after its message reached the server.

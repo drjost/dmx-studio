@@ -1,5 +1,9 @@
 //! Logic lives in this library so that tests can link it; `main.rs` stays thin.
 
+pub mod engine;
+pub mod output;
+pub mod web;
+
 /// Version of the server, taken from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
