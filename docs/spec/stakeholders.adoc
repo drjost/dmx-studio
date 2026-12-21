@@ -192,3 +192,28 @@ Source:: suggested by agent, from Lightkey preview and ChamSys MagicVis
 
 The lighting operator needs to see how a show will look before the fixtures
 are available, so that the short set-up time at the venue is enough.
+
+[#NEED-014]
+=== NEED-014: Aim and move the moving parts of fixtures
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-21 ("moving heads, or moving parts in general")
+
+The lighting operator needs to aim moving heads and set the other moving
+parts of fixtures, so that light falls on the right person or place at the
+right moment. The first version covers pan and tilt and the parts that shape
+the beam (gobo and colour wheels, prism, zoom, focus, iris).
+
+[#NEED-015]
+=== NEED-015: Arrange the controls to suit the event
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-21 ("the UI for controlling the lights shall be user customizable")
+
+The lighting operator needs to arrange the on-screen controls to suit the
+event and their way of working, so that the controls they need are in reach
+and nothing else distracts them. The first version covers own pages with
+buttons, faders, colour pickers and position pads, saved as named layouts
+that each device can choose from.

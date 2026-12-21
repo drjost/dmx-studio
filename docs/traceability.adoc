@@ -20,6 +20,8 @@
 |<<NEED-011>> |Continue after an interruption |<<STK-001>> |–
 |<<NEED-012>> |Operate without looking at a screen |<<STK-001>> |–
 |<<NEED-013>> |Prepare a show away from the rig |<<STK-001>> |–
+|<<NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001>> |–
+|<<NEED-015>> |Arrange the controls to suit the event |<<STK-001>> |–
 |===
 
 == Requirements
@@ -42,4 +44,7 @@
 |<<Q-006>> |From which sources must fixture data be imported first? |answered |<<NEED-005>> |<<NEED-005>> |drjost, 2026-12-21
 |<<Q-007>> |Which kinds of animation must the first version support? |answered |<<NEED-004>> |<<NEED-004>> |drjost, 2026-12-21
 |<<Q-008>> |To which machine is the MIDI controller connected? |answered |<<NEED-012>> |<<NEED-012>> |drjost, 2026-12-21
+|<<Q-009>> |Which moving parts must the first version support? |answered |<<NEED-014>> |<<NEED-014>> |drjost, 2026-12-21
+|<<Q-010>> |What must be customisable in the user interface? |answered |<<NEED-015>> |<<NEED-015>> |drjost, 2026-12-21
+|<<Q-011>> |To whom does a customised layout belong? |answered |<<NEED-015>> |<<NEED-015>> |drjost, 2026-12-21
 |===

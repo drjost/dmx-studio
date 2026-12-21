@@ -84,3 +84,33 @@ Recommended:: the server, because faders then keep working when a browser closes
 Answer:: The server.
 Answered by:: drjost, 2026-12-21
 Applied in:: <<NEED-012>>
+
+[#Q-009]
+== Q-009: Which moving parts must the first version support?
+Status:: answered
+Traces to:: <<NEED-014>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: pan and tilt plus the parts that shape the beam (gobo and colour wheels, zoom, focus), because most moving heads combine them
+Answer:: Pan and tilt, and beam parts (gobo and colour wheels, prism, zoom, focus, iris). Multi-head fixtures and motors outside fixtures were not selected.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NEED-014>>
+
+[#Q-010]
+== Q-010: What must be customisable in the user interface?
+Status:: answered
+Traces to:: <<NEED-015>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: own pages with freely placed buttons, faders, colour pickers and position pads, because QLC+ proves the idea with its virtual console
+Answer:: Own control pages with freely placed buttons, faders, colour pickers and position pads. Look of single controls, hiding areas and themes were not selected.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NEED-015>>
+
+[#Q-011]
+== Q-011: To whom does a customised layout belong?
+Status:: answered
+Traces to:: <<NEED-015>>
+Asked:: 2026-12-21, sdd-clarify
+Recommended:: several named layouts stored on the server, and each device chooses one, because a phone and a laptop need different layouts and there are no user accounts
+Answer:: Named layouts stored on the server, chosen per device.
+Answered by:: drjost, 2026-12-21
+Applied in:: <<NEED-015>>
