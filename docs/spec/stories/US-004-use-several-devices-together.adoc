@@ -1,7 +1,7 @@
 [#US-004]
 = US-004: Use several devices together
 Status:: draft
-Traces to:: <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-008>>, <<NFR-009>>
+Traces to:: <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-008>>, <<NFR-009>>, <<NFR-010>>
 
 As a lighting operator, I want to operate the same show from laptop, tablet
 and phone, so that I can move around the room.
@@ -19,3 +19,5 @@ then it shows the current state without a reload.
 * Given a phone with a screen 360 CSS pixels wide, when I open the user
 interface, then every control has a touch area of 44 by 44 CSS pixels or
 larger.
+* Given a web page from another website open in my browser, when it tries to
+connect to the server, then the connection is rejected and no value changes.
