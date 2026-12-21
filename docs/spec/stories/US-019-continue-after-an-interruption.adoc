@@ -1,0 +1,18 @@
+[#US-019]
+= US-019: Continue after an interruption
+Status:: draft
+Traces to:: <<FR-029>>, <<FR-030>>, <<NFR-005>>, <<NFR-007>>
+
+As a lighting operator, I want the server to restore the last state by
+itself, so that the audience is not left in the dark.
+
+== Acceptance criteria
+
+* Given an active scene and a running animation, when the server process is
+ended and started again, then both are active again.
+* Given a Raspberry Pi 4 as the server, when the server process starts, then
+the restored state is sent within 10 seconds.
+* Given automatic start is enabled, when the computer starts and nobody logs
+in, then the server runs.
+* Given no saved show, when the server starts, then it starts with an empty
+show and sends no DMX values.

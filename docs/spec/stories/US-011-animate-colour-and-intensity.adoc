@@ -1,0 +1,18 @@
+[#US-011]
+= US-011: Animate colour and intensity
+Status:: draft
+Traces to:: <<FR-016>>, <<FR-018>>, <<FR-019>>, <<FR-020>>
+
+As a lighting operator, I want to start colour and intensity animations, so
+that the stage looks alive while my hands are free.
+
+== Acceptance criteria
+
+* Given four fixtures and an intensity chase, when I start it, then their
+intensity follows the pattern repeatedly until I stop it.
+* Given an animation on four fixtures with an offset of a quarter cycle,
+when it runs, then each fixture follows the previous one by a quarter cycle.
+* Given a running animation, when I change its speed, then the pattern
+continues from its current point at the new speed.
+* Given an animation on top of a scene, when I stop the animation, then the
+values of the scene are output again.

@@ -1,0 +1,20 @@
+[#US-007]
+= US-007: Recall a scene with a fade
+Status:: draft
+Traces to:: <<FR-005>>, <<FR-013>>, <<FR-014>>
+
+As a lighting operator, I want to recall a scene in one step with a fade, so
+that the light changes smoothly at the right moment.
+
+== Acceptance criteria
+
+* Given an intensity of 0 % and a scene with 100 % and a fade time of 4
+seconds, when I recall the scene, then the intensity is 50 % after 2 seconds
+and 100 % after 4 seconds.
+* Given a scene with another gobo and a fade time of 4 seconds, when I
+recall it, then the gobo channel changes at the start of the fade.
+* Given a fade in progress, when I move the fader of the same attribute,
+then the output follows the fader and the fade no longer changes this
+attribute.
+* Given a scene with a fade time of 0 seconds, when I recall it, then all
+values are output at once.

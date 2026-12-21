@@ -260,8 +260,9 @@ Status:: draft
 Traces to:: <<NEED-006>>
 Priority:: must
 
-When the operator releases blackout, the system shall output the values that
-the active scenes, animations and manual changes have at that moment.
+While freeze is not active, when the operator releases blackout, the system
+shall output the values that the active scenes, animations and manual
+changes have at that moment.
 
 [#FR-028]
 === FR-028: Freeze
@@ -269,8 +270,8 @@ Status:: draft
 Traces to:: <<NEED-006>>
 Priority:: must
 
-While freeze is active, the system shall hold every channel at the value it
-had when freeze was activated.
+While freeze is active and blackout is not, the system shall hold every
+channel at the value it had when freeze was activated.
 
 [#FR-029]
 === FR-029: Restore the last state

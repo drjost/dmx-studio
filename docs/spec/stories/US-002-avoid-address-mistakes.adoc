@@ -1,0 +1,17 @@
+[#US-002]
+= US-002: Avoid address mistakes
+Status:: draft
+Traces to:: <<FR-002>>, <<FR-003>>
+
+As a lighting operator, I want to be warned about wrong DMX addresses, so
+that fixtures do not react to each other's values by accident.
+
+== Acceptance criteria
+
+* Given a fixture on addresses 1 to 8, when I add another one at address 5,
+then I see the name of the first fixture and the new one is added only after
+I confirm.
+* Given a pending confirmation, when I cancel, then the show is unchanged.
+* Given a fixture mode with 16 channels, when I enter start address 500,
+then the change is rejected and 497 is stated as the highest valid start
+address.

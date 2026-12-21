@@ -1,0 +1,16 @@
+[#US-015]
+= US-015: Choose a layout per device
+Status:: draft
+Traces to:: <<FR-042>>
+
+As a lighting operator, I want to choose a named layout on each device, so
+that my phone and laptop each show what fits them.
+
+== Acceptance criteria
+
+* Given the layouts "Phone" and "Laptop", when I choose "Phone" on my phone,
+then the laptop keeps its layout.
+* Given a chosen layout, when I open the user interface on this device
+again, then the same layout is shown.
+* Given a device whose layout has been deleted, when I open the user
+interface, then I am asked to choose another layout.

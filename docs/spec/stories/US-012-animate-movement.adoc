@@ -1,0 +1,17 @@
+[#US-012]
+= US-012: Animate movement
+Status:: draft
+Traces to:: <<FR-017>>
+
+As a lighting operator, I want to let moving heads follow a shape, so that
+the stage has movement without steering by hand.
+
+== Acceptance criteria
+
+* Given a moving head aimed at a point, when I start a circle, then pan and
+tilt move on a circle around this point with the set size and speed.
+* Given a position near the end of the pan range, when the shape reaches
+beyond the range, then pan stays at the end of the range and does not jump
+to the other side.
+* Given a running movement animation, when I stop it, then the fixture
+returns to the point it was aimed at.

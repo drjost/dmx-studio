@@ -2,4 +2,42 @@
 [#user-stories]
 = User stories
 
-_No user stories yet._
+include::US-001-control-a-fixture-over-art-net.adoc[leveloffset=+1]
+
+include::US-002-avoid-address-mistakes.adoc[leveloffset=+1]
+
+include::US-003-send-sacn.adoc[leveloffset=+1]
+
+include::US-004-use-several-devices-together.adoc[leveloffset=+1]
+
+include::US-005-import-fixtures-from-open-fixture-library.adoc[leveloffset=+1]
+
+include::US-006-save-and-maintain-scenes.adoc[leveloffset=+1]
+
+include::US-007-recall-a-scene-with-a-fade.adoc[leveloffset=+1]
+
+include::US-008-darken-or-freeze-the-rig.adoc[leveloffset=+1]
+
+include::US-009-aim-moving-heads.adoc[leveloffset=+1]
+
+include::US-010-choose-gobos-colours-and-prisms-by-name.adoc[leveloffset=+1]
+
+include::US-011-animate-colour-and-intensity.adoc[leveloffset=+1]
+
+include::US-012-animate-movement.adoc[leveloffset=+1]
+
+include::US-013-operate-with-a-midi-controller.adoc[leveloffset=+1]
+
+include::US-014-build-my-own-control-page.adoc[leveloffset=+1]
+
+include::US-015-choose-a-layout-per-device.adoc[leveloffset=+1]
+
+include::US-016-import-fixtures-from-gdtf.adoc[leveloffset=+1]
+
+include::US-017-import-fixtures-from-qlc.adoc[leveloffset=+1]
+
+include::US-018-import-fixtures-from-dmxcontrol-3.adoc[leveloffset=+1]
+
+include::US-019-continue-after-an-interruption.adoc[leveloffset=+1]
+
+include::US-020-prepare-a-show-without-the-lights.adoc[leveloffset=+1]
