@@ -1,3 +1,3 @@
 fn main() {
-    println!("{}", app::banner());
+    println!("{}", dmx_studio::banner());
 }

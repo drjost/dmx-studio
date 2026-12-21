@@ -5,5 +5,5 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Text the server prints when it starts.
 pub fn banner() -> String {
-    format!("app {VERSION}")
+    format!("dmx-studio {VERSION}")
 }

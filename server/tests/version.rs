@@ -2,5 +2,8 @@
 
 #[test]
 fn banner_contains_the_version() {
-    assert_eq!(app::banner(), format!("app {}", app::VERSION));
+    assert_eq!(
+        dmx_studio::banner(),
+        format!("dmx-studio {}", dmx_studio::VERSION)
+    );
 }

@@ -1,5 +1,5 @@
 {
-  "name": "app-client",
+  "name": "dmx-studio-client",
   "version": "0.0.0",
   "description": "Browser client; released with the version in server/Cargo.toml",
   "private": true,

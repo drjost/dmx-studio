@@ -1,6 +1,6 @@
-# Rename "app" to the project's name. Commit Cargo.lock after the first setup.
+# Package of the dmx-studio server. Cargo.lock is committed.
 [package]
-name = "app"
+name = "dmx-studio"
 version = "0.1.0"
 edition = "2024"
 publish = false
