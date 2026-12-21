@@ -164,7 +164,7 @@ thread) and <<ADR-0017>> (trusted network).
 |R-03 |A damaged or malicious fixture file exhausts memory and stops the show |medium |high |<<NFR-011>>, <<FR-025>>, fixture files with errors as test data |drjost
 |R-04 |The server or its computer fails during a show |medium |high |<<FR-029>>, <<FR-030>>, <<NFR-005>>, <<NFR-006>> |drjost
 |R-05 |The output stutters because the computer is busy |medium |high |<<NFR-001>>, <<ADR-0012>>; measure early with US-001 |drjost
-|R-06 |Flashing animations trigger seizures in photosensitive people |low |high |Open: warning in the documentation, or a requirement for a warning in the user interface |drjost
+|R-06 |Flashing animations trigger seizures in photosensitive people |low |high |Open, see <<Q-016>> |drjost
 |R-07 |Someone controls hoists, flames or similar devices with dmx-studio; DMX has no error detection for such uses |low |high |Out of scope; warning in the documentation |drjost
 |R-08 |MIDI does not work on Windows or macOS when the server starts without a login |medium |medium |Try it out before US-013; if confirmed, change <<FR-030>> |drjost
 |R-09 |Fixture files from other applications deviate from their description, above all DDF |high |medium |<<FR-025>>, real files of each format as test data |drjost

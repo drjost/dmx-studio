@@ -104,4 +104,5 @@
 |<<Q-013>> |How many DMX universes and connected devices must the first version handle? |answered |<<NFR-001>> |<<NFR-001>>, <<NFR-002>>, <<NFR-004>> |drjost, 2026-12-21
 |<<Q-014>> |Which Raspberry Pi is the slowest server that must meet the time limits? |answered |<<NFR-001>> |<<NFR-001>>, <<NFR-005>> |drjost, 2026-12-21
 |<<Q-015>> |Is a two-dimensional preview enough for preparing a show? |answered |<<FR-034>> |<<FR-034>> |drjost, 2026-12-21
+|<<Q-016>> |How should dmx-studio deal with flashing animations that can trigger seizures? |open |<<FR-016>> |– |–
 |===
