@@ -10,7 +10,8 @@
 A profile lives in profiles/<name>/ and has a profile.toml with the commands
 `setup`, `lint`, `test` (and optionally `format`), optional `trace_code`,
 `trace_tests` and `dependabot` (package ecosystem, or a list of tables with
-`ecosystem` and `directory`), plus a skeleton/ folder that is copied into the repository root without overwriting existing files.
+`ecosystem` and `directory`), plus a skeleton/ folder that is copied into the
+repository root without overwriting existing files.
 Standard library only, Python 3.11+.
 """
 
