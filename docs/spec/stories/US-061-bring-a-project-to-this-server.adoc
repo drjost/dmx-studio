@@ -1,0 +1,22 @@
+[#US-061]
+= US-061: Bring a project to this server
+Status:: draft
+Traces to:: <<FR-151>>, <<FR-152>>, <<FR-153>>, <<FR-154>>, <<FR-155>>, <<NFR-011>>
+
+As a lighting operator, I want to bring a project file to the server by
+upload or through its project folder, so that a show prepared elsewhere runs
+here.
+
+== Acceptance criteria
+
+* Given a project file on my phone, when I upload it, then it is stored in
+the project folder and appears in the project list.
+* Given the server is running, when I copy a project file into the project
+folder and open the project list, then the file appears without a restart.
+* Given a project file in the list, when I open it, then I am asked whether
+to use the output assignments of the file or of the active project, and the
+project is added with the answer applied.
+* Given a project "Gala" on the server, when I import another "Gala", then
+I am asked whether to replace "Gala" or add the import as "Gala (2)".
+* Given a project file larger than 50 MB, when I upload it, then it is
+refused and the output continues.

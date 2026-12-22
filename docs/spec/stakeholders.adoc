@@ -337,7 +337,8 @@ before and during an event.
 
 [#NEED-030]
 === NEED-030: Take a project to another server
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: requested by drjost, 2026-12-22 ("the client interface shall be able to export the current project (all settings, including all fixture definitions) as standalone project definitons. the exported file (maybe json) shall include everything to import the project to a other server instance (either server folder, or client upload)"); refined by Q-100 to Q-107
@@ -350,7 +351,8 @@ settings of the server itself stay with the server.
 
 [#NEED-031]
 === NEED-031: Keep several projects on one server
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: requested by drjost, 2026-12-22 ("the server and all interfaces may switch available projects")

@@ -1,0 +1,20 @@
+[#US-060]
+= US-060: Export a project
+Status:: draft
+Traces to:: <<FR-150>>, <<NFR-025>>
+
+As a lighting operator, I want to save the whole project as one file on my
+device, so that I keep a copy of my work and can take it to another server.
+
+== Acceptance criteria
+
+* Given a project with fixtures, groups, palettes, scenes, animations,
+layouts and output assignments, when I export it, then my device receives
+one project file.
+* Given a project that uses a fixture type from the library, when I export
+it, then the file contains that fixture type.
+* Given a server with a changed web port, when I export a project, then the
+file contains no network settings of the server.
+* Given an exported project, when I import it on another server of the
+same version, then every fixture, fixture type, group, palette, scene,
+animation, layout and output assignment is the same as on the first server.

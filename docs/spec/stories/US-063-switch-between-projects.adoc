@@ -1,0 +1,19 @@
+[#US-063]
+= US-063: Switch between projects
+Status:: draft
+Traces to:: <<FR-029>>, <<FR-159>>, <<FR-160>>
+
+As a lighting operator, I want to change the project of the server from any
+device, so that one server serves several events and rehearsals.
+
+== Acceptance criteria
+
+* Given the projects "Gala" (active) and "Rehearsal", when I choose
+"Rehearsal", then I am asked to confirm before anything changes.
+* Given I confirm the switch, when the switch fade time has passed, then
+the output shows the last state of "Rehearsal" and every connected device
+shows "Rehearsal".
+* Given I cancel the confirmation, when I look at the stage, then "Gala"
+is still active and the output is unchanged.
+* Given "Rehearsal" is active, when the server restarts, then "Rehearsal"
+is active again with its last state.

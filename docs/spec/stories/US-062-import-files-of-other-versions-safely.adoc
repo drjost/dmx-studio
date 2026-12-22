@@ -1,0 +1,17 @@
+[#US-062]
+= US-062: Import files of other versions safely
+Status:: draft
+Traces to:: <<FR-156>>, <<FR-157>>, <<FR-158>>
+
+As a lighting operator, I want old project files to keep working and wrong
+files to be refused clearly, so that an import never damages my projects.
+
+== Acceptance criteria
+
+* Given a project file of an older format version, when I import it, then
+the project is added with all its scenes and fixtures.
+* Given a project file of a newer format version, when I import it, then it
+is refused with a message that names the version of the file and the
+version of the server, and no project changes.
+* Given a damaged project file, when I import it, then it is refused with
+the file name and the reason, and no project changes.
