@@ -320,3 +320,17 @@ returns if it is known, otherwise the fallback look, and the lights stay dark
 only if neither exists. When a hang is over, the previous
 look returns; after a lost connection the fallback look stays until the
 operator changes the light.
+
+[#NEED-024]
+=== NEED-024: See the network nodes of the rig
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-22 ("for later we will have a custom firmware on an esp32 ethernet node. the ux shall show connectivity and ping and autodiscover new nodes")
+
+The lighting operator needs to see which network nodes that turn network
+data into DMX are present in the rig, whether each of them is reachable and
+which universes it outputs, so that they can set up the routing without
+noting addresses by hand and can find a missing or misconfigured node
+before and during an event.
