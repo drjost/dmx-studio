@@ -139,7 +139,7 @@
 |<<NFR-004>> |Same state on all devices |implemented |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-005>> |Recovery time |draft |<<NEED-011>> |<<US-019>> |– |– |–
 |<<NFR-006>> |Limit of lost changes |draft |<<NEED-003>>, <<NEED-011>>, <<NEED-015>> |<<US-006>> |<<ADR-0013>> |– |–
-|<<NFR-007>> |Server platforms |draft |<<NEED-002>> |<<US-019>> |– |– |–
+|<<NFR-007>> |Server platforms |approved |<<NEED-002>> |<<US-019>> |<<ADR-0021>> |<<TC-005>> |–
 |<<NFR-008>> |Browsers |implemented |<<NEED-002>> |<<US-004>> |– |<<TC-003>> |–
 |<<NFR-009>> |Touch operation |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0016>> |<<TC-004>> |`+client/src/App.svelte+`
 |<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`

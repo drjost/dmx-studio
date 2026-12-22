@@ -720,7 +720,8 @@ scenes, animations or layouts that is older than 1 second.
 
 [#NFR-007]
 === NFR-007: Server platforms
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Quality:: flexibility
 Traces to:: <<NEED-002>>
 
