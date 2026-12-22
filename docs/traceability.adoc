@@ -7,34 +7,38 @@
 [cols="1,3,2,3",options="header"]
 |===
 |Need |Title |Stakeholders |Requirements
-|<<NEED-001,NEED-001>> |Control lights and fixtures |<<STK-001,STK-001>> |<<FR-001,FR-001>>, <<FR-002,FR-002>>, <<FR-003,FR-003>>, <<FR-004,FR-004>>, <<FR-005,FR-005>>, <<FR-006,FR-006>>, <<FR-007,FR-007>>, <<FR-064,FR-064>>, <<FR-133,FR-133>>, <<FR-174,FR-174>>, <<FR-181,FR-181>>, <<NFR-001,NFR-001>>, <<NFR-002,NFR-002>>
+|<<NEED-001,NEED-001>> |Control lights and fixtures |<<STK-001,STK-001>> |<<FR-001,FR-001>>, <<FR-002,FR-002>>, <<FR-003,FR-003>>, <<FR-004,FR-004>>, <<FR-005,FR-005>>, <<FR-006,FR-006>>, <<FR-007,FR-007>>, <<FR-064,FR-064>>, <<FR-133,FR-133>>, <<FR-174,FR-174>>, <<FR-181,FR-181>>, <<FR-217,FR-217>>, <<FR-222,FR-222>>, <<FR-223,FR-223>>, <<FR-227,FR-227>>, <<NFR-001,NFR-001>>, <<NFR-002,NFR-002>>
 |<<NEED-002,NEED-002>> |Operate from the devices at hand |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-008,FR-008>>, <<FR-009,FR-009>>, <<FR-010,FR-010>>, <<FR-011,FR-011>>, <<NFR-004,NFR-004>>, <<NFR-007,NFR-007>>, <<NFR-008,NFR-008>>, <<NFR-009,NFR-009>>, <<NFR-010,NFR-010>>, <<NFR-012,NFR-012>>, <<NFR-020,NFR-020>>
 |<<NEED-003,NEED-003>> |Recall prepared looks |<<STK-001,STK-001>> |<<FR-005,FR-005>>, <<FR-012,FR-012>>, <<FR-013,FR-013>>, <<FR-014,FR-014>>, <<FR-015,FR-015>>, <<FR-060,FR-060>>, <<FR-061,FR-061>>, <<FR-107,FR-107>>, <<FR-108,FR-108>>, <<FR-109,FR-109>>, <<FR-110,FR-110>>, <<FR-111,FR-111>>, <<FR-112,FR-112>>, <<FR-116,FR-116>>, <<FR-117,FR-117>>, <<FR-130,FR-130>>, <<FR-144,FR-144>>, <<NFR-006,NFR-006>>
 |<<NEED-004,NEED-004>> |Lights that move and change by themselves |<<STK-001,STK-001>> |<<FR-005,FR-005>>, <<FR-016,FR-016>>, <<FR-017,FR-017>>, <<FR-018,FR-018>>, <<FR-019,FR-019>>, <<FR-020,FR-020>>, <<FR-043,FR-043>>, <<FR-053,FR-053>>, <<FR-100,FR-100>>, <<FR-101,FR-101>>, <<FR-102,FR-102>>, <<FR-103,FR-103>>, <<FR-104,FR-104>>, <<FR-105,FR-105>>, <<FR-106,FR-106>>, <<FR-107,FR-107>>, <<FR-108,FR-108>>, <<FR-109,FR-109>>, <<FR-113,FR-113>>, <<FR-114,FR-114>>, <<FR-115,FR-115>>, <<FR-118,FR-118>>, <<FR-119,FR-119>>, <<FR-141,FR-141>>, <<FR-142,FR-142>>, <<FR-143,FR-143>>, <<FR-144,FR-144>>, <<FR-145,FR-145>>, <<FR-146,FR-146>>, <<FR-147,FR-147>>, <<FR-148,FR-148>>, <<FR-149,FR-149>>, <<NFR-001,NFR-001>>
 |<<NEED-005,NEED-005>> |Use fixtures without describing them by hand |<<STK-001,STK-001>> |<<FR-021,FR-021>>, <<FR-022,FR-022>>, <<FR-023,FR-023>>, <<FR-024,FR-024>>, <<FR-025,FR-025>>, <<FR-064,FR-064>>, <<NFR-011,NFR-011>>
-|<<NEED-006,NEED-006>> |Darken or freeze the rig at once |<<STK-001,STK-001>> |<<FR-026,FR-026>>, <<FR-027,FR-027>>, <<FR-028,FR-028>>, <<FR-141,FR-141>>, <<FR-142,FR-142>>, <<NFR-003,NFR-003>>, <<NFR-010,NFR-010>>
+|<<NEED-006,NEED-006>> |Darken or freeze the rig at once |<<STK-001,STK-001>> |<<FR-026,FR-026>>, <<FR-027,FR-027>>, <<FR-028,FR-028>>, <<FR-141,FR-141>>, <<FR-142,FR-142>>, <<FR-211,FR-211>>, <<FR-212,FR-212>>, <<NFR-003,NFR-003>>, <<NFR-010,NFR-010>>
 |<<NEED-007,NEED-007>> |Take a show to the next venue |<<STK-001,STK-001>> |–
 |<<NEED-008,NEED-008>> |Follow the running order of the event |<<STK-001,STK-001>> |–
 |<<NEED-009,NEED-009>> |Light in time with the music |<<STK-001,STK-001>> |–
 |<<NEED-010,NEED-010>> |Keep strangers away from the lights |<<STK-001,STK-001>> |–
-|<<NEED-011,NEED-011>> |Continue after an interruption |<<STK-001,STK-001>> |<<FR-010,FR-010>>, <<FR-029,FR-029>>, <<FR-030,FR-030>>, <<FR-080,FR-080>>, <<NFR-005,NFR-005>>, <<NFR-006,NFR-006>>
-|<<NEED-012,NEED-012>> |Operate without looking at a screen |<<STK-001,STK-001>> |<<FR-031,FR-031>>, <<FR-032,FR-032>>, <<FR-033,FR-033>>, <<NFR-002,NFR-002>>
+|<<NEED-011,NEED-011>> |Continue after an interruption |<<STK-001,STK-001>> |<<FR-010,FR-010>>, <<FR-029,FR-029>>, <<FR-030,FR-030>>, <<FR-080,FR-080>>, <<FR-204,FR-204>>, <<NFR-005,NFR-005>>, <<NFR-006,NFR-006>>
+|<<NEED-012,NEED-012>> |Operate without looking at a screen |<<STK-001,STK-001>> |<<FR-031,FR-031>>, <<FR-032,FR-032>>, <<FR-033,FR-033>>, <<FR-213,FR-213>>, <<NFR-002,NFR-002>>
 |<<NEED-013,NEED-013>> |Prepare a show away from the rig |<<STK-001,STK-001>> |<<FR-034,FR-034>>, <<FR-035,FR-035>>, <<FR-136,FR-136>>
-|<<NEED-014,NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001,STK-001>> |<<FR-004,FR-004>>, <<FR-014,FR-014>>, <<FR-017,FR-017>>, <<FR-036,FR-036>>, <<FR-037,FR-037>>, <<FR-038,FR-038>>, <<FR-112,FR-112>>
-|<<NEED-015,NEED-015>> |Arrange the controls to suit the event |<<STK-001,STK-001>> |<<FR-039,FR-039>>, <<FR-040,FR-040>>, <<FR-041,FR-041>>, <<FR-042,FR-042>>, <<FR-054,FR-054>>, <<FR-059,FR-059>>, <<FR-116,FR-116>>, <<FR-117,FR-117>>, <<FR-130,FR-130>>, <<FR-131,FR-131>>, <<FR-140,FR-140>>, <<FR-145,FR-145>>, <<NFR-006,NFR-006>>, <<NFR-009,NFR-009>>, <<NFR-020,NFR-020>>
+|<<NEED-014,NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001,STK-001>> |<<FR-004,FR-004>>, <<FR-014,FR-014>>, <<FR-017,FR-017>>, <<FR-036,FR-036>>, <<FR-037,FR-037>>, <<FR-038,FR-038>>, <<FR-112,FR-112>>, <<FR-225,FR-225>>
+|<<NEED-015,NEED-015>> |Arrange the controls to suit the event |<<STK-001,STK-001>> |<<FR-039,FR-039>>, <<FR-040,FR-040>>, <<FR-041,FR-041>>, <<FR-042,FR-042>>, <<FR-054,FR-054>>, <<FR-059,FR-059>>, <<FR-116,FR-116>>, <<FR-117,FR-117>>, <<FR-130,FR-130>>, <<FR-131,FR-131>>, <<FR-140,FR-140>>, <<FR-145,FR-145>>, <<FR-206,FR-206>>, <<FR-207,FR-207>>, <<NFR-006,NFR-006>>, <<NFR-009,NFR-009>>, <<NFR-020,NFR-020>>
 |<<NEED-016,NEED-016>> |Configure the system from any device |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-044,FR-044>>, <<FR-045,FR-045>>, <<FR-046,FR-046>>, <<FR-047,FR-047>>, <<FR-048,FR-048>>, <<FR-068,FR-068>>, <<FR-089,FR-089>>, <<FR-132,FR-132>>, <<FR-133,FR-133>>, <<FR-134,FR-134>>, <<FR-135,FR-135>>, <<FR-136,FR-136>>, <<FR-137,FR-137>>, <<FR-139,FR-139>>
 |<<NEED-017,NEED-017>> |Run the server without a screen |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-046,FR-046>>, <<FR-049,FR-049>>, <<FR-050,FR-050>>, <<FR-138,FR-138>>, <<FR-139,FR-139>>
-|<<NEED-018,NEED-018>> |Work with groups of fixtures |<<STK-001,STK-001>> |<<FR-051,FR-051>>, <<FR-052,FR-052>>, <<FR-053,FR-053>>, <<FR-054,FR-054>>, <<FR-055,FR-055>>, <<FR-056,FR-056>>
-|<<NEED-019,NEED-019>> |Define colour palettes |<<STK-001,STK-001>> |<<FR-057,FR-057>>, <<FR-058,FR-058>>, <<FR-059,FR-059>>, <<FR-060,FR-060>>, <<FR-061,FR-061>>, <<FR-062,FR-062>>, <<FR-063,FR-063>>, <<FR-101,FR-101>>, <<FR-119,FR-119>>
+|<<NEED-018,NEED-018>> |Work with groups of fixtures |<<STK-001,STK-001>> |<<FR-051,FR-051>>, <<FR-052,FR-052>>, <<FR-053,FR-053>>, <<FR-054,FR-054>>, <<FR-055,FR-055>>, <<FR-056,FR-056>>, <<FR-226,FR-226>>
+|<<NEED-019,NEED-019>> |Define colour palettes |<<STK-001,STK-001>> |<<FR-057,FR-057>>, <<FR-058,FR-058>>, <<FR-059,FR-059>>, <<FR-060,FR-060>>, <<FR-061,FR-061>>, <<FR-062,FR-062>>, <<FR-063,FR-063>>, <<FR-101,FR-101>>, <<FR-119,FR-119>>, <<FR-226,FR-226>>
 |<<NEED-020,NEED-020>> |Check and set single channels |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-065,FR-065>>, <<FR-066,FR-066>>, <<FR-067,FR-067>>
 |<<NEED-021,NEED-021>> |Let other software use the lights |<<STK-003,STK-003>> |–
 |<<NEED-022,NEED-022>> |Connect a device without typing the address |<<STK-001,STK-001>> |–
 |<<NEED-023,NEED-023>> |Keep people able to see when control fails |<<STK-001,STK-001>> |<<FR-069,FR-069>>, <<FR-070,FR-070>>, <<FR-071,FR-071>>, <<FR-072,FR-072>>, <<FR-073,FR-073>>, <<FR-074,FR-074>>, <<FR-075,FR-075>>, <<FR-076,FR-076>>, <<FR-077,FR-077>>, <<FR-078,FR-078>>, <<FR-079,FR-079>>, <<FR-080,FR-080>>, <<FR-081,FR-081>>, <<FR-082,FR-082>>, <<FR-083,FR-083>>, <<FR-084,FR-084>>, <<FR-092,FR-092>>, <<FR-093,FR-093>>, <<NFR-005,NFR-005>>, <<NFR-013,NFR-013>>
 |<<NEED-024,NEED-024>> |See the network nodes of the rig |<<STK-001,STK-001>> |<<FR-085,FR-085>>, <<FR-086,FR-086>>, <<FR-087,FR-087>>, <<FR-088,FR-088>>, <<FR-089,FR-089>>, <<FR-090,FR-090>>, <<FR-091,FR-091>>, <<FR-133,FR-133>>, <<NFR-014,NFR-014>>
-|<<NEED-030,NEED-030>> |Take a project to another server |<<STK-001,STK-001>> |<<FR-150,FR-150>>, <<FR-151,FR-151>>, <<FR-152,FR-152>>, <<FR-153,FR-153>>, <<FR-154,FR-154>>, <<FR-155,FR-155>>, <<FR-156,FR-156>>, <<FR-157,FR-157>>, <<FR-158,FR-158>>, <<FR-163,FR-163>>, <<FR-164,FR-164>>, <<NFR-011,NFR-011>>, <<NFR-025,NFR-025>>, <<NFR-026,NFR-026>>, <<NFR-027,NFR-027>>, <<NFR-028,NFR-028>>
+|<<NEED-030,NEED-030>> |Take a project to another server |<<STK-001,STK-001>> |<<FR-150,FR-150>>, <<FR-151,FR-151>>, <<FR-152,FR-152>>, <<FR-153,FR-153>>, <<FR-154,FR-154>>, <<FR-155,FR-155>>, <<FR-156,FR-156>>, <<FR-157,FR-157>>, <<FR-158,FR-158>>, <<FR-163,FR-163>>, <<FR-164,FR-164>>, <<FR-225,FR-225>>, <<NFR-011,NFR-011>>, <<NFR-025,NFR-025>>, <<NFR-026,NFR-026>>, <<NFR-027,NFR-027>>, <<NFR-028,NFR-028>>
 |<<NEED-031,NEED-031>> |Keep several projects on one server |<<STK-001,STK-001>> |<<FR-152,FR-152>>, <<FR-155,FR-155>>, <<FR-159,FR-159>>, <<FR-160,FR-160>>, <<FR-161,FR-161>>, <<FR-162,FR-162>>, <<FR-163,FR-163>>, <<FR-165,FR-165>>, <<NFR-028,NFR-028>>
 |<<NEED-032,NEED-032>> |Choose common fixtures from a built-in library |<<STK-001,STK-001>> |<<FR-170,FR-170>>, <<FR-171,FR-171>>, <<FR-172,FR-172>>, <<FR-173,FR-173>>, <<FR-174,FR-174>>, <<FR-175,FR-175>>, <<FR-176,FR-176>>, <<NFR-030,NFR-030>>, <<NFR-031,NFR-031>>
-|<<NEED-033,NEED-033>> |Describe or correct a fixture in the user interface |<<STK-001,STK-001>> |<<FR-177,FR-177>>, <<FR-178,FR-178>>, <<FR-179,FR-179>>, <<FR-180,FR-180>>, <<FR-181,FR-181>>, <<FR-182,FR-182>>, <<FR-183,FR-183>>, <<FR-184,FR-184>>
+|<<NEED-033,NEED-033>> |Describe or correct a fixture in the user interface |<<STK-001,STK-001>> |<<FR-177,FR-177>>, <<FR-178,FR-178>>, <<FR-179,FR-179>>, <<FR-180,FR-180>>, <<FR-181,FR-181>>, <<FR-182,FR-182>>, <<FR-183,FR-183>>, <<FR-184,FR-184>>, <<FR-227,FR-227>>
+|<<NEED-035,NEED-035>> |Dim the whole rig at once |<<STK-001,STK-001>> |<<FR-200,FR-200>>, <<FR-201,FR-201>>, <<FR-202,FR-202>>, <<FR-203,FR-203>>, <<FR-204,FR-204>>, <<FR-205,FR-205>>
+|<<NEED-036,NEED-036>> |Give a short accent with the light |<<STK-001,STK-001>> |<<FR-206,FR-206>>, <<FR-207,FR-207>>, <<FR-208,FR-208>>, <<FR-209,FR-209>>, <<FR-210,FR-210>>, <<FR-211,FR-211>>, <<FR-212,FR-212>>, <<FR-213,FR-213>>
+|<<NEED-037,NEED-037>> |Find which physical light a fixture is |<<STK-001,STK-001>> |<<FR-214,FR-214>>, <<FR-215,FR-215>>, <<FR-216,FR-216>>, <<FR-217,FR-217>>, <<FR-218,FR-218>>
+|<<NEED-038,NEED-038>> |Change several fixtures in one step |<<STK-001,STK-001>> |<<FR-219,FR-219>>, <<FR-220,FR-220>>, <<FR-221,FR-221>>, <<FR-222,FR-222>>, <<FR-223,FR-223>>, <<FR-224,FR-224>>
 |===
 
 == Requirements
@@ -50,7 +54,7 @@
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-002,FR-002>> |Confirm overlapping addresses |implemented |<<NEED-001,NEED-001>> |<<US-002,US-002>> |– |`+client/tests/addresses.test.ts+` +
+|<<FR-002,FR-002>> |Confirm overlapping addresses |implemented |<<NEED-001,NEED-001>> |<<US-002,US-002>>, <<US-095,US-095>> |– |`+client/tests/addresses.test.ts+` +
 `+server/tests/addresses.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/addresses.ts+` +
 `+server/src/engine.rs+`
@@ -95,12 +99,12 @@
 `+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+`
-|<<FR-016,FR-016>> |Animate colour and intensity |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>> |– |–
-|<<FR-017,FR-017>> |Animate movement |draft |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>> |<<US-012,US-012>> |<<ADR-0030,ADR-0030>> |– |–
-|<<FR-018,FR-018>> |Spread an animation across fixtures |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |– |– |–
-|<<FR-019,FR-019>> |Adjust a running animation |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>> |– |–
-|<<FR-020,FR-020>> |Stop an animation |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>>, <<US-046,US-046>> |<<ADR-0012,ADR-0012>> |– |–
-|<<FR-021,FR-021>> |Import from Open Fixture Library |draft |<<NEED-005,NEED-005>> |<<US-005,US-005>> |– |– |–
+|<<FR-016,FR-016>> |Animate colour and intensity |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |– |–
+|<<FR-017,FR-017>> |Animate movement |draft |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>> |<<US-012,US-012>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>>, <<ADR-0052,ADR-0052>> |– |–
+|<<FR-018,FR-018>> |Spread an animation across fixtures |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0048,ADR-0048>> |– |–
+|<<FR-019,FR-019>> |Adjust a running animation |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |– |–
+|<<FR-020,FR-020>> |Stop an animation |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>>, <<US-046,US-046>> |<<ADR-0012,ADR-0012>>, <<ADR-0048,ADR-0048>> |– |–
+|<<FR-021,FR-021>> |Import from Open Fixture Library |draft |<<NEED-005,NEED-005>> |<<US-005,US-005>> |<<ADR-0044,ADR-0044>> |– |–
 |<<FR-022,FR-022>> |Import GDTF |draft |<<NEED-005,NEED-005>> |<<US-016,US-016>> |<<ADR-0015,ADR-0015>> |– |–
 |<<FR-023,FR-023>> |Import from QLC+ |draft |<<NEED-005,NEED-005>> |<<US-017,US-017>> |<<ADR-0015,ADR-0015>> |– |–
 |<<FR-024,FR-024>> |Import from DMXControl 3 |draft |<<NEED-005,NEED-005>> |<<US-018,US-018>> |<<ADR-0015,ADR-0015>> |– |–
@@ -124,9 +128,9 @@
 |<<FR-033,FR-033>> |Reconnect a MIDI controller |draft |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>> |– |–
 |<<FR-034,FR-034>> |Preview the show |draft |<<NEED-013,NEED-013>> |<<US-020,US-020>> |<<ADR-0023,ADR-0023>> |– |–
 |<<FR-035,FR-035>> |Prepare without output |draft |<<NEED-013,NEED-013>> |<<US-020,US-020>> |<<ADR-0023,ADR-0023>> |– |–
-|<<FR-036,FR-036>> |Aim fixtures |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |– |– |–
-|<<FR-037,FR-037>> |Invert or swap pan and tilt |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |– |– |–
-|<<FR-038,FR-038>> |Choose gobo, colour wheel and prism positions by name |draft |<<NEED-014,NEED-014>> |<<US-010,US-010>> |– |– |–
+|<<FR-036,FR-036>> |Aim fixtures |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0044,ADR-0044>>, <<ADR-0052,ADR-0052>> |– |–
+|<<FR-037,FR-037>> |Invert or swap pan and tilt |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |– |–
+|<<FR-038,FR-038>> |Choose gobo, colour wheel and prism positions by name |draft |<<NEED-014,NEED-014>> |<<US-010,US-010>> |<<ADR-0044,ADR-0044>>, <<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |– |–
 |<<FR-039,FR-039>> |Edit a control page |implemented |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>>, <<ADR-0022,ADR-0022>> |<<TC-023,TC-023>> +
 `+client/tests/controlpages.test.ts+` +
 `+server/tests/layouts.rs+` |`+client/src/ControlPages.svelte+` +
@@ -153,19 +157,19 @@
 `+server/src/web.rs+`
 |<<FR-049,FR-049>> |Run without screen, keyboard or mouse |draft |<<NEED-017,NEED-017>> |<<US-023,US-023>> |– |– |–
 |<<FR-050,FR-050>> |Announce the server in the network |draft |<<NEED-017,NEED-017>> |<<US-023,US-023>> |<<ADR-0020,ADR-0020>> |– |–
-|<<FR-051,FR-051>> |Save a group |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |– |–
-|<<FR-052,FR-052>> |Select a group |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |– |–
-|<<FR-053,FR-053>> |Run an animation on a group |draft |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |– |– |–
-|<<FR-054,FR-054>> |Link a control to a group |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |– |– |–
-|<<FR-055,FR-055>> |Maintain groups |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |– |–
-|<<FR-056,FR-056>> |Confirm deleting a group in use |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |– |–
-|<<FR-057,FR-057>> |Save a colour palette |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |– |– |–
-|<<FR-058,FR-058>> |Apply a palette colour |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |– |– |–
-|<<FR-059,FR-059>> |Show a palette on a control page |draft |<<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-026,US-026>> |– |– |–
-|<<FR-060,FR-060>> |Refer to palette colours in scenes |draft |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |– |– |–
-|<<FR-061,FR-061>> |Follow a changed palette colour |draft |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |– |– |–
-|<<FR-062,FR-062>> |Keep the colour of a deleted palette colour |draft |<<NEED-019,NEED-019>> |<<US-027,US-027>> |– |– |–
-|<<FR-063,FR-063>> |Maintain palettes |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |– |– |–
+|<<FR-051,FR-051>> |Save a group |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |– |–
+|<<FR-052,FR-052>> |Select a group |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-053,FR-053>> |Run an animation on a group |draft |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-054,FR-054>> |Link a control to a group |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-055,FR-055>> |Maintain groups |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-056,FR-056>> |Confirm deleting a group in use |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-057,FR-057>> |Save a colour palette |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |– |–
+|<<FR-058,FR-058>> |Apply a palette colour |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-059,FR-059>> |Show a palette on a control page |draft |<<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-060,FR-060>> |Refer to palette colours in scenes |draft |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-061,FR-061>> |Follow a changed palette colour |draft |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-062,FR-062>> |Keep the colour of a deleted palette colour |draft |<<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-063,FR-063>> |Maintain palettes |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0050,ADR-0050>> |– |–
 |<<FR-064,FR-064>> |Built-in generic fixture types |implemented |<<NEED-001,NEED-001>>, <<NEED-005,NEED-005>> |<<US-001,US-001>> |– |`+server/tests/device.rs+` +
 `+server/tests/library.rs+` |`+server/src/library.rs+`
 |<<FR-065,FR-065>> |Show the channels of a universe |implemented |<<NEED-020,NEED-020>> |<<US-028,US-028>> |– |`+client/tests/channels.test.ts+` +
@@ -186,17 +190,17 @@
 |<<FR-070,FR-070>> |Fallback look on a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/engine.rs+` +
 `+server/src/watchdog.rs+`
 |<<FR-071,FR-071>> |Return after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
-|<<FR-072,FR-072>> |First device becomes the master device |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>> |– |–
-|<<FR-073,FR-073>> |Show the master role |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |– |– |–
-|<<FR-074,FR-074>> |Take over the master role |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>> |– |–
-|<<FR-075,FR-075>> |Fallback look on loss of the master device |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
-|<<FR-076,FR-076>> |Warn before the fallback look |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
-|<<FR-077,FR-077>> |Keep the fallback look after a lost connection |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
-|<<FR-078,FR-078>> |Set the master timeout |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
-|<<FR-079,FR-079>> |Keep the master device over a restart |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>> |– |–
-|<<FR-080,FR-080>> |Start without a restorable state |draft |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |– |– |–
-|<<FR-081,FR-081>> |Prepare the fallback of the DMX nodes |draft |<<NEED-023,NEED-023>> |<<US-033,US-033>> |– |– |–
-|<<FR-082,FR-082>> |Default master timeout |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
+|<<FR-072,FR-072>> |First device becomes the master device |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>>, <<ADR-0051,ADR-0051>> |– |–
+|<<FR-073,FR-073>> |Show the master role |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0051,ADR-0051>> |– |–
+|<<FR-074,FR-074>> |Take over the master role |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>>, <<ADR-0051,ADR-0051>> |– |–
+|<<FR-075,FR-075>> |Fallback look on loss of the master device |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |– |–
+|<<FR-076,FR-076>> |Warn before the fallback look |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |– |–
+|<<FR-077,FR-077>> |Keep the fallback look after a lost connection |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |– |–
+|<<FR-078,FR-078>> |Set the master timeout |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |– |–
+|<<FR-079,FR-079>> |Keep the master device over a restart |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>>, <<ADR-0051,ADR-0051>> |– |–
+|<<FR-080,FR-080>> |Start without a restorable state |draft |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |<<ADR-0051,ADR-0051>> |– |–
+|<<FR-081,FR-081>> |Prepare the fallback of the DMX nodes |draft |<<NEED-023,NEED-023>> |<<US-033,US-033>> |<<ADR-0051,ADR-0051>> |– |–
+|<<FR-082,FR-082>> |Default master timeout |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |– |–
 |<<FR-083,FR-083>> |Hang without a fallback look |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+client/tests/fallback.test.ts+` +
 `+server/tests/watchdog.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/fallback.ts+` +
@@ -212,28 +216,28 @@
 |<<FR-089,FR-089>> |Route a universe to a listed node |draft |<<NEED-016,NEED-016>>, <<NEED-024,NEED-024>> |<<US-036,US-036>> |– |– |–
 |<<FR-090,FR-090>> |Warn about a universe without a node |draft |<<NEED-024,NEED-024>> |<<US-036,US-036>> |<<ADR-0031,ADR-0031>> |– |–
 |<<FR-091,FR-091>> |Keep the node list with the show |draft |<<NEED-024,NEED-024>> |<<US-037,US-037>> |<<ADR-0031,ADR-0031>> |– |–
-|<<FR-092,FR-092>> |Keep the screen of the master device on |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |– |– |–
+|<<FR-092,FR-092>> |Keep the screen of the master device on |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0051,ADR-0051>> |– |–
 |<<FR-093,FR-093>> |Fallback look over sACN wins at once |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |– |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
-|<<FR-100,FR-100>> |Run a step animation |draft |<<NEED-004,NEED-004>> |<<US-040,US-040>> |<<ADR-0030,ADR-0030>> |– |–
-|<<FR-101,FR-101>> |Use palette colours in steps |draft |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |– |– |–
+|<<FR-100,FR-100>> |Run a step animation |draft |<<NEED-004,NEED-004>> |<<US-040,US-040>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |– |–
+|<<FR-101,FR-101>> |Use palette colours in steps |draft |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |<<ADR-0048,ADR-0048>>, <<ADR-0050,ADR-0050>> |– |–
 |<<FR-102,FR-102>> |Relative and absolute animations |draft |<<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0030,ADR-0030>> |– |–
-|<<FR-103,FR-103>> |Default mode of an animation |draft |<<NEED-004,NEED-004>> |<<US-041,US-041>> |– |– |–
+|<<FR-103,FR-103>> |Default mode of an animation |draft |<<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0048,ADR-0048>> |– |–
 |<<FR-104,FR-104>> |Show animation speed in seconds and beats |draft |<<NEED-004,NEED-004>> |<<US-042,US-042>> |– |– |–
-|<<FR-105,FR-105>> |Tap the tempo |draft |<<NEED-004,NEED-004>> |<<US-042,US-042>> |– |– |–
-|<<FR-106,FR-106>> |Speed master |draft |<<NEED-004,NEED-004>> |<<US-042,US-042>> |– |– |–
-|<<FR-107,FR-107>> |Store animations in a scene |draft |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |– |– |–
-|<<FR-108,FR-108>> |Crossfade animations between scenes |draft |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0030,ADR-0030>> |– |–
-|<<FR-109,FR-109>> |Keep an animation that both scenes contain |draft |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |– |– |–
-|<<FR-110,FR-110>> |Split fade times by attribute type |draft |<<NEED-003,NEED-003>> |<<US-044,US-044>> |– |– |–
-|<<FR-111,FR-111>> |S-curve fade |draft |<<NEED-003,NEED-003>> |<<US-044,US-044>> |– |– |–
-|<<FR-112,FR-112>> |Move in black |draft |<<NEED-003,NEED-003>>, <<NEED-014,NEED-014>> |<<US-045,US-045>> |– |– |–
-|<<FR-113,FR-113>> |Fade an animation in and out |draft |<<NEED-004,NEED-004>> |<<US-046,US-046>> |– |– |–
-|<<FR-114,FR-114>> |Start from a preset |draft |<<NEED-004,NEED-004>> |<<US-047,US-047>> |– |– |–
-|<<FR-115,FR-115>> |Preview changes while editing |draft |<<NEED-004,NEED-004>> |<<US-047,US-047>> |– |– |–
-|<<FR-116,FR-116>> |Crossfade to the next scene |draft |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |– |– |–
-|<<FR-117,FR-117>> |Complete a crossfade |draft |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |– |– |–
+|<<FR-105,FR-105>> |Tap the tempo |draft |<<NEED-004,NEED-004>> |<<US-042,US-042>> |<<ADR-0048,ADR-0048>> |– |–
+|<<FR-106,FR-106>> |Speed master |draft |<<NEED-004,NEED-004>> |<<US-042,US-042>> |<<ADR-0048,ADR-0048>> |– |–
+|<<FR-107,FR-107>> |Store animations in a scene |draft |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0047,ADR-0047>>, <<ADR-0049,ADR-0049>> |– |–
+|<<FR-108,FR-108>> |Crossfade animations between scenes |draft |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0030,ADR-0030>>, <<ADR-0049,ADR-0049>> |– |–
+|<<FR-109,FR-109>> |Keep an animation that both scenes contain |draft |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0049,ADR-0049>> |– |–
+|<<FR-110,FR-110>> |Split fade times by attribute type |draft |<<NEED-003,NEED-003>> |<<US-044,US-044>> |<<ADR-0047,ADR-0047>>, <<ADR-0049,ADR-0049>> |– |–
+|<<FR-111,FR-111>> |S-curve fade |draft |<<NEED-003,NEED-003>> |<<US-044,US-044>> |<<ADR-0049,ADR-0049>> |– |–
+|<<FR-112,FR-112>> |Move in black |draft |<<NEED-003,NEED-003>>, <<NEED-014,NEED-014>> |<<US-045,US-045>> |<<ADR-0049,ADR-0049>> |– |–
+|<<FR-113,FR-113>> |Fade an animation in and out |draft |<<NEED-004,NEED-004>> |<<US-046,US-046>> |<<ADR-0048,ADR-0048>> |– |–
+|<<FR-114,FR-114>> |Start from a preset |draft |<<NEED-004,NEED-004>> |<<US-047,US-047>> |<<ADR-0048,ADR-0048>> |– |–
+|<<FR-115,FR-115>> |Preview changes while editing |draft |<<NEED-004,NEED-004>> |<<US-047,US-047>> |<<ADR-0048,ADR-0048>> |– |–
+|<<FR-116,FR-116>> |Crossfade to the next scene |draft |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |<<ADR-0049,ADR-0049>> |– |–
+|<<FR-117,FR-117>> |Complete a crossfade |draft |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |<<ADR-0049,ADR-0049>> |– |–
 |<<FR-118,FR-118>> |Dim below the intensity underneath |draft |<<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0030,ADR-0030>> |– |–
-|<<FR-119,FR-119>> |Keep the colour of a step whose palette colour is deleted |draft |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |– |– |–
+|<<FR-119,FR-119>> |Keep the colour of a step whose palette colour is deleted |draft |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |<<ADR-0050,ADR-0050>> |– |–
 |<<FR-130,FR-130>> |Fade a scene with a fader |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-051,US-051>> |– |`+client/tests/controlpages.test.ts+` +
 `+server/tests/layouts.rs+` +
 `+server/tests/scene_fader.rs+` |`+client/src/lib/controlpages.ts+` +
@@ -343,21 +347,49 @@
 `+client/src/lib/projects.ts+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-170,FR-170>> |Built-in fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
-|<<FR-171,FR-171>> |Search the fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
-|<<FR-172,FR-172>> |Browse the fixture library by manufacturer |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
-|<<FR-173,FR-173>> |Tell versions of a fixture apart |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
-|<<FR-174,FR-174>> |Show the modes of a fixture type |draft |<<NEED-001,NEED-001>>, <<NEED-032,NEED-032>> |<<US-081,US-081>> |– |– |–
-|<<FR-175,FR-175>> |Show the source of a fixture type |draft |<<NEED-032,NEED-032>> |<<US-081,US-081>> |– |– |–
-|<<FR-176,FR-176>> |Library updates leave projects unchanged |draft |<<NEED-032,NEED-032>> |<<US-082,US-082>> |– |– |–
+|<<FR-170,FR-170>> |Built-in fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>>, <<ADR-0046,ADR-0046>> |– |–
+|<<FR-171,FR-171>> |Search the fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |– |–
+|<<FR-172,FR-172>> |Browse the fixture library by manufacturer |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |– |–
+|<<FR-173,FR-173>> |Tell versions of a fixture apart |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0045,ADR-0045>> |– |–
+|<<FR-174,FR-174>> |Show the modes of a fixture type |draft |<<NEED-001,NEED-001>>, <<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0044,ADR-0044>>, <<ADR-0045,ADR-0045>> |– |–
+|<<FR-175,FR-175>> |Show the source of a fixture type |draft |<<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |– |–
+|<<FR-176,FR-176>> |Library updates leave projects unchanged |draft |<<NEED-032,NEED-032>> |<<US-082,US-082>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |– |–
 |<<FR-177,FR-177>> |Create a fixture type |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |– |–
-|<<FR-178,FR-178>> |Describe the channels of a mode |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |– |–
-|<<FR-179,FR-179>> |Name value ranges of a channel |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |– |–
-|<<FR-180,FR-180>> |Correct a fixture type |draft |<<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–
+|<<FR-178,FR-178>> |Describe the channels of a mode |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |<<ADR-0044,ADR-0044>>, <<ADR-0047,ADR-0047>> |– |–
+|<<FR-179,FR-179>> |Name value ranges of a channel |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |<<ADR-0044,ADR-0044>> |– |–
+|<<FR-180,FR-180>> |Correct a fixture type |draft |<<NEED-033,NEED-033>> |<<US-084,US-084>> |<<ADR-0043,ADR-0043>> |– |–
 |<<FR-181,FR-181>> |Confirm corrections that move addresses |draft |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–
-|<<FR-182,FR-182>> |Reject an invalid fixture type |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |– |–
-|<<FR-183,FR-183>> |Delete an own fixture type |draft |<<NEED-033,NEED-033>> |<<US-085,US-085>> |– |– |–
-|<<FR-184,FR-184>> |Save a correction to the library |draft |<<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–
+|<<FR-182,FR-182>> |Reject an invalid fixture type |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>> |– |–
+|<<FR-183,FR-183>> |Delete an own fixture type |draft |<<NEED-033,NEED-033>> |<<US-085,US-085>> |<<ADR-0043,ADR-0043>> |– |–
+|<<FR-184,FR-184>> |Save a correction to the library |draft |<<NEED-033,NEED-033>> |<<US-084,US-084>> |<<ADR-0043,ADR-0043>> |– |–
+|<<FR-200,FR-200>> |Grand master |draft |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |– |–
+|<<FR-201,FR-201>> |Grand master on fixtures without an intensity channel |draft |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |– |–
+|<<FR-202,FR-202>> |Set the grand master |draft |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |– |–
+|<<FR-203,FR-203>> |Show a lowered grand master |draft |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |– |–
+|<<FR-204,FR-204>> |Keep the grand master over a restart |draft |<<NEED-011,NEED-011>>, <<NEED-035,NEED-035>> |<<US-090,US-090>> |– |– |–
+|<<FR-205,FR-205>> |Full grand master in a newly opened project |draft |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |– |–
+|<<FR-206,FR-206>> |Flash a scene |draft |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |– |–
+|<<FR-207,FR-207>> |Flash fixtures at full |draft |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |– |–
+|<<FR-208,FR-208>> |Release a flash |draft |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |– |–
+|<<FR-209,FR-209>> |Hold several flash buttons |draft |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |– |–
+|<<FR-210,FR-210>> |End a flash when the device is lost |draft |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |– |–
+|<<FR-211,FR-211>> |No flash during blackout |draft |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |– |–
+|<<FR-212,FR-212>> |No flash during freeze |draft |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |– |–
+|<<FR-213,FR-213>> |Flash with a MIDI button |draft |<<NEED-012,NEED-012>>, <<NEED-036,NEED-036>> |<<US-092,US-092>> |– |– |–
+|<<FR-214,FR-214>> |Locate fixtures |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
+|<<FR-215,FR-215>> |End locate |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
+|<<FR-216,FR-216>> |Step through the fixtures while locating |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
+|<<FR-217,FR-217>> |Show the patch of a located fixture |draft |<<NEED-001,NEED-001>>, <<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
+|<<FR-218,FR-218>> |Start without locate |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
+|<<FR-219,FR-219>> |Show the shared settings of a selection |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
+|<<FR-220,FR-220>> |Change a setting of a selection |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
+|<<FR-221,FR-221>> |Change the mode only within one fixture type |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
+|<<FR-222,FR-222>> |Change a selection completely or not at all |draft |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-094,US-094>>, <<US-095,US-095>> |– |– |–
+|<<FR-223,FR-223>> |Give a selection consecutive addresses |draft |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
+|<<FR-224,FR-224>> |Number the names of a selection |draft |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
+|<<FR-225,FR-225>> |Save moving-head settings in project files |draft |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |<<US-009,US-009>>, <<US-010,US-010>> |– |– |–
+|<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |draft |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |– |–
+|<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |draft |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002,NFR-002>> |Reaction time |implemented |<<NEED-001,NEED-001>>, <<NEED-012,NEED-012>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>>, <<ADR-0014,ADR-0014>>, <<ADR-0018,ADR-0018>> |<<TC-002,TC-002>> +
@@ -367,7 +399,7 @@
 |<<NFR-005,NFR-005>> |Recovery time |draft |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |– |– |–
 |<<NFR-006,NFR-006>> |Limit of lost changes |implemented |<<NEED-003,NEED-003>>, <<NEED-011,NEED-011>>, <<NEED-015,NEED-015>> |<<US-006,US-006>> |<<ADR-0013,ADR-0013>>, <<ADR-0026,ADR-0026>> |<<TC-006,TC-006>> +
 `+server/tests/store.rs+` |`+server/src/store.rs+`
-|<<NFR-007,NFR-007>> |Server platforms |approved |<<NEED-002,NEED-002>> |<<US-019,US-019>> |<<ADR-0021,ADR-0021>> |<<TC-005,TC-005>> |–
+|<<NFR-007,NFR-007>> |Server platforms |approved |<<NEED-002,NEED-002>> |<<US-019,US-019>> |<<ADR-0021,ADR-0021>>, <<ADR-0046,ADR-0046>> |<<TC-005,TC-005>> |–
 |<<NFR-008,NFR-008>> |Browsers |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |– |<<TC-003,TC-003>> |–
 |<<NFR-009,NFR-009>> |Touch operation |obsolete |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |– |<<ADR-0016,ADR-0016>> |– |–
 |<<NFR-010,NFR-010>> |Reject foreign websites |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-004,US-004>> |<<ADR-0017,ADR-0017>>, <<ADR-0020,ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
@@ -394,8 +426,8 @@
 `+server/src/web.rs+`
 |<<NFR-027,NFR-027>> |Steady output during project transfer |implemented |<<NEED-030,NEED-030>> |– |<<ADR-0037,ADR-0037>> |<<TC-030,TC-030>> |`+server/src/web.rs+`
 |<<NFR-028,NFR-028>> |Reject foreign websites for project files |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/project_files.rs+` |`+server/src/web.rs+`
-|<<NFR-030,NFR-030>> |Time to search the fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
-|<<NFR-031,NFR-031>> |Size of the built-in fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
+|<<NFR-030,NFR-030>> |Time to search the fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |– |–
+|<<NFR-031,NFR-031>> |Size of the built-in fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0046,ADR-0046>> |– |–
 |===
 
 == Questions
@@ -510,4 +542,37 @@
 |<<Q-121,Q-121>> |How does the built-in fixture library get new fixtures? |answered |<<FR-170,FR-170>>, <<FR-176,FR-176>> |<<FR-176,FR-176>> |drjost, 2026-12-22
 |<<Q-122,Q-122>> |Where does a correction of a fixture type go? |answered |<<FR-180,FR-180>>, <<FR-183,FR-183>> |<<FR-180,FR-180>>, <<FR-184,FR-184>> |drjost, 2026-12-22
 |<<Q-160,Q-160>> |Which look does the compact overhaul of the user interface follow? |answered |<<ADR-0023,ADR-0023>>, <<ADR-0040,ADR-0040>> |<<ADR-0042,ADR-0042>> |drjost, 2026-12-22
+|<<Q-161,Q-161>> |Does the grand master keep its position over a server restart? |answered |<<FR-204,FR-204>> |<<FR-204,FR-204>> |drjost, 2026-12-22
+|<<Q-162,Q-162>> |Does creating, opening or switching a project set the grand master to 100 %, or is it stored per project? |answered |<<FR-205,FR-205>> |<<FR-205,FR-205>> |drjost, 2026-12-22
+|<<Q-163,Q-163>> |Does the grand master also scale a flash? |answered |<<FR-200,FR-200>> |<<FR-200,FR-200>> |drjost, 2026-12-22
+|<<Q-164,Q-164>> |Does a flash work during blackout? |answered |<<FR-211,FR-211>> |<<FR-211,FR-211>> |drjost, 2026-12-22
+|<<Q-165,Q-165>> |Does a flash work during freeze? |answered |<<FR-212,FR-212>> |<<FR-212,FR-212>> |drjost, 2026-12-22
+|<<Q-166,Q-166>> |Does a flashed scene use its stored values even when they are darker than the current output, or the higher intensity of both? |answered |<<FR-206,FR-206>> |<<FR-206,FR-206>> |drjost, 2026-12-22
+|<<Q-167,Q-167>> |Can a MIDI button flash too, and with which priority? |answered |<<FR-213,FR-213>> |<<FR-213,FR-213>> |drjost, 2026-12-22
+|<<Q-168,Q-168>> |Does locate darken all other fixtures? |answered |<<FR-214,FR-214>> |<<FR-214,FR-214>> |drjost, 2026-12-22
+|<<Q-169,Q-169>> |Does locate set fixed values, or a locate look the operator can edit? |answered |<<FR-214,FR-214>> |<<FR-214,FR-214>> |drjost, 2026-12-22
+|<<Q-170,Q-170>> |Which settings does a multi-edit of fixtures cover? |answered |<<FR-219,FR-219>>, <<FR-221,FR-221>>, <<FR-223,FR-223>>, <<FR-224,FR-224>> |<<FR-219,FR-219>>, <<FR-221,FR-221>>, <<FR-223,FR-223>>, <<FR-224,FR-224>> |drjost, 2026-12-22
+|<<Q-171,Q-171>> |Can a multi-edit of fixtures be undone, as a paste can (FR-149)? |answered |<<FR-219,FR-219>> |<<FR-219,FR-219>> |drjost, 2026-12-22
+|<<Q-172,Q-172>> |What does "mirrored in two halves" mean when an animation is spread across fixtures? |answered |<<FR-018,FR-018>> |<<FR-018,FR-018>> |drjost, 2026-12-22
+|<<Q-173,Q-173>> |How does the size of a relative intensity animation below 100 % reduce the intensity underneath? |answered |<<FR-118,FR-118>> |<<FR-118,FR-118>> |drjost, 2026-12-22
+|<<Q-174,Q-174>> |How are flashes per second counted for a colour step animation, for the seizure warning? |answered |<<FR-043,FR-043>> |<<FR-043,FR-043>> |drjost, 2026-12-22
+|<<Q-175,Q-175>> |How many taps does tap tempo average, and does a pause start a new count? |answered |<<FR-105,FR-105>> |<<FR-105,FR-105>> |drjost, 2026-12-22
+|<<Q-176,Q-176>> |When a fixture is dark before a crossfade, does move in black set its colour at once although the scene delays its colour? |answered |<<FR-112,FR-112>>, <<US-048,US-048>> |<<FR-112,FR-112>>, <<US-048,US-048>> |drjost, 2026-12-22
+|<<Q-177,Q-177>> |Which colour-wheel slot or channel mix does a palette colour choose on a fixture without full RGB? |answered |<<FR-058,FR-058>> |<<FR-058,FR-058>> |drjost, 2026-12-22
+|<<Q-178,Q-178>> |Are empty or duplicate names of groups and palettes refused? |answered |<<FR-051,FR-051>>, <<FR-057,FR-057>> |<<FR-051,FR-051>>, <<FR-057,FR-057>>, <<FR-226,FR-226>> |drjost, 2026-12-22
+|<<Q-179,Q-179>> |Are colour-wheel slots, pan and tilt invert and swap, and fine channels saved in project files? |answered |<<FR-037,FR-037>>, <<FR-038,FR-038>> |<<FR-037,FR-037>>, <<FR-038,FR-038>>, <<FR-225,FR-225>> |drjost, 2026-12-22
+|<<Q-180,Q-180>> |How is an own version of a fixture type told apart from the original with the same manufacturer, name and version? |answered |<<FR-182,FR-182>>, <<FR-184,FR-184>> |<<FR-182,FR-182>>, <<FR-184,FR-184>> |drjost, 2026-12-22
+|<<Q-181,Q-181>> |Can an imported fixture type that was never changed be deleted? |answered |<<FR-183,FR-183>> |<<FR-183,FR-183>> |drjost, 2026-12-22
+|<<Q-182,Q-182>> |Is the default value of a channel the value sent until the channel is set? |answered |<<FR-178,FR-178>> |<<FR-178,FR-178>> |drjost, 2026-12-22
+|<<Q-183,Q-183>> |What happens to a correction of a fixture type that moves the channels of a patched fixture beyond channel 512? |answered |<<FR-181,FR-181>> |<<FR-181,FR-181>>, <<FR-227,FR-227>> |drjost, 2026-12-22
+|<<Q-184,Q-184>> |Does a new fixture use the project's copy of a fixture type or the newer library version? |answered |<<FR-176,FR-176>>, <<US-082,US-082>> |<<FR-176,FR-176>>, <<US-082,US-082>> |drjost, 2026-12-22
+|<<Q-185,Q-185>> |When the server restarts and the known master device does not reconnect, does the master-timeout countdown start at server start? |answered |<<FR-075,FR-075>>, <<FR-079,FR-079>> |<<FR-075,FR-075>>, <<FR-079,FR-079>> |drjost, 2026-12-22
+|<<Q-186,Q-186>> |After the operator ends the fallback look, do blackout and freeze apply again if they are still active? |answered |<<FR-077,FR-077>> |<<FR-077,FR-077>> |drjost, 2026-12-22
+|<<Q-187,Q-187>> |Which values does an assigned universe without fixtures of the fallback scene record in the DMX nodes? |answered |<<FR-081,FR-081>> |<<FR-081,FR-081>> |drjost, 2026-12-22
+|<<Q-188,Q-188>> |Do blackout, freeze or a channel set in the channel view win over locate? |answered |<<FR-214,FR-214>> |<<FR-214,FR-214>> |drjost, 2026-12-22
+|<<Q-189,Q-189>> |What do next and previous do at the last and first fixture while locating? |answered |<<FR-216,FR-216>> |<<FR-216,FR-216>> |drjost, 2026-12-22
+|<<Q-190,Q-190>> |Which value means "no gobo" when locating a fixture? |answered |<<FR-214,FR-214>> |<<FR-214,FR-214>> |drjost, 2026-12-22
+|<<Q-191,Q-191>> |Where are the fixture placements of the stage plan stored? |answered |<<FR-034,FR-034>> |<<FR-034,FR-034>> |drjost, 2026-12-22
+|<<Q-192,Q-192>> |When does the stage plan show the computed light of the fixtures? |answered |<<FR-034,FR-034>>, <<ADR-0023,ADR-0023>> |<<FR-034,FR-034>>, <<ADR-0023,ADR-0023>> |drjost, 2026-12-22
+|<<Q-193,Q-193>> |How is starting the server with the computer switched on? |answered |<<FR-030,FR-030>> |<<FR-030,FR-030>> |drjost, 2026-12-22
 |===

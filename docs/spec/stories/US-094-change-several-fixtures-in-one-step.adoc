@@ -1,0 +1,24 @@
+[#US-094]
+= US-094: Change several fixtures in one step
+Status:: draft
+Traces to:: <<FR-219>>, <<FR-220>>, <<FR-221>>, <<FR-222>>
+
+As a lighting operator, I want to see the settings that the selected
+fixtures share and change one for all of them, so that setting up a row of
+identical lights does not take one edit per fixture.
+
+== Acceptance criteria
+
+* Given six fixtures of the same type in mode "16ch" on universes 1 and 2,
+when I open their settings, then mode shows "16ch" and universe shows that
+the values differ.
+* Given these six fixtures, when I set pan inverted and apply, then all six
+have pan inverted and their names, modes and addresses are unchanged.
+* Given a selection of a moving head and a dimmer, when I open their
+settings, then mode cannot be changed and the reason "different fixture
+types" is shown.
+* Given six fixtures in mode "8ch", one of them at address 500, when I change
+the mode to "16ch" for all, then no fixture is changed and the fixture at
+address 500 is named as the reason.
+* Given one selected fixture, when I change its name and apply, then only
+that fixture has the new name.

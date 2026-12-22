@@ -1,0 +1,27 @@
+[#US-090]
+= US-090: Dim the whole rig with the grand master
+Status:: draft
+Traces to:: <<FR-200>>, <<FR-201>>, <<FR-202>>, <<FR-203>>, <<FR-204>>, <<FR-205>>
+
+As a lighting operator, I want to lower and raise the brightness of all
+lights with one grand master, so that I can react at once when the stage is
+too bright or a moment needs to fade out.
+
+== Acceptance criteria
+
+* Given an active scene with the front fixtures at 80 % and a running
+intensity animation, when I set the grand master to 50 % on my phone, then
+the front fixtures output 40 %, the animation keeps its phase and every
+connected device shows 50 %.
+* Given a fixture with red, green and blue channels but no intensity channel
+at red 200, when the grand master is at 50 %, then its red channel outputs
+100.
+* Given the grand master at 70 %, when I look at any tab on any connected
+device, then it shows that the grand master is at 70 %; at 100 % it shows no
+such notice.
+* Given the grand master at 30 %, when the server restarts, then the output
+returns with the grand master at 30 %.
+* Given the grand master at 30 %, when I open another project, then the
+grand master is at 100 %.
+* Given the grand master at 0 %, when I recall a scene, then every fixture
+outputs zero intensity until I raise the grand master.

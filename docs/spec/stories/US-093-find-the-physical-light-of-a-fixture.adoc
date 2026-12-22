@@ -1,0 +1,24 @@
+[#US-093]
+= US-093: Find the physical light of a fixture
+Status:: draft
+Traces to:: <<FR-214>>, <<FR-215>>, <<FR-216>>, <<FR-217>>, <<FR-218>>
+
+As a lighting operator setting up in a new venue, I want to make a fixture
+of the show light up so I can see it in the rig, so that I can check the
+patch and name the fixtures correctly.
+
+== Acceptance criteria
+
+* Given the moving head "Spot 3" is dark and pointing at the floor, when I
+select it and choose Locate, then it outputs 100 % intensity in open white
+without gobo or prism, pan and tilt at their centre, and every other fixture
+keeps its output.
+* Given "Spot 3" is located, when I look at any connected device, then it
+shows "Spot 3" with its fixture type, mode, universe and start address.
+* Given "Spot 3" at universe 1 address 31 is located, when I go to the next
+fixture, then "Spot 3" returns to its previous values and the fixture with
+the next start address is located.
+* Given "Spot 3" is located, when I end locate, then it outputs at once the
+values that scenes and animations give it at that moment.
+* Given fixtures are located, when the server restarts, then no fixture is
+located and the restored look is output.

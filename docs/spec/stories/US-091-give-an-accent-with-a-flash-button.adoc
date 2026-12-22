@@ -1,0 +1,29 @@
+[#US-091]
+= US-091: Give an accent with a flash button
+Status:: draft
+Traces to:: <<FR-206>>, <<FR-207>>, <<FR-208>>, <<FR-209>>, <<FR-210>>, <<FR-211>>, <<FR-212>>
+
+As a lighting operator, I want a look or full brightness only for as long as
+I hold a button, so that I can hit accents in the music or a speech without
+having to switch back.
+
+== Acceptance criteria
+
+* Given a button set to flash the scene "Strobe white" while the scene
+"Warm wash" is active, when I hold the button, then the fixtures of
+"Strobe white" output its stored values; when I release it, then they output
+"Warm wash" again at once.
+* Given a button set to flash the group "Front" whose fixtures are blue at
+20 %, when I hold it, then they output 100 % in blue; when I release it, then
+they output 20 % again.
+* Given an animation that runs while I hold a flash button, when I release
+the button, then the fixtures show the animation at its current state, not at
+the state it had when I pressed.
+* Given I hold a flash button for "Front" at full and then also a flash
+button for the scene "Dark front" at 0 %, when both are held, then the front
+fixtures output 0 %.
+* Given I hold a flash button on a phone, when the phone loses its Wi-Fi
+connection, then the server ends the flash and the fixtures return to the
+values of the other sources without anyone touching a device.
+* Given blackout or freeze is active, when I hold a flash button, then the
+output does not change.
