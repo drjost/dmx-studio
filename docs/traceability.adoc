@@ -22,14 +22,14 @@
 |<<NEED-013>> |Prepare a show away from the rig |<<STK-001>> |<<FR-034>>, <<FR-035>>
 |<<NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001>> |<<FR-004>>, <<FR-014>>, <<FR-017>>, <<FR-036>>, <<FR-037>>, <<FR-038>>
 |<<NEED-015>> |Arrange the controls to suit the event |<<STK-001>> |<<FR-039>>, <<FR-040>>, <<FR-041>>, <<FR-042>>, <<FR-054>>, <<FR-059>>, <<NFR-006>>, <<NFR-009>>
-|<<NEED-016>> |Configure the system from any device |<<STK-001>>, <<STK-002>> |<<FR-044>>, <<FR-045>>, <<FR-046>>, <<FR-047>>, <<FR-048>>
+|<<NEED-016>> |Configure the system from any device |<<STK-001>>, <<STK-002>> |<<FR-044>>, <<FR-045>>, <<FR-046>>, <<FR-047>>, <<FR-048>>, <<FR-089>>
 |<<NEED-017>> |Run the server without a screen |<<STK-001>>, <<STK-002>> |<<FR-046>>, <<FR-049>>, <<FR-050>>
 |<<NEED-018>> |Work with groups of fixtures |<<STK-001>> |<<FR-051>>, <<FR-052>>, <<FR-053>>, <<FR-054>>, <<FR-055>>, <<FR-056>>
 |<<NEED-019>> |Define colour palettes |<<STK-001>> |<<FR-057>>, <<FR-058>>, <<FR-059>>, <<FR-060>>, <<FR-061>>, <<FR-062>>, <<FR-063>>
 |<<NEED-020>> |Check and set single channels |<<STK-001>>, <<STK-002>> |<<FR-065>>, <<FR-066>>, <<FR-067>>
 |<<NEED-021>> |Let other software use the lights |<<STK-003>> |–
 |<<NEED-023>> |Keep people able to see when control fails |<<STK-001>> |<<FR-069>>, <<FR-070>>, <<FR-071>>, <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-079>>, <<FR-080>>, <<FR-081>>, <<FR-082>>, <<FR-083>>, <<FR-084>>, <<NFR-005>>, <<NFR-013>>
-|<<NEED-024>> |See the network nodes of the rig |<<STK-001>> |–
+|<<NEED-024>> |See the network nodes of the rig |<<STK-001>> |<<FR-085>>, <<FR-086>>, <<FR-087>>, <<FR-088>>, <<FR-089>>, <<FR-090>>, <<FR-091>>, <<NFR-014>>
 |===
 
 == Requirements
@@ -150,6 +150,13 @@
 |<<FR-082>> |Default master timeout |draft |<<NEED-023>> |<<US-032>> |– |– |–
 |<<FR-083>> |Hang without a fallback look |draft |<<NEED-023>> |<<US-030>> |– |– |–
 |<<FR-084>> |Delete the fallback look |draft |<<NEED-023>> |<<US-029>> |– |– |–
+|<<FR-085>> |Find Art-Net nodes |draft |<<NEED-024>> |– |– |– |–
+|<<FR-086>> |Add a node by its address |draft |<<NEED-024>> |– |– |– |–
+|<<FR-087>> |Check that nodes are reachable |draft |<<NEED-024>> |– |– |– |–
+|<<FR-088>> |Mark newly found nodes |draft |<<NEED-024>> |– |– |– |–
+|<<FR-089>> |Route a universe to a listed node |draft |<<NEED-016>>, <<NEED-024>> |– |– |– |–
+|<<FR-090>> |Warn about a universe without a node |draft |<<NEED-024>> |– |– |– |–
+|<<FR-091>> |Keep the node list with the show |draft |<<NEED-024>> |– |– |– |–
 |<<NFR-001>> |Steady output |implemented |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002>> |Reaction time |implemented |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>>, <<ADR-0018>> |<<TC-002>> +
@@ -164,6 +171,7 @@
 |<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-011>> |Limit imported files |draft |<<NEED-005>> |<<US-016>> |<<ADR-0017>> |– |–
 |<<NFR-013>> |Time to the fallback look after a hang |draft |<<NEED-023>> |<<US-030>> |– |– |–
+|<<NFR-014>> |Time to show a change of a node |draft |<<NEED-024>> |– |– |– |–
 |===
 
 == Questions
@@ -207,4 +215,7 @@
 |<<Q-039>> |Does dmx-studio help to store the fallback look in the DMX nodes? |answered |<<FR-081>> |<<FR-081>> |drjost, 2026-12-22
 |<<Q-040>> |What happens when the scene that is the fallback look is deleted? |answered |<<FR-069>>, <<US-029>> |<<FR-084>>, <<US-029>> |drjost, 2026-12-22
 |<<Q-041>> |What is sent on a hang when no fallback look is chosen? |answered |<<FR-070>>, <<US-030>> |<<FR-083>>, <<US-030>> |drjost, 2026-12-22
+|<<Q-042>> |How often are nodes polled and pinged, and when is a node shown as unreachable? |answered |<<FR-085>>, <<FR-087>>, <<NFR-014>> |<<FR-085>>, <<FR-087>> |drjost, 2026-12-22
+|<<Q-043>> |Is the planned ESP32 Ethernet node found through ArtPoll like any other Art-Net node? |answered |<<FR-085>> |<<FR-085>> |drjost, 2026-12-22
+|<<Q-044>> |Is the node list kept after a restart of the server? |answered |<<FR-086>>, <<FR-088>> |<<FR-091>> |drjost, 2026-12-22
 |===
