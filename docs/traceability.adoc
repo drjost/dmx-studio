@@ -358,7 +358,7 @@
 `+client/src/lib/shell.ts+`
 |<<NFR-013,NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<NFR-014,NFR-014>> |Time to show a change of a node |draft |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |– |–
-|<<NFR-020,NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-004,US-004>> |<<ADR-0023,ADR-0023>> |<<TC-004,TC-004>> |`+client/src/App.svelte+` +
+|<<NFR-020,NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-004,US-004>> |<<ADR-0023,ADR-0023>>, <<ADR-0042,ADR-0042>> |<<TC-004,TC-004>> |`+client/src/App.svelte+` +
 `+client/src/Projects.svelte+` +
 `+client/src/Scenes.svelte+`
 |<<NFR-025,NFR-025>> |Complete project transfer |implemented |<<NEED-030,NEED-030>> |<<US-070,US-070>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/projects.rs+` |`+server/src/projects.rs+`
@@ -482,4 +482,5 @@
 |<<Q-120,Q-120>> |Which public sources go into the built-in fixture library? |answered |<<FR-170,FR-170>>, <<FR-175,FR-175>> |<<FR-170,FR-170>>, <<FR-175,FR-175>> |drjost, 2026-12-22
 |<<Q-121,Q-121>> |How does the built-in fixture library get new fixtures? |answered |<<FR-170,FR-170>>, <<FR-176,FR-176>> |<<FR-176,FR-176>> |drjost, 2026-12-22
 |<<Q-122,Q-122>> |Where does a correction of a fixture type go? |answered |<<FR-180,FR-180>>, <<FR-183,FR-183>> |<<FR-180,FR-180>>, <<FR-184,FR-184>> |drjost, 2026-12-22
+|<<Q-160,Q-160>> |Which look does the compact overhaul of the user interface follow? |answered |<<ADR-0023,ADR-0023>>, <<ADR-0040,ADR-0040>> |<<ADR-0042,ADR-0042>> |drjost, 2026-12-22
 |===

@@ -1,0 +1,45 @@
+[#ADR-0042]
+= ADR-0042: A compact, dense user interface in the style of network management apps
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<NFR-020>>, <<ADR-0023>>, <<ADR-0040>>, <<Q-160>>
+
+== Context and problem statement
+
+The shell of ADR-0040 shows controls as large cards with 44 px visible
+height everywhere. The product owner finds it too large and asked for a
+compact interface "like UniFi devices". NFR-020 still requires a touch area
+of 44 by 44 CSS pixels on touch screens, while ADR-0023 allows dense views
+for mouse operation. How compact can the interface be?
+
+== Considered options
+
+* Dense layout, dark theme, amber accent
+* Dense layout, light theme with blue accent
+* Dense layout with a light and a dark theme per device
+
+== Decision outcome
+
+Chosen option: "dense layout, dark theme, amber accent" (Q-160), because a
+dark screen suits a dark stage and amber already marks Freeze, Blackout and
+edit mode. Text is 13 px (11 px for labels), list rows are 32 px high with
+thin dividers instead of cards, sections show stat tiles, and the areas sit
+in a narrow icon rail or a bottom bar. On touch screens every control keeps
+a 44 px touch area that may extend beyond its visible size (NFR-020); with a
+mouse the visible size is the target.
+
+=== Consequences
+
+* Good, because more fixtures, scenes and settings fit on one screen.
+* Good, because NFR-020 is met without large visible controls.
+* Bad, because small visible controls need more care in low light; contrast
+  stays at least 4.5:1.
+* Bad, because every page is restyled once.
+
+=== Confirmation
+
+TC-022 and TC-023 are repeated after the restyle; a review against the
+reference look checks density, contrast and touch areas.
