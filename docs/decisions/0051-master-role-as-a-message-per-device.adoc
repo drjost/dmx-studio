@@ -1,0 +1,65 @@
+[#ADR-0051]
+= ADR-0051: Tell each device its master role in its own message; keep the master timeout per project in the engine
+:status: proposed
+:date: 2026-12-22
+:decision-makers: proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-079>>, <<FR-080>>, <<FR-081>>, <<FR-082>>, <<FR-092>>, <<ADR-0018>>, <<ADR-0024>>, <<ADR-0025>>
+
+== Context and problem statement
+
+The State is one snapshot for every device (ADR-0018), but "you are the
+master device" differs per device, and the countdown (FR-076) is run by
+`web`, not by the engine. Q-110 put the master timeout into the project and
+the master device into the server. Blackout and freeze must still apply
+after the fallback look ends (Q-186).
+
+== Considered options
+
+* A message `Master { master, fallback_in_ms }` per device from `web`; the
+  State carries `master_timeout_s`, `fallback_active`, `preparing_nodes`
+* All in the State, with the master device ID, compared by each client
+* The master timeout kept in `web` as a server setting
+
+== Decision outcome
+
+Chosen option: "message per device, timeout in the engine", because the
+State stays identical for all devices, no device learns the ID of the
+master device (which would make copying it trivial, R-14), and the timeout
+travels with the project as Q-110 decided.
+
+* `web` sends `Master` after `Hello`, on every change of role and when the
+  countdown starts or stops; the client counts down locally from
+  `fallback_in_ms`. The master device ID is a server setting in `store`.
+* After a server start with a known master device and the timeout not off,
+  the countdown starts at once (Q-185).
+* Frame order stays: sources, invert and swap, freeze, blackout, fallback
+  look, node preparation, output. Activating the fallback look does not
+  clear the blackout or freeze flags; when the operator ends it (FR-077),
+  both apply again (Q-186). Toggling blackout or freeze while it is active
+  changes the flag only.
+* Preparing the nodes sends the fallback look on every assigned universe,
+  zero on universes without its fixtures (Q-187), after every other step,
+  and is refused without a fallback look.
+
+=== Consequences
+
+* Good, because the shared snapshot stays cacheable and the role cannot be
+  read by other devices.
+* Bad, because the client must merge two message kinds; a device that
+  missed `Master` asks again with `Hello` after a reconnect.
+* Bad, because ending the fallback look by changing a value may return to
+  black or to a frozen look; the top bar must show both flags.
+
+=== Confirmation
+
+Tests in `master_loss.rs` cover the countdown after restart, blackout and
+freeze before and after the fallback look, and preparation on an empty
+universe.
+
+== More information
+
+Open for the person: whether toggling blackout or freeze during the
+fallback look should end it (recommended: no, only a value change or a
+scene recall, as FR-077 says).

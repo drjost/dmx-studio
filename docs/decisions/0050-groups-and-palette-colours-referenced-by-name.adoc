@@ -1,0 +1,63 @@
+[#ADR-0050]
+= ADR-0050: Resolve groups by name when a control acts; refer to palette colours by palette and colour name; the engine renames every reference
+:status: proposed
+:date: 2026-12-22
+:decision-makers: proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-051>>, <<FR-052>>, <<FR-053>>, <<FR-054>>, <<FR-055>>, <<FR-056>>, <<FR-057>>, <<FR-058>>, <<FR-059>>, <<FR-060>>, <<FR-061>>, <<FR-062>>, <<FR-063>>, <<FR-101>>, <<FR-119>>, <<ADR-0022>>, <<ADR-0048>>
+
+== Context and problem statement
+
+Controls, animations and palettes act on "the current fixtures of the group"
+(FR-053, FR-054, FR-059), and scenes and steps follow a changed palette
+colour (FR-061, FR-101). Layouts live on the server (`layouts.rs`), but the
+test stubs put the group of a control only into the client type, rename
+references in the client, and use a flat colour name in one stub and
+palette + colour in another. How are references stored and resolved?
+
+== Considered options
+
+* By name: links, animations, scene values and steps store group, palette
+  and colour names; the engine resolves them when it acts and rewrites them
+  in the same command when one is renamed
+* Stable IDs: groups, palettes and colours get engine-assigned IDs;
+  references store IDs, names are labels
+* Copies: a control stores the fixture list at link time
+
+== Decision outcome
+
+Chosen option: "by name", because scenes, layouts and animations are
+already named, the project file stays readable, and Q-178 refuses empty and
+duplicate names, so a name is unique.
+
+* `layouts::Link` gains the group: `Attribute { attribute, group:
+  Option<String> }`, `Palette { palette, group }` and `Animation { name }`;
+  `None` means the selection. The animation target is
+  `Target::Fixtures(Vec<FixtureId>)` or `Target::Group(String)`.
+* The engine resolves a group at the moment a control acts and at every
+  frame for animations, so changed members apply at once (FR-055).
+* Palette colours are RGB in percent. A scene value or step refers to
+  `PaletteRef { palette, colour }`; the engine maps the RGB to each fixture's
+  colour channels by colour distance (FR-058, Q-177).
+* Renaming a group, palette or colour rewrites every link, target, scene
+  value and step in one engine command. Deleting a palette colour replaces
+  its references by the last RGB (FR-062, FR-119). Deleting a group in use
+  is refused with the list of users unless `confirmed` is set (FR-056),
+  like `Correction::Confirm` (fixture library).
+
+=== Consequences
+
+* Good, because the client only shows; rename and delete cannot leave
+  dangling references on one device and not on another.
+* Good, because references in the file read as "Warm / Amber".
+* Bad, because every rename walks all scenes, layouts and animations; cheap
+  at show sizes of the first version, but it must run in one command.
+* Bad, because the client stub `renameGroupUses` moves into the engine;
+  `groupUsers` stays in the client only for the confirmation text.
+
+=== Confirmation
+
+Tests rename a group and a palette colour that scenes, steps and controls
+use and check the output and the State; review rejects group resolution in
+the client.

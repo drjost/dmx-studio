@@ -1,0 +1,60 @@
+[#ADR-0052]
+= ADR-0052: Keep invert and swap on the patched fixture and apply them at output; split 16-bit pan and tilt in the engine
+:status: proposed
+:date: 2026-12-22
+:decision-makers: proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-017>>, <<FR-036>>, <<FR-037>>, <<FR-038>>, <<ADR-0030>>, <<ADR-0044>>, <<ADR-0047>>
+
+== Context and problem statement
+
+Two moving heads of one type hang differently, so invert and swap belong to
+the fixture, not to the type (FR-037). Movement shapes (FR-017) and the
+position pad (FR-036) work in percent around a centre. Where are
+orientation, resolution and named positions applied?
+
+== Considered options
+
+* Orientation as fields `invert_pan`, `invert_tilt`, `swap` of the patched
+  fixture, applied in the frame after the sources (output time)
+* Orientation applied when a value is set (pad, scene, animation each
+  convert)
+* Orientation on the fixture type
+* Named positions as `slots` on `FixtureType`, or as the `ranges` of the
+  channel (ADR-0044)
+
+== Decision outcome
+
+Chosen options: "fields of the patched fixture, applied at output" and
+"ranges of the channel", because
+
+* scenes, animations and the pad then all work in stage-logical pan and
+  tilt, so a scene stays right when a fixture is re-hung and its setting
+  changes; the frame order already has this step after the sources;
+* the orientation step mirrors (`100 − level`) and then swaps the pan and
+  tilt levels before the 16-bit split of ADR-0044 sends coarse and fine;
+* one model for named values serves the editor (FR-179), the importers and
+  FR-038; a separate `slots` list would duplicate the ranges.
+
+The stub `Orientation` and `set_orientation` stay as the command; the three
+fields become optional fields of the fixture in format 1 (ADR-0047, Q-179).
+`PanFine`, `TiltFine` and `Slot` from the stub are replaced by ADR-0044.
+
+=== Consequences
+
+* Good, because every source, including movement shapes, benefits without
+  own conversion code.
+* Bad, because the fallback frames for the watchdog and for node
+  preparation must be computed through the same orientation step, since
+  they replace the frame after it.
+* Bad, because the State shows logical levels; the universe view shows the
+  mirrored DMX values, which may surprise when compared.
+* Bad, because swap on a fixture with 8-bit pan and 16-bit tilt changes the
+  resolution of the moved value; the split uses the target channel's width.
+
+=== Confirmation
+
+Tests: an inverted, swapped 16-bit head outputs the expected four bytes for
+a scene and a circle; choosing a gobo by name outputs a value inside its
+range.

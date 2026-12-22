@@ -1,0 +1,60 @@
+[#ADR-0046]
+= ADR-0046: Build the built-in fixture library at release time and embed it compressed in the server
+:status: proposed
+:date: 2026-12-22
+:decision-makers: proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-170>>, <<FR-175>>, <<FR-176>>, <<NFR-031>>, <<NFR-007>>, <<ADR-0021>>
+
+== Context and problem statement
+
+The built-in library holds the fixture types of Open Fixture Library and
+QLC+ (Q-120), refreshed with each server version and never online (Q-121).
+The server is one program file per platform (ADR-0021). How is the library
+converted, shipped and loaded within 50 MB (NFR-031)?
+
+== Considered options
+
+* Embedded: a build tool converts the sources into one normalised JSON
+  file, compressed, included in the program file and unpacked at start
+* Data file next to the program, loaded at start
+* Rows in the SQLite database, filled on first start
+* Embedded uncompressed JSON
+
+== Decision outcome
+
+Chosen option: "embedded and compressed", because the program stays one
+file that cannot lose its library, and compression keeps it far below 50 MB.
+
+* `tools/build_library.py` (Python standard library only: `json`,
+  `xml.etree`, `gzip`) reads OFL and QLC+ at release tags named in a
+  checked-in list, maps them to the internal model (ADR-0043, ADR-0044),
+  records source and licence per type (FR-175) and writes
+  `server/library/builtin.json.gz`. It runs at release time (Q-121), and
+  the generated file is committed with the release, so builds need no
+  network.
+* The server includes the file with `include_bytes!` and unpacks it on a
+  background thread after the output has started, so light does not wait.
+* Own and corrected types stay in the database (`library` table); built-in
+  types are never written there, so an update replaces them without
+  touching own types or projects (FR-176).
+
+=== Consequences
+
+* Good, because one file per platform stays true and start-up is not
+  delayed by parsing.
+* Bad, because unpacking needs a decompression crate in the server (for
+  example `flate2` with its pure-Rust back end): a new dependency.
+* Bad, because a large generated file enters the repository at each release.
+
+=== Confirmation
+
+A CI check fails if the program file grows by more than 50 MB through the
+library or if `builtin.json.gz` does not match the pinned source list.
+
+== More information
+
+Open for the person: adding the decompression dependency needs approval.
+Without it, the fallback is embedded uncompressed JSON if a measurement
+shows it below 50 MB.

@@ -1,0 +1,65 @@
+[#ADR-0043]
+= ADR-0043: Identify a fixture type by manufacturer, name, version and an own mark
+:status: proposed
+:date: 2026-12-22
+:decision-makers: proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-170>>, <<FR-173>>, <<FR-175>>, <<FR-176>>, <<FR-180>>, <<FR-182>>, <<FR-183>>, <<FR-184>>, <<ADR-0035>>
+
+== Context and problem statement
+
+Today a fixture type is found by its name alone (`Fixture.type_name`, the
+library filter in `web`). With about 10,000 built-in types, several versions
+of one fixture (FR-173) and own versions beside the original (FR-184), the
+name is no longer unique. Q-180 decided that an own version carries an own
+mark and is shown with "(own)". What exactly is the key?
+
+== Considered options
+
+* Key = manufacturer + name + version + own mark (the `changed` flag of the
+  type), compared exactly; text search stays case-insensitive
+* A random type ID per fixture type, with manufacturer, name and version as
+  display fields only
+* Key = manufacturer + name + version, with "(own)" written into the version
+  of an own version
+* Do nothing: the name alone
+
+== Decision outcome
+
+Chosen option: "manufacturer + name + version + own mark", because the key
+is readable in project files and refusals, the sources have no stable IDs
+for one type across OFL and QLC+, and Q-180 already wants the mark.
+
+* `FixtureType` keeps `manufacturer`, `name`, `version: Option<String>` and
+  `changed: bool`; `changed` is the own mark. A type made in dmx-studio
+  (`Source::Created`) has `changed = false` and must not clash with a
+  built-in key (FR-182).
+* A patched fixture refers to its type by the full key instead of
+  `type_name`; the project file stores the key (ADR-0047).
+* The library holds at most one own version per original key; saving
+  another correction with "also save to library" replaces it.
+* Labels show the version when two listed types share manufacturer and name
+  (FR-173) and append "(own)" when `changed` is set.
+
+=== Consequences
+
+* Good, because built-in updates (FR-176) never overwrite an own version:
+  their keys differ by the mark.
+* Good, because refusals and file contents stay readable without a lookup.
+* Bad, because a rename of manufacturer or name is a new type; projects keep
+  their copy (FR-176) so nothing breaks, but the link to the original is lost.
+* Bad, because an imported file with the key of a built-in type is refused
+  by FR-182 unless it is marked as own.
+
+=== Confirmation
+
+Library tests for FR-173, FR-182 and FR-184 add an own version beside its
+original and list both; review rejects lookups by name alone.
+
+== More information
+
+Open for the person: FR-182 and FR-184 name only manufacturer, name and
+version; the specifier should add the own mark of Q-180 to FR-182, and
+decide whether a second own version replaces the first (recommended) or is
+refused.

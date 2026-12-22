@@ -1,0 +1,54 @@
+[#ADR-0047]
+= ADR-0047: Add new show data as optional fields of project format 1 until the first release
+:status: proposed
+:date: 2026-12-22
+:decision-makers: proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-037>>, <<FR-038>>, <<FR-051>>, <<FR-057>>, <<FR-107>>, <<FR-110>>, <<FR-178>>, <<ADR-0036>>, <<ADR-0043>>, <<ADR-0044>>
+
+== Context and problem statement
+
+Fixture library, moving heads, groups, palettes and scene animations all add
+data to the project file. Q-179 decided that wheel slots, pan/tilt invert
+and swap, and fine channels become optional fields of format 1. The same
+rule is needed for every other addition, so that the file format does not
+change by accident per feature.
+
+== Considered options
+
+* Optional fields of format 1 (`#[serde(default)]`, omitted when empty)
+  for every addition, as long as no server version with format 1 has been
+  released
+* Format 2 now, with an upgrade step 1 → 2 (ADR-0036)
+* A new format version per feature
+
+== Decision outcome
+
+Chosen option: "optional fields of format 1 until the first release",
+because no release has shipped yet (no tag), so no older server can meet
+the new fields, and `layouts` already set this precedent.
+
+* Additions to format 1: fixture type `manufacturer`, `version`, `source`,
+  `changed` (ADR-0043); mode `details` (ADR-0044); fixture `invert_pan`,
+  `invert_tilt`, `swap` (ADR-0052); `groups`, `palettes` and the group of a
+  control link (ADR-0050); scene `animations` and `timing` (ADR-0049);
+  `master_timeout_s` (ADR-0051).
+* Every field has a default that equals the old behaviour, so files written
+  before stay valid; `deny_unknown_fields` stays.
+* From the first release on, a field that an older released server would
+  refuse needs format N+1 with an upgrade step, and one sample file per
+  released version in `server/tests/projects/` (ADR-0036).
+
+=== Consequences
+
+* Good, because one upgrade path, no upgrade code for unreleased formats.
+* Bad, because the rule depends on noticing the first release; the release
+  checklist must freeze format 1 and add its sample file.
+* Bad, because format 1 becomes larger than its first definition; readers
+  must treat every new field as optional.
+
+=== Confirmation
+
+The NFR-025 round-trip test sets every new field; review rejects a new
+required field in format 1 and, after the first release, any change to it.
