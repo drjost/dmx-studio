@@ -283,3 +283,78 @@ fn after_a_restart_no_fixture_is_located_and_the_saved_levels_are_output() {
     assert!(restarted.located().is_empty(), "locate ended");
     assert_eq!(channel(&restarted, 1, 1), Percent(30.0).to_dmx());
 }
+
+// @req US-093, FR-214
+#[test]
+fn blackout_and_freeze_win_over_locate() {
+    let (mut engine, spot, _, _) = rig();
+    engine.set(&[spot], Attribute::Intensity, Percent(30.0));
+
+    engine.set_freeze(true, Instant::now());
+    engine.locate(&[spot]);
+    assert_eq!(channel(&engine, 1, 1), Percent(30.0).to_dmx(), "frozen");
+    engine.set_freeze(false, Instant::now());
+    assert_eq!(channel(&engine, 1, 1), 255, "located after freeze");
+
+    engine.set_blackout(true);
+    assert_eq!(channel(&engine, 1, 1), 0, "blackout");
+    engine.set_blackout(false);
+    assert_eq!(channel(&engine, 1, 1), 255, "located after blackout");
+}
+
+// @req US-093, FR-214
+#[test]
+fn locate_wins_over_a_channel_set_in_the_channel_view() {
+    let (mut engine, spot, _, _) = rig();
+    engine.locate(&[spot]);
+
+    engine.set_channel(1, 1, 10).unwrap();
+    engine.set_channel(1, 6, 200).unwrap();
+
+    assert_eq!(channel(&engine, 1, 1), 255, "intensity stays located");
+    assert_eq!(channel(&engine, 1, 6), 0, "gobo stays open");
+    engine.end_locate();
+    assert_eq!(channel(&engine, 1, 1), 10, "channel view after locate");
+}
+
+// @req US-093, FR-216
+#[test]
+fn next_after_the_last_fixture_goes_to_the_first_and_previous_before_the_first_to_the_last() {
+    let (mut engine, [_, b, _, d]) = dimmers();
+    engine.locate(&[b]);
+
+    engine.locate_next();
+    assert_eq!(engine.located(), &[d], "after the last comes the first");
+
+    engine.locate_previous();
+    assert_eq!(engine.located(), &[b], "before the first comes the last");
+}
+
+// @req US-093, FR-216
+#[test]
+fn with_several_located_next_locates_only_the_fixture_after_the_last_in_patch_order() {
+    let (mut engine, [a, b, c, d]) = dimmers();
+    engine.locate(&[a, d]);
+
+    engine.locate_next();
+
+    assert_eq!(
+        engine.located(),
+        &[c],
+        "after Spot 3 at 1.31 comes C at 1.41"
+    );
+    assert_eq!(channel(&engine, 1, 1), Percent(40.0).to_dmx(), "D back");
+    assert_eq!(
+        channel(&engine, 1, 31),
+        Percent(10.0).to_dmx(),
+        "Spot 3 back"
+    );
+
+    engine.locate(&[c, b]);
+    engine.locate_previous();
+    assert_eq!(
+        engine.located(),
+        &[a],
+        "before C, the first of them, comes Spot 3"
+    );
+}

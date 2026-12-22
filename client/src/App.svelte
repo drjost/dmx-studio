@@ -9,6 +9,7 @@
   import Scenes from "./Scenes.svelte";
   import ControlPages from "./ControlPages.svelte";
   import Projects from "./Projects.svelte";
+  import Locate from "./Locate.svelte";
   import type { ProjectList } from "./lib/connection";
   import { planAdd, type AddPlan } from "./lib/addresses";
   import { attributesOf, levelOf, setMessage, toggle } from "./lib/show";
@@ -134,6 +135,10 @@
     {/each}
   {/if}
 
+  {#if show}
+    <Locate {show} {send} />
+  {/if}
+
   {#if status === "outdated"}
     <p class="notice outdated" role="status">
       Connection to the server lost. The values shown may be outdated; reconnecting …
@@ -179,7 +184,13 @@
 
         {#if attributes.length > 0}
           <section>
-            <h2>Selected fixtures</h2>
+            <div class="heading">
+              <h2>Selected fixtures</h2>
+              <!-- @req FR-214 -->
+              <button type="button" onclick={() => send({ type: "Locate", fixtures: selection })}>
+                Locate
+              </button>
+            </div>
             {#each attributes as attribute (attribute)}
               <label class="fader">
                 <span>{attribute}</span>
@@ -245,9 +256,19 @@
           {:else}
             <ul class="rows">
               {#each show.fixtures as f (f.id)}
-                <li>
-                  <strong>{f.name}</strong>
-                  <small>{f.type_name} · universe {f.universe}, address {f.address}</small>
+                <li class="row">
+                  <span class="patch">
+                    <strong>{f.name}</strong>
+                    <small>{f.type_name} · universe {f.universe}, address {f.address}</small>
+                  </span>
+                  <!-- @req FR-214 -->
+                  <button
+                    type="button"
+                    aria-label={`Locate ${f.name}`}
+                    onclick={() => send({ type: "Locate", fixtures: [f.id] })}
+                  >
+                    Locate
+                  </button>
                 </li>
               {/each}
             </ul>
@@ -572,6 +593,18 @@
     background: #16181d;
     border: 1px solid #23262d;
     border-radius: 12px;
+  }
+  .rows li.row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .patch {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
   }
   small {
     color: #9ba1ab;

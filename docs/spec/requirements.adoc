@@ -1474,7 +1474,7 @@ channel view (Q-188).
 
 [#FR-215]
 === FR-215: End locate
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
@@ -1484,7 +1484,7 @@ that the other sources have at that moment on the located fixtures.
 
 [#FR-216]
 === FR-216: Step through the fixtures while locating
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
@@ -1499,7 +1499,7 @@ of them in patch order and locates only the following fixture (Q-189).
 
 [#FR-217]
 === FR-217: Show the patch of a located fixture
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>, <<NEED-001>>
 Priority:: should
@@ -1509,7 +1509,7 @@ mode, universe and start address on every connected device.
 
 [#FR-218]
 === FR-218: Start without locate
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should

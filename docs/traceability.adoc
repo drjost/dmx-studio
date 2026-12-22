@@ -377,15 +377,23 @@
 |<<FR-212,FR-212>> |No flash during freeze |draft |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |– |–
 |<<FR-213,FR-213>> |Flash with a MIDI button |draft |<<NEED-012,NEED-012>>, <<NEED-036,NEED-036>> |<<US-092,US-092>> |– |– |–
 |<<FR-214,FR-214>> |Locate fixtures |approved |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
-`+server/tests/locate.rs+` |–
-|<<FR-215,FR-215>> |End locate |approved |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
-`+server/tests/locate.rs+` |–
-|<<FR-216,FR-216>> |Step through the fixtures while locating |approved |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
-`+server/tests/locate.rs+` |–
-|<<FR-217,FR-217>> |Show the patch of a located fixture |approved |<<NEED-001,NEED-001>>, <<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
+`+server/tests/locate.rs+` |`+client/src/App.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/web.rs+`
+|<<FR-215,FR-215>> |End locate |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
+`+server/tests/locate.rs+` |`+client/src/Locate.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/web.rs+`
+|<<FR-216,FR-216>> |Step through the fixtures while locating |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
+`+server/tests/locate.rs+` |`+client/src/Locate.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/web.rs+`
+|<<FR-217,FR-217>> |Show the patch of a located fixture |implemented |<<NEED-001,NEED-001>>, <<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
 `+client/tests/show.test.ts+` +
-`+server/tests/locate.rs+` |–
-|<<FR-218,FR-218>> |Start without locate |approved |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |`+server/tests/locate.rs+` |–
+`+server/tests/locate.rs+` |`+client/src/Locate.svelte+` +
+`+client/src/lib/show.ts+` +
+`+server/src/engine.rs+`
+|<<FR-218,FR-218>> |Start without locate |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |`+server/tests/locate.rs+` |`+server/src/engine.rs+`
 |<<FR-219,FR-219>> |Show the shared settings of a selection |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
 |<<FR-220,FR-220>> |Change a setting of a selection |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
 |<<FR-221,FR-221>> |Change the mode only within one fixture type |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
@@ -421,6 +429,7 @@
 |<<NFR-013,NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<NFR-014,NFR-014>> |Time to show a change of a node |draft |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |– |–
 |<<NFR-020,NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-004,US-004>> |<<ADR-0023,ADR-0023>> |<<TC-004,TC-004>> |`+client/src/App.svelte+` +
+`+client/src/Locate.svelte+` +
 `+client/src/Projects.svelte+` +
 `+client/src/Scenes.svelte+`
 |<<NFR-025,NFR-025>> |Complete project transfer |implemented |<<NEED-030,NEED-030>> |<<US-070,US-070>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/projects.rs+` |`+server/src/projects.rs+`

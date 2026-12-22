@@ -61,8 +61,21 @@ export type LocatedFixture = {
   address: number;
 };
 
-/** The patch of each located fixture. */
+/** The patch of each located fixture, in the order they were located. */
+// @req FR-217
 export function locatedFixtures(state: State): LocatedFixture[] {
-  void state;
-  return [];
+  return state.located.flatMap((id) => {
+    const f = state.fixtures.find((fixture) => fixture.id === id);
+    return f
+      ? [
+          {
+            name: f.name,
+            type_name: f.type_name,
+            mode: f.mode,
+            universe: f.universe,
+            address: f.address,
+          },
+        ]
+      : [];
+  });
 }
