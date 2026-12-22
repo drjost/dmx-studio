@@ -33,6 +33,8 @@ const state: State = {
   fallback: null,
   hang_output: "Hold",
   output_enabled: true,
+  blackout: false,
+  frozen: false,
 };
 
 describe("selection", () => {

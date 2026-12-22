@@ -91,6 +91,19 @@ within 1 second. Start the Raspberry Pi again and open the user interface.
 Expected:: "Ballad" exists with its values; the show file opens without an
 error.
 
+[#TC-022]
+=== TC-022: Every function on a phone in both orientations
+Traces to:: <<NFR-012>>, <<ADR-0040>>
+
+Steps:: Open the user interface in a browser window of 360 by 640 CSS pixels
+(or on a phone held upright), then of 640 by 360 (held sideways). In each,
+open every area (Play, Programme, Patch, Setup), activate and release
+Freeze and Blackout, and open and apply the editor of universe 1.
+Expected:: In both orientations every control is reachable without zooming
+and without horizontal scrolling; the tabs are at the bottom when upright
+and in a rail on the left when sideways; the top bar with connection status,
+Freeze and Blackout is visible in every area.
+
 [#TC-030]
 === TC-030: Steady output while a large project file is imported
 Traces to:: <<NFR-027>>, <<US-071>>

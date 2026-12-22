@@ -24,4 +24,12 @@ fallback: string | null, hang_output: HangOutput,
 /**
  * Whether the universes are sent (FR-136).
  */
-output_enabled: boolean, };
+output_enabled: boolean, 
+/**
+ * Whether blackout is active (FR-026).
+ */
+blackout: boolean, 
+/**
+ * Whether freeze is active (FR-028).
+ */
+frozen: boolean, };
