@@ -1,8 +1,8 @@
 [#ADR-0043]
 = ADR-0043: Identify a fixture type by manufacturer, name, version and an own mark
-:status: proposed
+:status: accepted
 :date: 2026-12-22
-:decision-makers: proposed by agent
+:decision-makers: drjost (proposed by agent)
 
 Status:: {status}
 Traces to:: <<FR-170>>, <<FR-173>>, <<FR-175>>, <<FR-176>>, <<FR-180>>, <<FR-182>>, <<FR-183>>, <<FR-184>>, <<ADR-0035>>
@@ -59,7 +59,7 @@ original and list both; review rejects lookups by name alone.
 
 == More information
 
-Open for the person: FR-182 and FR-184 name only manufacturer, name and
-version; the specifier should add the own mark of Q-180 to FR-182, and
-decide whether a second own version replaces the first (recommended) or is
-refused.
+Decided by drjost on 2026-12-22: a second own version of the same
+original replaces the first. Still to do: FR-182 and FR-184 name only
+manufacturer, name and version; the own mark of Q-180 is to be added to
+them.

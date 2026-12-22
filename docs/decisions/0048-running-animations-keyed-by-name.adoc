@@ -1,8 +1,8 @@
 [#ADR-0048]
 = ADR-0048: Run animations in the engine keyed by name, with start, update and stop taking the time; defaults come from the client
-:status: proposed
+:status: accepted
 :date: 2026-12-22
-:decision-makers: proposed by agent
+:decision-makers: drjost (proposed by agent)
 
 Status:: {status}
 Traces to:: <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-100>>, <<FR-101>>, <<FR-103>>, <<FR-105>>, <<FR-106>>, <<FR-113>>, <<FR-114>>, <<FR-115>>, <<ADR-0030>>, <<ADR-0012>>

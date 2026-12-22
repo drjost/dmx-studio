@@ -1,8 +1,8 @@
 [#ADR-0045]
 = ADR-0045: Search the fixture library on the server by request and answer; the State carries only the project's types
-:status: proposed
+:status: accepted
 :date: 2026-12-22
-:decision-makers: proposed by agent
+:decision-makers: drjost (proposed by agent)
 
 Status:: {status}
 Traces to:: <<FR-171>>, <<FR-172>>, <<FR-173>>, <<FR-174>>, <<NFR-030>>, <<ADR-0018>>, <<ADR-0014>>

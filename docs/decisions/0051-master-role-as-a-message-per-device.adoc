@@ -1,8 +1,8 @@
 [#ADR-0051]
 = ADR-0051: Tell each device its master role in its own message; keep the master timeout per project in the engine
-:status: proposed
+:status: accepted
 :date: 2026-12-22
-:decision-makers: proposed by agent
+:decision-makers: drjost (proposed by agent)
 
 Status:: {status}
 Traces to:: <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-079>>, <<FR-080>>, <<FR-081>>, <<FR-082>>, <<FR-092>>, <<ADR-0018>>, <<ADR-0024>>, <<ADR-0025>>
@@ -60,6 +60,6 @@ universe.
 
 == More information
 
-Open for the person: whether toggling blackout or freeze during the
-fallback look should end it (recommended: no, only a value change or a
-scene recall, as FR-077 says).
+Decided by drjost on 2026-12-22: switching blackout or freeze during the
+fallback look does not end it; only a value change or a scene recall
+does, as FR-077 says.

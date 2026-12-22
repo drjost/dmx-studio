@@ -1,8 +1,8 @@
 [#ADR-0044]
 = ADR-0044: Describe channels with a details list beside the attributes; fine channels and named positions live in the details
-:status: proposed
+:status: accepted
 :date: 2026-12-22
-:decision-makers: proposed by agent
+:decision-makers: drjost (proposed by agent)
 
 Status:: {status}
 Traces to:: <<FR-170>>, <<FR-174>>, <<FR-178>>, <<FR-179>>, <<FR-182>>, <<FR-036>>, <<FR-038>>, <<FR-021>>, <<ADR-0030>>
