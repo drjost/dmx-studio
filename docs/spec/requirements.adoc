@@ -19,7 +19,8 @@ address, the system shall include that fixture in the show.
 
 [#FR-002]
 === FR-002: Confirm overlapping addresses
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-001>>
 Priority:: must
 
@@ -29,7 +30,8 @@ the change only after the operator confirms it.
 
 [#FR-003]
 === FR-003: Reject addresses beyond the universe
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-001>>
 Priority:: must
 
@@ -314,6 +316,11 @@ Priority:: should
 Where automatic start is enabled, the system shall start the server when the
 operating system starts, without a login.
 
+Automatic start is enabled with the command-line option
+`dmx-studio --install-autostart`, which writes the service file of the
+operating system, and disabled with `dmx-studio --remove-autostart`, which
+removes it. On Linux the service runs as the user who installed it (Q-193).
+
 [#FR-031]
 === FR-031: Assign a MIDI control
 Status:: draft
@@ -351,6 +358,11 @@ Priority:: could
 While fixtures are placed on the stage plan, the system shall show the
 current intensity, colour and direction of each fixture on a two-dimensional
 view.
+
+The view shows the computed light whenever fixtures are placed, whether
+output is on or off (Q-192, amendment of ADR-0023). The placements are stored
+in the project as optional fields of format 1 (ADR-0047), so every device
+shows the same plan (Q-191).
 
 [#FR-035]
 === FR-035: Prepare without output
@@ -391,7 +403,8 @@ assigns to that position.
 
 [#FR-039]
 === FR-039: Edit a control page
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
 
@@ -401,7 +414,8 @@ change the page accordingly.
 
 [#FR-040]
 === FR-040: Link an on-screen control
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
 
@@ -410,7 +424,8 @@ or attribute, the system shall operate that target through the control.
 
 [#FR-041]
 === FR-041: Protect a layout during the event
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
 
@@ -419,7 +434,8 @@ and link of every control unchanged.
 
 [#FR-042]
 === FR-042: Choose a layout per device
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
 
@@ -1275,8 +1291,12 @@ Priority:: must
 If the operator saves a fixture type that has a mode without channels, a mode
 with more than 512 channels, a fine channel without its coarse channel, a
 value range outside 0 to 255 or the same manufacturer, name, version and
-own mark as another fixture type in the library, then the system shall keep the previous
-state and state the reason.
+own mark as another fixture type in the library, then the system shall keep
+the previous state and state the reason.
+
+Manufacturer, name, version and own mark together identify a fixture type in
+the library (ADR-0043); saving a correction as an own version (FR-184) is not
+a duplicate.
 
 [#FR-183]
 === FR-183: Delete an own fixture type
@@ -1297,7 +1317,11 @@ Priority:: should
 When the operator saves a correction with "also save to library", the system
 shall store the corrected fixture type in the library as an own version beside
 the unchanged original, with an own mark and shown with "(own)" after its
-name.
+name, replacing an earlier own version with the same manufacturer, name and
+version.
+
+A fixture type in the library is identified by manufacturer, name, version and
+own mark (ADR-0043).
 
 [#FR-200]
 === FR-200: Grand master
@@ -1433,7 +1457,8 @@ the system shall flash its target as while an on-screen flash button is held.
 
 [#FR-214]
 === FR-214: Locate fixtures
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
@@ -1442,9 +1467,15 @@ those fixtures at 100 % intensity with open white, open shutter, no gobo, no
 prism and pan and tilt at their centre, and leave every other fixture
 unchanged.
 
+"No gobo" is the named "open" range of the gobo channel if the fixture type
+has one (ADR-0044), otherwise DMX 0 (Q-190). Blackout and freeze win over
+locate; locate wins over every other source, including a channel set in the
+channel view (Q-188).
+
 [#FR-215]
 === FR-215: End locate
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
@@ -1453,7 +1484,8 @@ that the other sources have at that moment on the located fixtures.
 
 [#FR-216]
 === FR-216: Step through the fixtures while locating
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
@@ -1461,9 +1493,14 @@ While locate is active, when the operator goes to the next or previous
 fixture, the system shall end locate on the current fixtures and locate the
 next or previous fixture by universe and start address.
 
+After the last fixture, next goes to the first; before the first, previous
+goes to the last. With several fixtures located, next steps on from the last
+of them in patch order and locates only the following fixture (Q-189).
+
 [#FR-217]
 === FR-217: Show the patch of a located fixture
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>, <<NEED-001>>
 Priority:: should
 
@@ -1472,7 +1509,8 @@ mode, universe and start address on every connected device.
 
 [#FR-218]
 === FR-218: Start without locate
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
@@ -1750,7 +1788,7 @@ the system shall keep the last colour of that palette colour in the step.
 
 [#FR-130]
 === FR-130: Fade a scene with a fader
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-015>>
 Priority:: should
@@ -1761,7 +1799,7 @@ the other attributes of the scene at their stored values.
 
 [#FR-131]
 === FR-131: Choose the column count of a layout
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: should
@@ -1861,7 +1899,7 @@ opens; until the first change the password is `dmx-studio`.
 
 [#FR-140]
 === FR-140: Keep controls when columns are reduced
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: should

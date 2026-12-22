@@ -1,7 +1,7 @@
 [#US-009]
 = US-009: Aim moving heads
 Status:: draft
-Traces to:: <<FR-036>>, <<FR-037>>
+Traces to:: <<FR-036>>, <<FR-037>>, <<FR-225>>
 
 As a lighting operator, I want to aim moving heads with a position pad, so
 that the light falls on the right person or place.
@@ -17,3 +17,6 @@ its pan value decreases instead of increasing.
 position, then the swap is applied to that position too.
 * Given a selection that includes a fixture without pan and tilt, when I
 move the pad, then the channels of that fixture do not change.
+* Given a fixture with 16-bit pan and tilt, inverted pan and swapped pan and
+tilt, when I save the project and open it again, then the fine channels, the
+invert and the swap are still in effect.

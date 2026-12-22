@@ -14,6 +14,7 @@ function state(patch: Partial<State> = {}): State {
     blackout: false,
     frozen: false,
     located: [],
+    layouts: [],
     ...patch,
   };
 }

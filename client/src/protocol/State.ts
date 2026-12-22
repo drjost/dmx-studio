@@ -3,6 +3,7 @@ import type { FixtureId } from "./FixtureId";
 import type { FixtureState } from "./FixtureState";
 import type { FixtureType } from "./FixtureType";
 import type { HangOutput } from "./HangOutput";
+import type { Layout } from "./Layout";
 import type { Scene } from "./Scene";
 import type { UniverseState } from "./UniverseState";
 
@@ -37,4 +38,8 @@ frozen: boolean,
 /**
  * The located fixtures.
  */
-located: Array<FixtureId>, };
+located: Array<FixtureId>, 
+/**
+ * The layouts of control pages (FR-039).
+ */
+layouts: Array<Layout>, };
