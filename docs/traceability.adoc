@@ -71,7 +71,8 @@
 `+server/src/web.rs+`
 |<<FR-009,FR-009>> |Show the same state on every device |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |<<ADR-0014,ADR-0014>>, <<ADR-0016,ADR-0016>>, <<ADR-0018,ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<FR-010,FR-010>> |Keep the lights running without devices |implemented |<<NEED-002,NEED-002>>, <<NEED-011,NEED-011>> |<<US-004,US-004>> |<<ADR-0012,ADR-0012>> |`+server/tests/devices.rs+` |`+server/src/engine.rs+`
-|<<FR-011,FR-011>> |Show a lost connection |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |– |`+client/tests/connection.test.ts+` |`+client/src/lib/connection.ts+`
+|<<FR-011,FR-011>> |Show a lost connection |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |– |`+client/tests/connection.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/lib/connection.ts+`
 |<<FR-012,FR-012>> |Save a scene |implemented |<<NEED-003,NEED-003>> |<<US-006,US-006>> |<<ADR-0013,ADR-0013>>, <<ADR-0026,ADR-0026>> |`+client/tests/scenes.test.ts+` +
 `+server/tests/scene_devices.rs+` +
 `+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
@@ -98,11 +99,16 @@
 |<<FR-023,FR-023>> |Import from QLC+ |draft |<<NEED-005,NEED-005>> |<<US-017,US-017>> |<<ADR-0015,ADR-0015>> |– |–
 |<<FR-024,FR-024>> |Import from DMXControl 3 |draft |<<NEED-005,NEED-005>> |<<US-018,US-018>> |<<ADR-0015,ADR-0015>> |– |–
 |<<FR-025,FR-025>> |Reject unreadable fixture files |draft |<<NEED-005,NEED-005>> |<<US-005,US-005>> |– |– |–
-|<<FR-026,FR-026>> |Blackout |approved |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0040,ADR-0040>> |`+client/tests/shell.test.ts+` +
-`+server/tests/blackout.rs+` |–
-|<<FR-027,FR-027>> |Release blackout |approved |<<NEED-006,NEED-006>> |<<US-008,US-008>> |– |`+server/tests/blackout.rs+` |–
-|<<FR-028,FR-028>> |Freeze |approved |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0040,ADR-0040>> |`+client/tests/shell.test.ts+` +
-`+server/tests/blackout.rs+` |–
+|<<FR-026,FR-026>> |Blackout |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0040,ADR-0040>> |`+client/tests/shell.test.ts+` +
+`+server/tests/blackout.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/shell.ts+` +
+`+server/src/engine.rs+`
+|<<FR-027,FR-027>> |Release blackout |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |– |`+server/tests/blackout.rs+` |`+client/src/lib/shell.ts+` +
+`+server/src/engine.rs+`
+|<<FR-028,FR-028>> |Freeze |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0040,ADR-0040>> |`+client/tests/shell.test.ts+` +
+`+server/tests/blackout.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/shell.ts+` +
+`+server/src/engine.rs+`
 |<<FR-029,FR-029>> |Restore the last state |implemented |<<NEED-011,NEED-011>> |<<US-019,US-019>>, <<US-073,US-073>> |<<ADR-0013,ADR-0013>> |`+server/tests/project_store.rs+` |`+server/src/engine.rs+` +
 `+server/src/main.rs+` +
 `+server/src/store.rs+`
@@ -155,7 +161,8 @@
 |<<FR-067,FR-067>> |Release a channel |implemented |<<NEED-020,NEED-020>> |<<US-028,US-028>> |– |`+client/tests/channels.test.ts+` +
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/engine.rs+`
-|<<FR-068,FR-068>> |Keep the input when another device changes a setting |approved |<<NEED-016,NEED-016>> |<<US-050,US-050>> |<<ADR-0040,ADR-0040>> |`+client/tests/conflict.test.ts+` |–
+|<<FR-068,FR-068>> |Keep the input when another device changes a setting |implemented |<<NEED-016,NEED-016>> |<<US-050,US-050>> |<<ADR-0040,ADR-0040>> |`+client/tests/conflict.test.ts+` |`+client/src/Settings.svelte+` +
+`+client/src/lib/conflict.ts+`
 |<<FR-069,FR-069>> |Choose the fallback look |implemented |<<NEED-023,NEED-023>> |<<US-029,US-029>> |– |`+client/tests/fallback.test.ts+` +
 `+server/tests/fallback.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/fallback.ts+` +
@@ -222,6 +229,7 @@
 |<<FR-136,FR-136>> |Switch the DMX output off and on |implemented |<<NEED-013,NEED-013>>, <<NEED-016,NEED-016>> |<<US-055,US-055>> |– |<<TC-020,TC-020>> +
 `+client/tests/shell.test.ts+` +
 `+server/tests/output_switch.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/shell.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/output.rs+`
 |<<FR-137,FR-137>> |Send a universe to several targets |implemented |<<NEED-016,NEED-016>> |<<US-053,US-053>> |<<ADR-0041,ADR-0041>> |`+server/tests/art_net_targets.rs+` |`+client/src/lib/settings.ts+` +
@@ -345,8 +353,9 @@
 `+server/tests/projects.rs+` |`+client/src/lib/projects.ts+` +
 `+server/src/projects.rs+` +
 `+server/src/web.rs+`
-|<<NFR-012,NFR-012>> |Both screen orientations |approved |<<NEED-002,NEED-002>> |<<US-014,US-014>> |<<ADR-0022,ADR-0022>>, <<ADR-0040,ADR-0040>> |<<TC-022,TC-022>> +
-`+client/tests/shell.test.ts+` |–
+|<<NFR-012,NFR-012>> |Both screen orientations |implemented |<<NEED-002,NEED-002>> |<<US-014,US-014>> |<<ADR-0022,ADR-0022>>, <<ADR-0040,ADR-0040>> |<<TC-022,TC-022>> +
+`+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/lib/shell.ts+`
 |<<NFR-013,NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<NFR-014,NFR-014>> |Time to show a change of a node |draft |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |– |–
 |<<NFR-020,NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-004,US-004>> |<<ADR-0023,ADR-0023>> |<<TC-004,TC-004>> |`+client/src/App.svelte+` +

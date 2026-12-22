@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { State } from "../src/protocol/State";
-import {
-  AREAS,
-  blackoutMessage,
-  freezeMessage,
-  notices,
-  tabPlacement,
-} from "../src/lib/shell";
+import { AREAS, blackoutMessage, freezeMessage, notices, tabPlacement } from "../src/lib/shell";
 
 function state(patch: Partial<State> = {}): State {
   return {

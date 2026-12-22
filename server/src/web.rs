@@ -154,6 +154,14 @@ pub enum ClientMessage {
     SetOutputEnabled {
         enabled: bool,
     },
+    /// Activates or releases blackout.
+    SetBlackout {
+        active: bool,
+    },
+    /// Activates or releases freeze.
+    SetFreeze {
+        active: bool,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -227,6 +235,8 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetFallback { scene } => Command::SetFallback { scene },
             ClientMessage::SetHangOutput { output } => Command::SetHangOutput { output },
             ClientMessage::SetOutputEnabled { enabled } => Command::SetOutputEnabled { enabled },
+            ClientMessage::SetBlackout { active } => Command::SetBlackout { active },
+            ClientMessage::SetFreeze { active } => Command::SetFreeze { active },
         })
     }
 }

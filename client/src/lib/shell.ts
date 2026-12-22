@@ -1,16 +1,16 @@
 // The shell of the client: areas, tabs and the safety bar (ADR-0040).
-/* eslint-disable @typescript-eslint/no-unused-vars -- stubs until the shell is implemented */
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { State } from "../protocol/State";
 
 export type Area = "Play" | "Programme" | "Patch" | "Setup";
 
 /** The areas of the shell in the order of the tabs. */
-export const AREAS: Area[] = [];
+export const AREAS: Area[] = ["Play", "Programme", "Patch", "Setup"];
 
 /** Where the tabs are: at the bottom when upright, in a rail on the left when sideways. */
-export function tabPlacement(_width: number, _height: number): "bottom" | "rail" {
-  throw new Error("not implemented yet");
+// @req NFR-012
+export function tabPlacement(width: number, height: number): "bottom" | "rail" {
+  return width > height ? "rail" : "bottom";
 }
 
 export interface Notice {
@@ -19,16 +19,38 @@ export interface Notice {
 }
 
 /** The notices under the top bar, most urgent first. */
-export function notices(_state: State): Notice[] {
-  throw new Error("not implemented yet");
+// @req FR-026, FR-028, FR-136
+export function notices(state: State): Notice[] {
+  const list: Notice[] = [];
+  if (state.blackout) {
+    list.push({
+      kind: "blackout",
+      text: "Blackout: every light is dark. Tap Blackout again to restore.",
+    });
+  }
+  if (!state.output_enabled) {
+    list.push({
+      kind: "output",
+      text: "DMX output off: nothing is sent. Switch it on in Setup › Output.",
+    });
+  }
+  if (state.frozen) {
+    list.push({
+      kind: "freeze",
+      text: "Frozen: output held. Changes are applied after Freeze is released.",
+    });
+  }
+  return list;
 }
 
 /** The message of the Blackout button: activates or releases blackout. */
-export function blackoutMessage(_state: State): ClientMessage {
-  throw new Error("not implemented yet");
+// @req FR-026, FR-027
+export function blackoutMessage(state: State): ClientMessage {
+  return { type: "SetBlackout", active: !state.blackout };
 }
 
 /** The message of the Freeze button: activates or releases freeze. */
-export function freezeMessage(_state: State): ClientMessage {
-  throw new Error("not implemented yet");
+// @req FR-028
+export function freezeMessage(state: State): ClientMessage {
+  return { type: "SetFreeze", active: !state.frozen };
 }

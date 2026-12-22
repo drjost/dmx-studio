@@ -206,6 +206,10 @@ pub struct Engine {
     scenes: Vec<Scene>,
     /// On-screen faders linked to scenes, by scene name; only those above zero.
     scene_faders: HashMap<String, Value>,
+    /// Whether blackout is active.
+    blackout: bool,
+    /// The output held while freeze is active.
+    frozen: Option<Frame>,
     fallback: Option<String>,
     hang_output: HangOutput,
     next_id: u32,
@@ -439,20 +443,58 @@ impl Engine {
         values
     }
 
-    /// Activates or releases blackout. Stub until US-008 is implemented.
-    pub fn set_blackout(&mut self, _active: bool) {}
-
-    /// Whether blackout is active. Stub until US-008 is implemented.
-    pub fn blackout(&self) -> bool {
-        false
+    /// Activates or releases blackout; scenes, fades and changes go on
+    /// underneath, so that releasing it shows their values of that moment.
+    // @req FR-026, FR-027
+    pub fn set_blackout(&mut self, active: bool) {
+        self.blackout = active;
     }
 
-    /// Activates freeze at `now`, or releases it. Stub until US-008 is implemented.
-    pub fn set_freeze(&mut self, _active: bool, _now: Instant) {}
+    /// Whether blackout is active.
+    pub fn blackout(&self) -> bool {
+        self.blackout
+    }
 
-    /// Whether freeze is active. Stub until US-008 is implemented.
+    /// Activates freeze at `now`, holding the output of that moment, or
+    /// releases it; values keep changing underneath.
+    // @req FR-028
+    pub fn set_freeze(&mut self, active: bool, now: Instant) {
+        if !active {
+            self.frozen = None;
+        } else if self.frozen.is_none() {
+            self.frozen = Some(self.live_frame(now));
+        }
+    }
+
+    /// Whether freeze is active.
     pub fn frozen(&self) -> bool {
-        false
+        self.frozen.is_some()
+    }
+
+    /// Sets the intensity of every fixture to zero, and red, green, blue and
+    /// white of the fixtures without intensity.
+    // @req FR-026
+    fn darken(&self, frame: &mut Frame) {
+        for fixture in &self.fixtures {
+            let has_intensity = fixture.channels.contains(&Attribute::Intensity);
+            let data = frame
+                .universes
+                .entry(fixture.universe)
+                .or_insert([0; CHANNELS]);
+            for (offset, attribute) in fixture.channels.iter().enumerate() {
+                let dark = if has_intensity {
+                    *attribute == Attribute::Intensity
+                } else {
+                    matches!(
+                        attribute,
+                        Attribute::Red | Attribute::Green | Attribute::Blue | Attribute::White
+                    )
+                };
+                if dark {
+                    data[usize::from(fixture.address) - 1 + offset] = 0;
+                }
+            }
+        }
     }
 
     /// The scenes of the show in the order they were saved.
@@ -618,8 +660,23 @@ impl Engine {
     }
 
     /// Computes the channel values of the frame at `now`, with running fades.
-    // @req FR-004, FR-005, FR-013, FR-066, FR-130
+    /// The frame due at `now`: the held frame while freeze is active, with
+    /// blackout on top.
+    // @req FR-026, FR-027, FR-028
     pub fn frame_at(&self, now: Instant) -> Frame {
+        let mut frame = match &self.frozen {
+            Some(held) => held.clone(),
+            None => self.live_frame(now),
+        };
+        if self.blackout {
+            self.darken(&mut frame);
+        }
+        frame
+    }
+
+    /// The values of the scenes, fades, faders and changes at `now`.
+    // @req FR-004, FR-005, FR-013, FR-066, FR-130
+    fn live_frame(&self, now: Instant) -> Frame {
         let mut frame = Frame::default();
         let mut orders: HashMap<(u16, u16), u64> = HashMap::new();
         let faders = self.fader_values();
@@ -814,11 +871,11 @@ pub enum Command {
     SetOutputEnabled {
         enabled: bool,
     },
-    /// Activates or releases blackout. Stub until US-008.
+    /// Activates or releases blackout.
     SetBlackout {
         active: bool,
     },
-    /// Activates or releases freeze. Stub until US-008.
+    /// Activates or releases freeze.
     SetFreeze {
         active: bool,
     },
@@ -1149,7 +1206,14 @@ impl Worker {
                 self.output.set_enabled(enabled);
                 Ok(())
             }
-            Command::SetBlackout { .. } | Command::SetFreeze { .. } => Ok(()),
+            Command::SetBlackout { active } => {
+                self.engine.set_blackout(active);
+                Ok(())
+            }
+            Command::SetFreeze { active } => {
+                self.engine.set_freeze(active, Instant::now());
+                Ok(())
+            }
             Command::Stall { duration } => {
                 thread::sleep(duration);
                 Ok(())

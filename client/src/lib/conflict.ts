@@ -1,9 +1,8 @@
 // Keeping the operator's input when another device changes the same setting (US-050).
-/* eslint-disable @typescript-eslint/no-unused-vars -- stubs until US-050 is implemented */
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { RouteSetting } from "../protocol/RouteSetting";
 import type { UniverseState } from "../protocol/UniverseState";
-import type { RouteForm } from "./settings";
+import { assignMessage, formFor, type RouteForm } from "./settings";
 
 /** The universe sheet while it is open. */
 export interface UniverseEdit {
@@ -16,26 +15,39 @@ export interface UniverseEdit {
   theirs: RouteSetting | null;
 }
 
-export function openUniverse(_universe: number, _route: RouteSetting | null): UniverseEdit {
-  throw new Error("not implemented yet");
+function same(a: RouteSetting | null, b: RouteSetting | null): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+// @req FR-068
+export function openUniverse(universe: number, route: RouteSetting | null): UniverseEdit {
+  return { universe, base: route, form: formFor(universe, route), theirs: null };
 }
 
 /** The sheet after a new state arrived: the input stays, a change of this universe is noted. */
-export function onState(_edit: UniverseEdit, _universes: UniverseState[]): UniverseEdit {
-  throw new Error("not implemented yet");
+// @req FR-068
+export function onState(edit: UniverseEdit, universes: UniverseState[]): UniverseEdit {
+  const now = universes.find((u) => u.universe === edit.universe)?.route ?? null;
+  if (same(now, edit.base)) {
+    return { ...edit, theirs: null };
+  }
+  return { ...edit, theirs: now };
 }
 
 /** "Use their values": the sheet shows the other device's values, the input is gone. */
-export function useTheirs(_edit: UniverseEdit): UniverseEdit {
-  throw new Error("not implemented yet");
+// @req FR-068
+export function useTheirs(edit: UniverseEdit): UniverseEdit {
+  return openUniverse(edit.universe, edit.theirs);
 }
 
 /** "Keep mine": the notice closes, the input stays. */
-export function keepMine(_edit: UniverseEdit): UniverseEdit {
-  throw new Error("not implemented yet");
+// @req FR-068
+export function keepMine(edit: UniverseEdit): UniverseEdit {
+  return { ...edit, base: edit.theirs ?? edit.base, theirs: null };
 }
 
 /** Apply: the message that sets the operator's input for every device. */
-export function applyUniverse(_edit: UniverseEdit): ClientMessage {
-  throw new Error("not implemented yet");
+// @req FR-068
+export function applyUniverse(edit: UniverseEdit): ClientMessage {
+  return assignMessage(edit.universe, edit.form);
 }

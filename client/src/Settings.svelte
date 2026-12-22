@@ -1,28 +1,38 @@
 <script lang="ts">
   import type { State } from "./protocol/State";
   import type { ClientMessage } from "./protocol/ClientMessage";
+  import { untrack } from "svelte";
+  import { describeRoute, universesToShow } from "./lib/settings";
   import {
-    assignMessage,
-    describeRoute,
-    formFor,
-    universesToShow,
-    type RouteForm,
-  } from "./lib/settings";
+    applyUniverse,
+    keepMine,
+    onState,
+    openUniverse,
+    useTheirs,
+    type UniverseEdit,
+  } from "./lib/conflict";
   import { artNetLabel, oneBasedHint } from "./lib/artnet";
 
   let { show, send }: { show: State; send: (message: ClientMessage) => void } = $props();
 
-  let editing: number | undefined = $state();
-  let form: RouteForm = $state(formFor(1, null));
+  // The universe sheet (ADR-0040) keeps the input when another device changes the universe.
+  let edit: UniverseEdit | undefined = $state();
 
   function routeOf(universe: number) {
     return show.universes.find((u) => u.universe === universe)?.route ?? null;
   }
 
-  function edit(universe: number) {
-    editing = universe;
-    form = formFor(universe, routeOf(universe));
+  function open(universe: number) {
+    edit = openUniverse(universe, routeOf(universe));
   }
+
+  // @req FR-068
+  $effect(() => {
+    const universes = show.universes;
+    untrack(() => {
+      if (edit) edit = onState(edit, universes);
+    });
+  });
 
   let password = $state("");
 
@@ -35,70 +45,91 @@
 
   function apply(event: SubmitEvent) {
     event.preventDefault();
-    if (editing === undefined) return;
-    send(assignMessage(editing, form));
-    editing = undefined;
+    if (!edit) return;
+    send(applyUniverse(edit));
+    edit = undefined;
   }
 </script>
 
 <section>
-  <h2>Output</h2>
+  <h2>Universes</h2>
   <ul class="universes">
     {#each universesToShow(show.universes) as universe (universe)}
       <li>
-        <span>Universe {universe}: {describeRoute(routeOf(universe))}</span>
-        <button type="button" onclick={() => edit(universe)}>Change</button>
+        <button type="button" onclick={() => open(universe)}>
+          <strong>U{universe}</strong>
+          <small>{describeRoute(routeOf(universe))}</small>
+        </button>
       </li>
     {/each}
   </ul>
+</section>
 
-  {#if editing !== undefined}
+{#if edit}
+  <div class="backdrop" role="presentation" onclick={() => (edit = undefined)}></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <h3 id="sheet-title">Universe {edit.universe}</h3>
+    {#if edit.theirs !== null}
+      <!-- @req FR-068 -->
+      <div class="conflict" role="alert">
+        <strong>Changed on another device just now</strong>
+        <p>Their values: {describeRoute(edit.theirs)}</p>
+        <p>Your input below is kept. Apply replaces their values with yours.</p>
+        <div class="actions">
+          <button type="button" onclick={() => (edit = useTheirs(edit!))}>Use their values</button>
+          <button type="button" onclick={() => (edit = keepMine(edit!))}>Keep mine</button>
+        </div>
+      </div>
+    {/if}
     <form onsubmit={apply}>
-      <h3>Universe {editing}</h3>
       <label>
         Protocol
-        <select bind:value={form.protocol}>
+        <select bind:value={edit.form.protocol}>
           <option value="none">not sent</option>
           <option value="ArtNet">Art-Net</option>
           <option value="Sacn">sACN</option>
         </select>
       </label>
-      {#if form.protocol === "ArtNet"}
+      {#if edit.form.protocol === "ArtNet"}
         <label>
           Target address
           <input
-            bind:value={form.target}
+            bind:value={edit.form.target}
             placeholder="auto, 192.168.1.50, or several separated by commas"
             required
           />
         </label>
         <label>
           Art-Net universe
-          <input type="number" min="0" max="32767" bind:value={form.portAddress} required />
+          <input type="number" min="0" max="32767" bind:value={edit.form.portAddress} required />
         </label>
         <!-- @req FR-134 -->
         <p class="hint">
-          {artNetLabel(form.portAddress)} (net:sub-net:universe); {oneBasedHint(form.portAddress)}
+          {artNetLabel(edit.form.portAddress)} (net:sub-net:universe); {oneBasedHint(
+            edit.form.portAddress,
+          )}
         </p>
-      {:else if form.protocol === "Sacn"}
+      {:else if edit.form.protocol === "Sacn"}
         <label>
           sACN universe
-          <input type="number" min="1" max="63999" bind:value={form.sacnUniverse} required />
+          <input type="number" min="1" max="63999" bind:value={edit.form.sacnUniverse} required />
         </label>
         <label>
           Priority
-          <input type="number" min="0" max="200" bind:value={form.priority} required />
+          <input type="number" min="0" max="200" bind:value={edit.form.priority} required />
         </label>
         <label>
           Target address
-          <input bind:value={form.target} placeholder="empty: multicast" />
+          <input bind:value={edit.form.target} placeholder="empty: multicast" />
         </label>
       {/if}
-      <button type="submit">Apply</button>
-      <button type="button" onclick={() => (editing = undefined)}>Cancel</button>
+      <div class="actions">
+        <button type="button" onclick={() => (edit = undefined)}>Cancel</button>
+        <button type="submit" class="primary">Apply</button>
+      </div>
     </form>
-  {/if}
-</section>
+  </div>
+{/if}
 
 <section>
   <h2>Fallback Wi-Fi</h2>
@@ -130,17 +161,66 @@
   .universes {
     list-style: none;
     padding: 0;
+    margin: 0;
     display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
     gap: 0.5rem;
   }
-  .universes li {
+  .universes button {
+    width: 100%;
+    min-height: 64px;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.25rem 0.5rem;
-    background: #222;
-    border-radius: 4px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    text-align: left;
+    background: #16181d;
+    border: 1px solid #23262d;
+    border-radius: 12px;
+  }
+  .universes small {
+    color: #9ba1ab;
+  }
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.62);
+    z-index: 10;
+  }
+  .sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0 auto;
+    max-width: 560px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 16px 16px 24px;
+    background: #15171b;
+    border: 1px solid #23262d;
+    border-bottom: 0;
+    border-radius: 16px 16px 0 0;
+    z-index: 11;
+  }
+  .conflict {
+    margin: 0.75rem 0;
+    padding: 0.75rem;
+    border: 1px solid #f5b544;
+    border-radius: 12px;
+    background: #211a0c;
+  }
+  .conflict p {
+    margin: 0.4rem 0;
+  }
+  .actions {
+    width: 100%;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    flex-wrap: wrap;
   }
   form {
     display: flex;
