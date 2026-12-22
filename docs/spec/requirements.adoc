@@ -813,6 +813,15 @@ When the operator deletes the scene that is the fallback look and confirms
 it, the system shall delete the scene and show on every connected device
 that no fallback look is chosen.
 
+[#FR-085]
+=== FR-085: Keep the screen of the master device on
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+While a device is the master device and shows the user interface, the
+system shall keep the screen of that device from switching off.
+
 == Non-functional requirements
 
 [#NFR-001]

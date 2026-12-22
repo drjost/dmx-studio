@@ -1,7 +1,7 @@
 [#US-031]
 = US-031: Choose the master device
 Status:: draft
-Traces to:: <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-079>>
+Traces to:: <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-079>>, <<FR-085>>
 
 As a lighting operator, I want one device to be the master device and to
 take over that role from any device, so that dmx-studio knows which device
@@ -21,3 +21,6 @@ reconnects.
 * Given two devices that show the button to take over the master role, when
 both press it at the same time, then exactly one of them is the master
 device and both show which one.
+* Given the phone is the master device and shows the user interface, when
+it is not touched for longer than its screen timeout, then its screen stays
+on.
