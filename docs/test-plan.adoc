@@ -156,3 +156,27 @@ without a network and join again, first with "dmx-studio", then with
 Expected:: The network "dmx-studio" appears with WPA2 after 2 minutes; the
 user interface opens; after the change only "venue-2027" is accepted; with a
 known network in range no hotspot opens.
+
+[#TC-065]
+=== TC-065: Grand master on every device
+Traces to:: <<US-090>>, <<FR-202>>, <<FR-203>>, <<FR-204>>
+
+Steps:: Open the user interface on a laptop and two phones; recall a scene
+with fixtures at 80 % on an Art-Net node. Set the grand master to 70 % on one
+phone and open every area on each device. Restart the server, then set the
+grand master to 100 %.
+Expected:: Within 1 second every device shows 70 % and the fixtures dim to
+56 % without a jump; every area of every device shows that the grand master
+is at 70 %; after the restart the fixtures return at 56 % and the notice is
+still shown; at 100 % the notice disappears on every device.
+
+[#TC-066]
+=== TC-066: Flash ends when a phone loses Wi-Fi
+Traces to:: <<US-091>>, <<FR-210>>
+
+Steps:: On a phone, hold a flash button for the group "Front" on a control
+page while a scene is active. While holding, switch the Wi-Fi of the phone
+off or walk out of range, without lifting the finger.
+Expected:: The front fixtures return to the values of the scene without
+anyone touching a device, within the time the server needs to notice the lost
+connection (at most 5 seconds); a laptop shows the ended flash.

@@ -185,8 +185,15 @@ export function pressMessage(control: Control, show: State): ClientMessage | nul
     case "Freeze":
       return { type: "SetFreeze", active: !show.frozen };
     case "Attribute":
+    case "Flash":
       return null;
   }
+}
+
+/** The message the release of a button sends; none for most buttons. */
+export function releaseMessage(control: Control, show: State): ClientMessage | null {
+  void [control, show];
+  return null;
 }
 
 /** The message a fader at `level` percent sends; none if its target is missing. */

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { State } from "../src/protocol/State";
-import { AREAS, blackoutMessage, freezeMessage, notices, tabPlacement } from "../src/lib/shell";
+import {
+  AREAS,
+  blackoutMessage,
+  freezeMessage,
+  grandMasterMessage,
+  notices,
+  tabPlacement,
+} from "../src/lib/shell";
 
 function state(patch: Partial<State> = {}): State {
   return {
@@ -14,6 +21,7 @@ function state(patch: Partial<State> = {}): State {
     blackout: false,
     frozen: false,
     layouts: [],
+    grand_master: 100,
     ...patch,
   };
 }
@@ -63,5 +71,23 @@ describe("safety bar", () => {
   // @req US-008, FR-026
   it("shows no notice while nothing is held, dark or off", () => {
     expect(notices(state())).toEqual([]);
+  });
+});
+
+describe("grand master", () => {
+  // @req US-090, FR-203
+  it("shows the percentage of a lowered grand master, and nothing at 100 %", () => {
+    const lowered = notices(state({ grand_master: 70 }));
+
+    expect(lowered.map((n) => n.kind)).toEqual(["grandmaster"]);
+    expect(lowered[0]?.text).toContain("70 %");
+    expect(notices(state({ grand_master: 100 }))).toEqual([]);
+  });
+
+  // @req US-090, FR-202
+  it("sets the grand master to a percentage from 0 to 100", () => {
+    expect(grandMasterMessage(50)).toEqual({ type: "SetGrandMaster", level: 50 });
+    expect(grandMasterMessage(-5)).toEqual({ type: "SetGrandMaster", level: 0 });
+    expect(grandMasterMessage(130)).toEqual({ type: "SetGrandMaster", level: 100 });
   });
 });

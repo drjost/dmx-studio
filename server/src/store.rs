@@ -20,7 +20,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use rusqlite::{Connection, OptionalExtension, params};
 use tokio::sync::watch;
 
-use crate::engine::{FixtureType, Scene, SceneValue, State};
+use crate::engine::{FixtureType, Percent, Scene, SceneValue, State};
 use crate::hotspot::HotspotSettings;
 use crate::library;
 use crate::projects::{self, DEFAULT_SWITCH_FADE, OnClash, Outputs, Project, ProjectError};
@@ -556,5 +556,10 @@ impl ProjectStore {
     // @req FR-139
     pub fn set_hotspot(&mut self, settings: &HotspotSettings) -> Result<(), ProjectError> {
         self.set_setting(HOTSPOT_PASSWORD, settings.password())
+    }
+
+    /// The grand master the server had when it stopped.
+    pub fn grand_master(&self) -> Percent {
+        Percent(100.0)
     }
 }

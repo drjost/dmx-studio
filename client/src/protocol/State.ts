@@ -37,4 +37,8 @@ frozen: boolean,
 /**
  * The layouts of control pages (FR-039).
  */
-layouts: Array<Layout>, };
+layouts: Array<Layout>, 
+/**
+ * The grand master in percent.
+ */
+grand_master: number, };

@@ -14,7 +14,7 @@ export function tabPlacement(width: number, height: number): "bottom" | "rail" {
 }
 
 export interface Notice {
-  kind: "blackout" | "freeze" | "output";
+  kind: "blackout" | "freeze" | "output" | "grandmaster";
   text: string;
 }
 
@@ -53,4 +53,10 @@ export function blackoutMessage(state: State): ClientMessage {
 // @req FR-028
 export function freezeMessage(state: State): ClientMessage {
   return { type: "SetFreeze", active: !state.frozen };
+}
+
+/** The message that sets the grand master to `level` percent. */
+export function grandMasterMessage(level: number): ClientMessage {
+  void level;
+  return { type: "SetGrandMaster", level: 100 };
 }

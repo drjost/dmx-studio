@@ -21,7 +21,8 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
+    Attribute, Command, EngineError, EngineHandle, FixtureId, FlashTarget, HangOutput, Percent,
+    State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::layouts::Layout;
@@ -175,6 +176,18 @@ pub enum ClientMessage {
         name: String,
         level: f32,
     },
+    /// Sets the grand master, in percent.
+    SetGrandMaster {
+        level: f32,
+    },
+    /// A flash button is pressed on this device.
+    PressFlash {
+        target: FlashTarget,
+    },
+    /// A flash button is released on this device.
+    ReleaseFlash {
+        target: FlashTarget,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -256,6 +269,11 @@ impl TryFrom<ClientMessage> for Command {
                 name,
                 level: Percent(level),
             },
+            ClientMessage::SetGrandMaster { level } => Command::SetGrandMaster {
+                level: Percent(level),
+            },
+            ClientMessage::PressFlash { target } => Command::PressFlash { holder: 0, target },
+            ClientMessage::ReleaseFlash { target } => Command::ReleaseFlash { holder: 0, target },
         })
     }
 }

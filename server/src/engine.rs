@@ -149,6 +149,17 @@ pub struct Scene {
     pub values: Vec<SceneValue>,
 }
 
+/// What a flash button brings while it is held.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "type")]
+#[ts(export)]
+pub enum FlashTarget {
+    /// The stored values of a scene.
+    Scene { name: String },
+    /// Fixtures at full intensity.
+    Fixtures { fixtures: Vec<FixtureId> },
+}
+
 /// What the output sends on a hang when no fallback look is chosen (FR-083).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -456,6 +467,27 @@ impl Engine {
     /// Whether blackout is active.
     pub fn blackout(&self) -> bool {
         self.blackout
+    }
+
+    /// Sets the grand master to `level`.
+    pub fn set_grand_master(&mut self, level: Percent) {
+        let _ = level;
+    }
+
+    /// The grand master.
+    pub fn grand_master(&self) -> Percent {
+        Percent(100.0)
+    }
+
+    /// Starts the flash of `target`, held on the device `holder`.
+    pub fn press_flash(&mut self, holder: u64, target: FlashTarget) -> Result<(), EngineError> {
+        let _ = (holder, target);
+        Ok(())
+    }
+
+    /// Ends the flash of `target` held on the device `holder`.
+    pub fn release_flash(&mut self, holder: u64, target: &FlashTarget) {
+        let _ = (holder, target);
     }
 
     /// Activates freeze at `now`, holding the output of that moment, or
@@ -922,6 +954,19 @@ pub enum Command {
         name: String,
         level: Percent,
     },
+    SetGrandMaster {
+        level: Percent,
+    },
+    /// Starts a flash held on the device `holder`.
+    PressFlash {
+        holder: u64,
+        target: FlashTarget,
+    },
+    /// Ends a flash held on the device `holder`.
+    ReleaseFlash {
+        holder: u64,
+        target: FlashTarget,
+    },
     /// Blocks the engine thread, as a hang does. For tests only; devices
     /// cannot send it.
     #[doc(hidden)]
@@ -977,6 +1022,8 @@ pub struct State {
     pub frozen: bool,
     /// The layouts of control pages (FR-039).
     pub layouts: Vec<Layout>,
+    /// The grand master in percent.
+    pub grand_master: f32,
 }
 
 enum Message {
@@ -1264,6 +1311,15 @@ impl Worker {
             Command::DeleteLayout { name } => self.engine.delete_layout(&name),
             // @req FR-040, FR-130
             Command::SetSceneFader { name, level } => self.engine.set_scene_fader(&name, level),
+            Command::SetGrandMaster { level } => {
+                self.engine.set_grand_master(level);
+                Ok(())
+            }
+            Command::PressFlash { holder, target } => self.engine.press_flash(holder, target),
+            Command::ReleaseFlash { holder, target } => {
+                self.engine.release_flash(holder, &target);
+                Ok(())
+            }
             Command::Stall { duration } => {
                 thread::sleep(duration);
                 Ok(())
@@ -1325,6 +1381,7 @@ impl Worker {
             blackout: self.engine.blackout(),
             layouts: self.engine.layouts().to_vec(),
             frozen: self.engine.frozen(),
+            grand_master: self.engine.grand_master().0,
         }
     }
 }

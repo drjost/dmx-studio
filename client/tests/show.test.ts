@@ -36,6 +36,7 @@ const state: State = {
   blackout: false,
   frozen: false,
   layouts: [],
+  grand_master: 100,
 };
 
 describe("selection", () => {
