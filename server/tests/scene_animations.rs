@@ -122,3 +122,27 @@ fn an_animation_in_both_scenes_takes_the_new_settings_without_restarting() {
     );
     assert_period(&engine, 1, recall + secs(4.0), secs(1.0));
 }
+
+// @req US-043, FR-107
+#[test]
+fn an_added_animation_is_stored_in_the_scene() {
+    let (engine, ids) = verse_and_chorus(Duration::ZERO);
+
+    let verse = engine.scenes().iter().find(|s| s.name == "Verse").unwrap();
+
+    let expected = Animation {
+        cycle: CYCLE,
+        ..relative("Pulse", &ids[..1], Shape::Square)
+    };
+    assert_eq!(verse.animations, vec![expected]);
+}
+
+// @req FR-107
+#[test]
+fn an_animation_for_an_unknown_scene_is_refused() {
+    let (mut engine, ids) = dimmers(1);
+
+    let result = engine.add_scene_animation("Nowhere", relative("Pulse", &ids, Shape::Sine));
+
+    assert!(result.is_err());
+}

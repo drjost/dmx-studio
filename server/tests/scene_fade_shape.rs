@@ -137,3 +137,33 @@ fn the_s_curve_starts_and_ends_slowly() {
     assert_near(middle, 50.0, "50 % after 2 s");
     assert!(late > to_dmx(76.0), "above 75 % after 3 s, got {late}");
 }
+
+// @req US-044, FR-110, FR-111
+#[test]
+fn the_timing_is_stored_in_the_scene() {
+    let mut engine = spot();
+    let timing = SceneTiming {
+        beam: Some(Split {
+            delay: secs(2.0),
+            fade: secs(1.0),
+        }),
+        curve: Curve::SCurve,
+        no_move_in_black: true,
+        ..SceneTiming::default()
+    };
+
+    engine.set_scene_timing("Look", timing).unwrap();
+
+    let look = engine.scenes().iter().find(|s| s.name == "Look").unwrap();
+    assert_eq!(look.timing, timing);
+}
+
+// @req FR-110
+#[test]
+fn the_timing_of_an_unknown_scene_is_refused() {
+    let mut engine = spot();
+
+    let result = engine.set_scene_timing("Nowhere", SceneTiming::default());
+
+    assert!(result.is_err());
+}

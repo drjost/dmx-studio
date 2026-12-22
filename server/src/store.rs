@@ -20,7 +20,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use rusqlite::{Connection, OptionalExtension, params};
 use tokio::sync::watch;
 
-use crate::engine::{FixtureType, Scene, SceneValue, State};
+use crate::engine::{FixtureType, Scene, SceneTiming, SceneValue, State};
 use crate::hotspot::HotspotSettings;
 use crate::library;
 use crate::projects::{self, DEFAULT_SWITCH_FADE, OnClash, Outputs, Project, ProjectError};
@@ -175,6 +175,8 @@ fn open(path: &Path) -> Result<Connection, ProjectError> {
                     name,
                     fade_ms,
                     values,
+                    animations: Vec::new(),
+                    timing: SceneTiming::default(),
                 })
             })
             .collect::<Result<Vec<_>, ProjectError>>()?;

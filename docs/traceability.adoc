@@ -159,7 +159,7 @@
 |<<FR-052,FR-052>> |Select a group |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |– |–
 |<<FR-053,FR-053>> |Run an animation on a group |draft |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |– |– |–
 |<<FR-054,FR-054>> |Link a control to a group |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |– |– |–
-|<<FR-055,FR-055>> |Maintain groups |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |– |–
+|<<FR-055,FR-055>> |Maintain groups |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |`+server/tests/animation_run.rs+` |–
 |<<FR-056,FR-056>> |Confirm deleting a group in use |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |– |–
 |<<FR-057,FR-057>> |Save a colour palette |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |– |– |–
 |<<FR-058,FR-058>> |Apply a palette colour |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |– |– |–
@@ -167,7 +167,7 @@
 |<<FR-060,FR-060>> |Refer to palette colours in scenes |draft |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |– |– |–
 |<<FR-061,FR-061>> |Follow a changed palette colour |draft |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |– |– |–
 |<<FR-062,FR-062>> |Keep the colour of a deleted palette colour |draft |<<NEED-019,NEED-019>> |<<US-027,US-027>> |– |– |–
-|<<FR-063,FR-063>> |Maintain palettes |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |– |– |–
+|<<FR-063,FR-063>> |Maintain palettes |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |– |`+server/tests/animation_steps.rs+` |–
 |<<FR-064,FR-064>> |Built-in generic fixture types |implemented |<<NEED-001,NEED-001>>, <<NEED-005,NEED-005>> |<<US-001,US-001>> |– |`+server/tests/device.rs+` +
 `+server/tests/library.rs+` |`+server/src/library.rs+`
 |<<FR-065,FR-065>> |Show the channels of a universe |implemented |<<NEED-020,NEED-020>> |<<US-028,US-028>> |– |`+client/tests/channels.test.ts+` +
@@ -223,10 +223,12 @@
 |<<FR-104,FR-104>> |Show animation speed in seconds and beats |draft |<<NEED-004,NEED-004>> |<<US-042,US-042>> |– |`+client/tests/animation-editor.test.ts+` |–
 |<<FR-105,FR-105>> |Tap the tempo |draft |<<NEED-004,NEED-004>> |<<US-042,US-042>> |– |`+client/tests/animation-editor.test.ts+` |–
 |<<FR-106,FR-106>> |Speed master |draft |<<NEED-004,NEED-004>> |<<US-042,US-042>> |– |`+server/tests/animation_speed.rs+` |–
-|<<FR-107,FR-107>> |Store animations in a scene |draft |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |– |`+server/tests/scene_animations.rs+` |–
+|<<FR-107,FR-107>> |Store animations in a scene |draft |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |– |`+server/tests/projects.rs+` +
+`+server/tests/scene_animations.rs+` |–
 |<<FR-108,FR-108>> |Crossfade animations between scenes |draft |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0030,ADR-0030>> |`+server/tests/scene_animations.rs+` |–
 |<<FR-109,FR-109>> |Keep an animation that both scenes contain |draft |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |– |`+server/tests/scene_animations.rs+` |–
-|<<FR-110,FR-110>> |Split fade times by attribute type |draft |<<NEED-003,NEED-003>> |<<US-044,US-044>> |– |`+server/tests/scene_fade_shape.rs+` |–
+|<<FR-110,FR-110>> |Split fade times by attribute type |draft |<<NEED-003,NEED-003>> |<<US-044,US-044>> |– |`+server/tests/projects.rs+` +
+`+server/tests/scene_fade_shape.rs+` |–
 |<<FR-111,FR-111>> |S-curve fade |draft |<<NEED-003,NEED-003>> |<<US-044,US-044>> |– |`+server/tests/scene_fade_shape.rs+` |–
 |<<FR-112,FR-112>> |Move in black |draft |<<NEED-003,NEED-003>>, <<NEED-014,NEED-014>> |<<US-045,US-045>> |– |`+server/tests/move_in_black.rs+` |–
 |<<FR-113,FR-113>> |Fade an animation in and out |draft |<<NEED-004,NEED-004>> |<<US-046,US-046>> |– |`+client/tests/animation-editor.test.ts+` +

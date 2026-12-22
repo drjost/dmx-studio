@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 use common::anim::{dimmers, pars, range, relative, shape, swing};
 use dmx_studio::engine::{
     Animation, Attribute, Engine, FixtureId, Layer, Pattern, Percent, Rgb, Shape, Spread, Step,
+    Target,
 };
 
 const CYCLE: Duration = Duration::from_secs(4);
@@ -116,7 +117,7 @@ fn a_scene_recalled_after_an_absolute_colour_animation_outputs_its_colour() {
     let start = Instant::now();
     let flicker = Animation {
         name: "Flicker".to_string(),
-        fixtures: ids.clone(),
+        target: Target::Fixtures(ids.clone()),
         pattern: Pattern::Steps {
             steps: vec![
                 Step::Colour(Rgb {

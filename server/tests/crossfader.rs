@@ -111,3 +111,21 @@ fn the_end_of_the_fader_recalls_the_next_scene_and_clears_it() {
     let later = at + secs(1.5);
     assert_eq!([dmx(&engine, later, 1), dmx(&engine, later, 2)], [255, 255]);
 }
+
+// @req US-048, FR-116
+#[test]
+fn each_crossfader_number_has_its_own_next_scene() {
+    let mut engine = chorus();
+    let mut at = Instant::now();
+    engine.set_next_scene(FADER, Some("Chorus"), at).unwrap();
+
+    assert_eq!(engine.next_scene(FADER), Some("Chorus"));
+    assert_eq!(engine.next_scene(2), None, "crossfader 2 has none");
+    // Crossfader 2 has no next scene, so moving it changes nothing.
+    at += secs(0.5);
+    engine.move_crossfader(2, Percent(50.0), at).unwrap();
+    assert_eq!(dmx(&engine, at + secs(0.1), 1), 0, "crossfader 2 moved");
+    at += secs(0.5);
+    engine.move_crossfader(FADER, Percent(50.0), at).unwrap();
+    assert_near(dmx(&engine, at + secs(0.1), 1), 50.0, "crossfader 1 moved");
+}

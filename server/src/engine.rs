@@ -147,6 +147,19 @@ pub struct Scene {
     /// Fade time in milliseconds.
     pub fade_ms: u32,
     pub values: Vec<SceneValue>,
+    /// The animations the scene starts when it is recalled (FR-107).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<Animation>>", optional)]
+    pub animations: Vec<Animation>,
+    /// Split fades, curve and move in black of the scene (FR-110 to FR-112).
+    #[serde(default, skip_serializing_if = "is_default")]
+    #[ts(as = "Option<SceneTiming>", optional)]
+    pub timing: SceneTiming,
+}
+
+/// Whether `value` equals the default of its type; such fields are left out.
+fn is_default<T: Default + PartialEq>(value: &T) -> bool {
+    *value == T::default()
 }
 
 /// What the output sends on a hang when no fallback look is chosen (FR-083).
@@ -160,8 +173,50 @@ pub enum HangOutput {
     Zero,
 }
 
+/// A named list of fixtures in a fixed order.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Group {
+    pub name: String,
+    pub fixtures: Vec<FixtureId>,
+}
+
+/// A colour as red, green and blue levels in percent.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Rgb {
+    pub red: f32,
+    pub green: f32,
+    pub blue: f32,
+}
+
+/// A named colour of a palette.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PaletteColour {
+    pub name: String,
+    pub colour: Rgb,
+}
+
+/// A named list of colours in a fixed order.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Palette {
+    pub name: String,
+    pub colours: Vec<PaletteColour>,
+}
+
+/// A reference to the colour `colour` of the palette `palette` (ADR-0050).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PaletteRef {
+    pub palette: String,
+    pub colour: String,
+}
+
 /// The form of a shape animation.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub enum Shape {
     Sine,
     Sawtooth,
@@ -169,25 +224,20 @@ pub enum Shape {
     Square,
 }
 
-/// A colour in percent of red, green and blue.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Rgb {
-    pub red: f32,
-    pub green: f32,
-    pub blue: f32,
-}
-
 /// One step of a step animation.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub enum Step {
     /// A fixed colour.
     Colour(Rgb),
-    /// The current colour of the palette colour of this name.
-    Palette(String),
+    /// The current colour of a palette colour.
+    Palette(PaletteRef),
 }
 
 /// What an animation varies over its cycle.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "type")]
+#[ts(export)]
 pub enum Pattern {
     /// A shape on one attribute.
     Shape { shape: Shape, attribute: Attribute },
@@ -196,8 +246,19 @@ pub enum Pattern {
     Steps { steps: Vec<Step>, transition: f32 },
 }
 
+/// The fixtures an animation runs on (ADR-0050).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum Target {
+    /// These fixtures, in the order the spread starts from.
+    Fixtures(Vec<FixtureId>),
+    /// The current fixtures of the group of this name, in its order.
+    Group(String),
+}
+
 /// The order in which an animation spreads across its fixtures.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub enum Spread {
     Forward,
     Reverse,
@@ -208,40 +269,49 @@ pub enum Spread {
 }
 
 /// Whether an animation changes the values underneath or replaces them.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub enum Layer {
     Relative,
     Absolute,
 }
 
-/// An animation, identified by its name.
-#[derive(Clone, Debug, PartialEq)]
+/// An animation, identified by its name among the running animations
+/// (ADR-0048).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct Animation {
     pub name: String,
-    /// The fixtures in the order the spread starts from.
-    pub fixtures: Vec<FixtureId>,
+    pub target: Target,
     pub pattern: Pattern,
     /// Size in percent.
     pub size: f32,
     /// Time of one cycle at a speed master of 100 %.
+    #[ts(type = "{ secs: number, nanos: number }")]
     pub cycle: Duration,
     /// Delay from one fixture to the next, as a share of the cycle.
     pub offset: f32,
     pub spread: Spread,
     pub layer: Layer,
+    #[ts(type = "{ secs: number, nanos: number }")]
     pub fade_in: Duration,
+    #[ts(type = "{ secs: number, nanos: number }")]
     pub fade_out: Duration,
 }
 
 /// The fade of one attribute type of a scene.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct Split {
+    #[ts(type = "{ secs: number, nanos: number }")]
     pub delay: Duration,
+    #[ts(type = "{ secs: number, nanos: number }")]
     pub fade: Duration,
 }
 
 /// How a fade moves from its start to its end value.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub enum Curve {
     #[default]
     Linear,
@@ -249,8 +319,9 @@ pub enum Curve {
 }
 
 /// The fade settings of a scene beyond its single fade time; attribute types
-/// without their own split use the fade time of the scene.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+/// without their own split use the fade time of the scene (ADR-0049).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct SceneTiming {
     pub intensity: Option<Split>,
     pub colour: Option<Split>,
@@ -482,6 +553,8 @@ impl Engine {
             name,
             fade_ms: u32::try_from(fade.as_millis()).unwrap_or(u32::MAX),
             values,
+            animations: Vec::new(),
+            timing: SceneTiming::default(),
         };
         match self.scenes.iter_mut().find(|s| s.name == scene.name) {
             Some(existing) => *existing = scene,
@@ -968,14 +1041,74 @@ impl Engine {
         let _ = (percent, now);
     }
 
-    /// Sets the colour of the palette colour `name`; not implemented yet.
-    pub fn set_palette_colour(&mut self, name: &str, colour: Rgb) {
-        let _ = (name, colour);
+    /// Stores the fixtures `fixtures` in this order as the group `name`; not
+    /// implemented yet.
+    pub fn save_group(&mut self, name: &str, fixtures: &[FixtureId]) -> Result<(), EngineError> {
+        let _ = (name, fixtures);
+        Ok(())
     }
 
-    /// Deletes the palette colour `name`; not implemented yet.
-    pub fn delete_palette_colour(&mut self, name: &str) {
-        let _ = name;
+    /// Gives the group `from` the name `to`; not implemented yet.
+    pub fn rename_group(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
+        let _ = (from, to);
+        Ok(())
+    }
+
+    /// Replaces the fixtures of the group `name`, in this order; not
+    /// implemented yet.
+    pub fn set_group_fixtures(
+        &mut self,
+        name: &str,
+        fixtures: &[FixtureId],
+    ) -> Result<(), EngineError> {
+        let _ = (name, fixtures);
+        Ok(())
+    }
+
+    /// Stores the colours `colours` in this order as the palette `name`; not
+    /// implemented yet.
+    pub fn save_palette(
+        &mut self,
+        name: &str,
+        colours: &[PaletteColour],
+    ) -> Result<(), EngineError> {
+        let _ = (name, colours);
+        Ok(())
+    }
+
+    /// Gives the colour `from` of the palette `palette` the name `to`; not
+    /// implemented yet.
+    pub fn rename_palette_colour(
+        &mut self,
+        palette: &str,
+        from: &str,
+        to: &str,
+    ) -> Result<(), EngineError> {
+        let _ = (palette, from, to);
+        Ok(())
+    }
+
+    /// Removes the colour `colour` from the palette `palette`; not
+    /// implemented yet.
+    pub fn remove_palette_colour(
+        &mut self,
+        palette: &str,
+        colour: &str,
+    ) -> Result<(), EngineError> {
+        let _ = (palette, colour);
+        Ok(())
+    }
+
+    /// Changes the value of the colour `colour` of the palette `palette`;
+    /// not implemented yet.
+    pub fn set_palette_colour(
+        &mut self,
+        palette: &str,
+        colour: &str,
+        value: Rgb,
+    ) -> Result<(), EngineError> {
+        let _ = (palette, colour, value);
+        Ok(())
     }
 
     /// Adds `animation` to the scene `scene`; not implemented yet.

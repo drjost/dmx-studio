@@ -5,7 +5,7 @@
 use std::time::{Duration, Instant};
 
 use dmx_studio::engine::{
-    Animation, Attribute, Engine, FixtureId, Layer, Pattern, Percent, Shape, Spread,
+    Animation, Attribute, Engine, FixtureId, Layer, Pattern, Percent, Shape, Spread, Target,
 };
 
 use super::fixture_type;
@@ -53,7 +53,7 @@ pub fn pars(n: u16) -> (Engine, Vec<FixtureId>) {
 pub fn shape(name: &str, fixtures: &[FixtureId], shape: Shape) -> Animation {
     Animation {
         name: name.to_string(),
-        fixtures: fixtures.to_vec(),
+        target: Target::Fixtures(fixtures.to_vec()),
         pattern: Pattern::Shape {
             shape,
             attribute: Attribute::Intensity,

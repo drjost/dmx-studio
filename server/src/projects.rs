@@ -13,7 +13,9 @@ use std::time::{Duration, SystemTime};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::engine::{Attribute, Fixture, FixtureId, FixtureType, Mode, Scene, SceneValue, State};
+use crate::engine::{
+    Attribute, Fixture, FixtureId, FixtureType, Mode, Scene, SceneTiming, SceneValue, State,
+};
 use crate::layouts::{Control, Layout, Page};
 use crate::output::RouteSetting;
 
@@ -556,6 +558,8 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
                 name: s.name,
                 fade_ms: s.fade_ms,
                 values: s.values.into_iter().map(from_v1_value).collect(),
+                animations: Vec::new(),
+                timing: SceneTiming::default(),
             })
             .collect(),
         outputs: file

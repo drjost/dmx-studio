@@ -7,7 +7,10 @@ use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use common::temp_dir;
-use dmx_studio::engine::{Attribute, Fixture, FixtureId, FixtureType, Mode, Scene, SceneValue};
+use dmx_studio::engine::{
+    Animation, Attribute, Curve, Fixture, FixtureId, FixtureType, Layer, Mode, PaletteRef, Pattern,
+    Rgb, Scene, SceneTiming, SceneValue, Split, Spread, Step, Target,
+};
 use dmx_studio::output::RouteSetting;
 use dmx_studio::projects::{
     self, FORMAT, FORMAT_VERSION, FileEntry, Folder, MAX_FILE_BYTES, Newer, Project, ProjectError,
@@ -63,6 +66,8 @@ fn gala() -> Project {
                 attribute: Intensity,
                 level: 80.0,
             }],
+            animations: Vec::new(),
+            timing: SceneTiming::default(),
         }],
         outputs: BTreeMap::from([(
             1,
@@ -154,6 +159,51 @@ fn an_exported_fallback_look_imports_unchanged() {
     let project = Project {
         fallback: Some("Ballad".into()),
         ..gala()
+    };
+
+    let bytes = projects::to_file(&project).expect("export");
+
+    assert_eq!(projects::from_file(&bytes).expect("import"), project);
+}
+
+// @req US-043, US-044, FR-107, FR-110, NFR-025
+#[test]
+fn an_exported_scene_keeps_its_animations_and_timing() {
+    let mut project = gala();
+    let scene = &mut project.scenes[0];
+    scene.animations = vec![Animation {
+        name: "Pulse".into(),
+        target: Target::Group("Front".into()),
+        pattern: Pattern::Steps {
+            steps: vec![
+                Step::Palette(PaletteRef {
+                    palette: "Warm".into(),
+                    colour: "Amber".into(),
+                }),
+                Step::Colour(Rgb {
+                    red: 0.0,
+                    green: 0.0,
+                    blue: 100.0,
+                }),
+            ],
+            transition: 0.5,
+        },
+        size: 80.0,
+        cycle: Duration::from_millis(1500),
+        offset: 0.25,
+        spread: Spread::Mirrored,
+        layer: Layer::Absolute,
+        fade_in: Duration::from_millis(500),
+        fade_out: Duration::from_secs(1),
+    }];
+    scene.timing = SceneTiming {
+        colour: Some(Split {
+            delay: Duration::from_secs(1),
+            fade: Duration::from_secs(3),
+        }),
+        curve: Curve::SCurve,
+        no_move_in_black: true,
+        ..SceneTiming::default()
     };
 
     let bytes = projects::to_file(&project).expect("export");

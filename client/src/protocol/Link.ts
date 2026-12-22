@@ -4,4 +4,4 @@ import type { Attribute } from "./Attribute";
 /**
  * What a control operates (FR-040).
  */
-export type Link = { "type": "Scene", name: string, } | { "type": "Attribute", attribute: Attribute, } | { "type": "Blackout" } | { "type": "Freeze" };
+export type Link = { "type": "Scene", name: string, } | { "type": "Attribute", attribute: Attribute, } | { "type": "Blackout" } | { "type": "Freeze" } | { "type": "Animation", name: string, } | { "type": "Crossfader", number: number, };

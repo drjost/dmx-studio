@@ -9,7 +9,7 @@ use common::anim::{
     assert_period, assert_share, dimmers, lag, percent, range, relative, samples, secs, shape,
     swing,
 };
-use dmx_studio::engine::{Animation, Attribute, Engine, FixtureId, Percent, Shape, Spread};
+use dmx_studio::engine::{Animation, Attribute, Engine, FixtureId, Percent, Shape, Spread, Target};
 
 const CYCLE: Duration = Duration::from_secs(4);
 
@@ -144,7 +144,12 @@ fn an_animation_varies_only_its_fixtures_until_it_is_stopped() {
 /// Four dimmers with a sine whose fixtures follow each other by a quarter
 /// cycle in `spread` order; the lag of each channel behind channel 1.
 fn lags(spread: Spread) -> Vec<f32> {
-    let (mut engine, ids) = dimmers(4);
+    lags_of(spread, 4)
+}
+
+/// `count` dimmers as in `lags`; the lag of each channel behind channel 1.
+fn lags_of(spread: Spread, count: u16) -> Vec<f32> {
+    let (mut engine, ids) = dimmers(count);
     let start = Instant::now();
     let animation = Animation {
         offset: 0.25,
@@ -153,7 +158,9 @@ fn lags(spread: Spread) -> Vec<f32> {
     };
     engine.start_animation(animation, start).unwrap();
     let at = start + Duration::from_secs(10);
-    (1..=4).map(|c| lag(&engine, 1, c, at, CYCLE)).collect()
+    (1..=usize::from(count))
+        .map(|c| lag(&engine, 1, c, at, CYCLE))
+        .collect()
 }
 
 fn assert_lags(spread: Spread, expected: [f32; 4]) {
@@ -191,6 +198,22 @@ fn from_the_centre_the_middle_fixtures_lead_and_the_outer_ones_follow() {
 #[test]
 fn to_the_centre_the_outer_fixtures_lead_and_the_middle_ones_follow() {
     assert_lags(Spread::OutsideIn, [0.0, 0.25, 0.25, 0.0]);
+}
+
+// @req FR-018
+#[test]
+fn mirrored_the_second_half_runs_as_the_mirror_image_of_the_first() {
+    // Six dimmers: 1 to 3 follow each other by the offset, and 6 to 4 do the
+    // same, so that fixtures at the same distance from the middle match.
+    let measured = lags_of(Spread::Mirrored, 6);
+    let expected = [0.0, 0.25, 0.5, 0.5, 0.25, 0.0];
+    for (index, (&actual, &wanted)) in measured.iter().zip(&expected).enumerate() {
+        assert_share(
+            actual,
+            wanted,
+            &format!("Mirrored: fixture {} behind fixture 1", index + 1),
+        );
+    }
 }
 
 // @req FR-018
@@ -330,4 +353,72 @@ fn stopping_an_animation_on_a_scene_outputs_the_scene_again() {
         (low - 80.0).abs() < 1.0 && (high - 80.0).abs() < 1.0,
         "scene value of 80 %: {low} % to {high} %"
     );
+}
+
+// @req US-011, FR-019
+#[test]
+fn starting_an_animation_whose_name_runs_is_refused_and_keeps_the_pattern() {
+    let (mut engine, ids) = dimmers(1);
+    let start = Instant::now();
+    engine
+        .start_animation(shape("Pulse", &ids, Shape::Sawtooth), start)
+        .unwrap();
+    let again = start + Duration::from_secs(11);
+    let before = percent(&engine, again, 1);
+
+    let result = engine.start_animation(shape("Pulse", &ids, Shape::Sawtooth), again);
+
+    assert!(result.is_err(), "a second start of a running name");
+    let after = percent(&engine, again + Duration::from_millis(25), 1);
+    assert!(
+        (after - before).abs() < 6.0,
+        "the pattern goes on: {before} % before, {after} % after"
+    );
+}
+
+/// Two dimmers; the group "Front" holds dimmer 1 and a sine runs on the
+/// group from the returned moment.
+fn on_front() -> (Engine, Vec<FixtureId>, Instant) {
+    let (mut engine, ids) = dimmers(2);
+    engine.save_group("Front", &ids[..1]).unwrap();
+    let start = Instant::now();
+    let animation = Animation {
+        target: Target::Group("Front".into()),
+        ..shape("Wave", &[], Shape::Sine)
+    };
+    engine.start_animation(animation, start).unwrap();
+    (engine, ids, start)
+}
+
+// @req FR-055, FR-016
+#[test]
+fn an_animation_on_a_group_runs_on_the_current_fixtures_of_the_group() {
+    let (mut engine, ids, start) = on_front();
+    let at = start + Duration::from_secs(10);
+    assert!(swing(&engine, 1, at, CYCLE) > 90.0, "dimmer 1 in the group");
+    assert_eq!(swing(&engine, 2, at, CYCLE), 0.0, "dimmer 2 not yet");
+
+    engine.set_group_fixtures("Front", &ids).unwrap();
+
+    assert!(
+        swing(&engine, 2, at + Duration::from_secs(1), CYCLE) > 90.0,
+        "dimmer 2 joins the animation with the group"
+    );
+}
+
+// @req FR-055
+#[test]
+fn an_animation_on_a_group_keeps_running_when_the_group_is_renamed() {
+    let (mut engine, ids, start) = on_front();
+
+    engine.rename_group("Front", "Stage").unwrap();
+    engine.set_group_fixtures("Stage", &ids).unwrap();
+
+    let at = start + Duration::from_secs(10);
+    for channel in [1, 2] {
+        assert!(
+            swing(&engine, channel, at, CYCLE) > 90.0,
+            "channel {channel} follows the renamed group"
+        );
+    }
 }

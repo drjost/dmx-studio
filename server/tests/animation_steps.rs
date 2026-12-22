@@ -5,7 +5,9 @@ mod common;
 use std::time::{Duration, Instant};
 
 use common::anim::{dmx, pars, secs, to_dmx};
-use dmx_studio::engine::{Animation, Engine, Layer, Pattern, Rgb, Spread, Step};
+use dmx_studio::engine::{
+    Animation, Engine, Layer, PaletteColour, PaletteRef, Pattern, Rgb, Spread, Step, Target,
+};
 
 const RED: Rgb = Rgb {
     red: 100.0,
@@ -41,7 +43,7 @@ fn steps(
 ) -> Animation {
     Animation {
         name: "Colours".to_string(),
-        fixtures: fixtures.to_vec(),
+        target: Target::Fixtures(fixtures.to_vec()),
         pattern: Pattern::Steps { steps, transition },
         size: 100.0,
         cycle: Duration::from_secs(3),
@@ -128,24 +130,47 @@ fn a_transition_share_holds_each_step_then_changes_to_the_next() {
     );
 }
 
-// @req US-040, FR-101
-#[test]
-fn a_palette_step_follows_a_change_of_the_palette_colour_without_restarting() {
+/// One par with the palette "Warm" holding "Gold", and a step animation
+/// "Gold, then blue" of 2 s per cycle started at the returned moment.
+fn gold_then_blue() -> (Engine, Instant) {
     let (mut engine, ids) = pars(1);
-    engine.set_palette_colour("Gold", GOLD);
+    engine
+        .save_palette(
+            "Warm",
+            &[PaletteColour {
+                name: "Gold".into(),
+                colour: GOLD,
+            }],
+        )
+        .unwrap();
     let start = Instant::now();
     let animation = Animation {
         cycle: Duration::from_secs(2),
         ..steps(
             &ids,
-            vec![Step::Palette("Gold".into()), Step::Colour(BLUE)],
+            vec![Step::Palette(warm("Gold")), Step::Colour(BLUE)],
             0.0,
         )
     };
     engine.start_animation(animation, start).unwrap();
+    (engine, start)
+}
+
+/// The colour `colour` of the palette "Warm".
+fn warm(colour: &str) -> PaletteRef {
+    PaletteRef {
+        palette: "Warm".into(),
+        colour: colour.into(),
+    }
+}
+
+// @req US-040, FR-101
+#[test]
+fn a_palette_step_follows_a_change_of_the_palette_colour_without_restarting() {
+    let (mut engine, start) = gold_then_blue();
     assert_colour(&engine, start + secs(0.25), GOLD, "gold before the change");
 
-    engine.set_palette_colour("Gold", ORANGE);
+    engine.set_palette_colour("Warm", "Gold", ORANGE).unwrap();
 
     assert_colour(
         &engine,
@@ -157,23 +182,28 @@ fn a_palette_step_follows_a_change_of_the_palette_colour_without_restarting() {
     assert_colour(&engine, start + secs(2.5), ORANGE, "next cycle");
 }
 
+// @req US-040, FR-101, FR-063
+#[test]
+fn a_palette_step_follows_a_renamed_palette_colour() {
+    let (mut engine, start) = gold_then_blue();
+
+    engine.rename_palette_colour("Warm", "Gold", "Sun").unwrap();
+    engine.set_palette_colour("Warm", "Sun", ORANGE).unwrap();
+
+    assert_colour(
+        &engine,
+        start + secs(2.25),
+        ORANGE,
+        "the step refers to the renamed colour",
+    );
+}
+
 // @req US-040, FR-119
 #[test]
 fn a_palette_step_keeps_the_last_colour_when_the_palette_colour_is_deleted() {
-    let (mut engine, ids) = pars(1);
-    engine.set_palette_colour("Gold", GOLD);
-    let start = Instant::now();
-    let animation = Animation {
-        cycle: Duration::from_secs(2),
-        ..steps(
-            &ids,
-            vec![Step::Palette("Gold".into()), Step::Colour(BLUE)],
-            0.0,
-        )
-    };
-    engine.start_animation(animation, start).unwrap();
+    let (mut engine, start) = gold_then_blue();
 
-    engine.delete_palette_colour("Gold");
+    engine.remove_palette_colour("Warm", "Gold").unwrap();
 
     assert_colour(&engine, start + secs(2.5), GOLD, "still gold");
 }
