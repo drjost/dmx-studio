@@ -57,7 +57,7 @@
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-005>> |Resolve competing values |draft |<<NEED-001>>, <<NEED-003>>, <<NEED-004>> |<<US-007>> |<<ADR-0012>> |– |–
+|<<FR-005>> |Resolve competing values |implemented |<<NEED-001>>, <<NEED-003>>, <<NEED-004>> |<<US-007>> |<<ADR-0012>> |`+server/tests/scenes.rs+` |`+server/src/engine.rs+`
 |<<FR-006>> |Send Art-Net |implemented |<<NEED-001>> |<<US-001>> |<<ADR-0015>>, <<ADR-0019>> |`+server/tests/artnet.rs+` +
 `+server/tests/device.rs+` +
 `+server/tests/sacn.rs+` |`+server/src/output.rs+`
@@ -69,10 +69,22 @@
 |<<FR-009>> |Show the same state on every device |implemented |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<FR-010>> |Keep the lights running without devices |implemented |<<NEED-002>>, <<NEED-011>> |<<US-004>> |<<ADR-0012>> |`+server/tests/devices.rs+` |`+server/src/engine.rs+`
 |<<FR-011>> |Show a lost connection |implemented |<<NEED-002>> |<<US-004>> |– |`+client/tests/connection.test.ts+` |`+client/src/lib/connection.ts+`
-|<<FR-012>> |Save a scene |draft |<<NEED-003>> |<<US-006>> |<<ADR-0013>> |– |–
-|<<FR-013>> |Recall a scene |draft |<<NEED-003>> |<<US-007>> |– |– |–
-|<<FR-014>> |Switch stepped attributes at once |draft |<<NEED-003>>, <<NEED-014>> |<<US-007>> |– |– |–
-|<<FR-015>> |Maintain scenes |draft |<<NEED-003>> |<<US-006>> |– |– |–
+|<<FR-012>> |Save a scene |implemented |<<NEED-003>> |<<US-006>> |<<ADR-0013>>, <<ADR-0026>> |`+client/tests/scenes.test.ts+` +
+`+server/tests/scene_devices.rs+` +
+`+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+`
+|<<FR-013>> |Recall a scene |implemented |<<NEED-003>> |<<US-007>> |– |`+client/tests/scenes.test.ts+` +
+`+server/tests/scene_devices.rs+` +
+`+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+`
+|<<FR-014>> |Switch stepped attributes at once |implemented |<<NEED-003>>, <<NEED-014>> |<<US-007>> |– |`+server/tests/scenes.rs+` |`+server/src/engine.rs+`
+|<<FR-015>> |Maintain scenes |implemented |<<NEED-003>> |<<US-006>> |– |`+client/tests/scenes.test.ts+` +
+`+server/tests/scene_devices.rs+` +
+`+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+`
 |<<FR-016>> |Animate colour and intensity |draft |<<NEED-004>> |<<US-011>> |– |– |–
 |<<FR-017>> |Animate movement |draft |<<NEED-004>>, <<NEED-014>> |<<US-012>> |– |– |–
 |<<FR-018>> |Spread an animation across fixtures |draft |<<NEED-004>> |<<US-011>> |– |– |–
@@ -183,10 +195,12 @@
 |<<NFR-003>> |Blackout time |draft |<<NEED-006>> |<<US-008>> |<<ADR-0012>> |– |–
 |<<NFR-004>> |Same state on all devices |implemented |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-005>> |Recovery time |draft |<<NEED-011>>, <<NEED-023>> |<<US-019>> |– |– |–
-|<<NFR-006>> |Limit of lost changes |draft |<<NEED-003>>, <<NEED-011>>, <<NEED-015>> |<<US-006>> |<<ADR-0013>> |– |–
+|<<NFR-006>> |Limit of lost changes |implemented |<<NEED-003>>, <<NEED-011>>, <<NEED-015>> |<<US-006>> |<<ADR-0013>>, <<ADR-0026>> |<<TC-006>> +
+`+server/tests/store.rs+` |`+server/src/store.rs+`
 |<<NFR-007>> |Server platforms |approved |<<NEED-002>> |<<US-019>> |<<ADR-0021>> |<<TC-005>> |–
 |<<NFR-008>> |Browsers |implemented |<<NEED-002>> |<<US-004>> |– |<<TC-003>> |–
-|<<NFR-009>> |Touch operation |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0016>> |<<TC-004>> |`+client/src/App.svelte+`
+|<<NFR-009>> |Touch operation |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0016>> |<<TC-004>> |`+client/src/App.svelte+` +
+`+client/src/Scenes.svelte+`
 |<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-011>> |Limit imported files |draft |<<NEED-005>>, <<NEED-030>> |<<US-016>>, <<US-071>> |<<ADR-0017>> |– |–
 |<<NFR-013>> |Time to the fallback look after a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
