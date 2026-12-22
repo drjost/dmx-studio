@@ -116,12 +116,29 @@ impl Frame {
     }
 }
 
+/// A value set on a fixture attribute, with the order in which it was set.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Value {
+    level: Percent,
+    order: u64,
+}
+
+/// A channel value set directly in the channel view.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Override {
+    value: u8,
+    order: u64,
+}
+
 /// The show and the values set by the operator.
 #[derive(Debug, Default)]
 pub struct Engine {
     fixtures: Vec<Fixture>,
-    values: HashMap<(FixtureId, Attribute), Percent>,
+    values: HashMap<(FixtureId, Attribute), Value>,
+    overrides: BTreeMap<(u16, u16), Override>,
     next_id: u32,
+    /// Counts changes, so that the newest of two sources wins.
+    order: u64,
 }
 
 impl Engine {
@@ -182,22 +199,59 @@ impl Engine {
     /// Sets an attribute on every given fixture that has it.
     // @req FR-004
     pub fn set(&mut self, fixtures: &[FixtureId], attribute: Attribute, level: Percent) {
+        self.order += 1;
         for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
             if fixture.channels.contains(&attribute) {
-                self.values.insert((fixture.id, attribute), level);
+                let order = self.order;
+                self.values
+                    .insert((fixture.id, attribute), Value { level, order });
             }
         }
     }
 
     /// The level of an attribute of a fixture, if one was set.
     pub fn level(&self, fixture: FixtureId, attribute: Attribute) -> Option<Percent> {
-        self.values.get(&(fixture, attribute)).copied()
+        self.values.get(&(fixture, attribute)).map(|v| v.level)
+    }
+
+    /// Sets a channel (universe from 1, channel 1 to 512) directly.
+    // @req FR-066
+    pub fn set_channel(
+        &mut self,
+        universe: u16,
+        channel: u16,
+        value: u8,
+    ) -> Result<(), EngineError> {
+        check_channel(universe, channel)?;
+        self.order += 1;
+        let order = self.order;
+        self.overrides
+            .insert((universe, channel), Override { value, order });
+        Ok(())
+    }
+
+    /// Returns a channel to the value that the fixtures give it.
+    // @req FR-067
+    pub fn release_channel(&mut self, universe: u16, channel: u16) -> Result<(), EngineError> {
+        check_channel(universe, channel)?;
+        self.overrides.remove(&(universe, channel));
+        Ok(())
+    }
+
+    /// The channels of a universe that are set directly, ascending.
+    pub fn set_channels(&self, universe: u16) -> Vec<u16> {
+        self.overrides
+            .keys()
+            .filter(|(u, _)| *u == universe)
+            .map(|&(_, c)| c)
+            .collect()
     }
 
     /// Computes the channel values of the next frame.
-    // @req FR-004
+    // @req FR-004, FR-066
     pub fn frame(&self) -> Frame {
         let mut frame = Frame::default();
+        let mut orders: HashMap<(u16, u16), u64> = HashMap::new();
         for fixture in &self.fixtures {
             let data = frame
                 .universes
@@ -205,13 +259,32 @@ impl Engine {
                 .or_insert([0; CHANNELS]);
             for (offset, attribute) in fixture.channels.iter().enumerate() {
                 let channel = fixture.address + offset as u16;
-                if let Some(level) = self.values.get(&(fixture.id, *attribute)) {
-                    data[usize::from(channel) - 1] = level.to_dmx();
+                if let Some(value) = self.values.get(&(fixture.id, *attribute)) {
+                    data[usize::from(channel) - 1] = value.level.to_dmx();
+                    orders.insert((fixture.universe, channel), value.order);
                 }
+            }
+        }
+        for (&(universe, channel), o) in &self.overrides {
+            let newer = orders
+                .get(&(universe, channel))
+                .is_none_or(|&order| o.order > order);
+            let data = frame.universes.entry(universe).or_insert([0; CHANNELS]);
+            if newer {
+                data[usize::from(channel) - 1] = o.value;
             }
         }
         frame
     }
+}
+
+fn check_channel(universe: u16, channel: u16) -> Result<(), EngineError> {
+    if universe == 0 || channel == 0 || usize::from(channel) > CHANNELS {
+        return Err(EngineError(format!(
+            "channel {channel} of universe {universe} does not exist"
+        )));
+    }
+    Ok(())
 }
 
 /// A change sent to a running engine.
@@ -229,8 +302,20 @@ pub enum Command {
         universe: u16,
         address: u16,
     },
+    SetChannel {
+        universe: u16,
+        channel: u16,
+        value: u8,
+    },
+    ReleaseChannel {
+        universe: u16,
+        channel: u16,
+    },
     /// Sends a universe to a route, or stops sending it with `None`.
-    Assign { universe: u16, route: Option<Route> },
+    Assign {
+        universe: u16,
+        route: Option<Route>,
+    },
 }
 
 /// A fixture with the levels set on it, as devices show it.
@@ -250,6 +335,10 @@ pub struct FixtureState {
 pub struct UniverseState {
     pub universe: u16,
     pub route: Option<RouteSetting>,
+    /// The 512 output values.
+    pub values: Vec<u8>,
+    /// Channels (1 to 512) set directly in the channel view.
+    pub set_channels: Vec<u16>,
 }
 
 /// Everything a device shows.
@@ -258,7 +347,7 @@ pub struct UniverseState {
 pub struct State {
     pub fixture_types: Vec<FixtureType>,
     pub fixtures: Vec<FixtureState>,
-    /// Universes that carry fixtures or are assigned to an output.
+    /// Universes that carry fixtures or set channels, or are assigned to an output.
     pub universes: Vec<UniverseState>,
 }
 
@@ -422,6 +511,14 @@ impl Worker {
                     .add_fixture(&name, fixture_type, &mode, universe, address)
                     .map(|_| ())
             }
+            Command::SetChannel {
+                universe,
+                channel,
+                value,
+            } => self.engine.set_channel(universe, channel, value),
+            Command::ReleaseChannel { universe, channel } => {
+                self.engine.release_channel(universe, channel)
+            }
             Command::Assign { universe, route } => {
                 if universe == 0 {
                     return Err(EngineError("universes are counted from 1".into()));
@@ -449,7 +546,8 @@ impl Worker {
                     .collect(),
             })
             .collect();
-        let mut numbers: Vec<u16> = self.engine.fixtures().iter().map(|f| f.universe).collect();
+        let frame = self.engine.frame();
+        let mut numbers: Vec<u16> = frame.universes();
         numbers.extend(self.output.routes().keys());
         numbers.sort_unstable();
         numbers.dedup();
@@ -458,6 +556,8 @@ impl Worker {
             .map(|universe| UniverseState {
                 universe,
                 route: self.output.routes().get(&universe).map(RouteSetting::from),
+                values: frame.universe(universe).to_vec(),
+                set_channels: self.engine.set_channels(universe),
             })
             .collect();
         State {

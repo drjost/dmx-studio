@@ -122,9 +122,15 @@
 |<<FR-063>> |Maintain palettes |draft |<<NEED-019>> |<<US-026>> |– |– |–
 |<<FR-064>> |Built-in generic fixture types |implemented |<<NEED-001>>, <<NEED-005>> |<<US-001>> |– |`+server/tests/device.rs+` +
 `+server/tests/library.rs+` |`+server/src/library.rs+`
-|<<FR-065>> |Show the channels of a universe |draft |<<NEED-020>> |<<US-028>> |– |– |–
-|<<FR-066>> |Set a channel directly |draft |<<NEED-020>> |<<US-028>> |– |– |–
-|<<FR-067>> |Release a channel |draft |<<NEED-020>> |<<US-028>> |– |– |–
+|<<FR-065>> |Show the channels of a universe |implemented |<<NEED-020>> |<<US-028>> |– |`+client/tests/channels.test.ts+` +
+`+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
+`+server/src/web.rs+`
+|<<FR-066>> |Set a channel directly |implemented |<<NEED-020>> |<<US-028>> |– |`+client/tests/channels.test.ts+` +
+`+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
+`+server/src/engine.rs+`
+|<<FR-067>> |Release a channel |implemented |<<NEED-020>> |<<US-028>> |– |`+client/tests/channels.test.ts+` +
+`+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
+`+server/src/engine.rs+`
 |<<NFR-001>> |Steady output |implemented |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002>> |Reaction time |implemented |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>>, <<ADR-0018>> |<<TC-002>> +

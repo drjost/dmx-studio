@@ -1,6 +1,6 @@
 [#US-028]
 = US-028: Check the channels of a universe
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-065>>, <<FR-066>>, <<FR-067>>
 
 As a lighting operator, I want to see and set every channel of a universe,

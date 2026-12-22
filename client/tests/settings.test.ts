@@ -72,7 +72,9 @@ describe("describeRoute", () => {
 describe("universesToShow", () => {
   // @req FR-044
   it("lists universes 1 to 4 and every other universe in use", () => {
-    expect(universesToShow([{ universe: 7, route: null }])).toEqual([1, 2, 3, 4, 7]);
+    expect(universesToShow([{ universe: 7, route: null, values: [], set_channels: [] }])).toEqual([
+      1, 2, 3, 4, 7,
+    ]);
     expect(universesToShow([])).toEqual([1, 2, 3, 4]);
   });
 });
