@@ -1,0 +1,53 @@
+[#ADR-0021]
+= ADR-0021: Build and test the server natively on one GitHub runner per platform
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<NFR-007>>, <<ADR-0010>>, <<ADR-0019>>
+
+== Context and problem statement
+
+NFR-007 requires the server on Windows 11, macOS, Debian 13 and Raspberry Pi
+OS. CI builds and tests only on Linux x86-64, and a release contains no
+programs. How are the server programs built and tested for each platform?
+
+== Considered options
+
+* Native build and test on one GitHub-hosted runner per platform
+* Cross-compiling every target on one Linux runner (`cross`, `cargo-zigbuild`)
+* Do nothing: users build the server themselves with Rust and Node
+
+== Decision outcome
+
+Chosen option: "Native build and test per runner", because the tests then run
+on the platform itself, with its own network stack, and no extra tool is
+needed. Runners: `windows-latest` (x86-64), `macos-latest` (Apple silicon;
+the Intel program is compiled there for `x86_64-apple-darwin` and joined into
+one universal program with `lipo`), `ubuntu-latest` (x86-64) and
+`ubuntu-24.04-arm` (ARM64, for Raspberry Pi OS). Each release job builds the
+client first, checks that `client/dist/index.html` exists, builds the server
+with `--release --locked`, starts it and fetches the start page before it
+packs the program.
+
+=== Consequences
+
+* Good, because each release offers one file per platform that needs no
+  installation (ADR-0019 embeds the client).
+* Good, because platform differences in sockets and paths show up in CI.
+* Bad, because CI takes longer and macOS runners are slower to start.
+* Bad, because the Linux programs need glibc 2.39 or newer (Ubuntu 24.04);
+  Debian 13 and Raspberry Pi OS 13 have 2.41, older systems do not run them.
+* Bad, because the Intel macOS program is built but not tested in CI.
+* Bad, because the programs are not signed: macOS Gatekeeper and Windows
+  SmartScreen warn at the first start. Signing needs certificates and is a
+  separate decision.
+
+=== Confirmation
+
+The CI job `Server on each platform` runs the server tests on Windows, macOS
+and Linux ARM64, except the real-time tests of NFR-001 and NFR-002, which
+shared runners cannot meet reliably; those run in `Lint and test` and in
+TC-001. The release job fails if a program does not serve the start
+page. TC-005 checks the programs on the real systems.

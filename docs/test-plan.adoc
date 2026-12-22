@@ -68,3 +68,15 @@ Steps:: Open the user interface in the device emulation of the browser's
 developer tools at 360 CSS pixels width and measure every button, field,
 checkbox area and fader.
 Expected:: Every control is at least 44 by 44 CSS pixels.
+
+[#TC-005]
+=== TC-005: Server platforms
+Traces to:: <<NFR-007>>, <<ADR-0021>>
+
+Steps:: Download the programs of a release and start each one on Windows 11,
+on the two latest major versions of macOS (one Apple silicon and one Intel
+Mac), on 64-bit Debian 13 and on 64-bit Raspberry Pi OS on a Raspberry Pi 4.
+Open the user interface from a second device, add a fixture and move a
+fader while a node or Wireshark receives universe 1.
+Expected:: Every program starts without further installation, serves the
+user interface and sends the changed values.
