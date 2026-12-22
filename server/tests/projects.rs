@@ -34,10 +34,12 @@ fn gala() -> Project {
     let dimmer = FixtureType {
         name: "Generic dimmer".into(),
         modes: vec![mode("1 channel", &[Intensity])],
+        slots: Vec::new(),
     };
     let rgb = FixtureType {
         name: "Stage RGB".into(),
         modes: vec![mode("3 channels", &[Red, Green, Blue])],
+        slots: Vec::new(),
     };
     let fixture = |id, name: &str, t: &FixtureType, address| Fixture {
         id: FixtureId(id),

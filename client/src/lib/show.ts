@@ -51,3 +51,9 @@ export function setMessage(
 ): ClientMessage {
   return { type: "Set", fixtures: selection, attribute, level };
 }
+
+/** The messages that aim the selection at `pan` and `tilt` (percent) from the position pad. */
+export function positionMessages(selection: number[], pan: number, tilt: number): ClientMessage[] {
+  void [selection, pan, tilt];
+  return [];
+}

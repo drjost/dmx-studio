@@ -68,6 +68,7 @@ impl Project {
                     fixture_types.push(known.unwrap_or_else(|| FixtureType {
                         name: fixture.type_name.clone(),
                         modes: Vec::new(),
+                        slots: Vec::new(),
                     }));
                     fixture_types.len() - 1
                 }
@@ -427,6 +428,7 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
                     channels: m.channels,
                 })
                 .collect(),
+            slots: Vec::new(),
         })
         .collect();
     let fixtures = file

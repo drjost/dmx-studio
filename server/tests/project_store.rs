@@ -38,6 +38,7 @@ fn hazer_type() -> FixtureType {
             name: "1 channel".into(),
             channels: vec![Attribute::Intensity],
         }],
+        slots: Vec::new(),
     }
 }
 

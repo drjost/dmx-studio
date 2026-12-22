@@ -16,6 +16,7 @@ pub fn fixture_type(name: &str, channels: &[Attribute]) -> FixtureType {
             name: "Standard".to_string(),
             channels: channels.to_vec(),
         }],
+        slots: Vec::new(),
     }
 }
 

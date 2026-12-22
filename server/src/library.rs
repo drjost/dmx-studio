@@ -11,6 +11,7 @@ fn generic(name: &str, channels: &[Attribute]) -> FixtureType {
             name: format!("{count} channel{}", if count == 1 { "" } else { "s" }),
             channels: channels.to_vec(),
         }],
+        slots: Vec::new(),
     }
 }
 

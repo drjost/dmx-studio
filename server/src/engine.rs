@@ -38,6 +38,18 @@ pub enum Attribute {
     Iris,
     /// A stepped attribute: a gobo wheel position.
     Gobo,
+    /// Pan; the coarse channel of a 16-bit pan.
+    Pan,
+    /// The fine channel of a 16-bit pan.
+    PanFine,
+    /// Tilt; the coarse channel of a 16-bit tilt.
+    Tilt,
+    /// The fine channel of a 16-bit tilt.
+    TiltFine,
+    /// A colour wheel position.
+    ColorWheel,
+    /// A prism position.
+    Prism,
 }
 
 impl Attribute {
@@ -67,12 +79,35 @@ pub struct Mode {
     pub channels: Vec<Attribute>,
 }
 
+/// A named position of a gobo wheel, colour wheel or prism: the DMX values
+/// `from` to `to` that the fixture description assigns to it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Slot {
+    pub attribute: Attribute,
+    pub name: String,
+    pub from: u8,
+    pub to: u8,
+}
+
 /// A fixture description from the library.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct FixtureType {
     pub name: String,
     pub modes: Vec<Mode>,
+    /// The named positions of its wheels and prisms.
+    #[serde(default)]
+    pub slots: Vec<Slot>,
+}
+
+/// How pan and tilt of a fixture are mounted: inverted or swapped.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Orientation {
+    pub invert_pan: bool,
+    pub invert_tilt: bool,
+    /// Pan and tilt swapped.
+    pub swap: bool,
 }
 
 /// Identifies a fixture in the show.
@@ -284,6 +319,22 @@ impl Engine {
                 self.fades.remove(&(fixture.id, attribute));
             }
         }
+    }
+
+    /// Sets how pan and tilt of `fixture` are mounted.
+    pub fn set_orientation(
+        &mut self,
+        fixture: FixtureId,
+        orientation: Orientation,
+    ) -> Result<(), EngineError> {
+        let _ = (fixture, orientation);
+        Ok(())
+    }
+
+    /// Chooses the named position `name` of `attribute` on every given
+    /// fixture whose description has it.
+    pub fn choose_slot(&mut self, fixtures: &[FixtureId], attribute: Attribute, name: &str) {
+        let _ = (fixtures, attribute, name);
     }
 
     /// The level of an attribute of a fixture, if one was set.

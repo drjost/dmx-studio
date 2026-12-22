@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { State } from "../src/protocol/State";
-import { addFixtureMessage, attributesOf, levelOf, setMessage, toggle } from "../src/lib/show";
+import {
+  addFixtureMessage,
+  attributesOf,
+  levelOf,
+  positionMessages,
+  setMessage,
+  toggle,
+} from "../src/lib/show";
 
 const state: State = {
   fixture_types: [
-    { name: "Generic dimmer", modes: [{ name: "1 channel", channels: ["Intensity"] }] },
+    { name: "Generic dimmer", modes: [{ name: "1 channel", channels: ["Intensity"] }], slots: [] },
   ],
   fixtures: [
     {
@@ -84,5 +91,15 @@ describe("messages", () => {
       attribute: "Zoom",
       level: 50,
     });
+  });
+});
+
+describe("position pad", () => {
+  // @req US-009, FR-036
+  it("sets pan and tilt of the selected fixtures", () => {
+    expect(positionMessages([1, 2], 25, 70)).toEqual([
+      { type: "Set", fixtures: [1, 2], attribute: "Pan", level: 25 },
+      { type: "Set", fixtures: [1, 2], attribute: "Tilt", level: 70 },
+    ]);
   });
 });

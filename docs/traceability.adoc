@@ -118,8 +118,11 @@
 |<<FR-033,FR-033>> |Reconnect a MIDI controller |draft |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>> |– |–
 |<<FR-034,FR-034>> |Preview the show |draft |<<NEED-013,NEED-013>> |<<US-020,US-020>> |<<ADR-0023,ADR-0023>> |– |–
 |<<FR-035,FR-035>> |Prepare without output |draft |<<NEED-013,NEED-013>> |<<US-020,US-020>> |<<ADR-0023,ADR-0023>> |– |–
-|<<FR-036,FR-036>> |Aim fixtures |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |– |– |–
-|<<FR-037,FR-037>> |Invert or swap pan and tilt |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |– |– |–
+|<<FR-036,FR-036>> |Aim fixtures |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |– |<<TC-060,TC-060>> +
+`+client/tests/show.test.ts+` +
+`+server/tests/moving_heads.rs+` |–
+|<<FR-037,FR-037>> |Invert or swap pan and tilt |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |– |<<TC-060,TC-060>> +
+`+server/tests/moving_heads.rs+` |–
 |<<FR-038,FR-038>> |Choose gobo, colour wheel and prism positions by name |draft |<<NEED-014,NEED-014>> |<<US-010,US-010>> |– |– |–
 |<<FR-039,FR-039>> |Edit a control page |draft |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>>, <<ADR-0022,ADR-0022>> |– |–
 |<<FR-040,FR-040>> |Link an on-screen control |draft |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>> |– |–
