@@ -903,7 +903,8 @@ system shall keep the screen of that device from switching off.
 
 [#FR-093]
 === FR-093: Fallback look over sACN wins at once
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
 
