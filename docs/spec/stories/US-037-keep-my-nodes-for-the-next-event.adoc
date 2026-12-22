@@ -1,0 +1,18 @@
+[#US-037]
+= US-037: Keep my nodes for the next event
+Status:: draft
+Traces to:: <<FR-091>>
+
+As a lighting operator, I want the nodes I added or confirmed to be kept
+with the show, so that a node that is missing at the next event shows up as
+unreachable instead of disappearing from the list.
+
+== Acceptance criteria
+
+* Given a confirmed node "Stage left" and a node added by address
+192.168.1.60, when I save the show and load it again, then both nodes are
+listed and shown as unreachable until they answer.
+* Given a loaded show with the node "Stage left", when that node answers,
+then it is shown as reachable and not as new.
+* Given a node shown as new that I did not confirm, when I save the show and
+load it again, then that node is not listed until it answers ArtPoll again.
