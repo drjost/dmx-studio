@@ -28,6 +28,7 @@ const state: State = {
       levels: {},
     },
   ],
+  universes: [],
 };
 
 describe("selection", () => {

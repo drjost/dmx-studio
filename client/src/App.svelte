@@ -2,6 +2,7 @@
   import type { State } from "./protocol/State";
   import type { Attribute } from "./protocol/Attribute";
   import { Connection, serverUrl, type Status } from "./lib/connection";
+  import Settings from "./Settings.svelte";
   import { addFixtureMessage, attributesOf, levelOf, setMessage, toggle } from "./lib/show";
 
   let show: State | undefined = $state();
@@ -118,6 +119,8 @@
       {/each}
     </section>
   {/if}
+
+  <Settings {show} send={(m) => connection.send(m)} />
 {/if}
 
 <style>

@@ -13,7 +13,7 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::library;
-use crate::output::Output;
+use crate::output::{Output, Route, RouteSetting};
 
 /// Number of channels in one DMX universe.
 pub const CHANNELS: usize = 512;
@@ -229,6 +229,8 @@ pub enum Command {
         universe: u16,
         address: u16,
     },
+    /// Sends a universe to a route, or stops sending it with `None`.
+    Assign { universe: u16, route: Option<Route> },
 }
 
 /// A fixture with the levels set on it, as devices show it.
@@ -242,12 +244,22 @@ pub struct FixtureState {
     pub levels: BTreeMap<Attribute, f32>,
 }
 
+/// The output setting of a universe, as devices show it.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct UniverseState {
+    pub universe: u16,
+    pub route: Option<RouteSetting>,
+}
+
 /// Everything a device shows.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, TS)]
 #[ts(export)]
 pub struct State {
     pub fixture_types: Vec<FixtureType>,
     pub fixtures: Vec<FixtureState>,
+    /// Universes that carry fixtures or are assigned to an output.
+    pub universes: Vec<UniverseState>,
 }
 
 enum Message {
@@ -410,6 +422,16 @@ impl Worker {
                     .add_fixture(&name, fixture_type, &mode, universe, address)
                     .map(|_| ())
             }
+            Command::Assign { universe, route } => {
+                if universe == 0 {
+                    return Err(EngineError("universes are counted from 1".into()));
+                }
+                match route {
+                    Some(route) => self.output.assign(universe, route),
+                    None => self.output.unassign(universe),
+                }
+                Ok(())
+            }
         }
     }
 
@@ -427,9 +449,21 @@ impl Worker {
                     .collect(),
             })
             .collect();
+        let mut numbers: Vec<u16> = self.engine.fixtures().iter().map(|f| f.universe).collect();
+        numbers.extend(self.output.routes().keys());
+        numbers.sort_unstable();
+        numbers.dedup();
+        let universes = numbers
+            .into_iter()
+            .map(|universe| UniverseState {
+                universe,
+                route: self.output.routes().get(&universe).map(RouteSetting::from),
+            })
+            .collect();
         State {
             fixture_types: self.types.clone(),
             fixtures,
+            universes,
         }
     }
 }

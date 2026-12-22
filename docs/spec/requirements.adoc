@@ -70,7 +70,8 @@ that universe as ArtDmx packets to the configured network address.
 
 [#FR-007]
 === FR-007: Send sACN
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-001>>
 Priority:: must
 
@@ -422,7 +423,8 @@ seizures and apply the setting.
 
 [#FR-044]
 === FR-044: Assign a universe to an output
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-016>>
 Priority:: must
 
@@ -452,7 +454,8 @@ previous network settings.
 
 [#FR-047]
 === FR-047: Reject invalid settings
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-016>>
 Priority:: must
 
@@ -463,7 +466,8 @@ invalid value.
 
 [#FR-048]
 === FR-048: Show the settings on every device
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-016>>
 Priority:: must
 

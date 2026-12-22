@@ -55,3 +55,32 @@ pub fn drain(socket: &UdpSocket) {
     while socket.recv_from(&mut buffer).is_ok() {}
     socket.set_nonblocking(false).expect("blocking");
 }
+
+/// Universe, priority and channel data of an E1.31 data packet, or `None`.
+pub fn parse_sacn(packet: &[u8]) -> Option<(u16, u8, Vec<u8>)> {
+    // Root layer: ACN packet identifier at bytes 4..16, vector 4 at 18..22.
+    if packet.len() < 126 || &packet[4..16] != b"ASC-E1.17\0\0\0" {
+        return None;
+    }
+    if packet[18..22] != [0, 0, 0, 4] {
+        return None;
+    }
+    let priority = packet[108];
+    let universe = u16::from_be_bytes([packet[113], packet[114]]);
+    // Property values start with the start code at byte 125.
+    if packet[125] != 0 {
+        return None;
+    }
+    Some((universe, priority, packet[126..].to_vec()))
+}
+
+/// Receives the next E1.31 data packet, or `None` after the read timeout.
+pub fn receive_sacn(socket: &UdpSocket) -> Option<(u16, u8, Vec<u8>)> {
+    let mut buffer = [0u8; 1024];
+    loop {
+        let (length, _) = socket.recv_from(&mut buffer).ok()?;
+        if let Some(packet) = parse_sacn(&buffer[..length]) {
+            return Some(packet);
+        }
+    }
+}
