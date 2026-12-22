@@ -28,6 +28,7 @@
 |<<NEED-019>> |Define colour palettes |<<STK-001>> |<<FR-057>>, <<FR-058>>, <<FR-059>>, <<FR-060>>, <<FR-061>>, <<FR-062>>, <<FR-063>>
 |<<NEED-020>> |Check and set single channels |<<STK-001>>, <<STK-002>> |<<FR-065>>, <<FR-066>>, <<FR-067>>
 |<<NEED-021>> |Let other software use the lights |<<STK-003>> |–
+|<<NEED-023>> |Keep people able to see when control fails |<<STK-001>> |–
 |===
 
 == Requirements
@@ -172,4 +173,14 @@
 |<<Q-018>> |When a palette colour is changed, do the scenes that use it change too? |answered |<<FR-060>>, <<FR-061>>, <<FR-062>> |<<FR-060>>, <<FR-061>>, <<FR-062>> |drjost, 2026-12-22
 |<<Q-019>> |Which stories make up the first running version? |answered |<<US-001>> |<<US-001>>, <<US-004>>, <<US-021>> |drjost, 2026-12-22
 |<<Q-020>> |Where do fixture types come from before an importer exists? |answered |<<FR-064>> |<<FR-064>> |drjost, 2026-12-22
+|<<Q-026>> |Does a lost connection to an operating device switch to the fallback look? |obsolete |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-027>> |How is a crashed, completely hung or powerless server covered? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-028>> |What happens when the fault is over? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-029>> |Is there a stakeholder for the people in the venue? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-030>> |Which lost connection switches to the fallback look? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-031>> |Which device is the master device when nobody has chosen one? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-032>> |Can a device take over the master role while the master device is still connected? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-033>> |Does the previous look return when the master device reconnects? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-034>> |Is the master role kept when the server restarts? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-035>> |What does the server send right after it starts: the restored last look (FR-029) or the fallback look? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
 |===
