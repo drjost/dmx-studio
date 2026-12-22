@@ -13,7 +13,9 @@ use std::time::{Duration, SystemTime};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::engine::{Attribute, Fixture, FixtureId, FixtureType, Mode, Scene, SceneValue, State};
+use crate::engine::{
+    Attribute, Fixture, FixtureId, FixtureType, Group, Mode, Palette, Scene, SceneValue, State,
+};
 use crate::output::RouteSetting;
 
 /// Value of the `format` field of every project file.
@@ -39,6 +41,8 @@ pub struct Project {
     pub fixture_types: Vec<FixtureType>,
     pub fixtures: Vec<Fixture>,
     pub scenes: Vec<Scene>,
+    pub groups: Vec<Group>,
+    pub palettes: Vec<Palette>,
     /// Output assignment per universe.
     pub outputs: BTreeMap<u16, RouteSetting>,
     /// The levels that were set when the project was last active.
@@ -87,6 +91,8 @@ impl Project {
             fixture_types,
             fixtures: state.fixtures.iter().map(|f| f.fixture.clone()).collect(),
             scenes: state.scenes.clone(),
+            groups: Vec::new(),
+            palettes: Vec::new(),
             outputs: state
                 .universes
                 .iter()
@@ -469,6 +475,8 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
                 values: s.values.into_iter().map(from_v1_value).collect(),
             })
             .collect(),
+        groups: Vec::new(),
+        palettes: Vec::new(),
         outputs: file
             .outputs
             .into_iter()

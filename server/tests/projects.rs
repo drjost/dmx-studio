@@ -77,6 +77,8 @@ fn gala() -> Project {
             level: 50.0,
         }],
         fallback: None,
+        groups: Vec::new(),
+        palettes: Vec::new(),
     }
 }
 

@@ -30,6 +30,8 @@ const state: State = {
   ],
   universes: [],
   scenes: [],
+  groups: [],
+  palettes: [],
   fallback: null,
   hang_output: "Hold",
   output_enabled: true,

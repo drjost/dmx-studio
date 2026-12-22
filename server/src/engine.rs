@@ -148,6 +148,39 @@ pub struct Scene {
     pub values: Vec<SceneValue>,
 }
 
+/// A named list of fixtures in a fixed order.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Group {
+    pub name: String,
+    pub fixtures: Vec<FixtureId>,
+}
+
+/// A colour as red, green and blue levels in percent.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Rgb {
+    pub red: f32,
+    pub green: f32,
+    pub blue: f32,
+}
+
+/// A named colour of a palette.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PaletteColour {
+    pub name: String,
+    pub colour: Rgb,
+}
+
+/// A named list of colours in a fixed order.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Palette {
+    pub name: String,
+    pub colours: Vec<PaletteColour>,
+}
+
 /// What the output sends on a hang when no fallback look is chosen (FR-083).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -441,6 +474,149 @@ impl Engine {
             }
         }
         values
+    }
+
+    /// Stores the fixtures `fixtures` in this order as the group `name`.
+    pub fn save_group(&mut self, name: &str, fixtures: &[FixtureId]) -> Result<(), EngineError> {
+        let _ = (name, fixtures);
+        Ok(())
+    }
+
+    /// The groups of the show.
+    pub fn groups(&self) -> &[Group] {
+        &[]
+    }
+
+    /// Gives the group `from` the name `to`.
+    pub fn rename_group(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
+        let _ = (from, to);
+        Ok(())
+    }
+
+    /// Replaces the fixtures of the group `name`, in this order.
+    pub fn set_group_fixtures(
+        &mut self,
+        name: &str,
+        fixtures: &[FixtureId],
+    ) -> Result<(), EngineError> {
+        let _ = (name, fixtures);
+        Ok(())
+    }
+
+    /// Deletes the group `name`.
+    pub fn delete_group(&mut self, name: &str) -> Result<(), EngineError> {
+        let _ = name;
+        Ok(())
+    }
+
+    /// Sets an attribute on every current fixture of the group `group`.
+    pub fn set_group(
+        &mut self,
+        group: &str,
+        attribute: Attribute,
+        level: Percent,
+    ) -> Result<(), EngineError> {
+        let _ = (group, attribute, level);
+        Ok(())
+    }
+
+    /// Stores the colours `colours` in this order as the palette `name`.
+    pub fn save_palette(
+        &mut self,
+        name: &str,
+        colours: &[PaletteColour],
+    ) -> Result<(), EngineError> {
+        let _ = (name, colours);
+        Ok(())
+    }
+
+    /// The palettes of the show.
+    pub fn palettes(&self) -> &[Palette] {
+        &[]
+    }
+
+    /// Gives the palette `from` the name `to`.
+    pub fn rename_palette(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
+        let _ = (from, to);
+        Ok(())
+    }
+
+    /// Adds `colour` at the end of the palette `palette`.
+    pub fn add_palette_colour(
+        &mut self,
+        palette: &str,
+        colour: PaletteColour,
+    ) -> Result<(), EngineError> {
+        let _ = (palette, colour);
+        Ok(())
+    }
+
+    /// Gives the colour `from` of the palette `palette` the name `to`.
+    pub fn rename_palette_colour(
+        &mut self,
+        palette: &str,
+        from: &str,
+        to: &str,
+    ) -> Result<(), EngineError> {
+        let _ = (palette, from, to);
+        Ok(())
+    }
+
+    /// Moves the colour `colour` of the palette `palette` to position `index`
+    /// (from 0).
+    pub fn move_palette_colour(
+        &mut self,
+        palette: &str,
+        colour: &str,
+        index: usize,
+    ) -> Result<(), EngineError> {
+        let _ = (palette, colour, index);
+        Ok(())
+    }
+
+    /// Removes the colour `colour` from the palette `palette`.
+    pub fn remove_palette_colour(
+        &mut self,
+        palette: &str,
+        colour: &str,
+    ) -> Result<(), EngineError> {
+        let _ = (palette, colour);
+        Ok(())
+    }
+
+    /// Changes the value of the colour `colour` of the palette `palette`.
+    pub fn set_palette_colour(
+        &mut self,
+        palette: &str,
+        colour: &str,
+        value: Rgb,
+    ) -> Result<(), EngineError> {
+        let _ = (palette, colour, value);
+        Ok(())
+    }
+
+    /// Sets every given fixture that has a colour attribute to the colour
+    /// `colour` of the palette `palette`.
+    pub fn apply_palette_colour(
+        &mut self,
+        fixtures: &[FixtureId],
+        palette: &str,
+        colour: &str,
+    ) -> Result<(), EngineError> {
+        let _ = (fixtures, palette, colour);
+        Ok(())
+    }
+
+    /// Applies the colour `colour` of the palette `palette` to every current
+    /// fixture of the group `group`.
+    pub fn apply_palette_colour_to_group(
+        &mut self,
+        group: &str,
+        palette: &str,
+        colour: &str,
+    ) -> Result<(), EngineError> {
+        let _ = (group, palette, colour);
+        Ok(())
     }
 
     /// Activates or releases blackout; scenes, fades and changes go on
@@ -846,6 +1022,14 @@ pub enum Command {
     RecallScene {
         name: String,
     },
+    SaveGroup {
+        name: String,
+        fixtures: Vec<FixtureId>,
+    },
+    SavePalette {
+        name: String,
+        colours: Vec<PaletteColour>,
+    },
     /// Replaces the show by a project, sends its outputs and fades to its
     /// last state.
     LoadProject {
@@ -919,6 +1103,8 @@ pub struct State {
     /// Universes that carry fixtures or set channels, or are assigned to an output.
     pub universes: Vec<UniverseState>,
     pub scenes: Vec<Scene>,
+    pub groups: Vec<Group>,
+    pub palettes: Vec<Palette>,
     /// Name of the active project.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -1174,6 +1360,14 @@ impl Worker {
             Command::RenameScene { from, to } => self.engine.rename_scene(&from, &to),
             Command::DeleteScene { name } => self.engine.delete_scene(&name),
             Command::RecallScene { name } => self.engine.recall_scene(&name, Instant::now()),
+            Command::SaveGroup { name, fixtures } => {
+                let _ = (name, fixtures);
+                Ok(())
+            }
+            Command::SavePalette { name, colours } => {
+                let _ = (name, colours);
+                Ok(())
+            }
             Command::LoadProject { project, fade } => {
                 self.engine.load_project(&project, Instant::now(), fade)?;
                 let assigned: Vec<u16> = self.output.routes().keys().copied().collect();
@@ -1268,6 +1462,8 @@ impl Worker {
             fixtures,
             universes,
             scenes: self.engine.scenes().to_vec(),
+            groups: Vec::new(),
+            palettes: Vec::new(),
             project: self.engine.project_name().map(str::to_string),
             fallback: self.engine.fallback().map(str::to_string),
             hang_output: self.engine.hang_output(),
