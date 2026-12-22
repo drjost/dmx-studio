@@ -142,8 +142,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
+      # No macOS in CI: runners waited up to 15 minutes (ADR-0021 amendment).
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-24.04-arm]
+        os: [windows-latest, ubuntu-24.04-arm]
     defaults:
       run:
         shell: bash
