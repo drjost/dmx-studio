@@ -24,6 +24,7 @@ use crate::engine::{
     Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
 };
 use crate::hotspot::HotspotSettings;
+use crate::layouts::Layout;
 use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
 use crate::store::ProjectStore;
@@ -73,6 +74,10 @@ pub enum ClientMessage {
         mode: String,
         universe: u16,
         address: u16,
+        /// Set after the operator confirmed an overlap with other fixtures (FR-002).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        confirmed: Option<bool>,
     },
     Set {
         fixtures: Vec<FixtureId>,
@@ -162,6 +167,18 @@ pub enum ClientMessage {
     SetFreeze {
         active: bool,
     },
+    /// Adds a layout of control pages or replaces the one of the same name.
+    SetLayout {
+        layout: Layout,
+    },
+    DeleteLayout {
+        name: String,
+    },
+    /// Moves the on-screen fader of a scene, in percent.
+    SetSceneFader {
+        name: String,
+        level: f32,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -175,12 +192,14 @@ impl TryFrom<ClientMessage> for Command {
                 mode,
                 universe,
                 address,
+                confirmed,
             } => Command::AddFixture {
                 name,
                 type_name,
                 mode,
                 universe,
                 address,
+                confirmed: confirmed.unwrap_or(false),
             },
             ClientMessage::Set {
                 fixtures,
@@ -237,6 +256,12 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetOutputEnabled { enabled } => Command::SetOutputEnabled { enabled },
             ClientMessage::SetBlackout { active } => Command::SetBlackout { active },
             ClientMessage::SetFreeze { active } => Command::SetFreeze { active },
+            ClientMessage::SetLayout { layout } => Command::SetLayout { layout },
+            ClientMessage::DeleteLayout { name } => Command::DeleteLayout { name },
+            ClientMessage::SetSceneFader { name, level } => Command::SetSceneFader {
+                name,
+                level: Percent(level),
+            },
         })
     }
 }
