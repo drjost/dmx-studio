@@ -125,10 +125,20 @@
 |<<FR-036,FR-036>> |Aim fixtures |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |– |– |–
 |<<FR-037,FR-037>> |Invert or swap pan and tilt |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |– |– |–
 |<<FR-038,FR-038>> |Choose gobo, colour wheel and prism positions by name |draft |<<NEED-014,NEED-014>> |<<US-010,US-010>> |– |– |–
-|<<FR-039,FR-039>> |Edit a control page |draft |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>>, <<ADR-0022,ADR-0022>> |– |–
-|<<FR-040,FR-040>> |Link an on-screen control |draft |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>> |– |–
-|<<FR-041,FR-041>> |Protect a layout during the event |draft |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0022,ADR-0022>> |– |–
-|<<FR-042,FR-042>> |Choose a layout per device |draft |<<NEED-015,NEED-015>> |<<US-015,US-015>> |<<ADR-0022,ADR-0022>> |– |–
+|<<FR-039,FR-039>> |Edit a control page |implemented |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>>, <<ADR-0022,ADR-0022>> |<<TC-023,TC-023>> +
+`+client/tests/controlpages.test.ts+` +
+`+server/tests/layouts.rs+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/controlpages.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/layouts.rs+`
+|<<FR-040,FR-040>> |Link an on-screen control |approved |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>> |`+client/tests/controlpages.test.ts+` +
+`+server/tests/layouts.rs+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/controlpages.ts+` +
+`+server/src/engine.rs+`
+|<<FR-041,FR-041>> |Protect a layout during the event |implemented |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0022,ADR-0022>> |<<TC-023,TC-023>> +
+`+client/tests/controlpages.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/controlpages.ts+`
+|<<FR-042,FR-042>> |Choose a layout per device |implemented |<<NEED-015,NEED-015>> |<<US-015,US-015>> |<<ADR-0022,ADR-0022>> |`+client/tests/controlpages.test.ts+` |`+client/src/lib/controlpages.ts+`
 |<<FR-043,FR-043>> |Warn about flashing light |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>>, <<US-047,US-047>> |– |– |–
 |<<FR-044,FR-044>> |Assign a universe to an output |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
@@ -222,8 +232,14 @@
 |<<FR-117,FR-117>> |Complete a crossfade |draft |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |– |– |–
 |<<FR-118,FR-118>> |Dim below the intensity underneath |draft |<<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0030,ADR-0030>> |– |–
 |<<FR-119,FR-119>> |Keep the colour of a step whose palette colour is deleted |draft |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |– |– |–
-|<<FR-130,FR-130>> |Fade a scene with a fader |approved |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-051,US-051>> |– |`+server/tests/scene_fader.rs+` |`+server/src/engine.rs+`
-|<<FR-131,FR-131>> |Choose the column count of a layout |approved |<<NEED-015,NEED-015>> |<<US-052,US-052>> |<<ADR-0022,ADR-0022>> |`+client/tests/layouts.test.ts+` |`+client/src/lib/layouts.ts+`
+|<<FR-130,FR-130>> |Fade a scene with a fader |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-051,US-051>> |– |`+client/tests/controlpages.test.ts+` +
+`+server/tests/layouts.rs+` +
+`+server/tests/scene_fader.rs+` |`+client/src/lib/controlpages.ts+` +
+`+server/src/engine.rs+`
+|<<FR-131,FR-131>> |Choose the column count of a layout |implemented |<<NEED-015,NEED-015>> |<<US-052,US-052>> |<<ADR-0022,ADR-0022>> |`+client/tests/layouts.test.ts+` +
+`+server/tests/layouts.rs+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/layouts.ts+` +
+`+server/src/layouts.rs+`
 |<<FR-132,FR-132>> |Find Art-Net nodes |obsolete |<<NEED-016,NEED-016>> |– |– |– |–
 |<<FR-133,FR-133>> |Send to listening nodes automatically |implemented |<<NEED-001,NEED-001>>, <<NEED-016,NEED-016>>, <<NEED-024,NEED-024>> |<<US-053,US-053>> |<<ADR-0041,ADR-0041>> |`+server/tests/art_net_targets.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/output.rs+`
@@ -245,7 +261,8 @@
 `+server/src/hotspot.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-140,FR-140>> |Keep controls when columns are reduced |approved |<<NEED-015,NEED-015>> |<<US-052,US-052>> |– |`+client/tests/layouts.test.ts+` |`+client/src/lib/layouts.ts+`
+|<<FR-140,FR-140>> |Keep controls when columns are reduced |implemented |<<NEED-015,NEED-015>> |<<US-052,US-052>> |– |`+client/tests/layouts.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/layouts.ts+`
 |<<FR-141,FR-141>> |Show the running animations |approved |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>> |<<US-057,US-057>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
 |<<FR-142,FR-142>> |Stop all animations |approved |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>> |<<US-057,US-057>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
 |<<FR-143,FR-143>> |Cancel the editing of an animation |approved |<<NEED-004,NEED-004>> |<<US-058,US-058>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
@@ -386,7 +403,9 @@
 `+server/src/projects.rs+` +
 `+server/src/web.rs+`
 |<<NFR-012,NFR-012>> |Both screen orientations |implemented |<<NEED-002,NEED-002>> |<<US-014,US-014>> |<<ADR-0022,ADR-0022>>, <<ADR-0040,ADR-0040>> |<<TC-022,TC-022>> +
+`+client/tests/controlpages.test.ts+` +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/lib/controlpages.ts+` +
 `+client/src/lib/shell.ts+`
 |<<NFR-013,NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<NFR-014,NFR-014>> |Time to show a change of a node |draft |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |– |–
