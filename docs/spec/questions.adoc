@@ -498,7 +498,10 @@ Applied in:: <<FR-162>>
 
 [#Q-110]
 == Q-110: Which settings belong to a project and which to the server?
-Status:: open
+Status:: answered
 Traces to:: <<FR-150>>, <<FR-082>>, <<FR-091>>, <<FR-079>>
 Asked:: 2026-12-22, sdd-architecture
 Recommended:: the fallback look, the master timeout (FR-082) and the added and confirmed nodes (FR-091) belong to the project and travel with its file, because they describe the show and its rig; the master device (FR-079), the switch fade time (FR-165) and the network settings belong to the server, because they describe the computer and the devices in the room
+Answer:: As recommended: fallback look, master timeout and nodes belong to the project; master device, switch fade time and network settings belong to the server.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-150>>, <<NFR-025>>, <<US-070>>

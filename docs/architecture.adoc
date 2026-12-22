@@ -304,7 +304,7 @@ thread) and <<ADR-0017>> (trusted network).
 |R-24 |Someone switches or replaces the active project during a show, by mistake or as a guest on the network, and the stage changes |medium |high |<<FR-159>> confirmation, <<FR-160>> fade, <<FR-162>>; trusted network (<<ADR-0017>>, R-01) |drjost
 |R-25 |The database upgrade to several projects loses or damages the existing show |medium |high |Upgrade turns the show into the first project; test with a database of the current version before the upgrade |drjost
 |R-26 |An export silently leaves out a part of the show, or an upgrade step loses data from an old file |medium |medium |<<NFR-025>> round-trip test filling every field; one sample file per released format version (<<ADR-0036>>) |drjost
-|R-27 |It is unclear whether fallback look, master timeout and nodes belong to the project or the server, so an import brings the wrong safety settings |medium |medium |<<Q-110>> |drjost
+|R-27 |It is unclear whether fallback look, master timeout and nodes belong to the project or the server, so an import brings the wrong safety settings |medium |medium |Answered by <<Q-110>>: they belong to the project and travel with <<FR-150>>; master device, switch fade time and network settings stay with the server |drjost
 |R-16 |The fallback look ends an intended blackout, for example during a dark moment of a play, when the master device is lost |low |medium |Decision <<Q-038>>; countdown on the other devices (<<FR-076>>); timeout off for such shows |drjost
 |===
 
@@ -324,7 +324,7 @@ thread) and <<ADR-0017>> (trusted network).
 |Blackout |All lights dark, whatever is running
 |Freeze |The output holds its current values
 |Gobo |A stencil in the light beam that projects a shape
-|Project |Everything of one show: fixtures, own fixture types, groups, palettes, scenes, animations, layouts, output assignments and last state
+|Project |Everything of one show: fixtures, own fixture types, groups, palettes, scenes, animations, layouts, output assignments, fallback look, master timeout, nodes and last state
 |Active project |The project whose show the server outputs and every device shows
 |Project file |A project as one versioned JSON file, for another server or as a copy
 |Project folder |The folder `projects` next to the database, where project files are dropped and uploads are kept

@@ -265,5 +265,5 @@
 |<<Q-107>> |What happens on import when a project of the same name exists? |answered |<<NEED-030>>, <<NEED-031>> |<<NEED-030>>, <<FR-155>> |drjost, 2026-12-22
 |<<Q-108>> |How long is the fade when the operator switches projects? |answered |<<FR-160>> |<<FR-160>>, <<FR-165>> |drjost, 2026-12-22
 |<<Q-109>> |Can the active project be deleted? |answered |<<FR-162>> |<<FR-162>> |drjost, 2026-12-22
-|<<Q-110>> |Which settings belong to a project and which to the server? |open |<<FR-079>>, <<FR-082>>, <<FR-091>>, <<FR-150>> |– |–
+|<<Q-110>> |Which settings belong to a project and which to the server? |answered |<<FR-079>>, <<FR-082>>, <<FR-091>>, <<FR-150>> |<<FR-150>>, <<NFR-025>>, <<US-070>> |drjost, 2026-12-22
 |===

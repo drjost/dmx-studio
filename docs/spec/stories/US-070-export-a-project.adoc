@@ -14,7 +14,11 @@ one project file.
 * Given a project that uses a fixture type from the library, when I export
 it, then the file contains that fixture type.
 * Given a server with a changed web port, when I export a project, then the
-file contains no network settings of the server.
+file contains no network settings of the server, no master device and no
+switch fade time.
+* Given a project with a fallback look, a master timeout of 60 seconds and
+two confirmed nodes, when I export it, then the file contains all three.
 * Given an exported project, when I import it on another server of the
 same version, then every fixture, fixture type, group, palette, scene,
-animation, layout and output assignment is the same as on the first server.
+animation, layout, output assignment, fallback look, master timeout and
+node is the same as on the first server.

@@ -903,8 +903,10 @@ Traces to:: <<NEED-030>>
 Priority:: should
 
 When the operator exports the current project, the system shall deliver one
-project file to the device that contains the show, its own fixture types and
-its output assignments, and no network settings of the server.
+project file to the device that contains the show, its own fixture types,
+its output assignments, its fallback look, its master timeout and its added
+and confirmed nodes, and neither the master device, the switch fade time nor
+the network settings of the server.
 
 [#FR-151]
 === FR-151: Upload a project file
@@ -1188,7 +1190,8 @@ Traces to:: <<NEED-030>>
 
 When a project is exported and imported on another server of the same
 version, the system shall reproduce 100 % of its fixtures, fixture types,
-groups, palettes, scenes, animations, layouts and output assignments.
+groups, palettes, scenes, animations, layouts, output assignments, fallback
+look, master timeout and added and confirmed nodes.
 
 [#NFR-026]
 === NFR-026: Keep uploads inside the project folder
