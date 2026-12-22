@@ -1175,3 +1175,163 @@ Recommended:: not now; a requirement can follow later
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-219>>
+
+[#Q-172]
+== Q-172: What does "mirrored in two halves" mean when an animation is spread across fixtures?
+Status:: answered
+Traces to:: <<FR-018>>
+Asked:: 2026-12-22, tests for the animation, groups and palettes, and moving heads stories
+Recommended:: both halves run in the same direction (fixtures 1 and 3, then 2 and 4), because mirrored halves would equal "from the outside to the centre"
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-018>>
+
+[#Q-173]
+== Q-173: How does the size of a relative intensity animation below 100 % reduce the intensity underneath?
+Status:: answered
+Traces to:: <<FR-118>>
+Asked:: 2026-12-22, tests for the animation, groups and palettes, and moving heads stories
+Recommended:: as a share of that intensity: size 50 % on 80 % swings between 80 % and 40 %
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-118>>
+
+[#Q-174]
+== Q-174: How are flashes per second counted for a colour step animation, for the seizure warning?
+Status:: answered
+Traces to:: <<FR-043>>
+Asked:: 2026-12-22, tests for the animation, groups and palettes, and moving heads stories
+Recommended:: each change between steps counts as one flash, which warns early
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-043>>
+
+[#Q-175]
+== Q-175: How many taps does tap tempo average, and does a pause start a new count?
+Status:: answered
+Traces to:: <<FR-105>>
+Asked:: 2026-12-22, tests for the animation, groups and palettes, and moving heads stories
+Recommended:: the mean of the last 4 intervals; a pause longer than 2 seconds starts a new count
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-105>>
+
+[#Q-176]
+== Q-176: When a fixture is dark before a crossfade, does move in black set its colour at once although the scene delays its colour?
+Status:: answered
+Traces to:: <<US-048>>, <<FR-112>>
+Asked:: 2026-12-22, tests for the animation, groups and palettes, and moving heads stories
+Recommended:: yes, move in black wins, because the fixture is dark; the colour delay applies to fixtures that are lit; the acceptance criterion of US-048 is changed to name a lit fixture
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<US-048>>, <<FR-112>>
+
+[#Q-177]
+== Q-177: Which colour-wheel slot or channel mix does a palette colour choose on a fixture without full RGB?
+Status:: answered
+Traces to:: <<FR-058>>
+Asked:: 2026-12-22, tests for the animation, groups and palettes, and moving heads stories
+Recommended:: the slot or mix closest to the palette colour by colour distance; RGBW uses the shared part of red, green and blue for white
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-058>>
+
+[#Q-178]
+== Q-178: Are empty or duplicate names of groups and palettes refused?
+Status:: answered
+Traces to:: <<FR-051>>, <<FR-057>>
+Asked:: 2026-12-22, tests for the animation, groups and palettes, and moving heads stories
+Recommended:: yes, as for scenes
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-051>>, <<FR-057>>
+
+[#Q-179]
+== Q-179: Are colour-wheel slots, pan and tilt invert and swap, and fine channels saved in project files?
+Status:: answered
+Traces to:: <<FR-037>>, <<FR-038>>
+Asked:: 2026-12-22, tests for the animation, groups and palettes, and moving heads stories
+Recommended:: yes, as optional fields of format 1, so older files still open
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-037>>, <<FR-038>>
+
+[#Q-180]
+== Q-180: How is an own version of a fixture type told apart from the original with the same manufacturer, name and version?
+Status:: answered
+Traces to:: <<FR-182>>, <<FR-184>>
+Asked:: 2026-12-22, tests for the fixture library and master device stories
+Recommended:: the own version carries an own mark, is shown as "(own)" and counts as a different type, so FR-182 does not refuse it
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-182>>, <<FR-184>>
+
+[#Q-181]
+== Q-181: Can an imported fixture type that was never changed be deleted?
+Status:: answered
+Traces to:: <<FR-183>>
+Asked:: 2026-12-22, tests for the fixture library and master device stories
+Recommended:: yes, while no fixture uses it, because it can be imported again
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-183>>
+
+[#Q-182]
+== Q-182: Is the default value of a channel the value sent until the channel is set?
+Status:: answered
+Traces to:: <<FR-178>>
+Asked:: 2026-12-22, tests for the fixture library and master device stories
+Recommended:: yes
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-178>>
+
+[#Q-183]
+== Q-183: What happens to a correction of a fixture type that moves the channels of a patched fixture beyond channel 512?
+Status:: answered
+Traces to:: <<FR-181>>
+Asked:: 2026-12-22, tests for the fixture library and master device stories
+Recommended:: the correction is refused and names those fixtures, as a multi-edit beyond 512 is refused (FR-222)
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-181>>
+
+[#Q-184]
+== Q-184: Does a new fixture use the project's copy of a fixture type or the newer library version?
+Status:: answered
+Traces to:: <<US-082>>, <<FR-176>>
+Asked:: 2026-12-22, tests for the fixture library and master device stories
+Recommended:: the project's copy, as decided in Q-103; the acceptance criterion of US-082 is changed accordingly
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<US-082>>, <<FR-176>>
+
+[#Q-185]
+== Q-185: When the server restarts and the known master device does not reconnect, does the master-timeout countdown start at server start?
+Status:: answered
+Traces to:: <<FR-075>>, <<FR-079>>
+Asked:: 2026-12-22, tests for the fixture library and master device stories
+Recommended:: yes
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-075>>, <<FR-079>>
+
+[#Q-186]
+== Q-186: After the operator ends the fallback look, do blackout and freeze apply again if they are still active?
+Status:: answered
+Traces to:: <<FR-077>>
+Asked:: 2026-12-22, tests for the fixture library and master device stories
+Recommended:: yes, as suggested in Q-038
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-077>>
+
+[#Q-187]
+== Q-187: Which values does an assigned universe without fixtures of the fallback scene record in the DMX nodes?
+Status:: answered
+Traces to:: <<FR-081>>
+Asked:: 2026-12-22, tests for the fixture library and master device stories
+Recommended:: zero on every channel
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-081>>
