@@ -70,8 +70,8 @@
 <section>
   <h2>Scenes</h2>
   <form onsubmit={save}>
-    <label>Name <input bind:value={name} placeholder="scene name" /></label>
-    <label>
+    <label class="wide">Name <input bind:value={name} placeholder="scene name" /></label>
+    <label class="number">
       Fade (s)
       <input type="number" min="0" max="600" step="0.1" bind:value={fadeSeconds} />
     </label>
@@ -81,25 +81,25 @@
     <p class="problem" role="alert">{problem}</p>
   {/if}
   {#if show.scenes.length === 0}
-    <p>No scenes yet. Select fixtures, set their values and save them as a scene.</p>
+    <p class="empty">No scenes yet. Select fixtures, set their values and save them as a scene.</p>
   {:else}
-    <ul>
+    <ul class="list scenes">
       {#each show.scenes as scene (scene.name)}
         <li>
           <!-- @req US-007, FR-013 -->
           <button class="recall" onclick={() => send(recallSceneMessage(scene.name))}>
-            {scene.name}
-            <small>{scene.fade_ms / 1000} s</small>
+            <span class="grow">{scene.name}</span>
+            <span class="meta">{scene.fade_ms / 1000} s</span>
           </button>
           <button onclick={() => rename(scene.name)}>Rename</button>
-          <button onclick={() => remove(scene.name)}>Delete</button>
+          <button class="danger" onclick={() => remove(scene.name)}>Delete</button>
         </li>
       {/each}
     </ul>
   {/if}
 
   <h3>When control fails</h3>
-  <div class="fallback">
+  <div class="toolbar">
     <label>
       Fallback look
       <select value={show.fallback ?? ""} onchange={chooseFallback} disabled={choice.hint !== null}>
@@ -118,55 +118,38 @@
     </label>
   </div>
   {#if choice.hint}
-    <p>{choice.hint}</p>
+    <p class="hint">{choice.hint}</p>
   {/if}
 </section>
 
 <style>
-  section {
-    padding: 0.5rem 1rem;
-  }
+  /* Shared tokens and base styles: app.css (ADR-0042).
+     @req NFR-020: the 44 px touch areas of every control come from app.css. */
   form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: end;
+    margin-bottom: var(--gap);
   }
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
+  .wide {
+    flex: 1 1 9rem;
   }
-  .fallback {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  /* @req NFR-020 */
-  input,
-  select,
-  button {
-    min-height: 44px;
-    font-size: 1rem;
-  }
-  ul {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 0.5rem;
-  }
-  li {
-    display: flex;
-    gap: 0.5rem;
+  .number input {
+    width: 5rem;
   }
   .recall {
     flex: 1;
-    text-align: left;
-    display: flex;
+    min-width: 0;
     justify-content: space-between;
+    gap: var(--pad);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    text-align: left;
   }
-  .problem {
-    background: #622;
-    padding: 0.5rem;
+  .recall:hover:not(:disabled) .grow {
+    color: var(--accent);
+  }
+  .scenes li > button:not(.recall) {
+    min-height: 24px;
+    padding: 0 8px;
+    font-size: var(--fs-small);
   }
 </style>

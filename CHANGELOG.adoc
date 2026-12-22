@@ -36,6 +36,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 === Changed
 
 * Touch areas of 44 by 44 CSS pixels are required while a device is operated by touch; views used with a mouse may be denser (NFR-020 replaces NFR-009; ADR-0023).
+* The user interface is compact and dense like network management apps: a dark theme with an amber accent for Freeze, Blackout, edit mode and light actions, 13 px text, 32 px list rows with thin dividers instead of cards, stat tiles on Programme, Patch and Setup, a 44 px top bar and a narrow icon rail or compact bottom bar; all components share one set of style tokens, and on touch screens every control keeps a touch area of 44 by 44 CSS pixels beyond its visible size (ADR-0042, NFR-020).
 
 === Fixed
 
