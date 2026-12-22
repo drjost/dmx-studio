@@ -57,3 +57,13 @@ include::US-026-use-colour-palettes.adoc[leveloffset=+1]
 include::US-027-scenes-follow-palette-colours.adoc[leveloffset=+1]
 
 include::US-028-check-the-channels-of-a-universe.adoc[leveloffset=+1]
+
+include::US-029-choose-the-fallback-look.adoc[leveloffset=+1]
+
+include::US-030-light-when-the-output-hangs.adoc[leveloffset=+1]
+
+include::US-031-choose-the-master-device.adoc[leveloffset=+1]
+
+include::US-032-fallback-look-when-the-master-device-is-lost.adoc[leveloffset=+1]
+
+include::US-033-store-the-fallback-look-in-the-nodes.adoc[leveloffset=+1]

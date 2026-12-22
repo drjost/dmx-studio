@@ -1,7 +1,7 @@
 [#US-019]
 = US-019: Continue after an interruption
 Status:: draft
-Traces to:: <<FR-029>>, <<FR-030>>, <<NFR-005>>, <<NFR-007>>
+Traces to:: <<FR-029>>, <<FR-030>>, <<FR-080>>, <<NFR-005>>, <<NFR-007>>
 
 As a lighting operator, I want the server to restore the last state by
 itself, so that the audience is not left in the dark.
@@ -15,4 +15,6 @@ the restored state is sent within 10 seconds.
 * Given automatic start is enabled, when the computer starts and nobody logs
 in, then the server runs.
 * Given no saved show, when the server starts, then it starts with an empty
-show and sends no DMX values.
+show and sends zero on every channel of the assigned universes.
+* Given a saved show with the fallback look "Work light" whose last values
+cannot be read, when the server starts, then it sends "Work light".
