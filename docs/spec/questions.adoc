@@ -204,3 +204,104 @@ Recommended:: a small built-in set of generic types (dimmer, RGB, RGBW, RGB with
 Answer:: Built-in generic types.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-064>>
+
+[#Q-026]
+== Q-026: Does a lost connection to an operating device switch to the fallback look?
+Status:: obsolete
+Replaced by:: <<Q-030>>
+Traces to:: <<NEED-023>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: only when no device has been connected for a time the operator sets, because a short Wi-Fi dropout must not change the look during a show
+Answer:: Never; only faults in dmx-studio itself switch to the fallback look.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-023>>
+
+[#Q-027]
+== Q-027: How is a crashed, completely hung or powerless server covered?
+Status:: answered
+Traces to:: <<NEED-023>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: by the fallback of the DMX nodes, most of which play a stored look when their signal stops; dmx-studio states this and helps set it up, and covers hangs inside a running server itself, because a stopped server cannot send anything
+Answer:: The nodes' own fallback; dmx-studio covers hangs inside a running server.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-023>>
+
+[#Q-028]
+== Q-028: What happens when the fault is over?
+Status:: answered
+Traces to:: <<NEED-023>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: the fallback look stays until the operator returns to the show, so that the light does not jump back unexpectedly
+Answer:: The look from before the fault returns by itself.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-023>>
+
+[#Q-029]
+== Q-029: Is there a stakeholder for the people in the venue?
+Status:: answered
+Traces to:: <<NEED-023>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: a new stakeholder "People in the venue" whose interest is always being able to see their way
+Answer:: No; the need belongs to the lighting operator.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-023>>
+
+[#Q-030]
+== Q-030: Which lost connection switches to the fallback look?
+Status:: answered
+Traces to:: <<NEED-023>>
+Asked:: 2026-12-22, sdd-stakeholders (drjost revised the answer to Q-026)
+Recommended:: the loss of one device the operator chooses, after a time the operator sets, so that a dark rig that nobody can reach any more still gets light, while dropouts of other devices change nothing
+Answer:: One device is the master device; when its connection is lost for longer than a configurable time, the fallback look is activated. The other devices show a notice that the change is coming. Any device can make itself the new master device with a button.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-023>>
+
+[#Q-031]
+== Q-031: Which device is the master device when nobody has chosen one?
+Status:: answered
+Traces to:: <<NEED-023>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: the first device that connects after the server starts
+Answer:: The first device that connects; until then the fallback look is shown.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-023>>
+
+[#Q-032]
+== Q-032: Can a device take over the master role while the master device is still connected?
+Status:: answered
+Traces to:: <<NEED-023>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: yes, and the previous master device shows that it lost the role
+Answer:: Yes.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-023>>
+
+[#Q-033]
+== Q-033: Does the previous look return when the master device reconnects?
+Status:: answered
+Traces to:: <<NEED-023>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: yes, as after a hang (Q-028)
+Answer:: No; the fallback look stays until the operator changes the light.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-023>>
+
+[#Q-034]
+== Q-034: Is the master role kept when the server restarts?
+Status:: answered
+Traces to:: <<NEED-023>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: yes, if the device can be recognised again
+Answer:: Yes, if possible.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-023>>
+
+[#Q-035]
+== Q-035: What does the server send right after it starts: the restored last look (FR-029) or the fallback look?
+Status:: answered
+Traces to:: <<NEED-023>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: the fallback look until the first device connects, then the restored last look, because Q-031 asks for the fallback look before any device connects; FR-029 and NFR-005 (restored light within 10 s) would change accordingly
+Answer:: The last look if it is available, otherwise the fallback look; without a fallback look every value is zero. This replaces the start-up part of Q-031; the first device that connects still becomes the master device.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-023>>
