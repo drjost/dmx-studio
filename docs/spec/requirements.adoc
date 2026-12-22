@@ -759,8 +759,28 @@ Priority:: should
 
 Where the server runs on Raspberry Pi OS or Debian with a Wi-Fi adapter, if
 the server is connected to no network 2 minutes after it starts, then the
-system shall open its own Wi-Fi network named `dmx-studio` and offer the user
-interface through it.
+system shall open its own Wi-Fi network named `dmx-studio`, protected by WPA2
+with the hotspot password, and offer the user interface through it.
+
+[#FR-078]
+=== FR-078: Set the hotspot password
+Status:: draft
+Traces to:: <<NEED-017>>, <<NEED-016>>
+Priority:: should
+
+When the operator changes the hotspot password on a device, the system shall
+protect the fallback hotspot with the new password from the next time it
+opens; until the first change the password is `dmx-studio`.
+
+[#FR-079]
+=== FR-079: Keep controls when columns are reduced
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: should
+
+If the operator sets fewer columns than the controls of a layout use, then the
+system shall keep the current number of columns and name every control that
+would not fit.
 
 [#NFR-001]
 === NFR-001: Steady output

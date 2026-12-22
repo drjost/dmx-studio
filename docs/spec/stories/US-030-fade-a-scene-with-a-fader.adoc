@@ -1,0 +1,18 @@
+[#US-030]
+= US-030: Fade a scene with a fader
+Status:: draft
+Traces to:: <<FR-069>>
+
+As a lighting operator, I want to fade a scene in and out with a fader, so
+that I control how strongly a look is on stage.
+
+== Acceptance criteria
+
+* Given a fader linked to the scene "Warm wash" whose front fixtures are at 80
+%, when I move the fader to 50 %, then the front fixtures output 40 %.
+* Given the fader at 50 %, when I look at the front fixtures, then they show
+the colour stored in the scene.
+* Given the fader at 0 %, when the scene is otherwise inactive, then the scene
+adds nothing to the output.
+* Given a fader linked to a scene that has been deleted, when I move it, then
+no value changes and the fader shows that its target is missing.

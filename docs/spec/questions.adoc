@@ -427,7 +427,20 @@ Applied in:: <<ADR-0017>>
 
 [#Q-043]
 == Q-043: Is the fallback hotspot protected by a password?
-Status:: open
+Status:: answered
 Traces to:: <<FR-077>>
 Asked:: 2026-12-22, comparison with current products
 Recommended:: WPA2 with a password that the operator sets in Setup, `dmx-studio` until changed and shown in the documentation, because an open hotspot lets anyone nearby control the lights
+Answer:: As recommended: WPA2, password set in Setup, `dmx-studio` until changed.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-077>>, <<FR-078>>
+
+[#Q-044]
+== Q-044: What happens to controls that no longer fit when a layout gets fewer columns?
+Status:: answered
+Traces to:: <<FR-070>>, <<FR-079>>
+Asked:: 2026-12-22, sdd-stories
+Recommended:: the change is rejected and the controls that would not fit are named, so that no control moves without the operator seeing it; the operator moves them first
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-079>>, <<US-031>>
