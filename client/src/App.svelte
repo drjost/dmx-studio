@@ -7,6 +7,7 @@
   import Settings from "./Settings.svelte";
   import ChannelView from "./ChannelView.svelte";
   import Scenes from "./Scenes.svelte";
+  import ControlPages from "./ControlPages.svelte";
   import Projects from "./Projects.svelte";
   import type { ProjectList } from "./lib/connection";
   import { addFixtureMessage, attributesOf, levelOf, setMessage, toggle } from "./lib/show";
@@ -130,7 +131,7 @@
       {#if !show}
         <p class="empty">Connecting to the server …</p>
       {:else if area === "Play"}
-        <Scenes {show} {selection} {send} />
+        <ControlPages {show} {selection} {send} {width} {height} />
       {:else if area === "Programme"}
         <section>
           <h2>Select fixtures</h2>
@@ -174,6 +175,7 @@
             {/each}
           </section>
         {/if}
+        <Scenes {show} {selection} {send} />
       {:else if area === "Patch"}
         <section>
           <h2>Add fixture</h2>

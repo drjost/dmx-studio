@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
-use crate::layouts::Layout;
+use crate::layouts::{self, Layout};
 use crate::library;
 use crate::output::{Output, Route, RouteSetting};
 use crate::projects::Project;
@@ -550,13 +550,23 @@ impl Engine {
     /// Adds the layout, or replaces the layout of the same name, after
     /// checking its controls.
     // @req FR-039
-    pub fn set_layout(&mut self, _layout: Layout) -> Result<(), EngineError> {
+    pub fn set_layout(&mut self, layout: Layout) -> Result<(), EngineError> {
+        layouts::check(&layout)?;
+        match self.layouts.iter_mut().find(|l| l.name == layout.name) {
+            Some(existing) => *existing = layout,
+            None => self.layouts.push(layout),
+        }
         Ok(())
     }
 
     /// Removes the layout of this name.
     // @req FR-039
-    pub fn delete_layout(&mut self, _name: &str) -> Result<(), EngineError> {
+    pub fn delete_layout(&mut self, name: &str) -> Result<(), EngineError> {
+        let before = self.layouts.len();
+        self.layouts.retain(|l| l.name != name);
+        if self.layouts.len() == before {
+            return Err(EngineError(format!("there is no layout '{name}'")));
+        }
         Ok(())
     }
 
@@ -652,6 +662,7 @@ impl Engine {
         }
         self.scenes = project.scenes.clone();
         self.scene_faders.clear();
+        self.layouts = project.layouts.clone();
         self.fallback = project
             .fallback
             .clone()
@@ -1248,9 +1259,11 @@ impl Worker {
                 self.engine.set_freeze(active, Instant::now());
                 Ok(())
             }
-            Command::SetLayout { layout: _ } => Ok(()),
-            Command::DeleteLayout { name: _ } => Ok(()),
-            Command::SetSceneFader { name: _, level: _ } => Ok(()),
+            // @req FR-039
+            Command::SetLayout { layout } => self.engine.set_layout(layout),
+            Command::DeleteLayout { name } => self.engine.delete_layout(&name),
+            // @req FR-040, FR-130
+            Command::SetSceneFader { name, level } => self.engine.set_scene_fader(&name, level),
             Command::Stall { duration } => {
                 thread::sleep(duration);
                 Ok(())
@@ -1310,7 +1323,7 @@ impl Worker {
             hang_output: self.engine.hang_output(),
             output_enabled: self.output.is_enabled(),
             blackout: self.engine.blackout(),
-            layouts: Vec::new(),
+            layouts: self.engine.layouts().to_vec(),
             frozen: self.engine.frozen(),
         }
     }

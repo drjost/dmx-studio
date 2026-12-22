@@ -75,9 +75,9 @@ describe("editing a control page", () => {
     const { layout, error } = addControl(phone(), 0, "PositionPad", 3, 1);
 
     expect(error).toBeNull();
-    const added = layout.pages[0]!.controls[2]!;
+    const added = layout.pages[0]?.controls[2];
     expect(added).toMatchObject({ kind: "PositionPad", x: 3, y: 1, w: 2, h: 2, link: null });
-    expect(added.name).not.toBe("");
+    expect(added?.name).not.toBe("");
     expect(DEFAULT_SIZE.Fader).toEqual({ w: 1, h: 4 });
   });
 
@@ -88,7 +88,7 @@ describe("editing a control page", () => {
 
     expect(moved.error).toBeNull();
     expect(resized.error).toBeNull();
-    expect(resized.layout.pages[0]!.controls[1]).toMatchObject({ x: 3, y: 3, w: 2, h: 5 });
+    expect(resized.layout.pages[0]?.controls[1]).toMatchObject({ x: 3, y: 3, w: 2, h: 5 });
   });
 
   // @req US-014, FR-039
@@ -116,7 +116,7 @@ describe("editing a control page", () => {
     const { layout, error } = removeControl(phone(), 0, 1);
 
     expect(error).toBeNull();
-    expect(layout.pages[0]!.controls).toEqual([button]);
+    expect(layout.pages[0]?.controls).toEqual([button]);
     expect(emptyCells(layout, 0)).toContainEqual({ x: 2, y: 4 });
   });
 
@@ -164,7 +164,7 @@ describe("linked controls", () => {
     });
 
     expect(error).toBeNull();
-    expect(layout.pages[0]!.controls[1]!.link).toEqual({
+    expect(layout.pages[0]?.controls[1]?.link).toEqual({
       type: "Attribute",
       attribute: "Intensity",
     });

@@ -68,7 +68,44 @@ pub struct Layout {
 
 /// Checks that the layout has a name, 4, 8 or 12 columns, and that every
 /// control lies inside its page and overlaps no other control.
-// @req FR-039
-pub fn check(_layout: &Layout) -> Result<(), EngineError> {
+// @req FR-039, FR-131
+pub fn check(layout: &Layout) -> Result<(), EngineError> {
+    if layout.name.trim().is_empty() {
+        return Err(EngineError("a layout needs a name".into()));
+    }
+    if !COLUMNS.contains(&layout.columns) {
+        return Err(EngineError(format!(
+            "layout '{}' has {} columns; choose 4, 8 or 12",
+            layout.name, layout.columns
+        )));
+    }
+    for page in &layout.pages {
+        for control in &page.controls {
+            let inside = control.x >= 1
+                && control.y >= 1
+                && control.w >= 1
+                && control.h >= 1
+                && u16::from(control.x) + u16::from(control.w) - 1 <= u16::from(layout.columns)
+                && u16::from(control.y) + u16::from(control.h) - 1 <= u16::from(ROWS);
+            if !inside {
+                return Err(EngineError(format!(
+                    "control '{}' lies outside page '{}'",
+                    control.name, page.name
+                )));
+            }
+        }
+        for (i, a) in page.controls.iter().enumerate() {
+            if let Some(b) = page.controls[i + 1..].iter().find(|b| overlap(a, b)) {
+                return Err(EngineError(format!(
+                    "controls '{}' and '{}' overlap on page '{}'",
+                    a.name, b.name, page.name
+                )));
+            }
+        }
+    }
     Ok(())
+}
+
+fn overlap(a: &Control, b: &Control) -> bool {
+    a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 }
