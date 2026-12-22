@@ -1,6 +1,5 @@
 // Moving-head settings in project files: fine channels, invert and swap,
-// named wheel positions (US-009, US-010). These tests also verify FR-225; its
-// markers follow when that requirement reaches this branch.
+// named wheel positions (US-009, US-010, FR-225).
 
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -123,7 +122,7 @@ fn output(engine: &Engine, channel: usize) -> u8 {
     engine.frame_at(Instant::now()).universe(1)[channel - 1]
 }
 
-// @req US-009, US-010, FR-037, FR-038
+// @req US-009, US-010, FR-037, FR-038, FR-225
 #[test]
 fn fine_channels_invert_swap_and_named_positions_import_unchanged() {
     let project = show();
@@ -131,7 +130,7 @@ fn fine_channels_invert_swap_and_named_positions_import_unchanged() {
     assert_eq!(reopened(&project), project);
 }
 
-// @req US-009, FR-036, FR-037
+// @req US-009, FR-036, FR-037, FR-225
 #[test]
 fn fine_channels_invert_and_swap_are_in_effect_after_reopening() {
     let mut engine = engine_with(&reopened(&show()));
@@ -148,7 +147,7 @@ fn fine_channels_invert_and_swap_are_in_effect_after_reopening() {
     );
 }
 
-// @req US-010, FR-038
+// @req US-010, FR-038, FR-225
 #[test]
 fn a_named_colour_wheel_position_is_chosen_by_name_after_reopening() {
     let mut engine = engine_with(&reopened(&show()));
@@ -159,7 +158,7 @@ fn a_named_colour_wheel_position_is_chosen_by_name_after_reopening() {
     assert!((40..=49).contains(&colour), "colour wheel is {colour}");
 }
 
-// @req US-009, US-010
+// @req US-009, US-010, FR-225
 #[test]
 fn moving_head_settings_are_written_only_where_they_are_set() {
     let bytes = projects::to_file(&show()).expect("export");
@@ -184,7 +183,7 @@ fn moving_head_settings_are_written_only_where_they_are_set() {
     assert_eq!(dimmer_mode.get("details"), None, "{dimmer_mode}");
 }
 
-// @req US-010
+// @req US-010, FR-225
 #[test]
 fn a_format_1_file_without_moving_head_settings_opens_without_them() {
     let path =

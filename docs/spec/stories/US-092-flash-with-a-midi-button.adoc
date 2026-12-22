@@ -1,0 +1,15 @@
+[#US-092]
+= US-092: Flash with a MIDI button
+Status:: draft
+Traces to:: <<FR-213>>
+
+As a lighting operator, I want to flash with a button of my MIDI controller,
+so that I can hit accents by feel without looking at a screen.
+
+== Acceptance criteria
+
+* Given a MIDI button linked to a flash of the group "Front", when I hold it
+down, then the front fixtures output 100 %; when I let it go, then they return
+to their previous values.
+* Given a MIDI button linked to a flash of a scene that has been deleted,
+when I hold it down, then no value changes.

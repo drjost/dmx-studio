@@ -65,9 +65,11 @@ faders.
 Traces to:: <<NFR-020>>, <<US-004>>
 
 Steps:: Open the user interface in the device emulation of the browser's
-developer tools with touch input at 360 CSS pixels width and measure every button, field,
-checkbox area and fader.
-Expected:: Every control is at least 44 by 44 CSS pixels.
+developer tools with touch input at 360 CSS pixels width and measure the
+touch area of every button, field, checkbox row and fader (for buttons the
+hit area shown by the inspector around the visible button).
+Expected:: Every touch area is at least 44 by 44 CSS pixels, even where the
+visible control is smaller (ADR-0042).
 
 [#TC-005]
 === TC-005: Server platforms
@@ -93,7 +95,7 @@ error.
 
 [#TC-022]
 === TC-022: Every function on a phone in both orientations
-Traces to:: <<NFR-012>>, <<ADR-0040>>
+Traces to:: <<NFR-012>>, <<ADR-0040>>, <<ADR-0042>>
 
 Steps:: Open the user interface in a browser window of 360 by 640 CSS pixels
 (or on a phone held upright), then of 640 by 360 (held sideways). In each,
@@ -101,8 +103,25 @@ open every area (Play, Programme, Patch, Setup), activate and release
 Freeze and Blackout, and open and apply the editor of universe 1.
 Expected:: In both orientations every control is reachable without zooming
 and without horizontal scrolling; the tabs are at the bottom when upright
-and in a rail on the left when sideways; the top bar with connection status,
-Freeze and Blackout is visible in every area.
+and in a narrow icon rail on the left when sideways; the top bar with
+connection status, Freeze and Blackout is visible in every area; lists use
+compact rows with thin dividers and the text keeps a contrast of at least
+4.5:1 (ADR-0042).
+
+[#TC-023]
+=== TC-023: Build a control page on a phone
+Traces to:: <<US-014>>, <<FR-039>>, <<FR-041>>, <<ADR-0022>>
+
+Steps:: On a phone held upright, open Play and start edit mode by holding the
+lock. Add a button on an empty cell and link it to a scene, add a fader,
+move it with the arrows and widen it with the steppers, then remove the
+button. Leave edit mode and swipe across the fader; then open the same
+layout on a second device.
+Expected:: Edit mode shows the amber bar and the docked panel of the
+selected control while the page stays visible; every change shows at once
+on the second device; outside edit mode a swipe moves the fader but not its
+position, size or link; the page matches the "Control pages" page of the
+prototype.
 
 [#TC-030]
 === TC-030: Steady output while a large project file is imported
@@ -153,3 +172,20 @@ Set the second head to swapped pan and tilt and repeat.
 Expected:: The 16-bit head moves smoothly without visible steps; both heads
 turn to the same side of the stage while the pad moves to the right; with
 swap set the second head still follows the pad in the same direction.
+
+[#TC-070]
+=== TC-070: Locate a fixture in the rig
+Traces to:: <<FR-214>>, <<FR-215>>, <<FR-216>>, <<FR-217>>, <<US-093>>
+
+Steps:: Patch a moving head "Spot 3" at universe 1 address 31 and two more
+fixtures, one at a higher start address, and connect them through an
+Art-Net node. Recall a scene that leaves "Spot 3" dark with a gobo and
+pointing at the floor and the other fixtures lit. Open the user interface on
+a laptop and a phone. On the phone select "Spot 3" and choose Locate; then
+go to the next fixture; then end locate.
+Expected:: "Spot 3" lights at full intensity in open white, shutter open,
+without gobo or prism, pointing at the centre of its pan and tilt range,
+while the other fixtures keep their output; both devices show "Spot 3" with
+its fixture type, mode, universe 1 and address 31. After going to the next
+fixture "Spot 3" returns to its look and the fixture with the next start
+address lights up. After ending locate every fixture shows the scene at once.

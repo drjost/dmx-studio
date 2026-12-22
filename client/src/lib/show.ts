@@ -57,3 +57,31 @@ export function positionMessages(selection: number[], pan: number, tilt: number)
   void [selection, pan, tilt];
   return [];
 }
+
+/** The patch of a located fixture, as every device shows it. */
+export type LocatedFixture = {
+  name: string;
+  type_name: string;
+  mode: string;
+  universe: number;
+  address: number;
+};
+
+/** The patch of each located fixture, in the order they were located. */
+// @req FR-217
+export function locatedFixtures(state: State): LocatedFixture[] {
+  return state.located.flatMap((id) => {
+    const f = state.fixtures.find((fixture) => fixture.id === id);
+    return f
+      ? [
+          {
+            name: f.name,
+            type_name: f.type_name,
+            mode: f.mode,
+            universe: f.universe,
+            address: f.address,
+          },
+        ]
+      : [];
+  });
+}

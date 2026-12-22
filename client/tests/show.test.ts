@@ -4,6 +4,7 @@ import {
   addFixtureMessage,
   attributesOf,
   levelOf,
+  locatedFixtures,
   positionMessages,
   setMessage,
   toggle,
@@ -51,6 +52,8 @@ const state: State = {
   output_enabled: true,
   blackout: false,
   frozen: false,
+  located: [],
+  layouts: [],
 };
 
 describe("selection", () => {
@@ -100,6 +103,15 @@ describe("messages", () => {
       attribute: "Zoom",
       level: 50,
     });
+  });
+});
+
+describe("locate", () => {
+  // @req US-093, FR-217
+  it("shows name, fixture type, mode, universe and start address of each located fixture", () => {
+    expect(locatedFixtures({ ...state, located: [1] })).toEqual([
+      { name: "Spot", type_name: "Spot", mode: "Standard", universe: 1, address: 1 },
+    ]);
   });
 });
 
