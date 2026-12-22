@@ -402,7 +402,8 @@ even when no correct description exists.
 
 [#NEED-035]
 === NEED-035: Dim the whole rig at once
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: requested by drjost, 2026-12-22 ("grand master"), from the grand master fader of lighting desks
@@ -414,7 +415,8 @@ to fade out.
 
 [#NEED-036]
 === NEED-036: Give a short accent with the light
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: requested by drjost, 2026-12-22 ("flash buttons"), from flash and bump buttons of lighting desks
@@ -426,7 +428,8 @@ switch back.
 
 [#NEED-037]
 === NEED-037: Find which physical light a fixture is
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: requested by drjost, 2026-12-22 ("locate fixture"), from locate and highlight functions of lighting software
@@ -437,7 +440,8 @@ fixtures correctly when setting up in a new venue.
 
 [#NEED-038]
 === NEED-038: Change several fixtures in one step
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: requested by drjost, 2026-12-22 ("group edit fixtures, like AutoCAD properties"), from property panels that show the shared values of a selection
