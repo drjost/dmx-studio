@@ -397,7 +397,6 @@ impl Engine {
 
     /// Replaces the show by `project` and fades the output from its current
     /// values to the last state of the project over `fade`, starting at `now`.
-    // @req FR-160
     pub fn load_project(
         &mut self,
         _project: &Project,

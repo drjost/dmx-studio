@@ -183,7 +183,6 @@ pub struct ProjectStore {
 impl ProjectStore {
     /// Opens or creates the show file at `path`; an older show file becomes
     /// the first project.
-    // @req FR-029, FR-161
     pub fn open(_path: &Path) -> Result<ProjectStore, ProjectError> {
         Err(ProjectError::NotImplemented)
     }
@@ -194,42 +193,35 @@ impl ProjectStore {
     }
 
     /// The projects in the order of their names.
-    // @req FR-152
     pub fn list(&self) -> Vec<StoredProject> {
         Vec::new()
     }
 
     /// The name of the active project.
-    // @req FR-029
     pub fn active(&self) -> Option<String> {
         None
     }
 
     /// The project `name` with its own fixture types and last state.
-    // @req FR-150
     pub fn load(&self, _name: &str) -> Result<Project, ProjectError> {
         Err(ProjectError::NotImplemented)
     }
 
     /// Adds an empty project.
-    // @req FR-161
     pub fn create(&mut self, _name: &str) -> Result<(), ProjectError> {
         Err(ProjectError::NotImplemented)
     }
 
-    // @req FR-161
     pub fn rename(&mut self, _from: &str, _to: &str) -> Result<(), ProjectError> {
         Err(ProjectError::NotImplemented)
     }
 
     /// Deletes a project that is not active.
-    // @req FR-161, FR-162
     pub fn delete(&mut self, _name: &str) -> Result<(), ProjectError> {
         Err(ProjectError::NotImplemented)
     }
 
     /// Adds an imported project and returns the name it was stored under.
-    // @req FR-153, FR-154, FR-155
     pub fn import(
         &mut self,
         _project: Project,
@@ -240,7 +232,6 @@ impl ProjectStore {
     }
 
     /// Makes `name` the active project and returns it.
-    // @req FR-029, FR-160
     pub fn set_active(&mut self, _name: &str) -> Result<Project, ProjectError> {
         Err(ProjectError::NotImplemented)
     }
@@ -251,18 +242,15 @@ impl ProjectStore {
     }
 
     /// Copies a fixture type of a project to the library.
-    // @req FR-164
     pub fn add_to_library(&mut self, _project: &str, _type_name: &str) -> Result<(), ProjectError> {
         Err(ProjectError::NotImplemented)
     }
 
     /// Time a project switch takes.
-    // @req FR-165
     pub fn switch_fade(&self) -> Duration {
         Duration::ZERO
     }
 
-    // @req FR-165
     pub fn set_switch_fade(&mut self, _fade: Duration) -> Result<(), ProjectError> {
         Err(ProjectError::NotImplemented)
     }

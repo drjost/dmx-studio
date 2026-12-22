@@ -109,13 +109,11 @@ impl std::fmt::Display for ProjectError {
 impl std::error::Error for ProjectError {}
 
 /// Writes `project` as a project file of the current format version.
-// @req FR-150
 pub fn to_file(_project: &Project) -> Result<Vec<u8>, ProjectError> {
     Err(ProjectError::NotImplemented)
 }
 
 /// Reads a project file of this or an older format version.
-// @req FR-153, FR-156, FR-157, FR-158, NFR-011
 pub fn from_file(_bytes: &[u8]) -> Result<Project, ProjectError> {
     Err(ProjectError::NotImplemented)
 }
@@ -143,20 +141,17 @@ impl Folder {
     }
 
     /// The project files in the folder at this moment.
-    // @req FR-152
     pub fn list(&self) -> io::Result<Vec<FileEntry>> {
         Ok(Vec::new())
     }
 
     /// Checks an uploaded project file and stores it under a name built from
     /// its project name, inside the folder.
-    // @req FR-151, NFR-026
     pub fn store_upload(&self, _bytes: &[u8]) -> Result<FileEntry, ProjectError> {
         Err(ProjectError::NotImplemented)
     }
 
     /// Reads the project file `file_name` of the folder.
-    // @req FR-153, FR-158
     pub fn read(&self, _file_name: &str) -> Result<Project, ProjectError> {
         Err(ProjectError::NotImplemented)
     }
@@ -184,7 +179,6 @@ pub struct ListEntry {
 }
 
 /// The project list: the projects of the server and the files of the folder.
-// @req FR-152, FR-163
 pub fn listing(_stored: &[(String, SystemTime)], _files: &[FileEntry]) -> Vec<ListEntry> {
     Vec::new()
 }

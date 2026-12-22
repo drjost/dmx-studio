@@ -16,11 +16,20 @@ import {
   type Post,
 } from "../src/lib/projects";
 
-const rows: ProjectRow[] = [
-  { name: "Gala", stored: true, file: "Gala.dmxstudio.json", newer: "Stored" },
-  { name: "Concert", stored: false, file: "Concert.dmxstudio.json", newer: null },
-  { name: "Rehearsal", stored: true, file: null, newer: null },
-];
+const gala: ProjectRow = {
+  name: "Gala",
+  stored: true,
+  file: "Gala.dmxstudio.json",
+  newer: "Stored",
+};
+const concert: ProjectRow = {
+  name: "Concert",
+  stored: false,
+  file: "Concert.dmxstudio.json",
+  newer: null,
+};
+const rehearsal: ProjectRow = { name: "Rehearsal", stored: true, file: null, newer: null };
+const rows: ProjectRow[] = [gala, concert, rehearsal];
 
 /** A stand-in for `fetch` that answers with `status` and `body`. */
 function answering(status: number, body = ""): Post & ReturnType<typeof vi.fn> {
@@ -145,9 +154,9 @@ describe("maintaining projects", () => {
 
   // @req US-074, FR-163
   it("says which copy of a project is newer", () => {
-    expect(newerText(rows[0])).toMatch(/server/i);
-    expect(newerText({ ...rows[0], newer: "File" })).toMatch(/file/i);
-    expect(newerText(rows[1])).toBe("");
+    expect(newerText(gala)).toMatch(/server/i);
+    expect(newerText({ ...gala, newer: "File" })).toMatch(/file/i);
+    expect(newerText(concert)).toBe("");
   });
 });
 

@@ -272,7 +272,6 @@ impl WebServer {
 
     /// Starts serving as [`WebServer::start`], with the projects of `store`,
     /// the project folder and the project file endpoints (ADR-0037).
-    // @req FR-150, FR-151, NFR-028
     pub fn start_with_projects(
         addr: SocketAddr,
         assets: Assets,

@@ -42,7 +42,7 @@ export class Connection {
     socket.onmessage = (event: MessageEvent<string>) => {
       const message = JSON.parse(event.data) as ServerMessage;
       if (message.type === "State") this.handlers.state(message.state);
-      else this.handlers.error(message.message);
+      else if (message.type === "Error") this.handlers.error(message.message);
     };
     socket.onclose = () => {
       if (this.status === "connected") this.setStatus("outdated");
