@@ -800,7 +800,7 @@ Traces to:: <<NEED-024>>
 Priority:: must
 
 While the server runs, the system shall send an ArtPoll to every connected
-IPv4 network at least every 3 seconds and list each node that answers with
+IPv4 network every 3 seconds and list each node that answers with
 its name, network address and the Art-Net port-addresses it outputs.
 
 [#FR-086]
@@ -818,9 +818,9 @@ Status:: draft
 Traces to:: <<NEED-024>>
 Priority:: must
 
-While a node is in the node list, the system shall ping it at least every
-3 seconds and show on every connected device whether it is reachable and its
-last round-trip time.
+While a node is in the node list, the system shall ping it every 3 seconds,
+show on every connected device its last round-trip time, and show it as
+unreachable after 3 pings in a row without an answer.
 
 [#FR-088]
 === FR-088: Mark newly found nodes
@@ -851,6 +851,16 @@ While a universe is assigned to a network address where no listed node is
 reachable, or to a port-address that the node at that address does not
 output, the system shall show a warning at that universe on every connected
 device.
+
+[#FR-091]
+=== FR-091: Keep the node list with the show
+Status:: draft
+Traces to:: <<NEED-024>>
+Priority:: must
+
+When the show is saved, the system shall keep the nodes added by address and
+the confirmed nodes, and list them after loading the show as unreachable
+until they answer.
 
 == Non-functional requirements
 

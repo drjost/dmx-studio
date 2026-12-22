@@ -348,21 +348,30 @@ Applied in:: <<FR-081>>
 
 [#Q-042]
 == Q-042: How often are nodes polled and pinged, and when is a node shown as unreachable?
-Status:: open
+Status:: answered
 Traces to:: <<FR-085>>, <<FR-087>>, <<NFR-014>>
 Asked:: 2026-12-22, sdd-requirements
 Recommended:: poll and ping every 3 seconds, as Art-Net 4 asks controllers to poll every 2.5 to 3 seconds; show a node as unreachable after 3 missed answers, which stays within the 10 seconds of NFR-014
+Answer:: As recommended: poll and ping every 3 seconds; a node is unreachable after 3 missed answers.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-085>>, <<FR-087>>
 
 [#Q-043]
 == Q-043: Is the planned ESP32 Ethernet node found through ArtPoll like any other Art-Net node?
-Status:: open
+Status:: answered
 Traces to:: <<FR-085>>
 Asked:: 2026-12-22, sdd-requirements
 Recommended:: yes, the firmware answers ArtPoll with an ArtPollReply that names its port-addresses, so dmx-studio needs no discovery protocol of its own and finds nodes of other makers the same way
+Answer:: As recommended: the ESP32 firmware answers ArtPoll with an ArtPollReply.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-085>>
 
 [#Q-044]
 == Q-044: Is the node list kept after a restart of the server?
-Status:: open
+Status:: answered
 Traces to:: <<FR-086>>, <<FR-088>>
 Asked:: 2026-12-22, sdd-requirements
 Recommended:: yes, nodes added by address and confirmed nodes are kept with the show, so that a known node that is missing at the next event is shown as unreachable instead of disappearing from the list
+Answer:: As recommended: nodes added by address and confirmed nodes are kept with the show.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-091>>

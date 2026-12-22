@@ -29,7 +29,7 @@
 |<<NEED-020>> |Check and set single channels |<<STK-001>>, <<STK-002>> |<<FR-065>>, <<FR-066>>, <<FR-067>>
 |<<NEED-021>> |Let other software use the lights |<<STK-003>> |–
 |<<NEED-023>> |Keep people able to see when control fails |<<STK-001>> |<<FR-069>>, <<FR-070>>, <<FR-071>>, <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-079>>, <<FR-080>>, <<FR-081>>, <<FR-082>>, <<NFR-005>>, <<NFR-013>>
-|<<NEED-024>> |See the network nodes of the rig |<<STK-001>> |<<FR-085>>, <<FR-086>>, <<FR-087>>, <<FR-088>>, <<FR-089>>, <<FR-090>>, <<NFR-014>>
+|<<NEED-024>> |See the network nodes of the rig |<<STK-001>> |<<FR-085>>, <<FR-086>>, <<FR-087>>, <<FR-088>>, <<FR-089>>, <<FR-090>>, <<FR-091>>, <<NFR-014>>
 |===
 
 == Requirements
@@ -154,6 +154,7 @@
 |<<FR-088>> |Mark newly found nodes |draft |<<NEED-024>> |– |– |– |–
 |<<FR-089>> |Route a universe to a listed node |draft |<<NEED-016>>, <<NEED-024>> |– |– |– |–
 |<<FR-090>> |Warn about a universe without a node |draft |<<NEED-024>> |– |– |– |–
+|<<FR-091>> |Keep the node list with the show |draft |<<NEED-024>> |– |– |– |–
 |<<NFR-001>> |Steady output |implemented |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002>> |Reaction time |implemented |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>>, <<ADR-0018>> |<<TC-002>> +
@@ -210,7 +211,7 @@
 |<<Q-037>> |What are the default and the range of the master timeout, and can it be switched off? |answered |<<FR-075>>, <<FR-078>> |<<FR-075>>, <<FR-078>>, <<FR-082>> |drjost, 2026-12-22
 |<<Q-038>> |Does the fallback look override an active blackout or freeze? |answered |<<FR-070>>, <<FR-075>> |<<FR-070>>, <<FR-075>> |drjost, 2026-12-22
 |<<Q-039>> |Does dmx-studio help to store the fallback look in the DMX nodes? |answered |<<FR-081>> |<<FR-081>> |drjost, 2026-12-22
-|<<Q-042>> |How often are nodes polled and pinged, and when is a node shown as unreachable? |open |<<FR-085>>, <<FR-087>>, <<NFR-014>> |– |–
-|<<Q-043>> |Is the planned ESP32 Ethernet node found through ArtPoll like any other Art-Net node? |open |<<FR-085>> |– |–
-|<<Q-044>> |Is the node list kept after a restart of the server? |open |<<FR-086>>, <<FR-088>> |– |–
+|<<Q-042>> |How often are nodes polled and pinged, and when is a node shown as unreachable? |answered |<<FR-085>>, <<FR-087>>, <<NFR-014>> |<<FR-085>>, <<FR-087>> |drjost, 2026-12-22
+|<<Q-043>> |Is the planned ESP32 Ethernet node found through ArtPoll like any other Art-Net node? |answered |<<FR-085>> |<<FR-085>> |drjost, 2026-12-22
+|<<Q-044>> |Is the node list kept after a restart of the server? |answered |<<FR-086>>, <<FR-088>> |<<FR-091>> |drjost, 2026-12-22
 |===
