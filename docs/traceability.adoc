@@ -29,6 +29,7 @@
 |<<NEED-020>> |Check and set single channels |<<STK-001>>, <<STK-002>> |<<FR-065>>, <<FR-066>>, <<FR-067>>
 |<<NEED-021>> |Let other software use the lights |<<STK-003>> |–
 |<<NEED-023>> |Keep people able to see when control fails |<<STK-001>> |<<FR-069>>, <<FR-070>>, <<FR-071>>, <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-079>>, <<FR-080>>, <<FR-081>>, <<FR-082>>, <<NFR-005>>, <<NFR-013>>
+|<<NEED-024>> |See the network nodes of the rig |<<STK-001>> |–
 |===
 
 == Requirements
