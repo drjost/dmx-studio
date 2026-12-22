@@ -3,6 +3,7 @@
 
 use std::net::{SocketAddr, UdpSocket};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use dmx_studio::engine::{Attribute, FixtureType, Mode};
@@ -88,13 +89,17 @@ pub fn receive_sacn(socket: &UdpSocket) -> Option<(u16, u8, Vec<u8>)> {
 
 /// A path in the temporary folder that no other test uses; nothing is created.
 pub fn temp_path(label: &str) -> PathBuf {
+    // The clock alone is not enough: on macOS it counts in microseconds, so
+    // two tests that start together got the same path.
+    static NEXT: AtomicU64 = AtomicU64::new(0);
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
     std::env::temp_dir().join(format!(
-        "dmx-studio-test-{label}-{}-{nanos}",
-        std::process::id()
+        "dmx-studio-test-{label}-{}-{nanos}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
     ))
 }
 
