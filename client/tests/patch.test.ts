@@ -54,6 +54,7 @@ function show(fixtures: FixtureState[]): State {
     fixture_types: [spotType, dimmerType],
     fixtures,
     universes: [],
+    layouts: [],
     scenes: [],
     fallback: null,
     hang_output: "Hold",

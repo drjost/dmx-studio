@@ -104,6 +104,21 @@ and without horizontal scrolling; the tabs are at the bottom when upright
 and in a rail on the left when sideways; the top bar with connection status,
 Freeze and Blackout is visible in every area.
 
+[#TC-023]
+=== TC-023: Build a control page on a phone
+Traces to:: <<US-014>>, <<FR-039>>, <<FR-041>>, <<ADR-0022>>
+
+Steps:: On a phone held upright, open Play and start edit mode by holding the
+lock. Add a button on an empty cell and link it to a scene, add a fader,
+move it with the arrows and widen it with the steppers, then remove the
+button. Leave edit mode and swipe across the fader; then open the same
+layout on a second device.
+Expected:: Edit mode shows the amber bar and the docked panel of the
+selected control while the page stays visible; every change shows at once
+on the second device; outside edit mode a swipe moves the fader but not its
+position, size or link; the page matches the "Control pages" page of the
+prototype.
+
 [#TC-030]
 === TC-030: Steady output while a large project file is imported
 Traces to:: <<NFR-027>>, <<US-071>>

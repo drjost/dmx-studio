@@ -2,6 +2,7 @@
 
 pub mod engine;
 pub mod hotspot;
+pub mod layouts;
 pub mod library;
 pub mod output;
 pub mod projects;

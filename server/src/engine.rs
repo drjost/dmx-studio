@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
+use crate::layouts::{self, Layout};
 use crate::library;
 use crate::output::{Output, Route, RouteSetting};
 use crate::projects::Project;
@@ -248,6 +249,8 @@ pub struct Engine {
     /// The output held while freeze is active.
     frozen: Option<Frame>,
     fallback: Option<String>,
+    /// The layouts of control pages (FR-039).
+    layouts: Vec<Layout>,
     hang_output: HangOutput,
     next_id: u32,
     /// Counts changes, so that the newest of two sources wins.
@@ -283,11 +286,14 @@ impl Engine {
         if universe == 0 {
             return Err(EngineError("universes are counted from 1".into()));
         }
-        let last = usize::from(address) + channels.len().max(1) - 1;
+        // @req FR-003
+        let count = channels.len().max(1);
+        let last = usize::from(address) + count - 1;
         if address == 0 || last > CHANNELS {
             return Err(EngineError(format!(
-                "address {address} does not fit {} channel(s) into the universe",
-                channels.len()
+                "address {address} does not fit {count} channel(s) into the universe; \
+                 the highest valid start address is {}",
+                CHANNELS - count + 1
             )));
         }
         self.next_id += 1;
@@ -316,6 +322,24 @@ impl Engine {
     ) -> Result<(), EditRefusal> {
         let _ = (fixtures, edit, fixture_types, confirmed);
         Err(EditRefusal::Invalid("not implemented".into()))
+    }
+
+    /// The names of the fixtures whose channels overlap `count` channels
+    /// from `address` in `universe`.
+    // @req FR-002
+    pub fn overlapping(&self, universe: u16, address: u16, count: usize) -> Vec<String> {
+        let first = usize::from(address);
+        let last = first + count.max(1) - 1;
+        self.fixtures
+            .iter()
+            .filter(|f| f.universe == universe)
+            .filter(|f| {
+                let start = usize::from(f.address);
+                let end = start + f.channels.len().max(1) - 1;
+                start <= last && first <= end
+            })
+            .map(|f| f.name.clone())
+            .collect()
     }
 
     /// The fixtures of the show in the order they were added.
@@ -595,6 +619,33 @@ impl Engine {
         self.fallback.as_deref()
     }
 
+    /// Adds the layout, or replaces the layout of the same name, after
+    /// checking its controls.
+    // @req FR-039
+    pub fn set_layout(&mut self, layout: Layout) -> Result<(), EngineError> {
+        layouts::check(&layout)?;
+        match self.layouts.iter_mut().find(|l| l.name == layout.name) {
+            Some(existing) => *existing = layout,
+            None => self.layouts.push(layout),
+        }
+        Ok(())
+    }
+
+    /// Removes the layout of this name.
+    // @req FR-039
+    pub fn delete_layout(&mut self, name: &str) -> Result<(), EngineError> {
+        let before = self.layouts.len();
+        self.layouts.retain(|l| l.name != name);
+        if self.layouts.len() == before {
+            return Err(EngineError(format!("there is no layout '{name}'")));
+        }
+        Ok(())
+    }
+
+    pub fn layouts(&self) -> &[Layout] {
+        &self.layouts
+    }
+
     /// Chooses what is sent on a hang without a fallback look.
     pub fn set_hang_output(&mut self, output: HangOutput) {
         self.hang_output = output;
@@ -683,6 +734,7 @@ impl Engine {
         }
         self.scenes = project.scenes.clone();
         self.scene_faders.clear();
+        self.layouts = project.layouts.clone();
         self.fallback = project
             .fallback
             .clone()
@@ -861,12 +913,14 @@ pub enum Command {
         attribute: Attribute,
         level: Percent,
     },
+    /// Adds a fixture; one that overlaps others only when `confirmed`.
     AddFixture {
         name: String,
         type_name: String,
         mode: String,
         universe: u16,
         address: u16,
+        confirmed: bool,
     },
     SetChannel {
         universe: u16,
@@ -936,6 +990,18 @@ pub enum Command {
     SetFreeze {
         active: bool,
     },
+    /// Adds a layout or replaces the one of the same name.
+    SetLayout {
+        layout: Layout,
+    },
+    DeleteLayout {
+        name: String,
+    },
+    /// Moves the on-screen fader of a scene.
+    SetSceneFader {
+        name: String,
+        level: Percent,
+    },
     /// Blocks the engine thread, as a hang does. For tests only; devices
     /// cannot send it.
     #[doc(hidden)]
@@ -989,6 +1055,8 @@ pub struct State {
     pub blackout: bool,
     /// Whether freeze is active (FR-028).
     pub frozen: bool,
+    /// The layouts of control pages (FR-039).
+    pub layouts: Vec<Layout>,
 }
 
 enum Message {
@@ -1195,12 +1263,28 @@ impl Worker {
                 mode,
                 universe,
                 address,
+                confirmed,
             } => {
                 let fixture_type = self
                     .fixture_types()
                     .into_iter()
                     .find(|t| t.name == type_name)
                     .ok_or_else(|| EngineError(format!("unknown fixture type '{type_name}'")))?;
+                // @req FR-002
+                if !confirmed {
+                    let count = fixture_type
+                        .modes
+                        .iter()
+                        .find(|m| m.name == mode)
+                        .map_or(1, |m| m.channels.len());
+                    let overlapping = self.engine.overlapping(universe, address, count);
+                    if !overlapping.is_empty() {
+                        return Err(EngineError(format!(
+                            "addresses overlap {}; confirm to add anyway",
+                            overlapping.join(", ")
+                        )));
+                    }
+                }
                 self.engine
                     .add_fixture(&name, &fixture_type, &mode, universe, address)
                     .map(|_| ())
@@ -1272,6 +1356,11 @@ impl Worker {
                 self.engine.set_freeze(active, Instant::now());
                 Ok(())
             }
+            // @req FR-039
+            Command::SetLayout { layout } => self.engine.set_layout(layout),
+            Command::DeleteLayout { name } => self.engine.delete_layout(&name),
+            // @req FR-040, FR-130
+            Command::SetSceneFader { name, level } => self.engine.set_scene_fader(&name, level),
             Command::Stall { duration } => {
                 thread::sleep(duration);
                 Ok(())
@@ -1331,6 +1420,7 @@ impl Worker {
             hang_output: self.engine.hang_output(),
             output_enabled: self.output.is_enabled(),
             blackout: self.engine.blackout(),
+            layouts: self.engine.layouts().to_vec(),
             frozen: self.engine.frozen(),
         }
     }
