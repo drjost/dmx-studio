@@ -11,4 +11,8 @@ export type State = { fixture_types: Array<FixtureType>, fixtures: Array<Fixture
 /**
  * Universes that carry fixtures or set channels, or are assigned to an output.
  */
-universes: Array<UniverseState>, scenes: Array<Scene>, };
+universes: Array<UniverseState>, scenes: Array<Scene>, 
+/**
+ * Name of the active project.
+ */
+project?: string, };

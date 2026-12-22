@@ -15,7 +15,8 @@ use std::time::Duration;
 use rusqlite::{Connection, OptionalExtension, params};
 use tokio::sync::watch;
 
-use crate::engine::{Scene, SceneValue, State};
+use crate::engine::{FixtureType, Scene, SceneValue, State};
+use crate::projects::{OnClash, Outputs, Project, ProjectError};
 
 /// Time between two commits.
 pub const COMMIT_PERIOD: Duration = Duration::from_millis(500);
@@ -162,4 +163,107 @@ fn write_scenes(connection: &mut Connection, scenes: &[Scene]) -> io::Result<()>
 
 fn to_io(error: rusqlite::Error) -> io::Error {
     io::Error::other(error)
+}
+
+/// A project kept by the server.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StoredProject {
+    pub name: String,
+    /// When the project was changed last.
+    pub changed: std::time::SystemTime,
+}
+
+/// The projects of the server, the active project, the library and the
+/// settings of the server, kept in the show file (ADR-0035).
+#[derive(Debug)]
+pub struct ProjectStore {
+    path: std::path::PathBuf,
+}
+
+impl ProjectStore {
+    /// Opens or creates the show file at `path`; an older show file becomes
+    /// the first project.
+    // @req FR-029, FR-161
+    pub fn open(_path: &Path) -> Result<ProjectStore, ProjectError> {
+        Err(ProjectError::NotImplemented)
+    }
+
+    /// The show file.
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    /// The projects in the order of their names.
+    // @req FR-152
+    pub fn list(&self) -> Vec<StoredProject> {
+        Vec::new()
+    }
+
+    /// The name of the active project.
+    // @req FR-029
+    pub fn active(&self) -> Option<String> {
+        None
+    }
+
+    /// The project `name` with its own fixture types and last state.
+    // @req FR-150
+    pub fn load(&self, _name: &str) -> Result<Project, ProjectError> {
+        Err(ProjectError::NotImplemented)
+    }
+
+    /// Adds an empty project.
+    // @req FR-161
+    pub fn create(&mut self, _name: &str) -> Result<(), ProjectError> {
+        Err(ProjectError::NotImplemented)
+    }
+
+    // @req FR-161
+    pub fn rename(&mut self, _from: &str, _to: &str) -> Result<(), ProjectError> {
+        Err(ProjectError::NotImplemented)
+    }
+
+    /// Deletes a project that is not active.
+    // @req FR-161, FR-162
+    pub fn delete(&mut self, _name: &str) -> Result<(), ProjectError> {
+        Err(ProjectError::NotImplemented)
+    }
+
+    /// Adds an imported project and returns the name it was stored under.
+    // @req FR-153, FR-154, FR-155
+    pub fn import(
+        &mut self,
+        _project: Project,
+        _outputs: Outputs,
+        _on_clash: Option<OnClash>,
+    ) -> Result<String, ProjectError> {
+        Err(ProjectError::NotImplemented)
+    }
+
+    /// Makes `name` the active project and returns it.
+    // @req FR-029, FR-160
+    pub fn set_active(&mut self, _name: &str) -> Result<Project, ProjectError> {
+        Err(ProjectError::NotImplemented)
+    }
+
+    /// The fixture types of the library of the server.
+    pub fn library(&self) -> Vec<FixtureType> {
+        Vec::new()
+    }
+
+    /// Copies a fixture type of a project to the library.
+    // @req FR-164
+    pub fn add_to_library(&mut self, _project: &str, _type_name: &str) -> Result<(), ProjectError> {
+        Err(ProjectError::NotImplemented)
+    }
+
+    /// Time a project switch takes.
+    // @req FR-165
+    pub fn switch_fade(&self) -> Duration {
+        Duration::ZERO
+    }
+
+    // @req FR-165
+    pub fn set_switch_fade(&mut self, _fade: Duration) -> Result<(), ProjectError> {
+        Err(ProjectError::NotImplemented)
+    }
 }

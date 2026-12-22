@@ -14,6 +14,7 @@ use ts_rs::TS;
 
 use crate::library;
 use crate::output::{Output, Route, RouteSetting};
+use crate::projects::Project;
 
 /// Number of channels in one DMX universe.
 pub const CHANNELS: usize = 512;
@@ -394,6 +395,23 @@ impl Engine {
         Ok(())
     }
 
+    /// Replaces the show by `project` and fades the output from its current
+    /// values to the last state of the project over `fade`, starting at `now`.
+    // @req FR-160
+    pub fn load_project(
+        &mut self,
+        _project: &Project,
+        _now: Instant,
+        _fade: Duration,
+    ) -> Result<(), EngineError> {
+        Err(EngineError("not implemented yet".into()))
+    }
+
+    /// The name of the loaded project, if one was loaded.
+    pub fn project_name(&self) -> Option<&str> {
+        None
+    }
+
     /// Computes the channel values of the frame at `now`, with running fades.
     // @req FR-004, FR-005, FR-013, FR-066
     pub fn frame_at(&self, now: Instant) -> Frame {
@@ -519,6 +537,11 @@ pub enum Command {
     RecallScene {
         name: String,
     },
+    /// Replaces the show by a project and fades to its last state.
+    LoadProject {
+        project: Box<Project>,
+        fade: Duration,
+    },
 }
 
 /// A fixture with the levels set on it, as devices show it.
@@ -553,6 +576,10 @@ pub struct State {
     /// Universes that carry fixtures or set channels, or are assigned to an output.
     pub universes: Vec<UniverseState>,
     pub scenes: Vec<Scene>,
+    /// Name of the active project.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub project: Option<String>,
 }
 
 enum Message {
@@ -758,6 +785,9 @@ impl Worker {
             Command::RenameScene { from, to } => self.engine.rename_scene(&from, &to),
             Command::DeleteScene { name } => self.engine.delete_scene(&name),
             Command::RecallScene { name } => self.engine.recall_scene(&name, Instant::now()),
+            Command::LoadProject { project, fade } => {
+                self.engine.load_project(&project, Instant::now(), fade)
+            }
         }
     }
 
@@ -794,6 +824,7 @@ impl Worker {
             fixtures,
             universes,
             scenes: self.engine.scenes().to_vec(),
+            project: self.engine.project_name().map(str::to_string),
         }
     }
 }

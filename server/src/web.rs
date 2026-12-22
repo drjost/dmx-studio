@@ -19,6 +19,8 @@ use ts_rs::TS;
 
 use crate::engine::{Attribute, Command, EngineError, EngineHandle, FixtureId, Percent, State};
 use crate::output::RouteSetting;
+use crate::projects::{Folder, OnClash, Outputs, ProjectRow};
+use crate::store::ProjectStore;
 
 /// The built client, compiled into the program.
 #[derive(RustEmbed)]
@@ -101,6 +103,36 @@ pub enum ClientMessage {
     RecallScene {
         name: String,
     },
+    /// Asks for the project list (FR-152).
+    ListProjects,
+    /// Switches to another project; the device has asked for confirmation.
+    SwitchProject {
+        name: String,
+    },
+    /// Imports a project file of the project folder.
+    ImportProject {
+        file_name: String,
+        outputs: Outputs,
+        on_clash: Option<OnClash>,
+    },
+    CreateProject {
+        name: String,
+    },
+    RenameProject {
+        from: String,
+        to: String,
+    },
+    DeleteProject {
+        name: String,
+    },
+    /// Copies a fixture type of a project to the library.
+    AddToLibrary {
+        project: String,
+        type_name: String,
+    },
+    SetSwitchFade {
+        fade_ms: u32,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -158,6 +190,16 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::RenameScene { from, to } => Command::RenameScene { from, to },
             ClientMessage::DeleteScene { name } => Command::DeleteScene { name },
             ClientMessage::RecallScene { name } => Command::RecallScene { name },
+            ClientMessage::ListProjects
+            | ClientMessage::SwitchProject { .. }
+            | ClientMessage::ImportProject { .. }
+            | ClientMessage::CreateProject { .. }
+            | ClientMessage::RenameProject { .. }
+            | ClientMessage::DeleteProject { .. }
+            | ClientMessage::AddToLibrary { .. }
+            | ClientMessage::SetSwitchFade { .. } => {
+                return Err(EngineError("not implemented yet".into()));
+            }
         })
     }
 }
@@ -167,8 +209,18 @@ impl TryFrom<ClientMessage> for Command {
 #[serde(tag = "type")]
 #[ts(export)]
 pub enum ServerMessage {
-    State { state: State },
-    Error { message: String },
+    State {
+        state: State,
+    },
+    Error {
+        message: String,
+    },
+    /// The project list, the active project and the switch fade time.
+    Projects {
+        projects: Vec<ProjectRow>,
+        active: Option<String>,
+        switch_fade_ms: u32,
+    },
 }
 
 #[derive(Clone)]
@@ -216,6 +268,19 @@ impl WebServer {
             shutdown: Some(shutdown),
             thread: Some(thread),
         })
+    }
+
+    /// Starts serving as [`WebServer::start`], with the projects of `store`,
+    /// the project folder and the project file endpoints (ADR-0037).
+    // @req FR-150, FR-151, NFR-028
+    pub fn start_with_projects(
+        addr: SocketAddr,
+        assets: Assets,
+        engine: EngineHandle,
+        _store: ProjectStore,
+        _folder: Folder,
+    ) -> io::Result<Self> {
+        Self::start(addr, assets, engine)
     }
 
     /// The address the server listens on.
