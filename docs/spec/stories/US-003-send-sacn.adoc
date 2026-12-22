@@ -1,6 +1,6 @@
 [#US-003]
 = US-003: Send sACN
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-007>>
 
 As a lighting operator, I want to send a universe as sACN, so that I can use

@@ -11,6 +11,7 @@ unsafe_code = "forbid"
 [dependencies]
 axum = { version = "0.8.9", features = ["ws"] }
 rust-embed = { version = "8.14.0", features = ["mime-guess"] }
+sacn = "0.12.0"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 tokio = { version = "1.55.0", features = ["rt-multi-thread", "net", "sync", "macros", "time"] }

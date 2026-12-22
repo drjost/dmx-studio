@@ -54,8 +54,9 @@
 `+server/src/web.rs+`
 |<<FR-005>> |Resolve competing values |draft |<<NEED-001>>, <<NEED-003>>, <<NEED-004>> |<<US-007>> |<<ADR-0012>> |– |–
 |<<FR-006>> |Send Art-Net |implemented |<<NEED-001>> |<<US-001>> |<<ADR-0015>>, <<ADR-0019>> |`+server/tests/artnet.rs+` +
-`+server/tests/device.rs+` |`+server/src/output.rs+`
-|<<FR-007>> |Send sACN |draft |<<NEED-001>> |<<US-003>> |<<ADR-0015>> |– |–
+`+server/tests/device.rs+` +
+`+server/tests/sacn.rs+` |`+server/src/output.rs+`
+|<<FR-007>> |Send sACN |implemented |<<NEED-001>> |<<US-003>> |<<ADR-0015>> |`+server/tests/sacn.rs+` |`+server/src/output.rs+`
 |<<FR-008>> |Deliver the user interface to browsers |implemented |<<NEED-002>> |<<US-001>> |<<ADR-0015>>, <<ADR-0019>> |`+client/tests/connection.test.ts+` +
 `+server/tests/device.rs+` +
 `+server/tests/web.rs+` |`+client/src/lib/connection.ts+` +
@@ -95,11 +96,15 @@
 |<<FR-041>> |Protect a layout during the event |draft |<<NEED-015>> |<<US-014>> |– |– |–
 |<<FR-042>> |Choose a layout per device |draft |<<NEED-015>> |<<US-015>> |– |– |–
 |<<FR-043>> |Warn about flashing light |draft |<<NEED-004>> |<<US-011>> |– |– |–
-|<<FR-044>> |Assign a universe to an output |draft |<<NEED-016>> |<<US-021>> |– |– |–
+|<<FR-044>> |Assign a universe to an output |implemented |<<NEED-016>> |<<US-021>> |– |`+client/tests/settings.test.ts+` +
+`+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
+`+server/src/output.rs+`
 |<<FR-045>> |Change the network settings of the server |draft |<<NEED-016>> |<<US-022>> |– |– |–
 |<<FR-046>> |Return to working network settings |draft |<<NEED-016>>, <<NEED-017>> |<<US-022>> |– |– |–
-|<<FR-047>> |Reject invalid settings |draft |<<NEED-016>> |<<US-021>> |– |– |–
-|<<FR-048>> |Show the settings on every device |draft |<<NEED-016>> |<<US-021>> |– |– |–
+|<<FR-047>> |Reject invalid settings |implemented |<<NEED-016>> |<<US-021>> |– |`+server/tests/settings.rs+` |`+server/src/output.rs+`
+|<<FR-048>> |Show the settings on every device |implemented |<<NEED-016>> |<<US-021>> |– |`+client/tests/settings.test.ts+` +
+`+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
+`+server/src/web.rs+`
 |<<FR-049>> |Run without screen, keyboard or mouse |draft |<<NEED-017>> |<<US-023>> |– |– |–
 |<<FR-050>> |Announce the server in the network |draft |<<NEED-017>> |<<US-023>> |<<ADR-0020>> |– |–
 |<<FR-051>> |Save a group |draft |<<NEED-018>> |<<US-024>> |– |– |–

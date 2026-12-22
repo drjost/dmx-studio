@@ -17,7 +17,8 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::oneshot;
 use ts_rs::TS;
 
-use crate::engine::{Attribute, Command, EngineHandle, FixtureId, Percent, State};
+use crate::engine::{Attribute, Command, EngineError, EngineHandle, FixtureId, Percent, State};
+use crate::output::RouteSetting;
 
 /// The built client, compiled into the program.
 #[derive(RustEmbed)]
@@ -70,11 +71,18 @@ pub enum ClientMessage {
         attribute: Attribute,
         level: f32,
     },
+    /// Sends a universe to an output, or stops sending it with `null`.
+    Assign {
+        universe: u16,
+        route: Option<RouteSetting>,
+    },
 }
 
-impl From<ClientMessage> for Command {
-    fn from(message: ClientMessage) -> Self {
-        match message {
+impl TryFrom<ClientMessage> for Command {
+    type Error = EngineError;
+
+    fn try_from(message: ClientMessage) -> Result<Self, EngineError> {
+        Ok(match message {
             ClientMessage::AddFixture {
                 name,
                 type_name,
@@ -97,7 +105,11 @@ impl From<ClientMessage> for Command {
                 attribute,
                 level: Percent(level),
             },
-        }
+            ClientMessage::Assign { universe, route } => Command::Assign {
+                universe,
+                route: route.map(TryInto::try_into).transpose()?,
+            },
+        })
     }
 }
 
@@ -251,7 +263,7 @@ fn accepted_host(host: &str) -> bool {
 }
 
 /// Sends the state on every change and forwards the device's commands.
-// @req FR-001, FR-004, FR-009, NFR-004
+// @req FR-001, FR-004, FR-009, FR-048, NFR-004
 async fn session(mut socket: WebSocket, engine: EngineHandle) {
     let mut state = engine.state();
     state.mark_changed();
@@ -270,7 +282,10 @@ async fn session(mut socket: WebSocket, engine: EngineHandle) {
                 let Some(Ok(message)) = incoming else { return };
                 let Message::Text(text) = message else { continue };
                 let result = match serde_json::from_str::<ClientMessage>(&text) {
-                    Ok(message) => engine.execute(message.into()).await.map_err(|e| e.0),
+                    Ok(message) => match Command::try_from(message) {
+                        Ok(command) => engine.execute(command).await.map_err(|e| e.0),
+                        Err(error) => Err(error.0),
+                    },
                     Err(error) => Err(format!("unreadable message: {error}")),
                 };
                 if let Err(message) = result

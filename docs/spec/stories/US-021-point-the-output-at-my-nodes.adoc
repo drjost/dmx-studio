@@ -1,6 +1,6 @@
 [#US-021]
 = US-021: Point the output at my nodes
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-044>>, <<FR-047>>, <<FR-048>>
 
 As a lighting operator, I want to set where each universe is sent from any
