@@ -80,9 +80,9 @@
 |<<FR-023>> |Import from QLC+ |draft |<<NEED-005>> |<<US-017>> |<<ADR-0015>> |– |–
 |<<FR-024>> |Import from DMXControl 3 |draft |<<NEED-005>> |<<US-018>> |<<ADR-0015>> |– |–
 |<<FR-025>> |Reject unreadable fixture files |draft |<<NEED-005>> |<<US-005>> |– |– |–
-|<<FR-026>> |Blackout |draft |<<NEED-006>> |<<US-008>> |– |– |–
+|<<FR-026>> |Blackout |draft |<<NEED-006>> |<<US-008>> |<<ADR-0021>> |– |–
 |<<FR-027>> |Release blackout |draft |<<NEED-006>> |<<US-008>> |– |– |–
-|<<FR-028>> |Freeze |draft |<<NEED-006>> |<<US-008>> |– |– |–
+|<<FR-028>> |Freeze |draft |<<NEED-006>> |<<US-008>> |<<ADR-0021>> |– |–
 |<<FR-029>> |Restore the last state |draft |<<NEED-011>> |<<US-019>> |<<ADR-0013>> |– |–
 |<<FR-030>> |Start with the computer |draft |<<NEED-011>> |<<US-019>> |– |– |–
 |<<FR-031>> |Assign a MIDI control |draft |<<NEED-012>> |<<US-013>> |<<ADR-0015>> |– |–
@@ -101,8 +101,8 @@
 |<<FR-044>> |Assign a universe to an output |implemented |<<NEED-016>> |<<US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/output.rs+`
-|<<FR-045>> |Change the network settings of the server |draft |<<NEED-016>> |<<US-022>> |– |– |–
-|<<FR-046>> |Return to working network settings |draft |<<NEED-016>>, <<NEED-017>> |<<US-022>> |– |– |–
+|<<FR-045>> |Change the network settings of the server |draft |<<NEED-016>> |<<US-022>> |<<ADR-0021>> |– |–
+|<<FR-046>> |Return to working network settings |draft |<<NEED-016>>, <<NEED-017>> |<<US-022>> |<<ADR-0021>> |– |–
 |<<FR-047>> |Reject invalid settings |implemented |<<NEED-016>> |<<US-021>> |– |`+server/tests/settings.rs+` |`+server/src/output.rs+`
 |<<FR-048>> |Show the settings on every device |implemented |<<NEED-016>> |<<US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
@@ -133,7 +133,7 @@
 |<<FR-067>> |Release a channel |implemented |<<NEED-020>> |<<US-028>> |– |`+client/tests/channels.test.ts+` +
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/engine.rs+`
-|<<FR-068>> |Keep the input when another device changes a setting |draft |<<NEED-016>> |– |– |– |–
+|<<FR-068>> |Keep the input when another device changes a setting |draft |<<NEED-016>> |– |<<ADR-0021>> |– |–
 |<<NFR-001>> |Steady output |implemented |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002>> |Reaction time |implemented |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>>, <<ADR-0018>> |<<TC-002>> +
@@ -147,7 +147,7 @@
 |<<NFR-009>> |Touch operation |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0016>> |<<TC-004>> |`+client/src/App.svelte+`
 |<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-011>> |Limit imported files |draft |<<NEED-005>> |<<US-016>> |<<ADR-0017>> |– |–
-|<<NFR-012>> |Both screen orientations |draft |<<NEED-002>> |– |– |– |–
+|<<NFR-012>> |Both screen orientations |draft |<<NEED-002>> |– |<<ADR-0021>> |– |–
 |===
 
 == Questions
