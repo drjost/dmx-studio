@@ -18,7 +18,7 @@ import argparse
 import re
 import sys
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 # --------------------------------------------------------------------------
 # Model
@@ -80,11 +80,16 @@ CODE_EXTS = {
 }
 
 
+def _rel(path: Path, root: Path) -> PurePosixPath:
+    """Path relative to the root with forward slashes on every platform."""
+    return PurePosixPath(path.relative_to(root).as_posix())
+
+
 @dataclass
 class Item:
     id: str
     title: str
-    path: Path
+    path: PurePosixPath
     line: int
     fields: dict[str, str] = field(default_factory=dict)
     body: str = ""
@@ -105,7 +110,7 @@ class Item:
 @dataclass
 class Marker:
     ids: list[str]
-    path: Path
+    path: PurePosixPath
     line: int
     is_test: bool
 
@@ -145,7 +150,7 @@ def parse_markdown(path: Path, root: Path) -> list[Item]:
         m = HEADING_RE.match(line)
         h = ANY_HEADING_RE.match(line)
         if m:
-            current = Item(m.group(2), m.group(3).strip(), path.relative_to(root), no)
+            current = Item(m.group(2), m.group(3).strip(), _rel(path, root), no)
             level = len(m.group(1))
             items.append(current)
             continue
@@ -169,7 +174,7 @@ def parse_adr(path: Path, root: Path) -> Item | None:
     if not m:
         return None
     text = path.read_text(encoding="utf-8")
-    item = Item(f"ADR-{m.group(1)}", "", path.relative_to(root), 1)
+    item = Item(f"ADR-{m.group(1)}", "", _rel(path, root), 1)
     fm = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     if fm:  # Markdown front matter
         for line in fm.group(1).splitlines():
@@ -205,7 +210,7 @@ def scan_markers(root: Path, code_dirs: list[str], test_dirs: list[str]) -> list
             for no, line in enumerate(text.splitlines(), 1):
                 for m in MARKER_RE.finditer(line):
                     ids = REF_RE.findall(m.group(1))
-                    markers.append(Marker(ids, p.relative_to(root), no, is_test))
+                    markers.append(Marker(ids, _rel(p, root), no, is_test))
     return markers
 
 
