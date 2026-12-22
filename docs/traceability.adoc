@@ -384,8 +384,10 @@
 |<<NFR-013,NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<NFR-014,NFR-014>> |Time to show a change of a node |draft |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |– |–
 |<<NFR-020,NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-004,US-004>> |<<ADR-0023,ADR-0023>>, <<ADR-0042,ADR-0042>> |<<TC-004,TC-004>> |`+client/src/App.svelte+` +
+`+client/src/ChannelView.svelte+` +
 `+client/src/Projects.svelte+` +
-`+client/src/Scenes.svelte+`
+`+client/src/Scenes.svelte+` +
+`+client/src/app.css+`
 |<<NFR-025,NFR-025>> |Complete project transfer |implemented |<<NEED-030,NEED-030>> |<<US-070,US-070>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/projects.rs+` |`+server/src/projects.rs+`
 |<<NFR-026,NFR-026>> |Keep uploads inside the project folder |implemented |<<NEED-030,NEED-030>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/project_files.rs+` +
 `+server/tests/projects.rs+` |`+server/src/projects.rs+` +
