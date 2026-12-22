@@ -1,7 +1,7 @@
 [#US-040]
 = US-040: Animate colour with steps
 Status:: draft
-Traces to:: <<FR-100>>, <<FR-101>>
+Traces to:: <<FR-100>>, <<FR-101>>, <<FR-119>>
 
 As a lighting operator, I want a colour animation to step through colours I
 choose, so that the stage shows the colours of the event and not a rainbow.
@@ -17,3 +17,5 @@ of the next step over 0.5 seconds.
 * Given a step that refers to the palette colour "Gold", when I change "Gold"
 to orange while the animation runs, then the step shows orange without the
 animation restarting.
+* Given a step that refers to the palette colour "Gold", when I delete
+"Gold" from the palette, then the step keeps showing gold.

@@ -856,6 +856,15 @@ While a relative intensity animation runs, the system shall output an
 intensity between the intensity that applies without the animation and that
 intensity reduced by the size of the animation, never above the former.
 
+[#FR-119]
+=== FR-119: Keep the colour of a step whose palette colour is deleted
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-019>>
+Priority:: must
+
+If a palette colour that a step of an animation refers to is deleted, then
+the system shall keep the last colour of that palette colour in the step.
+
 == Non-functional requirements
 
 [#NFR-001]

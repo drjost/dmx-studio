@@ -377,7 +377,10 @@ Applied in:: <<FR-105>>, <<FR-106>>
 
 [#Q-067]
 == Q-067: What does a step show when its palette colour is deleted?
-Status:: open
+Status:: answered
 Traces to:: <<FR-101>>
 Asked:: 2026-12-22, sdd-stories
 Recommended:: the last colour of the deleted palette colour, as scenes do (FR-062)
+Answer:: The last colour of the deleted palette colour.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-119>>, <<US-040>>
