@@ -160,3 +160,20 @@ without a network and join again, first with "dmx-studio", then with
 Expected:: The network "dmx-studio" appears with WPA2 after 2 minutes; the
 user interface opens; after the change only "venue-2027" is accepted; with a
 known network in range no hotspot opens.
+
+[#TC-070]
+=== TC-070: Locate a fixture in the rig
+Traces to:: <<FR-214>>, <<FR-215>>, <<FR-216>>, <<FR-217>>, <<US-093>>
+
+Steps:: Patch a moving head "Spot 3" at universe 1 address 31 and two more
+fixtures, one at a higher start address, and connect them through an
+Art-Net node. Recall a scene that leaves "Spot 3" dark with a gobo and
+pointing at the floor and the other fixtures lit. Open the user interface on
+a laptop and a phone. On the phone select "Spot 3" and choose Locate; then
+go to the next fixture; then end locate.
+Expected:: "Spot 3" lights at full intensity in open white, shutter open,
+without gobo or prism, pointing at the centre of its pan and tilt range,
+while the other fixtures keep their output; both devices show "Spot 3" with
+its fixture type, mode, universe 1 and address 31. After going to the next
+fixture "Spot 3" returns to its look and the fixture with the next start
+address lights up. After ending locate every fixture shows the scene at once.
