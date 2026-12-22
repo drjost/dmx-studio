@@ -7,31 +7,31 @@
 [cols="1,3,2,3",options="header"]
 |===
 |Need |Title |Stakeholders |Requirements
-|<<NEED-001>> |Control lights and fixtures |<<STK-001>> |<<FR-001>>, <<FR-002>>, <<FR-003>>, <<FR-004>>, <<FR-005>>, <<FR-006>>, <<FR-007>>, <<FR-064>>, <<FR-174>>, <<FR-181>>, <<NFR-001>>, <<NFR-002>>
-|<<NEED-002>> |Operate from the devices at hand |<<STK-001>>, <<STK-002>> |<<FR-008>>, <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-007>>, <<NFR-008>>, <<NFR-009>>, <<NFR-010>>
-|<<NEED-003>> |Recall prepared looks |<<STK-001>> |<<FR-005>>, <<FR-012>>, <<FR-013>>, <<FR-014>>, <<FR-015>>, <<FR-060>>, <<FR-061>>, <<FR-107>>, <<FR-108>>, <<FR-109>>, <<FR-110>>, <<FR-111>>, <<FR-112>>, <<FR-116>>, <<FR-117>>, <<NFR-006>>
-|<<NEED-004>> |Lights that move and change by themselves |<<STK-001>> |<<FR-005>>, <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-043>>, <<FR-053>>, <<FR-100>>, <<FR-101>>, <<FR-102>>, <<FR-103>>, <<FR-104>>, <<FR-105>>, <<FR-106>>, <<FR-107>>, <<FR-108>>, <<FR-109>>, <<FR-113>>, <<FR-114>>, <<FR-115>>, <<FR-118>>, <<FR-119>>, <<NFR-001>>
-|<<NEED-005>> |Use fixtures without describing them by hand |<<STK-001>> |<<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>, <<FR-064>>, <<NFR-011>>
-|<<NEED-006>> |Darken or freeze the rig at once |<<STK-001>> |<<FR-026>>, <<FR-027>>, <<FR-028>>, <<NFR-003>>, <<NFR-010>>
-|<<NEED-007>> |Take a show to the next venue |<<STK-001>> |–
-|<<NEED-008>> |Follow the running order of the event |<<STK-001>> |–
-|<<NEED-009>> |Light in time with the music |<<STK-001>> |–
-|<<NEED-010>> |Keep strangers away from the lights |<<STK-001>> |–
-|<<NEED-011>> |Continue after an interruption |<<STK-001>> |<<FR-010>>, <<FR-029>>, <<FR-030>>, <<FR-080>>, <<NFR-005>>, <<NFR-006>>
-|<<NEED-012>> |Operate without looking at a screen |<<STK-001>> |<<FR-031>>, <<FR-032>>, <<FR-033>>, <<NFR-002>>
-|<<NEED-013>> |Prepare a show away from the rig |<<STK-001>> |<<FR-034>>, <<FR-035>>
-|<<NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001>> |<<FR-004>>, <<FR-014>>, <<FR-017>>, <<FR-036>>, <<FR-037>>, <<FR-038>>, <<FR-112>>
-|<<NEED-015>> |Arrange the controls to suit the event |<<STK-001>> |<<FR-039>>, <<FR-040>>, <<FR-041>>, <<FR-042>>, <<FR-054>>, <<FR-059>>, <<FR-116>>, <<FR-117>>, <<NFR-006>>, <<NFR-009>>
-|<<NEED-016>> |Configure the system from any device |<<STK-001>>, <<STK-002>> |<<FR-044>>, <<FR-045>>, <<FR-046>>, <<FR-047>>, <<FR-048>>, <<FR-089>>
-|<<NEED-017>> |Run the server without a screen |<<STK-001>>, <<STK-002>> |<<FR-046>>, <<FR-049>>, <<FR-050>>
-|<<NEED-018>> |Work with groups of fixtures |<<STK-001>> |<<FR-051>>, <<FR-052>>, <<FR-053>>, <<FR-054>>, <<FR-055>>, <<FR-056>>
-|<<NEED-019>> |Define colour palettes |<<STK-001>> |<<FR-057>>, <<FR-058>>, <<FR-059>>, <<FR-060>>, <<FR-061>>, <<FR-062>>, <<FR-063>>, <<FR-101>>, <<FR-119>>
-|<<NEED-020>> |Check and set single channels |<<STK-001>>, <<STK-002>> |<<FR-065>>, <<FR-066>>, <<FR-067>>
-|<<NEED-021>> |Let other software use the lights |<<STK-003>> |–
-|<<NEED-023>> |Keep people able to see when control fails |<<STK-001>> |<<FR-069>>, <<FR-070>>, <<FR-071>>, <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-079>>, <<FR-080>>, <<FR-081>>, <<FR-082>>, <<FR-083>>, <<FR-084>>, <<FR-092>>, <<FR-093>>, <<NFR-005>>, <<NFR-013>>
-|<<NEED-024>> |See the network nodes of the rig |<<STK-001>> |<<FR-085>>, <<FR-086>>, <<FR-087>>, <<FR-088>>, <<FR-089>>, <<FR-090>>, <<FR-091>>, <<NFR-014>>
-|<<NEED-032>> |Choose common fixtures from a built-in library |<<STK-001>> |<<FR-170>>, <<FR-171>>, <<FR-172>>, <<FR-173>>, <<FR-174>>, <<FR-175>>, <<FR-176>>, <<NFR-030>>, <<NFR-031>>
-|<<NEED-033>> |Describe or correct a fixture in the user interface |<<STK-001>> |<<FR-177>>, <<FR-178>>, <<FR-179>>, <<FR-180>>, <<FR-181>>, <<FR-182>>, <<FR-183>>, <<FR-184>>
+|<<NEED-001,NEED-001>> |Control lights and fixtures |<<STK-001,STK-001>> |<<FR-001,FR-001>>, <<FR-002,FR-002>>, <<FR-003,FR-003>>, <<FR-004,FR-004>>, <<FR-005,FR-005>>, <<FR-006,FR-006>>, <<FR-007,FR-007>>, <<FR-064,FR-064>>, <<FR-174,FR-174>>, <<FR-181,FR-181>>, <<NFR-001,NFR-001>>, <<NFR-002,NFR-002>>
+|<<NEED-002,NEED-002>> |Operate from the devices at hand |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-008,FR-008>>, <<FR-009,FR-009>>, <<FR-010,FR-010>>, <<FR-011,FR-011>>, <<NFR-004,NFR-004>>, <<NFR-007,NFR-007>>, <<NFR-008,NFR-008>>, <<NFR-009,NFR-009>>, <<NFR-010,NFR-010>>
+|<<NEED-003,NEED-003>> |Recall prepared looks |<<STK-001,STK-001>> |<<FR-005,FR-005>>, <<FR-012,FR-012>>, <<FR-013,FR-013>>, <<FR-014,FR-014>>, <<FR-015,FR-015>>, <<FR-060,FR-060>>, <<FR-061,FR-061>>, <<FR-107,FR-107>>, <<FR-108,FR-108>>, <<FR-109,FR-109>>, <<FR-110,FR-110>>, <<FR-111,FR-111>>, <<FR-112,FR-112>>, <<FR-116,FR-116>>, <<FR-117,FR-117>>, <<NFR-006,NFR-006>>
+|<<NEED-004,NEED-004>> |Lights that move and change by themselves |<<STK-001,STK-001>> |<<FR-005,FR-005>>, <<FR-016,FR-016>>, <<FR-017,FR-017>>, <<FR-018,FR-018>>, <<FR-019,FR-019>>, <<FR-020,FR-020>>, <<FR-043,FR-043>>, <<FR-053,FR-053>>, <<FR-100,FR-100>>, <<FR-101,FR-101>>, <<FR-102,FR-102>>, <<FR-103,FR-103>>, <<FR-104,FR-104>>, <<FR-105,FR-105>>, <<FR-106,FR-106>>, <<FR-107,FR-107>>, <<FR-108,FR-108>>, <<FR-109,FR-109>>, <<FR-113,FR-113>>, <<FR-114,FR-114>>, <<FR-115,FR-115>>, <<FR-118,FR-118>>, <<FR-119,FR-119>>, <<NFR-001,NFR-001>>
+|<<NEED-005,NEED-005>> |Use fixtures without describing them by hand |<<STK-001,STK-001>> |<<FR-021,FR-021>>, <<FR-022,FR-022>>, <<FR-023,FR-023>>, <<FR-024,FR-024>>, <<FR-025,FR-025>>, <<FR-064,FR-064>>, <<NFR-011,NFR-011>>
+|<<NEED-006,NEED-006>> |Darken or freeze the rig at once |<<STK-001,STK-001>> |<<FR-026,FR-026>>, <<FR-027,FR-027>>, <<FR-028,FR-028>>, <<NFR-003,NFR-003>>, <<NFR-010,NFR-010>>
+|<<NEED-007,NEED-007>> |Take a show to the next venue |<<STK-001,STK-001>> |–
+|<<NEED-008,NEED-008>> |Follow the running order of the event |<<STK-001,STK-001>> |–
+|<<NEED-009,NEED-009>> |Light in time with the music |<<STK-001,STK-001>> |–
+|<<NEED-010,NEED-010>> |Keep strangers away from the lights |<<STK-001,STK-001>> |–
+|<<NEED-011,NEED-011>> |Continue after an interruption |<<STK-001,STK-001>> |<<FR-010,FR-010>>, <<FR-029,FR-029>>, <<FR-030,FR-030>>, <<FR-080,FR-080>>, <<NFR-005,NFR-005>>, <<NFR-006,NFR-006>>
+|<<NEED-012,NEED-012>> |Operate without looking at a screen |<<STK-001,STK-001>> |<<FR-031,FR-031>>, <<FR-032,FR-032>>, <<FR-033,FR-033>>, <<NFR-002,NFR-002>>
+|<<NEED-013,NEED-013>> |Prepare a show away from the rig |<<STK-001,STK-001>> |<<FR-034,FR-034>>, <<FR-035,FR-035>>
+|<<NEED-014,NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001,STK-001>> |<<FR-004,FR-004>>, <<FR-014,FR-014>>, <<FR-017,FR-017>>, <<FR-036,FR-036>>, <<FR-037,FR-037>>, <<FR-038,FR-038>>, <<FR-112,FR-112>>
+|<<NEED-015,NEED-015>> |Arrange the controls to suit the event |<<STK-001,STK-001>> |<<FR-039,FR-039>>, <<FR-040,FR-040>>, <<FR-041,FR-041>>, <<FR-042,FR-042>>, <<FR-054,FR-054>>, <<FR-059,FR-059>>, <<FR-116,FR-116>>, <<FR-117,FR-117>>, <<NFR-006,NFR-006>>, <<NFR-009,NFR-009>>
+|<<NEED-016,NEED-016>> |Configure the system from any device |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-044,FR-044>>, <<FR-045,FR-045>>, <<FR-046,FR-046>>, <<FR-047,FR-047>>, <<FR-048,FR-048>>, <<FR-089,FR-089>>
+|<<NEED-017,NEED-017>> |Run the server without a screen |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-046,FR-046>>, <<FR-049,FR-049>>, <<FR-050,FR-050>>
+|<<NEED-018,NEED-018>> |Work with groups of fixtures |<<STK-001,STK-001>> |<<FR-051,FR-051>>, <<FR-052,FR-052>>, <<FR-053,FR-053>>, <<FR-054,FR-054>>, <<FR-055,FR-055>>, <<FR-056,FR-056>>
+|<<NEED-019,NEED-019>> |Define colour palettes |<<STK-001,STK-001>> |<<FR-057,FR-057>>, <<FR-058,FR-058>>, <<FR-059,FR-059>>, <<FR-060,FR-060>>, <<FR-061,FR-061>>, <<FR-062,FR-062>>, <<FR-063,FR-063>>, <<FR-101,FR-101>>, <<FR-119,FR-119>>
+|<<NEED-020,NEED-020>> |Check and set single channels |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-065,FR-065>>, <<FR-066,FR-066>>, <<FR-067,FR-067>>
+|<<NEED-021,NEED-021>> |Let other software use the lights |<<STK-003,STK-003>> |–
+|<<NEED-023,NEED-023>> |Keep people able to see when control fails |<<STK-001,STK-001>> |<<FR-069,FR-069>>, <<FR-070,FR-070>>, <<FR-071,FR-071>>, <<FR-072,FR-072>>, <<FR-073,FR-073>>, <<FR-074,FR-074>>, <<FR-075,FR-075>>, <<FR-076,FR-076>>, <<FR-077,FR-077>>, <<FR-078,FR-078>>, <<FR-079,FR-079>>, <<FR-080,FR-080>>, <<FR-081,FR-081>>, <<FR-082,FR-082>>, <<FR-083,FR-083>>, <<FR-084,FR-084>>, <<FR-092,FR-092>>, <<FR-093,FR-093>>, <<NFR-005,NFR-005>>, <<NFR-013,NFR-013>>
+|<<NEED-024,NEED-024>> |See the network nodes of the rig |<<STK-001,STK-001>> |<<FR-085,FR-085>>, <<FR-086,FR-086>>, <<FR-087,FR-087>>, <<FR-088,FR-088>>, <<FR-089,FR-089>>, <<FR-090,FR-090>>, <<FR-091,FR-091>>, <<NFR-014,NFR-014>>
+|<<NEED-032,NEED-032>> |Choose common fixtures from a built-in library |<<STK-001,STK-001>> |<<FR-170,FR-170>>, <<FR-171,FR-171>>, <<FR-172,FR-172>>, <<FR-173,FR-173>>, <<FR-174,FR-174>>, <<FR-175,FR-175>>, <<FR-176,FR-176>>, <<NFR-030,NFR-030>>, <<NFR-031,NFR-031>>
+|<<NEED-033,NEED-033>> |Describe or correct a fixture in the user interface |<<STK-001,STK-001>> |<<FR-177,FR-177>>, <<FR-178,FR-178>>, <<FR-179,FR-179>>, <<FR-180,FR-180>>, <<FR-181,FR-181>>, <<FR-182,FR-182>>, <<FR-183,FR-183>>, <<FR-184,FR-184>>
 |===
 
 == Requirements
@@ -39,7 +39,7 @@
 [cols="1,3,1,1,1,1,3,3",options="header"]
 |===
 |Requirement |Title |Status |Needs |Stories |Decisions |Tests |Code
-|<<FR-001>> |Add a fixture |implemented |<<NEED-001>> |<<US-001>> |– |`+client/tests/connection.test.ts+` +
+|<<FR-001,FR-001>> |Add a fixture |implemented |<<NEED-001,NEED-001>> |<<US-001,US-001>> |– |`+client/tests/connection.test.ts+` +
 `+client/tests/show.test.ts+` +
 `+server/tests/artnet.rs+` +
 `+server/tests/device.rs+` +
@@ -47,9 +47,9 @@
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-002>> |Confirm overlapping addresses |draft |<<NEED-001>> |<<US-002>> |– |– |–
-|<<FR-003>> |Reject addresses beyond the universe |draft |<<NEED-001>> |<<US-002>> |– |– |–
-|<<FR-004>> |Set attributes of selected fixtures |implemented |<<NEED-001>>, <<NEED-014>> |<<US-001>> |– |`+client/tests/connection.test.ts+` +
+|<<FR-002,FR-002>> |Confirm overlapping addresses |draft |<<NEED-001,NEED-001>> |<<US-002,US-002>> |– |– |–
+|<<FR-003,FR-003>> |Reject addresses beyond the universe |draft |<<NEED-001,NEED-001>> |<<US-002,US-002>> |– |– |–
+|<<FR-004,FR-004>> |Set attributes of selected fixtures |implemented |<<NEED-001,NEED-001>>, <<NEED-014,NEED-014>> |<<US-001,US-001>> |– |`+client/tests/connection.test.ts+` +
 `+client/tests/show.test.ts+` +
 `+server/tests/artnet.rs+` +
 `+server/tests/device.rs+` +
@@ -57,186 +57,186 @@
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-005>> |Resolve competing values |implemented |<<NEED-001>>, <<NEED-003>>, <<NEED-004>> |<<US-007>>, <<US-041>> |<<ADR-0012>>, <<ADR-0030>> |`+server/tests/scenes.rs+` |`+server/src/engine.rs+`
-|<<FR-006>> |Send Art-Net |implemented |<<NEED-001>> |<<US-001>> |<<ADR-0015>>, <<ADR-0019>> |`+server/tests/artnet.rs+` +
+|<<FR-005,FR-005>> |Resolve competing values |implemented |<<NEED-001,NEED-001>>, <<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-007,US-007>>, <<US-041,US-041>> |<<ADR-0012,ADR-0012>>, <<ADR-0030,ADR-0030>> |`+server/tests/scenes.rs+` |`+server/src/engine.rs+`
+|<<FR-006,FR-006>> |Send Art-Net |implemented |<<NEED-001,NEED-001>> |<<US-001,US-001>> |<<ADR-0015,ADR-0015>>, <<ADR-0019,ADR-0019>> |`+server/tests/artnet.rs+` +
 `+server/tests/device.rs+` +
 `+server/tests/sacn.rs+` |`+server/src/output.rs+`
-|<<FR-007>> |Send sACN |implemented |<<NEED-001>> |<<US-003>> |<<ADR-0015>> |`+server/tests/sacn.rs+` |`+server/src/output.rs+`
-|<<FR-008>> |Deliver the user interface to browsers |implemented |<<NEED-002>> |<<US-001>> |<<ADR-0015>>, <<ADR-0019>> |`+client/tests/connection.test.ts+` +
+|<<FR-007,FR-007>> |Send sACN |implemented |<<NEED-001,NEED-001>> |<<US-003,US-003>> |<<ADR-0015,ADR-0015>> |`+server/tests/sacn.rs+` |`+server/src/output.rs+`
+|<<FR-008,FR-008>> |Deliver the user interface to browsers |implemented |<<NEED-002,NEED-002>> |<<US-001,US-001>> |<<ADR-0015,ADR-0015>>, <<ADR-0019,ADR-0019>> |`+client/tests/connection.test.ts+` +
 `+server/tests/device.rs+` +
 `+server/tests/web.rs+` |`+client/src/lib/connection.ts+` +
 `+server/src/web.rs+`
-|<<FR-009>> |Show the same state on every device |implemented |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
-|<<FR-010>> |Keep the lights running without devices |implemented |<<NEED-002>>, <<NEED-011>> |<<US-004>> |<<ADR-0012>> |`+server/tests/devices.rs+` |`+server/src/engine.rs+`
-|<<FR-011>> |Show a lost connection |implemented |<<NEED-002>> |<<US-004>> |– |`+client/tests/connection.test.ts+` |`+client/src/lib/connection.ts+`
-|<<FR-012>> |Save a scene |implemented |<<NEED-003>> |<<US-006>> |<<ADR-0013>>, <<ADR-0026>> |`+client/tests/scenes.test.ts+` +
+|<<FR-009,FR-009>> |Show the same state on every device |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |<<ADR-0014,ADR-0014>>, <<ADR-0016,ADR-0016>>, <<ADR-0018,ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
+|<<FR-010,FR-010>> |Keep the lights running without devices |implemented |<<NEED-002,NEED-002>>, <<NEED-011,NEED-011>> |<<US-004,US-004>> |<<ADR-0012,ADR-0012>> |`+server/tests/devices.rs+` |`+server/src/engine.rs+`
+|<<FR-011,FR-011>> |Show a lost connection |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |– |`+client/tests/connection.test.ts+` |`+client/src/lib/connection.ts+`
+|<<FR-012,FR-012>> |Save a scene |implemented |<<NEED-003,NEED-003>> |<<US-006,US-006>> |<<ADR-0013,ADR-0013>>, <<ADR-0026,ADR-0026>> |`+client/tests/scenes.test.ts+` +
 `+server/tests/scene_devices.rs+` +
 `+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+`
-|<<FR-013>> |Recall a scene |implemented |<<NEED-003>> |<<US-007>>, <<US-044>> |– |`+client/tests/scenes.test.ts+` +
+|<<FR-013,FR-013>> |Recall a scene |implemented |<<NEED-003,NEED-003>> |<<US-007,US-007>>, <<US-044,US-044>> |– |`+client/tests/scenes.test.ts+` +
 `+server/tests/scene_devices.rs+` +
 `+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+`
-|<<FR-014>> |Switch stepped attributes at once |implemented |<<NEED-003>>, <<NEED-014>> |<<US-007>>, <<US-044>> |– |`+server/tests/scenes.rs+` |`+server/src/engine.rs+`
-|<<FR-015>> |Maintain scenes |implemented |<<NEED-003>> |<<US-006>> |– |`+client/tests/scenes.test.ts+` +
+|<<FR-014,FR-014>> |Switch stepped attributes at once |implemented |<<NEED-003,NEED-003>>, <<NEED-014,NEED-014>> |<<US-007,US-007>>, <<US-044,US-044>> |– |`+server/tests/scenes.rs+` |`+server/src/engine.rs+`
+|<<FR-015,FR-015>> |Maintain scenes |implemented |<<NEED-003,NEED-003>> |<<US-006,US-006>> |– |`+client/tests/scenes.test.ts+` +
 `+server/tests/scene_devices.rs+` +
 `+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+`
-|<<FR-016>> |Animate colour and intensity |draft |<<NEED-004>> |<<US-011>> |<<ADR-0030>> |– |–
-|<<FR-017>> |Animate movement |draft |<<NEED-004>>, <<NEED-014>> |<<US-012>> |<<ADR-0030>> |– |–
-|<<FR-018>> |Spread an animation across fixtures |draft |<<NEED-004>> |<<US-011>> |– |– |–
-|<<FR-019>> |Adjust a running animation |draft |<<NEED-004>> |<<US-011>> |<<ADR-0030>> |– |–
-|<<FR-020>> |Stop an animation |draft |<<NEED-004>> |<<US-011>>, <<US-046>> |<<ADR-0012>> |– |–
-|<<FR-021>> |Import from Open Fixture Library |draft |<<NEED-005>> |<<US-005>> |– |– |–
-|<<FR-022>> |Import GDTF |draft |<<NEED-005>> |<<US-016>> |<<ADR-0015>> |– |–
-|<<FR-023>> |Import from QLC+ |draft |<<NEED-005>> |<<US-017>> |<<ADR-0015>> |– |–
-|<<FR-024>> |Import from DMXControl 3 |draft |<<NEED-005>> |<<US-018>> |<<ADR-0015>> |– |–
-|<<FR-025>> |Reject unreadable fixture files |draft |<<NEED-005>> |<<US-005>> |– |– |–
-|<<FR-026>> |Blackout |draft |<<NEED-006>> |<<US-008>> |– |– |–
-|<<FR-027>> |Release blackout |draft |<<NEED-006>> |<<US-008>> |– |– |–
-|<<FR-028>> |Freeze |draft |<<NEED-006>> |<<US-008>> |– |– |–
-|<<FR-029>> |Restore the last state |draft |<<NEED-011>> |<<US-019>> |<<ADR-0013>> |– |–
-|<<FR-030>> |Start with the computer |draft |<<NEED-011>> |<<US-019>> |– |– |–
-|<<FR-031>> |Assign a MIDI control |draft |<<NEED-012>> |<<US-013>> |<<ADR-0015>> |– |–
-|<<FR-032>> |Act on MIDI input |draft |<<NEED-012>> |<<US-013>> |– |– |–
-|<<FR-033>> |Reconnect a MIDI controller |draft |<<NEED-012>> |<<US-013>> |<<ADR-0015>> |– |–
-|<<FR-034>> |Preview the show |draft |<<NEED-013>> |<<US-020>> |– |– |–
-|<<FR-035>> |Prepare without output |draft |<<NEED-013>> |<<US-020>> |– |– |–
-|<<FR-036>> |Aim fixtures |draft |<<NEED-014>> |<<US-009>> |– |– |–
-|<<FR-037>> |Invert or swap pan and tilt |draft |<<NEED-014>> |<<US-009>> |– |– |–
-|<<FR-038>> |Choose gobo, colour wheel and prism positions by name |draft |<<NEED-014>> |<<US-010>> |– |– |–
-|<<FR-039>> |Edit a control page |draft |<<NEED-015>> |<<US-014>> |<<ADR-0016>> |– |–
-|<<FR-040>> |Link an on-screen control |draft |<<NEED-015>> |<<US-014>> |<<ADR-0016>> |– |–
-|<<FR-041>> |Protect a layout during the event |draft |<<NEED-015>> |<<US-014>> |– |– |–
-|<<FR-042>> |Choose a layout per device |draft |<<NEED-015>> |<<US-015>> |– |– |–
-|<<FR-043>> |Warn about flashing light |draft |<<NEED-004>> |<<US-011>>, <<US-047>> |– |– |–
-|<<FR-044>> |Assign a universe to an output |implemented |<<NEED-016>> |<<US-021>> |– |`+client/tests/settings.test.ts+` +
+|<<FR-016,FR-016>> |Animate colour and intensity |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>> |– |–
+|<<FR-017,FR-017>> |Animate movement |draft |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>> |<<US-012,US-012>> |<<ADR-0030,ADR-0030>> |– |–
+|<<FR-018,FR-018>> |Spread an animation across fixtures |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |– |– |–
+|<<FR-019,FR-019>> |Adjust a running animation |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>> |– |–
+|<<FR-020,FR-020>> |Stop an animation |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>>, <<US-046,US-046>> |<<ADR-0012,ADR-0012>> |– |–
+|<<FR-021,FR-021>> |Import from Open Fixture Library |draft |<<NEED-005,NEED-005>> |<<US-005,US-005>> |– |– |–
+|<<FR-022,FR-022>> |Import GDTF |draft |<<NEED-005,NEED-005>> |<<US-016,US-016>> |<<ADR-0015,ADR-0015>> |– |–
+|<<FR-023,FR-023>> |Import from QLC+ |draft |<<NEED-005,NEED-005>> |<<US-017,US-017>> |<<ADR-0015,ADR-0015>> |– |–
+|<<FR-024,FR-024>> |Import from DMXControl 3 |draft |<<NEED-005,NEED-005>> |<<US-018,US-018>> |<<ADR-0015,ADR-0015>> |– |–
+|<<FR-025,FR-025>> |Reject unreadable fixture files |draft |<<NEED-005,NEED-005>> |<<US-005,US-005>> |– |– |–
+|<<FR-026,FR-026>> |Blackout |draft |<<NEED-006,NEED-006>> |<<US-008,US-008>> |– |– |–
+|<<FR-027,FR-027>> |Release blackout |draft |<<NEED-006,NEED-006>> |<<US-008,US-008>> |– |– |–
+|<<FR-028,FR-028>> |Freeze |draft |<<NEED-006,NEED-006>> |<<US-008,US-008>> |– |– |–
+|<<FR-029,FR-029>> |Restore the last state |draft |<<NEED-011,NEED-011>> |<<US-019,US-019>> |<<ADR-0013,ADR-0013>> |– |–
+|<<FR-030,FR-030>> |Start with the computer |draft |<<NEED-011,NEED-011>> |<<US-019,US-019>> |– |– |–
+|<<FR-031,FR-031>> |Assign a MIDI control |draft |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>> |– |–
+|<<FR-032,FR-032>> |Act on MIDI input |draft |<<NEED-012,NEED-012>> |<<US-013,US-013>> |– |– |–
+|<<FR-033,FR-033>> |Reconnect a MIDI controller |draft |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>> |– |–
+|<<FR-034,FR-034>> |Preview the show |draft |<<NEED-013,NEED-013>> |<<US-020,US-020>> |– |– |–
+|<<FR-035,FR-035>> |Prepare without output |draft |<<NEED-013,NEED-013>> |<<US-020,US-020>> |– |– |–
+|<<FR-036,FR-036>> |Aim fixtures |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |– |– |–
+|<<FR-037,FR-037>> |Invert or swap pan and tilt |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |– |– |–
+|<<FR-038,FR-038>> |Choose gobo, colour wheel and prism positions by name |draft |<<NEED-014,NEED-014>> |<<US-010,US-010>> |– |– |–
+|<<FR-039,FR-039>> |Edit a control page |draft |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>> |– |–
+|<<FR-040,FR-040>> |Link an on-screen control |draft |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>> |– |–
+|<<FR-041,FR-041>> |Protect a layout during the event |draft |<<NEED-015,NEED-015>> |<<US-014,US-014>> |– |– |–
+|<<FR-042,FR-042>> |Choose a layout per device |draft |<<NEED-015,NEED-015>> |<<US-015,US-015>> |– |– |–
+|<<FR-043,FR-043>> |Warn about flashing light |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>>, <<US-047,US-047>> |– |– |–
+|<<FR-044,FR-044>> |Assign a universe to an output |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/output.rs+`
-|<<FR-045>> |Change the network settings of the server |draft |<<NEED-016>> |<<US-022>> |– |– |–
-|<<FR-046>> |Return to working network settings |draft |<<NEED-016>>, <<NEED-017>> |<<US-022>> |– |– |–
-|<<FR-047>> |Reject invalid settings |implemented |<<NEED-016>> |<<US-021>> |– |`+server/tests/settings.rs+` |`+server/src/output.rs+`
-|<<FR-048>> |Show the settings on every device |implemented |<<NEED-016>> |<<US-021>> |– |`+client/tests/settings.test.ts+` +
+|<<FR-045,FR-045>> |Change the network settings of the server |draft |<<NEED-016,NEED-016>> |<<US-022,US-022>> |– |– |–
+|<<FR-046,FR-046>> |Return to working network settings |draft |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-022,US-022>> |– |– |–
+|<<FR-047,FR-047>> |Reject invalid settings |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+server/tests/settings.rs+` |`+server/src/output.rs+`
+|<<FR-048,FR-048>> |Show the settings on every device |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/web.rs+`
-|<<FR-049>> |Run without screen, keyboard or mouse |draft |<<NEED-017>> |<<US-023>> |– |– |–
-|<<FR-050>> |Announce the server in the network |draft |<<NEED-017>> |<<US-023>> |<<ADR-0020>> |– |–
-|<<FR-051>> |Save a group |draft |<<NEED-018>> |<<US-024>> |– |– |–
-|<<FR-052>> |Select a group |draft |<<NEED-018>> |<<US-024>> |– |– |–
-|<<FR-053>> |Run an animation on a group |draft |<<NEED-004>>, <<NEED-018>> |<<US-025>> |– |– |–
-|<<FR-054>> |Link a control to a group |draft |<<NEED-015>>, <<NEED-018>> |<<US-025>> |– |– |–
-|<<FR-055>> |Maintain groups |draft |<<NEED-018>> |<<US-024>> |– |– |–
-|<<FR-056>> |Confirm deleting a group in use |draft |<<NEED-018>> |<<US-024>> |– |– |–
-|<<FR-057>> |Save a colour palette |draft |<<NEED-019>> |<<US-026>> |– |– |–
-|<<FR-058>> |Apply a palette colour |draft |<<NEED-019>> |<<US-026>> |– |– |–
-|<<FR-059>> |Show a palette on a control page |draft |<<NEED-015>>, <<NEED-019>> |<<US-026>> |– |– |–
-|<<FR-060>> |Refer to palette colours in scenes |draft |<<NEED-003>>, <<NEED-019>> |<<US-027>> |– |– |–
-|<<FR-061>> |Follow a changed palette colour |draft |<<NEED-003>>, <<NEED-019>> |<<US-027>> |– |– |–
-|<<FR-062>> |Keep the colour of a deleted palette colour |draft |<<NEED-019>> |<<US-027>> |– |– |–
-|<<FR-063>> |Maintain palettes |draft |<<NEED-019>> |<<US-026>> |– |– |–
-|<<FR-064>> |Built-in generic fixture types |implemented |<<NEED-001>>, <<NEED-005>> |<<US-001>> |– |`+server/tests/device.rs+` +
+|<<FR-049,FR-049>> |Run without screen, keyboard or mouse |draft |<<NEED-017,NEED-017>> |<<US-023,US-023>> |– |– |–
+|<<FR-050,FR-050>> |Announce the server in the network |draft |<<NEED-017,NEED-017>> |<<US-023,US-023>> |<<ADR-0020,ADR-0020>> |– |–
+|<<FR-051,FR-051>> |Save a group |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |– |–
+|<<FR-052,FR-052>> |Select a group |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |– |–
+|<<FR-053,FR-053>> |Run an animation on a group |draft |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |– |– |–
+|<<FR-054,FR-054>> |Link a control to a group |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |– |– |–
+|<<FR-055,FR-055>> |Maintain groups |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |– |–
+|<<FR-056,FR-056>> |Confirm deleting a group in use |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |– |–
+|<<FR-057,FR-057>> |Save a colour palette |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |– |– |–
+|<<FR-058,FR-058>> |Apply a palette colour |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |– |– |–
+|<<FR-059,FR-059>> |Show a palette on a control page |draft |<<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-026,US-026>> |– |– |–
+|<<FR-060,FR-060>> |Refer to palette colours in scenes |draft |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |– |– |–
+|<<FR-061,FR-061>> |Follow a changed palette colour |draft |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |– |– |–
+|<<FR-062,FR-062>> |Keep the colour of a deleted palette colour |draft |<<NEED-019,NEED-019>> |<<US-027,US-027>> |– |– |–
+|<<FR-063,FR-063>> |Maintain palettes |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |– |– |–
+|<<FR-064,FR-064>> |Built-in generic fixture types |implemented |<<NEED-001,NEED-001>>, <<NEED-005,NEED-005>> |<<US-001,US-001>> |– |`+server/tests/device.rs+` +
 `+server/tests/library.rs+` |`+server/src/library.rs+`
-|<<FR-065>> |Show the channels of a universe |implemented |<<NEED-020>> |<<US-028>> |– |`+client/tests/channels.test.ts+` +
+|<<FR-065,FR-065>> |Show the channels of a universe |implemented |<<NEED-020,NEED-020>> |<<US-028,US-028>> |– |`+client/tests/channels.test.ts+` +
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/web.rs+`
-|<<FR-066>> |Set a channel directly |implemented |<<NEED-020>> |<<US-028>> |– |`+client/tests/channels.test.ts+` +
+|<<FR-066,FR-066>> |Set a channel directly |implemented |<<NEED-020,NEED-020>> |<<US-028,US-028>> |– |`+client/tests/channels.test.ts+` +
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/engine.rs+`
-|<<FR-067>> |Release a channel |implemented |<<NEED-020>> |<<US-028>> |– |`+client/tests/channels.test.ts+` +
+|<<FR-067,FR-067>> |Release a channel |implemented |<<NEED-020,NEED-020>> |<<US-028,US-028>> |– |`+client/tests/channels.test.ts+` +
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/engine.rs+`
-|<<FR-069>> |Choose the fallback look |implemented |<<NEED-023>> |<<US-029>> |– |`+client/tests/fallback.test.ts+` +
+|<<FR-069,FR-069>> |Choose the fallback look |implemented |<<NEED-023,NEED-023>> |<<US-029,US-029>> |– |`+client/tests/fallback.test.ts+` +
 `+server/tests/fallback.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/fallback.ts+` +
 `+server/src/engine.rs+`
-|<<FR-070>> |Fallback look on a hang |implemented |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/engine.rs+` +
+|<<FR-070,FR-070>> |Fallback look on a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/engine.rs+` +
 `+server/src/watchdog.rs+`
-|<<FR-071>> |Return after a hang |implemented |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
-|<<FR-072>> |First device becomes the master device |draft |<<NEED-023>> |<<US-031>> |<<ADR-0025>> |– |–
-|<<FR-073>> |Show the master role |draft |<<NEED-023>> |<<US-031>> |– |– |–
-|<<FR-074>> |Take over the master role |draft |<<NEED-023>> |<<US-031>> |<<ADR-0025>> |– |–
-|<<FR-075>> |Fallback look on loss of the master device |draft |<<NEED-023>> |<<US-032>> |– |– |–
-|<<FR-076>> |Warn before the fallback look |draft |<<NEED-023>> |<<US-032>> |– |– |–
-|<<FR-077>> |Keep the fallback look after a lost connection |draft |<<NEED-023>> |<<US-032>> |– |– |–
-|<<FR-078>> |Set the master timeout |draft |<<NEED-023>> |<<US-032>> |– |– |–
-|<<FR-079>> |Keep the master device over a restart |draft |<<NEED-023>> |<<US-031>> |<<ADR-0025>> |– |–
-|<<FR-080>> |Start without a restorable state |draft |<<NEED-011>>, <<NEED-023>> |<<US-019>> |– |– |–
-|<<FR-081>> |Prepare the fallback of the DMX nodes |draft |<<NEED-023>> |<<US-033>> |– |– |–
-|<<FR-082>> |Default master timeout |draft |<<NEED-023>> |<<US-032>> |– |– |–
-|<<FR-083>> |Hang without a fallback look |implemented |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+client/tests/fallback.test.ts+` +
+|<<FR-071,FR-071>> |Return after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
+|<<FR-072,FR-072>> |First device becomes the master device |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>> |– |–
+|<<FR-073,FR-073>> |Show the master role |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |– |– |–
+|<<FR-074,FR-074>> |Take over the master role |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>> |– |–
+|<<FR-075,FR-075>> |Fallback look on loss of the master device |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
+|<<FR-076,FR-076>> |Warn before the fallback look |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
+|<<FR-077,FR-077>> |Keep the fallback look after a lost connection |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
+|<<FR-078,FR-078>> |Set the master timeout |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
+|<<FR-079,FR-079>> |Keep the master device over a restart |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>> |– |–
+|<<FR-080,FR-080>> |Start without a restorable state |draft |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |– |– |–
+|<<FR-081,FR-081>> |Prepare the fallback of the DMX nodes |draft |<<NEED-023,NEED-023>> |<<US-033,US-033>> |– |– |–
+|<<FR-082,FR-082>> |Default master timeout |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
+|<<FR-083,FR-083>> |Hang without a fallback look |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+client/tests/fallback.test.ts+` +
 `+server/tests/watchdog.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/fallback.ts+` +
 `+server/src/watchdog.rs+`
-|<<FR-084>> |Delete the fallback look |implemented |<<NEED-023>> |<<US-029>> |– |`+client/tests/fallback.test.ts+` +
+|<<FR-084,FR-084>> |Delete the fallback look |implemented |<<NEED-023,NEED-023>> |<<US-029,US-029>> |– |`+client/tests/fallback.test.ts+` +
 `+server/tests/fallback.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/fallback.ts+` +
 `+server/src/engine.rs+`
-|<<FR-085>> |Find Art-Net nodes |draft |<<NEED-024>> |<<US-034>> |<<ADR-0031>> |– |–
-|<<FR-086>> |Add a node by its address |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>> |– |–
-|<<FR-087>> |Check that nodes are reachable |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>>, <<ADR-0032>> |– |–
-|<<FR-088>> |Mark newly found nodes |draft |<<NEED-024>> |<<US-034>> |<<ADR-0031>> |– |–
-|<<FR-089>> |Route a universe to a listed node |draft |<<NEED-016>>, <<NEED-024>> |<<US-036>> |– |– |–
-|<<FR-090>> |Warn about a universe without a node |draft |<<NEED-024>> |<<US-036>> |<<ADR-0031>> |– |–
-|<<FR-091>> |Keep the node list with the show |draft |<<NEED-024>> |<<US-037>> |<<ADR-0031>> |– |–
-|<<FR-092>> |Keep the screen of the master device on |draft |<<NEED-023>> |<<US-031>> |– |– |–
-|<<FR-093>> |Fallback look over sACN wins at once |implemented |<<NEED-023>> |<<US-030>> |– |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
-|<<FR-100>> |Run a step animation |draft |<<NEED-004>> |<<US-040>> |<<ADR-0030>> |– |–
-|<<FR-101>> |Use palette colours in steps |draft |<<NEED-004>>, <<NEED-019>> |<<US-040>> |– |– |–
-|<<FR-102>> |Relative and absolute animations |draft |<<NEED-004>> |<<US-041>> |<<ADR-0030>> |– |–
-|<<FR-103>> |Default mode of an animation |draft |<<NEED-004>> |<<US-041>> |– |– |–
-|<<FR-104>> |Show animation speed in seconds and beats |draft |<<NEED-004>> |<<US-042>> |– |– |–
-|<<FR-105>> |Tap the tempo |draft |<<NEED-004>> |<<US-042>> |– |– |–
-|<<FR-106>> |Speed master |draft |<<NEED-004>> |<<US-042>> |– |– |–
-|<<FR-107>> |Store animations in a scene |draft |<<NEED-003>>, <<NEED-004>> |<<US-043>> |– |– |–
-|<<FR-108>> |Crossfade animations between scenes |draft |<<NEED-003>>, <<NEED-004>> |<<US-043>> |<<ADR-0030>> |– |–
-|<<FR-109>> |Keep an animation that both scenes contain |draft |<<NEED-003>>, <<NEED-004>> |<<US-043>> |– |– |–
-|<<FR-110>> |Split fade times by attribute type |draft |<<NEED-003>> |<<US-044>> |– |– |–
-|<<FR-111>> |S-curve fade |draft |<<NEED-003>> |<<US-044>> |– |– |–
-|<<FR-112>> |Move in black |draft |<<NEED-003>>, <<NEED-014>> |<<US-045>> |– |– |–
-|<<FR-113>> |Fade an animation in and out |draft |<<NEED-004>> |<<US-046>> |– |– |–
-|<<FR-114>> |Start from a preset |draft |<<NEED-004>> |<<US-047>> |– |– |–
-|<<FR-115>> |Preview changes while editing |draft |<<NEED-004>> |<<US-047>> |– |– |–
-|<<FR-116>> |Crossfade to the next scene |draft |<<NEED-003>>, <<NEED-015>> |<<US-048>> |– |– |–
-|<<FR-117>> |Complete a crossfade |draft |<<NEED-003>>, <<NEED-015>> |<<US-048>> |– |– |–
-|<<FR-118>> |Dim below the intensity underneath |draft |<<NEED-004>> |<<US-041>> |<<ADR-0030>> |– |–
-|<<FR-119>> |Keep the colour of a step whose palette colour is deleted |draft |<<NEED-004>>, <<NEED-019>> |<<US-040>> |– |– |–
-|<<FR-170>> |Built-in fixture library |draft |<<NEED-032>> |<<US-080>> |– |– |–
-|<<FR-171>> |Search the fixture library |draft |<<NEED-032>> |<<US-080>> |– |– |–
-|<<FR-172>> |Browse the fixture library by manufacturer |draft |<<NEED-032>> |<<US-080>> |– |– |–
-|<<FR-173>> |Tell versions of a fixture apart |draft |<<NEED-032>> |<<US-080>> |– |– |–
-|<<FR-174>> |Show the modes of a fixture type |draft |<<NEED-001>>, <<NEED-032>> |<<US-081>> |– |– |–
-|<<FR-175>> |Show the source of a fixture type |draft |<<NEED-032>> |<<US-081>> |– |– |–
-|<<FR-176>> |Library updates leave projects unchanged |draft |<<NEED-032>> |<<US-082>> |– |– |–
-|<<FR-177>> |Create a fixture type |draft |<<NEED-033>> |<<US-083>> |– |– |–
-|<<FR-178>> |Describe the channels of a mode |draft |<<NEED-033>> |<<US-083>> |– |– |–
-|<<FR-179>> |Name value ranges of a channel |draft |<<NEED-033>> |<<US-083>> |– |– |–
-|<<FR-180>> |Correct a fixture type |draft |<<NEED-033>> |<<US-084>> |– |– |–
-|<<FR-181>> |Confirm corrections that move addresses |draft |<<NEED-001>>, <<NEED-033>> |<<US-084>> |– |– |–
-|<<FR-182>> |Reject an invalid fixture type |draft |<<NEED-033>> |<<US-083>> |– |– |–
-|<<FR-183>> |Delete an own fixture type |draft |<<NEED-033>> |<<US-085>> |– |– |–
-|<<FR-184>> |Save a correction to the library |draft |<<NEED-033>> |<<US-084>> |– |– |–
-|<<NFR-001>> |Steady output |implemented |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
+|<<FR-085,FR-085>> |Find Art-Net nodes |draft |<<NEED-024,NEED-024>> |<<US-034,US-034>> |<<ADR-0031,ADR-0031>> |– |–
+|<<FR-086,FR-086>> |Add a node by its address |draft |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>> |– |–
+|<<FR-087,FR-087>> |Check that nodes are reachable |draft |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |– |–
+|<<FR-088,FR-088>> |Mark newly found nodes |draft |<<NEED-024,NEED-024>> |<<US-034,US-034>> |<<ADR-0031,ADR-0031>> |– |–
+|<<FR-089,FR-089>> |Route a universe to a listed node |draft |<<NEED-016,NEED-016>>, <<NEED-024,NEED-024>> |<<US-036,US-036>> |– |– |–
+|<<FR-090,FR-090>> |Warn about a universe without a node |draft |<<NEED-024,NEED-024>> |<<US-036,US-036>> |<<ADR-0031,ADR-0031>> |– |–
+|<<FR-091,FR-091>> |Keep the node list with the show |draft |<<NEED-024,NEED-024>> |<<US-037,US-037>> |<<ADR-0031,ADR-0031>> |– |–
+|<<FR-092,FR-092>> |Keep the screen of the master device on |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |– |– |–
+|<<FR-093,FR-093>> |Fallback look over sACN wins at once |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |– |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
+|<<FR-100,FR-100>> |Run a step animation |draft |<<NEED-004,NEED-004>> |<<US-040,US-040>> |<<ADR-0030,ADR-0030>> |– |–
+|<<FR-101,FR-101>> |Use palette colours in steps |draft |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |– |– |–
+|<<FR-102,FR-102>> |Relative and absolute animations |draft |<<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0030,ADR-0030>> |– |–
+|<<FR-103,FR-103>> |Default mode of an animation |draft |<<NEED-004,NEED-004>> |<<US-041,US-041>> |– |– |–
+|<<FR-104,FR-104>> |Show animation speed in seconds and beats |draft |<<NEED-004,NEED-004>> |<<US-042,US-042>> |– |– |–
+|<<FR-105,FR-105>> |Tap the tempo |draft |<<NEED-004,NEED-004>> |<<US-042,US-042>> |– |– |–
+|<<FR-106,FR-106>> |Speed master |draft |<<NEED-004,NEED-004>> |<<US-042,US-042>> |– |– |–
+|<<FR-107,FR-107>> |Store animations in a scene |draft |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |– |– |–
+|<<FR-108,FR-108>> |Crossfade animations between scenes |draft |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0030,ADR-0030>> |– |–
+|<<FR-109,FR-109>> |Keep an animation that both scenes contain |draft |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |– |– |–
+|<<FR-110,FR-110>> |Split fade times by attribute type |draft |<<NEED-003,NEED-003>> |<<US-044,US-044>> |– |– |–
+|<<FR-111,FR-111>> |S-curve fade |draft |<<NEED-003,NEED-003>> |<<US-044,US-044>> |– |– |–
+|<<FR-112,FR-112>> |Move in black |draft |<<NEED-003,NEED-003>>, <<NEED-014,NEED-014>> |<<US-045,US-045>> |– |– |–
+|<<FR-113,FR-113>> |Fade an animation in and out |draft |<<NEED-004,NEED-004>> |<<US-046,US-046>> |– |– |–
+|<<FR-114,FR-114>> |Start from a preset |draft |<<NEED-004,NEED-004>> |<<US-047,US-047>> |– |– |–
+|<<FR-115,FR-115>> |Preview changes while editing |draft |<<NEED-004,NEED-004>> |<<US-047,US-047>> |– |– |–
+|<<FR-116,FR-116>> |Crossfade to the next scene |draft |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |– |– |–
+|<<FR-117,FR-117>> |Complete a crossfade |draft |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |– |– |–
+|<<FR-118,FR-118>> |Dim below the intensity underneath |draft |<<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0030,ADR-0030>> |– |–
+|<<FR-119,FR-119>> |Keep the colour of a step whose palette colour is deleted |draft |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |– |– |–
+|<<FR-170,FR-170>> |Built-in fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
+|<<FR-171,FR-171>> |Search the fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
+|<<FR-172,FR-172>> |Browse the fixture library by manufacturer |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
+|<<FR-173,FR-173>> |Tell versions of a fixture apart |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
+|<<FR-174,FR-174>> |Show the modes of a fixture type |draft |<<NEED-001,NEED-001>>, <<NEED-032,NEED-032>> |<<US-081,US-081>> |– |– |–
+|<<FR-175,FR-175>> |Show the source of a fixture type |draft |<<NEED-032,NEED-032>> |<<US-081,US-081>> |– |– |–
+|<<FR-176,FR-176>> |Library updates leave projects unchanged |draft |<<NEED-032,NEED-032>> |<<US-082,US-082>> |– |– |–
+|<<FR-177,FR-177>> |Create a fixture type |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |– |–
+|<<FR-178,FR-178>> |Describe the channels of a mode |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |– |–
+|<<FR-179,FR-179>> |Name value ranges of a channel |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |– |–
+|<<FR-180,FR-180>> |Correct a fixture type |draft |<<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–
+|<<FR-181,FR-181>> |Confirm corrections that move addresses |draft |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–
+|<<FR-182,FR-182>> |Reject an invalid fixture type |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |– |–
+|<<FR-183,FR-183>> |Delete an own fixture type |draft |<<NEED-033,NEED-033>> |<<US-085,US-085>> |– |– |–
+|<<FR-184,FR-184>> |Save a correction to the library |draft |<<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–
+|<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
-|<<NFR-002>> |Reaction time |implemented |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>>, <<ADR-0018>> |<<TC-002>> +
+|<<NFR-002,NFR-002>> |Reaction time |implemented |<<NEED-001,NEED-001>>, <<NEED-012,NEED-012>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>>, <<ADR-0014,ADR-0014>>, <<ADR-0018,ADR-0018>> |<<TC-002,TC-002>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
-|<<NFR-003>> |Blackout time |draft |<<NEED-006>> |<<US-008>> |<<ADR-0012>> |– |–
-|<<NFR-004>> |Same state on all devices |implemented |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
-|<<NFR-005>> |Recovery time |draft |<<NEED-011>>, <<NEED-023>> |<<US-019>> |– |– |–
-|<<NFR-006>> |Limit of lost changes |implemented |<<NEED-003>>, <<NEED-011>>, <<NEED-015>> |<<US-006>> |<<ADR-0013>>, <<ADR-0026>> |<<TC-006>> +
+|<<NFR-003,NFR-003>> |Blackout time |draft |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0012,ADR-0012>> |– |–
+|<<NFR-004,NFR-004>> |Same state on all devices |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |<<ADR-0014,ADR-0014>>, <<ADR-0016,ADR-0016>>, <<ADR-0018,ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
+|<<NFR-005,NFR-005>> |Recovery time |draft |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |– |– |–
+|<<NFR-006,NFR-006>> |Limit of lost changes |implemented |<<NEED-003,NEED-003>>, <<NEED-011,NEED-011>>, <<NEED-015,NEED-015>> |<<US-006,US-006>> |<<ADR-0013,ADR-0013>>, <<ADR-0026,ADR-0026>> |<<TC-006,TC-006>> +
 `+server/tests/store.rs+` |`+server/src/store.rs+`
-|<<NFR-007>> |Server platforms |approved |<<NEED-002>> |<<US-019>> |<<ADR-0021>> |<<TC-005>> |–
-|<<NFR-008>> |Browsers |implemented |<<NEED-002>> |<<US-004>> |– |<<TC-003>> |–
-|<<NFR-009>> |Touch operation |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0016>> |<<TC-004>> |`+client/src/App.svelte+` +
+|<<NFR-007,NFR-007>> |Server platforms |approved |<<NEED-002,NEED-002>> |<<US-019,US-019>> |<<ADR-0021,ADR-0021>> |<<TC-005,TC-005>> |–
+|<<NFR-008,NFR-008>> |Browsers |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |– |<<TC-003,TC-003>> |–
+|<<NFR-009,NFR-009>> |Touch operation |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-004,US-004>> |<<ADR-0016,ADR-0016>> |<<TC-004,TC-004>> |`+client/src/App.svelte+` +
 `+client/src/Scenes.svelte+`
-|<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
-|<<NFR-011>> |Limit imported files |draft |<<NEED-005>> |<<US-016>> |<<ADR-0017>> |– |–
-|<<NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
-|<<NFR-014>> |Time to show a change of a node |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>>, <<ADR-0032>> |– |–
-|<<NFR-030>> |Time to search the fixture library |draft |<<NEED-032>> |<<US-080>> |– |– |–
-|<<NFR-031>> |Size of the built-in fixture library |draft |<<NEED-032>> |<<US-080>> |– |– |–
+|<<NFR-010,NFR-010>> |Reject foreign websites |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-004,US-004>> |<<ADR-0017,ADR-0017>>, <<ADR-0020,ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
+|<<NFR-011,NFR-011>> |Limit imported files |draft |<<NEED-005,NEED-005>> |<<US-016,US-016>> |<<ADR-0017,ADR-0017>> |– |–
+|<<NFR-013,NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
+|<<NFR-014,NFR-014>> |Time to show a change of a node |draft |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |– |–
+|<<NFR-030,NFR-030>> |Time to search the fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
+|<<NFR-031,NFR-031>> |Size of the built-in fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
 |===
 
 == Questions
@@ -244,64 +244,64 @@
 [cols="1,3,1,2,2,2",options="header"]
 |===
 |Question |Title |Status |About |Applied in |Answered by
-|<<Q-001>> |Where will dmx-studio mainly be used? |answered |<<NEED-001>> |<<NEED-001>> |drjost, 2026-12-21
-|<<Q-002>> |Which client devices must be supported, and must they be installed apps? |answered |<<NEED-002>> |<<ADR-0009>> |drjost, 2026-12-21
-|<<Q-003>> |Which DMX outputs must the first version support? |answered |<<NEED-001>> |<<ADR-0009>> |drjost, 2026-12-21
-|<<Q-004>> |Is there a preferred or excluded programming language? |answered |<<NEED-002>> |<<ADR-0010>> |drjost, 2026-12-21
-|<<Q-005>> |On which machines must the server run? |answered |<<NEED-002>> |<<ADR-0009>>, <<ADR-0010>> |drjost, 2026-12-21
-|<<Q-006>> |From which sources must fixture data be imported first? |answered |<<NEED-005>> |<<NEED-005>> |drjost, 2026-12-21
-|<<Q-007>> |Which kinds of animation must the first version support? |answered |<<NEED-004>> |<<NEED-004>> |drjost, 2026-12-21
-|<<Q-008>> |To which machine is the MIDI controller connected? |answered |<<NEED-012>> |<<NEED-012>> |drjost, 2026-12-21
-|<<Q-009>> |Which moving parts must the first version support? |answered |<<NEED-014>> |<<NEED-014>> |drjost, 2026-12-21
-|<<Q-010>> |What must be customisable in the user interface? |answered |<<NEED-015>> |<<NEED-015>> |drjost, 2026-12-21
-|<<Q-011>> |To whom does a customised layout belong? |answered |<<NEED-015>> |<<NEED-015>> |drjost, 2026-12-21
-|<<Q-012>> |Which value wins when a scene, an animation and a manual change set the same attribute? |answered |<<FR-005>> |<<FR-005>> |drjost, 2026-12-21
-|<<Q-013>> |How many DMX universes and connected devices must the first version handle? |answered |<<NFR-001>> |<<NFR-001>>, <<NFR-002>>, <<NFR-004>> |drjost, 2026-12-21
-|<<Q-014>> |Which Raspberry Pi is the slowest server that must meet the time limits? |answered |<<NFR-001>> |<<NFR-001>>, <<NFR-005>> |drjost, 2026-12-21
-|<<Q-015>> |Is a two-dimensional preview enough for preparing a show? |answered |<<FR-034>> |<<FR-034>> |drjost, 2026-12-21
-|<<Q-016>> |How should dmx-studio deal with flashing animations that can trigger seizures? |answered |<<FR-016>> |<<FR-043>> |drjost, 2026-12-21
-|<<Q-017>> |How does the operator find a server that has no screen? |answered |<<FR-050>> |<<FR-050>> |drjost, 2026-12-22
-|<<Q-018>> |When a palette colour is changed, do the scenes that use it change too? |answered |<<FR-060>>, <<FR-061>>, <<FR-062>> |<<FR-060>>, <<FR-061>>, <<FR-062>> |drjost, 2026-12-22
-|<<Q-019>> |Which stories make up the first running version? |answered |<<US-001>> |<<US-001>>, <<US-004>>, <<US-021>> |drjost, 2026-12-22
-|<<Q-020>> |Where do fixture types come from before an importer exists? |answered |<<FR-064>> |<<FR-064>> |drjost, 2026-12-22
-|<<Q-026>> |Does a lost connection to an operating device switch to the fallback look? |obsolete |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
-|<<Q-027>> |How is a crashed, completely hung or powerless server covered? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
-|<<Q-028>> |What happens when the fault is over? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
-|<<Q-029>> |Is there a stakeholder for the people in the venue? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
-|<<Q-030>> |Which lost connection switches to the fallback look? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
-|<<Q-031>> |Which device is the master device when nobody has chosen one? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
-|<<Q-032>> |Can a device take over the master role while the master device is still connected? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
-|<<Q-033>> |Does the previous look return when the master device reconnects? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
-|<<Q-034>> |Is the master role kept when the server restarts? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
-|<<Q-035>> |What does the server send right after it starts: the restored last look (FR-029) or the fallback look? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
-|<<Q-036>> |How fast does the light change to the fallback look? |answered |<<FR-070>>, <<FR-075>> |<<FR-070>>, <<FR-075>> |drjost, 2026-12-22
-|<<Q-037>> |What are the default and the range of the master timeout, and can it be switched off? |answered |<<FR-075>>, <<FR-078>> |<<FR-075>>, <<FR-078>>, <<FR-082>> |drjost, 2026-12-22
-|<<Q-038>> |Does the fallback look override an active blackout or freeze? |answered |<<FR-070>>, <<FR-075>> |<<FR-070>>, <<FR-075>> |drjost, 2026-12-22
-|<<Q-039>> |Does dmx-studio help to store the fallback look in the DMX nodes? |answered |<<FR-081>> |<<FR-081>> |drjost, 2026-12-22
-|<<Q-040>> |What happens when the scene that is the fallback look is deleted? |answered |<<FR-069>>, <<US-029>> |<<FR-084>>, <<US-029>> |drjost, 2026-12-22
-|<<Q-041>> |What is sent on a hang when no fallback look is chosen? |answered |<<FR-070>>, <<US-030>> |<<FR-083>>, <<US-030>> |drjost, 2026-12-22
-|<<Q-042>> |How often are nodes polled and pinged, and when is a node shown as unreachable? |answered |<<FR-085>>, <<FR-087>>, <<NFR-014>> |<<FR-085>>, <<FR-087>> |drjost, 2026-12-22
-|<<Q-043>> |Is the planned ESP32 Ethernet node found through ArtPoll like any other Art-Net node? |answered |<<FR-085>> |<<FR-085>> |drjost, 2026-12-22
-|<<Q-044>> |Is the node list kept after a restart of the server? |answered |<<FR-086>>, <<FR-088>> |<<FR-091>> |drjost, 2026-12-22
-|<<Q-050>> |How is an animation defined? |answered |<<FR-016>>, <<FR-017>> |<<FR-016>>, <<FR-100>>, <<FR-101>>, <<ADR-0030>> |drjost, 2026-12-22
-|<<Q-051>> |Does an animation change the values underneath it or replace them? |answered |<<FR-005>>, <<FR-017>> |<<FR-102>>, <<FR-103>>, <<ADR-0030>> |drjost, 2026-12-22
-|<<Q-052>> |How is the speed of an animation stored and shown? |answered |<<FR-016>>, <<FR-019>> |<<FR-104>>, <<FR-105>> |drjost, 2026-12-22
-|<<Q-053>> |How do animations relate to scenes? |answered |<<FR-012>>, <<FR-016>> |<<FR-107>>, <<FR-108>>, <<FR-109>> |drjost, 2026-12-22
-|<<Q-054>> |Which fade times does a scene offer? |answered |<<FR-013>> |<<FR-014>>, <<FR-110>> |drjost, 2026-12-22
-|<<Q-055>> |Which fade curve does a scene use? |answered |<<FR-013>> |<<FR-013>>, <<FR-111>> |drjost, 2026-12-22
-|<<Q-056>> |Do dark fixtures move to the next look before they fade up (move in black)? |answered |<<FR-013>> |<<FR-112>> |drjost, 2026-12-22
-|<<Q-057>> |What happens to animations while one scene fades into another? |answered |<<FR-013>>, <<FR-019>> |<<FR-108>>, <<FR-109>> |drjost, 2026-12-22
-|<<Q-058>> |How does the operator create a new animation? |answered |<<FR-016>>, <<FR-017>> |<<FR-114>>, <<FR-115>> |drjost, 2026-12-22
-|<<Q-059>> |In which orders can an animation spread across fixtures? |answered |<<FR-018>> |<<FR-018>> |drjost, 2026-12-22
-|<<Q-060>> |Does an animation fade when it is started or stopped on its own? |answered |<<FR-020>> |<<FR-020>>, <<FR-113>> |drjost, 2026-12-22
-|<<Q-061>> |Is there a manual crossfade between scenes? |answered |<<FR-013>>, <<FR-040>> |<<FR-116>>, <<FR-117>> |drjost, 2026-12-22
-|<<Q-062>> |What happens to a running relative animation when a scene is recalled on the same attributes? |answered |<<FR-005>> |<<FR-005>>, <<FR-102>>, <<ADR-0030>> |drjost, 2026-12-22
-|<<Q-063>> |Which intensity wins when two active scenes set the same fixture? |answered |<<FR-005>> |<<FR-005>> |drjost, 2026-12-22
-|<<Q-064>> |Which global masters exist for animations? |answered |<<FR-019>> |<<FR-106>> |drjost, 2026-12-22
-|<<Q-065>> |How does a relative intensity animation change the intensity underneath it? |answered |<<FR-102>> |<<FR-118>>, <<ADR-0030>> |drjost, 2026-12-22
-|<<Q-066>> |What does tap tempo set? |answered |<<FR-105>>, <<FR-106>> |<<FR-105>>, <<FR-106>> |drjost, 2026-12-22
-|<<Q-067>> |What does a step show when its palette colour is deleted? |answered |<<FR-101>> |<<FR-119>>, <<US-040>> |drjost, 2026-12-22
-|<<Q-120>> |Which public sources go into the built-in fixture library? |answered |<<FR-170>>, <<FR-175>> |<<FR-170>>, <<FR-175>> |drjost, 2026-12-22
-|<<Q-121>> |How does the built-in fixture library get new fixtures? |answered |<<FR-170>>, <<FR-176>> |<<FR-176>> |drjost, 2026-12-22
-|<<Q-122>> |Where does a correction of a fixture type go? |answered |<<FR-180>>, <<FR-183>> |<<FR-180>>, <<FR-184>> |drjost, 2026-12-22
+|<<Q-001,Q-001>> |Where will dmx-studio mainly be used? |answered |<<NEED-001,NEED-001>> |<<NEED-001,NEED-001>> |drjost, 2026-12-21
+|<<Q-002,Q-002>> |Which client devices must be supported, and must they be installed apps? |answered |<<NEED-002,NEED-002>> |<<ADR-0009,ADR-0009>> |drjost, 2026-12-21
+|<<Q-003,Q-003>> |Which DMX outputs must the first version support? |answered |<<NEED-001,NEED-001>> |<<ADR-0009,ADR-0009>> |drjost, 2026-12-21
+|<<Q-004,Q-004>> |Is there a preferred or excluded programming language? |answered |<<NEED-002,NEED-002>> |<<ADR-0010,ADR-0010>> |drjost, 2026-12-21
+|<<Q-005,Q-005>> |On which machines must the server run? |answered |<<NEED-002,NEED-002>> |<<ADR-0009,ADR-0009>>, <<ADR-0010,ADR-0010>> |drjost, 2026-12-21
+|<<Q-006,Q-006>> |From which sources must fixture data be imported first? |answered |<<NEED-005,NEED-005>> |<<NEED-005,NEED-005>> |drjost, 2026-12-21
+|<<Q-007,Q-007>> |Which kinds of animation must the first version support? |answered |<<NEED-004,NEED-004>> |<<NEED-004,NEED-004>> |drjost, 2026-12-21
+|<<Q-008,Q-008>> |To which machine is the MIDI controller connected? |answered |<<NEED-012,NEED-012>> |<<NEED-012,NEED-012>> |drjost, 2026-12-21
+|<<Q-009,Q-009>> |Which moving parts must the first version support? |answered |<<NEED-014,NEED-014>> |<<NEED-014,NEED-014>> |drjost, 2026-12-21
+|<<Q-010,Q-010>> |What must be customisable in the user interface? |answered |<<NEED-015,NEED-015>> |<<NEED-015,NEED-015>> |drjost, 2026-12-21
+|<<Q-011,Q-011>> |To whom does a customised layout belong? |answered |<<NEED-015,NEED-015>> |<<NEED-015,NEED-015>> |drjost, 2026-12-21
+|<<Q-012,Q-012>> |Which value wins when a scene, an animation and a manual change set the same attribute? |answered |<<FR-005,FR-005>> |<<FR-005,FR-005>> |drjost, 2026-12-21
+|<<Q-013,Q-013>> |How many DMX universes and connected devices must the first version handle? |answered |<<NFR-001,NFR-001>> |<<NFR-001,NFR-001>>, <<NFR-002,NFR-002>>, <<NFR-004,NFR-004>> |drjost, 2026-12-21
+|<<Q-014,Q-014>> |Which Raspberry Pi is the slowest server that must meet the time limits? |answered |<<NFR-001,NFR-001>> |<<NFR-001,NFR-001>>, <<NFR-005,NFR-005>> |drjost, 2026-12-21
+|<<Q-015,Q-015>> |Is a two-dimensional preview enough for preparing a show? |answered |<<FR-034,FR-034>> |<<FR-034,FR-034>> |drjost, 2026-12-21
+|<<Q-016,Q-016>> |How should dmx-studio deal with flashing animations that can trigger seizures? |answered |<<FR-016,FR-016>> |<<FR-043,FR-043>> |drjost, 2026-12-21
+|<<Q-017,Q-017>> |How does the operator find a server that has no screen? |answered |<<FR-050,FR-050>> |<<FR-050,FR-050>> |drjost, 2026-12-22
+|<<Q-018,Q-018>> |When a palette colour is changed, do the scenes that use it change too? |answered |<<FR-060,FR-060>>, <<FR-061,FR-061>>, <<FR-062,FR-062>> |<<FR-060,FR-060>>, <<FR-061,FR-061>>, <<FR-062,FR-062>> |drjost, 2026-12-22
+|<<Q-019,Q-019>> |Which stories make up the first running version? |answered |<<US-001,US-001>> |<<US-001,US-001>>, <<US-004,US-004>>, <<US-021,US-021>> |drjost, 2026-12-22
+|<<Q-020,Q-020>> |Where do fixture types come from before an importer exists? |answered |<<FR-064,FR-064>> |<<FR-064,FR-064>> |drjost, 2026-12-22
+|<<Q-026,Q-026>> |Does a lost connection to an operating device switch to the fallback look? |obsolete |<<NEED-023,NEED-023>> |<<NEED-023,NEED-023>> |drjost, 2026-12-22
+|<<Q-027,Q-027>> |How is a crashed, completely hung or powerless server covered? |answered |<<NEED-023,NEED-023>> |<<NEED-023,NEED-023>> |drjost, 2026-12-22
+|<<Q-028,Q-028>> |What happens when the fault is over? |answered |<<NEED-023,NEED-023>> |<<NEED-023,NEED-023>> |drjost, 2026-12-22
+|<<Q-029,Q-029>> |Is there a stakeholder for the people in the venue? |answered |<<NEED-023,NEED-023>> |<<NEED-023,NEED-023>> |drjost, 2026-12-22
+|<<Q-030,Q-030>> |Which lost connection switches to the fallback look? |answered |<<NEED-023,NEED-023>> |<<NEED-023,NEED-023>> |drjost, 2026-12-22
+|<<Q-031,Q-031>> |Which device is the master device when nobody has chosen one? |answered |<<NEED-023,NEED-023>> |<<NEED-023,NEED-023>> |drjost, 2026-12-22
+|<<Q-032,Q-032>> |Can a device take over the master role while the master device is still connected? |answered |<<NEED-023,NEED-023>> |<<NEED-023,NEED-023>> |drjost, 2026-12-22
+|<<Q-033,Q-033>> |Does the previous look return when the master device reconnects? |answered |<<NEED-023,NEED-023>> |<<NEED-023,NEED-023>> |drjost, 2026-12-22
+|<<Q-034,Q-034>> |Is the master role kept when the server restarts? |answered |<<NEED-023,NEED-023>> |<<NEED-023,NEED-023>> |drjost, 2026-12-22
+|<<Q-035,Q-035>> |What does the server send right after it starts: the restored last look (FR-029) or the fallback look? |answered |<<NEED-023,NEED-023>> |<<NEED-023,NEED-023>> |drjost, 2026-12-22
+|<<Q-036,Q-036>> |How fast does the light change to the fallback look? |answered |<<FR-070,FR-070>>, <<FR-075,FR-075>> |<<FR-070,FR-070>>, <<FR-075,FR-075>> |drjost, 2026-12-22
+|<<Q-037,Q-037>> |What are the default and the range of the master timeout, and can it be switched off? |answered |<<FR-075,FR-075>>, <<FR-078,FR-078>> |<<FR-075,FR-075>>, <<FR-078,FR-078>>, <<FR-082,FR-082>> |drjost, 2026-12-22
+|<<Q-038,Q-038>> |Does the fallback look override an active blackout or freeze? |answered |<<FR-070,FR-070>>, <<FR-075,FR-075>> |<<FR-070,FR-070>>, <<FR-075,FR-075>> |drjost, 2026-12-22
+|<<Q-039,Q-039>> |Does dmx-studio help to store the fallback look in the DMX nodes? |answered |<<FR-081,FR-081>> |<<FR-081,FR-081>> |drjost, 2026-12-22
+|<<Q-040,Q-040>> |What happens when the scene that is the fallback look is deleted? |answered |<<FR-069,FR-069>>, <<US-029,US-029>> |<<FR-084,FR-084>>, <<US-029,US-029>> |drjost, 2026-12-22
+|<<Q-041,Q-041>> |What is sent on a hang when no fallback look is chosen? |answered |<<FR-070,FR-070>>, <<US-030,US-030>> |<<FR-083,FR-083>>, <<US-030,US-030>> |drjost, 2026-12-22
+|<<Q-042,Q-042>> |How often are nodes polled and pinged, and when is a node shown as unreachable? |answered |<<FR-085,FR-085>>, <<FR-087,FR-087>>, <<NFR-014,NFR-014>> |<<FR-085,FR-085>>, <<FR-087,FR-087>> |drjost, 2026-12-22
+|<<Q-043,Q-043>> |Is the planned ESP32 Ethernet node found through ArtPoll like any other Art-Net node? |answered |<<FR-085,FR-085>> |<<FR-085,FR-085>> |drjost, 2026-12-22
+|<<Q-044,Q-044>> |Is the node list kept after a restart of the server? |answered |<<FR-086,FR-086>>, <<FR-088,FR-088>> |<<FR-091,FR-091>> |drjost, 2026-12-22
+|<<Q-050,Q-050>> |How is an animation defined? |answered |<<FR-016,FR-016>>, <<FR-017,FR-017>> |<<FR-016,FR-016>>, <<FR-100,FR-100>>, <<FR-101,FR-101>>, <<ADR-0030,ADR-0030>> |drjost, 2026-12-22
+|<<Q-051,Q-051>> |Does an animation change the values underneath it or replace them? |answered |<<FR-005,FR-005>>, <<FR-017,FR-017>> |<<FR-102,FR-102>>, <<FR-103,FR-103>>, <<ADR-0030,ADR-0030>> |drjost, 2026-12-22
+|<<Q-052,Q-052>> |How is the speed of an animation stored and shown? |answered |<<FR-016,FR-016>>, <<FR-019,FR-019>> |<<FR-104,FR-104>>, <<FR-105,FR-105>> |drjost, 2026-12-22
+|<<Q-053,Q-053>> |How do animations relate to scenes? |answered |<<FR-012,FR-012>>, <<FR-016,FR-016>> |<<FR-107,FR-107>>, <<FR-108,FR-108>>, <<FR-109,FR-109>> |drjost, 2026-12-22
+|<<Q-054,Q-054>> |Which fade times does a scene offer? |answered |<<FR-013,FR-013>> |<<FR-014,FR-014>>, <<FR-110,FR-110>> |drjost, 2026-12-22
+|<<Q-055,Q-055>> |Which fade curve does a scene use? |answered |<<FR-013,FR-013>> |<<FR-013,FR-013>>, <<FR-111,FR-111>> |drjost, 2026-12-22
+|<<Q-056,Q-056>> |Do dark fixtures move to the next look before they fade up (move in black)? |answered |<<FR-013,FR-013>> |<<FR-112,FR-112>> |drjost, 2026-12-22
+|<<Q-057,Q-057>> |What happens to animations while one scene fades into another? |answered |<<FR-013,FR-013>>, <<FR-019,FR-019>> |<<FR-108,FR-108>>, <<FR-109,FR-109>> |drjost, 2026-12-22
+|<<Q-058,Q-058>> |How does the operator create a new animation? |answered |<<FR-016,FR-016>>, <<FR-017,FR-017>> |<<FR-114,FR-114>>, <<FR-115,FR-115>> |drjost, 2026-12-22
+|<<Q-059,Q-059>> |In which orders can an animation spread across fixtures? |answered |<<FR-018,FR-018>> |<<FR-018,FR-018>> |drjost, 2026-12-22
+|<<Q-060,Q-060>> |Does an animation fade when it is started or stopped on its own? |answered |<<FR-020,FR-020>> |<<FR-020,FR-020>>, <<FR-113,FR-113>> |drjost, 2026-12-22
+|<<Q-061,Q-061>> |Is there a manual crossfade between scenes? |answered |<<FR-013,FR-013>>, <<FR-040,FR-040>> |<<FR-116,FR-116>>, <<FR-117,FR-117>> |drjost, 2026-12-22
+|<<Q-062,Q-062>> |What happens to a running relative animation when a scene is recalled on the same attributes? |answered |<<FR-005,FR-005>> |<<FR-005,FR-005>>, <<FR-102,FR-102>>, <<ADR-0030,ADR-0030>> |drjost, 2026-12-22
+|<<Q-063,Q-063>> |Which intensity wins when two active scenes set the same fixture? |answered |<<FR-005,FR-005>> |<<FR-005,FR-005>> |drjost, 2026-12-22
+|<<Q-064,Q-064>> |Which global masters exist for animations? |answered |<<FR-019,FR-019>> |<<FR-106,FR-106>> |drjost, 2026-12-22
+|<<Q-065,Q-065>> |How does a relative intensity animation change the intensity underneath it? |answered |<<FR-102,FR-102>> |<<FR-118,FR-118>>, <<ADR-0030,ADR-0030>> |drjost, 2026-12-22
+|<<Q-066,Q-066>> |What does tap tempo set? |answered |<<FR-105,FR-105>>, <<FR-106,FR-106>> |<<FR-105,FR-105>>, <<FR-106,FR-106>> |drjost, 2026-12-22
+|<<Q-067,Q-067>> |What does a step show when its palette colour is deleted? |answered |<<FR-101,FR-101>> |<<FR-119,FR-119>>, <<US-040,US-040>> |drjost, 2026-12-22
+|<<Q-120,Q-120>> |Which public sources go into the built-in fixture library? |answered |<<FR-170,FR-170>>, <<FR-175,FR-175>> |<<FR-170,FR-170>>, <<FR-175,FR-175>> |drjost, 2026-12-22
+|<<Q-121,Q-121>> |How does the built-in fixture library get new fixtures? |answered |<<FR-170,FR-170>>, <<FR-176,FR-176>> |<<FR-176,FR-176>> |drjost, 2026-12-22
+|<<Q-122,Q-122>> |Where does a correction of a fixture type go? |answered |<<FR-180,FR-180>>, <<FR-183,FR-183>> |<<FR-180,FR-180>>, <<FR-184,FR-184>> |drjost, 2026-12-22
 |===

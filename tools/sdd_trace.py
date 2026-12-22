@@ -364,7 +364,7 @@ def matrix(model: Model) -> str:
 
     def ids(xs: list[str], prefix: tuple[str, ...]) -> str:
         sel = sorted({x for x in xs if x.split("-")[0] in prefix}, key=_sort_key)
-        return ", ".join(f"<<{x}>>" for x in sel) or "–"
+        return ", ".join(f"<<{x},{x}>>" for x in sel) or "–"
 
     def paths(xs: list[str]) -> str:
         return " +\n".join(f"`+{x}+`" for x in xs) or "–"
@@ -382,7 +382,7 @@ def matrix(model: Model) -> str:
     ]
     for i in sorted((k for k in items if k.startswith("NEED-")), key=_sort_key):
         it = items[i]
-        lines.append(f"|<<{i}>> |{it.title} |{ids(it.traces, ('STK',))} |{ids(derived[i], REQ_PREFIXES)}")
+        lines.append(f"|<<{i},{i}>> |{it.title} |{ids(it.traces, ('STK',))} |{ids(derived[i], REQ_PREFIXES)}")
     lines += [
         "|===",
         "",
@@ -395,9 +395,9 @@ def matrix(model: Model) -> str:
     for i in sorted((k for k in items if k.split("-")[0] in REQ_PREFIXES), key=_sort_key):
         it = items[i]
         tcs = sorted((d for d in derived[i] if d.startswith("TC-")), key=_sort_key)
-        verif = " +\n".join([f"<<{x}>>" for x in tcs] + [f"`+{x}+`" for x in sorted(tests[i])]) or "–"
+        verif = " +\n".join([f"<<{x},{x}>>" for x in tcs] + [f"`+{x}+`" for x in sorted(tests[i])]) or "–"
         lines.append(
-            f"|<<{i}>> |{it.title} |{it.status or '–'} |{ids(it.traces, ('NEED',))} "
+            f"|<<{i},{i}>> |{it.title} |{it.status or '–'} |{ids(it.traces, ('NEED',))} "
             f"|{ids(derived[i], ('US',))} |{ids(derived[i], ('ADR',))} "
             f"|{verif} |{paths(sorted(code[i]))}"
         )
@@ -415,7 +415,7 @@ def matrix(model: Model) -> str:
         for i in qs:
             it = items[i]
             lines.append(
-                f"|<<{i}>> |{it.title} |{it.status or '–'} |{ids(it.traces, PREFIXES)} "
+                f"|<<{i},{i}>> |{it.title} |{it.status or '–'} |{ids(it.traces, PREFIXES)} "
                 f"|{ids(REF_RE.findall(it.fields.get('applied in', '')), PREFIXES)} "
                 f"|{it.fields.get('answered by', '') or '–'}"
             )
