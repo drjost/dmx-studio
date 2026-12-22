@@ -1066,6 +1066,16 @@ Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-146>> (no text export)
 
+[#Q-160]
+== Q-160: Which look does the compact overhaul of the user interface follow?
+Status:: answered
+Traces to:: <<ADR-0040>>, <<ADR-0023>>
+Asked:: 2026-12-22, request "the ui needs an overhaul, more compact, like unifi devices"
+Recommended:: UniFi-like dense layout (13 px text, 32 px rows with 44 px touch areas on touch screens, thin dividers instead of cards, icon rail, stat tiles), dark theme kept, amber accent kept for light-related actions, because the dark stage environment stays and amber already marks Freeze, Blackout and edit mode
+Answer:: As recommended: UniFi-like dense layout, dark theme, amber accent.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0042>>
+
 [#Q-161]
 == Q-161: Does the grand master keep its position over a server restart?
 Status:: answered
