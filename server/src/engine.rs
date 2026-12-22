@@ -349,6 +349,8 @@ struct Worker {
 }
 
 impl Worker {
+    /// Sends a frame every period, whether or not devices are connected.
+    // @req FR-010
     fn run(&mut self, inbox: &mpsc::Receiver<Message>) {
         let mut next = Instant::now();
         loop {

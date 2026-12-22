@@ -49,3 +49,22 @@ times while Wireshark records the Art-Net packets and the WebSocket
 messages on the server.
 Expected:: In at least 95 of 100 cases the changed value is sent within
 100 ms after its message reached the server.
+
+[#TC-003]
+=== TC-003: Supported browsers
+Traces to:: <<NFR-008>>, <<US-004>>
+
+Steps:: Open the user interface in the two latest major versions of Chrome,
+Edge, Firefox and Safari on a desktop computer, an Android phone and an
+iPhone. Add a fixture, select it and move each fader.
+Expected:: Every function works in every browser; the output follows the
+faders.
+
+[#TC-004]
+=== TC-004: Touch areas on a phone
+Traces to:: <<NFR-009>>, <<US-004>>
+
+Steps:: Open the user interface in the device emulation of the browser's
+developer tools at 360 CSS pixels width and measure every button, field,
+checkbox area and fader.
+Expected:: Every control is at least 44 by 44 CSS pixels.

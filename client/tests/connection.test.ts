@@ -42,6 +42,7 @@ describe("Connection", () => {
     new Connection("ws://x/ws", {
       state: (s) => states.push(s),
       error: (e) => errors.push(e),
+      status: () => {},
     });
     const socket = FakeSocket.last;
 
@@ -54,12 +55,75 @@ describe("Connection", () => {
 
   // @req FR-001
   it("sends messages as JSON", () => {
-    const connection = new Connection("ws://x/ws", { state: () => {}, error: () => {} });
+    const connection = new Connection("ws://x/ws", {
+      state: () => {},
+      error: () => {},
+      status: () => {},
+    });
 
     connection.send({ type: "Set", fixtures: [1], attribute: "Intensity", level: 100 });
 
     expect(FakeSocket.last.sent).toEqual([
       '{"type":"Set","fixtures":[1],"attribute":"Intensity","level":100}',
     ]);
+  });
+});
+
+describe("connection status", () => {
+  // @req US-004, FR-011
+  it("shows that the state is outdated when the connection is lost", () => {
+    const statuses: string[] = [];
+    new Connection("ws://x/ws", {
+      state: () => {},
+      error: () => {},
+      status: (s) => statuses.push(s),
+    });
+    const socket = FakeSocket.last;
+
+    socket.onopen?.();
+    socket.close();
+
+    expect(statuses).toEqual(["connecting", "connected", "outdated"]);
+  });
+
+  // @req US-004, FR-011
+  it("reconnects and shows the current state without a reload", () => {
+    vi.useFakeTimers();
+    const statuses: string[] = [];
+    const states: unknown[] = [];
+    new Connection("ws://x/ws", {
+      state: (s) => states.push(s),
+      error: () => {},
+      status: (s) => statuses.push(s),
+    });
+    const first = FakeSocket.last;
+    first.onopen?.();
+    first.close();
+
+    vi.advanceTimersByTime(1000);
+    const second = FakeSocket.last;
+    second.onopen?.();
+    second.onmessage?.({ data: '{"type":"State","state":{"fixture_types":[],"fixtures":[]}}' });
+
+    expect(second).not.toBe(first);
+    expect(second.url).toBe("ws://x/ws");
+    expect(statuses).toEqual(["connecting", "connected", "outdated", "connected"]);
+    expect(states).toHaveLength(1);
+    vi.useRealTimers();
+  });
+
+  // @req FR-011
+  it("keeps trying while the server is unreachable", () => {
+    vi.useFakeTimers();
+    new Connection("ws://x/ws", { state: () => {}, error: () => {}, status: () => {} });
+    const first = FakeSocket.last;
+    first.close();
+    vi.advanceTimersByTime(1000);
+    const second = FakeSocket.last;
+    second.close();
+    vi.advanceTimersByTime(1000);
+
+    expect(FakeSocket.last).not.toBe(second);
+    vi.useRealTimers();
   });
 });

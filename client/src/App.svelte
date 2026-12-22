@@ -1,16 +1,18 @@
 <script lang="ts">
   import type { State } from "./protocol/State";
   import type { Attribute } from "./protocol/Attribute";
-  import { Connection, serverUrl } from "./lib/connection";
+  import { Connection, serverUrl, type Status } from "./lib/connection";
   import { addFixtureMessage, attributesOf, levelOf, setMessage, toggle } from "./lib/show";
 
   let show: State | undefined = $state();
   let error = $state("");
   let selection: number[] = $state([]);
+  let status: Status = $state("connecting");
 
   const connection = new Connection(serverUrl(window.location), {
     state: (s) => (show = s),
     error: (e) => (error = e),
+    status: (s) => (status = s),
   });
 
   let name = $state("");
@@ -41,8 +43,14 @@
 
 <header>
   <h1>dmx-studio</h1>
-  <span class="status">{show ? "connected" : "connecting …"}</span>
+  <span class="status">{status === "connecting" ? "connecting …" : status}</span>
 </header>
+
+{#if status === "outdated"}
+  <p class="outdated" role="status">
+    Connection to the server lost. The values shown may be outdated; reconnecting …
+  </p>
+{/if}
 
 {#if error}
   <p class="error" role="alert">{error}</p>
@@ -144,6 +152,7 @@
     flex-direction: column;
     gap: 0.2rem;
   }
+  /* @req NFR-009 */
   input,
   select,
   button {
@@ -178,6 +187,11 @@
   }
   .fader input {
     flex: 1;
+  }
+  .outdated {
+    background: #653;
+    padding: 0.5rem 1rem;
+    margin: 0;
   }
   .error {
     background: #622;
