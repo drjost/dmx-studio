@@ -242,7 +242,13 @@ restarted; the engine keeps running. User errors name the cause.
 Time:: The engine reads time from a clock that tests replace.
 Persistence:: Changes are committed every 500 ms; the database has a version
 number and is upgraded at the start. The upgrade to several projects turns
-the existing show into the first project, so no show is lost (R-25).
+the existing show into the first project, "Show", so no show is lost (R-25).
+Each project row holds the project in the project file format, so the
+database and the files share one mapping and one upgrade path (<<ADR-0036>>).
+Project switch:: The engine mixes the last frame of the old project into the
+frames of the new one over the switch fade, channel by channel, so lights
+that the new project does not use fade out; stepped attributes switch at
+once (<<FR-160>>).
 Security:: The origin and host of every connection are checked; imported
 files are read in memory and never unpacked to disk (<<ADR-0017>>). Uploaded
 project files are written only inside the project folder under a name the

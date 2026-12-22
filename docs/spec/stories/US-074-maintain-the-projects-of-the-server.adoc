@@ -1,6 +1,6 @@
 [#US-074]
 = US-074: Maintain the projects of the server
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-161>>, <<FR-162>>, <<FR-163>>, <<FR-164>>
 
 As a lighting operator, I want to create, rename and delete projects and

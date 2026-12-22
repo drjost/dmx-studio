@@ -1,6 +1,6 @@
 [#US-072]
 = US-072: Import files of other versions safely
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-156>>, <<FR-157>>, <<FR-158>>
 
 As a lighting operator, I want old project files to keep working and wrong

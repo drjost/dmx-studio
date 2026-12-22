@@ -3,7 +3,7 @@
 //! One thread owns the engine (ADR-0012). Other blocks send commands through
 //! an [`EngineHandle`] and watch the published [`State`].
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, mpsc};
 use std::thread::{self, JoinHandle};
@@ -182,9 +182,23 @@ struct Override {
     order: u64,
 }
 
+/// A running crossfade of the whole output from the frame before a project
+/// switch to the frames of the new project.
+#[derive(Clone, Debug, PartialEq)]
+struct Transition {
+    from: Frame,
+    start: Instant,
+    duration: Duration,
+}
+
 /// The show and the values set by the operator.
 #[derive(Debug, Default)]
 pub struct Engine {
+    /// The name of the loaded project.
+    project: Option<String>,
+    /// The fixture types of the loaded project (Q-103).
+    fixture_types: Vec<FixtureType>,
+    transition: Option<Transition>,
     fixtures: Vec<Fixture>,
     values: HashMap<(FixtureId, Attribute), Value>,
     overrides: BTreeMap<(u16, u16), Override>,
@@ -469,19 +483,66 @@ impl Engine {
     }
 
     /// Replaces the show by `project` and fades the output from its current
-    /// values to the last state of the project over `fade`, starting at `now`.
+    /// values to the last state of the project over `fade`, starting at `now`;
+    /// stepped attributes of the project switch at once.
+    // @req FR-029, FR-160
     pub fn load_project(
         &mut self,
-        _project: &Project,
-        _now: Instant,
-        _fade: Duration,
+        project: &Project,
+        now: Instant,
+        fade: Duration,
     ) -> Result<(), EngineError> {
-        Err(EngineError("not implemented yet".into()))
+        let from = self.frame_at(now);
+        self.project = Some(project.name.clone());
+        self.fixture_types = project.fixture_types.clone();
+        self.fixtures = project.fixtures.clone();
+        self.next_id = self.fixtures.iter().map(|f| f.id.0).max().unwrap_or(0);
+        self.values.clear();
+        self.overrides.clear();
+        self.fades.clear();
+        self.order += 1;
+        let order = self.order;
+        for value in &project.levels {
+            let known = self
+                .fixtures
+                .iter()
+                .any(|f| f.id == value.fixture && f.channels.contains(&value.attribute));
+            if known {
+                self.values.insert(
+                    (value.fixture, value.attribute),
+                    Value {
+                        level: Percent(value.level),
+                        order,
+                    },
+                );
+            }
+        }
+        self.scenes = project.scenes.clone();
+        self.fallback = project
+            .fallback
+            .clone()
+            .filter(|name| self.scenes.iter().any(|s| &s.name == name));
+        self.transition = (!fade.is_zero()).then_some(Transition {
+            from,
+            start: now,
+            duration: fade,
+        });
+        Ok(())
     }
 
     /// The name of the loaded project, if one was loaded.
     pub fn project_name(&self) -> Option<&str> {
-        None
+        self.project.as_deref()
+    }
+
+    /// Gives the loaded project another name, after it was renamed.
+    pub fn set_project_name(&mut self, name: &str) {
+        self.project = Some(name.to_string());
+    }
+
+    /// The fixture types of the loaded project.
+    pub fn fixture_types(&self) -> &[FixtureType] {
+        &self.fixture_types
     }
 
     /// Computes the channel values of the frame at `now`, with running fades.
@@ -512,7 +573,43 @@ impl Engine {
                 data[usize::from(channel) - 1] = o.value;
             }
         }
+        if let Some(transition) = &self.transition {
+            self.blend(&mut frame, transition, now);
+        }
         frame
+    }
+
+    /// Mixes the frame before a project switch into `frame`, linearly over
+    /// the switch fade; stepped attributes take the new value at once.
+    fn blend(&self, frame: &mut Frame, transition: &Transition, now: Instant) {
+        let elapsed = now.saturating_duration_since(transition.start);
+        if elapsed >= transition.duration {
+            return;
+        }
+        let progress = elapsed.as_secs_f32() / transition.duration.as_secs_f32();
+        let stepped: BTreeSet<(u16, usize)> = self
+            .fixtures
+            .iter()
+            .flat_map(|f| {
+                f.channels
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, a)| a.is_stepped())
+                    .map(move |(offset, _)| (f.universe, usize::from(f.address) + offset - 1))
+            })
+            .collect();
+        for universe in transition.from.universes() {
+            frame.universes.entry(universe).or_insert([0; CHANNELS]);
+        }
+        for (&universe, data) in &mut frame.universes {
+            let old = transition.from.universe(universe);
+            for (index, value) in data.iter_mut().enumerate() {
+                if !stepped.contains(&(universe, index)) {
+                    let from = f32::from(old[index]);
+                    *value = (from + (f32::from(*value) - from) * progress).round() as u8;
+                }
+            }
+        }
     }
 
     /// The level of an attribute at `now`, following a running fade.
@@ -609,10 +706,19 @@ pub enum Command {
     RecallScene {
         name: String,
     },
-    /// Replaces the show by a project and fades to its last state.
+    /// Replaces the show by a project, sends its outputs and fades to its
+    /// last state.
     LoadProject {
         project: Box<Project>,
         fade: Duration,
+    },
+    /// Gives the loaded project another name, after it was renamed.
+    SetProjectName {
+        name: String,
+    },
+    /// Replaces the fixture types of the library of the server.
+    SetLibrary {
+        types: Vec<FixtureType>,
     },
     /// Chooses a scene as the fallback look, or none with `None`.
     SetFallback {
@@ -758,7 +864,7 @@ pub fn spawn(engine: Engine, output: Output) -> Running {
     let mut worker = Worker {
         engine,
         output,
-        types: library::builtin(),
+        library: library::builtin(),
         state: None,
         heartbeat,
         updates,
@@ -798,7 +904,8 @@ pub(crate) fn next_frame_at(due: Instant, now: Instant, period: Duration) -> Ins
 struct Worker {
     engine: Engine,
     output: Output,
-    types: Vec<FixtureType>,
+    /// The fixture types of the library of the server.
+    library: Vec<FixtureType>,
     state: Option<watch::Sender<Arc<State>>>,
     /// Counts the frames; the watchdog notices when it stops (ADR-0024).
     heartbeat: Arc<AtomicU64>,
@@ -874,12 +981,12 @@ impl Worker {
                 address,
             } => {
                 let fixture_type = self
-                    .types
-                    .iter()
+                    .fixture_types()
+                    .into_iter()
                     .find(|t| t.name == type_name)
                     .ok_or_else(|| EngineError(format!("unknown fixture type '{type_name}'")))?;
                 self.engine
-                    .add_fixture(&name, fixture_type, &mode, universe, address)
+                    .add_fixture(&name, &fixture_type, &mode, universe, address)
                     .map(|_| ())
             }
             Command::SetChannel {
@@ -909,7 +1016,26 @@ impl Worker {
             Command::DeleteScene { name } => self.engine.delete_scene(&name),
             Command::RecallScene { name } => self.engine.recall_scene(&name, Instant::now()),
             Command::LoadProject { project, fade } => {
-                self.engine.load_project(&project, Instant::now(), fade)
+                self.engine.load_project(&project, Instant::now(), fade)?;
+                let assigned: Vec<u16> = self.output.routes().keys().copied().collect();
+                for universe in assigned {
+                    self.output.unassign(universe);
+                }
+                for (&universe, setting) in &project.outputs {
+                    match Route::try_from(setting.clone()) {
+                        Ok(route) => self.output.assign(universe, route),
+                        Err(error) => eprintln!("project output of universe {universe}: {error}"),
+                    }
+                }
+                Ok(())
+            }
+            Command::SetProjectName { name } => {
+                self.engine.set_project_name(&name);
+                Ok(())
+            }
+            Command::SetLibrary { types } => {
+                self.library = types;
+                Ok(())
             }
             Command::SetFallback { scene } => self.engine.set_fallback(scene.as_deref()),
             Command::SetHangOutput { output } => {
@@ -921,6 +1047,20 @@ impl Worker {
                 Ok(())
             }
         }
+    }
+
+    /// The fixture types of the loaded project, then those of the library
+    /// that the project has no own copy of.
+    fn fixture_types(&self) -> Vec<FixtureType> {
+        let own = self.engine.fixture_types();
+        own.iter()
+            .chain(
+                self.library
+                    .iter()
+                    .filter(|t| !own.iter().any(|o| o.name == t.name)),
+            )
+            .cloned()
+            .collect()
     }
 
     fn state(&self) -> State {
@@ -952,7 +1092,7 @@ impl Worker {
             })
             .collect();
         State {
-            fixture_types: self.types.clone(),
+            fixture_types: self.fixture_types(),
             fixtures,
             universes,
             scenes: self.engine.scenes().to_vec(),

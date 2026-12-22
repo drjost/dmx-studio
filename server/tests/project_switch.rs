@@ -95,3 +95,19 @@ fn after_a_switch_the_engine_holds_the_show_of_the_other_project() {
     assert_eq!(scenes, vec!["Warm"]);
     assert_eq!(engine.project_name(), Some("Rehearsal"));
 }
+
+// @req US-073, FR-160
+#[test]
+fn after_a_switch_the_fallback_look_is_that_of_the_other_project() {
+    let mut engine = dark_engine();
+    let project = Project {
+        fallback: Some("Warm".into()),
+        ..rehearsal()
+    };
+
+    engine
+        .load_project(&project, Instant::now(), Duration::ZERO)
+        .expect("switch");
+
+    assert_eq!(engine.fallback(), Some("Warm"));
+}

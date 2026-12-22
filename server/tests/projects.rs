@@ -76,6 +76,7 @@ fn gala() -> Project {
             attribute: Intensity,
             level: 50.0,
         }],
+        fallback: None,
     }
 }
 
@@ -144,6 +145,19 @@ fn an_exported_project_imports_unchanged() {
     let imported = projects::from_file(&bytes).expect("import");
 
     assert_eq!(imported, project);
+}
+
+// @req US-070, FR-150, NFR-025
+#[test]
+fn an_exported_fallback_look_imports_unchanged() {
+    let project = Project {
+        fallback: Some("Ballad".into()),
+        ..gala()
+    };
+
+    let bytes = projects::to_file(&project).expect("export");
+
+    assert_eq!(projects::from_file(&bytes).expect("import"), project);
 }
 
 // --- Reading files (US-071, US-072) ---

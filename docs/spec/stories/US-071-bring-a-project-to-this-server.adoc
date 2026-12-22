@@ -1,6 +1,6 @@
 [#US-071]
 = US-071: Bring a project to this server
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-151>>, <<FR-152>>, <<FR-153>>, <<FR-154>>, <<FR-155>>, <<NFR-011>>
 
 As a lighting operator, I want to bring a project file to the server by

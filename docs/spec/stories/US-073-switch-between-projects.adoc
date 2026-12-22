@@ -1,6 +1,6 @@
 [#US-073]
 = US-073: Switch between projects
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-029>>, <<FR-159>>, <<FR-160>>, <<FR-165>>
 
 As a lighting operator, I want to change the project of the server from any

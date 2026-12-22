@@ -288,7 +288,7 @@ channel at the value it had when freeze was activated.
 
 [#FR-029]
 === FR-029: Restore the last state
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-011>>
 Priority:: should
@@ -904,7 +904,7 @@ system shall keep the screen of that device from switching off.
 
 [#FR-150]
 === FR-150: Export a project
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-030>>
 Priority:: should
@@ -917,7 +917,7 @@ the network settings of the server.
 
 [#FR-151]
 === FR-151: Upload a project file
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-030>>
 Priority:: should
@@ -927,7 +927,7 @@ store the file in the project folder of the server.
 
 [#FR-152]
 === FR-152: List projects and project files
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-030>>, <<NEED-031>>
 Priority:: should
@@ -938,7 +938,7 @@ moment.
 
 [#FR-153]
 === FR-153: Import a project file
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-030>>
 Priority:: should
@@ -949,7 +949,7 @@ the server.
 
 [#FR-154]
 === FR-154: Choose the outputs of an imported project
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-030>>
 Priority:: should
@@ -960,7 +960,7 @@ project.
 
 [#FR-155]
 === FR-155: Replace or copy a project of the same name
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-030>>, <<NEED-031>>
 Priority:: should
@@ -971,7 +971,7 @@ copy under a new name.
 
 [#FR-156]
 === FR-156: Upgrade older project files
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-030>>
 Priority:: should
@@ -981,7 +981,7 @@ system shall convert it to the current format version.
 
 [#FR-157]
 === FR-157: Refuse newer project files
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-030>>
 Priority:: should
@@ -992,7 +992,7 @@ unchanged.
 
 [#FR-158]
 === FR-158: Refuse unreadable project files
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-030>>
 Priority:: should
@@ -1003,7 +1003,7 @@ projects unchanged.
 
 [#FR-159]
 === FR-159: Confirm a project switch
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-031>>
 Priority:: should
@@ -1013,7 +1013,7 @@ an import, the system shall ask for confirmation before switching.
 
 [#FR-160]
 === FR-160: Switch to another project
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-031>>
 Priority:: should
@@ -1024,7 +1024,7 @@ show that project on every connected device.
 
 [#FR-161]
 === FR-161: Maintain projects
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-031>>
 Priority:: should
@@ -1034,7 +1034,7 @@ apply the change to the projects of the server.
 
 [#FR-162]
 === FR-162: Keep the active project
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-031>>
 Priority:: should
@@ -1044,7 +1044,7 @@ refuse and keep the project.
 
 [#FR-163]
 === FR-163: Show which copy is newer
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-030>>, <<NEED-031>>
 Priority:: should
@@ -1054,7 +1054,7 @@ the same name, the system shall show which of the two was changed last.
 
 [#FR-164]
 === FR-164: Add a fixture type of a project to the library
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-030>>
 Priority:: should
@@ -1065,7 +1065,7 @@ projects.
 
 [#FR-165]
 === FR-165: Set the switch fade time
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-031>>
 Priority:: should
@@ -1188,7 +1188,7 @@ reject the connection.
 
 [#NFR-011]
 === NFR-011: Limit imported files
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Quality:: security
 Traces to:: <<NEED-005>>, <<NEED-030>>
@@ -1218,7 +1218,7 @@ show the change on every connected device within 10 seconds.
 
 [#NFR-025]
 === NFR-025: Complete project transfer
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Quality:: functional suitability
 Traces to:: <<NEED-030>>
@@ -1230,7 +1230,7 @@ look, master timeout and added and confirmed nodes.
 
 [#NFR-026]
 === NFR-026: Keep uploads inside the project folder
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Quality:: security
 Traces to:: <<NEED-030>>
@@ -1240,7 +1240,7 @@ only inside the project folder, whatever file name or path the upload gives.
 
 [#NFR-027]
 === NFR-027: Steady output during project transfer
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Quality:: performance efficiency
 Traces to:: <<NEED-030>>
@@ -1251,7 +1251,7 @@ system shall keep sending 40 frames per second without a gap of more than
 
 [#NFR-028]
 === NFR-028: Reject foreign websites for project files
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Quality:: security
 Traces to:: <<NEED-030>>, <<NEED-031>>

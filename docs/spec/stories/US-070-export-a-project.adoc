@@ -1,6 +1,6 @@
 [#US-070]
 = US-070: Export a project
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-150>>, <<NFR-025>>
 
 As a lighting operator, I want to save the whole project as one file on my
