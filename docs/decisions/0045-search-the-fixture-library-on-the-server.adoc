@@ -1,0 +1,56 @@
+[#ADR-0045]
+= ADR-0045: Search the fixture library on the server by request and answer; the State carries only the project's types
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost (proposed by agent)
+
+Status:: {status}
+Traces to:: <<FR-171>>, <<FR-172>>, <<FR-173>>, <<FR-174>>, <<NFR-030>>, <<ADR-0018>>, <<ADR-0014>>
+
+== Context and problem statement
+
+The State sends every fixture type of the project and of the library to
+every device after each change (ADR-0018). With about 10,000 built-in types
+with modes and ranges, that is megabytes per message, which phones on Wi-Fi
+cannot take several times per second. Where does the search run?
+
+== Considered options
+
+* WebSocket request and answer: `SearchLibrary { text }`,
+  `LibraryManufacturer { name }` and `OpenFixtureType { key }`, answered only
+  to the asking device, like `ListProjects` → `Projects`
+* An HTTP endpoint `GET /api/library?q=` beside the project file endpoints
+  (ADR-0037)
+* The client downloads the library once, caches it and searches locally
+* Do nothing: the whole library in every State
+
+== Decision outcome
+
+Chosen option: "WebSocket request and answer", because it reuses the
+existing pattern and origin check, needs no cache invalidation on the
+devices, and keeps the State small.
+
+* The State carries the fixture types of the active project only.
+* An answer lists summaries (key, source, mode names and channel counts),
+  sorted, at most 200 entries with a "more" flag; `OpenFixtureType` returns
+  one full type for FR-174.
+* `library` keeps, beside each type, its key in lower case; the search is a
+  linear scan for the text in it (FR-171). On a Raspberry Pi 4 a scan of
+  10,000 short strings takes a few milliseconds, well within NFR-030.
+* The search runs in `web` on a shared read-only library, never in the
+  engine thread.
+
+=== Consequences
+
+* Good, because State size no longer grows with the library.
+* Good, because the test stubs `Library::search` and `of_manufacturer` map
+  directly onto the messages.
+* Bad, because each keystroke is a round trip; the client waits 150 ms
+  after the last keystroke before it asks.
+* Bad, because the add-fixture dialog cannot open offline from the State; it
+  needs the connection, which every action needs anyway.
+
+=== Confirmation
+
+The NFR-030 test times a search in 10,000 types; a test checks that the
+State lists no type that the project does not hold.
