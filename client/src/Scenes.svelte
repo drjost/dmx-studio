@@ -10,6 +10,13 @@
     saveError,
     saveSceneMessage,
   } from "./lib/scenes";
+  import {
+    deleteQuestion,
+    fallbackChoice,
+    setFallbackMessage,
+    setHangOutputMessage,
+  } from "./lib/fallback";
+  import type { HangOutput } from "./protocol/HangOutput";
 
   let {
     show,
@@ -20,6 +27,19 @@
   let name = $state("");
   let fadeSeconds = $state(2);
   let problem = $state("");
+
+  const choice = $derived(fallbackChoice(show.scenes));
+
+  // @req US-029, FR-069
+  function chooseFallback(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    send(setFallbackMessage(value === "" ? null : value));
+  }
+
+  // @req US-030, FR-083
+  function chooseHangOutput(event: Event) {
+    send(setHangOutputMessage((event.target as HTMLSelectElement).value as HangOutput));
+  }
 
   // @req US-006, FR-012, FR-015
   function save(event: SubmitEvent) {
@@ -41,9 +61,9 @@
     if (to !== null && to.trim() !== "" && to.trim() !== from) send(renameSceneMessage(from, to));
   }
 
-  // @req FR-015
+  // @req FR-015, FR-084
   function remove(scene: string) {
-    if (confirm(`Delete the scene "${scene}"?`)) send(deleteSceneMessage(scene));
+    if (confirm(deleteQuestion(scene, show.fallback))) send(deleteSceneMessage(scene));
   }
 </script>
 
@@ -77,6 +97,29 @@
       {/each}
     </ul>
   {/if}
+
+  <h3>When control fails</h3>
+  <div class="fallback">
+    <label>
+      Fallback look
+      <select value={show.fallback ?? ""} onchange={chooseFallback} disabled={choice.hint !== null}>
+        <option value="">none</option>
+        {#each choice.options as option (option)}
+          <option value={option}>{option}</option>
+        {/each}
+      </select>
+    </label>
+    <label>
+      On a hang without fallback look
+      <select value={show.hang_output} onchange={chooseHangOutput}>
+        <option value="Hold">keep the last values</option>
+        <option value="Zero">send zero</option>
+      </select>
+    </label>
+  </div>
+  {#if choice.hint}
+    <p>{choice.hint}</p>
+  {/if}
 </section>
 
 <style>
@@ -94,8 +137,14 @@
     flex-direction: column;
     gap: 0.2rem;
   }
+  .fallback {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
   /* @req NFR-020 */
   input,
+  select,
   button {
     min-height: 44px;
     font-size: 1rem;

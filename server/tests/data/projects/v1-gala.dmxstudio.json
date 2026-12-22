@@ -1,0 +1,47 @@
+{
+  "format": "dmx-studio-project",
+  "version": 1,
+  "name": "Gala",
+  "fixture_types": [
+    {
+      "name": "Generic dimmer",
+      "modes": [{ "name": "1 channel", "channels": ["Intensity"] }]
+    },
+    {
+      "name": "Stage RGB",
+      "modes": [{ "name": "3 channels", "channels": ["Red", "Green", "Blue"] }]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": 1,
+      "name": "Front left",
+      "type_name": "Generic dimmer",
+      "mode": "1 channel",
+      "universe": 1,
+      "address": 1
+    },
+    {
+      "id": 2,
+      "name": "Wash",
+      "type_name": "Stage RGB",
+      "mode": "3 channels",
+      "universe": 1,
+      "address": 10
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Ballad",
+      "fade_ms": 2000,
+      "values": [{ "fixture": 1, "attribute": "Intensity", "level": 80.0 }]
+    }
+  ],
+  "outputs": [
+    {
+      "universe": 1,
+      "route": { "protocol": "ArtNet", "target": "192.168.1.50", "port_address": 0 }
+    }
+  ],
+  "levels": [{ "fixture": 1, "attribute": "Intensity", "level": 50.0 }]
+}

@@ -55,9 +55,9 @@ Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-001>>, <<NEED-003>>, <<NEED-004>>
 Priority:: must
 
-When a scene, an animation or a manual change sets an attribute that another
-source already controls, the system shall output the value of the most
-recently triggered source.
+When a scene, an absolute animation or a manual change sets an attribute
+that another source already controls, the system shall output the value of
+the most recently triggered source.
 
 [#FR-006]
 === FR-006: Send Art-Net
@@ -137,8 +137,8 @@ Traces to:: <<NEED-003>>
 Priority:: must
 
 When the operator recalls a scene, the system shall change every stored
-continuous attribute linearly from its current value to the stored value
-over the fade time of the scene.
+continuous attribute from its current value to the stored value over the
+fade time of the scene, along the fade curve of the scene.
 
 [#FR-014]
 === FR-014: Switch stepped attributes at once
@@ -149,7 +149,7 @@ Priority:: must
 
 When the operator recalls a scene, the system shall set every stored stepped
 attribute (such as a gobo or colour wheel position) at the start of the
-fade.
+fade of its attribute type.
 
 [#FR-015]
 === FR-015: Maintain scenes
@@ -168,8 +168,9 @@ Traces to:: <<NEED-004>>
 Priority:: must
 
 When the operator starts a colour or intensity animation, the system shall
-vary the attribute on the assigned fixtures according to the pattern, speed
-and size of the animation until it is stopped.
+vary the attribute on the assigned fixtures according to the shape (sine,
+sawtooth, triangle or square) or the steps, the speed and the size of the
+animation until it is stopped.
 
 [#FR-017]
 === FR-017: Animate movement
@@ -188,7 +189,10 @@ Traces to:: <<NEED-004>>
 Priority:: must
 
 While an animation runs on two or more fixtures, the system shall delay the
-pattern from one fixture to the next by the set offset.
+pattern from one fixture to the next by the set offset, in the set order:
+forward, reverse, from the centre outwards, from the outside to the centre,
+mirrored in two halves, or random in an order that stays fixed while the
+animation runs.
 
 [#FR-019]
 === FR-019: Adjust a running animation
@@ -206,7 +210,8 @@ Traces to:: <<NEED-004>>
 Priority:: must
 
 When the operator stops an animation, the system shall return its attributes
-to the values that apply without the animation.
+to the values that apply without the animation by the end of its fade-out
+time.
 
 [#FR-021]
 === FR-021: Import from Open Fixture Library
@@ -288,12 +293,13 @@ channel at the value it had when freeze was activated.
 
 [#FR-029]
 === FR-029: Restore the last state
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-011>>
 Priority:: should
 
-When the server starts, the system shall restore the show and the values,
-scenes and animations that were active before it stopped.
+When the server starts, the system shall restore the project and the
+values, scenes and animations that were active before it stopped.
 
 [#FR-030]
 === FR-030: Start with the computer
@@ -676,7 +682,8 @@ output the value that the fixtures and other sources give this channel.
 
 [#FR-069]
 === FR-069: Choose the fallback look
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
 
@@ -685,7 +692,8 @@ store that scene as the fallback look of the show.
 
 [#FR-070]
 === FR-070: Fallback look on a hang
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
 
@@ -695,7 +703,8 @@ once, regardless of blackout and freeze.
 
 [#FR-071]
 === FR-071: Return after a hang
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
 
@@ -811,7 +820,8 @@ look they show when the signal stops.
 
 [#FR-083]
 === FR-083: Hang without a fallback look
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
 
@@ -821,7 +831,8 @@ every channel if the operator has chosen zero for this case in the settings.
 
 [#FR-084]
 === FR-084: Delete the fallback look
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
 
@@ -906,6 +917,542 @@ Priority:: must
 
 While a device is the master device and shows the user interface, the
 system shall keep the screen of that device from switching off.
+
+[#FR-150]
+=== FR-150: Export a project
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+When the operator exports the current project, the system shall deliver one
+project file to the device that contains the show, its own fixture types,
+its output assignments, its fallback look, its master timeout and its added
+and confirmed nodes, and neither the master device, the switch fade time nor
+the network settings of the server.
+
+[#FR-151]
+=== FR-151: Upload a project file
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+When the operator uploads a project file from a device, the system shall
+store the file in the project folder of the server.
+
+[#FR-152]
+=== FR-152: List projects and project files
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>, <<NEED-031>>
+Priority:: should
+
+When the operator opens the project list, the system shall list the projects
+of the server and every project file that is in the project folder at that
+moment.
+
+[#FR-153]
+=== FR-153: Import a project file
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+When the operator opens a project file from the project folder, the system
+shall add its project, with the fixture types it contains, to the projects of
+the server.
+
+[#FR-154]
+=== FR-154: Choose the outputs of an imported project
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+When the operator imports a project file, the system shall ask whether the
+project uses the output assignments of the file or those of the active
+project.
+
+[#FR-155]
+=== FR-155: Replace or copy a project of the same name
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>, <<NEED-031>>
+Priority:: should
+
+If an imported project has the name of a project of the server, then the
+system shall ask whether to replace that project or to add the import as a
+copy under a new name.
+
+[#FR-156]
+=== FR-156: Upgrade older project files
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+When the operator imports a project file of an older format version, the
+system shall convert it to the current format version.
+
+[#FR-157]
+=== FR-157: Refuse newer project files
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+If a project file has a newer format version than the server supports, then
+the system shall refuse it, name both versions and leave all projects
+unchanged.
+
+[#FR-158]
+=== FR-158: Refuse unreadable project files
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+If a project file is damaged, incomplete or not a project file, then the
+system shall refuse it, state the file name and the reason, and leave all
+projects unchanged.
+
+[#FR-159]
+=== FR-159: Confirm a project switch
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-031>>
+Priority:: should
+
+When the operator chooses another project, or replaces the active project by
+an import, the system shall ask for confirmation before switching.
+
+[#FR-160]
+=== FR-160: Switch to another project
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-031>>
+Priority:: should
+
+When the operator confirms a project switch, the system shall fade the
+output to the last state of the other project over the switch fade time and
+show that project on every connected device.
+
+[#FR-161]
+=== FR-161: Maintain projects
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-031>>
+Priority:: should
+
+When the operator creates, renames or deletes a project, the system shall
+apply the change to the projects of the server.
+
+[#FR-162]
+=== FR-162: Keep the active project
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-031>>
+Priority:: should
+
+If the operator tries to delete the active project, then the system shall
+refuse and keep the project.
+
+[#FR-163]
+=== FR-163: Show which copy is newer
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>, <<NEED-031>>
+Priority:: should
+
+While the project list shows a project file and a project of the server with
+the same name, the system shall show which of the two was changed last.
+
+[#FR-164]
+=== FR-164: Add a fixture type of a project to the library
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+When the operator adds a fixture type of a project to the library, the
+system shall copy it to the library of the server without changing other
+projects.
+
+[#FR-165]
+=== FR-165: Set the switch fade time
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-031>>
+Priority:: should
+
+When the operator sets the switch fade time in the settings of the server,
+the system shall use it for every later project switch, 3 seconds until it
+is set and switching at once when it is 0 seconds.
+
+[#FR-093]
+=== FR-093: Fallback look over sACN wins at once
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-023>>
+Priority:: must
+
+While the system sends the fallback look on a universe that is sent as sACN,
+the system shall send it with a priority one above the priority of that
+universe, and at most 200.
+[#FR-170]
+=== FR-170: Built-in fixture library
+Status:: draft
+Traces to:: <<NEED-032>>
+Priority:: must
+
+The system shall contain, without internet access, a built-in fixture library
+with the fixture types of Open Fixture Library and QLC+, each with its
+manufacturer, name, version where the source has one, and all its modes with
+their channels and named value ranges.
+
+[#FR-171]
+=== FR-171: Search the fixture library
+Status:: draft
+Traces to:: <<NEED-032>>
+Priority:: must
+
+When the operator enters text in the fixture search, the system shall list
+every fixture type whose manufacturer, name or version contains the text,
+ignoring case.
+
+[#FR-172]
+=== FR-172: Browse the fixture library by manufacturer
+Status:: draft
+Traces to:: <<NEED-032>>
+Priority:: must
+
+When the operator chooses a manufacturer in the fixture library, the system
+shall list the fixture types of that manufacturer in alphabetical order.
+
+[#FR-173]
+=== FR-173: Tell versions of a fixture apart
+Status:: draft
+Traces to:: <<NEED-032>>
+Priority:: must
+
+While two or more fixture types share manufacturer and name, the system shall
+show the version of each wherever they are listed.
+
+[#FR-174]
+=== FR-174: Show the modes of a fixture type
+Status:: draft
+Traces to:: <<NEED-032>>, <<NEED-001>>
+Priority:: must
+
+When the operator selects a fixture type to add a fixture, the system shall
+show each of its modes with its number of channels and the function of each
+channel, for the operator to choose one.
+
+[#FR-175]
+=== FR-175: Show the source of a fixture type
+Status:: draft
+Traces to:: <<NEED-032>>
+Priority:: must
+
+When the operator opens a fixture type, the system shall show where it comes
+from (built-in library with its source and licence, imported file, or created
+in dmx-studio) and whether it was changed in dmx-studio.
+
+[#FR-176]
+=== FR-176: Library updates leave projects unchanged
+Status:: draft
+Traces to:: <<NEED-032>>
+Priority:: must
+
+If a newer version of the server brings a changed built-in fixture library,
+then the system shall keep the fixture types of existing projects and the
+operator's own fixture types unchanged.
+
+[#FR-177]
+=== FR-177: Create a fixture type
+Status:: draft
+Traces to:: <<NEED-033>>
+Priority:: must
+
+When the operator saves a new fixture type with a manufacturer, a name, an
+optional version and at least one mode with at least one channel, the system
+shall add it to the fixture library and show it on every connected device.
+
+[#FR-178]
+=== FR-178: Describe the channels of a mode
+Status:: draft
+Traces to:: <<NEED-033>>
+Priority:: must
+
+When the operator edits a mode of a fixture type, the system shall let them
+add, remove and reorder its channels and set for each channel its function,
+its default value and, for a 16-bit function, the channel that carries the
+fine part.
+
+[#FR-179]
+=== FR-179: Name value ranges of a channel
+Status:: draft
+Traces to:: <<NEED-033>>
+Priority:: must
+
+When the operator adds a value range with a name, a lowest and a highest DMX
+value to a channel, the system shall store the range and offer its name when
+that channel is set.
+
+[#FR-180]
+=== FR-180: Correct a fixture type
+Status:: draft
+Traces to:: <<NEED-033>>
+Priority:: must
+
+When the operator saves a correction to a fixture type of the current
+project, the system shall apply it to every fixture of that type in the
+project and mark the type as changed in dmx-studio.
+
+[#FR-181]
+=== FR-181: Confirm corrections that move addresses
+Status:: draft
+Traces to:: <<NEED-033>>, <<NEED-001>>
+Priority:: must
+
+If a correction changes the number of channels of a mode that fixtures use so
+that their address ranges overlap or extend beyond channel 512, then the
+system shall name the affected fixtures and apply the correction only after
+the operator confirms it.
+
+[#FR-182]
+=== FR-182: Reject an invalid fixture type
+Status:: draft
+Traces to:: <<NEED-033>>
+Priority:: must
+
+If the operator saves a fixture type that has a mode without channels, a mode
+with more than 512 channels, a fine channel without its coarse channel, a
+value range outside 0 to 255 or the same manufacturer, name and version as
+another fixture type in the library, then the system shall keep the previous
+state and state the reason.
+
+[#FR-183]
+=== FR-183: Delete an own fixture type
+Status:: draft
+Traces to:: <<NEED-033>>
+Priority:: should
+
+When the operator deletes a fixture type that was created or changed in
+dmx-studio, the system shall remove it from the library and leave the fixture
+types of every project unchanged.
+[#FR-184]
+=== FR-184: Save a correction to the library
+Status:: draft
+Traces to:: <<NEED-033>>
+Priority:: should
+
+When the operator saves a correction with "also save to library", the system
+shall store the corrected fixture type in the library as an own version beside
+the unchanged original.
+
+[#FR-100]
+=== FR-100: Run a step animation
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: must
+
+While a step animation runs, the system shall change the attribute from each
+step value to the next, spending the set transition share of each step on
+the change and holding the value for the rest of the step.
+
+[#FR-101]
+=== FR-101: Use palette colours in steps
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-019>>
+Priority:: must
+
+Where a step of an animation refers to a palette colour, the system shall
+use the current colour of that palette colour for the step.
+
+[#FR-102]
+=== FR-102: Relative and absolute animations
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: must
+
+While an animation runs, the system shall change the value that applies
+without the animation by the animation value if the animation is relative,
+and output the animation value if it is absolute.
+
+[#FR-103]
+=== FR-103: Default mode of an animation
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: must
+
+When the operator creates an animation, the system shall make it relative
+for intensity and movement and absolute for colour, until the operator
+changes this setting of the animation.
+
+[#FR-104]
+=== FR-104: Show animation speed in seconds and beats
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: must
+
+When the operator sets the speed of an animation as a cycle time in seconds
+or as beats per minute, the system shall show the speed in both units.
+
+[#FR-105]
+=== FR-105: Tap the tempo
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: should
+
+When the operator taps a tap-tempo control at least twice, the system shall
+set the cycle time of the linked animation, or of the animation open in the
+editor, to the mean interval between the last taps.
+
+[#FR-106]
+=== FR-106: Speed master
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: should
+
+While the speed master is set to a percentage, the system shall run every
+animation at its own speed multiplied by that percentage, without restarting
+the patterns.
+
+[#FR-107]
+=== FR-107: Store animations in a scene
+Status:: draft
+Traces to:: <<NEED-003>>, <<NEED-004>>
+Priority:: must
+
+When the operator adds an animation to a scene, the system shall store the
+animation with its settings in the scene and start it whenever the scene is
+recalled.
+
+[#FR-108]
+=== FR-108: Crossfade animations between scenes
+Status:: draft
+Traces to:: <<NEED-003>>, <<NEED-004>>
+Priority:: must
+
+When the operator recalls a scene while animations of the scene it replaces
+run, the system shall fade the size of animations that only the old scene
+contains to zero, and of animations that only the new scene contains from
+zero to their set size, over the fade time of the new scene.
+
+[#FR-109]
+=== FR-109: Keep an animation that both scenes contain
+Status:: draft
+Traces to:: <<NEED-003>>, <<NEED-004>>
+Priority:: must
+
+When the operator recalls a scene that contains an animation that is already
+running, the system shall change the settings of the animation to those of
+the new scene over its fade time without restarting the pattern.
+
+[#FR-110]
+=== FR-110: Split fade times by attribute type
+Status:: draft
+Traces to:: <<NEED-003>>
+Priority:: should
+
+Where a scene sets its own fade time and delay for intensity, colour,
+position or beam, when the scene is recalled, the system shall start the
+fade of the attributes of that type after the delay and end it after the
+fade time.
+
+[#FR-111]
+=== FR-111: S-curve fade
+Status:: draft
+Traces to:: <<NEED-003>>
+Priority:: should
+
+Where a scene uses the S-curve, when the scene is recalled, the system shall
+change its continuous attributes slowly at the start and the end of the fade
+and fastest at its middle instead of linearly.
+
+[#FR-112]
+=== FR-112: Move in black
+Status:: draft
+Traces to:: <<NEED-003>>, <<NEED-014>>
+Priority:: should
+
+While move in black is switched on (the default), when the operator recalls a
+scene that does not opt out or picks it as the next scene of a crossfader,
+the system shall set colour, position and beam of every fixture with an
+output intensity of 0 % to the values of that scene before its intensity
+rises.
+
+[#FR-113]
+=== FR-113: Fade an animation in and out
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: must
+
+When the operator starts or stops an animation, the system shall change its
+size from zero to the set size, or back to zero, over the fade-in or
+fade-out time of the animation, 0.5 seconds unless the operator sets another
+time.
+
+[#FR-114]
+=== FR-114: Start from a preset
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: should
+
+When the operator creates an animation, the system shall offer the presets
+pulse, chase, rainbow, circle, figure eight, pan sweep, palette steps and
+strobe, and create the animation from the chosen preset.
+
+[#FR-115]
+=== FR-115: Preview changes while editing
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: must
+
+While the operator edits an animation, the system shall show each change of
+group, size, speed or spread in the preview and the output without the
+animation being saved first.
+
+[#FR-116]
+=== FR-116: Crossfade to the next scene
+Status:: draft
+Traces to:: <<NEED-003>>, <<NEED-015>>
+Priority:: should
+
+While the operator moves a crossfader on a control page that has a next
+scene, the system shall output every attribute at the point of the fade of
+the next scene, with its delays, split times and curve, that corresponds to
+the position of the fader.
+
+[#FR-117]
+=== FR-117: Complete a crossfade
+Status:: draft
+Traces to:: <<NEED-003>>, <<NEED-015>>
+Priority:: should
+
+When a crossfader reaches the end of its travel, the system shall treat the
+next scene as recalled and clear the next scene of the crossfader.
+
+[#FR-118]
+=== FR-118: Dim below the intensity underneath
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: must
+
+While a relative intensity animation runs, the system shall output an
+intensity between the intensity that applies without the animation and that
+intensity reduced by the size of the animation, never above the former.
+
+[#FR-119]
+=== FR-119: Keep the colour of a step whose palette colour is deleted
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-019>>
+Priority:: must
+
+If a palette colour that a step of an animation refers to is deleted, then
+the system shall keep the last colour of that palette colour in the step.
 
 == Non-functional requirements
 
@@ -1237,9 +1784,10 @@ reject the connection.
 
 [#NFR-011]
 === NFR-011: Limit imported files
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Quality:: security
-Traces to:: <<NEED-005>>
+Traces to:: <<NEED-005>>, <<NEED-030>>
 
 If an imported file is larger than 50 MB or unpacks to more than 200 MB,
 then the system shall reject it without unpacking more than 200 MB and
@@ -1256,7 +1804,8 @@ orientation on screens from 360 by 640 CSS pixels.
 
 [#NFR-013]
 === NFR-013: Time to the fallback look after a hang
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Quality:: reliability
 Traces to:: <<NEED-023>>
 
@@ -1271,6 +1820,68 @@ Traces to:: <<NEED-024>>
 
 When a node becomes reachable or stops being reachable, the system shall
 show the change on every connected device within 10 seconds.
+
+[#NFR-030]
+=== NFR-030: Time to search the fixture library
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-032>>
+
+When the operator enters text in the fixture search on a server on a
+Raspberry Pi 4 with a library of 10,000 fixture types, the system shall show
+the matching fixture types within 300 milliseconds at the 95th percentile.
+
+[#NFR-031]
+=== NFR-031: Size of the built-in fixture library
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-032>>
+
+The built-in fixture library shall add at most 50 MB to the installed server.
+
+[#NFR-025]
+=== NFR-025: Complete project transfer
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Quality:: functional suitability
+Traces to:: <<NEED-030>>
+
+When a project is exported and imported on another server of the same
+version, the system shall reproduce 100 % of its fixtures, fixture types,
+groups, palettes, scenes, animations, layouts, output assignments, fallback
+look, master timeout and added and confirmed nodes.
+
+[#NFR-026]
+=== NFR-026: Keep uploads inside the project folder
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Quality:: security
+Traces to:: <<NEED-030>>
+
+When the system stores an uploaded project file, the system shall write it
+only inside the project folder, whatever file name or path the upload gives.
+
+[#NFR-027]
+=== NFR-027: Steady output during project transfer
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Quality:: performance efficiency
+Traces to:: <<NEED-030>>
+
+While a project file of up to 50 MB is exported, uploaded or imported, the
+system shall keep sending 40 frames per second without a gap of more than
+50 ms.
+
+[#NFR-028]
+=== NFR-028: Reject foreign websites for project files
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Quality:: security
+Traces to:: <<NEED-030>>, <<NEED-031>>
+
+If a request to export, upload, import or switch a project comes from a web
+page that the server did not deliver, then the system shall refuse it and
+leave all projects unchanged.
 
 [#NFR-020]
 === NFR-020: Touch operation with dense mouse views

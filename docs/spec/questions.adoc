@@ -446,6 +446,326 @@ Answer:: As recommended: nodes added by address and confirmed nodes are kept wit
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-091>>
 
+[#Q-050]
+== Q-050: How is an animation defined?
+Status:: answered
+Traces to:: <<FR-016>>, <<FR-017>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: one engine with two kinds of animation: built-in shapes (sine, sawtooth, triangle, square, circle, figure eight, line) for intensity and movement, and step lists for colour that can use palette colours, because ChamSys MagicQ shows that waveforms suit intensity and movement and grandMA3 phasers show that steps suit chosen colours
+Answer:: One engine with shapes and step lists.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-016>>, <<FR-100>>, <<FR-101>>, <<ADR-0030>>
+
+[#Q-051]
+== Q-051: Does an animation change the values underneath it or replace them?
+Status:: answered
+Traces to:: <<FR-005>>, <<FR-017>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: by attribute: intensity and movement change the value underneath (relative), colour steps replace the colour (absolute), because FR-017 already moves around the current position
+Answer:: By attribute as recommended, but each animation can be set to relative or absolute.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-102>>, <<FR-103>>, <<ADR-0030>>
+
+[#Q-052]
+== Q-052: How is the speed of an animation stored and shown?
+Status:: answered
+Traces to:: <<FR-016>>, <<FR-019>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: stored as cycle time in seconds, shown in seconds and in beats per minute, with tap tempo and one global speed master, because tempo from music (NEED-009) can then be added later as a source
+Answer:: Seconds and beats per minute, with tap tempo.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-104>>, <<FR-105>>
+
+[#Q-053]
+== Q-053: How do animations relate to scenes?
+Status:: answered
+Traces to:: <<FR-012>>, <<FR-016>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: both ways: an animation is a named object of its own that can be started alone, and a scene can also contain animations that start and fade with it
+Answer:: Both ways.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-107>>, <<FR-108>>, <<FR-109>>
+
+[#Q-054]
+== Q-054: Which fade times does a scene offer?
+Status:: answered
+Traces to:: <<FR-013>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: one fade time by default; a folded section opens a fade time and a delay each for intensity, colour, position and beam, as on lighting desks with split times
+Answer:: Split times in a folded section.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-014>>, <<FR-110>>
+
+[#Q-055]
+== Q-055: Which fade curve does a scene use?
+Status:: answered
+Traces to:: <<FR-013>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: linear by default, an S-curve as an option per scene; stepped attributes keep switching at the start (FR-014)
+Answer:: A choice per scene.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-013>>, <<FR-111>>
+
+[#Q-056]
+== Q-056: Do dark fixtures move to the next look before they fade up (move in black)?
+Status:: answered
+Traces to:: <<FR-013>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: a show setting, switched on by default, that a scene can opt out of; dark fixtures take colour, position and beam of the next scene as soon as it is known
+Answer:: An option, on by default, with an opt-out per scene.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-112>>
+
+[#Q-057]
+== Q-057: What happens to animations while one scene fades into another?
+Status:: answered
+Traces to:: <<FR-013>>, <<FR-019>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: the animations of the old scene fade their size to zero while those of the new scene fade in from zero over the fade time; an animation in both scenes keeps running and changes its settings without restarting
+Answer:: Crossfade the size.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-108>>, <<FR-109>>
+
+[#Q-058]
+== Q-058: How does the operator create a new animation?
+Status:: answered
+Traces to:: <<FR-016>>, <<FR-017>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: from a gallery of presets (pulse, chase, rainbow, circle, figure eight, pan sweep, palette steps, strobe), then group, size, speed and spread with live preview, saved under a name
+Answer:: Preset gallery.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-114>>, <<FR-115>>
+
+[#Q-059]
+== Q-059: In which orders can an animation spread across fixtures?
+Status:: answered
+Traces to:: <<FR-018>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: forward and reverse at least; from or to the centre, mirrored halves and random are offered by ChamSys MagicQ and grandMA3
+Answer:: Forward, reverse, from the centre, to the centre, mirrored and random.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-018>>
+
+[#Q-060]
+== Q-060: Does an animation fade when it is started or stopped on its own?
+Status:: answered
+Traces to:: <<FR-020>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: each animation has its own fade-in and fade-out time, 0.5 seconds by default, that ramps its size
+Answer:: Its own fade time.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-020>>, <<FR-113>>
+
+[#Q-061]
+== Q-061: Is there a manual crossfade between scenes?
+Status:: answered
+Traces to:: <<FR-013>>, <<FR-040>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: a crossfader control for control pages: the operator picks the next scene and the fader takes the output from the current look to it, timing included, which prepares cue lists (NEED-008)
+Answer:: Add a crossfader.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-116>>, <<FR-117>>
+
+[#Q-062]
+== Q-062: What happens to a running relative animation when a scene is recalled on the same attributes?
+Status:: answered
+Traces to:: <<FR-005>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: relative animations do not compete; they keep running on top of whichever value wins; absolute animations compete under FR-005 like scenes
+Answer:: Relative animations keep running.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-005>>, <<FR-102>>, <<ADR-0030>>
+
+[#Q-063]
+== Q-063: Which intensity wins when two active scenes set the same fixture?
+Status:: answered
+Traces to:: <<FR-005>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: none; the choice is between latest wins as for all attributes (Q-012) and highest wins (HTP) as on most desks
+Answer:: Latest wins, as for all other attributes.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-005>>
+
+[#Q-064]
+== Q-064: Which global masters exist for animations?
+Status:: answered
+Traces to:: <<FR-019>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: none; a speed master and a size master were offered
+Answer:: A speed master only.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-106>>
+
+[#Q-065]
+== Q-065: How does a relative intensity animation change the intensity underneath it?
+Status:: answered
+Traces to:: <<FR-102>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: it dims below the intensity underneath, at full size down to 0 %, so that a dark fixture stays dark and a pulse on a scene never exceeds the scene, as ChamSys MagicQ does for intensity effects
+Answer:: It dims below the intensity underneath, at full size down to 0 %.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-118>>, <<ADR-0030>>
+
+[#Q-066]
+== Q-066: What does tap tempo set?
+Status:: answered
+Traces to:: <<FR-105>>, <<FR-106>>
+Asked:: 2026-12-22, sdd-clarify
+Recommended:: the cycle time of the animation that the tap control is linked to, or of the animation open in the editor; the speed master stays a percentage on top
+Answer:: The cycle time of the linked animation or of the animation open in the editor; the speed master stays a percentage.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-105>>, <<FR-106>>
+
+[#Q-067]
+== Q-067: What does a step show when its palette colour is deleted?
+Status:: answered
+Traces to:: <<FR-101>>
+Asked:: 2026-12-22, sdd-stories
+Recommended:: the last colour of the deleted palette colour, as scenes do (FR-062)
+Answer:: The last colour of the deleted palette colour.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-119>>, <<US-040>>
+
+[#Q-120]
+== Q-120: Which public sources go into the built-in fixture library?
+Status:: answered
+Traces to:: <<FR-170>>, <<FR-175>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: Open Fixture Library and the fixture definitions shipped with QLC+, after their licence files have been checked: both are open-source projects whose data may be redistributed with attribution (OFL is MIT licensed, QLC+ Apache 2.0, to be confirmed from their repositories); not GDTF Share and not the DMXControl 3 library, because downloads need an account or their redistribution terms are unclear; their files stay importable through FR-022 and FR-024
+Answer:: As recommended: Open Fixture Library and the fixture definitions of QLC+, after checking their licence files; not GDTF Share and not the DMXControl 3 library, whose files stay importable.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-170>>, <<FR-175>>
+
+[#Q-121]
+== Q-121: How does the built-in fixture library get new fixtures?
+Status:: answered
+Traces to:: <<FR-170>>, <<FR-176>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: with each new version of the server, built from the sources at release time; anything newer is imported as a file (FR-021 to FR-024); no online update, because venues often have no internet access (NEED-032) and an update during a show must not change fixtures
+Answer:: As recommended: a new library with each version of the server; newer fixtures are imported as files; no online update.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-176>>
+
+[#Q-122]
+== Q-122: Where does a correction of a fixture type go?
+Status:: answered
+Traces to:: <<FR-180>>, <<FR-183>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: into the fixture type of the current project, which every fixture of that type in the project follows (each project owns its fixture types, ADR-0035 on the projects branch); the editor offers "also save to library", which stores the correction as the operator's own version beside the unchanged original, so other projects and the built-in entry stay as they are
+Answer:: As recommended: a correction goes into the fixture type of the current project; "also save to library" stores it as an own version beside the unchanged original.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-180>>, <<FR-184>>
+
+[#Q-100]
+== Q-100: What belongs to an exported project?
+Status:: answered
+Traces to:: <<NEED-030>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: everything of the show (patch, fixture types, groups, palettes, scenes, animations, layouts) and the assignment of universes to outputs, but not the network settings of the server; on import the operator chooses whether to keep the output assignments, because the nodes of the next venue may differ
+Answer:: As recommended: the show and the output assignments, not the network settings of the server.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-030>>, <<ADR-0035>>, <<FR-150>>, <<FR-154>>
+
+[#Q-101]
+== Q-101: Which file format does an exported project use?
+Status:: answered
+Traces to:: <<NEED-030>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: one readable, versioned JSON file with the fixture types embedded in the form dmx-studio uses itself, because it can be mailed, compared and kept in version control; a ZIP archive with the original fixture files and a copy of the database were the other options
+Answer:: One JSON file.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0035>>
+
+[#Q-102]
+== Q-102: What happens to the light when the operator switches to another project?
+Status:: answered
+Traces to:: <<NEED-031>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: the switch needs a confirmation, because it affects every device and the stage; then the output fades to the restored last state of the other project and every connected device shows that project
+Answer:: Confirm, then fade to the last state of the other project.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-031>>, <<FR-159>>, <<FR-160>>
+
+[#Q-103]
+== Q-103: What if an imported fixture type has the name of a different one on the server?
+Status:: answered
+Traces to:: <<NEED-030>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: each project keeps its own copies of the fixture types it uses, so that a project is complete in itself and an import never changes another project; the library of the server stays as it is and the operator can add the types to it
+Answer:: Each project keeps its own fixture types.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0035>>, <<FR-164>>
+
+[#Q-104]
+== Q-104: When do export, import and switching of projects come?
+Status:: answered
+Traces to:: <<NEED-030>>, <<NEED-031>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: in the first version as should; moving a show to other fixtures (NEED-007) stays postponed
+Answer:: First version, should.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-030>>, <<NEED-031>>
+
+[#Q-105]
+== Q-105: How does the project folder of the server work?
+Status:: answered
+Traces to:: <<NEED-030>>, <<NEED-031>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: project files copied into the folder (by USB stick or SSH) appear in the project list the next time it opens, without a restart; projects uploaded from a device are kept in the same folder
+Answer:: Listed live.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0035>>, <<FR-151>>, <<FR-152>>, <<FR-153>>
+
+[#Q-106]
+== Q-106: What happens to a project file from an older or newer version of dmx-studio?
+Status:: answered
+Traces to:: <<NEED-030>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: files of an older format version are upgraded on import; a file from a newer version is refused with a message that names both versions, because guessing could lose data
+Answer:: Upgrade older files, refuse newer ones.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0035>>, <<FR-156>>, <<FR-157>>
+
+[#Q-107]
+== Q-107: What happens on import when a project of the same name exists?
+Status:: answered
+Traces to:: <<NEED-030>>, <<NEED-031>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: ask whether to replace the existing project or import a copy under a new name such as "Gala (2)"; replacing the running project also needs the confirmation of a switch
+Answer:: Ask whether to replace or to import a copy.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-030>>, <<FR-155>>
+
+[#Q-108]
+== Q-108: How long is the fade when the operator switches projects?
+Status:: answered
+Traces to:: <<FR-160>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: 3 seconds, changeable in the settings of the server; 0 seconds switches at once
+Answer:: 3 seconds, changeable in the settings of the server; 0 seconds switches at once.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-160>>, <<FR-165>>
+
+[#Q-109]
+== Q-109: Can the active project be deleted?
+Status:: answered
+Traces to:: <<FR-162>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: no; the operator switches to another project first, so that the stage never loses its project
+Answer:: No; the operator switches to another project first.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-162>>
+
+[#Q-110]
+== Q-110: Which settings belong to a project and which to the server?
+Status:: answered
+Traces to:: <<FR-150>>, <<FR-082>>, <<FR-091>>, <<FR-079>>
+Asked:: 2026-12-22, sdd-architecture
+Recommended:: the fallback look, the master timeout (FR-082) and the added and confirmed nodes (FR-091) belong to the project and travel with its file, because they describe the show and its rig; the master device (FR-079), the switch fade time (FR-165) and the network settings belong to the server, because they describe the computer and the devices in the room
+Answer:: As recommended: fallback look, master timeout and nodes belong to the project; master device, switch fade time and network settings belong to the server.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-150>>, <<NFR-025>>, <<US-070>>
+
 [#Q-070]
 == Q-070: How does a phone show a control page when it is held sideways?
 Status:: answered

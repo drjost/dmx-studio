@@ -2,7 +2,9 @@
 #![allow(dead_code)]
 
 use std::net::{SocketAddr, UdpSocket};
-use std::time::Duration;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use dmx_studio::engine::{Attribute, FixtureType, Mode};
 
@@ -83,4 +85,27 @@ pub fn receive_sacn(socket: &UdpSocket) -> Option<(u16, u8, Vec<u8>)> {
             return Some(packet);
         }
     }
+}
+
+/// A path in the temporary folder that no other test uses; nothing is created.
+pub fn temp_path(label: &str) -> PathBuf {
+    // The clock alone is not enough: on macOS it counts in microseconds, so
+    // two tests that start together got the same path.
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    std::env::temp_dir().join(format!(
+        "dmx-studio-test-{label}-{}-{nanos}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ))
+}
+
+/// A new, empty folder in the temporary folder.
+pub fn temp_dir(label: &str) -> PathBuf {
+    let path = temp_path(label);
+    std::fs::create_dir_all(&path).expect("create temporary folder");
+    path
 }

@@ -4,7 +4,9 @@ pub mod engine;
 pub mod hotspot;
 pub mod library;
 pub mod output;
+pub mod projects;
 pub mod store;
+pub mod watchdog;
 pub mod web;
 
 /// Version of the server, taken from `Cargo.toml`.

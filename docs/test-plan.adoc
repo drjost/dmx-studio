@@ -91,6 +91,19 @@ within 1 second. Start the Raspberry Pi again and open the user interface.
 Expected:: "Ballad" exists with its values; the show file opens without an
 error.
 
+[#TC-030]
+=== TC-030: Steady output while a large project file is imported
+Traces to:: <<NFR-027>>, <<US-071>>
+
+Steps:: Run the server on a Raspberry Pi 4 with 4 universes assigned to
+Art-Net and running animations, as in TC-001. Record the packets with
+Wireshark on a second computer. From a phone, upload a project file of
+50 MB, open it from the project list and import it; then export the active
+project.
+Expected:: During upload, import and export, each universe is sent 40 times
+per second and no gap between two packets of a universe is longer than
+50 ms.
+
 [#TC-020]
 === TC-020: Output state on every device
 Traces to:: <<FR-136>>, <<US-055>>

@@ -1,0 +1,727 @@
+//! Project files and the project folder (architecture: building block
+//! `projects`, ADR-0035, ADR-0036, ADR-0037).
+//!
+//! A project travels as one versioned JSON file. The file has its own types
+//! per format version; this module maps them to and from [`Project`], the
+//! show model the server works with.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::io;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use crate::engine::{Attribute, Fixture, FixtureId, FixtureType, Mode, Scene, SceneValue, State};
+use crate::output::RouteSetting;
+
+/// Value of the `format` field of every project file.
+pub const FORMAT: &str = "dmx-studio-project";
+
+/// The format version this server writes and the newest it reads.
+pub const FORMAT_VERSION: u32 = 1;
+
+/// Largest project file the server accepts (NFR-011).
+pub const MAX_FILE_BYTES: usize = 50 * 1024 * 1024;
+
+/// End of the name of every project file.
+pub const FILE_SUFFIX: &str = ".dmxstudio.json";
+
+/// Time a project switch takes until the operator sets another (Q-108).
+pub const DEFAULT_SWITCH_FADE: Duration = Duration::from_secs(3);
+
+/// Everything of one show that a project file carries.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Project {
+    pub name: String,
+    /// The project's own copies of the fixture types it uses (Q-103).
+    pub fixture_types: Vec<FixtureType>,
+    pub fixtures: Vec<Fixture>,
+    pub scenes: Vec<Scene>,
+    /// Output assignment per universe.
+    pub outputs: BTreeMap<u16, RouteSetting>,
+    /// The levels that were set when the project was last active.
+    pub levels: Vec<SceneValue>,
+    /// The scene that is the fallback look (Q-110).
+    pub fallback: Option<String>,
+}
+
+impl Project {
+    /// The project `name` as the published state shows it: the fixtures with
+    /// their levels, the fixture types they use, the scenes, the output
+    /// assignments and the fallback look.
+    pub fn from_state(name: &str, state: &State) -> Project {
+        let mut fixture_types: Vec<FixtureType> = Vec::new();
+        for fixture in state.fixtures.iter().map(|f| &f.fixture) {
+            let index = match fixture_types
+                .iter()
+                .position(|t| t.name == fixture.type_name)
+            {
+                Some(index) => index,
+                None => {
+                    let known = state
+                        .fixture_types
+                        .iter()
+                        .find(|t| t.name == fixture.type_name)
+                        .cloned();
+                    fixture_types.push(known.unwrap_or_else(|| FixtureType {
+                        name: fixture.type_name.clone(),
+                        modes: Vec::new(),
+                    }));
+                    fixture_types.len() - 1
+                }
+            };
+            // Keeps the project readable when a fixture was patched with a
+            // mode its type does not have: the fixture's channels are kept.
+            let modes = &mut fixture_types[index].modes;
+            if !modes.iter().any(|m| m.name == fixture.mode) {
+                modes.push(Mode {
+                    name: fixture.mode.clone(),
+                    channels: fixture.channels.clone(),
+                });
+            }
+        }
+        Project {
+            name: name.to_string(),
+            fixture_types,
+            fixtures: state.fixtures.iter().map(|f| f.fixture.clone()).collect(),
+            scenes: state.scenes.clone(),
+            outputs: state
+                .universes
+                .iter()
+                .filter_map(|u| u.route.clone().map(|r| (u.universe, r)))
+                .collect(),
+            levels: state
+                .fixtures
+                .iter()
+                .flat_map(|f| {
+                    f.levels.iter().map(|(&attribute, &level)| SceneValue {
+                        fixture: f.fixture.id,
+                        attribute,
+                        level,
+                    })
+                })
+                .collect(),
+            fallback: state.fallback.clone(),
+        }
+    }
+}
+
+/// Which output assignments an imported project uses (FR-154).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum Outputs {
+    /// Those of the project file.
+    FromFile,
+    /// Those of the active project.
+    FromActive,
+}
+
+/// What an import does when a project of the same name exists (FR-155).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum OnClash {
+    Replace,
+    /// Adds the import under a new name, such as "Gala (2)".
+    Copy,
+}
+
+/// Why a project or project file was refused.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ProjectError {
+    /// The file is larger than [`MAX_FILE_BYTES`].
+    TooLarge {
+        bytes: usize,
+    },
+    /// The file was written by a newer dmx-studio.
+    NewerVersion {
+        file: u32,
+        server: u32,
+    },
+    /// The file is damaged, incomplete or not a project file.
+    Unreadable {
+        file: Option<String>,
+        reason: String,
+    },
+    /// A project of this name exists and no choice was made (FR-155).
+    NameExists {
+        name: String,
+    },
+    /// The active project cannot be deleted (FR-162).
+    Active {
+        name: String,
+    },
+    /// No project, project file or fixture type of this name.
+    Unknown {
+        name: String,
+    },
+    /// A project needs a name.
+    NoName,
+    Io(String),
+}
+
+impl ProjectError {
+    /// The same error, naming the file it came from.
+    fn in_file(self, file_name: &str) -> ProjectError {
+        match self {
+            ProjectError::Unreadable { file: None, reason } => ProjectError::Unreadable {
+                file: Some(file_name.to_string()),
+                reason,
+            },
+            other => other,
+        }
+    }
+}
+
+impl std::fmt::Display for ProjectError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ProjectError::TooLarge { bytes } => write!(
+                f,
+                "the project file has {} MB, at most {} MB are accepted",
+                bytes.div_ceil(1024 * 1024),
+                MAX_FILE_BYTES / (1024 * 1024)
+            ),
+            ProjectError::NewerVersion { file, server } => write!(
+                f,
+                "the project file has format version {file}, this server reads up to \
+                 version {server}; update dmx-studio to open it"
+            ),
+            ProjectError::Unreadable {
+                file: Some(file),
+                reason,
+            } => write!(f, "{file}: {reason}"),
+            ProjectError::Unreadable { file: None, reason } => {
+                write!(f, "the project file cannot be read: {reason}")
+            }
+            ProjectError::NameExists { name } => {
+                write!(f, "a project named '{name}' already exists")
+            }
+            ProjectError::Active { name } => write!(
+                f,
+                "'{name}' is the active project; switch to another project first"
+            ),
+            ProjectError::Unknown { name } => write!(f, "there is no '{name}'"),
+            ProjectError::NoName => f.write_str("a project needs a name"),
+            ProjectError::Io(reason) => f.write_str(reason),
+        }
+    }
+}
+
+impl std::error::Error for ProjectError {}
+
+impl From<io::Error> for ProjectError {
+    fn from(error: io::Error) -> Self {
+        ProjectError::Io(error.to_string())
+    }
+}
+
+fn unreadable(reason: impl Into<String>) -> ProjectError {
+    ProjectError::Unreadable {
+        file: None,
+        reason: reason.into(),
+    }
+}
+
+/// Format version 1 of the project file. Unknown fields are refused, so that
+/// nothing in a file is dropped silently (ADR-0036).
+mod v1 {
+    use super::*;
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct File {
+        pub format: String,
+        pub version: u32,
+        pub name: String,
+        pub fixture_types: Vec<FixtureType>,
+        pub fixtures: Vec<Fixture>,
+        pub scenes: Vec<Scene>,
+        pub outputs: Vec<Output>,
+        pub levels: Vec<Value>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub fallback: Option<String>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct FixtureType {
+        pub name: String,
+        pub modes: Vec<Mode>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Mode {
+        pub name: String,
+        pub channels: Vec<Attribute>,
+    }
+
+    /// A fixture; its channels come from the mode of its fixture type.
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Fixture {
+        pub id: u32,
+        pub name: String,
+        pub type_name: String,
+        pub mode: String,
+        pub universe: u16,
+        pub address: u16,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Scene {
+        pub name: String,
+        pub fade_ms: u32,
+        pub values: Vec<Value>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Value {
+        pub fixture: u32,
+        pub attribute: Attribute,
+        pub level: f32,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Output {
+        pub universe: u16,
+        pub route: Route,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(tag = "protocol", deny_unknown_fields)]
+    pub enum Route {
+        ArtNet {
+            target: String,
+            port_address: u16,
+        },
+        Sacn {
+            universe: u16,
+            priority: u8,
+            #[serde(default)]
+            target: Option<String>,
+        },
+    }
+}
+
+fn to_v1_value(value: &SceneValue) -> v1::Value {
+    v1::Value {
+        fixture: value.fixture.0,
+        attribute: value.attribute,
+        level: value.level,
+    }
+}
+
+fn from_v1_value(value: v1::Value) -> SceneValue {
+    SceneValue {
+        fixture: FixtureId(value.fixture),
+        attribute: value.attribute,
+        level: value.level,
+    }
+}
+
+fn to_v1(project: &Project) -> v1::File {
+    v1::File {
+        format: FORMAT.to_string(),
+        version: 1,
+        name: project.name.clone(),
+        fixture_types: project
+            .fixture_types
+            .iter()
+            .map(|t| v1::FixtureType {
+                name: t.name.clone(),
+                modes: t
+                    .modes
+                    .iter()
+                    .map(|m| v1::Mode {
+                        name: m.name.clone(),
+                        channels: m.channels.clone(),
+                    })
+                    .collect(),
+            })
+            .collect(),
+        fixtures: project
+            .fixtures
+            .iter()
+            .map(|f| v1::Fixture {
+                id: f.id.0,
+                name: f.name.clone(),
+                type_name: f.type_name.clone(),
+                mode: f.mode.clone(),
+                universe: f.universe,
+                address: f.address,
+            })
+            .collect(),
+        scenes: project
+            .scenes
+            .iter()
+            .map(|s| v1::Scene {
+                name: s.name.clone(),
+                fade_ms: s.fade_ms,
+                values: s.values.iter().map(to_v1_value).collect(),
+            })
+            .collect(),
+        outputs: project
+            .outputs
+            .iter()
+            .map(|(&universe, route)| v1::Output {
+                universe,
+                route: match route.clone() {
+                    RouteSetting::ArtNet {
+                        target,
+                        port_address,
+                    } => v1::Route::ArtNet {
+                        target,
+                        port_address,
+                    },
+                    RouteSetting::Sacn {
+                        universe,
+                        priority,
+                        target,
+                    } => v1::Route::Sacn {
+                        universe,
+                        priority,
+                        target,
+                    },
+                },
+            })
+            .collect(),
+        levels: project.levels.iter().map(to_v1_value).collect(),
+        fallback: project.fallback.clone(),
+    }
+}
+
+fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
+    let fixture_types: Vec<FixtureType> = file
+        .fixture_types
+        .into_iter()
+        .map(|t| FixtureType {
+            name: t.name,
+            modes: t
+                .modes
+                .into_iter()
+                .map(|m| Mode {
+                    name: m.name,
+                    channels: m.channels,
+                })
+                .collect(),
+        })
+        .collect();
+    let fixtures = file
+        .fixtures
+        .into_iter()
+        .map(|f| {
+            let channels = fixture_types
+                .iter()
+                .find(|t| t.name == f.type_name)
+                .and_then(|t| t.modes.iter().find(|m| m.name == f.mode))
+                .map(|m| m.channels.clone())
+                .ok_or_else(|| {
+                    unreadable(format!(
+                        "fixture '{}' uses mode '{}' of fixture type '{}', which the file \
+                         does not contain",
+                        f.name, f.mode, f.type_name
+                    ))
+                })?;
+            Ok(Fixture {
+                id: FixtureId(f.id),
+                name: f.name,
+                type_name: f.type_name,
+                mode: f.mode,
+                universe: f.universe,
+                address: f.address,
+                channels,
+            })
+        })
+        .collect::<Result<Vec<_>, ProjectError>>()?;
+    Ok(Project {
+        name: file.name,
+        fixture_types,
+        fixtures,
+        scenes: file
+            .scenes
+            .into_iter()
+            .map(|s| Scene {
+                name: s.name,
+                fade_ms: s.fade_ms,
+                values: s.values.into_iter().map(from_v1_value).collect(),
+            })
+            .collect(),
+        outputs: file
+            .outputs
+            .into_iter()
+            .map(|o| {
+                let route = match o.route {
+                    v1::Route::ArtNet {
+                        target,
+                        port_address,
+                    } => RouteSetting::ArtNet {
+                        target,
+                        port_address,
+                    },
+                    v1::Route::Sacn {
+                        universe,
+                        priority,
+                        target,
+                    } => RouteSetting::Sacn {
+                        universe,
+                        priority,
+                        target,
+                    },
+                };
+                (o.universe, route)
+            })
+            .collect(),
+        levels: file.levels.into_iter().map(from_v1_value).collect(),
+        fallback: file.fallback,
+    })
+}
+
+/// Writes `project` as a project file of the current format version.
+// @req FR-150, NFR-025
+pub fn to_file(project: &Project) -> Result<Vec<u8>, ProjectError> {
+    serde_json::to_vec_pretty(&to_v1(project)).map_err(|e| ProjectError::Io(e.to_string()))
+}
+
+/// Reads a project file of this or an older format version: checks the size,
+/// the format and the version, upgrades older versions step by step and
+/// refuses unknown fields (ADR-0036).
+// @req FR-153, FR-156, FR-157, FR-158, NFR-011, NFR-025
+pub fn from_file(bytes: &[u8]) -> Result<Project, ProjectError> {
+    if bytes.len() > MAX_FILE_BYTES {
+        return Err(ProjectError::TooLarge { bytes: bytes.len() });
+    }
+    let mut file: serde_json::Value =
+        serde_json::from_slice(bytes).map_err(|e| unreadable(e.to_string()))?;
+    if file.get("format").and_then(serde_json::Value::as_str) != Some(FORMAT) {
+        return Err(unreadable("this is not a dmx-studio project file"));
+    }
+    let version = file
+        .get("version")
+        .and_then(serde_json::Value::as_u64)
+        .and_then(|v| u32::try_from(v).ok())
+        .filter(|&v| v >= 1)
+        .ok_or_else(|| unreadable("the project file has no valid format version"))?;
+    if version > FORMAT_VERSION {
+        return Err(ProjectError::NewerVersion {
+            file: version,
+            server: FORMAT_VERSION,
+        });
+    }
+    // The upgrade steps N -> N+1 on the plain JSON go here once version 2
+    // exists; version 1 needs none.
+    file["version"] = FORMAT_VERSION.into();
+    let file: v1::File = serde_json::from_value(file).map_err(|e| unreadable(e.to_string()))?;
+    from_v1(file)
+}
+
+/// The name under which a project is kept as a file: the project name with
+/// every character that could leave the folder or upset a file system
+/// replaced, so that it is always a plain file name (NFR-026).
+// @req NFR-026
+pub fn file_name(project_name: &str) -> String {
+    let replaced: String = project_name
+        .chars()
+        .map(|c| match c {
+            '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|' => '_',
+            c if c.is_control() => '_',
+            c => c,
+        })
+        .collect();
+    let mut stem = replaced
+        .trim_matches(|c: char| c == '.' || c.is_whitespace())
+        .to_string();
+    if stem.is_empty() {
+        stem = "project".into();
+    }
+    let upper = stem.to_ascii_uppercase();
+    let device = upper.len() == 4
+        && (upper.starts_with("COM") || upper.starts_with("LPT"))
+        && upper.as_bytes()[3].is_ascii_digit();
+    if ["CON", "PRN", "AUX", "NUL"].contains(&upper.as_str()) || device {
+        stem.insert(0, '_');
+    }
+    format!("{stem}{FILE_SUFFIX}")
+}
+
+/// A file in the project folder.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FileEntry {
+    pub file_name: String,
+    pub modified: SystemTime,
+}
+
+/// The folder where project files are dropped and uploads are kept.
+#[derive(Clone, Debug)]
+pub struct Folder {
+    root: PathBuf,
+}
+
+impl Folder {
+    pub fn new(root: impl Into<PathBuf>) -> Self {
+        Self { root: root.into() }
+    }
+
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    /// The project files in the folder at this moment, by name; a missing
+    /// folder holds none.
+    // @req FR-152
+    pub fn list(&self) -> io::Result<Vec<FileEntry>> {
+        let entries = match std::fs::read_dir(&self.root) {
+            Ok(entries) => entries,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(error) => return Err(error),
+        };
+        let mut files = Vec::new();
+        for entry in entries {
+            let entry = entry?;
+            let Ok(file_name) = entry.file_name().into_string() else {
+                continue;
+            };
+            let metadata = entry.metadata()?;
+            if metadata.is_file() && file_name.ends_with(FILE_SUFFIX) {
+                files.push(FileEntry {
+                    file_name,
+                    modified: metadata.modified()?,
+                });
+            }
+        }
+        files.sort_by(|a, b| a.file_name.cmp(&b.file_name));
+        Ok(files)
+    }
+
+    /// Checks an uploaded project file and stores it under a name built from
+    /// its project name, inside the folder.
+    // @req FR-151, NFR-026
+    pub fn store_upload(&self, bytes: &[u8]) -> Result<FileEntry, ProjectError> {
+        let project = from_file(bytes)?;
+        std::fs::create_dir_all(&self.root)?;
+        let file_name = file_name(&project.name);
+        let path = self.root.join(&file_name);
+        std::fs::write(&path, bytes)?;
+        Ok(FileEntry {
+            modified: std::fs::metadata(&path)?.modified()?,
+            file_name,
+        })
+    }
+
+    /// Reads the project file `file_name` of the folder.
+    // @req FR-153, FR-158
+    pub fn read(&self, file_name: &str) -> Result<Project, ProjectError> {
+        let plain = Path::new(file_name)
+            .file_name()
+            .is_some_and(|n| n == file_name);
+        if !plain || file_name.contains(['/', '\\']) {
+            return Err(ProjectError::Unknown {
+                name: file_name.to_string(),
+            });
+        }
+        let path = self.root.join(file_name);
+        let bytes = match std::fs::metadata(&path) {
+            Ok(m) if m.len() > MAX_FILE_BYTES as u64 => {
+                return Err(ProjectError::TooLarge {
+                    bytes: usize::try_from(m.len()).unwrap_or(usize::MAX),
+                });
+            }
+            Ok(_) => std::fs::read(&path)?,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                return Err(ProjectError::Unknown {
+                    name: file_name.to_string(),
+                });
+            }
+            Err(error) => return Err(error.into()),
+        };
+        from_file(&bytes).map_err(|e| e.in_file(file_name))
+    }
+}
+
+/// Which of two copies of a project was changed last (FR-163).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum Newer {
+    Stored,
+    File,
+    Same,
+}
+
+/// One line of the project list.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ListEntry {
+    pub name: String,
+    /// When the project of the server was changed last, if there is one.
+    pub stored: Option<SystemTime>,
+    /// The project file of the same name in the folder, if there is one.
+    pub file: Option<String>,
+    /// Set when both exist.
+    pub newer: Option<Newer>,
+}
+
+/// The project list: the projects of the server and the files of the folder,
+/// by name; a file belongs to the project whose name it is built from.
+// @req FR-152, FR-163
+pub fn listing(stored: &[(String, SystemTime)], files: &[FileEntry]) -> Vec<ListEntry> {
+    let keys: BTreeSet<String> = stored
+        .iter()
+        .map(|(name, _)| file_name(name))
+        .chain(files.iter().map(|f| f.file_name.clone()))
+        .collect();
+    let mut list: Vec<ListEntry> = keys
+        .into_iter()
+        .map(|key| {
+            let project = stored.iter().find(|(name, _)| file_name(name) == key);
+            let file = files.iter().find(|f| f.file_name == key);
+            let name = project.map_or_else(
+                || key.trim_end_matches(FILE_SUFFIX).to_string(),
+                |(name, _)| name.clone(),
+            );
+            let newer = match (project, file) {
+                (Some((_, changed)), Some(file)) => Some(match changed.cmp(&file.modified) {
+                    std::cmp::Ordering::Greater => Newer::Stored,
+                    std::cmp::Ordering::Less => Newer::File,
+                    std::cmp::Ordering::Equal => Newer::Same,
+                }),
+                _ => None,
+            };
+            ListEntry {
+                name,
+                stored: project.map(|(_, changed)| *changed),
+                file: file.map(|f| f.file_name.clone()),
+                newer,
+            }
+        })
+        .collect();
+    list.sort_by(|a, b| a.name.cmp(&b.name));
+    list
+}
+
+/// One line of the project list, as devices show it.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct ProjectRow {
+    pub name: String,
+    /// Whether the server keeps a project of this name.
+    pub stored: bool,
+    /// The project file of the same name in the folder.
+    pub file: Option<String>,
+    /// Set when both exist.
+    pub newer: Option<Newer>,
+}
+
+impl From<ListEntry> for ProjectRow {
+    fn from(entry: ListEntry) -> Self {
+        ProjectRow {
+            name: entry.name,
+            stored: entry.stored.is_some(),
+            file: entry.file,
+            newer: entry.newer,
+        }
+    }
+}

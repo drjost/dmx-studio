@@ -1,0 +1,17 @@
+[#US-085]
+= US-085: Delete an own fixture type
+Status:: draft
+Traces to:: <<FR-183>>
+
+As a lighting operator, I want to delete fixture types I created or changed
+and no longer need, so that the library stays easy to search.
+
+== Acceptance criteria
+
+* Given an own fixture type "Club Bar", when I delete it, then the library no
+longer lists it on any connected device.
+* Given a project that uses "Club Bar", when I delete the type from the
+library, then the fixtures in that project keep their type and output as
+before.
+* Given a built-in fixture type, when I look for a way to delete it, then no
+delete is offered.

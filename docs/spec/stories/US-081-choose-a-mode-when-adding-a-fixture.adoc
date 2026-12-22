@@ -1,0 +1,23 @@
+[#US-081]
+= US-081: Choose a mode when adding a fixture
+Status:: draft
+Traces to:: <<FR-174>>, <<FR-175>>
+
+As a lighting operator, I want to see the modes of a fixture type with their
+channels, and where the description comes from, before I add the fixture, so
+that I pick the mode the fixture is set to and know how far to trust the
+description.
+
+== Acceptance criteria
+
+* Given the fixture type "Lumo Spot 60" with the modes "8ch" and "14ch", when
+I select it to add a fixture, then each mode is shown with its number of
+channels and the function of each channel, and the fixture is added in the
+mode I choose.
+* Given a built-in fixture type, when I open it, then it shows "built-in" with
+its source (Open Fixture Library or QLC+) and that source's licence.
+* Given a fixture type from an imported file or created in dmx-studio, when I
+open it, then it shows "imported" with the file name or "created in
+dmx-studio".
+* Given a fixture type that was corrected in dmx-studio, when I open it, then
+it is marked as changed.

@@ -5,17 +5,21 @@
   import Settings from "./Settings.svelte";
   import ChannelView from "./ChannelView.svelte";
   import Scenes from "./Scenes.svelte";
+  import Projects from "./Projects.svelte";
+  import type { ProjectList } from "./lib/connection";
   import { addFixtureMessage, attributesOf, levelOf, setMessage, toggle } from "./lib/show";
 
   let show: State | undefined = $state();
   let error = $state("");
   let selection: number[] = $state([]);
   let status: Status = $state("connecting");
+  let projects: ProjectList | undefined = $state();
 
   const connection = new Connection(serverUrl(window.location), {
     state: (s) => (show = s),
     error: (e) => (error = e),
     status: (s) => (status = s),
+    projects: (p) => (projects = p),
   });
 
   let name = $state("");
@@ -123,6 +127,7 @@
   {/if}
 
   <Scenes {show} {selection} send={(m) => connection.send(m)} />
+  <Projects {show} {projects} send={(m) => connection.send(m)} />
   <Settings {show} send={(m) => connection.send(m)} />
   <ChannelView {show} send={(m) => connection.send(m)} />
 {/if}
