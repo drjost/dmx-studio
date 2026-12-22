@@ -1,0 +1,22 @@
+[#US-083]
+= US-083: Describe a new fixture type
+Status:: draft
+Traces to:: <<FR-177>>, <<FR-178>>, <<FR-179>>, <<FR-182>>
+
+As a lighting operator, I want to describe a fixture that no library or file
+covers, from the device I am working on, so that I can use every fixture in
+the rig.
+
+== Acceptance criteria
+
+* Given the fixture editor on a phone, when I save the type "Club Bar" by
+"Own" with the mode "4ch" and the channels intensity, red, green, blue, then
+it is in the library and every connected device lists it.
+* Given a mode with the channels pan and pan fine, when I mark pan fine as the
+fine part of pan, then the pair is offered as one 16-bit pan.
+* Given a channel "gobo", when I add the range "open" from 0 to 9, then
+"open" is offered when that channel is set and sends a value from 0 to 9.
+* Given a type with a mode without channels, a fine channel without its
+coarse channel, a range above 255 or the same manufacturer, name and version
+as another type, when I save it, then nothing is stored and the reason is
+shown.
