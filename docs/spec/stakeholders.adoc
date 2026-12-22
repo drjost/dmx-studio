@@ -18,6 +18,12 @@ Role:: Decides the scope of dmx-studio, develops and maintains it
 Interest:: One maintainable code base for all platforms
 Influence:: high
 
+[#STK-003]
+=== STK-003: Integrator of other software
+Role:: Connects dmx-studio to other software, such as home automation or show control
+Interest:: A stable way for that software to use dmx-studio unattended
+Influence:: medium
+
 == Business context
 
 Purpose:: dmx-studio controls DMX lights and fixtures.
@@ -281,3 +287,15 @@ Source:: requested by drjost, 2026-12-22 ("a standard interface that shows all c
 The lighting operator needs to see the value of every channel of a universe
 and to set single channels directly, so that they can find faults in the
 addressing, the cabling or a fixture.
+
+[#NEED-021]
+=== NEED-021: Let other software use the lights
+Status:: draft
+Traces to:: <<STK-003>>
+Priority:: won't
+Postponed:: drjost, 2026-12-22; not in the first version
+Source:: requested by drjost, 2026-12-22 ("mqtt server for integrating the dmx-server as a service in other software")
+
+The integrator needs other software to change and read the state of the
+lights through the running dmx-studio server, so that the lights can take
+part in a larger system without someone operating a dmx-studio screen.
