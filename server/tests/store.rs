@@ -45,3 +45,42 @@ fn a_scene_saved_more_than_a_second_ago_survives_a_power_cut() {
     assert_eq!(names, vec!["Ballad"]);
     assert_eq!(saved.scenes[0].values[0].level, 80.0);
 }
+
+// @req US-006, NFR-006
+#[test]
+fn saved_scenes_can_be_recalled_after_a_restart() {
+    let path = show_file();
+    let mut engine = Engine::new();
+    let dimmer = fixture_type("Generic dimmer", &[Attribute::Intensity]);
+    let id = engine.add_fixture("D", &dimmer, "Standard", 1, 1).unwrap();
+    engine.set(&[id], Attribute::Intensity, Percent(80.0));
+    let running = engine::spawn(engine, Output::new().unwrap());
+    let saver = Saver::start(&path, running.handle().state()).unwrap();
+    running.send(Command::SaveScene {
+        name: "Ballad".into(),
+        fixtures: vec![id],
+        fade: Duration::ZERO,
+    });
+    std::thread::sleep(Duration::from_millis(100));
+    drop(saver);
+    running.stop();
+
+    let mut restarted = Engine::new();
+    restarted
+        .add_fixture("D", &dimmer, "Standard", 1, 1)
+        .unwrap();
+    restarted.restore_scenes(store::load(&path).unwrap().scenes);
+    restarted
+        .recall_scene("Ballad", std::time::Instant::now())
+        .unwrap();
+
+    assert_eq!(restarted.frame().universe(1)[0], 204);
+}
+
+// @req NFR-006
+#[test]
+fn a_missing_show_file_is_an_empty_show() {
+    let saved = store::load(&show_file()).unwrap();
+
+    assert!(saved.scenes.is_empty());
+}

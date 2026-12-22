@@ -1,34 +1,43 @@
 // Saving, maintaining and recalling scenes (US-006, US-007).
-/* eslint-disable @typescript-eslint/no-unused-vars -- stubs until US-006 and US-007 are implemented */
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Scene } from "../protocol/Scene";
 
 /** Why the scene cannot be saved yet, or `null` if it can. */
-export function saveError(_name: string, _selection: number[]): string | null {
-  throw new Error("not implemented yet");
+// @req FR-012
+export function saveError(name: string, selection: number[]): string | null {
+  if (name.trim() === "") return "Enter a name for the scene.";
+  if (selection.length === 0) return "Select at least one fixture for the scene.";
+  return null;
 }
 
 /** Whether saving under `name` replaces an existing scene. */
-export function overwrites(_name: string, _scenes: Scene[]): boolean {
-  throw new Error("not implemented yet");
+// @req FR-015
+export function overwrites(name: string, scenes: Scene[]): boolean {
+  const trimmed = name.trim();
+  return scenes.some((s) => s.name === trimmed);
 }
 
+// @req FR-012
 export function saveSceneMessage(
-  _name: string,
-  _selection: number[],
-  _fadeSeconds: number,
+  name: string,
+  selection: number[],
+  fadeSeconds: number,
 ): ClientMessage {
-  throw new Error("not implemented yet");
+  const fade_ms = Math.max(0, Math.round(fadeSeconds * 1000));
+  return { type: "SaveScene", name: name.trim(), fixtures: selection, fade_ms };
 }
 
-export function renameSceneMessage(_from: string, _to: string): ClientMessage {
-  throw new Error("not implemented yet");
+// @req FR-015
+export function renameSceneMessage(from: string, to: string): ClientMessage {
+  return { type: "RenameScene", from, to: to.trim() };
 }
 
-export function deleteSceneMessage(_name: string): ClientMessage {
-  throw new Error("not implemented yet");
+// @req FR-015
+export function deleteSceneMessage(name: string): ClientMessage {
+  return { type: "DeleteScene", name };
 }
 
-export function recallSceneMessage(_name: string): ClientMessage {
-  throw new Error("not implemented yet");
+// @req FR-013
+export function recallSceneMessage(name: string): ClientMessage {
+  return { type: "RecallScene", name };
 }

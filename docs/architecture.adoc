@@ -154,7 +154,8 @@ One program file contains the server and the client files. It runs on
 Windows, macOS, Linux or a Raspberry Pi in the same local network as the DMX
 nodes and devices (<<NFR-007>>). With automatic start it runs as a service of
 the operating system (<<FR-030>>). A wired connection to the DMX nodes is
-recommended.
+recommended. The show is kept in the file `dmx-studio-show.db` in the
+working folder, or in the file that `DMX_STUDIO_SHOW` names (<<ADR-0026>>).
 
 == Crosscutting concepts
 

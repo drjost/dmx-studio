@@ -1,6 +1,6 @@
 [#US-006]
 = US-006: Save and maintain scenes
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-012>>, <<FR-015>>, <<NFR-006>>
 
 As a lighting operator, I want to save the current look as a named scene, so

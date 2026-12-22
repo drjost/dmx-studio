@@ -16,6 +16,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 * Every device can assign each universe to Art-Net or sACN; invalid addresses and numbers are rejected and named (US-021: FR-044, FR-047, FR-048).
 * Channel view: every channel of a universe with its output value; single channels can be set and released (US-028: FR-065, FR-066, FR-067).
 * Each release contains the server as one program for Windows x86-64, macOS (Apple silicon and Intel), Linux x86-64 and Linux ARM64; CI tests the server on each of these systems (NFR-007; ADR-0021).
+* Scenes: save the values of the selected fixtures under a name with a fade time, overwrite, rename and delete them from any device; recall them with a linear fade, stepped attributes switch at the start; scenes are kept in the show file `dmx-studio-show.db` and survive a power cut (US-006, US-007: FR-005, FR-012, FR-013, FR-014, FR-015, NFR-006; ADR-0026).
 
 === Fixed
 

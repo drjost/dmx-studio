@@ -1,6 +1,6 @@
 [#US-007]
 = US-007: Recall a scene with a fade
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-005>>, <<FR-013>>, <<FR-014>>
 
 As a lighting operator, I want to recall a scene in one step with a fade, so

@@ -26,6 +26,9 @@ the server>:8080` on a phone, tablet or laptop in the same network. The
 server sends universe 1 as Art-Net universe 0 to the broadcast address
 (ADR-0019); the *Output* section changes this per universe.
 
+Scenes are saved in `dmx-studio-show.db` in the folder the server is started
+from; set `DMX_STUDIO_SHOW` to the path of another file (ADR-0026).
+
 For work on the client, `npm --prefix client run dev` serves it with live
 reload on port 5173 and forwards the connection to a running server.
 

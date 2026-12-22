@@ -50,7 +50,8 @@ every selected fixture that has this attribute.
 
 [#FR-005]
 === FR-005: Resolve competing values
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-001>>, <<NEED-003>>, <<NEED-004>>
 Priority:: must
 
@@ -120,7 +121,8 @@ on that device that the displayed state is outdated.
 
 [#FR-012]
 === FR-012: Save a scene
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>
 Priority:: must
 
@@ -129,7 +131,8 @@ current attribute values of the selected fixtures in that scene.
 
 [#FR-013]
 === FR-013: Recall a scene
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>
 Priority:: must
 
@@ -139,7 +142,8 @@ over the fade time of the scene.
 
 [#FR-014]
 === FR-014: Switch stepped attributes at once
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-014>>
 Priority:: must
 
@@ -149,7 +153,8 @@ fade.
 
 [#FR-015]
 === FR-015: Maintain scenes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>
 Priority:: must
 
@@ -944,7 +949,8 @@ the restored state, or the start values of FR-080, within 10 seconds.
 
 [#NFR-006]
 === NFR-006: Limit of lost changes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Quality:: reliability
 Traces to:: <<NEED-003>>, <<NEED-011>>, <<NEED-015>>
 
