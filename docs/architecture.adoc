@@ -207,7 +207,7 @@ thread) and <<ADR-0017>> (trusted network).
 |R-12 |The watchdog shares the fault of the engine (a lock, the output socket, the same thread) and cannot send the fallback look |medium |high |<<ADR-0024>>: own thread and socket, no lock shared with the engine; test with an engine that stops while holding its state |drjost
 |R-13 |A short stall of the computer, such as a slow memory card, is taken for a hang and the fallback look flashes |medium |medium |Engine does no file or network waiting (<<ADR-0012>>); threshold 500 ms = 20 missed frames (<<ADR-0024>>); test under load |drjost
 |R-14 |A guest on the network takes over the master role and leaves; the fallback look appears |medium |medium |Trusted network (<<ADR-0017>>, R-01); the result is a safe look; the previous master device shows the loss of the role (<<FR-074>>) |drjost
-|R-15 |Many low-cost DMX nodes cannot store a look and hold the last values or go dark when the server stops, so a crashed server leaves a frozen or dark look |high |medium |<<FR-081>> for nodes that can record; documentation of node behaviour; residual risk to be accepted by drjost |drjost
+|R-15 |Many low-cost DMX nodes cannot store a look and hold the last values or go dark when the server stops, so a crashed server leaves a frozen or dark look |high |medium |<<FR-081>> for nodes that can record; documentation of node behaviour; residual risk accepted by drjost, 2026-12-22 |drjost
 |R-16 |The fallback look ends an intended blackout, for example during a dark moment of a play, when the master device is lost |low |medium |Decision <<Q-038>>; countdown on the other devices (<<FR-076>>); timeout off for such shows |drjost
 |===
 
