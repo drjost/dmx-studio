@@ -334,11 +334,12 @@
 `+server/tests/fixture_editor.rs+` |–
 |<<FR-179,FR-179>> |Name value ranges of a channel |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |`+client/tests/fixtures.test.ts+` +
 `+server/tests/fixture_editor.rs+` |–
-|<<FR-180,FR-180>> |Correct a fixture type |draft |<<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–
-|<<FR-181,FR-181>> |Confirm corrections that move addresses |draft |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–
+|<<FR-180,FR-180>> |Correct a fixture type |draft |<<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/fixture_correction.rs+` |–
+|<<FR-181,FR-181>> |Confirm corrections that move addresses |draft |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/fixture_correction.rs+` |–
 |<<FR-182,FR-182>> |Reject an invalid fixture type |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |`+server/tests/fixture_editor.rs+` |–
-|<<FR-183,FR-183>> |Delete an own fixture type |draft |<<NEED-033,NEED-033>> |<<US-085,US-085>> |– |`+client/tests/fixtures.test.ts+` |–
-|<<FR-184,FR-184>> |Save a correction to the library |draft |<<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–
+|<<FR-183,FR-183>> |Delete an own fixture type |draft |<<NEED-033,NEED-033>> |<<US-085,US-085>> |– |`+client/tests/fixtures.test.ts+` +
+`+server/tests/fixture_correction.rs+` |–
+|<<FR-184,FR-184>> |Save a correction to the library |draft |<<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/fixture_correction.rs+` |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002,NFR-002>> |Reaction time |implemented |<<NEED-001,NEED-001>>, <<NEED-012,NEED-012>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>>, <<ADR-0014,ADR-0014>>, <<ADR-0018,ADR-0018>> |<<TC-002,TC-002>> +
