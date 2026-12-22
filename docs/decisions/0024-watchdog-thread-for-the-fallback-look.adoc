@@ -1,0 +1,47 @@
+[#ADR-0024]
+= ADR-0024: A watchdog thread with its own socket sends the fallback look on a hang
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-070>>, <<FR-071>>, <<FR-083>>, <<NFR-013>>, <<ADR-0012>>
+
+== Context and problem statement
+
+FR-070 asks for the fallback look when the output values stop being updated,
+within 1 second (NFR-013). The engine thread computes every frame
+(ADR-0012); when it hangs, it cannot send anything itself. Which part
+notices the hang and sends the fallback look?
+
+== Considered options
+
+* A watchdog thread in the server with its own socket and no lock shared
+  with the engine
+* A separate watchdog process
+* Do nothing: rely on the fallback of the DMX nodes only
+
+== Decision outcome
+
+Chosen option: "watchdog thread", because it covers hangs inside a running
+server without a second program to install; a stopped server is covered by
+the nodes (Q-027). The engine increments an atomic counter after every
+frame and sends the fallback frames and routes over a channel whenever they
+change; the watchdog keeps its own copy. If the counter has not changed for
+500 ms (20 frames), the watchdog sends its copy at 40 frames per second with
+its own UDP socket, or the last frame or zero without a fallback look
+(FR-083), until the counter moves again.
+
+=== Consequences
+
+* Good, because no lock or socket is shared, so a hang of the engine cannot
+  block the watchdog (R-12).
+* Good, because 500 ms plus one frame stays within the 1 s of NFR-013.
+* Bad, because a stall longer than 500 ms that is not a hang shows the
+  fallback look briefly (R-13).
+* Bad, because a crash of the whole process stops the watchdog too.
+
+=== Confirmation
+
+A test stops the engine while it holds its state and checks the fallback
+look on every universe within 1 s, and the engine values after it resumes.
