@@ -1,0 +1,45 @@
+[#ADR-0023]
+= ADR-0023: A wide layout of the same app, with density and mouse features chosen by the input device
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<NFR-013>>, <<FR-034>>, <<FR-035>>, <<ADR-0021>>
+
+== Context and problem statement
+
+Shows are prepared on laptops and tablets, often with a mouse, while the shell
+of ADR-0021 is designed for phones. Does show preparation get its own client,
+and may mouse views be denser than the 44 px touch areas of NFR-009 (Q-031,
+Q-032)? Prototype, page "Wide screens": https://claude.ai/artifact/8Cx3HbuDkS9eLDQtvveDaP
+
+== Considered options
+
+* Do nothing: the phone layout, stretched
+* A separate desktop client for show preparation
+* A wide layout of the same app; density and mouse features follow the input device
+
+== Decision outcome
+
+Chosen option: "a wide layout of the same app", because one code base serves
+both, and an operator often patches on a laptop while operating from a phone.
+From 1024 px width the shell shows the rail, a list, a workspace and an
+inspector; side panels replace bottom sheets. Patch shows the fixture table,
+the address map and the inspector; Programme shows scenes and groups, the stage
+plan (<<FR-034>>, preview only while output is off, <<FR-035>>) and the
+programmer. Width chooses the layout; the input device chooses density and
+behaviour: with a fine pointer (CSS `pointer: fine`) rows are 32 px and Shift
+or Ctrl selection, box selection, drag and drop, context menus, tooltips and
+shortcuts are offered; with touch, 44 px areas stay (<<NFR-013>>). NFR-013
+replaces NFR-009; its marker, test case TC-004 and story US-004 moved to it.
+
+=== Consequences
+
+* Good, because tables of a hundred fixtures fit on a laptop screen.
+* Bad, because each screen needs a check in both input modes and three widths.
+
+=== Confirmation
+
+TC-004 measures touch areas with touch emulation; a review checks each wide
+screen against the prototype with mouse and with touch.

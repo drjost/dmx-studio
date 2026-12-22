@@ -8,8 +8,8 @@
 |===
 |Need |Title |Stakeholders |Requirements
 |<<NEED-001>> |Control lights and fixtures |<<STK-001>> |<<FR-001>>, <<FR-002>>, <<FR-003>>, <<FR-004>>, <<FR-005>>, <<FR-006>>, <<FR-007>>, <<FR-064>>, <<NFR-001>>, <<NFR-002>>
-|<<NEED-002>> |Operate from the devices at hand |<<STK-001>>, <<STK-002>> |<<FR-008>>, <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-007>>, <<NFR-008>>, <<NFR-009>>, <<NFR-010>>, <<NFR-012>>
-|<<NEED-003>> |Recall prepared looks |<<STK-001>> |<<FR-005>>, <<FR-012>>, <<FR-013>>, <<FR-014>>, <<FR-015>>, <<FR-060>>, <<FR-061>>, <<NFR-006>>
+|<<NEED-002>> |Operate from the devices at hand |<<STK-001>>, <<STK-002>> |<<FR-008>>, <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-007>>, <<NFR-008>>, <<NFR-009>>, <<NFR-010>>, <<NFR-012>>, <<NFR-013>>
+|<<NEED-003>> |Recall prepared looks |<<STK-001>> |<<FR-005>>, <<FR-012>>, <<FR-013>>, <<FR-014>>, <<FR-015>>, <<FR-060>>, <<FR-061>>, <<FR-069>>, <<NFR-006>>
 |<<NEED-004>> |Lights that move and change by themselves |<<STK-001>> |<<FR-005>>, <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-043>>, <<FR-053>>, <<NFR-001>>
 |<<NEED-005>> |Use fixtures without describing them by hand |<<STK-001>> |<<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>, <<FR-064>>, <<NFR-011>>
 |<<NEED-006>> |Darken or freeze the rig at once |<<STK-001>> |<<FR-026>>, <<FR-027>>, <<FR-028>>, <<NFR-003>>, <<NFR-010>>
@@ -21,7 +21,7 @@
 |<<NEED-012>> |Operate without looking at a screen |<<STK-001>> |<<FR-031>>, <<FR-032>>, <<FR-033>>, <<NFR-002>>
 |<<NEED-013>> |Prepare a show away from the rig |<<STK-001>> |<<FR-034>>, <<FR-035>>
 |<<NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001>> |<<FR-004>>, <<FR-014>>, <<FR-017>>, <<FR-036>>, <<FR-037>>, <<FR-038>>
-|<<NEED-015>> |Arrange the controls to suit the event |<<STK-001>> |<<FR-039>>, <<FR-040>>, <<FR-041>>, <<FR-042>>, <<FR-054>>, <<FR-059>>, <<NFR-006>>, <<NFR-009>>
+|<<NEED-015>> |Arrange the controls to suit the event |<<STK-001>> |<<FR-039>>, <<FR-040>>, <<FR-041>>, <<FR-042>>, <<FR-054>>, <<FR-059>>, <<FR-069>>, <<FR-070>>, <<NFR-006>>, <<NFR-009>>, <<NFR-013>>
 |<<NEED-016>> |Configure the system from any device |<<STK-001>>, <<STK-002>> |<<FR-044>>, <<FR-045>>, <<FR-046>>, <<FR-047>>, <<FR-048>>, <<FR-068>>
 |<<NEED-017>> |Run the server without a screen |<<STK-001>>, <<STK-002>> |<<FR-046>>, <<FR-049>>, <<FR-050>>
 |<<NEED-018>> |Work with groups of fixtures |<<STK-001>> |<<FR-051>>, <<FR-052>>, <<FR-053>>, <<FR-054>>, <<FR-055>>, <<FR-056>>
@@ -88,15 +88,15 @@
 |<<FR-031>> |Assign a MIDI control |draft |<<NEED-012>> |<<US-013>> |<<ADR-0015>> |– |–
 |<<FR-032>> |Act on MIDI input |draft |<<NEED-012>> |<<US-013>> |– |– |–
 |<<FR-033>> |Reconnect a MIDI controller |draft |<<NEED-012>> |<<US-013>> |<<ADR-0015>> |– |–
-|<<FR-034>> |Preview the show |draft |<<NEED-013>> |<<US-020>> |– |– |–
-|<<FR-035>> |Prepare without output |draft |<<NEED-013>> |<<US-020>> |– |– |–
+|<<FR-034>> |Preview the show |draft |<<NEED-013>> |<<US-020>> |<<ADR-0023>> |– |–
+|<<FR-035>> |Prepare without output |draft |<<NEED-013>> |<<US-020>> |<<ADR-0023>> |– |–
 |<<FR-036>> |Aim fixtures |draft |<<NEED-014>> |<<US-009>> |– |– |–
 |<<FR-037>> |Invert or swap pan and tilt |draft |<<NEED-014>> |<<US-009>> |– |– |–
 |<<FR-038>> |Choose gobo, colour wheel and prism positions by name |draft |<<NEED-014>> |<<US-010>> |– |– |–
-|<<FR-039>> |Edit a control page |draft |<<NEED-015>> |<<US-014>> |<<ADR-0016>> |– |–
+|<<FR-039>> |Edit a control page |draft |<<NEED-015>> |<<US-014>> |<<ADR-0016>>, <<ADR-0022>> |– |–
 |<<FR-040>> |Link an on-screen control |draft |<<NEED-015>> |<<US-014>> |<<ADR-0016>> |– |–
-|<<FR-041>> |Protect a layout during the event |draft |<<NEED-015>> |<<US-014>> |– |– |–
-|<<FR-042>> |Choose a layout per device |draft |<<NEED-015>> |<<US-015>> |– |– |–
+|<<FR-041>> |Protect a layout during the event |draft |<<NEED-015>> |<<US-014>> |<<ADR-0022>> |– |–
+|<<FR-042>> |Choose a layout per device |draft |<<NEED-015>> |<<US-015>> |<<ADR-0022>> |– |–
 |<<FR-043>> |Warn about flashing light |draft |<<NEED-004>> |<<US-011>> |– |– |–
 |<<FR-044>> |Assign a universe to an output |implemented |<<NEED-016>> |<<US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
@@ -134,6 +134,8 @@
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/engine.rs+`
 |<<FR-068>> |Keep the input when another device changes a setting |draft |<<NEED-016>> |– |<<ADR-0021>> |– |–
+|<<FR-069>> |Fade a scene with a fader |draft |<<NEED-003>>, <<NEED-015>> |– |– |– |–
+|<<FR-070>> |Choose the column count of a layout |draft |<<NEED-015>> |– |<<ADR-0022>> |– |–
 |<<NFR-001>> |Steady output |implemented |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002>> |Reaction time |implemented |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>>, <<ADR-0018>> |<<TC-002>> +
@@ -144,10 +146,11 @@
 |<<NFR-006>> |Limit of lost changes |draft |<<NEED-003>>, <<NEED-011>>, <<NEED-015>> |<<US-006>> |<<ADR-0013>> |– |–
 |<<NFR-007>> |Server platforms |draft |<<NEED-002>> |<<US-019>> |– |– |–
 |<<NFR-008>> |Browsers |implemented |<<NEED-002>> |<<US-004>> |– |<<TC-003>> |–
-|<<NFR-009>> |Touch operation |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0016>> |<<TC-004>> |`+client/src/App.svelte+`
+|<<NFR-009>> |Touch operation |obsolete |<<NEED-002>>, <<NEED-015>> |– |<<ADR-0016>> |– |–
 |<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-011>> |Limit imported files |draft |<<NEED-005>> |<<US-016>> |<<ADR-0017>> |– |–
-|<<NFR-012>> |Both screen orientations |draft |<<NEED-002>> |– |<<ADR-0021>> |– |–
+|<<NFR-012>> |Both screen orientations |draft |<<NEED-002>> |– |<<ADR-0021>>, <<ADR-0022>> |– |–
+|<<NFR-013>> |Touch operation with dense mouse views |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0023>> |<<TC-004>> |`+client/src/App.svelte+`
 |===
 
 == Questions
@@ -180,4 +183,11 @@
 |<<Q-023>> |Is the phone held upright or sideways? |answered |<<NEED-002>> |<<NFR-012>> |drjost, 2026-12-22
 |<<Q-024>> |What happens when another device changes a setting that is open in an editor? |answered |<<FR-045>>, <<FR-068>> |<<FR-068>> |drjost, 2026-12-22
 |<<Q-025>> |May everyone on the network open the settings until access control exists? |answered |<<NEED-010>>, <<NEED-016>> |<<ADR-0017>> |drjost, 2026-12-22
+|<<Q-026>> |How does a phone show a control page when it is held sideways? |answered |<<FR-042>>, <<NFR-012>> |<<ADR-0022>> |drjost, 2026-12-22
+|<<Q-027>> |How are controls moved and resized in edit mode? |answered |<<FR-039>> |<<ADR-0022>> |drjost, 2026-12-22
+|<<Q-028>> |Which fixtures does a palette on a control page apply to? |answered |<<FR-059>> |<<FR-059>>, <<US-026>> |drjost, 2026-12-22
+|<<Q-029>> |Can an on-screen fader fade a whole scene? |answered |<<FR-040>> |<<FR-069>> |drjost, 2026-12-22
+|<<Q-030>> |Do tablets and laptops use more columns than phones? |answered |<<FR-042>> |<<FR-070>> |drjost, 2026-12-22
+|<<Q-031>> |Does show preparation on a laptop or tablet get its own client? |answered |<<FR-034>>, <<FR-035>> |<<ADR-0023>> |drjost, 2026-12-22
+|<<Q-032>> |Do touch areas of 44 pixels also apply when a mouse is used? |answered |<<NFR-009>> |<<NFR-013>>, <<ADR-0023>> |drjost, 2026-12-22
 |===

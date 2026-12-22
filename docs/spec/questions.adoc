@@ -254,3 +254,73 @@ Recommended:: yes, as for all other functions on the trusted network in the firs
 Answer:: Yes.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<ADR-0017>>
+
+[#Q-026]
+== Q-026: How does a phone show a control page when it is held sideways?
+Status:: answered
+Traces to:: <<NFR-012>>, <<FR-042>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: two neighbouring pages side by side, each with the same 4-column grid, because the controls keep their size and arrangement
+Answer:: As recommended: two pages side by side.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0022>>
+
+[#Q-027]
+== Q-027: How are controls moved and resized in edit mode?
+Status:: answered
+Traces to:: <<FR-039>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: with arrow buttons and width and height steppers on the selected control, because they work on every touch screen; dragging can follow later
+Answer:: As recommended: arrows and steppers first.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0022>>
+
+[#Q-028]
+== Q-028: Which fixtures does a palette on a control page apply to?
+Status:: answered
+Traces to:: <<FR-059>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: the group linked to the palette control, as for faders and colour pickers (FR-054), because a control page has no selection of fixtures
+Answer:: As recommended: the linked group.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-059>>, <<US-026>>
+
+[#Q-029]
+== Q-029: Can an on-screen fader fade a whole scene?
+Status:: answered
+Traces to:: <<FR-040>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: yes, a fader can be linked to a scene and scales its intensities, as playback faders on lighting desks do
+Answer:: As recommended: yes.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-069>>
+
+[#Q-030]
+== Q-030: Do tablets and laptops use more columns than phones?
+Status:: answered
+Traces to:: <<FR-042>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: yes, each layout chooses 4, 8 or 12 columns, because a layout is chosen per device
+Answer:: As recommended: 4, 8 or 12 columns per layout.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-070>>
+
+[#Q-031]
+== Q-031: Does show preparation on a laptop or tablet get its own client?
+Status:: answered
+Traces to:: <<FR-034>>, <<FR-035>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: no separate client, but a wide layout of the same app from 1024 px width with list, workspace and inspector side by side, and mouse features switched on by the input device, because one code base serves both and operators patch on a laptop while operating from a phone
+Answer:: As recommended: a wide layout of the same app.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0023>>
+
+[#Q-032]
+== Q-032: Do touch areas of 44 pixels also apply when a mouse is used?
+Status:: answered
+Traces to:: <<NFR-009>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: no, 44 pixels only for touch input, so that tables for show preparation can use rows of about 32 pixels with a mouse
+Answer:: 44 pixels only for touch.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NFR-013>>, <<ADR-0023>>

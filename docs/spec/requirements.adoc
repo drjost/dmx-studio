@@ -586,8 +586,8 @@ Traces to:: <<NEED-019>>, <<NEED-015>>
 Priority:: must
 
 When the operator adds a palette to a control page, the system shall show
-one button per colour of the palette that applies this colour to the
-selected fixtures.
+one button per colour of the palette that applies this colour to every
+current fixture of the group linked to the palette.
 
 [#FR-060]
 === FR-060: Refer to palette colours in scenes
@@ -671,6 +671,26 @@ output the value that the fixtures and other sources give this channel.
 
 == Non-functional requirements
 
+[#FR-069]
+=== FR-069: Fade a scene with a fader
+Status:: draft
+Traces to:: <<NEED-003>>, <<NEED-015>>
+Priority:: should
+
+While an on-screen fader linked to a scene is above zero, the system shall
+output the intensities of the scene scaled by the position of the fader and
+the other attributes of the scene at their stored values.
+
+[#FR-070]
+=== FR-070: Choose the column count of a layout
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: should
+
+When the operator sets the number of columns of a layout to 4, 8 or 12, the
+system shall place the controls of every page of this layout on a grid with
+that number of columns.
+
 [#NFR-001]
 === NFR-001: Steady output
 Status:: implemented
@@ -750,7 +770,8 @@ Chrome, Edge, Firefox and Safari on desktop, Android and iOS.
 
 [#NFR-009]
 === NFR-009: Touch operation
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<NFR-013>>, see <<ADR-0023>>
 Approved by:: drjost, 2026-12-22
 Quality:: interaction capability
 Traces to:: <<NEED-002>>, <<NEED-015>>
@@ -787,3 +808,14 @@ Traces to:: <<NEED-002>>
 
 The system shall provide all functions in portrait and in landscape
 orientation on screens from 360 by 640 CSS pixels.
+
+[#NFR-013]
+=== NFR-013: Touch operation with dense mouse views
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Quality:: interaction capability
+Traces to:: <<NEED-002>>, <<NEED-015>>
+
+While a device is operated by touch, the system shall show every control
+with a touch area of 44 by 44 CSS pixels or larger on screens from 360 CSS
+pixels in width.

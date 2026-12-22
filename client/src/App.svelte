@@ -157,7 +157,7 @@
     flex-direction: column;
     gap: 0.2rem;
   }
-  /* @req NFR-009 */
+  /* @req NFR-013 */
   input,
   select,
   button {

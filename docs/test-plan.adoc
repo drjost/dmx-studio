@@ -62,9 +62,9 @@ faders.
 
 [#TC-004]
 === TC-004: Touch areas on a phone
-Traces to:: <<NFR-009>>, <<US-004>>
+Traces to:: <<NFR-013>>, <<US-004>>
 
 Steps:: Open the user interface in the device emulation of the browser's
-developer tools at 360 CSS pixels width and measure every button, field,
+developer tools with touch input at 360 CSS pixels width and measure every button, field,
 checkbox area and fader.
 Expected:: Every control is at least 44 by 44 CSS pixels.

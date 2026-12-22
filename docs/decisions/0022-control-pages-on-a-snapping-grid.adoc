@@ -1,0 +1,42 @@
+[#ADR-0022]
+= ADR-0022: Control pages on a snapping grid, edited with steppers in a guarded edit mode
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-039>>, <<FR-041>>, <<FR-042>>, <<FR-070>>, <<NFR-012>>, <<ADR-0021>>
+
+== Context and problem statement
+
+Operators build their own control pages, mostly on phones, and the same layout
+must look the same on every device that uses it. How are controls placed and
+edited by touch without changing a page by accident during the event?
+Prototype, page "Control pages": https://claude.ai/artifact/8Cx3HbuDkS9eLDQtvveDaP
+
+== Considered options
+
+* Free placement in pixels, edited by dragging
+* A grid of cells that controls snap to, edited with buttons on the selected control
+
+== Decision outcome
+
+Chosen option: "a grid of cells", because sizes stay the same on every device
+and editing works on every touch screen (Q-027). A layout holds pages (tabs) and
+sets 4, 8 or 12 columns (<<FR-070>>); a phone page has 4 × 8 cells. Default
+sizes: button 1 × 1, fader 1 × 4, colour picker and position pad 2 × 2, palette
+4 × 1. Held sideways, a phone shows two neighbouring pages side by side (Q-026,
+<<NFR-012>>). Edit mode starts only by holding the lock or from the Layouts menu,
+and an amber bar shows it (<<FR-041>>). In edit mode empty cells offer "add"; a
+selected control gets a docked panel with name, link, size steppers, move
+arrows and remove, so the page stays visible. Changes are saved at once.
+
+=== Consequences
+
+* Good, because a layout keeps its look on every device and needs no pixel maths.
+* Bad, because controls cannot be finer than a cell, and moving with arrows is slower than dragging.
+
+=== Confirmation
+
+Tests for US-014 move, resize and reject overlapping or off-page controls;
+review of the edit mode against the prototype.
