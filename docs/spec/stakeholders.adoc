@@ -348,3 +348,16 @@ dmx-studio, found by manufacturer, name and version and with all their
 modes, so that they can set up the fixtures of a venue without first
 finding, downloading and importing a description of each one, also where
 there is no internet access.
+
+[#NEED-033]
+=== NEED-033: Describe or correct a fixture in the user interface
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-22 ("a new fixture may be configured in the interface"); asked: both new fixture types and changes to existing ones
+
+The lighting operator needs to describe a fixture that no library or file
+covers, and to correct a description that does not match the fixture, from
+the devices they operate with, so that every fixture in the rig can be used
+even when no correct description exists.
