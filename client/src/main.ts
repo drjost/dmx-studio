@@ -1,3 +1,5 @@
-import { renderStatus } from "./app";
+import { mount } from "svelte";
+import App from "./App.svelte";
 
-renderStatus(document, "Not connected");
+const target = document.getElementById("app");
+if (target) mount(App, { target });

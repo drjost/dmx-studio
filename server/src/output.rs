@@ -1,9 +1,8 @@
 //! Sending frames to the network (architecture: building block `output`).
-//!
-//! Interface stubs for US-001; the behaviour follows with the implementation.
 
+use std::collections::BTreeMap;
 use std::io;
-use std::net::SocketAddr;
+use std::net::{SocketAddr, UdpSocket};
 
 use crate::engine::{CHANNELS, Frame};
 
@@ -11,9 +10,23 @@ use crate::engine::{CHANNELS, Frame};
 pub mod artnet {
     use super::CHANNELS;
 
+    /// UDP port of Art-Net.
+    pub const PORT: u16 = 6454;
+
     /// Encodes an ArtDmx packet with all 512 channels.
-    pub fn art_dmx(_sequence: u8, _port_address: u16, _data: &[u8; CHANNELS]) -> Vec<u8> {
-        todo!("FR-006")
+    // @req FR-006
+    pub fn art_dmx(sequence: u8, port_address: u16, data: &[u8; CHANNELS]) -> Vec<u8> {
+        let mut packet = Vec::with_capacity(18 + CHANNELS);
+        packet.extend_from_slice(b"Art-Net\0");
+        packet.extend_from_slice(&[0x00, 0x50]); // OpDmx, low byte first
+        packet.extend_from_slice(&[0, 14]); // protocol version
+        packet.push(sequence);
+        packet.push(0); // physical
+        packet.push((port_address & 0xff) as u8); // SubUni
+        packet.push(((port_address >> 8) & 0x7f) as u8); // Net
+        packet.extend_from_slice(&(CHANNELS as u16).to_be_bytes());
+        packet.extend_from_slice(data);
+        packet
     }
 }
 
@@ -28,20 +41,44 @@ pub enum Route {
 
 /// Sends frames to the routes assigned to their universes.
 #[derive(Debug)]
-pub struct Output {}
+pub struct Output {
+    socket: UdpSocket,
+    routes: BTreeMap<u16, Route>,
+    sequence: u8,
+}
 
 impl Output {
     pub fn new() -> io::Result<Self> {
-        todo!("FR-006")
+        let socket = UdpSocket::bind("0.0.0.0:0")?;
+        socket.set_broadcast(true)?;
+        Ok(Self {
+            socket,
+            routes: BTreeMap::new(),
+            sequence: 0,
+        })
     }
 
     /// Sends the given universe (counted from 1) to `route`.
-    pub fn assign(&mut self, _universe: u16, _route: Route) {
-        todo!("FR-006")
+    pub fn assign(&mut self, universe: u16, route: Route) {
+        self.routes.insert(universe, route);
     }
 
     /// Sends every assigned universe of the frame once.
-    pub fn send(&mut self, _frame: &Frame) -> io::Result<()> {
-        todo!("FR-006")
+    // @req FR-006
+    pub fn send(&mut self, frame: &Frame) -> io::Result<()> {
+        // Sequence 0 means "not used" in Art-Net, so it runs from 1 to 255.
+        self.sequence = self.sequence % 255 + 1;
+        let mut result = Ok(());
+        for (&universe, route) in &self.routes {
+            let Route::ArtNet {
+                target,
+                port_address,
+            } = route;
+            let packet = artnet::art_dmx(self.sequence, *port_address, &frame.universe(universe));
+            if let Err(error) = self.socket.send_to(&packet, target) {
+                result = Err(error);
+            }
+        }
+        result
     }
 }

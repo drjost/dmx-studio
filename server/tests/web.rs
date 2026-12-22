@@ -4,7 +4,9 @@ use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::path::Path;
 
-use dmx_studio::web::WebServer;
+use dmx_studio::engine::{self, Engine, Running};
+use dmx_studio::output::Output;
+use dmx_studio::web::{Assets, WebServer};
 
 /// Status code, headers (lower case) and body of a GET request.
 fn get(addr: SocketAddr, path: &str) -> (u16, String, Vec<u8>) {
@@ -40,15 +42,23 @@ fn referenced_files(html: &str) -> Vec<String> {
         .collect()
 }
 
-fn start() -> WebServer {
+/// A web server with the test client and an engine without output routes.
+fn start() -> (WebServer, Running) {
     let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client");
-    WebServer::start("127.0.0.1:0".parse().unwrap(), &assets).expect("server starts")
+    let running = engine::spawn(Engine::new(), Output::new().unwrap());
+    let server = WebServer::start(
+        "127.0.0.1:0".parse().unwrap(),
+        Assets::Dir(assets),
+        running.handle(),
+    )
+    .expect("server starts");
+    (server, running)
 }
 
 // @req FR-008
 #[test]
 fn the_server_address_delivers_the_start_page() {
-    let server = start();
+    let (server, _running) = start();
 
     let (status, head, body) = get(server.local_addr(), "/");
 
@@ -60,7 +70,7 @@ fn the_server_address_delivers_the_start_page() {
 // @req FR-008
 #[test]
 fn every_file_the_start_page_refers_to_is_delivered() {
-    let server = start();
+    let (server, _running) = start();
     let (_, _, body) = get(server.local_addr(), "/");
     let files = referenced_files(&String::from_utf8_lossy(&body));
     assert!(!files.is_empty(), "the test page refers to files");
@@ -80,7 +90,7 @@ fn every_file_the_start_page_refers_to_is_delivered() {
 // @req FR-008
 #[test]
 fn an_unknown_path_is_not_found() {
-    let server = start();
+    let (server, _running) = start();
 
     let (status, _, _) = get(server.local_addr(), "/no-such-file.js");
 

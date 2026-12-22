@@ -1,0 +1,40 @@
+[#ADR-0018]
+= ADR-0018: Devices receive the full state after every change
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost (delegated for the night of 2026-12-22), proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-009>>, <<NFR-002>>, <<NFR-004>>, <<ADR-0012>>, <<ADR-0014>>
+
+== Context and problem statement
+
+The engine thread owns the show (ADR-0012); every device has to show it. How
+does the state get from the engine to the devices?
+
+== Considered options
+
+* The engine publishes a complete snapshot; each device receives the latest one
+* The engine sends change events that devices apply to their copy
+
+== Decision outcome
+
+Chosen option: "complete snapshot", because a first version with a few
+fixtures sends only a few kilobytes per change, and a device that missed
+messages can never drift. The engine publishes the snapshot in a
+`tokio::sync::watch` channel after each frame that applied a command; a slow
+device skips to the newest snapshot. Commands that can be refused travel with
+a reply channel, so the device that sent them receives the reason.
+
+=== Consequences
+
+* Good, because reconnecting devices need no extra synchronisation.
+* Bad, because messages grow with the show; change events can replace the
+snapshot behind the same interface when shows get large.
+* Neutral: tests use `tokio-tungstenite` as a development dependency to talk
+to the server like a browser.
+
+=== Confirmation
+
+`server/tests/device.rs` drives the server through a WebSocket; NFR-004 is
+measured when US-004 is implemented.

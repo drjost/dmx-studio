@@ -8,18 +8,23 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "lint": "tsc --noEmit && eslint . && prettier --check . && html-validate index.html",
+    "dev": "vite",
+    "lint": "tsc --noEmit && svelte-check --fail-on-warnings && eslint . && prettier --check . && html-validate index.html",
     "format": "prettier --write . && eslint --fix .",
     "test": "vitest run --coverage",
     "build": "vite build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "html-validate": "^11.30.0",
     "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
     "typescript": "~6.0.0",
     "typescript-eslint": "^8.76.0",
     "vite": "^8.4.5",

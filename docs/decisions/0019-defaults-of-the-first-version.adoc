@@ -1,0 +1,42 @@
+[#ADR-0019]
+= ADR-0019: Port 8080, Art-Net broadcast on universe 1 and the client inside the program
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost (delegated for the night of 2026-12-22), proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-006>>, <<FR-008>>, <<US-001>>
+
+== Context and problem statement
+
+The first running version must give light without any set-up, and the
+deployment view promises one program file. Which defaults does the server
+start with, and how does it carry the client?
+
+== Considered options
+
+* Web port 8080 or 80; universe 1 sent to the Art-Net broadcast address or no
+output until the operator configures it
+* Client compiled into the program or read from a folder next to it
+
+== Decision outcome
+
+Chosen options: web port 8080, because port 80 needs administrator rights on
+Linux and macOS; universe 1 sent as Art-Net universe 0 to 255.255.255.255,
+because most nodes listen there and the operator sees light on the first
+evening (US-001); the client compiled into the program with `rust-embed`, as
+the deployment view requires. Setting `DMX_STUDIO_CLIENT` to a folder serves
+the client from there during development.
+
+=== Consequences
+
+* Good, because a new installation works with a node at its factory settings.
+* Bad, because broadcast reaches every device in the network; US-021 lets the
+operator choose a target address instead.
+* Bad, because a release build must build the client (`npm --prefix client
+run build`) before the server.
+
+=== Confirmation
+
+`server/src/main.rs` holds the defaults. The Release workflow does not
+build programs yet; when it does, it builds the client first.

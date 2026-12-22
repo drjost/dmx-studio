@@ -77,7 +77,7 @@ flowchart TB
 |output |Sends frames as Art-Net or sACN; can be switched off |<<FR-006>>, <<FR-007>>, <<FR-035>>
 |web |Delivers the client, checks the origin, exchanges commands and state |<<FR-008>>, <<FR-009>>, <<NFR-004>>, <<NFR-010>>
 |midi |Finds controllers, turns their input into commands |<<FR-031>> to <<FR-033>>
-|library |Fixture descriptions and one importer per format, with size limits |<<FR-021>> to <<FR-025>>, <<NFR-011>>
+|library |Fixture descriptions and one importer per format, with size limits |<<FR-021>> to <<FR-025>>, <<FR-064>>, <<NFR-011>>
 |store |Saves and restores show, scenes, layouts, library and last state |<<FR-029>>, <<NFR-005>>, <<NFR-006>>
 |main |Starts the blocks; sets up automatic start |<<FR-030>>, <<NFR-007>>
 |client |Operating pages, layout editor, show set-up, stage plan, connection status |<<FR-011>>, <<FR-034>>, <<FR-039>> to <<FR-043>>, <<NFR-008>>, <<NFR-009>>
