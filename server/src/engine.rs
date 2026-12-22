@@ -159,6 +159,107 @@ pub enum HangOutput {
     Zero,
 }
 
+/// The form of a shape animation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Shape {
+    Sine,
+    Sawtooth,
+    Triangle,
+    Square,
+}
+
+/// A colour in percent of red, green and blue.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Rgb {
+    pub red: f32,
+    pub green: f32,
+    pub blue: f32,
+}
+
+/// One step of a step animation.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Step {
+    /// A fixed colour.
+    Colour(Rgb),
+    /// The current colour of the palette colour of this name.
+    Palette(String),
+}
+
+/// What an animation varies over its cycle.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Pattern {
+    /// A shape on one attribute.
+    Shape { shape: Shape, attribute: Attribute },
+    /// Colour steps on red, green and blue; `transition` is the share of
+    /// each step (0 to 1) spent changing to the next step.
+    Steps { steps: Vec<Step>, transition: f32 },
+}
+
+/// The order in which an animation spreads across its fixtures.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Spread {
+    Forward,
+    Reverse,
+    CentreOut,
+    OutsideIn,
+    Mirrored,
+    Random,
+}
+
+/// Whether an animation changes the values underneath or replaces them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Layer {
+    Relative,
+    Absolute,
+}
+
+/// An animation, identified by its name.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Animation {
+    pub name: String,
+    /// The fixtures in the order the spread starts from.
+    pub fixtures: Vec<FixtureId>,
+    pub pattern: Pattern,
+    /// Size in percent.
+    pub size: f32,
+    /// Time of one cycle at a speed master of 100 %.
+    pub cycle: Duration,
+    /// Delay from one fixture to the next, as a share of the cycle.
+    pub offset: f32,
+    pub spread: Spread,
+    pub layer: Layer,
+    pub fade_in: Duration,
+    pub fade_out: Duration,
+}
+
+/// The fade of one attribute type of a scene.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Split {
+    pub delay: Duration,
+    pub fade: Duration,
+}
+
+/// How a fade moves from its start to its end value.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Curve {
+    #[default]
+    Linear,
+    SCurve,
+}
+
+/// The fade settings of a scene beyond its single fade time; attribute types
+/// without their own split use the fade time of the scene.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SceneTiming {
+    pub intensity: Option<Split>,
+    pub colour: Option<Split>,
+    pub position: Option<Split>,
+    pub beam: Option<Split>,
+    pub curve: Curve,
+    /// Whether the scene opts out of move in black.
+    pub no_move_in_black: bool,
+}
+
 /// A value set on a fixture attribute, with the order in which it was set.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Value {
@@ -781,6 +882,104 @@ impl Engine {
     /// Computes the channel values of the frame due now.
     pub fn frame(&self) -> Frame {
         self.frame_at(Instant::now())
+    }
+
+    /// Starts `animation` at `now`; not implemented yet.
+    pub fn start_animation(
+        &mut self,
+        animation: Animation,
+        now: Instant,
+    ) -> Result<(), EngineError> {
+        let _ = (animation, now);
+        Ok(())
+    }
+
+    /// Gives the running animation of the same name the settings of
+    /// `animation` at `now`; not implemented yet.
+    pub fn update_animation(
+        &mut self,
+        animation: Animation,
+        now: Instant,
+    ) -> Result<(), EngineError> {
+        let _ = (animation, now);
+        Ok(())
+    }
+
+    /// Stops the animation `name` at `now`; not implemented yet.
+    pub fn stop_animation(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
+        let _ = (name, now);
+        Ok(())
+    }
+
+    /// Sets the speed master to `percent` at `now`; not implemented yet.
+    pub fn set_speed_master(&mut self, percent: f32, now: Instant) {
+        let _ = (percent, now);
+    }
+
+    /// Sets the colour of the palette colour `name`; not implemented yet.
+    pub fn set_palette_colour(&mut self, name: &str, colour: Rgb) {
+        let _ = (name, colour);
+    }
+
+    /// Deletes the palette colour `name`; not implemented yet.
+    pub fn delete_palette_colour(&mut self, name: &str) {
+        let _ = name;
+    }
+
+    /// Adds `animation` to the scene `scene`; not implemented yet.
+    pub fn add_scene_animation(
+        &mut self,
+        scene: &str,
+        animation: Animation,
+    ) -> Result<(), EngineError> {
+        let _ = (scene, animation);
+        Ok(())
+    }
+
+    /// Sets the split fades, curve and move in black of the scene `scene`;
+    /// not implemented yet.
+    pub fn set_scene_timing(
+        &mut self,
+        scene: &str,
+        timing: SceneTiming,
+    ) -> Result<(), EngineError> {
+        let _ = (scene, timing);
+        Ok(())
+    }
+
+    /// Switches move in black on or off; not implemented yet.
+    pub fn set_move_in_black(&mut self, on: bool) {
+        let _ = on;
+    }
+
+    /// Picks the next scene of the crossfader `crossfader`, or none, at
+    /// `now`; not implemented yet.
+    pub fn set_next_scene(
+        &mut self,
+        crossfader: u32,
+        scene: Option<&str>,
+        now: Instant,
+    ) -> Result<(), EngineError> {
+        let _ = (crossfader, scene, now);
+        Ok(())
+    }
+
+    /// The next scene of the crossfader `crossfader`; not implemented yet.
+    pub fn next_scene(&self, crossfader: u32) -> Option<&str> {
+        let _ = crossfader;
+        None
+    }
+
+    /// Moves the crossfader `crossfader` to `position` at `now`; not
+    /// implemented yet.
+    pub fn move_crossfader(
+        &mut self,
+        crossfader: u32,
+        position: Percent,
+        now: Instant,
+    ) -> Result<(), EngineError> {
+        let _ = (crossfader, position, now);
+        Ok(())
     }
 }
 

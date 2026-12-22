@@ -220,3 +220,55 @@ export function createUndo(windowMs: number): {
     },
   };
 }
+
+/** Whether to warn about photosensitive seizures for this animation; not implemented yet. */
+export function flashWarning(animation: Animation): boolean {
+  void animation;
+  return false;
+}
+
+/** The speed of a cycle time in seconds, in seconds and in beats per minute; not implemented yet. */
+export function speedText(cycle: number): { seconds: string; bpm: string } {
+  void cycle;
+  return { seconds: "", bpm: "" };
+}
+
+/** The cycle time in seconds of a speed in beats per minute; not implemented yet. */
+export function cycleFromBpm(bpm: number): number {
+  void bpm;
+  return 0;
+}
+
+/** A tap-tempo control: each tap at `at` milliseconds gives the new cycle time in seconds, or `null`; not implemented yet. */
+export function createTapTempo(): { tap(at: number): number | null } {
+  return {
+    tap(at) {
+      void at;
+      return null;
+    },
+  };
+}
+
+/** The presets a new animation starts from; not implemented yet. */
+export const PRESETS: readonly string[] = [];
+
+/** A new, stopped animation from the preset `preset` on the group `group`; not implemented yet. */
+export function fromPreset(preset: string, group: string, id: number): Animation {
+  void [preset, group];
+  return {
+    id,
+    name: "",
+    group: "",
+    kind: "intensity",
+    shape: "",
+    steps: [],
+    size: 0,
+    cycle: 0,
+    spread: 0,
+    order: "forward",
+    mode: "absolute",
+    fadeIn: 0,
+    fadeOut: 0,
+    running: false,
+  };
+}
