@@ -35,6 +35,10 @@
 |<<NEED-031,NEED-031>> |Keep several projects on one server |<<STK-001,STK-001>> |<<FR-152,FR-152>>, <<FR-155,FR-155>>, <<FR-159,FR-159>>, <<FR-160,FR-160>>, <<FR-161,FR-161>>, <<FR-162,FR-162>>, <<FR-163,FR-163>>, <<FR-165,FR-165>>, <<NFR-028,NFR-028>>
 |<<NEED-032,NEED-032>> |Choose common fixtures from a built-in library |<<STK-001,STK-001>> |<<FR-170,FR-170>>, <<FR-171,FR-171>>, <<FR-172,FR-172>>, <<FR-173,FR-173>>, <<FR-174,FR-174>>, <<FR-175,FR-175>>, <<FR-176,FR-176>>, <<NFR-030,NFR-030>>, <<NFR-031,NFR-031>>
 |<<NEED-033,NEED-033>> |Describe or correct a fixture in the user interface |<<STK-001,STK-001>> |<<FR-177,FR-177>>, <<FR-178,FR-178>>, <<FR-179,FR-179>>, <<FR-180,FR-180>>, <<FR-181,FR-181>>, <<FR-182,FR-182>>, <<FR-183,FR-183>>, <<FR-184,FR-184>>
+|<<NEED-035,NEED-035>> |Dim the whole rig at once |<<STK-001,STK-001>> |–
+|<<NEED-036,NEED-036>> |Give a short accent with the light |<<STK-001,STK-001>> |–
+|<<NEED-037,NEED-037>> |Find which physical light a fixture is |<<STK-001,STK-001>> |–
+|<<NEED-038,NEED-038>> |Change several fixtures in one step |<<STK-001,STK-001>> |–
 |===
 
 == Requirements

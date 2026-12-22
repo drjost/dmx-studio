@@ -399,3 +399,50 @@ The lighting operator needs to describe a fixture that no library or file
 covers, and to correct a description that does not match the fixture, from
 the devices they operate with, so that every fixture in the rig can be used
 even when no correct description exists.
+
+[#NEED-035]
+=== NEED-035: Dim the whole rig at once
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: requested by drjost, 2026-12-22 ("grand master"), from the grand master fader of lighting desks
+
+The lighting operator needs to lower and raise the brightness of all lights
+together with one movement, whatever scenes and animations are running, so
+that they can react at once when the stage is too bright or a moment needs
+to fade out.
+
+[#NEED-036]
+=== NEED-036: Give a short accent with the light
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: requested by drjost, 2026-12-22 ("flash buttons"), from flash and bump buttons of lighting desks
+
+The lighting operator needs to bring a look or full brightness only for as
+long as they hold it, and have the light return by itself when they let go,
+so that they can hit accents in the music or a speech without having to
+switch back.
+
+[#NEED-037]
+=== NEED-037: Find which physical light a fixture is
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: requested by drjost, 2026-12-22 ("locate fixture"), from locate and highlight functions of lighting software
+
+The lighting operator needs to see which physical light in the rig belongs
+to a fixture in the show, so that they can check the patch and name the
+fixtures correctly when setting up in a new venue.
+
+[#NEED-038]
+=== NEED-038: Change several fixtures in one step
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: requested by drjost, 2026-12-22 ("group edit fixtures, like AutoCAD properties"), from property panels that show the shared values of a selection
+
+The lighting operator needs to see the settings that several selected
+fixtures have in common and change a setting for all of them at once, so
+that setting up a row of identical lights does not take one edit per
+fixture.
