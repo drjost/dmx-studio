@@ -7,7 +7,7 @@ use std::net::UdpSocket;
 use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
-use common::{drain, fixture_type, node, receive_art_dmx};
+use common::{drain, fixture_type, node, receive_art_dmx, receive_sacn};
 use dmx_studio::engine::{self, Attribute, Command, Engine, HangOutput, Percent, Running};
 use dmx_studio::output::{Output, Route};
 
@@ -209,5 +209,102 @@ fn a_short_stall_does_not_switch_to_the_fallback_look() {
 
     assert!(!packets.is_empty());
     assert_eq!(first(&packets, 0, WORK_LIGHT), None);
+    running.stop();
+}
+
+/// A dimmer at address 1 of universe 1 at 20 %, sent as sACN with
+/// `priority` to a test node; "Work light" (80 %) is the fallback look.
+fn sacn_rig(priority: u8) -> (Running, UdpSocket) {
+    let (socket, target) = node();
+    let mut engine = Engine::new();
+    let dimmer = fixture_type("Generic dimmer", &[Attribute::Intensity]);
+    let ids = [engine.add_fixture("D1", &dimmer, "Standard", 1, 1).unwrap()];
+    engine.set(&ids, Attribute::Intensity, Percent(80.0));
+    engine
+        .save_scene("Work light", &ids, Duration::ZERO)
+        .unwrap();
+    engine.set(&ids, Attribute::Intensity, Percent(20.0));
+    let mut output = Output::new().unwrap();
+    output.assign(
+        1,
+        Route::Sacn {
+            universe: 1,
+            priority,
+            target: Some(target),
+        },
+    );
+    let running = engine::spawn(engine, output);
+    running.send(Command::SetFallback {
+        scene: Some("Work light".into()),
+    });
+    std::thread::sleep(Duration::from_millis(200));
+    drain(&socket);
+    (running, socket)
+}
+
+/// Priority and channel 1 of each sACN packet received during `duration`,
+/// with the time since the start.
+fn record_sacn(socket: &UdpSocket, duration: Duration) -> Vec<(Duration, u8, u8)> {
+    let start = Instant::now();
+    let mut packets = Vec::new();
+    while start.elapsed() < duration {
+        if let Some((_, priority, data)) = receive_sacn(socket) {
+            packets.push((start.elapsed(), priority, data[0]));
+        }
+    }
+    packets
+}
+
+/// The priorities of the packets that carried `value` on channel 1.
+fn priorities_with(packets: &[(Duration, u8, u8)], value: u8) -> Vec<u8> {
+    let mut priorities: Vec<u8> = packets
+        .iter()
+        .filter(|&&(_, _, v)| v == value)
+        .map(|&(_, p, _)| p)
+        .collect();
+    priorities.dedup();
+    priorities
+}
+
+// @req US-030, FR-093
+#[test]
+fn the_fallback_look_is_sent_with_sacn_priority_one_higher() {
+    let _serial = one_at_a_time();
+    let (running, socket) = sacn_rig(100);
+
+    running.send(Command::Stall {
+        duration: Duration::from_millis(1500),
+    });
+    let packets = record_sacn(&socket, Duration::from_millis(2500));
+
+    assert_eq!(
+        priorities_with(&packets, WORK_LIGHT),
+        [101],
+        "the fallback look"
+    );
+    assert_eq!(
+        priorities_with(&packets, SHOW),
+        [100],
+        "the computed values"
+    );
+    running.stop();
+}
+
+// @req US-030, FR-093
+#[test]
+fn the_sacn_priority_of_the_fallback_look_is_at_most_200() {
+    let _serial = one_at_a_time();
+    let (running, socket) = sacn_rig(200);
+
+    running.send(Command::Stall {
+        duration: Duration::from_millis(1500),
+    });
+    let packets = record_sacn(&socket, Duration::from_millis(1800));
+
+    assert_eq!(
+        priorities_with(&packets, WORK_LIGHT),
+        [200],
+        "the fallback look"
+    );
     running.stop();
 }

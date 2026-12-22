@@ -13,7 +13,7 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use crate::engine::{FRAME_PERIOD, Frame, HangOutput, next_frame_at};
-use crate::output::{Output, Route};
+use crate::output::{Output, Route, e131};
 
 /// How long the heartbeat may stand still before the engine counts as hung:
 /// 20 frames, so that a short stall does not flash the fallback look (R-13).
@@ -107,14 +107,15 @@ impl Watched {
                 fallback,
                 hang_output,
             } => {
-                if routes != self.routes {
+                let raise = fallback.is_some();
+                if routes != self.routes || raise != self.fallback.is_some() {
                     for universe in self.routes.keys() {
                         if !routes.contains_key(universe) {
                             output.unassign(*universe);
                         }
                     }
                     for (universe, route) in &routes {
-                        output.assign(*universe, route.clone());
+                        output.assign(*universe, hang_route(route, raise));
                     }
                     self.routes = routes;
                 }
@@ -132,5 +133,24 @@ impl Watched {
             (None, HangOutput::Hold) => self.last.clone(),
             (None, HangOutput::Zero) => Frame::default(),
         }
+    }
+}
+
+/// The route the watchdog sends on: with a fallback look, an sACN universe
+/// goes out one priority higher, at most 200, so that a receiver that
+/// merges by priority takes the fallback look at once.
+// @req FR-093
+fn hang_route(route: &Route, fallback: bool) -> Route {
+    match route {
+        Route::Sacn {
+            universe,
+            priority,
+            target,
+        } if fallback => Route::Sacn {
+            universe: *universe,
+            priority: priority.saturating_add(1).min(e131::MAX_PRIORITY),
+            target: *target,
+        },
+        other => other.clone(),
     }
 }
