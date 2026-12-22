@@ -12,7 +12,7 @@ use std::sync::{Arc, mpsc};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use crate::engine::{FRAME_PERIOD, Frame, HangOutput};
+use crate::engine::{FRAME_PERIOD, Frame, HangOutput, next_frame_at};
 use crate::output::{Output, Route};
 
 /// How long the heartbeat may stand still before the engine counts as hung:
@@ -52,8 +52,15 @@ impl Watchdog {
                 let mut watched = Watched::default();
                 let mut beat = heartbeat.load(Ordering::Acquire);
                 let mut last_beat = Instant::now();
+                let mut next = Instant::now();
                 while !stopping.load(Ordering::Relaxed) {
-                    thread::sleep(FRAME_PERIOD);
+                    // The same fixed schedule as the engine: a late wake-up is
+                    // made up, so the fallback look keeps 40 frames per second.
+                    let now = Instant::now();
+                    next = next_frame_at(next, now, FRAME_PERIOD);
+                    if next > now {
+                        thread::sleep(next - now);
+                    }
                     while let Ok(update) = updates.try_recv() {
                         watched.apply(update, &mut output);
                     }

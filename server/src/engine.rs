@@ -760,7 +760,7 @@ const MAX_LAG_FRAMES: u32 = 4;
 /// behind by more than [`MAX_LAG_FRAMES`] does the schedule restart at `now`,
 /// instead of sending the missed frames in a burst.
 // @req NFR-001
-fn next_frame_at(due: Instant, now: Instant, period: Duration) -> Instant {
+pub(crate) fn next_frame_at(due: Instant, now: Instant, period: Duration) -> Instant {
     let next = due + period;
     if now > next + period * MAX_LAG_FRAMES {
         now
