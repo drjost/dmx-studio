@@ -1,0 +1,22 @@
+[#US-043]
+= US-043: Animations that belong to a scene
+Status:: draft
+Traces to:: <<FR-107>>, <<FR-108>>, <<FR-109>>
+
+As a lighting operator, I want to store animations in a scene, so that one
+recall brings the whole look, movement included, and the next scene takes
+over smoothly.
+
+== Acceptance criteria
+
+* Given a scene "Verse" that contains a pulse, when I recall it, then the
+pulse starts with the scene.
+* Given "Verse" with its pulse running, when I recall "Chorus" that contains
+a circle with a fade time of 4 seconds, then after 2 seconds both run at
+half their size, and after 4 seconds only the circle runs, at its full size.
+* Given "Verse" and "Chorus" both contain the pulse with cycle times of 2 and
+1 seconds, when I recall "Chorus" with a fade time of 4 seconds, then the
+pulse continues without restarting and has a cycle time of 1 second after 4
+seconds.
+* Given "Chorus" with a fade time of 0 seconds, when I recall it, then the
+animations of "Verse" stop and those of "Chorus" run at full size at once.

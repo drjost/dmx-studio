@@ -57,3 +57,21 @@ include::US-026-use-colour-palettes.adoc[leveloffset=+1]
 include::US-027-scenes-follow-palette-colours.adoc[leveloffset=+1]
 
 include::US-028-check-the-channels-of-a-universe.adoc[leveloffset=+1]
+
+include::US-040-animate-colour-with-steps.adoc[leveloffset=+1]
+
+include::US-041-layer-animations-on-the-look.adoc[leveloffset=+1]
+
+include::US-042-set-the-speed-by-time-beats-or-tapping.adoc[leveloffset=+1]
+
+include::US-043-animations-that-belong-to-a-scene.adoc[leveloffset=+1]
+
+include::US-044-shape-the-fade-of-a-scene.adoc[leveloffset=+1]
+
+include::US-045-move-dark-fixtures-in-advance.adoc[leveloffset=+1]
+
+include::US-046-start-and-stop-animations-smoothly.adoc[leveloffset=+1]
+
+include::US-047-create-an-animation-from-a-preset.adoc[leveloffset=+1]
+
+include::US-048-crossfade-to-the-next-scene-by-hand.adoc[leveloffset=+1]

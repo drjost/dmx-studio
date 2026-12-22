@@ -1,0 +1,22 @@
+[#US-044]
+= US-044: Shape the fade of a scene
+Status:: draft
+Traces to:: <<FR-013>>, <<FR-014>>, <<FR-110>>, <<FR-111>>
+
+As a lighting operator, I want separate fade times per attribute type and a
+soft fade curve, so that colour, position and intensity change in the order
+and manner the moment needs.
+
+== Acceptance criteria
+
+* Given a scene with only one fade time of 4 seconds, when I recall it, then
+every continuous attribute reaches its stored value after 4 seconds.
+* Given a scene with intensity fade 4 seconds and colour fade 2 seconds with
+a delay of 1 second, when I recall it, then the colour starts to change after
+1 second and reaches its value after 3 seconds, and the intensity after 4
+seconds.
+* Given a scene with another gobo and a beam delay of 2 seconds, when I
+recall it, then the gobo channel changes 2 seconds after the recall.
+* Given a scene that fades the intensity from 0 % to 100 % in 4 seconds with
+the S-curve, when I recall it, then the intensity is below 25 % after 1
+second, 50 % after 2 seconds and above 75 % after 3 seconds.

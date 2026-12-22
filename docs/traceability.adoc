@@ -53,7 +53,7 @@
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-005>> |Resolve competing values |draft |<<NEED-001>>, <<NEED-003>>, <<NEED-004>> |<<US-007>> |<<ADR-0012>>, <<ADR-0030>> |– |–
+|<<FR-005>> |Resolve competing values |draft |<<NEED-001>>, <<NEED-003>>, <<NEED-004>> |<<US-007>>, <<US-041>> |<<ADR-0012>>, <<ADR-0030>> |– |–
 |<<FR-006>> |Send Art-Net |implemented |<<NEED-001>> |<<US-001>> |<<ADR-0015>>, <<ADR-0019>> |`+server/tests/artnet.rs+` +
 `+server/tests/device.rs+` +
 `+server/tests/sacn.rs+` |`+server/src/output.rs+`
@@ -66,14 +66,14 @@
 |<<FR-010>> |Keep the lights running without devices |implemented |<<NEED-002>>, <<NEED-011>> |<<US-004>> |<<ADR-0012>> |`+server/tests/devices.rs+` |`+server/src/engine.rs+`
 |<<FR-011>> |Show a lost connection |implemented |<<NEED-002>> |<<US-004>> |– |`+client/tests/connection.test.ts+` |`+client/src/lib/connection.ts+`
 |<<FR-012>> |Save a scene |draft |<<NEED-003>> |<<US-006>> |<<ADR-0013>> |– |–
-|<<FR-013>> |Recall a scene |draft |<<NEED-003>> |<<US-007>> |– |– |–
-|<<FR-014>> |Switch stepped attributes at once |draft |<<NEED-003>>, <<NEED-014>> |<<US-007>> |– |– |–
+|<<FR-013>> |Recall a scene |draft |<<NEED-003>> |<<US-007>>, <<US-044>> |– |– |–
+|<<FR-014>> |Switch stepped attributes at once |draft |<<NEED-003>>, <<NEED-014>> |<<US-007>>, <<US-044>> |– |– |–
 |<<FR-015>> |Maintain scenes |draft |<<NEED-003>> |<<US-006>> |– |– |–
 |<<FR-016>> |Animate colour and intensity |draft |<<NEED-004>> |<<US-011>> |<<ADR-0030>> |– |–
 |<<FR-017>> |Animate movement |draft |<<NEED-004>>, <<NEED-014>> |<<US-012>> |<<ADR-0030>> |– |–
 |<<FR-018>> |Spread an animation across fixtures |draft |<<NEED-004>> |<<US-011>> |– |– |–
 |<<FR-019>> |Adjust a running animation |draft |<<NEED-004>> |<<US-011>> |<<ADR-0030>> |– |–
-|<<FR-020>> |Stop an animation |draft |<<NEED-004>> |<<US-011>> |<<ADR-0012>> |– |–
+|<<FR-020>> |Stop an animation |draft |<<NEED-004>> |<<US-011>>, <<US-046>> |<<ADR-0012>> |– |–
 |<<FR-021>> |Import from Open Fixture Library |draft |<<NEED-005>> |<<US-005>> |– |– |–
 |<<FR-022>> |Import GDTF |draft |<<NEED-005>> |<<US-016>> |<<ADR-0015>> |– |–
 |<<FR-023>> |Import from QLC+ |draft |<<NEED-005>> |<<US-017>> |<<ADR-0015>> |– |–
@@ -96,7 +96,7 @@
 |<<FR-040>> |Link an on-screen control |draft |<<NEED-015>> |<<US-014>> |<<ADR-0016>> |– |–
 |<<FR-041>> |Protect a layout during the event |draft |<<NEED-015>> |<<US-014>> |– |– |–
 |<<FR-042>> |Choose a layout per device |draft |<<NEED-015>> |<<US-015>> |– |– |–
-|<<FR-043>> |Warn about flashing light |draft |<<NEED-004>> |<<US-011>> |– |– |–
+|<<FR-043>> |Warn about flashing light |draft |<<NEED-004>> |<<US-011>>, <<US-047>> |– |– |–
 |<<FR-044>> |Assign a universe to an output |implemented |<<NEED-016>> |<<US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/output.rs+`
@@ -132,25 +132,25 @@
 |<<FR-067>> |Release a channel |implemented |<<NEED-020>> |<<US-028>> |– |`+client/tests/channels.test.ts+` +
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/engine.rs+`
-|<<FR-100>> |Run a step animation |draft |<<NEED-004>> |– |<<ADR-0030>> |– |–
-|<<FR-101>> |Use palette colours in steps |draft |<<NEED-004>>, <<NEED-019>> |– |– |– |–
-|<<FR-102>> |Relative and absolute animations |draft |<<NEED-004>> |– |<<ADR-0030>> |– |–
-|<<FR-103>> |Default mode of an animation |draft |<<NEED-004>> |– |– |– |–
-|<<FR-104>> |Show animation speed in seconds and beats |draft |<<NEED-004>> |– |– |– |–
-|<<FR-105>> |Tap the tempo |draft |<<NEED-004>> |– |– |– |–
-|<<FR-106>> |Speed master |draft |<<NEED-004>> |– |– |– |–
-|<<FR-107>> |Store animations in a scene |draft |<<NEED-003>>, <<NEED-004>> |– |– |– |–
-|<<FR-108>> |Crossfade animations between scenes |draft |<<NEED-003>>, <<NEED-004>> |– |<<ADR-0030>> |– |–
-|<<FR-109>> |Keep an animation that both scenes contain |draft |<<NEED-003>>, <<NEED-004>> |– |– |– |–
-|<<FR-110>> |Split fade times by attribute type |draft |<<NEED-003>> |– |– |– |–
-|<<FR-111>> |S-curve fade |draft |<<NEED-003>> |– |– |– |–
-|<<FR-112>> |Move in black |draft |<<NEED-003>>, <<NEED-014>> |– |– |– |–
-|<<FR-113>> |Fade an animation in and out |draft |<<NEED-004>> |– |– |– |–
-|<<FR-114>> |Start from a preset |draft |<<NEED-004>> |– |– |– |–
-|<<FR-115>> |Preview changes while editing |draft |<<NEED-004>> |– |– |– |–
-|<<FR-116>> |Crossfade to the next scene |draft |<<NEED-003>>, <<NEED-015>> |– |– |– |–
-|<<FR-117>> |Complete a crossfade |draft |<<NEED-003>>, <<NEED-015>> |– |– |– |–
-|<<FR-118>> |Dim below the intensity underneath |draft |<<NEED-004>> |– |<<ADR-0030>> |– |–
+|<<FR-100>> |Run a step animation |draft |<<NEED-004>> |<<US-040>> |<<ADR-0030>> |– |–
+|<<FR-101>> |Use palette colours in steps |draft |<<NEED-004>>, <<NEED-019>> |<<US-040>> |– |– |–
+|<<FR-102>> |Relative and absolute animations |draft |<<NEED-004>> |<<US-041>> |<<ADR-0030>> |– |–
+|<<FR-103>> |Default mode of an animation |draft |<<NEED-004>> |<<US-041>> |– |– |–
+|<<FR-104>> |Show animation speed in seconds and beats |draft |<<NEED-004>> |<<US-042>> |– |– |–
+|<<FR-105>> |Tap the tempo |draft |<<NEED-004>> |<<US-042>> |– |– |–
+|<<FR-106>> |Speed master |draft |<<NEED-004>> |<<US-042>> |– |– |–
+|<<FR-107>> |Store animations in a scene |draft |<<NEED-003>>, <<NEED-004>> |<<US-043>> |– |– |–
+|<<FR-108>> |Crossfade animations between scenes |draft |<<NEED-003>>, <<NEED-004>> |<<US-043>> |<<ADR-0030>> |– |–
+|<<FR-109>> |Keep an animation that both scenes contain |draft |<<NEED-003>>, <<NEED-004>> |<<US-043>> |– |– |–
+|<<FR-110>> |Split fade times by attribute type |draft |<<NEED-003>> |<<US-044>> |– |– |–
+|<<FR-111>> |S-curve fade |draft |<<NEED-003>> |<<US-044>> |– |– |–
+|<<FR-112>> |Move in black |draft |<<NEED-003>>, <<NEED-014>> |<<US-045>> |– |– |–
+|<<FR-113>> |Fade an animation in and out |draft |<<NEED-004>> |<<US-046>> |– |– |–
+|<<FR-114>> |Start from a preset |draft |<<NEED-004>> |<<US-047>> |– |– |–
+|<<FR-115>> |Preview changes while editing |draft |<<NEED-004>> |<<US-047>> |– |– |–
+|<<FR-116>> |Crossfade to the next scene |draft |<<NEED-003>>, <<NEED-015>> |<<US-048>> |– |– |–
+|<<FR-117>> |Complete a crossfade |draft |<<NEED-003>>, <<NEED-015>> |<<US-048>> |– |– |–
+|<<FR-118>> |Dim below the intensity underneath |draft |<<NEED-004>> |<<US-041>> |<<ADR-0030>> |– |–
 |<<NFR-001>> |Steady output |implemented |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002>> |Reaction time |implemented |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>>, <<ADR-0018>> |<<TC-002>> +
@@ -208,4 +208,5 @@
 |<<Q-064>> |Which global masters exist for animations? |answered |<<FR-019>> |<<FR-106>> |drjost, 2026-12-22
 |<<Q-065>> |How does a relative intensity animation change the intensity underneath it? |answered |<<FR-102>> |<<FR-118>>, <<ADR-0030>> |drjost, 2026-12-22
 |<<Q-066>> |What does tap tempo set? |answered |<<FR-105>>, <<FR-106>> |<<FR-105>>, <<FR-106>> |drjost, 2026-12-22
+|<<Q-067>> |What does a step show when its palette colour is deleted? |open |<<FR-101>> |– |–
 |===

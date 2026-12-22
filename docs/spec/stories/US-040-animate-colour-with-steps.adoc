@@ -1,0 +1,19 @@
+[#US-040]
+= US-040: Animate colour with steps
+Status:: draft
+Traces to:: <<FR-100>>, <<FR-101>>
+
+As a lighting operator, I want a colour animation to step through colours I
+choose, so that the stage shows the colours of the event and not a rainbow.
+
+== Acceptance criteria
+
+* Given a step animation Red, Amber, Blue with a cycle time of 3 seconds and
+a transition of 0 %, when it runs, then the colour switches from Red to Amber
+to Blue every second and starts again with Red.
+* Given the same animation with a transition of 50 %, when it runs, then in
+each 1-second step the colour stays for 0.5 seconds and changes to the colour
+of the next step over 0.5 seconds.
+* Given a step that refers to the palette colour "Gold", when I change "Gold"
+to orange while the animation runs, then the step shows orange without the
+animation restarting.
