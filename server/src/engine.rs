@@ -442,6 +442,25 @@ pub fn spawn(engine: Engine, output: Output) -> Running {
     }
 }
 
+/// How far the output may fall behind its schedule and still catch up.
+const MAX_LAG_FRAMES: u32 = 4;
+
+/// When the frame after the one due at `due` is to be sent, seen at `now`.
+///
+/// The schedule stays fixed, so a frame sent late is followed at once by the
+/// next one and the rate stays at one frame per `period`. Only after falling
+/// behind by more than [`MAX_LAG_FRAMES`] does the schedule restart at `now`,
+/// instead of sending the missed frames in a burst.
+// @req NFR-001
+fn next_frame_at(due: Instant, now: Instant, period: Duration) -> Instant {
+    let next = due + period;
+    if now > next + period * MAX_LAG_FRAMES {
+        now
+    } else {
+        next
+    }
+}
+
 struct Worker {
     engine: Engine,
     output: Output,
@@ -475,12 +494,10 @@ impl Worker {
             if changed && let Some(publish) = &self.state {
                 publish.send_replace(Arc::new(self.state()));
             }
-            next += FRAME_PERIOD;
             let now = Instant::now();
+            next = next_frame_at(next, now, FRAME_PERIOD);
             if next > now {
                 thread::sleep(next - now);
-            } else {
-                next = now;
             }
         }
     }
@@ -565,5 +582,50 @@ impl Worker {
             fixtures,
             universes,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Sends frames for two seconds while every fifth wake-up comes 40 ms
+    /// late, as on a busy computer, and counts the frames sent.
+    // @req NFR-001
+    #[test]
+    fn late_wake_ups_do_not_lower_the_frame_rate() {
+        let start = Instant::now();
+        let end = start + Duration::from_secs(2);
+        let (mut now, mut next, mut frames) = (start, start, 0);
+        while now < end {
+            frames += 1;
+            next = next_frame_at(next, now, FRAME_PERIOD);
+            if next > now {
+                now = next;
+                if frames % 5 == 0 {
+                    now += Duration::from_millis(40);
+                }
+            }
+        }
+        assert!(frames >= 80, "{frames} frames in 2 s, expected 80");
+    }
+
+    /// A frame more than one period late is followed at once by the next.
+    // @req NFR-001
+    #[test]
+    fn a_frame_late_by_more_than_a_period_is_made_up() {
+        let start = Instant::now();
+        let late = start + FRAME_PERIOD + Duration::from_millis(30);
+        let next = next_frame_at(start + FRAME_PERIOD, late, FRAME_PERIOD);
+        assert_eq!(next, start + 2 * FRAME_PERIOD);
+    }
+
+    /// After a long stall the schedule restarts instead of sending a burst.
+    // @req NFR-001
+    #[test]
+    fn a_long_stall_restarts_the_schedule() {
+        let start = Instant::now();
+        let stalled = start + Duration::from_secs(1);
+        assert_eq!(next_frame_at(start, stalled, FRAME_PERIOD), stalled);
     }
 }
