@@ -42,10 +42,10 @@ include::0019-defaults-of-the-first-version.adoc[leveloffset=+1]
 
 include::0020-accepted-host-names.adoc[leveloffset=+1]
 
-include::0021-one-shell-with-tabs-safety-bar-and-sheets.adoc[leveloffset=+1]
-
 include::0022-control-pages-on-a-snapping-grid.adoc[leveloffset=+1]
 
 include::0023-wide-layout-and-input-based-density.adoc[leveloffset=+1]
 
-include::0024-automatic-unicast-to-found-nodes.adoc[leveloffset=+1]
+include::0031-one-shell-with-tabs-safety-bar-and-sheets.adoc[leveloffset=+1]
+
+include::0032-automatic-unicast-to-found-nodes.adoc[leveloffset=+1]

@@ -58,16 +58,16 @@ include::US-027-scenes-follow-palette-colours.adoc[leveloffset=+1]
 
 include::US-028-check-the-channels-of-a-universe.adoc[leveloffset=+1]
 
-include::US-029-keep-my-input-when-another-device-changes-a-setting.adoc[leveloffset=+1]
+include::US-050-keep-my-input-when-another-device-changes-a-setting.adoc[leveloffset=+1]
 
-include::US-030-fade-a-scene-with-a-fader.adoc[leveloffset=+1]
+include::US-051-fade-a-scene-with-a-fader.adoc[leveloffset=+1]
 
-include::US-031-use-more-columns-on-a-bigger-screen.adoc[leveloffset=+1]
+include::US-052-use-more-columns-on-a-bigger-screen.adoc[leveloffset=+1]
 
-include::US-032-send-to-my-nodes-without-typing-addresses.adoc[leveloffset=+1]
+include::US-053-send-to-my-nodes-without-typing-addresses.adoc[leveloffset=+1]
 
-include::US-033-avoid-network-mistakes.adoc[leveloffset=+1]
+include::US-054-avoid-network-mistakes.adoc[leveloffset=+1]
 
-include::US-034-prepare-with-the-output-switched-off.adoc[leveloffset=+1]
+include::US-055-prepare-with-the-output-switched-off.adoc[leveloffset=+1]
 
-include::US-035-reach-the-server-at-any-venue.adoc[leveloffset=+1]
+include::US-056-reach-the-server-at-any-venue.adoc[leveloffset=+1]

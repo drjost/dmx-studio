@@ -1,7 +1,7 @@
-[#US-030]
-= US-030: Fade a scene with a fader
+[#US-051]
+= US-051: Fade a scene with a fader
 Status:: draft
-Traces to:: <<FR-069>>
+Traces to:: <<FR-130>>
 
 As a lighting operator, I want to fade a scene in and out with a fader, so
 that I control how strongly a look is on stage.

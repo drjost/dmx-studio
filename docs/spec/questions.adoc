@@ -255,8 +255,8 @@ Answer:: Yes.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<ADR-0017>>
 
-[#Q-026]
-== Q-026: How does a phone show a control page when it is held sideways?
+[#Q-070]
+== Q-070: How does a phone show a control page when it is held sideways?
 Status:: answered
 Traces to:: <<NFR-012>>, <<FR-042>>
 Asked:: 2026-12-22, mobile UX prototype
@@ -265,8 +265,8 @@ Answer:: As recommended: two pages side by side.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<ADR-0022>>
 
-[#Q-027]
-== Q-027: How are controls moved and resized in edit mode?
+[#Q-071]
+== Q-071: How are controls moved and resized in edit mode?
 Status:: answered
 Traces to:: <<FR-039>>
 Asked:: 2026-12-22, mobile UX prototype
@@ -275,8 +275,8 @@ Answer:: As recommended: arrows and steppers first.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<ADR-0022>>
 
-[#Q-028]
-== Q-028: Which fixtures does a palette on a control page apply to?
+[#Q-072]
+== Q-072: Which fixtures does a palette on a control page apply to?
 Status:: answered
 Traces to:: <<FR-059>>
 Asked:: 2026-12-22, mobile UX prototype
@@ -285,28 +285,28 @@ Answer:: As recommended: the linked group.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-059>>, <<US-026>>
 
-[#Q-029]
-== Q-029: Can an on-screen fader fade a whole scene?
+[#Q-073]
+== Q-073: Can an on-screen fader fade a whole scene?
 Status:: answered
 Traces to:: <<FR-040>>
 Asked:: 2026-12-22, mobile UX prototype
 Recommended:: yes, a fader can be linked to a scene and scales its intensities, as playback faders on lighting desks do
 Answer:: As recommended: yes.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-069>>
+Applied in:: <<FR-130>>
 
-[#Q-030]
-== Q-030: Do tablets and laptops use more columns than phones?
+[#Q-074]
+== Q-074: Do tablets and laptops use more columns than phones?
 Status:: answered
 Traces to:: <<FR-042>>
 Asked:: 2026-12-22, mobile UX prototype
 Recommended:: yes, each layout chooses 4, 8 or 12 columns, because a layout is chosen per device
 Answer:: As recommended: 4, 8 or 12 columns per layout.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-070>>
+Applied in:: <<FR-131>>
 
-[#Q-031]
-== Q-031: Does show preparation on a laptop or tablet get its own client?
+[#Q-075]
+== Q-075: Does show preparation on a laptop or tablet get its own client?
 Status:: answered
 Traces to:: <<FR-034>>, <<FR-035>>
 Asked:: 2026-12-22, mobile UX prototype
@@ -315,78 +315,78 @@ Answer:: As recommended: a wide layout of the same app.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<ADR-0023>>
 
-[#Q-032]
-== Q-032: Do touch areas of 44 pixels also apply when a mouse is used?
+[#Q-076]
+== Q-076: Do touch areas of 44 pixels also apply when a mouse is used?
 Status:: answered
 Traces to:: <<NFR-009>>
 Asked:: 2026-12-22, mobile UX prototype
 Recommended:: no, 44 pixels only for touch input, so that tables for show preparation can use rows of about 32 pixels with a mouse
 Answer:: 44 pixels only for touch.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<NFR-013>>, <<ADR-0023>>
+Applied in:: <<NFR-020>>, <<ADR-0023>>
 
-[#Q-033]
-== Q-033: Does the operator pick Art-Net nodes from a list?
+[#Q-077]
+== Q-077: Does the operator pick Art-Net nodes from a list?
 Status:: answered
 Traces to:: <<FR-044>>
 Asked:: 2026-12-22, comparison with current products
 Recommended:: yes, the server finds nodes with ArtPoll and lists them; typing an address stays possible, as in ChamSys MagicQ, Onyx, Lightkey and QLC+
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-071>>
+Applied in:: <<FR-132>>
 
-[#Q-034]
-== Q-034: Which target does an Art-Net universe use by default?
+[#Q-078]
+== Q-078: Which target does an Art-Net universe use by default?
 Status:: answered
 Traces to:: <<FR-006>>, <<ADR-0019>>
 Asked:: 2026-12-22, comparison with current products
 Recommended:: automatic: unicast to found nodes that listen to the universe, broadcast while none is found, as Art-Net 4 asks and MagicQ, Onyx and grandMA3 do
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-072>>, <<ADR-0024>>
+Applied in:: <<FR-133>>, <<ADR-0032>>
 
-[#Q-035]
-== Q-035: How are Art-Net universe numbers shown?
+[#Q-079]
+== Q-079: How are Art-Net universe numbers shown?
 Status:: answered
 Traces to:: <<FR-044>>
 Asked:: 2026-12-22, comparison with current products
 Recommended:: the number from 0 with net, sub-net and universe, and the number that nodes counting from 1 show, because the offset by one confuses operators
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-073>>
+Applied in:: <<FR-134>>
 
-[#Q-036]
-== Q-036: Does the system warn when a target is in another subnet?
+[#Q-080]
+== Q-080: Does the system warn when a target is in another subnet?
 Status:: answered
 Traces to:: <<FR-044>>
 Asked:: 2026-12-22, comparison with current products
 Recommended:: yes, because laptops with Wi-Fi and Ethernet often send Art-Net out of the wrong network
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-074>>
+Applied in:: <<FR-135>>
 
-[#Q-037]
-== Q-037: Is there a switch for the whole DMX output in Setup?
+[#Q-081]
+== Q-081: Is there a switch for the whole DMX output in Setup?
 Status:: answered
 Traces to:: <<FR-035>>
 Asked:: 2026-12-22, comparison with current products
 Recommended:: yes, on every device, as Onyx has a global output switch; it also starts preparation without output
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-075>>
+Applied in:: <<FR-136>>
 
-[#Q-038]
-== Q-038: Can a universe go to several targets?
+[#Q-082]
+== Q-082: Can a universe go to several targets?
 Status:: answered
 Traces to:: <<FR-044>>
 Asked:: 2026-12-22, comparison with current products
 Recommended:: yes, several nodes or addresses per universe, as MagicQ offers several unicast fields
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-076>>
+Applied in:: <<FR-137>>
 
-[#Q-039]
-== Q-039: Does the first version send DMX through USB interfaces?
+[#Q-083]
+== Q-083: Does the first version send DMX through USB interfaces?
 Status:: answered
 Traces to:: <<NEED-001>>
 Asked:: 2026-12-22, comparison with current products
@@ -395,8 +395,8 @@ Answer:: No USB interfaces for now.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<NEED-001>>
 
-[#Q-040]
-== Q-040: Does the system receive Art-Net or sACN and merge it?
+[#Q-084]
+== Q-084: Does the system receive Art-Net or sACN and merge it?
 Status:: answered
 Traces to:: <<NEED-001>>
 Asked:: 2026-12-22, comparison with current products
@@ -405,18 +405,18 @@ Answer:: Not for now.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<NEED-001>>
 
-[#Q-041]
-== Q-041: Does dmx-studio configure the network of the server computer itself?
+[#Q-085]
+== Q-085: Does dmx-studio configure the network of the server computer itself?
 Status:: answered
-Traces to:: <<FR-049>>, <<FR-077>>
+Traces to:: <<FR-049>>, <<FR-138>>
 Asked:: 2026-12-22, comparison with current products
 Recommended:: a fallback hotspot first: if the server reaches no network within 2 minutes after start, it opens its own Wi-Fi named dmx-studio, so a phone can always connect; joining Wi-Fi and fixed addresses later, on Linux only, with the return to working settings of FR-046
 Answer:: The fallback hotspot.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-077>>
+Applied in:: <<FR-138>>
 
-[#Q-042]
-== Q-042: Is Setup protected from other people on the network?
+[#Q-086]
+== Q-086: Is Setup protected from other people on the network?
 Status:: answered
 Traces to:: <<NEED-010>>
 Asked:: 2026-12-22, comparison with current products
@@ -425,22 +425,22 @@ Answer:: No change for now.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<ADR-0017>>
 
-[#Q-043]
-== Q-043: Is the fallback hotspot protected by a password?
+[#Q-087]
+== Q-087: Is the fallback hotspot protected by a password?
 Status:: answered
-Traces to:: <<FR-077>>
+Traces to:: <<FR-138>>
 Asked:: 2026-12-22, comparison with current products
 Recommended:: WPA2 with a password that the operator sets in Setup, `dmx-studio` until changed and shown in the documentation, because an open hotspot lets anyone nearby control the lights
 Answer:: As recommended: WPA2, password set in Setup, `dmx-studio` until changed.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-077>>, <<FR-078>>
+Applied in:: <<FR-138>>, <<FR-139>>
 
-[#Q-044]
-== Q-044: What happens to controls that no longer fit when a layout gets fewer columns?
+[#Q-088]
+== Q-088: What happens to controls that no longer fit when a layout gets fewer columns?
 Status:: answered
-Traces to:: <<FR-070>>, <<FR-079>>
+Traces to:: <<FR-131>>, <<FR-140>>
 Asked:: 2026-12-22, sdd-stories
 Recommended:: the change is rejected and the controls that would not fit are named, so that no control moves without the operator seeing it; the operator moves them first
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-079>>, <<US-031>>
+Applied in:: <<FR-140>>, <<US-052>>

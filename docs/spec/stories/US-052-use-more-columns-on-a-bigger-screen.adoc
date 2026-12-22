@@ -1,7 +1,7 @@
-[#US-031]
-= US-031: Use more columns on a bigger screen
+[#US-052]
+= US-052: Use more columns on a bigger screen
 Status:: draft
-Traces to:: <<FR-070>>, <<FR-079>>
+Traces to:: <<FR-131>>, <<FR-140>>
 
 As a lighting operator, I want a layout for my laptop or tablet with more
 columns, so that a bigger screen shows more controls at once.

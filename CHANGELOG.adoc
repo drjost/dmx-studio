@@ -18,4 +18,4 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Changed
 
-* Touch areas of 44 by 44 CSS pixels are required while a device is operated by touch; views used with a mouse may be denser (NFR-013 replaces NFR-009; ADR-0023).
+* Touch areas of 44 by 44 CSS pixels are required while a device is operated by touch; views used with a mouse may be denser (NFR-020 replaces NFR-009; ADR-0023).

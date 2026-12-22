@@ -671,8 +671,8 @@ output the value that the fixtures and other sources give this channel.
 
 == Non-functional requirements
 
-[#FR-069]
-=== FR-069: Fade a scene with a fader
+[#FR-130]
+=== FR-130: Fade a scene with a fader
 Status:: draft
 Traces to:: <<NEED-003>>, <<NEED-015>>
 Priority:: should
@@ -681,8 +681,8 @@ While an on-screen fader linked to a scene is above zero, the system shall
 output the intensities of the scene scaled by the position of the fader and
 the other attributes of the scene at their stored values.
 
-[#FR-070]
-=== FR-070: Choose the column count of a layout
+[#FR-131]
+=== FR-131: Choose the column count of a layout
 Status:: draft
 Traces to:: <<NEED-015>>
 Priority:: should
@@ -691,8 +691,8 @@ When the operator sets the number of columns of a layout to 4, 8 or 12, the
 system shall place the controls of every page of this layout on a grid with
 that number of columns.
 
-[#FR-071]
-=== FR-071: Find Art-Net nodes
+[#FR-132]
+=== FR-132: Find Art-Net nodes
 Status:: draft
 Traces to:: <<NEED-016>>
 Priority:: should
@@ -702,8 +702,8 @@ nodes that answer an ArtPoll in the network for DMX output, with name, IP
 address and the universes they listen to, as targets to choose for a
 universe.
 
-[#FR-072]
-=== FR-072: Send to listening nodes automatically
+[#FR-133]
+=== FR-133: Send to listening nodes automatically
 Status:: draft
 Traces to:: <<NEED-016>>, <<NEED-001>>
 Priority:: should
@@ -712,8 +712,8 @@ While the targets of an Art-Net universe are set to automatic, the system
 shall send the universe by unicast to every found node that listens to it, and
 by broadcast while no such node is found.
 
-[#FR-073]
-=== FR-073: Show Art-Net universes unambiguously
+[#FR-134]
+=== FR-134: Show Art-Net universes unambiguously
 Status:: draft
 Traces to:: <<NEED-016>>
 Priority:: should
@@ -722,8 +722,8 @@ The system shall show every Art-Net universe as its number counted from 0
 together with its net, sub-net and universe, and with the number that nodes
 counting from 1 show for it.
 
-[#FR-074]
-=== FR-074: Warn about targets in another subnet
+[#FR-135]
+=== FR-135: Warn about targets in another subnet
 Status:: draft
 Traces to:: <<NEED-016>>
 Priority:: should
@@ -732,8 +732,8 @@ If a target of a universe is outside the subnet of the network chosen for DMX
 output, then the system shall show on every device a warning that names the
 universe, the target and the network.
 
-[#FR-075]
-=== FR-075: Switch the DMX output off and on
+[#FR-136]
+=== FR-136: Switch the DMX output off and on
 Status:: draft
 Traces to:: <<NEED-013>>, <<NEED-016>>
 Priority:: must
@@ -742,8 +742,8 @@ When the operator switches the DMX output off or on on a device, the system
 shall stop or resume sending every universe and show the state of the output
 on every device.
 
-[#FR-076]
-=== FR-076: Send a universe to several targets
+[#FR-137]
+=== FR-137: Send a universe to several targets
 Status:: draft
 Traces to:: <<NEED-016>>
 Priority:: should
@@ -751,8 +751,8 @@ Priority:: should
 When the operator gives a universe more than one target address, the system
 shall send the universe to every target address of the universe.
 
-[#FR-077]
-=== FR-077: Open a fallback hotspot
+[#FR-138]
+=== FR-138: Open a fallback hotspot
 Status:: draft
 Traces to:: <<NEED-017>>
 Priority:: should
@@ -762,8 +762,8 @@ the server is connected to no network 2 minutes after it starts, then the
 system shall open its own Wi-Fi network named `dmx-studio`, protected by WPA2
 with the hotspot password, and offer the user interface through it.
 
-[#FR-078]
-=== FR-078: Set the hotspot password
+[#FR-139]
+=== FR-139: Set the hotspot password
 Status:: draft
 Traces to:: <<NEED-017>>, <<NEED-016>>
 Priority:: should
@@ -772,8 +772,8 @@ When the operator changes the hotspot password on a device, the system shall
 protect the fallback hotspot with the new password from the next time it
 opens; until the first change the password is `dmx-studio`.
 
-[#FR-079]
-=== FR-079: Keep controls when columns are reduced
+[#FR-140]
+=== FR-140: Keep controls when columns are reduced
 Status:: draft
 Traces to:: <<NEED-015>>
 Priority:: should
@@ -862,7 +862,7 @@ Chrome, Edge, Firefox and Safari on desktop, Android and iOS.
 [#NFR-009]
 === NFR-009: Touch operation
 Status:: obsolete
-Replaced by:: <<NFR-013>>, see <<ADR-0023>>
+Replaced by:: <<NFR-020>>, see <<ADR-0023>>
 Approved by:: drjost, 2026-12-22
 Quality:: interaction capability
 Traces to:: <<NEED-002>>, <<NEED-015>>
@@ -900,8 +900,8 @@ Traces to:: <<NEED-002>>
 The system shall provide all functions in portrait and in landscape
 orientation on screens from 360 by 640 CSS pixels.
 
-[#NFR-013]
-=== NFR-013: Touch operation with dense mouse views
+[#NFR-020]
+=== NFR-020: Touch operation with dense mouse views
 Status:: implemented
 Approved by:: drjost, 2026-12-22
 Quality:: interaction capability

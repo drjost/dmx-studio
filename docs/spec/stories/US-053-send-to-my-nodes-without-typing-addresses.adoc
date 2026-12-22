@@ -1,7 +1,7 @@
-[#US-032]
-= US-032: Send to my nodes without typing addresses
+[#US-053]
+= US-053: Send to my nodes without typing addresses
 Status:: draft
-Traces to:: <<FR-071>>, <<FR-072>>, <<FR-076>>
+Traces to:: <<FR-132>>, <<FR-133>>, <<FR-137>>
 
 As a lighting operator, I want to pick the Art-Net nodes for a universe from a
 list, so that I need not know or type their addresses and the network carries

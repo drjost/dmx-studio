@@ -1,7 +1,7 @@
-[#US-035]
-= US-035: Reach the server at any venue
+[#US-056]
+= US-056: Reach the server at any venue
 Status:: draft
-Traces to:: <<FR-077>>, <<FR-078>>
+Traces to:: <<FR-138>>, <<FR-139>>
 
 As a lighting operator, I want the server without a screen to open its own Wi-
 Fi when it finds no network, so that I can always reach it with my phone.

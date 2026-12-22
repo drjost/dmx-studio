@@ -1,7 +1,7 @@
-[#US-034]
-= US-034: Prepare with the output switched off
+[#US-055]
+= US-055: Prepare with the output switched off
 Status:: draft
-Traces to:: <<FR-075>>
+Traces to:: <<FR-136>>
 
 As a lighting operator, I want to switch the DMX output off and on from any
 device, so that I can prepare or test without the rig reacting.

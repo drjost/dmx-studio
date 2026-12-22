@@ -5,7 +5,7 @@
 :decision-makers: drjost, proposed by agent
 
 Status:: {status}
-Traces to:: <<FR-039>>, <<FR-041>>, <<FR-042>>, <<FR-070>>, <<NFR-012>>, <<ADR-0021>>
+Traces to:: <<FR-039>>, <<FR-041>>, <<FR-042>>, <<FR-131>>, <<NFR-012>>, <<ADR-0031>>
 
 == Context and problem statement
 
@@ -22,10 +22,10 @@ Prototype, page "Control pages": https://claude.ai/artifact/8Cx3HbuDkS9eLDQtvveD
 == Decision outcome
 
 Chosen option: "a grid of cells", because sizes stay the same on every device
-and editing works on every touch screen (Q-027). A layout holds pages (tabs) and
-sets 4, 8 or 12 columns (<<FR-070>>); a phone page has 4 × 8 cells. Default
+and editing works on every touch screen (Q-071). A layout holds pages (tabs) and
+sets 4, 8 or 12 columns (<<FR-131>>); a phone page has 4 × 8 cells. Default
 sizes: button 1 × 1, fader 1 × 4, colour picker and position pad 2 × 2, palette
-4 × 1. Held sideways, a phone shows two neighbouring pages side by side (Q-026,
+4 × 1. Held sideways, a phone shows two neighbouring pages side by side (Q-070,
 <<NFR-012>>). Edit mode starts only by holding the lock or from the Layouts menu,
 and an amber bar shows it (<<FR-041>>). In edit mode empty cells offer "add"; a
 selected control gets a docked panel with name, link, size steppers, move

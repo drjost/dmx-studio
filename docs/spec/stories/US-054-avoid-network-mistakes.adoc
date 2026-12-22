@@ -1,7 +1,7 @@
-[#US-033]
-= US-033: Avoid network mistakes
+[#US-054]
+= US-054: Avoid network mistakes
 Status:: draft
-Traces to:: <<FR-073>>, <<FR-074>>
+Traces to:: <<FR-134>>, <<FR-135>>
 
 As a lighting operator, I want universe numbers and network problems shown
 plainly, so that I find a wrong universe or subnet before the show.

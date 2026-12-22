@@ -7,9 +7,9 @@
 [cols="1,3,2,3",options="header"]
 |===
 |Need |Title |Stakeholders |Requirements
-|<<NEED-001>> |Control lights and fixtures |<<STK-001>> |<<FR-001>>, <<FR-002>>, <<FR-003>>, <<FR-004>>, <<FR-005>>, <<FR-006>>, <<FR-007>>, <<FR-064>>, <<FR-072>>, <<NFR-001>>, <<NFR-002>>
-|<<NEED-002>> |Operate from the devices at hand |<<STK-001>>, <<STK-002>> |<<FR-008>>, <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-007>>, <<NFR-008>>, <<NFR-009>>, <<NFR-010>>, <<NFR-012>>, <<NFR-013>>
-|<<NEED-003>> |Recall prepared looks |<<STK-001>> |<<FR-005>>, <<FR-012>>, <<FR-013>>, <<FR-014>>, <<FR-015>>, <<FR-060>>, <<FR-061>>, <<FR-069>>, <<NFR-006>>
+|<<NEED-001>> |Control lights and fixtures |<<STK-001>> |<<FR-001>>, <<FR-002>>, <<FR-003>>, <<FR-004>>, <<FR-005>>, <<FR-006>>, <<FR-007>>, <<FR-064>>, <<FR-133>>, <<NFR-001>>, <<NFR-002>>
+|<<NEED-002>> |Operate from the devices at hand |<<STK-001>>, <<STK-002>> |<<FR-008>>, <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-007>>, <<NFR-008>>, <<NFR-009>>, <<NFR-010>>, <<NFR-012>>, <<NFR-020>>
+|<<NEED-003>> |Recall prepared looks |<<STK-001>> |<<FR-005>>, <<FR-012>>, <<FR-013>>, <<FR-014>>, <<FR-015>>, <<FR-060>>, <<FR-061>>, <<FR-130>>, <<NFR-006>>
 |<<NEED-004>> |Lights that move and change by themselves |<<STK-001>> |<<FR-005>>, <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-043>>, <<FR-053>>, <<NFR-001>>
 |<<NEED-005>> |Use fixtures without describing them by hand |<<STK-001>> |<<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>, <<FR-064>>, <<NFR-011>>
 |<<NEED-006>> |Darken or freeze the rig at once |<<STK-001>> |<<FR-026>>, <<FR-027>>, <<FR-028>>, <<NFR-003>>, <<NFR-010>>
@@ -19,11 +19,11 @@
 |<<NEED-010>> |Keep strangers away from the lights |<<STK-001>> |–
 |<<NEED-011>> |Continue after an interruption |<<STK-001>> |<<FR-010>>, <<FR-029>>, <<FR-030>>, <<NFR-005>>, <<NFR-006>>
 |<<NEED-012>> |Operate without looking at a screen |<<STK-001>> |<<FR-031>>, <<FR-032>>, <<FR-033>>, <<NFR-002>>
-|<<NEED-013>> |Prepare a show away from the rig |<<STK-001>> |<<FR-034>>, <<FR-035>>, <<FR-075>>
+|<<NEED-013>> |Prepare a show away from the rig |<<STK-001>> |<<FR-034>>, <<FR-035>>, <<FR-136>>
 |<<NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001>> |<<FR-004>>, <<FR-014>>, <<FR-017>>, <<FR-036>>, <<FR-037>>, <<FR-038>>
-|<<NEED-015>> |Arrange the controls to suit the event |<<STK-001>> |<<FR-039>>, <<FR-040>>, <<FR-041>>, <<FR-042>>, <<FR-054>>, <<FR-059>>, <<FR-069>>, <<FR-070>>, <<FR-079>>, <<NFR-006>>, <<NFR-009>>, <<NFR-013>>
-|<<NEED-016>> |Configure the system from any device |<<STK-001>>, <<STK-002>> |<<FR-044>>, <<FR-045>>, <<FR-046>>, <<FR-047>>, <<FR-048>>, <<FR-068>>, <<FR-071>>, <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-078>>
-|<<NEED-017>> |Run the server without a screen |<<STK-001>>, <<STK-002>> |<<FR-046>>, <<FR-049>>, <<FR-050>>, <<FR-077>>, <<FR-078>>
+|<<NEED-015>> |Arrange the controls to suit the event |<<STK-001>> |<<FR-039>>, <<FR-040>>, <<FR-041>>, <<FR-042>>, <<FR-054>>, <<FR-059>>, <<FR-130>>, <<FR-131>>, <<FR-140>>, <<NFR-006>>, <<NFR-009>>, <<NFR-020>>
+|<<NEED-016>> |Configure the system from any device |<<STK-001>>, <<STK-002>> |<<FR-044>>, <<FR-045>>, <<FR-046>>, <<FR-047>>, <<FR-048>>, <<FR-068>>, <<FR-132>>, <<FR-133>>, <<FR-134>>, <<FR-135>>, <<FR-136>>, <<FR-137>>, <<FR-139>>
+|<<NEED-017>> |Run the server without a screen |<<STK-001>>, <<STK-002>> |<<FR-046>>, <<FR-049>>, <<FR-050>>, <<FR-138>>, <<FR-139>>
 |<<NEED-018>> |Work with groups of fixtures |<<STK-001>> |<<FR-051>>, <<FR-052>>, <<FR-053>>, <<FR-054>>, <<FR-055>>, <<FR-056>>
 |<<NEED-019>> |Define colour palettes |<<STK-001>> |<<FR-057>>, <<FR-058>>, <<FR-059>>, <<FR-060>>, <<FR-061>>, <<FR-062>>, <<FR-063>>
 |<<NEED-020>> |Check and set single channels |<<STK-001>>, <<STK-002>> |<<FR-065>>, <<FR-066>>, <<FR-067>>
@@ -80,9 +80,9 @@
 |<<FR-023>> |Import from QLC+ |draft |<<NEED-005>> |<<US-017>> |<<ADR-0015>> |– |–
 |<<FR-024>> |Import from DMXControl 3 |draft |<<NEED-005>> |<<US-018>> |<<ADR-0015>> |– |–
 |<<FR-025>> |Reject unreadable fixture files |draft |<<NEED-005>> |<<US-005>> |– |– |–
-|<<FR-026>> |Blackout |draft |<<NEED-006>> |<<US-008>> |<<ADR-0021>> |– |–
+|<<FR-026>> |Blackout |draft |<<NEED-006>> |<<US-008>> |<<ADR-0031>> |– |–
 |<<FR-027>> |Release blackout |draft |<<NEED-006>> |<<US-008>> |– |– |–
-|<<FR-028>> |Freeze |draft |<<NEED-006>> |<<US-008>> |<<ADR-0021>> |– |–
+|<<FR-028>> |Freeze |draft |<<NEED-006>> |<<US-008>> |<<ADR-0031>> |– |–
 |<<FR-029>> |Restore the last state |draft |<<NEED-011>> |<<US-019>> |<<ADR-0013>> |– |–
 |<<FR-030>> |Start with the computer |draft |<<NEED-011>> |<<US-019>> |– |– |–
 |<<FR-031>> |Assign a MIDI control |draft |<<NEED-012>> |<<US-013>> |<<ADR-0015>> |– |–
@@ -101,8 +101,8 @@
 |<<FR-044>> |Assign a universe to an output |implemented |<<NEED-016>> |<<US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/output.rs+`
-|<<FR-045>> |Change the network settings of the server |draft |<<NEED-016>> |<<US-022>> |<<ADR-0021>> |– |–
-|<<FR-046>> |Return to working network settings |draft |<<NEED-016>>, <<NEED-017>> |<<US-022>> |<<ADR-0021>> |– |–
+|<<FR-045>> |Change the network settings of the server |draft |<<NEED-016>> |<<US-022>> |<<ADR-0031>> |– |–
+|<<FR-046>> |Return to working network settings |draft |<<NEED-016>>, <<NEED-017>> |<<US-022>> |<<ADR-0031>> |– |–
 |<<FR-047>> |Reject invalid settings |implemented |<<NEED-016>> |<<US-021>> |– |`+server/tests/settings.rs+` |`+server/src/output.rs+`
 |<<FR-048>> |Show the settings on every device |implemented |<<NEED-016>> |<<US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
@@ -133,18 +133,18 @@
 |<<FR-067>> |Release a channel |implemented |<<NEED-020>> |<<US-028>> |– |`+client/tests/channels.test.ts+` +
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/engine.rs+`
-|<<FR-068>> |Keep the input when another device changes a setting |draft |<<NEED-016>> |<<US-029>> |<<ADR-0021>> |– |–
-|<<FR-069>> |Fade a scene with a fader |draft |<<NEED-003>>, <<NEED-015>> |<<US-030>> |– |– |–
-|<<FR-070>> |Choose the column count of a layout |draft |<<NEED-015>> |<<US-031>> |<<ADR-0022>> |– |–
-|<<FR-071>> |Find Art-Net nodes |draft |<<NEED-016>> |<<US-032>> |<<ADR-0024>> |– |–
-|<<FR-072>> |Send to listening nodes automatically |draft |<<NEED-001>>, <<NEED-016>> |<<US-032>> |<<ADR-0024>> |– |–
-|<<FR-073>> |Show Art-Net universes unambiguously |draft |<<NEED-016>> |<<US-033>> |– |– |–
-|<<FR-074>> |Warn about targets in another subnet |draft |<<NEED-016>> |<<US-033>> |– |– |–
-|<<FR-075>> |Switch the DMX output off and on |draft |<<NEED-013>>, <<NEED-016>> |<<US-034>> |– |– |–
-|<<FR-076>> |Send a universe to several targets |draft |<<NEED-016>> |<<US-032>> |<<ADR-0024>> |– |–
-|<<FR-077>> |Open a fallback hotspot |draft |<<NEED-017>> |<<US-035>> |– |– |–
-|<<FR-078>> |Set the hotspot password |draft |<<NEED-016>>, <<NEED-017>> |<<US-035>> |– |– |–
-|<<FR-079>> |Keep controls when columns are reduced |draft |<<NEED-015>> |<<US-031>> |– |– |–
+|<<FR-068>> |Keep the input when another device changes a setting |draft |<<NEED-016>> |<<US-050>> |<<ADR-0031>> |– |–
+|<<FR-130>> |Fade a scene with a fader |draft |<<NEED-003>>, <<NEED-015>> |<<US-051>> |– |– |–
+|<<FR-131>> |Choose the column count of a layout |draft |<<NEED-015>> |<<US-052>> |<<ADR-0022>> |– |–
+|<<FR-132>> |Find Art-Net nodes |draft |<<NEED-016>> |<<US-053>> |<<ADR-0032>> |– |–
+|<<FR-133>> |Send to listening nodes automatically |draft |<<NEED-001>>, <<NEED-016>> |<<US-053>> |<<ADR-0032>> |– |–
+|<<FR-134>> |Show Art-Net universes unambiguously |draft |<<NEED-016>> |<<US-054>> |– |– |–
+|<<FR-135>> |Warn about targets in another subnet |draft |<<NEED-016>> |<<US-054>> |– |– |–
+|<<FR-136>> |Switch the DMX output off and on |draft |<<NEED-013>>, <<NEED-016>> |<<US-055>> |– |– |–
+|<<FR-137>> |Send a universe to several targets |draft |<<NEED-016>> |<<US-053>> |<<ADR-0032>> |– |–
+|<<FR-138>> |Open a fallback hotspot |draft |<<NEED-017>> |<<US-056>> |– |– |–
+|<<FR-139>> |Set the hotspot password |draft |<<NEED-016>>, <<NEED-017>> |<<US-056>> |– |– |–
+|<<FR-140>> |Keep controls when columns are reduced |draft |<<NEED-015>> |<<US-052>> |– |– |–
 |<<NFR-001>> |Steady output |implemented |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002>> |Reaction time |implemented |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>>, <<ADR-0018>> |<<TC-002>> +
@@ -158,8 +158,8 @@
 |<<NFR-009>> |Touch operation |obsolete |<<NEED-002>>, <<NEED-015>> |– |<<ADR-0016>> |– |–
 |<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-011>> |Limit imported files |draft |<<NEED-005>> |<<US-016>> |<<ADR-0017>> |– |–
-|<<NFR-012>> |Both screen orientations |draft |<<NEED-002>> |<<US-014>> |<<ADR-0021>>, <<ADR-0022>> |– |–
-|<<NFR-013>> |Touch operation with dense mouse views |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0023>> |<<TC-004>> |`+client/src/App.svelte+`
+|<<NFR-012>> |Both screen orientations |draft |<<NEED-002>> |<<US-014>> |<<ADR-0022>>, <<ADR-0031>> |– |–
+|<<NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0023>> |<<TC-004>> |`+client/src/App.svelte+`
 |===
 
 == Questions
@@ -192,23 +192,23 @@
 |<<Q-023>> |Is the phone held upright or sideways? |answered |<<NEED-002>> |<<NFR-012>> |drjost, 2026-12-22
 |<<Q-024>> |What happens when another device changes a setting that is open in an editor? |answered |<<FR-045>>, <<FR-068>> |<<FR-068>> |drjost, 2026-12-22
 |<<Q-025>> |May everyone on the network open the settings until access control exists? |answered |<<NEED-010>>, <<NEED-016>> |<<ADR-0017>> |drjost, 2026-12-22
-|<<Q-026>> |How does a phone show a control page when it is held sideways? |answered |<<FR-042>>, <<NFR-012>> |<<ADR-0022>> |drjost, 2026-12-22
-|<<Q-027>> |How are controls moved and resized in edit mode? |answered |<<FR-039>> |<<ADR-0022>> |drjost, 2026-12-22
-|<<Q-028>> |Which fixtures does a palette on a control page apply to? |answered |<<FR-059>> |<<FR-059>>, <<US-026>> |drjost, 2026-12-22
-|<<Q-029>> |Can an on-screen fader fade a whole scene? |answered |<<FR-040>> |<<FR-069>> |drjost, 2026-12-22
-|<<Q-030>> |Do tablets and laptops use more columns than phones? |answered |<<FR-042>> |<<FR-070>> |drjost, 2026-12-22
-|<<Q-031>> |Does show preparation on a laptop or tablet get its own client? |answered |<<FR-034>>, <<FR-035>> |<<ADR-0023>> |drjost, 2026-12-22
-|<<Q-032>> |Do touch areas of 44 pixels also apply when a mouse is used? |answered |<<NFR-009>> |<<NFR-013>>, <<ADR-0023>> |drjost, 2026-12-22
-|<<Q-033>> |Does the operator pick Art-Net nodes from a list? |answered |<<FR-044>> |<<FR-071>> |drjost, 2026-12-22
-|<<Q-034>> |Which target does an Art-Net universe use by default? |answered |<<FR-006>>, <<ADR-0019>> |<<FR-072>>, <<ADR-0024>> |drjost, 2026-12-22
-|<<Q-035>> |How are Art-Net universe numbers shown? |answered |<<FR-044>> |<<FR-073>> |drjost, 2026-12-22
-|<<Q-036>> |Does the system warn when a target is in another subnet? |answered |<<FR-044>> |<<FR-074>> |drjost, 2026-12-22
-|<<Q-037>> |Is there a switch for the whole DMX output in Setup? |answered |<<FR-035>> |<<FR-075>> |drjost, 2026-12-22
-|<<Q-038>> |Can a universe go to several targets? |answered |<<FR-044>> |<<FR-076>> |drjost, 2026-12-22
-|<<Q-039>> |Does the first version send DMX through USB interfaces? |answered |<<NEED-001>> |<<NEED-001>> |drjost, 2026-12-22
-|<<Q-040>> |Does the system receive Art-Net or sACN and merge it? |answered |<<NEED-001>> |<<NEED-001>> |drjost, 2026-12-22
-|<<Q-041>> |Does dmx-studio configure the network of the server computer itself? |answered |<<FR-049>>, <<FR-077>> |<<FR-077>> |drjost, 2026-12-22
-|<<Q-042>> |Is Setup protected from other people on the network? |answered |<<NEED-010>> |<<ADR-0017>> |drjost, 2026-12-22
-|<<Q-043>> |Is the fallback hotspot protected by a password? |answered |<<FR-077>> |<<FR-077>>, <<FR-078>> |drjost, 2026-12-22
-|<<Q-044>> |What happens to controls that no longer fit when a layout gets fewer columns? |answered |<<FR-070>>, <<FR-079>> |<<FR-079>>, <<US-031>> |drjost, 2026-12-22
+|<<Q-070>> |How does a phone show a control page when it is held sideways? |answered |<<FR-042>>, <<NFR-012>> |<<ADR-0022>> |drjost, 2026-12-22
+|<<Q-071>> |How are controls moved and resized in edit mode? |answered |<<FR-039>> |<<ADR-0022>> |drjost, 2026-12-22
+|<<Q-072>> |Which fixtures does a palette on a control page apply to? |answered |<<FR-059>> |<<FR-059>>, <<US-026>> |drjost, 2026-12-22
+|<<Q-073>> |Can an on-screen fader fade a whole scene? |answered |<<FR-040>> |<<FR-130>> |drjost, 2026-12-22
+|<<Q-074>> |Do tablets and laptops use more columns than phones? |answered |<<FR-042>> |<<FR-131>> |drjost, 2026-12-22
+|<<Q-075>> |Does show preparation on a laptop or tablet get its own client? |answered |<<FR-034>>, <<FR-035>> |<<ADR-0023>> |drjost, 2026-12-22
+|<<Q-076>> |Do touch areas of 44 pixels also apply when a mouse is used? |answered |<<NFR-009>> |<<NFR-020>>, <<ADR-0023>> |drjost, 2026-12-22
+|<<Q-077>> |Does the operator pick Art-Net nodes from a list? |answered |<<FR-044>> |<<FR-132>> |drjost, 2026-12-22
+|<<Q-078>> |Which target does an Art-Net universe use by default? |answered |<<FR-006>>, <<ADR-0019>> |<<FR-133>>, <<ADR-0032>> |drjost, 2026-12-22
+|<<Q-079>> |How are Art-Net universe numbers shown? |answered |<<FR-044>> |<<FR-134>> |drjost, 2026-12-22
+|<<Q-080>> |Does the system warn when a target is in another subnet? |answered |<<FR-044>> |<<FR-135>> |drjost, 2026-12-22
+|<<Q-081>> |Is there a switch for the whole DMX output in Setup? |answered |<<FR-035>> |<<FR-136>> |drjost, 2026-12-22
+|<<Q-082>> |Can a universe go to several targets? |answered |<<FR-044>> |<<FR-137>> |drjost, 2026-12-22
+|<<Q-083>> |Does the first version send DMX through USB interfaces? |answered |<<NEED-001>> |<<NEED-001>> |drjost, 2026-12-22
+|<<Q-084>> |Does the system receive Art-Net or sACN and merge it? |answered |<<NEED-001>> |<<NEED-001>> |drjost, 2026-12-22
+|<<Q-085>> |Does dmx-studio configure the network of the server computer itself? |answered |<<FR-049>>, <<FR-138>> |<<FR-138>> |drjost, 2026-12-22
+|<<Q-086>> |Is Setup protected from other people on the network? |answered |<<NEED-010>> |<<ADR-0017>> |drjost, 2026-12-22
+|<<Q-087>> |Is the fallback hotspot protected by a password? |answered |<<FR-138>> |<<FR-138>>, <<FR-139>> |drjost, 2026-12-22
+|<<Q-088>> |What happens to controls that no longer fit when a layout gets fewer columns? |answered |<<FR-131>>, <<FR-140>> |<<FR-140>>, <<US-052>> |drjost, 2026-12-22
 |===

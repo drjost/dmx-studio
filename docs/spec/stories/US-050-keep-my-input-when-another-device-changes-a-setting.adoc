@@ -1,5 +1,5 @@
-[#US-029]
-= US-029: Keep my input when another device changes a setting
+[#US-050]
+= US-050: Keep my input when another device changes a setting
 Status:: draft
 Traces to:: <<FR-068>>
 

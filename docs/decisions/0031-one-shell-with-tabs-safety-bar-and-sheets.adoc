@@ -1,5 +1,5 @@
-[#ADR-0021]
-= ADR-0021: One phone-first shell with tabs, an always visible safety bar and edit sheets
+[#ADR-0031]
+= ADR-0031: One phone-first shell with tabs, an always visible safety bar and edit sheets
 :status: accepted
 :date: 2026-12-22
 :decision-makers: drjost, proposed by agent
