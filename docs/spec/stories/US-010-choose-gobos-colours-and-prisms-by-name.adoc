@@ -1,7 +1,7 @@
 [#US-010]
 = US-010: Choose gobos, colours and prisms by name
 Status:: draft
-Traces to:: <<FR-038>>
+Traces to:: <<FR-038>>, <<FR-225>>
 
 As a lighting operator, I want to choose gobos, wheel colours and prisms by
 name, so that I do not have to remember DMX values.
@@ -13,3 +13,9 @@ name, so that I do not have to remember DMX values.
 10 to 19.
 * Given two selected fixtures of different types, when I choose "Stars" and
 only one of them has it, then the other fixture does not change.
+* Given a fixture whose colour wheel has the named slot "Deep blue", when I
+save the project and open it again, then I can still choose "Deep blue" by
+name.
+* Given a project file of format version 1 without colour-wheel slot names,
+pan and tilt invert and swap or fine channels, when I open it, then it opens
+and its fixtures have no named slots, no invert, no swap and no fine channels.
