@@ -1,0 +1,21 @@
+[#US-045]
+= US-045: Move dark fixtures in advance
+Status:: draft
+Traces to:: <<FR-112>>
+
+As a lighting operator, I want dark fixtures to take their next position and
+colour before they light up, so that the audience never sees them swing or
+change colour.
+
+== Acceptance criteria
+
+* Given move in black switched on and a moving head at 0 %, when I recall a
+scene that aims it elsewhere at 100 %, then pan, tilt and colour take the
+values of the scene before its intensity rises above 0 %.
+* Given a moving head at 50 %, when I recall the same scene, then pan and
+tilt change over the fade time of the scene.
+* Given a scene that opts out of move in black, when I recall it, then the
+dark moving head changes its position over the fade time like the others.
+* Given move in black switched on and a dark moving head, when I pick a
+scene as the next scene of a crossfader, then the head takes the position of
+that scene before I move the crossfader.

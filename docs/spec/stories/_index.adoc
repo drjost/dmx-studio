@@ -76,6 +76,24 @@ include::US-036-route-a-universe-to-a-found-node.adoc[leveloffset=+1]
 
 include::US-037-keep-my-nodes-for-the-next-event.adoc[leveloffset=+1]
 
+include::US-040-animate-colour-with-steps.adoc[leveloffset=+1]
+
+include::US-041-layer-animations-on-the-look.adoc[leveloffset=+1]
+
+include::US-042-set-the-speed-by-time-beats-or-tapping.adoc[leveloffset=+1]
+
+include::US-043-animations-that-belong-to-a-scene.adoc[leveloffset=+1]
+
+include::US-044-shape-the-fade-of-a-scene.adoc[leveloffset=+1]
+
+include::US-045-move-dark-fixtures-in-advance.adoc[leveloffset=+1]
+
+include::US-046-start-and-stop-animations-smoothly.adoc[leveloffset=+1]
+
+include::US-047-create-an-animation-from-a-preset.adoc[leveloffset=+1]
+
+include::US-048-crossfade-to-the-next-scene-by-hand.adoc[leveloffset=+1]
+
 include::US-070-export-a-project.adoc[leveloffset=+1]
 
 include::US-071-bring-a-project-to-this-server.adoc[leveloffset=+1]
@@ -85,3 +103,15 @@ include::US-072-import-files-of-other-versions-safely.adoc[leveloffset=+1]
 include::US-073-switch-between-projects.adoc[leveloffset=+1]
 
 include::US-074-maintain-the-projects-of-the-server.adoc[leveloffset=+1]
+
+include::US-080-find-a-fixture-in-the-built-in-library.adoc[leveloffset=+1]
+
+include::US-081-choose-a-mode-when-adding-a-fixture.adoc[leveloffset=+1]
+
+include::US-082-keep-projects-when-the-library-changes.adoc[leveloffset=+1]
+
+include::US-083-describe-a-new-fixture-type.adoc[leveloffset=+1]
+
+include::US-084-correct-a-fixture-type.adoc[leveloffset=+1]
+
+include::US-085-delete-an-own-fixture-type.adoc[leveloffset=+1]

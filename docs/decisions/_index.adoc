@@ -50,6 +50,8 @@ include::0025-device-id-for-the-master-role.adoc[leveloffset=+1]
 
 include::0026-show-file-in-the-working-folder.adoc[leveloffset=+1]
 
+include::0030-animations-as-shapes-or-steps-on-a-base-layer.adoc[leveloffset=+1]
+
 include::0031-discovery-block-finds-and-watches-the-nodes.adoc[leveloffset=+1]
 
 include::0032-ping-with-unprivileged-icmp.adoc[leveloffset=+1]

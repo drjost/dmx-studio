@@ -126,7 +126,7 @@ class TraceTest(unittest.TestCase):
             self.assertEqual(tr.main(args), 0)
             self.assertEqual(tr.main(args + ["--check"]), 0)
         text = (self.root / "docs/traceability.adoc").read_text()
-        self.assertIn("|<<FR-001>> |Export CSV |draft |<<NEED-001>>", text)
+        self.assertIn("|<<FR-001,FR-001>> |Export CSV |draft |<<NEED-001,NEED-001>>", text)
         self.assertTrue((self.root / "docs/spec/stories/_index.adoc").exists())
 
     def test_impact_is_transitive(self):
@@ -221,7 +221,7 @@ class TraceTest(unittest.TestCase):
         self.write("docs/spec/questions.adoc", q + "Answer:: Semicolon.\nAnswered by:: Dana, 2026-12-01\n"
                    "Applied in:: <<FR-001>>\n")
         self.assertEqual(self.errors(), [])
-        self.assertIn("|<<Q-001>> |Separator? |answered |<<FR-001>> |<<FR-001>> |Dana, 2026-12-01",
+        self.assertIn("|<<Q-001,Q-001>> |Separator? |answered |<<FR-001,FR-001>> |<<FR-001,FR-001>> |Dana, 2026-12-01",
                       tr.matrix(tr.load(self.root, ["src"], ["tests"])))
 
     def test_profile_sets_trace_dirs(self):
