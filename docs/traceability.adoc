@@ -10,7 +10,7 @@
 |<<NEED-001>> |Control lights and fixtures |<<STK-001>> |<<FR-001>>, <<FR-002>>, <<FR-003>>, <<FR-004>>, <<FR-005>>, <<FR-006>>, <<FR-007>>, <<FR-064>>, <<NFR-001>>, <<NFR-002>>
 |<<NEED-002>> |Operate from the devices at hand |<<STK-001>>, <<STK-002>> |<<FR-008>>, <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-007>>, <<NFR-008>>, <<NFR-009>>, <<NFR-010>>
 |<<NEED-003>> |Recall prepared looks |<<STK-001>> |<<FR-005>>, <<FR-012>>, <<FR-013>>, <<FR-014>>, <<FR-015>>, <<FR-060>>, <<FR-061>>, <<FR-107>>, <<FR-108>>, <<FR-109>>, <<FR-110>>, <<FR-111>>, <<FR-112>>, <<FR-116>>, <<FR-117>>, <<NFR-006>>
-|<<NEED-004>> |Lights that move and change by themselves |<<STK-001>> |<<FR-005>>, <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-043>>, <<FR-053>>, <<FR-100>>, <<FR-101>>, <<FR-102>>, <<FR-103>>, <<FR-104>>, <<FR-105>>, <<FR-106>>, <<FR-107>>, <<FR-108>>, <<FR-109>>, <<FR-113>>, <<FR-114>>, <<FR-115>>, <<NFR-001>>
+|<<NEED-004>> |Lights that move and change by themselves |<<STK-001>> |<<FR-005>>, <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-043>>, <<FR-053>>, <<FR-100>>, <<FR-101>>, <<FR-102>>, <<FR-103>>, <<FR-104>>, <<FR-105>>, <<FR-106>>, <<FR-107>>, <<FR-108>>, <<FR-109>>, <<FR-113>>, <<FR-114>>, <<FR-115>>, <<FR-118>>, <<NFR-001>>
 |<<NEED-005>> |Use fixtures without describing them by hand |<<STK-001>> |<<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>, <<FR-064>>, <<NFR-011>>
 |<<NEED-006>> |Darken or freeze the rig at once |<<STK-001>> |<<FR-026>>, <<FR-027>>, <<FR-028>>, <<NFR-003>>, <<NFR-010>>
 |<<NEED-007>> |Take a show to the next venue |<<STK-001>> |–
@@ -150,6 +150,7 @@
 |<<FR-115>> |Preview changes while editing |draft |<<NEED-004>> |– |– |– |–
 |<<FR-116>> |Crossfade to the next scene |draft |<<NEED-003>>, <<NEED-015>> |– |– |– |–
 |<<FR-117>> |Complete a crossfade |draft |<<NEED-003>>, <<NEED-015>> |– |– |– |–
+|<<FR-118>> |Dim below the intensity underneath |draft |<<NEED-004>> |– |<<ADR-0030>> |– |–
 |<<NFR-001>> |Steady output |implemented |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002>> |Reaction time |implemented |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>>, <<ADR-0018>> |<<TC-002>> +
@@ -205,6 +206,6 @@
 |<<Q-062>> |What happens to a running relative animation when a scene is recalled on the same attributes? |answered |<<FR-005>> |<<FR-005>>, <<FR-102>>, <<ADR-0030>> |drjost, 2026-12-22
 |<<Q-063>> |Which intensity wins when two active scenes set the same fixture? |answered |<<FR-005>> |<<FR-005>> |drjost, 2026-12-22
 |<<Q-064>> |Which global masters exist for animations? |answered |<<FR-019>> |<<FR-106>> |drjost, 2026-12-22
-|<<Q-065>> |How does a relative intensity animation change the intensity underneath it? |open |<<FR-102>> |– |–
-|<<Q-066>> |What does tap tempo set? |open |<<FR-105>>, <<FR-106>> |– |–
+|<<Q-065>> |How does a relative intensity animation change the intensity underneath it? |answered |<<FR-102>> |<<FR-118>>, <<ADR-0030>> |drjost, 2026-12-22
+|<<Q-066>> |What does tap tempo set? |answered |<<FR-105>>, <<FR-106>> |<<FR-105>>, <<FR-106>> |drjost, 2026-12-22
 |===

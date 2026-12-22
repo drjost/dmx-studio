@@ -357,14 +357,20 @@ Applied in:: <<FR-106>>
 
 [#Q-065]
 == Q-065: How does a relative intensity animation change the intensity underneath it?
-Status:: open
+Status:: answered
 Traces to:: <<FR-102>>
 Asked:: 2026-12-22, sdd-clarify
 Recommended:: it dims below the intensity underneath, at full size down to 0 %, so that a dark fixture stays dark and a pulse on a scene never exceeds the scene, as ChamSys MagicQ does for intensity effects
+Answer:: It dims below the intensity underneath, at full size down to 0 %.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-118>>, <<ADR-0030>>
 
 [#Q-066]
 == Q-066: What does tap tempo set?
-Status:: open
+Status:: answered
 Traces to:: <<FR-105>>, <<FR-106>>
 Asked:: 2026-12-22, sdd-clarify
 Recommended:: the cycle time of the animation that the tap control is linked to, or of the animation open in the editor; the speed master stays a percentage on top
+Answer:: The cycle time of the linked animation or of the animation open in the editor; the speed master stays a percentage.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-105>>, <<FR-106>>

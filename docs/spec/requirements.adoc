@@ -718,8 +718,8 @@ Traces to:: <<NEED-004>>
 Priority:: should
 
 When the operator taps a tap-tempo control at least twice, the system shall
-set the cycle time of the linked animation to the mean interval between the
-last taps.
+set the cycle time of the linked animation, or of the animation open in the
+editor, to the mean interval between the last taps.
 
 [#FR-106]
 === FR-106: Speed master
@@ -845,6 +845,16 @@ Priority:: should
 
 When a crossfader reaches the end of its travel, the system shall treat the
 next scene as recalled and clear the next scene of the crossfader.
+
+[#FR-118]
+=== FR-118: Dim below the intensity underneath
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: must
+
+While a relative intensity animation runs, the system shall output an
+intensity between the intensity that applies without the animation and that
+intensity reduced by the size of the animation, never above the former.
 
 == Non-functional requirements
 
