@@ -31,6 +31,8 @@
 |<<NEED-022>> |Connect a device without typing the address |<<STK-001>> |–
 |<<NEED-023>> |Keep people able to see when control fails |<<STK-001>> |<<FR-069>>, <<FR-070>>, <<FR-071>>, <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-079>>, <<FR-080>>, <<FR-081>>, <<FR-082>>, <<FR-083>>, <<FR-084>>, <<FR-092>>, <<NFR-005>>, <<NFR-013>>
 |<<NEED-024>> |See the network nodes of the rig |<<STK-001>> |<<FR-085>>, <<FR-086>>, <<FR-087>>, <<FR-088>>, <<FR-089>>, <<FR-090>>, <<FR-091>>, <<FR-133>>, <<NFR-014>>
+|<<NEED-032>> |Choose common fixtures from a built-in library |<<STK-001>> |–
+|<<NEED-033>> |Describe or correct a fixture in the user interface |<<STK-001>> |–
 |===
 
 == Requirements

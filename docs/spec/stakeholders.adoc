@@ -346,3 +346,30 @@ data into DMX are present in the rig, whether each of them is reachable and
 which universes it outputs, so that they can set up the routing without
 noting addresses by hand and can find a missing or misconfigured node
 before and during an event.
+
+[#NEED-032]
+=== NEED-032: Choose common fixtures from a built-in library
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-22 ("the server shall store a fixture library with standard fixtures. these fixtures shall include the ones found in public repos and other public sources. they shall have a name, a manufacturer, maybe a version designator if there are different versions, and include the different settings (eg different channel usages)")
+
+The lighting operator needs the fixtures in common use to be ready in
+dmx-studio, found by manufacturer, name and version and with all their
+modes, so that they can set up the fixtures of a venue without first
+finding, downloading and importing a description of each one, also where
+there is no internet access.
+
+[#NEED-033]
+=== NEED-033: Describe or correct a fixture in the user interface
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-22 ("a new fixture may be configured in the interface"); asked: both new fixture types and changes to existing ones
+
+The lighting operator needs to describe a fixture that no library or file
+covers, and to correct a description that does not match the fixture, from
+the devices they operate with, so that every fixture in the rig can be used
+even when no correct description exists.
