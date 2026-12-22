@@ -30,6 +30,8 @@
 |<<NEED-021,NEED-021>> |Let other software use the lights |<<STK-003,STK-003>> |–
 |<<NEED-023,NEED-023>> |Keep people able to see when control fails |<<STK-001,STK-001>> |<<FR-069,FR-069>>, <<FR-070,FR-070>>, <<FR-071,FR-071>>, <<FR-072,FR-072>>, <<FR-073,FR-073>>, <<FR-074,FR-074>>, <<FR-075,FR-075>>, <<FR-076,FR-076>>, <<FR-077,FR-077>>, <<FR-078,FR-078>>, <<FR-079,FR-079>>, <<FR-080,FR-080>>, <<FR-081,FR-081>>, <<FR-082,FR-082>>, <<FR-083,FR-083>>, <<FR-084,FR-084>>, <<FR-092,FR-092>>, <<FR-093,FR-093>>, <<NFR-005,NFR-005>>, <<NFR-013,NFR-013>>
 |<<NEED-024,NEED-024>> |See the network nodes of the rig |<<STK-001,STK-001>> |<<FR-085,FR-085>>, <<FR-086,FR-086>>, <<FR-087,FR-087>>, <<FR-088,FR-088>>, <<FR-089,FR-089>>, <<FR-090,FR-090>>, <<FR-091,FR-091>>, <<NFR-014,NFR-014>>
+|<<NEED-030,NEED-030>> |Take a project to another server |<<STK-001,STK-001>> |<<FR-150,FR-150>>, <<FR-151,FR-151>>, <<FR-152,FR-152>>, <<FR-153,FR-153>>, <<FR-154,FR-154>>, <<FR-155,FR-155>>, <<FR-156,FR-156>>, <<FR-157,FR-157>>, <<FR-158,FR-158>>, <<FR-163,FR-163>>, <<FR-164,FR-164>>, <<NFR-011,NFR-011>>, <<NFR-025,NFR-025>>, <<NFR-026,NFR-026>>, <<NFR-027,NFR-027>>, <<NFR-028,NFR-028>>
+|<<NEED-031,NEED-031>> |Keep several projects on one server |<<STK-001,STK-001>> |<<FR-152,FR-152>>, <<FR-155,FR-155>>, <<FR-159,FR-159>>, <<FR-160,FR-160>>, <<FR-161,FR-161>>, <<FR-162,FR-162>>, <<FR-163,FR-163>>, <<FR-165,FR-165>>, <<NFR-028,NFR-028>>
 |<<NEED-032,NEED-032>> |Choose common fixtures from a built-in library |<<STK-001,STK-001>> |<<FR-170,FR-170>>, <<FR-171,FR-171>>, <<FR-172,FR-172>>, <<FR-173,FR-173>>, <<FR-174,FR-174>>, <<FR-175,FR-175>>, <<FR-176,FR-176>>, <<NFR-030,NFR-030>>, <<NFR-031,NFR-031>>
 |<<NEED-033,NEED-033>> |Describe or correct a fixture in the user interface |<<STK-001,STK-001>> |<<FR-177,FR-177>>, <<FR-178,FR-178>>, <<FR-179,FR-179>>, <<FR-180,FR-180>>, <<FR-181,FR-181>>, <<FR-182,FR-182>>, <<FR-183,FR-183>>, <<FR-184,FR-184>>
 |===
@@ -98,7 +100,9 @@
 |<<FR-026,FR-026>> |Blackout |draft |<<NEED-006,NEED-006>> |<<US-008,US-008>> |– |– |–
 |<<FR-027,FR-027>> |Release blackout |draft |<<NEED-006,NEED-006>> |<<US-008,US-008>> |– |– |–
 |<<FR-028,FR-028>> |Freeze |draft |<<NEED-006,NEED-006>> |<<US-008,US-008>> |– |– |–
-|<<FR-029,FR-029>> |Restore the last state |draft |<<NEED-011,NEED-011>> |<<US-019,US-019>> |<<ADR-0013,ADR-0013>> |– |–
+|<<FR-029,FR-029>> |Restore the last state |implemented |<<NEED-011,NEED-011>> |<<US-019,US-019>>, <<US-073,US-073>> |<<ADR-0013,ADR-0013>> |`+server/tests/project_store.rs+` |`+server/src/engine.rs+` +
+`+server/src/main.rs+` +
+`+server/src/store.rs+`
 |<<FR-030,FR-030>> |Start with the computer |draft |<<NEED-011,NEED-011>> |<<US-019,US-019>> |– |– |–
 |<<FR-031,FR-031>> |Assign a MIDI control |draft |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>> |– |–
 |<<FR-032,FR-032>> |Act on MIDI input |draft |<<NEED-012,NEED-012>> |<<US-013,US-013>> |– |– |–
@@ -203,6 +207,75 @@
 |<<FR-117,FR-117>> |Complete a crossfade |draft |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |– |– |–
 |<<FR-118,FR-118>> |Dim below the intensity underneath |draft |<<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0030,ADR-0030>> |– |–
 |<<FR-119,FR-119>> |Keep the colour of a step whose palette colour is deleted |draft |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |– |– |–
+|<<FR-150,FR-150>> |Export a project |implemented |<<NEED-030,NEED-030>> |<<US-070,US-070>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>>, <<ADR-0037,ADR-0037>> |`+client/tests/projects.test.ts+` +
+`+server/tests/project_files.rs+` +
+`+server/tests/projects.rs+` |`+client/src/lib/projects.ts+` +
+`+server/src/projects.rs+` +
+`+server/src/web.rs+`
+|<<FR-151,FR-151>> |Upload a project file |implemented |<<NEED-030,NEED-030>> |<<US-071,US-071>> |<<ADR-0037,ADR-0037>> |`+client/tests/projects.test.ts+` +
+`+server/tests/project_files.rs+` +
+`+server/tests/projects.rs+` |`+client/src/Projects.svelte+` +
+`+client/src/lib/projects.ts+` +
+`+server/src/projects.rs+` +
+`+server/src/web.rs+`
+|<<FR-152,FR-152>> |List projects and project files |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |<<US-071,US-071>> |<<ADR-0035,ADR-0035>> |`+server/tests/project_files.rs+` +
+`+server/tests/projects.rs+` |`+client/src/Projects.svelte+` +
+`+server/src/projects.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-153,FR-153>> |Import a project file |implemented |<<NEED-030,NEED-030>> |<<US-071,US-071>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+client/tests/projects.test.ts+` +
+`+server/tests/project_files.rs+` +
+`+server/tests/project_store.rs+` +
+`+server/tests/projects.rs+` |`+client/src/Projects.svelte+` +
+`+client/src/lib/projects.ts+` +
+`+server/src/projects.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-154,FR-154>> |Choose the outputs of an imported project |implemented |<<NEED-030,NEED-030>> |<<US-071,US-071>> |– |`+client/tests/projects.test.ts+` +
+`+server/tests/project_store.rs+` |`+client/src/Projects.svelte+` +
+`+client/src/lib/projects.ts+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-155,FR-155>> |Replace or copy a project of the same name |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |<<US-071,US-071>> |– |`+client/tests/projects.test.ts+` +
+`+server/tests/project_store.rs+` |`+client/src/Projects.svelte+` +
+`+client/src/lib/projects.ts+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-156,FR-156>> |Upgrade older project files |implemented |<<NEED-030,NEED-030>> |<<US-072,US-072>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/projects.rs+` |`+server/src/projects.rs+`
+|<<FR-157,FR-157>> |Refuse newer project files |implemented |<<NEED-030,NEED-030>> |<<US-072,US-072>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/projects.rs+` |`+server/src/projects.rs+`
+|<<FR-158,FR-158>> |Refuse unreadable project files |implemented |<<NEED-030,NEED-030>> |<<US-072,US-072>> |<<ADR-0036,ADR-0036>> |`+client/tests/projects.test.ts+` +
+`+server/tests/projects.rs+` |`+server/src/projects.rs+`
+|<<FR-159,FR-159>> |Confirm a project switch |implemented |<<NEED-031,NEED-031>> |<<US-073,US-073>> |– |`+client/tests/projects.test.ts+` |`+client/src/Projects.svelte+` +
+`+client/src/lib/projects.ts+`
+|<<FR-160,FR-160>> |Switch to another project |implemented |<<NEED-031,NEED-031>> |<<US-073,US-073>> |– |`+server/tests/project_files.rs+` +
+`+server/tests/project_store.rs+` +
+`+server/tests/project_switch.rs+` |`+client/src/Projects.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-161,FR-161>> |Maintain projects |implemented |<<NEED-031,NEED-031>> |<<US-074,US-074>> |– |`+client/tests/projects.test.ts+` +
+`+server/tests/project_store.rs+` |`+client/src/Projects.svelte+` +
+`+client/src/lib/projects.ts+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-162,FR-162>> |Keep the active project |implemented |<<NEED-031,NEED-031>> |<<US-074,US-074>> |– |`+server/tests/project_store.rs+` |`+client/src/Projects.svelte+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-163,FR-163>> |Show which copy is newer |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |<<US-074,US-074>> |– |`+client/tests/projects.test.ts+` +
+`+server/tests/projects.rs+` |`+client/src/lib/projects.ts+` +
+`+server/src/projects.rs+` +
+`+server/src/web.rs+`
+|<<FR-164,FR-164>> |Add a fixture type of a project to the library |implemented |<<NEED-030,NEED-030>> |<<US-074,US-074>> |<<ADR-0035,ADR-0035>> |`+client/tests/projects.test.ts+` +
+`+server/tests/project_store.rs+` |`+client/src/lib/projects.ts+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-165,FR-165>> |Set the switch fade time |implemented |<<NEED-031,NEED-031>> |<<US-073,US-073>> |– |`+client/tests/projects.test.ts+` +
+`+server/tests/project_files.rs+` +
+`+server/tests/project_store.rs+` +
+`+server/tests/project_switch.rs+` |`+client/src/Projects.svelte+` +
+`+client/src/lib/projects.ts+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
 |<<FR-170,FR-170>> |Built-in fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
 |<<FR-171,FR-171>> |Search the fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
 |<<FR-172,FR-172>> |Browse the fixture library by manufacturer |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
@@ -230,11 +303,22 @@
 |<<NFR-007,NFR-007>> |Server platforms |approved |<<NEED-002,NEED-002>> |<<US-019,US-019>> |<<ADR-0021,ADR-0021>> |<<TC-005,TC-005>> |–
 |<<NFR-008,NFR-008>> |Browsers |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |– |<<TC-003,TC-003>> |–
 |<<NFR-009,NFR-009>> |Touch operation |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-004,US-004>> |<<ADR-0016,ADR-0016>> |<<TC-004,TC-004>> |`+client/src/App.svelte+` +
+`+client/src/Projects.svelte+` +
 `+client/src/Scenes.svelte+`
 |<<NFR-010,NFR-010>> |Reject foreign websites |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-004,US-004>> |<<ADR-0017,ADR-0017>>, <<ADR-0020,ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
-|<<NFR-011,NFR-011>> |Limit imported files |draft |<<NEED-005,NEED-005>> |<<US-016,US-016>> |<<ADR-0017,ADR-0017>> |– |–
+|<<NFR-011,NFR-011>> |Limit imported files |implemented |<<NEED-005,NEED-005>>, <<NEED-030,NEED-030>> |<<US-016,US-016>>, <<US-071,US-071>> |<<ADR-0017,ADR-0017>>, <<ADR-0037,ADR-0037>> |`+client/tests/projects.test.ts+` +
+`+server/tests/project_files.rs+` +
+`+server/tests/projects.rs+` |`+client/src/lib/projects.ts+` +
+`+server/src/projects.rs+` +
+`+server/src/web.rs+`
 |<<NFR-013,NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<NFR-014,NFR-014>> |Time to show a change of a node |draft |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |– |–
+|<<NFR-025,NFR-025>> |Complete project transfer |implemented |<<NEED-030,NEED-030>> |<<US-070,US-070>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/projects.rs+` |`+server/src/projects.rs+`
+|<<NFR-026,NFR-026>> |Keep uploads inside the project folder |implemented |<<NEED-030,NEED-030>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/project_files.rs+` +
+`+server/tests/projects.rs+` |`+server/src/projects.rs+` +
+`+server/src/web.rs+`
+|<<NFR-027,NFR-027>> |Steady output during project transfer |implemented |<<NEED-030,NEED-030>> |– |<<ADR-0037,ADR-0037>> |<<TC-030,TC-030>> |`+server/src/web.rs+`
+|<<NFR-028,NFR-028>> |Reject foreign websites for project files |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/project_files.rs+` |`+server/src/web.rs+`
 |<<NFR-030,NFR-030>> |Time to search the fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
 |<<NFR-031,NFR-031>> |Size of the built-in fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |– |–
 |===
@@ -301,6 +385,17 @@
 |<<Q-065,Q-065>> |How does a relative intensity animation change the intensity underneath it? |answered |<<FR-102,FR-102>> |<<FR-118,FR-118>>, <<ADR-0030,ADR-0030>> |drjost, 2026-12-22
 |<<Q-066,Q-066>> |What does tap tempo set? |answered |<<FR-105,FR-105>>, <<FR-106,FR-106>> |<<FR-105,FR-105>>, <<FR-106,FR-106>> |drjost, 2026-12-22
 |<<Q-067,Q-067>> |What does a step show when its palette colour is deleted? |answered |<<FR-101,FR-101>> |<<FR-119,FR-119>>, <<US-040,US-040>> |drjost, 2026-12-22
+|<<Q-100,Q-100>> |What belongs to an exported project? |answered |<<NEED-030,NEED-030>> |<<NEED-030,NEED-030>>, <<FR-150,FR-150>>, <<FR-154,FR-154>>, <<ADR-0035,ADR-0035>> |drjost, 2026-12-22
+|<<Q-101,Q-101>> |Which file format does an exported project use? |answered |<<NEED-030,NEED-030>> |<<ADR-0035,ADR-0035>> |drjost, 2026-12-22
+|<<Q-102,Q-102>> |What happens to the light when the operator switches to another project? |answered |<<NEED-031,NEED-031>> |<<NEED-031,NEED-031>>, <<FR-159,FR-159>>, <<FR-160,FR-160>> |drjost, 2026-12-22
+|<<Q-103,Q-103>> |What if an imported fixture type has the name of a different one on the server? |answered |<<NEED-030,NEED-030>> |<<FR-164,FR-164>>, <<ADR-0035,ADR-0035>> |drjost, 2026-12-22
+|<<Q-104,Q-104>> |When do export, import and switching of projects come? |answered |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |drjost, 2026-12-22
+|<<Q-105,Q-105>> |How does the project folder of the server work? |answered |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |<<FR-151,FR-151>>, <<FR-152,FR-152>>, <<FR-153,FR-153>>, <<ADR-0035,ADR-0035>> |drjost, 2026-12-22
+|<<Q-106,Q-106>> |What happens to a project file from an older or newer version of dmx-studio? |answered |<<NEED-030,NEED-030>> |<<FR-156,FR-156>>, <<FR-157,FR-157>>, <<ADR-0035,ADR-0035>> |drjost, 2026-12-22
+|<<Q-107,Q-107>> |What happens on import when a project of the same name exists? |answered |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |<<NEED-030,NEED-030>>, <<FR-155,FR-155>> |drjost, 2026-12-22
+|<<Q-108,Q-108>> |How long is the fade when the operator switches projects? |answered |<<FR-160,FR-160>> |<<FR-160,FR-160>>, <<FR-165,FR-165>> |drjost, 2026-12-22
+|<<Q-109,Q-109>> |Can the active project be deleted? |answered |<<FR-162,FR-162>> |<<FR-162,FR-162>> |drjost, 2026-12-22
+|<<Q-110,Q-110>> |Which settings belong to a project and which to the server? |answered |<<FR-079,FR-079>>, <<FR-082,FR-082>>, <<FR-091,FR-091>>, <<FR-150,FR-150>> |<<FR-150,FR-150>>, <<NFR-025,NFR-025>>, <<US-070,US-070>> |drjost, 2026-12-22
 |<<Q-120,Q-120>> |Which public sources go into the built-in fixture library? |answered |<<FR-170,FR-170>>, <<FR-175,FR-175>> |<<FR-170,FR-170>>, <<FR-175,FR-175>> |drjost, 2026-12-22
 |<<Q-121,Q-121>> |How does the built-in fixture library get new fixtures? |answered |<<FR-170,FR-170>>, <<FR-176,FR-176>> |<<FR-176,FR-176>> |drjost, 2026-12-22
 |<<Q-122,Q-122>> |Where does a correction of a fixture type go? |answered |<<FR-180,FR-180>>, <<FR-183,FR-183>> |<<FR-180,FR-180>>, <<FR-184,FR-184>> |drjost, 2026-12-22

@@ -21,6 +21,9 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 * When the engine stops computing frames for 500 ms, a watchdog with its own socket sends the fallback look on every universe, or the last values or zero without a fallback look, until the engine runs again (US-030: FR-070, FR-071, FR-083, NFR-013; ADR-0024). A hang during blackout is tested with blackout (US-008).
 * On a universe sent as sACN, the watchdog sends the fallback look one priority above that universe, at most 200, so that receivers take it at once (FR-093).
 
+* Projects: the server keeps several projects, each with its own fixture types; every device can create, rename, delete and switch them, with a confirmation and a configurable fade (3 s until set); the active project and its last state come back after a restart; an older show file becomes the first project (US-073, US-074: FR-029, FR-159, FR-160, FR-161, FR-162, FR-163, FR-164, FR-165; ADR-0035).
+* Project files: a project downloads as one versioned JSON file with its fixture types, outputs and fallback look; files up to 50 MB are uploaded or dropped into the folder `projects`, listed live and imported with the outputs of the file or of the active project and replace-or-copy on a name clash; older format versions are upgraded, newer, damaged and foreign files are refused with the reason (US-070, US-071, US-072: FR-150, FR-151, FR-152, FR-153, FR-154, FR-155, FR-156, FR-157, FR-158, NFR-011, NFR-025, NFR-026, NFR-027, NFR-028; ADR-0036, ADR-0037).
+
 === Fixed
 
 * The output no longer drops a frame when the engine thread wakes up more than one frame late; it catches up within 100 ms and restarts its schedule only after a longer stall (NFR-001).

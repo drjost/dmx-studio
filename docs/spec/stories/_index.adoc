@@ -94,6 +94,16 @@ include::US-047-create-an-animation-from-a-preset.adoc[leveloffset=+1]
 
 include::US-048-crossfade-to-the-next-scene-by-hand.adoc[leveloffset=+1]
 
+include::US-070-export-a-project.adoc[leveloffset=+1]
+
+include::US-071-bring-a-project-to-this-server.adoc[leveloffset=+1]
+
+include::US-072-import-files-of-other-versions-safely.adoc[leveloffset=+1]
+
+include::US-073-switch-between-projects.adoc[leveloffset=+1]
+
+include::US-074-maintain-the-projects-of-the-server.adoc[leveloffset=+1]
+
 include::US-080-find-a-fixture-in-the-built-in-library.adoc[leveloffset=+1]
 
 include::US-081-choose-a-mode-when-adding-a-fixture.adoc[leveloffset=+1]

@@ -6,10 +6,14 @@ import type { State } from "../protocol/State";
 /** connecting: first attempt; connected: state is current; outdated: connection lost. */
 export type Status = "connecting" | "connected" | "outdated";
 
+/** The project list, the active project and the switch fade time. */
+export type ProjectList = Extract<ServerMessage, { type: "Projects" }>;
+
 export interface Handlers {
   state: (state: State) => void;
   error: (message: string) => void;
   status: (status: Status) => void;
+  projects?: (list: ProjectList) => void;
 }
 
 /** Time between two attempts to reach the server. */
@@ -42,7 +46,8 @@ export class Connection {
     socket.onmessage = (event: MessageEvent<string>) => {
       const message = JSON.parse(event.data) as ServerMessage;
       if (message.type === "State") this.handlers.state(message.state);
-      else this.handlers.error(message.message);
+      else if (message.type === "Error") this.handlers.error(message.message);
+      else if (message.type === "Projects") this.handlers.projects?.(message);
     };
     socket.onclose = () => {
       if (this.status === "connected") this.setStatus("outdated");

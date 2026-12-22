@@ -1,0 +1,48 @@
+[#ADR-0036]
+= ADR-0036: Model the project file with its own versioned types, upgraded as plain JSON
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost
+
+Status:: {status}
+Traces to:: <<FR-150>>, <<FR-153>>, <<FR-156>>, <<FR-157>>, <<FR-158>>, <<NFR-025>>, <<ADR-0014>>, <<ADR-0035>>
+
+== Context and problem statement
+
+The project file is a contract that must outlive internal changes: a file
+written today must import after the database or the messages change
+(Q-106). Which Rust types write and read it?
+
+== Considered options
+
+* Own `serde` types per format version in a `projects` module
+* The message types of ADR-0014, which the client already knows
+* The rows of the database written as JSON
+* JSON Schema first, with types generated from it
+
+== Decision outcome
+
+Chosen option: "own types per format version", because messages and tables
+change with every feature, while the file format changes only on purpose.
+`serde` and `serde_json` are already used, so no dependency is added.
+
+* The file starts with `"format": "dmx-studio-project"` and `"version": N`.
+* Reading: check size (NFR-011), parse as `serde_json::Value`, refuse an
+  unknown format or a newer version (FR-157), apply the upgrade steps
+  N → N+1 on the plain JSON, then parse into the current types, refusing
+  unknown fields so that nothing is dropped silently (FR-158).
+* Writing always uses the current version.
+* Mapping functions convert between the file types and the show model.
+
+=== Consequences
+
+* Good, because the engine, the database and the messages can change without
+  breaking files.
+* Bad, because every part of the show is mapped twice (to and from the file).
+* Bad, because a forgotten field is lost on export; the round-trip test of
+  NFR-025 must fill every field of the show model.
+
+=== Confirmation
+
+A round-trip test with a show that sets every field; one sample file per
+released format version in `server/tests/projects/` that must import.

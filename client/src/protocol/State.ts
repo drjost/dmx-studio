@@ -14,6 +14,10 @@ export type State = { fixture_types: Array<FixtureType>, fixtures: Array<Fixture
  */
 universes: Array<UniverseState>, scenes: Array<Scene>, 
 /**
+ * Name of the active project.
+ */
+project?: string, 
+/**
  * The scene that is the fallback look.
  */
 fallback: string | null, hang_output: HangOutput, };

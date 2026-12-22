@@ -1,0 +1,24 @@
+[#US-070]
+= US-070: Export a project
+Status:: implemented
+Traces to:: <<FR-150>>, <<NFR-025>>
+
+As a lighting operator, I want to save the whole project as one file on my
+device, so that I keep a copy of my work and can take it to another server.
+
+== Acceptance criteria
+
+* Given a project with fixtures, groups, palettes, scenes, animations,
+layouts and output assignments, when I export it, then my device receives
+one project file.
+* Given a project that uses a fixture type from the library, when I export
+it, then the file contains that fixture type.
+* Given a server with a changed web port, when I export a project, then the
+file contains no network settings of the server, no master device and no
+switch fade time.
+* Given a project with a fallback look, a master timeout of 60 seconds and
+two confirmed nodes, when I export it, then the file contains all three.
+* Given an exported project, when I import it on another server of the
+same version, then every fixture, fixture type, group, palette, scene,
+animation, layout, output assignment, fallback look, master timeout and
+node is the same as on the first server.

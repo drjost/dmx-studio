@@ -4,23 +4,28 @@
 use std::io;
 use std::net::SocketAddr;
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, JoinHandle};
+use std::time::{Duration, SystemTime};
 
 use axum::Router;
-use axum::extract::State as Shared;
+use axum::body::Body;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
+use axum::extract::{Path as UrlPath, State as Shared};
 use axum::http::{HeaderMap, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
-use axum::routing::get;
+use axum::routing::{get, post};
 use rust_embed::RustEmbed;
 use serde::{Deserialize, Serialize};
-use tokio::sync::oneshot;
+use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
     Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
 };
 use crate::output::RouteSetting;
+use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
+use crate::store::ProjectStore;
 
 /// The built client, compiled into the program.
 #[derive(RustEmbed)]
@@ -103,6 +108,36 @@ pub enum ClientMessage {
     RecallScene {
         name: String,
     },
+    /// Asks for the project list (FR-152).
+    ListProjects,
+    /// Switches to another project; the device has asked for confirmation.
+    SwitchProject {
+        name: String,
+    },
+    /// Imports a project file of the project folder.
+    ImportProject {
+        file_name: String,
+        outputs: Outputs,
+        on_clash: Option<OnClash>,
+    },
+    CreateProject {
+        name: String,
+    },
+    RenameProject {
+        from: String,
+        to: String,
+    },
+    DeleteProject {
+        name: String,
+    },
+    /// Copies a fixture type of a project to the library.
+    AddToLibrary {
+        project: String,
+        type_name: String,
+    },
+    SetSwitchFade {
+        fade_ms: u32,
+    },
     /// Chooses a scene as the fallback look, or none with `null`.
     SetFallback {
         scene: Option<String>,
@@ -167,6 +202,18 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::RenameScene { from, to } => Command::RenameScene { from, to },
             ClientMessage::DeleteScene { name } => Command::DeleteScene { name },
             ClientMessage::RecallScene { name } => Command::RecallScene { name },
+            ClientMessage::ListProjects
+            | ClientMessage::SwitchProject { .. }
+            | ClientMessage::ImportProject { .. }
+            | ClientMessage::CreateProject { .. }
+            | ClientMessage::RenameProject { .. }
+            | ClientMessage::DeleteProject { .. }
+            | ClientMessage::AddToLibrary { .. }
+            | ClientMessage::SetSwitchFade { .. } => {
+                return Err(EngineError(
+                    "project messages are not engine commands".into(),
+                ));
+            }
             ClientMessage::SetFallback { scene } => Command::SetFallback { scene },
             ClientMessage::SetHangOutput { output } => Command::SetHangOutput { output },
         })
@@ -178,14 +225,99 @@ impl TryFrom<ClientMessage> for Command {
 #[serde(tag = "type")]
 #[ts(export)]
 pub enum ServerMessage {
-    State { state: State },
-    Error { message: String },
+    State {
+        state: State,
+    },
+    Error {
+        message: String,
+    },
+    /// The project list, the active project and the switch fade time.
+    Projects {
+        projects: Vec<ProjectRow>,
+        active: Option<String>,
+        switch_fade_ms: u32,
+    },
+}
+
+impl ClientMessage {
+    /// Whether the message concerns the projects rather than the show.
+    fn is_project_message(&self) -> bool {
+        matches!(
+            self,
+            ClientMessage::ListProjects
+                | ClientMessage::SwitchProject { .. }
+                | ClientMessage::ImportProject { .. }
+                | ClientMessage::CreateProject { .. }
+                | ClientMessage::RenameProject { .. }
+                | ClientMessage::DeleteProject { .. }
+                | ClientMessage::AddToLibrary { .. }
+                | ClientMessage::SetSwitchFade { .. }
+        )
+    }
+}
+
+/// The projects of the server, shared by every device (building block
+/// `projects`).
+struct Projects {
+    store: Mutex<ProjectStore>,
+    folder: Folder,
+    /// The newest project list; every connected device gets it.
+    list: watch::Sender<Option<Arc<ServerMessage>>>,
+}
+
+impl Projects {
+    fn store(&self) -> MutexGuard<'_, ProjectStore> {
+        self.store.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// The project list with the files in the folder at this moment.
+    // @req FR-152, FR-163
+    fn listing(&self) -> Result<ServerMessage, ProjectError> {
+        let store = self.store();
+        let stored: Vec<(String, SystemTime)> = store
+            .list()
+            .into_iter()
+            .map(|p| (p.name, p.changed))
+            .collect();
+        let files = self.folder.list()?;
+        Ok(ServerMessage::Projects {
+            projects: projects::listing(&stored, &files)
+                .into_iter()
+                .map(ProjectRow::from)
+                .collect(),
+            active: store.active(),
+            switch_fade_ms: u32::try_from(store.switch_fade().as_millis()).unwrap_or(u32::MAX),
+        })
+    }
+}
+
+/// Runs reading, writing and checking of projects on a blocking worker,
+/// never on the engine thread or the network threads (NFR-027).
+// @req NFR-027
+async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, ProjectError> + Send + 'static,
+) -> Result<T, ProjectError> {
+    tokio::task::spawn_blocking(work)
+        .await
+        .map_err(|e| ProjectError::Io(e.to_string()))?
+}
+
+/// Sends the project list to every connected device.
+async fn publish(projects: &Arc<Projects>) {
+    let shared = projects.clone();
+    match blocking(move || shared.listing()).await {
+        Ok(list) => {
+            projects.list.send_replace(Some(Arc::new(list)));
+        }
+        Err(error) => eprintln!("listing the projects failed: {error}"),
+    }
 }
 
 #[derive(Clone)]
 struct App {
     assets: Assets,
     engine: EngineHandle,
+    projects: Option<Arc<Projects>>,
 }
 
 /// A running web server; stops when dropped.
@@ -200,6 +332,17 @@ impl WebServer {
     /// Starts serving the client from `assets` on `addr` (port 0: any free port).
     // @req FR-008
     pub fn start(addr: SocketAddr, assets: Assets, engine: EngineHandle) -> io::Result<Self> {
+        Self::serve(
+            addr,
+            App {
+                assets,
+                engine,
+                projects: None,
+            },
+        )
+    }
+
+    fn serve(addr: SocketAddr, app: App) -> io::Result<Self> {
         let listener = std::net::TcpListener::bind(addr)?;
         listener.set_nonblocking(true)?;
         let addr = listener.local_addr()?;
@@ -210,8 +353,10 @@ impl WebServer {
         let (shutdown, stopped) = oneshot::channel::<()>();
         let app = Router::new()
             .route("/ws", get(connect))
+            .route("/api/projects/{name}/file", get(download))
+            .route("/api/projects/files", post(upload))
             .fallback(get(file))
-            .with_state(App { assets, engine });
+            .with_state(app);
         let thread = thread::Builder::new().name("web".into()).spawn(move || {
             runtime.block_on(async move {
                 let listener = tokio::net::TcpListener::from_std(listener).expect("listener");
@@ -227,6 +372,32 @@ impl WebServer {
             shutdown: Some(shutdown),
             thread: Some(thread),
         })
+    }
+
+    /// Starts serving as [`WebServer::start`], with the projects of `store`,
+    /// the project folder and the project file endpoints (ADR-0037).
+    // @req FR-008, FR-150, FR-151
+    pub fn start_with_projects(
+        addr: SocketAddr,
+        assets: Assets,
+        engine: EngineHandle,
+        store: ProjectStore,
+        folder: Folder,
+    ) -> io::Result<Self> {
+        let (list, _) = watch::channel(None);
+        let projects = Projects {
+            store: Mutex::new(store),
+            folder,
+            list,
+        };
+        Self::serve(
+            addr,
+            App {
+                assets,
+                engine,
+                projects: Some(Arc::new(projects)),
+            },
+        )
     }
 
     /// The address the server listens on.
@@ -283,7 +454,225 @@ async fn connect(
     if !allowed(&headers) {
         return StatusCode::FORBIDDEN.into_response();
     }
-    upgrade.on_upgrade(move |socket| session(socket, app.engine))
+    upgrade.on_upgrade(move |socket| session(socket, app))
+}
+
+/// The value of a `Content-Disposition` header that saves `project_name` as
+/// a project file.
+fn attachment(project_name: &str) -> String {
+    let file_name = projects::file_name(project_name);
+    let plain: String = file_name
+        .chars()
+        .map(|c| {
+            if c.is_ascii_graphic() || c == ' ' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let encoded: String = file_name
+        .bytes()
+        .map(|b| {
+            if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {
+                char::from(b).to_string()
+            } else {
+                format!("%{b:02X}")
+            }
+        })
+        .collect();
+    format!("attachment; filename=\"{plain}\"; filename*=UTF-8''{encoded}")
+}
+
+fn refused(error: &ProjectError) -> Response {
+    let status = match error {
+        ProjectError::Unknown { .. } => StatusCode::NOT_FOUND,
+        ProjectError::TooLarge { .. } => StatusCode::PAYLOAD_TOO_LARGE,
+        ProjectError::Io(_) => StatusCode::INTERNAL_SERVER_ERROR,
+        _ => StatusCode::UNPROCESSABLE_ENTITY,
+    };
+    (status, error.to_string()).into_response()
+}
+
+/// Delivers a project as a project file (ADR-0037).
+// @req FR-150, NFR-028
+async fn download(
+    Shared(app): Shared<App>,
+    UrlPath(name): UrlPath<String>,
+    headers: HeaderMap,
+) -> Response {
+    if !allowed(&headers) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let Some(projects) = app.projects.clone() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let state = app.engine.state().borrow().clone();
+    let result = blocking(move || {
+        let mut store = projects.store();
+        if store.active().as_deref() == Some(name.as_str()) {
+            store.save_state(&state)?;
+        }
+        let project = store.load(&name)?;
+        Ok((project.name.clone(), projects::to_file(&project)?))
+    })
+    .await;
+    match result {
+        Ok((name, file)) => (
+            [
+                (header::CONTENT_TYPE, "application/json".to_string()),
+                (header::CONTENT_DISPOSITION, attachment(&name)),
+            ],
+            file,
+        )
+            .into_response(),
+        Err(error) => refused(&error),
+    }
+}
+
+/// Stores an uploaded project file in the project folder (ADR-0037); a body
+/// over 50 MB is refused before it is read.
+// @req FR-151, NFR-011, NFR-026, NFR-028
+async fn upload(Shared(app): Shared<App>, headers: HeaderMap, body: Body) -> Response {
+    if !allowed(&headers) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let Some(projects) = app.projects.clone() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let length = headers
+        .get(header::CONTENT_LENGTH)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.parse::<u64>().ok());
+    if let Some(bytes) = length.filter(|&l| l > MAX_FILE_BYTES as u64) {
+        let bytes = usize::try_from(bytes).unwrap_or(usize::MAX);
+        return refused(&ProjectError::TooLarge { bytes });
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, MAX_FILE_BYTES).await else {
+        return refused(&ProjectError::TooLarge {
+            bytes: MAX_FILE_BYTES + 1,
+        });
+    };
+    let shared = projects.clone();
+    match blocking(move || shared.folder.store_upload(&bytes)).await {
+        Ok(entry) => {
+            publish(&projects).await;
+            let body = serde_json::json!({ "file_name": entry.file_name }).to_string();
+            (
+                StatusCode::CREATED,
+                [(header::CONTENT_TYPE, "application/json")],
+                body,
+            )
+                .into_response()
+        }
+        Err(error) => refused(&error),
+    }
+}
+
+/// Carries out a project message; returns the answer for this device only,
+/// and sends the changed project list to every device.
+// @req FR-152, FR-153, FR-154, FR-155, FR-160, FR-161, FR-162, FR-164, FR-165
+async fn project_message(
+    app: &App,
+    message: ClientMessage,
+) -> Result<Option<ServerMessage>, String> {
+    let Some(projects) = app.projects.clone() else {
+        return Err("this server keeps no projects".into());
+    };
+    let state = app.engine.state().borrow().clone();
+    let shared = projects.clone();
+    let mut command = None;
+    match message {
+        ClientMessage::ListProjects => {
+            let list = blocking(move || shared.listing()).await;
+            return list.map(Some).map_err(|e| e.to_string());
+        }
+        ClientMessage::SwitchProject { name } => {
+            let (project, fade) = blocking(move || {
+                let mut store = shared.store();
+                store.save_state(&state)?;
+                let project = store.set_active(&name)?;
+                Ok((project, store.switch_fade()))
+            })
+            .await
+            .map_err(|e| e.to_string())?;
+            command = Some(Command::LoadProject {
+                project: Box::new(project),
+                fade,
+            });
+        }
+        ClientMessage::ImportProject {
+            file_name,
+            outputs,
+            on_clash,
+        } => {
+            let reload = blocking(move || {
+                let project = shared.folder.read(&file_name)?;
+                let mut store = shared.store();
+                store.save_state(&state)?;
+                let name = store.import(project, outputs, on_clash)?;
+                if store.active().as_deref() != Some(name.as_str()) {
+                    return Ok(None);
+                }
+                Ok(Some((store.load(&name)?, store.switch_fade())))
+            })
+            .await
+            .map_err(|e| e.to_string())?;
+            command = reload.map(|(project, fade)| Command::LoadProject {
+                project: Box::new(project),
+                fade,
+            });
+        }
+        ClientMessage::CreateProject { name } => {
+            blocking(move || shared.store().create(&name))
+                .await
+                .map_err(|e| e.to_string())?;
+        }
+        ClientMessage::RenameProject { from, to } => {
+            let renamed = blocking(move || {
+                let mut store = shared.store();
+                let was_active = store.active().as_deref() == Some(from.as_str());
+                if was_active {
+                    store.save_state(&state)?;
+                }
+                store.rename(&from, &to)?;
+                Ok(if was_active { store.active() } else { None })
+            })
+            .await
+            .map_err(|e| e.to_string())?;
+            command = renamed.map(|name| Command::SetProjectName { name });
+        }
+        ClientMessage::DeleteProject { name } => {
+            blocking(move || shared.store().delete(&name))
+                .await
+                .map_err(|e| e.to_string())?;
+        }
+        ClientMessage::AddToLibrary { project, type_name } => {
+            let types = blocking(move || {
+                let mut store = shared.store();
+                if store.active().as_deref() == Some(project.as_str()) {
+                    store.save_state(&state)?;
+                }
+                store.add_to_library(&project, &type_name)?;
+                Ok(store.library())
+            })
+            .await
+            .map_err(|e| e.to_string())?;
+            command = Some(Command::SetLibrary { types });
+        }
+        ClientMessage::SetSwitchFade { fade_ms } => {
+            let fade = Duration::from_millis(u64::from(fade_ms));
+            blocking(move || shared.store().set_switch_fade(fade))
+                .await
+                .map_err(|e| e.to_string())?;
+        }
+        _ => return Err("not a project message".into()),
+    }
+    if let Some(command) = command {
+        app.engine.execute(command).await.map_err(|e| e.0)?;
+    }
+    publish(&projects).await;
+    Ok(None)
 }
 
 /// Whether a WebSocket request comes from a page this server delivered under
@@ -324,9 +713,10 @@ fn accepted_host(host: &str) -> bool {
 
 /// Sends the state on every change and forwards the device's commands.
 // @req FR-001, FR-004, FR-009, FR-048, FR-065, NFR-004
-async fn session(mut socket: WebSocket, engine: EngineHandle) {
-    let mut state = engine.state();
+async fn session(mut socket: WebSocket, app: App) {
+    let mut state = app.engine.state();
     state.mark_changed();
+    let mut lists = app.projects.as_ref().map(|p| p.list.subscribe());
     loop {
         tokio::select! {
             changed = state.changed() => {
@@ -338,19 +728,42 @@ async fn session(mut socket: WebSocket, engine: EngineHandle) {
                     return;
                 }
             }
+            changed = async {
+                match lists.as_mut() {
+                    Some(list) => list.changed().await,
+                    None => std::future::pending().await,
+                }
+            } => {
+                if changed.is_err() {
+                    lists = None;
+                    continue;
+                }
+                let list = lists.as_mut().and_then(|l| l.borrow_and_update().clone());
+                if let Some(list) = list
+                    && send(&mut socket, &list).await.is_err()
+                {
+                    return;
+                }
+            }
             incoming = socket.recv() => {
                 let Some(Ok(message)) = incoming else { return };
                 let Message::Text(text) = message else { continue };
                 let result = match serde_json::from_str::<ClientMessage>(&text) {
+                    Ok(message) if message.is_project_message() => {
+                        project_message(&app, message).await
+                    }
                     Ok(message) => match Command::try_from(message) {
-                        Ok(command) => engine.execute(command).await.map_err(|e| e.0),
+                        Ok(command) => app.engine.execute(command).await.map(|()| None).map_err(|e| e.0),
                         Err(error) => Err(error.0),
                     },
                     Err(error) => Err(format!("unreadable message: {error}")),
                 };
-                if let Err(message) = result
-                    && send(&mut socket, &ServerMessage::Error { message }).await.is_err()
-                {
+                let answer = match result {
+                    Ok(None) => continue,
+                    Ok(Some(answer)) => answer,
+                    Err(message) => ServerMessage::Error { message },
+                };
+                if send(&mut socket, &answer).await.is_err() {
                     return;
                 }
             }

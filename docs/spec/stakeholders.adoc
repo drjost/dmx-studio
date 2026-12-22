@@ -335,6 +335,32 @@ which universes it outputs, so that they can set up the routing without
 noting addresses by hand and can find a missing or misconfigured node
 before and during an event.
 
+[#NEED-030]
+=== NEED-030: Take a project to another server
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: requested by drjost, 2026-12-22 ("the client interface shall be able to export the current project (all settings, including all fixture definitions) as standalone project definitons. the exported file (maybe json) shall include everything to import the project to a other server instance (either server folder, or client upload)"); refined by Q-100 to Q-107
+
+The lighting operator needs to take a complete project, with the descriptions
+of its fixtures and the outputs it sends to, from one dmx-studio server to
+another, so that a show prepared on one computer runs on another without
+being rebuilt, and a copy of the work is kept outside the server. The network
+settings of the server itself stay with the server.
+
+[#NEED-031]
+=== NEED-031: Keep several projects on one server
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: requested by drjost, 2026-12-22 ("the server and all interfaces may switch available projects")
+
+The lighting operator needs to keep several projects on one server and change
+between them from any device, so that one server can serve different events
+and rehearsals without losing any of them.
+
 [#NEED-032]
 === NEED-032: Choose common fixtures from a built-in library
 Status:: approved

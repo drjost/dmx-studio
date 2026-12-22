@@ -605,3 +605,113 @@ Recommended:: into the fixture type of the current project, which every fixture 
 Answer:: As recommended: a correction goes into the fixture type of the current project; "also save to library" stores it as an own version beside the unchanged original.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-180>>, <<FR-184>>
+
+[#Q-100]
+== Q-100: What belongs to an exported project?
+Status:: answered
+Traces to:: <<NEED-030>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: everything of the show (patch, fixture types, groups, palettes, scenes, animations, layouts) and the assignment of universes to outputs, but not the network settings of the server; on import the operator chooses whether to keep the output assignments, because the nodes of the next venue may differ
+Answer:: As recommended: the show and the output assignments, not the network settings of the server.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-030>>, <<ADR-0035>>, <<FR-150>>, <<FR-154>>
+
+[#Q-101]
+== Q-101: Which file format does an exported project use?
+Status:: answered
+Traces to:: <<NEED-030>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: one readable, versioned JSON file with the fixture types embedded in the form dmx-studio uses itself, because it can be mailed, compared and kept in version control; a ZIP archive with the original fixture files and a copy of the database were the other options
+Answer:: One JSON file.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0035>>
+
+[#Q-102]
+== Q-102: What happens to the light when the operator switches to another project?
+Status:: answered
+Traces to:: <<NEED-031>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: the switch needs a confirmation, because it affects every device and the stage; then the output fades to the restored last state of the other project and every connected device shows that project
+Answer:: Confirm, then fade to the last state of the other project.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-031>>, <<FR-159>>, <<FR-160>>
+
+[#Q-103]
+== Q-103: What if an imported fixture type has the name of a different one on the server?
+Status:: answered
+Traces to:: <<NEED-030>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: each project keeps its own copies of the fixture types it uses, so that a project is complete in itself and an import never changes another project; the library of the server stays as it is and the operator can add the types to it
+Answer:: Each project keeps its own fixture types.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0035>>, <<FR-164>>
+
+[#Q-104]
+== Q-104: When do export, import and switching of projects come?
+Status:: answered
+Traces to:: <<NEED-030>>, <<NEED-031>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: in the first version as should; moving a show to other fixtures (NEED-007) stays postponed
+Answer:: First version, should.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-030>>, <<NEED-031>>
+
+[#Q-105]
+== Q-105: How does the project folder of the server work?
+Status:: answered
+Traces to:: <<NEED-030>>, <<NEED-031>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: project files copied into the folder (by USB stick or SSH) appear in the project list the next time it opens, without a restart; projects uploaded from a device are kept in the same folder
+Answer:: Listed live.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0035>>, <<FR-151>>, <<FR-152>>, <<FR-153>>
+
+[#Q-106]
+== Q-106: What happens to a project file from an older or newer version of dmx-studio?
+Status:: answered
+Traces to:: <<NEED-030>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: files of an older format version are upgraded on import; a file from a newer version is refused with a message that names both versions, because guessing could lose data
+Answer:: Upgrade older files, refuse newer ones.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0035>>, <<FR-156>>, <<FR-157>>
+
+[#Q-107]
+== Q-107: What happens on import when a project of the same name exists?
+Status:: answered
+Traces to:: <<NEED-030>>, <<NEED-031>>
+Asked:: 2026-12-22, sdd-stakeholders
+Recommended:: ask whether to replace the existing project or import a copy under a new name such as "Gala (2)"; replacing the running project also needs the confirmation of a switch
+Answer:: Ask whether to replace or to import a copy.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-030>>, <<FR-155>>
+
+[#Q-108]
+== Q-108: How long is the fade when the operator switches projects?
+Status:: answered
+Traces to:: <<FR-160>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: 3 seconds, changeable in the settings of the server; 0 seconds switches at once
+Answer:: 3 seconds, changeable in the settings of the server; 0 seconds switches at once.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-160>>, <<FR-165>>
+
+[#Q-109]
+== Q-109: Can the active project be deleted?
+Status:: answered
+Traces to:: <<FR-162>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: no; the operator switches to another project first, so that the stage never loses its project
+Answer:: No; the operator switches to another project first.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-162>>
+
+[#Q-110]
+== Q-110: Which settings belong to a project and which to the server?
+Status:: answered
+Traces to:: <<FR-150>>, <<FR-082>>, <<FR-091>>, <<FR-079>>
+Asked:: 2026-12-22, sdd-architecture
+Recommended:: the fallback look, the master timeout (FR-082) and the added and confirmed nodes (FR-091) belong to the project and travel with its file, because they describe the show and its rig; the master device (FR-079), the switch fade time (FR-165) and the network settings belong to the server, because they describe the computer and the devices in the room
+Answer:: As recommended: fallback look, master timeout and nodes belong to the project; master device, switch fade time and network settings belong to the server.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-150>>, <<NFR-025>>, <<US-070>>

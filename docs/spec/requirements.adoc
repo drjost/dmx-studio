@@ -293,12 +293,13 @@ channel at the value it had when freeze was activated.
 
 [#FR-029]
 === FR-029: Restore the last state
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-011>>
 Priority:: should
 
-When the server starts, the system shall restore the show and the values,
-scenes and animations that were active before it stopped.
+When the server starts, the system shall restore the project and the
+values, scenes and animations that were active before it stopped.
 
 [#FR-030]
 === FR-030: Start with the computer
@@ -906,6 +907,178 @@ Priority:: must
 While a device is the master device and shows the user interface, the
 system shall keep the screen of that device from switching off.
 
+[#FR-150]
+=== FR-150: Export a project
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+When the operator exports the current project, the system shall deliver one
+project file to the device that contains the show, its own fixture types,
+its output assignments, its fallback look, its master timeout and its added
+and confirmed nodes, and neither the master device, the switch fade time nor
+the network settings of the server.
+
+[#FR-151]
+=== FR-151: Upload a project file
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+When the operator uploads a project file from a device, the system shall
+store the file in the project folder of the server.
+
+[#FR-152]
+=== FR-152: List projects and project files
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>, <<NEED-031>>
+Priority:: should
+
+When the operator opens the project list, the system shall list the projects
+of the server and every project file that is in the project folder at that
+moment.
+
+[#FR-153]
+=== FR-153: Import a project file
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+When the operator opens a project file from the project folder, the system
+shall add its project, with the fixture types it contains, to the projects of
+the server.
+
+[#FR-154]
+=== FR-154: Choose the outputs of an imported project
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+When the operator imports a project file, the system shall ask whether the
+project uses the output assignments of the file or those of the active
+project.
+
+[#FR-155]
+=== FR-155: Replace or copy a project of the same name
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>, <<NEED-031>>
+Priority:: should
+
+If an imported project has the name of a project of the server, then the
+system shall ask whether to replace that project or to add the import as a
+copy under a new name.
+
+[#FR-156]
+=== FR-156: Upgrade older project files
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+When the operator imports a project file of an older format version, the
+system shall convert it to the current format version.
+
+[#FR-157]
+=== FR-157: Refuse newer project files
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+If a project file has a newer format version than the server supports, then
+the system shall refuse it, name both versions and leave all projects
+unchanged.
+
+[#FR-158]
+=== FR-158: Refuse unreadable project files
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+If a project file is damaged, incomplete or not a project file, then the
+system shall refuse it, state the file name and the reason, and leave all
+projects unchanged.
+
+[#FR-159]
+=== FR-159: Confirm a project switch
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-031>>
+Priority:: should
+
+When the operator chooses another project, or replaces the active project by
+an import, the system shall ask for confirmation before switching.
+
+[#FR-160]
+=== FR-160: Switch to another project
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-031>>
+Priority:: should
+
+When the operator confirms a project switch, the system shall fade the
+output to the last state of the other project over the switch fade time and
+show that project on every connected device.
+
+[#FR-161]
+=== FR-161: Maintain projects
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-031>>
+Priority:: should
+
+When the operator creates, renames or deletes a project, the system shall
+apply the change to the projects of the server.
+
+[#FR-162]
+=== FR-162: Keep the active project
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-031>>
+Priority:: should
+
+If the operator tries to delete the active project, then the system shall
+refuse and keep the project.
+
+[#FR-163]
+=== FR-163: Show which copy is newer
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>, <<NEED-031>>
+Priority:: should
+
+While the project list shows a project file and a project of the server with
+the same name, the system shall show which of the two was changed last.
+
+[#FR-164]
+=== FR-164: Add a fixture type of a project to the library
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-030>>
+Priority:: should
+
+When the operator adds a fixture type of a project to the library, the
+system shall copy it to the library of the server without changing other
+projects.
+
+[#FR-165]
+=== FR-165: Set the switch fade time
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-031>>
+Priority:: should
+
+When the operator sets the switch fade time in the settings of the server,
+the system shall use it for every later project switch, 3 seconds until it
+is set and switching at once when it is 0 seconds.
+
 [#FR-093]
 === FR-093: Fallback look over sACN wins at once
 Status:: implemented
@@ -1374,9 +1547,10 @@ reject the connection.
 
 [#NFR-011]
 === NFR-011: Limit imported files
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Quality:: security
-Traces to:: <<NEED-005>>
+Traces to:: <<NEED-005>>, <<NEED-030>>
 
 If an imported file is larger than 50 MB or unpacks to more than 200 MB,
 then the system shall reject it without unpacking more than 200 MB and
@@ -1418,3 +1592,47 @@ Quality:: performance efficiency
 Traces to:: <<NEED-032>>
 
 The built-in fixture library shall add at most 50 MB to the installed server.
+
+[#NFR-025]
+=== NFR-025: Complete project transfer
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Quality:: functional suitability
+Traces to:: <<NEED-030>>
+
+When a project is exported and imported on another server of the same
+version, the system shall reproduce 100 % of its fixtures, fixture types,
+groups, palettes, scenes, animations, layouts, output assignments, fallback
+look, master timeout and added and confirmed nodes.
+
+[#NFR-026]
+=== NFR-026: Keep uploads inside the project folder
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Quality:: security
+Traces to:: <<NEED-030>>
+
+When the system stores an uploaded project file, the system shall write it
+only inside the project folder, whatever file name or path the upload gives.
+
+[#NFR-027]
+=== NFR-027: Steady output during project transfer
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Quality:: performance efficiency
+Traces to:: <<NEED-030>>
+
+While a project file of up to 50 MB is exported, uploaded or imported, the
+system shall keep sending 40 frames per second without a gap of more than
+50 ms.
+
+[#NFR-028]
+=== NFR-028: Reject foreign websites for project files
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Quality:: security
+Traces to:: <<NEED-030>>, <<NEED-031>>
+
+If a request to export, upload, import or switch a project comes from a web
+page that the server did not deliver, then the system shall refuse it and
+leave all projects unchanged.
