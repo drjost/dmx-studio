@@ -1,0 +1,57 @@
+[#ADR-0049]
+= ADR-0049: Store animations and split timing as fields of the scene, changed through engine commands; crossfaders by number
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost (proposed by agent)
+
+Status:: {status}
+Traces to:: <<FR-107>>, <<FR-108>>, <<FR-109>>, <<FR-110>>, <<FR-111>>, <<FR-112>>, <<FR-116>>, <<FR-117>>, <<ADR-0030>>, <<ADR-0047>>, <<ADR-0048>>
+
+== Context and problem statement
+
+The test stubs add `add_scene_animation` and `set_scene_timing` to the
+engine but leave `Scene` unchanged, so the data would live in engine-private
+maps. A scene must however show its animations and timing on every device
+and travel in the project file (FR-107, FR-150). Crossfaders (FR-116) need
+their own next scene and position.
+
+== Considered options
+
+* Scene data: fields `animations: Vec<Animation>` and `timing: SceneTiming`
+  on `Scene`, edited by engine commands; or engine-private maps keyed by
+  scene name, with extra State fields and file sections
+* Crossfader identity: a number carried by the control link
+  (`Link::Crossfader { number }`); or the path layout / page / control
+
+== Decision outcome
+
+Chosen options: "fields on `Scene`" and "number", because
+
+* the scene is the unit the operator saves, renames, deletes and exports;
+  fields on it follow rename and delete without extra code, appear in the
+  State and become optional fields of format 1 (ADR-0047);
+* the engine methods stay as the command interface that edits these
+  fields, so the stubs and tests keep their calls;
+* a number lets a screen control and a MIDI fader drive the same crossfader
+  and survives renaming pages; the engine keeps per number the next scene
+  and the position (last state).
+
+Details: `SceneTiming` keeps `Option<Split>` per attribute type, the curve
+and the opt-out of move in black (FR-112), all defaulting to the scene's
+single fade. Completing a crossfade recalls the next scene and clears it
+(FR-117). Q-176 decided that move in black wins over a colour delay of the
+next scene.
+
+=== Consequences
+
+* Good, because no second source of truth for scene content.
+* Good, because the State shows timing and animations without new messages.
+* Bad, because the State grows with scenes that hold animations; acceptable
+  for shows of the first version (ADR-0018).
+* Bad, because two controls with the same number are the same crossfader,
+  which the layout editor must make visible.
+
+=== Confirmation
+
+Tests for FR-107 and FR-110 read the scene back from the State and from an
+exported file; a crossfader test drives one number from two controls.
