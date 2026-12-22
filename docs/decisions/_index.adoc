@@ -55,3 +55,7 @@ include::0031-discovery-block-finds-and-watches-the-nodes.adoc[leveloffset=+1]
 include::0032-ping-with-unprivileged-icmp.adoc[leveloffset=+1]
 
 include::0035-projects-as-versioned-json-files-and-database-rows.adoc[leveloffset=+1]
+
+include::0036-project-file-as-own-versioned-types.adoc[leveloffset=+1]
+
+include::0037-project-files-over-http-endpoints.adoc[leveloffset=+1]

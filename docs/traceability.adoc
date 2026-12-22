@@ -30,8 +30,8 @@
 |<<NEED-021>> |Let other software use the lights |<<STK-003>> |–
 |<<NEED-023>> |Keep people able to see when control fails |<<STK-001>> |<<FR-069>>, <<FR-070>>, <<FR-071>>, <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-079>>, <<FR-080>>, <<FR-081>>, <<FR-082>>, <<FR-083>>, <<FR-084>>, <<FR-092>>, <<NFR-005>>, <<NFR-013>>
 |<<NEED-024>> |See the network nodes of the rig |<<STK-001>> |<<FR-085>>, <<FR-086>>, <<FR-087>>, <<FR-088>>, <<FR-089>>, <<FR-090>>, <<FR-091>>, <<NFR-014>>
-|<<NEED-030>> |Take a project to another server |<<STK-001>> |<<FR-150>>, <<FR-151>>, <<FR-152>>, <<FR-153>>, <<FR-154>>, <<FR-155>>, <<FR-156>>, <<FR-157>>, <<FR-158>>, <<FR-163>>, <<FR-164>>, <<NFR-011>>, <<NFR-025>>
-|<<NEED-031>> |Keep several projects on one server |<<STK-001>> |<<FR-152>>, <<FR-155>>, <<FR-159>>, <<FR-160>>, <<FR-161>>, <<FR-162>>, <<FR-163>>, <<FR-165>>
+|<<NEED-030>> |Take a project to another server |<<STK-001>> |<<FR-150>>, <<FR-151>>, <<FR-152>>, <<FR-153>>, <<FR-154>>, <<FR-155>>, <<FR-156>>, <<FR-157>>, <<FR-158>>, <<FR-163>>, <<FR-164>>, <<NFR-011>>, <<NFR-025>>, <<NFR-026>>, <<NFR-027>>, <<NFR-028>>
+|<<NEED-031>> |Keep several projects on one server |<<STK-001>> |<<FR-152>>, <<FR-155>>, <<FR-159>>, <<FR-160>>, <<FR-161>>, <<FR-162>>, <<FR-163>>, <<FR-165>>, <<NFR-028>>
 |===
 
 == Requirements
@@ -172,15 +172,15 @@
 |<<FR-090>> |Warn about a universe without a node |draft |<<NEED-024>> |<<US-036>> |<<ADR-0031>> |– |–
 |<<FR-091>> |Keep the node list with the show |draft |<<NEED-024>> |<<US-037>> |<<ADR-0031>> |– |–
 |<<FR-092>> |Keep the screen of the master device on |draft |<<NEED-023>> |<<US-031>> |– |– |–
-|<<FR-150>> |Export a project |draft |<<NEED-030>> |<<US-070>> |<<ADR-0035>> |– |–
-|<<FR-151>> |Upload a project file |draft |<<NEED-030>> |<<US-071>> |– |– |–
+|<<FR-150>> |Export a project |draft |<<NEED-030>> |<<US-070>> |<<ADR-0035>>, <<ADR-0036>>, <<ADR-0037>> |– |–
+|<<FR-151>> |Upload a project file |draft |<<NEED-030>> |<<US-071>> |<<ADR-0037>> |– |–
 |<<FR-152>> |List projects and project files |draft |<<NEED-030>>, <<NEED-031>> |<<US-071>> |<<ADR-0035>> |– |–
-|<<FR-153>> |Import a project file |draft |<<NEED-030>> |<<US-071>> |<<ADR-0035>> |– |–
+|<<FR-153>> |Import a project file |draft |<<NEED-030>> |<<US-071>> |<<ADR-0035>>, <<ADR-0036>> |– |–
 |<<FR-154>> |Choose the outputs of an imported project |draft |<<NEED-030>> |<<US-071>> |– |– |–
 |<<FR-155>> |Replace or copy a project of the same name |draft |<<NEED-030>>, <<NEED-031>> |<<US-071>> |– |– |–
-|<<FR-156>> |Upgrade older project files |draft |<<NEED-030>> |<<US-072>> |<<ADR-0035>> |– |–
-|<<FR-157>> |Refuse newer project files |draft |<<NEED-030>> |<<US-072>> |<<ADR-0035>> |– |–
-|<<FR-158>> |Refuse unreadable project files |draft |<<NEED-030>> |<<US-072>> |– |– |–
+|<<FR-156>> |Upgrade older project files |draft |<<NEED-030>> |<<US-072>> |<<ADR-0035>>, <<ADR-0036>> |– |–
+|<<FR-157>> |Refuse newer project files |draft |<<NEED-030>> |<<US-072>> |<<ADR-0035>>, <<ADR-0036>> |– |–
+|<<FR-158>> |Refuse unreadable project files |draft |<<NEED-030>> |<<US-072>> |<<ADR-0036>> |– |–
 |<<FR-159>> |Confirm a project switch |draft |<<NEED-031>> |<<US-073>> |– |– |–
 |<<FR-160>> |Switch to another project |draft |<<NEED-031>> |<<US-073>> |– |– |–
 |<<FR-161>> |Maintain projects |draft |<<NEED-031>> |<<US-074>> |– |– |–
@@ -202,10 +202,13 @@
 |<<NFR-009>> |Touch operation |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0016>> |<<TC-004>> |`+client/src/App.svelte+` +
 `+client/src/Scenes.svelte+`
 |<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
-|<<NFR-011>> |Limit imported files |draft |<<NEED-005>>, <<NEED-030>> |<<US-016>>, <<US-071>> |<<ADR-0017>> |– |–
+|<<NFR-011>> |Limit imported files |draft |<<NEED-005>>, <<NEED-030>> |<<US-016>>, <<US-071>> |<<ADR-0017>>, <<ADR-0037>> |– |–
 |<<NFR-013>> |Time to the fallback look after a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
 |<<NFR-014>> |Time to show a change of a node |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>>, <<ADR-0032>> |– |–
-|<<NFR-025>> |Complete project transfer |draft |<<NEED-030>> |<<US-070>> |<<ADR-0035>> |– |–
+|<<NFR-025>> |Complete project transfer |draft |<<NEED-030>> |<<US-070>> |<<ADR-0035>>, <<ADR-0036>> |– |–
+|<<NFR-026>> |Keep uploads inside the project folder |draft |<<NEED-030>> |– |<<ADR-0037>> |– |–
+|<<NFR-027>> |Steady output during project transfer |draft |<<NEED-030>> |– |<<ADR-0037>> |– |–
+|<<NFR-028>> |Reject foreign websites for project files |draft |<<NEED-030>>, <<NEED-031>> |– |<<ADR-0037>> |– |–
 |===
 
 == Questions
@@ -262,4 +265,5 @@
 |<<Q-107>> |What happens on import when a project of the same name exists? |answered |<<NEED-030>>, <<NEED-031>> |<<NEED-030>>, <<FR-155>> |drjost, 2026-12-22
 |<<Q-108>> |How long is the fade when the operator switches projects? |answered |<<FR-160>> |<<FR-160>>, <<FR-165>> |drjost, 2026-12-22
 |<<Q-109>> |Can the active project be deleted? |answered |<<FR-162>> |<<FR-162>> |drjost, 2026-12-22
+|<<Q-110>> |Which settings belong to a project and which to the server? |open |<<FR-079>>, <<FR-082>>, <<FR-091>>, <<FR-150>> |– |–
 |===

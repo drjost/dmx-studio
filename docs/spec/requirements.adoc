@@ -1189,3 +1189,32 @@ Traces to:: <<NEED-030>>
 When a project is exported and imported on another server of the same
 version, the system shall reproduce 100 % of its fixtures, fixture types,
 groups, palettes, scenes, animations, layouts and output assignments.
+
+[#NFR-026]
+=== NFR-026: Keep uploads inside the project folder
+Status:: draft
+Quality:: security
+Traces to:: <<NEED-030>>
+
+When the system stores an uploaded project file, the system shall write it
+only inside the project folder, whatever file name or path the upload gives.
+
+[#NFR-027]
+=== NFR-027: Steady output during project transfer
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-030>>
+
+While a project file of up to 50 MB is exported, uploaded or imported, the
+system shall keep sending 40 frames per second without a gap of more than
+50 ms.
+
+[#NFR-028]
+=== NFR-028: Reject foreign websites for project files
+Status:: draft
+Quality:: security
+Traces to:: <<NEED-030>>, <<NEED-031>>
+
+If a request to export, upload, import or switch a project comes from a web
+page that the server did not deliver, then the system shall refuse it and
+leave all projects unchanged.
