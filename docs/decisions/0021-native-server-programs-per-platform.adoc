@@ -47,7 +47,21 @@ packs the program.
 === Confirmation
 
 The CI job `Server on each platform` runs the server tests on Windows, macOS
-and Linux ARM64, except the real-time tests of NFR-001 and NFR-002, which
+and Linux ARM64 (macOS only on pushes to `main` and manual runs, see the
+amendment), except the real-time tests of NFR-001 and NFR-002, which
 shared runners cannot meet reliably; those run in `Lint and test` and in
 TC-001. The release job fails if a program does not serve the start
 page. TC-005 checks the programs on the real systems.
+
+== Amendment 2026-12-22: macOS not on pull requests
+
+Pull requests waited up to 15 minutes for a hosted macOS runner, and two
+runs were cancelled while waiting, although the tests take about one minute.
+In a private repository a macOS minute also counts ten times against the
+free Actions minutes. Decided by drjost: `Server on each platform` runs
+macOS only on pushes to `main` and on manual runs; pull requests test
+Windows and Linux ARM64 there, and Linux x86-64 in `Lint and test`. The
+release job still builds and checks the macOS program.
+
+* Good, because pull requests no longer wait for a macOS runner.
+* Bad, because a macOS-only failure shows up after the merge, on `main`.
