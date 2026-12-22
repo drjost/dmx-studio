@@ -12,9 +12,9 @@ music or the actors.
 * Given a crossfader with the next scene "Chorus" (intensity from 0 % to
 100 %, fade time 4 seconds), when I move it to 50 %, then the intensity is
 50 %.
-* Given "Chorus" with a colour delay of 1 second and a fade time of 4
-seconds, when I move the crossfader to 20 %, then the colour has not started
-to change.
+* Given a fixture that is lit in the current scene and "Chorus" with a colour
+delay of 1 second and a fade time of 4 seconds, when I move the crossfader to
+20 %, then the colour of that fixture has not started to change.
 * Given the crossfader at 50 %, when I move it back to 25 %, then the output
 returns to the values of the fade at 25 %.
 * Given the crossfader at 99 %, when I move it to its end, then "Chorus" is

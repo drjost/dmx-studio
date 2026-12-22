@@ -16,6 +16,7 @@ use ts_rs::TS;
 use crate::engine::{
     Attribute, Fixture, FixtureId, FixtureType, Group, Mode, Palette, Scene, SceneValue, State,
 };
+use crate::layouts::{Control, Layout, Page};
 use crate::output::RouteSetting;
 
 /// Value of the `format` field of every project file.
@@ -49,6 +50,8 @@ pub struct Project {
     pub levels: Vec<SceneValue>,
     /// The scene that is the fallback look (Q-110).
     pub fallback: Option<String>,
+    /// The layouts of control pages (FR-039).
+    pub layouts: Vec<Layout>,
 }
 
 impl Project {
@@ -110,6 +113,7 @@ impl Project {
                 })
                 .collect(),
             fallback: state.fallback.clone(),
+            layouts: state.layouts.clone(),
         }
     }
 }
@@ -248,6 +252,36 @@ mod v1 {
         pub levels: Vec<Value>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub fallback: Option<String>,
+        /// Control pages (FR-039); files without them have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub layouts: Vec<Layout>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Layout {
+        pub name: String,
+        pub columns: u8,
+        pub pages: Vec<Page>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Page {
+        pub name: String,
+        pub controls: Vec<Control>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Control {
+        pub name: String,
+        pub kind: crate::layouts::ControlKind,
+        pub x: u8,
+        pub y: u8,
+        pub w: u8,
+        pub h: u8,
+        pub link: Option<crate::layouts::Link>,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -327,6 +361,33 @@ fn to_v1_value(value: &SceneValue) -> v1::Value {
         fixture: value.fixture.0,
         attribute: value.attribute,
         level: value.level,
+    }
+}
+
+fn from_v1_layout(layout: v1::Layout) -> Layout {
+    Layout {
+        name: layout.name,
+        columns: layout.columns,
+        pages: layout
+            .pages
+            .into_iter()
+            .map(|p| Page {
+                name: p.name,
+                controls: p
+                    .controls
+                    .into_iter()
+                    .map(|c| Control {
+                        name: c.name,
+                        kind: c.kind,
+                        x: c.x,
+                        y: c.y,
+                        w: c.w,
+                        h: c.h,
+                        link: c.link,
+                    })
+                    .collect(),
+            })
+            .collect(),
     }
 }
 
@@ -416,6 +477,34 @@ fn to_v1(project: &Project) -> v1::File {
             .collect(),
         levels: project.levels.iter().map(to_v1_value).collect(),
         fallback: project.fallback.clone(),
+        layouts: project
+            .layouts
+            .iter()
+            .map(|l| v1::Layout {
+                name: l.name.clone(),
+                columns: l.columns,
+                pages: l
+                    .pages
+                    .iter()
+                    .map(|p| v1::Page {
+                        name: p.name.clone(),
+                        controls: p
+                            .controls
+                            .iter()
+                            .map(|c| v1::Control {
+                                name: c.name.clone(),
+                                kind: c.kind,
+                                x: c.x,
+                                y: c.y,
+                                w: c.w,
+                                h: c.h,
+                                link: c.link.clone(),
+                            })
+                            .collect(),
+                    })
+                    .collect(),
+            })
+            .collect(),
     }
 }
 
@@ -514,6 +603,7 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
             .collect(),
         levels: file.levels.into_iter().map(from_v1_value).collect(),
         fallback: file.fallback,
+        layouts: file.layouts.into_iter().map(from_v1_layout).collect(),
     })
 }
 

@@ -79,6 +79,7 @@ fn gala() -> Project {
         fallback: None,
         groups: Vec::new(),
         palettes: Vec::new(),
+        layouts: Vec::new(),
     }
 }
 

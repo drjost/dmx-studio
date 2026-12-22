@@ -70,6 +70,7 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
         fallback: None,
         groups: Vec::new(),
         palettes: Vec::new(),
+        layouts: Vec::new(),
     }
 }
 
