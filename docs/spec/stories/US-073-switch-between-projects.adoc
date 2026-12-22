@@ -1,7 +1,7 @@
-[#US-063]
-= US-063: Switch between projects
+[#US-073]
+= US-073: Switch between projects
 Status:: draft
-Traces to:: <<FR-029>>, <<FR-159>>, <<FR-160>>
+Traces to:: <<FR-029>>, <<FR-159>>, <<FR-160>>, <<FR-165>>
 
 As a lighting operator, I want to change the project of the server from any
 device, so that one server serves several events and rehearsals.
@@ -17,3 +17,6 @@ shows "Rehearsal".
 is still active and the output is unchanged.
 * Given "Rehearsal" is active, when the server restarts, then "Rehearsal"
 is active again with its last state.
+* Given the switch fade time set to 0 seconds, when I confirm a switch, then
+the last state of the other project is output at once; without a setting
+the fade takes 3 seconds.

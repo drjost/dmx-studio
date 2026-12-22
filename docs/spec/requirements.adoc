@@ -1035,6 +1035,16 @@ When the operator adds a fixture type of a project to the library, the
 system shall copy it to the library of the server without changing other
 projects.
 
+[#FR-165]
+=== FR-165: Set the switch fade time
+Status:: draft
+Traces to:: <<NEED-031>>
+Priority:: should
+
+When the operator sets the switch fade time in the settings of the server,
+the system shall use it for every later project switch, 3 seconds until it
+is set and switching at once when it is 0 seconds.
+
 == Non-functional requirements
 
 [#NFR-001]

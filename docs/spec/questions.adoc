@@ -478,14 +478,20 @@ Applied in:: <<NEED-030>>, <<FR-155>>
 
 [#Q-108]
 == Q-108: How long is the fade when the operator switches projects?
-Status:: open
+Status:: answered
 Traces to:: <<FR-160>>
 Asked:: 2026-12-22, sdd-requirements
 Recommended:: 3 seconds, changeable in the settings of the server; 0 seconds switches at once
+Answer:: 3 seconds, changeable in the settings of the server; 0 seconds switches at once.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-160>>, <<FR-165>>
 
 [#Q-109]
 == Q-109: Can the active project be deleted?
-Status:: open
+Status:: answered
 Traces to:: <<FR-162>>
 Asked:: 2026-12-22, sdd-requirements
 Recommended:: no; the operator switches to another project first, so that the stage never loses its project
+Answer:: No; the operator switches to another project first.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-162>>

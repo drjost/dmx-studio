@@ -1,5 +1,5 @@
-[#US-064]
-= US-064: Maintain the projects of the server
+[#US-074]
+= US-074: Maintain the projects of the server
 Status:: draft
 Traces to:: <<FR-161>>, <<FR-162>>, <<FR-163>>, <<FR-164>>
 

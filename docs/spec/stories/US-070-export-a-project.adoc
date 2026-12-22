@@ -1,5 +1,5 @@
-[#US-060]
-= US-060: Export a project
+[#US-070]
+= US-070: Export a project
 Status:: draft
 Traces to:: <<FR-150>>, <<NFR-025>>
 
