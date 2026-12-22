@@ -311,3 +311,38 @@ Source:: requested by drjost, 2026-12-22 (answer to Q-022: QR code for the addre
 The lighting operator needs to connect another device to the user interface
 without typing its address, for example by scanning a code shown on a device
 that is already connected, so that helpers can join quickly during setup.
+
+[#NEED-023]
+=== NEED-023: Keep people able to see when control fails
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-22 ("a default scene shall be used when interaction with client fail, or server hang / animation thread hangs outputting default values (differs from blackout as some light may be on for people to see)"); refined by Q-027 to Q-035
+
+The lighting operator needs the lights to change by themselves to a prepared
+fallback look, with enough light for people to see, when nobody can control
+them any more, so that nobody is left in the dark or in a frozen or wrong
+look. This happens when the animations or the output of dmx-studio hang, when
+the server stops, and when the one device the operator has chosen to control
+the show from loses its connection for longer than a time the operator sets.
+The other devices warn before the change, and the operator can make any
+device the chosen one at any time. After the server starts, the last look
+returns if it is known, otherwise the fallback look, and the lights stay dark
+only if neither exists. When a hang is over, the previous
+look returns; after a lost connection the fallback look stays until the
+operator changes the light.
+
+[#NEED-024]
+=== NEED-024: See the network nodes of the rig
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: requested by drjost, 2026-12-22 ("for later we will have a custom firmware on an esp32 ethernet node. the ux shall show connectivity and ping and autodiscover new nodes")
+
+The lighting operator needs to see which network nodes that turn network
+data into DMX are present in the rig, whether each of them is reachable and
+which universes it outputs, so that they can set up the routing without
+noting addresses by hand and can find a missing or misconfigured node
+before and during an event.

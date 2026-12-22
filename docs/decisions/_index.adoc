@@ -42,9 +42,15 @@ include::0019-defaults-of-the-first-version.adoc[leveloffset=+1]
 
 include::0020-accepted-host-names.adoc[leveloffset=+1]
 
+include::0021-native-server-programs-per-platform.adoc[leveloffset=+1]
+
 include::0022-control-pages-on-a-snapping-grid.adoc[leveloffset=+1]
 
 include::0023-wide-layout-and-input-based-density.adoc[leveloffset=+1]
+
+include::0024-watchdog-thread-for-the-fallback-look.adoc[leveloffset=+1]
+
+include::0025-device-id-for-the-master-role.adoc[leveloffset=+1]
 
 include::0031-one-shell-with-tabs-safety-bar-and-sheets.adoc[leveloffset=+1]
 

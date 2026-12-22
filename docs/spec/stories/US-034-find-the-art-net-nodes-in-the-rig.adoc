@@ -1,0 +1,21 @@
+[#US-034]
+= US-034: Find the Art-Net nodes in the rig
+Status:: draft
+Traces to:: <<FR-085>>, <<FR-088>>
+
+As a lighting operator, I want dmx-studio to find the Art-Net nodes on the
+network by itself, so that I can see which nodes are present and which
+universes they output without noting addresses by hand.
+
+== Acceptance criteria
+
+* Given a node "Stage left" at 192.168.1.50 that answers ArtPoll with
+port-addresses 0 and 1, when the server runs, then the node list on every
+connected device shows "Stage left", 192.168.1.50 and port-addresses 0 and 1
+within 3 seconds.
+* Given a node that is not in the node list, when it answers ArtPoll for the
+first time, then it is shown as new on every connected device.
+* Given a node shown as new, when I confirm it on one device, then no device
+shows it as new any more.
+* Given a node that answers ArtPoll with no output ports, when the node list
+is shown, then the node is listed with no port-addresses.

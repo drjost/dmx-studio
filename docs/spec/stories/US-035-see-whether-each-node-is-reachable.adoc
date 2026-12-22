@@ -1,0 +1,23 @@
+[#US-035]
+= US-035: See whether each node is reachable
+Status:: draft
+Traces to:: <<FR-086>>, <<FR-087>>, <<NFR-014>>
+
+As a lighting operator, I want to see for every node whether it is reachable
+and how fast it answers, also for nodes that do not answer ArtPoll, so that I
+can find a missing node before and during an event.
+
+== Acceptance criteria
+
+* Given a node that does not answer ArtPoll, when I enter its address
+192.168.1.60, then it is added to the node list on every connected device.
+* Given a listed node that answers pings, when the node list is shown, then
+it is shown as reachable with its last round-trip time.
+* Given a reachable node, when it stops answering, then every connected
+device shows it as unreachable after 3 pings in a row without an answer,
+within 10 seconds.
+* Given an unreachable node, when it answers again, then every connected
+device shows it as reachable within 10 seconds.
+* Given the form to add a node, when I enter the address 192.168.1.300, then
+it is rejected, the address is named as invalid and the node list is
+unchanged.

@@ -54,6 +54,10 @@ the control of hoists, flames or other hazardous devices (R-07).
 * Libraries for protocols and platforms (<<ADR-0015>>); Svelte for the
   client (<<ADR-0016>>).
 * The local network is trusted in the first version (<<ADR-0017>>).
+* A watchdog thread with its own socket sends the fallback look when the
+  engine stops computing frames (<<ADR-0024>>).
+* Devices identify themselves with a random device ID kept in the browser,
+  so that the master role survives reconnects and restarts (<<ADR-0025>>).
 
 == Building block view
 
@@ -66,6 +70,8 @@ flowchart TB
   web --> library[library]
   library --> engine
   engine --> output[output]
+  engine -.->|heartbeat, fallback frames| watchdog[watchdog]
+  watchdog --> nodes([DMX nodes])
   engine --> store[store]
   library --> store
 ----
@@ -73,14 +79,15 @@ flowchart TB
 [cols="1,4,3",options="header"]
 |===
 |Block |Responsibility |Realises
-|engine |Show, active sources per attribute, fades, animations, blackout, freeze; computes the channel values of each frame |<<FR-001>> to <<FR-005>>, <<FR-010>>, <<FR-012>> to <<FR-020>>, <<FR-026>> to <<FR-028>>, <<FR-036>> to <<FR-038>>, <<NFR-001>>
+|engine |Show, active sources per attribute, fades, animations, blackout, freeze, fallback look; computes the channel values of each frame and publishes a heartbeat and the fallback frames to the watchdog |<<FR-001>> to <<FR-005>>, <<FR-010>>, <<FR-012>> to <<FR-020>>, <<FR-026>> to <<FR-028>>, <<FR-036>> to <<FR-038>>, <<FR-069>>, <<FR-075>>, <<FR-077>>, <<FR-080>>, <<FR-081>>, <<FR-084>>, <<NFR-001>>
 |output |Sends frames as Art-Net or sACN; can be switched off |<<FR-006>>, <<FR-007>>, <<FR-035>>
-|web |Delivers the client, checks the origin, exchanges commands and state |<<FR-008>>, <<FR-009>>, <<NFR-004>>, <<NFR-010>>
+|watchdog |Watches the engine heartbeat; on a hang sends the fallback look, or the last frame or zero (<<FR-083>>), with its own socket until the heartbeat returns (<<ADR-0024>>) |<<FR-070>>, <<FR-071>>, <<FR-083>>, <<NFR-013>>
+|web |Delivers the client, checks the origin, exchanges commands and state; keeps the master role by device ID and runs the master timeout (<<ADR-0025>>) |<<FR-008>>, <<FR-009>>, <<FR-072>> to <<FR-076>>, <<FR-078>>, <<FR-079>>, <<NFR-004>>, <<NFR-010>>
 |midi |Finds controllers, turns their input into commands |<<FR-031>> to <<FR-033>>
 |library |Fixture descriptions and one importer per format, with size limits |<<FR-021>> to <<FR-025>>, <<FR-064>>, <<NFR-011>>
-|store |Saves and restores show, scenes, layouts, library and last state |<<FR-029>>, <<NFR-005>>, <<NFR-006>>
+|store |Saves and restores show, scenes, layouts, library, last state, fallback look, master device and master timeout |<<FR-029>>, <<FR-079>>, <<FR-082>>, <<NFR-005>>, <<NFR-006>>
 |main |Starts the blocks; sets up automatic start |<<FR-030>>, <<NFR-007>>
-|client |Operating pages, layout editor, show set-up, stage plan, connection status |<<FR-011>>, <<FR-034>>, <<FR-039>> to <<FR-043>>, <<NFR-008>>, <<NFR-009>>
+|client |Operating pages, layout editor, show set-up, stage plan, connection status, master role and countdown; keeps the screen of the master device on |<<FR-011>>, <<FR-034>>, <<FR-039>> to <<FR-043>>, <<FR-073>>, <<FR-076>>, <<FR-092>>, <<NFR-008>>, <<NFR-009>>
 |===
 
 The blocks up to `main` are modules in `server/`; `client/` is the client.
@@ -108,8 +115,34 @@ sequenceDiagram
 ----
 
 Each frame runs in this order: active sources, invert or swap pan and tilt,
-freeze, blackout, output. Blackout comes after freeze, so it always wins
-(<<FR-026>>).
+freeze, blackout, fallback look, node preparation, output. Blackout comes
+after freeze, so it wins over every source; the fallback look comes after
+blackout, so it wins when control is lost (<<Q-038>>).
+
+Hang of the engine (<<US-030>>, <<ADR-0024>>):
+
+[source,mermaid]
+----
+sequenceDiagram
+  participant E as engine
+  participant D as watchdog
+  participant N as DMX nodes
+  E->>D: heartbeat after every frame (atomic counter)
+  E->>D: fallback frames and routes when they change (channel)
+  Note over E: computation stops
+  D->>D: no heartbeat for 500 ms
+  D->>N: fallback look at 40 frames per second, own socket
+  E->>D: heartbeat again
+  D->>D: stops sending; engine frames go out again
+----
+
+Loss of the master device (<<US-032>>): `web` notices that the connection
+of the master device is closed or silent for 3 missed pings, shows the
+countdown on the other devices and, when the master timeout runs out, sends
+the command "activate fallback look" to the engine. The engine fades to the
+fallback look and keeps it until the operator changes a value or recalls a
+scene (<<FR-077>>). A device that takes over the master role before then
+stops the countdown.
 
 Start after an interruption (<<US-019>>): `store` loads show and last state,
 `engine` activates the saved sources, `output` starts, then `web` and `midi`
@@ -151,6 +184,7 @@ thread) and <<ADR-0017>> (trusted network).
 |<<NFR-003>> |Operator activates blackout during a show: sent within 100 ms (99.9 %) |automatic test
 |<<NFR-005>> |Server process starts on a Raspberry Pi 4: restored light within 10 s |measurement
 |<<NFR-006>> |Power is cut during changes: nothing older than 1 s is lost |automatic and manual test
+|<<NFR-013>> |The engine thread stops while 2 universes run: fallback look on both within 1 s |automatic test with a stopped engine
 |===
 
 == Risks and technical debt
@@ -169,6 +203,12 @@ thread) and <<ADR-0017>> (trusted network).
 |R-08 |MIDI does not work on Windows or macOS when the server starts without a login |medium |medium |Try it out before US-013; if confirmed, change <<FR-030>> |drjost
 |R-09 |Fixture files from other applications deviate from their description, above all DDF |high |medium |<<FR-025>>, real files of each format as test data |drjost
 |R-10 |The first version is large for a small team and is not finished |medium |medium |Stories in build order, each usable by itself; US-001 to US-008 as first milestone |drjost
+|R-11 |The phone or tablet that is the master device locks its screen or puts the browser in the background; the operating system closes the connection and the fallback look appears during the show |high |high |<<FR-092>> keeps the screen on; countdown on the other devices (<<FR-076>>); timeout up to 10 minutes or off (<<FR-078>>) |drjost
+|R-12 |The watchdog shares the fault of the engine (a lock, the output socket, the same thread) and cannot send the fallback look |medium |high |<<ADR-0024>>: own thread and socket, no lock shared with the engine; test with an engine that stops while holding its state |drjost
+|R-13 |A short stall of the computer, such as a slow memory card, is taken for a hang and the fallback look flashes |medium |medium |Engine does no file or network waiting (<<ADR-0012>>); threshold 500 ms = 20 missed frames (<<ADR-0024>>); test under load |drjost
+|R-14 |A guest on the network takes over the master role and leaves; the fallback look appears |medium |medium |Trusted network (<<ADR-0017>>, R-01); the result is a safe look; the previous master device shows the loss of the role (<<FR-074>>) |drjost
+|R-15 |Many low-cost DMX nodes cannot store a look and hold the last values or go dark when the server stops, so a crashed server leaves a frozen or dark look |high |medium |<<FR-081>> for nodes that can record; documentation of node behaviour; residual risk accepted by drjost, 2026-12-22 |drjost
+|R-16 |The fallback look ends an intended blackout, for example during a dark moment of a play, when the master device is lost |low |medium |Decision <<Q-038>>; countdown on the other devices (<<FR-076>>); timeout off for such shows |drjost
 |===
 
 == Glossary

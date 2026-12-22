@@ -15,7 +15,12 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 * Universes can be sent as sACN with a priority, to multicast or a unicast address (US-003: FR-007).
 * Every device can assign each universe to Art-Net or sACN; invalid addresses and numbers are rejected and named (US-021: FR-044, FR-047, FR-048).
 * Channel view: every channel of a universe with its output value; single channels can be set and released (US-028: FR-065, FR-066, FR-067).
+* Each release contains the server as one program for Windows x86-64, macOS (Apple silicon and Intel), Linux x86-64 and Linux ARM64; CI tests the server on each of these systems (NFR-007; ADR-0021).
 
 === Changed
 
 * Touch areas of 44 by 44 CSS pixels are required while a device is operated by touch; views used with a mouse may be denser (NFR-020 replaces NFR-009; ADR-0023).
+
+=== Fixed
+
+* The output no longer drops a frame when the engine thread wakes up more than one frame late; it catches up within 100 ms and restarts its schedule only after a longer stall (NFR-001).

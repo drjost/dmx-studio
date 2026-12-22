@@ -17,18 +17,20 @@
 |<<NEED-008>> |Follow the running order of the event |<<STK-001>> |–
 |<<NEED-009>> |Light in time with the music |<<STK-001>> |–
 |<<NEED-010>> |Keep strangers away from the lights |<<STK-001>> |–
-|<<NEED-011>> |Continue after an interruption |<<STK-001>> |<<FR-010>>, <<FR-029>>, <<FR-030>>, <<NFR-005>>, <<NFR-006>>
+|<<NEED-011>> |Continue after an interruption |<<STK-001>> |<<FR-010>>, <<FR-029>>, <<FR-030>>, <<FR-080>>, <<NFR-005>>, <<NFR-006>>
 |<<NEED-012>> |Operate without looking at a screen |<<STK-001>> |<<FR-031>>, <<FR-032>>, <<FR-033>>, <<NFR-002>>
 |<<NEED-013>> |Prepare a show away from the rig |<<STK-001>> |<<FR-034>>, <<FR-035>>, <<FR-136>>
 |<<NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001>> |<<FR-004>>, <<FR-014>>, <<FR-017>>, <<FR-036>>, <<FR-037>>, <<FR-038>>
 |<<NEED-015>> |Arrange the controls to suit the event |<<STK-001>> |<<FR-039>>, <<FR-040>>, <<FR-041>>, <<FR-042>>, <<FR-054>>, <<FR-059>>, <<FR-130>>, <<FR-131>>, <<FR-140>>, <<NFR-006>>, <<NFR-009>>, <<NFR-020>>
-|<<NEED-016>> |Configure the system from any device |<<STK-001>>, <<STK-002>> |<<FR-044>>, <<FR-045>>, <<FR-046>>, <<FR-047>>, <<FR-048>>, <<FR-068>>, <<FR-132>>, <<FR-133>>, <<FR-134>>, <<FR-135>>, <<FR-136>>, <<FR-137>>, <<FR-139>>
+|<<NEED-016>> |Configure the system from any device |<<STK-001>>, <<STK-002>> |<<FR-044>>, <<FR-045>>, <<FR-046>>, <<FR-047>>, <<FR-048>>, <<FR-068>>, <<FR-089>>, <<FR-132>>, <<FR-133>>, <<FR-134>>, <<FR-135>>, <<FR-136>>, <<FR-137>>, <<FR-139>>
 |<<NEED-017>> |Run the server without a screen |<<STK-001>>, <<STK-002>> |<<FR-046>>, <<FR-049>>, <<FR-050>>, <<FR-138>>, <<FR-139>>
 |<<NEED-018>> |Work with groups of fixtures |<<STK-001>> |<<FR-051>>, <<FR-052>>, <<FR-053>>, <<FR-054>>, <<FR-055>>, <<FR-056>>
 |<<NEED-019>> |Define colour palettes |<<STK-001>> |<<FR-057>>, <<FR-058>>, <<FR-059>>, <<FR-060>>, <<FR-061>>, <<FR-062>>, <<FR-063>>
 |<<NEED-020>> |Check and set single channels |<<STK-001>>, <<STK-002>> |<<FR-065>>, <<FR-066>>, <<FR-067>>
 |<<NEED-021>> |Let other software use the lights |<<STK-003>> |–
 |<<NEED-022>> |Connect a device without typing the address |<<STK-001>> |–
+|<<NEED-023>> |Keep people able to see when control fails |<<STK-001>> |<<FR-069>>, <<FR-070>>, <<FR-071>>, <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-079>>, <<FR-080>>, <<FR-081>>, <<FR-082>>, <<FR-083>>, <<FR-084>>, <<FR-092>>, <<NFR-005>>, <<NFR-013>>
+|<<NEED-024>> |See the network nodes of the rig |<<STK-001>> |<<FR-085>>, <<FR-086>>, <<FR-087>>, <<FR-088>>, <<FR-089>>, <<FR-090>>, <<FR-091>>, <<NFR-014>>
 |===
 
 == Requirements
@@ -134,6 +136,30 @@
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/engine.rs+`
 |<<FR-068>> |Keep the input when another device changes a setting |draft |<<NEED-016>> |<<US-050>> |<<ADR-0031>> |– |–
+|<<FR-069>> |Choose the fallback look |draft |<<NEED-023>> |<<US-029>> |– |– |–
+|<<FR-070>> |Fallback look on a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
+|<<FR-071>> |Return after a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
+|<<FR-072>> |First device becomes the master device |draft |<<NEED-023>> |<<US-031>> |<<ADR-0025>> |– |–
+|<<FR-073>> |Show the master role |draft |<<NEED-023>> |<<US-031>> |– |– |–
+|<<FR-074>> |Take over the master role |draft |<<NEED-023>> |<<US-031>> |<<ADR-0025>> |– |–
+|<<FR-075>> |Fallback look on loss of the master device |draft |<<NEED-023>> |<<US-032>> |– |– |–
+|<<FR-076>> |Warn before the fallback look |draft |<<NEED-023>> |<<US-032>> |– |– |–
+|<<FR-077>> |Keep the fallback look after a lost connection |draft |<<NEED-023>> |<<US-032>> |– |– |–
+|<<FR-078>> |Set the master timeout |draft |<<NEED-023>> |<<US-032>> |– |– |–
+|<<FR-079>> |Keep the master device over a restart |draft |<<NEED-023>> |<<US-031>> |<<ADR-0025>> |– |–
+|<<FR-080>> |Start without a restorable state |draft |<<NEED-011>>, <<NEED-023>> |<<US-019>> |– |– |–
+|<<FR-081>> |Prepare the fallback of the DMX nodes |draft |<<NEED-023>> |<<US-033>> |– |– |–
+|<<FR-082>> |Default master timeout |draft |<<NEED-023>> |<<US-032>> |– |– |–
+|<<FR-083>> |Hang without a fallback look |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
+|<<FR-084>> |Delete the fallback look |draft |<<NEED-023>> |<<US-029>> |– |– |–
+|<<FR-085>> |Find Art-Net nodes |draft |<<NEED-024>> |<<US-034>> |– |– |–
+|<<FR-086>> |Add a node by its address |draft |<<NEED-024>> |<<US-035>> |– |– |–
+|<<FR-087>> |Check that nodes are reachable |draft |<<NEED-024>> |<<US-035>> |– |– |–
+|<<FR-088>> |Mark newly found nodes |draft |<<NEED-024>> |<<US-034>> |– |– |–
+|<<FR-089>> |Route a universe to a listed node |draft |<<NEED-016>>, <<NEED-024>> |<<US-036>> |– |– |–
+|<<FR-090>> |Warn about a universe without a node |draft |<<NEED-024>> |<<US-036>> |– |– |–
+|<<FR-091>> |Keep the node list with the show |draft |<<NEED-024>> |<<US-037>> |– |– |–
+|<<FR-092>> |Keep the screen of the master device on |draft |<<NEED-023>> |<<US-031>> |– |– |–
 |<<FR-130>> |Fade a scene with a fader |draft |<<NEED-003>>, <<NEED-015>> |<<US-051>> |– |– |–
 |<<FR-131>> |Choose the column count of a layout |draft |<<NEED-015>> |<<US-052>> |<<ADR-0022>> |– |–
 |<<FR-132>> |Find Art-Net nodes |draft |<<NEED-016>> |<<US-053>> |<<ADR-0032>> |– |–
@@ -151,14 +177,16 @@
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-003>> |Blackout time |draft |<<NEED-006>> |<<US-008>> |<<ADR-0012>> |– |–
 |<<NFR-004>> |Same state on all devices |implemented |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
-|<<NFR-005>> |Recovery time |draft |<<NEED-011>> |<<US-019>> |– |– |–
+|<<NFR-005>> |Recovery time |draft |<<NEED-011>>, <<NEED-023>> |<<US-019>> |– |– |–
 |<<NFR-006>> |Limit of lost changes |draft |<<NEED-003>>, <<NEED-011>>, <<NEED-015>> |<<US-006>> |<<ADR-0013>> |– |–
-|<<NFR-007>> |Server platforms |draft |<<NEED-002>> |<<US-019>> |– |– |–
+|<<NFR-007>> |Server platforms |approved |<<NEED-002>> |<<US-019>> |<<ADR-0021>> |<<TC-005>> |–
 |<<NFR-008>> |Browsers |implemented |<<NEED-002>> |<<US-004>> |– |<<TC-003>> |–
 |<<NFR-009>> |Touch operation |obsolete |<<NEED-002>>, <<NEED-015>> |– |<<ADR-0016>> |– |–
 |<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-011>> |Limit imported files |draft |<<NEED-005>> |<<US-016>> |<<ADR-0017>> |– |–
 |<<NFR-012>> |Both screen orientations |draft |<<NEED-002>> |<<US-014>> |<<ADR-0022>>, <<ADR-0031>> |– |–
+|<<NFR-013>> |Time to the fallback look after a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
+|<<NFR-014>> |Time to show a change of a node |draft |<<NEED-024>> |<<US-035>> |– |– |–
 |<<NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0023>> |<<TC-004>> |`+client/src/App.svelte+`
 |===
 
@@ -192,6 +220,25 @@
 |<<Q-023>> |Is the phone held upright or sideways? |answered |<<NEED-002>> |<<NFR-012>> |drjost, 2026-12-22
 |<<Q-024>> |What happens when another device changes a setting that is open in an editor? |answered |<<FR-045>>, <<FR-068>> |<<FR-068>> |drjost, 2026-12-22
 |<<Q-025>> |May everyone on the network open the settings until access control exists? |answered |<<NEED-010>>, <<NEED-016>> |<<ADR-0017>> |drjost, 2026-12-22
+|<<Q-026>> |Does a lost connection to an operating device switch to the fallback look? |obsolete |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-027>> |How is a crashed, completely hung or powerless server covered? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-028>> |What happens when the fault is over? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-029>> |Is there a stakeholder for the people in the venue? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-030>> |Which lost connection switches to the fallback look? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-031>> |Which device is the master device when nobody has chosen one? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-032>> |Can a device take over the master role while the master device is still connected? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-033>> |Does the previous look return when the master device reconnects? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-034>> |Is the master role kept when the server restarts? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-035>> |What does the server send right after it starts: the restored last look (FR-029) or the fallback look? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-036>> |How fast does the light change to the fallback look? |answered |<<FR-070>>, <<FR-075>> |<<FR-070>>, <<FR-075>> |drjost, 2026-12-22
+|<<Q-037>> |What are the default and the range of the master timeout, and can it be switched off? |answered |<<FR-075>>, <<FR-078>> |<<FR-075>>, <<FR-078>>, <<FR-082>> |drjost, 2026-12-22
+|<<Q-038>> |Does the fallback look override an active blackout or freeze? |answered |<<FR-070>>, <<FR-075>> |<<FR-070>>, <<FR-075>> |drjost, 2026-12-22
+|<<Q-039>> |Does dmx-studio help to store the fallback look in the DMX nodes? |answered |<<FR-081>> |<<FR-081>> |drjost, 2026-12-22
+|<<Q-040>> |What happens when the scene that is the fallback look is deleted? |answered |<<FR-069>>, <<US-029>> |<<FR-084>>, <<US-029>> |drjost, 2026-12-22
+|<<Q-041>> |What is sent on a hang when no fallback look is chosen? |answered |<<FR-070>>, <<US-030>> |<<FR-083>>, <<US-030>> |drjost, 2026-12-22
+|<<Q-042>> |How often are nodes polled and pinged, and when is a node shown as unreachable? |answered |<<FR-085>>, <<FR-087>>, <<NFR-014>> |<<FR-085>>, <<FR-087>> |drjost, 2026-12-22
+|<<Q-043>> |Is the planned ESP32 Ethernet node found through ArtPoll like any other Art-Net node? |answered |<<FR-085>> |<<FR-085>> |drjost, 2026-12-22
+|<<Q-044>> |Is the node list kept after a restart of the server? |answered |<<FR-086>>, <<FR-088>> |<<FR-091>> |drjost, 2026-12-22
 |<<Q-070>> |How does a phone show a control page when it is held sideways? |answered |<<FR-042>>, <<NFR-012>> |<<ADR-0022>> |drjost, 2026-12-22
 |<<Q-071>> |How are controls moved and resized in edit mode? |answered |<<FR-039>> |<<ADR-0022>> |drjost, 2026-12-22
 |<<Q-072>> |Which fixtures does a palette on a control page apply to? |answered |<<FR-059>> |<<FR-059>>, <<US-026>> |drjost, 2026-12-22
@@ -211,4 +258,5 @@
 |<<Q-086>> |Is Setup protected from other people on the network? |answered |<<NEED-010>> |<<ADR-0017>> |drjost, 2026-12-22
 |<<Q-087>> |Is the fallback hotspot protected by a password? |answered |<<FR-138>> |<<FR-138>>, <<FR-139>> |drjost, 2026-12-22
 |<<Q-088>> |What happens to controls that no longer fit when a layout gets fewer columns? |answered |<<FR-131>>, <<FR-140>> |<<FR-140>>, <<US-052>> |drjost, 2026-12-22
+|<<Q-089>> |Which requirement finds the Art-Net nodes: FR-085 or FR-132? |open |<<FR-085>>, <<FR-132>>, <<FR-133>> |– |–
 |===
