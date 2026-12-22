@@ -324,3 +324,110 @@ Recommended:: no, 44 pixels only for touch input, so that tables for show prepar
 Answer:: 44 pixels only for touch.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<NFR-013>>, <<ADR-0023>>
+
+[#Q-033]
+== Q-033: Does the operator pick Art-Net nodes from a list?
+Status:: answered
+Traces to:: <<FR-044>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: yes, the server finds nodes with ArtPoll and lists them; typing an address stays possible, as in ChamSys MagicQ, Onyx, Lightkey and QLC+
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-071>>
+
+[#Q-034]
+== Q-034: Which target does an Art-Net universe use by default?
+Status:: answered
+Traces to:: <<FR-006>>, <<ADR-0019>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: automatic: unicast to found nodes that listen to the universe, broadcast while none is found, as Art-Net 4 asks and MagicQ, Onyx and grandMA3 do
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-072>>, <<ADR-0024>>
+
+[#Q-035]
+== Q-035: How are Art-Net universe numbers shown?
+Status:: answered
+Traces to:: <<FR-044>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: the number from 0 with net, sub-net and universe, and the number that nodes counting from 1 show, because the offset by one confuses operators
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-073>>
+
+[#Q-036]
+== Q-036: Does the system warn when a target is in another subnet?
+Status:: answered
+Traces to:: <<FR-044>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: yes, because laptops with Wi-Fi and Ethernet often send Art-Net out of the wrong network
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-074>>
+
+[#Q-037]
+== Q-037: Is there a switch for the whole DMX output in Setup?
+Status:: answered
+Traces to:: <<FR-035>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: yes, on every device, as Onyx has a global output switch; it also starts preparation without output
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-075>>
+
+[#Q-038]
+== Q-038: Can a universe go to several targets?
+Status:: answered
+Traces to:: <<FR-044>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: yes, several nodes or addresses per universe, as MagicQ offers several unicast fields
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-076>>
+
+[#Q-039]
+== Q-039: Does the first version send DMX through USB interfaces?
+Status:: answered
+Traces to:: <<NEED-001>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: to be decided; QLC+ and Lightkey support USB interfaces such as Enttec
+Answer:: No USB interfaces for now.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-001>>
+
+[#Q-040]
+== Q-040: Does the system receive Art-Net or sACN and merge it?
+Status:: answered
+Traces to:: <<NEED-001>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: to be decided; QLC+ and grandMA3 receive and merge network input
+Answer:: Not for now.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-001>>
+
+[#Q-041]
+== Q-041: Does dmx-studio configure the network of the server computer itself?
+Status:: answered
+Traces to:: <<FR-049>>, <<FR-077>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: a fallback hotspot first: if the server reaches no network within 2 minutes after start, it opens its own Wi-Fi named dmx-studio, so a phone can always connect; joining Wi-Fi and fixed addresses later, on Linux only, with the return to working settings of FR-046
+Answer:: The fallback hotspot.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-077>>
+
+[#Q-042]
+== Q-042: Is Setup protected from other people on the network?
+Status:: answered
+Traces to:: <<NEED-010>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: no change: Setup stays open on the trusted network until NEED-010 (Q-025), although QLC+ limits its Configuration page to administrators
+Answer:: No change for now.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0017>>
+
+[#Q-043]
+== Q-043: Is the fallback hotspot protected by a password?
+Status:: open
+Traces to:: <<FR-077>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: WPA2 with a password that the operator sets in Setup, `dmx-studio` until changed and shown in the documentation, because an open hotspot lets anyone nearby control the lights

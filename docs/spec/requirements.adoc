@@ -691,6 +691,77 @@ When the operator sets the number of columns of a layout to 4, 8 or 12, the
 system shall place the controls of every page of this layout on a grid with
 that number of columns.
 
+[#FR-071]
+=== FR-071: Find Art-Net nodes
+Status:: draft
+Traces to:: <<NEED-016>>
+Priority:: should
+
+While the server runs, the system shall list on every device the Art-Net
+nodes that answer an ArtPoll in the network for DMX output, with name, IP
+address and the universes they listen to, as targets to choose for a
+universe.
+
+[#FR-072]
+=== FR-072: Send to listening nodes automatically
+Status:: draft
+Traces to:: <<NEED-016>>, <<NEED-001>>
+Priority:: should
+
+While the targets of an Art-Net universe are set to automatic, the system
+shall send the universe by unicast to every found node that listens to it, and
+by broadcast while no such node is found.
+
+[#FR-073]
+=== FR-073: Show Art-Net universes unambiguously
+Status:: draft
+Traces to:: <<NEED-016>>
+Priority:: should
+
+The system shall show every Art-Net universe as its number counted from 0
+together with its net, sub-net and universe, and with the number that nodes
+counting from 1 show for it.
+
+[#FR-074]
+=== FR-074: Warn about targets in another subnet
+Status:: draft
+Traces to:: <<NEED-016>>
+Priority:: should
+
+If a target of a universe is outside the subnet of the network chosen for DMX
+output, then the system shall show on every device a warning that names the
+universe, the target and the network.
+
+[#FR-075]
+=== FR-075: Switch the DMX output off and on
+Status:: draft
+Traces to:: <<NEED-013>>, <<NEED-016>>
+Priority:: must
+
+When the operator switches the DMX output off or on on a device, the system
+shall stop or resume sending every universe and show the state of the output
+on every device.
+
+[#FR-076]
+=== FR-076: Send a universe to several targets
+Status:: draft
+Traces to:: <<NEED-016>>
+Priority:: should
+
+When the operator gives a universe more than one target address, the system
+shall send the universe to every target address of the universe.
+
+[#FR-077]
+=== FR-077: Open a fallback hotspot
+Status:: draft
+Traces to:: <<NEED-017>>
+Priority:: should
+
+Where the server runs on Raspberry Pi OS or Debian with a Wi-Fi adapter, if
+the server is connected to no network 2 minutes after it starts, then the
+system shall open its own Wi-Fi network named `dmx-studio` and offer the user
+interface through it.
+
 [#NFR-001]
 === NFR-001: Steady output
 Status:: implemented

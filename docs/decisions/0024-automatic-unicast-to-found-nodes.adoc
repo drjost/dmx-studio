@@ -1,0 +1,40 @@
+[#ADR-0024]
+= ADR-0024: Send Art-Net to found nodes by unicast, broadcast only as fallback
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-071>>, <<FR-072>>, <<FR-076>>, <<ADR-0019>>
+
+== Context and problem statement
+
+ADR-0019 sends universe 1 to 255.255.255.255, so that a node at factory settings
+lights up on the first evening. Broadcast reaches every device in the network,
+and Art-Net 4 asks controllers to use unicast where possible. Current products
+(ChamSys MagicQ, Onyx, grandMA3, Lightkey) find nodes and unicast to them
+(Q-033, Q-034). Which target does a universe use by default?
+
+== Considered options
+
+* Do nothing: broadcast by default, addresses typed by hand
+* Automatic: find nodes with ArtPoll, unicast to those that listen to the universe, broadcast while none is found
+
+== Decision outcome
+
+Chosen option: "automatic", because the first evening still works (broadcast
+while no node answers) and the network carries only what each node needs.
+Every Art-Net universe starts with automatic targets (<<FR-072>>); the operator
+can instead choose found nodes (<<FR-071>>) or typed addresses, several per
+universe (<<FR-076>>). This replaces the broadcast default of ADR-0019; its
+other defaults stay.
+
+=== Consequences
+
+* Good, because the network stays quiet and nodes in another subnet show up as a warning (FR-074).
+* Bad, because nodes that do not answer ArtPoll get nothing until the operator types their address or the universe falls back to broadcast.
+
+=== Confirmation
+
+Tests with a simulated node that answers ArtPoll: the universe goes to its
+address by unicast; without an answer, it goes to broadcast.
