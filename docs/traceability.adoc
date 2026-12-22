@@ -186,7 +186,7 @@
 |<<FR-090>> |Warn about a universe without a node |draft |<<NEED-024>> |<<US-036>> |<<ADR-0031>> |– |–
 |<<FR-091>> |Keep the node list with the show |draft |<<NEED-024>> |<<US-037>> |<<ADR-0031>> |– |–
 |<<FR-092>> |Keep the screen of the master device on |draft |<<NEED-023>> |<<US-031>> |– |– |–
-|<<FR-093>> |Fallback look over sACN wins at once |draft |<<NEED-023>> |<<US-030>> |– |– |–
+|<<FR-093>> |Fallback look over sACN wins at once |implemented |<<NEED-023>> |<<US-030>> |– |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<FR-150>> |Export a project |implemented |<<NEED-030>> |<<US-070>> |<<ADR-0035>>, <<ADR-0036>>, <<ADR-0037>> |`+client/tests/projects.test.ts+` +
 `+server/tests/project_files.rs+` +
 `+server/tests/projects.rs+` |`+client/src/lib/projects.ts+` +
