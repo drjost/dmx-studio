@@ -9,7 +9,8 @@ or `obsolete`. Open questions: <<questions>>.
 
 [#FR-001]
 === FR-001: Add a fixture
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-001>>
 Priority:: must
 
@@ -38,7 +39,8 @@ address.
 
 [#FR-004]
 === FR-004: Set attributes of selected fixtures
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-001>>, <<NEED-014>>
 Priority:: must
 
@@ -58,7 +60,8 @@ recently triggered source.
 
 [#FR-006]
 === FR-006: Send Art-Net
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-001>>
 Priority:: must
 
@@ -76,7 +79,8 @@ that universe as ANSI E1.31 data packets with the configured priority.
 
 [#FR-008]
 === FR-008: Deliver the user interface to browsers
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-002>>
 Priority:: must
 
@@ -606,7 +610,8 @@ its colours, the system shall store the change.
 
 [#FR-064]
 === FR-064: Built-in generic fixture types
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-005>>, <<NEED-001>>
 Priority:: must
 
@@ -647,7 +652,8 @@ output the value that the fixtures and other sources give this channel.
 
 [#NFR-001]
 === NFR-001: Steady output
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Quality:: performance efficiency
 Traces to:: <<NEED-001>>, <<NEED-004>>
 
@@ -656,7 +662,8 @@ each universe 40 times per second with no gap longer than 50 ms.
 
 [#NFR-002]
 === NFR-002: Reaction time
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Quality:: performance efficiency
 Traces to:: <<NEED-001>>, <<NEED-012>>
 

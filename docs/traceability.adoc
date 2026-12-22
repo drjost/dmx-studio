@@ -34,15 +34,33 @@
 [cols="1,3,1,1,1,1,3,3",options="header"]
 |===
 |Requirement |Title |Status |Needs |Stories |Decisions |Tests |Code
-|<<FR-001>> |Add a fixture |draft |<<NEED-001>> |<<US-001>> |– |– |–
+|<<FR-001>> |Add a fixture |implemented |<<NEED-001>> |<<US-001>> |– |`+client/tests/connection.test.ts+` +
+`+client/tests/show.test.ts+` +
+`+server/tests/artnet.rs+` +
+`+server/tests/device.rs+` +
+`+server/tests/engine.rs+` |`+client/src/lib/connection.ts+` +
+`+client/src/lib/show.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/web.rs+`
 |<<FR-002>> |Confirm overlapping addresses |draft |<<NEED-001>> |<<US-002>> |– |– |–
 |<<FR-003>> |Reject addresses beyond the universe |draft |<<NEED-001>> |<<US-002>> |– |– |–
-|<<FR-004>> |Set attributes of selected fixtures |draft |<<NEED-001>>, <<NEED-014>> |<<US-001>> |– |– |–
+|<<FR-004>> |Set attributes of selected fixtures |implemented |<<NEED-001>>, <<NEED-014>> |<<US-001>> |– |`+client/tests/connection.test.ts+` +
+`+client/tests/show.test.ts+` +
+`+server/tests/artnet.rs+` +
+`+server/tests/device.rs+` +
+`+server/tests/engine.rs+` |`+client/src/lib/connection.ts+` +
+`+client/src/lib/show.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/web.rs+`
 |<<FR-005>> |Resolve competing values |draft |<<NEED-001>>, <<NEED-003>>, <<NEED-004>> |<<US-007>> |<<ADR-0012>> |– |–
-|<<FR-006>> |Send Art-Net |draft |<<NEED-001>> |<<US-001>> |<<ADR-0015>> |– |–
+|<<FR-006>> |Send Art-Net |implemented |<<NEED-001>> |<<US-001>> |<<ADR-0015>>, <<ADR-0019>> |`+server/tests/artnet.rs+` +
+`+server/tests/device.rs+` |`+server/src/output.rs+`
 |<<FR-007>> |Send sACN |draft |<<NEED-001>> |<<US-003>> |<<ADR-0015>> |– |–
-|<<FR-008>> |Deliver the user interface to browsers |draft |<<NEED-002>> |<<US-001>> |<<ADR-0015>> |– |–
-|<<FR-009>> |Show the same state on every device |draft |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>> |– |–
+|<<FR-008>> |Deliver the user interface to browsers |implemented |<<NEED-002>> |<<US-001>> |<<ADR-0015>>, <<ADR-0019>> |`+client/tests/connection.test.ts+` +
+`+server/tests/device.rs+` +
+`+server/tests/web.rs+` |`+client/src/lib/connection.ts+` +
+`+server/src/web.rs+`
+|<<FR-009>> |Show the same state on every device |draft |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |– |–
 |<<FR-010>> |Keep the lights running without devices |draft |<<NEED-002>>, <<NEED-011>> |<<US-004>> |<<ADR-0012>> |– |–
 |<<FR-011>> |Show a lost connection |draft |<<NEED-002>> |<<US-004>> |– |– |–
 |<<FR-012>> |Save a scene |draft |<<NEED-003>> |<<US-006>> |<<ADR-0013>> |– |–
@@ -97,14 +115,17 @@
 |<<FR-061>> |Follow a changed palette colour |draft |<<NEED-003>>, <<NEED-019>> |<<US-027>> |– |– |–
 |<<FR-062>> |Keep the colour of a deleted palette colour |draft |<<NEED-019>> |<<US-027>> |– |– |–
 |<<FR-063>> |Maintain palettes |draft |<<NEED-019>> |<<US-026>> |– |– |–
-|<<FR-064>> |Built-in generic fixture types |draft |<<NEED-001>>, <<NEED-005>> |<<US-001>> |– |– |–
+|<<FR-064>> |Built-in generic fixture types |implemented |<<NEED-001>>, <<NEED-005>> |<<US-001>> |– |`+server/tests/device.rs+` +
+`+server/tests/library.rs+` |`+server/src/library.rs+`
 |<<FR-065>> |Show the channels of a universe |draft |<<NEED-020>> |<<US-028>> |– |– |–
 |<<FR-066>> |Set a channel directly |draft |<<NEED-020>> |<<US-028>> |– |– |–
 |<<FR-067>> |Release a channel |draft |<<NEED-020>> |<<US-028>> |– |– |–
-|<<NFR-001>> |Steady output |draft |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |– |–
-|<<NFR-002>> |Reaction time |draft |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>> |– |–
+|<<NFR-001>> |Steady output |implemented |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
+`+server/tests/timing.rs+` |`+server/src/engine.rs+`
+|<<NFR-002>> |Reaction time |implemented |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>>, <<ADR-0018>> |<<TC-002>> +
+`+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-003>> |Blackout time |draft |<<NEED-006>> |<<US-008>> |<<ADR-0012>> |– |–
-|<<NFR-004>> |Same state on all devices |draft |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>> |– |–
+|<<NFR-004>> |Same state on all devices |draft |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |– |–
 |<<NFR-005>> |Recovery time |draft |<<NEED-011>> |<<US-019>> |– |– |–
 |<<NFR-006>> |Limit of lost changes |draft |<<NEED-003>>, <<NEED-011>>, <<NEED-015>> |<<US-006>> |<<ADR-0013>> |– |–
 |<<NFR-007>> |Server platforms |draft |<<NEED-002>> |<<US-019>> |– |– |–

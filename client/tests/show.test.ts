@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import type { State } from "../src/protocol/State";
+import { addFixtureMessage, attributesOf, levelOf, setMessage, toggle } from "../src/lib/show";
+
+const state: State = {
+  fixture_types: [
+    { name: "Generic dimmer", modes: [{ name: "1 channel", channels: ["Intensity"] }] },
+  ],
+  fixtures: [
+    {
+      id: 1,
+      name: "Spot",
+      type_name: "Spot",
+      mode: "Standard",
+      universe: 1,
+      address: 1,
+      channels: ["Intensity", "Zoom"],
+      levels: { Intensity: 40 },
+    },
+    {
+      id: 2,
+      name: "Dimmer",
+      type_name: "Generic dimmer",
+      mode: "1 channel",
+      universe: 1,
+      address: 10,
+      channels: ["Intensity"],
+      levels: {},
+    },
+  ],
+};
+
+describe("selection", () => {
+  // @req FR-004
+  it("adds an unselected fixture and removes a selected one", () => {
+    expect(toggle([1], 2)).toEqual([1, 2]);
+    expect(toggle([1, 2], 1)).toEqual([2]);
+  });
+});
+
+describe("attributesOf", () => {
+  // @req FR-004
+  it("offers every attribute that at least one selected fixture has", () => {
+    expect(attributesOf(state, [1, 2])).toEqual(["Intensity", "Zoom"]);
+    expect(attributesOf(state, [2])).toEqual(["Intensity"]);
+    expect(attributesOf(state, [])).toEqual([]);
+  });
+});
+
+describe("levelOf", () => {
+  // @req FR-004
+  it("shows the level of the first selected fixture that has the attribute", () => {
+    expect(levelOf(state, [2, 1], "Intensity")).toBe(0);
+    expect(levelOf(state, [1, 2], "Intensity")).toBe(40);
+    expect(levelOf(state, [2, 1], "Zoom")).toBe(0);
+  });
+});
+
+describe("messages", () => {
+  // @req FR-001
+  it("builds the message that adds a fixture", () => {
+    expect(addFixtureMessage("Front", "Generic dimmer", "1 channel", 1, 10)).toEqual({
+      type: "AddFixture",
+      name: "Front",
+      type_name: "Generic dimmer",
+      mode: "1 channel",
+      universe: 1,
+      address: 10,
+    });
+  });
+
+  // @req FR-004
+  it("builds the message that sets an attribute on the selection", () => {
+    expect(setMessage([1, 2], "Zoom", 50)).toEqual({
+      type: "Set",
+      fixtures: [1, 2],
+      attribute: "Zoom",
+      level: 50,
+    });
+  });
+});

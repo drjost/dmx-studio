@@ -1,0 +1,53 @@
+// Show logic of the page; kept free of the DOM so that it can be tested.
+import type { Attribute } from "../protocol/Attribute";
+import type { ClientMessage } from "../protocol/ClientMessage";
+import type { State } from "../protocol/State";
+
+/** The selection with `id` added, or removed if it was selected. */
+export function toggle(selection: number[], id: number): number[] {
+  return selection.includes(id) ? selection.filter((s) => s !== id) : [...selection, id];
+}
+
+/** Every attribute that at least one selected fixture has, in first-seen order. */
+// @req FR-004
+export function attributesOf(state: State, selection: number[]): Attribute[] {
+  const result: Attribute[] = [];
+  for (const fixture of state.fixtures) {
+    if (!selection.includes(fixture.id)) continue;
+    for (const attribute of fixture.channels) {
+      if (!result.includes(attribute)) result.push(attribute);
+    }
+  }
+  return result;
+}
+
+/** The level of the first selected fixture (in selection order) that has the attribute. */
+export function levelOf(state: State, selection: number[], attribute: Attribute): number {
+  for (const id of selection) {
+    const fixture = state.fixtures.find((f) => f.id === id);
+    if (fixture?.channels.includes(attribute)) {
+      return fixture.levels[attribute] ?? 0;
+    }
+  }
+  return 0;
+}
+
+// @req FR-001
+export function addFixtureMessage(
+  name: string,
+  typeName: string,
+  mode: string,
+  universe: number,
+  address: number,
+): ClientMessage {
+  return { type: "AddFixture", name, type_name: typeName, mode, universe, address };
+}
+
+// @req FR-004
+export function setMessage(
+  selection: number[],
+  attribute: Attribute,
+  level: number,
+): ClientMessage {
+  return { type: "Set", fixtures: selection, attribute, level };
+}

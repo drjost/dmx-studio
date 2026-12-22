@@ -1,0 +1,246 @@
+//! Delivers the client and exchanges commands and state with devices
+//! (architecture: building block `web`).
+
+use std::io;
+use std::net::SocketAddr;
+use std::path::PathBuf;
+use std::thread::{self, JoinHandle};
+
+use axum::Router;
+use axum::extract::State as Shared;
+use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
+use axum::http::{StatusCode, Uri, header};
+use axum::response::{IntoResponse, Response};
+use axum::routing::get;
+use rust_embed::RustEmbed;
+use serde::{Deserialize, Serialize};
+use tokio::sync::oneshot;
+use ts_rs::TS;
+
+use crate::engine::{Attribute, Command, EngineHandle, FixtureId, Percent, State};
+
+/// The built client, compiled into the program.
+#[derive(RustEmbed)]
+#[folder = "../client/dist"]
+#[allow_missing = true]
+struct Embedded;
+
+/// Where the client files come from.
+#[derive(Clone, Debug)]
+pub enum Assets {
+    /// Files in a folder, for tests and development.
+    Dir(PathBuf),
+    /// The client compiled into the program.
+    Embedded,
+}
+
+impl Assets {
+    fn load(&self, path: &str) -> Option<Vec<u8>> {
+        match self {
+            Assets::Dir(root) => {
+                if path.split('/').any(|part| part == "..") {
+                    return None;
+                }
+                std::fs::read(root.join(path)).ok()
+            }
+            Assets::Embedded => Embedded::get(path).map(|file| file.data.into_owned()),
+        }
+    }
+
+    /// Whether the start page is available.
+    pub fn has_index(&self) -> bool {
+        self.load("index.html").is_some()
+    }
+}
+
+/// A message from a device.
+#[derive(Clone, Debug, PartialEq, Deserialize, TS)]
+#[serde(tag = "type")]
+#[ts(export)]
+pub enum ClientMessage {
+    AddFixture {
+        name: String,
+        type_name: String,
+        mode: String,
+        universe: u16,
+        address: u16,
+    },
+    Set {
+        fixtures: Vec<FixtureId>,
+        attribute: Attribute,
+        level: f32,
+    },
+}
+
+impl From<ClientMessage> for Command {
+    fn from(message: ClientMessage) -> Self {
+        match message {
+            ClientMessage::AddFixture {
+                name,
+                type_name,
+                mode,
+                universe,
+                address,
+            } => Command::AddFixture {
+                name,
+                type_name,
+                mode,
+                universe,
+                address,
+            },
+            ClientMessage::Set {
+                fixtures,
+                attribute,
+                level,
+            } => Command::Set {
+                fixtures,
+                attribute,
+                level: Percent(level),
+            },
+        }
+    }
+}
+
+/// A message to a device.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(tag = "type")]
+#[ts(export)]
+pub enum ServerMessage {
+    State { state: State },
+    Error { message: String },
+}
+
+#[derive(Clone)]
+struct App {
+    assets: Assets,
+    engine: EngineHandle,
+}
+
+/// A running web server; stops when dropped.
+#[derive(Debug)]
+pub struct WebServer {
+    addr: SocketAddr,
+    shutdown: Option<oneshot::Sender<()>>,
+    thread: Option<JoinHandle<()>>,
+}
+
+impl WebServer {
+    /// Starts serving the client from `assets` on `addr` (port 0: any free port).
+    // @req FR-008
+    pub fn start(addr: SocketAddr, assets: Assets, engine: EngineHandle) -> io::Result<Self> {
+        let listener = std::net::TcpListener::bind(addr)?;
+        listener.set_nonblocking(true)?;
+        let addr = listener.local_addr()?;
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()?;
+        let (shutdown, stopped) = oneshot::channel::<()>();
+        let app = Router::new()
+            .route("/ws", get(connect))
+            .fallback(get(file))
+            .with_state(App { assets, engine });
+        let thread = thread::Builder::new().name("web".into()).spawn(move || {
+            runtime.block_on(async move {
+                let listener = tokio::net::TcpListener::from_std(listener).expect("listener");
+                let _ = axum::serve(listener, app)
+                    .with_graceful_shutdown(async {
+                        let _ = stopped.await;
+                    })
+                    .await;
+            });
+        })?;
+        Ok(Self {
+            addr,
+            shutdown: Some(shutdown),
+            thread: Some(thread),
+        })
+    }
+
+    /// The address the server listens on.
+    pub fn local_addr(&self) -> SocketAddr {
+        self.addr
+    }
+}
+
+impl Drop for WebServer {
+    fn drop(&mut self) {
+        if let Some(shutdown) = self.shutdown.take() {
+            let _ = shutdown.send(());
+        }
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+// @req FR-008
+async fn file(Shared(app): Shared<App>, uri: Uri) -> Response {
+    let path = match uri.path().trim_start_matches('/') {
+        "" => "index.html",
+        path => path,
+    };
+    match app.assets.load(path) {
+        Some(body) => {
+            let mime = mime_type(path);
+            ([(header::CONTENT_TYPE, mime)], body).into_response()
+        }
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
+fn mime_type(path: &str) -> &'static str {
+    match path.rsplit('.').next() {
+        Some("html") => "text/html; charset=utf-8",
+        Some("js") => "text/javascript; charset=utf-8",
+        Some("css") => "text/css; charset=utf-8",
+        Some("svg") => "image/svg+xml",
+        Some("png") => "image/png",
+        Some("ico") => "image/x-icon",
+        Some("json") => "application/json",
+        Some("woff2") => "font/woff2",
+        _ => "application/octet-stream",
+    }
+}
+
+async fn connect(Shared(app): Shared<App>, upgrade: WebSocketUpgrade) -> Response {
+    upgrade.on_upgrade(move |socket| session(socket, app.engine))
+}
+
+/// Sends the state on every change and forwards the device's commands.
+// @req FR-001, FR-004
+async fn session(mut socket: WebSocket, engine: EngineHandle) {
+    let mut state = engine.state();
+    state.mark_changed();
+    loop {
+        tokio::select! {
+            changed = state.changed() => {
+                if changed.is_err() {
+                    return;
+                }
+                let current = state.borrow_and_update().as_ref().clone();
+                if send(&mut socket, &ServerMessage::State { state: current }).await.is_err() {
+                    return;
+                }
+            }
+            incoming = socket.recv() => {
+                let Some(Ok(message)) = incoming else { return };
+                let Message::Text(text) = message else { continue };
+                let result = match serde_json::from_str::<ClientMessage>(&text) {
+                    Ok(message) => engine.execute(message.into()).await.map_err(|e| e.0),
+                    Err(error) => Err(format!("unreadable message: {error}")),
+                };
+                if let Err(message) = result
+                    && send(&mut socket, &ServerMessage::Error { message }).await.is_err()
+                {
+                    return;
+                }
+            }
+        }
+    }
+}
+
+async fn send(socket: &mut WebSocket, message: &ServerMessage) -> Result<(), axum::Error> {
+    let text = serde_json::to_string(message).expect("messages serialise");
+    socket.send(Message::Text(text.into())).await
+}
