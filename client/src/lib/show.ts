@@ -51,3 +51,18 @@ export function setMessage(
 ): ClientMessage {
   return { type: "Set", fixtures: selection, attribute, level };
 }
+
+/** The patch of a located fixture, as every device shows it. */
+export type LocatedFixture = {
+  name: string;
+  type_name: string;
+  mode: string;
+  universe: number;
+  address: number;
+};
+
+/** The patch of each located fixture. */
+export function locatedFixtures(state: State): LocatedFixture[] {
+  void state;
+  return [];
+}

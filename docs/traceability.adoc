@@ -353,11 +353,16 @@
 |<<FR-211,FR-211>> |No flash during blackout |draft |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |– |–
 |<<FR-212,FR-212>> |No flash during freeze |draft |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |– |–
 |<<FR-213,FR-213>> |Flash with a MIDI button |draft |<<NEED-012,NEED-012>>, <<NEED-036,NEED-036>> |<<US-092,US-092>> |– |– |–
-|<<FR-214,FR-214>> |Locate fixtures |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
-|<<FR-215,FR-215>> |End locate |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
-|<<FR-216,FR-216>> |Step through the fixtures while locating |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
-|<<FR-217,FR-217>> |Show the patch of a located fixture |draft |<<NEED-001,NEED-001>>, <<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
-|<<FR-218,FR-218>> |Start without locate |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
+|<<FR-214,FR-214>> |Locate fixtures |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
+`+server/tests/locate.rs+` |–
+|<<FR-215,FR-215>> |End locate |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
+`+server/tests/locate.rs+` |–
+|<<FR-216,FR-216>> |Step through the fixtures while locating |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
+`+server/tests/locate.rs+` |–
+|<<FR-217,FR-217>> |Show the patch of a located fixture |draft |<<NEED-001,NEED-001>>, <<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
+`+client/tests/show.test.ts+` +
+`+server/tests/locate.rs+` |–
+|<<FR-218,FR-218>> |Start without locate |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |`+server/tests/locate.rs+` |–
 |<<FR-219,FR-219>> |Show the shared settings of a selection |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
 |<<FR-220,FR-220>> |Change a setting of a selection |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
 |<<FR-221,FR-221>> |Change the mode only within one fixture type |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–

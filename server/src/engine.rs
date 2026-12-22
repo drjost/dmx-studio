@@ -471,6 +471,25 @@ impl Engine {
         self.frozen.is_some()
     }
 
+    /// Locates `fixtures`, so that they can be found in the rig.
+    pub fn locate(&mut self, fixtures: &[FixtureId]) {
+        let _ = fixtures;
+    }
+
+    /// Ends locate on every located fixture.
+    pub fn end_locate(&mut self) {}
+
+    /// Locates the fixture after the located one, by universe and address.
+    pub fn locate_next(&mut self) {}
+
+    /// Locates the fixture before the located one, by universe and address.
+    pub fn locate_previous(&mut self) {}
+
+    /// The located fixtures.
+    pub fn located(&self) -> &[FixtureId] {
+        &[]
+    }
+
     /// Sets the intensity of every fixture to zero, and red, green, blue and
     /// white of the fixtures without intensity.
     // @req FR-026
@@ -879,6 +898,16 @@ pub enum Command {
     SetFreeze {
         active: bool,
     },
+    /// Locates fixtures.
+    Locate {
+        fixtures: Vec<FixtureId>,
+    },
+    /// Ends locate.
+    EndLocate,
+    /// Locates the next fixture by universe and address.
+    LocateNext,
+    /// Locates the previous fixture by universe and address.
+    LocatePrevious,
     /// Blocks the engine thread, as a hang does. For tests only; devices
     /// cannot send it.
     #[doc(hidden)]
@@ -932,6 +961,8 @@ pub struct State {
     pub blackout: bool,
     /// Whether freeze is active (FR-028).
     pub frozen: bool,
+    /// The located fixtures.
+    pub located: Vec<FixtureId>,
 }
 
 enum Message {
@@ -1214,6 +1245,22 @@ impl Worker {
                 self.engine.set_freeze(active, Instant::now());
                 Ok(())
             }
+            Command::Locate { fixtures } => {
+                self.engine.locate(&fixtures);
+                Ok(())
+            }
+            Command::EndLocate => {
+                self.engine.end_locate();
+                Ok(())
+            }
+            Command::LocateNext => {
+                self.engine.locate_next();
+                Ok(())
+            }
+            Command::LocatePrevious => {
+                self.engine.locate_previous();
+                Ok(())
+            }
             Command::Stall { duration } => {
                 thread::sleep(duration);
                 Ok(())
@@ -1274,6 +1321,7 @@ impl Worker {
             output_enabled: self.output.is_enabled(),
             blackout: self.engine.blackout(),
             frozen: self.engine.frozen(),
+            located: self.engine.located().to_vec(),
         }
     }
 }
