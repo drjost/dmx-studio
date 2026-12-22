@@ -141,3 +141,15 @@ include::US-083-describe-a-new-fixture-type.adoc[leveloffset=+1]
 include::US-084-correct-a-fixture-type.adoc[leveloffset=+1]
 
 include::US-085-delete-an-own-fixture-type.adoc[leveloffset=+1]
+
+include::US-090-dim-the-whole-rig-with-the-grand-master.adoc[leveloffset=+1]
+
+include::US-091-give-an-accent-with-a-flash-button.adoc[leveloffset=+1]
+
+include::US-092-flash-with-a-midi-button.adoc[leveloffset=+1]
+
+include::US-093-find-the-physical-light-of-a-fixture.adoc[leveloffset=+1]
+
+include::US-094-change-several-fixtures-in-one-step.adoc[leveloffset=+1]
+
+include::US-095-patch-a-row-of-fixtures-in-one-step.adoc[leveloffset=+1]

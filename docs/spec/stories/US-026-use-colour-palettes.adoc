@@ -1,7 +1,7 @@
 [#US-026]
 = US-026: Use colour palettes
 Status:: draft
-Traces to:: <<FR-057>>, <<FR-058>>, <<FR-059>>, <<FR-063>>
+Traces to:: <<FR-057>>, <<FR-058>>, <<FR-059>>, <<FR-063>>, <<FR-226>>
 
 As a lighting operator, I want to prepare the colours of an event as
 palettes, so that I reach them in one touch and they look the same every
@@ -18,3 +18,5 @@ slot closest to gold.
 I touch the "Blue" button, then every fixture of "Front" turns blue.
 * Given palette "Brand", when I move "Gold" before "Blue", then the palette
 and its buttons show "Gold" first.
+* Given colour palette "Brand", when I save a new colour palette named
+"Brand" or with an empty name, then no palette is added and I see the reason.
