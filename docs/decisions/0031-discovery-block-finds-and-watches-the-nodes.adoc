@@ -1,0 +1,51 @@
+[#ADR-0031]
+= ADR-0031: A discovery block outside the engine finds and watches the DMX nodes
+:status: proposed
+:date: 2026-12-22
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-085>>, <<FR-086>>, <<FR-087>>, <<FR-088>>, <<FR-090>>, <<FR-091>>, <<NFR-014>>
+
+== Context and problem statement
+
+The server has to poll for Art-Net nodes every 3 seconds, receive their
+replies on UDP port 6454, ping every listed node and keep a node list. Where
+does this run, and how is a node recognised again when its address changes?
+
+== Decision drivers
+
+* <<NFR-001>>: nothing may hold up a frame (<<ADR-0012>>)
+* Nodes with addresses from DHCP change their address between events (R-20)
+
+== Considered options
+
+* A `discovery` block with its own socket on UDP 6454, as tasks on the
+  runtime of `web`
+* Polling and pinging in the engine or output thread
+* No discovery; the operator enters every address (only <<FR-086>>)
+
+== Decision outcome
+
+Chosen option: "A discovery block", because network waits then never touch
+the engine thread. `discovery` sends ArtPoll to the broadcast address of each
+connected IPv4 network, keeps the node list, pings, compares the routes
+published by the engine with the node list (<<FR-090>>) and publishes the
+list to `web`. Art-Net nodes are identified by MAC address and bind index
+from the ArtPollReply, nodes added by hand by their address. Routing from the
+list (<<FR-089>>) uses the existing route command of <<FR-044>>.
+
+=== Consequences
+
+* Good, because a slow network or a flood of replies cannot delay a frame.
+* Good, because a node with a new address keeps its entry and is not shown
+  twice.
+* Bad, because listing the network interfaces needs a library, to be
+  approved with US-034.
+* Bad, because another Art-Net program on the same computer can hold port
+  6454; then nodes are only found by address (R-18).
+
+=== Confirmation
+
+The test of <<NFR-001>> runs while `discovery` polls and receives replies;
+`discovery` has no lock shared with the engine.
