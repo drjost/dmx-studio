@@ -793,6 +793,65 @@ While the operator prepares the DMX nodes, the system shall send the
 fallback look on every assigned universe, for the nodes to record as the
 look they show when the signal stops.
 
+[#FR-085]
+=== FR-085: Find Art-Net nodes
+Status:: draft
+Traces to:: <<NEED-024>>
+Priority:: must
+
+While the server runs, the system shall send an ArtPoll to every connected
+IPv4 network at least every 3 seconds and list each node that answers with
+its name, network address and the Art-Net port-addresses it outputs.
+
+[#FR-086]
+=== FR-086: Add a node by its address
+Status:: draft
+Traces to:: <<NEED-024>>
+Priority:: must
+
+When the operator enters the network address of a node, the system shall add
+that node to the node list, also if it does not answer ArtPoll.
+
+[#FR-087]
+=== FR-087: Check that nodes are reachable
+Status:: draft
+Traces to:: <<NEED-024>>
+Priority:: must
+
+While a node is in the node list, the system shall ping it at least every
+3 seconds and show on every connected device whether it is reachable and its
+last round-trip time.
+
+[#FR-088]
+=== FR-088: Mark newly found nodes
+Status:: draft
+Traces to:: <<NEED-024>>
+Priority:: must
+
+When a node that is not in the node list answers ArtPoll, the system shall
+show it as new on every connected device until the operator confirms it.
+
+[#FR-089]
+=== FR-089: Route a universe to a listed node
+Status:: draft
+Traces to:: <<NEED-024>>, <<NEED-016>>
+Priority:: must
+
+When the operator chooses an output of a listed node for a universe, the
+system shall assign that universe to Art-Net with the network address and
+port-address of that output.
+
+[#FR-090]
+=== FR-090: Warn about a universe without a node
+Status:: draft
+Traces to:: <<NEED-024>>
+Priority:: must
+
+While a universe is assigned to a network address where no listed node is
+reachable, or to a port-address that the node at that address does not
+output, the system shall show a warning at that universe on every connected
+device.
+
 == Non-functional requirements
 
 [#NFR-001]
@@ -912,3 +971,12 @@ Traces to:: <<NEED-023>>
 
 If the output values stop being updated, then the system shall send the
 fallback look within 1 second.
+
+[#NFR-014]
+=== NFR-014: Time to show a change of a node
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-024>>
+
+When a node becomes reachable or stops being reachable, the system shall
+show the change on every connected device within 10 seconds.
