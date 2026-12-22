@@ -390,13 +390,15 @@ even when no correct description exists.
 
 [#NEED-034]
 === NEED-034: Operate the web interface from the keyboard
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<STK-001>>
 Priority:: should
-Source:: requested by drjost, 2026-12-22 ("keyboard shortcuts for controlling the web interface")
+Source:: requested by drjost, 2026-12-22 ("keyboard shortcuts for controlling the web interface"); asked: standard actions and menus, number keys left for scenes, keys assignable by the operator, also tablets with a hardware keyboard; medium priority, not for the first version
 
-The lighting operator who works on a laptop or a computer with a keyboard
-needs to trigger the actions they use most, such as recalling a look,
-darkening the rig or moving between pages, with single key presses, so that
-they can react to the stage at once without searching for a control with the
-mouse or touchpad.
+The lighting operator who works on a device with a keyboard, including a
+tablet with a hardware keyboard, needs to reach the standard actions and
+menus and recall their scenes with key presses, and to choose which keys do
+what, so that they can react to the stage at once without searching for a
+control with the mouse, touchpad or finger. The number keys stay free for
+scenes.
