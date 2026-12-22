@@ -1,0 +1,50 @@
+[#ADR-0035]
+= ADR-0035: Exchange projects as versioned JSON files, keep them as projects in the server database
+:status: proposed
+:date: 2026-12-22
+:decision-makers: drjost
+
+Status:: {status}
+Traces to:: <<ADR-0013>>
+
+== Context and problem statement
+
+A project must move to another server as one file and a server must hold
+several projects (NEED-030, NEED-031). ADR-0013 keeps one SQLite database per
+server so that at most 1 second of changes is lost (NFR-006).
+
+== Considered options
+
+* JSON exchange file; all projects in the one database of the server
+* One SQLite file per project in a folder; exchange by copying the file
+* ZIP archive with JSON and the original fixture files
+* Do nothing: one show per server, no export
+
+== Decision outcome
+
+Chosen option: "JSON exchange file, projects in the database", because the
+file can be read, compared and mailed (Q-101), and storage keeps the safety
+of ADR-0013.
+
+* The file holds `format`, `version`, the show, its own copies of the fixture
+  types it uses (Q-103) and the output assignments, not the network settings
+  of the server (Q-100).
+* Each project in the database owns its fixture types; the library of the
+  server is only a source to copy from.
+* A `projects` folder next to the database is read whenever the project list
+  opens (Q-105); uploads are stored there; opening a file imports it.
+* Older format versions are upgraded step by step; newer ones are refused
+  with both versions named (Q-106).
+
+=== Consequences
+
+* Good, because a project file is a complete backup that runs anywhere.
+* Bad, because fixture types are stored once per project.
+* Bad, because a file in the folder is a snapshot and can differ from the
+  project in the database; the list must show which is newer.
+* Bad, because every change of the format needs an upgrade step and a test.
+
+=== Confirmation
+
+A round-trip test exports, imports and compares every part of a project; a
+sample file of each released format version must import.

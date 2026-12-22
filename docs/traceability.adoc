@@ -30,6 +30,8 @@
 |<<NEED-021>> |Let other software use the lights |<<STK-003>> |–
 |<<NEED-023>> |Keep people able to see when control fails |<<STK-001>> |<<FR-069>>, <<FR-070>>, <<FR-071>>, <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-079>>, <<FR-080>>, <<FR-081>>, <<FR-082>>, <<FR-083>>, <<FR-084>>, <<FR-092>>, <<NFR-005>>, <<NFR-013>>
 |<<NEED-024>> |See the network nodes of the rig |<<STK-001>> |<<FR-085>>, <<FR-086>>, <<FR-087>>, <<FR-088>>, <<FR-089>>, <<FR-090>>, <<FR-091>>, <<NFR-014>>
+|<<NEED-030>> |Take a project to another server |<<STK-001>> |–
+|<<NEED-031>> |Keep several projects on one server |<<STK-001>> |–
 |===
 
 == Requirements
@@ -219,4 +221,12 @@
 |<<Q-042>> |How often are nodes polled and pinged, and when is a node shown as unreachable? |answered |<<FR-085>>, <<FR-087>>, <<NFR-014>> |<<FR-085>>, <<FR-087>> |drjost, 2026-12-22
 |<<Q-043>> |Is the planned ESP32 Ethernet node found through ArtPoll like any other Art-Net node? |answered |<<FR-085>> |<<FR-085>> |drjost, 2026-12-22
 |<<Q-044>> |Is the node list kept after a restart of the server? |answered |<<FR-086>>, <<FR-088>> |<<FR-091>> |drjost, 2026-12-22
+|<<Q-100>> |What belongs to an exported project? |answered |<<NEED-030>> |<<NEED-030>>, <<ADR-0035>> |drjost, 2026-12-22
+|<<Q-101>> |Which file format does an exported project use? |answered |<<NEED-030>> |<<ADR-0035>> |drjost, 2026-12-22
+|<<Q-102>> |What happens to the light when the operator switches to another project? |answered |<<NEED-031>> |<<NEED-031>> |drjost, 2026-12-22
+|<<Q-103>> |What if an imported fixture type has the name of a different one on the server? |answered |<<NEED-030>> |<<ADR-0035>> |drjost, 2026-12-22
+|<<Q-104>> |When do export, import and switching of projects come? |answered |<<NEED-030>>, <<NEED-031>> |<<NEED-030>>, <<NEED-031>> |drjost, 2026-12-22
+|<<Q-105>> |How does the project folder of the server work? |answered |<<NEED-030>>, <<NEED-031>> |<<ADR-0035>> |drjost, 2026-12-22
+|<<Q-106>> |What happens to a project file from an older or newer version of dmx-studio? |answered |<<NEED-030>> |<<ADR-0035>> |drjost, 2026-12-22
+|<<Q-107>> |What happens on import when a project of the same name exists? |answered |<<NEED-030>>, <<NEED-031>> |<<NEED-030>> |drjost, 2026-12-22
 |===
