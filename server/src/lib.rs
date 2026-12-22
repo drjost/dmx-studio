@@ -1,5 +1,6 @@
 //! Logic lives in this library so that tests can link it; `main.rs` stays thin.
 
+pub mod discovery;
 pub mod engine;
 pub mod library;
 pub mod output;

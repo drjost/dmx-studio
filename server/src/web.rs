@@ -17,6 +17,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::oneshot;
 use ts_rs::TS;
 
+use crate::discovery::{DiscoveryHandle, NodeId, NodeList};
 use crate::engine::{Attribute, Command, EngineError, EngineHandle, FixtureId, Percent, State};
 use crate::output::RouteSetting;
 
@@ -85,6 +86,14 @@ pub enum ClientMessage {
         universe: u16,
         channel: u16,
     },
+    /// Adds a node by its IPv4 address.
+    AddNode {
+        address: String,
+    },
+    /// Confirms a node found by ArtPoll.
+    ConfirmNode {
+        id: NodeId,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -130,6 +139,9 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::ReleaseChannel { universe, channel } => {
                 Command::ReleaseChannel { universe, channel }
             }
+            ClientMessage::AddNode { .. } | ClientMessage::ConfirmNode { .. } => {
+                return Err(EngineError("not implemented yet".into()));
+            }
         })
     }
 }
@@ -139,8 +151,16 @@ impl TryFrom<ClientMessage> for Command {
 #[serde(tag = "type")]
 #[ts(export)]
 pub enum ServerMessage {
-    State { state: State },
-    Error { message: String },
+    State {
+        state: State,
+    },
+    Error {
+        message: String,
+    },
+    /// The node list, sent on every change.
+    Nodes {
+        nodes: NodeList,
+    },
 }
 
 #[derive(Clone)]
@@ -188,6 +208,17 @@ impl WebServer {
             shutdown: Some(shutdown),
             thread: Some(thread),
         })
+    }
+
+    /// Like [`WebServer::start`], and sends the node list of `nodes` to
+    /// every device and forwards their node commands.
+    pub fn start_with_nodes(
+        _addr: SocketAddr,
+        _assets: Assets,
+        _engine: EngineHandle,
+        _nodes: DiscoveryHandle,
+    ) -> io::Result<Self> {
+        todo!("not implemented yet")
     }
 
     /// The address the server listens on.
