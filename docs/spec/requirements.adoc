@@ -901,6 +901,16 @@ Priority:: must
 While a device is the master device and shows the user interface, the
 system shall keep the screen of that device from switching off.
 
+[#FR-093]
+=== FR-093: Fallback look over sACN wins at once
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+While the system sends the fallback look on a universe that is sent as sACN,
+the system shall send it with a priority one above the priority of that
+universe, and at most 200.
+
 == Non-functional requirements
 
 [#NFR-001]
