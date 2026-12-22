@@ -67,3 +67,11 @@ include::US-031-choose-the-master-device.adoc[leveloffset=+1]
 include::US-032-fallback-look-when-the-master-device-is-lost.adoc[leveloffset=+1]
 
 include::US-033-store-the-fallback-look-in-the-nodes.adoc[leveloffset=+1]
+
+include::US-034-find-the-art-net-nodes-in-the-rig.adoc[leveloffset=+1]
+
+include::US-035-see-whether-each-node-is-reachable.adoc[leveloffset=+1]
+
+include::US-036-route-a-universe-to-a-found-node.adoc[leveloffset=+1]
+
+include::US-037-keep-my-nodes-for-the-next-event.adoc[leveloffset=+1]

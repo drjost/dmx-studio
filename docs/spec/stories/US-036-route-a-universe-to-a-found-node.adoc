@@ -1,0 +1,24 @@
+[#US-036]
+= US-036: Route a universe to a found node
+Status:: draft
+Traces to:: <<FR-089>>, <<FR-090>>
+
+As a lighting operator, I want to send a universe to an output of a listed
+node by choosing it, and to see a warning where a universe has no matching
+node, so that I set up the routing without typing addresses and notice a
+misconfigured node at once.
+
+== Acceptance criteria
+
+* Given the node "Stage left" at 192.168.1.50 that outputs port-address 1,
+when I choose that output for universe 2, then universe 2 is assigned to
+Art-Net with target 192.168.1.50 and port-address 1, and its next frames are
+sent there.
+* Given universe 1 is assigned to 192.168.1.70, when no listed node at that
+address is reachable, then every connected device shows a warning at
+universe 1.
+* Given universe 3 is assigned to 192.168.1.50 with port-address 5, when the
+node at that address does not output port-address 5, then every connected
+device shows a warning at universe 3.
+* Given a warning at a universe, when the matching node becomes reachable or
+the universe is routed to a matching output, then the warning disappears.
