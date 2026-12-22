@@ -882,6 +882,15 @@ When the show is saved, the system shall keep the nodes added by address and
 the confirmed nodes, and list them after loading the show as unreachable
 until they answer.
 
+[#FR-092]
+=== FR-092: Keep the screen of the master device on
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+While a device is the master device and shows the user interface, the
+system shall keep the screen of that device from switching off.
+
 == Non-functional requirements
 
 [#NFR-001]

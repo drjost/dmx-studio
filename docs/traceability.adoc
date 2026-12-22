@@ -28,7 +28,7 @@
 |<<NEED-019>> |Define colour palettes |<<STK-001>> |<<FR-057>>, <<FR-058>>, <<FR-059>>, <<FR-060>>, <<FR-061>>, <<FR-062>>, <<FR-063>>
 |<<NEED-020>> |Check and set single channels |<<STK-001>>, <<STK-002>> |<<FR-065>>, <<FR-066>>, <<FR-067>>
 |<<NEED-021>> |Let other software use the lights |<<STK-003>> |–
-|<<NEED-023>> |Keep people able to see when control fails |<<STK-001>> |<<FR-069>>, <<FR-070>>, <<FR-071>>, <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-079>>, <<FR-080>>, <<FR-081>>, <<FR-082>>, <<FR-083>>, <<FR-084>>, <<NFR-005>>, <<NFR-013>>
+|<<NEED-023>> |Keep people able to see when control fails |<<STK-001>> |<<FR-069>>, <<FR-070>>, <<FR-071>>, <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-079>>, <<FR-080>>, <<FR-081>>, <<FR-082>>, <<FR-083>>, <<FR-084>>, <<FR-092>>, <<NFR-005>>, <<NFR-013>>
 |<<NEED-024>> |See the network nodes of the rig |<<STK-001>> |<<FR-085>>, <<FR-086>>, <<FR-087>>, <<FR-088>>, <<FR-089>>, <<FR-090>>, <<FR-091>>, <<NFR-014>>
 |===
 
@@ -135,20 +135,20 @@
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/engine.rs+`
 |<<FR-069>> |Choose the fallback look |draft |<<NEED-023>> |<<US-029>> |– |– |–
-|<<FR-070>> |Fallback look on a hang |draft |<<NEED-023>> |<<US-030>> |– |– |–
-|<<FR-071>> |Return after a hang |draft |<<NEED-023>> |<<US-030>> |– |– |–
-|<<FR-072>> |First device becomes the master device |draft |<<NEED-023>> |<<US-031>> |– |– |–
+|<<FR-070>> |Fallback look on a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
+|<<FR-071>> |Return after a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
+|<<FR-072>> |First device becomes the master device |draft |<<NEED-023>> |<<US-031>> |<<ADR-0025>> |– |–
 |<<FR-073>> |Show the master role |draft |<<NEED-023>> |<<US-031>> |– |– |–
-|<<FR-074>> |Take over the master role |draft |<<NEED-023>> |<<US-031>> |– |– |–
+|<<FR-074>> |Take over the master role |draft |<<NEED-023>> |<<US-031>> |<<ADR-0025>> |– |–
 |<<FR-075>> |Fallback look on loss of the master device |draft |<<NEED-023>> |<<US-032>> |– |– |–
 |<<FR-076>> |Warn before the fallback look |draft |<<NEED-023>> |<<US-032>> |– |– |–
 |<<FR-077>> |Keep the fallback look after a lost connection |draft |<<NEED-023>> |<<US-032>> |– |– |–
 |<<FR-078>> |Set the master timeout |draft |<<NEED-023>> |<<US-032>> |– |– |–
-|<<FR-079>> |Keep the master device over a restart |draft |<<NEED-023>> |<<US-031>> |– |– |–
+|<<FR-079>> |Keep the master device over a restart |draft |<<NEED-023>> |<<US-031>> |<<ADR-0025>> |– |–
 |<<FR-080>> |Start without a restorable state |draft |<<NEED-011>>, <<NEED-023>> |<<US-019>> |– |– |–
 |<<FR-081>> |Prepare the fallback of the DMX nodes |draft |<<NEED-023>> |<<US-033>> |– |– |–
 |<<FR-082>> |Default master timeout |draft |<<NEED-023>> |<<US-032>> |– |– |–
-|<<FR-083>> |Hang without a fallback look |draft |<<NEED-023>> |<<US-030>> |– |– |–
+|<<FR-083>> |Hang without a fallback look |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
 |<<FR-084>> |Delete the fallback look |draft |<<NEED-023>> |<<US-029>> |– |– |–
 |<<FR-085>> |Find Art-Net nodes |draft |<<NEED-024>> |– |– |– |–
 |<<FR-086>> |Add a node by its address |draft |<<NEED-024>> |– |– |– |–
@@ -157,6 +157,7 @@
 |<<FR-089>> |Route a universe to a listed node |draft |<<NEED-016>>, <<NEED-024>> |– |– |– |–
 |<<FR-090>> |Warn about a universe without a node |draft |<<NEED-024>> |– |– |– |–
 |<<FR-091>> |Keep the node list with the show |draft |<<NEED-024>> |– |– |– |–
+|<<FR-092>> |Keep the screen of the master device on |draft |<<NEED-023>> |<<US-031>> |– |– |–
 |<<NFR-001>> |Steady output |implemented |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002>> |Reaction time |implemented |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>>, <<ADR-0018>> |<<TC-002>> +
@@ -170,7 +171,7 @@
 |<<NFR-009>> |Touch operation |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0016>> |<<TC-004>> |`+client/src/App.svelte+`
 |<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-011>> |Limit imported files |draft |<<NEED-005>> |<<US-016>> |<<ADR-0017>> |– |–
-|<<NFR-013>> |Time to the fallback look after a hang |draft |<<NEED-023>> |<<US-030>> |– |– |–
+|<<NFR-013>> |Time to the fallback look after a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
 |<<NFR-014>> |Time to show a change of a node |draft |<<NEED-024>> |– |– |– |–
 |===
 
