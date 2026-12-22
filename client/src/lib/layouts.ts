@@ -1,5 +1,4 @@
-// Column count of control-page layouts (US-052).
-/* eslint-disable @typescript-eslint/no-unused-vars -- stubs until US-052 is implemented */
+// Column count of control-page layouts (US-052, ADR-0022).
 
 /** A control on the grid of a page; `x` and `y` count cells from 1. */
 export interface Control {
@@ -21,20 +20,39 @@ export interface Layout {
   pages: Page[];
 }
 
+const CHOICES = [4, 8, 12];
+
 /** The column counts the operator can choose. */
+// @req FR-131
 export function columnChoices(): number[] {
-  throw new Error("not implemented yet");
+  return [...CHOICES];
 }
 
-/** The layout with `columns` columns, or unchanged with the controls that would not fit. */
+/**
+ * The layout with `columns` columns; controls keep their cells. If a control
+ * would reach beyond the last column, the layout stays as it is and the
+ * controls that would not fit are named.
+ */
+// @req FR-131, FR-140
 export function setColumns(
-  _layout: Layout,
-  _columns: number,
+  layout: Layout,
+  columns: number,
 ): { layout: Layout; notFitting: string[] } {
-  throw new Error("not implemented yet");
+  if (!CHOICES.includes(columns)) {
+    return { layout, notFitting: [] };
+  }
+  const notFitting = layout.pages
+    .flatMap((page) => page.controls)
+    .filter((control) => control.x + control.w - 1 > columns)
+    .map((control) => control.name);
+  if (notFitting.length > 0) {
+    return { layout, notFitting };
+  }
+  return { layout: { ...layout, columns }, notFitting: [] };
 }
 
 /** CSS `grid-template-columns` for the pages of the layout. */
-export function gridColumns(_layout: Layout): string {
-  throw new Error("not implemented yet");
+// @req FR-131
+export function gridColumns(layout: Layout): string {
+  return `repeat(${layout.columns}, minmax(0, 1fr))`;
 }

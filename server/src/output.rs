@@ -61,9 +61,9 @@ pub enum Route {
         target: Option<SocketAddr>,
     },
     /// Art-Net by unicast to every listed node that listens to the
-    /// Port-Address, by broadcast while none does. Stub until US-053.
+    /// Port-Address, by broadcast while none does.
     ArtNetAuto { port_address: u16 },
-    /// Art-Net to several targets at once. Stub until US-053.
+    /// Art-Net to several targets at once.
     ArtNetMany {
         targets: Vec<SocketAddr>,
         port_address: u16,
@@ -93,6 +93,23 @@ pub enum RouteSetting {
         /// IPv4 address, optionally with `:port`; `null` for multicast.
         target: Option<String>,
     },
+    /// Art-Net to the listed nodes that listen to the Port-Address.
+    ArtNetAuto { port_address: u16 },
+    /// Art-Net to every one of several targets.
+    ArtNetMany {
+        /// IPv4 addresses, each optionally with `:port`.
+        targets: Vec<String>,
+        port_address: u16,
+    },
+}
+
+fn check_port_address(port_address: u16) -> Result<(), EngineError> {
+    if port_address > MAX_PORT_ADDRESS {
+        return Err(EngineError(format!(
+            "Art-Net universe {port_address} is outside 0 to {MAX_PORT_ADDRESS}"
+        )));
+    }
+    Ok(())
 }
 
 /// Reads an IPv4 address with an optional port.
@@ -124,11 +141,7 @@ impl TryFrom<RouteSetting> for Route {
                 target,
                 port_address,
             } => {
-                if port_address > MAX_PORT_ADDRESS {
-                    return Err(EngineError(format!(
-                        "Art-Net universe {port_address} is outside 0 to {MAX_PORT_ADDRESS}"
-                    )));
-                }
+                check_port_address(port_address)?;
                 Ok(Route::ArtNet {
                     target: parse_target(&target, artnet::PORT)?,
                     port_address,
@@ -161,32 +174,63 @@ impl TryFrom<RouteSetting> for Route {
                     target,
                 })
             }
+            RouteSetting::ArtNetAuto { port_address } => {
+                check_port_address(port_address)?;
+                Ok(Route::ArtNetAuto { port_address })
+            }
+            RouteSetting::ArtNetMany {
+                targets,
+                port_address,
+            } => {
+                check_port_address(port_address)?;
+                if targets.is_empty() {
+                    return Err(EngineError("a universe needs at least one target".into()));
+                }
+                let targets = targets
+                    .iter()
+                    .map(|t| parse_target(t, artnet::PORT))
+                    .collect::<Result<Vec<_>, _>>()?;
+                Ok(Route::ArtNetMany {
+                    targets,
+                    port_address,
+                })
+            }
         }
     }
 }
 
 impl From<&Route> for RouteSetting {
     fn from(route: &Route) -> Self {
-        match *route {
+        match route {
             Route::ArtNet {
                 target,
                 port_address,
             } => RouteSetting::ArtNet {
-                target: show_target(target, artnet::PORT),
-                port_address,
+                target: show_target(*target, artnet::PORT),
+                port_address: *port_address,
             },
             Route::Sacn {
                 universe,
                 priority,
                 target,
             } => RouteSetting::Sacn {
-                universe,
-                priority,
+                universe: *universe,
+                priority: *priority,
                 target: target.map(|t| show_target(t, e131::PORT)),
             },
-            Route::ArtNetAuto { .. } | Route::ArtNetMany { .. } => {
-                unimplemented!("not implemented yet")
-            }
+            Route::ArtNetAuto { port_address } => RouteSetting::ArtNetAuto {
+                port_address: *port_address,
+            },
+            Route::ArtNetMany {
+                targets,
+                port_address,
+            } => RouteSetting::ArtNetMany {
+                targets: targets
+                    .iter()
+                    .map(|&t| show_target(t, artnet::PORT))
+                    .collect(),
+                port_address: *port_address,
+            },
         }
     }
 }
@@ -195,6 +239,8 @@ impl From<&Route> for RouteSetting {
 pub struct Output {
     socket: UdpSocket,
     routes: BTreeMap<u16, Route>,
+    listening: Vec<ListeningNode>,
+    enabled: bool,
     sequence: u8,
     sacn: Option<SacnSource>,
 }
@@ -214,6 +260,8 @@ impl Output {
         Ok(Self {
             socket,
             routes: BTreeMap::new(),
+            listening: Vec::new(),
+            enabled: true,
             sequence: 0,
             sacn: None,
         })
@@ -239,20 +287,47 @@ impl Output {
         &self.routes
     }
 
-    /// The nodes of the node list with what they listen to. Stub until US-053.
-    pub fn set_listening_nodes(&mut self, _nodes: Vec<ListeningNode>) {}
-
-    /// The addresses the given universe is sent to. Stub until US-053.
-    pub fn targets(&self, _universe: u16) -> Vec<SocketAddr> {
-        Vec::new()
+    /// The nodes of the node list with the Port-Addresses they listen to.
+    // @req FR-133
+    pub fn set_listening_nodes(&mut self, nodes: Vec<ListeningNode>) {
+        self.listening = nodes;
     }
 
-    /// Stops (`false`) or resumes (`true`) sending every universe. Stub until US-055.
-    pub fn set_enabled(&mut self, _enabled: bool) {}
+    /// The Art-Net addresses the given universe is sent to: the listed nodes
+    /// that listen to an automatic universe, or broadcast while none does.
+    // @req FR-133, FR-137
+    pub fn targets(&self, universe: u16) -> Vec<SocketAddr> {
+        match self.routes.get(&universe) {
+            Some(Route::ArtNet { target, .. }) => vec![*target],
+            Some(Route::ArtNetMany { targets, .. }) => targets.clone(),
+            Some(Route::ArtNetAuto { port_address }) => {
+                let listening: Vec<SocketAddr> = self
+                    .listening
+                    .iter()
+                    .filter(|n| n.port_addresses.contains(port_address))
+                    .map(|n| n.address)
+                    .collect();
+                if listening.is_empty() {
+                    vec![SocketAddr::from(([255, 255, 255, 255], artnet::PORT))]
+                } else {
+                    listening
+                }
+            }
+            Some(Route::Sacn { target, .. }) => target.iter().copied().collect(),
+            None => Vec::new(),
+        }
+    }
 
-    /// Whether universes are sent. Stub until US-055.
+    /// Stops (`false`) or resumes (`true`) sending every universe; the
+    /// values keep changing, the next frame after switching on carries them.
+    // @req FR-136
+    pub fn set_enabled(&mut self, enabled: bool) {
+        self.enabled = enabled;
+    }
+
+    /// Whether universes are sent.
     pub fn is_enabled(&self) -> bool {
-        true
+        self.enabled
     }
 
     /// Ends an sACN stream that no route uses any more, so receivers let go at once.
@@ -282,6 +357,9 @@ impl Output {
     /// Sends every assigned universe of the frame once.
     // @req FR-006, FR-007
     pub fn send(&mut self, frame: &Frame) -> io::Result<()> {
+        if !self.enabled {
+            return Ok(());
+        }
         // Sequence 0 means "not used" in Art-Net, so it runs from 1 to 255.
         self.sequence = self.sequence % 255 + 1;
         let mut result = Ok(());
@@ -301,8 +379,15 @@ impl Output {
                     priority,
                     target,
                 } => self.send_sacn(sacn_universe, priority, target, &data),
-                Route::ArtNetAuto { .. } | Route::ArtNetMany { .. } => {
-                    Err(io::Error::other("not implemented yet"))
+                Route::ArtNetAuto { port_address } | Route::ArtNetMany { port_address, .. } => {
+                    let packet = artnet::art_dmx(self.sequence, port_address, &data);
+                    let mut sent = Ok(());
+                    for target in self.targets(universe) {
+                        if let Err(error) = self.socket.send_to(&packet, target) {
+                            sent = Err(error);
+                        }
+                    }
+                    sent
                 }
             };
             if let Err(error) = sent {

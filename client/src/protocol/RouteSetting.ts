@@ -11,4 +11,8 @@ target: string, port_address: number, } | { "protocol": "Sacn", universe: number
 /**
  * IPv4 address, optionally with `:port`; `null` for multicast.
  */
-target: string | null, };
+target: string | null, } | { "protocol": "ArtNetAuto", port_address: number, } | { "protocol": "ArtNetMany", 
+/**
+ * IPv4 addresses, each optionally with `:port`.
+ */
+targets: Array<string>, port_address: number, };

@@ -1,5 +1,4 @@
 // Running, editing, copying and pasting animations (US-057 to US-062).
-/* eslint-disable @typescript-eslint/no-unused-vars -- stubs until US-057 to US-062 are implemented */
 
 export type Kind = "intensity" | "colour" | "move";
 
@@ -31,16 +30,21 @@ export interface ClipStore {
 }
 
 /** Number and list of the running animations. */
-export function runningSummary(_animations: Animation[]): {
+// @req FR-141
+export function runningSummary(animations: Animation[]): {
   count: number;
   items: { id: number; name: string; group: string }[];
 } {
-  throw new Error("not implemented yet");
+  const items = animations
+    .filter((a) => a.running)
+    .map((a) => ({ id: a.id, name: a.name, group: a.group }));
+  return { count: items.length, items };
 }
 
 /** A stop request for every running animation, each with its own fade-out time. */
-export function stopAll(_animations: Animation[]): { id: number; fadeOut: number }[] {
-  throw new Error("not implemented yet");
+// @req FR-142
+export function stopAll(animations: Animation[]): { id: number; fadeOut: number }[] {
+  return animations.filter((a) => a.running).map((a) => ({ id: a.id, fadeOut: a.fadeOut }));
 }
 
 export interface EditSession {
@@ -48,66 +52,171 @@ export interface EditSession {
   isNew: boolean;
 }
 
-export function beginEdit(_animation: Animation, _isNew: boolean): EditSession {
-  throw new Error("not implemented yet");
+// @req FR-143
+export function beginEdit(animation: Animation, isNew: boolean): EditSession {
+  return { before: structuredClone(animation), isNew };
 }
 
 /** What Cancel does: settings to restore at once, and whether the animation fades out or is removed. */
+// @req FR-143
 export function cancelEdit(
-  _session: EditSession,
-  _edited: Animation,
+  session: EditSession,
+  edited: Animation,
 ): { restore: Animation | null; keepPhase: boolean; fadeOut: boolean; remove: boolean } {
-  throw new Error("not implemented yet");
+  if (session.isNew) {
+    return { restore: null, keepPhase: false, fadeOut: edited.running, remove: true };
+  }
+  const { before } = session;
+  return {
+    restore: before,
+    keepPhase: before.running && edited.running,
+    fadeOut: !before.running && edited.running,
+    remove: false,
+  };
 }
 
 /** The running animations a scene does not contain, offered unticked when it is saved. */
+// @req FR-144
 export function offerOnSave(
-  _sceneAnimations: string[],
-  _running: Animation[],
+  sceneAnimations: string[],
+  running: Animation[],
 ): { name: string; ticked: boolean }[] {
-  throw new Error("not implemented yet");
+  return running
+    .filter((a) => a.running && !sceneAnimations.includes(a.name))
+    .map((a) => ({ name: a.name, ticked: false }));
 }
+
+/** How long a tap control lights up at the start of each cycle, in seconds. */
+const FLASH_SECONDS = 0.15;
 
 /** What a tap control shows for its animation at `phase` (0 to 1) of the cycle. */
-export function tapDisplay(
-  _animation: Animation,
-  _phase: number,
-): { text: string; flash: boolean } {
-  throw new Error("not implemented yet");
+// @req FR-145
+export function tapDisplay(animation: Animation, phase: number): { text: string; flash: boolean } {
+  const text = `${Number(animation.cycle.toFixed(2))} s`;
+  const flash = animation.running && phase * animation.cycle < FLASH_SECONDS;
+  return { text, flash };
 }
 
-export function copyAnimation(_animation: Animation, _store: ClipStore): void {
-  throw new Error("not implemented yet");
+/** The key of the clipboard in the storage of this device. */
+const CLIPBOARD = "dmx-studio.animation-clipboard";
+
+// @req FR-146
+export function copyAnimation(animation: Animation, store: ClipStore): void {
+  store.setItem(CLIPBOARD, JSON.stringify(animation));
+}
+
+function copied(store: ClipStore): Animation | null {
+  const text = store.getItem(CLIPBOARD);
+  if (text === null) return null;
+  try {
+    return JSON.parse(text) as Animation;
+  } catch {
+    return null;
+  }
 }
 
 /** The name of the copied animation on this device, or `null`. */
-export function clipboardName(_store: ClipStore): string | null {
-  throw new Error("not implemented yet");
+// @req FR-146
+export function clipboardName(store: ClipStore): string | null {
+  return copied(store)?.name ?? null;
 }
 
 /** Whether Paste settings can be chosen on this device. */
-export function canPaste(_store: ClipStore): boolean {
-  throw new Error("not implemented yet");
+// @req FR-146
+export function canPaste(store: ClipStore): boolean {
+  return copied(store) !== null;
 }
 
 /** The targets with the chosen settings of the copied animation, and the names skipped for shape or steps. */
+// @req FR-147
 export function pasteSettings(
-  _store: ClipStore,
-  _targets: Animation[],
-  _groups: SettingGroup[],
+  store: ClipStore,
+  targets: Animation[],
+  groups: SettingGroup[],
 ): { result: Animation[]; skipped: string[] } {
-  throw new Error("not implemented yet");
+  const source = copied(store);
+  if (source === null) return { result: targets, skipped: [] };
+  const skipped: string[] = [];
+  const result = targets.map((target) => {
+    const next = { ...target };
+    for (const group of groups) {
+      switch (group) {
+        case "pattern":
+          if (target.kind === source.kind) {
+            next.shape = source.shape;
+            next.steps = [...source.steps];
+          } else {
+            skipped.push(target.name);
+          }
+          break;
+        case "size":
+          next.size = source.size;
+          break;
+        case "speed":
+          next.cycle = source.cycle;
+          break;
+        case "spread":
+          next.spread = source.spread;
+          next.order = source.order;
+          break;
+        case "mode":
+          next.mode = source.mode;
+          break;
+        case "fades":
+          next.fadeIn = source.fadeIn;
+          next.fadeOut = source.fadeOut;
+          break;
+        case "group":
+          next.group = source.group;
+          break;
+      }
+    }
+    return next;
+  });
+  return { result, skipped };
+}
+
+/** The name without a trailing copy number: "Chase 2" gives "Chase". */
+function baseName(name: string): string {
+  return name.replace(/ \d+$/, "");
 }
 
 /** The list with a stopped copy of each animation in `ids`, next to its original. */
-export function duplicate(_animations: Animation[], _ids: number[], _nextId: number): Animation[] {
-  throw new Error("not implemented yet");
+// @req FR-148
+export function duplicate(animations: Animation[], ids: number[], nextId: number): Animation[] {
+  const names = new Set(animations.map((a) => a.name));
+  let id = nextId;
+  const list: Animation[] = [];
+  for (const animation of animations) {
+    list.push(animation);
+    if (!ids.includes(animation.id)) continue;
+    const base = baseName(animation.name);
+    let number = 2;
+    while (names.has(`${base} ${number}`)) number += 1;
+    const name = `${base} ${number}`;
+    names.add(name);
+    list.push({ ...structuredClone(animation), id, name, running: false });
+    id += 1;
+  }
+  return list;
 }
 
 /** Remembers the animations before a paste or duplicate and gives them back within `windowMs`. */
-export function createUndo(_windowMs: number): {
+// @req FR-149
+export function createUndo(windowMs: number): {
   record(before: Animation[], at: number): void;
   undo(at: number): Animation[] | null;
 } {
-  throw new Error("not implemented yet");
+  let saved: { before: Animation[]; at: number } | null = null;
+  return {
+    record(before, at) {
+      saved = { before: structuredClone(before), at };
+    },
+    undo(at) {
+      if (saved === null || at - saved.at > windowMs) return null;
+      const { before } = saved;
+      saved = null;
+      return before;
+    },
+  };
 }

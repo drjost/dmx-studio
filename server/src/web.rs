@@ -23,6 +23,7 @@ use ts_rs::TS;
 use crate::engine::{
     Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
 };
+use crate::hotspot::HotspotSettings;
 use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
 use crate::store::ProjectStore;
@@ -138,12 +139,20 @@ pub enum ClientMessage {
     SetSwitchFade {
         fade_ms: u32,
     },
+    /// Sets the password of the fallback hotspot for the next time it opens.
+    SetHotspotPassword {
+        password: String,
+    },
     /// Chooses a scene as the fallback look, or none with `null`.
     SetFallback {
         scene: Option<String>,
     },
     SetHangOutput {
         output: HangOutput,
+    },
+    /// Switches the DMX output off (`false`) or on (`true`).
+    SetOutputEnabled {
+        enabled: bool,
     },
 }
 
@@ -209,13 +218,15 @@ impl TryFrom<ClientMessage> for Command {
             | ClientMessage::RenameProject { .. }
             | ClientMessage::DeleteProject { .. }
             | ClientMessage::AddToLibrary { .. }
-            | ClientMessage::SetSwitchFade { .. } => {
+            | ClientMessage::SetSwitchFade { .. }
+            | ClientMessage::SetHotspotPassword { .. } => {
                 return Err(EngineError(
                     "project messages are not engine commands".into(),
                 ));
             }
             ClientMessage::SetFallback { scene } => Command::SetFallback { scene },
             ClientMessage::SetHangOutput { output } => Command::SetHangOutput { output },
+            ClientMessage::SetOutputEnabled { enabled } => Command::SetOutputEnabled { enabled },
         })
     }
 }
@@ -252,6 +263,7 @@ impl ClientMessage {
                 | ClientMessage::DeleteProject { .. }
                 | ClientMessage::AddToLibrary { .. }
                 | ClientMessage::SetSwitchFade { .. }
+                | ClientMessage::SetHotspotPassword { .. }
         )
     }
 }
@@ -663,6 +675,14 @@ async fn project_message(
         ClientMessage::SetSwitchFade { fade_ms } => {
             let fade = Duration::from_millis(u64::from(fade_ms));
             blocking(move || shared.store().set_switch_fade(fade))
+                .await
+                .map_err(|e| e.to_string())?;
+        }
+        // @req FR-139
+        ClientMessage::SetHotspotPassword { password } => {
+            let mut settings = HotspotSettings::default();
+            settings.set_password(&password).map_err(|e| e.0)?;
+            blocking(move || shared.store().set_hotspot(&settings))
                 .await
                 .map_err(|e| e.to_string())?;
         }

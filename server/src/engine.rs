@@ -204,6 +204,8 @@ pub struct Engine {
     overrides: BTreeMap<(u16, u16), Override>,
     fades: HashMap<(FixtureId, Attribute), Fade>,
     scenes: Vec<Scene>,
+    /// On-screen faders linked to scenes, by scene name; only those above zero.
+    scene_faders: HashMap<String, Value>,
     fallback: Option<String>,
     hang_output: HangOutput,
     next_id: u32,
@@ -370,6 +372,9 @@ impl Engine {
         if self.fallback.as_deref() == Some(from) {
             self.fallback = Some(to.clone());
         }
+        if let Some(fader) = self.scene_faders.remove(from) {
+            self.scene_faders.insert(to.clone(), fader);
+        }
         self.scenes[index].name = to;
         Ok(())
     }
@@ -379,17 +384,59 @@ impl Engine {
     pub fn delete_scene(&mut self, name: &str) -> Result<(), EngineError> {
         let index = self.scene_index(name)?;
         self.scenes.remove(index);
+        self.scene_faders.remove(name);
         if self.fallback.as_deref() == Some(name) {
             self.fallback = None;
         }
         Ok(())
     }
 
-    /// Sets the on-screen fader linked to the scene `name` to `level`: the
-    /// intensities of the scene are output scaled by `level`, its other
-    /// attributes at their stored values. Stub until US-051 is implemented.
-    pub fn set_scene_fader(&mut self, _name: &str, _level: Percent) -> Result<(), EngineError> {
-        Err(EngineError("not implemented yet".into()))
+    /// Sets the on-screen fader linked to the scene `name` to `level`: above
+    /// zero the intensities of the scene are output scaled by `level` and its
+    /// other attributes at their stored values, as the newest source; at zero
+    /// the fader adds nothing.
+    // @req FR-130
+    pub fn set_scene_fader(&mut self, name: &str, level: Percent) -> Result<(), EngineError> {
+        self.scene_index(name)?;
+        if level.0 <= 0.0 {
+            self.scene_faders.remove(name);
+        } else {
+            self.order += 1;
+            let fader = Value {
+                level: Percent(level.0.min(100.0)),
+                order: self.order,
+            };
+            self.scene_faders.insert(name.to_string(), fader);
+        }
+        Ok(())
+    }
+
+    /// The values the scene faders bring, each with the order of its fader.
+    fn fader_values(&self) -> HashMap<(FixtureId, Attribute), Value> {
+        let mut values: HashMap<(FixtureId, Attribute), Value> = HashMap::new();
+        for scene in &self.scenes {
+            let Some(fader) = self.scene_faders.get(&scene.name) else {
+                continue;
+            };
+            for stored in &scene.values {
+                let level = if stored.attribute == Attribute::Intensity {
+                    stored.level * fader.level.0 / 100.0
+                } else {
+                    stored.level
+                };
+                let key = (stored.fixture, stored.attribute);
+                if values.get(&key).is_none_or(|v| v.order < fader.order) {
+                    values.insert(
+                        key,
+                        Value {
+                            level: Percent(level),
+                            order: fader.order,
+                        },
+                    );
+                }
+            }
+        }
+        values
     }
 
     /// The scenes of the show in the order they were saved.
@@ -452,6 +499,7 @@ impl Engine {
     /// Replaces the scenes, for example with the scenes of a saved show.
     pub fn restore_scenes(&mut self, scenes: Vec<Scene>) {
         self.scenes = scenes;
+        self.scene_faders.clear();
     }
 
     /// Starts the fade to the scene `name` at `now`: continuous attributes
@@ -525,6 +573,7 @@ impl Engine {
             }
         }
         self.scenes = project.scenes.clone();
+        self.scene_faders.clear();
         self.fallback = project
             .fallback
             .clone()
@@ -553,10 +602,11 @@ impl Engine {
     }
 
     /// Computes the channel values of the frame at `now`, with running fades.
-    // @req FR-004, FR-005, FR-013, FR-066
+    // @req FR-004, FR-005, FR-013, FR-066, FR-130
     pub fn frame_at(&self, now: Instant) -> Frame {
         let mut frame = Frame::default();
         let mut orders: HashMap<(u16, u16), u64> = HashMap::new();
+        let faders = self.fader_values();
         for fixture in &self.fixtures {
             let data = frame
                 .universes
@@ -565,9 +615,19 @@ impl Engine {
             for (offset, attribute) in fixture.channels.iter().enumerate() {
                 let channel = fixture.address + offset as u16;
                 let key = (fixture.id, *attribute);
-                if let Some(value) = self.values.get(&key) {
-                    data[usize::from(channel) - 1] = Percent(self.current(key, now)).to_dmx();
-                    orders.insert((fixture.universe, channel), value.order);
+                let set = self.values.get(&key);
+                match faders.get(&key) {
+                    Some(fader) if set.is_none_or(|v| fader.order > v.order) => {
+                        data[usize::from(channel) - 1] = fader.level.to_dmx();
+                        orders.insert((fixture.universe, channel), fader.order);
+                    }
+                    _ => {
+                        if let Some(value) = set {
+                            data[usize::from(channel) - 1] =
+                                Percent(self.current(key, now)).to_dmx();
+                            orders.insert((fixture.universe, channel), value.order);
+                        }
+                    }
                 }
             }
         }
@@ -734,6 +794,10 @@ pub enum Command {
     SetHangOutput {
         output: HangOutput,
     },
+    /// Stops (`false`) or resumes (`true`) sending every universe.
+    SetOutputEnabled {
+        enabled: bool,
+    },
     /// Blocks the engine thread, as a hang does. For tests only; devices
     /// cannot send it.
     #[doc(hidden)]
@@ -781,6 +845,8 @@ pub struct State {
     /// The scene that is the fallback look.
     pub fallback: Option<String>,
     pub hang_output: HangOutput,
+    /// Whether the universes are sent (FR-136).
+    pub output_enabled: bool,
 }
 
 enum Message {
@@ -967,6 +1033,7 @@ impl Worker {
             routes: self.output.routes().clone(),
             fallback: self.engine.fallback_frame(),
             hang_output: self.engine.hang_output(),
+            enabled: self.output.is_enabled(),
         });
     }
 
@@ -1049,6 +1116,11 @@ impl Worker {
                 self.engine.set_hang_output(output);
                 Ok(())
             }
+            // @req FR-136
+            Command::SetOutputEnabled { enabled } => {
+                self.output.set_enabled(enabled);
+                Ok(())
+            }
             Command::Stall { duration } => {
                 thread::sleep(duration);
                 Ok(())
@@ -1106,6 +1178,7 @@ impl Worker {
             project: self.engine.project_name().map(str::to_string),
             fallback: self.engine.fallback().map(str::to_string),
             hang_output: self.engine.hang_output(),
+            output_enabled: self.output.is_enabled(),
         }
     }
 }

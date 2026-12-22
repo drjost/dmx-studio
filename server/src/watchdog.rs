@@ -27,6 +27,8 @@ pub enum Update {
         routes: BTreeMap<u16, Route>,
         fallback: Option<Frame>,
         hang_output: HangOutput,
+        /// Whether the operator has the DMX output switched on (FR-136).
+        enabled: bool,
     },
     /// The frame the engine has just sent.
     Frame(Frame),
@@ -106,7 +108,10 @@ impl Watched {
                 routes,
                 fallback,
                 hang_output,
+                enabled,
             } => {
+                // While the operator has the output off, a hang sends nothing either.
+                output.set_enabled(enabled);
                 let raise = fallback.is_some();
                 if routes != self.routes || raise != self.fallback.is_some() {
                     for universe in self.routes.keys() {

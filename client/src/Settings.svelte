@@ -8,6 +8,7 @@
     universesToShow,
     type RouteForm,
   } from "./lib/settings";
+  import { artNetLabel, oneBasedHint } from "./lib/artnet";
 
   let { show, send }: { show: State; send: (message: ClientMessage) => void } = $props();
 
@@ -21,6 +22,15 @@
   function edit(universe: number) {
     editing = universe;
     form = formFor(universe, routeOf(universe));
+  }
+
+  let password = $state("");
+
+  // @req FR-139
+  function setPassword(event: SubmitEvent) {
+    event.preventDefault();
+    send({ type: "SetHotspotPassword", password });
+    password = "";
   }
 
   function apply(event: SubmitEvent) {
@@ -56,12 +66,20 @@
       {#if form.protocol === "ArtNet"}
         <label>
           Target address
-          <input bind:value={form.target} placeholder="192.168.1.50 or 255.255.255.255" required />
+          <input
+            bind:value={form.target}
+            placeholder="auto, 192.168.1.50, or several separated by commas"
+            required
+          />
         </label>
         <label>
           Art-Net universe
           <input type="number" min="0" max="32767" bind:value={form.portAddress} required />
         </label>
+        <!-- @req FR-134 -->
+        <p class="hint">
+          {artNetLabel(form.portAddress)} (net:sub-net:universe); {oneBasedHint(form.portAddress)}
+        </p>
       {:else if form.protocol === "Sacn"}
         <label>
           sACN universe
@@ -82,7 +100,33 @@
   {/if}
 </section>
 
+<section>
+  <h2>Fallback Wi-Fi</h2>
+  <p class="hint">
+    On a Raspberry Pi without a network 2 minutes after start, the server opens the Wi-Fi
+    "dmx-studio". Its password is "dmx-studio" until you change it.
+  </p>
+  <form onsubmit={setPassword}>
+    <label>
+      New password
+      <input
+        type="password"
+        bind:value={password}
+        minlength="8"
+        maxlength="63"
+        autocomplete="new-password"
+        required
+      />
+    </label>
+    <button type="submit">Set password</button>
+  </form>
+</section>
+
 <style>
+  .hint {
+    margin: 0;
+    opacity: 0.8;
+  }
   .universes {
     list-style: none;
     padding: 0;

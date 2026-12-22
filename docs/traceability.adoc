@@ -209,29 +209,37 @@
 |<<FR-117,FR-117>> |Complete a crossfade |draft |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |– |– |–
 |<<FR-118,FR-118>> |Dim below the intensity underneath |draft |<<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0030,ADR-0030>> |– |–
 |<<FR-119,FR-119>> |Keep the colour of a step whose palette colour is deleted |draft |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |– |– |–
-|<<FR-130,FR-130>> |Fade a scene with a fader |approved |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-051,US-051>> |– |`+server/tests/scene_fader.rs+` |–
-|<<FR-131,FR-131>> |Choose the column count of a layout |approved |<<NEED-015,NEED-015>> |<<US-052,US-052>> |<<ADR-0022,ADR-0022>> |`+client/tests/layouts.test.ts+` |–
+|<<FR-130,FR-130>> |Fade a scene with a fader |approved |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-051,US-051>> |– |`+server/tests/scene_fader.rs+` |`+server/src/engine.rs+`
+|<<FR-131,FR-131>> |Choose the column count of a layout |approved |<<NEED-015,NEED-015>> |<<US-052,US-052>> |<<ADR-0022,ADR-0022>> |`+client/tests/layouts.test.ts+` |`+client/src/lib/layouts.ts+`
 |<<FR-132,FR-132>> |Find Art-Net nodes |obsolete |<<NEED-016,NEED-016>> |– |– |– |–
-|<<FR-133,FR-133>> |Send to listening nodes automatically |approved |<<NEED-001,NEED-001>>, <<NEED-016,NEED-016>>, <<NEED-024,NEED-024>> |<<US-053,US-053>> |<<ADR-0041,ADR-0041>> |`+server/tests/art_net_targets.rs+` |–
-|<<FR-134,FR-134>> |Show Art-Net universes unambiguously |approved |<<NEED-016,NEED-016>> |<<US-054,US-054>> |– |`+client/tests/artnet.test.ts+` |–
-|<<FR-135,FR-135>> |Warn about targets in another subnet |approved |<<NEED-016,NEED-016>> |<<US-054,US-054>> |– |`+client/tests/artnet.test.ts+` |–
-|<<FR-136,FR-136>> |Switch the DMX output off and on |approved |<<NEED-013,NEED-013>>, <<NEED-016,NEED-016>> |<<US-055,US-055>> |– |<<TC-020,TC-020>> +
-`+server/tests/output_switch.rs+` |–
-|<<FR-137,FR-137>> |Send a universe to several targets |approved |<<NEED-016,NEED-016>> |<<US-053,US-053>> |<<ADR-0041,ADR-0041>> |`+server/tests/art_net_targets.rs+` |–
-|<<FR-138,FR-138>> |Open a fallback hotspot |approved |<<NEED-017,NEED-017>> |<<US-056,US-056>> |– |<<TC-021,TC-021>> +
-`+server/tests/hotspot.rs+` |–
-|<<FR-139,FR-139>> |Set the hotspot password |approved |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-056,US-056>> |– |<<TC-021,TC-021>> +
-`+server/tests/hotspot.rs+` |–
-|<<FR-140,FR-140>> |Keep controls when columns are reduced |approved |<<NEED-015,NEED-015>> |<<US-052,US-052>> |– |`+client/tests/layouts.test.ts+` |–
-|<<FR-141,FR-141>> |Show the running animations |approved |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>> |<<US-057,US-057>> |– |`+client/tests/animations.test.ts+` |–
-|<<FR-142,FR-142>> |Stop all animations |approved |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>> |<<US-057,US-057>> |– |`+client/tests/animations.test.ts+` |–
-|<<FR-143,FR-143>> |Cancel the editing of an animation |approved |<<NEED-004,NEED-004>> |<<US-058,US-058>> |– |`+client/tests/animations.test.ts+` |–
-|<<FR-144,FR-144>> |Offer the running animations when saving a scene |approved |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-059,US-059>> |– |`+client/tests/animations.test.ts+` |–
-|<<FR-145,FR-145>> |Show the tempo on a tap control |approved |<<NEED-004,NEED-004>>, <<NEED-015,NEED-015>> |<<US-060,US-060>> |– |`+client/tests/animations.test.ts+` |–
-|<<FR-146,FR-146>> |Copy an animation |approved |<<NEED-004,NEED-004>> |<<US-061,US-061>> |– |`+client/tests/animations.test.ts+` |–
-|<<FR-147,FR-147>> |Paste settings onto animations |approved |<<NEED-004,NEED-004>> |<<US-061,US-061>> |– |`+client/tests/animations.test.ts+` |–
-|<<FR-148,FR-148>> |Duplicate an animation |approved |<<NEED-004,NEED-004>> |<<US-062,US-062>> |– |`+client/tests/animations.test.ts+` |–
-|<<FR-149,FR-149>> |Undo a paste or a duplicate |approved |<<NEED-004,NEED-004>> |<<US-061,US-061>>, <<US-062,US-062>> |– |`+client/tests/animations.test.ts+` |–
+|<<FR-133,FR-133>> |Send to listening nodes automatically |implemented |<<NEED-001,NEED-001>>, <<NEED-016,NEED-016>>, <<NEED-024,NEED-024>> |<<US-053,US-053>> |<<ADR-0041,ADR-0041>> |`+server/tests/art_net_targets.rs+` |`+client/src/lib/settings.ts+` +
+`+server/src/output.rs+`
+|<<FR-134,FR-134>> |Show Art-Net universes unambiguously |implemented |<<NEED-016,NEED-016>> |<<US-054,US-054>> |– |`+client/tests/artnet.test.ts+` |`+client/src/Settings.svelte+` +
+`+client/src/lib/artnet.ts+`
+|<<FR-135,FR-135>> |Warn about targets in another subnet |approved |<<NEED-016,NEED-016>> |<<US-054,US-054>> |– |`+client/tests/artnet.test.ts+` |`+client/src/lib/artnet.ts+`
+|<<FR-136,FR-136>> |Switch the DMX output off and on |implemented |<<NEED-013,NEED-013>>, <<NEED-016,NEED-016>> |<<US-055,US-055>> |– |<<TC-020,TC-020>> +
+`+server/tests/output_switch.rs+` |`+client/src/App.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/output.rs+`
+|<<FR-137,FR-137>> |Send a universe to several targets |implemented |<<NEED-016,NEED-016>> |<<US-053,US-053>> |<<ADR-0041,ADR-0041>> |`+server/tests/art_net_targets.rs+` |`+client/src/lib/settings.ts+` +
+`+server/src/output.rs+`
+|<<FR-138,FR-138>> |Open a fallback hotspot |implemented |<<NEED-017,NEED-017>> |<<US-056,US-056>> |– |<<TC-021,TC-021>> +
+`+server/tests/hotspot.rs+` |`+server/src/hotspot.rs+`
+|<<FR-139,FR-139>> |Set the hotspot password |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-056,US-056>> |– |<<TC-021,TC-021>> +
+`+server/tests/hotspot.rs+` |`+client/src/Settings.svelte+` +
+`+server/src/hotspot.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-140,FR-140>> |Keep controls when columns are reduced |approved |<<NEED-015,NEED-015>> |<<US-052,US-052>> |– |`+client/tests/layouts.test.ts+` |`+client/src/lib/layouts.ts+`
+|<<FR-141,FR-141>> |Show the running animations |approved |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>> |<<US-057,US-057>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
+|<<FR-142,FR-142>> |Stop all animations |approved |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>> |<<US-057,US-057>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
+|<<FR-143,FR-143>> |Cancel the editing of an animation |approved |<<NEED-004,NEED-004>> |<<US-058,US-058>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
+|<<FR-144,FR-144>> |Offer the running animations when saving a scene |approved |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-059,US-059>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
+|<<FR-145,FR-145>> |Show the tempo on a tap control |approved |<<NEED-004,NEED-004>>, <<NEED-015,NEED-015>> |<<US-060,US-060>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
+|<<FR-146,FR-146>> |Copy an animation |approved |<<NEED-004,NEED-004>> |<<US-061,US-061>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
+|<<FR-147,FR-147>> |Paste settings onto animations |approved |<<NEED-004,NEED-004>> |<<US-061,US-061>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
+|<<FR-148,FR-148>> |Duplicate an animation |approved |<<NEED-004,NEED-004>> |<<US-062,US-062>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
+|<<FR-149,FR-149>> |Undo a paste or a duplicate |approved |<<NEED-004,NEED-004>> |<<US-061,US-061>>, <<US-062,US-062>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
 |<<FR-150,FR-150>> |Export a project |implemented |<<NEED-030,NEED-030>> |<<US-070,US-070>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>>, <<ADR-0037,ADR-0037>> |`+client/tests/projects.test.ts+` +
 `+server/tests/project_files.rs+` +
 `+server/tests/projects.rs+` |`+client/src/lib/projects.ts+` +

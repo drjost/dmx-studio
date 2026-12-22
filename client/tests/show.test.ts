@@ -32,6 +32,7 @@ const state: State = {
   scenes: [],
   fallback: null,
   hang_output: "Hold",
+  output_enabled: true,
 };
 
 describe("selection", () => {
