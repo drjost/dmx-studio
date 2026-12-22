@@ -35,6 +35,7 @@ const state: State = {
   output_enabled: true,
   blackout: false,
   frozen: false,
+  layouts: [],
 };
 
 describe("selection", () => {
