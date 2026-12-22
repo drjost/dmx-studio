@@ -19,6 +19,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 * Scenes: save the values of the selected fixtures under a name with a fade time, overwrite, rename and delete them from any device; recall them with a linear fade, stepped attributes switch at the start; scenes are kept in the show file `dmx-studio-show.db` and survive a power cut (US-006, US-007: FR-005, FR-012, FR-013, FR-014, FR-015, NFR-006; ADR-0026).
 * Fallback look: any device can choose a scene as the fallback look; deleting that scene asks first and leaves no fallback look (US-029: FR-069, FR-084).
 * When the engine stops computing frames for 500 ms, a watchdog with its own socket sends the fallback look on every universe, or the last values or zero without a fallback look, until the engine runs again (US-030: FR-070, FR-071, FR-083, NFR-013; ADR-0024). A hang during blackout is tested with blackout (US-008).
+* On a universe sent as sACN, the watchdog sends the fallback look one priority above that universe, at most 200, so that receivers take it at once (FR-093).
 
 === Fixed
 
