@@ -439,8 +439,8 @@ Traces to:: <<NEED-016>>
 Priority:: must
 
 When the operator changes the web port or the network interface for DMX
-output on a device, the system shall apply the new settings and show the
-address under which the user interface is reachable afterwards.
+output on a device, the system shall apply the new settings and open the
+user interface under its new address on every connected device.
 
 [#FR-046]
 === FR-046: Return to working network settings
@@ -451,6 +451,17 @@ Priority:: must
 If no device connects through the new web port within 60 seconds after a
 change of the network settings, then the system shall return to the
 previous network settings.
+
+[#FR-068]
+=== FR-068: Keep the input when another device changes a setting
+Status:: draft
+Traces to:: <<NEED-016>>
+Priority:: should
+
+While the operator edits a setting on a device, when another device changes
+the same setting, the system shall keep the operator's input, show the new
+values with the choice to take them over, and replace them with the
+operator's input if the operator applies it.
 
 [#FR-047]
 === FR-047: Reject invalid settings
@@ -767,3 +778,12 @@ Traces to:: <<NEED-005>>
 If an imported file is larger than 50 MB or unpacks to more than 200 MB,
 then the system shall reject it without unpacking more than 200 MB and
 without interrupting the output.
+
+[#NFR-012]
+=== NFR-012: Both screen orientations
+Status:: draft
+Quality:: interaction capability
+Traces to:: <<NEED-002>>
+
+The system shall provide all functions in portrait and in landscape
+orientation on screens from 360 by 640 CSS pixels.

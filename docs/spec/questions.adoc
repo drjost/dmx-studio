@@ -204,3 +204,53 @@ Recommended:: a small built-in set of generic types (dimmer, RGB, RGBW, RGB with
 Answer:: Built-in generic types.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-064>>
+
+[#Q-021]
+== Q-021: After a change of the web port, does the device move to the new address by itself?
+Status:: answered
+Traces to:: <<FR-045>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: yes, every connected device opens the new address by itself, because the operator may not know or type the new address on a phone
+Answer:: Yes, jump to the new address automatically.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-045>>, <<US-022>>
+
+[#Q-022]
+== Q-022: Should the address of the user interface also be shown as a QR code?
+Status:: answered
+Traces to:: <<FR-045>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: not in the first version, because it needs a new library or code of our own
+Answer:: No QR code for now; record it as a postponed need.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-022>>
+
+[#Q-023]
+== Q-023: Is the phone held upright or sideways?
+Status:: answered
+Traces to:: <<NEED-002>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: both, with faders easier to use sideways
+Answer:: Both orientations.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NFR-012>>
+
+[#Q-024]
+== Q-024: What happens when another device changes a setting that is open in an editor?
+Status:: answered
+Traces to:: <<FR-045>>, <<FR-068>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: the editor stays open with the operator's input and shows a notice with the new values and a button to take them over; Apply overwrites them (the last change wins), because closing the editor would lose the operator's input and silent overwrites hide the other change
+Answer:: As recommended: keep the input, show the new values with 'Use their values' and 'Keep mine'; Apply overwrites.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-068>>
+
+[#Q-025]
+== Q-025: May everyone on the network open the settings until access control exists?
+Status:: answered
+Traces to:: <<NEED-010>>, <<NEED-016>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: yes, as for all other functions on the trusted network in the first version
+Answer:: Yes.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0017>>
