@@ -33,6 +33,15 @@ pub enum Attribute {
     Zoom,
     Focus,
     Iris,
+    /// A stepped attribute: a gobo wheel position.
+    Gobo,
+}
+
+impl Attribute {
+    /// Whether the attribute jumps between positions instead of fading.
+    pub fn is_stepped(self) -> bool {
+        matches!(self, Attribute::Gobo)
+    }
 }
 
 /// A level from 0 to 100 %.
@@ -116,10 +125,39 @@ impl Frame {
     }
 }
 
+/// The stored level of one attribute of one fixture in a scene.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SceneValue {
+    pub fixture: FixtureId,
+    pub attribute: Attribute,
+    /// Level in percent.
+    pub level: f32,
+}
+
+/// A named look that is recalled with a fade.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Scene {
+    pub name: String,
+    /// Fade time in milliseconds.
+    pub fade_ms: u32,
+    pub values: Vec<SceneValue>,
+}
+
 /// A value set on a fixture attribute, with the order in which it was set.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Value {
     level: Percent,
+    order: u64,
+}
+
+/// A running fade of one attribute towards the value of the same order.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Fade {
+    from: f32,
+    start: Instant,
+    duration: Duration,
     order: u64,
 }
 
@@ -136,6 +174,8 @@ pub struct Engine {
     fixtures: Vec<Fixture>,
     values: HashMap<(FixtureId, Attribute), Value>,
     overrides: BTreeMap<(u16, u16), Override>,
+    fades: HashMap<(FixtureId, Attribute), Fade>,
+    scenes: Vec<Scene>,
     next_id: u32,
     /// Counts changes, so that the newest of two sources wins.
     order: u64,
@@ -205,6 +245,7 @@ impl Engine {
                 let order = self.order;
                 self.values
                     .insert((fixture.id, attribute), Value { level, order });
+                self.fades.remove(&(fixture.id, attribute));
             }
         }
     }
@@ -247,9 +288,115 @@ impl Engine {
             .collect()
     }
 
-    /// Computes the channel values of the next frame.
-    // @req FR-004, FR-066
-    pub fn frame(&self) -> Frame {
+    /// Stores the current values of `fixtures` as the scene `name`; a scene
+    /// of the same name is replaced.
+    // @req FR-012, FR-015
+    pub fn save_scene(
+        &mut self,
+        name: &str,
+        fixtures: &[FixtureId],
+        fade: Duration,
+    ) -> Result<(), EngineError> {
+        let name = scene_name(name)?;
+        if fixtures.is_empty() {
+            return Err(EngineError(
+                "select at least one fixture for the scene".into(),
+            ));
+        }
+        let values = self
+            .fixtures
+            .iter()
+            .filter(|f| fixtures.contains(&f.id))
+            .flat_map(|f| {
+                f.channels.iter().filter_map(|&attribute| {
+                    self.values.get(&(f.id, attribute)).map(|v| SceneValue {
+                        fixture: f.id,
+                        attribute,
+                        level: v.level.0,
+                    })
+                })
+            })
+            .collect();
+        let scene = Scene {
+            name,
+            fade_ms: u32::try_from(fade.as_millis()).unwrap_or(u32::MAX),
+            values,
+        };
+        match self.scenes.iter_mut().find(|s| s.name == scene.name) {
+            Some(existing) => *existing = scene,
+            None => self.scenes.push(scene),
+        }
+        Ok(())
+    }
+
+    /// Gives the scene `from` the name `to`.
+    // @req FR-015
+    pub fn rename_scene(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
+        let to = scene_name(to)?;
+        if to != from && self.scenes.iter().any(|s| s.name == to) {
+            return Err(EngineError(format!("a scene named '{to}' already exists")));
+        }
+        let index = self.scene_index(from)?;
+        self.scenes[index].name = to;
+        Ok(())
+    }
+
+    /// Deletes the scene `name`.
+    // @req FR-015
+    pub fn delete_scene(&mut self, name: &str) -> Result<(), EngineError> {
+        let index = self.scene_index(name)?;
+        self.scenes.remove(index);
+        Ok(())
+    }
+
+    /// The scenes of the show in the order they were saved.
+    pub fn scenes(&self) -> &[Scene] {
+        &self.scenes
+    }
+
+    /// Replaces the scenes, for example with the scenes of a saved show.
+    pub fn restore_scenes(&mut self, scenes: Vec<Scene>) {
+        self.scenes = scenes;
+    }
+
+    /// Starts the fade to the scene `name` at `now`: continuous attributes
+    /// change linearly over the fade time, stepped ones switch at once.
+    // @req FR-005, FR-013, FR-014
+    pub fn recall_scene(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
+        let scene = self.scenes[self.scene_index(name)?].clone();
+        let duration = Duration::from_millis(u64::from(scene.fade_ms));
+        self.order += 1;
+        let order = self.order;
+        for value in &scene.values {
+            let key = (value.fixture, value.attribute);
+            let from = self.current(key, now);
+            self.values.insert(
+                key,
+                Value {
+                    level: Percent(value.level),
+                    order,
+                },
+            );
+            if duration.is_zero() || value.attribute.is_stepped() {
+                self.fades.remove(&key);
+            } else {
+                self.fades.insert(
+                    key,
+                    Fade {
+                        from,
+                        start: now,
+                        duration,
+                        order,
+                    },
+                );
+            }
+        }
+        Ok(())
+    }
+
+    /// Computes the channel values of the frame at `now`, with running fades.
+    // @req FR-004, FR-005, FR-013, FR-066
+    pub fn frame_at(&self, now: Instant) -> Frame {
         let mut frame = Frame::default();
         let mut orders: HashMap<(u16, u16), u64> = HashMap::new();
         for fixture in &self.fixtures {
@@ -259,8 +406,9 @@ impl Engine {
                 .or_insert([0; CHANNELS]);
             for (offset, attribute) in fixture.channels.iter().enumerate() {
                 let channel = fixture.address + offset as u16;
-                if let Some(value) = self.values.get(&(fixture.id, *attribute)) {
-                    data[usize::from(channel) - 1] = value.level.to_dmx();
+                let key = (fixture.id, *attribute);
+                if let Some(value) = self.values.get(&key) {
+                    data[usize::from(channel) - 1] = Percent(self.current(key, now)).to_dmx();
                     orders.insert((fixture.universe, channel), value.order);
                 }
             }
@@ -276,6 +424,46 @@ impl Engine {
         }
         frame
     }
+
+    /// The level of an attribute at `now`, following a running fade.
+    fn current(&self, key: (FixtureId, Attribute), now: Instant) -> f32 {
+        let Some(value) = self.values.get(&key) else {
+            return 0.0;
+        };
+        match self.fades.get(&key) {
+            Some(fade) if fade.order == value.order => {
+                let elapsed = now.saturating_duration_since(fade.start);
+                if elapsed >= fade.duration {
+                    value.level.0
+                } else {
+                    let progress = elapsed.as_secs_f32() / fade.duration.as_secs_f32();
+                    fade.from + (value.level.0 - fade.from) * progress
+                }
+            }
+            _ => value.level.0,
+        }
+    }
+
+    fn scene_index(&self, name: &str) -> Result<usize, EngineError> {
+        self.scenes
+            .iter()
+            .position(|s| s.name == name)
+            .ok_or_else(|| EngineError(format!("there is no scene '{name}'")))
+    }
+
+    /// Computes the channel values of the frame due now.
+    pub fn frame(&self) -> Frame {
+        self.frame_at(Instant::now())
+    }
+}
+
+/// The trimmed scene name, or an error if it is empty.
+fn scene_name(name: &str) -> Result<String, EngineError> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(EngineError("a scene needs a name".into()));
+    }
+    Ok(name.to_string())
 }
 
 fn check_channel(universe: u16, channel: u16) -> Result<(), EngineError> {
@@ -316,6 +504,21 @@ pub enum Command {
         universe: u16,
         route: Option<Route>,
     },
+    SaveScene {
+        name: String,
+        fixtures: Vec<FixtureId>,
+        fade: Duration,
+    },
+    RenameScene {
+        from: String,
+        to: String,
+    },
+    DeleteScene {
+        name: String,
+    },
+    RecallScene {
+        name: String,
+    },
 }
 
 /// A fixture with the levels set on it, as devices show it.
@@ -349,6 +552,7 @@ pub struct State {
     pub fixtures: Vec<FixtureState>,
     /// Universes that carry fixtures or set channels, or are assigned to an output.
     pub universes: Vec<UniverseState>,
+    pub scenes: Vec<Scene>,
 }
 
 enum Message {
@@ -546,6 +750,14 @@ impl Worker {
                 }
                 Ok(())
             }
+            Command::SaveScene {
+                name,
+                fixtures,
+                fade,
+            } => self.engine.save_scene(&name, &fixtures, fade),
+            Command::RenameScene { from, to } => self.engine.rename_scene(&from, &to),
+            Command::DeleteScene { name } => self.engine.delete_scene(&name),
+            Command::RecallScene { name } => self.engine.recall_scene(&name, Instant::now()),
         }
     }
 
@@ -581,6 +793,7 @@ impl Worker {
             fixture_types: self.types.clone(),
             fixtures,
             universes,
+            scenes: self.engine.scenes().to_vec(),
         }
     }
 }

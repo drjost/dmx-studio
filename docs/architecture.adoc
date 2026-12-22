@@ -189,7 +189,8 @@ nodes and devices (<<NFR-007>>). Node discovery needs UDP port 6454 free on
 the server computer and incoming Art-Net and ICMP allowed by its firewall
 (<<ADR-0031>>, <<ADR-0032>>). With automatic start it runs as a service of
 the operating system (<<FR-030>>). A wired connection to the DMX nodes is
-recommended.
+recommended. The show is kept in the file `dmx-studio-show.db` in the
+working folder, or in the file that `DMX_STUDIO_SHOW` names (<<ADR-0026>>).
 
 == Crosscutting concepts
 
