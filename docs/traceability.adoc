@@ -566,4 +566,10 @@
 |<<Q-185,Q-185>> |When the server restarts and the known master device does not reconnect, does the master-timeout countdown start at server start? |answered |<<FR-075,FR-075>>, <<FR-079,FR-079>> |<<FR-075,FR-075>>, <<FR-079,FR-079>> |drjost, 2026-12-22
 |<<Q-186,Q-186>> |After the operator ends the fallback look, do blackout and freeze apply again if they are still active? |answered |<<FR-077,FR-077>> |<<FR-077,FR-077>> |drjost, 2026-12-22
 |<<Q-187,Q-187>> |Which values does an assigned universe without fixtures of the fallback scene record in the DMX nodes? |answered |<<FR-081,FR-081>> |<<FR-081,FR-081>> |drjost, 2026-12-22
+|<<Q-188,Q-188>> |Do blackout, freeze or a channel set in the channel view win over locate? |answered |<<FR-214,FR-214>> |<<FR-214,FR-214>> |drjost, 2026-12-22
+|<<Q-189,Q-189>> |What do next and previous do at the last and first fixture while locating? |answered |<<FR-216,FR-216>> |<<FR-216,FR-216>> |drjost, 2026-12-22
+|<<Q-190,Q-190>> |Which value means "no gobo" when locating a fixture? |answered |<<FR-214,FR-214>> |<<FR-214,FR-214>> |drjost, 2026-12-22
+|<<Q-191,Q-191>> |Where are the fixture placements of the stage plan stored? |answered |<<FR-034,FR-034>> |<<FR-034,FR-034>> |drjost, 2026-12-22
+|<<Q-192,Q-192>> |When does the stage plan show the computed light of the fixtures? |answered |<<FR-034,FR-034>>, <<ADR-0023,ADR-0023>> |<<FR-034,FR-034>>, <<ADR-0023,ADR-0023>> |drjost, 2026-12-22
+|<<Q-193,Q-193>> |How is starting the server with the computer switched on? |answered |<<FR-030,FR-030>> |<<FR-030,FR-030>> |drjost, 2026-12-22
 |===

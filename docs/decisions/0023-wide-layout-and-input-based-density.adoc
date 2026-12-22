@@ -27,12 +27,18 @@ both, and an operator often patches on a laptop while operating from a phone.
 From 1024 px width the shell shows the rail, a list, a workspace and an
 inspector; side panels replace bottom sheets. Patch shows the fixture table,
 the address map and the inspector; Programme shows scenes and groups, the stage
-plan (<<FR-034>>, preview only while output is off, <<FR-035>>) and the
+plan (<<FR-034>>, <<FR-035>>; see the amendment below) and the
 programmer. Width chooses the layout; the input device chooses density and
 behaviour: with a fine pointer (CSS `pointer: fine`) rows are 32 px and Shift
 or Ctrl selection, box selection, drag and drop, context menus, tooltips and
 shortcuts are offered; with touch, 44 px areas stay (<<NFR-020>>). NFR-020
 replaces NFR-009; its marker, test case TC-004 and story US-004 moved to it.
+
+=== Amendment 2026-12-22
+
+Accepted by drjost, 2026-12-22 (Q-192): the stage plan shows the computed
+light of the fixtures whenever fixtures are placed, whether output is on or
+off, as <<FR-034>> says; it is not limited to preparation with output off.
 
 === Consequences
 
