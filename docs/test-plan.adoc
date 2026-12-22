@@ -141,3 +141,45 @@ without a network and join again, first with "dmx-studio", then with
 Expected:: The network "dmx-studio" appears with WPA2 after 2 minutes; the
 user interface opens; after the change only "venue-2027" is accepted; with a
 known network in range no hotspot opens.
+
+[#TC-055]
+=== TC-055: Screen of the master device stays on
+Traces to:: <<FR-092>>, <<US-031>>
+
+Steps:: Set the screen timeout of an Android phone and of an iPhone to
+30 seconds. Open the user interface on each, make the phone the master
+device and leave it untouched for 5 minutes. Then make the iPhone the
+master device and leave both untouched for 5 minutes. Repeat with the
+browser in the background for 1 minute and back in front.
+Expected:: The master device keeps its screen on and its connection; the
+device that is not the master device switches its screen off after
+30 seconds. After the browser comes back to the front, the screen of the
+master device stays on again.
+
+[#TC-056]
+=== TC-056: Fallback look when the master phone locks its screen
+Traces to:: <<FR-075>>, <<FR-076>>, <<FR-077>>, <<US-032>>
+
+Steps:: Run the server with an Art-Net node and two fixtures; choose the
+scene "Work light" with a fade time of 3 seconds as the fallback look and
+set the master timeout to 30 seconds. Make a phone the master device and
+open the user interface on a tablet. Lock the screen of the phone with the
+power button and watch the tablet and the fixtures. Unlock the phone after
+the fallback look appears.
+Expected:: The tablet shows the time left within 10 seconds of locking and
+counts down; when it reaches zero the fixtures fade to "Work light" over
+3 seconds. After unlocking, the phone is the master device again and the
+fixtures stay in "Work light" until a value is changed on one device.
+
+[#TC-057]
+=== TC-057: A DMX node records the fallback look
+Traces to:: <<FR-081>>, <<US-033>>
+
+Steps:: Use an Art-Net node with a record function for its look on signal
+loss (for example a node with "hold last look" or "record snapshot"),
+assigned to universe 1. Choose the fallback look "Work light", activate
+blackout and start preparing the nodes. Record the look in the node's own
+interface, end the preparation, then stop the server.
+Expected:: While preparing, the fixtures show "Work light" despite the
+blackout; after the end they are dark again; after the server stops, the
+node shows "Work light".

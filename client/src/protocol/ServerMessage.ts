@@ -5,4 +5,4 @@ import type { State } from "./State";
 /**
  * A message to a device.
  */
-export type ServerMessage = { "type": "State", state: State, } | { "type": "Error", message: string, } | { "type": "Projects", projects: Array<ProjectRow>, active: string | null, switch_fade_ms: number, };
+export type ServerMessage = { "type": "State", state: State, } | { "type": "Error", message: string, } | { "type": "Projects", projects: Array<ProjectRow>, active: string | null, switch_fade_ms: number, } | { "type": "Master", master: boolean, fallback_in_ms: number | null, };

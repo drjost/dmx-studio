@@ -162,6 +162,22 @@ pub enum ClientMessage {
     SetFreeze {
         active: bool,
     },
+    /// Names the device by the random ID it keeps (ADR-0025); the first
+    /// message after each connect.
+    Hello {
+        device_id: String,
+    },
+    /// Makes this device the master device.
+    TakeMaster,
+    /// Sets the master timeout in seconds, or switches it off with `null`.
+    SetMasterTimeout {
+        timeout_s: Option<u32>,
+    },
+    /// Starts (`true`) or ends (`false`) sending the fallback look for the
+    /// DMX nodes to record.
+    PrepareNodes {
+        active: bool,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -237,6 +253,15 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetOutputEnabled { enabled } => Command::SetOutputEnabled { enabled },
             ClientMessage::SetBlackout { active } => Command::SetBlackout { active },
             ClientMessage::SetFreeze { active } => Command::SetFreeze { active },
+            ClientMessage::Hello { .. } | ClientMessage::TakeMaster => {
+                return Err(EngineError(
+                    "master messages are not engine commands".into(),
+                ));
+            }
+            ClientMessage::SetMasterTimeout { timeout_s } => Command::SetMasterTimeout {
+                timeout: timeout_s.map(|s| Duration::from_secs(u64::from(s))),
+            },
+            ClientMessage::PrepareNodes { active } => Command::PrepareNodes { active },
         })
     }
 }
@@ -257,6 +282,12 @@ pub enum ServerMessage {
         projects: Vec<ProjectRow>,
         active: Option<String>,
         switch_fade_ms: u32,
+    },
+    /// The master role as this device sees it, and the time left until the
+    /// fallback look while the master device has no connection.
+    Master {
+        master: bool,
+        fallback_in_ms: Option<u32>,
     },
 }
 

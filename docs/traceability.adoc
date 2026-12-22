@@ -170,17 +170,33 @@
 |<<FR-070,FR-070>> |Fallback look on a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/engine.rs+` +
 `+server/src/watchdog.rs+`
 |<<FR-071,FR-071>> |Return after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
-|<<FR-072,FR-072>> |First device becomes the master device |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>> |– |–
-|<<FR-073,FR-073>> |Show the master role |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |– |– |–
-|<<FR-074,FR-074>> |Take over the master role |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>> |– |–
-|<<FR-075,FR-075>> |Fallback look on loss of the master device |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
-|<<FR-076,FR-076>> |Warn before the fallback look |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
-|<<FR-077,FR-077>> |Keep the fallback look after a lost connection |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
-|<<FR-078,FR-078>> |Set the master timeout |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
-|<<FR-079,FR-079>> |Keep the master device over a restart |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>> |– |–
+|<<FR-072,FR-072>> |First device becomes the master device |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>> |`+client/tests/connection.test.ts+` +
+`+server/tests/master.rs+` |–
+|<<FR-073,FR-073>> |Show the master role |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |– |`+client/tests/connection.test.ts+` +
+`+client/tests/master.test.ts+` +
+`+server/tests/master.rs+` |–
+|<<FR-074,FR-074>> |Take over the master role |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>> |`+client/tests/master.test.ts+` +
+`+server/tests/master.rs+` +
+`+server/tests/master_loss.rs+` |–
+|<<FR-075,FR-075>> |Fallback look on loss of the master device |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |<<TC-056,TC-056>> +
+`+server/tests/master_loss.rs+` |–
+|<<FR-076,FR-076>> |Warn before the fallback look |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |<<TC-056,TC-056>> +
+`+client/tests/connection.test.ts+` +
+`+client/tests/master.test.ts+` +
+`+server/tests/master_loss.rs+` |–
+|<<FR-077,FR-077>> |Keep the fallback look after a lost connection |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |<<TC-056,TC-056>> +
+`+server/tests/master_loss.rs+` |–
+|<<FR-078,FR-078>> |Set the master timeout |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |`+client/tests/master.test.ts+` +
+`+server/tests/master_loss.rs+` |–
+|<<FR-079,FR-079>> |Keep the master device over a restart |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>> |`+client/tests/connection.test.ts+` +
+`+client/tests/master.test.ts+` +
+`+server/tests/master.rs+` |–
 |<<FR-080,FR-080>> |Start without a restorable state |draft |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |– |– |–
-|<<FR-081,FR-081>> |Prepare the fallback of the DMX nodes |draft |<<NEED-023,NEED-023>> |<<US-033,US-033>> |– |– |–
-|<<FR-082,FR-082>> |Default master timeout |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |– |–
+|<<FR-081,FR-081>> |Prepare the fallback of the DMX nodes |draft |<<NEED-023,NEED-023>> |<<US-033,US-033>> |– |<<TC-057,TC-057>> +
+`+client/tests/master.test.ts+` +
+`+server/tests/prepare_nodes.rs+` |–
+|<<FR-082,FR-082>> |Default master timeout |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |– |`+client/tests/master.test.ts+` +
+`+server/tests/master_loss.rs+` |–
 |<<FR-083,FR-083>> |Hang without a fallback look |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+client/tests/fallback.test.ts+` +
 `+server/tests/watchdog.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/fallback.ts+` +
@@ -196,7 +212,8 @@
 |<<FR-089,FR-089>> |Route a universe to a listed node |draft |<<NEED-016,NEED-016>>, <<NEED-024,NEED-024>> |<<US-036,US-036>> |– |– |–
 |<<FR-090,FR-090>> |Warn about a universe without a node |draft |<<NEED-024,NEED-024>> |<<US-036,US-036>> |<<ADR-0031,ADR-0031>> |– |–
 |<<FR-091,FR-091>> |Keep the node list with the show |draft |<<NEED-024,NEED-024>> |<<US-037,US-037>> |<<ADR-0031,ADR-0031>> |– |–
-|<<FR-092,FR-092>> |Keep the screen of the master device on |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |– |– |–
+|<<FR-092,FR-092>> |Keep the screen of the master device on |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |– |<<TC-055,TC-055>> +
+`+client/tests/master.test.ts+` |–
 |<<FR-093,FR-093>> |Fallback look over sACN wins at once |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |– |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<FR-100,FR-100>> |Run a step animation |draft |<<NEED-004,NEED-004>> |<<US-040,US-040>> |<<ADR-0030,ADR-0030>> |– |–
 |<<FR-101,FR-101>> |Use palette colours in steps |draft |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |– |– |–

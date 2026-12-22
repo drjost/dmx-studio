@@ -782,6 +782,42 @@ impl Engine {
     pub fn frame(&self) -> Frame {
         self.frame_at(Instant::now())
     }
+
+    /// How long the master device may be gone before the fallback look
+    /// appears; `None` while the master timeout is off.
+    pub fn master_timeout(&self) -> Option<Duration> {
+        None
+    }
+
+    /// Sets the master timeout, or switches it off with `None`.
+    pub fn set_master_timeout(&mut self, timeout: Option<Duration>) -> Result<(), EngineError> {
+        let _ = timeout;
+        Ok(())
+    }
+
+    /// Starts the fade to the fallback look at `now`, after the master
+    /// device was lost.
+    pub fn activate_fallback(&mut self, now: Instant) -> Result<(), EngineError> {
+        let _ = now;
+        Ok(())
+    }
+
+    /// Whether the fallback look is active because the master device was lost.
+    pub fn fallback_active(&self) -> bool {
+        false
+    }
+
+    /// Starts (`true`) or ends (`false`) sending the fallback look for the
+    /// DMX nodes to record.
+    pub fn set_preparing_nodes(&mut self, active: bool) -> Result<(), EngineError> {
+        let _ = active;
+        Ok(())
+    }
+
+    /// Whether the DMX nodes are being prepared.
+    pub fn preparing_nodes(&self) -> bool {
+        false
+    }
 }
 
 /// The trimmed scene name, or an error if it is empty.
@@ -879,6 +915,17 @@ pub enum Command {
     SetFreeze {
         active: bool,
     },
+    /// Sets the master timeout, or switches it off with `None`.
+    SetMasterTimeout {
+        timeout: Option<Duration>,
+    },
+    /// Fades to the fallback look, after the master device was lost.
+    ActivateFallback,
+    /// Starts (`true`) or ends (`false`) sending the fallback look for the
+    /// DMX nodes to record.
+    PrepareNodes {
+        active: bool,
+    },
     /// Blocks the engine thread, as a hang does. For tests only; devices
     /// cannot send it.
     #[doc(hidden)]
@@ -932,6 +979,12 @@ pub struct State {
     pub blackout: bool,
     /// Whether freeze is active (FR-028).
     pub frozen: bool,
+    /// The master timeout in seconds; `None` while it is off.
+    pub master_timeout_s: Option<u32>,
+    /// Whether the fallback look is active because the master device was lost.
+    pub fallback_active: bool,
+    /// Whether the DMX nodes are being prepared.
+    pub preparing_nodes: bool,
 }
 
 enum Message {
@@ -1214,6 +1267,9 @@ impl Worker {
                 self.engine.set_freeze(active, Instant::now());
                 Ok(())
             }
+            Command::SetMasterTimeout { timeout } => self.engine.set_master_timeout(timeout),
+            Command::ActivateFallback => self.engine.activate_fallback(Instant::now()),
+            Command::PrepareNodes { active } => self.engine.set_preparing_nodes(active),
             Command::Stall { duration } => {
                 thread::sleep(duration);
                 Ok(())
@@ -1274,6 +1330,12 @@ impl Worker {
             output_enabled: self.output.is_enabled(),
             blackout: self.engine.blackout(),
             frozen: self.engine.frozen(),
+            master_timeout_s: self
+                .engine
+                .master_timeout()
+                .map(|t| u32::try_from(t.as_secs()).unwrap_or(u32::MAX)),
+            fallback_active: self.engine.fallback_active(),
+            preparing_nodes: self.engine.preparing_nodes(),
         }
     }
 }

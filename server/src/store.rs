@@ -557,4 +557,14 @@ impl ProjectStore {
     pub fn set_hotspot(&mut self, settings: &HotspotSettings) -> Result<(), ProjectError> {
         self.set_setting(HOTSPOT_PASSWORD, settings.password())
     }
+
+    /// The device ID of the master device, kept over a restart.
+    pub fn master_device(&self) -> Option<String> {
+        None
+    }
+
+    pub fn set_master_device(&mut self, device_id: &str) -> Result<(), ProjectError> {
+        let _ = device_id;
+        Ok(())
+    }
 }

@@ -2,6 +2,7 @@
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { ServerMessage } from "../protocol/ServerMessage";
 import type { State } from "../protocol/State";
+import type { MasterStatus } from "./master";
 
 /** connecting: first attempt; connected: state is current; outdated: connection lost. */
 export type Status = "connecting" | "connected" | "outdated";
@@ -14,6 +15,7 @@ export interface Handlers {
   error: (message: string) => void;
   status: (status: Status) => void;
   projects?: (list: ProjectList) => void;
+  master?: (status: MasterStatus) => void;
 }
 
 /** Time between two attempts to reach the server. */
@@ -33,6 +35,8 @@ export class Connection {
   constructor(
     private readonly url: string,
     private readonly handlers: Handlers,
+    /** The device ID this device names itself with after each connect. */
+    readonly deviceId?: string,
   ) {
     handlers.status("connecting");
     this.open();
