@@ -29,6 +29,9 @@ const state: State = {
     },
   ],
   universes: [],
+  scenes: [],
+  fallback: null,
+  hang_output: "Hold",
 };
 
 describe("selection", () => {

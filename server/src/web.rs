@@ -17,7 +17,9 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::oneshot;
 use ts_rs::TS;
 
-use crate::engine::{Attribute, Command, EngineError, EngineHandle, FixtureId, Percent, State};
+use crate::engine::{
+    Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
+};
 use crate::output::RouteSetting;
 
 /// The built client, compiled into the program.
@@ -85,6 +87,29 @@ pub enum ClientMessage {
         universe: u16,
         channel: u16,
     },
+    /// Saves the current values of `fixtures` as a scene; replaces a scene of the same name.
+    SaveScene {
+        name: String,
+        fixtures: Vec<FixtureId>,
+        fade_ms: u32,
+    },
+    RenameScene {
+        from: String,
+        to: String,
+    },
+    DeleteScene {
+        name: String,
+    },
+    RecallScene {
+        name: String,
+    },
+    /// Chooses a scene as the fallback look, or none with `null`.
+    SetFallback {
+        scene: Option<String>,
+    },
+    SetHangOutput {
+        output: HangOutput,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -130,6 +155,20 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::ReleaseChannel { universe, channel } => {
                 Command::ReleaseChannel { universe, channel }
             }
+            ClientMessage::SaveScene {
+                name,
+                fixtures,
+                fade_ms,
+            } => Command::SaveScene {
+                name,
+                fixtures,
+                fade: std::time::Duration::from_millis(u64::from(fade_ms)),
+            },
+            ClientMessage::RenameScene { from, to } => Command::RenameScene { from, to },
+            ClientMessage::DeleteScene { name } => Command::DeleteScene { name },
+            ClientMessage::RecallScene { name } => Command::RecallScene { name },
+            ClientMessage::SetFallback { scene } => Command::SetFallback { scene },
+            ClientMessage::SetHangOutput { output } => Command::SetHangOutput { output },
         })
     }
 }

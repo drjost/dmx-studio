@@ -4,6 +4,7 @@
 //! an [`EngineHandle`] and watch the published [`State`].
 
 use std::collections::{BTreeMap, HashMap};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, mpsc};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
@@ -14,6 +15,7 @@ use ts_rs::TS;
 
 use crate::library;
 use crate::output::{Output, Route, RouteSetting};
+use crate::watchdog::{self, Watchdog};
 
 /// Number of channels in one DMX universe.
 pub const CHANNELS: usize = 512;
@@ -33,6 +35,15 @@ pub enum Attribute {
     Zoom,
     Focus,
     Iris,
+    /// A stepped attribute: a gobo wheel position.
+    Gobo,
+}
+
+impl Attribute {
+    /// Whether the attribute jumps between positions instead of fading.
+    pub fn is_stepped(self) -> bool {
+        matches!(self, Attribute::Gobo)
+    }
 }
 
 /// A level from 0 to 100 %.
@@ -116,10 +127,50 @@ impl Frame {
     }
 }
 
+/// The stored level of one attribute of one fixture in a scene.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SceneValue {
+    pub fixture: FixtureId,
+    pub attribute: Attribute,
+    /// Level in percent.
+    pub level: f32,
+}
+
+/// A named look that is recalled with a fade.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Scene {
+    pub name: String,
+    /// Fade time in milliseconds.
+    pub fade_ms: u32,
+    pub values: Vec<SceneValue>,
+}
+
+/// What the output sends on a hang when no fallback look is chosen (FR-083).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum HangOutput {
+    /// Keep sending the last computed values.
+    #[default]
+    Hold,
+    /// Send zero on every channel.
+    Zero,
+}
+
 /// A value set on a fixture attribute, with the order in which it was set.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Value {
     level: Percent,
+    order: u64,
+}
+
+/// A running fade of one attribute towards the value of the same order.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Fade {
+    from: f32,
+    start: Instant,
+    duration: Duration,
     order: u64,
 }
 
@@ -136,6 +187,10 @@ pub struct Engine {
     fixtures: Vec<Fixture>,
     values: HashMap<(FixtureId, Attribute), Value>,
     overrides: BTreeMap<(u16, u16), Override>,
+    fades: HashMap<(FixtureId, Attribute), Fade>,
+    scenes: Vec<Scene>,
+    fallback: Option<String>,
+    hang_output: HangOutput,
     next_id: u32,
     /// Counts changes, so that the newest of two sources wins.
     order: u64,
@@ -205,6 +260,7 @@ impl Engine {
                 let order = self.order;
                 self.values
                     .insert((fixture.id, attribute), Value { level, order });
+                self.fades.remove(&(fixture.id, attribute));
             }
         }
     }
@@ -247,9 +303,173 @@ impl Engine {
             .collect()
     }
 
-    /// Computes the channel values of the next frame.
-    // @req FR-004, FR-066
-    pub fn frame(&self) -> Frame {
+    /// Stores the current values of `fixtures` as the scene `name`; a scene
+    /// of the same name is replaced.
+    // @req FR-012, FR-015
+    pub fn save_scene(
+        &mut self,
+        name: &str,
+        fixtures: &[FixtureId],
+        fade: Duration,
+    ) -> Result<(), EngineError> {
+        let name = scene_name(name)?;
+        if fixtures.is_empty() {
+            return Err(EngineError(
+                "select at least one fixture for the scene".into(),
+            ));
+        }
+        let values = self
+            .fixtures
+            .iter()
+            .filter(|f| fixtures.contains(&f.id))
+            .flat_map(|f| {
+                f.channels.iter().filter_map(|&attribute| {
+                    self.values.get(&(f.id, attribute)).map(|v| SceneValue {
+                        fixture: f.id,
+                        attribute,
+                        level: v.level.0,
+                    })
+                })
+            })
+            .collect();
+        let scene = Scene {
+            name,
+            fade_ms: u32::try_from(fade.as_millis()).unwrap_or(u32::MAX),
+            values,
+        };
+        match self.scenes.iter_mut().find(|s| s.name == scene.name) {
+            Some(existing) => *existing = scene,
+            None => self.scenes.push(scene),
+        }
+        Ok(())
+    }
+
+    /// Gives the scene `from` the name `to`.
+    // @req FR-015
+    pub fn rename_scene(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
+        let to = scene_name(to)?;
+        if to != from && self.scenes.iter().any(|s| s.name == to) {
+            return Err(EngineError(format!("a scene named '{to}' already exists")));
+        }
+        let index = self.scene_index(from)?;
+        if self.fallback.as_deref() == Some(from) {
+            self.fallback = Some(to.clone());
+        }
+        self.scenes[index].name = to;
+        Ok(())
+    }
+
+    /// Deletes the scene `name`; if it is the fallback look, none is left.
+    // @req FR-015, FR-084
+    pub fn delete_scene(&mut self, name: &str) -> Result<(), EngineError> {
+        let index = self.scene_index(name)?;
+        self.scenes.remove(index);
+        if self.fallback.as_deref() == Some(name) {
+            self.fallback = None;
+        }
+        Ok(())
+    }
+
+    /// The scenes of the show in the order they were saved.
+    pub fn scenes(&self) -> &[Scene] {
+        &self.scenes
+    }
+
+    /// Chooses the scene `name` as the fallback look, or none with `None`.
+    // @req FR-069
+    pub fn set_fallback(&mut self, name: Option<&str>) -> Result<(), EngineError> {
+        self.fallback = match name {
+            Some(name) => Some(self.scenes[self.scene_index(name)?].name.clone()),
+            None => None,
+        };
+        Ok(())
+    }
+
+    /// The channel values of the fallback look: the values of its scene on
+    /// its fixtures, zero on every other channel.
+    // @req FR-070
+    pub fn fallback_frame(&self) -> Option<Frame> {
+        let scene = self
+            .scenes
+            .iter()
+            .find(|s| Some(&s.name) == self.fallback.as_ref())?;
+        let mut frame = Frame::default();
+        for value in &scene.values {
+            let Some(fixture) = self.fixtures.iter().find(|f| f.id == value.fixture) else {
+                continue;
+            };
+            let data = frame
+                .universes
+                .entry(fixture.universe)
+                .or_insert([0; CHANNELS]);
+            for (offset, attribute) in fixture.channels.iter().enumerate() {
+                if *attribute == value.attribute {
+                    let channel = usize::from(fixture.address) + offset;
+                    data[channel - 1] = Percent(value.level).to_dmx();
+                }
+            }
+        }
+        Some(frame)
+    }
+
+    /// The name of the scene that is the fallback look.
+    pub fn fallback(&self) -> Option<&str> {
+        self.fallback.as_deref()
+    }
+
+    /// Chooses what is sent on a hang without a fallback look.
+    pub fn set_hang_output(&mut self, output: HangOutput) {
+        self.hang_output = output;
+    }
+
+    /// What is sent on a hang without a fallback look.
+    pub fn hang_output(&self) -> HangOutput {
+        self.hang_output
+    }
+
+    /// Replaces the scenes, for example with the scenes of a saved show.
+    pub fn restore_scenes(&mut self, scenes: Vec<Scene>) {
+        self.scenes = scenes;
+    }
+
+    /// Starts the fade to the scene `name` at `now`: continuous attributes
+    /// change linearly over the fade time, stepped ones switch at once.
+    // @req FR-005, FR-013, FR-014
+    pub fn recall_scene(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
+        let scene = self.scenes[self.scene_index(name)?].clone();
+        let duration = Duration::from_millis(u64::from(scene.fade_ms));
+        self.order += 1;
+        let order = self.order;
+        for value in &scene.values {
+            let key = (value.fixture, value.attribute);
+            let from = self.current(key, now);
+            self.values.insert(
+                key,
+                Value {
+                    level: Percent(value.level),
+                    order,
+                },
+            );
+            if duration.is_zero() || value.attribute.is_stepped() {
+                self.fades.remove(&key);
+            } else {
+                self.fades.insert(
+                    key,
+                    Fade {
+                        from,
+                        start: now,
+                        duration,
+                        order,
+                    },
+                );
+            }
+        }
+        Ok(())
+    }
+
+    /// Computes the channel values of the frame at `now`, with running fades.
+    // @req FR-004, FR-005, FR-013, FR-066
+    pub fn frame_at(&self, now: Instant) -> Frame {
         let mut frame = Frame::default();
         let mut orders: HashMap<(u16, u16), u64> = HashMap::new();
         for fixture in &self.fixtures {
@@ -259,8 +479,9 @@ impl Engine {
                 .or_insert([0; CHANNELS]);
             for (offset, attribute) in fixture.channels.iter().enumerate() {
                 let channel = fixture.address + offset as u16;
-                if let Some(value) = self.values.get(&(fixture.id, *attribute)) {
-                    data[usize::from(channel) - 1] = value.level.to_dmx();
+                let key = (fixture.id, *attribute);
+                if let Some(value) = self.values.get(&key) {
+                    data[usize::from(channel) - 1] = Percent(self.current(key, now)).to_dmx();
                     orders.insert((fixture.universe, channel), value.order);
                 }
             }
@@ -276,6 +497,46 @@ impl Engine {
         }
         frame
     }
+
+    /// The level of an attribute at `now`, following a running fade.
+    fn current(&self, key: (FixtureId, Attribute), now: Instant) -> f32 {
+        let Some(value) = self.values.get(&key) else {
+            return 0.0;
+        };
+        match self.fades.get(&key) {
+            Some(fade) if fade.order == value.order => {
+                let elapsed = now.saturating_duration_since(fade.start);
+                if elapsed >= fade.duration {
+                    value.level.0
+                } else {
+                    let progress = elapsed.as_secs_f32() / fade.duration.as_secs_f32();
+                    fade.from + (value.level.0 - fade.from) * progress
+                }
+            }
+            _ => value.level.0,
+        }
+    }
+
+    fn scene_index(&self, name: &str) -> Result<usize, EngineError> {
+        self.scenes
+            .iter()
+            .position(|s| s.name == name)
+            .ok_or_else(|| EngineError(format!("there is no scene '{name}'")))
+    }
+
+    /// Computes the channel values of the frame due now.
+    pub fn frame(&self) -> Frame {
+        self.frame_at(Instant::now())
+    }
+}
+
+/// The trimmed scene name, or an error if it is empty.
+fn scene_name(name: &str) -> Result<String, EngineError> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(EngineError("a scene needs a name".into()));
+    }
+    Ok(name.to_string())
 }
 
 fn check_channel(universe: u16, channel: u16) -> Result<(), EngineError> {
@@ -316,6 +577,34 @@ pub enum Command {
         universe: u16,
         route: Option<Route>,
     },
+    SaveScene {
+        name: String,
+        fixtures: Vec<FixtureId>,
+        fade: Duration,
+    },
+    RenameScene {
+        from: String,
+        to: String,
+    },
+    DeleteScene {
+        name: String,
+    },
+    RecallScene {
+        name: String,
+    },
+    /// Chooses a scene as the fallback look, or none with `None`.
+    SetFallback {
+        scene: Option<String>,
+    },
+    SetHangOutput {
+        output: HangOutput,
+    },
+    /// Blocks the engine thread, as a hang does. For tests only; devices
+    /// cannot send it.
+    #[doc(hidden)]
+    Stall {
+        duration: Duration,
+    },
 }
 
 /// A fixture with the levels set on it, as devices show it.
@@ -349,6 +638,10 @@ pub struct State {
     pub fixtures: Vec<FixtureState>,
     /// Universes that carry fixtures or set channels, or are assigned to an output.
     pub universes: Vec<UniverseState>,
+    pub scenes: Vec<Scene>,
+    /// The scene that is the fallback look.
+    pub fallback: Option<String>,
+    pub hang_output: HangOutput,
 }
 
 enum Message {
@@ -400,6 +693,7 @@ impl EngineHandle {
 pub struct Running {
     handle: EngineHandle,
     thread: JoinHandle<()>,
+    watchdog: Option<Watchdog>,
 }
 
 impl Running {
@@ -413,22 +707,35 @@ impl Running {
         self.handle.clone()
     }
 
-    /// Stops the engine thread and waits for it.
-    pub fn stop(self) {
+    /// Stops the engine thread and the watchdog and waits for them.
+    pub fn stop(mut self) {
         let _ = self.handle.messages.send(Message::Stop);
         let _ = self.thread.join();
+        drop(self.watchdog.take());
     }
 }
 
-/// Starts the engine thread that sends every frame through `output`.
-// @req NFR-001, NFR-002
+/// Starts the engine thread that sends every frame through `output`, and
+/// the watchdog that sends the fallback look when it hangs (ADR-0024).
+// @req NFR-001, NFR-002, FR-070
 pub fn spawn(engine: Engine, output: Output) -> Running {
     let (messages, inbox) = mpsc::channel();
+    let heartbeat = Arc::new(AtomicU64::new(0));
+    let (updates, watched) = mpsc::channel();
+    let watchdog = match Watchdog::start(heartbeat.clone(), watched) {
+        Ok(watchdog) => Some(watchdog),
+        Err(error) => {
+            eprintln!("the watchdog could not start: {error}");
+            None
+        }
+    };
     let mut worker = Worker {
         engine,
         output,
         types: library::builtin(),
         state: None,
+        heartbeat,
+        updates,
     };
     let (publish, state) = watch::channel(Arc::new(worker.state()));
     worker.state = Some(publish);
@@ -439,6 +746,26 @@ pub fn spawn(engine: Engine, output: Output) -> Running {
     Running {
         handle: EngineHandle { messages, state },
         thread,
+        watchdog,
+    }
+}
+
+/// How far the output may fall behind its schedule and still catch up.
+const MAX_LAG_FRAMES: u32 = 4;
+
+/// When the frame after the one due at `due` is to be sent, seen at `now`.
+///
+/// The schedule stays fixed, so a frame sent late is followed at once by the
+/// next one and the rate stays at one frame per `period`. Only after falling
+/// behind by more than [`MAX_LAG_FRAMES`] does the schedule restart at `now`,
+/// instead of sending the missed frames in a burst.
+// @req NFR-001
+pub(crate) fn next_frame_at(due: Instant, now: Instant, period: Duration) -> Instant {
+    let next = due + period;
+    if now > next + period * MAX_LAG_FRAMES {
+        now
+    } else {
+        next
     }
 }
 
@@ -447,6 +774,9 @@ struct Worker {
     output: Output,
     types: Vec<FixtureType>,
     state: Option<watch::Sender<Arc<State>>>,
+    /// Counts the frames; the watchdog notices when it stops (ADR-0024).
+    heartbeat: Arc<AtomicU64>,
+    updates: mpsc::Sender<watchdog::Update>,
 }
 
 impl Worker {
@@ -454,13 +784,19 @@ impl Worker {
     // @req FR-010
     fn run(&mut self, inbox: &mpsc::Receiver<Message>) {
         let mut next = Instant::now();
+        self.update_watchdog();
         loop {
             let mut changed = false;
             loop {
                 match inbox.try_recv() {
                     Ok(Message::Command(command, reply)) => {
                         let result = self.apply(command);
-                        changed |= result.is_ok();
+                        if result.is_ok() {
+                            changed = true;
+                            // At once, so that a hang right after a change
+                            // still finds the new setup in the watchdog.
+                            self.update_watchdog();
+                        }
                         if let Some(reply) = reply {
                             let _ = reply.send(result);
                         }
@@ -472,17 +808,26 @@ impl Worker {
             let frame = self.engine.frame();
             // A failed send is repeated with the next frame; nothing to do here.
             let _ = self.output.send(&frame);
+            let _ = self.updates.send(watchdog::Update::Frame(frame));
+            self.heartbeat.fetch_add(1, Ordering::Release);
             if changed && let Some(publish) = &self.state {
                 publish.send_replace(Arc::new(self.state()));
             }
-            next += FRAME_PERIOD;
             let now = Instant::now();
+            next = next_frame_at(next, now, FRAME_PERIOD);
             if next > now {
                 thread::sleep(next - now);
-            } else {
-                next = now;
             }
         }
+    }
+
+    /// Tells the watchdog the routes and what to send on a hang.
+    fn update_watchdog(&self) {
+        let _ = self.updates.send(watchdog::Update::Setup {
+            routes: self.output.routes().clone(),
+            fallback: self.engine.fallback_frame(),
+            hang_output: self.engine.hang_output(),
+        });
     }
 
     fn apply(&mut self, command: Command) -> Result<(), EngineError> {
@@ -529,6 +874,23 @@ impl Worker {
                 }
                 Ok(())
             }
+            Command::SaveScene {
+                name,
+                fixtures,
+                fade,
+            } => self.engine.save_scene(&name, &fixtures, fade),
+            Command::RenameScene { from, to } => self.engine.rename_scene(&from, &to),
+            Command::DeleteScene { name } => self.engine.delete_scene(&name),
+            Command::RecallScene { name } => self.engine.recall_scene(&name, Instant::now()),
+            Command::SetFallback { scene } => self.engine.set_fallback(scene.as_deref()),
+            Command::SetHangOutput { output } => {
+                self.engine.set_hang_output(output);
+                Ok(())
+            }
+            Command::Stall { duration } => {
+                thread::sleep(duration);
+                Ok(())
+            }
         }
     }
 
@@ -564,6 +926,54 @@ impl Worker {
             fixture_types: self.types.clone(),
             fixtures,
             universes,
+            scenes: self.engine.scenes().to_vec(),
+            fallback: self.engine.fallback().map(str::to_string),
+            hang_output: self.engine.hang_output(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Sends frames for two seconds while every fifth wake-up comes 40 ms
+    /// late, as on a busy computer, and counts the frames sent.
+    // @req NFR-001
+    #[test]
+    fn late_wake_ups_do_not_lower_the_frame_rate() {
+        let start = Instant::now();
+        let end = start + Duration::from_secs(2);
+        let (mut now, mut next, mut frames) = (start, start, 0);
+        while now < end {
+            frames += 1;
+            next = next_frame_at(next, now, FRAME_PERIOD);
+            if next > now {
+                now = next;
+                if frames % 5 == 0 {
+                    now += Duration::from_millis(40);
+                }
+            }
+        }
+        assert!(frames >= 80, "{frames} frames in 2 s, expected 80");
+    }
+
+    /// A frame more than one period late is followed at once by the next.
+    // @req NFR-001
+    #[test]
+    fn a_frame_late_by_more_than_a_period_is_made_up() {
+        let start = Instant::now();
+        let late = start + FRAME_PERIOD + Duration::from_millis(30);
+        let next = next_frame_at(start + FRAME_PERIOD, late, FRAME_PERIOD);
+        assert_eq!(next, start + 2 * FRAME_PERIOD);
+    }
+
+    /// After a long stall the schedule restarts instead of sending a burst.
+    // @req NFR-001
+    #[test]
+    fn a_long_stall_restarts_the_schedule() {
+        let start = Instant::now();
+        let stalled = start + Duration::from_secs(1);
+        assert_eq!(next_frame_at(start, stalled, FRAME_PERIOD), stalled);
     }
 }

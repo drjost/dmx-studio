@@ -50,7 +50,8 @@ every selected fixture that has this attribute.
 
 [#FR-005]
 === FR-005: Resolve competing values
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-001>>, <<NEED-003>>, <<NEED-004>>
 Priority:: must
 
@@ -120,7 +121,8 @@ on that device that the displayed state is outdated.
 
 [#FR-012]
 === FR-012: Save a scene
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>
 Priority:: must
 
@@ -129,7 +131,8 @@ current attribute values of the selected fixtures in that scene.
 
 [#FR-013]
 === FR-013: Recall a scene
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>
 Priority:: must
 
@@ -139,7 +142,8 @@ fade time of the scene, along the fade curve of the scene.
 
 [#FR-014]
 === FR-014: Switch stepped attributes at once
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-014>>
 Priority:: must
 
@@ -149,7 +153,8 @@ fade of its attribute type.
 
 [#FR-015]
 === FR-015: Maintain scenes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>
 Priority:: must
 
@@ -663,6 +668,255 @@ Priority:: must
 When the operator releases a channel in the channel view, the system shall
 output the value that the fixtures and other sources give this channel.
 
+[#FR-069]
+=== FR-069: Choose the fallback look
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-023>>
+Priority:: must
+
+When the operator chooses a scene as the fallback look, the system shall
+store that scene as the fallback look of the show.
+
+[#FR-070]
+=== FR-070: Fallback look on a hang
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-023>>
+Priority:: must
+
+If the output values stop being updated while the server process runs,
+then the system shall send the fallback look on every assigned universe at
+once, regardless of blackout and freeze.
+
+[#FR-071]
+=== FR-071: Return after a hang
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-023>>
+Priority:: must
+
+When the output values are updated again after a hang, the system shall
+send them instead of the fallback look.
+
+[#FR-072]
+=== FR-072: First device becomes the master device
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+When a device connects and no master device is known, the system shall make
+that device the master device.
+
+[#FR-073]
+=== FR-073: Show the master role
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+The system shall show on every connected device whether it is the master
+device and offer the operator to make it the master device.
+
+[#FR-074]
+=== FR-074: Take over the master role
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+When the operator makes a device the master device, the system shall move
+the master role to that device and show on the previous master device that
+it lost the role.
+
+[#FR-075]
+=== FR-075: Fallback look on loss of the master device
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+While the master timeout is not off, if the master device has had no
+connection for longer than the master timeout, then the system shall change
+to the fallback look over the fade time of its scene, regardless of blackout
+and freeze.
+
+[#FR-076]
+=== FR-076: Warn before the fallback look
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+While the master device has no connection and the master timeout has not
+run out, the system shall show on every other connected device the time
+left until the fallback look.
+
+[#FR-077]
+=== FR-077: Keep the fallback look after a lost connection
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+While the fallback look is active because the master device lost its
+connection, the system shall keep it, also when the master device
+reconnects, until the operator changes a value or recalls a scene.
+
+[#FR-078]
+=== FR-078: Set the master timeout
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+When the operator sets the master timeout on a device to a value from
+5 seconds to 10 minutes or to off, the system shall use the new timeout and
+show it on every connected device.
+
+[#FR-082]
+=== FR-082: Default master timeout
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+When a show is created, the system shall set its master timeout to
+30 seconds.
+
+[#FR-079]
+=== FR-079: Keep the master device over a restart
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: should
+
+When the server restarts, the system shall keep the master device from
+before the restart and recognise it when it reconnects.
+
+[#FR-080]
+=== FR-080: Start without a restorable state
+Status:: draft
+Traces to:: <<NEED-023>>, <<NEED-011>>
+Priority:: must
+
+If the server starts without a restorable state, then the system shall
+send the fallback look, or zero on every channel where no fallback look is
+chosen.
+
+[#FR-081]
+=== FR-081: Prepare the fallback of the DMX nodes
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: should
+
+While the operator prepares the DMX nodes, the system shall send the
+fallback look on every assigned universe, for the nodes to record as the
+look they show when the signal stops.
+
+[#FR-083]
+=== FR-083: Hang without a fallback look
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-023>>
+Priority:: must
+
+Where no fallback look is chosen, if the output values stop being updated,
+then the system shall keep sending the last computed values, or zero on
+every channel if the operator has chosen zero for this case in the settings.
+
+[#FR-084]
+=== FR-084: Delete the fallback look
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-023>>
+Priority:: must
+
+When the operator deletes the scene that is the fallback look and confirms
+it, the system shall delete the scene and show on every connected device
+that no fallback look is chosen.
+
+[#FR-085]
+=== FR-085: Find Art-Net nodes
+Status:: draft
+Traces to:: <<NEED-024>>
+Priority:: must
+
+While the server runs, the system shall send an ArtPoll to every connected
+IPv4 network every 3 seconds and list each node that answers with
+its name, network address and the Art-Net port-addresses it outputs.
+
+[#FR-086]
+=== FR-086: Add a node by its address
+Status:: draft
+Traces to:: <<NEED-024>>
+Priority:: must
+
+When the operator enters the network address of a node, the system shall add
+that node to the node list, also if it does not answer ArtPoll.
+
+[#FR-087]
+=== FR-087: Check that nodes are reachable
+Status:: draft
+Traces to:: <<NEED-024>>
+Priority:: must
+
+While a node is in the node list, the system shall ping it every 3 seconds,
+show on every connected device its last round-trip time, and show it as
+unreachable after 3 pings in a row without an answer.
+
+[#FR-088]
+=== FR-088: Mark newly found nodes
+Status:: draft
+Traces to:: <<NEED-024>>
+Priority:: must
+
+When a node that is not in the node list answers ArtPoll, the system shall
+show it as new on every connected device until the operator confirms it.
+
+[#FR-089]
+=== FR-089: Route a universe to a listed node
+Status:: draft
+Traces to:: <<NEED-024>>, <<NEED-016>>
+Priority:: must
+
+When the operator chooses an output of a listed node for a universe, the
+system shall assign that universe to Art-Net with the network address and
+port-address of that output.
+
+[#FR-090]
+=== FR-090: Warn about a universe without a node
+Status:: draft
+Traces to:: <<NEED-024>>
+Priority:: must
+
+While a universe is assigned to a network address where no listed node is
+reachable, or to a port-address that the node at that address does not
+output, the system shall show a warning at that universe on every connected
+device.
+
+[#FR-091]
+=== FR-091: Keep the node list with the show
+Status:: draft
+Traces to:: <<NEED-024>>
+Priority:: must
+
+When the show is saved, the system shall keep the nodes added by address and
+the confirmed nodes, and list them after loading the show as unreachable
+until they answer.
+
+[#FR-092]
+=== FR-092: Keep the screen of the master device on
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+While a device is the master device and shows the user interface, the
+system shall keep the screen of that device from switching off.
+
+[#FR-093]
+=== FR-093: Fallback look over sACN wins at once
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-023>>
+Priority:: must
+
+While the system sends the fallback look on a universe that is sent as sACN,
+the system shall send it with a priority one above the priority of that
+universe, and at most 200.
+
 [#FR-100]
 === FR-100: Run a step animation
 Status:: draft
@@ -911,14 +1165,15 @@ system shall show it on all of them within 200 ms at the 95th percentile.
 === NFR-005: Recovery time
 Status:: draft
 Quality:: reliability
-Traces to:: <<NEED-011>>
+Traces to:: <<NEED-011>>, <<NEED-023>>
 
 When the server process starts on a Raspberry Pi 4, the system shall send
-the restored state within 10 seconds.
+the restored state, or the start values of FR-080, within 10 seconds.
 
 [#NFR-006]
 === NFR-006: Limit of lost changes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Quality:: reliability
 Traces to:: <<NEED-003>>, <<NEED-011>>, <<NEED-015>>
 
@@ -927,7 +1182,8 @@ scenes, animations or layouts that is older than 1 second.
 
 [#NFR-007]
 === NFR-007: Server platforms
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Quality:: flexibility
 Traces to:: <<NEED-002>>
 
@@ -974,3 +1230,22 @@ Traces to:: <<NEED-005>>
 If an imported file is larger than 50 MB or unpacks to more than 200 MB,
 then the system shall reject it without unpacking more than 200 MB and
 without interrupting the output.
+
+[#NFR-013]
+=== NFR-013: Time to the fallback look after a hang
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Quality:: reliability
+Traces to:: <<NEED-023>>
+
+If the output values stop being updated, then the system shall send the
+fallback look within 1 second.
+
+[#NFR-014]
+=== NFR-014: Time to show a change of a node
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-024>>
+
+When a node becomes reachable or stops being reachable, the system shall
+show the change on every connected device within 10 seconds.

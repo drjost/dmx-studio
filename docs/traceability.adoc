@@ -17,17 +17,21 @@
 |<<NEED-008>> |Follow the running order of the event |<<STK-001>> |–
 |<<NEED-009>> |Light in time with the music |<<STK-001>> |–
 |<<NEED-010>> |Keep strangers away from the lights |<<STK-001>> |–
-|<<NEED-011>> |Continue after an interruption |<<STK-001>> |<<FR-010>>, <<FR-029>>, <<FR-030>>, <<NFR-005>>, <<NFR-006>>
+|<<NEED-011>> |Continue after an interruption |<<STK-001>> |<<FR-010>>, <<FR-029>>, <<FR-030>>, <<FR-080>>, <<NFR-005>>, <<NFR-006>>
 |<<NEED-012>> |Operate without looking at a screen |<<STK-001>> |<<FR-031>>, <<FR-032>>, <<FR-033>>, <<NFR-002>>
 |<<NEED-013>> |Prepare a show away from the rig |<<STK-001>> |<<FR-034>>, <<FR-035>>
 |<<NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001>> |<<FR-004>>, <<FR-014>>, <<FR-017>>, <<FR-036>>, <<FR-037>>, <<FR-038>>, <<FR-112>>
 |<<NEED-015>> |Arrange the controls to suit the event |<<STK-001>> |<<FR-039>>, <<FR-040>>, <<FR-041>>, <<FR-042>>, <<FR-054>>, <<FR-059>>, <<FR-116>>, <<FR-117>>, <<NFR-006>>, <<NFR-009>>
-|<<NEED-016>> |Configure the system from any device |<<STK-001>>, <<STK-002>> |<<FR-044>>, <<FR-045>>, <<FR-046>>, <<FR-047>>, <<FR-048>>
+|<<NEED-016>> |Configure the system from any device |<<STK-001>>, <<STK-002>> |<<FR-044>>, <<FR-045>>, <<FR-046>>, <<FR-047>>, <<FR-048>>, <<FR-089>>
 |<<NEED-017>> |Run the server without a screen |<<STK-001>>, <<STK-002>> |<<FR-046>>, <<FR-049>>, <<FR-050>>
 |<<NEED-018>> |Work with groups of fixtures |<<STK-001>> |<<FR-051>>, <<FR-052>>, <<FR-053>>, <<FR-054>>, <<FR-055>>, <<FR-056>>
 |<<NEED-019>> |Define colour palettes |<<STK-001>> |<<FR-057>>, <<FR-058>>, <<FR-059>>, <<FR-060>>, <<FR-061>>, <<FR-062>>, <<FR-063>>, <<FR-101>>, <<FR-119>>
 |<<NEED-020>> |Check and set single channels |<<STK-001>>, <<STK-002>> |<<FR-065>>, <<FR-066>>, <<FR-067>>
 |<<NEED-021>> |Let other software use the lights |<<STK-003>> |–
+|<<NEED-023>> |Keep people able to see when control fails |<<STK-001>> |<<FR-069>>, <<FR-070>>, <<FR-071>>, <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-079>>, <<FR-080>>, <<FR-081>>, <<FR-082>>, <<FR-083>>, <<FR-084>>, <<FR-092>>, <<FR-093>>, <<NFR-005>>, <<NFR-013>>
+|<<NEED-024>> |See the network nodes of the rig |<<STK-001>> |<<FR-085>>, <<FR-086>>, <<FR-087>>, <<FR-088>>, <<FR-089>>, <<FR-090>>, <<FR-091>>, <<NFR-014>>
+|<<NEED-032>> |Choose common fixtures from a built-in library |<<STK-001>> |–
+|<<NEED-033>> |Describe or correct a fixture in the user interface |<<STK-001>> |–
 |===
 
 == Requirements
@@ -53,7 +57,7 @@
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-005>> |Resolve competing values |draft |<<NEED-001>>, <<NEED-003>>, <<NEED-004>> |<<US-007>>, <<US-041>> |<<ADR-0012>>, <<ADR-0030>> |– |–
+|<<FR-005>> |Resolve competing values |implemented |<<NEED-001>>, <<NEED-003>>, <<NEED-004>> |<<US-007>>, <<US-041>> |<<ADR-0012>>, <<ADR-0030>> |`+server/tests/scenes.rs+` |`+server/src/engine.rs+`
 |<<FR-006>> |Send Art-Net |implemented |<<NEED-001>> |<<US-001>> |<<ADR-0015>>, <<ADR-0019>> |`+server/tests/artnet.rs+` +
 `+server/tests/device.rs+` +
 `+server/tests/sacn.rs+` |`+server/src/output.rs+`
@@ -65,10 +69,22 @@
 |<<FR-009>> |Show the same state on every device |implemented |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<FR-010>> |Keep the lights running without devices |implemented |<<NEED-002>>, <<NEED-011>> |<<US-004>> |<<ADR-0012>> |`+server/tests/devices.rs+` |`+server/src/engine.rs+`
 |<<FR-011>> |Show a lost connection |implemented |<<NEED-002>> |<<US-004>> |– |`+client/tests/connection.test.ts+` |`+client/src/lib/connection.ts+`
-|<<FR-012>> |Save a scene |draft |<<NEED-003>> |<<US-006>> |<<ADR-0013>> |– |–
-|<<FR-013>> |Recall a scene |draft |<<NEED-003>> |<<US-007>>, <<US-044>> |– |– |–
-|<<FR-014>> |Switch stepped attributes at once |draft |<<NEED-003>>, <<NEED-014>> |<<US-007>>, <<US-044>> |– |– |–
-|<<FR-015>> |Maintain scenes |draft |<<NEED-003>> |<<US-006>> |– |– |–
+|<<FR-012>> |Save a scene |implemented |<<NEED-003>> |<<US-006>> |<<ADR-0013>>, <<ADR-0026>> |`+client/tests/scenes.test.ts+` +
+`+server/tests/scene_devices.rs+` +
+`+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+`
+|<<FR-013>> |Recall a scene |implemented |<<NEED-003>> |<<US-007>>, <<US-044>> |– |`+client/tests/scenes.test.ts+` +
+`+server/tests/scene_devices.rs+` +
+`+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+`
+|<<FR-014>> |Switch stepped attributes at once |implemented |<<NEED-003>>, <<NEED-014>> |<<US-007>>, <<US-044>> |– |`+server/tests/scenes.rs+` |`+server/src/engine.rs+`
+|<<FR-015>> |Maintain scenes |implemented |<<NEED-003>> |<<US-006>> |– |`+client/tests/scenes.test.ts+` +
+`+server/tests/scene_devices.rs+` +
+`+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+`
 |<<FR-016>> |Animate colour and intensity |draft |<<NEED-004>> |<<US-011>> |<<ADR-0030>> |– |–
 |<<FR-017>> |Animate movement |draft |<<NEED-004>>, <<NEED-014>> |<<US-012>> |<<ADR-0030>> |– |–
 |<<FR-018>> |Spread an animation across fixtures |draft |<<NEED-004>> |<<US-011>> |– |– |–
@@ -132,6 +148,41 @@
 |<<FR-067>> |Release a channel |implemented |<<NEED-020>> |<<US-028>> |– |`+client/tests/channels.test.ts+` +
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/engine.rs+`
+|<<FR-069>> |Choose the fallback look |implemented |<<NEED-023>> |<<US-029>> |– |`+client/tests/fallback.test.ts+` +
+`+server/tests/fallback.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/fallback.ts+` +
+`+server/src/engine.rs+`
+|<<FR-070>> |Fallback look on a hang |implemented |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/engine.rs+` +
+`+server/src/watchdog.rs+`
+|<<FR-071>> |Return after a hang |implemented |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
+|<<FR-072>> |First device becomes the master device |draft |<<NEED-023>> |<<US-031>> |<<ADR-0025>> |– |–
+|<<FR-073>> |Show the master role |draft |<<NEED-023>> |<<US-031>> |– |– |–
+|<<FR-074>> |Take over the master role |draft |<<NEED-023>> |<<US-031>> |<<ADR-0025>> |– |–
+|<<FR-075>> |Fallback look on loss of the master device |draft |<<NEED-023>> |<<US-032>> |– |– |–
+|<<FR-076>> |Warn before the fallback look |draft |<<NEED-023>> |<<US-032>> |– |– |–
+|<<FR-077>> |Keep the fallback look after a lost connection |draft |<<NEED-023>> |<<US-032>> |– |– |–
+|<<FR-078>> |Set the master timeout |draft |<<NEED-023>> |<<US-032>> |– |– |–
+|<<FR-079>> |Keep the master device over a restart |draft |<<NEED-023>> |<<US-031>> |<<ADR-0025>> |– |–
+|<<FR-080>> |Start without a restorable state |draft |<<NEED-011>>, <<NEED-023>> |<<US-019>> |– |– |–
+|<<FR-081>> |Prepare the fallback of the DMX nodes |draft |<<NEED-023>> |<<US-033>> |– |– |–
+|<<FR-082>> |Default master timeout |draft |<<NEED-023>> |<<US-032>> |– |– |–
+|<<FR-083>> |Hang without a fallback look |implemented |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+client/tests/fallback.test.ts+` +
+`+server/tests/watchdog.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/fallback.ts+` +
+`+server/src/watchdog.rs+`
+|<<FR-084>> |Delete the fallback look |implemented |<<NEED-023>> |<<US-029>> |– |`+client/tests/fallback.test.ts+` +
+`+server/tests/fallback.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/fallback.ts+` +
+`+server/src/engine.rs+`
+|<<FR-085>> |Find Art-Net nodes |draft |<<NEED-024>> |<<US-034>> |<<ADR-0031>> |– |–
+|<<FR-086>> |Add a node by its address |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>> |– |–
+|<<FR-087>> |Check that nodes are reachable |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>>, <<ADR-0032>> |– |–
+|<<FR-088>> |Mark newly found nodes |draft |<<NEED-024>> |<<US-034>> |<<ADR-0031>> |– |–
+|<<FR-089>> |Route a universe to a listed node |draft |<<NEED-016>>, <<NEED-024>> |<<US-036>> |– |– |–
+|<<FR-090>> |Warn about a universe without a node |draft |<<NEED-024>> |<<US-036>> |<<ADR-0031>> |– |–
+|<<FR-091>> |Keep the node list with the show |draft |<<NEED-024>> |<<US-037>> |<<ADR-0031>> |– |–
+|<<FR-092>> |Keep the screen of the master device on |draft |<<NEED-023>> |<<US-031>> |– |– |–
+|<<FR-093>> |Fallback look over sACN wins at once |implemented |<<NEED-023>> |<<US-030>> |– |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<FR-100>> |Run a step animation |draft |<<NEED-004>> |<<US-040>> |<<ADR-0030>> |– |–
 |<<FR-101>> |Use palette colours in steps |draft |<<NEED-004>>, <<NEED-019>> |<<US-040>> |– |– |–
 |<<FR-102>> |Relative and absolute animations |draft |<<NEED-004>> |<<US-041>> |<<ADR-0030>> |– |–
@@ -158,13 +209,17 @@
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-003>> |Blackout time |draft |<<NEED-006>> |<<US-008>> |<<ADR-0012>> |– |–
 |<<NFR-004>> |Same state on all devices |implemented |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
-|<<NFR-005>> |Recovery time |draft |<<NEED-011>> |<<US-019>> |– |– |–
-|<<NFR-006>> |Limit of lost changes |draft |<<NEED-003>>, <<NEED-011>>, <<NEED-015>> |<<US-006>> |<<ADR-0013>> |– |–
-|<<NFR-007>> |Server platforms |draft |<<NEED-002>> |<<US-019>> |– |– |–
+|<<NFR-005>> |Recovery time |draft |<<NEED-011>>, <<NEED-023>> |<<US-019>> |– |– |–
+|<<NFR-006>> |Limit of lost changes |implemented |<<NEED-003>>, <<NEED-011>>, <<NEED-015>> |<<US-006>> |<<ADR-0013>>, <<ADR-0026>> |<<TC-006>> +
+`+server/tests/store.rs+` |`+server/src/store.rs+`
+|<<NFR-007>> |Server platforms |approved |<<NEED-002>> |<<US-019>> |<<ADR-0021>> |<<TC-005>> |–
 |<<NFR-008>> |Browsers |implemented |<<NEED-002>> |<<US-004>> |– |<<TC-003>> |–
-|<<NFR-009>> |Touch operation |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0016>> |<<TC-004>> |`+client/src/App.svelte+`
+|<<NFR-009>> |Touch operation |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0016>> |<<TC-004>> |`+client/src/App.svelte+` +
+`+client/src/Scenes.svelte+`
 |<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-011>> |Limit imported files |draft |<<NEED-005>> |<<US-016>> |<<ADR-0017>> |– |–
+|<<NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
+|<<NFR-014>> |Time to show a change of a node |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>>, <<ADR-0032>> |– |–
 |===
 
 == Questions
@@ -192,6 +247,25 @@
 |<<Q-018>> |When a palette colour is changed, do the scenes that use it change too? |answered |<<FR-060>>, <<FR-061>>, <<FR-062>> |<<FR-060>>, <<FR-061>>, <<FR-062>> |drjost, 2026-12-22
 |<<Q-019>> |Which stories make up the first running version? |answered |<<US-001>> |<<US-001>>, <<US-004>>, <<US-021>> |drjost, 2026-12-22
 |<<Q-020>> |Where do fixture types come from before an importer exists? |answered |<<FR-064>> |<<FR-064>> |drjost, 2026-12-22
+|<<Q-026>> |Does a lost connection to an operating device switch to the fallback look? |obsolete |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-027>> |How is a crashed, completely hung or powerless server covered? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-028>> |What happens when the fault is over? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-029>> |Is there a stakeholder for the people in the venue? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-030>> |Which lost connection switches to the fallback look? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-031>> |Which device is the master device when nobody has chosen one? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-032>> |Can a device take over the master role while the master device is still connected? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-033>> |Does the previous look return when the master device reconnects? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-034>> |Is the master role kept when the server restarts? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-035>> |What does the server send right after it starts: the restored last look (FR-029) or the fallback look? |answered |<<NEED-023>> |<<NEED-023>> |drjost, 2026-12-22
+|<<Q-036>> |How fast does the light change to the fallback look? |answered |<<FR-070>>, <<FR-075>> |<<FR-070>>, <<FR-075>> |drjost, 2026-12-22
+|<<Q-037>> |What are the default and the range of the master timeout, and can it be switched off? |answered |<<FR-075>>, <<FR-078>> |<<FR-075>>, <<FR-078>>, <<FR-082>> |drjost, 2026-12-22
+|<<Q-038>> |Does the fallback look override an active blackout or freeze? |answered |<<FR-070>>, <<FR-075>> |<<FR-070>>, <<FR-075>> |drjost, 2026-12-22
+|<<Q-039>> |Does dmx-studio help to store the fallback look in the DMX nodes? |answered |<<FR-081>> |<<FR-081>> |drjost, 2026-12-22
+|<<Q-040>> |What happens when the scene that is the fallback look is deleted? |answered |<<FR-069>>, <<US-029>> |<<FR-084>>, <<US-029>> |drjost, 2026-12-22
+|<<Q-041>> |What is sent on a hang when no fallback look is chosen? |answered |<<FR-070>>, <<US-030>> |<<FR-083>>, <<US-030>> |drjost, 2026-12-22
+|<<Q-042>> |How often are nodes polled and pinged, and when is a node shown as unreachable? |answered |<<FR-085>>, <<FR-087>>, <<NFR-014>> |<<FR-085>>, <<FR-087>> |drjost, 2026-12-22
+|<<Q-043>> |Is the planned ESP32 Ethernet node found through ArtPoll like any other Art-Net node? |answered |<<FR-085>> |<<FR-085>> |drjost, 2026-12-22
+|<<Q-044>> |Is the node list kept after a restart of the server? |answered |<<FR-086>>, <<FR-088>> |<<FR-091>> |drjost, 2026-12-22
 |<<Q-050>> |How is an animation defined? |answered |<<FR-016>>, <<FR-017>> |<<FR-016>>, <<FR-100>>, <<FR-101>>, <<ADR-0030>> |drjost, 2026-12-22
 |<<Q-051>> |Does an animation change the values underneath it or replace them? |answered |<<FR-005>>, <<FR-017>> |<<FR-102>>, <<FR-103>>, <<ADR-0030>> |drjost, 2026-12-22
 |<<Q-052>> |How is the speed of an animation stored and shown? |answered |<<FR-016>>, <<FR-019>> |<<FR-104>>, <<FR-105>> |drjost, 2026-12-22

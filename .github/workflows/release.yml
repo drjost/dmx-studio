@@ -9,7 +9,62 @@ permissions:
   contents: write
 
 jobs:
+  # One server program per platform of NFR-007 (ADR-0021).
+  binaries:
+    name: Server program (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { name: windows-x86_64, os: windows-latest }
+          - { name: macos-universal, os: macos-latest }
+          - { name: linux-x86_64, os: ubuntu-latest }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Build the client
+        run: |
+          npm --prefix client ci --no-fund --no-audit
+          npm --prefix client run build
+          test -f client/dist/index.html || { echo "::error::client/dist/index.html missing"; exit 1; }
+      - name: Build the server
+        run: |
+          cargo build --manifest-path server/Cargo.toml --release --locked
+          program=server/target/release/dmx-studio
+          if [ "${{ matrix.name }}" = macos-universal ]; then
+            rustup target add x86_64-apple-darwin
+            cargo build --manifest-path server/Cargo.toml --release --locked --target x86_64-apple-darwin
+            lipo -create -output dmx-studio "$program" server/target/x86_64-apple-darwin/release/dmx-studio
+            program=dmx-studio
+          fi
+          echo "PROGRAM=$program" >> "$GITHUB_ENV"
+      - name: Start the server and fetch the start page
+        run: .github/scripts/smoke-server.sh "$PROGRAM"
+      - name: Pack
+        run: |
+          mkdir -p dist
+          base="dmx-studio-${GITHUB_REF_NAME#v}-${{ matrix.name }}"
+          if [ "${{ matrix.name }}" = windows-x86_64 ]; then
+            cp "$PROGRAM.exe" dmx-studio.exe
+            7z a "dist/$base.zip" dmx-studio.exe README.adoc LICENSE*
+          else
+            [ "$PROGRAM" = dmx-studio ] || cp "$PROGRAM" dmx-studio
+            tar -czf "dist/$base.tar.gz" dmx-studio README.adoc LICENSE*
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*
+          retention-days: 1
+
   release:
+    needs: binaries
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -37,6 +92,13 @@ jobs:
           format: spdx-json
           output-file: build/sbom.spdx.json
           upload-artifact: false
+      - name: Collect the server programs
+        uses: actions/download-artifact@v7
+        with:
+          path: build/programs
+          merge-multiple: true
+      - name: Checksums
+        run: cd build/programs && sha256sum * > SHA256SUMS
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,4 +106,5 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             --title "$GITHUB_REF_NAME" \
             --notes-file release-notes.md \
-            build/docs/specification.pdf build/docs/specification.html build/sbom.spdx.json
+            build/docs/specification.pdf build/docs/specification.html build/sbom.spdx.json \
+            build/programs/*

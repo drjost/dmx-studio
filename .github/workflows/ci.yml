@@ -126,6 +126,43 @@ jobs:
         run: python3 tools/sdd_profile.py run lint
       - name: Test
         run: python3 tools/sdd_profile.py run test
+      # rust-ts: the real-time tests of NFR-001 and NFR-002 are marked
+      # #[ignore], so that local runs on busy computers skip them; here they
+      # run on their own, after all other tests.
+      - if: steps.profile.outputs.name == 'rust-ts'
+        name: Real-time tests
+        run: cargo test --manifest-path server/Cargo.toml --locked --test timing -- --ignored
+
+  # rust-ts: the server tests on the other platforms of NFR-007 (ADR-0021);
+  # Linux x86-64 is covered by "Lint and test".
+  platforms:
+    name: Server on each platform (${{ matrix.os }})
+    needs: detect
+    if: needs.detect.outputs.profile == 'rust-ts'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-24.04-arm]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Build the client
+        run: npm --prefix client ci --no-fund --no-audit && npm --prefix client run build
+      # The real-time tests of NFR-001 and NFR-002 are #[ignore]d: shared
+      # hosted runners pause threads for 100 ms at times. "Lint and test"
+      # runs them on Linux, and TC-001 measures them on a Raspberry Pi 4.
+      - name: Test the server
+        run: cargo test --manifest-path server/Cargo.toml --locked
+      - name: Start the server and fetch the start page
+        run: |
+          cargo build --manifest-path server/Cargo.toml --locked
+          .github/scripts/smoke-server.sh server/target/debug/dmx-studio
 
   # Only in the template itself (no profile applied yet): prove every
   # language profile still sets up, lints and tests cleanly.
@@ -134,11 +171,13 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       template: ${{ steps.state.outputs.template }}
+      profile: ${{ steps.state.outputs.profile }}
     steps:
       - uses: actions/checkout@v7
       - id: state
         run: |
           if [ -f .sdd/profile ]; then echo "template=false"; else echo "template=true"; fi >> "$GITHUB_OUTPUT"
+          echo "profile=$(cat .sdd/profile 2>/dev/null)" >> "$GITHUB_OUTPUT"
 
   profiles:
     name: Profile self-test (${{ matrix.profile }})
