@@ -1065,3 +1065,113 @@ Recommended:: not now
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-146>> (no text export)
+
+[#Q-161]
+== Q-161: Does the grand master keep its position over a server restart?
+Status:: answered
+Traces to:: <<FR-204>>
+Asked:: 2026-12-22, requirements for NEED-035 to NEED-038
+Recommended:: yes, like the last state of FR-029
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-204>>
+
+[#Q-162]
+== Q-162: Does creating, opening or switching a project set the grand master to 100 %, or is it stored per project?
+Status:: answered
+Traces to:: <<FR-205>>
+Asked:: 2026-12-22, requirements for NEED-035 to NEED-038
+Recommended:: set it to 100 %
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-205>>
+
+[#Q-163]
+== Q-163: Does the grand master also scale a flash?
+Status:: answered
+Traces to:: <<FR-200>>
+Asked:: 2026-12-22, requirements for NEED-035 to NEED-038
+Recommended:: yes, it scales everything
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-200>>
+
+[#Q-164]
+== Q-164: Does a flash work during blackout?
+Status:: answered
+Traces to:: <<FR-211>>
+Asked:: 2026-12-22, requirements for NEED-035 to NEED-038
+Recommended:: no, blackout wins
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-211>>
+
+[#Q-165]
+== Q-165: Does a flash work during freeze?
+Status:: answered
+Traces to:: <<FR-212>>
+Asked:: 2026-12-22, requirements for NEED-035 to NEED-038
+Recommended:: no, freeze holds every channel
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-212>>
+
+[#Q-166]
+== Q-166: Does a flashed scene use its stored values even when they are darker than the current output, or the higher intensity of both?
+Status:: answered
+Traces to:: <<FR-206>>
+Asked:: 2026-12-22, requirements for NEED-035 to NEED-038
+Recommended:: its stored values, so the look appears as programmed
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-206>>
+
+[#Q-167]
+== Q-167: Can a MIDI button flash too, and with which priority?
+Status:: answered
+Traces to:: <<FR-213>>
+Asked:: 2026-12-22, requirements for NEED-035 to NEED-038
+Recommended:: yes, as could
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-213>>
+
+[#Q-168]
+== Q-168: Does locate darken all other fixtures?
+Status:: answered
+Traces to:: <<FR-214>>
+Asked:: 2026-12-22, requirements for NEED-035 to NEED-038
+Recommended:: no, they keep their output
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-214>>
+
+[#Q-169]
+== Q-169: Does locate set fixed values, or a locate look the operator can edit?
+Status:: answered
+Traces to:: <<FR-214>>
+Asked:: 2026-12-22, requirements for NEED-035 to NEED-038
+Recommended:: fixed values first
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-214>>
+
+[#Q-170]
+== Q-170: Which settings does a multi-edit of fixtures cover?
+Status:: answered
+Traces to:: <<FR-219>>, <<FR-221>>, <<FR-223>>, <<FR-224>>
+Asked:: 2026-12-22, requirements for NEED-035 to NEED-038
+Recommended:: name with numbering, fixture type shown only, mode within the same type, universe, start addresses as consecutive ranges with a gap, pan and tilt invert and swap; no change of the fixture type
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-219>>, <<FR-221>>, <<FR-223>>, <<FR-224>>
+
+[#Q-171]
+== Q-171: Can a multi-edit of fixtures be undone, as a paste can (FR-149)?
+Status:: answered
+Traces to:: <<FR-219>>
+Asked:: 2026-12-22, requirements for NEED-035 to NEED-038
+Recommended:: not now; a requirement can follow later
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-219>>
