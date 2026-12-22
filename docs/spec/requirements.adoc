@@ -19,7 +19,8 @@ address, the system shall include that fixture in the show.
 
 [#FR-002]
 === FR-002: Confirm overlapping addresses
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-001>>
 Priority:: must
 
@@ -29,7 +30,8 @@ the change only after the operator confirms it.
 
 [#FR-003]
 === FR-003: Reject addresses beyond the universe
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-001>>
 Priority:: must
 
