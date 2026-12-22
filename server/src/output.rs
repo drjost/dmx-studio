@@ -60,6 +60,21 @@ pub enum Route {
         /// Unicast target; `None` sends to the multicast address of the universe.
         target: Option<SocketAddr>,
     },
+    /// Art-Net by unicast to every listed node that listens to the
+    /// Port-Address, by broadcast while none does. Stub until US-053.
+    ArtNetAuto { port_address: u16 },
+    /// Art-Net to several targets at once. Stub until US-053.
+    ArtNetMany {
+        targets: Vec<SocketAddr>,
+        port_address: u16,
+    },
+}
+
+/// A node of the node list and the Art-Net Port-Addresses it listens to.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ListeningNode {
+    pub address: SocketAddr,
+    pub port_addresses: Vec<u16>,
 }
 
 /// A route as devices show and enter it.
@@ -169,6 +184,9 @@ impl From<&Route> for RouteSetting {
                 priority,
                 target: target.map(|t| show_target(t, e131::PORT)),
             },
+            Route::ArtNetAuto { .. } | Route::ArtNetMany { .. } => {
+                unimplemented!("not implemented yet")
+            }
         }
     }
 }
@@ -221,6 +239,22 @@ impl Output {
         &self.routes
     }
 
+    /// The nodes of the node list with what they listen to. Stub until US-053.
+    pub fn set_listening_nodes(&mut self, _nodes: Vec<ListeningNode>) {}
+
+    /// The addresses the given universe is sent to. Stub until US-053.
+    pub fn targets(&self, _universe: u16) -> Vec<SocketAddr> {
+        Vec::new()
+    }
+
+    /// Stops (`false`) or resumes (`true`) sending every universe. Stub until US-055.
+    pub fn set_enabled(&mut self, _enabled: bool) {}
+
+    /// Whether universes are sent. Stub until US-055.
+    pub fn is_enabled(&self) -> bool {
+        true
+    }
+
     /// Ends an sACN stream that no route uses any more, so receivers let go at once.
     fn end_sacn(&mut self, old: &Route) {
         let Route::Sacn { universe, .. } = *old else {
@@ -267,6 +301,9 @@ impl Output {
                     priority,
                     target,
                 } => self.send_sacn(sacn_universe, priority, target, &data),
+                Route::ArtNetAuto { .. } | Route::ArtNetMany { .. } => {
+                    Err(io::Error::other("not implemented yet"))
+                }
             };
             if let Err(error) = sent {
                 result = Err(error);

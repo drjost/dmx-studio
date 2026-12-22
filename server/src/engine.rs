@@ -349,6 +349,13 @@ impl Engine {
         Ok(())
     }
 
+    /// Sets the on-screen fader linked to the scene `name` to `level`: the
+    /// intensities of the scene are output scaled by `level`, its other
+    /// attributes at their stored values. Stub until US-051 is implemented.
+    pub fn set_scene_fader(&mut self, _name: &str, _level: Percent) -> Result<(), EngineError> {
+        Err(EngineError("not implemented yet".into()))
+    }
+
     /// The scenes of the show in the order they were saved.
     pub fn scenes(&self) -> &[Scene] {
         &self.scenes

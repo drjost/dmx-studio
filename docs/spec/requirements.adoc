@@ -911,7 +911,8 @@ system shall keep the screen of that device from switching off.
 
 [#FR-130]
 === FR-130: Fade a scene with a fader
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-015>>
 Priority:: should
 
@@ -921,7 +922,8 @@ the other attributes of the scene at their stored values.
 
 [#FR-131]
 === FR-131: Choose the column count of a layout
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -943,7 +945,8 @@ universe.
 
 [#FR-133]
 === FR-133: Send to listening nodes automatically
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-016>>, <<NEED-001>>, <<NEED-024>>
 Priority:: should
 
@@ -953,7 +956,8 @@ to it, and by broadcast while no such node is listed.
 
 [#FR-134]
 === FR-134: Show Art-Net universes unambiguously
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-016>>
 Priority:: should
 
@@ -963,7 +967,8 @@ counting from 1 show for it.
 
 [#FR-135]
 === FR-135: Warn about targets in another subnet
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-016>>
 Priority:: should
 
@@ -973,7 +978,8 @@ universe, the target and the network.
 
 [#FR-136]
 === FR-136: Switch the DMX output off and on
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-013>>, <<NEED-016>>
 Priority:: must
 
@@ -983,7 +989,8 @@ on every device.
 
 [#FR-137]
 === FR-137: Send a universe to several targets
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-016>>
 Priority:: should
 
@@ -992,7 +999,8 @@ shall send the universe to every target address of the universe.
 
 [#FR-138]
 === FR-138: Open a fallback hotspot
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-017>>
 Priority:: should
 
@@ -1003,7 +1011,8 @@ with the hotspot password, and offer the user interface through it.
 
 [#FR-139]
 === FR-139: Set the hotspot password
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-017>>, <<NEED-016>>
 Priority:: should
 
@@ -1013,7 +1022,8 @@ opens; until the first change the password is `dmx-studio`.
 
 [#FR-140]
 === FR-140: Keep controls when columns are reduced
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -1023,7 +1033,8 @@ would not fit.
 
 [#FR-141]
 === FR-141: Show the running animations
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-006>>
 Priority:: should
 
@@ -1034,7 +1045,8 @@ it.
 
 [#FR-142]
 === FR-142: Stop all animations
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-006>>
 Priority:: should
 
@@ -1043,7 +1055,8 @@ animation, each over its own fade-out time.
 
 [#FR-143]
 === FR-143: Cancel the editing of an animation
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
 
@@ -1054,7 +1067,8 @@ before editing.
 
 [#FR-144]
 === FR-144: Offer the running animations when saving a scene
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-004>>
 Priority:: should
 
@@ -1064,7 +1078,8 @@ of them selected until the operator selects it.
 
 [#FR-145]
 === FR-145: Show the tempo on a tap control
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-015>>
 Priority:: should
 
@@ -1074,7 +1089,8 @@ start of each cycle.
 
 [#FR-146]
 === FR-146: Copy an animation
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
 
@@ -1084,7 +1100,8 @@ animation until the operator copies another one on that device.
 
 [#FR-147]
 === FR-147: Paste settings onto animations
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
 
@@ -1097,7 +1114,8 @@ animation for which they were skipped.
 
 [#FR-148]
 === FR-148: Duplicate an animation
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
 
@@ -1107,7 +1125,8 @@ number, next to the original.
 
 [#FR-149]
 === FR-149: Undo a paste or a duplicate
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
 
