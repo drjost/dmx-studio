@@ -1,0 +1,54 @@
+[#ADR-0030]
+= ADR-0030: Animations as shapes or steps, layered relative or absolute on the base values
+:status: proposed
+:date: 2026-12-22
+:decision-makers: drjost
+
+Status:: {status}
+Traces to:: <<FR-005>>, <<FR-016>>, <<FR-017>>, <<FR-019>>, <<FR-100>>, <<FR-102>>, <<FR-108>>, <<ADR-0012>>
+
+== Context and problem statement
+
+Animations must cover intensity, colour and movement (Q-007), run on top of
+scenes and manual changes, and change speed without jumps (FR-019). Other
+tools choose differently: ChamSys MagicQ lays waveforms over a base value,
+grandMA3 phasers move between stored steps, QLC+ has separate function types.
+
+== Considered options
+
+* Waveforms only (MagicQ)
+* Steps only (grandMA3 phasers)
+* One engine with two kinds: shapes and steps (Q-050)
+* Do nothing: every animation absolute and competing under FR-005
+
+== Decision outcome
+
+Chosen option: "one engine with two kinds", because shapes are quickest for
+intensity and movement and steps let colour animations use chosen palette
+colours (FR-101). Animations are relative or absolute (FR-102, FR-103, Q-051).
+
+The engine thread (ADR-0012) computes each frame in three layers:
+
+. Base: scenes, absolute animations and manual changes resolved under FR-005,
+  with fades per attribute type (FR-110, FR-111) and move in black (FR-112).
+. Animations: each keeps a phase from 0 to 1 that advances by
+  `frame time / cycle time × speed master`; a fixture adds its spread offset
+  (FR-018). The value is multiplied by size, the start or stop ramp (FR-113)
+  and the scene crossfade weight (FR-108), then added to the base (relative)
+  or output instead of it (absolute).
+. Output: limit to the range of the attribute, then blackout and freeze.
+
+=== Consequences
+
+* Good, because speed and size changes only change rates and weights, so
+  patterns never restart (FR-019, FR-106, FR-109).
+* Good, because stopping an animation or a crossfade is a weight moving to
+  zero, which gives FR-020 and FR-108 without extra state.
+* Bad, because relative animations bypass "latest wins"; the operator must
+  see in the user interface which animations run on a fixture.
+* Open: how relative intensity combines with the base (Q-065).
+
+=== Confirmation
+
+Engine tests for FR-018, FR-019, FR-102 and FR-108 check frame values at
+fixed times; review rejects any animation state kept outside the engine.

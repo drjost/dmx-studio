@@ -41,3 +41,5 @@ include::0018-full-state-to-devices.adoc[leveloffset=+1]
 include::0019-defaults-of-the-first-version.adoc[leveloffset=+1]
 
 include::0020-accepted-host-names.adoc[leveloffset=+1]
+
+include::0030-animations-as-shapes-or-steps-on-a-base-layer.adoc[leveloffset=+1]
