@@ -150,19 +150,19 @@
 |<<FR-082>> |Default master timeout |draft |<<NEED-023>> |<<US-032>> |– |– |–
 |<<FR-083>> |Hang without a fallback look |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
 |<<FR-084>> |Delete the fallback look |draft |<<NEED-023>> |<<US-029>> |– |– |–
-|<<FR-085>> |Find Art-Net nodes |draft |<<NEED-024>> |<<US-034>> |<<ADR-0031>> |<<TC-007>> +
+|<<FR-085>> |Find Art-Net nodes |approved |<<NEED-024>> |<<US-034>> |<<ADR-0031>> |<<TC-007>> +
 `+server/tests/discovery.rs+` |–
-|<<FR-086>> |Add a node by its address |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>> |`+client/tests/nodes.test.ts+` +
+|<<FR-086>> |Add a node by its address |approved |<<NEED-024>> |<<US-035>> |<<ADR-0031>> |`+client/tests/nodes.test.ts+` +
 `+server/tests/discovery.rs+` |–
-|<<FR-087>> |Check that nodes are reachable |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>>, <<ADR-0032>> |<<TC-007>> +
+|<<FR-087>> |Check that nodes are reachable |approved |<<NEED-024>> |<<US-035>> |<<ADR-0031>>, <<ADR-0032>> |<<TC-007>> +
 `+client/tests/nodes.test.ts+` +
 `+server/tests/discovery.rs+` |–
-|<<FR-088>> |Mark newly found nodes |draft |<<NEED-024>> |<<US-034>> |<<ADR-0031>> |`+client/tests/nodes.test.ts+` +
+|<<FR-088>> |Mark newly found nodes |approved |<<NEED-024>> |<<US-034>> |<<ADR-0031>> |`+client/tests/nodes.test.ts+` +
 `+server/tests/discovery.rs+` |–
-|<<FR-089>> |Route a universe to a listed node |draft |<<NEED-016>>, <<NEED-024>> |<<US-036>> |– |`+client/tests/nodes.test.ts+` |–
-|<<FR-090>> |Warn about a universe without a node |draft |<<NEED-024>> |<<US-036>> |<<ADR-0031>> |`+client/tests/nodes.test.ts+` +
+|<<FR-089>> |Route a universe to a listed node |approved |<<NEED-016>>, <<NEED-024>> |<<US-036>> |– |`+client/tests/nodes.test.ts+` |–
+|<<FR-090>> |Warn about a universe without a node |approved |<<NEED-024>> |<<US-036>> |<<ADR-0031>> |`+client/tests/nodes.test.ts+` +
 `+server/tests/discovery.rs+` |–
-|<<FR-091>> |Keep the node list with the show |draft |<<NEED-024>> |<<US-037>> |<<ADR-0031>> |`+server/tests/discovery.rs+` |–
+|<<FR-091>> |Keep the node list with the show |approved |<<NEED-024>> |<<US-037>> |<<ADR-0031>> |`+server/tests/discovery.rs+` |–
 |<<FR-092>> |Keep the screen of the master device on |draft |<<NEED-023>> |<<US-031>> |– |– |–
 |<<NFR-001>> |Steady output |implemented |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
@@ -178,7 +178,7 @@
 |<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-011>> |Limit imported files |draft |<<NEED-005>> |<<US-016>> |<<ADR-0017>> |– |–
 |<<NFR-013>> |Time to the fallback look after a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
-|<<NFR-014>> |Time to show a change of a node |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>>, <<ADR-0032>> |<<TC-007>> +
+|<<NFR-014>> |Time to show a change of a node |approved |<<NEED-024>> |<<US-035>> |<<ADR-0031>>, <<ADR-0032>> |<<TC-007>> +
 `+server/tests/discovery.rs+` |–
 |===
 
