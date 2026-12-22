@@ -33,6 +33,8 @@ pub enum Attribute {
     Zoom,
     Focus,
     Iris,
+    /// A stepped attribute: a gobo wheel position.
+    Gobo,
 }
 
 /// A level from 0 to 100 %.
@@ -116,6 +118,26 @@ impl Frame {
     }
 }
 
+/// The stored level of one attribute of one fixture in a scene.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SceneValue {
+    pub fixture: FixtureId,
+    pub attribute: Attribute,
+    /// Level in percent.
+    pub level: f32,
+}
+
+/// A named look that is recalled with a fade.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Scene {
+    pub name: String,
+    /// Fade time in milliseconds.
+    pub fade_ms: u32,
+    pub values: Vec<SceneValue>,
+}
+
 /// A value set on a fixture attribute, with the order in which it was set.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Value {
@@ -136,6 +158,7 @@ pub struct Engine {
     fixtures: Vec<Fixture>,
     values: HashMap<(FixtureId, Attribute), Value>,
     overrides: BTreeMap<(u16, u16), Override>,
+    scenes: Vec<Scene>,
     next_id: u32,
     /// Counts changes, so that the newest of two sources wins.
     order: u64,
@@ -247,6 +270,41 @@ impl Engine {
             .collect()
     }
 
+    /// Stores the current values of `fixtures` as the scene `name`.
+    pub fn save_scene(
+        &mut self,
+        _name: &str,
+        _fixtures: &[FixtureId],
+        _fade: Duration,
+    ) -> Result<(), EngineError> {
+        Err(not_implemented())
+    }
+
+    /// Gives the scene `from` the name `to`.
+    pub fn rename_scene(&mut self, _from: &str, _to: &str) -> Result<(), EngineError> {
+        Err(not_implemented())
+    }
+
+    /// Deletes the scene `name`.
+    pub fn delete_scene(&mut self, _name: &str) -> Result<(), EngineError> {
+        Err(not_implemented())
+    }
+
+    /// The scenes of the show in the order they were saved.
+    pub fn scenes(&self) -> &[Scene] {
+        &self.scenes
+    }
+
+    /// Starts the fade to the scene `name` at `now`.
+    pub fn recall_scene(&mut self, _name: &str, _now: Instant) -> Result<(), EngineError> {
+        Err(not_implemented())
+    }
+
+    /// Computes the channel values of the frame at `now`, with running fades.
+    pub fn frame_at(&self, _now: Instant) -> Frame {
+        self.frame()
+    }
+
     /// Computes the channel values of the next frame.
     // @req FR-004, FR-066
     pub fn frame(&self) -> Frame {
@@ -276,6 +334,10 @@ impl Engine {
         }
         frame
     }
+}
+
+fn not_implemented() -> EngineError {
+    EngineError("not implemented yet".into())
 }
 
 fn check_channel(universe: u16, channel: u16) -> Result<(), EngineError> {
@@ -316,6 +378,21 @@ pub enum Command {
         universe: u16,
         route: Option<Route>,
     },
+    SaveScene {
+        name: String,
+        fixtures: Vec<FixtureId>,
+        fade: Duration,
+    },
+    RenameScene {
+        from: String,
+        to: String,
+    },
+    DeleteScene {
+        name: String,
+    },
+    RecallScene {
+        name: String,
+    },
 }
 
 /// A fixture with the levels set on it, as devices show it.
@@ -349,6 +426,7 @@ pub struct State {
     pub fixtures: Vec<FixtureState>,
     /// Universes that carry fixtures or set channels, or are assigned to an output.
     pub universes: Vec<UniverseState>,
+    pub scenes: Vec<Scene>,
 }
 
 enum Message {
@@ -546,6 +624,10 @@ impl Worker {
                 }
                 Ok(())
             }
+            Command::SaveScene { .. }
+            | Command::RenameScene { .. }
+            | Command::DeleteScene { .. }
+            | Command::RecallScene { .. } => Err(not_implemented()),
         }
     }
 
@@ -581,6 +663,7 @@ impl Worker {
             fixture_types: self.types.clone(),
             fixtures,
             universes,
+            scenes: self.engine.scenes().to_vec(),
         }
     }
 }
