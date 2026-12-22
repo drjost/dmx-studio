@@ -305,3 +305,43 @@ Recommended:: the fallback look until the first device connects, then the restor
 Answer:: The last look if it is available, otherwise the fallback look; without a fallback look every value is zero. This replaces the start-up part of Q-031; the first device that connects still becomes the master device.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<NEED-023>>
+
+[#Q-036]
+== Q-036: How fast does the light change to the fallback look?
+Status:: answered
+Traces to:: <<FR-070>>, <<FR-075>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: at once after a hang, because the part that computes fades is the one that hangs; with the fade time of the scene after the master device is lost
+Answer:: At once after a hang; with the fade time of the scene after the master device is lost.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-070>>, <<FR-075>>
+
+[#Q-037]
+== Q-037: What are the default and the range of the master timeout, and can it be switched off?
+Status:: answered
+Traces to:: <<FR-075>>, <<FR-078>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: 30 seconds by default, 5 seconds to 10 minutes, and off, so that a set-up without a master device keeps today's behaviour
+Answer:: 30 seconds by default, 5 seconds to 10 minutes, and off.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-075>>, <<FR-078>>, <<FR-082>>
+
+[#Q-038]
+== Q-038: Does the fallback look override an active blackout or freeze?
+Status:: answered
+Traces to:: <<FR-070>>, <<FR-075>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: yes, because a dark rig that nobody can control any more is the case NEED-023 is about; blackout and freeze apply again once the operator acts
+Answer:: Yes; the fallback look overrides blackout and freeze.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-070>>, <<FR-075>>
+
+[#Q-039]
+== Q-039: Does dmx-studio help to store the fallback look in the DMX nodes?
+Status:: answered
+Traces to:: <<FR-081>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: yes, by sending the fallback look on demand so that nodes with a record function can store it as their look on signal loss (FR-081); setting up the node itself stays in the node's own interface
+Answer:: Yes, by sending the fallback look on demand.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-081>>
