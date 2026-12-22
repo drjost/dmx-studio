@@ -50,11 +50,14 @@
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-002,FR-002>> |Confirm overlapping addresses |draft |<<NEED-001,NEED-001>> |<<US-002,US-002>> |– |`+client/tests/addresses.test.ts+` +
-`+server/tests/addresses.rs+` |`+client/src/lib/addresses.ts+` +
+|<<FR-002,FR-002>> |Confirm overlapping addresses |implemented |<<NEED-001,NEED-001>> |<<US-002,US-002>> |– |`+client/tests/addresses.test.ts+` +
+`+server/tests/addresses.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/addresses.ts+` +
 `+server/src/engine.rs+`
-|<<FR-003,FR-003>> |Reject addresses beyond the universe |draft |<<NEED-001,NEED-001>> |<<US-002,US-002>> |– |`+client/tests/addresses.test.ts+` +
-`+server/tests/addresses.rs+` |`+client/src/lib/addresses.ts+`
+|<<FR-003,FR-003>> |Reject addresses beyond the universe |implemented |<<NEED-001,NEED-001>> |<<US-002,US-002>> |– |`+client/tests/addresses.test.ts+` +
+`+server/tests/addresses.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/addresses.ts+` +
+`+server/src/engine.rs+`
 |<<FR-004,FR-004>> |Set attributes of selected fixtures |implemented |<<NEED-001,NEED-001>>, <<NEED-014,NEED-014>> |<<US-001,US-001>> |– |`+client/tests/connection.test.ts+` +
 `+client/tests/show.test.ts+` +
 `+server/tests/artnet.rs+` +

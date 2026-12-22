@@ -10,7 +10,8 @@
   import ControlPages from "./ControlPages.svelte";
   import Projects from "./Projects.svelte";
   import type { ProjectList } from "./lib/connection";
-  import { addFixtureMessage, attributesOf, levelOf, setMessage, toggle } from "./lib/show";
+  import { planAdd, type AddPlan } from "./lib/addresses";
+  import { attributesOf, levelOf, setMessage, toggle } from "./lib/show";
   import {
     AREAS,
     blackoutMessage,
@@ -54,16 +55,36 @@
         : "Connecting …",
   );
 
+  // An add that overlaps other fixtures and waits for the operator (FR-002).
+  let pending: { plan: AddPlan; count: number } | undefined = $state();
+
+  // @req FR-002, FR-003
   function add(event: SubmitEvent) {
     event.preventDefault();
     const mode = fixtureType?.modes[0];
-    if (!fixtureType || !mode) return;
+    if (!show || !fixtureType || !mode) return;
     error = "";
-    connection.send(
-      addFixtureMessage(name || fixtureType.name, fixtureType.name, mode.name, universe, address),
+    const count = mode.channels.length;
+    const plan = planAdd(
+      show,
+      { name: name || fixtureType.name, typeName: fixtureType.name, mode: mode.name, count },
+      universe,
+      address,
     );
-    address += mode.channels.length;
+    if (plan.error) {
+      error = plan.error;
+    } else if (plan.overlaps.length > 0) {
+      pending = { plan, count };
+    } else {
+      sendAdd(plan, count);
+    }
+  }
+
+  function sendAdd(plan: AddPlan, count: number) {
+    if (plan.message) connection.send(plan.message);
+    address += count;
     name = "";
+    pending = undefined;
   }
 
   function set(attribute: Attribute, event: Event) {
@@ -196,6 +217,26 @@
             </label>
             <button type="submit" class="primary" disabled={!fixtureType}>Add</button>
           </form>
+          {#if pending}
+            <!-- @req FR-002 -->
+            <div class="confirm" role="alertdialog" aria-labelledby="overlap-title">
+              <strong id="overlap-title">Addresses already in use</strong>
+              <p>
+                Universe {universe}, address {address} overlaps {pending.plan.overlaps.join(", ")}.
+                Both would react to the same channels.
+              </p>
+              <div class="confirm-actions">
+                <button type="button" onclick={() => (pending = undefined)}>Cancel</button>
+                <button
+                  type="button"
+                  class="primary"
+                  onclick={() => sendAdd(pending!.plan, pending!.count)}
+                >
+                  Add anyway
+                </button>
+              </div>
+            </div>
+          {/if}
         </section>
         <section>
           <h2>Fixtures</h2>
@@ -550,6 +591,21 @@
   }
   .empty {
     color: #9ba1ab;
+  }
+  .confirm {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid #f5b544;
+    border-radius: 12px;
+    background: #211a0c;
+  }
+  .confirm p {
+    margin: 0.4rem 0;
+  }
+  .confirm-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
   }
   .error {
     display: flex;
