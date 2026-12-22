@@ -387,3 +387,16 @@ The lighting operator needs to describe a fixture that no library or file
 covers, and to correct a description that does not match the fixture, from
 the devices they operate with, so that every fixture in the rig can be used
 even when no correct description exists.
+
+[#NEED-034]
+=== NEED-034: Operate the web interface from the keyboard
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: requested by drjost, 2026-12-22 ("keyboard shortcuts for controlling the web interface")
+
+The lighting operator who works on a laptop or a computer with a keyboard
+needs to trigger the actions they use most, such as recalling a look,
+darkening the rig or moving between pages, with single key presses, so that
+they can react to the stage at once without searching for a control with the
+mouse or touchpad.
