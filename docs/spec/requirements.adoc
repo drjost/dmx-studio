@@ -390,7 +390,8 @@ assigns to that position.
 
 [#FR-039]
 === FR-039: Edit a control page
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
 
@@ -400,7 +401,8 @@ change the page accordingly.
 
 [#FR-040]
 === FR-040: Link an on-screen control
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
 
@@ -409,7 +411,8 @@ or attribute, the system shall operate that target through the control.
 
 [#FR-041]
 === FR-041: Protect a layout during the event
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
 
@@ -418,7 +421,8 @@ and link of every control unchanged.
 
 [#FR-042]
 === FR-042: Choose a layout per device
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
 
@@ -1462,7 +1466,7 @@ the system shall keep the last colour of that palette colour in the step.
 
 [#FR-130]
 === FR-130: Fade a scene with a fader
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-015>>
 Priority:: should
@@ -1473,7 +1477,7 @@ the other attributes of the scene at their stored values.
 
 [#FR-131]
 === FR-131: Choose the column count of a layout
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: should
@@ -1573,7 +1577,7 @@ opens; until the first change the password is `dmx-studio`.
 
 [#FR-140]
 === FR-140: Keep controls when columns are reduced
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: should
