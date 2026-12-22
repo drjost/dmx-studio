@@ -1,0 +1,22 @@
+[#US-029]
+= US-029: Choose the fallback look
+Status:: draft
+Traces to:: <<FR-069>>, <<FR-084>>
+
+As a lighting operator, I want to choose a saved scene as the fallback look,
+so that there is a prepared look with enough light for people to see when
+control fails.
+
+== Acceptance criteria
+
+* Given a saved scene "Work light", when I choose it as the fallback look on
+one device, then every connected device shows "Work light" as the fallback
+look.
+* Given "Work light" is the fallback look, when I choose the scene "House"
+instead, then "House" is the fallback look and "Work light" remains a normal
+scene.
+* Given no saved scene, when I open the choice of the fallback look, then it
+offers no scene and says that a scene has to be saved first.
+* Given "Work light" is the fallback look, when I delete the scene, then the
+system asks for confirmation and afterwards every connected device shows
+that no fallback look is chosen.

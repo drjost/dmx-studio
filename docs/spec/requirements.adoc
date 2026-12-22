@@ -793,6 +793,26 @@ While the operator prepares the DMX nodes, the system shall send the
 fallback look on every assigned universe, for the nodes to record as the
 look they show when the signal stops.
 
+[#FR-083]
+=== FR-083: Hang without a fallback look
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+Where no fallback look is chosen, if the output values stop being updated,
+then the system shall keep sending the last computed values, or zero on
+every channel if the operator has chosen zero for this case in the settings.
+
+[#FR-084]
+=== FR-084: Delete the fallback look
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+When the operator deletes the scene that is the fallback look and confirms
+it, the system shall delete the scene and show on every connected device
+that no fallback look is chosen.
+
 [#FR-085]
 === FR-085: Find Art-Net nodes
 Status:: draft

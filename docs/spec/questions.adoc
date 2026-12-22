@@ -346,6 +346,26 @@ Answer:: Yes, by sending the fallback look on demand.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-081>>
 
+[#Q-040]
+== Q-040: What happens when the scene that is the fallback look is deleted?
+Status:: answered
+Traces to:: <<US-029>>, <<FR-069>>
+Asked:: 2026-12-22, sdd-stories
+Recommended:: the system asks for confirmation, then the show has no fallback look, because refusing the deletion would leave the operator stuck and a silent removal would go unnoticed
+Answer:: Ask for confirmation; afterwards the show has no fallback look.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-084>>, <<US-029>>
+
+[#Q-041]
+== Q-041: What is sent on a hang when no fallback look is chosen?
+Status:: answered
+Traces to:: <<US-030>>, <<FR-070>>
+Asked:: 2026-12-22, sdd-stories
+Recommended:: the last computed values, because zero would darken the room, which NEED-023 is meant to prevent
+Answer:: The last computed values by default; the operator can choose zero instead in the settings.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-083>>, <<US-030>>
+
 [#Q-042]
 == Q-042: How often are nodes polled and pinged, and when is a node shown as unreachable?
 Status:: answered
