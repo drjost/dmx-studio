@@ -271,8 +271,7 @@ impl Engine {
     }
 
     /// The names of the fixtures whose channels overlap `count` channels
-    /// from `address` in `universe`.
-    // @req FR-002
+    /// from `address` in `universe`. Stub until FR-002 is approved.
     pub fn overlapping(&self, _universe: u16, _address: u16, _count: usize) -> Vec<String> {
         Vec::new()
     }
