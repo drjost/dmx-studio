@@ -27,6 +27,7 @@
 |<<NEED-018>> |Work with groups of fixtures |<<STK-001>> |<<FR-051>>, <<FR-052>>, <<FR-053>>, <<FR-054>>, <<FR-055>>, <<FR-056>>
 |<<NEED-019>> |Define colour palettes |<<STK-001>> |<<FR-057>>, <<FR-058>>, <<FR-059>>, <<FR-060>>, <<FR-061>>, <<FR-062>>, <<FR-063>>
 |<<NEED-020>> |Check and set single channels |<<STK-001>>, <<STK-002>> |<<FR-065>>, <<FR-066>>, <<FR-067>>
+|<<NEED-021>> |Let other software use the lights |<<STK-003>> |–
 |===
 
 == Requirements
