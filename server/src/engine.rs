@@ -260,11 +260,14 @@ impl Engine {
         if universe == 0 {
             return Err(EngineError("universes are counted from 1".into()));
         }
-        let last = usize::from(address) + channels.len().max(1) - 1;
+        // @req FR-003
+        let count = channels.len().max(1);
+        let last = usize::from(address) + count - 1;
         if address == 0 || last > CHANNELS {
             return Err(EngineError(format!(
-                "address {address} does not fit {} channel(s) into the universe",
-                channels.len()
+                "address {address} does not fit {count} channel(s) into the universe; \
+                 the highest valid start address is {}",
+                CHANNELS - count + 1
             )));
         }
         self.next_id += 1;
@@ -279,6 +282,24 @@ impl Engine {
             channels,
         });
         Ok(id)
+    }
+
+    /// The names of the fixtures whose channels overlap `count` channels
+    /// from `address` in `universe`.
+    // @req FR-002
+    pub fn overlapping(&self, universe: u16, address: u16, count: usize) -> Vec<String> {
+        let first = usize::from(address);
+        let last = first + count.max(1) - 1;
+        self.fixtures
+            .iter()
+            .filter(|f| f.universe == universe)
+            .filter(|f| {
+                let start = usize::from(f.address);
+                let end = start + f.channels.len().max(1) - 1;
+                start <= last && first <= end
+            })
+            .map(|f| f.name.clone())
+            .collect()
     }
 
     /// The fixtures of the show in the order they were added.
@@ -873,12 +894,14 @@ pub enum Command {
         attribute: Attribute,
         level: Percent,
     },
+    /// Adds a fixture; one that overlaps others only when `confirmed`.
     AddFixture {
         name: String,
         type_name: String,
         mode: String,
         universe: u16,
         address: u16,
+        confirmed: bool,
     },
     SetChannel {
         universe: u16,
@@ -1230,12 +1253,28 @@ impl Worker {
                 mode,
                 universe,
                 address,
+                confirmed,
             } => {
                 let fixture_type = self
                     .fixture_types()
                     .into_iter()
                     .find(|t| t.name == type_name)
                     .ok_or_else(|| EngineError(format!("unknown fixture type '{type_name}'")))?;
+                // @req FR-002
+                if !confirmed {
+                    let count = fixture_type
+                        .modes
+                        .iter()
+                        .find(|m| m.name == mode)
+                        .map_or(1, |m| m.channels.len());
+                    let overlapping = self.engine.overlapping(universe, address, count);
+                    if !overlapping.is_empty() {
+                        return Err(EngineError(format!(
+                            "addresses overlap {}; confirm to add anyway",
+                            overlapping.join(", ")
+                        )));
+                    }
+                }
                 self.engine
                     .add_fixture(&name, &fixture_type, &mode, universe, address)
                     .map(|_| ())

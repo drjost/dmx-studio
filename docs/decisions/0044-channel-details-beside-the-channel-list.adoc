@@ -1,0 +1,61 @@
+[#ADR-0044]
+= ADR-0044: Describe channels with a details list beside the attributes; fine channels and named positions live in the details
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost (proposed by agent)
+
+Status:: {status}
+Traces to:: <<FR-170>>, <<FR-174>>, <<FR-178>>, <<FR-179>>, <<FR-182>>, <<FR-036>>, <<FR-038>>, <<FR-021>>, <<ADR-0030>>
+
+== Context and problem statement
+
+A mode is a list of attributes (`Mode.channels`), copied into every patched
+fixture and used by the engine to find the channel of an attribute. The
+library needs per channel a default value, named value ranges and, for any
+16-bit function, the channel of the fine part (FR-178, FR-179). The test
+stubs model this twice: `ChannelDetail { default, fine_of, ranges }` per
+mode (library), and `PanFine`/`TiltFine` attributes plus `slots` on
+`FixtureType` (moving heads). One model is needed.
+
+== Considered options
+
+* A: keep `channels: Vec<Attribute>` and add `details: Vec<ChannelDetail>`
+  beside it, empty or of the same length; fine part by `fine_of`, named
+  positions as `ranges`
+* B: replace the list by channel objects `Vec<Channel { attribute, default,
+  fine_of, ranges }>`
+* C: fine channels as extra attributes (`PanFine`, `TiltFine`, ...) and
+  named positions as `slots` on the fixture type
+* Do nothing: 8 bit only, no ranges
+
+== Decision outcome
+
+Chosen option: "A", because the engine, `Fixture.channels`, the messages and
+project format 1 keep their shape and the new data is additive (ADR-0047),
+while the model still covers every function that OFL and QLC+ describe.
+
+* `details` is empty (all defaults: value 0, 8 bit, no ranges) or has one
+  entry per channel; anything else is refused like FR-182.
+* A fine channel has the attribute of its coarse channel and `fine_of` =
+  position of that coarse channel. Lookups of "the channel of an attribute"
+  skip fine channels. The engine outputs a level as
+  `v = round(level / 100 × 65535)`, coarse = `v >> 8`, fine = `v & 0xFF`
+  where a fine channel exists, else `round(level / 100 × 255)` (FR-036).
+* Named positions of gobo wheel, colour wheel and prism (FR-038) are the
+  `ranges` of that channel; choosing one sends the middle of the range.
+  No `slots` on `FixtureType`; `PanFine` and `TiltFine` are not added.
+* `default` is sent until a source sets the channel (Q-182).
+
+=== Consequences
+
+* Good, because one concept serves the editor, the importers, FR-036 and
+  FR-038, and 16-bit zoom or dimmer needs no new attribute.
+* Bad, because two parallel lists can drift; every edit function (add,
+  remove, move a channel) must update both and fix `fine_of` positions.
+* Bad, because the moving-head test stubs (`PanFine`, `TiltFine`, `Slot`)
+  must change to this model before implementation.
+
+=== Confirmation
+
+Tests: a 16-bit pan outputs coarse and fine bytes; moving a channel keeps
+`fine_of` right; a mode with details of the wrong length is refused.

@@ -1335,3 +1335,63 @@ Recommended:: zero on every channel
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-081>>
+
+[#Q-188]
+== Q-188: Do blackout, freeze or a channel set in the channel view win over locate?
+Status:: answered
+Traces to:: <<FR-214>>
+Asked:: 2026-12-22, tests for the locate story
+Recommended:: blackout and freeze win over locate; locate wins over every other source, including the channel view
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-214>>
+
+[#Q-189]
+== Q-189: What do next and previous do at the last and first fixture while locating?
+Status:: answered
+Traces to:: <<FR-216>>
+Asked:: 2026-12-22, tests for the locate story
+Recommended:: wrap around to the first or last fixture; with several fixtures located, next steps from the last one in patch order and locates only the following fixture
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-216>>
+
+[#Q-190]
+== Q-190: Which value means "no gobo" when locating a fixture?
+Status:: answered
+Traces to:: <<FR-214>>
+Asked:: 2026-12-22, tests for the locate story
+Recommended:: the fixture type's named "open" range of the gobo channel if it has one (ADR-0044), otherwise DMX 0
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-214>>
+
+[#Q-191]
+== Q-191: Where are the fixture placements of the stage plan stored?
+Status:: answered
+Traces to:: <<FR-034>>
+Asked:: 2026-12-22, tests for the show preparation story
+Recommended:: in the project, as optional fields of format 1 (ADR-0047), so every device shows the same plan
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-034>>
+
+[#Q-192]
+== Q-192: When does the stage plan show the computed light of the fixtures?
+Status:: answered
+Traces to:: <<FR-034>>, <<ADR-0023>>
+Asked:: 2026-12-22, tests for the show preparation story
+Recommended:: always while fixtures are placed, whether output is on or off, as FR-034 says; ADR-0023 is amended
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-034>>, <<ADR-0023>>
+
+[#Q-193]
+== Q-193: How is starting the server with the computer switched on?
+Status:: answered
+Traces to:: <<FR-030>>
+Asked:: 2026-12-22, tests for the restart story
+Recommended:: by a command-line option (`dmx-studio --install-autostart` and `--remove-autostart`) that writes or removes the service file; on Linux the service runs as the user who installed it
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-030>>

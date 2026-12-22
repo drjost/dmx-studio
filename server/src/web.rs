@@ -75,6 +75,10 @@ pub enum ClientMessage {
         mode: String,
         universe: u16,
         address: u16,
+        /// Set after the operator confirmed an overlap with other fixtures (FR-002).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        confirmed: Option<bool>,
     },
     Set {
         fixtures: Vec<FixtureId>,
@@ -201,12 +205,14 @@ impl TryFrom<ClientMessage> for Command {
                 mode,
                 universe,
                 address,
+                confirmed,
             } => Command::AddFixture {
                 name,
                 type_name,
                 mode,
                 universe,
                 address,
+                confirmed: confirmed.unwrap_or(false),
             },
             ClientMessage::Set {
                 fixtures,
