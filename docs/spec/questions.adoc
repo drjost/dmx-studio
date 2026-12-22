@@ -534,7 +534,7 @@ Asked:: 2026-12-22, comparison with current products
 Recommended:: automatic: unicast to found nodes that listen to the universe, broadcast while none is found, as Art-Net 4 asks and MagicQ, Onyx and grandMA3 do
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-133>>, <<ADR-0032>>
+Applied in:: <<FR-133>>, <<ADR-0041>>
 
 [#Q-079]
 == Q-079: How are Art-Net universe numbers shown?
@@ -644,7 +644,7 @@ Asked:: 2026-12-22, merge of main into docs/mobile-ux-answers
 Recommended:: keep FR-085 (from NEED-024, with the 3-second poll and the node list) and set FR-132 obsolete with `Replaced by:: <<FR-085>>`; FR-133 then sends to the nodes of the FR-085 node list, and FR-089 stays the way to pick a node by hand next to the automatic mode
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-132>>, <<FR-133>>, <<US-053>>, <<ADR-0032>>
+Applied in:: <<FR-132>>, <<FR-133>>, <<US-053>>, <<ADR-0041>>
 
 [#Q-090]
 == Q-090: How does the operator see which animations run?

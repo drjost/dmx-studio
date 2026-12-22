@@ -29,6 +29,7 @@ const state: State = {
     },
   ],
   universes: [],
+  scenes: [],
 };
 
 describe("selection", () => {

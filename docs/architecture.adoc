@@ -37,6 +37,7 @@ flowchart LR
   files[Fixture files: OFL, GDTF, QLC+, DDF] -->|import| server
   server -->|Art-Net, UDP 6454| nodes[DMX network nodes]
   server -->|sACN, UDP 5568| nodes
+  server <-->|ArtPoll, ArtPollReply, ping| nodes
   nodes -->|DMX512| fixtures[Lights]
 ----
 
@@ -58,6 +59,9 @@ the control of hoists, flames or other hazardous devices (R-07).
   engine stops computing frames (<<ADR-0024>>).
 * Devices identify themselves with a random device ID kept in the browser,
   so that the master role survives reconnects and restarts (<<ADR-0025>>).
+* A discovery block outside the engine finds the DMX nodes with ArtPoll and
+  watches them (<<ADR-0031>>); it pings them with unprivileged ICMP
+  (<<ADR-0032>>).
 
 == Building block view
 
@@ -74,6 +78,10 @@ flowchart TB
   watchdog --> nodes([DMX nodes])
   engine --> store[store]
   library --> store
+  web <--> discovery[discovery]
+  engine -.->|routes| discovery
+  discovery <--> nodes
+  discovery --> store
 ----
 
 [cols="1,4,3",options="header"]
@@ -81,13 +89,14 @@ flowchart TB
 |Block |Responsibility |Realises
 |engine |Show, active sources per attribute, fades, animations, blackout, freeze, fallback look; computes the channel values of each frame and publishes a heartbeat and the fallback frames to the watchdog |<<FR-001>> to <<FR-005>>, <<FR-010>>, <<FR-012>> to <<FR-020>>, <<FR-026>> to <<FR-028>>, <<FR-036>> to <<FR-038>>, <<FR-069>>, <<FR-075>>, <<FR-077>>, <<FR-080>>, <<FR-081>>, <<FR-084>>, <<NFR-001>>
 |output |Sends frames as Art-Net or sACN; can be switched off |<<FR-006>>, <<FR-007>>, <<FR-035>>
+|discovery |Sends ArtPoll to every connected IPv4 network, receives ArtPollReply on UDP 6454, pings every listed node, keeps the node list with new and confirmed nodes, and warns about universes whose route has no matching node (<<ADR-0031>>, <<ADR-0032>>) |<<FR-085>> to <<FR-088>>, <<FR-090>>, <<NFR-014>>
 |watchdog |Watches the engine heartbeat; on a hang sends the fallback look, or the last frame or zero (<<FR-083>>), with its own socket until the heartbeat returns (<<ADR-0024>>) |<<FR-070>>, <<FR-071>>, <<FR-083>>, <<NFR-013>>
 |web |Delivers the client, checks the origin, exchanges commands and state; keeps the master role by device ID and runs the master timeout (<<ADR-0025>>) |<<FR-008>>, <<FR-009>>, <<FR-072>> to <<FR-076>>, <<FR-078>>, <<FR-079>>, <<NFR-004>>, <<NFR-010>>
 |midi |Finds controllers, turns their input into commands |<<FR-031>> to <<FR-033>>
 |library |Fixture descriptions and one importer per format, with size limits |<<FR-021>> to <<FR-025>>, <<FR-064>>, <<NFR-011>>
-|store |Saves and restores show, scenes, layouts, library, last state, fallback look, master device and master timeout |<<FR-029>>, <<FR-079>>, <<FR-082>>, <<NFR-005>>, <<NFR-006>>
+|store |Saves and restores show, scenes, layouts, library, last state, fallback look, master device, master timeout and the added and confirmed nodes |<<FR-029>>, <<FR-079>>, <<FR-082>>, <<FR-091>>, <<NFR-005>>, <<NFR-006>>
 |main |Starts the blocks; sets up automatic start |<<FR-030>>, <<NFR-007>>
-|client |Operating pages, layout editor, show set-up, stage plan, connection status, master role and countdown; keeps the screen of the master device on |<<FR-011>>, <<FR-034>>, <<FR-039>> to <<FR-043>>, <<FR-073>>, <<FR-076>>, <<FR-092>>, <<NFR-008>>, <<NFR-009>>
+|client |Operating pages, layout editor, show set-up, stage plan, connection status, master role and countdown, node list and routing from it; keeps the screen of the master device on |<<FR-011>>, <<FR-089>>, <<FR-034>>, <<FR-039>> to <<FR-043>>, <<FR-073>>, <<FR-076>>, <<FR-092>>, <<NFR-008>>, <<NFR-009>>
 |===
 
 The blocks up to `main` are modules in `server/`; `client/` is the client.
@@ -144,6 +153,30 @@ fallback look and keeps it until the operator changes a value or recalls a
 scene (<<FR-077>>). A device that takes over the master role before then
 stops the countdown.
 
+Find and watch the nodes (<<US-034>>, <<US-035>>, <<US-036>>, <<ADR-0031>>):
+
+[source,mermaid]
+----
+sequenceDiagram
+  participant D as discovery
+  participant N as DMX nodes
+  participant W as web
+  participant E as engine
+  loop every 3 s
+    D->>N: ArtPoll (broadcast per network)
+    N->>D: ArtPollReply: name, MAC, port-addresses
+    D->>N: ping each listed node
+  end
+  E->>D: published routes
+  D->>D: node list, new nodes, reachability, route warnings
+  D->>W: node list when it changes
+  W->>W: send to every device
+----
+
+A node is unreachable after 3 pings in a row without an answer
+(<<FR-087>>). Choosing an output of a listed node sends the same route
+command as the output settings (<<FR-044>>, <<FR-089>>).
+
 Start after an interruption (<<US-019>>): `store` loads show and last state,
 `engine` activates the saved sources, `output` starts, then `web` and `midi`
 open. Light therefore does not wait for devices.
@@ -152,9 +185,12 @@ open. Light therefore does not wait for devices.
 
 One program file contains the server and the client files. It runs on
 Windows, macOS, Linux or a Raspberry Pi in the same local network as the DMX
-nodes and devices (<<NFR-007>>). With automatic start it runs as a service of
+nodes and devices (<<NFR-007>>). Node discovery needs UDP port 6454 free on
+the server computer and incoming Art-Net and ICMP allowed by its firewall
+(<<ADR-0031>>, <<ADR-0032>>). With automatic start it runs as a service of
 the operating system (<<FR-030>>). A wired connection to the DMX nodes is
-recommended.
+recommended. The show is kept in the file `dmx-studio-show.db` in the
+working folder, or in the file that `DMX_STUDIO_SHOW` names (<<ADR-0026>>).
 
 == Crosscutting concepts
 
@@ -185,6 +221,7 @@ thread) and <<ADR-0017>> (trusted network).
 |<<NFR-005>> |Server process starts on a Raspberry Pi 4: restored light within 10 s |measurement
 |<<NFR-006>> |Power is cut during changes: nothing older than 1 s is lost |automatic and manual test
 |<<NFR-013>> |The engine thread stops while 2 universes run: fallback look on both within 1 s |automatic test with a stopped engine
+|<<NFR-014>> |A listed node is unplugged during an event: every device shows it as unreachable within 10 s, and as reachable within 10 s after it is plugged in again |automatic test with a simulated node
 |===
 
 == Risks and technical debt
@@ -208,6 +245,10 @@ thread) and <<ADR-0017>> (trusted network).
 |R-13 |A short stall of the computer, such as a slow memory card, is taken for a hang and the fallback look flashes |medium |medium |Engine does no file or network waiting (<<ADR-0012>>); threshold 500 ms = 20 missed frames (<<ADR-0024>>); test under load |drjost
 |R-14 |A guest on the network takes over the master role and leaves; the fallback look appears |medium |medium |Trusted network (<<ADR-0017>>, R-01); the result is a safe look; the previous master device shows the loss of the role (<<FR-074>>) |drjost
 |R-15 |Many low-cost DMX nodes cannot store a look and hold the last values or go dark when the server stops, so a crashed server leaves a frozen or dark look |high |medium |<<FR-081>> for nodes that can record; documentation of node behaviour; residual risk accepted by drjost, 2026-12-22 |drjost
+|R-17 |Polling, pinging or a flood of ArtPollReply packets delays the engine, and the output stutters |medium |high |<<ADR-0031>>: `discovery` runs outside the engine thread without a shared lock; the test of <<NFR-001>> runs with discovery active |drjost
+|R-18 |Another Art-Net program on the server computer holds UDP port 6454, so ArtPollReply packets do not arrive and no node is found |medium |medium |Nodes can still be added by address (<<FR-086>>); the log names the busy port (<<ADR-0031>>) |drjost
+|R-19 |The system refuses unprivileged ICMP, for example a Linux system that restricts `net.ipv4.ping_group_range`, so reachability cannot be measured by ping |medium |medium |<<ADR-0032>>: ArtPoll answers as fallback, the node list says ping is not available; ping test in the platform CI job |drjost
+|R-20 |A node gets another address from DHCP before the next event; it would appear twice and its universes would still go to the old address |high |medium |<<ADR-0031>>: nodes identified by MAC address; <<FR-090>> warns at the universes; following the new address automatically is not yet required |drjost
 |R-16 |The fallback look ends an intended blackout, for example during a dark moment of a play, when the master device is lost |low |medium |Decision <<Q-038>>; countdown on the other devices (<<FR-076>>); timeout off for such shows |drjost
 |===
 

@@ -5,7 +5,7 @@
 :decision-makers: drjost, proposed by agent
 
 Status:: {status}
-Traces to:: <<FR-039>>, <<FR-041>>, <<FR-042>>, <<FR-131>>, <<NFR-012>>, <<ADR-0031>>
+Traces to:: <<FR-039>>, <<FR-041>>, <<FR-042>>, <<FR-131>>, <<NFR-012>>, <<ADR-0040>>
 
 == Context and problem statement
 

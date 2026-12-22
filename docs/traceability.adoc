@@ -56,7 +56,7 @@
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-005>> |Resolve competing values |draft |<<NEED-001>>, <<NEED-003>>, <<NEED-004>> |<<US-007>> |<<ADR-0012>> |– |–
+|<<FR-005>> |Resolve competing values |implemented |<<NEED-001>>, <<NEED-003>>, <<NEED-004>> |<<US-007>> |<<ADR-0012>> |`+server/tests/scenes.rs+` |`+server/src/engine.rs+`
 |<<FR-006>> |Send Art-Net |implemented |<<NEED-001>> |<<US-001>> |<<ADR-0015>>, <<ADR-0019>> |`+server/tests/artnet.rs+` +
 `+server/tests/device.rs+` +
 `+server/tests/sacn.rs+` |`+server/src/output.rs+`
@@ -68,10 +68,22 @@
 |<<FR-009>> |Show the same state on every device |implemented |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<FR-010>> |Keep the lights running without devices |implemented |<<NEED-002>>, <<NEED-011>> |<<US-004>> |<<ADR-0012>> |`+server/tests/devices.rs+` |`+server/src/engine.rs+`
 |<<FR-011>> |Show a lost connection |implemented |<<NEED-002>> |<<US-004>> |– |`+client/tests/connection.test.ts+` |`+client/src/lib/connection.ts+`
-|<<FR-012>> |Save a scene |draft |<<NEED-003>> |<<US-006>> |<<ADR-0013>> |– |–
-|<<FR-013>> |Recall a scene |draft |<<NEED-003>> |<<US-007>> |– |– |–
-|<<FR-014>> |Switch stepped attributes at once |draft |<<NEED-003>>, <<NEED-014>> |<<US-007>> |– |– |–
-|<<FR-015>> |Maintain scenes |draft |<<NEED-003>> |<<US-006>> |– |– |–
+|<<FR-012>> |Save a scene |implemented |<<NEED-003>> |<<US-006>> |<<ADR-0013>>, <<ADR-0026>> |`+client/tests/scenes.test.ts+` +
+`+server/tests/scene_devices.rs+` +
+`+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+`
+|<<FR-013>> |Recall a scene |implemented |<<NEED-003>> |<<US-007>> |– |`+client/tests/scenes.test.ts+` +
+`+server/tests/scene_devices.rs+` +
+`+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+`
+|<<FR-014>> |Switch stepped attributes at once |implemented |<<NEED-003>>, <<NEED-014>> |<<US-007>> |– |`+server/tests/scenes.rs+` |`+server/src/engine.rs+`
+|<<FR-015>> |Maintain scenes |implemented |<<NEED-003>> |<<US-006>> |– |`+client/tests/scenes.test.ts+` +
+`+server/tests/scene_devices.rs+` +
+`+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+`
 |<<FR-016>> |Animate colour and intensity |draft |<<NEED-004>> |<<US-011>> |– |– |–
 |<<FR-017>> |Animate movement |draft |<<NEED-004>>, <<NEED-014>> |<<US-012>> |– |– |–
 |<<FR-018>> |Spread an animation across fixtures |draft |<<NEED-004>> |<<US-011>> |– |– |–
@@ -82,9 +94,9 @@
 |<<FR-023>> |Import from QLC+ |draft |<<NEED-005>> |<<US-017>> |<<ADR-0015>> |– |–
 |<<FR-024>> |Import from DMXControl 3 |draft |<<NEED-005>> |<<US-018>> |<<ADR-0015>> |– |–
 |<<FR-025>> |Reject unreadable fixture files |draft |<<NEED-005>> |<<US-005>> |– |– |–
-|<<FR-026>> |Blackout |draft |<<NEED-006>> |<<US-008>> |<<ADR-0031>> |– |–
+|<<FR-026>> |Blackout |draft |<<NEED-006>> |<<US-008>> |<<ADR-0040>> |– |–
 |<<FR-027>> |Release blackout |draft |<<NEED-006>> |<<US-008>> |– |– |–
-|<<FR-028>> |Freeze |draft |<<NEED-006>> |<<US-008>> |<<ADR-0031>> |– |–
+|<<FR-028>> |Freeze |draft |<<NEED-006>> |<<US-008>> |<<ADR-0040>> |– |–
 |<<FR-029>> |Restore the last state |draft |<<NEED-011>> |<<US-019>> |<<ADR-0013>> |– |–
 |<<FR-030>> |Start with the computer |draft |<<NEED-011>> |<<US-019>> |– |– |–
 |<<FR-031>> |Assign a MIDI control |draft |<<NEED-012>> |<<US-013>> |<<ADR-0015>> |– |–
@@ -103,8 +115,8 @@
 |<<FR-044>> |Assign a universe to an output |implemented |<<NEED-016>> |<<US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/output.rs+`
-|<<FR-045>> |Change the network settings of the server |draft |<<NEED-016>> |<<US-022>> |<<ADR-0031>> |– |–
-|<<FR-046>> |Return to working network settings |draft |<<NEED-016>>, <<NEED-017>> |<<US-022>> |<<ADR-0031>> |– |–
+|<<FR-045>> |Change the network settings of the server |draft |<<NEED-016>> |<<US-022>> |<<ADR-0040>> |– |–
+|<<FR-046>> |Return to working network settings |draft |<<NEED-016>>, <<NEED-017>> |<<US-022>> |<<ADR-0040>> |– |–
 |<<FR-047>> |Reject invalid settings |implemented |<<NEED-016>> |<<US-021>> |– |`+server/tests/settings.rs+` |`+server/src/output.rs+`
 |<<FR-048>> |Show the settings on every device |implemented |<<NEED-016>> |<<US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
@@ -135,7 +147,7 @@
 |<<FR-067>> |Release a channel |implemented |<<NEED-020>> |<<US-028>> |– |`+client/tests/channels.test.ts+` +
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/engine.rs+`
-|<<FR-068>> |Keep the input when another device changes a setting |draft |<<NEED-016>> |<<US-050>> |<<ADR-0031>> |– |–
+|<<FR-068>> |Keep the input when another device changes a setting |draft |<<NEED-016>> |<<US-050>> |<<ADR-0040>> |– |–
 |<<FR-069>> |Choose the fallback look |draft |<<NEED-023>> |<<US-029>> |– |– |–
 |<<FR-070>> |Fallback look on a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
 |<<FR-071>> |Return after a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
@@ -152,22 +164,22 @@
 |<<FR-082>> |Default master timeout |draft |<<NEED-023>> |<<US-032>> |– |– |–
 |<<FR-083>> |Hang without a fallback look |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
 |<<FR-084>> |Delete the fallback look |draft |<<NEED-023>> |<<US-029>> |– |– |–
-|<<FR-085>> |Find Art-Net nodes |draft |<<NEED-024>> |<<US-034>> |<<ADR-0032>> |– |–
-|<<FR-086>> |Add a node by its address |draft |<<NEED-024>> |<<US-035>> |– |– |–
-|<<FR-087>> |Check that nodes are reachable |draft |<<NEED-024>> |<<US-035>> |– |– |–
-|<<FR-088>> |Mark newly found nodes |draft |<<NEED-024>> |<<US-034>> |– |– |–
+|<<FR-085>> |Find Art-Net nodes |draft |<<NEED-024>> |<<US-034>> |<<ADR-0031>>, <<ADR-0041>> |– |–
+|<<FR-086>> |Add a node by its address |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>> |– |–
+|<<FR-087>> |Check that nodes are reachable |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>>, <<ADR-0032>> |– |–
+|<<FR-088>> |Mark newly found nodes |draft |<<NEED-024>> |<<US-034>> |<<ADR-0031>> |– |–
 |<<FR-089>> |Route a universe to a listed node |draft |<<NEED-016>>, <<NEED-024>> |<<US-036>> |– |– |–
-|<<FR-090>> |Warn about a universe without a node |draft |<<NEED-024>> |<<US-036>> |– |– |–
-|<<FR-091>> |Keep the node list with the show |draft |<<NEED-024>> |<<US-037>> |– |– |–
+|<<FR-090>> |Warn about a universe without a node |draft |<<NEED-024>> |<<US-036>> |<<ADR-0031>> |– |–
+|<<FR-091>> |Keep the node list with the show |draft |<<NEED-024>> |<<US-037>> |<<ADR-0031>> |– |–
 |<<FR-092>> |Keep the screen of the master device on |draft |<<NEED-023>> |<<US-031>> |– |– |–
 |<<FR-130>> |Fade a scene with a fader |draft |<<NEED-003>>, <<NEED-015>> |<<US-051>> |– |– |–
 |<<FR-131>> |Choose the column count of a layout |draft |<<NEED-015>> |<<US-052>> |<<ADR-0022>> |– |–
 |<<FR-132>> |Find Art-Net nodes |obsolete |<<NEED-016>> |– |– |– |–
-|<<FR-133>> |Send to listening nodes automatically |draft |<<NEED-001>>, <<NEED-016>>, <<NEED-024>> |<<US-053>> |<<ADR-0032>> |– |–
+|<<FR-133>> |Send to listening nodes automatically |draft |<<NEED-001>>, <<NEED-016>>, <<NEED-024>> |<<US-053>> |<<ADR-0041>> |– |–
 |<<FR-134>> |Show Art-Net universes unambiguously |draft |<<NEED-016>> |<<US-054>> |– |– |–
 |<<FR-135>> |Warn about targets in another subnet |draft |<<NEED-016>> |<<US-054>> |– |– |–
 |<<FR-136>> |Switch the DMX output off and on |draft |<<NEED-013>>, <<NEED-016>> |<<US-055>> |– |– |–
-|<<FR-137>> |Send a universe to several targets |draft |<<NEED-016>> |<<US-053>> |<<ADR-0032>> |– |–
+|<<FR-137>> |Send a universe to several targets |draft |<<NEED-016>> |<<US-053>> |<<ADR-0041>> |– |–
 |<<FR-138>> |Open a fallback hotspot |draft |<<NEED-017>> |<<US-056>> |– |– |–
 |<<FR-139>> |Set the hotspot password |draft |<<NEED-016>>, <<NEED-017>> |<<US-056>> |– |– |–
 |<<FR-140>> |Keep controls when columns are reduced |draft |<<NEED-015>> |<<US-052>> |– |– |–
@@ -187,16 +199,18 @@
 |<<NFR-003>> |Blackout time |draft |<<NEED-006>> |<<US-008>> |<<ADR-0012>> |– |–
 |<<NFR-004>> |Same state on all devices |implemented |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-005>> |Recovery time |draft |<<NEED-011>>, <<NEED-023>> |<<US-019>> |– |– |–
-|<<NFR-006>> |Limit of lost changes |draft |<<NEED-003>>, <<NEED-011>>, <<NEED-015>> |<<US-006>> |<<ADR-0013>> |– |–
+|<<NFR-006>> |Limit of lost changes |implemented |<<NEED-003>>, <<NEED-011>>, <<NEED-015>> |<<US-006>> |<<ADR-0013>>, <<ADR-0026>> |<<TC-006>> +
+`+server/tests/store.rs+` |`+server/src/store.rs+`
 |<<NFR-007>> |Server platforms |approved |<<NEED-002>> |<<US-019>> |<<ADR-0021>> |<<TC-005>> |–
 |<<NFR-008>> |Browsers |implemented |<<NEED-002>> |<<US-004>> |– |<<TC-003>> |–
 |<<NFR-009>> |Touch operation |obsolete |<<NEED-002>>, <<NEED-015>> |– |<<ADR-0016>> |– |–
 |<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-011>> |Limit imported files |draft |<<NEED-005>> |<<US-016>> |<<ADR-0017>> |– |–
-|<<NFR-012>> |Both screen orientations |draft |<<NEED-002>> |<<US-014>> |<<ADR-0022>>, <<ADR-0031>> |– |–
+|<<NFR-012>> |Both screen orientations |draft |<<NEED-002>> |<<US-014>> |<<ADR-0022>>, <<ADR-0040>> |– |–
 |<<NFR-013>> |Time to the fallback look after a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
-|<<NFR-014>> |Time to show a change of a node |draft |<<NEED-024>> |<<US-035>> |– |– |–
-|<<NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0023>> |<<TC-004>> |`+client/src/App.svelte+`
+|<<NFR-014>> |Time to show a change of a node |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>>, <<ADR-0032>> |– |–
+|<<NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0023>> |<<TC-004>> |`+client/src/App.svelte+` +
+`+client/src/Scenes.svelte+`
 |===
 
 == Questions
@@ -256,7 +270,7 @@
 |<<Q-075>> |Does show preparation on a laptop or tablet get its own client? |answered |<<FR-034>>, <<FR-035>> |<<ADR-0023>> |drjost, 2026-12-22
 |<<Q-076>> |Do touch areas of 44 pixels also apply when a mouse is used? |answered |<<NFR-009>> |<<NFR-020>>, <<ADR-0023>> |drjost, 2026-12-22
 |<<Q-077>> |Does the operator pick Art-Net nodes from a list? |answered |<<FR-044>> |<<FR-132>> |drjost, 2026-12-22
-|<<Q-078>> |Which target does an Art-Net universe use by default? |answered |<<FR-006>>, <<ADR-0019>> |<<FR-133>>, <<ADR-0032>> |drjost, 2026-12-22
+|<<Q-078>> |Which target does an Art-Net universe use by default? |answered |<<FR-006>>, <<ADR-0019>> |<<FR-133>>, <<ADR-0041>> |drjost, 2026-12-22
 |<<Q-079>> |How are Art-Net universe numbers shown? |answered |<<FR-044>> |<<FR-134>> |drjost, 2026-12-22
 |<<Q-080>> |Does the system warn when a target is in another subnet? |answered |<<FR-044>> |<<FR-135>> |drjost, 2026-12-22
 |<<Q-081>> |Is there a switch for the whole DMX output in Setup? |answered |<<FR-035>> |<<FR-136>> |drjost, 2026-12-22
@@ -267,7 +281,7 @@
 |<<Q-086>> |Is Setup protected from other people on the network? |answered |<<NEED-010>> |<<ADR-0017>> |drjost, 2026-12-22
 |<<Q-087>> |Is the fallback hotspot protected by a password? |answered |<<FR-138>> |<<FR-138>>, <<FR-139>> |drjost, 2026-12-22
 |<<Q-088>> |What happens to controls that no longer fit when a layout gets fewer columns? |answered |<<FR-131>>, <<FR-140>> |<<FR-140>>, <<US-052>> |drjost, 2026-12-22
-|<<Q-089>> |Which requirement finds the Art-Net nodes: FR-085 or FR-132? |answered |<<FR-085>>, <<FR-132>>, <<FR-133>> |<<FR-132>>, <<FR-133>>, <<US-053>>, <<ADR-0032>> |drjost, 2026-12-22
+|<<Q-089>> |Which requirement finds the Art-Net nodes: FR-085 or FR-132? |answered |<<FR-085>>, <<FR-132>>, <<FR-133>> |<<FR-132>>, <<FR-133>>, <<US-053>>, <<ADR-0041>> |drjost, 2026-12-22
 |<<Q-090>> |How does the operator see which animations run? |answered |<<FR-141>> |<<FR-141>> |drjost, 2026-12-22
 |<<Q-091>> |Is there a way to stop all animations at once? |answered |<<FR-142>> |<<FR-142>> |drjost, 2026-12-22
 |<<Q-092>> |What does Cancel do in the animation editor, whose changes are output at once? |answered |<<FR-143>> |<<FR-143>> |drjost, 2026-12-22

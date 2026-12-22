@@ -5,12 +5,12 @@
 :decision-makers: drjost, proposed by agent
 
 Status:: {status}
-Traces to:: <<NFR-020>>, <<FR-034>>, <<FR-035>>, <<ADR-0031>>
+Traces to:: <<NFR-020>>, <<FR-034>>, <<FR-035>>, <<ADR-0040>>
 
 == Context and problem statement
 
 Shows are prepared on laptops and tablets, often with a mouse, while the shell
-of ADR-0031 is designed for phones. Does show preparation get its own client,
+of ADR-0040 is designed for phones. Does show preparation get its own client,
 and may mouse views be denser than the 44 px touch areas of NFR-009 (Q-075,
 Q-076)? Prototype, page "Wide screens": https://claude.ai/artifact/8Cx3HbuDkS9eLDQtvveDaP
 

@@ -1,0 +1,43 @@
+[#ADR-0032]
+= ADR-0032: Ping the nodes with ICMP echo, without administrator rights
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-087>>, <<NFR-014>>, <<ADR-0031>>
+
+== Context and problem statement
+
+<<FR-087>> asks to ping every listed node, also nodes that only receive sACN
+and do not answer ArtPoll. The server runs as a normal user or service on
+Windows, macOS, Debian and Raspberry Pi OS (<<NFR-007>>). How does it ping?
+
+== Considered options
+
+* ICMP echo through the unprivileged interface of each system: ICMP datagram
+  sockets on Linux and macOS, the ICMP helper API on Windows
+* Raw ICMP sockets
+* Starting the `ping` program of the system for each node
+* No ping; a node counts as reachable while it answers ArtPoll
+
+== Decision outcome
+
+Chosen option: "ICMP echo through the unprivileged interface", because it
+needs no administrator rights and also reaches sACN-only nodes. Raw sockets
+need administrator or root rights; the `ping` program costs a process per
+node every 3 seconds and prints its result in the language of the system.
+Where a system refuses unprivileged ICMP, an Art-Net node counts as
+reachable while it answers ArtPoll, and the node list says that ping is not
+available. The library is chosen and approved with US-035.
+
+=== Consequences
+
+* Good, because the same behaviour on every platform of <<NFR-007>>.
+* Bad, because Linux allows it only for the groups in
+  `net.ipv4.ping_group_range`, which a system may restrict (R-19).
+
+=== Confirmation
+
+The CI job `Server on each platform` pings 127.0.0.1 on Windows, macOS and
+Linux ARM64 (<<ADR-0021>>).

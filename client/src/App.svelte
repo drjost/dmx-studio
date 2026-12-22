@@ -4,6 +4,7 @@
   import { Connection, serverUrl, type Status } from "./lib/connection";
   import Settings from "./Settings.svelte";
   import ChannelView from "./ChannelView.svelte";
+  import Scenes from "./Scenes.svelte";
   import { addFixtureMessage, attributesOf, levelOf, setMessage, toggle } from "./lib/show";
 
   let show: State | undefined = $state();
@@ -121,6 +122,7 @@
     </section>
   {/if}
 
+  <Scenes {show} {selection} send={(m) => connection.send(m)} />
   <Settings {show} send={(m) => connection.send(m)} />
   <ChannelView {show} send={(m) => connection.send(m)} />
 {/if}

@@ -1,5 +1,5 @@
-[#ADR-0032]
-= ADR-0032: Send Art-Net to found nodes by unicast, broadcast only as fallback
+[#ADR-0041]
+= ADR-0041: Send Art-Net to found nodes by unicast, broadcast only as fallback
 :status: accepted
 :date: 2026-12-22
 :decision-makers: drjost, proposed by agent

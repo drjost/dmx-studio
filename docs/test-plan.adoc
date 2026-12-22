@@ -80,3 +80,13 @@ Open the user interface from a second device, add a fixture and move a
 fader while a node or Wireshark receives universe 1.
 Expected:: Every program starts without further installation, serves the
 user interface and sends the changed values.
+
+[#TC-006]
+=== TC-006: Saved scenes after a power cut
+Traces to:: <<NFR-006>>, <<US-006>>
+
+Steps:: Run the server on a Raspberry Pi 4 with an SD card. Save the scene
+"Ballad", wait 2 seconds, save the scene "Finale" and pull the power plug
+within 1 second. Start the Raspberry Pi again and open the user interface.
+Expected:: "Ballad" exists with its values; the show file opens without an
+error.
