@@ -1,23 +1,32 @@
 // Choosing the fallback look and the output on a hang (US-029, US-030).
-/* eslint-disable @typescript-eslint/no-unused-vars -- stubs until US-029 and US-030 are implemented */
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { HangOutput } from "../protocol/HangOutput";
 import type { Scene } from "../protocol/Scene";
 
 /** The scenes that can be the fallback look, or a hint why there is none. */
-export function fallbackChoice(_scenes: Scene[]): { options: string[]; hint: string | null } {
-  throw new Error("not implemented yet");
+// @req FR-069
+export function fallbackChoice(scenes: Scene[]): { options: string[]; hint: string | null } {
+  const options = scenes.map((s) => s.name);
+  return {
+    options,
+    hint: options.length === 0 ? "Save a scene first; then choose it as the fallback look." : null,
+  };
 }
 
-export function setFallbackMessage(_scene: string | null): ClientMessage {
-  throw new Error("not implemented yet");
+// @req FR-069
+export function setFallbackMessage(scene: string | null): ClientMessage {
+  return { type: "SetFallback", scene };
 }
 
 /** The question asked before a scene is deleted. */
-export function deleteQuestion(_scene: string, _fallback: string | null): string {
-  throw new Error("not implemented yet");
+// @req FR-084
+export function deleteQuestion(scene: string, fallback: string | null): string {
+  return scene === fallback
+    ? `Delete the scene "${scene}"? It is the fallback look; afterwards no fallback look is chosen.`
+    : `Delete the scene "${scene}"?`;
 }
 
-export function setHangOutputMessage(_output: HangOutput): ClientMessage {
-  throw new Error("not implemented yet");
+// @req FR-083
+export function setHangOutputMessage(output: HangOutput): ClientMessage {
+  return { type: "SetHangOutput", output };
 }

@@ -4,11 +4,22 @@
 mod common;
 
 use std::net::UdpSocket;
+use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use common::{drain, fixture_type, node, receive_art_dmx};
 use dmx_studio::engine::{self, Attribute, Command, Engine, HangOutput, Percent, Running};
 use dmx_studio::output::{Output, Route};
+
+/// The hang tests measure the output in real time; one at a time, so that
+/// they do not compete for the processor.
+static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+
+fn one_at_a_time() -> MutexGuard<'static, ()> {
+    ONE_AT_A_TIME
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
 
 /// DMX value of 80 %, the level of "Work light".
 const WORK_LIGHT: u8 = 204;
@@ -75,6 +86,7 @@ fn first(packets: &[(Duration, u16, u8)], port_address: u16, value: u8) -> Optio
 // @req US-030, FR-070, NFR-013
 #[test]
 fn the_fallback_look_is_sent_on_every_universe_within_a_second_of_a_hang() {
+    let _serial = one_at_a_time();
     let (running, socket) = rig(true);
 
     running.send(Command::Stall {
@@ -96,6 +108,7 @@ fn the_fallback_look_is_sent_on_every_universe_within_a_second_of_a_hang() {
 // @req US-030, FR-071
 #[test]
 fn the_computed_values_return_after_a_hang() {
+    let _serial = one_at_a_time();
     let (running, socket) = rig(true);
 
     running.send(Command::Stall {
@@ -132,6 +145,7 @@ fn during_hang(packets: &[(Duration, u16, u8)]) -> Vec<(Duration, u16, u8)> {
 // @req US-030, FR-083
 #[test]
 fn without_a_fallback_look_the_last_values_continue_during_a_hang() {
+    let _serial = one_at_a_time();
     let (running, socket) = rig(false);
 
     running.send(Command::Stall {
@@ -159,6 +173,7 @@ fn without_a_fallback_look_the_last_values_continue_during_a_hang() {
 // @req US-030, FR-083
 #[test]
 fn with_zero_chosen_a_hang_without_fallback_look_sends_zero() {
+    let _serial = one_at_a_time();
     let (running, socket) = rig(false);
     running.send(Command::SetHangOutput {
         output: HangOutput::Zero,
@@ -184,6 +199,7 @@ fn with_zero_chosen_a_hang_without_fallback_look_sends_zero() {
 // @req FR-070
 #[test]
 fn a_short_stall_does_not_switch_to_the_fallback_look() {
+    let _serial = one_at_a_time();
     let (running, socket) = rig(true);
 
     running.send(Command::Stall {

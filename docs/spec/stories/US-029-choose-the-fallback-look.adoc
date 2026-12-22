@@ -1,6 +1,6 @@
 [#US-029]
 = US-029: Choose the fallback look
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-069>>, <<FR-084>>
 
 As a lighting operator, I want to choose a saved scene as the fallback look,

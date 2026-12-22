@@ -146,10 +146,13 @@
 |<<FR-067>> |Release a channel |implemented |<<NEED-020>> |<<US-028>> |– |`+client/tests/channels.test.ts+` +
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/engine.rs+`
-|<<FR-069>> |Choose the fallback look |draft |<<NEED-023>> |<<US-029>> |– |`+client/tests/fallback.test.ts+` +
-`+server/tests/fallback.rs+` |–
-|<<FR-070>> |Fallback look on a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+server/tests/watchdog.rs+` |–
-|<<FR-071>> |Return after a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+server/tests/watchdog.rs+` |–
+|<<FR-069>> |Choose the fallback look |implemented |<<NEED-023>> |<<US-029>> |– |`+client/tests/fallback.test.ts+` +
+`+server/tests/fallback.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/fallback.ts+` +
+`+server/src/engine.rs+`
+|<<FR-070>> |Fallback look on a hang |implemented |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/engine.rs+` +
+`+server/src/watchdog.rs+`
+|<<FR-071>> |Return after a hang |implemented |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<FR-072>> |First device becomes the master device |draft |<<NEED-023>> |<<US-031>> |<<ADR-0025>> |– |–
 |<<FR-073>> |Show the master role |draft |<<NEED-023>> |<<US-031>> |– |– |–
 |<<FR-074>> |Take over the master role |draft |<<NEED-023>> |<<US-031>> |<<ADR-0025>> |– |–
@@ -161,10 +164,14 @@
 |<<FR-080>> |Start without a restorable state |draft |<<NEED-011>>, <<NEED-023>> |<<US-019>> |– |– |–
 |<<FR-081>> |Prepare the fallback of the DMX nodes |draft |<<NEED-023>> |<<US-033>> |– |– |–
 |<<FR-082>> |Default master timeout |draft |<<NEED-023>> |<<US-032>> |– |– |–
-|<<FR-083>> |Hang without a fallback look |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+client/tests/fallback.test.ts+` +
-`+server/tests/watchdog.rs+` |–
-|<<FR-084>> |Delete the fallback look |draft |<<NEED-023>> |<<US-029>> |– |`+client/tests/fallback.test.ts+` +
-`+server/tests/fallback.rs+` |–
+|<<FR-083>> |Hang without a fallback look |implemented |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+client/tests/fallback.test.ts+` +
+`+server/tests/watchdog.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/fallback.ts+` +
+`+server/src/watchdog.rs+`
+|<<FR-084>> |Delete the fallback look |implemented |<<NEED-023>> |<<US-029>> |– |`+client/tests/fallback.test.ts+` +
+`+server/tests/fallback.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/fallback.ts+` +
+`+server/src/engine.rs+`
 |<<FR-085>> |Find Art-Net nodes |draft |<<NEED-024>> |<<US-034>> |<<ADR-0031>> |– |–
 |<<FR-086>> |Add a node by its address |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>> |– |–
 |<<FR-087>> |Check that nodes are reachable |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>>, <<ADR-0032>> |– |–
@@ -188,7 +195,7 @@
 `+client/src/Scenes.svelte+`
 |<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-011>> |Limit imported files |draft |<<NEED-005>> |<<US-016>> |<<ADR-0017>> |– |–
-|<<NFR-013>> |Time to the fallback look after a hang |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+server/tests/watchdog.rs+` |–
+|<<NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<NFR-014>> |Time to show a change of a node |draft |<<NEED-024>> |<<US-035>> |<<ADR-0031>>, <<ADR-0032>> |– |–
 |===
 

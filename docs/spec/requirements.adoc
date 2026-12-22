@@ -665,7 +665,8 @@ output the value that the fixtures and other sources give this channel.
 
 [#FR-069]
 === FR-069: Choose the fallback look
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
 
@@ -674,7 +675,8 @@ store that scene as the fallback look of the show.
 
 [#FR-070]
 === FR-070: Fallback look on a hang
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
 
@@ -684,7 +686,8 @@ once, regardless of blackout and freeze.
 
 [#FR-071]
 === FR-071: Return after a hang
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
 
@@ -800,7 +803,8 @@ look they show when the signal stops.
 
 [#FR-083]
 === FR-083: Hang without a fallback look
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
 
@@ -810,7 +814,8 @@ every channel if the operator has chosen zero for this case in the settings.
 
 [#FR-084]
 === FR-084: Delete the fallback look
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
 
@@ -1010,7 +1015,8 @@ without interrupting the output.
 
 [#NFR-013]
 === NFR-013: Time to the fallback look after a hang
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Quality:: reliability
 Traces to:: <<NEED-023>>
 
