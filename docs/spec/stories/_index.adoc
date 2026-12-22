@@ -41,3 +41,19 @@ include::US-018-import-fixtures-from-dmxcontrol-3.adoc[leveloffset=+1]
 include::US-019-continue-after-an-interruption.adoc[leveloffset=+1]
 
 include::US-020-prepare-a-show-without-the-lights.adoc[leveloffset=+1]
+
+include::US-021-point-the-output-at-my-nodes.adoc[leveloffset=+1]
+
+include::US-022-change-the-network-settings-safely.adoc[leveloffset=+1]
+
+include::US-023-run-the-server-out-of-sight.adoc[leveloffset=+1]
+
+include::US-024-group-fixtures.adoc[leveloffset=+1]
+
+include::US-025-animate-and-operate-groups.adoc[leveloffset=+1]
+
+include::US-026-use-colour-palettes.adoc[leveloffset=+1]
+
+include::US-027-scenes-follow-palette-colours.adoc[leveloffset=+1]
+
+include::US-028-check-the-channels-of-a-universe.adoc[leveloffset=+1]

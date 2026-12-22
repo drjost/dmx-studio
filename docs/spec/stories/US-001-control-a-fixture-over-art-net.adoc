@@ -1,7 +1,7 @@
 [#US-001]
 = US-001: Control a fixture over Art-Net
 Status:: draft
-Traces to:: <<FR-001>>, <<FR-004>>, <<FR-006>>, <<FR-008>>, <<NFR-001>>, <<NFR-002>>
+Traces to:: <<FR-001>>, <<FR-004>>, <<FR-064>>, <<FR-006>>, <<FR-008>>, <<NFR-001>>, <<NFR-002>>
 
 As a lighting operator, I want to add a fixture and set its values from my
 browser, so that I see light from the first evening on.
@@ -18,3 +18,5 @@ runs for 10 minutes, then each universe is sent 40 times per second with no
 gap longer than 50 ms.
 * Given 5 connected devices, when I move a fader, then the changed value is
 sent within 100 ms in 95 % of cases.
+* Given a new installation without imported fixtures, when I add a fixture,
+then I can choose a generic dimmer, RGB, RGBW and RGB with dimmer type.

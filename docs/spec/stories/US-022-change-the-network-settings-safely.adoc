@@ -1,0 +1,17 @@
+[#US-022]
+= US-022: Change the network settings safely
+Status:: draft
+Traces to:: <<FR-045>>, <<FR-046>>
+
+As a lighting operator, I want to change the port and network interface of
+the server from my device without locking myself out, so that I can adapt
+the server to the network of each venue.
+
+== Acceptance criteria
+
+* Given the server on port 8080, when I change the web port to 9000, then I
+see the new address of the user interface and can connect through it.
+* Given a changed web port, when no device connects through it within 60
+seconds, then the server returns to port 8080.
+* Given two network interfaces, when I choose the second one for DMX output,
+then the frames leave through the second interface.

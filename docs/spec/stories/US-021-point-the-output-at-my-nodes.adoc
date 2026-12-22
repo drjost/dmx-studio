@@ -1,0 +1,22 @@
+[#US-021]
+= US-021: Point the output at my nodes
+Status:: draft
+Traces to:: <<FR-044>>, <<FR-047>>, <<FR-048>>
+
+As a lighting operator, I want to set where each universe is sent from any
+of my devices, so that I can connect the nodes of each venue without access
+to the server computer.
+
+== Acceptance criteria
+
+* Given universe 1 is not assigned, when I assign it on my phone to Art-Net
+with target address 192.168.1.50 and Art-Net universe 0, then the next
+frames of universe 1 are sent as ArtDmx packets to 192.168.1.50.
+* Given universe 2 is assigned to Art-Net, when I change it to sACN with
+universe number 2 and priority 100, then it is sent as sACN with that
+priority and no longer as Art-Net.
+* Given two connected devices, when I change an output setting on one of
+them, then the other one shows the new setting.
+* Given the settings page, when I enter the target address 192.168.1.300,
+then the setting is rejected, the address is named as invalid and the
+output is unchanged.

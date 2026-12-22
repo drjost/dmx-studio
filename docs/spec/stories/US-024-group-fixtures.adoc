@@ -1,0 +1,18 @@
+[#US-024]
+= US-024: Group fixtures
+Status:: draft
+Traces to:: <<FR-051>>, <<FR-052>>, <<FR-055>>, <<FR-056>>
+
+As a lighting operator, I want to keep fixtures that I use together as a
+named group, so that I can select them in one step.
+
+== Acceptance criteria
+
+* Given fixtures 3, 1 and 2 selected in this order, when I save them as group
+"Front", then selecting "Front" selects fixtures 3, 1 and 2 in this order.
+* Given group "Front", when I add fixture 4 to it, then selecting "Front"
+also selects fixture 4.
+* Given group "Front" is used by a control, when I delete the group, then I
+see the name of the control and the group is deleted only after I confirm.
+* Given group "Front" is not used, when I rename it to "Front wash", then it
+appears under the new name.
