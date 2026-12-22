@@ -395,3 +395,33 @@ Recommended:: yes, nodes added by address and confirmed nodes are kept with the 
 Answer:: As recommended: nodes added by address and confirmed nodes are kept with the show.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-091>>
+
+[#Q-120]
+== Q-120: Which public sources go into the built-in fixture library?
+Status:: answered
+Traces to:: <<FR-170>>, <<FR-175>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: Open Fixture Library and the fixture definitions shipped with QLC+, after their licence files have been checked: both are open-source projects whose data may be redistributed with attribution (OFL is MIT licensed, QLC+ Apache 2.0, to be confirmed from their repositories); not GDTF Share and not the DMXControl 3 library, because downloads need an account or their redistribution terms are unclear; their files stay importable through FR-022 and FR-024
+Answer:: As recommended: Open Fixture Library and the fixture definitions of QLC+, after checking their licence files; not GDTF Share and not the DMXControl 3 library, whose files stay importable.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-170>>, <<FR-175>>
+
+[#Q-121]
+== Q-121: How does the built-in fixture library get new fixtures?
+Status:: answered
+Traces to:: <<FR-170>>, <<FR-176>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: with each new version of the server, built from the sources at release time; anything newer is imported as a file (FR-021 to FR-024); no online update, because venues often have no internet access (NEED-032) and an update during a show must not change fixtures
+Answer:: As recommended: a new library with each version of the server; newer fixtures are imported as files; no online update.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-176>>
+
+[#Q-122]
+== Q-122: Where does a correction of a fixture type go?
+Status:: answered
+Traces to:: <<FR-180>>, <<FR-183>>
+Asked:: 2026-12-22, sdd-requirements
+Recommended:: into the fixture type of the current project, which every fixture of that type in the project follows (each project owns its fixture types, ADR-0035 on the projects branch); the editor offers "also save to library", which stores the correction as the operator's own version beside the unchanged original, so other projects and the built-in entry stay as they are
+Answer:: As recommended: a correction goes into the fixture type of the current project; "also save to library" stores it as an own version beside the unchanged original.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-180>>, <<FR-184>>
