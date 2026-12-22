@@ -148,8 +148,14 @@ jobs:
           node-version: "24"
       - name: Build the client
         run: npm --prefix client ci --no-fund --no-audit && npm --prefix client run build
+      # The real-time tests of NFR-001 and NFR-002 are skipped here: shared
+      # hosted runners pause threads for 100 ms at times. "Lint and test"
+      # runs them on Linux, and TC-001 measures them on a Raspberry Pi 4.
       - name: Test the server
-        run: cargo test --manifest-path server/Cargo.toml --locked
+        run: >-
+          cargo test --manifest-path server/Cargo.toml --locked --
+          --skip four_changing_universes_are_each_sent_40_times_per_second_without_gaps
+          --skip a_changed_value_is_sent_within_100_ms_in_95_percent_of_cases
       - name: Start the server and fetch the start page
         run: |
           cargo build --manifest-path server/Cargo.toml --locked
