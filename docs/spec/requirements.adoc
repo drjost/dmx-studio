@@ -1015,6 +1015,100 @@ If the operator sets fewer columns than the controls of a layout use, then the
 system shall keep the current number of columns and name every control that
 would not fit.
 
+[#FR-141]
+=== FR-141: Show the running animations
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-006>>
+Priority:: should
+
+While at least one animation runs, the system shall show the number of
+running animations on every screen of every device and, when the operator
+opens it, list each running animation with its group and a control to stop
+it.
+
+[#FR-142]
+=== FR-142: Stop all animations
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-006>>
+Priority:: should
+
+When the operator stops all animations, the system shall stop every running
+animation, each over its own fade-out time.
+
+[#FR-143]
+=== FR-143: Cancel the editing of an animation
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: should
+
+When the operator cancels the editing of an animation, the system shall
+restore at once the settings the animation had before editing, without
+restarting its pattern, and stop it over its fade-out time if it did not run
+before editing.
+
+[#FR-144]
+=== FR-144: Offer the running animations when saving a scene
+Status:: draft
+Traces to:: <<NEED-003>>, <<NEED-004>>
+Priority:: should
+
+When the operator saves a scene while animations run that the scene does not
+contain, the system shall offer to add each of them to the scene, with none
+of them selected until the operator selects it.
+
+[#FR-145]
+=== FR-145: Show the tempo on a tap control
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-015>>
+Priority:: should
+
+While a tap-tempo control is linked to an animation, the system shall show
+the cycle time of that animation on the control and flash the control at the
+start of each cycle.
+
+[#FR-146]
+=== FR-146: Copy an animation
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: should
+
+When the operator copies an animation, the system shall keep all its
+settings on the clipboard of that device and show the name of the copied
+animation until the operator copies another one on that device.
+
+[#FR-147]
+=== FR-147: Paste settings onto animations
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: should
+
+When the operator pastes settings onto one or more animations, the system
+shall apply the settings the operator has chosen (shape or steps, size,
+speed, spread and order, relative or absolute, fade times, fixtures) from the
+clipboard to each of them without restarting a running pattern, apply shape
+or steps only to animations of the same attribute type, and name each
+animation for which they were skipped.
+
+[#FR-148]
+=== FR-148: Duplicate an animation
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: should
+
+When the operator duplicates one or more animations, the system shall create
+for each a stopped copy with all its settings, named with the next free
+number, next to the original.
+
+[#FR-149]
+=== FR-149: Undo a paste or a duplicate
+Status:: draft
+Traces to:: <<NEED-004>>
+Priority:: should
+
+When the operator undoes a paste or a duplicate within 8 seconds, from its
+confirmation message or with Ctrl+Z, the system shall return every animation
+it changed to its previous settings and remove every copy it created.
+
 [#NFR-001]
 === NFR-001: Steady output
 Status:: implemented

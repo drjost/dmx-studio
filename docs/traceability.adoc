@@ -9,10 +9,10 @@
 |Need |Title |Stakeholders |Requirements
 |<<NEED-001>> |Control lights and fixtures |<<STK-001>> |<<FR-001>>, <<FR-002>>, <<FR-003>>, <<FR-004>>, <<FR-005>>, <<FR-006>>, <<FR-007>>, <<FR-064>>, <<FR-133>>, <<NFR-001>>, <<NFR-002>>
 |<<NEED-002>> |Operate from the devices at hand |<<STK-001>>, <<STK-002>> |<<FR-008>>, <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-007>>, <<NFR-008>>, <<NFR-009>>, <<NFR-010>>, <<NFR-012>>, <<NFR-020>>
-|<<NEED-003>> |Recall prepared looks |<<STK-001>> |<<FR-005>>, <<FR-012>>, <<FR-013>>, <<FR-014>>, <<FR-015>>, <<FR-060>>, <<FR-061>>, <<FR-130>>, <<NFR-006>>
-|<<NEED-004>> |Lights that move and change by themselves |<<STK-001>> |<<FR-005>>, <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-043>>, <<FR-053>>, <<NFR-001>>
+|<<NEED-003>> |Recall prepared looks |<<STK-001>> |<<FR-005>>, <<FR-012>>, <<FR-013>>, <<FR-014>>, <<FR-015>>, <<FR-060>>, <<FR-061>>, <<FR-130>>, <<FR-144>>, <<NFR-006>>
+|<<NEED-004>> |Lights that move and change by themselves |<<STK-001>> |<<FR-005>>, <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-043>>, <<FR-053>>, <<FR-141>>, <<FR-142>>, <<FR-143>>, <<FR-144>>, <<FR-145>>, <<FR-146>>, <<FR-147>>, <<FR-148>>, <<FR-149>>, <<NFR-001>>
 |<<NEED-005>> |Use fixtures without describing them by hand |<<STK-001>> |<<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>, <<FR-064>>, <<NFR-011>>
-|<<NEED-006>> |Darken or freeze the rig at once |<<STK-001>> |<<FR-026>>, <<FR-027>>, <<FR-028>>, <<NFR-003>>, <<NFR-010>>
+|<<NEED-006>> |Darken or freeze the rig at once |<<STK-001>> |<<FR-026>>, <<FR-027>>, <<FR-028>>, <<FR-141>>, <<FR-142>>, <<NFR-003>>, <<NFR-010>>
 |<<NEED-007>> |Take a show to the next venue |<<STK-001>> |–
 |<<NEED-008>> |Follow the running order of the event |<<STK-001>> |–
 |<<NEED-009>> |Light in time with the music |<<STK-001>> |–
@@ -21,7 +21,7 @@
 |<<NEED-012>> |Operate without looking at a screen |<<STK-001>> |<<FR-031>>, <<FR-032>>, <<FR-033>>, <<NFR-002>>
 |<<NEED-013>> |Prepare a show away from the rig |<<STK-001>> |<<FR-034>>, <<FR-035>>, <<FR-136>>
 |<<NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001>> |<<FR-004>>, <<FR-014>>, <<FR-017>>, <<FR-036>>, <<FR-037>>, <<FR-038>>
-|<<NEED-015>> |Arrange the controls to suit the event |<<STK-001>> |<<FR-039>>, <<FR-040>>, <<FR-041>>, <<FR-042>>, <<FR-054>>, <<FR-059>>, <<FR-130>>, <<FR-131>>, <<FR-140>>, <<NFR-006>>, <<NFR-009>>, <<NFR-020>>
+|<<NEED-015>> |Arrange the controls to suit the event |<<STK-001>> |<<FR-039>>, <<FR-040>>, <<FR-041>>, <<FR-042>>, <<FR-054>>, <<FR-059>>, <<FR-130>>, <<FR-131>>, <<FR-140>>, <<FR-145>>, <<NFR-006>>, <<NFR-009>>, <<NFR-020>>
 |<<NEED-016>> |Configure the system from any device |<<STK-001>>, <<STK-002>> |<<FR-044>>, <<FR-045>>, <<FR-046>>, <<FR-047>>, <<FR-048>>, <<FR-068>>, <<FR-089>>, <<FR-132>>, <<FR-133>>, <<FR-134>>, <<FR-135>>, <<FR-136>>, <<FR-137>>, <<FR-139>>
 |<<NEED-017>> |Run the server without a screen |<<STK-001>>, <<STK-002>> |<<FR-046>>, <<FR-049>>, <<FR-050>>, <<FR-138>>, <<FR-139>>
 |<<NEED-018>> |Work with groups of fixtures |<<STK-001>> |<<FR-051>>, <<FR-052>>, <<FR-053>>, <<FR-054>>, <<FR-055>>, <<FR-056>>
@@ -171,6 +171,15 @@
 |<<FR-138>> |Open a fallback hotspot |draft |<<NEED-017>> |<<US-056>> |– |– |–
 |<<FR-139>> |Set the hotspot password |draft |<<NEED-016>>, <<NEED-017>> |<<US-056>> |– |– |–
 |<<FR-140>> |Keep controls when columns are reduced |draft |<<NEED-015>> |<<US-052>> |– |– |–
+|<<FR-141>> |Show the running animations |draft |<<NEED-004>>, <<NEED-006>> |– |– |– |–
+|<<FR-142>> |Stop all animations |draft |<<NEED-004>>, <<NEED-006>> |– |– |– |–
+|<<FR-143>> |Cancel the editing of an animation |draft |<<NEED-004>> |– |– |– |–
+|<<FR-144>> |Offer the running animations when saving a scene |draft |<<NEED-003>>, <<NEED-004>> |– |– |– |–
+|<<FR-145>> |Show the tempo on a tap control |draft |<<NEED-004>>, <<NEED-015>> |– |– |– |–
+|<<FR-146>> |Copy an animation |draft |<<NEED-004>> |– |– |– |–
+|<<FR-147>> |Paste settings onto animations |draft |<<NEED-004>> |– |– |– |–
+|<<FR-148>> |Duplicate an animation |draft |<<NEED-004>> |– |– |– |–
+|<<FR-149>> |Undo a paste or a duplicate |draft |<<NEED-004>> |– |– |– |–
 |<<NFR-001>> |Steady output |implemented |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002>> |Reaction time |implemented |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>>, <<ADR-0018>> |<<TC-002>> +
@@ -259,4 +268,14 @@
 |<<Q-087>> |Is the fallback hotspot protected by a password? |answered |<<FR-138>> |<<FR-138>>, <<FR-139>> |drjost, 2026-12-22
 |<<Q-088>> |What happens to controls that no longer fit when a layout gets fewer columns? |answered |<<FR-131>>, <<FR-140>> |<<FR-140>>, <<US-052>> |drjost, 2026-12-22
 |<<Q-089>> |Which requirement finds the Art-Net nodes: FR-085 or FR-132? |open |<<FR-085>>, <<FR-132>>, <<FR-133>> |– |–
+|<<Q-090>> |How does the operator see which animations run? |answered |<<FR-141>> |<<FR-141>> |drjost, 2026-12-22
+|<<Q-091>> |Is there a way to stop all animations at once? |answered |<<FR-142>> |<<FR-142>> |drjost, 2026-12-22
+|<<Q-092>> |What does Cancel do in the animation editor, whose changes are output at once? |answered |<<FR-143>> |<<FR-143>> |drjost, 2026-12-22
+|<<Q-093>> |Does saving a scene take the running animations along? |answered |<<FR-144>> |<<FR-144>> |drjost, 2026-12-22
+|<<Q-094>> |What does a tap-tempo control on a control page show? |answered |<<FR-145>> |<<FR-145>> |drjost, 2026-12-22
+|<<Q-095>> |How is the animation editor laid out on a wide screen? |answered |<<ADR-0023>> |<<ADR-0023>> |drjost, 2026-12-22
+|<<Q-096>> |Is the clipboard kept per device or shared by all devices? |answered |<<FR-146>> |<<FR-146>> |drjost, 2026-12-22
+|<<Q-097>> |Can a paste or a duplicate be undone? |answered |<<FR-147>>, <<FR-148>>, <<FR-149>> |<<FR-149>> |drjost, 2026-12-22
+|<<Q-098>> |Do scenes and controls of control pages get copy and paste too? |answered |<<FR-146>> |<<FR-146>> |drjost, 2026-12-22
+|<<Q-099>> |Can an animation be copied as text, to share it outside dmx-studio? |answered |<<FR-146>> |<<FR-146>> |drjost, 2026-12-22
 |===
