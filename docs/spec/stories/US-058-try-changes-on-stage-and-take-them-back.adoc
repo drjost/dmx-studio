@@ -1,0 +1,17 @@
+[#US-058]
+= US-058: Try animation changes on stage and take them back
+Status:: draft
+Traces to:: <<FR-143>>
+
+As a lighting operator, I want to cancel the changes I tried in the animation
+editor, so that I can experiment on stage and return to what ran before.
+
+== Acceptance criteria
+
+* Given "Circle" runs with a cycle time of 4 seconds, when I set 1 second in
+the editor and press Cancel, then it runs with 4 seconds again at once and its
+pattern continues from its current point.
+* Given "Chase" is stopped, when I open it, which starts it in the preview,
+and press Cancel, then it fades out over its fade-out time.
+* Given a new animation from the preset "Pulse" that I have not saved, when I
+press Cancel, then it fades out and does not appear in the list.

@@ -5,7 +5,7 @@
 :decision-makers: drjost, proposed by agent
 
 Status:: {status}
-Traces to:: <<FR-132>>, <<FR-133>>, <<FR-137>>, <<ADR-0019>>
+Traces to:: <<FR-085>>, <<FR-133>>, <<FR-137>>, <<ADR-0019>>
 
 == Context and problem statement
 
@@ -25,7 +25,7 @@ and Art-Net 4 asks controllers to use unicast where possible. Current products
 Chosen option: "automatic", because the first evening still works (broadcast
 while no node answers) and the network carries only what each node needs.
 Every Art-Net universe starts with automatic targets (<<FR-133>>); the operator
-can instead choose found nodes (<<FR-132>>) or typed addresses, several per
+can instead choose found nodes (<<FR-085>>, <<FR-089>>) or typed addresses, several per
 universe (<<FR-137>>). This replaces the broadcast default of ADR-0019; its
 other defaults stay.
 

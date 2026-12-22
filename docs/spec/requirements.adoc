@@ -926,7 +926,8 @@ that number of columns.
 
 [#FR-132]
 === FR-132: Find Art-Net nodes
-Status:: draft
+Status:: obsolete
+Replaced by:: <<FR-085>>, see <<Q-089>>
 Traces to:: <<NEED-016>>
 Priority:: should
 
@@ -938,12 +939,12 @@ universe.
 [#FR-133]
 === FR-133: Send to listening nodes automatically
 Status:: draft
-Traces to:: <<NEED-016>>, <<NEED-001>>
+Traces to:: <<NEED-016>>, <<NEED-001>>, <<NEED-024>>
 Priority:: should
 
 While the targets of an Art-Net universe are set to automatic, the system
-shall send the universe by unicast to every found node that listens to it, and
-by broadcast while no such node is found.
+shall send the universe by unicast to every node in the node list that listens
+to it, and by broadcast while no such node is listed.
 
 [#FR-134]
 === FR-134: Show Art-Net universes unambiguously

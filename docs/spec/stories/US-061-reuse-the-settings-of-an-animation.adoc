@@ -1,0 +1,23 @@
+[#US-061]
+= US-061: Reuse the settings of an animation
+Status:: draft
+Traces to:: <<FR-146>>, <<FR-147>>, <<FR-149>>
+
+As a lighting operator, I want to copy an animation and paste chosen settings
+onto others, so that several animations share a speed or a spread without
+setting each by hand.
+
+== Acceptance criteria
+
+* Given I copy "Circle" on my phone, when I look at the animation list on my
+phone, then it shows "Copied: Circle", and the list on the laptop does not.
+* Given "Circle" (cycle 4 seconds) is copied, when I paste only the speed onto
+the running "Pulse" and "Chase", then both have a cycle time of 4 seconds and
+their patterns continue from their current point.
+* Given the movement animation "Circle" is copied, when I paste shape and size
+onto the intensity animation "Pulse", then "Pulse" takes the size, keeps its
+shape, and a message names "Pulse" as skipped for the shape.
+* Given I pasted onto "Pulse" and "Chase", when I press Undo within 8 seconds,
+then both have their previous settings again.
+* Given nothing is copied, when I open the menu of an animation, then Paste
+settings cannot be chosen.

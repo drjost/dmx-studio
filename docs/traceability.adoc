@@ -30,7 +30,7 @@
 |<<NEED-021>> |Let other software use the lights |<<STK-003>> |–
 |<<NEED-022>> |Connect a device without typing the address |<<STK-001>> |–
 |<<NEED-023>> |Keep people able to see when control fails |<<STK-001>> |<<FR-069>>, <<FR-070>>, <<FR-071>>, <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-079>>, <<FR-080>>, <<FR-081>>, <<FR-082>>, <<FR-083>>, <<FR-084>>, <<FR-092>>, <<NFR-005>>, <<NFR-013>>
-|<<NEED-024>> |See the network nodes of the rig |<<STK-001>> |<<FR-085>>, <<FR-086>>, <<FR-087>>, <<FR-088>>, <<FR-089>>, <<FR-090>>, <<FR-091>>, <<NFR-014>>
+|<<NEED-024>> |See the network nodes of the rig |<<STK-001>> |<<FR-085>>, <<FR-086>>, <<FR-087>>, <<FR-088>>, <<FR-089>>, <<FR-090>>, <<FR-091>>, <<FR-133>>, <<NFR-014>>
 |===
 
 == Requirements
@@ -152,7 +152,7 @@
 |<<FR-082>> |Default master timeout |draft |<<NEED-023>> |<<US-032>> |– |– |–
 |<<FR-083>> |Hang without a fallback look |draft |<<NEED-023>> |<<US-030>> |<<ADR-0024>> |– |–
 |<<FR-084>> |Delete the fallback look |draft |<<NEED-023>> |<<US-029>> |– |– |–
-|<<FR-085>> |Find Art-Net nodes |draft |<<NEED-024>> |<<US-034>> |– |– |–
+|<<FR-085>> |Find Art-Net nodes |draft |<<NEED-024>> |<<US-034>> |<<ADR-0032>> |– |–
 |<<FR-086>> |Add a node by its address |draft |<<NEED-024>> |<<US-035>> |– |– |–
 |<<FR-087>> |Check that nodes are reachable |draft |<<NEED-024>> |<<US-035>> |– |– |–
 |<<FR-088>> |Mark newly found nodes |draft |<<NEED-024>> |<<US-034>> |– |– |–
@@ -162,8 +162,8 @@
 |<<FR-092>> |Keep the screen of the master device on |draft |<<NEED-023>> |<<US-031>> |– |– |–
 |<<FR-130>> |Fade a scene with a fader |draft |<<NEED-003>>, <<NEED-015>> |<<US-051>> |– |– |–
 |<<FR-131>> |Choose the column count of a layout |draft |<<NEED-015>> |<<US-052>> |<<ADR-0022>> |– |–
-|<<FR-132>> |Find Art-Net nodes |draft |<<NEED-016>> |<<US-053>> |<<ADR-0032>> |– |–
-|<<FR-133>> |Send to listening nodes automatically |draft |<<NEED-001>>, <<NEED-016>> |<<US-053>> |<<ADR-0032>> |– |–
+|<<FR-132>> |Find Art-Net nodes |obsolete |<<NEED-016>> |– |– |– |–
+|<<FR-133>> |Send to listening nodes automatically |draft |<<NEED-001>>, <<NEED-016>>, <<NEED-024>> |<<US-053>> |<<ADR-0032>> |– |–
 |<<FR-134>> |Show Art-Net universes unambiguously |draft |<<NEED-016>> |<<US-054>> |– |– |–
 |<<FR-135>> |Warn about targets in another subnet |draft |<<NEED-016>> |<<US-054>> |– |– |–
 |<<FR-136>> |Switch the DMX output off and on |draft |<<NEED-013>>, <<NEED-016>> |<<US-055>> |– |– |–
@@ -171,15 +171,15 @@
 |<<FR-138>> |Open a fallback hotspot |draft |<<NEED-017>> |<<US-056>> |– |– |–
 |<<FR-139>> |Set the hotspot password |draft |<<NEED-016>>, <<NEED-017>> |<<US-056>> |– |– |–
 |<<FR-140>> |Keep controls when columns are reduced |draft |<<NEED-015>> |<<US-052>> |– |– |–
-|<<FR-141>> |Show the running animations |draft |<<NEED-004>>, <<NEED-006>> |– |– |– |–
-|<<FR-142>> |Stop all animations |draft |<<NEED-004>>, <<NEED-006>> |– |– |– |–
-|<<FR-143>> |Cancel the editing of an animation |draft |<<NEED-004>> |– |– |– |–
-|<<FR-144>> |Offer the running animations when saving a scene |draft |<<NEED-003>>, <<NEED-004>> |– |– |– |–
-|<<FR-145>> |Show the tempo on a tap control |draft |<<NEED-004>>, <<NEED-015>> |– |– |– |–
-|<<FR-146>> |Copy an animation |draft |<<NEED-004>> |– |– |– |–
-|<<FR-147>> |Paste settings onto animations |draft |<<NEED-004>> |– |– |– |–
-|<<FR-148>> |Duplicate an animation |draft |<<NEED-004>> |– |– |– |–
-|<<FR-149>> |Undo a paste or a duplicate |draft |<<NEED-004>> |– |– |– |–
+|<<FR-141>> |Show the running animations |draft |<<NEED-004>>, <<NEED-006>> |<<US-057>> |– |– |–
+|<<FR-142>> |Stop all animations |draft |<<NEED-004>>, <<NEED-006>> |<<US-057>> |– |– |–
+|<<FR-143>> |Cancel the editing of an animation |draft |<<NEED-004>> |<<US-058>> |– |– |–
+|<<FR-144>> |Offer the running animations when saving a scene |draft |<<NEED-003>>, <<NEED-004>> |<<US-059>> |– |– |–
+|<<FR-145>> |Show the tempo on a tap control |draft |<<NEED-004>>, <<NEED-015>> |<<US-060>> |– |– |–
+|<<FR-146>> |Copy an animation |draft |<<NEED-004>> |<<US-061>> |– |– |–
+|<<FR-147>> |Paste settings onto animations |draft |<<NEED-004>> |<<US-061>> |– |– |–
+|<<FR-148>> |Duplicate an animation |draft |<<NEED-004>> |<<US-062>> |– |– |–
+|<<FR-149>> |Undo a paste or a duplicate |draft |<<NEED-004>> |<<US-061>>, <<US-062>> |– |– |–
 |<<NFR-001>> |Steady output |implemented |<<NEED-001>>, <<NEED-004>> |<<US-001>> |<<ADR-0012>> |<<TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002>> |Reaction time |implemented |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>>, <<ADR-0018>> |<<TC-002>> +
@@ -267,7 +267,7 @@
 |<<Q-086>> |Is Setup protected from other people on the network? |answered |<<NEED-010>> |<<ADR-0017>> |drjost, 2026-12-22
 |<<Q-087>> |Is the fallback hotspot protected by a password? |answered |<<FR-138>> |<<FR-138>>, <<FR-139>> |drjost, 2026-12-22
 |<<Q-088>> |What happens to controls that no longer fit when a layout gets fewer columns? |answered |<<FR-131>>, <<FR-140>> |<<FR-140>>, <<US-052>> |drjost, 2026-12-22
-|<<Q-089>> |Which requirement finds the Art-Net nodes: FR-085 or FR-132? |open |<<FR-085>>, <<FR-132>>, <<FR-133>> |– |–
+|<<Q-089>> |Which requirement finds the Art-Net nodes: FR-085 or FR-132? |answered |<<FR-085>>, <<FR-132>>, <<FR-133>> |<<FR-132>>, <<FR-133>>, <<US-053>>, <<ADR-0032>> |drjost, 2026-12-22
 |<<Q-090>> |How does the operator see which animations run? |answered |<<FR-141>> |<<FR-141>> |drjost, 2026-12-22
 |<<Q-091>> |Is there a way to stop all animations at once? |answered |<<FR-142>> |<<FR-142>> |drjost, 2026-12-22
 |<<Q-092>> |What does Cancel do in the animation editor, whose changes are output at once? |answered |<<FR-143>> |<<FR-143>> |drjost, 2026-12-22

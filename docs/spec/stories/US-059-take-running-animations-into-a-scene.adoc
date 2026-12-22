@@ -1,0 +1,18 @@
+[#US-059]
+= US-059: Take running animations into a scene
+Status:: draft
+Traces to:: <<FR-144>>
+
+As a lighting operator, I want to choose which running animations a scene
+keeps when I save it, so that a scene never takes animations by accident.
+
+== Acceptance criteria
+
+* Given "Pulse" and "Chase" run and the scene "Chorus" contains neither, when
+I save "Chorus", then both are offered and neither is ticked.
+* Given the offer, when I tick "Pulse" and save, then "Chorus" contains
+"Pulse" and not "Chase".
+* Given the offer, when I save without ticking, then "Chorus" contains no new
+animation.
+* Given "Circle" runs and "Chorus" already contains it, when I save "Chorus",
+then "Circle" is not offered.

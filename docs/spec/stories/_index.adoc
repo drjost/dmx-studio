@@ -89,3 +89,15 @@ include::US-054-avoid-network-mistakes.adoc[leveloffset=+1]
 include::US-055-prepare-with-the-output-switched-off.adoc[leveloffset=+1]
 
 include::US-056-reach-the-server-at-any-venue.adoc[leveloffset=+1]
+
+include::US-057-see-and-stop-running-animations.adoc[leveloffset=+1]
+
+include::US-058-try-changes-on-stage-and-take-them-back.adoc[leveloffset=+1]
+
+include::US-059-take-running-animations-into-a-scene.adoc[leveloffset=+1]
+
+include::US-060-tap-the-tempo-on-a-control-page.adoc[leveloffset=+1]
+
+include::US-061-reuse-the-settings-of-an-animation.adoc[leveloffset=+1]
+
+include::US-062-duplicate-animations.adoc[leveloffset=+1]
