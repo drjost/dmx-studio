@@ -1,0 +1,24 @@
+[#US-080]
+= US-080: Find a fixture in the built-in library
+Status:: draft
+Traces to:: <<FR-170>>, <<FR-171>>, <<FR-172>>, <<FR-173>>, <<NFR-030>>, <<NFR-031>>
+
+As a lighting operator, I want to find the fixtures of a venue in a library
+that comes with dmx-studio, by manufacturer, name and version, so that I set
+up the rig without downloading or importing a file, also without internet
+access.
+
+== Acceptance criteria
+
+* Given a server without internet access, when I open the fixture library,
+then it lists the fixture types of Open Fixture Library and QLC+ with
+manufacturer, name and their modes.
+* Given the library, when I type "par 7" in the search, then every fixture
+type whose manufacturer, name or version contains "PAR 7" in any case is
+listed, on a Raspberry Pi 4 within 300 milliseconds.
+* Given the library, when I choose the manufacturer "Lumo", then its fixture
+types are listed in alphabetical order.
+* Given two fixture types "Lumo Spot 60" with the versions "v1" and "v2", when
+either list shows them, then each shows its version.
+* Given a search text that matches nothing, when I type it, then the list is
+empty and says that no fixture type matches.

@@ -75,3 +75,15 @@ include::US-035-see-whether-each-node-is-reachable.adoc[leveloffset=+1]
 include::US-036-route-a-universe-to-a-found-node.adoc[leveloffset=+1]
 
 include::US-037-keep-my-nodes-for-the-next-event.adoc[leveloffset=+1]
+
+include::US-080-find-a-fixture-in-the-built-in-library.adoc[leveloffset=+1]
+
+include::US-081-choose-a-mode-when-adding-a-fixture.adoc[leveloffset=+1]
+
+include::US-082-keep-projects-when-the-library-changes.adoc[leveloffset=+1]
+
+include::US-083-describe-a-new-fixture-type.adoc[leveloffset=+1]
+
+include::US-084-correct-a-fixture-type.adoc[leveloffset=+1]
+
+include::US-085-delete-an-own-fixture-type.adoc[leveloffset=+1]
