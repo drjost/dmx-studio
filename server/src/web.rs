@@ -21,7 +21,8 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
+    Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, HangOutput, Percent,
+    State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::output::RouteSetting;
@@ -162,6 +163,13 @@ pub enum ClientMessage {
     SetFreeze {
         active: bool,
     },
+    /// Changes the patch settings of several fixtures in one step; an
+    /// overlap is applied only when `confirmed`.
+    EditFixtures {
+        fixtures: Vec<FixtureId>,
+        edit: FixtureEdit,
+        confirmed: bool,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -237,6 +245,9 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetOutputEnabled { enabled } => Command::SetOutputEnabled { enabled },
             ClientMessage::SetBlackout { active } => Command::SetBlackout { active },
             ClientMessage::SetFreeze { active } => Command::SetFreeze { active },
+            ClientMessage::EditFixtures { .. } => {
+                return Err(EngineError("not implemented".into()));
+            }
         })
     }
 }

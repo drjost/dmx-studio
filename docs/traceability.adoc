@@ -54,7 +54,9 @@
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-002,FR-002>> |Confirm overlapping addresses |draft |<<NEED-001,NEED-001>> |<<US-002,US-002>>, <<US-095,US-095>> |– |– |–
+|<<FR-002,FR-002>> |Confirm overlapping addresses |draft |<<NEED-001,NEED-001>> |<<US-002,US-002>>, <<US-095,US-095>> |– |<<TC-075,TC-075>> +
+`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |–
 |<<FR-003,FR-003>> |Reject addresses beyond the universe |draft |<<NEED-001,NEED-001>> |<<US-002,US-002>> |– |– |–
 |<<FR-004,FR-004>> |Set attributes of selected fixtures |implemented |<<NEED-001,NEED-001>>, <<NEED-014,NEED-014>> |<<US-001,US-001>> |– |`+client/tests/connection.test.ts+` +
 `+client/tests/show.test.ts+` +
@@ -358,12 +360,18 @@
 |<<FR-216,FR-216>> |Step through the fixtures while locating |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
 |<<FR-217,FR-217>> |Show the patch of a located fixture |draft |<<NEED-001,NEED-001>>, <<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
 |<<FR-218,FR-218>> |Start without locate |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
-|<<FR-219,FR-219>> |Show the shared settings of a selection |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
-|<<FR-220,FR-220>> |Change a setting of a selection |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
-|<<FR-221,FR-221>> |Change the mode only within one fixture type |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
-|<<FR-222,FR-222>> |Change a selection completely or not at all |draft |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-094,US-094>>, <<US-095,US-095>> |– |– |–
-|<<FR-223,FR-223>> |Give a selection consecutive addresses |draft |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
-|<<FR-224,FR-224>> |Number the names of a selection |draft |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
+|<<FR-219,FR-219>> |Show the shared settings of a selection |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
+`+client/tests/patch.test.ts+` |–
+|<<FR-220,FR-220>> |Change a setting of a selection |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |`+server/tests/fixture_edit.rs+` |–
+|<<FR-221,FR-221>> |Change the mode only within one fixture type |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
+`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |–
+|<<FR-222,FR-222>> |Change a selection completely or not at all |draft |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-094,US-094>>, <<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |–
+|<<FR-223,FR-223>> |Give a selection consecutive addresses |draft |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |–
+|<<FR-224,FR-224>> |Number the names of a selection |draft |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |–
 |<<FR-225,FR-225>> |Save moving-head settings in project files |draft |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |– |– |– |–
 |<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |draft |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |– |– |– |–
 |<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |draft |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |– |– |– |–

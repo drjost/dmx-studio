@@ -148,6 +148,43 @@ pub struct Scene {
     pub values: Vec<SceneValue>,
 }
 
+/// Consecutive address ranges for a selection: the first fixture starts at
+/// `start`, each following one `gap` channels after the end of the one before.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct AddressRun {
+    pub start: u16,
+    pub gap: u16,
+}
+
+/// The patch settings to change on a selection of fixtures; `None` leaves a
+/// setting as it is.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct FixtureEdit {
+    /// The name; a name ending with a number is numbered up in the order of
+    /// selection.
+    pub name: Option<String>,
+    pub mode: Option<String>,
+    pub universe: Option<u16>,
+    pub addresses: Option<AddressRun>,
+}
+
+/// Why a change to a selection of fixtures was refused; no fixture changed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum EditRefusal {
+    /// The address ranges of these fixtures would end beyond channel 512.
+    BeyondLastChannel(Vec<FixtureId>),
+    /// The new address ranges overlap; these fixtures are affected. Apply
+    /// again with confirmation to change them anyway.
+    Overlaps(Vec<FixtureId>),
+    /// The selected fixtures have different fixture types, so their mode
+    /// cannot change.
+    DifferentTypes,
+    /// Another reason, such as an unknown fixture or mode.
+    Invalid(String),
+}
+
 /// What the output sends on a hang when no fallback look is chosen (FR-083).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -265,6 +302,20 @@ impl Engine {
             channels,
         });
         Ok(id)
+    }
+
+    /// Changes the patch settings of the `fixtures` (in the order of
+    /// selection) as `edit` says, all of them or none; `fixture_types`
+    /// provides the modes. An overlap is applied only when `confirmed`.
+    pub fn edit_fixtures(
+        &mut self,
+        fixtures: &[FixtureId],
+        edit: &FixtureEdit,
+        fixture_types: &[FixtureType],
+        confirmed: bool,
+    ) -> Result<(), EditRefusal> {
+        let _ = (fixtures, edit, fixture_types, confirmed);
+        Err(EditRefusal::Invalid("not implemented".into()))
     }
 
     /// The fixtures of the show in the order they were added.
@@ -856,6 +907,12 @@ pub enum Command {
     SetProjectName {
         name: String,
     },
+    /// Changes the patch settings of several fixtures in one step.
+    EditFixtures {
+        fixtures: Vec<FixtureId>,
+        edit: FixtureEdit,
+        confirmed: bool,
+    },
     /// Replaces the fixture types of the library of the server.
     SetLibrary {
         types: Vec<FixtureType>,
@@ -1148,6 +1205,7 @@ impl Worker {
                     .add_fixture(&name, &fixture_type, &mode, universe, address)
                     .map(|_| ())
             }
+            Command::EditFixtures { .. } => Err(EngineError("not implemented".into())),
             Command::SetChannel {
                 universe,
                 channel,
