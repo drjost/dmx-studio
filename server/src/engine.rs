@@ -145,6 +145,17 @@ pub struct Scene {
     pub values: Vec<SceneValue>,
 }
 
+/// What the output sends on a hang when no fallback look is chosen (FR-083).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum HangOutput {
+    /// Keep sending the last computed values.
+    #[default]
+    Hold,
+    /// Send zero on every channel.
+    Zero,
+}
+
 /// A value set on a fixture attribute, with the order in which it was set.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Value {
@@ -176,6 +187,8 @@ pub struct Engine {
     overrides: BTreeMap<(u16, u16), Override>,
     fades: HashMap<(FixtureId, Attribute), Fade>,
     scenes: Vec<Scene>,
+    fallback: Option<String>,
+    hang_output: HangOutput,
     next_id: u32,
     /// Counts changes, so that the newest of two sources wins.
     order: u64,
@@ -354,6 +367,26 @@ impl Engine {
         &self.scenes
     }
 
+    /// Chooses the scene `name` as the fallback look, or none with `None`.
+    pub fn set_fallback(&mut self, _name: Option<&str>) -> Result<(), EngineError> {
+        Err(EngineError("not implemented yet".into()))
+    }
+
+    /// The name of the scene that is the fallback look.
+    pub fn fallback(&self) -> Option<&str> {
+        self.fallback.as_deref()
+    }
+
+    /// Chooses what is sent on a hang without a fallback look.
+    pub fn set_hang_output(&mut self, output: HangOutput) {
+        self.hang_output = output;
+    }
+
+    /// What is sent on a hang without a fallback look.
+    pub fn hang_output(&self) -> HangOutput {
+        self.hang_output
+    }
+
     /// Replaces the scenes, for example with the scenes of a saved show.
     pub fn restore_scenes(&mut self, scenes: Vec<Scene>) {
         self.scenes = scenes;
@@ -519,6 +552,19 @@ pub enum Command {
     RecallScene {
         name: String,
     },
+    /// Chooses a scene as the fallback look, or none with `None`.
+    SetFallback {
+        scene: Option<String>,
+    },
+    SetHangOutput {
+        output: HangOutput,
+    },
+    /// Blocks the engine thread, as a hang does. For tests only; devices
+    /// cannot send it.
+    #[doc(hidden)]
+    Stall {
+        duration: Duration,
+    },
 }
 
 /// A fixture with the levels set on it, as devices show it.
@@ -553,6 +599,9 @@ pub struct State {
     /// Universes that carry fixtures or set channels, or are assigned to an output.
     pub universes: Vec<UniverseState>,
     pub scenes: Vec<Scene>,
+    /// The scene that is the fallback look.
+    pub fallback: Option<String>,
+    pub hang_output: HangOutput,
 }
 
 enum Message {
@@ -758,6 +807,15 @@ impl Worker {
             Command::RenameScene { from, to } => self.engine.rename_scene(&from, &to),
             Command::DeleteScene { name } => self.engine.delete_scene(&name),
             Command::RecallScene { name } => self.engine.recall_scene(&name, Instant::now()),
+            Command::SetFallback { scene } => self.engine.set_fallback(scene.as_deref()),
+            Command::SetHangOutput { output } => {
+                self.engine.set_hang_output(output);
+                Ok(())
+            }
+            Command::Stall { duration } => {
+                thread::sleep(duration);
+                Ok(())
+            }
         }
     }
 
@@ -794,6 +852,8 @@ impl Worker {
             fixtures,
             universes,
             scenes: self.engine.scenes().to_vec(),
+            fallback: self.engine.fallback().map(str::to_string),
+            hang_output: self.engine.hang_output(),
         }
     }
 }

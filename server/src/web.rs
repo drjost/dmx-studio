@@ -17,7 +17,9 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::oneshot;
 use ts_rs::TS;
 
-use crate::engine::{Attribute, Command, EngineError, EngineHandle, FixtureId, Percent, State};
+use crate::engine::{
+    Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
+};
 use crate::output::RouteSetting;
 
 /// The built client, compiled into the program.
@@ -101,6 +103,13 @@ pub enum ClientMessage {
     RecallScene {
         name: String,
     },
+    /// Chooses a scene as the fallback look, or none with `null`.
+    SetFallback {
+        scene: Option<String>,
+    },
+    SetHangOutput {
+        output: HangOutput,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -158,6 +167,8 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::RenameScene { from, to } => Command::RenameScene { from, to },
             ClientMessage::DeleteScene { name } => Command::DeleteScene { name },
             ClientMessage::RecallScene { name } => Command::RecallScene { name },
+            ClientMessage::SetFallback { scene } => Command::SetFallback { scene },
+            ClientMessage::SetHangOutput { output } => Command::SetHangOutput { output },
         })
     }
 }
