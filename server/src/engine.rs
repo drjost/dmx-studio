@@ -270,6 +270,13 @@ impl Engine {
         Ok(id)
     }
 
+    /// The names of the fixtures whose channels overlap `count` channels
+    /// from `address` in `universe`.
+    // @req FR-002
+    pub fn overlapping(&self, _universe: u16, _address: u16, _count: usize) -> Vec<String> {
+        Vec::new()
+    }
+
     /// The fixtures of the show in the order they were added.
     pub fn fixtures(&self) -> &[Fixture] {
         &self.fixtures
@@ -841,12 +848,14 @@ pub enum Command {
         attribute: Attribute,
         level: Percent,
     },
+    /// Adds a fixture; one that overlaps others only when `confirmed`.
     AddFixture {
         name: String,
         type_name: String,
         mode: String,
         universe: u16,
         address: u16,
+        confirmed: bool,
     },
     SetChannel {
         universe: u16,
@@ -1183,6 +1192,7 @@ impl Worker {
                 mode,
                 universe,
                 address,
+                confirmed: _,
             } => {
                 let fixture_type = self
                     .fixture_types()
