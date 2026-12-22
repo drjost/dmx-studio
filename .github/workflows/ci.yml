@@ -142,10 +142,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      # macOS runs on pushes to main and manual runs only: pull requests
-      # waited up to 15 minutes for a macOS runner (ADR-0021).
+      # No macOS in CI: runners waited up to 15 minutes (ADR-0021 amendment).
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["windows-latest", "ubuntu-24.04-arm"]' || '["windows-latest", "macos-latest", "ubuntu-24.04-arm"]') }}
+        os: [windows-latest, ubuntu-24.04-arm]
     defaults:
       run:
         shell: bash
