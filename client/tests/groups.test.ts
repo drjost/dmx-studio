@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Animation } from "../src/lib/animations";
-import { deleteGroupQuestion, groupUsers, renameGroupUses, selectGroup } from "../src/lib/groups";
-import type { Layout } from "../src/lib/layouts";
+import { faderMessage } from "../src/lib/controlpages";
+import { deleteGroupQuestion, groupUsers, selectGroup } from "../src/lib/groups";
+import type { Control } from "../src/protocol/Control";
 import type { Group } from "../src/protocol/Group";
+import type { Layout } from "../src/protocol/Layout";
+import type { State } from "../src/protocol/State";
 
 const groups: Group[] = [
   { name: "Back", fixtures: [5, 6] },
@@ -28,7 +31,18 @@ function animation(name: string, group: string): Animation {
   };
 }
 
-/** A layout with a fader on "Front" and a button that is not linked. */
+/** A fader on the intensity of the group "Front". */
+const frontFader: Control = {
+  name: "Front fader",
+  kind: "Fader",
+  x: 1,
+  y: 1,
+  w: 1,
+  h: 4,
+  link: { type: "Attribute", attribute: "Intensity", group: "Front" },
+};
+
+/** A layout with the fader on "Front" and a button on a scene. */
 const layouts: Layout[] = [
   {
     name: "Tablet",
@@ -37,13 +51,23 @@ const layouts: Layout[] = [
       {
         name: "Show",
         controls: [
-          { name: "Front fader", x: 1, y: 1, w: 1, h: 4, group: "Front" },
-          { name: "Warm wash", x: 2, y: 1, w: 1, h: 1 },
+          frontFader,
+          {
+            name: "Warm wash",
+            kind: "Button",
+            x: 2,
+            y: 1,
+            w: 1,
+            h: 1,
+            link: { type: "Scene", name: "Warm wash" },
+          },
         ],
       },
     ],
   },
 ];
+
+const show = { scenes: [], groups } as unknown as State;
 
 describe("groups", () => {
   // @req US-024, FR-052
@@ -69,14 +93,11 @@ describe("groups", () => {
     expect(deleteGroupQuestion("Back", layouts, animations)).toBeNull();
   });
 
-  // @req FR-055
-  it("renames a group wherever a control or an animation uses it", () => {
-    const animations = [animation("Rainbow", "Front"), animation("Chase", "Back")];
+  // @req US-025, FR-054
+  it("sends a fader linked to a group for the group, so the engine reaches its current fixtures", () => {
+    const message = { type: "SetGroup", group: "Front", attribute: "Intensity", level: 40 };
 
-    const renamed = renameGroupUses("Front", "Front wash", layouts, animations);
-
-    const controls = renamed.layouts.flatMap((l) => l.pages).flatMap((p) => p.controls);
-    expect(controls.map((c) => c.group)).toEqual(["Front wash", undefined]);
-    expect(renamed.animations.map((a) => a.group)).toEqual(["Front wash", "Back"]);
+    expect(faderMessage(frontFader, show, [], 40)).toEqual(message);
+    expect(faderMessage(frontFader, show, [5, 6], 40)).toEqual(message);
   });
 });

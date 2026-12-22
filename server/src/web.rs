@@ -179,6 +179,34 @@ pub enum ClientMessage {
         name: String,
         level: f32,
     },
+    /// Renames a group and every use of it.
+    RenameGroup {
+        from: String,
+        to: String,
+    },
+    /// Deletes a group; one in use only after the device has asked.
+    DeleteGroup {
+        name: String,
+        confirmed: bool,
+    },
+    /// Sets an attribute on the current fixtures of a group, in percent.
+    SetGroup {
+        group: String,
+        attribute: Attribute,
+        level: f32,
+    },
+    /// Sets the fixtures to a colour of a palette.
+    ApplyPaletteColour {
+        fixtures: Vec<FixtureId>,
+        palette: String,
+        colour: String,
+    },
+    /// Sets the current fixtures of a group to a colour of a palette.
+    ApplyPaletteColourToGroup {
+        group: String,
+        palette: String,
+        colour: String,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -261,6 +289,37 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetSceneFader { name, level } => Command::SetSceneFader {
                 name,
                 level: Percent(level),
+            },
+            ClientMessage::RenameGroup { from, to } => Command::RenameGroup { from, to },
+            ClientMessage::DeleteGroup { name, confirmed } => {
+                Command::DeleteGroup { name, confirmed }
+            }
+            ClientMessage::SetGroup {
+                group,
+                attribute,
+                level,
+            } => Command::SetGroup {
+                group,
+                attribute,
+                level: Percent(level),
+            },
+            ClientMessage::ApplyPaletteColour {
+                fixtures,
+                palette,
+                colour,
+            } => Command::ApplyPaletteColour {
+                fixtures,
+                palette,
+                colour,
+            },
+            ClientMessage::ApplyPaletteColourToGroup {
+                group,
+                palette,
+                colour,
+            } => Command::ApplyPaletteColourToGroup {
+                group,
+                palette,
+                colour,
             },
         })
     }

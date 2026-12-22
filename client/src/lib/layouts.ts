@@ -7,8 +7,6 @@ export interface Control {
   y: number;
   w: number;
   h: number;
-  /** The group the control acts on, if it is linked to one. */
-  group?: string;
 }
 
 export interface Page {

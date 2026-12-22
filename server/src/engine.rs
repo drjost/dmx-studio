@@ -511,7 +511,8 @@ impl Engine {
         &[]
     }
 
-    /// Gives the group `from` the name `to`.
+    /// Gives the group `from` the name `to` and renames it in every control
+    /// link and animation that uses it.
     pub fn rename_group(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
         let _ = (from, to);
         Ok(())
@@ -527,9 +528,11 @@ impl Engine {
         Ok(())
     }
 
-    /// Deletes the group `name`.
-    pub fn delete_group(&mut self, name: &str) -> Result<(), EngineError> {
-        let _ = name;
+    /// Deletes the group `name`. A group that a control or an animation uses
+    /// is deleted only if `confirmed` is set; otherwise the error names its
+    /// users.
+    pub fn delete_group(&mut self, name: &str, confirmed: bool) -> Result<(), EngineError> {
+        let _ = (name, confirmed);
         Ok(())
     }
 
@@ -1084,6 +1087,34 @@ pub enum Command {
         name: String,
         colours: Vec<PaletteColour>,
     },
+    /// Renames a group and every use of it.
+    RenameGroup {
+        from: String,
+        to: String,
+    },
+    /// Deletes a group; one in use only if `confirmed` is set.
+    DeleteGroup {
+        name: String,
+        confirmed: bool,
+    },
+    /// Sets an attribute on the current fixtures of a group.
+    SetGroup {
+        group: String,
+        attribute: Attribute,
+        level: Percent,
+    },
+    /// Sets the fixtures to a colour of a palette.
+    ApplyPaletteColour {
+        fixtures: Vec<FixtureId>,
+        palette: String,
+        colour: String,
+    },
+    /// Sets the current fixtures of a group to a colour of a palette.
+    ApplyPaletteColourToGroup {
+        group: String,
+        palette: String,
+        colour: String,
+    },
     /// Replaces the show by a project, sends its outputs and fades to its
     /// last state.
     LoadProject {
@@ -1452,6 +1483,27 @@ impl Worker {
                 let _ = (name, colours);
                 Ok(())
             }
+            Command::RenameGroup { from, to } => self.engine.rename_group(&from, &to),
+            Command::DeleteGroup { name, confirmed } => self.engine.delete_group(&name, confirmed),
+            Command::SetGroup {
+                group,
+                attribute,
+                level,
+            } => self.engine.set_group(&group, attribute, level),
+            Command::ApplyPaletteColour {
+                fixtures,
+                palette,
+                colour,
+            } => self
+                .engine
+                .apply_palette_colour(&fixtures, &palette, &colour),
+            Command::ApplyPaletteColourToGroup {
+                group,
+                palette,
+                colour,
+            } => self
+                .engine
+                .apply_palette_colour_to_group(&group, &palette, &colour),
             Command::LoadProject { project, fade } => {
                 self.engine.load_project(&project, Instant::now(), fade)?;
                 let assigned: Vec<u16> = self.output.routes().keys().copied().collect();

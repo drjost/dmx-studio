@@ -185,6 +185,8 @@ export function pressMessage(control: Control, show: State): ClientMessage | nul
     case "Freeze":
       return { type: "SetFreeze", active: !show.frozen };
     case "Attribute":
+    case "Palette":
+    case "Animation":
       return null;
   }
 }

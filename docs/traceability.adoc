@@ -160,15 +160,16 @@
 |<<FR-051,FR-051>> |Save a group |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |`+server/tests/groups.rs+` |–
 |<<FR-052,FR-052>> |Select a group |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |`+client/tests/groups.test.ts+` |–
 |<<FR-053,FR-053>> |Run an animation on a group |draft |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |– |– |–
-|<<FR-054,FR-054>> |Link a control to a group |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |– |`+server/tests/groups.rs+` |–
-|<<FR-055,FR-055>> |Maintain groups |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |`+client/tests/groups.test.ts+` +
-`+server/tests/groups.rs+` +
+|<<FR-054,FR-054>> |Link a control to a group |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |– |`+client/tests/groups.test.ts+` +
+`+server/tests/groups.rs+` |–
+|<<FR-055,FR-055>> |Maintain groups |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |`+server/tests/groups.rs+` +
 `+server/tests/palettes.rs+` |–
 |<<FR-056,FR-056>> |Confirm deleting a group in use |draft |<<NEED-018,NEED-018>> |<<US-024,US-024>> |– |`+client/tests/groups.test.ts+` +
 `+server/tests/groups.rs+` |–
 |<<FR-057,FR-057>> |Save a colour palette |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |– |`+client/tests/palettes.test.ts+` +
 `+server/tests/palettes.rs+` |–
-|<<FR-058,FR-058>> |Apply a palette colour |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |– |`+server/tests/palettes.rs+` |–
+|<<FR-058,FR-058>> |Apply a palette colour |draft |<<NEED-019,NEED-019>> |<<US-026,US-026>> |– |`+client/tests/palettes.test.ts+` +
+`+server/tests/palettes.rs+` |–
 |<<FR-059,FR-059>> |Show a palette on a control page |draft |<<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-026,US-026>> |– |`+client/tests/palettes.test.ts+` +
 `+server/tests/palettes.rs+` |–
 |<<FR-060,FR-060>> |Refer to palette colours in scenes |draft |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |– |`+server/tests/palettes.rs+` |–
@@ -394,7 +395,8 @@
 |<<FR-223,FR-223>> |Give a selection consecutive addresses |draft |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
 |<<FR-224,FR-224>> |Number the names of a selection |draft |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
 |<<FR-225,FR-225>> |Save moving-head settings in project files |draft |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |<<US-009,US-009>>, <<US-010,US-010>> |– |– |–
-|<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |draft |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |– |–
+|<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |draft |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |`+server/tests/groups.rs+` +
+`+server/tests/palettes.rs+` |–
 |<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |draft |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`

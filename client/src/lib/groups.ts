@@ -1,7 +1,8 @@
-// Groups of fixtures: select, rename and delete them (US-024).
+// Groups of fixtures: select them and ask before deleting one in use (US-024).
+// Renaming and deleting happen in the engine (ADR-0050).
 import type { Group } from "../protocol/Group";
+import type { Layout } from "../protocol/Layout";
 import type { Animation } from "./animations";
-import type { Layout } from "./layouts";
 
 /** The fixtures that selecting the group `name` selects, in their order. */
 export function selectGroup(groups: Group[], name: string): number[] {
@@ -26,15 +27,4 @@ export function deleteGroupQuestion(
 ): string | null {
   void [group, layouts, animations];
   return null;
-}
-
-/** The layouts and animations with every use of the group `from` renamed to `to`. */
-export function renameGroupUses(
-  from: string,
-  to: string,
-  layouts: Layout[],
-  animations: Animation[],
-): { layouts: Layout[]; animations: Animation[] } {
-  void [from, to];
-  return { layouts, animations };
 }

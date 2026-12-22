@@ -10,6 +10,7 @@ use dmx_studio::engine::{
     self, Attribute, Command, Engine, FixtureId, FixtureType, Palette, PaletteColour, Percent, Rgb,
     State,
 };
+use dmx_studio::layouts::{Control, ControlKind, Layout, Link, Page};
 use dmx_studio::output::Output;
 use dmx_studio::projects::{self, Project};
 
@@ -241,6 +242,90 @@ fn a_renamed_palette_appears_under_the_new_name() {
 
     assert_eq!(colour_names(&engine, "Sponsor"), ["Blue", "Gold"]);
     assert!(palette(&engine, "Brand").is_none());
+}
+
+// @req FR-063
+#[test]
+fn renaming_a_palette_renames_it_in_every_control_linked_to_it() {
+    let (mut engine, _) = rig();
+    engine
+        .set_layout(Layout {
+            name: "Tablet".into(),
+            columns: 8,
+            pages: vec![Page {
+                name: "Show".into(),
+                controls: vec![Control {
+                    name: "Brand colours".into(),
+                    kind: ControlKind::Button,
+                    x: 1,
+                    y: 1,
+                    w: 2,
+                    h: 1,
+                    link: Some(Link::Palette {
+                        palette: "Brand".into(),
+                        group: Some("Front".into()),
+                    }),
+                }],
+            }],
+        })
+        .unwrap();
+
+    engine.rename_palette("Brand", "Sponsor").unwrap();
+
+    assert_eq!(
+        engine.layouts()[0].pages[0].controls[0].link,
+        Some(Link::Palette {
+            palette: "Sponsor".into(),
+            group: Some("Front".into()),
+        })
+    );
+}
+
+// @req US-026, FR-226
+#[test]
+fn saving_a_palette_with_the_name_of_another_palette_adds_nothing_and_states_why() {
+    let (mut engine, _) = rig();
+    assert_eq!(colour_names(&engine, "Brand"), ["Blue", "Gold"]);
+
+    let refused = engine.save_palette("Brand", &[colour("Red", RED)]);
+
+    let error = refused.expect_err("a palette name is unique");
+    assert!(error.0.contains("Brand"), "states the reason: {error}");
+    assert_eq!(engine.palettes().len(), 1);
+    assert_eq!(colour_names(&engine, "Brand"), ["Blue", "Gold"]);
+}
+
+// @req US-026, FR-226
+#[test]
+fn saving_a_palette_with_an_empty_name_adds_nothing_and_states_why() {
+    let (mut engine, _) = rig();
+    assert_eq!(engine.palettes().len(), 1, "palette Brand was saved");
+
+    for empty in ["", "  "] {
+        let refused = engine.save_palette(empty, &[colour("Red", RED)]);
+
+        let error = refused.expect_err("a palette needs a name");
+        assert!(!error.0.trim().is_empty(), "states the reason");
+        assert_eq!(engine.palettes().len(), 1);
+    }
+}
+
+// @req FR-226
+#[test]
+fn renaming_a_palette_to_an_empty_or_existing_name_keeps_the_old_name() {
+    let (mut engine, _) = rig();
+    engine
+        .save_palette("Sponsor", &[colour("Red", RED)])
+        .unwrap();
+
+    for name in ["Sponsor", ""] {
+        let refused = engine.rename_palette("Brand", name);
+
+        let error = refused.expect_err("a palette name is unique and not empty");
+        assert!(!error.0.trim().is_empty(), "states the reason");
+        assert_eq!(colour_names(&engine, "Brand"), ["Blue", "Gold"]);
+        assert_eq!(colour_names(&engine, "Sponsor"), ["Red"]);
+    }
 }
 
 // @req FR-063
