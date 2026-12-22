@@ -193,8 +193,9 @@ Priority:: must
 While an animation runs on two or more fixtures, the system shall delay the
 pattern from one fixture to the next by the set offset, in the set order:
 forward, reverse, from the centre outwards, from the outside to the centre,
-mirrored in two halves, or random in an order that stays fixed while the
-animation runs.
+mirrored in two halves (both halves run in parallel in the same direction,
+with 4 fixtures first 1 and 3, then 2 and 4), or random in an order that
+stays fixed while the animation runs.
 
 [#FR-019]
 === FR-019: Adjust a running animation
@@ -438,7 +439,8 @@ Traces to:: <<NEED-004>>
 Priority:: must
 
 When the operator sets an intensity or colour animation to more than 3
-flashes per second, the system shall show a warning about photosensitive
+flashes per second, where each change between the steps of a step animation
+counts as one flash, the system shall show a warning about photosensitive
 seizures and apply the setting.
 
 [#FR-044]
@@ -590,6 +592,16 @@ Priority:: must
 When the operator saves a list of named colours as a palette under a name,
 the system shall store the palette with its colours in their order.
 
+[#FR-226]
+=== FR-226: Refuse empty or duplicate names of groups and palettes
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-019>>
+Priority:: must
+
+If the operator saves or renames a group or a palette with an empty name or
+the name of another group or palette of the same kind, then the system shall
+keep the previous state and state the reason.
+
 [#FR-058]
 === FR-058: Apply a palette colour
 Status:: draft
@@ -598,7 +610,9 @@ Priority:: must
 
 When the operator chooses a palette colour for a selection of fixtures, the
 system shall set every selected fixture that has a colour attribute to the
-colour within its range that is closest to the palette colour.
+colour-wheel slot or channel mix within its range that is closest to the
+palette colour by colour distance, where a fixture with red, green, blue and
+white channels shows the part shared by red, green and blue with white.
 
 [#FR-059]
 === FR-059: Show a palette on a control page
@@ -778,7 +792,8 @@ Priority:: must
 
 While the fallback look is active because the master device lost its
 connection, the system shall keep it, also when the master device
-reconnects, until the operator changes a value or recalls a scene.
+reconnects, until the operator changes a value or recalls a scene, and then
+apply blackout and freeze again where they are still active.
 
 [#FR-078]
 === FR-078: Set the master timeout
@@ -806,7 +821,8 @@ Traces to:: <<NEED-023>>
 Priority:: should
 
 When the server restarts, the system shall keep the master device from
-before the restart and recognise it when it reconnects.
+before the restart, recognise it when it reconnects and count its time
+without a connection from the server start.
 
 [#FR-080]
 === FR-080: Start without a restorable state
@@ -825,8 +841,9 @@ Traces to:: <<NEED-023>>
 Priority:: should
 
 While the operator prepares the DMX nodes, the system shall send the
-fallback look on every assigned universe, for the nodes to record as the
-look they show when the signal stops.
+fallback look on every assigned universe, with zero on every channel of a
+universe without fixtures of the fallback scene, for the nodes to record as
+the look they show when the signal stops.
 
 [#FR-083]
 === FR-083: Hang without a fallback look
@@ -1027,6 +1044,17 @@ If a project file is damaged, incomplete or not a project file, then the
 system shall refuse it, state the file name and the reason, and leave all
 projects unchanged.
 
+[#FR-225]
+=== FR-225: Save moving-head settings in project files
+Status:: draft
+Traces to:: <<NEED-014>>, <<NEED-030>>
+Priority:: must
+
+When a project is saved or exported, the system shall store the named
+colour-wheel slots, the pan and tilt invert and swap settings and the 16-bit
+fine channels of its fixtures as optional fields of project file format
+version 1, so that format 1 files without these fields still open.
+
 [#FR-159]
 === FR-159: Confirm a project switch
 Status:: implemented
@@ -1177,7 +1205,8 @@ Priority:: must
 
 If a newer version of the server brings a changed built-in fixture library,
 then the system shall keep the fixture types of existing projects and the
-operator's own fixture types unchanged.
+operator's own fixture types unchanged and give a fixture added later to a
+project the project's copy of its fixture type.
 
 [#FR-177]
 === FR-177: Create a fixture type
@@ -1197,8 +1226,9 @@ Priority:: must
 
 When the operator edits a mode of a fixture type, the system shall let them
 add, remove and reorder its channels and set for each channel its function,
-its default value and, for a 16-bit function, the channel that carries the
-fine part.
+its default value, which the system sends on that channel until a scene,
+fader, animation or manual change sets it, and, for a 16-bit function, the
+channel that carries the fine part.
 
 [#FR-179]
 === FR-179: Name value ranges of a channel
@@ -1227,9 +1257,20 @@ Traces to:: <<NEED-033>>, <<NEED-001>>
 Priority:: must
 
 If a correction changes the number of channels of a mode that fixtures use so
-that their address ranges overlap or extend beyond channel 512, then the
-system shall name the affected fixtures and apply the correction only after
-the operator confirms it.
+that their address ranges overlap, and none of them would extend beyond
+channel 512, then the system shall name the affected fixtures and apply the
+correction only after the operator confirms it.
+
+[#FR-227]
+=== FR-227: Refuse corrections that move addresses beyond channel 512
+Status:: draft
+Traces to:: <<NEED-033>>, <<NEED-001>>
+Priority:: must
+
+If a correction changes the number of channels of a mode so that the address
+range of a fixture that uses it would extend beyond channel 512, then the
+system shall refuse the correction, keep the previous state and name those
+fixtures.
 
 [#FR-182]
 === FR-182: Reject an invalid fixture type
@@ -1239,8 +1280,8 @@ Priority:: must
 
 If the operator saves a fixture type that has a mode without channels, a mode
 with more than 512 channels, a fine channel without its coarse channel, a
-value range outside 0 to 255 or the same manufacturer, name and version as
-another fixture type in the library, then the system shall keep the previous
+value range outside 0 to 255 or the same manufacturer, name, version and
+own mark as another fixture type in the library, then the system shall keep the previous
 state and state the reason.
 
 [#FR-183]
@@ -1250,7 +1291,8 @@ Traces to:: <<NEED-033>>
 Priority:: should
 
 When the operator deletes a fixture type that was created or changed in
-dmx-studio, the system shall remove it from the library and leave the fixture
+dmx-studio, or an imported fixture type that was never changed and that no
+fixture of the active project uses, the system shall remove it from the library and leave the fixture
 types of every project unchanged.
 [#FR-184]
 === FR-184: Save a correction to the library
@@ -1260,7 +1302,250 @@ Priority:: should
 
 When the operator saves a correction with "also save to library", the system
 shall store the corrected fixture type in the library as an own version beside
-the unchanged original.
+the unchanged original, with an own mark and shown with "(own)" after its
+name.
+
+[#FR-200]
+=== FR-200: Grand master
+Status:: draft
+Traces to:: <<NEED-035>>
+Priority:: should
+
+While the grand master is below 100 %, the system shall output the intensity
+of every fixture as the value that scenes, faders, animations, flash buttons
+and manual changes give it, multiplied by the grand master.
+
+[#FR-201]
+=== FR-201: Grand master on fixtures without an intensity channel
+Status:: draft
+Traces to:: <<NEED-035>>
+Priority:: should
+
+While the grand master is below 100 %, the system shall output the colour
+channels of every fixture that has no intensity channel multiplied by the
+grand master.
+
+[#FR-202]
+=== FR-202: Set the grand master
+Status:: draft
+Traces to:: <<NEED-035>>
+Priority:: should
+
+When the operator sets the grand master to a percentage from 0 to 100 on a
+device, the system shall apply it without restarting scenes or animations and
+show the new value on every connected device.
+
+[#FR-203]
+=== FR-203: Show a lowered grand master
+Status:: draft
+Traces to:: <<NEED-035>>
+Priority:: should
+
+While the grand master is below 100 %, the system shall show its percentage
+on every screen of every connected device.
+
+[#FR-204]
+=== FR-204: Keep the grand master over a restart
+Status:: draft
+Traces to:: <<NEED-035>>, <<NEED-011>>
+Priority:: should
+
+When the server starts, the system shall set the grand master to the value it
+had before the server stopped.
+
+[#FR-205]
+=== FR-205: Full grand master in a newly opened project
+Status:: draft
+Traces to:: <<NEED-035>>
+Priority:: should
+
+When the operator creates, opens or switches to a project, the system shall
+set the grand master to 100 %.
+
+[#FR-206]
+=== FR-206: Flash a scene
+Status:: draft
+Traces to:: <<NEED-036>>, <<NEED-015>>
+Priority:: should
+
+While the operator holds an on-screen button that is set to flash a scene,
+the system shall output the stored values of that scene in place of the
+values of every other source.
+
+[#FR-207]
+=== FR-207: Flash fixtures at full
+Status:: draft
+Traces to:: <<NEED-036>>, <<NEED-015>>
+Priority:: should
+
+While the operator holds an on-screen button that is set to flash fixtures or
+a group, the system shall output those fixtures at 100 % intensity and leave
+their other attributes unchanged.
+
+[#FR-208]
+=== FR-208: Release a flash
+Status:: draft
+Traces to:: <<NEED-036>>
+Priority:: should
+
+When the operator releases a flash button, the system shall output at once
+the values that the other sources have at that moment.
+
+[#FR-209]
+=== FR-209: Hold several flash buttons
+Status:: draft
+Traces to:: <<NEED-036>>
+Priority:: should
+
+While the operator holds two or more flash buttons that set the same
+attribute of a fixture, the system shall output the value of the flash
+button pressed most recently.
+
+[#FR-210]
+=== FR-210: End a flash when the device is lost
+Status:: draft
+Traces to:: <<NEED-036>>
+Priority:: should
+
+If the device on which a flash button is held loses its connection to the
+server, then the system shall end that flash as if the button were released.
+
+[#FR-211]
+=== FR-211: No flash during blackout
+Status:: draft
+Traces to:: <<NEED-036>>, <<NEED-006>>
+Priority:: should
+
+While blackout is active, the system shall output zero intensity on every
+fixture also while a flash button is held.
+
+[#FR-212]
+=== FR-212: No flash during freeze
+Status:: draft
+Traces to:: <<NEED-036>>, <<NEED-006>>
+Priority:: should
+
+While freeze is active and blackout is not, the system shall hold every
+channel also while a flash button is held.
+
+[#FR-213]
+=== FR-213: Flash with a MIDI button
+Status:: draft
+Traces to:: <<NEED-036>>, <<NEED-012>>
+Priority:: could
+
+While a button of a MIDI controller that is linked to a flash is held down,
+the system shall flash its target as while an on-screen flash button is held.
+
+[#FR-214]
+=== FR-214: Locate fixtures
+Status:: draft
+Traces to:: <<NEED-037>>
+Priority:: should
+
+When the operator locates the selected fixtures, the system shall output
+those fixtures at 100 % intensity with open white, open shutter, no gobo, no
+prism and pan and tilt at their centre, and leave every other fixture
+unchanged.
+
+[#FR-215]
+=== FR-215: End locate
+Status:: draft
+Traces to:: <<NEED-037>>
+Priority:: should
+
+When the operator ends locate, the system shall output at once the values
+that the other sources have at that moment on the located fixtures.
+
+[#FR-216]
+=== FR-216: Step through the fixtures while locating
+Status:: draft
+Traces to:: <<NEED-037>>
+Priority:: should
+
+While locate is active, when the operator goes to the next or previous
+fixture, the system shall end locate on the current fixtures and locate the
+next or previous fixture by universe and start address.
+
+[#FR-217]
+=== FR-217: Show the patch of a located fixture
+Status:: draft
+Traces to:: <<NEED-037>>, <<NEED-001>>
+Priority:: should
+
+While a fixture is located, the system shall show its name, fixture type,
+mode, universe and start address on every connected device.
+
+[#FR-218]
+=== FR-218: Start without locate
+Status:: draft
+Traces to:: <<NEED-037>>
+Priority:: should
+
+If the server stops while fixtures are located, then the system shall start
+with locate ended and output the restored values on those fixtures.
+
+[#FR-219]
+=== FR-219: Show the shared settings of a selection
+Status:: draft
+Traces to:: <<NEED-038>>
+Priority:: should
+
+When the operator opens the settings of one or more selected fixtures, the
+system shall show each setting (name, fixture type, mode, universe, start
+address, pan and tilt inverted or swapped) with its value where all selected
+fixtures have the same value and marked as differing, without a value,
+where they do not.
+
+[#FR-220]
+=== FR-220: Change a setting of a selection
+Status:: draft
+Traces to:: <<NEED-038>>
+Priority:: should
+
+When the operator applies a changed setting to a selection of fixtures, the
+system shall set that value on every selected fixture and leave every other
+setting of each fixture unchanged.
+
+[#FR-221]
+=== FR-221: Change the mode only within one fixture type
+Status:: draft
+Traces to:: <<NEED-038>>
+Priority:: should
+
+While the selected fixtures have different fixture types, the system shall
+show their mode as not changeable and give the reason.
+
+[#FR-222]
+=== FR-222: Change a selection completely or not at all
+Status:: draft
+Traces to:: <<NEED-038>>, <<NEED-001>>
+Priority:: should
+
+If a change to a selection of fixtures would extend the address range of one
+of them beyond channel 512, then the system shall change none of the selected
+fixtures and name the fixtures that prevent the change.
+
+[#FR-223]
+=== FR-223: Give a selection consecutive addresses
+Status:: draft
+Traces to:: <<NEED-038>>, <<NEED-001>>
+Priority:: should
+
+When the operator applies a start address and a gap of 0 or more channels to
+a selection of fixtures, the system shall give the fixtures consecutive
+address ranges in the order of selection, the first starting at that address
+and each following one after the gap.
+
+[#FR-224]
+=== FR-224: Number the names of a selection
+Status:: draft
+Traces to:: <<NEED-038>>
+Priority:: should
+
+When the operator applies a name that ends with a number to a selection of
+fixtures, the system shall name the fixtures in the order of selection with
+that name and numbers counting up by one from that number.
 
 [#FR-100]
 === FR-100: Run a step animation
@@ -1318,7 +1603,9 @@ Priority:: should
 
 When the operator taps a tap-tempo control at least twice, the system shall
 set the cycle time of the linked animation, or of the animation open in the
-editor, to the mean interval between the last taps.
+editor, to the mean of the last 4 intervals between taps, or of all intervals
+if there are fewer, where a pause of more than 2 seconds between two taps
+starts a new count.
 
 [#FR-106]
 === FR-106: Speed master
@@ -1391,8 +1678,8 @@ Priority:: should
 While move in black is switched on (the default), when the operator recalls a
 scene that does not opt out or picks it as the next scene of a crossfader,
 the system shall set colour, position and beam of every fixture with an
-output intensity of 0 % to the values of that scene before its intensity
-rises.
+output intensity of 0 % to the values of that scene at once, also where the
+scene delays its colour, position or beam, before its intensity rises.
 
 [#FR-113]
 === FR-113: Fade an animation in and out
@@ -1453,7 +1740,8 @@ Priority:: must
 
 While a relative intensity animation runs, the system shall output an
 intensity between the intensity that applies without the animation and that
-intensity reduced by the size of the animation, never above the former.
+intensity reduced by the size of the animation as a share of it (size 50 %
+on 80 % swings between 80 % and 40 %), never above the former.
 
 [#FR-119]
 === FR-119: Keep the colour of a step whose palette colour is deleted
