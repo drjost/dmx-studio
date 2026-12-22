@@ -390,7 +390,8 @@ assigns to that position.
 
 [#FR-039]
 === FR-039: Edit a control page
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
 
@@ -400,7 +401,8 @@ change the page accordingly.
 
 [#FR-040]
 === FR-040: Link an on-screen control
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
 
@@ -409,7 +411,8 @@ or attribute, the system shall operate that target through the control.
 
 [#FR-041]
 === FR-041: Protect a layout during the event
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
 
@@ -418,7 +421,8 @@ and link of every control unchanged.
 
 [#FR-042]
 === FR-042: Choose a layout per device
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
 

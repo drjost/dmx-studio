@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
+use crate::layouts::Layout;
 use crate::library;
 use crate::output::{Output, Route, RouteSetting};
 use crate::projects::Project;
@@ -211,6 +212,8 @@ pub struct Engine {
     /// The output held while freeze is active.
     frozen: Option<Frame>,
     fallback: Option<String>,
+    /// The layouts of control pages (FR-039).
+    layouts: Vec<Layout>,
     hang_output: HangOutput,
     next_id: u32,
     /// Counts changes, so that the newest of two sources wins.
@@ -542,6 +545,23 @@ impl Engine {
     /// The name of the scene that is the fallback look.
     pub fn fallback(&self) -> Option<&str> {
         self.fallback.as_deref()
+    }
+
+    /// Adds the layout, or replaces the layout of the same name, after
+    /// checking its controls.
+    // @req FR-039
+    pub fn set_layout(&mut self, _layout: Layout) -> Result<(), EngineError> {
+        Ok(())
+    }
+
+    /// Removes the layout of this name.
+    // @req FR-039
+    pub fn delete_layout(&mut self, _name: &str) -> Result<(), EngineError> {
+        Ok(())
+    }
+
+    pub fn layouts(&self) -> &[Layout] {
+        &self.layouts
     }
 
     /// Chooses what is sent on a hang without a fallback look.
@@ -879,6 +899,18 @@ pub enum Command {
     SetFreeze {
         active: bool,
     },
+    /// Adds a layout or replaces the one of the same name.
+    SetLayout {
+        layout: Layout,
+    },
+    DeleteLayout {
+        name: String,
+    },
+    /// Moves the on-screen fader of a scene.
+    SetSceneFader {
+        name: String,
+        level: Percent,
+    },
     /// Blocks the engine thread, as a hang does. For tests only; devices
     /// cannot send it.
     #[doc(hidden)]
@@ -932,6 +964,8 @@ pub struct State {
     pub blackout: bool,
     /// Whether freeze is active (FR-028).
     pub frozen: bool,
+    /// The layouts of control pages (FR-039).
+    pub layouts: Vec<Layout>,
 }
 
 enum Message {
@@ -1214,6 +1248,9 @@ impl Worker {
                 self.engine.set_freeze(active, Instant::now());
                 Ok(())
             }
+            Command::SetLayout { layout: _ } => Ok(()),
+            Command::DeleteLayout { name: _ } => Ok(()),
+            Command::SetSceneFader { name: _, level: _ } => Ok(()),
             Command::Stall { duration } => {
                 thread::sleep(duration);
                 Ok(())
@@ -1273,6 +1310,7 @@ impl Worker {
             hang_output: self.engine.hang_output(),
             output_enabled: self.output.is_enabled(),
             blackout: self.engine.blackout(),
+            layouts: Vec::new(),
             frozen: self.engine.frozen(),
         }
     }

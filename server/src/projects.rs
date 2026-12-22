@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::engine::{Attribute, Fixture, FixtureId, FixtureType, Mode, Scene, SceneValue, State};
+use crate::layouts::Layout;
 use crate::output::RouteSetting;
 
 /// Value of the `format` field of every project file.
@@ -45,6 +46,8 @@ pub struct Project {
     pub levels: Vec<SceneValue>,
     /// The scene that is the fallback look (Q-110).
     pub fallback: Option<String>,
+    /// The layouts of control pages (FR-039).
+    pub layouts: Vec<Layout>,
 }
 
 impl Project {
@@ -104,6 +107,7 @@ impl Project {
                 })
                 .collect(),
             fallback: state.fallback.clone(),
+            layouts: Vec::new(),
         }
     }
 }
@@ -506,6 +510,7 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
             .collect(),
         levels: file.levels.into_iter().map(from_v1_value).collect(),
         fallback: file.fallback,
+        layouts: Vec::new(),
     })
 }
 

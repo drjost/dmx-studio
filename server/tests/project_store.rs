@@ -68,6 +68,7 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
         outputs: BTreeMap::from([(1, art_net(output))]),
         levels: Vec::new(),
         fallback: None,
+        layouts: Vec::new(),
     }
 }
 
