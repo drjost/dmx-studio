@@ -1,7 +1,9 @@
 //! Fixture descriptions (architecture: building block `library`).
 
 use crate::engine::Attribute::{Blue, Green, Intensity, Red, White};
-use crate::engine::{Attribute, FixtureType, Mode};
+use crate::engine::{Attribute, FixtureKey, FixtureType, Mode, Source};
+use serde::Serialize;
+use ts_rs::TS;
 
 fn generic(name: &str, channels: &[Attribute]) -> FixtureType {
     let count = channels.len();
@@ -27,6 +29,38 @@ pub fn builtin() -> Vec<FixtureType> {
     ]
 }
 
+/// Most fixture types in one answer to a search or a manufacturer
+/// (ADR-0045).
+pub const MAX_FOUND: usize = 200;
+
+/// A mode as a list of found fixture types shows it.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct ModeSummary {
+    pub name: String,
+    /// Number of channels.
+    pub channels: u16,
+}
+
+/// A fixture type as a list of found fixture types shows it.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct TypeSummary {
+    pub key: FixtureKey,
+    pub source: Source,
+    pub modes: Vec<ModeSummary>,
+}
+
+/// The answer to a search or a manufacturer: at most [`MAX_FOUND`] fixture
+/// types, sorted by key.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct Found {
+    pub types: Vec<TypeSummary>,
+    /// Whether more fixture types match than the answer lists.
+    pub more: bool,
+}
+
 /// Fixture types to search and browse.
 #[derive(Clone, Debug, Default)]
 pub struct Library {
@@ -43,9 +77,9 @@ impl Library {
     }
 
     /// The fixture types whose manufacturer, name or version contains `text`.
-    pub fn search(&self, text: &str) -> Vec<&FixtureType> {
+    pub fn search(&self, text: &str) -> Found {
         let _ = text;
-        Vec::new()
+        Found::default()
     }
 
     /// The manufacturers of the fixture types.
@@ -54,8 +88,14 @@ impl Library {
     }
 
     /// The fixture types of `manufacturer`.
-    pub fn of_manufacturer(&self, manufacturer: &str) -> Vec<&FixtureType> {
+    pub fn of_manufacturer(&self, manufacturer: &str) -> Found {
         let _ = manufacturer;
-        Vec::new()
+        Found::default()
+    }
+
+    /// The whole fixture type `key`, if the library has it.
+    pub fn open(&self, key: &FixtureKey) -> Option<&FixtureType> {
+        let _ = key;
+        None
     }
 }

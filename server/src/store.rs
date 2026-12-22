@@ -20,7 +20,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use rusqlite::{Connection, OptionalExtension, params};
 use tokio::sync::watch;
 
-use crate::engine::{FixtureType, Scene, SceneValue, State};
+use crate::engine::{FixtureKey, FixtureType, Scene, SceneValue, State};
 use crate::hotspot::HotspotSettings;
 use crate::library;
 use crate::projects::{self, DEFAULT_SWITCH_FADE, OnClash, Outputs, Project, ProjectError};
@@ -536,20 +536,17 @@ impl ProjectStore {
     }
 
     /// Stores a corrected fixture type in the library as an own version
-    /// beside the original.
+    /// beside the original; replaces an earlier own version of the same
+    /// original (ADR-0043).
     pub fn save_own_version(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
         let _ = fixture_type;
         Ok(())
     }
 
-    /// Removes an own fixture type from the library.
-    pub fn delete_fixture_type(
-        &mut self,
-        manufacturer: &str,
-        name: &str,
-        version: Option<&str>,
-    ) -> Result<(), ProjectError> {
-        let _ = (manufacturer, name, version);
+    /// Removes the own fixture type `key` from the library; refused while a
+    /// fixture of the active project uses it.
+    pub fn delete_fixture_type(&mut self, key: &FixtureKey) -> Result<(), ProjectError> {
+        let _ = key;
         Ok(())
     }
 

@@ -50,6 +50,18 @@ describe("listing fixture types", () => {
     expect(labels[0]).not.toBe(labels[1]);
   });
 
+  // @req US-084, FR-184
+  it("marks an own version with (own) beside its unchanged original", () => {
+    const original = spot("v1");
+    const own = { ...original, changed: true };
+
+    const labels = [typeLabel(original, [original, own]), typeLabel(own, [original, own])];
+
+    expect(labels[1]).toContain("Spot 60");
+    expect(labels[1]).toContain("(own)");
+    expect(labels[0]).not.toContain("(own)");
+  });
+
   // @req US-080, FR-171
   it("says that no fixture type matches when the search finds nothing", () => {
     expect(noMatchText([])).toMatch(/no fixture type matches/i);
@@ -217,8 +229,18 @@ describe("deleting a fixture type", () => {
       source: { kind: "Builtin" as const, library: "QLC+", licence: "Apache-2.0" },
     };
 
-    expect(canDelete(spot(null))).toBe(true);
-    expect(canDelete({ ...builtin, changed: true })).toBe(true);
-    expect(canDelete(builtin)).toBe(false);
+    expect(canDelete(spot(null), [])).toBe(true);
+    expect(canDelete({ ...builtin, changed: true }, [])).toBe(true);
+    expect(canDelete(builtin, [])).toBe(false);
+  });
+
+  // @req US-085, FR-183
+  it("is not offered for an own type that a fixture of the open project uses", () => {
+    const own = { ...spot("v1"), changed: true };
+    const original = spot("v1");
+
+    expect(canDelete(own, [{ ...own }])).toBe(false);
+    expect(canDelete(own, [original])).toBe(true);
+    expect(canDelete(own, [{ ...own, version: "v2" }])).toBe(true);
   });
 });

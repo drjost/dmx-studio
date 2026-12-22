@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use common::temp_path;
 use dmx_studio::engine::{Attribute, Fixture, FixtureId, FixtureType, Mode, Source};
-use dmx_studio::library::{self, Library};
+use dmx_studio::library::{self, Found, Library, MAX_FOUND};
 use dmx_studio::projects::{Outputs, Project};
 use dmx_studio::store::ProjectStore;
 
@@ -26,11 +26,18 @@ fn fixture_type(manufacturer: &str, name: &str, version: Option<&str>) -> Fixtur
     }
 }
 
-/// Manufacturer, name and version of each fixture type, sorted.
-fn keys(types: &[&FixtureType]) -> Vec<(String, String, Option<String>)> {
-    let mut keys: Vec<_> = types
+/// Manufacturer, name and version of each found fixture type, sorted.
+fn keys(found: &Found) -> Vec<(String, String, Option<String>)> {
+    let mut keys: Vec<_> = found
+        .types
         .iter()
-        .map(|t| (t.manufacturer.clone(), t.name.clone(), t.version.clone()))
+        .map(|t| {
+            (
+                t.key.manufacturer.clone(),
+                t.key.name.clone(),
+                t.key.version.clone(),
+            )
+        })
         .collect();
     keys.sort();
     keys
@@ -121,7 +128,7 @@ fn the_search_lists_every_type_whose_manufacturer_name_or_version_contains_the_t
             key("Par 7 Lights", "Wash", None),
         ]
     );
-    assert!(library.search("no such fixture").is_empty());
+    assert!(library.search("no such fixture").types.is_empty());
 }
 
 // @req US-080, FR-172
@@ -135,11 +142,8 @@ fn a_manufacturer_lists_its_fixture_types_in_alphabetical_order() {
     ]);
 
     assert_eq!(library.manufacturers(), vec!["Lumo", "Stagecraft"]);
-    let names: Vec<&str> = library
-        .of_manufacturer("Lumo")
-        .iter()
-        .map(|t| t.name.as_str())
-        .collect();
+    let found = library.of_manufacturer("Lumo");
+    let names: Vec<&str> = found.types.iter().map(|t| t.key.name.as_str()).collect();
     assert_eq!(names, vec!["Bar 10", "Spot 60", "Wash 7"]);
 }
 
@@ -159,10 +163,81 @@ fn search_and_manufacturer_list_keep_the_versions_of_types_with_the_same_name() 
     let listed = library.of_manufacturer("Lumo");
     assert_eq!(keys(&listed), expected);
     assert_eq!(
-        listed[0].version.as_deref(),
+        listed.types[0].key.version.as_deref(),
         Some("v1"),
         "the versions are listed in order"
     );
+}
+
+// @req US-080, FR-171
+#[test]
+fn a_search_answer_lists_at_most_200_types_and_says_that_there_are_more() {
+    let library = Library::new(
+        (0..250)
+            .map(|i| fixture_type("Lumo", &format!("Spot {i:03}"), None))
+            .collect(),
+    );
+
+    let found = library.search("spot");
+
+    assert_eq!(found.types.len(), MAX_FOUND);
+    assert!(found.more, "the answer does not say that there are more");
+    assert_eq!(found.types[0].key.name, "Spot 000", "not sorted");
+    let few = library.search("spot 24");
+    assert_eq!(few.types.len(), 10);
+    assert!(!few.more);
+}
+
+// @req US-081, FR-174
+#[test]
+fn a_found_type_carries_its_modes_with_their_channel_counts_and_opens_whole() {
+    let spot = FixtureType {
+        modes: vec![
+            Mode {
+                name: "RGB".into(),
+                channels: vec![Attribute::Red, Attribute::Green, Attribute::Blue],
+                ..Default::default()
+            },
+            Mode {
+                name: "Dimmer".into(),
+                channels: vec![Attribute::Intensity],
+                ..Default::default()
+            },
+        ],
+        ..fixture_type("Lumo", "Spot 60", Some("v2"))
+    };
+    let library = Library::new(vec![spot.clone(), fixture_type("Lumo", "Wash 7", None)]);
+
+    let found = library.search("spot 60");
+
+    assert_eq!(found.types.len(), 1);
+    let summary = &found.types[0];
+    assert_eq!(summary.key, spot.key());
+    let modes: Vec<(&str, u16)> = summary
+        .modes
+        .iter()
+        .map(|m| (m.name.as_str(), m.channels))
+        .collect();
+    assert_eq!(modes, vec![("RGB", 3), ("Dimmer", 1)]);
+    assert_eq!(library.open(&summary.key), Some(&spot));
+}
+
+// @req US-084, FR-184
+#[test]
+fn an_own_version_is_found_beside_its_original() {
+    let original = fixture_type("Lumo", "Spot 60", None);
+    let own = FixtureType {
+        changed: true,
+        ..original.clone()
+    };
+    let library = Library::new(vec![own.clone(), original.clone()]);
+
+    let found = library.search("spot 60");
+
+    let found_keys: Vec<_> = found.types.iter().map(|t| t.key.clone()).collect();
+    assert_eq!(found_keys, vec![original.key(), own.key()]);
+    assert_eq!(library.open(&own.key()), Some(&own));
+    assert_eq!(library.open(&original.key()), Some(&original));
 }
 
 /// The development computer is about five times as fast as a Raspberry Pi 4;
@@ -189,7 +264,7 @@ fn a_search_in_10000_fixture_types_takes_less_than_a_fifth_of_300_ms() {
             let start = Instant::now();
             let found = library.search(&text);
             let time = start.elapsed();
-            assert!(!found.is_empty(), "'{text}' finds nothing");
+            assert!(!found.types.is_empty(), "'{text}' finds nothing");
             time
         })
         .collect();

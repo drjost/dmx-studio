@@ -21,9 +21,11 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
+    Attribute, Command, EngineError, EngineHandle, FixtureId, FixtureKey, FixtureType, HangOutput,
+    Percent, State,
 };
 use crate::hotspot::HotspotSettings;
+use crate::library::Found;
 use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
 use crate::store::ProjectStore;
@@ -162,6 +164,19 @@ pub enum ClientMessage {
     SetFreeze {
         active: bool,
     },
+    /// Asks for the fixture types of the library that contain `text`
+    /// (ADR-0045).
+    SearchLibrary {
+        text: String,
+    },
+    /// Asks for the fixture types of the manufacturer `name`.
+    LibraryManufacturer {
+        name: String,
+    },
+    /// Asks for the whole fixture type `key`.
+    OpenFixtureType {
+        key: FixtureKey,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -232,6 +247,13 @@ impl TryFrom<ClientMessage> for Command {
                     "project messages are not engine commands".into(),
                 ));
             }
+            ClientMessage::SearchLibrary { .. }
+            | ClientMessage::LibraryManufacturer { .. }
+            | ClientMessage::OpenFixtureType { .. } => {
+                return Err(EngineError(
+                    "library messages are not engine commands".into(),
+                ));
+            }
             ClientMessage::SetFallback { scene } => Command::SetFallback { scene },
             ClientMessage::SetHangOutput { output } => Command::SetHangOutput { output },
             ClientMessage::SetOutputEnabled { enabled } => Command::SetOutputEnabled { enabled },
@@ -257,6 +279,15 @@ pub enum ServerMessage {
         projects: Vec<ProjectRow>,
         active: Option<String>,
         switch_fade_ms: u32,
+    },
+    /// The answer to `SearchLibrary` or `LibraryManufacturer`, for the
+    /// asking device only.
+    LibraryList {
+        found: Found,
+    },
+    /// The answer to `OpenFixtureType`, for the asking device only.
+    OpenedFixtureType {
+        fixture_type: FixtureType,
     },
 }
 

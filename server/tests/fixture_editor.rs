@@ -216,6 +216,22 @@ fn a_type_with_a_fine_channel_without_its_coarse_channel_is_refused() {
 
 // @req US-083, FR-182
 #[test]
+fn a_type_with_details_for_fewer_channels_than_the_mode_has_is_refused_naming_the_mode() {
+    let short = FixtureType {
+        modes: vec![Mode {
+            details: vec![ChannelDetail::default(); 2],
+            ..mode("4ch", &[Intensity, Red, Green, Blue])
+        }],
+        ..club_bar()
+    };
+
+    let reason = refused(&mut store(), &short);
+
+    assert!(reason.contains("4ch"), "reason: {reason}");
+}
+
+// @req US-083, FR-182
+#[test]
 fn a_type_with_a_value_range_above_255_is_refused_naming_the_range() {
     let reason = refused(&mut store(), &gobo_spot(250, 300));
 

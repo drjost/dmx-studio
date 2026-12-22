@@ -83,8 +83,11 @@ export function rangeLevel(range: ValueRange): number {
   return 0;
 }
 
-/** Whether the operator may delete the fixture type from the library. */
-export function canDelete(fixtureType: FixtureType): boolean {
-  void fixtureType;
+/**
+ * Whether the operator may delete the fixture type from the library, while
+ * the fixtures of the open project use the types `inUse`.
+ */
+export function canDelete(fixtureType: FixtureType, inUse: FixtureType[]): boolean {
+  void [fixtureType, inUse];
   return true;
 }

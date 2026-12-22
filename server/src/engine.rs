@@ -124,13 +124,39 @@ pub struct FixtureType {
     pub changed: bool,
 }
 
+/// What identifies a fixture type (ADR-0043): manufacturer, name, version
+/// and whether it is an own version, compared exactly.
+#[derive(
+    Clone, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, TS,
+)]
+#[ts(export)]
+pub struct FixtureKey {
+    pub manufacturer: String,
+    pub name: String,
+    pub version: Option<String>,
+    /// Whether this is an own version, shown with "(own)".
+    pub changed: bool,
+}
+
+impl FixtureType {
+    /// The key of the fixture type.
+    pub fn key(&self) -> FixtureKey {
+        FixtureKey {
+            manufacturer: self.manufacturer.clone(),
+            name: self.name.clone(),
+            version: self.version.clone(),
+            changed: self.changed,
+        }
+    }
+}
+
 /// The outcome of a correction of a fixture type.
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
 #[ts(export)]
 pub enum Correction {
     Applied,
-    /// Not applied: the named fixtures would overlap or end beyond channel
-    /// 512; applied after the operator confirms.
+    /// Not applied: the named fixtures would overlap; applied after the
+    /// operator confirms.
     Confirm {
         fixtures: Vec<String>,
     },
@@ -721,7 +747,8 @@ impl Engine {
     }
 
     /// Replaces the fixture type of the loaded project that has the
-    /// manufacturer, name and version of `fixture_type`.
+    /// manufacturer, name and version of `fixture_type`; refused, naming the
+    /// fixtures, if a fixture would end beyond channel 512.
     pub fn correct_fixture_type(
         &mut self,
         fixture_type: FixtureType,

@@ -322,11 +322,15 @@
 `+server/src/web.rs+`
 |<<FR-170,FR-170>> |Built-in fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |`+server/tests/fixture_library.rs+` |–
 |<<FR-171,FR-171>> |Search the fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |`+client/tests/fixtures.test.ts+` +
-`+server/tests/fixture_library.rs+` |–
-|<<FR-172,FR-172>> |Browse the fixture library by manufacturer |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |`+server/tests/fixture_library.rs+` |–
+`+server/tests/fixture_library.rs+` +
+`+server/tests/project_files.rs+` |–
+|<<FR-172,FR-172>> |Browse the fixture library by manufacturer |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |`+server/tests/fixture_library.rs+` +
+`+server/tests/project_files.rs+` |–
 |<<FR-173,FR-173>> |Tell versions of a fixture apart |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |`+client/tests/fixtures.test.ts+` +
 `+server/tests/fixture_library.rs+` |–
-|<<FR-174,FR-174>> |Show the modes of a fixture type |draft |<<NEED-001,NEED-001>>, <<NEED-032,NEED-032>> |<<US-081,US-081>> |– |`+client/tests/fixtures.test.ts+` |–
+|<<FR-174,FR-174>> |Show the modes of a fixture type |draft |<<NEED-001,NEED-001>>, <<NEED-032,NEED-032>> |<<US-081,US-081>> |– |`+client/tests/fixtures.test.ts+` +
+`+server/tests/fixture_library.rs+` +
+`+server/tests/project_files.rs+` |–
 |<<FR-175,FR-175>> |Show the source of a fixture type |draft |<<NEED-032,NEED-032>> |<<US-081,US-081>> |– |`+client/tests/fixtures.test.ts+` |–
 |<<FR-176,FR-176>> |Library updates leave projects unchanged |draft |<<NEED-032,NEED-032>> |<<US-082,US-082>> |– |`+server/tests/fixture_library.rs+` |–
 |<<FR-177,FR-177>> |Create a fixture type |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |`+server/tests/fixture_editor.rs+` |–
@@ -339,7 +343,9 @@
 |<<FR-182,FR-182>> |Reject an invalid fixture type |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |`+server/tests/fixture_editor.rs+` |–
 |<<FR-183,FR-183>> |Delete an own fixture type |draft |<<NEED-033,NEED-033>> |<<US-085,US-085>> |– |`+client/tests/fixtures.test.ts+` +
 `+server/tests/fixture_correction.rs+` |–
-|<<FR-184,FR-184>> |Save a correction to the library |draft |<<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/fixture_correction.rs+` |–
+|<<FR-184,FR-184>> |Save a correction to the library |draft |<<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+client/tests/fixtures.test.ts+` +
+`+server/tests/fixture_correction.rs+` +
+`+server/tests/fixture_library.rs+` |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002,NFR-002>> |Reaction time |implemented |<<NEED-001,NEED-001>>, <<NEED-012,NEED-012>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>>, <<ADR-0014,ADR-0014>>, <<ADR-0018,ADR-0018>> |<<TC-002,TC-002>> +
@@ -373,7 +379,8 @@
 |<<NFR-027,NFR-027>> |Steady output during project transfer |implemented |<<NEED-030,NEED-030>> |– |<<ADR-0037,ADR-0037>> |<<TC-030,TC-030>> |`+server/src/web.rs+`
 |<<NFR-028,NFR-028>> |Reject foreign websites for project files |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/project_files.rs+` |`+server/src/web.rs+`
 |<<NFR-030,NFR-030>> |Time to search the fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |<<TC-045,TC-045>> +
-`+server/tests/fixture_library.rs+` |–
+`+server/tests/fixture_library.rs+` +
+`+server/tests/project_files.rs+` |–
 |<<NFR-031,NFR-031>> |Size of the built-in fixture library |draft |<<NEED-032,NEED-032>> |<<US-080,US-080>> |– |<<TC-046,TC-046>> |–
 |===
 
