@@ -8,6 +8,6 @@ import type { UniverseState } from "./UniverseState";
  */
 export type State = { fixture_types: Array<FixtureType>, fixtures: Array<FixtureState>, 
 /**
- * Universes that carry fixtures or are assigned to an output.
+ * Universes that carry fixtures or set channels, or are assigned to an output.
  */
 universes: Array<UniverseState>, };

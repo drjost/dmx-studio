@@ -3,6 +3,7 @@
   import type { Attribute } from "./protocol/Attribute";
   import { Connection, serverUrl, type Status } from "./lib/connection";
   import Settings from "./Settings.svelte";
+  import ChannelView from "./ChannelView.svelte";
   import { addFixtureMessage, attributesOf, levelOf, setMessage, toggle } from "./lib/show";
 
   let show: State | undefined = $state();
@@ -121,6 +122,7 @@
   {/if}
 
   <Settings {show} send={(m) => connection.send(m)} />
+  <ChannelView {show} send={(m) => connection.send(m)} />
 {/if}
 
 <style>

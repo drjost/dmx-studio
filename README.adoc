@@ -9,6 +9,26 @@ and the quality of the specification.
 
 toc::[]
 
+== Running dmx-studio
+
+Requirements: Rust (the version in `rust-toolchain.toml`) and Node.js 22.12
+or newer. On Windows, the Visual Studio Build Tools with the C++ compiler.
+
+[source,bash]
+----
+npm --prefix client install          # once
+npm --prefix client run build        # the client is compiled into the server
+cargo run --manifest-path server/Cargo.toml
+----
+
+Open http://localhost:8080 on the server computer, or `http://<address of
+the server>:8080` on a phone, tablet or laptop in the same network. The
+server sends universe 1 as Art-Net universe 0 to the broadcast address
+(ADR-0019); the *Output* section changes this per universe.
+
+For work on the client, `npm --prefix client run dev` serves it with live
+reload on port 5173 and forwards the connection to a running server.
+
 == The process
 
 [source]

@@ -6,4 +6,4 @@ import type { RouteSetting } from "./RouteSetting";
 /**
  * A message from a device.
  */
-export type ClientMessage = { "type": "AddFixture", name: string, type_name: string, mode: string, universe: number, address: number, } | { "type": "Set", fixtures: Array<FixtureId>, attribute: Attribute, level: number, } | { "type": "Assign", universe: number, route: RouteSetting | null, };
+export type ClientMessage = { "type": "AddFixture", name: string, type_name: string, mode: string, universe: number, address: number, } | { "type": "Set", fixtures: Array<FixtureId>, attribute: Attribute, level: number, } | { "type": "Assign", universe: number, route: RouteSetting | null, } | { "type": "SetChannel", universe: number, channel: number, value: number, } | { "type": "ReleaseChannel", universe: number, channel: number, };

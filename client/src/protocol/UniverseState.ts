@@ -4,4 +4,12 @@ import type { RouteSetting } from "./RouteSetting";
 /**
  * The output setting of a universe, as devices show it.
  */
-export type UniverseState = { universe: number, route: RouteSetting | null, };
+export type UniverseState = { universe: number, route: RouteSetting | null, 
+/**
+ * The 512 output values.
+ */
+values: Array<number>, 
+/**
+ * Channels (1 to 512) set directly in the channel view.
+ */
+set_channels: Array<number>, };

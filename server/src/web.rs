@@ -76,6 +76,15 @@ pub enum ClientMessage {
         universe: u16,
         route: Option<RouteSetting>,
     },
+    SetChannel {
+        universe: u16,
+        channel: u16,
+        value: u8,
+    },
+    ReleaseChannel {
+        universe: u16,
+        channel: u16,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -109,6 +118,18 @@ impl TryFrom<ClientMessage> for Command {
                 universe,
                 route: route.map(TryInto::try_into).transpose()?,
             },
+            ClientMessage::SetChannel {
+                universe,
+                channel,
+                value,
+            } => Command::SetChannel {
+                universe,
+                channel,
+                value,
+            },
+            ClientMessage::ReleaseChannel { universe, channel } => {
+                Command::ReleaseChannel { universe, channel }
+            }
         })
     }
 }
@@ -263,7 +284,7 @@ fn accepted_host(host: &str) -> bool {
 }
 
 /// Sends the state on every change and forwards the device's commands.
-// @req FR-001, FR-004, FR-009, FR-048, NFR-004
+// @req FR-001, FR-004, FR-009, FR-048, FR-065, NFR-004
 async fn session(mut socket: WebSocket, engine: EngineHandle) {
     let mut state = engine.state();
     state.mark_changed();

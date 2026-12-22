@@ -629,7 +629,8 @@ one mode whose channels follow this order.
 
 [#FR-065]
 === FR-065: Show the channels of a universe
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-020>>
 Priority:: must
 
@@ -638,7 +639,8 @@ show the current output value of each of its 512 channels.
 
 [#FR-066]
 === FR-066: Set a channel directly
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-020>>
 Priority:: must
 
@@ -648,7 +650,8 @@ is released or another source changes it.
 
 [#FR-067]
 === FR-067: Release a channel
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-020>>
 Priority:: must
 
