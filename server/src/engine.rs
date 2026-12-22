@@ -4,6 +4,7 @@
 //! an [`EngineHandle`] and watch the published [`State`].
 
 use std::collections::{BTreeMap, HashMap};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, mpsc};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
@@ -15,6 +16,7 @@ use ts_rs::TS;
 use crate::library;
 use crate::output::{Output, Route, RouteSetting};
 use crate::projects::Project;
+use crate::watchdog::{self, Watchdog};
 
 /// Number of channels in one DMX universe.
 pub const CHANNELS: usize = 512;
@@ -146,6 +148,17 @@ pub struct Scene {
     pub values: Vec<SceneValue>,
 }
 
+/// What the output sends on a hang when no fallback look is chosen (FR-083).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum HangOutput {
+    /// Keep sending the last computed values.
+    #[default]
+    Hold,
+    /// Send zero on every channel.
+    Zero,
+}
+
 /// A value set on a fixture attribute, with the order in which it was set.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Value {
@@ -177,6 +190,8 @@ pub struct Engine {
     overrides: BTreeMap<(u16, u16), Override>,
     fades: HashMap<(FixtureId, Attribute), Fade>,
     scenes: Vec<Scene>,
+    fallback: Option<String>,
+    hang_output: HangOutput,
     next_id: u32,
     /// Counts changes, so that the newest of two sources wins.
     order: u64,
@@ -338,21 +353,79 @@ impl Engine {
             return Err(EngineError(format!("a scene named '{to}' already exists")));
         }
         let index = self.scene_index(from)?;
+        if self.fallback.as_deref() == Some(from) {
+            self.fallback = Some(to.clone());
+        }
         self.scenes[index].name = to;
         Ok(())
     }
 
-    /// Deletes the scene `name`.
-    // @req FR-015
+    /// Deletes the scene `name`; if it is the fallback look, none is left.
+    // @req FR-015, FR-084
     pub fn delete_scene(&mut self, name: &str) -> Result<(), EngineError> {
         let index = self.scene_index(name)?;
         self.scenes.remove(index);
+        if self.fallback.as_deref() == Some(name) {
+            self.fallback = None;
+        }
         Ok(())
     }
 
     /// The scenes of the show in the order they were saved.
     pub fn scenes(&self) -> &[Scene] {
         &self.scenes
+    }
+
+    /// Chooses the scene `name` as the fallback look, or none with `None`.
+    // @req FR-069
+    pub fn set_fallback(&mut self, name: Option<&str>) -> Result<(), EngineError> {
+        self.fallback = match name {
+            Some(name) => Some(self.scenes[self.scene_index(name)?].name.clone()),
+            None => None,
+        };
+        Ok(())
+    }
+
+    /// The channel values of the fallback look: the values of its scene on
+    /// its fixtures, zero on every other channel.
+    // @req FR-070
+    pub fn fallback_frame(&self) -> Option<Frame> {
+        let scene = self
+            .scenes
+            .iter()
+            .find(|s| Some(&s.name) == self.fallback.as_ref())?;
+        let mut frame = Frame::default();
+        for value in &scene.values {
+            let Some(fixture) = self.fixtures.iter().find(|f| f.id == value.fixture) else {
+                continue;
+            };
+            let data = frame
+                .universes
+                .entry(fixture.universe)
+                .or_insert([0; CHANNELS]);
+            for (offset, attribute) in fixture.channels.iter().enumerate() {
+                if *attribute == value.attribute {
+                    let channel = usize::from(fixture.address) + offset;
+                    data[channel - 1] = Percent(value.level).to_dmx();
+                }
+            }
+        }
+        Some(frame)
+    }
+
+    /// The name of the scene that is the fallback look.
+    pub fn fallback(&self) -> Option<&str> {
+        self.fallback.as_deref()
+    }
+
+    /// Chooses what is sent on a hang without a fallback look.
+    pub fn set_hang_output(&mut self, output: HangOutput) {
+        self.hang_output = output;
+    }
+
+    /// What is sent on a hang without a fallback look.
+    pub fn hang_output(&self) -> HangOutput {
+        self.hang_output
     }
 
     /// Replaces the scenes, for example with the scenes of a saved show.
@@ -541,6 +614,19 @@ pub enum Command {
         project: Box<Project>,
         fade: Duration,
     },
+    /// Chooses a scene as the fallback look, or none with `None`.
+    SetFallback {
+        scene: Option<String>,
+    },
+    SetHangOutput {
+        output: HangOutput,
+    },
+    /// Blocks the engine thread, as a hang does. For tests only; devices
+    /// cannot send it.
+    #[doc(hidden)]
+    Stall {
+        duration: Duration,
+    },
 }
 
 /// A fixture with the levels set on it, as devices show it.
@@ -579,6 +665,9 @@ pub struct State {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub project: Option<String>,
+    /// The scene that is the fallback look.
+    pub fallback: Option<String>,
+    pub hang_output: HangOutput,
 }
 
 enum Message {
@@ -630,6 +719,7 @@ impl EngineHandle {
 pub struct Running {
     handle: EngineHandle,
     thread: JoinHandle<()>,
+    watchdog: Option<Watchdog>,
 }
 
 impl Running {
@@ -643,22 +733,35 @@ impl Running {
         self.handle.clone()
     }
 
-    /// Stops the engine thread and waits for it.
-    pub fn stop(self) {
+    /// Stops the engine thread and the watchdog and waits for them.
+    pub fn stop(mut self) {
         let _ = self.handle.messages.send(Message::Stop);
         let _ = self.thread.join();
+        drop(self.watchdog.take());
     }
 }
 
-/// Starts the engine thread that sends every frame through `output`.
-// @req NFR-001, NFR-002
+/// Starts the engine thread that sends every frame through `output`, and
+/// the watchdog that sends the fallback look when it hangs (ADR-0024).
+// @req NFR-001, NFR-002, FR-070
 pub fn spawn(engine: Engine, output: Output) -> Running {
     let (messages, inbox) = mpsc::channel();
+    let heartbeat = Arc::new(AtomicU64::new(0));
+    let (updates, watched) = mpsc::channel();
+    let watchdog = match Watchdog::start(heartbeat.clone(), watched) {
+        Ok(watchdog) => Some(watchdog),
+        Err(error) => {
+            eprintln!("the watchdog could not start: {error}");
+            None
+        }
+    };
     let mut worker = Worker {
         engine,
         output,
         types: library::builtin(),
         state: None,
+        heartbeat,
+        updates,
     };
     let (publish, state) = watch::channel(Arc::new(worker.state()));
     worker.state = Some(publish);
@@ -669,6 +772,7 @@ pub fn spawn(engine: Engine, output: Output) -> Running {
     Running {
         handle: EngineHandle { messages, state },
         thread,
+        watchdog,
     }
 }
 
@@ -682,7 +786,7 @@ const MAX_LAG_FRAMES: u32 = 4;
 /// behind by more than [`MAX_LAG_FRAMES`] does the schedule restart at `now`,
 /// instead of sending the missed frames in a burst.
 // @req NFR-001
-fn next_frame_at(due: Instant, now: Instant, period: Duration) -> Instant {
+pub(crate) fn next_frame_at(due: Instant, now: Instant, period: Duration) -> Instant {
     let next = due + period;
     if now > next + period * MAX_LAG_FRAMES {
         now
@@ -696,6 +800,9 @@ struct Worker {
     output: Output,
     types: Vec<FixtureType>,
     state: Option<watch::Sender<Arc<State>>>,
+    /// Counts the frames; the watchdog notices when it stops (ADR-0024).
+    heartbeat: Arc<AtomicU64>,
+    updates: mpsc::Sender<watchdog::Update>,
 }
 
 impl Worker {
@@ -703,13 +810,19 @@ impl Worker {
     // @req FR-010
     fn run(&mut self, inbox: &mpsc::Receiver<Message>) {
         let mut next = Instant::now();
+        self.update_watchdog();
         loop {
             let mut changed = false;
             loop {
                 match inbox.try_recv() {
                     Ok(Message::Command(command, reply)) => {
                         let result = self.apply(command);
-                        changed |= result.is_ok();
+                        if result.is_ok() {
+                            changed = true;
+                            // At once, so that a hang right after a change
+                            // still finds the new setup in the watchdog.
+                            self.update_watchdog();
+                        }
                         if let Some(reply) = reply {
                             let _ = reply.send(result);
                         }
@@ -721,6 +834,8 @@ impl Worker {
             let frame = self.engine.frame();
             // A failed send is repeated with the next frame; nothing to do here.
             let _ = self.output.send(&frame);
+            let _ = self.updates.send(watchdog::Update::Frame(frame));
+            self.heartbeat.fetch_add(1, Ordering::Release);
             if changed && let Some(publish) = &self.state {
                 publish.send_replace(Arc::new(self.state()));
             }
@@ -730,6 +845,15 @@ impl Worker {
                 thread::sleep(next - now);
             }
         }
+    }
+
+    /// Tells the watchdog the routes and what to send on a hang.
+    fn update_watchdog(&self) {
+        let _ = self.updates.send(watchdog::Update::Setup {
+            routes: self.output.routes().clone(),
+            fallback: self.engine.fallback_frame(),
+            hang_output: self.engine.hang_output(),
+        });
     }
 
     fn apply(&mut self, command: Command) -> Result<(), EngineError> {
@@ -787,6 +911,15 @@ impl Worker {
             Command::LoadProject { project, fade } => {
                 self.engine.load_project(&project, Instant::now(), fade)
             }
+            Command::SetFallback { scene } => self.engine.set_fallback(scene.as_deref()),
+            Command::SetHangOutput { output } => {
+                self.engine.set_hang_output(output);
+                Ok(())
+            }
+            Command::Stall { duration } => {
+                thread::sleep(duration);
+                Ok(())
+            }
         }
     }
 
@@ -824,6 +957,8 @@ impl Worker {
             universes,
             scenes: self.engine.scenes().to_vec(),
             project: self.engine.project_name().map(str::to_string),
+            fallback: self.engine.fallback().map(str::to_string),
+            hang_output: self.engine.hang_output(),
         }
     }
 }

@@ -17,7 +17,9 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::oneshot;
 use ts_rs::TS;
 
-use crate::engine::{Attribute, Command, EngineError, EngineHandle, FixtureId, Percent, State};
+use crate::engine::{
+    Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
+};
 use crate::output::RouteSetting;
 use crate::projects::{Folder, OnClash, Outputs, ProjectRow};
 use crate::store::ProjectStore;
@@ -133,6 +135,13 @@ pub enum ClientMessage {
     SetSwitchFade {
         fade_ms: u32,
     },
+    /// Chooses a scene as the fallback look, or none with `null`.
+    SetFallback {
+        scene: Option<String>,
+    },
+    SetHangOutput {
+        output: HangOutput,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -200,6 +209,8 @@ impl TryFrom<ClientMessage> for Command {
             | ClientMessage::SetSwitchFade { .. } => {
                 return Err(EngineError("not implemented yet".into()));
             }
+            ClientMessage::SetFallback { scene } => Command::SetFallback { scene },
+            ClientMessage::SetHangOutput { output } => Command::SetHangOutput { output },
         })
     }
 }

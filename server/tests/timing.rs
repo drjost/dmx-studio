@@ -17,6 +17,7 @@ const MEASURE: Duration = Duration::from_secs(2);
 
 // @req US-001, NFR-001
 #[test]
+#[ignore = "real-time test: needs an idle CPU; CI runs it with --ignored"]
 fn four_changing_universes_are_each_sent_40_times_per_second_without_gaps() {
     let (socket, target) = node();
     let mut engine = Engine::new();
@@ -95,6 +96,7 @@ fn four_changing_universes_are_each_sent_40_times_per_second_without_gaps() {
 
 // @req US-001, NFR-002
 #[test]
+#[ignore = "real-time test: needs an idle CPU; CI runs it with --ignored"]
 fn a_changed_value_is_sent_within_100_ms_in_95_percent_of_cases() {
     let (socket, target) = node();
     let mut engine = Engine::new();

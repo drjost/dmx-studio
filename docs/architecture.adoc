@@ -147,7 +147,8 @@ sequenceDiagram
   participant D as watchdog
   participant N as DMX nodes
   E->>D: heartbeat after every frame (atomic counter)
-  E->>D: fallback frames and routes when they change (channel)
+  E->>D: routes, fallback look, hang setting after each command (channel)
+  E->>D: copy of each sent frame, for the last values (FR-083)
   Note over E: computation stops
   D->>D: no heartbeat for 500 ms
   D->>N: fallback look at 40 frames per second, own socket
@@ -306,6 +307,7 @@ thread) and <<ADR-0017>> (trusted network).
 |R-26 |An export silently leaves out a part of the show, or an upgrade step loses data from an old file |medium |medium |<<NFR-025>> round-trip test filling every field; one sample file per released format version (<<ADR-0036>>) |drjost
 |R-27 |It is unclear whether fallback look, master timeout and nodes belong to the project or the server, so an import brings the wrong safety settings |medium |medium |Answered by <<Q-110>>: they belong to the project and travel with <<FR-150>>; master device, switch fade time and network settings stay with the server |drjost
 |R-16 |The fallback look ends an intended blackout, for example during a dark moment of a play, when the master device is lost |low |medium |Decision <<Q-038>>; countdown on the other devices (<<FR-076>>); timeout off for such shows |drjost
+|R-28 |On a universe sent as sACN, receivers keep the silent stream of the hung engine for 2.5 s; with the watchdog's stream at the same priority they merge both or switch between them, so the fallback look flickers or comes late |medium |high |<<FR-093>>: the watchdog sends one priority level higher; a test reads the priority of its packets |drjost
 |===
 
 == Glossary
