@@ -1,0 +1,26 @@
+[#US-032]
+= US-032: Fallback look when the master device is lost
+Status:: draft
+Traces to:: <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-082>>
+
+As a lighting operator, I want the lights to change to the fallback look
+when the master device is gone for too long, so that the room does not stay
+dark or in a wrong look when nobody can control it.
+
+== Acceptance criteria
+
+* Given a new show, when I open the settings, then the master timeout is 30
+seconds.
+* Given the master timeout of 30 seconds, when the master device loses its
+connection, then a second connected device shows the time left and the
+fallback look fades in with the fade time of its scene after 30 seconds.
+* Given the countdown is running on the second device, when I make it the
+master device, then the countdown ends and the look does not change.
+* Given the fallback look is active after the master device was lost, when
+the master device reconnects, then the fallback look stays until I change a
+value or recall a scene.
+* Given the master timeout is off, when the master device loses its
+connection, then the look does not change.
+* Given the settings, when I enter a master timeout of 4 seconds or 11
+minutes, then the system rejects it and names the range from 5 seconds to
+10 minutes.

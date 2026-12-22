@@ -1,0 +1,18 @@
+[#US-033]
+= US-033: Store the fallback look in the DMX nodes
+Status:: draft
+Traces to:: <<FR-081>>
+
+As a lighting operator, I want dmx-studio to send the fallback look while I
+record it in the DMX nodes, so that the nodes show it when the server stops
+completely.
+
+== Acceptance criteria
+
+* Given the fallback look "Work light" and universes 1 and 2 assigned, when
+I start preparing the nodes, then the values of "Work light" are sent on
+universes 1 and 2, whatever else is active.
+* Given the preparation is running, when I end it, then the values of the
+show are sent again.
+* Given no fallback look is chosen, when I want to prepare the nodes, then
+the system says that a fallback look has to be chosen first.
