@@ -37,7 +37,9 @@ fn hazer_type() -> FixtureType {
         modes: vec![Mode {
             name: "1 channel".into(),
             channels: vec![Attribute::Intensity],
+            ..Default::default()
         }],
+        ..Default::default()
     }
 }
 

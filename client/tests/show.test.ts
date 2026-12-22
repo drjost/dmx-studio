@@ -4,7 +4,14 @@ import { addFixtureMessage, attributesOf, levelOf, setMessage, toggle } from "..
 
 const state: State = {
   fixture_types: [
-    { name: "Generic dimmer", modes: [{ name: "1 channel", channels: ["Intensity"] }] },
+    {
+      manufacturer: "",
+      name: "Generic dimmer",
+      version: null,
+      modes: [{ name: "1 channel", channels: ["Intensity"], details: [] }],
+      source: { kind: "Created" },
+      changed: false,
+    },
   ],
   fixtures: [
     {

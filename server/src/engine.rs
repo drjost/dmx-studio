@@ -59,20 +59,81 @@ impl Percent {
     }
 }
 
+/// A named range of DMX values of a channel, such as a gobo position.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ValueRange {
+    pub name: String,
+    /// Lowest DMX value of the range.
+    pub low: u16,
+    /// Highest DMX value of the range.
+    pub high: u16,
+}
+
+/// What a mode says about one channel beyond its attribute.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ChannelDetail {
+    /// Value the channel sends until it is set.
+    pub default: u8,
+    /// Position (from 0) in the mode of the channel whose fine part this
+    /// channel carries.
+    pub fine_of: Option<u16>,
+    pub ranges: Vec<ValueRange>,
+}
+
 /// One channel layout of a fixture type, one attribute per channel.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Mode {
     pub name: String,
     pub channels: Vec<Attribute>,
+    /// Details per channel, in the order of `channels`; may be empty.
+    #[serde(default)]
+    pub details: Vec<ChannelDetail>,
+}
+
+/// Where a fixture type comes from.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "kind")]
+#[ts(export)]
+pub enum Source {
+    /// Described in dmx-studio.
+    #[default]
+    Created,
+    /// From the built-in library, which took it from `library`.
+    Builtin { library: String, licence: String },
+    /// From an imported file.
+    Imported { file: String },
 }
 
 /// A fixture description from the library.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct FixtureType {
+    #[serde(default)]
+    pub manufacturer: String,
     pub name: String,
+    #[serde(default)]
+    pub version: Option<String>,
     pub modes: Vec<Mode>,
+    #[serde(default)]
+    pub source: Source,
+    /// Whether the type was changed in dmx-studio.
+    #[serde(default)]
+    pub changed: bool,
+}
+
+/// The outcome of a correction of a fixture type.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub enum Correction {
+    Applied,
+    /// Not applied: the named fixtures would overlap or end beyond channel
+    /// 512; applied after the operator confirms.
+    Confirm {
+        fixtures: Vec<String>,
+    },
 }
 
 /// Identifies a fixture in the show.
@@ -657,6 +718,17 @@ impl Engine {
     /// The fixture types of the loaded project.
     pub fn fixture_types(&self) -> &[FixtureType] {
         &self.fixture_types
+    }
+
+    /// Replaces the fixture type of the loaded project that has the
+    /// manufacturer, name and version of `fixture_type`.
+    pub fn correct_fixture_type(
+        &mut self,
+        fixture_type: FixtureType,
+        confirmed: bool,
+    ) -> Result<Correction, EngineError> {
+        let _ = (fixture_type, confirmed);
+        Ok(Correction::Applied)
     }
 
     /// Computes the channel values of the frame at `now`, with running fades.

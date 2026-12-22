@@ -15,7 +15,9 @@ pub fn fixture_type(name: &str, channels: &[Attribute]) -> FixtureType {
         modes: vec![Mode {
             name: "Standard".to_string(),
             channels: channels.to_vec(),
+            ..Default::default()
         }],
+        ..Default::default()
     }
 }
 

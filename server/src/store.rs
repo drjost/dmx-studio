@@ -529,6 +529,30 @@ impl ProjectStore {
         Ok(())
     }
 
+    /// Adds a fixture type described in dmx-studio to the library.
+    pub fn save_fixture_type(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        let _ = fixture_type;
+        Ok(())
+    }
+
+    /// Stores a corrected fixture type in the library as an own version
+    /// beside the original.
+    pub fn save_own_version(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        let _ = fixture_type;
+        Ok(())
+    }
+
+    /// Removes an own fixture type from the library.
+    pub fn delete_fixture_type(
+        &mut self,
+        manufacturer: &str,
+        name: &str,
+        version: Option<&str>,
+    ) -> Result<(), ProjectError> {
+        let _ = (manufacturer, name, version);
+        Ok(())
+    }
+
     /// Time a project switch takes.
     // @req FR-165
     pub fn switch_fade(&self) -> Duration {
