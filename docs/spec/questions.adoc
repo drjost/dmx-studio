@@ -1244,7 +1244,7 @@ Asked:: 2026-12-22, tests for the animation, groups and palettes, and moving hea
 Recommended:: yes, as for scenes
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-051>>, <<FR-057>>
+Applied in:: <<FR-051>>, <<FR-057>>, <<FR-226>>
 
 [#Q-179]
 == Q-179: Are colour-wheel slots, pan and tilt invert and swap, and fine channels saved in project files?
@@ -1254,7 +1254,7 @@ Asked:: 2026-12-22, tests for the animation, groups and palettes, and moving hea
 Recommended:: yes, as optional fields of format 1, so older files still open
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-037>>, <<FR-038>>
+Applied in:: <<FR-037>>, <<FR-038>>, <<FR-225>>
 
 [#Q-180]
 == Q-180: How is an own version of a fixture type told apart from the original with the same manufacturer, name and version?
@@ -1294,7 +1294,7 @@ Asked:: 2026-12-22, tests for the fixture library and master device stories
 Recommended:: the correction is refused and names those fixtures, as a multi-edit beyond 512 is refused (FR-222)
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
-Applied in:: <<FR-181>>
+Applied in:: <<FR-181>>, <<FR-227>>
 
 [#Q-184]
 == Q-184: Does a new fixture use the project's copy of a fixture type or the newer library version?
