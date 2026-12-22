@@ -658,6 +658,141 @@ Priority:: must
 When the operator releases a channel in the channel view, the system shall
 output the value that the fixtures and other sources give this channel.
 
+[#FR-069]
+=== FR-069: Choose the fallback look
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+When the operator chooses a scene as the fallback look, the system shall
+store that scene as the fallback look of the show.
+
+[#FR-070]
+=== FR-070: Fallback look on a hang
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+If the output values stop being updated while the server process runs,
+then the system shall send the fallback look on every assigned universe at
+once, regardless of blackout and freeze.
+
+[#FR-071]
+=== FR-071: Return after a hang
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+When the output values are updated again after a hang, the system shall
+send them instead of the fallback look.
+
+[#FR-072]
+=== FR-072: First device becomes the master device
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+When a device connects and no master device is known, the system shall make
+that device the master device.
+
+[#FR-073]
+=== FR-073: Show the master role
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+The system shall show on every connected device whether it is the master
+device and offer the operator to make it the master device.
+
+[#FR-074]
+=== FR-074: Take over the master role
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+When the operator makes a device the master device, the system shall move
+the master role to that device and show on the previous master device that
+it lost the role.
+
+[#FR-075]
+=== FR-075: Fallback look on loss of the master device
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+While the master timeout is not off, if the master device has had no
+connection for longer than the master timeout, then the system shall change
+to the fallback look over the fade time of its scene, regardless of blackout
+and freeze.
+
+[#FR-076]
+=== FR-076: Warn before the fallback look
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+While the master device has no connection and the master timeout has not
+run out, the system shall show on every other connected device the time
+left until the fallback look.
+
+[#FR-077]
+=== FR-077: Keep the fallback look after a lost connection
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+While the fallback look is active because the master device lost its
+connection, the system shall keep it, also when the master device
+reconnects, until the operator changes a value or recalls a scene.
+
+[#FR-078]
+=== FR-078: Set the master timeout
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+When the operator sets the master timeout on a device to a value from
+5 seconds to 10 minutes or to off, the system shall use the new timeout and
+show it on every connected device.
+
+[#FR-082]
+=== FR-082: Default master timeout
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: must
+
+When a show is created, the system shall set its master timeout to
+30 seconds.
+
+[#FR-079]
+=== FR-079: Keep the master device over a restart
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: should
+
+When the server restarts, the system shall keep the master device from
+before the restart and recognise it when it reconnects.
+
+[#FR-080]
+=== FR-080: Start without a restorable state
+Status:: draft
+Traces to:: <<NEED-023>>, <<NEED-011>>
+Priority:: must
+
+If the server starts without a restorable state, then the system shall
+send the fallback look, or zero on every channel where no fallback look is
+chosen.
+
+[#FR-081]
+=== FR-081: Prepare the fallback of the DMX nodes
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: should
+
+While the operator prepares the DMX nodes, the system shall send the
+fallback look on every assigned universe, for the nodes to record as the
+look they show when the signal stops.
+
 == Non-functional requirements
 
 [#NFR-001]
@@ -704,10 +839,10 @@ system shall show it on all of them within 200 ms at the 95th percentile.
 === NFR-005: Recovery time
 Status:: draft
 Quality:: reliability
-Traces to:: <<NEED-011>>
+Traces to:: <<NEED-011>>, <<NEED-023>>
 
 When the server process starts on a Raspberry Pi 4, the system shall send
-the restored state within 10 seconds.
+the restored state, or the start values of FR-080, within 10 seconds.
 
 [#NFR-006]
 === NFR-006: Limit of lost changes
@@ -768,3 +903,12 @@ Traces to:: <<NEED-005>>
 If an imported file is larger than 50 MB or unpacks to more than 200 MB,
 then the system shall reject it without unpacking more than 200 MB and
 without interrupting the output.
+
+[#NFR-013]
+=== NFR-013: Time to the fallback look after a hang
+Status:: draft
+Quality:: reliability
+Traces to:: <<NEED-023>>
+
+If the output values stop being updated, then the system shall send the
+fallback look within 1 second.
