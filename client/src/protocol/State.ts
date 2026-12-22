@@ -3,6 +3,7 @@ import type { FixtureState } from "./FixtureState";
 import type { FixtureType } from "./FixtureType";
 import type { HangOutput } from "./HangOutput";
 import type { Layout } from "./Layout";
+import type { Placement } from "./Placement";
 import type { Scene } from "./Scene";
 import type { UniverseState } from "./UniverseState";
 
@@ -37,4 +38,8 @@ frozen: boolean,
 /**
  * The layouts of control pages (FR-039).
  */
-layouts: Array<Layout>, };
+layouts: Array<Layout>, 
+/**
+ * The fixtures on the stage plan (FR-034); omitted while there are none.
+ */
+placements?: Array<Placement>, };

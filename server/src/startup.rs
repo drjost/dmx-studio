@@ -2,9 +2,12 @@
 //! last state, or the start values when there is none to restore.
 
 use std::io;
+use std::net::{Ipv4Addr, SocketAddr};
+use std::time::{Duration, Instant};
 
 use crate::engine::Engine;
-use crate::output::Output;
+use crate::output::{Output, Route, artnet};
+use crate::projects::Project;
 use crate::store::ProjectStore;
 
 /// The engine and the output the server starts with.
@@ -15,11 +18,51 @@ pub struct Start {
 }
 
 /// Loads the active project of `store` with its last state and output
-/// assignments into a new engine and output.
+/// assignments into a new engine and output. Without a restorable state the
+/// engine starts with the fallback look, or zero on every channel; without
+/// any output assignment universe 1 is sent by Art-Net broadcast.
+// @req FR-029, FR-080, NFR-005
 pub fn restore(store: &ProjectStore) -> io::Result<Start> {
-    let _ = store;
-    Ok(Start {
-        engine: Engine::new(),
-        output: Output::new()?,
-    })
+    let mut engine = Engine::new();
+    let mut output = Output::new()?;
+    if let Some(project) = active_project(store) {
+        let _ = engine.load_project(&project, Instant::now(), Duration::ZERO);
+        for (&universe, setting) in &project.outputs {
+            match Route::try_from(setting.clone()) {
+                Ok(route) => output.assign(universe, route),
+                Err(error) => eprintln!("output of universe {universe}: {error}"),
+            }
+        }
+        println!("project: {}", project.name);
+    }
+    if output.routes().is_empty() {
+        output.assign(
+            1,
+            Route::ArtNet {
+                target: SocketAddr::from((Ipv4Addr::BROADCAST, artnet::PORT)),
+                port_address: 0,
+            },
+        );
+    }
+    Ok(Start { engine, output })
+}
+
+/// The active project with its last levels; if those cannot be read, with
+/// the levels of its fallback look instead, or none.
+fn active_project(store: &ProjectStore) -> Option<Project> {
+    let name = store.active()?;
+    let error = match store.load(&name) {
+        Ok(project) => return Some(project),
+        Err(error) => error,
+    };
+    eprintln!("the active project cannot be read: {error}");
+    let mut project = store.load_without_levels(&name).ok()?;
+    eprintln!("its last values are dropped; it starts with the fallback look");
+    project.levels = project
+        .fallback
+        .as_ref()
+        .and_then(|name| project.scenes.iter().find(|s| &s.name == name))
+        .map(|scene| scene.values.clone())
+        .unwrap_or_default();
+    Some(project)
 }

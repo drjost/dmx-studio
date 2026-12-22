@@ -27,6 +27,7 @@ use crate::hotspot::HotspotSettings;
 use crate::layouts::Layout;
 use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
+use crate::stageplan::Placement;
 use crate::store::ProjectStore;
 
 /// The built client, compiled into the program.
@@ -174,6 +175,14 @@ pub enum ClientMessage {
     DeleteLayout {
         name: String,
     },
+    /// Places a fixture on the stage plan, or moves it there.
+    SetPlacement {
+        placement: Placement,
+    },
+    /// Takes a fixture off the stage plan.
+    RemovePlacement {
+        fixture: FixtureId,
+    },
     /// Moves the on-screen fader of a scene, in percent.
     SetSceneFader {
         name: String,
@@ -258,6 +267,8 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetFreeze { active } => Command::SetFreeze { active },
             ClientMessage::SetLayout { layout } => Command::SetLayout { layout },
             ClientMessage::DeleteLayout { name } => Command::DeleteLayout { name },
+            ClientMessage::SetPlacement { placement } => Command::SetPlacement { placement },
+            ClientMessage::RemovePlacement { fixture } => Command::RemovePlacement { fixture },
             ClientMessage::SetSceneFader { name, level } => Command::SetSceneFader {
                 name,
                 level: Percent(level),

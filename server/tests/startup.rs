@@ -82,6 +82,7 @@ fn gala(fallback: Option<&str>) -> Project {
         levels,
         fallback: fallback.map(str::to_string),
         layouts: Vec::new(),
+        placements: Vec::new(),
     }
 }
 
@@ -212,6 +213,7 @@ fn full_rig(target: SocketAddr) -> Project {
             .collect(),
         fallback: None,
         layouts: Vec::new(),
+        placements: Vec::new(),
     }
 }
 

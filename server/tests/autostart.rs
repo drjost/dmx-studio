@@ -92,3 +92,65 @@ fn a_show_file_path_with_markup_characters_is_escaped_in_the_launch_daemon() {
     assert!(file.contents.contains("Light &amp; Sound"));
     assert!(!file.contents.contains("Light & Sound"));
 }
+
+// @req FR-030
+#[test]
+fn the_command_line_options_install_and_remove_the_automatic_start() {
+    use dmx_studio::autostart::{Action, parse_args};
+    use std::ffi::OsString;
+    let args = |list: &[&str]| parse_args(list.iter().map(OsString::from));
+
+    assert_eq!(
+        args(&["--install-autostart"]),
+        Ok(Action::InstallAutostart { show_file: None })
+    );
+    assert_eq!(
+        args(&["--remove-autostart"]),
+        Ok(Action::RemoveAutostart { show_file: None })
+    );
+    assert_eq!(
+        args(&["--show", SHOW_FILE, "--install-autostart"]),
+        Ok(Action::InstallAutostart {
+            show_file: Some(SHOW_FILE.into())
+        })
+    );
+    assert_eq!(args(&[]), Ok(Action::Run { show_file: None }));
+    assert!(args(&["--install-autostart", "--remove-autostart"]).is_err());
+    assert!(args(&["--show"]).is_err());
+    assert!(args(&["--autostart"]).is_err());
+}
+
+// @req FR-030
+#[test]
+fn on_linux_the_service_runs_as_the_user_who_installed_it() {
+    use dmx_studio::autostart::service_file_as;
+
+    let file = service_file_as(
+        System::Linux,
+        Path::new("/opt/dmx-studio/dmx-studio"),
+        Path::new(SHOW_FILE),
+        Some("pi"),
+    );
+
+    assert!(file.contents.contains("\nUser=pi\n"), "{}", file.contents);
+}
+
+// @req FR-030
+#[test]
+fn the_service_file_is_written_and_removed_again() {
+    use dmx_studio::autostart::{ServiceFile, delete, write};
+
+    let path = std::env::temp_dir()
+        .join(format!("dmx-studio-autostart-{}", std::process::id()))
+        .join("dmx-studio.service");
+    let file = ServiceFile {
+        path: path.clone(),
+        contents: "[Service]\n".into(),
+    };
+
+    write(&file).unwrap();
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "[Service]\n");
+    delete(&path).unwrap();
+    assert!(!path.exists());
+    delete(&path).expect("removing it twice is no error");
+}

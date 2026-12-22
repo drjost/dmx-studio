@@ -7,6 +7,7 @@ pub mod layouts;
 pub mod library;
 pub mod output;
 pub mod projects;
+pub mod stageplan;
 pub mod startup;
 pub mod store;
 pub mod watchdog;
