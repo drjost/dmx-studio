@@ -1,0 +1,18 @@
+[#US-062]
+= US-062: Duplicate animations
+Status:: draft
+Traces to:: <<FR-148>>, <<FR-149>>
+
+As a lighting operator, I want to duplicate an animation, so that I can build
+a variant without changing the original.
+
+== Acceptance criteria
+
+* Given "Chase" runs, when I duplicate it, then "Chase 2" appears next to it
+with the same settings and is stopped.
+* Given "Chase" and "Chase 2" exist, when I duplicate "Chase", then the copy
+is named "Chase 3".
+* Given I selected "Pulse" and "Circle", when I duplicate them, then "Pulse 2"
+and "Circle 2" appear.
+* Given I duplicated "Chase", when I press Ctrl+Z within 8 seconds, then
+"Chase 2" is removed.

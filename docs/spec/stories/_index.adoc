@@ -94,6 +94,32 @@ include::US-047-create-an-animation-from-a-preset.adoc[leveloffset=+1]
 
 include::US-048-crossfade-to-the-next-scene-by-hand.adoc[leveloffset=+1]
 
+include::US-050-keep-my-input-when-another-device-changes-a-setting.adoc[leveloffset=+1]
+
+include::US-051-fade-a-scene-with-a-fader.adoc[leveloffset=+1]
+
+include::US-052-use-more-columns-on-a-bigger-screen.adoc[leveloffset=+1]
+
+include::US-053-send-to-my-nodes-without-typing-addresses.adoc[leveloffset=+1]
+
+include::US-054-avoid-network-mistakes.adoc[leveloffset=+1]
+
+include::US-055-prepare-with-the-output-switched-off.adoc[leveloffset=+1]
+
+include::US-056-reach-the-server-at-any-venue.adoc[leveloffset=+1]
+
+include::US-057-see-and-stop-running-animations.adoc[leveloffset=+1]
+
+include::US-058-try-changes-on-stage-and-take-them-back.adoc[leveloffset=+1]
+
+include::US-059-take-running-animations-into-a-scene.adoc[leveloffset=+1]
+
+include::US-060-tap-the-tempo-on-a-control-page.adoc[leveloffset=+1]
+
+include::US-061-reuse-the-settings-of-an-animation.adoc[leveloffset=+1]
+
+include::US-062-duplicate-animations.adoc[leveloffset=+1]
+
 include::US-070-export-a-project.adoc[leveloffset=+1]
 
 include::US-071-bring-a-project-to-this-server.adoc[leveloffset=+1]

@@ -1,0 +1,24 @@
+[#US-057]
+= US-057: See and stop the running animations
+Status:: draft
+Traces to:: <<FR-141>>, <<FR-142>>
+
+As a lighting operator, I want to see from every screen which animations run
+and stop them, so that I know why the light moves and can calm the stage at
+once.
+
+== Acceptance criteria
+
+* Given the animations "Pulse" and "Circle" run, when I look at any screen on
+any device, then the top bar shows 2 running animations.
+* Given 2 running animations, when I open the running list, then it names
+"Pulse" with its group "Front wash" and "Circle" with its group "Movers", each
+with a Stop control.
+* Given "Pulse" with a fade-out time of 2 seconds runs, when I press its Stop
+control, then it runs at half its size after 1 second and is gone from the
+list after 2 seconds.
+* Given "Pulse" (fade-out 0.5 seconds) and "Circle" (fade-out 2 seconds) run,
+when I press Stop all, then "Pulse" has stopped after 0.5 seconds and "Circle"
+after 2 seconds.
+* Given no animation runs, when I look at the top bar, then it shows 0 running
+animations and Stop all changes nothing.

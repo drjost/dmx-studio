@@ -1,0 +1,19 @@
+[#US-050]
+= US-050: Keep my input when another device changes a setting
+Status:: draft
+Traces to:: <<FR-068>>
+
+As a lighting operator, I want my input to stay when someone else changes the
+same setting, so that I neither lose my work nor overwrite theirs unknowingly.
+
+== Acceptance criteria
+
+* Given universe 1 open in the editor on my phone with a new target typed,
+when another device changes universe 1, then my input stays and a notice shows
+the values set by the other device.
+* Given that notice, when I choose "Use their values", then the editor shows
+their values and my input is gone.
+* Given that notice, when I apply my input, then every device shows my values
+for universe 1.
+* Given universe 1 open in the editor, when another device changes universe 2,
+then no notice appears.

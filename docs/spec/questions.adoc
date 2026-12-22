@@ -205,6 +205,56 @@ Answer:: Built-in generic types.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-064>>
 
+[#Q-021]
+== Q-021: After a change of the web port, does the device move to the new address by itself?
+Status:: answered
+Traces to:: <<FR-045>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: yes, every connected device opens the new address by itself, because the operator may not know or type the new address on a phone
+Answer:: Yes, jump to the new address automatically.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-045>>, <<US-022>>
+
+[#Q-022]
+== Q-022: Should the address of the user interface also be shown as a QR code?
+Status:: answered
+Traces to:: <<FR-045>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: not in the first version, because it needs a new library or code of our own
+Answer:: No QR code for now; record it as a postponed need.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-022>>
+
+[#Q-023]
+== Q-023: Is the phone held upright or sideways?
+Status:: answered
+Traces to:: <<NEED-002>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: both, with faders easier to use sideways
+Answer:: Both orientations.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NFR-012>>
+
+[#Q-024]
+== Q-024: What happens when another device changes a setting that is open in an editor?
+Status:: answered
+Traces to:: <<FR-045>>, <<FR-068>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: the editor stays open with the operator's input and shows a notice with the new values and a button to take them over; Apply overwrites them (the last change wins), because closing the editor would lose the operator's input and silent overwrites hide the other change
+Answer:: As recommended: keep the input, show the new values with 'Use their values' and 'Keep mine'; Apply overwrites.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-068>>
+
+[#Q-025]
+== Q-025: May everyone on the network open the settings until access control exists?
+Status:: answered
+Traces to:: <<NEED-010>>, <<NEED-016>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: yes, as for all other functions on the trusted network in the first version
+Answer:: Yes.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0017>>
+
 [#Q-026]
 == Q-026: Does a lost connection to an operating device switch to the fallback look?
 Status:: obsolete
@@ -715,3 +765,303 @@ Recommended:: the fallback look, the master timeout (FR-082) and the added and c
 Answer:: As recommended: fallback look, master timeout and nodes belong to the project; master device, switch fade time and network settings belong to the server.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-150>>, <<NFR-025>>, <<US-070>>
+
+[#Q-070]
+== Q-070: How does a phone show a control page when it is held sideways?
+Status:: answered
+Traces to:: <<NFR-012>>, <<FR-042>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: two neighbouring pages side by side, each with the same 4-column grid, because the controls keep their size and arrangement
+Answer:: As recommended: two pages side by side.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0022>>
+
+[#Q-071]
+== Q-071: How are controls moved and resized in edit mode?
+Status:: answered
+Traces to:: <<FR-039>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: with arrow buttons and width and height steppers on the selected control, because they work on every touch screen; dragging can follow later
+Answer:: As recommended: arrows and steppers first.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0022>>
+
+[#Q-072]
+== Q-072: Which fixtures does a palette on a control page apply to?
+Status:: answered
+Traces to:: <<FR-059>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: the group linked to the palette control, as for faders and colour pickers (FR-054), because a control page has no selection of fixtures
+Answer:: As recommended: the linked group.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-059>>, <<US-026>>
+
+[#Q-073]
+== Q-073: Can an on-screen fader fade a whole scene?
+Status:: answered
+Traces to:: <<FR-040>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: yes, a fader can be linked to a scene and scales its intensities, as playback faders on lighting desks do
+Answer:: As recommended: yes.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-130>>
+
+[#Q-074]
+== Q-074: Do tablets and laptops use more columns than phones?
+Status:: answered
+Traces to:: <<FR-042>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: yes, each layout chooses 4, 8 or 12 columns, because a layout is chosen per device
+Answer:: As recommended: 4, 8 or 12 columns per layout.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-131>>
+
+[#Q-075]
+== Q-075: Does show preparation on a laptop or tablet get its own client?
+Status:: answered
+Traces to:: <<FR-034>>, <<FR-035>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: no separate client, but a wide layout of the same app from 1024 px width with list, workspace and inspector side by side, and mouse features switched on by the input device, because one code base serves both and operators patch on a laptop while operating from a phone
+Answer:: As recommended: a wide layout of the same app.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0023>>
+
+[#Q-076]
+== Q-076: Do touch areas of 44 pixels also apply when a mouse is used?
+Status:: answered
+Traces to:: <<NFR-009>>
+Asked:: 2026-12-22, mobile UX prototype
+Recommended:: no, 44 pixels only for touch input, so that tables for show preparation can use rows of about 32 pixels with a mouse
+Answer:: 44 pixels only for touch.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NFR-020>>, <<ADR-0023>>
+
+[#Q-077]
+== Q-077: Does the operator pick Art-Net nodes from a list?
+Status:: answered
+Traces to:: <<FR-044>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: yes, the server finds nodes with ArtPoll and lists them; typing an address stays possible, as in ChamSys MagicQ, Onyx, Lightkey and QLC+
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-132>>
+
+[#Q-078]
+== Q-078: Which target does an Art-Net universe use by default?
+Status:: answered
+Traces to:: <<FR-006>>, <<ADR-0019>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: automatic: unicast to found nodes that listen to the universe, broadcast while none is found, as Art-Net 4 asks and MagicQ, Onyx and grandMA3 do
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-133>>, <<ADR-0041>>
+
+[#Q-079]
+== Q-079: How are Art-Net universe numbers shown?
+Status:: answered
+Traces to:: <<FR-044>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: the number from 0 with net, sub-net and universe, and the number that nodes counting from 1 show, because the offset by one confuses operators
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-134>>
+
+[#Q-080]
+== Q-080: Does the system warn when a target is in another subnet?
+Status:: answered
+Traces to:: <<FR-044>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: yes, because laptops with Wi-Fi and Ethernet often send Art-Net out of the wrong network
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-135>>
+
+[#Q-081]
+== Q-081: Is there a switch for the whole DMX output in Setup?
+Status:: answered
+Traces to:: <<FR-035>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: yes, on every device, as Onyx has a global output switch; it also starts preparation without output
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-136>>
+
+[#Q-082]
+== Q-082: Can a universe go to several targets?
+Status:: answered
+Traces to:: <<FR-044>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: yes, several nodes or addresses per universe, as MagicQ offers several unicast fields
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-137>>
+
+[#Q-083]
+== Q-083: Does the first version send DMX through USB interfaces?
+Status:: answered
+Traces to:: <<NEED-001>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: to be decided; QLC+ and Lightkey support USB interfaces such as Enttec
+Answer:: No USB interfaces for now.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-001>>
+
+[#Q-084]
+== Q-084: Does the system receive Art-Net or sACN and merge it?
+Status:: answered
+Traces to:: <<NEED-001>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: to be decided; QLC+ and grandMA3 receive and merge network input
+Answer:: Not for now.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<NEED-001>>
+
+[#Q-085]
+== Q-085: Does dmx-studio configure the network of the server computer itself?
+Status:: answered
+Traces to:: <<FR-049>>, <<FR-138>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: a fallback hotspot first: if the server reaches no network within 2 minutes after start, it opens its own Wi-Fi named dmx-studio, so a phone can always connect; joining Wi-Fi and fixed addresses later, on Linux only, with the return to working settings of FR-046
+Answer:: The fallback hotspot.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-138>>
+
+[#Q-086]
+== Q-086: Is Setup protected from other people on the network?
+Status:: answered
+Traces to:: <<NEED-010>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: no change: Setup stays open on the trusted network until NEED-010 (Q-025), although QLC+ limits its Configuration page to administrators
+Answer:: No change for now.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0017>>
+
+[#Q-087]
+== Q-087: Is the fallback hotspot protected by a password?
+Status:: answered
+Traces to:: <<FR-138>>
+Asked:: 2026-12-22, comparison with current products
+Recommended:: WPA2 with a password that the operator sets in Setup, `dmx-studio` until changed and shown in the documentation, because an open hotspot lets anyone nearby control the lights
+Answer:: As recommended: WPA2, password set in Setup, `dmx-studio` until changed.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-138>>, <<FR-139>>
+
+[#Q-088]
+== Q-088: What happens to controls that no longer fit when a layout gets fewer columns?
+Status:: answered
+Traces to:: <<FR-131>>, <<FR-140>>
+Asked:: 2026-12-22, sdd-stories
+Recommended:: the change is rejected and the controls that would not fit are named, so that no control moves without the operator seeing it; the operator moves them first
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-140>>, <<US-052>>
+
+[#Q-089]
+== Q-089: Which requirement finds the Art-Net nodes: FR-085 or FR-132?
+Status:: answered
+Traces to:: <<FR-132>>, <<FR-085>>, <<FR-133>>
+Asked:: 2026-12-22, merge of main into docs/mobile-ux-answers
+Recommended:: keep FR-085 (from NEED-024, with the 3-second poll and the node list) and set FR-132 obsolete with `Replaced by:: <<FR-085>>`; FR-133 then sends to the nodes of the FR-085 node list, and FR-089 stays the way to pick a node by hand next to the automatic mode
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-132>>, <<FR-133>>, <<US-053>>, <<ADR-0041>>
+
+[#Q-090]
+== Q-090: How does the operator see which animations run?
+Status:: answered
+Traces to:: <<FR-141>>
+Asked:: 2026-12-22, UX prototype (Animations)
+Recommended:: a button with the number of running animations in the top bar on every screen, next to Freeze and Blackout, that opens the list of running animations; relative animations bypass "latest wins" (ADR-0030), so the operator must see them at any time
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-141>>
+
+[#Q-091]
+== Q-091: Is there a way to stop all animations at once?
+Status:: answered
+Traces to:: <<FR-142>>
+Asked:: 2026-12-22, UX prototype (Animations)
+Recommended:: yes, "Stop all" in the list of running animations; each animation fades out over its own fade-out time
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-142>>
+
+[#Q-092]
+== Q-092: What does Cancel do in the animation editor, whose changes are output at once?
+Status:: answered
+Traces to:: <<FR-143>>
+Asked:: 2026-12-22, UX prototype (Animations)
+Recommended:: restore the previous settings at once without restarting the pattern; a new or stopped animation fades out over its fade-out time
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-143>>
+
+[#Q-093]
+== Q-093: Does saving a scene take the running animations along?
+Status:: answered
+Traces to:: <<FR-144>>
+Asked:: 2026-12-22, UX prototype (Animations)
+Recommended:: offer to add them, none selected by default, so a scene never takes animations by accident
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-144>>
+
+[#Q-094]
+== Q-094: What does a tap-tempo control on a control page show?
+Status:: answered
+Traces to:: <<FR-145>>
+Asked:: 2026-12-22, UX prototype (Animations)
+Recommended:: the cycle time of its linked animation, and it flashes at the start of each cycle
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-145>>
+
+[#Q-095]
+== Q-095: How is the animation editor laid out on a wide screen?
+Status:: answered
+Traces to:: <<ADR-0023>>
+Asked:: 2026-12-22, UX prototype (Animations)
+Recommended:: list on the left, the preview on the stage plan in the middle, the editor as the right-hand inspector, with mouse density as decided in ADR-0023
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0023>>, prototype page "Animations"
+
+[#Q-096]
+== Q-096: Is the clipboard kept per device or shared by all devices?
+Status:: answered
+Traces to:: <<FR-146>>
+Asked:: 2026-12-22, UX prototype (Animations, copy and paste)
+Recommended:: per device, kept in the browser; copying between devices is rare, and a shared clipboard would change what another operator is about to paste
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-146>>
+
+[#Q-097]
+== Q-097: Can a paste or a duplicate be undone?
+Status:: answered
+Traces to:: <<FR-147>>, <<FR-148>>, <<FR-149>>
+Asked:: 2026-12-22, UX prototype (Animations, copy and paste)
+Recommended:: yes, for 8 seconds from the message that confirms it, and with Ctrl+Z on a device with a keyboard
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-149>>
+
+[#Q-098]
+== Q-098: Do scenes and controls of control pages get copy and paste too?
+Status:: answered
+Traces to:: <<FR-146>>
+Asked:: 2026-12-22, UX prototype (Animations, copy and paste)
+Recommended:: later: first animations, then the same pattern for scenes and controls in their own requirements
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-146>> (animations only for now)
+
+[#Q-099]
+== Q-099: Can an animation be copied as text, to share it outside dmx-studio?
+Status:: answered
+Traces to:: <<FR-146>>
+Asked:: 2026-12-22, UX prototype (Animations, copy and paste)
+Recommended:: not now
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-146>> (no text export)

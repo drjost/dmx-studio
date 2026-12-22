@@ -278,7 +278,7 @@
     flex-direction: row;
     align-items: center;
   }
-  /* @req NFR-009 */
+  /* @req NFR-020 */
   input,
   button,
   .button {

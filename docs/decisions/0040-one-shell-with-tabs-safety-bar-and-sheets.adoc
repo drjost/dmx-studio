@@ -1,0 +1,44 @@
+[#ADR-0040]
+= ADR-0040: One phone-first shell with tabs, an always visible safety bar and edit sheets
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-026>>, <<FR-028>>, <<FR-045>>, <<FR-046>>, <<FR-068>>, <<NFR-012>>, <<ADR-0016>>
+
+== Context and problem statement
+
+The client is one long page, and settings must work from every device, mostly
+phones held upright or sideways. How is the interface organised so that
+operating, programming and configuring fit on 360 px and Blackout is never out
+of reach? Prototype: https://claude.ai/artifact/8Cx3HbuDkS9eLDQtvveDaP
+
+== Considered options
+
+* Do nothing: one scrolling page with all sections
+* A separate settings website next to the operating page
+* One shell: areas Play, Programme, Patch and Setup; a top bar with connection
+  status, Freeze and Blackout; every edit in a bottom sheet
+
+== Decision outcome
+
+Chosen option: "one shell", because it keeps one app for every device (NFR-008),
+shows the emergency controls on every screen (<<FR-026>>, <<FR-028>>) and works
+from 360 × 640 px in both orientations (<<NFR-012>>). Tabs sit at the bottom when
+upright and in a left rail when sideways; the connection status stays visible
+(FR-011). Each edit is list row → sheet → Apply or Cancel, with errors at the
+field (FR-047) and other devices' changes shown in the sheet (<<FR-068>>). A
+network change is confirmed, then every device moves to the new address; a 60 s
+countdown card appears only if it cannot be reached (<<FR-045>>, <<FR-046>>).
+
+=== Consequences
+
+* Good, because each area can grow (pages, importers) without a longer page, and one sheet component serves every editor.
+* Bad, because the top bar costs 60 px of height on every screen, most felt sideways.
+* Bad, because the first story that uses the shell must restructure `App.svelte`.
+
+=== Confirmation
+
+Review of each user interface change against the prototype; the touch area
+test of NFR-009 covers the tabs and the top bar.

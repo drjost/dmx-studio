@@ -450,8 +450,8 @@ Traces to:: <<NEED-016>>
 Priority:: must
 
 When the operator changes the web port or the network interface for DMX
-output on a device, the system shall apply the new settings and show the
-address under which the user interface is reachable afterwards.
+output on a device, the system shall apply the new settings and open the
+user interface under its new address on every connected device.
 
 [#FR-046]
 === FR-046: Return to working network settings
@@ -462,6 +462,17 @@ Priority:: must
 If no device connects through the new web port within 60 seconds after a
 change of the network settings, then the system shall return to the
 previous network settings.
+
+[#FR-068]
+=== FR-068: Keep the input when another device changes a setting
+Status:: draft
+Traces to:: <<NEED-016>>
+Priority:: should
+
+While the operator edits a setting on a device, when another device changes
+the same setting, the system shall keep the operator's input, show the new
+values with the choice to take them over, and replace them with the
+operator's input if the operator applies it.
 
 [#FR-047]
 === FR-047: Reject invalid settings
@@ -586,8 +597,8 @@ Traces to:: <<NEED-019>>, <<NEED-015>>
 Priority:: must
 
 When the operator adds a palette to a control page, the system shall show
-one button per colour of the palette that applies this colour to the
-selected fixtures.
+one button per colour of the palette that applies this colour to every
+current fixture of the group linked to the palette.
 
 [#FR-060]
 === FR-060: Refer to palette colours in scenes
@@ -1445,6 +1456,231 @@ the system shall keep the last colour of that palette colour in the step.
 
 == Non-functional requirements
 
+[#FR-130]
+=== FR-130: Fade a scene with a fader
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-003>>, <<NEED-015>>
+Priority:: should
+
+While an on-screen fader linked to a scene is above zero, the system shall
+output the intensities of the scene scaled by the position of the fader and
+the other attributes of the scene at their stored values.
+
+[#FR-131]
+=== FR-131: Choose the column count of a layout
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-015>>
+Priority:: should
+
+When the operator sets the number of columns of a layout to 4, 8 or 12, the
+system shall place the controls of every page of this layout on a grid with
+that number of columns.
+
+[#FR-132]
+=== FR-132: Find Art-Net nodes
+Status:: obsolete
+Replaced by:: <<FR-085>>, see <<Q-089>>
+Traces to:: <<NEED-016>>
+Priority:: should
+
+While the server runs, the system shall list on every device the Art-Net
+nodes that answer an ArtPoll in the network for DMX output, with name, IP
+address and the universes they listen to, as targets to choose for a
+universe.
+
+[#FR-133]
+=== FR-133: Send to listening nodes automatically
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-016>>, <<NEED-001>>, <<NEED-024>>
+Priority:: should
+
+While the targets of an Art-Net universe are set to automatic, the system
+shall send the universe by unicast to every node in the node list that listens
+to it, and by broadcast while no such node is listed.
+
+[#FR-134]
+=== FR-134: Show Art-Net universes unambiguously
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-016>>
+Priority:: should
+
+The system shall show every Art-Net universe as its number counted from 0
+together with its net, sub-net and universe, and with the number that nodes
+counting from 1 show for it.
+
+[#FR-135]
+=== FR-135: Warn about targets in another subnet
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-016>>
+Priority:: should
+
+If a target of a universe is outside the subnet of the network chosen for DMX
+output, then the system shall show on every device a warning that names the
+universe, the target and the network.
+
+[#FR-136]
+=== FR-136: Switch the DMX output off and on
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-013>>, <<NEED-016>>
+Priority:: must
+
+When the operator switches the DMX output off or on on a device, the system
+shall stop or resume sending every universe and show the state of the output
+on every device.
+
+[#FR-137]
+=== FR-137: Send a universe to several targets
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-016>>
+Priority:: should
+
+When the operator gives a universe more than one target address, the system
+shall send the universe to every target address of the universe.
+
+[#FR-138]
+=== FR-138: Open a fallback hotspot
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-017>>
+Priority:: should
+
+Where the server runs on Raspberry Pi OS or Debian with a Wi-Fi adapter, if
+the server is connected to no network 2 minutes after it starts, then the
+system shall open its own Wi-Fi network named `dmx-studio`, protected by WPA2
+with the hotspot password, and offer the user interface through it.
+
+[#FR-139]
+=== FR-139: Set the hotspot password
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-017>>, <<NEED-016>>
+Priority:: should
+
+When the operator changes the hotspot password on a device, the system shall
+protect the fallback hotspot with the new password from the next time it
+opens; until the first change the password is `dmx-studio`.
+
+[#FR-140]
+=== FR-140: Keep controls when columns are reduced
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-015>>
+Priority:: should
+
+If the operator sets fewer columns than the controls of a layout use, then the
+system shall keep the current number of columns and name every control that
+would not fit.
+
+[#FR-141]
+=== FR-141: Show the running animations
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-004>>, <<NEED-006>>
+Priority:: should
+
+While at least one animation runs, the system shall show the number of
+running animations on every screen of every device and, when the operator
+opens it, list each running animation with its group and a control to stop
+it.
+
+[#FR-142]
+=== FR-142: Stop all animations
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-004>>, <<NEED-006>>
+Priority:: should
+
+When the operator stops all animations, the system shall stop every running
+animation, each over its own fade-out time.
+
+[#FR-143]
+=== FR-143: Cancel the editing of an animation
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-004>>
+Priority:: should
+
+When the operator cancels the editing of an animation, the system shall
+restore at once the settings the animation had before editing, without
+restarting its pattern, and stop it over its fade-out time if it did not run
+before editing.
+
+[#FR-144]
+=== FR-144: Offer the running animations when saving a scene
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-003>>, <<NEED-004>>
+Priority:: should
+
+When the operator saves a scene while animations run that the scene does not
+contain, the system shall offer to add each of them to the scene, with none
+of them selected until the operator selects it.
+
+[#FR-145]
+=== FR-145: Show the tempo on a tap control
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-004>>, <<NEED-015>>
+Priority:: should
+
+While a tap-tempo control is linked to an animation, the system shall show
+the cycle time of that animation on the control and flash the control at the
+start of each cycle.
+
+[#FR-146]
+=== FR-146: Copy an animation
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-004>>
+Priority:: should
+
+When the operator copies an animation, the system shall keep all its
+settings on the clipboard of that device and show the name of the copied
+animation until the operator copies another one on that device.
+
+[#FR-147]
+=== FR-147: Paste settings onto animations
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-004>>
+Priority:: should
+
+When the operator pastes settings onto one or more animations, the system
+shall apply the settings the operator has chosen (shape or steps, size,
+speed, spread and order, relative or absolute, fade times, fixtures) from the
+clipboard to each of them without restarting a running pattern, apply shape
+or steps only to animations of the same attribute type, and name each
+animation for which they were skipped.
+
+[#FR-148]
+=== FR-148: Duplicate an animation
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-004>>
+Priority:: should
+
+When the operator duplicates one or more animations, the system shall create
+for each a stopped copy with all its settings, named with the next free
+number, next to the original.
+
+[#FR-149]
+=== FR-149: Undo a paste or a duplicate
+Status:: approved
+Approved by:: drjost, 2026-12-22
+Traces to:: <<NEED-004>>
+Priority:: should
+
+When the operator undoes a paste or a duplicate within 8 seconds, from its
+confirmation message or with Ctrl+Z, the system shall return every animation
+it changed to its previous settings and remove every copy it created.
+
 [#NFR-001]
 === NFR-001: Steady output
 Status:: implemented
@@ -1526,7 +1762,8 @@ Chrome, Edge, Firefox and Safari on desktop, Android and iOS.
 
 [#NFR-009]
 === NFR-009: Touch operation
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<NFR-020>>, see <<ADR-0023>>
 Approved by:: drjost, 2026-12-22
 Quality:: interaction capability
 Traces to:: <<NEED-002>>, <<NEED-015>>
@@ -1555,6 +1792,15 @@ Traces to:: <<NEED-005>>, <<NEED-030>>
 If an imported file is larger than 50 MB or unpacks to more than 200 MB,
 then the system shall reject it without unpacking more than 200 MB and
 without interrupting the output.
+
+[#NFR-012]
+=== NFR-012: Both screen orientations
+Status:: draft
+Quality:: interaction capability
+Traces to:: <<NEED-002>>
+
+The system shall provide all functions in portrait and in landscape
+orientation on screens from 360 by 640 CSS pixels.
 
 [#NFR-013]
 === NFR-013: Time to the fallback look after a hang
@@ -1636,3 +1882,14 @@ Traces to:: <<NEED-030>>, <<NEED-031>>
 If a request to export, upload, import or switch a project comes from a web
 page that the server did not deliver, then the system shall refuse it and
 leave all projects unchanged.
+
+[#NFR-020]
+=== NFR-020: Touch operation with dense mouse views
+Status:: implemented
+Approved by:: drjost, 2026-12-22
+Quality:: interaction capability
+Traces to:: <<NEED-002>>, <<NEED-015>>
+
+While a device is operated by touch, the system shall show every control
+with a touch area of 44 by 44 CSS pixels or larger on screens from 360 CSS
+pixels in width.

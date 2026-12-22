@@ -306,6 +306,13 @@ mod v1 {
             #[serde(default)]
             target: Option<String>,
         },
+        ArtNetAuto {
+            port_address: u16,
+        },
+        ArtNetMany {
+            targets: Vec<String>,
+            port_address: u16,
+        },
     }
 }
 
@@ -387,6 +394,16 @@ fn to_v1(project: &Project) -> v1::File {
                         universe,
                         priority,
                         target,
+                    },
+                    RouteSetting::ArtNetAuto { port_address } => {
+                        v1::Route::ArtNetAuto { port_address }
+                    }
+                    RouteSetting::ArtNetMany {
+                        targets,
+                        port_address,
+                    } => v1::Route::ArtNetMany {
+                        targets,
+                        port_address,
                     },
                 },
             })
@@ -472,6 +489,16 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
                         universe,
                         priority,
                         target,
+                    },
+                    v1::Route::ArtNetAuto { port_address } => {
+                        RouteSetting::ArtNetAuto { port_address }
+                    }
+                    v1::Route::ArtNetMany {
+                        targets,
+                        port_address,
+                    } => RouteSetting::ArtNetMany {
+                        targets,
+                        port_address,
                     },
                 };
                 (o.universe, route)

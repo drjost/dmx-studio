@@ -9,8 +9,8 @@ the server to the network of each venue.
 
 == Acceptance criteria
 
-* Given the server on port 8080, when I change the web port to 9000, then I
-see the new address of the user interface and can connect through it.
+* Given the server on port 8080, when I change the web port to 9000, then my
+device opens the user interface under the new address by itself.
 * Given a changed web port, when no device connects through it within 60
 seconds, then the server returns to port 8080.
 * Given two network interfaces, when I choose the second one for DMX output,

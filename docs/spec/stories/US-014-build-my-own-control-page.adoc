@@ -1,7 +1,7 @@
 [#US-014]
 = US-014: Build my own control page
 Status:: draft
-Traces to:: <<FR-039>>, <<FR-040>>, <<FR-041>>
+Traces to:: <<FR-039>>, <<FR-040>>, <<FR-041>>, <<NFR-012>>
 
 As a lighting operator, I want to arrange controls on my own page, so that
 the controls I need are in reach.
@@ -16,3 +16,5 @@ the page shows the change on every device that uses this layout.
 then its position, size and link stay the same.
 * Given a button linked to a scene that has been deleted, when I press it,
 then no value changes and the button shows that its target is missing.
+* Given a phone with a 4-column layout, when I turn it sideways, then two
+neighbouring pages show side by side and every control can still be operated.

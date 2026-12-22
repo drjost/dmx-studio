@@ -50,8 +50,25 @@
 
 <header>
   <h1>dmx-studio</h1>
+  {#if show}
+    <!-- @req FR-136 -->
+    <button
+      type="button"
+      class={["output", { off: !show.output_enabled }]}
+      aria-pressed={show.output_enabled}
+      onclick={() => connection.send({ type: "SetOutputEnabled", enabled: !show!.output_enabled })}
+    >
+      DMX output {show.output_enabled ? "on" : "off"}
+    </button>
+  {/if}
   <span class="status">{status === "connecting" ? "connecting …" : status}</span>
 </header>
+
+{#if show && !show.output_enabled}
+  <p class="output-off" role="status">
+    DMX output is off: nothing is sent to the lights. Values still change.
+  </p>
+{/if}
 
 {#if status === "outdated"}
   <p class="outdated" role="status">
@@ -143,8 +160,23 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
     padding: 0.5rem 1rem;
     background: #222;
+  }
+  /* @req NFR-020 */
+  .output {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+  .output.off,
+  .output-off {
+    background: #a60;
+    color: #fff;
+  }
+  .output-off {
+    margin: 0;
+    padding: 0.5rem 1rem;
   }
   h1 {
     font-size: 1.2rem;
@@ -164,7 +196,7 @@
     flex-direction: column;
     gap: 0.2rem;
   }
-  /* @req NFR-009 */
+  /* @req NFR-020 */
   input,
   select,
   button {

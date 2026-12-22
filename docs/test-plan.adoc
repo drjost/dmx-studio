@@ -62,10 +62,10 @@ faders.
 
 [#TC-004]
 === TC-004: Touch areas on a phone
-Traces to:: <<NFR-009>>, <<US-004>>
+Traces to:: <<NFR-020>>, <<US-004>>
 
 Steps:: Open the user interface in the device emulation of the browser's
-developer tools at 360 CSS pixels width and measure every button, field,
+developer tools with touch input at 360 CSS pixels width and measure every button, field,
 checkbox area and fader.
 Expected:: Every control is at least 44 by 44 CSS pixels.
 
@@ -103,3 +103,28 @@ project.
 Expected:: During upload, import and export, each universe is sent 40 times
 per second and no gap between two packets of a universe is longer than
 50 ms.
+
+[#TC-020]
+=== TC-020: Output state on every device
+Traces to:: <<FR-136>>, <<US-055>>
+
+Steps:: Open the user interface on a laptop and two phones. Switch the DMX
+output off on the laptop, then on again on one phone. Watch an Art-Net node
+with a connected fixture.
+Expected:: Within 1 second of each switch every device shows the new state of
+the output; the fixture keeps its last values while the output is off and
+follows the faders again after it is switched on.
+
+[#TC-021]
+=== TC-021: Fallback hotspot on a Raspberry Pi
+Traces to:: <<FR-138>>, <<FR-139>>, <<US-056>>
+
+Steps:: Start the server on a Raspberry Pi 4 with Raspberry Pi OS, Wi-Fi on
+and no known network in range. Wait 2 minutes. Join the network "dmx-studio"
+with a phone using the password "dmx-studio" and open dmx-studio.local. Set
+the hotspot password to "venue-2027" in Setup, restart the Raspberry Pi
+without a network and join again, first with "dmx-studio", then with
+"venue-2027". Repeat the start with a known network in range.
+Expected:: The network "dmx-studio" appears with WPA2 after 2 minutes; the
+user interface opens; after the change only "venue-2027" is accepted; with a
+known network in range no hotspot opens.

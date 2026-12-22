@@ -300,6 +300,18 @@ The integrator needs other software to change and read the state of the
 lights through the running dmx-studio server, so that the lights can take
 part in a larger system without someone operating a dmx-studio screen.
 
+[#NEED-022]
+=== NEED-022: Connect a device without typing the address
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: won't
+Postponed:: drjost, 2026-12-22; not in the first version
+Source:: requested by drjost, 2026-12-22 (answer to Q-022: QR code for the address, postponed)
+
+The lighting operator needs to connect another device to the user interface
+without typing its address, for example by scanning a code shown on a device
+that is already connected, so that helpers can join quickly during setup.
+
 [#NEED-023]
 === NEED-023: Keep people able to see when control fails
 Status:: approved

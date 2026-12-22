@@ -142,7 +142,7 @@
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-  /* @req NFR-009 */
+  /* @req NFR-020 */
   input,
   select,
   button {

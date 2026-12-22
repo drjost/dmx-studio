@@ -54,6 +54,12 @@ fn main() -> std::io::Result<()> {
         );
     }
     let library = store.library();
+    let hotspot_file = show_file.clone();
+    dmx_studio::hotspot::watch(move || {
+        ProjectStore::open(&hotspot_file)
+            .map(|store| store.hotspot())
+            .unwrap_or_default()
+    });
     let running = engine::spawn(engine, output);
     running.send(Command::SetLibrary { types: library });
     let _saver = Saver::start(&show_file, running.handle().state())?;

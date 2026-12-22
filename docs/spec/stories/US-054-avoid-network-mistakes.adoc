@@ -1,0 +1,19 @@
+[#US-054]
+= US-054: Avoid network mistakes
+Status:: draft
+Traces to:: <<FR-134>>, <<FR-135>>
+
+As a lighting operator, I want universe numbers and network problems shown
+plainly, so that I find a wrong universe or subnet before the show.
+
+== Acceptance criteria
+
+* Given universe 1 sent as Art-Net universe 0, when I open it, then I see "0
+(0:0:0)" and that nodes counting from 1 show it as universe 1.
+* Given a universe sent as Art-Net universe 257, when I open it, then I see
+"257 (1:0:1)".
+* Given eth0 with 192.168.1.20/24 as the network for DMX output, when universe
+4 targets 2.0.0.10, then every device shows a warning that names universe 4,
+2.0.0.10 and eth0.
+* Given that warning, when I change the target of universe 4 to 192.168.1.51,
+then the warning disappears on every device.

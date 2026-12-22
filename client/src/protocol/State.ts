@@ -20,4 +20,8 @@ project?: string,
 /**
  * The scene that is the fallback look.
  */
-fallback: string | null, hang_output: HangOutput, };
+fallback: string | null, hang_output: HangOutput, 
+/**
+ * Whether the universes are sent (FR-136).
+ */
+output_enabled: boolean, };
