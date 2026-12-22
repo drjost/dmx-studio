@@ -12,6 +12,9 @@ that the stage looks alive while my hands are free.
 intensity follows the pattern repeatedly until I stop it.
 * Given an animation on four fixtures with an offset of a quarter cycle,
 when it runs, then each fixture follows the previous one by a quarter cycle.
+* Given the same animation with the order "from the centre outwards", when
+it runs, then the two middle fixtures move together and the two outer ones
+follow them by a quarter cycle.
 * Given a running animation, when I change its speed, then the pattern
 continues from its current point at the new speed.
 * Given an animation on top of a scene, when I stop the animation, then the

@@ -1,0 +1,18 @@
+[#US-046]
+= US-046: Start and stop animations smoothly
+Status:: draft
+Traces to:: <<FR-020>>, <<FR-113>>
+
+As a lighting operator, I want animations to grow in and fade out, so that
+starting or stopping them does not make the light jump.
+
+== Acceptance criteria
+
+* Given an animation with the default fade times and a size of 100 %, when I
+start it, then its size is 50 % after 0.25 seconds and 100 % after 0.5
+seconds.
+* Given an animation with a fade-out time of 2 seconds, when I stop it, then
+it runs at half its size after 1 second and the values without it are output
+after 2 seconds.
+* Given an animation with a fade-in time of 0 seconds, when I start it, then
+it runs at its full size at once.

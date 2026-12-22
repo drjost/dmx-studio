@@ -1,0 +1,23 @@
+[#US-041]
+= US-041: Layer animations on the look
+Status:: draft
+Traces to:: <<FR-005>>, <<FR-102>>, <<FR-103>>, <<FR-118>>
+
+As a lighting operator, I want animations to work on top of my scenes, so
+that I can change the look underneath while the stage keeps moving.
+
+== Acceptance criteria
+
+* Given a scene with an intensity of 80 % and a relative sine intensity
+animation with a size of 100 %, when it runs, then the intensity moves
+between 80 % and 0 % and never goes above 80 %.
+* Given a fixture at 0 % and a relative intensity animation, when it runs,
+then the fixture stays at 0 %.
+* Given a relative circle on a moving head, when I recall a scene with
+another position, then the circle continues around the position the scene
+fades to.
+* Given an absolute colour animation, when I recall a scene that sets the
+colour of the same fixtures, then the colour of the scene is output.
+* Given no settings changed, when I create an intensity, a movement and a
+colour animation, then the first two are relative and the colour animation
+is absolute, and I can change this for each of them.
