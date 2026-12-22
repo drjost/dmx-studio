@@ -916,6 +916,157 @@ Priority:: must
 While the system sends the fallback look on a universe that is sent as sACN,
 the system shall send it with a priority one above the priority of that
 universe, and at most 200.
+[#FR-170]
+=== FR-170: Built-in fixture library
+Status:: draft
+Traces to:: <<NEED-032>>
+Priority:: must
+
+The system shall contain, without internet access, a built-in fixture library
+with the fixture types of Open Fixture Library and QLC+, each with its
+manufacturer, name, version where the source has one, and all its modes with
+their channels and named value ranges.
+
+[#FR-171]
+=== FR-171: Search the fixture library
+Status:: draft
+Traces to:: <<NEED-032>>
+Priority:: must
+
+When the operator enters text in the fixture search, the system shall list
+every fixture type whose manufacturer, name or version contains the text,
+ignoring case.
+
+[#FR-172]
+=== FR-172: Browse the fixture library by manufacturer
+Status:: draft
+Traces to:: <<NEED-032>>
+Priority:: must
+
+When the operator chooses a manufacturer in the fixture library, the system
+shall list the fixture types of that manufacturer in alphabetical order.
+
+[#FR-173]
+=== FR-173: Tell versions of a fixture apart
+Status:: draft
+Traces to:: <<NEED-032>>
+Priority:: must
+
+While two or more fixture types share manufacturer and name, the system shall
+show the version of each wherever they are listed.
+
+[#FR-174]
+=== FR-174: Show the modes of a fixture type
+Status:: draft
+Traces to:: <<NEED-032>>, <<NEED-001>>
+Priority:: must
+
+When the operator selects a fixture type to add a fixture, the system shall
+show each of its modes with its number of channels and the function of each
+channel, for the operator to choose one.
+
+[#FR-175]
+=== FR-175: Show the source of a fixture type
+Status:: draft
+Traces to:: <<NEED-032>>
+Priority:: must
+
+When the operator opens a fixture type, the system shall show where it comes
+from (built-in library with its source and licence, imported file, or created
+in dmx-studio) and whether it was changed in dmx-studio.
+
+[#FR-176]
+=== FR-176: Library updates leave projects unchanged
+Status:: draft
+Traces to:: <<NEED-032>>
+Priority:: must
+
+If a newer version of the server brings a changed built-in fixture library,
+then the system shall keep the fixture types of existing projects and the
+operator's own fixture types unchanged.
+
+[#FR-177]
+=== FR-177: Create a fixture type
+Status:: draft
+Traces to:: <<NEED-033>>
+Priority:: must
+
+When the operator saves a new fixture type with a manufacturer, a name, an
+optional version and at least one mode with at least one channel, the system
+shall add it to the fixture library and show it on every connected device.
+
+[#FR-178]
+=== FR-178: Describe the channels of a mode
+Status:: draft
+Traces to:: <<NEED-033>>
+Priority:: must
+
+When the operator edits a mode of a fixture type, the system shall let them
+add, remove and reorder its channels and set for each channel its function,
+its default value and, for a 16-bit function, the channel that carries the
+fine part.
+
+[#FR-179]
+=== FR-179: Name value ranges of a channel
+Status:: draft
+Traces to:: <<NEED-033>>
+Priority:: must
+
+When the operator adds a value range with a name, a lowest and a highest DMX
+value to a channel, the system shall store the range and offer its name when
+that channel is set.
+
+[#FR-180]
+=== FR-180: Correct a fixture type
+Status:: draft
+Traces to:: <<NEED-033>>
+Priority:: must
+
+When the operator saves a correction to a fixture type of the current
+project, the system shall apply it to every fixture of that type in the
+project and mark the type as changed in dmx-studio.
+
+[#FR-181]
+=== FR-181: Confirm corrections that move addresses
+Status:: draft
+Traces to:: <<NEED-033>>, <<NEED-001>>
+Priority:: must
+
+If a correction changes the number of channels of a mode that fixtures use so
+that their address ranges overlap or extend beyond channel 512, then the
+system shall name the affected fixtures and apply the correction only after
+the operator confirms it.
+
+[#FR-182]
+=== FR-182: Reject an invalid fixture type
+Status:: draft
+Traces to:: <<NEED-033>>
+Priority:: must
+
+If the operator saves a fixture type that has a mode without channels, a mode
+with more than 512 channels, a fine channel without its coarse channel, a
+value range outside 0 to 255 or the same manufacturer, name and version as
+another fixture type in the library, then the system shall keep the previous
+state and state the reason.
+
+[#FR-183]
+=== FR-183: Delete an own fixture type
+Status:: draft
+Traces to:: <<NEED-033>>
+Priority:: should
+
+When the operator deletes a fixture type that was created or changed in
+dmx-studio, the system shall remove it from the library and leave the fixture
+types of every project unchanged.
+[#FR-184]
+=== FR-184: Save a correction to the library
+Status:: draft
+Traces to:: <<NEED-033>>
+Priority:: should
+
+When the operator saves a correction with "also save to library", the system
+shall store the corrected fixture type in the library as an own version beside
+the unchanged original.
 
 [#FR-100]
 === FR-100: Run a step animation
@@ -1249,3 +1400,21 @@ Traces to:: <<NEED-024>>
 
 When a node becomes reachable or stops being reachable, the system shall
 show the change on every connected device within 10 seconds.
+
+[#NFR-030]
+=== NFR-030: Time to search the fixture library
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-032>>
+
+When the operator enters text in the fixture search on a server on a
+Raspberry Pi 4 with a library of 10,000 fixture types, the system shall show
+the matching fixture types within 300 milliseconds at the 95th percentile.
+
+[#NFR-031]
+=== NFR-031: Size of the built-in fixture library
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-032>>
+
+The built-in fixture library shall add at most 50 MB to the installed server.

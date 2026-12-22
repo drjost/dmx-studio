@@ -93,3 +93,15 @@ include::US-046-start-and-stop-animations-smoothly.adoc[leveloffset=+1]
 include::US-047-create-an-animation-from-a-preset.adoc[leveloffset=+1]
 
 include::US-048-crossfade-to-the-next-scene-by-hand.adoc[leveloffset=+1]
+
+include::US-080-find-a-fixture-in-the-built-in-library.adoc[leveloffset=+1]
+
+include::US-081-choose-a-mode-when-adding-a-fixture.adoc[leveloffset=+1]
+
+include::US-082-keep-projects-when-the-library-changes.adoc[leveloffset=+1]
+
+include::US-083-describe-a-new-fixture-type.adoc[leveloffset=+1]
+
+include::US-084-correct-a-fixture-type.adoc[leveloffset=+1]
+
+include::US-085-delete-an-own-fixture-type.adoc[leveloffset=+1]
