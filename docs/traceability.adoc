@@ -90,7 +90,7 @@
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+`
 |<<FR-016,FR-016>> |Animate colour and intensity |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>> |– |–
-|<<FR-017,FR-017>> |Animate movement |draft |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>> |<<US-012,US-012>> |<<ADR-0030,ADR-0030>> |– |–
+|<<FR-017,FR-017>> |Animate movement |draft |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>> |<<US-012,US-012>> |<<ADR-0030,ADR-0030>> |`+server/tests/movement.rs+` |–
 |<<FR-018,FR-018>> |Spread an animation across fixtures |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |– |– |–
 |<<FR-019,FR-019>> |Adjust a running animation |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>> |– |–
 |<<FR-020,FR-020>> |Stop an animation |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>>, <<US-046,US-046>> |<<ADR-0012,ADR-0012>> |– |–

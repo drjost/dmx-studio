@@ -3,6 +3,7 @@
 pub mod engine;
 pub mod hotspot;
 pub mod library;
+pub mod movement;
 pub mod output;
 pub mod projects;
 pub mod store;
