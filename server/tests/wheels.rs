@@ -3,25 +3,36 @@
 use std::time::Instant;
 
 use dmx_studio::engine::Attribute::{ColorWheel, Gobo, Prism};
-use dmx_studio::engine::{Attribute, Engine, FixtureType, Mode, Percent, Slot};
+use dmx_studio::engine::{
+    Attribute, ChannelDetail, Engine, FixtureType, Mode, Percent, ValueRange,
+};
 
-fn slot(attribute: Attribute, name: &str, from: u8, to: u8) -> Slot {
-    Slot {
-        attribute,
-        name: name.to_string(),
-        from,
-        to,
+/// A channel whose description names the DMX values `low` to `high` of
+/// each `(name, low, high)`.
+fn named(ranges: &[(&str, u16, u16)]) -> ChannelDetail {
+    ChannelDetail {
+        ranges: ranges
+            .iter()
+            .map(|&(name, low, high)| ValueRange {
+                name: name.to_string(),
+                low,
+                high,
+            })
+            .collect(),
+        ..ChannelDetail::default()
     }
 }
 
-fn spot(name: &str, channels: &[Attribute], slots: Vec<Slot>) -> FixtureType {
+/// A type with one mode whose channels are `channels`, described by
+/// `details`.
+fn spot(name: &str, channels: &[Attribute], details: Vec<ChannelDetail>) -> FixtureType {
     FixtureType {
         name: name.to_string(),
         modes: vec![Mode {
             name: "Standard".to_string(),
             channels: channels.to_vec(),
+            details,
         }],
-        slots,
     }
 }
 
@@ -37,9 +48,9 @@ fn choosing_a_gobo_by_name_outputs_a_value_of_its_range() {
     let with_stars = spot(
         "Spot A",
         &[Gobo],
-        vec![slot(Gobo, "Dots", 20, 29), slot(Gobo, "Stars", 10, 19)],
+        vec![named(&[("Dots", 20, 29), ("Stars", 10, 19)])],
     );
-    let without_stars = spot("Spot B", &[Gobo], vec![slot(Gobo, "Dots", 10, 19)]);
+    let without_stars = spot("Spot B", &[Gobo], vec![named(&[("Dots", 10, 19)])]);
     let a = engine
         .add_fixture("A", &with_stars, "Standard", 1, 1)
         .unwrap();
@@ -63,8 +74,8 @@ fn choosing_a_gobo_by_name_outputs_a_value_of_its_range() {
 #[test]
 fn each_fixture_type_outputs_its_own_range_for_the_same_name() {
     let mut engine = Engine::new();
-    let first = spot("Spot A", &[Gobo], vec![slot(Gobo, "Stars", 10, 19)]);
-    let second = spot("Spot B", &[Gobo], vec![slot(Gobo, "Stars", 100, 109)]);
+    let first = spot("Spot A", &[Gobo], vec![named(&[("Stars", 10, 19)])]);
+    let second = spot("Spot B", &[Gobo], vec![named(&[("Stars", 100, 109)])]);
     let a = engine.add_fixture("A", &first, "Standard", 1, 1).unwrap();
     let b = engine.add_fixture("B", &second, "Standard", 1, 11).unwrap();
 
@@ -83,9 +94,9 @@ fn colour_wheel_and_prism_positions_are_chosen_by_name() {
         "Spot",
         &[Gobo, ColorWheel, Prism],
         vec![
-            slot(Gobo, "Red", 40, 49),
-            slot(ColorWheel, "Red", 30, 39),
-            slot(Prism, "Prism 3", 128, 191),
+            named(&[("Red", 40, 49)]),
+            named(&[("Red", 30, 39)]),
+            named(&[("Prism 3", 128, 191)]),
         ],
     );
     let a = engine.add_fixture("A", &spot, "Standard", 1, 1).unwrap();

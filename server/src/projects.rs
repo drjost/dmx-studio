@@ -68,7 +68,6 @@ impl Project {
                     fixture_types.push(known.unwrap_or_else(|| FixtureType {
                         name: fixture.type_name.clone(),
                         modes: Vec::new(),
-                        slots: Vec::new(),
                     }));
                     fixture_types.len() - 1
                 }
@@ -80,6 +79,7 @@ impl Project {
                 modes.push(Mode {
                     name: fixture.mode.clone(),
                     channels: fixture.channels.clone(),
+                    details: Vec::new(),
                 });
             }
         }
@@ -426,9 +426,9 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
                 .map(|m| Mode {
                     name: m.name,
                     channels: m.channels,
+                    details: Vec::new(),
                 })
                 .collect(),
-            slots: Vec::new(),
         })
         .collect();
     let fixtures = file
@@ -455,6 +455,9 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
                 universe: f.universe,
                 address: f.address,
                 channels,
+                invert_pan: false,
+                invert_tilt: false,
+                swap: false,
             })
         })
         .collect::<Result<Vec<_>, ProjectError>>()?;

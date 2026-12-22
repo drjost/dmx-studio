@@ -25,6 +25,7 @@ fn mode(name: &str, channels: &[Attribute]) -> Mode {
     Mode {
         name: name.into(),
         channels: channels.to_vec(),
+        details: Vec::new(),
     }
 }
 
@@ -34,12 +35,10 @@ fn gala() -> Project {
     let dimmer = FixtureType {
         name: "Generic dimmer".into(),
         modes: vec![mode("1 channel", &[Intensity])],
-        slots: Vec::new(),
     };
     let rgb = FixtureType {
         name: "Stage RGB".into(),
         modes: vec![mode("3 channels", &[Red, Green, Blue])],
-        slots: Vec::new(),
     };
     let fixture = |id, name: &str, t: &FixtureType, address| Fixture {
         id: FixtureId(id),
@@ -49,6 +48,9 @@ fn gala() -> Project {
         universe: 1,
         address,
         channels: t.modes[0].channels.clone(),
+        invert_pan: false,
+        invert_tilt: false,
+        swap: false,
     };
     Project {
         name: "Gala".into(),

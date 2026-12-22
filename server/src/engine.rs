@@ -38,14 +38,10 @@ pub enum Attribute {
     Iris,
     /// A stepped attribute: a gobo wheel position.
     Gobo,
-    /// Pan; the coarse channel of a 16-bit pan.
+    /// Pan; a 16-bit pan has a second channel with the fine part.
     Pan,
-    /// The fine channel of a 16-bit pan.
-    PanFine,
-    /// Tilt; the coarse channel of a 16-bit tilt.
+    /// Tilt; a 16-bit tilt has a second channel with the fine part.
     Tilt,
-    /// The fine channel of a 16-bit tilt.
-    TiltFine,
     /// A colour wheel position.
     ColorWheel,
     /// A prism position.
@@ -71,23 +67,38 @@ impl Percent {
     }
 }
 
+/// A named range of DMX values of a channel, such as a gobo position.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ValueRange {
+    pub name: String,
+    /// Lowest DMX value of the range.
+    pub low: u16,
+    /// Highest DMX value of the range.
+    pub high: u16,
+}
+
+/// What a mode says about one channel beyond its attribute.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ChannelDetail {
+    /// Value the channel sends until it is set.
+    pub default: u8,
+    /// Position (from 0) in the mode of the channel whose fine part this
+    /// channel carries.
+    pub fine_of: Option<u16>,
+    pub ranges: Vec<ValueRange>,
+}
+
 /// One channel layout of a fixture type, one attribute per channel.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Mode {
     pub name: String,
     pub channels: Vec<Attribute>,
-}
-
-/// A named position of a gobo wheel, colour wheel or prism: the DMX values
-/// `from` to `to` that the fixture description assigns to it.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct Slot {
-    pub attribute: Attribute,
-    pub name: String,
-    pub from: u8,
-    pub to: u8,
+    /// Details per channel, in the order of `channels`; may be empty.
+    #[serde(default)]
+    pub details: Vec<ChannelDetail>,
 }
 
 /// A fixture description from the library.
@@ -96,9 +107,6 @@ pub struct Slot {
 pub struct FixtureType {
     pub name: String,
     pub modes: Vec<Mode>,
-    /// The named positions of its wheels and prisms.
-    #[serde(default)]
-    pub slots: Vec<Slot>,
 }
 
 /// How pan and tilt of a fixture are mounted: inverted or swapped.
@@ -129,6 +137,12 @@ pub struct Fixture {
     pub address: u16,
     /// The attribute of each channel, starting at `address`.
     pub channels: Vec<Attribute>,
+    /// Pan mirrored: 0 % and 100 % change places.
+    pub invert_pan: bool,
+    /// Tilt mirrored: 0 % and 100 % change places.
+    pub invert_tilt: bool,
+    /// Pan and tilt swapped.
+    pub swap: bool,
 }
 
 /// Why the engine refused a change.
@@ -298,6 +312,9 @@ impl Engine {
             universe,
             address,
             channels,
+            invert_pan: false,
+            invert_tilt: false,
+            swap: false,
         });
         Ok(id)
     }
@@ -331,8 +348,8 @@ impl Engine {
         Ok(())
     }
 
-    /// Chooses the named position `name` of `attribute` on every given
-    /// fixture whose description has it.
+    /// Chooses the named range `name` of the `attribute` channel on every
+    /// given fixture whose mode has it.
     pub fn choose_slot(&mut self, fixtures: &[FixtureId], attribute: Attribute, name: &str) {
         let _ = (fixtures, attribute, name);
     }

@@ -11,7 +11,10 @@ import {
 
 const state: State = {
   fixture_types: [
-    { name: "Generic dimmer", modes: [{ name: "1 channel", channels: ["Intensity"] }], slots: [] },
+    {
+      name: "Generic dimmer",
+      modes: [{ name: "1 channel", channels: ["Intensity"], details: [] }],
+    },
   ],
   fixtures: [
     {
@@ -22,6 +25,9 @@ const state: State = {
       universe: 1,
       address: 1,
       channels: ["Intensity", "Zoom"],
+      invert_pan: false,
+      invert_tilt: false,
+      swap: false,
       levels: { Intensity: 40 },
     },
     {
@@ -32,6 +38,9 @@ const state: State = {
       universe: 1,
       address: 10,
       channels: ["Intensity"],
+      invert_pan: false,
+      invert_tilt: false,
+      swap: false,
       levels: {},
     },
   ],

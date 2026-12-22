@@ -37,8 +37,8 @@ fn hazer_type() -> FixtureType {
         modes: vec![Mode {
             name: "1 channel".into(),
             channels: vec![Attribute::Intensity],
+            details: Vec::new(),
         }],
-        slots: Vec::new(),
     }
 }
 
@@ -55,6 +55,9 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
             universe: 1,
             address: 1,
             channels: vec![Attribute::Intensity],
+            invert_pan: false,
+            invert_tilt: false,
+            swap: false,
         }],
         fixture_types: vec![hazer],
         scenes: vec![Scene {

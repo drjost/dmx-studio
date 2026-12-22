@@ -5,8 +5,10 @@ mod common;
 use std::time::{Duration, Instant};
 
 use common::fixture_type;
-use dmx_studio::engine::Attribute::{Intensity, Pan, PanFine, Tilt, TiltFine};
-use dmx_studio::engine::{Engine, FixtureId, Orientation, Percent};
+use dmx_studio::engine::Attribute::{Intensity, Pan, Tilt};
+use dmx_studio::engine::{
+    ChannelDetail, Engine, FixtureId, FixtureType, Mode, Orientation, Percent,
+};
 
 const NO_FADE: Duration = Duration::ZERO;
 
@@ -15,12 +17,39 @@ fn level16(value: u16) -> Percent {
     Percent(f32::from(value) / 65535.0 * 100.0)
 }
 
+/// A channel that carries the fine part of the channel at `coarse` (from 0).
+fn fine_of(coarse: u16) -> ChannelDetail {
+    ChannelDetail {
+        fine_of: Some(coarse),
+        ..ChannelDetail::default()
+    }
+}
+
+/// A type with 16-bit pan and tilt: pan coarse and fine, tilt coarse and
+/// fine, intensity.
+fn head16() -> FixtureType {
+    FixtureType {
+        name: "Head 16".into(),
+        modes: vec![Mode {
+            name: "Standard".into(),
+            channels: vec![Pan, Pan, Tilt, Tilt, Intensity],
+            details: vec![
+                ChannelDetail::default(),
+                fine_of(0),
+                ChannelDetail::default(),
+                fine_of(2),
+                ChannelDetail::default(),
+            ],
+        }],
+    }
+}
+
 /// A head with 16-bit pan and tilt at address 1 (pan 1-2, tilt 3-4,
 /// intensity 5), a head with 8-bit pan and tilt at address 11 and a dimmer at
 /// address 21.
 fn rig() -> (Engine, FixtureId, FixtureId, FixtureId) {
     let mut engine = Engine::new();
-    let head16 = fixture_type("Head 16", &[Pan, PanFine, Tilt, TiltFine, Intensity]);
+    let head16 = head16();
     let head8 = fixture_type("Head 8", &[Pan, Tilt]);
     let dimmer = fixture_type("Dimmer", &[Intensity]);
     let a = engine
@@ -161,4 +190,49 @@ fn the_fallback_look_applies_the_orientation() {
     let fallback = engine.fallback_frame().expect("fallback look").universe(1);
     assert_eq!(fallback[10], 51, "pan not inverted");
     assert_eq!(fallback[11], 230, "tilt inverted");
+}
+
+// @req US-009, FR-037
+#[test]
+fn the_orientation_is_kept_on_the_patched_fixture() {
+    let (mut engine, a, b, _) = rig();
+    let mounted = Orientation {
+        invert_pan: true,
+        invert_tilt: false,
+        swap: true,
+    };
+
+    engine.set_orientation(a, mounted).unwrap();
+
+    let fixture = |id| engine.fixtures().iter().find(|f| f.id == id).unwrap();
+    let a = fixture(a);
+    assert!(a.invert_pan && !a.invert_tilt && a.swap, "{a:?}");
+    let b = fixture(b);
+    assert!(!b.invert_pan && !b.invert_tilt && !b.swap, "{b:?}");
+}
+
+// @req US-009, FR-036, FR-037
+#[test]
+fn an_inverted_swapped_16_bit_head_outputs_the_scene_position_on_four_channels() {
+    let (mut engine, a, _, _) = rig();
+    let mounted = Orientation {
+        invert_pan: true,
+        invert_tilt: false,
+        swap: true,
+    };
+    engine.set_orientation(a, mounted).unwrap();
+    engine.set(&[a], Pan, level16(0x1234));
+    engine.set(&[a], Tilt, level16(0xABCD));
+    engine.save_scene("Singer", &[a], NO_FADE).unwrap();
+    engine.set(&[a], Pan, Percent(0.0));
+    engine.set(&[a], Tilt, Percent(0.0));
+
+    engine.recall_scene("Singer", Instant::now()).unwrap();
+
+    let bytes: Vec<u8> = (1..=4).map(|channel| output(&engine, channel)).collect();
+    assert_eq!(
+        bytes,
+        vec![0xAB, 0xCD, 0xED, 0xCB],
+        "pan channels carry tilt, tilt channels carry the mirrored pan"
+    );
 }

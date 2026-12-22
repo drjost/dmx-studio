@@ -10,8 +10,8 @@ fn generic(name: &str, channels: &[Attribute]) -> FixtureType {
         modes: vec![Mode {
             name: format!("{count} channel{}", if count == 1 { "" } else { "s" }),
             channels: channels.to_vec(),
+            details: Vec::new(),
         }],
-        slots: Vec::new(),
     }
 }
 
