@@ -1,0 +1,21 @@
+[#US-042]
+= US-042: Set the speed by time, beats or tapping
+Status:: draft
+Traces to:: <<FR-104>>, <<FR-105>>, <<FR-106>>
+
+As a lighting operator, I want to set animation speeds in seconds, in beats
+or by tapping, and change all of them at once, so that the light follows the
+mood or the music.
+
+== Acceptance criteria
+
+* Given an animation with a cycle time of 2 seconds, when I open it, then
+its speed shows as 2.0 s and 30 BPM; when I enter 120 BPM, then it shows
+0.5 s.
+* Given an animation open in the editor, when I tap the tap-tempo control 4
+times at intervals of 0.5 seconds, then its cycle time becomes 0.5 seconds.
+* Given a tap-tempo control linked to an animation, when I tap it only once,
+then the cycle time does not change.
+* Given two animations with cycle times of 2 and 4 seconds, when I set the
+speed master to 50 %, then they take 4 and 8 seconds per cycle and continue
+from their current point.
