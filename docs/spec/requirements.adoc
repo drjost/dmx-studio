@@ -265,7 +265,8 @@ the reason.
 
 [#FR-026]
 === FR-026: Blackout
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-006>>
 Priority:: must
 
@@ -274,7 +275,8 @@ fixture, regardless of active scenes, animations, manual changes and freeze.
 
 [#FR-027]
 === FR-027: Release blackout
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-006>>
 Priority:: must
 
@@ -284,7 +286,8 @@ changes have at that moment.
 
 [#FR-028]
 === FR-028: Freeze
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-006>>
 Priority:: must
 
@@ -465,7 +468,8 @@ previous network settings.
 
 [#FR-068]
 === FR-068: Keep the input when another device changes a setting
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-016>>
 Priority:: should
 
@@ -1795,7 +1799,8 @@ without interrupting the output.
 
 [#NFR-012]
 === NFR-012: Both screen orientations
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Quality:: interaction capability
 Traces to:: <<NEED-002>>
 

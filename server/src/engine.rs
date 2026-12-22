@@ -439,6 +439,22 @@ impl Engine {
         values
     }
 
+    /// Activates or releases blackout. Stub until US-008 is implemented.
+    pub fn set_blackout(&mut self, _active: bool) {}
+
+    /// Whether blackout is active. Stub until US-008 is implemented.
+    pub fn blackout(&self) -> bool {
+        false
+    }
+
+    /// Activates freeze at `now`, or releases it. Stub until US-008 is implemented.
+    pub fn set_freeze(&mut self, _active: bool, _now: Instant) {}
+
+    /// Whether freeze is active. Stub until US-008 is implemented.
+    pub fn frozen(&self) -> bool {
+        false
+    }
+
     /// The scenes of the show in the order they were saved.
     pub fn scenes(&self) -> &[Scene] {
         &self.scenes
@@ -798,6 +814,14 @@ pub enum Command {
     SetOutputEnabled {
         enabled: bool,
     },
+    /// Activates or releases blackout. Stub until US-008.
+    SetBlackout {
+        active: bool,
+    },
+    /// Activates or releases freeze. Stub until US-008.
+    SetFreeze {
+        active: bool,
+    },
     /// Blocks the engine thread, as a hang does. For tests only; devices
     /// cannot send it.
     #[doc(hidden)]
@@ -847,6 +871,10 @@ pub struct State {
     pub hang_output: HangOutput,
     /// Whether the universes are sent (FR-136).
     pub output_enabled: bool,
+    /// Whether blackout is active (FR-026).
+    pub blackout: bool,
+    /// Whether freeze is active (FR-028).
+    pub frozen: bool,
 }
 
 enum Message {
@@ -1121,6 +1149,7 @@ impl Worker {
                 self.output.set_enabled(enabled);
                 Ok(())
             }
+            Command::SetBlackout { .. } | Command::SetFreeze { .. } => Ok(()),
             Command::Stall { duration } => {
                 thread::sleep(duration);
                 Ok(())
@@ -1179,6 +1208,8 @@ impl Worker {
             fallback: self.engine.fallback().map(str::to_string),
             hang_output: self.engine.hang_output(),
             output_enabled: self.output.is_enabled(),
+            blackout: self.engine.blackout(),
+            frozen: self.engine.frozen(),
         }
     }
 }
