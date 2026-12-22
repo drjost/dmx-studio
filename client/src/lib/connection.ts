@@ -3,10 +3,17 @@ import type { ClientMessage } from "../protocol/ClientMessage";
 import type { ServerMessage } from "../protocol/ServerMessage";
 import type { State } from "../protocol/State";
 
+/** connecting: first attempt; connected: state is current; outdated: connection lost. */
+export type Status = "connecting" | "connected" | "outdated";
+
 export interface Handlers {
   state: (state: State) => void;
   error: (message: string) => void;
+  status: (status: Status) => void;
 }
+
+/** Time between two attempts to reach the server. */
+export const RETRY_MS = 1000;
 
 /** The WebSocket address of the server that delivered the page. */
 // @req FR-008
@@ -16,15 +23,36 @@ export function serverUrl(location: { protocol: string; host: string }): string 
 }
 
 export class Connection {
-  private socket: WebSocket;
+  private socket!: WebSocket;
+  private status: Status = "connecting";
 
-  constructor(url: string, handlers: Handlers) {
-    this.socket = new WebSocket(url);
-    this.socket.onmessage = (event: MessageEvent<string>) => {
+  constructor(
+    private readonly url: string,
+    private readonly handlers: Handlers,
+  ) {
+    handlers.status("connecting");
+    this.open();
+  }
+
+  // @req FR-011
+  private open(): void {
+    const socket = new WebSocket(this.url);
+    this.socket = socket;
+    socket.onopen = () => this.setStatus("connected");
+    socket.onmessage = (event: MessageEvent<string>) => {
       const message = JSON.parse(event.data) as ServerMessage;
-      if (message.type === "State") handlers.state(message.state);
-      else handlers.error(message.message);
+      if (message.type === "State") this.handlers.state(message.state);
+      else this.handlers.error(message.message);
     };
+    socket.onclose = () => {
+      if (this.status === "connected") this.setStatus("outdated");
+      setTimeout(() => this.open(), RETRY_MS);
+    };
+  }
+
+  private setStatus(status: Status): void {
+    this.status = status;
+    this.handlers.status(status);
   }
 
   // @req FR-001, FR-004

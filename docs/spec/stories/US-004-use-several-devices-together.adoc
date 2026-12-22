@@ -1,6 +1,6 @@
 [#US-004]
 = US-004: Use several devices together
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-008>>, <<NFR-009>>, <<NFR-010>>
 
 As a lighting operator, I want to operate the same show from laptop, tablet

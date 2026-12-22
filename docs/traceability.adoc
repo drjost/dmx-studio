@@ -60,9 +60,9 @@
 `+server/tests/device.rs+` +
 `+server/tests/web.rs+` |`+client/src/lib/connection.ts+` +
 `+server/src/web.rs+`
-|<<FR-009>> |Show the same state on every device |draft |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |– |–
-|<<FR-010>> |Keep the lights running without devices |draft |<<NEED-002>>, <<NEED-011>> |<<US-004>> |<<ADR-0012>> |– |–
-|<<FR-011>> |Show a lost connection |draft |<<NEED-002>> |<<US-004>> |– |– |–
+|<<FR-009>> |Show the same state on every device |implemented |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
+|<<FR-010>> |Keep the lights running without devices |implemented |<<NEED-002>>, <<NEED-011>> |<<US-004>> |<<ADR-0012>> |`+server/tests/devices.rs+` |`+server/src/engine.rs+`
+|<<FR-011>> |Show a lost connection |implemented |<<NEED-002>> |<<US-004>> |– |`+client/tests/connection.test.ts+` |`+client/src/lib/connection.ts+`
 |<<FR-012>> |Save a scene |draft |<<NEED-003>> |<<US-006>> |<<ADR-0013>> |– |–
 |<<FR-013>> |Recall a scene |draft |<<NEED-003>> |<<US-007>> |– |– |–
 |<<FR-014>> |Switch stepped attributes at once |draft |<<NEED-003>>, <<NEED-014>> |<<US-007>> |– |– |–
@@ -101,7 +101,7 @@
 |<<FR-047>> |Reject invalid settings |draft |<<NEED-016>> |<<US-021>> |– |– |–
 |<<FR-048>> |Show the settings on every device |draft |<<NEED-016>> |<<US-021>> |– |– |–
 |<<FR-049>> |Run without screen, keyboard or mouse |draft |<<NEED-017>> |<<US-023>> |– |– |–
-|<<FR-050>> |Announce the server in the network |draft |<<NEED-017>> |<<US-023>> |– |– |–
+|<<FR-050>> |Announce the server in the network |draft |<<NEED-017>> |<<US-023>> |<<ADR-0020>> |– |–
 |<<FR-051>> |Save a group |draft |<<NEED-018>> |<<US-024>> |– |– |–
 |<<FR-052>> |Select a group |draft |<<NEED-018>> |<<US-024>> |– |– |–
 |<<FR-053>> |Run an animation on a group |draft |<<NEED-004>>, <<NEED-018>> |<<US-025>> |– |– |–
@@ -125,13 +125,13 @@
 |<<NFR-002>> |Reaction time |implemented |<<NEED-001>>, <<NEED-012>> |<<US-001>> |<<ADR-0012>>, <<ADR-0014>>, <<ADR-0018>> |<<TC-002>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-003>> |Blackout time |draft |<<NEED-006>> |<<US-008>> |<<ADR-0012>> |– |–
-|<<NFR-004>> |Same state on all devices |draft |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |– |–
+|<<NFR-004>> |Same state on all devices |implemented |<<NEED-002>> |<<US-004>> |<<ADR-0014>>, <<ADR-0016>>, <<ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-005>> |Recovery time |draft |<<NEED-011>> |<<US-019>> |– |– |–
 |<<NFR-006>> |Limit of lost changes |draft |<<NEED-003>>, <<NEED-011>>, <<NEED-015>> |<<US-006>> |<<ADR-0013>> |– |–
 |<<NFR-007>> |Server platforms |draft |<<NEED-002>> |<<US-019>> |– |– |–
-|<<NFR-008>> |Browsers |draft |<<NEED-002>> |<<US-004>> |– |– |–
-|<<NFR-009>> |Touch operation |draft |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0016>> |– |–
-|<<NFR-010>> |Reject foreign websites |draft |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>> |– |–
+|<<NFR-008>> |Browsers |implemented |<<NEED-002>> |<<US-004>> |– |<<TC-003>> |–
+|<<NFR-009>> |Touch operation |implemented |<<NEED-002>>, <<NEED-015>> |<<US-004>> |<<ADR-0016>> |<<TC-004>> |`+client/src/App.svelte+`
+|<<NFR-010>> |Reject foreign websites |implemented |<<NEED-002>>, <<NEED-006>> |<<US-004>> |<<ADR-0017>>, <<ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-011>> |Limit imported files |draft |<<NEED-005>> |<<US-016>> |<<ADR-0017>> |– |–
 |===
 

@@ -39,3 +39,5 @@ include::0017-trusted-network-first-version.adoc[leveloffset=+1]
 include::0018-full-state-to-devices.adoc[leveloffset=+1]
 
 include::0019-defaults-of-the-first-version.adoc[leveloffset=+1]
+
+include::0020-accepted-host-names.adoc[leveloffset=+1]

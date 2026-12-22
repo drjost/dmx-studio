@@ -47,3 +47,11 @@ pub fn receive_art_dmx(socket: &UdpSocket) -> Option<(u16, Vec<u8>)> {
         }
     }
 }
+
+/// Discards the packets that are already waiting in the socket's buffer.
+pub fn drain(socket: &UdpSocket) {
+    socket.set_nonblocking(true).expect("non-blocking");
+    let mut buffer = [0u8; 1024];
+    while socket.recv_from(&mut buffer).is_ok() {}
+    socket.set_nonblocking(false).expect("blocking");
+}

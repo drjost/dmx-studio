@@ -1,0 +1,41 @@
+[#ADR-0020]
+= ADR-0020: Accept IP addresses, localhost and .local names as host names
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost (delegated for the night of 2026-12-22), proposed by agent
+
+Status:: {status}
+Traces to:: <<NFR-010>>, <<FR-050>>, <<ADR-0017>>
+
+== Context and problem statement
+
+NFR-010 rejects connections from foreign web pages and for host names that
+are not configured, which stops DNS rebinding. There is no configuration of
+host names yet. Which host names does the server accept?
+
+== Considered options
+
+* IP addresses, `localhost` and every name in the `.local` domain
+* Only names that the operator enters
+* Every host name, checking only the origin
+
+== Decision outcome
+
+Chosen option: "IP addresses, localhost and .local names", because devices
+reach the server by its address or by its mDNS name (FR-050), and a public
+DNS name cannot point into the `.local` domain. The origin of a browser
+request must equal the host it connects to; requests without an origin come
+from programs, not web pages, and are accepted on the trusted network
+(ADR-0017).
+
+=== Consequences
+
+* Good, because a new installation needs no set-up.
+* Bad, because a server reached through a DNS name of the local router (such
+as `pi.fritz.box`) is refused; a configurable list of names can follow with
+FR-050.
+
+=== Confirmation
+
+`server/tests/devices.rs` checks foreign origins, foreign host names and the
+accepted ones.

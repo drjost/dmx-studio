@@ -11,3 +11,4 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 * Rust server and TypeScript client skeleton from the `rust-ts` profile (ADR-0010, ADR-0011).
 * Add fixtures of the built-in generic types and set their attributes from the browser; universe 1 is sent as Art-Net at 40 frames per second (US-001: FR-001, FR-004, FR-006, FR-008, FR-064, NFR-001, NFR-002; ADR-0018, ADR-0019).
+* Several devices show the same state; a device shows when its state is outdated and reconnects by itself; connections from foreign web pages and unknown host names are refused (US-004: FR-009, FR-010, FR-011, NFR-004, NFR-008, NFR-009, NFR-010; ADR-0020).

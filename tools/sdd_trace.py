@@ -76,7 +76,7 @@ ADR_DIR = "docs/decisions"
 CODE_EXTS = {
     ".py", ".java", ".kt", ".cs", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp",
     ".hh", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".css",
-    ".go", ".rs", ".feature", ".robot",
+    ".go", ".rs", ".svelte", ".feature", ".robot",
 }
 
 

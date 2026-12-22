@@ -89,7 +89,8 @@ complete user interface without an installation on the device.
 
 [#FR-009]
 === FR-009: Show the same state on every device
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-002>>
 Priority:: must
 
@@ -98,7 +99,8 @@ state on every connected device.
 
 [#FR-010]
 === FR-010: Keep the lights running without devices
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-002>>, <<NEED-011>>
 Priority:: must
 
@@ -107,7 +109,8 @@ active values, scenes and animations.
 
 [#FR-011]
 === FR-011: Show a lost connection
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-002>>
 Priority:: must
 
@@ -682,7 +685,8 @@ resulting DMX values within 100 ms in 99.9 % of cases.
 
 [#NFR-004]
 === NFR-004: Same state on all devices
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Quality:: performance efficiency
 Traces to:: <<NEED-002>>
 
@@ -718,7 +722,8 @@ versions of macOS, and on 64-bit Debian 13 and Raspberry Pi OS.
 
 [#NFR-008]
 === NFR-008: Browsers
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Quality:: compatibility
 Traces to:: <<NEED-002>>
 
@@ -727,7 +732,8 @@ Chrome, Edge, Firefox and Safari on desktop, Android and iOS.
 
 [#NFR-009]
 === NFR-009: Touch operation
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Quality:: interaction capability
 Traces to:: <<NEED-002>>, <<NEED-015>>
 
@@ -736,7 +742,8 @@ or larger on screens from 360 CSS pixels in width.
 
 [#NFR-010]
 === NFR-010: Reject foreign websites
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Quality:: security
 Traces to:: <<NEED-002>>, <<NEED-006>>
 

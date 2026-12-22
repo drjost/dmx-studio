@@ -9,7 +9,7 @@ use std::thread::{self, JoinHandle};
 use axum::Router;
 use axum::extract::State as Shared;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
-use axum::http::{StatusCode, Uri, header};
+use axum::http::{HeaderMap, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use rust_embed::RustEmbed;
@@ -203,12 +203,55 @@ fn mime_type(path: &str) -> &'static str {
     }
 }
 
-async fn connect(Shared(app): Shared<App>, upgrade: WebSocketUpgrade) -> Response {
+async fn connect(
+    Shared(app): Shared<App>,
+    headers: HeaderMap,
+    upgrade: WebSocketUpgrade,
+) -> Response {
+    if !allowed(&headers) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
     upgrade.on_upgrade(move |socket| session(socket, app.engine))
 }
 
+/// Whether a WebSocket request comes from a page this server delivered under
+/// an accepted host name (ADR-0020).
+// @req NFR-010
+fn allowed(headers: &HeaderMap) -> bool {
+    let Some(host) = headers.get(header::HOST).and_then(|h| h.to_str().ok()) else {
+        return false;
+    };
+    if !accepted_host(host) {
+        return false;
+    }
+    match headers.get(header::ORIGIN) {
+        // Browsers always send an origin; other programs on the trusted
+        // network (ADR-0017) may leave it out.
+        None => true,
+        Some(origin) => origin
+            .to_str()
+            .ok()
+            .and_then(|o| o.split_once("://"))
+            .is_some_and(|(_, authority)| authority.eq_ignore_ascii_case(host)),
+    }
+}
+
+/// IP addresses, `localhost` and names in the `.local` domain.
+fn accepted_host(host: &str) -> bool {
+    let name = if let Some(rest) = host.strip_prefix('[') {
+        return rest
+            .split(']')
+            .next()
+            .is_some_and(|ip| ip.parse::<std::net::Ipv6Addr>().is_ok());
+    } else {
+        host.rsplit_once(':').map_or(host, |(name, _)| name)
+    };
+    let name = name.to_ascii_lowercase();
+    name.parse::<std::net::Ipv4Addr>().is_ok() || name == "localhost" || name.ends_with(".local")
+}
+
 /// Sends the state on every change and forwards the device's commands.
-// @req FR-001, FR-004
+// @req FR-001, FR-004, FR-009, NFR-004
 async fn session(mut socket: WebSocket, engine: EngineHandle) {
     let mut state = engine.state();
     state.mark_changed();
