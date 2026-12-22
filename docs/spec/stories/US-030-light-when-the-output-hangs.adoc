@@ -1,7 +1,7 @@
 [#US-030]
 = US-030: Light when the output hangs
 Status:: draft
-Traces to:: <<FR-070>>, <<FR-071>>, <<FR-083>>, <<NFR-013>>
+Traces to:: <<FR-070>>, <<FR-071>>, <<FR-083>>, <<FR-093>>, <<NFR-013>>
 
 As a lighting operator, I want the fallback look to appear by itself when
 dmx-studio stops computing the light, so that nobody is left in a frozen or
@@ -21,3 +21,5 @@ stops, then the last computed values continue to be sent.
 * Given no fallback look is chosen and zero is selected for a hang in the
 settings, when the computation of the output values stops, then zero is sent
 on every channel.
+* Given universe 1 is sent as sACN with priority 100, when the computation
+of the output values stops, then the fallback look is sent with priority 101.
