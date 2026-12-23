@@ -193,9 +193,12 @@ Priority:: must
 While an animation runs on two or more fixtures, the system shall delay the
 pattern from one fixture to the next by the set offset, in the set order:
 forward, reverse, from the centre outwards, from the outside to the centre,
-mirrored in two halves (both halves run in parallel in the same direction,
-with 4 fixtures first 1 and 3, then 2 and 4), or random in an order that
-stays fixed while the animation runs.
+mirrored in two halves (the second half is the mirror image of the first),
+or random in an order that stays fixed while the animation runs.
+
+For an even number of fixtures, "mirrored in two halves" gives the same
+delays as "from the outside to the centre": with 4 fixtures first 1 and 4,
+then 2 and 3 (Q-197, replaces the answer to Q-172).
 
 [#FR-019]
 === FR-019: Adjust a running animation
@@ -421,6 +424,16 @@ Priority:: must
 
 When the operator links an on-screen control to a function, scene, animation
 or attribute, the system shall operate that target through the control.
+
+[#FR-228]
+=== FR-228: Start and stop an animation from a control
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-004>>
+Priority:: should
+
+When the operator presses an on-screen control that is linked to an
+animation, the system shall start that animation if it is stopped and stop
+it if it is running (Q-198).
 
 [#FR-041]
 === FR-041: Protect a layout during the event
@@ -1386,6 +1399,9 @@ Priority:: should
 When the operator creates, opens or switches to a project, the system shall
 set the grand master to 100 %.
 
+Creating a new project sets the grand master to 100 % in the same way as
+opening or switching to one (Q-194).
+
 [#FR-206]
 === FR-206: Flash a scene
 Status:: approved
@@ -1407,6 +1423,9 @@ Priority:: should
 While the operator holds an on-screen button that is set to flash fixtures or
 a group, the system shall output those fixtures at 100 % intensity and leave
 their other attributes unchanged.
+
+For a fixture without an intensity channel, 100 % intensity means red, green
+and blue at full, the same rule as for locating (FR-214, Q-195).
 
 [#FR-208]
 === FR-208: Release a flash
@@ -1439,6 +1458,9 @@ Priority:: should
 If the device on which a flash button is held loses its connection to the
 server, then the system shall end that flash as if the button were released.
 
+The device has lost its connection when its connection closes or when the
+server has received no ping from it for 5 s (Q-196).
+
 [#FR-211]
 === FR-211: No flash during blackout
 Status:: approved
@@ -1470,7 +1492,8 @@ the system shall flash its target as while an on-screen flash button is held.
 
 [#FR-214]
 === FR-214: Locate fixtures
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
@@ -1486,7 +1509,8 @@ channel view (Q-188).
 
 [#FR-215]
 === FR-215: End locate
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
@@ -1495,7 +1519,8 @@ that the other sources have at that moment on the located fixtures.
 
 [#FR-216]
 === FR-216: Step through the fixtures while locating
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
@@ -1509,7 +1534,8 @@ of them in patch order and locates only the following fixture (Q-189).
 
 [#FR-217]
 === FR-217: Show the patch of a located fixture
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>, <<NEED-001>>
 Priority:: should
 
@@ -1518,7 +1544,8 @@ mode, universe and start address on every connected device.
 
 [#FR-218]
 === FR-218: Start without locate
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 

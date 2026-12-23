@@ -308,7 +308,7 @@
       <span>Editing “{layout.name}”: changes are saved at once</span>
       <button type="button" onclick={stopEditing}>Done</button>
     </div>
-    <div class="layout-tools">
+    <div class="toolbar layout-tools">
       <label>
         Columns
         <select value={layout.columns} onchange={columns}>
@@ -342,7 +342,7 @@
       <div
         class="grid"
         style:grid-template-columns={`repeat(${layout.columns}, minmax(0, 1fr))`}
-        style:grid-template-rows={`repeat(${ROWS}, minmax(44px, 1fr))`}
+        style:grid-template-rows={`repeat(${ROWS}, minmax(var(--cell-h), 1fr))`}
       >
         {#if editing && index === current}
           {#each emptyCells(layout, index) as cell (`${cell.x}:${cell.y}`)}
@@ -567,33 +567,44 @@
 {/if}
 
 <style>
+  /* Shared tokens and base styles: app.css (ADR-0042). */
   .empty p {
-    color: #9ba1ab;
+    color: var(--muted);
   }
   .bar {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: var(--gap);
+    margin: 0 0 10px;
+    padding-bottom: var(--gap);
+    border-bottom: 1px solid var(--line);
   }
   .picker select {
     max-width: 9rem;
   }
   .tabs {
     flex: 1;
+    min-width: 0;
     display: flex;
-    gap: 6px;
+    gap: 2px;
+    padding-block: 4px;
     overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
   }
   .tabs button {
-    white-space: nowrap;
+    background: transparent;
+    border-color: transparent;
+    color: var(--muted);
   }
   .tabs button[aria-selected="true"] {
-    border-color: #f5b544;
-    color: #f5b544;
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
   }
   .lock {
-    min-width: 44px;
+    min-width: var(--control-h);
+    padding: 0;
     user-select: none;
     -webkit-user-select: none;
     touch-action: none;
@@ -602,59 +613,44 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin: 0 -16px 12px;
-    padding: 6px 16px;
-    background: #f5b544;
-    color: #1a1200;
+    gap: var(--gap);
+    margin: 0 calc(-1 * var(--pad)) 10px;
+    padding: 4px var(--pad);
+    background: var(--accent);
+    color: var(--accent-ink);
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--fs-small);
   }
   .editbar button {
-    background: #1a1200;
-    color: #f5b544;
-    border-color: #1a1200;
+    background: var(--accent-ink);
+    color: var(--accent);
+    border-color: var(--accent-ink);
   }
   .layout-tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: end;
-    margin-bottom: 12px;
-  }
-  .layout-tools label,
-  .dock label {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-size: 13px;
-    color: #c9cdd3;
+    margin-bottom: 10px;
   }
   .error {
-    background: #3a1515;
-    border: 1px solid #b23a3e;
-    border-radius: 12px;
-    padding: 0.5rem 0.75rem;
+    margin-bottom: 10px;
   }
   .pages {
     display: flex;
-    gap: 12px;
+    gap: var(--pad);
   }
   .grid {
     flex: 1;
     min-width: 0;
     display: grid;
-    gap: 6px;
+    gap: 4px;
   }
   .cell {
-    min-height: 44px;
-    border: 1px dashed #3a3f48;
+    height: 100%;
+    border: 1px dashed var(--line-strong);
     background: transparent;
-    color: #9ba1ab;
+    color: var(--muted);
   }
   .cell.chosen {
-    border-color: #f5b544;
-    color: #f5b544;
+    border-color: var(--accent);
+    color: var(--accent);
   }
   .control {
     min-width: 0;
@@ -665,37 +661,39 @@
     min-width: 0;
   }
   .control.selected .pick {
-    border-color: #f5b544;
-    background: #211a0c;
+    border-color: var(--accent);
+    background: var(--accent-bg);
   }
   .pick,
   .press {
-    display: flex;
+    height: 100%;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
     gap: 2px;
-    background: #16181d;
-    border: 1px solid #23262d;
-    border-radius: 12px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
     font-weight: 600;
+    white-space: normal;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .press.active {
-    background: #f5b544;
-    color: #1a1200;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .press.active small {
+    color: var(--accent-ink);
   }
   .missing .press,
   .missing .fader {
     border-style: dashed;
-    border-color: #b23a3e;
-    color: #ff9a9a;
+    border-color: var(--danger-line);
+    color: var(--danger);
   }
   small {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 400;
-    color: #9ba1ab;
   }
   .fader,
   .colour,
@@ -705,65 +703,76 @@
     align-items: center;
     justify-content: space-between;
     gap: 4px;
-    padding: 6px 4px;
-    background: #16181d;
-    border: 1px solid #23262d;
-    border-radius: 12px;
-    font-size: 12px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: var(--fs-small);
     font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
     text-align: center;
-    color: #e8eaed;
+    color: var(--text);
+  }
+  .fader output {
+    font-size: var(--fs-label);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
   }
   .fader input {
     flex: 1;
     writing-mode: vertical-lr;
     direction: rtl;
-    accent-color: #f5b544;
+    height: auto;
     min-height: 0;
-    width: 44px;
+    width: var(--control-h);
   }
   .colour input {
     flex: 1;
     width: 100%;
-    min-height: 44px;
+    height: auto;
+    min-height: var(--control-h);
     padding: 0;
     border: 0;
   }
   .dock {
     position: sticky;
-    bottom: 0;
-    margin: 12px -16px -16px;
-    padding: 12px 16px 16px;
-    background: #15171b;
-    border-top: 1px solid #23262d;
+    bottom: calc(-1 * var(--pad));
+    margin: var(--pad) calc(-1 * var(--pad)) calc(-1 * var(--pad));
+    padding: 10px var(--pad) var(--pad);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
-  .steppers,
-  .actions {
+  .dock label {
+    align-self: flex-start;
+  }
+  .steppers {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--gap);
+  }
+  .actions {
+    justify-content: flex-start;
   }
   .steppers span {
-    font-size: 13px;
-    color: #c9cdd3;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
     min-width: 4.5rem;
   }
   .steppers button {
-    min-width: 44px;
+    min-width: var(--control-h);
+    padding: 0;
   }
-  .danger {
-    border-color: #b23a3e;
-    color: #ff9a9a;
-  }
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+  @media (pointer: coarse) {
+    .fader input {
+      width: var(--touch);
+    }
   }
 </style>

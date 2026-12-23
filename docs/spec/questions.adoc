@@ -1066,6 +1066,16 @@ Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-146>> (no text export)
 
+[#Q-160]
+== Q-160: Which look does the compact overhaul of the user interface follow?
+Status:: answered
+Traces to:: <<ADR-0040>>, <<ADR-0023>>
+Asked:: 2026-12-22, request "the ui needs an overhaul, more compact, like unifi devices"
+Recommended:: UniFi-like dense layout (13 px text, 32 px rows with 44 px touch areas on touch screens, thin dividers instead of cards, icon rail, stat tiles), dark theme kept, amber accent kept for light-related actions, because the dark stage environment stays and amber already marks Freeze, Blackout and edit mode
+Answer:: As recommended: UniFi-like dense layout, dark theme, amber accent.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<ADR-0042>>
+
 [#Q-161]
 == Q-161: Does the grand master keep its position over a server restart?
 Status:: answered
@@ -1395,3 +1405,53 @@ Recommended:: by a command-line option (`dmx-studio --install-autostart` and `--
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-030>>
+
+[#Q-194]
+== Q-194: Does creating a project also set the grand master to 100 %?
+Status:: answered
+Traces to:: <<FR-205>>
+Asked:: 2026-12-22, tests for the grand master story
+Recommended:: yes, creating a project sets the grand master to 100 % like opening or switching to one
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-205>>
+
+[#Q-195]
+== Q-195: What does a flash at full do on a fixture without an intensity channel?
+Status:: answered
+Traces to:: <<FR-207>>
+Asked:: 2026-12-22, tests for the flash story
+Recommended:: red, green and blue go to full, the same rule as for locating (FR-214)
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-207>>
+
+[#Q-196]
+== Q-196: When has the device that holds a flash lost its connection?
+Status:: answered
+Traces to:: <<FR-210>>
+Asked:: 2026-12-22, tests for the flash story
+Recommended:: when its connection closes, or after 5 s without a ping from it
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-210>>
+
+[#Q-197]
+== Q-197: Do the two halves of "mirrored in two halves" mirror each other?
+Status:: answered
+Traces to:: <<FR-018>>, <<Q-172>>
+Asked:: 2026-12-22, tests for the animation story
+Recommended:: yes, the second half is the mirror image of the first; for an even number of fixtures this gives the same delays as "from the outside to the centre" (replaces the answer to Q-172)
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-018>>
+
+[#Q-198]
+== Q-198: Can a control-page button start and stop an animation?
+Status:: answered
+Traces to:: <<FR-040>>, <<US-014>>
+Asked:: 2026-12-22, tests for the control page story
+Recommended:: yes, as a new draft requirement for drjost to approve later: pressing a control linked to an animation starts it, and stops it when it is running
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-22
+Applied in:: <<FR-228>>, <<US-014>>
