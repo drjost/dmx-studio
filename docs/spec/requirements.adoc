@@ -61,6 +61,8 @@ When a scene, an absolute animation or a manual change sets an attribute
 that another source already controls, the system shall output the value of
 the most recently triggered source.
 
+To be replaced by:: FR-339, FR-371, FR-372, FR-536 and ADR-0060; becomes obsolete when they are implemented (drjost, 2026-12-23)
+
 [#FR-006]
 === FR-006: Send Art-Net
 Status:: implemented
@@ -742,6 +744,8 @@ Priority:: must
 When the operator sets a channel to a value from 0 to 255 in the channel
 view, the system shall output that value on this channel until the channel
 is released or another source changes it.
+
+To be replaced by:: FR-339, FR-371, FR-536 and ADR-0060; becomes obsolete when they are implemented (drjost, 2026-12-23)
 
 [#FR-067]
 === FR-067: Release a channel
@@ -1653,6 +1657,8 @@ a selection of fixtures, the system shall give the fixtures consecutive
 address ranges in the order of selection, the first starting at that address
 and each following one after the gap.
 
+To be replaced by:: FR-529 (address order, Q-244); becomes obsolete when it is implemented (drjost, 2026-12-23)
+
 [#FR-224]
 === FR-224: Number the names of a selection
 Status:: implemented
@@ -1663,6 +1669,8 @@ Priority:: should
 When the operator applies a name that ends with a number to a selection of
 fixtures, the system shall name the fixtures in the order of selection with
 that name and numbers counting up by one from that number.
+
+To be replaced by:: FR-530 (address order, Q-244); becomes obsolete when it is implemented (drjost, 2026-12-23)
 
 [#FR-100]
 === FR-100: Run a step animation
@@ -1707,6 +1715,8 @@ When the operator creates an animation, the system shall make it relative
 for intensity and movement and absolute for colour, until the operator
 changes this setting of the animation.
 
+To be refined by:: FR-463: stays for animations; a new expression device starts absolute (Q-259) (drjost, 2026-12-23)
+
 [#FR-104]
 === FR-104: Show animation speed in seconds and beats
 Status:: implemented
@@ -1730,6 +1740,8 @@ editor, to the mean of the last 4 intervals between taps, or of all intervals
 if there are fewer, where a pause of more than 2 seconds between two taps
 starts a new count.
 
+To be replaced by:: FR-381 (one show tempo, Q-237); becomes obsolete when it is implemented (drjost, 2026-12-23)
+
 [#FR-106]
 === FR-106: Speed master
 Status:: implemented
@@ -1752,6 +1764,8 @@ When the operator adds an animation to a scene, the system shall store the
 animation with its settings in the scene and start it whenever the scene is
 recalled.
 
+To be replaced by:: FR-522 (scenes become rows of clips, Q-239); becomes obsolete when it is implemented (drjost, 2026-12-23)
+
 [#FR-108]
 === FR-108: Crossfade animations between scenes
 Status:: implemented
@@ -1764,6 +1778,8 @@ run, the system shall fade the size of animations that only the old scene
 contains to zero, and of animations that only the new scene contains from
 zero to their set size, over the fade time of the new scene.
 
+To be refined by:: FR-521 and FR-443: applies per Session column (Q-239, Q-240) (drjost, 2026-12-23)
+
 [#FR-109]
 === FR-109: Keep an animation that both scenes contain
 Status:: implemented
@@ -1774,6 +1790,8 @@ Priority:: must
 When the operator recalls a scene that contains an animation that is already
 running, the system shall change the settings of the animation to those of
 the new scene over its fade time without restarting the pattern.
+
+To be refined by:: FR-443: applies per Session column (Q-240) (drjost, 2026-12-23)
 
 [#FR-110]
 === FR-110: Split fade times by attribute type
@@ -1833,6 +1851,8 @@ Priority:: should
 When the operator creates an animation, the system shall offer the presets
 pulse, chase, rainbow, circle, figure eight, pan sweep, palette steps and
 strobe, and create the animation from the chosen preset.
+
+To be replaced by:: FR-546 (presets become saved chains, Q-256); becomes obsolete when it is implemented (drjost, 2026-12-23)
 
 [#FR-115]
 === FR-115: Preview changes while editing
@@ -1912,6 +1932,8 @@ Priority:: should
 When the operator sets the number of columns of a layout to 4, 8 or 12, the
 system shall place the controls of every page of this layout on a grid with
 that number of columns.
+
+To be replaced by:: FR-382, FR-504 and ADR-0064 (8 x 6 grid, Q-252); becomes obsolete when they are implemented (drjost, 2026-12-23)
 
 [#FR-132]
 === FR-132: Find Art-Net nodes
@@ -2013,6 +2035,8 @@ If the operator sets fewer columns than the controls of a layout use, then the
 system shall keep the current number of columns and name every control that
 would not fit.
 
+To be replaced by:: FR-544 (pages converted to the grid, Q-252); becomes obsolete when it is implemented (drjost, 2026-12-23)
+
 [#FR-141]
 === FR-141: Show the running animations
 Status:: approved
@@ -2047,6 +2071,8 @@ restore at once the settings the animation had before editing, without
 restarting its pattern, and stop it over its fade-out time if it did not run
 before editing.
 
+To be replaced by:: FR-547 (chains edit live with undo, Q-256); becomes obsolete when device chains are implemented (drjost, 2026-12-23)
+
 [#FR-144]
 === FR-144: Offer the running animations when saving a scene
 Status:: approved
@@ -2068,6 +2094,8 @@ Priority:: should
 While a tap-tempo control is linked to an animation, the system shall show
 the cycle time of that animation on the control and flash the control at the
 start of each cycle.
+
+To be replaced by:: FR-381 (one show tempo, Q-237); becomes obsolete when it is implemented (drjost, 2026-12-23)
 
 [#FR-146]
 === FR-146: Copy an animation
@@ -2239,6 +2267,8 @@ Traces to:: <<NEED-002>>
 
 The system shall provide all functions in portrait and in landscape
 orientation on screens from 360 by 640 CSS pixels.
+
+To be refined by:: FR-552: the two pages side by side on a sideways phone give way to the left rail and masters strip (Q-262); the rest stays (drjost, 2026-12-23)
 
 [#NFR-013]
 === NFR-013: Time to the fallback look after a hang

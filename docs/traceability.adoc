@@ -926,7 +926,7 @@
 |<<NFR-054,NFR-054>> |Formulas cannot reach outside their inputs |draft |<<NEED-054,NEED-054>> |– |<<ADR-0062,ADR-0062>> |– |–
 |<<NFR-055,NFR-055>> |Steady output with formulas |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |– |<<ADR-0062,ADR-0062>> |– |–
 |<<NFR-056,NFR-056>> |Dark screens with high contrast |draft |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |– |<<ADR-0063,ADR-0063>> |– |–
-|<<NFR-057,NFR-057>> |Visible size of live controls with a mouse |draft |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |– |<<ADR-0063,ADR-0063>> |– |–
+|<<NFR-057,NFR-057>> |Visible size of live controls with a mouse |draft |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |– |<<ADR-0042,ADR-0042>>, <<ADR-0063,ADR-0063>> |– |–
 |<<NFR-058,NFR-058>> |Time limits with a large patch |draft |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |– |– |– |–
 |===
 

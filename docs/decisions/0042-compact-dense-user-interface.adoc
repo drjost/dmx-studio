@@ -5,7 +5,7 @@
 :decision-makers: drjost, proposed by agent
 
 Status:: {status}
-Traces to:: <<NFR-020>>, <<ADR-0023>>, <<ADR-0040>>, <<Q-160>>
+Traces to:: <<NFR-020>>, <<ADR-0023>>, <<ADR-0040>>, <<Q-160>>, <<NFR-057>>, <<Q-263>>
 
 == Context and problem statement
 
@@ -30,6 +30,14 @@ thin dividers instead of cards, sections show stat tiles, and the areas sit
 in a narrow icon rail or a bottom bar. On touch screens every control keeps
 a 44 px touch area that may extend beyond its visible size (NFR-020); with a
 mouse the visible size is the target.
+
+=== Amendment of 2026-12-23
+
+Amended by drjost, 2026-12-23 (Q-263, <<NFR-056>>, <<NFR-057>>, <<ADR-0063>>):
+masters, navigation and live controls keep a visible size of 44 px also
+with a mouse; tables and lists stay at 32 px rows; control borders and focus
+marks have a contrast of at least 3:1, text, values and states at least
+4.5:1. The rest of this decision stays.
 
 === Consequences
 
