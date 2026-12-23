@@ -59,7 +59,9 @@
 `+client/tests/patch.test.ts+` +
 `+server/tests/addresses.rs+` +
 `+server/tests/fixture_edit.rs+` |`+client/src/App.svelte+` +
+`+client/src/PatchSheet.svelte+` +
 `+client/src/lib/addresses.ts+` +
+`+client/src/lib/patch.ts+` +
 `+server/src/engine.rs+`
 |<<FR-003,FR-003>> |Reject addresses beyond the universe |implemented |<<NEED-001,NEED-001>> |<<US-002,US-002>> |– |`+client/tests/addresses.test.ts+` +
 `+server/tests/addresses.rs+` |`+client/src/App.svelte+` +
@@ -385,17 +387,29 @@
 |<<FR-217,FR-217>> |Show the patch of a located fixture |draft |<<NEED-001,NEED-001>>, <<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
 |<<FR-218,FR-218>> |Start without locate |draft |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |– |–
 |<<FR-219,FR-219>> |Show the shared settings of a selection |approved |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
-`+client/tests/patch.test.ts+` |–
-|<<FR-220,FR-220>> |Change a setting of a selection |approved |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |`+server/tests/fixture_edit.rs+` |–
-|<<FR-221,FR-221>> |Change the mode only within one fixture type |approved |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
+`+client/tests/patch.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+`
+|<<FR-220,FR-220>> |Change a setting of a selection |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
+|<<FR-221,FR-221>> |Change the mode only within one fixture type |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
 `+client/tests/patch.test.ts+` +
-`+server/tests/fixture_edit.rs+` |–
-|<<FR-222,FR-222>> |Change a selection completely or not at all |approved |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-094,US-094>>, <<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
-`+server/tests/fixture_edit.rs+` |–
-|<<FR-223,FR-223>> |Give a selection consecutive addresses |approved |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
-`+server/tests/fixture_edit.rs+` |–
-|<<FR-224,FR-224>> |Number the names of a selection |approved |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
-`+server/tests/fixture_edit.rs+` |–
+`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
+|<<FR-222,FR-222>> |Change a selection completely or not at all |implemented |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-094,US-094>>, <<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
+|<<FR-223,FR-223>> |Give a selection consecutive addresses |implemented |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
+|<<FR-224,FR-224>> |Number the names of a selection |implemented |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
 |<<FR-225,FR-225>> |Save moving-head settings in project files |draft |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |<<US-009,US-009>>, <<US-010,US-010>> |– |– |–
 |<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |draft |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |– |–
 |<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |draft |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–
@@ -425,6 +439,7 @@
 |<<NFR-013,NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<NFR-014,NFR-014>> |Time to show a change of a node |draft |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |– |–
 |<<NFR-020,NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-004,US-004>> |<<ADR-0023,ADR-0023>> |<<TC-004,TC-004>> |`+client/src/App.svelte+` +
+`+client/src/PatchSheet.svelte+` +
 `+client/src/Projects.svelte+` +
 `+client/src/Scenes.svelte+`
 |<<NFR-025,NFR-025>> |Complete project transfer |implemented |<<NEED-030,NEED-030>> |<<US-070,US-070>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/projects.rs+` |`+server/src/projects.rs+`

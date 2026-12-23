@@ -186,6 +186,22 @@ pub enum EditRefusal {
     Invalid(String),
 }
 
+/// `name` for the fixture at `index` in the order of selection: a name that
+/// ends with a number counts up from it, keeping its width; any other name
+/// stays as it is.
+// @req FR-224
+fn numbered(name: &str, index: usize) -> String {
+    let prefix = name.trim_end_matches(|c: char| c.is_ascii_digit());
+    let digits = &name[prefix.len()..];
+    match digits.parse::<u64>() {
+        Ok(first) if index > 0 => {
+            let number = first.saturating_add(index as u64);
+            format!("{prefix}{number:0width$}", width = digits.len())
+        }
+        _ => name.to_string(),
+    }
+}
+
 /// What the output sends on a hang when no fallback look is chosen (FR-083).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -320,8 +336,158 @@ impl Engine {
         fixture_types: &[FixtureType],
         confirmed: bool,
     ) -> Result<(), EditRefusal> {
-        let _ = (fixtures, edit, fixture_types, confirmed);
-        Err(EditRefusal::Invalid("not implemented".into()))
+        let planned = self.plan_edit(fixtures, edit, fixture_types)?;
+        // @req FR-222
+        let beyond: Vec<FixtureId> = planned
+            .iter()
+            .filter(|f| usize::from(f.address) + f.channels.len().max(1) - 1 > CHANNELS)
+            .map(|f| f.id)
+            .collect();
+        if !beyond.is_empty() {
+            return Err(EditRefusal::BeyondLastChannel(beyond));
+        }
+        // @req FR-002
+        if !confirmed {
+            let overlaps = self.edit_overlaps(&planned);
+            if !overlaps.is_empty() {
+                return Err(EditRefusal::Overlaps(overlaps));
+            }
+        }
+        for new in planned {
+            if let Some(f) = self.fixtures.iter_mut().find(|f| f.id == new.id) {
+                *f = new;
+            }
+        }
+        Ok(())
+    }
+
+    /// The selected fixtures, in the order of selection, as `edit` would
+    /// leave them; an address beyond channel 512 is kept for the caller to
+    /// refuse.
+    // @req FR-220, FR-221, FR-223, FR-224
+    fn plan_edit(
+        &self,
+        fixtures: &[FixtureId],
+        edit: &FixtureEdit,
+        fixture_types: &[FixtureType],
+    ) -> Result<Vec<Fixture>, EditRefusal> {
+        let mut planned = Vec::with_capacity(fixtures.len());
+        for (i, id) in fixtures.iter().enumerate() {
+            if fixtures[..i].contains(id) {
+                return Err(EditRefusal::Invalid(format!(
+                    "fixture {} is selected twice",
+                    id.0
+                )));
+            }
+            let fixture = self
+                .fixtures
+                .iter()
+                .find(|f| f.id == *id)
+                .ok_or_else(|| EditRefusal::Invalid(format!("unknown fixture {}", id.0)))?;
+            planned.push(fixture.clone());
+        }
+        if let Some(mode) = &edit.mode {
+            if planned.iter().any(|f| f.type_name != planned[0].type_name) {
+                return Err(EditRefusal::DifferentTypes);
+            }
+            for f in &mut planned {
+                let channels = fixture_types
+                    .iter()
+                    .find(|t| t.name == f.type_name)
+                    .and_then(|t| t.modes.iter().find(|m| m.name == *mode))
+                    .ok_or_else(|| {
+                        EditRefusal::Invalid(format!(
+                            "fixture type '{}' has no mode '{mode}'",
+                            f.type_name
+                        ))
+                    })?;
+                f.mode.clone_from(mode);
+                f.channels.clone_from(&channels.channels);
+            }
+        }
+        if let Some(universe) = edit.universe {
+            if universe == 0 {
+                return Err(EditRefusal::Invalid("universes are counted from 1".into()));
+            }
+            for f in &mut planned {
+                f.universe = universe;
+            }
+        }
+        if let Some(run) = edit.addresses {
+            if run.start == 0 {
+                return Err(EditRefusal::Invalid("addresses start at 1".into()));
+            }
+            let mut next = usize::from(run.start);
+            for f in &mut planned {
+                f.address = u16::try_from(next).unwrap_or(u16::MAX);
+                next += f.channels.len().max(1) + usize::from(run.gap);
+            }
+        }
+        if let Some(name) = &edit.name {
+            for (i, f) in planned.iter_mut().enumerate() {
+                f.name = numbered(name, i);
+            }
+        }
+        Ok(planned)
+    }
+
+    /// The fixtures whose ranges would overlap after the selected fixtures
+    /// took the `planned` patch: selected ones and others, each once.
+    // @req FR-002
+    fn edit_overlaps(&self, planned: &[Fixture]) -> Vec<FixtureId> {
+        let after: Vec<&Fixture> = self
+            .fixtures
+            .iter()
+            .filter(|f| planned.iter().all(|p| p.id != f.id))
+            .chain(planned)
+            .collect();
+        let range = |f: &Fixture| {
+            let start = usize::from(f.address);
+            (start, start + f.channels.len().max(1) - 1)
+        };
+        let mut named = Vec::new();
+        for p in planned {
+            let (first, last) = range(p);
+            for f in &after {
+                let (start, end) = range(f);
+                if f.id != p.id && f.universe == p.universe && start <= last && first <= end {
+                    for id in [p.id, f.id] {
+                        if !named.contains(&id) {
+                            named.push(id);
+                        }
+                    }
+                }
+            }
+        }
+        named
+    }
+
+    /// A text for `refusal` that names the fixtures.
+    pub fn describe_refusal(&self, refusal: &EditRefusal) -> String {
+        let names = |ids: &[FixtureId]| {
+            ids.iter()
+                .map(|id| {
+                    self.fixtures
+                        .iter()
+                        .find(|f| f.id == *id)
+                        .map_or_else(|| id.0.to_string(), |f| f.name.clone())
+                })
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        match refusal {
+            EditRefusal::BeyondLastChannel(ids) => format!(
+                "no fixture changed: {} would extend beyond channel {CHANNELS}",
+                names(ids)
+            ),
+            EditRefusal::Overlaps(ids) => {
+                format!("addresses overlap {}; confirm to change anyway", names(ids))
+            }
+            EditRefusal::DifferentTypes => {
+                "no fixture changed: the mode cannot change for different fixture types".into()
+            }
+            EditRefusal::Invalid(reason) => reason.clone(),
+        }
     }
 
     /// The names of the fixtures whose channels overlap `count` channels
@@ -1289,7 +1455,17 @@ impl Worker {
                     .add_fixture(&name, &fixture_type, &mode, universe, address)
                     .map(|_| ())
             }
-            Command::EditFixtures { .. } => Err(EngineError("not implemented".into())),
+            // @req FR-220, FR-222, FR-223, FR-224
+            Command::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            } => {
+                let types = self.fixture_types();
+                self.engine
+                    .edit_fixtures(&fixtures, &edit, &types, confirmed)
+                    .map_err(|refusal| EngineError(self.engine.describe_refusal(&refusal)))
+            }
             Command::SetChannel {
                 universe,
                 channel,

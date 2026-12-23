@@ -9,6 +9,7 @@
   import Scenes from "./Scenes.svelte";
   import ControlPages from "./ControlPages.svelte";
   import Projects from "./Projects.svelte";
+  import PatchSheet from "./PatchSheet.svelte";
   import type { ProjectList } from "./lib/connection";
   import { planAdd, type AddPlan } from "./lib/addresses";
   import { attributesOf, levelOf, setMessage, toggle } from "./lib/show";
@@ -24,6 +25,8 @@
   let show: State | undefined = $state();
   let error = $state("");
   let selection: number[] = $state([]);
+  // Fixtures selected in the Patch area, in the order of selection (US-094).
+  let patchSelection: number[] = $state([]);
   let status = $state<Status>("connecting");
   let projects: ProjectList | undefined = $state();
   let area: Area = $state("Play");
@@ -44,6 +47,18 @@
 
   const fixtureType = $derived(show?.fixture_types.find((t) => t.name === typeName));
   const attributes = $derived(show ? attributesOf(show, selection) : []);
+  // Re-creates the settings sheet when the selection or its patch changes.
+  const patchSelected = $derived(
+    patchSelection.filter((id) => show?.fixtures.some((f) => f.id === id)),
+  );
+  const sheetKey = $derived(
+    JSON.stringify(
+      patchSelected.map((id) => {
+        const f = show?.fixtures.find((x) => x.id === id);
+        return f ? [f.id, f.name, f.mode, f.universe, f.address] : [id];
+      }),
+    ),
+  );
   // @req NFR-012
   const placement = $derived(tabPlacement(width, height));
 
@@ -243,16 +258,34 @@
           {#if show.fixtures.length === 0}
             <p class="empty">No fixtures yet.</p>
           {:else}
-            <ul class="rows">
+            <!-- @req US-094, FR-219 -->
+            <ul class="fixtures">
               {#each show.fixtures as f (f.id)}
                 <li>
-                  <strong>{f.name}</strong>
-                  <small>{f.type_name} · universe {f.universe}, address {f.address}</small>
+                  <label class={{ selected: patchSelection.includes(f.id) }}>
+                    <input
+                      type="checkbox"
+                      checked={patchSelection.includes(f.id)}
+                      onchange={() => (patchSelection = toggle(patchSelection, f.id))}
+                    />
+                    <strong>{f.name}</strong>
+                    <small>{f.type_name} · {f.mode} · U{f.universe}.{f.address}</small>
+                  </label>
                 </li>
               {/each}
             </ul>
           {/if}
         </section>
+        {#if patchSelected.length > 0}
+          {#key sheetKey}
+            <PatchSheet
+              {show}
+              selection={patchSelected}
+              {send}
+              close={() => (patchSelection = [])}
+            />
+          {/key}
+        {/if}
       {:else}
         <section>
           <div class="heading">
@@ -539,8 +572,7 @@
     min-height: 44px;
     font-size: 1rem;
   }
-  .fixtures,
-  .rows {
+  .fixtures {
     list-style: none;
     padding: 0;
     margin: 0;
@@ -563,15 +595,6 @@
   .fixtures label.selected {
     border-color: #f5b544;
     background: #211a0c;
-  }
-  .rows li {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 0.6rem 0.75rem;
-    background: #16181d;
-    border: 1px solid #23262d;
-    border-radius: 12px;
   }
   small {
     color: #9ba1ab;
