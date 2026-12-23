@@ -1,0 +1,63 @@
+[#ADR-0048]
+= ADR-0048: Run animations in the engine keyed by name, with start, update and stop taking the time; defaults come from the client
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost (proposed by agent)
+
+Status:: {status}
+Traces to:: <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-100>>, <<FR-101>>, <<FR-103>>, <<FR-105>>, <<FR-106>>, <<FR-113>>, <<FR-114>>, <<FR-115>>, <<ADR-0030>>, <<ADR-0012>>
+
+== Context and problem statement
+
+ADR-0030 fixed how a frame is computed; the interface to it is open. The
+test stubs use an `Animation` value with a name, fixtures, pattern, size,
+cycle, offset, spread, layer and fades, and engine methods that take `now`.
+How are running animations identified, timed and created?
+
+== Considered options
+
+* Identity: the name, unique among running animations (like scenes and
+  groups), or a numeric ID that the engine assigns
+* Time: `start`, `update` and `stop` take `now: Instant`, or the engine
+  reads its clock inside each method
+* Defaults (FR-103, FR-113, FR-114): the client builds a complete
+  `Animation`, or the engine fills optional fields
+
+== Decision outcome
+
+Chosen options: "name", "methods take `now`" and "complete animation from
+the client", because
+
+* names are what the operator sees and what scenes, controls and tap tempo
+  (FR-105) link to; a numeric ID would need a second lookup everywhere;
+* passing `now` keeps every method deterministic for tests and matches the
+  crosscutting rule that the engine reads a replaceable clock: the engine
+  thread passes its clock time into each command;
+* one client module (`animations.ts`) holds presets and defaults (relative
+  for intensity and movement, absolute for colour, fades 0.5 s), and the
+  engine API stays free of options and checks only ranges.
+
+Details:
+
+* `update_animation` with the same name changes rates and weights only, so
+  the phase continues (FR-019, FR-115); the editor sends `update` for every
+  change, and `start` with a name that runs is refused.
+* The fixtures of an animation are a list or a group name, resolved at each
+  frame (ADR-0050).
+* A step that refers to a palette colour stores palette and colour name
+  (ADR-0050), not a flat colour name as `set_palette_colour(name, ...)` in
+  the stub.
+* Running animations are part of the last state and restart after a
+  restart of the server with phase 0.
+
+=== Consequences
+
+* Good, because tests can step time exactly and assert frame values.
+* Bad, because a second client (MIDI mapping, a future API) must apply the
+  same defaults; a shared preset list in the server would be needed then.
+* Bad, because renaming a running animation is stop and start.
+
+=== Confirmation
+
+Engine tests for FR-018, FR-019, FR-106 and FR-113 call the methods with
+fixed `now`; a client test checks the defaults of each preset.

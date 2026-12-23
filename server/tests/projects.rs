@@ -28,6 +28,7 @@ fn mode(name: &str, channels: &[Attribute]) -> Mode {
     Mode {
         name: name.into(),
         channels: channels.to_vec(),
+        details: Vec::new(),
     }
 }
 
@@ -50,6 +51,9 @@ fn gala() -> Project {
         universe: 1,
         address,
         channels: t.modes[0].channels.clone(),
+        invert_pan: false,
+        invert_tilt: false,
+        swap: false,
     };
     Project {
         name: "Gala".into(),
@@ -66,6 +70,7 @@ fn gala() -> Project {
                 attribute: Intensity,
                 level: 80.0,
             }],
+            colours: Vec::new(),
             animations: Vec::new(),
             timing: SceneTiming::default(),
         }],
@@ -82,7 +87,10 @@ fn gala() -> Project {
             level: 50.0,
         }],
         fallback: None,
+        groups: Vec::new(),
+        palettes: Vec::new(),
         layouts: Vec::new(),
+        placements: Vec::new(),
     }
 }
 

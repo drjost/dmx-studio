@@ -1,0 +1,24 @@
+[#US-095]
+= US-095: Patch a row of fixtures in one step
+Status:: draft
+Traces to:: <<FR-223>>, <<FR-224>>, <<FR-222>>, <<FR-002>>
+
+As a lighting operator, I want to give a row of selected fixtures
+consecutive addresses and numbered names at once, so that I can patch a row
+of identical lights in one step.
+
+== Acceptance criteria
+
+* Given four 16-channel fixtures selected in the order A, B, C, D, when I
+apply start address 1 with gap 0, then they get the addresses 1, 17, 33 and
+49.
+* Given the same four fixtures, when I apply start address 101 with gap 4,
+then they get the addresses 101, 121, 141 and 161.
+* Given the same four fixtures, when I apply the name "Spot 1", then they are
+named "Spot 1", "Spot 2", "Spot 3" and "Spot 4" in the order of selection.
+* Given the same four fixtures, when I apply start address 470 with gap 0,
+then no fixture is changed and the fixtures that would extend beyond channel
+512 are named.
+* Given another fixture at address 20, when I apply start address 1 with gap
+0, then the overlapping fixtures are named and the addresses change only
+after I confirm.

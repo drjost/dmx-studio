@@ -4,6 +4,7 @@
 use std::io;
 use std::net::SocketAddr;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, SystemTime};
@@ -21,12 +22,14 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
+    Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, FlashTarget, HangOutput,
+    Orientation, PaletteColour, Percent, Rgb, State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::layouts::Layout;
 use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
+use crate::stageplan::Placement;
 use crate::store::ProjectStore;
 
 /// The built client, compiled into the program.
@@ -167,6 +170,23 @@ pub enum ClientMessage {
     SetFreeze {
         active: bool,
     },
+    /// Changes the patch settings of several fixtures in one step; an
+    /// overlap is applied only when `confirmed`.
+    EditFixtures {
+        fixtures: Vec<FixtureId>,
+        edit: FixtureEdit,
+        confirmed: bool,
+    },
+    /// Locates the given fixtures (FR-214).
+    Locate {
+        fixtures: Vec<FixtureId>,
+    },
+    /// Ends locate (FR-215).
+    EndLocate,
+    /// Locates the next fixture by universe and address (FR-216).
+    LocateNext,
+    /// Locates the previous fixture by universe and address (FR-216).
+    LocatePrevious,
     /// Adds a layout of control pages or replaces the one of the same name.
     SetLayout {
         layout: Layout,
@@ -174,11 +194,122 @@ pub enum ClientMessage {
     DeleteLayout {
         name: String,
     },
+    /// Places a fixture on the stage plan, or moves it there.
+    SetPlacement {
+        placement: Placement,
+    },
+    /// Takes a fixture off the stage plan.
+    RemovePlacement {
+        fixture: FixtureId,
+    },
     /// Moves the on-screen fader of a scene, in percent.
     SetSceneFader {
         name: String,
         level: f32,
     },
+    /// Saves fixtures in the order of selection as a group.
+    SaveGroup {
+        name: String,
+        fixtures: Vec<FixtureId>,
+    },
+    /// Replaces the fixtures of a group, in this order.
+    SetGroupFixtures {
+        name: String,
+        fixtures: Vec<FixtureId>,
+    },
+    /// Renames a group and every use of it.
+    RenameGroup {
+        from: String,
+        to: String,
+    },
+    /// Saves named colours in their order as a palette.
+    SavePalette {
+        name: String,
+        colours: Vec<PaletteColour>,
+    },
+    /// Renames a palette and every use of it.
+    RenamePalette {
+        from: String,
+        to: String,
+    },
+    /// Adds a colour at the end of a palette.
+    AddPaletteColour {
+        palette: String,
+        colour: PaletteColour,
+    },
+    /// Renames a colour of a palette and every use of it.
+    RenamePaletteColour {
+        palette: String,
+        from: String,
+        to: String,
+    },
+    /// Moves a colour of a palette to a position, counted from 0.
+    MovePaletteColour {
+        palette: String,
+        colour: String,
+        index: u32,
+    },
+    /// Removes a colour from a palette.
+    RemovePaletteColour {
+        palette: String,
+        colour: String,
+    },
+    /// Changes the value of a colour of a palette.
+    SetPaletteColour {
+        palette: String,
+        colour: String,
+        value: Rgb,
+    },
+    /// Deletes a group; one in use only after the device has asked.
+    DeleteGroup {
+        name: String,
+        confirmed: bool,
+    },
+    /// Sets an attribute on the current fixtures of a group, in percent.
+    SetGroup {
+        group: String,
+        attribute: Attribute,
+        level: f32,
+    },
+    /// Sets the fixtures to a colour of a palette.
+    ApplyPaletteColour {
+        fixtures: Vec<FixtureId>,
+        palette: String,
+        colour: String,
+    },
+    /// Sets the current fixtures of a group to a colour of a palette.
+    ApplyPaletteColourToGroup {
+        group: String,
+        palette: String,
+        colour: String,
+    },
+    /// Sets how pan and tilt of a fixture are mounted (FR-037).
+    SetOrientation {
+        fixture: FixtureId,
+        invert_pan: bool,
+        invert_tilt: bool,
+        swap: bool,
+    },
+    /// Chooses a named gobo, colour wheel or prism position (FR-038).
+    ChooseSlot {
+        fixtures: Vec<FixtureId>,
+        attribute: Attribute,
+        name: String,
+    },
+    /// Sets the grand master, in percent.
+    SetGrandMaster {
+        level: f32,
+    },
+    /// A flash button is pressed on this device.
+    PressFlash {
+        target: FlashTarget,
+    },
+    /// A flash button is released on this device.
+    ReleaseFlash {
+        target: FlashTarget,
+    },
+    /// The device is still there; it sends this every second (FR-210).
+    Ping,
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -256,12 +387,126 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetOutputEnabled { enabled } => Command::SetOutputEnabled { enabled },
             ClientMessage::SetBlackout { active } => Command::SetBlackout { active },
             ClientMessage::SetFreeze { active } => Command::SetFreeze { active },
+            ClientMessage::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            } => Command::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            },
+            // @req FR-214, FR-215, FR-216
+            ClientMessage::Locate { fixtures } => Command::Locate { fixtures },
+            ClientMessage::EndLocate => Command::EndLocate,
+            ClientMessage::LocateNext => Command::LocateNext,
+            ClientMessage::LocatePrevious => Command::LocatePrevious,
             ClientMessage::SetLayout { layout } => Command::SetLayout { layout },
             ClientMessage::DeleteLayout { name } => Command::DeleteLayout { name },
+            ClientMessage::SetPlacement { placement } => Command::SetPlacement { placement },
+            ClientMessage::RemovePlacement { fixture } => Command::RemovePlacement { fixture },
             ClientMessage::SetSceneFader { name, level } => Command::SetSceneFader {
                 name,
                 level: Percent(level),
             },
+            // @req FR-051, FR-055, FR-057, FR-063
+            ClientMessage::SaveGroup { name, fixtures } => Command::SaveGroup { name, fixtures },
+            ClientMessage::SetGroupFixtures { name, fixtures } => {
+                Command::SetGroupFixtures { name, fixtures }
+            }
+            ClientMessage::RenameGroup { from, to } => Command::RenameGroup { from, to },
+            ClientMessage::SavePalette { name, colours } => Command::SavePalette { name, colours },
+            ClientMessage::RenamePalette { from, to } => Command::RenamePalette { from, to },
+            ClientMessage::AddPaletteColour { palette, colour } => {
+                Command::AddPaletteColour { palette, colour }
+            }
+            ClientMessage::RenamePaletteColour { palette, from, to } => {
+                Command::RenamePaletteColour { palette, from, to }
+            }
+            ClientMessage::MovePaletteColour {
+                palette,
+                colour,
+                index,
+            } => Command::MovePaletteColour {
+                palette,
+                colour,
+                index: usize::try_from(index).unwrap_or(usize::MAX),
+            },
+            ClientMessage::RemovePaletteColour { palette, colour } => {
+                Command::RemovePaletteColour { palette, colour }
+            }
+            ClientMessage::SetPaletteColour {
+                palette,
+                colour,
+                value,
+            } => Command::SetPaletteColour {
+                palette,
+                colour,
+                value,
+            },
+            ClientMessage::DeleteGroup { name, confirmed } => {
+                Command::DeleteGroup { name, confirmed }
+            }
+            ClientMessage::SetGroup {
+                group,
+                attribute,
+                level,
+            } => Command::SetGroup {
+                group,
+                attribute,
+                level: Percent(level),
+            },
+            ClientMessage::ApplyPaletteColour {
+                fixtures,
+                palette,
+                colour,
+            } => Command::ApplyPaletteColour {
+                fixtures,
+                palette,
+                colour,
+            },
+            ClientMessage::ApplyPaletteColourToGroup {
+                group,
+                palette,
+                colour,
+            } => Command::ApplyPaletteColourToGroup {
+                group,
+                palette,
+                colour,
+            },
+            // @req FR-037
+            ClientMessage::SetOrientation {
+                fixture,
+                invert_pan,
+                invert_tilt,
+                swap,
+            } => Command::SetOrientation {
+                fixture,
+                orientation: Orientation {
+                    invert_pan,
+                    invert_tilt,
+                    swap,
+                },
+            },
+            // @req FR-038
+            ClientMessage::ChooseSlot {
+                fixtures,
+                attribute,
+                name,
+            } => Command::ChooseSlot {
+                fixtures,
+                attribute,
+                name,
+            },
+            ClientMessage::SetGrandMaster { level } => Command::SetGrandMaster {
+                level: Percent(level),
+            },
+            // The session puts in the device that holds the flash.
+            ClientMessage::PressFlash { target } => Command::PressFlash { holder: 0, target },
+            ClientMessage::ReleaseFlash { target } => Command::ReleaseFlash { holder: 0, target },
+            ClientMessage::Ping => {
+                return Err(EngineError("a ping is not an engine command".into()));
+            }
         })
     }
 }
@@ -272,7 +517,7 @@ impl TryFrom<ClientMessage> for Command {
 #[ts(export)]
 pub enum ServerMessage {
     State {
-        state: State,
+        state: Box<State>,
     },
     Error {
         message: String,
@@ -674,6 +919,10 @@ async fn project_message(
             blocking(move || shared.store().create(&name))
                 .await
                 .map_err(|e| e.to_string())?;
+            // @req FR-205
+            command = Some(Command::SetGrandMaster {
+                level: Percent(100.0),
+            });
         }
         ClientMessage::RenameProject { from, to } => {
             let renamed = blocking(move || {
@@ -766,20 +1015,56 @@ fn accepted_host(host: &str) -> bool {
     name.parse::<std::net::Ipv4Addr>().is_ok() || name == "localhost" || name.ends_with(".local")
 }
 
+/// How often the server checks whether a device has gone silent.
+const CHECK_EVERY: Duration = Duration::from_millis(250);
+
+/// After how long without a message, not even a ping, a device has lost its
+/// connection (FR-210, Q-196).
+const SILENCE: Duration = Duration::from_secs(5);
+
+/// Gives every connection its own number, so that the engine knows which
+/// device holds a flash.
+static NEXT_DEVICE: AtomicU64 = AtomicU64::new(1);
+
+/// Serves one device; when its connection ends, for whatever reason, the
+/// flashes it holds end with it.
+// @req FR-210
+async fn session(socket: WebSocket, app: App) {
+    let device = NEXT_DEVICE.fetch_add(1, Ordering::Relaxed);
+    let engine = app.engine.clone();
+    serve(socket, app, device).await;
+    engine.send(Command::ReleaseFlashes { holder: device });
+}
+
 /// Sends the state on every change and forwards the device's commands.
 // @req FR-001, FR-004, FR-009, FR-048, FR-065, NFR-004
-async fn session(mut socket: WebSocket, app: App) {
+async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut state = app.engine.state();
     state.mark_changed();
     let mut lists = app.projects.as_ref().map(|p| p.list.subscribe());
+    // @req FR-210
+    // The device pings every second. A device that sends nothing, not even a
+    // ping, for `SILENCE` has lost its connection, and its flashes end
+    // (Q-196).
+    let mut checks = tokio::time::interval(CHECK_EVERY);
+    let mut heard = tokio::time::Instant::now();
+    let mut released = false;
     loop {
         tokio::select! {
+            _ = checks.tick() => {
+                if !released && heard.elapsed() >= SILENCE {
+                    released = true;
+                    app.engine.send(Command::ReleaseFlashes { holder: device });
+                }
+            }
             changed = state.changed() => {
                 if changed.is_err() {
                     return;
                 }
                 let current = state.borrow_and_update().as_ref().clone();
-                if send(&mut socket, &ServerMessage::State { state: current }).await.is_err() {
+                if send(&mut socket, &ServerMessage::State {
+                    state: Box::new(current),
+                }).await.is_err() {
                     return;
                 }
             }
@@ -802,13 +1087,24 @@ async fn session(mut socket: WebSocket, app: App) {
             }
             incoming = socket.recv() => {
                 let Some(Ok(message)) = incoming else { return };
+                heard = tokio::time::Instant::now();
+                released = false;
                 let Message::Text(text) = message else { continue };
                 let result = match serde_json::from_str::<ClientMessage>(&text) {
+                    Ok(ClientMessage::Ping) => continue,
                     Ok(message) if message.is_project_message() => {
                         project_message(&app, message).await
                     }
                     Ok(message) => match Command::try_from(message) {
-                        Ok(command) => app.engine.execute(command).await.map(|()| None).map_err(|e| e.0),
+                        Ok(mut command) => {
+                            // @req FR-210
+                            if let Command::PressFlash { holder, .. }
+                            | Command::ReleaseFlash { holder, .. } = &mut command
+                            {
+                                *holder = device;
+                            }
+                            app.engine.execute(command).await.map(|()| None).map_err(|e| e.0)
+                        }
                         Err(error) => Err(error.0),
                     },
                     Err(error) => Err(format!("unreadable message: {error}")),

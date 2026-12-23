@@ -53,12 +53,13 @@
 
 <section>
   <h2>Universes</h2>
-  <ul class="universes">
+  <ul class="list universes">
     {#each universesToShow(show.universes) as universe (universe)}
       <li>
         <button type="button" onclick={() => open(universe)}>
           <strong>U{universe}</strong>
-          <small>{describeRoute(routeOf(universe))}</small>
+          <span class="meta">{describeRoute(routeOf(universe))}</span>
+          <span class="chevron" aria-hidden="true">›</span>
         </button>
       </li>
     {/each}
@@ -71,7 +72,7 @@
     <h3 id="sheet-title">Universe {edit.universe}</h3>
     {#if edit.theirs !== null}
       <!-- @req FR-068 -->
-      <div class="conflict" role="alert">
+      <div class="callout" role="alert">
         <strong>Changed on another device just now</strong>
         <p>Their values: {describeRoute(edit.theirs)}</p>
         <p>Your input below is kept. Apply replaces their values with yours.</p>
@@ -154,94 +155,57 @@
 </section>
 
 <style>
-  .hint {
-    margin: 0;
-    opacity: 0.8;
-  }
-  .universes {
-    list-style: none;
+  /* Shared tokens and base styles: app.css (ADR-0042). */
+  .universes li {
     padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-    gap: 0.5rem;
   }
   .universes button {
-    width: 100%;
-    min-height: 64px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 2px;
+    flex: 1;
+    min-height: var(--row-h);
+    justify-content: flex-start;
+    gap: var(--pad);
+    padding: 0 10px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
     text-align: left;
-    background: #16181d;
-    border: 1px solid #23262d;
-    border-radius: 12px;
   }
-  .universes small {
-    color: #9ba1ab;
+  .universes button:hover {
+    background: var(--surface-2);
   }
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.62);
-    z-index: 10;
+  .universes strong {
+    width: 2.5rem;
   }
-  .sheet {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    margin: 0 auto;
-    max-width: 560px;
-    max-height: 85vh;
-    overflow-y: auto;
-    box-sizing: border-box;
-    padding: 16px 16px 24px;
-    background: #15171b;
-    border: 1px solid #23262d;
-    border-bottom: 0;
-    border-radius: 16px 16px 0 0;
-    z-index: 11;
+  .universes .meta {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--muted);
+    font-size: var(--fs-small);
   }
-  .conflict {
-    margin: 0.75rem 0;
-    padding: 0.75rem;
-    border: 1px solid #f5b544;
-    border-radius: 12px;
-    background: #211a0c;
-  }
-  .conflict p {
-    margin: 0.4rem 0;
+  .chevron {
+    color: var(--muted);
+    font-size: 16px;
   }
   .actions {
     width: 100%;
-    display: flex;
-    gap: 0.5rem;
-    justify-content: flex-end;
-    flex-wrap: wrap;
   }
   form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: end;
-    margin-top: 0.5rem;
+    margin-top: var(--gap);
+  }
+  .sheet form label {
+    flex: 1 1 10rem;
   }
   h3 {
     width: 100%;
     margin: 0;
+    font-size: var(--fs);
+    color: var(--text);
+    text-transform: none;
+    letter-spacing: normal;
   }
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-  }
-  input,
-  select,
-  button {
-    min-height: 44px;
-    font-size: 1rem;
+  .hint {
+    width: 100%;
   }
 </style>

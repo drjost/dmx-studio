@@ -39,6 +39,7 @@ fn hazer_type() -> FixtureType {
         modes: vec![Mode {
             name: "1 channel".into(),
             channels: vec![Attribute::Intensity],
+            details: Vec::new(),
         }],
     }
 }
@@ -56,6 +57,9 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
             universe: 1,
             address: 1,
             channels: vec![Attribute::Intensity],
+            invert_pan: false,
+            invert_tilt: false,
+            swap: false,
         }],
         fixture_types: vec![hazer],
         scenes: vec![Scene {
@@ -66,13 +70,17 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
                 attribute: Attribute::Intensity,
                 level: 40.0,
             }],
+            colours: Vec::new(),
             animations: Vec::new(),
             timing: SceneTiming::default(),
         }],
         outputs: BTreeMap::from([(1, art_net(output))]),
         levels: Vec::new(),
         fallback: None,
+        groups: Vec::new(),
+        palettes: Vec::new(),
         layouts: Vec::new(),
+        placements: Vec::new(),
     }
 }
 

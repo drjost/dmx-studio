@@ -19,6 +19,7 @@
     linkMissing,
     moveControl,
     pressMessage,
+    releaseMessage,
     removeControl,
     resizeControl,
     visiblePages,
@@ -26,6 +27,8 @@
   } from "./lib/controlpages";
   import { columnChoices, setColumns } from "./lib/layouts";
   import { levelOf, setMessage } from "./lib/show";
+  import { selectGroup } from "./lib/groups";
+  import { paletteButtons, paletteMessage } from "./lib/palettes";
 
   let {
     show,
@@ -160,32 +163,85 @@
     adding = undefined;
   }
 
+  // A link as the value of an option, with its fields in a fixed order.
   function linkValue(link: Link | null): string {
     if (!link) return "";
     switch (link.type) {
       case "Scene":
-        return `Scene:${link.name}`;
+      case "Animation":
+        return JSON.stringify([link.type, link.name]);
       case "Attribute":
-        return `Attribute:${link.attribute}`;
+        return JSON.stringify([link.type, link.attribute, link.group ?? null]);
+      case "Palette":
+        return JSON.stringify([link.type, link.palette, link.group ?? null]);
+      case "Flash":
+        return link.target.type === "Scene"
+          ? JSON.stringify([link.type, "Scene", link.target.name])
+          : JSON.stringify([link.type, "Fixtures", link.target.fixtures]);
       default:
-        return link.type;
+        return JSON.stringify([link.type]);
     }
   }
 
+  // @req FR-206, FR-207
   function parseLink(value: string): Link | null {
-    if (value === "Blackout" || value === "Freeze") return { type: value };
-    const [type, name] = [value.slice(0, value.indexOf(":")), value.slice(value.indexOf(":") + 1)];
-    if (type === "Scene") return { type: "Scene", name };
-    if (type === "Attribute") return { type: "Attribute", attribute: name as Attribute };
+    if (value === "") return null;
+    const [type, name, group] = JSON.parse(value) as [string, string?, unknown?];
+    const inGroup = typeof group === "string" ? { group } : {};
+    if (type === "Blackout" || type === "Freeze") return { type };
+    if (type === "Scene") return { type: "Scene", name: name! };
+    if (type === "Attribute") {
+      return { type: "Attribute", attribute: name as Attribute, ...inGroup };
+    }
+    // @req FR-059
+    if (type === "Palette") return { type: "Palette", palette: name!, ...inGroup };
+    if (type === "Flash" && name === "Scene") {
+      return { type: "Flash", target: { type: "Scene", name: group as string } };
+    }
+    if (type === "Flash" && name === "Fixtures") {
+      return { type: "Flash", target: { type: "Fixtures", fixtures: group as number[] } };
+    }
     return null;
   }
+
+  // The link value that flashes the selected fixtures.
+  const flashSelection = $derived(
+    linkValue({ type: "Flash", target: { type: "Fixtures", fixtures: selection } }),
+  );
 
   function label(control: Control): string {
     const link = control.link;
     if (!link) return control.name;
-    if (link.type === "Scene") return link.name;
-    if (link.type === "Attribute") return link.attribute;
+    if (link.type === "Scene" || link.type === "Animation") return link.name;
+    // @req FR-054
+    if (link.type === "Attribute") {
+      return link.group === undefined ? link.attribute : `${link.attribute} · ${link.group}`;
+    }
+    if (link.type === "Palette") {
+      return link.group === undefined ? link.palette : `${link.palette} · ${link.group}`;
+    }
+    if (link.type === "Flash") {
+      const target = link.target;
+      return target.type === "Scene"
+        ? `Flash ${target.name}`
+        : `Flash ${target.fixtures.length} fixture${target.fixtures.length === 1 ? "" : "s"}`;
+    }
     return link.type;
+  }
+
+  // The colours of the palette a control is linked to.
+  function paletteOf(control: Control) {
+    const link = control.link;
+    if (link?.type !== "Palette") return [];
+    const palette = show.palettes.find((p) => p.name === link.palette);
+    return palette ? paletteButtons(palette) : [];
+  }
+
+  // @req FR-058, FR-059
+  function touchColour(control: Control, colour: string) {
+    if (editing) return;
+    const message = paletteMessage(control, colour, selection);
+    if (message) send(message);
   }
 
   // Edit mode starts only by holding the lock (ADR-0022, FR-041).
@@ -209,15 +265,52 @@
   }
 
   function press(control: Control) {
-    if (editing) return;
+    if (editing || control.link?.type === "Flash") return;
     const message = pressMessage(control, show);
     if (message) send(message);
+  }
+
+  // Flash buttons held on this device, by control name (FR-206 to FR-208).
+  let held: string[] = $state([]);
+
+  // @req FR-206, FR-207
+  function hold(control: Control) {
+    if (editing || control.link?.type !== "Flash" || held.includes(control.name)) return;
+    const message = pressMessage(control, show);
+    if (!message) return;
+    held = [...held, control.name];
+    send(message);
+  }
+
+  // @req FR-208
+  function letGo(control: Control) {
+    if (!held.includes(control.name)) return;
+    held = held.filter((name) => name !== control.name);
+    const message = releaseMessage(control, show);
+    if (message) send(message);
+  }
+
+  function holdPointer(control: Control, event: PointerEvent) {
+    if (control.link?.type !== "Flash") return;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    hold(control);
+  }
+
+  function holdKey(control: Control, event: KeyboardEvent) {
+    if ((event.key === " " || event.key === "Enter") && !event.repeat) hold(control);
+  }
+
+  function letGoKey(control: Control, event: KeyboardEvent) {
+    if (event.key === " " || event.key === "Enter") letGo(control);
   }
 
   function faderLevel(control: Control): number {
     const link = control.link;
     if (link?.type === "Scene") return sceneLevels[link.name] ?? 0;
-    if (link?.type === "Attribute") return levelOf(show, selection, link.attribute);
+    if (link?.type === "Attribute") {
+      const fixtures = link.group === undefined ? selection : selectGroup(show.groups, link.group);
+      return levelOf(show, fixtures, link.attribute);
+    }
     return 0;
   }
 
@@ -308,7 +401,7 @@
       <span>Editing “{layout.name}”: changes are saved at once</span>
       <button type="button" onclick={stopEditing}>Done</button>
     </div>
-    <div class="layout-tools">
+    <div class="toolbar layout-tools">
       <label>
         Columns
         <select value={layout.columns} onchange={columns}>
@@ -342,7 +435,7 @@
       <div
         class="grid"
         style:grid-template-columns={`repeat(${layout.columns}, minmax(0, 1fr))`}
-        style:grid-template-rows={`repeat(${ROWS}, minmax(44px, 1fr))`}
+        style:grid-template-rows={`repeat(${ROWS}, minmax(var(--cell-h), 1fr))`}
       >
         {#if editing && index === current}
           {#each emptyCells(layout, index) as cell (`${cell.x}:${cell.y}`)}
@@ -384,6 +477,23 @@
                 <strong>{label(control)}</strong>
                 <small>{control.w} × {control.h}</small>
               </button>
+            {:else if control.kind === "Button" && control.link?.type === "Palette"}
+              <!-- @req FR-059 -->
+              <div class="swatches" role="group" aria-label={label(control)}>
+                {#each paletteOf(control) as c (c.name)}
+                  <button
+                    type="button"
+                    class="swatch"
+                    style:--swatch={c.css}
+                    title={c.name}
+                    onclick={() => touchColour(control, c.name)}
+                  >
+                    <span class="chip" aria-hidden="true"></span>{c.name}
+                  </button>
+                {:else}
+                  <small>{label(control)}: no colours</small>
+                {/each}
+              </div>
             {:else if control.kind === "Button"}
               <!-- @req FR-040 -->
               <button
@@ -393,10 +503,18 @@
                   {
                     active:
                       (control.link?.type === "Blackout" && show.blackout) ||
-                      (control.link?.type === "Freeze" && show.frozen),
+                      (control.link?.type === "Freeze" && show.frozen) ||
+                      held.includes(control.name),
                   },
                 ]}
                 onclick={() => press(control)}
+                onpointerdown={(e) => holdPointer(control, e)}
+                onpointerup={() => letGo(control)}
+                onpointercancel={() => letGo(control)}
+                onlostpointercapture={() => letGo(control)}
+                onkeydown={(e) => holdKey(control, e)}
+                onkeyup={(e) => letGoKey(control, e)}
+                onblur={() => letGo(control)}
                 aria-disabled={linkMissing(control, show) || !control.link}
               >
                 {label(control)}
@@ -473,15 +591,52 @@
           >
             <option value="">not linked</option>
             {#each show.scenes as s (s.name)}
-              <option value={`Scene:${s.name}`}>Scene {s.name}</option>
+              <option value={linkValue({ type: "Scene", name: s.name })}>Scene {s.name}</option>
             {/each}
             {#if selectedControl.kind === "Fader"}
               {#each ATTRIBUTES as a (a)}
-                <option value={`Attribute:${a}`}>{a} of the selection</option>
+                <option value={linkValue({ type: "Attribute", attribute: a })}>
+                  {a} of the selection
+                </option>
+              {/each}
+              <!-- @req FR-054 -->
+              {#each show.groups as g (g.name)}
+                {#each ATTRIBUTES as a (a)}
+                  <option value={linkValue({ type: "Attribute", attribute: a, group: g.name })}>
+                    {a} of group {g.name}
+                  </option>
+                {/each}
               {/each}
             {:else}
-              <option value="Blackout">Blackout</option>
-              <option value="Freeze">Freeze</option>
+              <option value={linkValue({ type: "Blackout" })}>Blackout</option>
+              <option value={linkValue({ type: "Freeze" })}>Freeze</option>
+              <!-- @req FR-059 -->
+              {#each show.palettes as pal (pal.name)}
+                <option value={linkValue({ type: "Palette", palette: pal.name })}>
+                  Palette {pal.name} for the selection
+                </option>
+                {#each show.groups as g (g.name)}
+                  <option value={linkValue({ type: "Palette", palette: pal.name, group: g.name })}>
+                    Palette {pal.name} for group {g.name}
+                  </option>
+                {/each}
+              {/each}
+              <!-- @req FR-206, FR-207 -->
+              {#each show.scenes as s (s.name)}
+                <option
+                  value={linkValue({ type: "Flash", target: { type: "Scene", name: s.name } })}
+                >
+                  Flash scene {s.name}
+                </option>
+              {/each}
+              {#if selectedControl.link?.type === "Flash" && selectedControl.link.target.type === "Fixtures" && linkValue(selectedControl.link) !== flashSelection}
+                <option value={linkValue(selectedControl.link)}>
+                  {label(selectedControl)} (as set)
+                </option>
+              {/if}
+              <option value={flashSelection} disabled={selection.length === 0}>
+                Flash the {selection.length} selected fixture{selection.length === 1 ? "" : "s"}
+              </option>
             {/if}
           </select>
         </label>
@@ -567,33 +722,44 @@
 {/if}
 
 <style>
+  /* Shared tokens and base styles: app.css (ADR-0042). */
   .empty p {
-    color: #9ba1ab;
+    color: var(--muted);
   }
   .bar {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: var(--gap);
+    margin: 0 0 10px;
+    padding-bottom: var(--gap);
+    border-bottom: 1px solid var(--line);
   }
   .picker select {
     max-width: 9rem;
   }
   .tabs {
     flex: 1;
+    min-width: 0;
     display: flex;
-    gap: 6px;
+    gap: 2px;
+    padding-block: 4px;
     overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
   }
   .tabs button {
-    white-space: nowrap;
+    background: transparent;
+    border-color: transparent;
+    color: var(--muted);
   }
   .tabs button[aria-selected="true"] {
-    border-color: #f5b544;
-    color: #f5b544;
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
   }
   .lock {
-    min-width: 44px;
+    min-width: var(--control-h);
+    padding: 0;
     user-select: none;
     -webkit-user-select: none;
     touch-action: none;
@@ -602,59 +768,44 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin: 0 -16px 12px;
-    padding: 6px 16px;
-    background: #f5b544;
-    color: #1a1200;
+    gap: var(--gap);
+    margin: 0 calc(-1 * var(--pad)) 10px;
+    padding: 4px var(--pad);
+    background: var(--accent);
+    color: var(--accent-ink);
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--fs-small);
   }
   .editbar button {
-    background: #1a1200;
-    color: #f5b544;
-    border-color: #1a1200;
+    background: var(--accent-ink);
+    color: var(--accent);
+    border-color: var(--accent-ink);
   }
   .layout-tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: end;
-    margin-bottom: 12px;
-  }
-  .layout-tools label,
-  .dock label {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-size: 13px;
-    color: #c9cdd3;
+    margin-bottom: 10px;
   }
   .error {
-    background: #3a1515;
-    border: 1px solid #b23a3e;
-    border-radius: 12px;
-    padding: 0.5rem 0.75rem;
+    margin-bottom: 10px;
   }
   .pages {
     display: flex;
-    gap: 12px;
+    gap: var(--pad);
   }
   .grid {
     flex: 1;
     min-width: 0;
     display: grid;
-    gap: 6px;
+    gap: 4px;
   }
   .cell {
-    min-height: 44px;
-    border: 1px dashed #3a3f48;
+    height: 100%;
+    border: 1px dashed var(--line-strong);
     background: transparent;
-    color: #9ba1ab;
+    color: var(--muted);
   }
   .cell.chosen {
-    border-color: #f5b544;
-    color: #f5b544;
+    border-color: var(--accent);
+    color: var(--accent);
   }
   .control {
     min-width: 0;
@@ -665,37 +816,63 @@
     min-width: 0;
   }
   .control.selected .pick {
-    border-color: #f5b544;
-    background: #211a0c;
+    border-color: var(--accent);
+    background: var(--accent-bg);
   }
   .pick,
   .press {
-    display: flex;
+    height: 100%;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
     gap: 2px;
-    background: #16181d;
-    border: 1px solid #23262d;
-    border-radius: 12px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
     font-weight: 600;
+    white-space: normal;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    height: 100%;
+    overflow: auto;
+    align-content: flex-start;
+  }
+  .swatch {
+    flex: 1 1 4rem;
+    gap: 4px;
+    padding: 0 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: var(--fs-small);
+  }
+  .chip {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--swatch);
+    flex: none;
+  }
   .press.active {
-    background: #f5b544;
-    color: #1a1200;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .press.active small {
+    color: var(--accent-ink);
   }
   .missing .press,
   .missing .fader {
     border-style: dashed;
-    border-color: #b23a3e;
-    color: #ff9a9a;
+    border-color: var(--danger-line);
+    color: var(--danger);
   }
   small {
-    font-size: 11px;
+    font-size: var(--fs-label);
     font-weight: 400;
-    color: #9ba1ab;
   }
   .fader,
   .colour,
@@ -705,65 +882,76 @@
     align-items: center;
     justify-content: space-between;
     gap: 4px;
-    padding: 6px 4px;
-    background: #16181d;
-    border: 1px solid #23262d;
-    border-radius: 12px;
-    font-size: 12px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: var(--fs-small);
     font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
     text-align: center;
-    color: #e8eaed;
+    color: var(--text);
+  }
+  .fader output {
+    font-size: var(--fs-label);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
   }
   .fader input {
     flex: 1;
     writing-mode: vertical-lr;
     direction: rtl;
-    accent-color: #f5b544;
+    height: auto;
     min-height: 0;
-    width: 44px;
+    width: var(--control-h);
   }
   .colour input {
     flex: 1;
     width: 100%;
-    min-height: 44px;
+    height: auto;
+    min-height: var(--control-h);
     padding: 0;
     border: 0;
   }
   .dock {
     position: sticky;
-    bottom: 0;
-    margin: 12px -16px -16px;
-    padding: 12px 16px 16px;
-    background: #15171b;
-    border-top: 1px solid #23262d;
+    bottom: calc(-1 * var(--pad));
+    margin: var(--pad) calc(-1 * var(--pad)) calc(-1 * var(--pad));
+    padding: 10px var(--pad) var(--pad);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
-  .steppers,
-  .actions {
+  .dock label {
+    align-self: flex-start;
+  }
+  .steppers {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--gap);
+  }
+  .actions {
+    justify-content: flex-start;
   }
   .steppers span {
-    font-size: 13px;
-    color: #c9cdd3;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
     min-width: 4.5rem;
   }
   .steppers button {
-    min-width: 44px;
+    min-width: var(--control-h);
+    padding: 0;
   }
-  .danger {
-    border-color: #b23a3e;
-    color: #ff9a9a;
-  }
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+  @media (pointer: coarse) {
+    .fader input {
+      width: var(--touch);
+    }
   }
 </style>

@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::engine::{Attribute, EngineError};
+use crate::engine::{Attribute, EngineError, FlashTarget};
 
 /// Rows of every page; a phone page has 4 × 8 cells (ADR-0022).
 pub const ROWS: u8 = 8;
@@ -29,15 +29,32 @@ pub enum Link {
     Scene {
         name: String,
     },
-    /// The attribute of the selected fixtures.
+    /// The attribute of the current fixtures of the group `group`, or of the
+    /// selected fixtures without a group.
     Attribute {
         attribute: Attribute,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        group: Option<String>,
+    },
+    /// The colours of the palette `palette` as buttons, for the current
+    /// fixtures of the group `group`, or for the selected fixtures without a
+    /// group.
+    Palette {
+        palette: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        group: Option<String>,
+    },
+    /// Starts and stops the animation `name`.
+    Animation {
+        name: String,
     },
     Blackout,
     Freeze,
-    /// The running animation of this name (ADR-0050).
-    Animation {
-        name: String,
+    /// A button that flashes its target while it is held.
+    Flash {
+        target: FlashTarget,
     },
     /// The crossfader of this number; controls with the same number drive
     /// the same crossfader (ADR-0049).

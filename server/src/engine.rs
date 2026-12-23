@@ -13,10 +13,11 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
-use crate::layouts::{self, Layout};
+use crate::layouts::{self, Layout, Link};
 use crate::library;
 use crate::output::{Output, Route, RouteSetting};
 use crate::projects::Project;
+use crate::stageplan::Placement;
 use crate::watchdog::{self, Watchdog};
 
 /// Number of channels in one DMX universe.
@@ -39,6 +40,14 @@ pub enum Attribute {
     Iris,
     /// A stepped attribute: a gobo wheel position.
     Gobo,
+    /// Pan; a 16-bit pan has a second channel with the fine part.
+    Pan,
+    /// Tilt; a 16-bit tilt has a second channel with the fine part.
+    Tilt,
+    /// A colour wheel position.
+    ColorWheel,
+    /// A prism position.
+    Prism,
 }
 
 impl Attribute {
@@ -60,12 +69,38 @@ impl Percent {
     }
 }
 
+/// A named range of DMX values of a channel, such as a gobo position.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ValueRange {
+    pub name: String,
+    /// Lowest DMX value of the range.
+    pub low: u16,
+    /// Highest DMX value of the range.
+    pub high: u16,
+}
+
+/// What a mode says about one channel beyond its attribute.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ChannelDetail {
+    /// Value the channel sends until it is set.
+    pub default: u8,
+    /// Position (from 0) in the mode of the channel whose fine part this
+    /// channel carries.
+    pub fine_of: Option<u16>,
+    pub ranges: Vec<ValueRange>,
+}
+
 /// One channel layout of a fixture type, one attribute per channel.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Mode {
     pub name: String,
     pub channels: Vec<Attribute>,
+    /// Details per channel, in the order of `channels`; may be empty.
+    #[serde(default)]
+    pub details: Vec<ChannelDetail>,
 }
 
 /// A fixture description from the library.
@@ -74,6 +109,15 @@ pub struct Mode {
 pub struct FixtureType {
     pub name: String,
     pub modes: Vec<Mode>,
+}
+
+/// How pan and tilt of a fixture are mounted: inverted or swapped.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Orientation {
+    pub invert_pan: bool,
+    pub invert_tilt: bool,
+    /// Pan and tilt swapped.
+    pub swap: bool,
 }
 
 /// Identifies a fixture in the show.
@@ -95,6 +139,12 @@ pub struct Fixture {
     pub address: u16,
     /// The attribute of each channel, starting at `address`.
     pub channels: Vec<Attribute>,
+    /// Pan mirrored: 0 % and 100 % change places.
+    pub invert_pan: bool,
+    /// Tilt mirrored: 0 % and 100 % change places.
+    pub invert_tilt: bool,
+    /// Pan and tilt swapped.
+    pub swap: bool,
 }
 
 /// Why the engine refused a change.
@@ -147,6 +197,11 @@ pub struct Scene {
     /// Fade time in milliseconds.
     pub fade_ms: u32,
     pub values: Vec<SceneValue>,
+    /// The fixtures that showed a palette colour when the scene was saved;
+    /// their colour follows the palette colour (FR-060, ADR-0047).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<SceneColour>>")]
+    pub colours: Vec<SceneColour>,
     /// The animations the scene starts when it is recalled (FR-107).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<Animation>>", optional)]
@@ -162,15 +217,13 @@ fn is_default<T: Default + PartialEq>(value: &T) -> bool {
     *value == T::default()
 }
 
-/// What the output sends on a hang when no fallback look is chosen (FR-083).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+/// A fixture of a scene that shows a palette colour (FR-060).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
-pub enum HangOutput {
-    /// Keep sending the last computed values.
-    #[default]
-    Hold,
-    /// Send zero on every channel.
-    Zero,
+pub struct SceneColour {
+    pub fixture: FixtureId,
+    pub palette: String,
+    pub colour: String,
 }
 
 /// A named list of fixtures in a fixed order.
@@ -206,7 +259,8 @@ pub struct Palette {
     pub colours: Vec<PaletteColour>,
 }
 
-/// A reference to the colour `colour` of the palette `palette` (ADR-0050).
+/// A colour of a palette, referred to by the names of palette and colour
+/// (ADR-0050).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct PaletteRef {
@@ -332,6 +386,151 @@ pub struct SceneTiming {
     pub no_move_in_black: bool,
 }
 
+/// The levels of the colour attributes of `fixture` that show `value`: red,
+/// green and blue as they are, or with their shared part on white for a
+/// fixture with red, green, blue and white (Q-177). Empty for a fixture
+/// without red, green or blue.
+// @req FR-058
+fn colour_levels(fixture: &Fixture, value: Rgb) -> Vec<(Attribute, f32)> {
+    let has = |a: Attribute| fixture.channels.contains(&a);
+    let mut rgb = [
+        (Attribute::Red, value.red),
+        (Attribute::Green, value.green),
+        (Attribute::Blue, value.blue),
+    ];
+    let mut levels = Vec::new();
+    if rgb.iter().all(|&(a, _)| has(a)) && has(Attribute::White) {
+        let white = value.red.min(value.green).min(value.blue);
+        for (_, level) in &mut rgb {
+            *level -= white;
+        }
+        levels.push((Attribute::White, white));
+    }
+    levels.splice(0..0, rgb.into_iter().filter(|&(a, _)| has(a)));
+    if levels.iter().all(|&(a, _)| a == Attribute::White) {
+        return Vec::new();
+    }
+    levels
+}
+
+/// The trimmed `name` for a `kind` of item, if it is not empty and none of
+/// `names` other than `current` has it.
+// @req FR-226
+fn free_name(
+    kind: &str,
+    names: &[&str],
+    name: &str,
+    current: Option<&str>,
+) -> Result<String, EngineError> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(EngineError(format!("a {kind} needs a name")));
+    }
+    if Some(name) != current && names.contains(&name) {
+        return Err(EngineError(format!(
+            "a {kind} named '{name}' already exists"
+        )));
+    }
+    Ok(name.to_string())
+}
+
+/// The trimmed colour name, if no other colour of `palette` has it.
+fn free_colour_name(
+    palette: &Palette,
+    name: &str,
+    current: Option<&str>,
+) -> Result<String, EngineError> {
+    let names: Vec<&str> = palette.colours.iter().map(|c| c.name.as_str()).collect();
+    free_name("colour", &names, name, current)
+}
+
+/// What a flash button brings while it is held.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "type")]
+#[ts(export)]
+pub enum FlashTarget {
+    /// The stored values of a scene.
+    Scene { name: String },
+    /// Fixtures at full intensity.
+    Fixtures { fixtures: Vec<FixtureId> },
+}
+
+/// Consecutive address ranges for a selection: the first fixture starts at
+/// `start`, each following one `gap` channels after the end of the one before.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct AddressRun {
+    pub start: u16,
+    pub gap: u16,
+}
+
+/// The patch settings to change on a selection of fixtures; `None` leaves a
+/// setting as it is.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct FixtureEdit {
+    /// The name; a name ending with a number is numbered up in the order of
+    /// selection.
+    pub name: Option<String>,
+    pub mode: Option<String>,
+    pub universe: Option<u16>,
+    pub addresses: Option<AddressRun>,
+    /// Pan mirrored (FR-037).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub invert_pan: Option<bool>,
+    /// Tilt mirrored (FR-037).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub invert_tilt: Option<bool>,
+    /// Pan and tilt swapped (FR-037).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub swap: Option<bool>,
+}
+
+/// Why a change to a selection of fixtures was refused; no fixture changed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum EditRefusal {
+    /// The address ranges of these fixtures would end beyond channel 512.
+    BeyondLastChannel(Vec<FixtureId>),
+    /// The new address ranges overlap; these fixtures are affected. Apply
+    /// again with confirmation to change them anyway.
+    Overlaps(Vec<FixtureId>),
+    /// The selected fixtures have different fixture types, so their mode
+    /// cannot change.
+    DifferentTypes,
+    /// Another reason, such as an unknown fixture or mode.
+    Invalid(String),
+}
+
+/// `name` for the fixture at `index` in the order of selection: a name that
+/// ends with a number counts up from it, keeping its width; any other name
+/// stays as it is.
+// @req FR-224
+fn numbered(name: &str, index: usize) -> String {
+    let prefix = name.trim_end_matches(|c: char| c.is_ascii_digit());
+    let digits = &name[prefix.len()..];
+    match digits.parse::<u64>() {
+        Ok(first) if index > 0 => {
+            let number = first.saturating_add(index as u64);
+            format!("{prefix}{number:0width$}", width = digits.len())
+        }
+        _ => name.to_string(),
+    }
+}
+
+/// What the output sends on a hang when no fallback look is chosen (FR-083).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum HangOutput {
+    /// Keep sending the last computed values.
+    #[default]
+    Hold,
+    /// Send zero on every channel.
+    Zero,
+}
+
 /// A value set on a fixture attribute, with the order in which it was set.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Value {
@@ -352,6 +551,24 @@ struct Fade {
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Override {
     value: u8,
+    order: u64,
+}
+
+/// The grand master, in percent; full unless the operator lowers it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct GrandMaster(f32);
+
+impl Default for GrandMaster {
+    fn default() -> Self {
+        GrandMaster(100.0)
+    }
+}
+
+/// A flash held on a device, with the order in which it was pressed.
+#[derive(Clone, Debug, PartialEq)]
+struct Flash {
+    holder: u64,
+    target: FlashTarget,
     order: u64,
 }
 
@@ -383,9 +600,25 @@ pub struct Engine {
     blackout: bool,
     /// The output held while freeze is active.
     frozen: Option<Frame>,
+    /// The located fixtures (FR-214); never saved, so a restart ends locate.
+    located: Vec<FixtureId>,
+    /// The channel details of the mode of each fixture that has them (ADR-0044).
+    details: HashMap<FixtureId, Vec<ChannelDetail>>,
+    grand_master: GrandMaster,
+    /// The flashes held on devices, oldest first.
+    flashes: Vec<Flash>,
     fallback: Option<String>,
     /// The layouts of control pages (FR-039).
     layouts: Vec<Layout>,
+    /// The fixtures on the stage plan (FR-034).
+    placements: Vec<Placement>,
+    /// The groups of fixtures (FR-051).
+    groups: Vec<Group>,
+    /// The colour palettes (FR-057).
+    palettes: Vec<Palette>,
+    /// The palette colour each fixture shows, until one of its colour
+    /// attributes is set otherwise (FR-060).
+    showing: HashMap<FixtureId, PaletteRef>,
     hang_output: HangOutput,
     next_id: u32,
     /// Counts changes, so that the newest of two sources wins.
@@ -407,17 +640,17 @@ impl Engine {
         universe: u16,
         address: u16,
     ) -> Result<FixtureId, EngineError> {
-        let channels = fixture_type
+        let found = fixture_type
             .modes
             .iter()
             .find(|m| m.name == mode)
-            .map(|m| m.channels.clone())
             .ok_or_else(|| {
                 EngineError(format!(
                     "fixture type '{}' has no mode '{mode}'",
                     fixture_type.name
                 ))
             })?;
+        let channels = found.channels.clone();
         if universe == 0 {
             return Err(EngineError("universes are counted from 1".into()));
         }
@@ -433,6 +666,9 @@ impl Engine {
         }
         self.next_id += 1;
         let id = FixtureId(self.next_id);
+        if !found.details.is_empty() {
+            self.details.insert(id, found.details.clone());
+        }
         self.fixtures.push(Fixture {
             id,
             name: name.to_string(),
@@ -441,8 +677,203 @@ impl Engine {
             universe,
             address,
             channels,
+            invert_pan: false,
+            invert_tilt: false,
+            swap: false,
         });
         Ok(id)
+    }
+
+    /// Changes the patch settings of the `fixtures` (in the order of
+    /// selection) as `edit` says, all of them or none; `fixture_types`
+    /// provides the modes. An overlap is applied only when `confirmed`.
+    pub fn edit_fixtures(
+        &mut self,
+        fixtures: &[FixtureId],
+        edit: &FixtureEdit,
+        fixture_types: &[FixtureType],
+        confirmed: bool,
+    ) -> Result<(), EditRefusal> {
+        let planned = self.plan_edit(fixtures, edit, fixture_types)?;
+        // @req FR-222
+        let beyond: Vec<FixtureId> = planned
+            .iter()
+            .filter(|f| usize::from(f.address) + f.channels.len().max(1) - 1 > CHANNELS)
+            .map(|f| f.id)
+            .collect();
+        if !beyond.is_empty() {
+            return Err(EditRefusal::BeyondLastChannel(beyond));
+        }
+        // @req FR-002
+        if !confirmed {
+            let overlaps = self.edit_overlaps(&planned);
+            if !overlaps.is_empty() {
+                return Err(EditRefusal::Overlaps(overlaps));
+            }
+        }
+        for new in planned {
+            // The channel details follow a changed mode (ADR-0044).
+            let details = fixture_types
+                .iter()
+                .find(|t| t.name == new.type_name)
+                .and_then(|t| t.modes.iter().find(|m| m.name == new.mode))
+                .map(|m| m.details.clone())
+                .filter(|d| !d.is_empty());
+            match details {
+                Some(details) => {
+                    self.details.insert(new.id, details);
+                }
+                None if edit.mode.is_some() => {
+                    self.details.remove(&new.id);
+                }
+                None => {}
+            }
+            if let Some(f) = self.fixtures.iter_mut().find(|f| f.id == new.id) {
+                *f = new;
+            }
+        }
+        Ok(())
+    }
+
+    /// The selected fixtures, in the order of selection, as `edit` would
+    /// leave them; an address beyond channel 512 is kept for the caller to
+    /// refuse.
+    // @req FR-220, FR-221, FR-223, FR-224
+    fn plan_edit(
+        &self,
+        fixtures: &[FixtureId],
+        edit: &FixtureEdit,
+        fixture_types: &[FixtureType],
+    ) -> Result<Vec<Fixture>, EditRefusal> {
+        let mut planned = Vec::with_capacity(fixtures.len());
+        for (i, id) in fixtures.iter().enumerate() {
+            if fixtures[..i].contains(id) {
+                return Err(EditRefusal::Invalid(format!(
+                    "fixture {} is selected twice",
+                    id.0
+                )));
+            }
+            let fixture = self
+                .fixtures
+                .iter()
+                .find(|f| f.id == *id)
+                .ok_or_else(|| EditRefusal::Invalid(format!("unknown fixture {}", id.0)))?;
+            planned.push(fixture.clone());
+        }
+        if let Some(mode) = &edit.mode {
+            if planned.iter().any(|f| f.type_name != planned[0].type_name) {
+                return Err(EditRefusal::DifferentTypes);
+            }
+            for f in &mut planned {
+                let channels = fixture_types
+                    .iter()
+                    .find(|t| t.name == f.type_name)
+                    .and_then(|t| t.modes.iter().find(|m| m.name == *mode))
+                    .ok_or_else(|| {
+                        EditRefusal::Invalid(format!(
+                            "fixture type '{}' has no mode '{mode}'",
+                            f.type_name
+                        ))
+                    })?;
+                f.mode.clone_from(mode);
+                f.channels.clone_from(&channels.channels);
+            }
+        }
+        if let Some(universe) = edit.universe {
+            if universe == 0 {
+                return Err(EditRefusal::Invalid("universes are counted from 1".into()));
+            }
+            for f in &mut planned {
+                f.universe = universe;
+            }
+        }
+        if let Some(run) = edit.addresses {
+            if run.start == 0 {
+                return Err(EditRefusal::Invalid("addresses start at 1".into()));
+            }
+            let mut next = usize::from(run.start);
+            for f in &mut planned {
+                f.address = u16::try_from(next).unwrap_or(u16::MAX);
+                next += f.channels.len().max(1) + usize::from(run.gap);
+            }
+        }
+        if let Some(name) = &edit.name {
+            for (i, f) in planned.iter_mut().enumerate() {
+                f.name = numbered(name, i);
+            }
+        }
+        // @req FR-037
+        for f in &mut planned {
+            if let Some(invert) = edit.invert_pan {
+                f.invert_pan = invert;
+            }
+            if let Some(invert) = edit.invert_tilt {
+                f.invert_tilt = invert;
+            }
+            if let Some(swap) = edit.swap {
+                f.swap = swap;
+            }
+        }
+        Ok(planned)
+    }
+
+    /// The fixtures whose ranges would overlap after the selected fixtures
+    /// took the `planned` patch: selected ones and others, each once.
+    // @req FR-002
+    fn edit_overlaps(&self, planned: &[Fixture]) -> Vec<FixtureId> {
+        let after: Vec<&Fixture> = self
+            .fixtures
+            .iter()
+            .filter(|f| planned.iter().all(|p| p.id != f.id))
+            .chain(planned)
+            .collect();
+        let range = |f: &Fixture| {
+            let start = usize::from(f.address);
+            (start, start + f.channels.len().max(1) - 1)
+        };
+        let mut named = Vec::new();
+        for p in planned {
+            let (first, last) = range(p);
+            for f in &after {
+                let (start, end) = range(f);
+                if f.id != p.id && f.universe == p.universe && start <= last && first <= end {
+                    for id in [p.id, f.id] {
+                        if !named.contains(&id) {
+                            named.push(id);
+                        }
+                    }
+                }
+            }
+        }
+        named
+    }
+
+    /// A text for `refusal` that names the fixtures.
+    pub fn describe_refusal(&self, refusal: &EditRefusal) -> String {
+        let names = |ids: &[FixtureId]| {
+            ids.iter()
+                .map(|id| {
+                    self.fixtures
+                        .iter()
+                        .find(|f| f.id == *id)
+                        .map_or_else(|| id.0.to_string(), |f| f.name.clone())
+                })
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        match refusal {
+            EditRefusal::BeyondLastChannel(ids) => format!(
+                "no fixture changed: {} would extend beyond channel {CHANNELS}",
+                names(ids)
+            ),
+            EditRefusal::Overlaps(ids) => {
+                format!("addresses overlap {}; confirm to change anyway", names(ids))
+            }
+            EditRefusal::DifferentTypes => {
+                "no fixture changed: the mode cannot change for different fixture types".into()
+            }
+            EditRefusal::Invalid(reason) => reason.clone(),
+        }
     }
 
     /// The names of the fixtures whose channels overlap `count` channels
@@ -478,7 +909,47 @@ impl Engine {
                 self.values
                     .insert((fixture.id, attribute), Value { level, order });
                 self.fades.remove(&(fixture.id, attribute));
+                if is_colour(attribute) {
+                    self.showing.remove(&fixture.id);
+                }
             }
+        }
+    }
+
+    /// Sets how pan and tilt of `fixture` are mounted; every position it
+    /// outputs from then on is inverted or swapped accordingly (ADR-0052).
+    // @req FR-037
+    pub fn set_orientation(
+        &mut self,
+        fixture: FixtureId,
+        orientation: Orientation,
+    ) -> Result<(), EngineError> {
+        let fixture = self
+            .fixtures
+            .iter_mut()
+            .find(|f| f.id == fixture)
+            .ok_or_else(|| EngineError(format!("there is no fixture {}", fixture.0)))?;
+        fixture.invert_pan = orientation.invert_pan;
+        fixture.invert_tilt = orientation.invert_tilt;
+        fixture.swap = orientation.swap;
+        Ok(())
+    }
+
+    /// Chooses the named range `name` of the `attribute` channel on every
+    /// given fixture whose mode has it: the middle of the range is output
+    /// (ADR-0044). Fixtures without a range of this name keep their value.
+    // @req FR-038
+    pub fn choose_slot(&mut self, fixtures: &[FixtureId], attribute: Attribute, name: &str) {
+        self.order += 1;
+        let order = self.order;
+        for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
+            let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
+            let Some(level) = range_level(fixture, details, attribute, |r| r.name == name) else {
+                continue;
+            };
+            self.values
+                .insert((fixture.id, attribute), Value { level, order });
+            self.fades.remove(&(fixture.id, attribute));
         }
     }
 
@@ -549,10 +1020,24 @@ impl Engine {
                 })
             })
             .collect();
+        // @req FR-060
+        let colours = self
+            .fixtures
+            .iter()
+            .filter(|f| fixtures.contains(&f.id))
+            .filter_map(|f| {
+                self.showing.get(&f.id).map(|r| SceneColour {
+                    fixture: f.id,
+                    palette: r.palette.clone(),
+                    colour: r.colour.clone(),
+                })
+            })
+            .collect();
         let scene = Scene {
             name,
             fade_ms: u32::try_from(fade.as_millis()).unwrap_or(u32::MAX),
             values,
+            colours,
             animations: Vec::new(),
             timing: SceneTiming::default(),
         };
@@ -641,6 +1126,404 @@ impl Engine {
         values
     }
 
+    /// Stores the fixtures `fixtures` in this order as the group `name`.
+    // @req FR-051, FR-226
+    pub fn save_group(&mut self, name: &str, fixtures: &[FixtureId]) -> Result<(), EngineError> {
+        let name = self.free_group_name(name, None)?;
+        let fixtures = self.known_fixtures(fixtures)?;
+        self.groups.push(Group { name, fixtures });
+        Ok(())
+    }
+
+    /// The groups of the show.
+    pub fn groups(&self) -> &[Group] {
+        &self.groups
+    }
+
+    /// Gives the group `from` the name `to` and renames it in every control
+    /// link that uses it, in one step.
+    // @req FR-055, FR-226
+    pub fn rename_group(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
+        let index = self.group_index(from)?;
+        let to = self.free_group_name(to, Some(from))?;
+        for link in self.links_mut() {
+            if let Link::Attribute { group, .. } | Link::Palette { group, .. } = link
+                && group.as_deref() == Some(from)
+            {
+                *group = Some(to.clone());
+            }
+        }
+        self.groups[index].name = to;
+        Ok(())
+    }
+
+    /// Replaces the fixtures of the group `name`, in this order.
+    // @req FR-055
+    pub fn set_group_fixtures(
+        &mut self,
+        name: &str,
+        fixtures: &[FixtureId],
+    ) -> Result<(), EngineError> {
+        let index = self.group_index(name)?;
+        self.groups[index].fixtures = self.known_fixtures(fixtures)?;
+        Ok(())
+    }
+
+    /// Deletes the group `name`. A group that a control uses is deleted only
+    /// if `confirmed` is set; otherwise the error names its users.
+    // @req FR-056
+    pub fn delete_group(&mut self, name: &str, confirmed: bool) -> Result<(), EngineError> {
+        let index = self.group_index(name)?;
+        let users: Vec<&str> = self
+            .layouts
+            .iter()
+            .flat_map(|l| &l.pages)
+            .flat_map(|p| &p.controls)
+            .filter(|c| match &c.link {
+                Some(Link::Attribute { group, .. } | Link::Palette { group, .. }) => {
+                    group.as_deref() == Some(name)
+                }
+                _ => false,
+            })
+            .map(|c| c.name.as_str())
+            .collect();
+        if !users.is_empty() && !confirmed {
+            return Err(EngineError(format!(
+                "group '{name}' is used by {}; confirm to delete it",
+                users.join(", ")
+            )));
+        }
+        self.groups.remove(index);
+        Ok(())
+    }
+
+    /// Sets an attribute on every current fixture of the group `group`.
+    // @req FR-054
+    pub fn set_group(
+        &mut self,
+        group: &str,
+        attribute: Attribute,
+        level: Percent,
+    ) -> Result<(), EngineError> {
+        let fixtures = self.groups[self.group_index(group)?].fixtures.clone();
+        self.set(&fixtures, attribute, level);
+        Ok(())
+    }
+
+    /// Stores the colours `colours` in this order as the palette `name`.
+    // @req FR-057, FR-226
+    pub fn save_palette(
+        &mut self,
+        name: &str,
+        colours: &[PaletteColour],
+    ) -> Result<(), EngineError> {
+        let name = self.free_palette_name(name, None)?;
+        let mut palette = Palette {
+            name,
+            colours: Vec::new(),
+        };
+        for colour in colours {
+            let name = free_colour_name(&palette, &colour.name, None)?;
+            palette.colours.push(PaletteColour {
+                name,
+                colour: colour.colour,
+            });
+        }
+        self.palettes.push(palette);
+        Ok(())
+    }
+
+    /// The palettes of the show.
+    pub fn palettes(&self) -> &[Palette] {
+        &self.palettes
+    }
+
+    /// Gives the palette `from` the name `to` and renames it in every
+    /// control link and scene that uses it, in one step.
+    // @req FR-063, FR-226
+    pub fn rename_palette(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
+        let index = self.palette_index(from)?;
+        let to = self.free_palette_name(to, Some(from))?;
+        for link in self.links_mut() {
+            if let Link::Palette { palette, .. } = link
+                && palette == from
+            {
+                *palette = to.clone();
+            }
+        }
+        self.rewrite_colour_refs(|r| {
+            if r.palette == from {
+                r.palette = to.clone();
+            }
+        });
+        self.palettes[index].name = to;
+        Ok(())
+    }
+
+    /// Adds `colour` at the end of the palette `palette`.
+    // @req FR-063
+    pub fn add_palette_colour(
+        &mut self,
+        palette: &str,
+        colour: PaletteColour,
+    ) -> Result<(), EngineError> {
+        let index = self.palette_index(palette)?;
+        let name = free_colour_name(&self.palettes[index], &colour.name, None)?;
+        self.palettes[index].colours.push(PaletteColour {
+            name,
+            colour: colour.colour,
+        });
+        Ok(())
+    }
+
+    /// Gives the colour `from` of the palette `palette` the name `to`; scenes
+    /// and fixtures that show it keep following it.
+    // @req FR-063, FR-061
+    pub fn rename_palette_colour(
+        &mut self,
+        palette: &str,
+        from: &str,
+        to: &str,
+    ) -> Result<(), EngineError> {
+        let (p, c) = self.colour_index(palette, from)?;
+        let to = free_colour_name(&self.palettes[p], to, Some(from))?;
+        self.rewrite_colour_refs(|r| {
+            if r.palette == palette && r.colour == from {
+                r.colour = to.clone();
+            }
+        });
+        self.palettes[p].colours[c].name = to;
+        Ok(())
+    }
+
+    /// Moves the colour `colour` of the palette `palette` to position `index`
+    /// (from 0); a position beyond the end moves it to the end.
+    // @req FR-063
+    pub fn move_palette_colour(
+        &mut self,
+        palette: &str,
+        colour: &str,
+        index: usize,
+    ) -> Result<(), EngineError> {
+        let (p, c) = self.colour_index(palette, colour)?;
+        let colours = &mut self.palettes[p].colours;
+        let moved = colours.remove(c);
+        colours.insert(index.min(colours.len()), moved);
+        Ok(())
+    }
+
+    /// Removes the colour `colour` from the palette `palette`; scenes that
+    /// refer to it keep its last value.
+    // @req FR-063, FR-062
+    pub fn remove_palette_colour(
+        &mut self,
+        palette: &str,
+        colour: &str,
+    ) -> Result<(), EngineError> {
+        let (p, c) = self.colour_index(palette, colour)?;
+        self.palettes[p].colours.remove(c);
+        let gone = |fixture_palette: &str, fixture_colour: &str| {
+            fixture_palette == palette && fixture_colour == colour
+        };
+        for scene in &mut self.scenes {
+            scene.colours.retain(|r| !gone(&r.palette, &r.colour));
+        }
+        self.showing.retain(|_, r| !gone(&r.palette, &r.colour));
+        Ok(())
+    }
+
+    /// Changes the value of the colour `colour` of the palette `palette`; the
+    /// scenes and fixtures that show it follow at once.
+    // @req FR-061, FR-063
+    pub fn set_palette_colour(
+        &mut self,
+        palette: &str,
+        colour: &str,
+        value: Rgb,
+    ) -> Result<(), EngineError> {
+        let (p, c) = self.colour_index(palette, colour)?;
+        self.palettes[p].colours[c].colour = value;
+        let shows = |r_palette: &str, r_colour: &str| r_palette == palette && r_colour == colour;
+        let fixtures = self.fixtures.clone();
+        for scene in &mut self.scenes {
+            for reference in &scene.colours {
+                if !shows(&reference.palette, &reference.colour) {
+                    continue;
+                }
+                let Some(fixture) = fixtures.iter().find(|f| f.id == reference.fixture) else {
+                    continue;
+                };
+                for (attribute, level) in colour_levels(fixture, value) {
+                    match scene
+                        .values
+                        .iter_mut()
+                        .find(|v| v.fixture == fixture.id && v.attribute == attribute)
+                    {
+                        Some(stored) => stored.level = level,
+                        None => scene.values.push(SceneValue {
+                            fixture: fixture.id,
+                            attribute,
+                            level,
+                        }),
+                    }
+                }
+            }
+        }
+        let following: Vec<FixtureId> = self
+            .showing
+            .iter()
+            .filter(|(_, r)| shows(&r.palette, &r.colour))
+            .map(|(&id, _)| id)
+            .collect();
+        self.set_colour(&following, value);
+        Ok(())
+    }
+
+    /// Sets every given fixture that has a colour attribute to the colour
+    /// `colour` of the palette `palette`.
+    // @req FR-058
+    pub fn apply_palette_colour(
+        &mut self,
+        fixtures: &[FixtureId],
+        palette: &str,
+        colour: &str,
+    ) -> Result<(), EngineError> {
+        let (p, c) = self.colour_index(palette, colour)?;
+        let found = &self.palettes[p];
+        let reference = PaletteRef {
+            palette: found.name.clone(),
+            colour: found.colours[c].name.clone(),
+        };
+        let value = found.colours[c].colour;
+        let coloured = self.set_colour(fixtures, value);
+        for id in coloured {
+            self.showing.insert(id, reference.clone());
+        }
+        Ok(())
+    }
+
+    /// Applies the colour `colour` of the palette `palette` to every current
+    /// fixture of the group `group`.
+    // @req FR-059
+    pub fn apply_palette_colour_to_group(
+        &mut self,
+        group: &str,
+        palette: &str,
+        colour: &str,
+    ) -> Result<(), EngineError> {
+        let fixtures = self.groups[self.group_index(group)?].fixtures.clone();
+        self.apply_palette_colour(&fixtures, palette, colour)
+    }
+
+    /// Sets the colour attributes of the given fixtures to `value`; returns
+    /// the fixtures that have a colour attribute.
+    fn set_colour(&mut self, fixtures: &[FixtureId], value: Rgb) -> Vec<FixtureId> {
+        self.order += 1;
+        let order = self.order;
+        let mut coloured = Vec::new();
+        for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
+            let levels = colour_levels(fixture, value);
+            if levels.is_empty() {
+                continue;
+            }
+            for (attribute, level) in levels {
+                let key = (fixture.id, attribute);
+                self.values.insert(
+                    key,
+                    Value {
+                        level: Percent(level),
+                        order,
+                    },
+                );
+                self.fades.remove(&key);
+            }
+            coloured.push(fixture.id);
+        }
+        coloured
+    }
+
+    /// Applies `change` to every palette colour reference of scenes and
+    /// fixtures.
+    fn rewrite_colour_refs(&mut self, mut change: impl FnMut(&mut PaletteRef)) {
+        for scene in &mut self.scenes {
+            for stored in &mut scene.colours {
+                let mut reference = PaletteRef {
+                    palette: std::mem::take(&mut stored.palette),
+                    colour: std::mem::take(&mut stored.colour),
+                };
+                change(&mut reference);
+                stored.palette = reference.palette;
+                stored.colour = reference.colour;
+            }
+        }
+        for reference in self.showing.values_mut() {
+            change(reference);
+        }
+    }
+
+    /// The links of every control of every layout.
+    fn links_mut(&mut self) -> impl Iterator<Item = &mut Link> {
+        self.layouts
+            .iter_mut()
+            .flat_map(|l| &mut l.pages)
+            .flat_map(|p| &mut p.controls)
+            .filter_map(|c| c.link.as_mut())
+    }
+
+    /// The fixtures, in this order, after checking that each exists.
+    fn known_fixtures(&self, fixtures: &[FixtureId]) -> Result<Vec<FixtureId>, EngineError> {
+        if fixtures.is_empty() {
+            return Err(EngineError(
+                "select at least one fixture for the group".into(),
+            ));
+        }
+        for id in fixtures {
+            if !self.fixtures.iter().any(|f| f.id == *id) {
+                return Err(EngineError(format!("there is no fixture {}", id.0)));
+            }
+        }
+        Ok(fixtures.to_vec())
+    }
+
+    fn group_index(&self, name: &str) -> Result<usize, EngineError> {
+        self.groups
+            .iter()
+            .position(|g| g.name == name)
+            .ok_or_else(|| EngineError(format!("there is no group '{name}'")))
+    }
+
+    fn palette_index(&self, name: &str) -> Result<usize, EngineError> {
+        self.palettes
+            .iter()
+            .position(|p| p.name == name)
+            .ok_or_else(|| EngineError(format!("there is no palette '{name}'")))
+    }
+
+    fn colour_index(&self, palette: &str, colour: &str) -> Result<(usize, usize), EngineError> {
+        let p = self.palette_index(palette)?;
+        let c = self.palettes[p]
+            .colours
+            .iter()
+            .position(|c| c.name == colour)
+            .ok_or_else(|| EngineError(format!("palette '{palette}' has no colour '{colour}'")))?;
+        Ok((p, c))
+    }
+
+    /// The trimmed group name, if no other group has it; `current` is the
+    /// name of the group being renamed.
+    // @req FR-226
+    fn free_group_name(&self, name: &str, current: Option<&str>) -> Result<String, EngineError> {
+        let names: Vec<&str> = self.groups.iter().map(|g| g.name.as_str()).collect();
+        free_name("group", &names, name, current)
+    }
+
+    /// The trimmed palette name, if no other palette has it.
+    // @req FR-226
+    fn free_palette_name(&self, name: &str, current: Option<&str>) -> Result<String, EngineError> {
+        let names: Vec<&str> = self.palettes.iter().map(|p| p.name.as_str()).collect();
+        free_name("palette", &names, name, current)
+    }
+
     /// Activates or releases blackout; scenes, fades and changes go on
     /// underneath, so that releasing it shows their values of that moment.
     // @req FR-026, FR-027
@@ -651,6 +1534,106 @@ impl Engine {
     /// Whether blackout is active.
     pub fn blackout(&self) -> bool {
         self.blackout
+    }
+
+    /// Sets the grand master to `level`, from 0 to 100 %; scenes, fades and
+    /// flashes go on unchanged.
+    // @req FR-202
+    pub fn set_grand_master(&mut self, level: Percent) {
+        self.grand_master = GrandMaster(level.0.clamp(0.0, 100.0));
+    }
+
+    /// The grand master.
+    pub fn grand_master(&self) -> Percent {
+        Percent(self.grand_master.0)
+    }
+
+    /// Starts the flash of `target`, held on the device `holder`; it wins
+    /// over every other source and over the flashes pressed before it.
+    // @req FR-206, FR-207, FR-209
+    pub fn press_flash(&mut self, holder: u64, target: FlashTarget) -> Result<(), EngineError> {
+        if let FlashTarget::Scene { name } = &target {
+            self.scene_index(name)?;
+        }
+        self.flashes
+            .retain(|f| !(f.holder == holder && f.target == target));
+        self.order += 1;
+        self.flashes.push(Flash {
+            holder,
+            target,
+            order: self.order,
+        });
+        Ok(())
+    }
+
+    /// Ends the flash of `target` held on the device `holder`; it lasts as
+    /// long as another device holds it.
+    // @req FR-208, FR-210
+    pub fn release_flash(&mut self, holder: u64, target: &FlashTarget) {
+        self.flashes
+            .retain(|f| !(f.holder == holder && &f.target == target));
+    }
+
+    /// Ends every flash held on the device `holder`, for example when it
+    /// loses its connection.
+    // @req FR-210
+    pub fn release_flashes(&mut self, holder: u64) {
+        self.flashes.retain(|f| f.holder != holder);
+    }
+
+    /// The values the held flashes bring; of two on the same attribute, the
+    /// one pressed last. A scene brings its stored values on every attribute
+    /// of its fixtures, zero where it stores none; fixtures bring full
+    /// intensity, or full colour if they have no intensity channel.
+    // @req FR-206, FR-207, FR-209
+    fn flash_values(&self) -> HashMap<(FixtureId, Attribute), Value> {
+        let mut values = HashMap::new();
+        for flash in &self.flashes {
+            let order = flash.order;
+            match &flash.target {
+                FlashTarget::Scene { name } => {
+                    let Some(scene) = self.scenes.iter().find(|s| &s.name == name) else {
+                        continue;
+                    };
+                    // Every attribute of a fixture in the scene comes from
+                    // the scene, zero where it stores none.
+                    let in_scene = self
+                        .fixtures
+                        .iter()
+                        .filter(|f| scene.values.iter().any(|v| v.fixture == f.id));
+                    for fixture in in_scene {
+                        for &attribute in &fixture.channels {
+                            let level = scene
+                                .values
+                                .iter()
+                                .find(|v| v.fixture == fixture.id && v.attribute == attribute)
+                                .map_or(0.0, |v| v.level);
+                            values.insert(
+                                (fixture.id, attribute),
+                                Value {
+                                    level: Percent(level),
+                                    order,
+                                },
+                            );
+                        }
+                    }
+                }
+                FlashTarget::Fixtures { fixtures } => {
+                    for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
+                        for &attribute in fixture.channels.iter().filter(|&&a| lights(fixture, a)) {
+                            values.insert(
+                                (fixture.id, attribute),
+                                Value {
+                                    level: Percent(100.0),
+                                    order,
+                                },
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        values
     }
 
     /// Activates freeze at `now`, holding the output of that moment, or
@@ -669,27 +1652,140 @@ impl Engine {
         self.frozen.is_some()
     }
 
-    /// Sets the intensity of every fixture to zero, and red, green, blue and
-    /// white of the fixtures without intensity.
-    // @req FR-026
-    fn darken(&self, frame: &mut Frame) {
-        for fixture in &self.fixtures {
-            let has_intensity = fixture.channels.contains(&Attribute::Intensity);
+    /// Locates `fixtures`, so that they can be found in the rig; unknown
+    /// fixtures are ignored.
+    // @req FR-214
+    pub fn locate(&mut self, fixtures: &[FixtureId]) {
+        self.located.clear();
+        for &id in fixtures {
+            if !self.located.contains(&id) && self.fixtures.iter().any(|f| f.id == id) {
+                self.located.push(id);
+            }
+        }
+    }
+
+    /// Ends locate on every located fixture; they output the values of the
+    /// other sources at once, without a fade.
+    // @req FR-215
+    pub fn end_locate(&mut self) {
+        self.located.clear();
+    }
+
+    /// Locates only the fixture after the last located one, by universe and
+    /// address; after the last fixture comes the first (Q-189).
+    // @req FR-216
+    pub fn locate_next(&mut self) {
+        let order = self.patch_order();
+        let Some(last) = order.iter().rposition(|id| self.located.contains(id)) else {
+            return;
+        };
+        self.located = vec![order[(last + 1) % order.len()]];
+    }
+
+    /// Locates only the fixture before the first located one, by universe
+    /// and address; before the first fixture comes the last (Q-189).
+    // @req FR-216
+    pub fn locate_previous(&mut self) {
+        let order = self.patch_order();
+        let Some(first) = order.iter().position(|id| self.located.contains(id)) else {
+            return;
+        };
+        self.located = vec![order[(first + order.len() - 1) % order.len()]];
+    }
+
+    /// The located fixtures.
+    pub fn located(&self) -> &[FixtureId] {
+        &self.located
+    }
+
+    /// The fixtures by universe and start address.
+    fn patch_order(&self) -> Vec<FixtureId> {
+        let mut fixtures: Vec<&Fixture> = self.fixtures.iter().collect();
+        fixtures.sort_by_key(|f| (f.universe, f.address, f.id));
+        fixtures.into_iter().map(|f| f.id).collect()
+    }
+
+    /// Outputs the located fixtures at full intensity in open white, without
+    /// gobo and prism, with pan and tilt at their centre; this wins over
+    /// every other source (Q-188). "No gobo" is the range named "open" of the
+    /// gobo channel, otherwise DMX 0 (Q-190); the colour wheel and the prism
+    /// follow the same rule.
+    // @req FR-214
+    fn light_located(&self, frame: &mut Frame) {
+        for fixture in self
+            .fixtures
+            .iter()
+            .filter(|f| self.located.contains(&f.id))
+        {
+            let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
+            let levels: HashMap<Attribute, (f32, u64)> = fixture
+                .channels
+                .iter()
+                .filter_map(|&attribute| {
+                    let level = match attribute {
+                        Attribute::Intensity
+                        | Attribute::Red
+                        | Attribute::Green
+                        | Attribute::Blue
+                        | Attribute::White => 100.0,
+                        Attribute::Pan | Attribute::Tilt => 50.0,
+                        Attribute::Gobo | Attribute::ColorWheel | Attribute::Prism => {
+                            range_level(fixture, details, attribute, |r| {
+                                r.name.eq_ignore_ascii_case("open")
+                            })
+                            .map_or(0.0, |l| l.0)
+                        }
+                        _ => return None,
+                    };
+                    Some((attribute, (level, 0)))
+                })
+                .collect();
             let data = frame
                 .universes
                 .entry(fixture.universe)
                 .or_insert([0; CHANNELS]);
+            for (offset, out) in render(fixture, details, &levels).into_iter().enumerate() {
+                if let Some((value, _)) = out {
+                    data[usize::from(fixture.address) - 1 + offset] = value;
+                }
+            }
+        }
+    }
+
+    /// Multiplies the intensity of every fixture by `factor` (0 to 1), and
+    /// red, green, blue and white of the fixtures without intensity; with
+    /// zero, this darkens every fixture. A channel with a fine channel is
+    /// scaled as one 16-bit value (ADR-0044).
+    // @req FR-026, FR-200, FR-201
+    fn dim(&self, frame: &mut Frame, factor: f32) {
+        for fixture in &self.fixtures {
+            let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
+            let data = frame
+                .universes
+                .entry(fixture.universe)
+                .or_insert([0; CHANNELS]);
+            let base = usize::from(fixture.address) - 1;
             for (offset, attribute) in fixture.channels.iter().enumerate() {
-                let dark = if has_intensity {
-                    *attribute == Attribute::Intensity
-                } else {
-                    matches!(
-                        attribute,
-                        Attribute::Red | Attribute::Green | Attribute::Blue | Attribute::White
-                    )
-                };
-                if dark {
-                    data[usize::from(fixture.address) - 1 + offset] = 0;
+                if !lights(fixture, *attribute)
+                    || details.get(offset).is_some_and(|d| d.fine_of.is_some())
+                {
+                    continue;
+                }
+                let fine = details
+                    .iter()
+                    .position(|d| d.fine_of.map(usize::from) == Some(offset));
+                match fine {
+                    Some(fine) => {
+                        let wide =
+                            u16::from(data[base + offset]) << 8 | u16::from(data[base + fine]);
+                        let scaled = (f32::from(wide) * factor).round() as u16;
+                        data[base + offset] = (scaled >> 8) as u8;
+                        data[base + fine] = (scaled & 0xFF) as u8;
+                    }
+                    None => {
+                        let value = &mut data[base + offset];
+                        *value = (f32::from(*value) * factor).round() as u8;
+                    }
                 }
             }
         }
@@ -719,18 +1815,24 @@ impl Engine {
             .iter()
             .find(|s| Some(&s.name) == self.fallback.as_ref())?;
         let mut frame = Frame::default();
-        for value in &scene.values {
-            let Some(fixture) = self.fixtures.iter().find(|f| f.id == value.fixture) else {
+        for fixture in &self.fixtures {
+            let levels: HashMap<Attribute, (f32, u64)> = scene
+                .values
+                .iter()
+                .filter(|v| v.fixture == fixture.id)
+                .map(|v| (v.attribute, (v.level, 0)))
+                .collect();
+            if levels.is_empty() {
                 continue;
-            };
+            }
+            let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
             let data = frame
                 .universes
                 .entry(fixture.universe)
                 .or_insert([0; CHANNELS]);
-            for (offset, attribute) in fixture.channels.iter().enumerate() {
-                if *attribute == value.attribute {
-                    let channel = usize::from(fixture.address) + offset;
-                    data[channel - 1] = Percent(value.level).to_dmx();
+            for (offset, out) in render(fixture, details, &levels).into_iter().enumerate() {
+                if let Some((value, _)) = out {
+                    data[usize::from(fixture.address) - 1 + offset] = value;
                 }
             }
         }
@@ -767,6 +1869,48 @@ impl Engine {
 
     pub fn layouts(&self) -> &[Layout] {
         &self.layouts
+    }
+
+    /// Places a fixture on the stage plan, or moves it there.
+    // @req FR-034
+    pub fn set_placement(&mut self, placement: Placement) -> Result<(), EngineError> {
+        if !self.fixtures.iter().any(|f| f.id == placement.fixture) {
+            return Err(EngineError(format!(
+                "there is no fixture {}",
+                placement.fixture.0
+            )));
+        }
+        let placement = placement
+            .on_plan()
+            .ok_or_else(|| EngineError("a place on the stage plan must be a number".into()))?;
+        match self
+            .placements
+            .iter_mut()
+            .find(|p| p.fixture == placement.fixture)
+        {
+            Some(existing) => *existing = placement,
+            None => self.placements.push(placement),
+        }
+        Ok(())
+    }
+
+    /// Takes a fixture off the stage plan.
+    // @req FR-034
+    pub fn remove_placement(&mut self, fixture: FixtureId) -> Result<(), EngineError> {
+        let before = self.placements.len();
+        self.placements.retain(|p| p.fixture != fixture);
+        if self.placements.len() == before {
+            return Err(EngineError(format!(
+                "fixture {} is not on the stage plan",
+                fixture.0
+            )));
+        }
+        Ok(())
+    }
+
+    /// The fixtures on the stage plan.
+    pub fn placements(&self) -> &[Placement] {
+        &self.placements
     }
 
     /// Chooses what is sent on a hang without a fallback look.
@@ -816,6 +1960,19 @@ impl Engine {
                     },
                 );
             }
+            if is_colour(value.attribute) {
+                self.showing.remove(&value.fixture);
+            }
+        }
+        // @req FR-061
+        for reference in &scene.colours {
+            self.showing.insert(
+                reference.fixture,
+                PaletteRef {
+                    palette: reference.palette.clone(),
+                    colour: reference.colour.clone(),
+                },
+            );
         }
         Ok(())
     }
@@ -834,10 +1991,26 @@ impl Engine {
         self.project = Some(project.name.clone());
         self.fixture_types = project.fixture_types.clone();
         self.fixtures = project.fixtures.clone();
+        self.details = self
+            .fixtures
+            .iter()
+            .filter_map(|f| {
+                let mode = project
+                    .fixture_types
+                    .iter()
+                    .find(|t| t.name == f.type_name)?
+                    .modes
+                    .iter()
+                    .find(|m| m.name == f.mode)?;
+                (!mode.details.is_empty()).then(|| (f.id, mode.details.clone()))
+            })
+            .collect();
         self.next_id = self.fixtures.iter().map(|f| f.id.0).max().unwrap_or(0);
         self.values.clear();
         self.overrides.clear();
         self.fades.clear();
+        // @req FR-218
+        self.located.clear();
         self.order += 1;
         let order = self.order;
         for value in &project.levels {
@@ -857,7 +2030,20 @@ impl Engine {
         }
         self.scenes = project.scenes.clone();
         self.scene_faders.clear();
+        // @req FR-051, FR-057
+        self.groups = project.groups.clone();
+        self.palettes = project.palettes.clone();
+        self.showing.clear();
+        // @req FR-205
+        self.flashes.clear();
+        self.grand_master = GrandMaster::default();
         self.layouts = project.layouts.clone();
+        self.placements = project
+            .placements
+            .iter()
+            .filter(|p| self.fixtures.iter().any(|f| f.id == p.fixture))
+            .filter_map(|p| p.on_plan())
+            .collect();
         self.fallback = project
             .fallback
             .clone()
@@ -887,46 +2073,52 @@ impl Engine {
 
     /// Computes the channel values of the frame at `now`, with running fades.
     /// The frame due at `now`: the held frame while freeze is active, with
-    /// blackout on top.
-    // @req FR-026, FR-027, FR-028
+    /// blackout on top; both win over held flashes.
+    // @req FR-026, FR-027, FR-028, FR-211, FR-212
     pub fn frame_at(&self, now: Instant) -> Frame {
         let mut frame = match &self.frozen {
             Some(held) => held.clone(),
             None => self.live_frame(now),
         };
         if self.blackout {
-            self.darken(&mut frame);
+            self.dim(&mut frame, 0.0);
         }
         frame
     }
 
-    /// The values of the scenes, fades, faders and changes at `now`.
-    // @req FR-004, FR-005, FR-013, FR-066, FR-130
+    /// The values of the scenes, fades, faders, changes and flashes at `now`,
+    /// scaled by the grand master.
+    // @req FR-004, FR-005, FR-013, FR-066, FR-130, FR-036, FR-037, FR-200, FR-206
     fn live_frame(&self, now: Instant) -> Frame {
         let mut frame = Frame::default();
         let mut orders: HashMap<(u16, u16), u64> = HashMap::new();
         let faders = self.fader_values();
         for fixture in &self.fixtures {
+            let mut levels: HashMap<Attribute, (f32, u64)> = HashMap::new();
+            for &attribute in &fixture.channels {
+                let key = (fixture.id, attribute);
+                let set = self.values.get(&key);
+                match faders.get(&key) {
+                    Some(fader) if set.is_none_or(|v| fader.order > v.order) => {
+                        levels.insert(attribute, (fader.level.0, fader.order));
+                    }
+                    _ => {
+                        if let Some(value) = set {
+                            levels.insert(attribute, (self.current(key, now), value.order));
+                        }
+                    }
+                }
+            }
+            let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
             let data = frame
                 .universes
                 .entry(fixture.universe)
                 .or_insert([0; CHANNELS]);
-            for (offset, attribute) in fixture.channels.iter().enumerate() {
-                let channel = fixture.address + offset as u16;
-                let key = (fixture.id, *attribute);
-                let set = self.values.get(&key);
-                match faders.get(&key) {
-                    Some(fader) if set.is_none_or(|v| fader.order > v.order) => {
-                        data[usize::from(channel) - 1] = fader.level.to_dmx();
-                        orders.insert((fixture.universe, channel), fader.order);
-                    }
-                    _ => {
-                        if let Some(value) = set {
-                            data[usize::from(channel) - 1] =
-                                Percent(self.current(key, now)).to_dmx();
-                            orders.insert((fixture.universe, channel), value.order);
-                        }
-                    }
+            for (offset, out) in render(fixture, details, &levels).into_iter().enumerate() {
+                if let Some((value, order)) = out {
+                    let channel = fixture.address + offset as u16;
+                    data[usize::from(channel) - 1] = value;
+                    orders.insert((fixture.universe, channel), order);
                 }
             }
         }
@@ -939,9 +2131,39 @@ impl Engine {
                 data[usize::from(channel) - 1] = o.value;
             }
         }
+        let flashes = self.flash_values();
+        if !flashes.is_empty() {
+            for fixture in &self.fixtures {
+                let levels: HashMap<Attribute, (f32, u64)> = fixture
+                    .channels
+                    .iter()
+                    .filter_map(|&attribute| {
+                        let flash = flashes.get(&(fixture.id, attribute))?;
+                        Some((attribute, (flash.level.0, flash.order)))
+                    })
+                    .collect();
+                if levels.is_empty() {
+                    continue;
+                }
+                let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
+                let data = frame
+                    .universes
+                    .entry(fixture.universe)
+                    .or_insert([0; CHANNELS]);
+                for (offset, out) in render(fixture, details, &levels).into_iter().enumerate() {
+                    if let Some((value, _)) = out {
+                        data[usize::from(fixture.address) - 1 + offset] = value;
+                    }
+                }
+            }
+        }
+        if self.grand_master.0 < 100.0 {
+            self.dim(&mut frame, self.grand_master.0 / 100.0);
+        }
         if let Some(transition) = &self.transition {
             self.blend(&mut frame, transition, now);
         }
+        self.light_located(&mut frame);
         frame
     }
 
@@ -1041,76 +2263,6 @@ impl Engine {
         let _ = (percent, now);
     }
 
-    /// Stores the fixtures `fixtures` in this order as the group `name`; not
-    /// implemented yet.
-    pub fn save_group(&mut self, name: &str, fixtures: &[FixtureId]) -> Result<(), EngineError> {
-        let _ = (name, fixtures);
-        Ok(())
-    }
-
-    /// Gives the group `from` the name `to`; not implemented yet.
-    pub fn rename_group(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
-        let _ = (from, to);
-        Ok(())
-    }
-
-    /// Replaces the fixtures of the group `name`, in this order; not
-    /// implemented yet.
-    pub fn set_group_fixtures(
-        &mut self,
-        name: &str,
-        fixtures: &[FixtureId],
-    ) -> Result<(), EngineError> {
-        let _ = (name, fixtures);
-        Ok(())
-    }
-
-    /// Stores the colours `colours` in this order as the palette `name`; not
-    /// implemented yet.
-    pub fn save_palette(
-        &mut self,
-        name: &str,
-        colours: &[PaletteColour],
-    ) -> Result<(), EngineError> {
-        let _ = (name, colours);
-        Ok(())
-    }
-
-    /// Gives the colour `from` of the palette `palette` the name `to`; not
-    /// implemented yet.
-    pub fn rename_palette_colour(
-        &mut self,
-        palette: &str,
-        from: &str,
-        to: &str,
-    ) -> Result<(), EngineError> {
-        let _ = (palette, from, to);
-        Ok(())
-    }
-
-    /// Removes the colour `colour` from the palette `palette`; not
-    /// implemented yet.
-    pub fn remove_palette_colour(
-        &mut self,
-        palette: &str,
-        colour: &str,
-    ) -> Result<(), EngineError> {
-        let _ = (palette, colour);
-        Ok(())
-    }
-
-    /// Changes the value of the colour `colour` of the palette `palette`;
-    /// not implemented yet.
-    pub fn set_palette_colour(
-        &mut self,
-        palette: &str,
-        colour: &str,
-        value: Rgb,
-    ) -> Result<(), EngineError> {
-        let _ = (palette, colour, value);
-        Ok(())
-    }
-
     /// Adds `animation` to the scene `scene`; not implemented yet.
     pub fn add_scene_animation(
         &mut self,
@@ -1168,6 +2320,101 @@ impl Engine {
     }
 }
 
+/// Whether the attribute belongs to the colour of a fixture.
+fn is_colour(attribute: Attribute) -> bool {
+    matches!(
+        attribute,
+        Attribute::Red | Attribute::Green | Attribute::Blue | Attribute::White
+    )
+}
+
+/// The channel values of `fixture` for a level and order per attribute:
+/// pan and tilt are mirrored and swapped as the fixture is mounted (ADR-0052),
+/// then a level with a fine channel is split into coarse and fine part
+/// (ADR-0044). Channels whose attribute has no level stay `None`.
+// @req FR-036, FR-037
+fn render(
+    fixture: &Fixture,
+    details: &[ChannelDetail],
+    levels: &HashMap<Attribute, (f32, u64)>,
+) -> Vec<Option<(u8, u64)>> {
+    let mut levels = levels.clone();
+    for (inverted, attribute) in [
+        (fixture.invert_pan, Attribute::Pan),
+        (fixture.invert_tilt, Attribute::Tilt),
+    ] {
+        if let (true, Some(entry)) = (inverted, levels.get_mut(&attribute)) {
+            entry.0 = 100.0 - entry.0.clamp(0.0, 100.0);
+        }
+    }
+    if fixture.swap {
+        let pan = levels.remove(&Attribute::Pan);
+        let tilt = levels.remove(&Attribute::Tilt);
+        if let Some(tilt) = tilt {
+            levels.insert(Attribute::Pan, tilt);
+        }
+        if let Some(pan) = pan {
+            levels.insert(Attribute::Tilt, pan);
+        }
+    }
+    let fine = |offset: usize| details.get(offset).and_then(|d| d.fine_of);
+    let has_fine = |offset: usize| {
+        details
+            .iter()
+            .any(|d| d.fine_of.map(usize::from) == Some(offset))
+    };
+    let wide = |level: f32| (level.clamp(0.0, 100.0) / 100.0 * 65535.0).round() as u16;
+    fixture
+        .channels
+        .iter()
+        .enumerate()
+        .map(|(offset, attribute)| {
+            let &(level, order) = levels.get(attribute)?;
+            let value = if fine(offset).is_some() {
+                (wide(level) & 0xFF) as u8
+            } else if has_fine(offset) {
+                (wide(level) >> 8) as u8
+            } else {
+                Percent(level).to_dmx()
+            };
+            Some((value, order))
+        })
+        .collect()
+}
+
+/// The level that outputs the middle of the first range of a coarse
+/// `attribute` channel of `fixture` that `matches` (ADR-0044).
+fn range_level(
+    fixture: &Fixture,
+    details: &[ChannelDetail],
+    attribute: Attribute,
+    matches: impl Fn(&ValueRange) -> bool,
+) -> Option<Percent> {
+    fixture
+        .channels
+        .iter()
+        .zip(details)
+        .filter(|(a, d)| **a == attribute && d.fine_of.is_none())
+        .find_map(|(_, d)| d.ranges.iter().find(|r| matches(r)))
+        .map(|r| {
+            let middle = (f32::from(r.low) + f32::from(r.high)) / 2.0;
+            Percent(middle.round().min(255.0) / 255.0 * 100.0)
+        })
+}
+
+/// Whether `attribute` makes `fixture` give light: its intensity, or its
+/// red, green, blue and white if it has no intensity channel.
+fn lights(fixture: &Fixture, attribute: Attribute) -> bool {
+    if fixture.channels.contains(&Attribute::Intensity) {
+        attribute == Attribute::Intensity
+    } else {
+        matches!(
+            attribute,
+            Attribute::Red | Attribute::Green | Attribute::Blue | Attribute::White
+        )
+    }
+}
+
 /// The trimmed scene name, or an error if it is empty.
 fn scene_name(name: &str) -> Result<String, EngineError> {
     let name = name.trim();
@@ -1193,6 +2440,17 @@ pub enum Command {
         fixtures: Vec<FixtureId>,
         attribute: Attribute,
         level: Percent,
+    },
+    /// Sets how pan and tilt of a fixture are mounted.
+    SetOrientation {
+        fixture: FixtureId,
+        orientation: Orientation,
+    },
+    /// Chooses a named gobo, colour wheel or prism position.
+    ChooseSlot {
+        fixtures: Vec<FixtureId>,
+        attribute: Attribute,
+        name: String,
     },
     /// Adds a fixture; one that overlaps others only when `confirmed`.
     AddFixture {
@@ -1232,6 +2490,78 @@ pub enum Command {
     RecallScene {
         name: String,
     },
+    SaveGroup {
+        name: String,
+        fixtures: Vec<FixtureId>,
+    },
+    /// Replaces the fixtures of a group, in this order.
+    SetGroupFixtures {
+        name: String,
+        fixtures: Vec<FixtureId>,
+    },
+    SavePalette {
+        name: String,
+        colours: Vec<PaletteColour>,
+    },
+    /// Renames a palette and every use of it.
+    RenamePalette {
+        from: String,
+        to: String,
+    },
+    AddPaletteColour {
+        palette: String,
+        colour: PaletteColour,
+    },
+    /// Renames a colour of a palette and every use of it.
+    RenamePaletteColour {
+        palette: String,
+        from: String,
+        to: String,
+    },
+    /// Moves a colour of a palette to a position, counted from 0.
+    MovePaletteColour {
+        palette: String,
+        colour: String,
+        index: usize,
+    },
+    RemovePaletteColour {
+        palette: String,
+        colour: String,
+    },
+    /// Changes the value of a colour of a palette.
+    SetPaletteColour {
+        palette: String,
+        colour: String,
+        value: Rgb,
+    },
+    /// Renames a group and every use of it.
+    RenameGroup {
+        from: String,
+        to: String,
+    },
+    /// Deletes a group; one in use only if `confirmed` is set.
+    DeleteGroup {
+        name: String,
+        confirmed: bool,
+    },
+    /// Sets an attribute on the current fixtures of a group.
+    SetGroup {
+        group: String,
+        attribute: Attribute,
+        level: Percent,
+    },
+    /// Sets the fixtures to a colour of a palette.
+    ApplyPaletteColour {
+        fixtures: Vec<FixtureId>,
+        palette: String,
+        colour: String,
+    },
+    /// Sets the current fixtures of a group to a colour of a palette.
+    ApplyPaletteColourToGroup {
+        group: String,
+        palette: String,
+        colour: String,
+    },
     /// Replaces the show by a project, sends its outputs and fades to its
     /// last state.
     LoadProject {
@@ -1241,6 +2571,12 @@ pub enum Command {
     /// Gives the loaded project another name, after it was renamed.
     SetProjectName {
         name: String,
+    },
+    /// Changes the patch settings of several fixtures in one step.
+    EditFixtures {
+        fixtures: Vec<FixtureId>,
+        edit: FixtureEdit,
+        confirmed: bool,
     },
     /// Replaces the fixture types of the library of the server.
     SetLibrary {
@@ -1265,6 +2601,16 @@ pub enum Command {
     SetFreeze {
         active: bool,
     },
+    /// Locates fixtures.
+    Locate {
+        fixtures: Vec<FixtureId>,
+    },
+    /// Ends locate.
+    EndLocate,
+    /// Locates the next fixture by universe and address.
+    LocateNext,
+    /// Locates the previous fixture by universe and address.
+    LocatePrevious,
     /// Adds a layout or replaces the one of the same name.
     SetLayout {
         layout: Layout,
@@ -1272,10 +2618,35 @@ pub enum Command {
     DeleteLayout {
         name: String,
     },
+    /// Places a fixture on the stage plan, or moves it there.
+    SetPlacement {
+        placement: Placement,
+    },
+    /// Takes a fixture off the stage plan.
+    RemovePlacement {
+        fixture: FixtureId,
+    },
     /// Moves the on-screen fader of a scene.
     SetSceneFader {
         name: String,
         level: Percent,
+    },
+    SetGrandMaster {
+        level: Percent,
+    },
+    /// Starts a flash held on the device `holder`.
+    PressFlash {
+        holder: u64,
+        target: FlashTarget,
+    },
+    /// Ends a flash held on the device `holder`.
+    ReleaseFlash {
+        holder: u64,
+        target: FlashTarget,
+    },
+    /// Ends every flash held on the device `holder`.
+    ReleaseFlashes {
+        holder: u64,
     },
     /// Blocks the engine thread, as a hang does. For tests only; devices
     /// cannot send it.
@@ -1317,6 +2688,8 @@ pub struct State {
     /// Universes that carry fixtures or set channels, or are assigned to an output.
     pub universes: Vec<UniverseState>,
     pub scenes: Vec<Scene>,
+    pub groups: Vec<Group>,
+    pub palettes: Vec<Palette>,
     /// Name of the active project.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -1330,8 +2703,16 @@ pub struct State {
     pub blackout: bool,
     /// Whether freeze is active (FR-028).
     pub frozen: bool,
+    /// The located fixtures.
+    pub located: Vec<FixtureId>,
     /// The layouts of control pages (FR-039).
     pub layouts: Vec<Layout>,
+    /// The grand master in percent.
+    pub grand_master: f32,
+    /// The fixtures on the stage plan (FR-034); omitted while there are none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<Placement>>")]
+    pub placements: Vec<Placement>,
 }
 
 enum Message {
@@ -1532,6 +2913,20 @@ impl Worker {
                 self.engine.set(&fixtures, attribute, level);
                 Ok(())
             }
+            // @req FR-037
+            Command::SetOrientation {
+                fixture,
+                orientation,
+            } => self.engine.set_orientation(fixture, orientation),
+            // @req FR-038
+            Command::ChooseSlot {
+                fixtures,
+                attribute,
+                name,
+            } => {
+                self.engine.choose_slot(&fixtures, attribute, &name);
+                Ok(())
+            }
             Command::AddFixture {
                 name,
                 type_name,
@@ -1564,6 +2959,17 @@ impl Worker {
                     .add_fixture(&name, &fixture_type, &mode, universe, address)
                     .map(|_| ())
             }
+            // @req FR-220, FR-222, FR-223, FR-224
+            Command::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            } => {
+                let types = self.fixture_types();
+                self.engine
+                    .edit_fixtures(&fixtures, &edit, &types, confirmed)
+                    .map_err(|refusal| EngineError(self.engine.describe_refusal(&refusal)))
+            }
             Command::SetChannel {
                 universe,
                 channel,
@@ -1590,6 +2996,52 @@ impl Worker {
             Command::RenameScene { from, to } => self.engine.rename_scene(&from, &to),
             Command::DeleteScene { name } => self.engine.delete_scene(&name),
             Command::RecallScene { name } => self.engine.recall_scene(&name, Instant::now()),
+            Command::SaveGroup { name, fixtures } => self.engine.save_group(&name, &fixtures),
+            Command::SetGroupFixtures { name, fixtures } => {
+                self.engine.set_group_fixtures(&name, &fixtures)
+            }
+            Command::SavePalette { name, colours } => self.engine.save_palette(&name, &colours),
+            Command::RenamePalette { from, to } => self.engine.rename_palette(&from, &to),
+            Command::AddPaletteColour { palette, colour } => {
+                self.engine.add_palette_colour(&palette, colour)
+            }
+            Command::RenamePaletteColour { palette, from, to } => {
+                self.engine.rename_palette_colour(&palette, &from, &to)
+            }
+            Command::MovePaletteColour {
+                palette,
+                colour,
+                index,
+            } => self.engine.move_palette_colour(&palette, &colour, index),
+            Command::RemovePaletteColour { palette, colour } => {
+                self.engine.remove_palette_colour(&palette, &colour)
+            }
+            Command::SetPaletteColour {
+                palette,
+                colour,
+                value,
+            } => self.engine.set_palette_colour(&palette, &colour, value),
+            Command::RenameGroup { from, to } => self.engine.rename_group(&from, &to),
+            Command::DeleteGroup { name, confirmed } => self.engine.delete_group(&name, confirmed),
+            Command::SetGroup {
+                group,
+                attribute,
+                level,
+            } => self.engine.set_group(&group, attribute, level),
+            Command::ApplyPaletteColour {
+                fixtures,
+                palette,
+                colour,
+            } => self
+                .engine
+                .apply_palette_colour(&fixtures, &palette, &colour),
+            Command::ApplyPaletteColourToGroup {
+                group,
+                palette,
+                colour,
+            } => self
+                .engine
+                .apply_palette_colour_to_group(&group, &palette, &colour),
             Command::LoadProject { project, fade } => {
                 self.engine.load_project(&project, Instant::now(), fade)?;
                 let assigned: Vec<u16> = self.output.routes().keys().copied().collect();
@@ -1630,11 +3082,44 @@ impl Worker {
                 self.engine.set_freeze(active, Instant::now());
                 Ok(())
             }
+            // @req FR-214, FR-215, FR-216
+            Command::Locate { fixtures } => {
+                self.engine.locate(&fixtures);
+                Ok(())
+            }
+            Command::EndLocate => {
+                self.engine.end_locate();
+                Ok(())
+            }
+            Command::LocateNext => {
+                self.engine.locate_next();
+                Ok(())
+            }
+            Command::LocatePrevious => {
+                self.engine.locate_previous();
+                Ok(())
+            }
             // @req FR-039
             Command::SetLayout { layout } => self.engine.set_layout(layout),
             Command::DeleteLayout { name } => self.engine.delete_layout(&name),
+            // @req FR-034
+            Command::SetPlacement { placement } => self.engine.set_placement(placement),
+            Command::RemovePlacement { fixture } => self.engine.remove_placement(fixture),
             // @req FR-040, FR-130
             Command::SetSceneFader { name, level } => self.engine.set_scene_fader(&name, level),
+            Command::SetGrandMaster { level } => {
+                self.engine.set_grand_master(level);
+                Ok(())
+            }
+            Command::PressFlash { holder, target } => self.engine.press_flash(holder, target),
+            Command::ReleaseFlash { holder, target } => {
+                self.engine.release_flash(holder, &target);
+                Ok(())
+            }
+            Command::ReleaseFlashes { holder } => {
+                self.engine.release_flashes(holder);
+                Ok(())
+            }
             Command::Stall { duration } => {
                 thread::sleep(duration);
                 Ok(())
@@ -1689,13 +3174,19 @@ impl Worker {
             fixtures,
             universes,
             scenes: self.engine.scenes().to_vec(),
+            groups: self.engine.groups().to_vec(),
+            palettes: self.engine.palettes().to_vec(),
             project: self.engine.project_name().map(str::to_string),
             fallback: self.engine.fallback().map(str::to_string),
             hang_output: self.engine.hang_output(),
             output_enabled: self.output.is_enabled(),
             blackout: self.engine.blackout(),
             layouts: self.engine.layouts().to_vec(),
+            placements: self.engine.placements().to_vec(),
             frozen: self.engine.frozen(),
+            grand_master: self.engine.grand_master().0,
+            // @req FR-217
+            located: self.engine.located().to_vec(),
         }
     }
 }
