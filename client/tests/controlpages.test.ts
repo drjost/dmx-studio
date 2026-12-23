@@ -14,6 +14,8 @@ import {
   linkControl,
   linkMissing,
   moveControl,
+  pageTabs,
+  phoneGrid,
   pressMessage,
   releaseMessage,
   removeControl,
@@ -214,18 +216,77 @@ describe("linked controls", () => {
 });
 
 describe("a phone held sideways", () => {
-  // @req US-014, NFR-012
-  it("shows two neighbouring pages of a 4-column layout side by side", () => {
-    expect(visiblePages(phone(3), 0, 640, 360)).toEqual([0, 1]);
-    expect(visiblePages(phone(3), 1, 640, 360)).toEqual([1, 2]);
-    expect(visiblePages(phone(3), 2, 640, 360)).toEqual([1, 2]);
-  });
-
-  // @req US-014, NFR-012
-  it("shows one page upright, with a single page or with more columns", () => {
+  // @req US-103, NFR-012, FR-552
+  it("shows one page at a time, upright and sideways", () => {
+    expect(visiblePages(phone(3), 0, 640, 360)).toEqual([0]);
+    expect(visiblePages(phone(3), 2, 844, 390)).toEqual([2]);
     expect(visiblePages(phone(3), 1, 360, 640)).toEqual([1]);
     expect(visiblePages(phone(1), 0, 640, 360)).toEqual([0]);
     expect(visiblePages({ ...phone(3), columns: 12 }, 0, 1280, 800)).toEqual([0]);
+  });
+});
+
+describe("control pages on the phone", () => {
+  const control = (name: string, x: number, y: number, w: number, h: number): Control => ({
+    name,
+    kind: "Button",
+    x,
+    y,
+    w,
+    h,
+    link: null,
+  });
+
+  // @req US-105, FR-504
+  it("places the controls in 4 columns in page order, row by row and left to right", () => {
+    const placed = phoneGrid([
+      control("C", 7, 1, 1, 2),
+      control("D", 1, 3, 1, 2),
+      control("A", 1, 1, 1, 2),
+      control("B", 3, 1, 1, 2),
+    ]);
+
+    expect(placed.map((c) => [c.name, c.x, c.y])).toEqual([
+      ["A", 1, 1],
+      ["B", 2, 1],
+      ["C", 3, 1],
+      ["D", 4, 1],
+    ]);
+  });
+
+  // @req US-105, FR-504
+  it("makes every control at least 2 cells high and at most 4 cells wide", () => {
+    const placed = phoneGrid([control("Small", 1, 1, 1, 1), control("Wide", 2, 1, 6, 1)]);
+
+    expect(placed).toEqual([
+      expect.objectContaining({ name: "Small", x: 1, y: 1, w: 1, h: 2 }),
+      expect.objectContaining({ name: "Wide", x: 1, y: 3, w: 4, h: 2 }),
+    ]);
+  });
+
+  // @req US-105, FR-504
+  it("never lets two controls share a cell", () => {
+    const placed = phoneGrid([
+      control("Fader", 1, 1, 1, 4),
+      control("A", 2, 1, 2, 2),
+      control("B", 4, 1, 2, 2),
+      control("C", 2, 3, 1, 2),
+    ]);
+    const cells = placed.flatMap((c) =>
+      Array.from({ length: c.w * c.h }, (_, i) => `${c.x + (i % c.w)}:${c.y + Math.floor(i / c.w)}`),
+    );
+
+    expect(new Set(cells).size).toBe(cells.length);
+    expect(placed.every((c) => c.x + c.w - 1 <= 4)).toBe(true);
+  });
+
+  // @req US-105, FR-505
+  it("offers one page tab for every page in page order", () => {
+    expect(pageTabs(phone(3))).toEqual([
+      { index: 0, name: "Show" },
+      { index: 1, name: "Page 2" },
+      { index: 2, name: "Page 3" },
+    ]);
   });
 });
 

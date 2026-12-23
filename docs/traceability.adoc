@@ -818,28 +818,28 @@
 |<<FR-497,FR-497>> |Show a live plot of a formula |draft |<<NEED-054,NEED-054>> |– |– |– |–
 |<<FR-498,FR-498>> |Relative and absolute expression devices |draft |<<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |– |<<ADR-0062,ADR-0062>> |– |–
 |<<FR-499,FR-499>> |Keep the output running when a formula fails |draft |<<NEED-001,NEED-001>>, <<NEED-054,NEED-054>> |– |<<ADR-0062,ADR-0062>> |– |–
-|<<FR-500,FR-500>> |Phone layout below 1024 pixels |draft |<<NEED-002,NEED-002>> |– |<<ADR-0063,ADR-0063>> |– |–
-|<<FR-501,FR-501>> |Wide layout from 1024 pixels |draft |<<NEED-002,NEED-002>> |– |<<ADR-0063,ADR-0063>> |– |–
-|<<FR-502,FR-502>> |Side panels as drawers below 1280 pixels |draft |<<NEED-002,NEED-002>> |– |<<ADR-0063,ADR-0063>> |– |–
-|<<FR-503,FR-503>> |Masters bar on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>>, <<NEED-035,NEED-035>> |– |<<ADR-0063,ADR-0063>> |– |–
-|<<FR-504,FR-504>> |Control pages in four columns on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |– |<<ADR-0064,ADR-0064>> |– |–
-|<<FR-505,FR-505>> |Choose a page on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |– |– |– |–
-|<<FR-506,FR-506>> |Scene rows as launch buttons on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |– |– |– |–
-|<<FR-507,FR-507>> |One Session column at a time on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>> |– |– |– |–
-|<<FR-508,FR-508>> |Quick fixes to a fixture on the phone |draft |<<NEED-001,NEED-001>>, <<NEED-002,NEED-002>>, <<NEED-018,NEED-018>>, <<NEED-037,NEED-037>> |– |– |– |–
-|<<FR-510,FR-510>> |Fixture list by group on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-511,FR-511>> |Reach every screen from More on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |– |<<ADR-0063,ADR-0063>> |– |–
-|<<FR-512,FR-512>> |Long press starts moving |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |– |– |– |–
-|<<FR-513,FR-513>> |Move fixtures to a group by touch |draft |<<NEED-002,NEED-002>>, <<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |– |– |– |–
-|<<FR-514,FR-514>> |Properties button instead of the right mouse button |draft |<<NEED-002,NEED-002>> |– |– |– |–
-|<<FR-515,FR-515>> |Long press instead of the right mouse button |draft |<<NEED-002,NEED-002>> |– |– |– |–
+|<<FR-500,FR-500>> |Phone layout below 1024 pixels |draft |<<NEED-002,NEED-002>> |<<US-103,US-103>> |<<ADR-0063,ADR-0063>> |– |–
+|<<FR-501,FR-501>> |Wide layout from 1024 pixels |draft |<<NEED-002,NEED-002>> |<<US-104,US-104>> |<<ADR-0063,ADR-0063>> |– |–
+|<<FR-502,FR-502>> |Side panels as drawers below 1280 pixels |draft |<<NEED-002,NEED-002>> |<<US-104,US-104>> |<<ADR-0063,ADR-0063>> |– |–
+|<<FR-503,FR-503>> |Masters bar on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>>, <<NEED-035,NEED-035>> |<<US-103,US-103>> |<<ADR-0063,ADR-0063>> |– |–
+|<<FR-504,FR-504>> |Control pages in four columns on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-105,US-105>> |<<ADR-0064,ADR-0064>> |– |–
+|<<FR-505,FR-505>> |Choose a page on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-105,US-105>> |– |– |–
+|<<FR-506,FR-506>> |Scene rows as launch buttons on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-106,US-106>> |– |– |–
+|<<FR-507,FR-507>> |One Session column at a time on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>> |<<US-106,US-106>> |– |– |–
+|<<FR-508,FR-508>> |Quick fixes to a fixture on the phone |draft |<<NEED-001,NEED-001>>, <<NEED-002,NEED-002>>, <<NEED-018,NEED-018>>, <<NEED-037,NEED-037>> |<<US-107,US-107>> |– |– |–
+|<<FR-510,FR-510>> |Fixture list by group on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-018,NEED-018>> |<<US-107,US-107>> |– |– |–
+|<<FR-511,FR-511>> |Reach every screen from More on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-108,US-108>> |<<ADR-0063,ADR-0063>> |– |–
+|<<FR-512,FR-512>> |Long press starts moving |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-109,US-109>> |– |– |–
+|<<FR-513,FR-513>> |Move fixtures to a group by touch |draft |<<NEED-002,NEED-002>>, <<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |<<US-109,US-109>> |– |– |–
+|<<FR-514,FR-514>> |Properties button instead of the right mouse button |draft |<<NEED-002,NEED-002>> |<<US-109,US-109>> |– |– |–
+|<<FR-515,FR-515>> |Long press instead of the right mouse button |draft |<<NEED-002,NEED-002>> |<<US-109,US-109>> |– |– |–
 |<<FR-520,FR-520>> |A stop mark stops its column on a row launch |draft |<<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-521,FR-521>> |Recall a scene from a button or crossfader as before |draft |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-522,FR-522>> |Turn the scenes of an older project into rows of clips |draft |<<NEED-003,NEED-003>>, <<NEED-030,NEED-030>>, <<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-523,FR-523>> |Launch a playing clip again |draft |<<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-524,FR-524>> |Effects run with no clip playing |draft |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-525,FR-525>> |Edit scenes in a Scenes panel opened from Live |draft |<<NEED-003,NEED-003>> |– |<<ADR-0063,ADR-0063>> |– |–
-|<<FR-526,FR-526>> |Projects and Settings from the show name |draft |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |– |<<ADR-0063,ADR-0063>> |– |–
+|<<FR-526,FR-526>> |Projects and Settings from the show name |draft |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-104,US-104>>, <<US-108,US-108>> |<<ADR-0063,ADR-0063>> |– |–
 |<<FR-527,FR-527>> |Stage plan as the third view of Setup |draft |<<NEED-040,NEED-040>> |– |<<ADR-0063,ADR-0063>> |– |–
 |<<FR-528,FR-528>> |Warn when added fixtures go to a universe without a node |draft |<<NEED-024,NEED-024>>, <<NEED-040,NEED-040>> |– |– |– |–
 |<<FR-529,FR-529>> |Give a selection consecutive addresses in address order |draft |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |– |– |– |–
@@ -864,8 +864,8 @@
 |<<FR-549,FR-549>> |Refuse a modulation loop |draft |<<NEED-052,NEED-052>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-550,FR-550>> |A movement device acts on pan and tilt |draft |<<NEED-014,NEED-014>>, <<NEED-052,NEED-052>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-551,FR-551>> |Keep a refused formula text in the project |draft |<<NEED-054,NEED-054>> |– |<<ADR-0062,ADR-0062>> |– |–
-|<<FR-552,FR-552>> |Phone held sideways |draft |<<NEED-002,NEED-002>> |– |<<ADR-0063,ADR-0063>>, <<ADR-0064,ADR-0064>> |– |–
-|<<FR-553,FR-553>> |Masters on every screen of the wide layout |draft |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>>, <<NEED-035,NEED-035>> |– |<<ADR-0063,ADR-0063>> |– |–
+|<<FR-552,FR-552>> |Phone held sideways |draft |<<NEED-002,NEED-002>> |<<US-103,US-103>> |<<ADR-0063,ADR-0063>>, <<ADR-0064,ADR-0064>> |– |–
+|<<FR-553,FR-553>> |Masters on every screen of the wide layout |draft |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>>, <<NEED-035,NEED-035>> |<<US-104,US-104>> |<<ADR-0063,ADR-0063>> |– |–
 |<<FR-554,FR-554>> |Limits of a column |draft |<<NEED-001,NEED-001>>, <<NEED-052,NEED-052>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
@@ -887,7 +887,7 @@
 `+server/tests/projects.rs+` |`+client/src/lib/projects.ts+` +
 `+server/src/projects.rs+` +
 `+server/src/web.rs+`
-|<<NFR-012,NFR-012>> |Both screen orientations |implemented |<<NEED-002,NEED-002>> |<<US-014,US-014>> |<<ADR-0022,ADR-0022>>, <<ADR-0040,ADR-0040>> |<<TC-022,TC-022>> +
+|<<NFR-012,NFR-012>> |Both screen orientations |implemented |<<NEED-002,NEED-002>> |<<US-014,US-014>>, <<US-103,US-103>> |<<ADR-0022,ADR-0022>>, <<ADR-0040,ADR-0040>> |<<TC-022,TC-022>> +
 `+client/tests/controlpages.test.ts+` +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/controlpages.ts+` +
@@ -925,8 +925,8 @@
 |<<NFR-053,NFR-053>> |Steady output with device chains |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<NFR-054,NFR-054>> |Formulas cannot reach outside their inputs |draft |<<NEED-054,NEED-054>> |– |<<ADR-0062,ADR-0062>> |– |–
 |<<NFR-055,NFR-055>> |Steady output with formulas |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |– |<<ADR-0062,ADR-0062>> |– |–
-|<<NFR-056,NFR-056>> |Dark screens with high contrast |draft |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |– |<<ADR-0063,ADR-0063>> |– |–
-|<<NFR-057,NFR-057>> |Visible size of live controls with a mouse |draft |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |– |<<ADR-0042,ADR-0042>>, <<ADR-0063,ADR-0063>> |– |–
+|<<NFR-056,NFR-056>> |Dark screens with high contrast |draft |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-110,US-110>> |<<ADR-0063,ADR-0063>> |– |–
+|<<NFR-057,NFR-057>> |Visible size of live controls with a mouse |draft |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-110,US-110>> |<<ADR-0042,ADR-0042>>, <<ADR-0063,ADR-0063>> |– |–
 |<<NFR-058,NFR-058>> |Time limits with a large patch |draft |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |– |– |– |–
 |===
 

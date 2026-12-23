@@ -1,0 +1,18 @@
+[#US-105]
+= US-105: Play control pages on a phone
+Status:: draft
+Traces to:: <<FR-504>>, <<FR-505>>
+
+As a lighting operator on a phone, I want the controls of the pages I built
+on the laptop in a grid that fits my phone, and a tab for every page, so that
+I can play the same show without rebuilding it for the phone.
+
+== Acceptance criteria
+
+* Given a page whose controls sit on a wide grid, when the phone layout shows
+it, then the controls are placed in 4 columns in the page order of the wide
+layout (row by row, left to right).
+* Given a control 1 cell high or 6 cells wide, when the phone layout shows
+it, then it is at least 2 cells high and at most 4 cells wide.
+* Given a layout with three pages, when the phone layout shows Live, then it
+offers three page tabs in page order and shows the page whose tab I tap.

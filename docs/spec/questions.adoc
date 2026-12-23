@@ -2003,3 +2003,24 @@ Recommended:: confirm or correct: n + 2 actions to add n fixtures into a group (
 Answer:: Accepted: n + 2 actions (NFR-040), 300 ms picker search with 4 universes (NFR-048), 25 ms quantised start (NFR-050); limits as in ADR-0061: 16 devices per column, 4 mappings per device, 8 macros per column (NFR-053 changes from 8 to 16); a large-patch rule: 500 fixtures on a Raspberry Pi 4 stay within the existing time limits.
 Answered by:: drjost, 2026-12-23
 Applied in:: <<NFR-040>>, <<NFR-048>>, <<NFR-050>>, <<NFR-053>>, <<NFR-058>>, <<FR-554>>, <<ADR-0061>>
+
+[#Q-275]
+== Q-275: What does Tap in the masters bar do before there is one show tempo?
+Status:: open
+Traces to:: <<FR-503>>
+Asked:: 2026-12-24, night run, UI concept 2 shell
+Recommended:: Until one show tempo (FR-381) exists, Tap measures the time between taps and sets it as the cycle time of every running animation; with no running animation it does nothing. The show tempo replaces this when FR-381 is implemented.
+
+[#Q-276]
+== Q-276: When a fixture is put into a group on the phone or by touch, does it leave its other groups?
+Status:: open
+Traces to:: <<FR-508>>, <<FR-513>>
+Asked:: 2026-12-24, night run, UI concept 2 shell
+Recommended:: Yes for the quick fix: choosing a group makes the fixture a member of that group only, as the prototype lists each fixture under one group header. Moving by touch takes the fixtures out of the group under whose header they were picked up and puts them into the target group; other memberships stay.
+
+[#Q-277]
+== Q-277: Where do today's screens go that the prototype gives no board yet?
+Status:: open
+Traces to:: <<FR-500>>, <<FR-501>>, <<FR-511>>
+Asked:: 2026-12-24, night run, UI concept 2 shell
+Recommended:: As in the table of ADR-0063, as interim panels until their areas are built: groups and stage plan in Setup, scenes and scene timing in a Scenes panel and palettes and position pads in a Palettes panel opened from Live, today's fixture selection and faders in Channels, today's animation editor in Animations, settings and projects behind the show-name menu (More on the phone). Signal flow, the Session page and the connection matrix show a marked placeholder.

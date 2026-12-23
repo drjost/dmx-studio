@@ -1,0 +1,18 @@
+[#US-106]
+= US-106: Launch Session scenes and clips on a phone
+Status:: draft
+Traces to:: <<FR-506>>, <<FR-507>>
+
+As a lighting operator on a phone, I want the scene rows of a Session page as
+large launch buttons and one column of clips at a time, so that I can launch
+a whole look or one clip with my thumb.
+
+== Acceptance criteria
+
+* Given a Session page with four scene rows, when the phone layout shows it,
+then four launch buttons span the full width, and tapping one launches that
+row as on the wide layout.
+* Given a Session page with three columns, when I swipe sideways or tap the
+next button, then the clips of the next column are shown.
+* Given the clips of one column, when I tap a clip or Stop, then that clip
+launches or that column stops.
