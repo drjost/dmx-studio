@@ -10,7 +10,9 @@ use std::time::{Duration, Instant};
 
 use common::{node, receive_art_dmx, temp_path};
 use dmx_studio::engine::FixtureType;
-use dmx_studio::engine::{self, Attribute, Fixture, FixtureId, Mode, Percent, Scene, SceneValue};
+use dmx_studio::engine::{
+    self, Attribute, Fixture, FixtureId, Mode, Percent, Scene, SceneTiming, SceneValue,
+};
 use dmx_studio::output::RouteSetting;
 use dmx_studio::projects::{Outputs, Project};
 use dmx_studio::startup;
@@ -80,6 +82,8 @@ fn gala(fallback: Option<&str>) -> Project {
                 level: 70.0,
             }],
             colours: Vec::new(),
+            animations: Vec::new(),
+            timing: SceneTiming::default(),
         }],
         outputs: BTreeMap::from([
             (1, art_net("127.0.0.1:6454".parse().unwrap(), 0)),
@@ -209,6 +213,8 @@ fn full_rig(target: SocketAddr) -> Project {
             fade_ms: 2000,
             values: values(n as f32 * 5.0),
             colours: Vec::new(),
+            animations: Vec::new(),
+            timing: SceneTiming::default(),
         })
         .collect();
     Project {

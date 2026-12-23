@@ -5,7 +5,9 @@ mod common;
 use std::time::{Duration, Instant};
 
 use common::fixture_type;
-use dmx_studio::engine::{Attribute, Engine, Fixture, FixtureId, Percent, Scene, SceneValue};
+use dmx_studio::engine::{
+    Attribute, Engine, Fixture, FixtureId, Percent, Scene, SceneTiming, SceneValue,
+};
 use dmx_studio::projects::Project;
 
 /// "Rehearsal": one fixture of its own type at universe 1, address 1, last
@@ -32,6 +34,8 @@ fn rehearsal() -> Project {
             fade_ms: 0,
             values: Vec::new(),
             colours: Vec::new(),
+            animations: Vec::new(),
+            timing: SceneTiming::default(),
         }],
         levels: vec![SceneValue {
             fixture: FixtureId(1),

@@ -7,6 +7,7 @@
   import Settings from "./Settings.svelte";
   import ChannelView from "./ChannelView.svelte";
   import Scenes from "./Scenes.svelte";
+  import Animations from "./Animations.svelte";
   import Groups from "./Groups.svelte";
   import Palettes from "./Palettes.svelte";
   import ControlPages from "./ControlPages.svelte";
@@ -285,6 +286,8 @@
         <!-- @req FR-036, FR-038 -->
         <PositionPad {show} {selection} {send} />
         <Scenes {show} {selection} {send} />
+        <!-- @req FR-016, FR-017, FR-019, FR-020, FR-043, FR-053, FR-106, FR-114, FR-115 -->
+        <Animations {show} {selection} {send} />
         <!-- @req FR-034, FR-035 -->
         <StagePlan {show} {send} />
       {:else if area === "Patch"}

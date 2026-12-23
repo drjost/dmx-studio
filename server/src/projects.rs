@@ -14,8 +14,8 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::engine::{
-    Attribute, ChannelDetail, Fixture, FixtureId, FixtureType, Group, Mode, Palette, PaletteColour,
-    Rgb, Scene, SceneColour, SceneValue, Source, State, ValueRange,
+    Animation, Attribute, ChannelDetail, Fixture, FixtureId, FixtureType, Group, Mode, Palette,
+    PaletteColour, Rgb, Scene, SceneColour, SceneTiming, SceneValue, Source, State, ValueRange,
 };
 use crate::layouts::{Control, Layout, Page};
 use crate::output::RouteSetting;
@@ -432,6 +432,17 @@ mod v1 {
         /// Palette colours of the scene (FR-060, ADR-0047).
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub colours: Vec<SceneColour>,
+        /// Animations of the scene (FR-107, ADR-0049).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub animations: Vec<Animation>,
+        /// Split fades, curve and move in black of the scene (FR-110 to
+        /// FR-112, ADR-0049).
+        #[serde(default, skip_serializing_if = "is_default_timing")]
+        pub timing: SceneTiming,
+    }
+
+    fn is_default_timing(timing: &SceneTiming) -> bool {
+        *timing == SceneTiming::default()
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -635,6 +646,8 @@ fn to_v1(project: &Project) -> v1::File {
                         colour: c.colour.clone(),
                     })
                     .collect(),
+                animations: s.animations.clone(),
+                timing: s.timing,
             })
             .collect(),
         outputs: project
@@ -811,6 +824,8 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
                         colour: c.colour,
                     })
                     .collect(),
+                animations: s.animations,
+                timing: s.timing,
             })
             .collect(),
         groups: file

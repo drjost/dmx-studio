@@ -13,8 +13,10 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
+use crate::animation::{self as anim, Ramp, fade_point};
 use crate::layouts::{self, Layout, Link};
 use crate::library;
+use crate::movement::{self, Movement};
 use crate::output::{Output, Route, RouteSetting};
 use crate::projects::Project;
 use crate::stageplan::Placement;
@@ -263,6 +265,19 @@ pub struct Scene {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<SceneColour>>")]
     pub colours: Vec<SceneColour>,
+    /// The animations the scene starts when it is recalled (FR-107).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<Animation>>", optional)]
+    pub animations: Vec<Animation>,
+    /// Split fades, curve and move in black of the scene (FR-110 to FR-112).
+    #[serde(default, skip_serializing_if = "is_default")]
+    #[ts(as = "Option<SceneTiming>", optional)]
+    pub timing: SceneTiming,
+}
+
+/// Whether `value` equals the default of its type; such fields are left out.
+fn is_default<T: Default + PartialEq>(value: &T) -> bool {
+    *value == T::default()
 }
 
 /// A fixture of a scene that shows a palette colour (FR-060).
@@ -309,10 +324,131 @@ pub struct Palette {
 
 /// A colour of a palette, referred to by the names of palette and colour
 /// (ADR-0050).
-#[derive(Clone, Debug, PartialEq, Eq)]
-struct PaletteRef {
-    palette: String,
-    colour: String,
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PaletteRef {
+    pub palette: String,
+    pub colour: String,
+}
+
+/// The form of a shape animation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum Shape {
+    Sine,
+    Sawtooth,
+    Triangle,
+    Square,
+}
+
+/// One step of a step animation.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum Step {
+    /// A fixed colour.
+    Colour(Rgb),
+    /// The current colour of a palette colour.
+    Palette(PaletteRef),
+}
+
+/// What an animation varies over its cycle.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "type")]
+#[ts(export)]
+pub enum Pattern {
+    /// A shape on one attribute.
+    Shape { shape: Shape, attribute: Attribute },
+    /// Colour steps on red, green and blue; `transition` is the share of
+    /// each step (0 to 1) spent changing to the next step.
+    Steps { steps: Vec<Step>, transition: f32 },
+    /// Pan and tilt along a path around the position underneath (FR-017).
+    Movement { shape: crate::movement::Shape },
+}
+
+/// The fixtures an animation runs on (ADR-0050).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum Target {
+    /// These fixtures, in the order the spread starts from.
+    Fixtures(Vec<FixtureId>),
+    /// The current fixtures of the group of this name, in its order.
+    Group(String),
+}
+
+/// The order in which an animation spreads across its fixtures.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum Spread {
+    Forward,
+    Reverse,
+    CentreOut,
+    OutsideIn,
+    Mirrored,
+    Random,
+}
+
+/// Whether an animation changes the values underneath or replaces them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum Layer {
+    Relative,
+    Absolute,
+}
+
+/// An animation, identified by its name among the running animations
+/// (ADR-0048).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Animation {
+    pub name: String,
+    pub target: Target,
+    pub pattern: Pattern,
+    /// Size in percent.
+    pub size: f32,
+    /// Time of one cycle at a speed master of 100 %.
+    #[ts(type = "{ secs: number, nanos: number }")]
+    pub cycle: Duration,
+    /// Delay from one fixture to the next, as a share of the cycle.
+    pub offset: f32,
+    pub spread: Spread,
+    pub layer: Layer,
+    #[ts(type = "{ secs: number, nanos: number }")]
+    pub fade_in: Duration,
+    #[ts(type = "{ secs: number, nanos: number }")]
+    pub fade_out: Duration,
+}
+
+/// The fade of one attribute type of a scene.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Split {
+    #[ts(type = "{ secs: number, nanos: number }")]
+    pub delay: Duration,
+    #[ts(type = "{ secs: number, nanos: number }")]
+    pub fade: Duration,
+}
+
+/// How a fade moves from its start to its end value.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum Curve {
+    #[default]
+    Linear,
+    SCurve,
+}
+
+/// The fade settings of a scene beyond its single fade time; attribute types
+/// without their own split use the fade time of the scene (ADR-0049).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SceneTiming {
+    pub intensity: Option<Split>,
+    pub colour: Option<Split>,
+    pub position: Option<Split>,
+    pub beam: Option<Split>,
+    pub curve: Curve,
+    /// Whether the scene opts out of move in black.
+    pub no_move_in_black: bool,
 }
 
 /// The levels of the colour attributes of `fixture` that show `value`: red,
@@ -472,8 +608,138 @@ struct Value {
 struct Fade {
     from: f32,
     start: Instant,
+    /// Time before the fade starts (FR-110).
+    delay: Duration,
     duration: Duration,
+    curve: Curve,
     order: u64,
+}
+
+/// An animation that runs, with the point of its cycle and its fades
+/// (ADR-0048).
+#[derive(Clone, Debug, PartialEq)]
+struct RunningAnimation {
+    animation: Animation,
+    /// When the animation last started or changed, so that newer values
+    /// underneath win over an absolute animation.
+    order: u64,
+    /// The point of the cycle, counted in cycles, at `anchor`.
+    phase: f64,
+    anchor: Instant,
+    /// Cycles per second, with the speed master applied.
+    rate: f64,
+    /// Share of the size reached by the fade in or out (FR-113).
+    level: Ramp,
+    /// Size in percent, changing over the fade time of a scene (FR-109).
+    size: Ramp,
+    stopping: bool,
+    /// The scene that started the animation (FR-108).
+    scene: Option<String>,
+    /// Fixes the order of a random spread (FR-018).
+    seed: u64,
+}
+
+impl RunningAnimation {
+    /// The point of the cycle at `now`, counted in cycles.
+    fn phase_at(&self, now: Instant) -> f64 {
+        let seconds = if now >= self.anchor {
+            (now - self.anchor).as_secs_f64()
+        } else {
+            -(self.anchor - now).as_secs_f64()
+        };
+        self.phase + seconds * self.rate
+    }
+
+    /// Continues the cycle from its point at `now` at `rate`.
+    fn set_rate(&mut self, rate: f64, now: Instant) {
+        self.phase = self.phase_at(now);
+        self.anchor = now;
+        self.rate = rate;
+    }
+}
+
+/// Cycles per second of `animation` at a speed master of `speed` percent.
+fn cycle_rate(animation: &Animation, speed: f32) -> f64 {
+    let cycle = animation.cycle.as_secs_f64();
+    if cycle <= 0.0 {
+        0.0
+    } else {
+        f64::from(speed) / 100.0 / cycle
+    }
+}
+
+/// A crossfader with a next scene (FR-116).
+#[derive(Clone, Debug, PartialEq)]
+struct Crossfader {
+    next: String,
+    /// The levels of the attributes of the next scene when it was picked.
+    from: HashMap<(FixtureId, Attribute), f32>,
+}
+
+/// The attribute types that a scene can time on their own (FR-110).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum AttributeType {
+    Intensity,
+    Colour,
+    Position,
+    Beam,
+}
+
+fn attribute_type(attribute: Attribute) -> AttributeType {
+    match attribute {
+        Attribute::Intensity => AttributeType::Intensity,
+        Attribute::Red
+        | Attribute::Green
+        | Attribute::Blue
+        | Attribute::White
+        | Attribute::ColorWheel => AttributeType::Colour,
+        Attribute::Pan | Attribute::Tilt => AttributeType::Position,
+        Attribute::Zoom
+        | Attribute::Focus
+        | Attribute::Iris
+        | Attribute::Gobo
+        | Attribute::Prism => AttributeType::Beam,
+    }
+}
+
+/// The delay and fade time of `attribute` in `scene`: its own split, or the
+/// fade time of the scene.
+// @req FR-110
+fn split_of(scene: &Scene, attribute: Attribute) -> Split {
+    let timing = &scene.timing;
+    let own = match attribute_type(attribute) {
+        AttributeType::Intensity => timing.intensity,
+        AttributeType::Colour => timing.colour,
+        AttributeType::Position => timing.position,
+        AttributeType::Beam => timing.beam,
+    };
+    own.unwrap_or(Split {
+        delay: Duration::ZERO,
+        fade: Duration::from_millis(u64::from(scene.fade_ms)),
+    })
+}
+
+/// The time from the recall of `scene` until its last attribute arrives.
+fn scene_length(scene: &Scene) -> Duration {
+    scene
+        .values
+        .iter()
+        .map(|v| {
+            let split = split_of(scene, v.attribute);
+            split.delay + split.fade
+        })
+        .max()
+        .unwrap_or(Duration::ZERO)
+}
+
+/// The speed master, in percent; 100 % unless the operator changes it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct SpeedMaster(f32);
+
+impl Default for SpeedMaster {
+    fn default() -> Self {
+        SpeedMaster(100.0)
+    }
 }
 
 /// A channel value set directly in the channel view.
@@ -549,6 +815,13 @@ pub struct Engine {
     /// attributes is set otherwise (FR-060).
     showing: HashMap<FixtureId, PaletteRef>,
     hang_output: HangOutput,
+    /// The running animations, in the order they started (ADR-0048).
+    animations: Vec<RunningAnimation>,
+    speed_master: SpeedMaster,
+    /// Whether move in black is switched off (FR-112); on by default.
+    no_move_in_black: bool,
+    /// The crossfaders that have a next scene, by number (ADR-0049).
+    crossfaders: BTreeMap<u32, Crossfader>,
     next_id: u32,
     /// Counts changes, so that the newest of two sources wins.
     order: u64,
@@ -943,6 +1216,13 @@ impl Engine {
         fade: Duration,
     ) -> Result<(), EngineError> {
         let name = scene_name(name)?;
+        // @req FR-107
+        let (animations, timing) = self
+            .scenes
+            .iter()
+            .find(|s| s.name == name)
+            .map(|s| (s.animations.clone(), s.timing))
+            .unwrap_or_default();
         if fixtures.is_empty() {
             return Err(EngineError(
                 "select at least one fixture for the scene".into(),
@@ -980,6 +1260,8 @@ impl Engine {
             fade_ms: u32::try_from(fade.as_millis()).unwrap_or(u32::MAX),
             values,
             colours,
+            animations,
+            timing,
         };
         match self.scenes.iter_mut().find(|s| s.name == scene.name) {
             Some(existing) => *existing = scene,
@@ -1002,6 +1284,16 @@ impl Engine {
         if let Some(fader) = self.scene_faders.remove(from) {
             self.scene_faders.insert(to.clone(), fader);
         }
+        for fader in self.crossfaders.values_mut() {
+            if fader.next == from {
+                fader.next = to.clone();
+            }
+        }
+        for running in &mut self.animations {
+            if running.scene.as_deref() == Some(from) {
+                running.scene = Some(to.clone());
+            }
+        }
         self.scenes[index].name = to;
         Ok(())
     }
@@ -1015,6 +1307,7 @@ impl Engine {
         if self.fallback.as_deref() == Some(name) {
             self.fallback = None;
         }
+        self.crossfaders.retain(|_, c| c.next != name);
         Ok(())
     }
 
@@ -1091,6 +1384,14 @@ impl Engine {
                 && group.as_deref() == Some(from)
             {
                 *group = Some(to.clone());
+            }
+        }
+        // @req FR-053
+        for target in self.animation_targets_mut() {
+            if let Target::Group(name) = target
+                && name == from
+            {
+                *name = to.clone();
             }
         }
         self.groups[index].name = to;
@@ -1261,7 +1562,16 @@ impl Engine {
         colour: &str,
     ) -> Result<(), EngineError> {
         let (p, c) = self.colour_index(palette, colour)?;
-        self.palettes[p].colours.remove(c);
+        let removed = self.palettes[p].colours.remove(c);
+        // @req FR-119
+        for step in self.animation_steps_mut() {
+            if let Step::Palette(reference) = step
+                && reference.palette == palette
+                && reference.colour == colour
+            {
+                *step = Step::Colour(removed.colour);
+            }
+        }
         let gone = |fixture_palette: &str, fixture_colour: &str| {
             fixture_palette == palette && fixture_colour == colour
         };
@@ -1399,6 +1709,35 @@ impl Engine {
         for reference in self.showing.values_mut() {
             change(reference);
         }
+        // @req FR-101
+        for step in self.animation_steps_mut() {
+            if let Step::Palette(reference) = step {
+                change(reference);
+            }
+        }
+    }
+
+    /// The animations of the scenes and the running animations.
+    fn all_animations_mut(&mut self) -> impl Iterator<Item = &mut Animation> {
+        self.scenes
+            .iter_mut()
+            .flat_map(|s| s.animations.iter_mut())
+            .chain(self.animations.iter_mut().map(|r| &mut r.animation))
+    }
+
+    /// The targets of every animation of a scene or running.
+    fn animation_targets_mut(&mut self) -> impl Iterator<Item = &mut Target> {
+        self.all_animations_mut().map(|a| &mut a.target)
+    }
+
+    /// The steps of every step animation of a scene or running.
+    fn animation_steps_mut(&mut self) -> impl Iterator<Item = &mut Step> {
+        self.all_animations_mut()
+            .filter_map(|a| match &mut a.pattern {
+                Pattern::Steps { steps, .. } => Some(steps),
+                _ => None,
+            })
+            .flatten()
     }
 
     /// The links of every control of every layout.
@@ -1872,9 +2211,18 @@ impl Engine {
     /// Starts the fade to the scene `name` at `now`: continuous attributes
     /// change linearly over the fade time, stepped ones switch at once.
     // @req FR-005, FR-013, FR-014
+    // @req FR-107, FR-108, FR-109, FR-110, FR-111, FR-112
     pub fn recall_scene(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
+        self.recall(name, now, false)
+    }
+
+    /// Recalls the scene `name` at `now`, with its fades or, if `at_once`,
+    /// without them. Each attribute fades over the time of its type after
+    /// its delay, with the curve of the scene; dark fixtures take colour,
+    /// position and beam at once (move in black).
+    fn recall(&mut self, name: &str, now: Instant, at_once: bool) -> Result<(), EngineError> {
         let scene = self.scenes[self.scene_index(name)?].clone();
-        let duration = Duration::from_millis(u64::from(scene.fade_ms));
+        let dark = self.dark_fixtures(&scene, now);
         self.order += 1;
         let order = self.order;
         for value in &scene.values {
@@ -1887,7 +2235,11 @@ impl Engine {
                     order,
                 },
             );
-            if duration.is_zero() || value.attribute.is_stepped() {
+            let split = split_of(&scene, value.attribute);
+            let stepped = value.attribute.is_stepped();
+            let in_black = dark.contains(&value.fixture)
+                && attribute_type(value.attribute) != AttributeType::Intensity;
+            if at_once || in_black || (split.delay.is_zero() && (split.fade.is_zero() || stepped)) {
                 self.fades.remove(&key);
             } else {
                 self.fades.insert(
@@ -1895,7 +2247,9 @@ impl Engine {
                     Fade {
                         from,
                         start: now,
-                        duration,
+                        delay: split.delay,
+                        duration: if stepped { Duration::ZERO } else { split.fade },
+                        curve: scene.timing.curve,
                         order,
                     },
                 );
@@ -1914,6 +2268,12 @@ impl Engine {
                 },
             );
         }
+        let fade = if at_once {
+            Duration::ZERO
+        } else {
+            Duration::from_millis(u64::from(scene.fade_ms))
+        };
+        self.take_over_animations(&scene, fade, now);
         Ok(())
     }
 
@@ -1977,6 +2337,8 @@ impl Engine {
         // @req FR-205
         self.flashes.clear();
         self.grand_master = GrandMaster::default();
+        self.animations.clear();
+        self.crossfaders.clear();
         self.layouts = project.layouts.clone();
         self.placements = project
             .placements
@@ -2150,6 +2512,7 @@ impl Engine {
                     }
                 }
             }
+            self.animate(fixture, &mut levels, now);
             let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
             let data = frame
                 .universes
@@ -2251,15 +2614,14 @@ impl Engine {
             return 0.0;
         };
         match self.fades.get(&key) {
-            Some(fade) if fade.order == value.order => {
-                let elapsed = now.saturating_duration_since(fade.start);
-                if elapsed >= fade.duration {
-                    value.level.0
-                } else {
-                    let progress = elapsed.as_secs_f32() / fade.duration.as_secs_f32();
-                    fade.from + (value.level.0 - fade.from) * progress
-                }
-            }
+            Some(fade) if fade.order == value.order => fade_point(
+                fade.from,
+                value.level.0,
+                fade.delay,
+                fade.duration,
+                fade.curve,
+                now.saturating_duration_since(fade.start),
+            ),
             _ => value.level.0,
         }
     }
@@ -2275,6 +2637,531 @@ impl Engine {
     pub fn frame(&self) -> Frame {
         self.frame_at(Instant::now())
     }
+
+    /// Starts `animation` at `now`, growing to its size over its fade-in
+    /// time; refused while an animation of the same name runs.
+    // @req FR-016, FR-017, FR-018, FR-053, FR-113
+    pub fn start_animation(
+        &mut self,
+        animation: Animation,
+        now: Instant,
+    ) -> Result<(), EngineError> {
+        check_animation(&animation)?;
+        self.prune_animations(now);
+        if self.running(&animation.name).is_some() {
+            return Err(EngineError(format!(
+                "the animation '{}' already runs",
+                animation.name
+            )));
+        }
+        let level = Ramp {
+            from: 0.0,
+            to: 1.0,
+            start: now,
+            duration: animation.fade_in,
+        };
+        self.launch(animation, level, None, now);
+        Ok(())
+    }
+
+    /// Gives the running animation of the same name the settings of
+    /// `animation` at `now`, continuing its cycle from its current point.
+    // @req FR-019, FR-115
+    pub fn update_animation(
+        &mut self,
+        animation: Animation,
+        now: Instant,
+    ) -> Result<(), EngineError> {
+        check_animation(&animation)?;
+        self.prune_animations(now);
+        let speed = self.speed_master.0;
+        let index = self.running(&animation.name).ok_or_else(|| {
+            EngineError(format!("the animation '{}' does not run", animation.name))
+        })?;
+        let running = &mut self.animations[index];
+        running.set_rate(cycle_rate(&animation, speed), now);
+        running.size = Ramp::fixed(animation.size, now);
+        running.animation = animation;
+        Ok(())
+    }
+
+    /// Stops the animation `name` at `now`: it shrinks to nothing over its
+    /// fade-out time, so that the values underneath return.
+    // @req FR-020, FR-113
+    pub fn stop_animation(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
+        self.prune_animations(now);
+        let index = self
+            .running(name)
+            .ok_or_else(|| EngineError(format!("the animation '{name}' does not run")))?;
+        let running = &mut self.animations[index];
+        running.level = running.level.towards(0.0, now, running.animation.fade_out);
+        running.stopping = true;
+        self.prune_animations(now);
+        Ok(())
+    }
+
+    /// The animations that run and are not stopping, in the order they
+    /// started.
+    pub fn animations(&self) -> Vec<&Animation> {
+        self.animations
+            .iter()
+            .filter(|r| !r.stopping)
+            .map(|r| &r.animation)
+            .collect()
+    }
+
+    /// Sets the speed master to `percent` at `now`; every animation continues
+    /// from its current point at its own speed times `percent`.
+    // @req FR-106
+    pub fn set_speed_master(&mut self, percent: f32, now: Instant) {
+        let percent = if percent.is_finite() {
+            percent.max(0.0)
+        } else {
+            100.0
+        };
+        self.speed_master = SpeedMaster(percent);
+        for running in &mut self.animations {
+            let rate = cycle_rate(&running.animation, percent);
+            running.set_rate(rate, now);
+        }
+    }
+
+    /// The speed master in percent.
+    pub fn speed_master(&self) -> f32 {
+        self.speed_master.0
+    }
+
+    /// Adds `animation` to the scene `scene`, replacing one of the same name.
+    // @req FR-107
+    pub fn add_scene_animation(
+        &mut self,
+        scene: &str,
+        animation: Animation,
+    ) -> Result<(), EngineError> {
+        check_animation(&animation)?;
+        let index = self.scene_index(scene)?;
+        let animations = &mut self.scenes[index].animations;
+        match animations.iter_mut().find(|a| a.name == animation.name) {
+            Some(existing) => *existing = animation,
+            None => animations.push(animation),
+        }
+        Ok(())
+    }
+
+    /// Removes the animation `name` from the scene `scene`.
+    // @req FR-107
+    pub fn remove_scene_animation(&mut self, scene: &str, name: &str) -> Result<(), EngineError> {
+        let index = self.scene_index(scene)?;
+        let animations = &mut self.scenes[index].animations;
+        let position = animations
+            .iter()
+            .position(|a| a.name == name)
+            .ok_or_else(|| EngineError(format!("the scene '{scene}' has no animation '{name}'")))?;
+        animations.remove(position);
+        Ok(())
+    }
+
+    /// Sets the split fades, curve and move in black of the scene `scene`.
+    // @req FR-110, FR-111, FR-112
+    pub fn set_scene_timing(
+        &mut self,
+        scene: &str,
+        timing: SceneTiming,
+    ) -> Result<(), EngineError> {
+        let index = self.scene_index(scene)?;
+        self.scenes[index].timing = timing;
+        Ok(())
+    }
+
+    /// Switches move in black on or off.
+    // @req FR-112
+    pub fn set_move_in_black(&mut self, on: bool) {
+        self.no_move_in_black = !on;
+    }
+
+    /// Whether move in black is switched on.
+    pub fn move_in_black(&self) -> bool {
+        !self.no_move_in_black
+    }
+
+    /// Picks the next scene of the crossfader `crossfader`, or none, at
+    /// `now`; dark fixtures take colour, position and beam of the scene at
+    /// once (move in black).
+    // @req FR-116, FR-112
+    pub fn set_next_scene(
+        &mut self,
+        crossfader: u32,
+        scene: Option<&str>,
+        now: Instant,
+    ) -> Result<(), EngineError> {
+        let Some(name) = scene else {
+            self.crossfaders.remove(&crossfader);
+            return Ok(());
+        };
+        let scene = self.scenes[self.scene_index(name)?].clone();
+        let dark = self.dark_fixtures(&scene, now);
+        if !dark.is_empty() {
+            self.order += 1;
+            let order = self.order;
+            for value in &scene.values {
+                if dark.contains(&value.fixture)
+                    && attribute_type(value.attribute) != AttributeType::Intensity
+                {
+                    self.put(value, order);
+                }
+            }
+        }
+        let from = scene
+            .values
+            .iter()
+            .map(|v| {
+                let key = (v.fixture, v.attribute);
+                (key, self.current(key, now))
+            })
+            .collect();
+        self.crossfaders.insert(
+            crossfader,
+            Crossfader {
+                next: scene.name,
+                from,
+            },
+        );
+        Ok(())
+    }
+
+    /// The next scene of the crossfader `crossfader`.
+    pub fn next_scene(&self, crossfader: u32) -> Option<&str> {
+        self.crossfaders.get(&crossfader).map(|c| c.next.as_str())
+    }
+
+    /// The crossfaders that have a next scene, as number and scene name.
+    pub fn crossfaders(&self) -> Vec<(u32, &str)> {
+        self.crossfaders
+            .iter()
+            .map(|(&number, c)| (number, c.next.as_str()))
+            .collect()
+    }
+
+    /// Moves the crossfader `crossfader` to `position` at `now`: the next
+    /// scene shows the point of its fade that matches the position, and at
+    /// the end of the travel it counts as recalled. Without a next scene
+    /// nothing changes.
+    // @req FR-116, FR-117
+    pub fn move_crossfader(
+        &mut self,
+        crossfader: u32,
+        position: Percent,
+        now: Instant,
+    ) -> Result<(), EngineError> {
+        let Some(fader) = self.crossfaders.get(&crossfader).cloned() else {
+            return Ok(());
+        };
+        let Ok(index) = self.scene_index(&fader.next) else {
+            self.crossfaders.remove(&crossfader);
+            return Ok(());
+        };
+        let share = position.0.clamp(0.0, 100.0) / 100.0;
+        if share >= 1.0 {
+            self.crossfaders.remove(&crossfader);
+            return self.recall(&fader.next, now, true);
+        }
+        let scene = self.scenes[index].clone();
+        let elapsed = scene_length(&scene).mul_f32(share);
+        self.order += 1;
+        let order = self.order;
+        for value in &scene.values {
+            let key = (value.fixture, value.attribute);
+            let from = fader.from.get(&key).copied().unwrap_or(0.0);
+            let split = split_of(&scene, value.attribute);
+            let duration = if value.attribute.is_stepped() {
+                Duration::ZERO
+            } else {
+                split.fade
+            };
+            let level = fade_point(
+                from,
+                value.level,
+                split.delay,
+                duration,
+                scene.timing.curve,
+                elapsed,
+            );
+            self.put(&SceneValue { level, ..*value }, order);
+        }
+        Ok(())
+    }
+
+    /// Sets a value at once, without a fade.
+    fn put(&mut self, value: &SceneValue, order: u64) {
+        let key = (value.fixture, value.attribute);
+        self.values.insert(
+            key,
+            Value {
+                level: Percent(value.level),
+                order,
+            },
+        );
+        self.fades.remove(&key);
+        if is_colour(value.attribute) {
+            self.showing.remove(&value.fixture);
+        }
+    }
+
+    /// The fixtures of `scene` that are dark at `now` and take colour,
+    /// position and beam at once; none while move in black is off or the
+    /// scene opts out.
+    // @req FR-112
+    fn dark_fixtures(&self, scene: &Scene, now: Instant) -> Vec<FixtureId> {
+        if self.no_move_in_black || scene.timing.no_move_in_black {
+            return Vec::new();
+        }
+        let mut dark: Vec<FixtureId> = scene
+            .values
+            .iter()
+            .map(|v| v.fixture)
+            .filter(|&id| {
+                self.fixtures.iter().any(|f| {
+                    f.id == id
+                        && f.channels.contains(&Attribute::Intensity)
+                        && self.current((id, Attribute::Intensity), now) <= 0.0
+                })
+            })
+            .collect();
+        dark.sort();
+        dark.dedup();
+        dark
+    }
+
+    /// The index of the animation `name` that runs and is not stopping.
+    fn running(&self, name: &str) -> Option<usize> {
+        self.animations
+            .iter()
+            .position(|r| !r.stopping && r.animation.name == name)
+    }
+
+    /// Adds `animation` to the running animations from `now`.
+    fn launch(&mut self, animation: Animation, level: Ramp, scene: Option<String>, now: Instant) {
+        use std::hash::BuildHasher;
+        self.animations
+            .retain(|r| r.animation.name != animation.name);
+        self.order += 1;
+        let seed = std::collections::hash_map::RandomState::new().hash_one(&animation.name);
+        self.animations.push(RunningAnimation {
+            order: self.order,
+            phase: 0.0,
+            anchor: now,
+            rate: cycle_rate(&animation, self.speed_master.0),
+            level,
+            size: Ramp::fixed(animation.size, now),
+            stopping: false,
+            scene,
+            seed,
+            animation,
+        });
+    }
+
+    /// Forgets the animations whose fade-out has ended at `now`.
+    fn prune_animations(&mut self, now: Instant) {
+        self.animations
+            .retain(|r| !(r.stopping && r.level.done(now)));
+    }
+
+    /// Lets the animations of `scene` take over from those of the scene
+    /// before over `fade`: animations only in the old scene fade out, those
+    /// only in the new one fade in, and those in both take the new settings
+    /// without restarting.
+    // @req FR-107, FR-108, FR-109
+    fn take_over_animations(&mut self, scene: &Scene, fade: Duration, now: Instant) {
+        self.prune_animations(now);
+        for running in &mut self.animations {
+            let kept = scene
+                .animations
+                .iter()
+                .any(|a| a.name == running.animation.name);
+            if running.stopping || running.scene.is_none() || kept {
+                continue;
+            }
+            running.level = running.level.towards(0.0, now, fade);
+            running.stopping = true;
+        }
+        let speed = self.speed_master.0;
+        for animation in &scene.animations {
+            match self.running(&animation.name) {
+                Some(index) => {
+                    self.order += 1;
+                    let order = self.order;
+                    let running = &mut self.animations[index];
+                    running.set_rate(cycle_rate(animation, speed), now);
+                    running.size = running.size.towards(animation.size, now, fade);
+                    running.animation = animation.clone();
+                    running.order = order;
+                    running.scene = Some(scene.name.clone());
+                }
+                None => {
+                    let level = Ramp {
+                        from: 0.0,
+                        to: 1.0,
+                        start: now,
+                        duration: fade,
+                    };
+                    self.launch(animation.clone(), level, Some(scene.name.clone()), now);
+                }
+            }
+        }
+        self.prune_animations(now);
+    }
+
+    /// The fixtures an animation runs on: its list, or the current fixtures
+    /// of its group in the order of the group.
+    // @req FR-053
+    fn target_fixtures<'a>(&'a self, target: &'a Target) -> &'a [FixtureId] {
+        match target {
+            Target::Fixtures(fixtures) => fixtures,
+            Target::Group(name) => self
+                .groups
+                .iter()
+                .find(|g| &g.name == name)
+                .map_or(&[][..], |g| &g.fixtures),
+        }
+    }
+
+    /// The colour of a step: its own, or the current colour of its palette
+    /// colour.
+    // @req FR-101
+    fn step_value(&self, step: &Step) -> Option<Rgb> {
+        match step {
+            Step::Colour(colour) => Some(*colour),
+            Step::Palette(reference) => self
+                .palettes
+                .iter()
+                .find(|p| p.name == reference.palette)?
+                .colours
+                .iter()
+                .find(|c| c.name == reference.colour)
+                .map(|c| c.colour),
+        }
+    }
+
+    /// Applies the running animations to the levels of `fixture` at `now`.
+    /// Relative animations change the level underneath, absolute ones
+    /// replace it unless the level underneath was set later.
+    // @req FR-016, FR-017, FR-018, FR-053, FR-100, FR-101, FR-102, FR-113, FR-118
+    fn animate(
+        &self,
+        fixture: &Fixture,
+        levels: &mut HashMap<Attribute, (f32, u64)>,
+        now: Instant,
+    ) {
+        for running in &self.animations {
+            let animation = &running.animation;
+            let fixtures = self.target_fixtures(&animation.target);
+            let Some(index) = fixtures.iter().position(|&id| id == fixture.id) else {
+                continue;
+            };
+            let weight = running.level.at(now).clamp(0.0, 1.0);
+            if weight <= 0.0 {
+                continue;
+            }
+            let size = running.size.at(now).clamp(0.0, 100.0) / 100.0;
+            let lag = anim::lags(
+                animation.spread,
+                fixtures.len(),
+                animation.offset,
+                running.seed,
+            )[index];
+            let phase = (running.phase_at(now) - f64::from(lag)).rem_euclid(1.0) as f32;
+            let absolute = animation.layer == Layer::Absolute;
+            // Blends towards `target`; an absolute animation yields to a
+            // value set after it started.
+            let replace = |levels: &mut HashMap<Attribute, (f32, u64)>, attribute, target: f32| {
+                let under = levels.get(&attribute).copied();
+                if absolute && under.is_some_and(|(_, order)| order > running.order) {
+                    return;
+                }
+                let base = under.map_or(0.0, |u| u.0);
+                let order = under.map_or(running.order, |u| u.1.max(running.order));
+                levels.insert(attribute, (base + weight * (target - base), order));
+            };
+            match &animation.pattern {
+                Pattern::Shape { shape, attribute } => {
+                    if !fixture.channels.contains(attribute) {
+                        continue;
+                    }
+                    let value = anim::shape_value(*shape, phase);
+                    if absolute {
+                        replace(levels, *attribute, size * 100.0 * value);
+                    } else if let Some(&(base, order)) = levels.get(attribute) {
+                        let level = if *attribute == Attribute::Intensity {
+                            base * (1.0 - weight * size * value)
+                        } else {
+                            (base + weight * size * 100.0 * (value - 0.5)).clamp(0.0, 100.0)
+                        };
+                        levels.insert(*attribute, (level, order));
+                    }
+                }
+                Pattern::Steps { steps, transition } => {
+                    let colours: Vec<Rgb> =
+                        steps.iter().filter_map(|s| self.step_value(s)).collect();
+                    let Some(colour) = anim::step_colour(&colours, *transition, phase) else {
+                        continue;
+                    };
+                    let colour = Rgb {
+                        red: colour.red * size,
+                        green: colour.green * size,
+                        blue: colour.blue * size,
+                    };
+                    for (attribute, level) in colour_levels(fixture, colour) {
+                        replace(levels, attribute, level);
+                    }
+                }
+                Pattern::Movement { shape } => {
+                    let pan = levels.get(&Attribute::Pan).copied();
+                    let tilt = levels.get(&Attribute::Tilt).copied();
+                    let centre = (pan.map_or(0.0, |p| p.0), tilt.map_or(0.0, |t| t.0));
+                    let movement = Movement {
+                        shape: *shape,
+                        size: size * 100.0 * weight,
+                        cycle: Duration::from_secs(1),
+                    };
+                    let (to_pan, to_tilt) =
+                        movement::position(&movement, centre, Duration::from_secs_f32(phase));
+                    for (attribute, under, level) in [
+                        (Attribute::Pan, pan, to_pan),
+                        (Attribute::Tilt, tilt, to_tilt),
+                    ] {
+                        if fixture.channels.contains(&attribute) {
+                            let order = under.map_or(running.order, |u| u.1);
+                            levels.insert(attribute, (level, order));
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Checks the ranges of the settings of `animation` (ADR-0048).
+fn check_animation(animation: &Animation) -> Result<(), EngineError> {
+    let share = |value: f32| (0.0..=1.0).contains(&value);
+    if animation.name.trim().is_empty() {
+        return Err(EngineError("an animation needs a name".into()));
+    }
+    if !(0.0..=100.0).contains(&animation.size) {
+        return Err(EngineError("the size must be between 0 and 100 %".into()));
+    }
+    if !share(animation.offset) {
+        return Err(EngineError(
+            "the offset must be between 0 and 1 cycle".into(),
+        ));
+    }
+    if let Pattern::Steps { transition, .. } = &animation.pattern
+        && !share(*transition)
+    {
+        return Err(EngineError(
+            "the transition must be between 0 and 1 step".into(),
+        ));
+    }
+    Ok(())
 }
 
 /// Whether the attribute belongs to the colour of a fixture.
@@ -2614,6 +3501,51 @@ pub enum Command {
     ReleaseFlashes {
         holder: u64,
     },
+    /// Starts an animation (FR-016).
+    StartAnimation {
+        animation: Animation,
+    },
+    /// Changes the running animation of the same name (FR-019, FR-115).
+    UpdateAnimation {
+        animation: Animation,
+    },
+    /// Stops an animation with its fade-out time (FR-020).
+    StopAnimation {
+        name: String,
+    },
+    /// Sets the speed master, in percent (FR-106).
+    SetSpeedMaster {
+        level: f32,
+    },
+    /// Adds an animation to a scene, or replaces one of the same name (FR-107).
+    AddSceneAnimation {
+        scene: String,
+        animation: Animation,
+    },
+    /// Removes an animation from a scene.
+    RemoveSceneAnimation {
+        scene: String,
+        name: String,
+    },
+    /// Sets split fades, curve and move in black of a scene (FR-110 to FR-112).
+    SetSceneTiming {
+        scene: String,
+        timing: SceneTiming,
+    },
+    /// Switches move in black on or off (FR-112).
+    SetMoveInBlack {
+        on: bool,
+    },
+    /// Picks the next scene of a crossfader, or none (FR-116).
+    SetNextScene {
+        crossfader: u32,
+        scene: Option<String>,
+    },
+    /// Moves a crossfader, in percent of its travel (FR-116, FR-117).
+    MoveCrossfader {
+        crossfader: u32,
+        position: f32,
+    },
     /// Blocks the engine thread, as a hang does. For tests only; devices
     /// cannot send it.
     #[doc(hidden)]
@@ -2679,6 +3611,28 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<Placement>>")]
     pub placements: Vec<Placement>,
+    /// The running animations that are not stopping (ADR-0048).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<Animation>>")]
+    pub animations: Vec<Animation>,
+    /// The speed master in percent (FR-106).
+    #[ts(optional, as = "Option<f32>")]
+    pub speed_master: f32,
+    /// Whether move in black is switched on (FR-112).
+    #[ts(optional, as = "Option<bool>")]
+    pub move_in_black: bool,
+    /// The crossfaders that have a next scene (FR-116).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<CrossfaderState>>")]
+    pub crossfaders: Vec<CrossfaderState>,
+}
+
+/// A crossfader and its next scene, as devices show it.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct CrossfaderState {
+    pub number: u32,
+    pub next: String,
 }
 
 enum Message {
@@ -3088,6 +4042,41 @@ impl Worker {
                 self.engine.release_flashes(holder);
                 Ok(())
             }
+            // @req FR-016, FR-019, FR-020, FR-106, FR-107, FR-110, FR-112, FR-116
+            Command::StartAnimation { animation } => {
+                self.engine.start_animation(animation, Instant::now())
+            }
+            Command::UpdateAnimation { animation } => {
+                self.engine.update_animation(animation, Instant::now())
+            }
+            Command::StopAnimation { name } => self.engine.stop_animation(&name, Instant::now()),
+            Command::SetSpeedMaster { level } => {
+                self.engine.set_speed_master(level, Instant::now());
+                Ok(())
+            }
+            Command::AddSceneAnimation { scene, animation } => {
+                self.engine.add_scene_animation(&scene, animation)
+            }
+            Command::RemoveSceneAnimation { scene, name } => {
+                self.engine.remove_scene_animation(&scene, &name)
+            }
+            Command::SetSceneTiming { scene, timing } => {
+                self.engine.set_scene_timing(&scene, timing)
+            }
+            Command::SetMoveInBlack { on } => {
+                self.engine.set_move_in_black(on);
+                Ok(())
+            }
+            Command::SetNextScene { crossfader, scene } => {
+                self.engine
+                    .set_next_scene(crossfader, scene.as_deref(), Instant::now())
+            }
+            Command::MoveCrossfader {
+                crossfader,
+                position,
+            } => self
+                .engine
+                .move_crossfader(crossfader, Percent(position), Instant::now()),
             Command::Stall { duration } => {
                 thread::sleep(duration);
                 Ok(())
@@ -3185,6 +4174,18 @@ impl Worker {
             placements: self.engine.placements().to_vec(),
             frozen: self.engine.frozen(),
             grand_master: self.engine.grand_master().0,
+            animations: self.engine.animations().into_iter().cloned().collect(),
+            speed_master: self.engine.speed_master(),
+            move_in_black: self.engine.move_in_black(),
+            crossfaders: self
+                .engine
+                .crossfaders()
+                .into_iter()
+                .map(|(number, next)| CrossfaderState {
+                    number,
+                    next: next.to_string(),
+                })
+                .collect(),
             // @req FR-217
             located: self.engine.located().to_vec(),
         }

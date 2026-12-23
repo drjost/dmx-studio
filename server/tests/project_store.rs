@@ -7,7 +7,9 @@ use std::path::Path;
 use std::time::Duration;
 
 use common::temp_path;
-use dmx_studio::engine::{Attribute, Fixture, FixtureId, FixtureType, Mode, Scene, SceneValue};
+use dmx_studio::engine::{
+    Attribute, Fixture, FixtureId, FixtureType, Mode, Scene, SceneTiming, SceneValue,
+};
 use dmx_studio::output::RouteSetting;
 use dmx_studio::projects::{DEFAULT_SWITCH_FADE, OnClash, Outputs, Project, ProjectError};
 use dmx_studio::store::ProjectStore;
@@ -70,6 +72,8 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
                 level: 40.0,
             }],
             colours: Vec::new(),
+            animations: Vec::new(),
+            timing: SceneTiming::default(),
         }],
         outputs: BTreeMap::from([(1, art_net(output))]),
         levels: Vec::new(),

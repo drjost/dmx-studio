@@ -218,6 +218,8 @@ fn a_fader_moved_during_a_fade_takes_over_its_attribute() {
         .unwrap();
     engine.set(&ids[..1], Attribute::Intensity, Percent(0.0));
     engine.set(&ids[..1], Attribute::Red, Percent(0.0));
+    // Move in black is off, so that the dark spot fades its red too (FR-112).
+    engine.set_move_in_black(false);
     let start = Instant::now();
     engine.recall_scene("Full", start).unwrap();
 

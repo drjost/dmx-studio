@@ -195,6 +195,7 @@ export function pressMessage(control: Control, show: State): ClientMessage | nul
     case "Attribute":
     case "Palette":
     case "Animation":
+    case "Crossfader":
       return null;
   }
 }
@@ -218,6 +219,10 @@ export function faderMessage(
   const link = control.link;
   if (!link || linkMissing(control, show)) return null;
   if (link.type === "Scene") return { type: "SetSceneFader", name: link.name, level };
+  // @req FR-116, FR-117
+  if (link.type === "Crossfader") {
+    return { type: "MoveCrossfader", crossfader: link.number, position: level };
+  }
   // @req FR-054
   if (link.type === "Attribute" && link.group !== undefined) {
     return { type: "SetGroup", group: link.group, attribute: link.attribute, level };

@@ -309,3 +309,24 @@ while the other fixtures keep their output; both devices show "Spot 3" with
 its fixture type, mode, universe 1 and address 31. After going to the next
 fixture "Spot 3" returns to its look and the fixture with the next start
 address lights up. After ending locate every fixture shows the scene at once.
+
+[#TC-040]
+=== TC-040: Seizure warning in the animation editor
+Traces to:: <<FR-043>>, <<US-011>>, <<US-047>>
+
+Steps:: On a phone create an animation from the preset "Strobe" on a group of
+dimmers connected to an Art-Net node. Set its speed to 4 flashes per second,
+then to 2 flashes per second.
+Expected:: At 4 flashes per second the editor shows a warning about
+photosensitive seizures and the dimmers flash 4 times per second; at 2
+flashes per second the warning disappears. The setting is never blocked.
+
+[#TC-041]
+=== TC-041: Live preview while editing an animation
+Traces to:: <<FR-115>>, <<US-047>>
+
+Steps:: On a phone create an animation from the preset "Pulse" on the group
+"Front wash" without saving it. Change its size, speed, spread and group in turn
+while watching the preview and the fixtures on stage.
+Expected:: Each change shows in the preview and on stage within one second,
+before the animation is saved; the pattern does not restart.

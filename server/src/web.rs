@@ -22,8 +22,9 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, FixtureKey, FixtureType,
-    FlashTarget, HangOutput, Orientation, PaletteColour, Percent, Rgb, State,
+    Animation, Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, FixtureKey,
+    FixtureType, FlashTarget, HangOutput, Orientation, PaletteColour, Percent, Rgb, SceneTiming,
+    State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::layouts::Layout;
@@ -329,6 +330,51 @@ pub enum ClientMessage {
     ReleaseFlash {
         target: FlashTarget,
     },
+    /// Starts an animation (FR-016).
+    StartAnimation {
+        animation: Animation,
+    },
+    /// Changes the running animation of the same name (FR-019, FR-115).
+    UpdateAnimation {
+        animation: Animation,
+    },
+    /// Stops an animation (FR-020).
+    StopAnimation {
+        name: String,
+    },
+    /// Sets the speed master, in percent (FR-106).
+    SetSpeedMaster {
+        level: f32,
+    },
+    /// Adds an animation to a scene (FR-107).
+    AddSceneAnimation {
+        scene: String,
+        animation: Animation,
+    },
+    /// Removes an animation from a scene.
+    RemoveSceneAnimation {
+        scene: String,
+        name: String,
+    },
+    /// Sets split fades, curve and move in black of a scene (FR-110 to FR-112).
+    SetSceneTiming {
+        scene: String,
+        timing: SceneTiming,
+    },
+    /// Switches move in black on or off (FR-112).
+    SetMoveInBlack {
+        on: bool,
+    },
+    /// Picks the next scene of a crossfader, or none (FR-116).
+    SetNextScene {
+        crossfader: u32,
+        scene: Option<String>,
+    },
+    /// Moves a crossfader, in percent of its travel (FR-116, FR-117).
+    MoveCrossfader {
+        crossfader: u32,
+        position: f32,
+    },
     /// The device is still there; it sends this every second (FR-210).
     Ping,
 }
@@ -544,6 +590,30 @@ impl TryFrom<ClientMessage> for Command {
             // The session puts in the device that holds the flash.
             ClientMessage::PressFlash { target } => Command::PressFlash { holder: 0, target },
             ClientMessage::ReleaseFlash { target } => Command::ReleaseFlash { holder: 0, target },
+            ClientMessage::StartAnimation { animation } => Command::StartAnimation { animation },
+            ClientMessage::UpdateAnimation { animation } => Command::UpdateAnimation { animation },
+            ClientMessage::StopAnimation { name } => Command::StopAnimation { name },
+            ClientMessage::SetSpeedMaster { level } => Command::SetSpeedMaster { level },
+            ClientMessage::AddSceneAnimation { scene, animation } => {
+                Command::AddSceneAnimation { scene, animation }
+            }
+            ClientMessage::RemoveSceneAnimation { scene, name } => {
+                Command::RemoveSceneAnimation { scene, name }
+            }
+            ClientMessage::SetSceneTiming { scene, timing } => {
+                Command::SetSceneTiming { scene, timing }
+            }
+            ClientMessage::SetMoveInBlack { on } => Command::SetMoveInBlack { on },
+            ClientMessage::SetNextScene { crossfader, scene } => {
+                Command::SetNextScene { crossfader, scene }
+            }
+            ClientMessage::MoveCrossfader {
+                crossfader,
+                position,
+            } => Command::MoveCrossfader {
+                crossfader,
+                position,
+            },
             ClientMessage::Ping => {
                 return Err(EngineError("a ping is not an engine command".into()));
             }

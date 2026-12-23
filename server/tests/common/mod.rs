@@ -1,6 +1,8 @@
 // Helpers shared by the integration tests.
 #![allow(dead_code)]
 
+pub mod anim;
+
 use std::net::{SocketAddr, UdpSocket};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};

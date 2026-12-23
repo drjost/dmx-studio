@@ -165,7 +165,8 @@ apply the change to the stored scenes.
 
 [#FR-016]
 === FR-016: Animate colour and intensity
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
 
@@ -176,7 +177,7 @@ animation until it is stopped.
 
 [#FR-017]
 === FR-017: Animate movement
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-014>>
 Priority:: must
@@ -187,7 +188,8 @@ or line with the set size and speed until it is stopped.
 
 [#FR-018]
 === FR-018: Spread an animation across fixtures
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
 
@@ -203,7 +205,8 @@ then 2 and 3 (Q-197, replaces the answer to Q-172).
 
 [#FR-019]
 === FR-019: Adjust a running animation
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
 
@@ -212,7 +215,8 @@ the system shall apply the change without restarting the pattern.
 
 [#FR-020]
 === FR-020: Stop an animation
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
 
@@ -464,7 +468,8 @@ that layout on this device until another one is chosen there.
 
 [#FR-043]
 === FR-043: Warn about flashing light
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
 
@@ -579,7 +584,8 @@ the group in the order of the group.
 
 [#FR-053]
 === FR-053: Run an animation on a group
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>, <<NEED-004>>
 Priority:: must
 
@@ -1660,7 +1666,8 @@ that name and numbers counting up by one from that number.
 
 [#FR-100]
 === FR-100: Run a step animation
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
 
@@ -1670,7 +1677,8 @@ the change and holding the value for the rest of the step.
 
 [#FR-101]
 === FR-101: Use palette colours in steps
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-019>>
 Priority:: must
 
@@ -1679,7 +1687,8 @@ use the current colour of that palette colour for the step.
 
 [#FR-102]
 === FR-102: Relative and absolute animations
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
 
@@ -1689,7 +1698,8 @@ and output the animation value if it is absolute.
 
 [#FR-103]
 === FR-103: Default mode of an animation
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
 
@@ -1699,7 +1709,8 @@ changes this setting of the animation.
 
 [#FR-104]
 === FR-104: Show animation speed in seconds and beats
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
 
@@ -1708,7 +1719,8 @@ or as beats per minute, the system shall show the speed in both units.
 
 [#FR-105]
 === FR-105: Tap the tempo
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
 
@@ -1720,7 +1732,8 @@ starts a new count.
 
 [#FR-106]
 === FR-106: Speed master
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
 
@@ -1730,7 +1743,8 @@ the patterns.
 
 [#FR-107]
 === FR-107: Store animations in a scene
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-004>>
 Priority:: must
 
@@ -1740,7 +1754,8 @@ recalled.
 
 [#FR-108]
 === FR-108: Crossfade animations between scenes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-004>>
 Priority:: must
 
@@ -1751,7 +1766,8 @@ zero to their set size, over the fade time of the new scene.
 
 [#FR-109]
 === FR-109: Keep an animation that both scenes contain
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-004>>
 Priority:: must
 
@@ -1761,7 +1777,8 @@ the new scene over its fade time without restarting the pattern.
 
 [#FR-110]
 === FR-110: Split fade times by attribute type
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>
 Priority:: should
 
@@ -1772,7 +1789,8 @@ fade time.
 
 [#FR-111]
 === FR-111: S-curve fade
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>
 Priority:: should
 
@@ -1782,7 +1800,8 @@ and fastest at its middle instead of linearly.
 
 [#FR-112]
 === FR-112: Move in black
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-014>>
 Priority:: should
 
@@ -1794,7 +1813,8 @@ scene delays its colour, position or beam, before its intensity rises.
 
 [#FR-113]
 === FR-113: Fade an animation in and out
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
 
@@ -1805,7 +1825,8 @@ time.
 
 [#FR-114]
 === FR-114: Start from a preset
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
 
@@ -1815,7 +1836,8 @@ strobe, and create the animation from the chosen preset.
 
 [#FR-115]
 === FR-115: Preview changes while editing
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
 
@@ -1825,7 +1847,8 @@ animation being saved first.
 
 [#FR-116]
 === FR-116: Crossfade to the next scene
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-015>>
 Priority:: should
 
@@ -1836,7 +1859,8 @@ the position of the fader.
 
 [#FR-117]
 === FR-117: Complete a crossfade
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-015>>
 Priority:: should
 
@@ -1845,7 +1869,8 @@ next scene as recalled and clear the next scene of the crossfader.
 
 [#FR-118]
 === FR-118: Dim below the intensity underneath
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
 
@@ -1856,7 +1881,8 @@ on 80 % swings between 80 % and 40 %), never above the former.
 
 [#FR-119]
 === FR-119: Keep the colour of a step whose palette colour is deleted
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-019>>
 Priority:: must
 

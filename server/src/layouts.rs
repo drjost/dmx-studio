@@ -56,6 +56,11 @@ pub enum Link {
     Flash {
         target: FlashTarget,
     },
+    /// The crossfader of this number; controls with the same number drive
+    /// the same crossfader (ADR-0049).
+    Crossfader {
+        number: u32,
+    },
 }
 
 /// A control on a page; `x` and `y` count cells from 1.
