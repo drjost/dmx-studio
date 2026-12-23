@@ -1455,3 +1455,244 @@ Recommended:: yes, as a new draft requirement for drjost to approve later: press
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-228>>, <<US-014>>
+
+[#Q-210]
+== Q-210: What should the second UI prototype start from?
+Status:: answered
+Traces to:: <<NEED-002>>, <<NEED-016>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: the user interface as main ships it today, with enhancements on top
+Answer:: A fresh concept that only borrows from what exists.
+Answered by:: drjost, 2026-12-23
+
+[#Q-211]
+== Q-211: Which areas should the second UI prototype improve?
+Status:: answered
+Traces to:: <<NEED-001>>, <<NEED-016>>
+Asked:: 2026-12-23, UI prototype 2
+Answer:: Setup and patching, and live control.
+Answered by:: drjost, 2026-12-23
+
+[#Q-212]
+== Q-212: Which screen size should the second UI prototype focus on?
+Status:: answered
+Traces to:: <<NEED-002>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: phone and tablet side by side
+Answer:: All sizes: phone, tablet and desktop.
+Answered by:: drjost, 2026-12-23
+
+[#Q-213]
+== Q-213: What bothers you most about the current user interface?
+Status:: answered
+Traces to:: <<NEED-001>>, <<NEED-016>>
+Asked:: 2026-12-23, UI prototype 2
+Answer:: Setup is tedious; overall the interface is not user friendly and not fast to use.
+Answered by:: drjost, 2026-12-23
+
+[#Q-214]
+== Q-214: What should setup and patching be organised around?
+Status:: answered
+Traces to:: <<NEED-016>>, <<NEED-037>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: the patch list as the main view, with the stage plan as a second view of the same fixtures
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+
+[#Q-215]
+== Q-215: How should live control be structured?
+Status:: answered
+Traces to:: <<NEED-001>>, <<NEED-006>>, <<NEED-015>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: a fixed strip with the controls that must always be in reach (grand master, blackout, freeze, flash) next to control pages that the operator arranges
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+
+[#Q-216]
+== Q-216: Which visual style should the second UI prototype have?
+Status:: answered
+Traces to:: <<NEED-002>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: dark, high contrast, large touch targets, as at a lighting desk in a dark room
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+
+[#Q-217]
+== Q-217: Where should automatically given addresses start?
+Status:: answered
+Traces to:: <<NEED-032>>, <<NEED-038>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: after the highest used address of the universe; into the first free gap only when the end of the universe is full; then in the next universe
+Answer:: At the selection: right after the fixture selected in the patch; if nothing is selected, after the highest used address.
+Answered by:: drjost, 2026-12-23
+
+[#Q-218]
+== Q-218: Which group do fixtures get when they are added from the library?
+Status:: answered
+Traces to:: <<NEED-018>>, <<NEED-032>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: no group; the added fixtures stay selected, so the property panel can give them a group and names at once
+Answer:: The group selected in the patch tree; no group if none is selected.
+Answered by:: drjost, 2026-12-23
+
+[#Q-219]
+== Q-219: Can a fixture belong to more than one group?
+Status:: answered
+Traces to:: <<NEED-018>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: yes in the data (a group is a saved selection), but the setup tree shows each fixture under its first group; moving it there changes only that group
+Answer:: One group only: a fixture is in exactly one group or in none, so Session columns never overlap.
+Answered by:: drjost, 2026-12-23
+
+[#Q-220]
+== Q-220: How does the operator link a control to what it operates?
+Status:: answered
+Traces to:: <<NEED-015>>
+Asked:: 2026-12-23, UI prototype 2, live control
+Recommended:: drag a scene, animation, group or palette from a side drawer onto the grid, which creates a matching control; then refine it in the property panel (target, behaviour, fixtures)
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+
+[#Q-221]
+== Q-221: Can one control operate several targets at once?
+Status:: answered
+Traces to:: <<NEED-015>>
+Asked:: 2026-12-23, UI prototype 2, live control
+Recommended:: yes: a control holds a short list of actions (for example scene "Chorus" plus animation "Strobe"), all with the same behaviour
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+
+[#Q-222]
+== Q-222: Which controls belong in the fixed strip of the live screen?
+Status:: answered
+Traces to:: <<NEED-006>>, <<NEED-035>>
+Asked:: 2026-12-23, UI prototype 2, live control
+Recommended:: grand master, blackout, freeze, flash all, stop all animations, tap tempo with speed master
+Answer:: Grand master, blackout, freeze, stop all animations, tap tempo with speed master; no flash-all button.
+Answered by:: drjost, 2026-12-23
+
+[#Q-223]
+== Q-223: Which ways of connecting fixtures to DMX channels should the second UI prototype show?
+Status:: answered
+Traces to:: <<NEED-015>>
+Asked:: 2026-12-23, UI prototype 2, patching
+Recommended:: the address map as the main patch tool (drag fixtures onto channels, move blocks, see conflicts) together with help at the rig (DIP switch view, address in the format the fixture's display shows, identify by flashing)
+Answer:: Misunderstood: the topic is how controls connect to the channels of fixtures, not address assignment; see Q-224.
+Answered by:: drjost, 2026-12-23
+
+[#Q-224]
+== Q-224: How should the operator connect a control to the channels of fixtures?
+Status:: answered
+Traces to:: <<NEED-015>>, <<NEED-018>>
+Asked:: 2026-12-23, UI prototype 2, live control
+Recommended:: by attribute: pick fixtures or groups with the setup tree, then choose from the attributes they share (intensity, colour, pan/tilt, zoom …); the system maps each attribute to every fixture's own channels, with range, invert and fan per connection; a raw channel stays possible for special fixtures
+Answer:: All four: by attribute, range/invert/fan per connection, raw channel, and a connection matrix.
+Answered by:: drjost, 2026-12-23
+
+[#Q-225]
+== Q-225: When a group channel and a fixture's own channel both set a value, which one counts?
+Status:: answered
+Traces to:: <<NEED-018>>, <<NEED-020>>
+Asked:: 2026-12-23, UI prototype 2, group channels
+Recommended:: a channel set by hand on the fixture wins; otherwise the group channel wins over scenes and animations; for intensity the higher value counts (as for other intensity sources)
+Answer:: As in the Signal flow board: a value set by hand wins; for intensity the highest value wins; for everything else the latest change wins, whether it comes from the group channel or from the fixture.
+Answered by:: drjost, 2026-12-23
+
+[#Q-226]
+== Q-226: How far should the prototype take a routing model like audio routing?
+Status:: answered
+Traces to:: <<NEED-015>>, <<NEED-037>>
+Asked:: 2026-12-23, UI prototype 2, routing
+Recommended:: use signal flow as the common model and show it in two places only: a signal flow view for one fixture or control (sources → group channels → fixture channels → DMX, with live meters and the mixing rule where values meet), and processing chain, sends with amounts, mute and solo in the Link and Group panels; no free patching canvas
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+
+[#Q-227]
+== Q-227: What is an animation and what is an effect?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-23, UI prototype 2, animations and effects
+Recommended:: "Animation" stays the one word for what moves over time and becomes a modulator in the Ableton sense: a source (shape like sine or saw, steps, or a movement figure) with rate synced to the tempo, depth, phase spread over fixtures and relative or absolute mode, mapped onto group channels or attributes like a send; "effect" is the word for processing in a channel's chain (strobe, flicker, noise, smooth, limit, curve), applied to whatever value arrives
+Answer:: The basics were OK; the redesign is about how the operator uses animations, combines them, and how they are presented.
+Answered by:: drjost, 2026-12-23
+
+[#Q-228]
+== Q-228: Where does the operator create and map an animation?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-23, UI prototype 2, animations and effects
+Recommended:: both: an Animations screen with a list, a large waveform preview and the mappings, and a Map button on Live controls and group channels that opens the same editor in place, so an animation can be tied to a target without leaving the page
+Answer:: Asked again after Q-227, with the answer to Q-227 in mind. Second answer: as recommended (Animations screen plus Map in place).
+Answered by:: drjost, 2026-12-23
+
+[#Q-229]
+== Q-229: Which ways of combining animations should the prototype show?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-23, UI prototype 2, animations and effects
+Recommended:: stacking on one target (relative ones add, an absolute one replaces what is below it, shown as layers), a Live control as macro for depth, speed or spread of one or more animations, and starting quantised to the next beat or bar; modulating one animation's parameter by another and chaining animations into a sequence only later
+Answer:: All four: control as macro, stack on one target, start on the beat, modulate an animation. Also: discuss adapting Ableton's Session view and Device view for animations and effects, and offer scripted functions.
+Answered by:: drjost, 2026-12-23
+
+[#Q-230]
+== Q-230: What are the columns and rows of a session grid for light?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-23, UI prototype 2, session and device view
+Recommended:: columns are groups (plus free columns such as Atmosphere or FX), rows are scenes; a cell holds a clip (an animation, a look, or a script); one clip plays per column, launching a row starts its clips, and each column has a stop button
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+
+[#Q-231]
+== Q-231: Where does a device chain sit?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-23, UI prototype 2, session and device view
+Recommended:: one chain per column (group), left to right: clip or look, animations (modulators with Map), effects (strobe, flicker, smooth, limit, curve), macros; each device chooses the group channels it acts on, and Signal flow shows the same chain per fixture
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+
+[#Q-232]
+== Q-232: How far do scripted functions go?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-23, UI prototype 2, session and device view
+Recommended:: start with an expression device: one formula per parameter with t, beat, i, n and value, a live plot and the error line; full scripts with state and inputs later; the language, the sandbox and any new dependency go to an ADR and need approval
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+
+[#Q-233]
+== Q-233: Is the session grid its own screen or a kind of Live page?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-23, UI prototype 2, session and device view
+Recommended:: a kind of Live page ("Session"), so it sits beside the control pages with the fixed strip, and controls on other pages can launch its clips and drive its macros
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+
+[#Q-234]
+== Q-234: Which screens does a phone offer?
+Status:: answered
+Traces to:: <<NEED-002>>
+Asked:: 2026-12-23, UI prototype 2, small screens
+Recommended:: Live, Channels and Setup in a phone layout (Setup for quick fixes: name, address, group, locate); Signal flow, Animations and the Connection matrix stay reachable under "More" in the wide layout with scrolling, so all functions stay available on phones as NFR-008 requires; Channels gets a "Why this value?" sheet that shows the Signal flow of one channel
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+
+[#Q-235]
+== Q-235: Do tablets use the wide layout?
+Status:: answered
+Traces to:: <<NEED-002>>
+Asked:: 2026-12-23, UI prototype 2, small screens
+Recommended:: yes from 1024 px width, as ADR-0023 decides; below about 1280 px the side panels (library, property panel, macros, Link panel) become drawers over the workspace; touch keeps 44 px touch areas (NFR-020, ADR-0042), drag starts with a long press and a long press replaces the right click; tablets in portrait (below 1024 px) use the phone layout
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+
+[#Q-236]
+== Q-236: How does the Live screen fit a phone?
+Status:: answered
+Traces to:: <<NEED-002>>, <<NEED-006>>, <<NEED-015>>
+Asked:: 2026-12-23, UI prototype 2, small screens
+Recommended:: the fixed strip becomes a bottom bar that is always visible (grand master, blackout, freeze, stop all, tap); a control page shows its controls in a 4-column grid in page order, with each control at least 2 cells high; the Session page shows the scene rows as large launch buttons and one column at a time on swipe
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
