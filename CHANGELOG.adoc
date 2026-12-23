@@ -9,6 +9,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Continue after an interruption: the server starts with the last state of the active project; if the last values cannot be read, with the fallback look, or zero on every channel without one. `dmx-studio --install-autostart` and `--remove-autostart` write or remove the systemd service (run as the installing user), launch daemon or scheduled task that starts the server at boot without a login; `--show <file>` chooses the show file (US-019: FR-030, FR-080; NFR-005 still needs its test on a Raspberry Pi, TC-080; installing on a real computer is TC-081).
+* Stage plan under Programme: fixtures are placed by drag on a grid (or chosen and tapped on touch) and show the colour and intensity of the computed output, whether DMX output is on or off; the placements are kept in the project and its file as optional fields of format 1 (US-020: FR-034, FR-035; ADR-0047).
 * Rust server and TypeScript client skeleton from the `rust-ts` profile (ADR-0010, ADR-0011).
 * Add fixtures of the built-in generic types and set their attributes from the browser; universe 1 is sent as Art-Net at 40 frames per second (US-001: FR-001, FR-004, FR-006, FR-008, FR-064, NFR-001, NFR-002; ADR-0018, ADR-0019).
 * Several devices show the same state; a device shows when its state is outdated and reconnects by itself; connections from foreign web pages and unknown host names are refused (US-004: FR-009, FR-010, FR-011, NFR-004, NFR-008, NFR-009, NFR-010; ADR-0020).

@@ -1,7 +1,7 @@
 [#US-014]
 = US-014: Build my own control page
 Status:: draft
-Traces to:: <<FR-039>>, <<FR-040>>, <<FR-041>>, <<NFR-012>>
+Traces to:: <<FR-039>>, <<FR-040>>, <<FR-041>>, <<FR-228>>, <<NFR-012>>
 
 As a lighting operator, I want to arrange controls on my own page, so that
 the controls I need are in reach.
@@ -10,6 +10,8 @@ the controls I need are in reach.
 
 * Given a layout in edit mode, when I add a button and link it to a scene,
 then pressing it outside edit mode recalls the scene.
+* Given a button linked to an animation that is stopped, when I press it,
+then the animation starts; when I press it again, then the animation stops.
 * Given a layout in edit mode, when I move, resize or remove a control, then
 the page shows the change on every device that uses this layout.
 * Given a layout that is not in edit mode, when I drag across a control,

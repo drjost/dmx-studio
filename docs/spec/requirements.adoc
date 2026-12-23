@@ -193,9 +193,12 @@ Priority:: must
 While an animation runs on two or more fixtures, the system shall delay the
 pattern from one fixture to the next by the set offset, in the set order:
 forward, reverse, from the centre outwards, from the outside to the centre,
-mirrored in two halves (both halves run in parallel in the same direction,
-with 4 fixtures first 1 and 3, then 2 and 4), or random in an order that
-stays fixed while the animation runs.
+mirrored in two halves (the second half is the mirror image of the first),
+or random in an order that stays fixed while the animation runs.
+
+For an even number of fixtures, "mirrored in two halves" gives the same
+delays as "from the outside to the centre": with 4 fixtures first 1 and 4,
+then 2 and 3 (Q-197, replaces the answer to Q-172).
 
 [#FR-019]
 === FR-019: Adjust a running animation
@@ -309,7 +312,8 @@ values, scenes and animations that were active before it stopped.
 
 [#FR-030]
 === FR-030: Start with the computer
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-011>>
 Priority:: should
 
@@ -351,7 +355,8 @@ links without a restart of the server.
 
 [#FR-034]
 === FR-034: Preview the show
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-013>>
 Priority:: could
 
@@ -366,7 +371,8 @@ shows the same plan (Q-191).
 
 [#FR-035]
 === FR-035: Prepare without output
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-013>>
 Priority:: could
 
@@ -421,6 +427,16 @@ Priority:: must
 
 When the operator links an on-screen control to a function, scene, animation
 or attribute, the system shall operate that target through the control.
+
+[#FR-228]
+=== FR-228: Start and stop an animation from a control
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-004>>
+Priority:: should
+
+When the operator presses an on-screen control that is linked to an
+animation, the system shall start that animation if it is stopped and stop
+it if it is running (Q-198).
 
 [#FR-041]
 === FR-041: Protect a layout during the event
@@ -836,7 +852,8 @@ without a connection from the server start.
 
 [#FR-080]
 === FR-080: Start without a restorable state
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>, <<NEED-011>>
 Priority:: must
 
@@ -1396,6 +1413,9 @@ Priority:: should
 When the operator creates, opens or switches to a project, the system shall
 set the grand master to 100 %.
 
+Creating a new project sets the grand master to 100 % in the same way as
+opening or switching to one (Q-194).
+
 [#FR-206]
 === FR-206: Flash a scene
 Status:: draft
@@ -1415,6 +1435,9 @@ Priority:: should
 While the operator holds an on-screen button that is set to flash fixtures or
 a group, the system shall output those fixtures at 100 % intensity and leave
 their other attributes unchanged.
+
+For a fixture without an intensity channel, 100 % intensity means red, green
+and blue at full, the same rule as for locating (FR-214, Q-195).
 
 [#FR-208]
 === FR-208: Release a flash
@@ -1443,6 +1466,9 @@ Priority:: should
 
 If the device on which a flash button is held loses its connection to the
 server, then the system shall end that flash as if the button were released.
+
+The device has lost its connection when its connection closes or when the
+server has received no ping from it for 5 s (Q-196).
 
 [#FR-211]
 === FR-211: No flash during blackout
@@ -2050,7 +2076,8 @@ within 100 ms at the 95th percentile.
 
 [#NFR-003]
 === NFR-003: Blackout time
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Quality:: safety
 Traces to:: <<NEED-006>>
 
@@ -2069,7 +2096,8 @@ system shall show it on all of them within 200 ms at the 95th percentile.
 
 [#NFR-005]
 === NFR-005: Recovery time
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Quality:: reliability
 Traces to:: <<NEED-011>>, <<NEED-023>>
 

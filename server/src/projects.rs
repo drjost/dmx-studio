@@ -16,6 +16,7 @@ use ts_rs::TS;
 use crate::engine::{Attribute, Fixture, FixtureId, FixtureType, Mode, Scene, SceneValue, State};
 use crate::layouts::{Control, Layout, Page};
 use crate::output::RouteSetting;
+use crate::stageplan::Placement;
 
 /// Value of the `format` field of every project file.
 pub const FORMAT: &str = "dmx-studio-project";
@@ -48,6 +49,8 @@ pub struct Project {
     pub fallback: Option<String>,
     /// The layouts of control pages (FR-039).
     pub layouts: Vec<Layout>,
+    /// The fixtures on the stage plan (FR-034, Q-191).
+    pub placements: Vec<Placement>,
 }
 
 impl Project {
@@ -110,6 +113,7 @@ impl Project {
                 .collect(),
             fallback: state.fallback.clone(),
             layouts: state.layouts.clone(),
+            placements: state.placements.clone(),
         }
     }
 }
@@ -251,6 +255,17 @@ mod v1 {
         /// Control pages (FR-039); files without them have none.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub layouts: Vec<Layout>,
+        /// The stage plan (FR-034, ADR-0047); files without it have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub placements: Vec<Placement>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Placement {
+        pub fixture: u32,
+        pub x: f32,
+        pub y: f32,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -501,6 +516,15 @@ fn to_v1(project: &Project) -> v1::File {
                     .collect(),
             })
             .collect(),
+        placements: project
+            .placements
+            .iter()
+            .map(|p| v1::Placement {
+                fixture: p.fixture.0,
+                x: p.x,
+                y: p.y,
+            })
+            .collect(),
     }
 }
 
@@ -600,6 +624,15 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
         levels: file.levels.into_iter().map(from_v1_value).collect(),
         fallback: file.fallback,
         layouts: file.layouts.into_iter().map(from_v1_layout).collect(),
+        placements: file
+            .placements
+            .into_iter()
+            .map(|p| Placement {
+                fixture: FixtureId(p.fixture),
+                x: p.x,
+                y: p.y,
+            })
+            .collect(),
     })
 }
 
