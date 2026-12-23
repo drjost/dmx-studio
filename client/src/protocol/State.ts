@@ -2,8 +2,10 @@
 import type { FixtureId } from "./FixtureId";
 import type { FixtureState } from "./FixtureState";
 import type { FixtureType } from "./FixtureType";
+import type { Group } from "./Group";
 import type { HangOutput } from "./HangOutput";
 import type { Layout } from "./Layout";
+import type { Palette } from "./Palette";
 import type { Placement } from "./Placement";
 import type { Scene } from "./Scene";
 import type { UniverseState } from "./UniverseState";
@@ -15,7 +17,7 @@ export type State = { fixture_types: Array<FixtureType>, fixtures: Array<Fixture
 /**
  * Universes that carry fixtures or set channels, or are assigned to an output.
  */
-universes: Array<UniverseState>, scenes: Array<Scene>, 
+universes: Array<UniverseState>, scenes: Array<Scene>, groups: Array<Group>, palettes: Array<Palette>, 
 /**
  * Name of the active project.
  */

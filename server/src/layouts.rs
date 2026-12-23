@@ -29,9 +29,26 @@ pub enum Link {
     Scene {
         name: String,
     },
-    /// The attribute of the selected fixtures.
+    /// The attribute of the current fixtures of the group `group`, or of the
+    /// selected fixtures without a group.
     Attribute {
         attribute: Attribute,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        group: Option<String>,
+    },
+    /// The colours of the palette `palette` as buttons, for the current
+    /// fixtures of the group `group`, or for the selected fixtures without a
+    /// group.
+    Palette {
+        palette: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        group: Option<String>,
+    },
+    /// Starts and stops the animation `name`.
+    Animation {
+        name: String,
     },
     Blackout,
     Freeze,

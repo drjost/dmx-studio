@@ -28,6 +28,8 @@ function show(patch: Partial<State> = {}): State {
     fixtures: [],
     universes: [],
     scenes: [{ name: "Warm wash", fade_ms: 0, values: [] }],
+    groups: [],
+    palettes: [],
     fallback: null,
     hang_output: "Hold",
     output_enabled: true,

@@ -53,6 +53,8 @@ function show(values: number[], changes: Partial<State> = {}): State {
     frozen: false,
     layouts: [],
     located: [],
+    groups: [],
+    palettes: [],
     grand_master: 100,
     ...changes,
   };

@@ -77,6 +77,8 @@ function show(fixtures: FixtureState[]): State {
     blackout: false,
     frozen: false,
     located: [],
+    groups: [],
+    palettes: [],
     grand_master: 100,
   };
 }

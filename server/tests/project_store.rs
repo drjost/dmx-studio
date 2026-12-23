@@ -69,10 +69,13 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
                 attribute: Attribute::Intensity,
                 level: 40.0,
             }],
+            colours: Vec::new(),
         }],
         outputs: BTreeMap::from([(1, art_net(output))]),
         levels: Vec::new(),
         fallback: None,
+        groups: Vec::new(),
+        palettes: Vec::new(),
         layouts: Vec::new(),
         placements: Vec::new(),
     }
