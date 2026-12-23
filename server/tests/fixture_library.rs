@@ -295,6 +295,9 @@ fn after_an_update_the_projects_and_the_own_fixture_types_are_unchanged() {
             universe: 1,
             address: 1,
             channels: old.modes[0].channels.clone(),
+            invert_pan: false,
+            invert_tilt: false,
+            swap: false,
         }],
         ..Project::default()
     };

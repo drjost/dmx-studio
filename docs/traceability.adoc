@@ -105,7 +105,7 @@
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+`
 |<<FR-016,FR-016>> |Animate colour and intensity |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |– |–
-|<<FR-017,FR-017>> |Animate movement |draft |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>> |<<US-012,US-012>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>>, <<ADR-0052,ADR-0052>> |– |–
+|<<FR-017,FR-017>> |Animate movement |approved |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>> |<<US-012,US-012>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>>, <<ADR-0052,ADR-0052>> |`+server/tests/movement.rs+` |`+server/src/movement.rs+`
 |<<FR-018,FR-018>> |Spread an animation across fixtures |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0048,ADR-0048>> |– |–
 |<<FR-019,FR-019>> |Adjust a running animation |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |– |–
 |<<FR-020,FR-020>> |Stop an animation |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>>, <<US-046,US-046>> |<<ADR-0012,ADR-0012>>, <<ADR-0048,ADR-0048>> |– |–
@@ -148,9 +148,27 @@
 `+server/tests/output_switch.rs+` |`+client/src/App.svelte+` +
 `+client/src/StagePlan.svelte+` +
 `+client/src/lib/stageplan.ts+`
-|<<FR-036,FR-036>> |Aim fixtures |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0044,ADR-0044>>, <<ADR-0052,ADR-0052>> |– |–
-|<<FR-037,FR-037>> |Invert or swap pan and tilt |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |– |–
-|<<FR-038,FR-038>> |Choose gobo, colour wheel and prism positions by name |draft |<<NEED-014,NEED-014>> |<<US-010,US-010>> |<<ADR-0044,ADR-0044>>, <<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |– |–
+|<<FR-036,FR-036>> |Aim fixtures |implemented |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0044,ADR-0044>>, <<ADR-0052,ADR-0052>> |<<TC-060,TC-060>> +
+`+client/tests/show.test.ts+` +
+`+server/tests/moving_head_files.rs+` +
+`+server/tests/moving_heads.rs+` |`+client/src/App.svelte+` +
+`+client/src/PositionPad.svelte+` +
+`+client/src/lib/show.ts+` +
+`+server/src/engine.rs+`
+|<<FR-037,FR-037>> |Invert or swap pan and tilt |implemented |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |<<TC-060,TC-060>> +
+`+client/tests/patch.test.ts+` +
+`+server/tests/moving_head_files.rs+` +
+`+server/tests/moving_heads.rs+` |`+client/src/App.svelte+` +
+`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/web.rs+`
+|<<FR-038,FR-038>> |Choose gobo, colour wheel and prism positions by name |implemented |<<NEED-014,NEED-014>> |<<US-010,US-010>> |<<ADR-0044,ADR-0044>>, <<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |`+server/tests/moving_head_files.rs+` +
+`+server/tests/wheels.rs+` |`+client/src/App.svelte+` +
+`+client/src/PositionPad.svelte+` +
+`+client/src/lib/show.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/web.rs+`
 |<<FR-039,FR-039>> |Edit a control page |implemented |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>>, <<ADR-0022,ADR-0022>> |<<TC-023,TC-023>> +
 `+client/tests/controlpages.test.ts+` +
 `+server/tests/layouts.rs+` |`+client/src/ControlPages.svelte+` +
@@ -418,7 +436,8 @@
 `+server/tests/fixture_correction.rs+` +
 `+server/tests/fixture_library.rs+` |`+client/src/lib/fixtures.ts+` +
 `+server/src/store.rs+`
-|<<FR-200,FR-200>> |Grand master |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` |`+server/src/engine.rs+`
+|<<FR-200,FR-200>> |Grand master |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` +
+`+server/tests/moving_heads.rs+` |`+server/src/engine.rs+`
 |<<FR-201,FR-201>> |Grand master on fixtures without an intensity channel |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` |`+server/src/engine.rs+`
 |<<FR-202,FR-202>> |Set the grand master |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |<<TC-065,TC-065>> +
 `+client/tests/shell.test.ts+` +
@@ -434,7 +453,8 @@
 |<<FR-205,FR-205>> |Full grand master in a newly opened project |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` |`+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-206,FR-206>> |Flash a scene |implemented |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
-`+server/tests/flash.rs+` |`+client/src/ControlPages.svelte+` +
+`+server/tests/flash.rs+` +
+`+server/tests/moving_heads.rs+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+`
 |<<FR-207,FR-207>> |Flash fixtures at full |implemented |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
@@ -472,11 +492,13 @@
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+`
 |<<FR-218,FR-218>> |Start without locate |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |`+server/tests/locate.rs+` |`+server/src/engine.rs+`
-|<<FR-219,FR-219>> |Show the shared settings of a selection |approved |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
-`+client/tests/patch.test.ts+` |`+client/src/App.svelte+` +
+|<<FR-219,FR-219>> |Show the shared settings of a selection |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
+`+client/tests/patch.test.ts+` +
+`+server/tests/moving_heads.rs+` |`+client/src/App.svelte+` +
 `+client/src/PatchSheet.svelte+` +
 `+client/src/lib/patch.ts+`
-|<<FR-220,FR-220>> |Change a setting of a selection |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+|<<FR-220,FR-220>> |Change a setting of a selection |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |`+server/tests/fixture_edit.rs+` +
+`+server/tests/moving_heads.rs+` |`+client/src/PatchSheet.svelte+` +
 `+client/src/lib/patch.ts+` +
 `+server/src/engine.rs+`
 |<<FR-221,FR-221>> |Change the mode only within one fixture type |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
@@ -496,7 +518,7 @@
 `+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
 `+client/src/lib/patch.ts+` +
 `+server/src/engine.rs+`
-|<<FR-225,FR-225>> |Save moving-head settings in project files |draft |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |<<US-009,US-009>>, <<US-010,US-010>> |– |– |–
+|<<FR-225,FR-225>> |Save moving-head settings in project files |implemented |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |<<US-009,US-009>>, <<US-010,US-010>> |– |`+server/tests/moving_head_files.rs+` |`+server/src/projects.rs+`
 |<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |draft |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |– |–
 |<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |approved |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/fixture_correction.rs+` |`+server/src/engine.rs+`
 |<<FR-228,FR-228>> |Start and stop an animation from a control |draft |<<NEED-004,NEED-004>>, <<NEED-015,NEED-015>> |<<US-014,US-014>> |– |– |–

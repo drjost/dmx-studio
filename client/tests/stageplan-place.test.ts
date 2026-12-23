@@ -12,6 +12,9 @@ function show(changes: Partial<State> = {}): State {
     address: id,
     channels: ["Intensity" as const],
     levels: {},
+    invert_pan: false,
+    invert_tilt: false,
+    swap: false,
   });
   return {
     fixture_types: [],

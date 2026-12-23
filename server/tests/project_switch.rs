@@ -22,6 +22,9 @@ fn rehearsal() -> Project {
             universe: 1,
             address: 1,
             channels: vec![Attribute::Intensity],
+            invert_pan: false,
+            invert_tilt: false,
+            swap: false,
         }],
         fixture_types: vec![lamp],
         scenes: vec![Scene {

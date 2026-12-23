@@ -49,6 +49,9 @@ fn project(name: &str, fixture_type: &FixtureType, addresses: &[u16]) -> Project
                 universe: 1,
                 address,
                 channels: channels.clone(),
+                invert_pan: false,
+                invert_tilt: false,
+                swap: false,
             })
             .collect(),
         ..Project::default()

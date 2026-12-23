@@ -5,6 +5,7 @@ import {
   attributesOf,
   levelOf,
   locatedFixtures,
+  positionMessages,
   setMessage,
   toggle,
 } from "../src/lib/show";
@@ -29,6 +30,9 @@ const state: State = {
       universe: 1,
       address: 1,
       channels: ["Intensity", "Zoom"],
+      invert_pan: false,
+      invert_tilt: false,
+      swap: false,
       levels: { Intensity: 40 },
     },
     {
@@ -39,6 +43,9 @@ const state: State = {
       universe: 1,
       address: 10,
       channels: ["Intensity"],
+      invert_pan: false,
+      invert_tilt: false,
+      swap: false,
       levels: {},
     },
   ],
@@ -109,6 +116,16 @@ describe("locate", () => {
   it("shows name, fixture type, mode, universe and start address of each located fixture", () => {
     expect(locatedFixtures({ ...state, located: [1] })).toEqual([
       { name: "Spot", type_name: "Spot", mode: "Standard", universe: 1, address: 1 },
+    ]);
+  });
+});
+
+describe("position pad", () => {
+  // @req US-009, FR-036
+  it("sets pan and tilt of the selected fixtures", () => {
+    expect(positionMessages([1, 2], 25, 70)).toEqual([
+      { type: "Set", fixtures: [1, 2], attribute: "Pan", level: 25 },
+      { type: "Set", fixtures: [1, 2], attribute: "Tilt", level: 70 },
     ]);
   });
 });

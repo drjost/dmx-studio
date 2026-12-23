@@ -21,4 +21,16 @@ address: number,
 /**
  * The attribute of each channel, starting at `address`.
  */
-channels: Array<Attribute>, };
+channels: Array<Attribute>, 
+/**
+ * Pan mirrored: 0 % and 100 % change places.
+ */
+invert_pan: boolean, 
+/**
+ * Tilt mirrored: 0 % and 100 % change places.
+ */
+invert_tilt: boolean, 
+/**
+ * Pan and tilt swapped.
+ */
+swap: boolean, };

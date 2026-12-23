@@ -17,6 +17,7 @@
   import type { FixtureType } from "./protocol/FixtureType";
   import type { Found } from "./protocol/Found";
   import { typeLabel } from "./lib/fixtures";
+  import PositionPad from "./PositionPad.svelte";
   import type { ProjectList } from "./lib/connection";
   import { planAdd, type AddPlan } from "./lib/addresses";
   import { attributesOf, levelOf, setMessage, toggle } from "./lib/show";
@@ -76,7 +77,9 @@
     JSON.stringify(
       patchSelected.map((id) => {
         const f = show?.fixtures.find((x) => x.id === id);
-        return f ? [f.id, f.name, f.mode, f.universe, f.address] : [id];
+        return f
+          ? [f.id, f.name, f.mode, f.universe, f.address, f.invert_pan, f.invert_tilt, f.swap]
+          : [id];
       }),
     ),
   );
@@ -273,6 +276,8 @@
             </div>
           </section>
         {/if}
+        <!-- @req FR-036, FR-038 -->
+        <PositionPad {show} {selection} {send} />
         <Scenes {show} {selection} {send} />
         <!-- @req FR-034, FR-035 -->
         <StagePlan {show} {send} />
@@ -378,6 +383,28 @@
                       {f.type_name} · {f.mode} · U{f.universe}.{f.address}
                     </span>
                   </label>
+                  {#if f.channels.includes("Pan") || f.channels.includes("Tilt")}
+                    <!-- @req FR-037 -->
+                    {#each [["invert_pan", "Invert pan"], ["invert_tilt", "Invert tilt"], ["swap", "Swap"]] as const as [field, label] (field)}
+                      <button
+                        type="button"
+                        class={["switch", { off: !f[field] }]}
+                        aria-pressed={f[field]}
+                        aria-label={`${label} of ${f.name}`}
+                        onclick={() =>
+                          send({
+                            type: "SetOrientation",
+                            fixture: f.id,
+                            invert_pan: f.invert_pan,
+                            invert_tilt: f.invert_tilt,
+                            swap: f.swap,
+                            [field]: !f[field],
+                          })}
+                      >
+                        {label}
+                      </button>
+                    {/each}
+                  {/if}
                   <!-- @req FR-214 -->
                   <button
                     type="button"
