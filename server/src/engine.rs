@@ -150,6 +150,17 @@ pub struct Scene {
     pub values: Vec<SceneValue>,
 }
 
+/// What a flash button brings while it is held.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "type")]
+#[ts(export)]
+pub enum FlashTarget {
+    /// The stored values of a scene.
+    Scene { name: String },
+    /// Fixtures at full intensity.
+    Fixtures { fixtures: Vec<FixtureId> },
+}
+
 /// Consecutive address ranges for a selection: the first fixture starts at
 /// `start`, each following one `gap` channels after the end of the one before.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -237,6 +248,24 @@ struct Override {
     order: u64,
 }
 
+/// The grand master, in percent; full unless the operator lowers it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct GrandMaster(f32);
+
+impl Default for GrandMaster {
+    fn default() -> Self {
+        GrandMaster(100.0)
+    }
+}
+
+/// A flash held on a device, with the order in which it was pressed.
+#[derive(Clone, Debug, PartialEq)]
+struct Flash {
+    holder: u64,
+    target: FlashTarget,
+    order: u64,
+}
+
 /// A running crossfade of the whole output from the frame before a project
 /// switch to the frames of the new project.
 #[derive(Clone, Debug, PartialEq)]
@@ -267,6 +296,9 @@ pub struct Engine {
     frozen: Option<Frame>,
     /// The located fixtures (FR-214); never saved, so a restart ends locate.
     located: Vec<FixtureId>,
+    grand_master: GrandMaster,
+    /// The flashes held on devices, oldest first.
+    flashes: Vec<Flash>,
     fallback: Option<String>,
     /// The layouts of control pages (FR-039).
     layouts: Vec<Layout>,
@@ -701,6 +733,106 @@ impl Engine {
         self.blackout
     }
 
+    /// Sets the grand master to `level`, from 0 to 100 %; scenes, fades and
+    /// flashes go on unchanged.
+    // @req FR-202
+    pub fn set_grand_master(&mut self, level: Percent) {
+        self.grand_master = GrandMaster(level.0.clamp(0.0, 100.0));
+    }
+
+    /// The grand master.
+    pub fn grand_master(&self) -> Percent {
+        Percent(self.grand_master.0)
+    }
+
+    /// Starts the flash of `target`, held on the device `holder`; it wins
+    /// over every other source and over the flashes pressed before it.
+    // @req FR-206, FR-207, FR-209
+    pub fn press_flash(&mut self, holder: u64, target: FlashTarget) -> Result<(), EngineError> {
+        if let FlashTarget::Scene { name } = &target {
+            self.scene_index(name)?;
+        }
+        self.flashes
+            .retain(|f| !(f.holder == holder && f.target == target));
+        self.order += 1;
+        self.flashes.push(Flash {
+            holder,
+            target,
+            order: self.order,
+        });
+        Ok(())
+    }
+
+    /// Ends the flash of `target` held on the device `holder`; it lasts as
+    /// long as another device holds it.
+    // @req FR-208, FR-210
+    pub fn release_flash(&mut self, holder: u64, target: &FlashTarget) {
+        self.flashes
+            .retain(|f| !(f.holder == holder && &f.target == target));
+    }
+
+    /// Ends every flash held on the device `holder`, for example when it
+    /// loses its connection.
+    // @req FR-210
+    pub fn release_flashes(&mut self, holder: u64) {
+        self.flashes.retain(|f| f.holder != holder);
+    }
+
+    /// The values the held flashes bring; of two on the same attribute, the
+    /// one pressed last. A scene brings its stored values on every attribute
+    /// of its fixtures, zero where it stores none; fixtures bring full
+    /// intensity, or full colour if they have no intensity channel.
+    // @req FR-206, FR-207, FR-209
+    fn flash_values(&self) -> HashMap<(FixtureId, Attribute), Value> {
+        let mut values = HashMap::new();
+        for flash in &self.flashes {
+            let order = flash.order;
+            match &flash.target {
+                FlashTarget::Scene { name } => {
+                    let Some(scene) = self.scenes.iter().find(|s| &s.name == name) else {
+                        continue;
+                    };
+                    // Every attribute of a fixture in the scene comes from
+                    // the scene, zero where it stores none.
+                    let in_scene = self
+                        .fixtures
+                        .iter()
+                        .filter(|f| scene.values.iter().any(|v| v.fixture == f.id));
+                    for fixture in in_scene {
+                        for &attribute in &fixture.channels {
+                            let level = scene
+                                .values
+                                .iter()
+                                .find(|v| v.fixture == fixture.id && v.attribute == attribute)
+                                .map_or(0.0, |v| v.level);
+                            values.insert(
+                                (fixture.id, attribute),
+                                Value {
+                                    level: Percent(level),
+                                    order,
+                                },
+                            );
+                        }
+                    }
+                }
+                FlashTarget::Fixtures { fixtures } => {
+                    for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
+                        for &attribute in fixture.channels.iter().filter(|&&a| lights(fixture, a)) {
+                            values.insert(
+                                (fixture.id, attribute),
+                                Value {
+                                    level: Percent(100.0),
+                                    order,
+                                },
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        values
+    }
+
     /// Activates freeze at `now`, holding the output of that moment, or
     /// releases it; values keep changing underneath.
     // @req FR-028
@@ -799,27 +931,20 @@ impl Engine {
         }
     }
 
-    /// Sets the intensity of every fixture to zero, and red, green, blue and
-    /// white of the fixtures without intensity.
-    // @req FR-026
-    fn darken(&self, frame: &mut Frame) {
+    /// Multiplies the intensity of every fixture by `factor` (0 to 1), and
+    /// red, green, blue and white of the fixtures without intensity; with
+    /// zero, this darkens every fixture.
+    // @req FR-026, FR-200, FR-201
+    fn dim(&self, frame: &mut Frame, factor: f32) {
         for fixture in &self.fixtures {
-            let has_intensity = fixture.channels.contains(&Attribute::Intensity);
             let data = frame
                 .universes
                 .entry(fixture.universe)
                 .or_insert([0; CHANNELS]);
             for (offset, attribute) in fixture.channels.iter().enumerate() {
-                let dark = if has_intensity {
-                    *attribute == Attribute::Intensity
-                } else {
-                    matches!(
-                        attribute,
-                        Attribute::Red | Attribute::Green | Attribute::Blue | Attribute::White
-                    )
-                };
-                if dark {
-                    data[usize::from(fixture.address) - 1 + offset] = 0;
+                if lights(fixture, *attribute) {
+                    let value = &mut data[usize::from(fixture.address) - 1 + offset];
+                    *value = (f32::from(*value) * factor).round() as u8;
                 }
             }
         }
@@ -1031,6 +1156,9 @@ impl Engine {
         }
         self.scenes = project.scenes.clone();
         self.scene_faders.clear();
+        // @req FR-205
+        self.flashes.clear();
+        self.grand_master = GrandMaster::default();
         self.layouts = project.layouts.clone();
         self.placements = project
             .placements
@@ -1067,21 +1195,22 @@ impl Engine {
 
     /// Computes the channel values of the frame at `now`, with running fades.
     /// The frame due at `now`: the held frame while freeze is active, with
-    /// blackout on top.
-    // @req FR-026, FR-027, FR-028
+    /// blackout on top; both win over held flashes.
+    // @req FR-026, FR-027, FR-028, FR-211, FR-212
     pub fn frame_at(&self, now: Instant) -> Frame {
         let mut frame = match &self.frozen {
             Some(held) => held.clone(),
             None => self.live_frame(now),
         };
         if self.blackout {
-            self.darken(&mut frame);
+            self.dim(&mut frame, 0.0);
         }
         frame
     }
 
-    /// The values of the scenes, fades, faders and changes at `now`.
-    // @req FR-004, FR-005, FR-013, FR-066, FR-130
+    /// The values of the scenes, fades, faders, changes and flashes at `now`,
+    /// scaled by the grand master.
+    // @req FR-004, FR-005, FR-013, FR-066, FR-130, FR-200, FR-206
     fn live_frame(&self, now: Instant) -> Frame {
         let mut frame = Frame::default();
         let mut orders: HashMap<(u16, u16), u64> = HashMap::new();
@@ -1118,6 +1247,23 @@ impl Engine {
             if newer {
                 data[usize::from(channel) - 1] = o.value;
             }
+        }
+        let flashes = self.flash_values();
+        if !flashes.is_empty() {
+            for fixture in &self.fixtures {
+                let data = frame
+                    .universes
+                    .entry(fixture.universe)
+                    .or_insert([0; CHANNELS]);
+                for (offset, attribute) in fixture.channels.iter().enumerate() {
+                    if let Some(flash) = flashes.get(&(fixture.id, *attribute)) {
+                        data[usize::from(fixture.address) - 1 + offset] = flash.level.to_dmx();
+                    }
+                }
+            }
+        }
+        if self.grand_master.0 < 100.0 {
+            self.dim(&mut frame, self.grand_master.0 / 100.0);
         }
         if let Some(transition) = &self.transition {
             self.blend(&mut frame, transition, now);
@@ -1188,6 +1334,19 @@ impl Engine {
     /// Computes the channel values of the frame due now.
     pub fn frame(&self) -> Frame {
         self.frame_at(Instant::now())
+    }
+}
+
+/// Whether `attribute` makes `fixture` give light: its intensity, or its
+/// red, green, blue and white if it has no intensity channel.
+fn lights(fixture: &Fixture, attribute: Attribute) -> bool {
+    if fixture.channels.contains(&Attribute::Intensity) {
+        attribute == Attribute::Intensity
+    } else {
+        matches!(
+            attribute,
+            Attribute::Red | Attribute::Green | Attribute::Blue | Attribute::White
+        )
     }
 }
 
@@ -1324,6 +1483,23 @@ pub enum Command {
         name: String,
         level: Percent,
     },
+    SetGrandMaster {
+        level: Percent,
+    },
+    /// Starts a flash held on the device `holder`.
+    PressFlash {
+        holder: u64,
+        target: FlashTarget,
+    },
+    /// Ends a flash held on the device `holder`.
+    ReleaseFlash {
+        holder: u64,
+        target: FlashTarget,
+    },
+    /// Ends every flash held on the device `holder`.
+    ReleaseFlashes {
+        holder: u64,
+    },
     /// Blocks the engine thread, as a hang does. For tests only; devices
     /// cannot send it.
     #[doc(hidden)]
@@ -1381,6 +1557,8 @@ pub struct State {
     pub located: Vec<FixtureId>,
     /// The layouts of control pages (FR-039).
     pub layouts: Vec<Layout>,
+    /// The grand master in percent.
+    pub grand_master: f32,
     /// The fixtures on the stage plan (FR-034); omitted while there are none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<Placement>>")]
@@ -1719,6 +1897,19 @@ impl Worker {
             Command::RemovePlacement { fixture } => self.engine.remove_placement(fixture),
             // @req FR-040, FR-130
             Command::SetSceneFader { name, level } => self.engine.set_scene_fader(&name, level),
+            Command::SetGrandMaster { level } => {
+                self.engine.set_grand_master(level);
+                Ok(())
+            }
+            Command::PressFlash { holder, target } => self.engine.press_flash(holder, target),
+            Command::ReleaseFlash { holder, target } => {
+                self.engine.release_flash(holder, &target);
+                Ok(())
+            }
+            Command::ReleaseFlashes { holder } => {
+                self.engine.release_flashes(holder);
+                Ok(())
+            }
             Command::Stall { duration } => {
                 thread::sleep(duration);
                 Ok(())
@@ -1781,6 +1972,7 @@ impl Worker {
             layouts: self.engine.layouts().to_vec(),
             placements: self.engine.placements().to_vec(),
             frozen: self.engine.frozen(),
+            grand_master: self.engine.grand_master().0,
             // @req FR-217
             located: self.engine.located().to_vec(),
         }

@@ -44,6 +44,7 @@ const state: State = {
   frozen: false,
   located: [],
   layouts: [],
+  grand_master: 100,
 };
 
 describe("selection", () => {

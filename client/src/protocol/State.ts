@@ -45,6 +45,10 @@ located: Array<FixtureId>,
  */
 layouts: Array<Layout>, 
 /**
+ * The grand master in percent.
+ */
+grand_master: number, 
+/**
  * The fixtures on the stage plan (FR-034); omitted while there are none.
  */
 placements?: Array<Placement>, };

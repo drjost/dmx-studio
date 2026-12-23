@@ -1,6 +1,6 @@
 [#US-090]
 = US-090: Dim the whole rig with the grand master
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-200>>, <<FR-201>>, <<FR-202>>, <<FR-203>>, <<FR-204>>, <<FR-205>>
 
 As a lighting operator, I want to lower and raise the brightness of all
