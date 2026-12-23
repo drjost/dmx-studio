@@ -11,6 +11,11 @@
   import Projects from "./Projects.svelte";
   import StagePlan from "./StagePlan.svelte";
   import Locate from "./Locate.svelte";
+  import Library from "./Library.svelte";
+  import type { FixtureKey } from "./protocol/FixtureKey";
+  import type { FixtureType } from "./protocol/FixtureType";
+  import type { Found } from "./protocol/Found";
+  import { typeLabel } from "./lib/fixtures";
   import type { ProjectList } from "./lib/connection";
   import { planAdd, type AddPlan } from "./lib/addresses";
   import { attributesOf, levelOf, setMessage, toggle } from "./lib/show";
@@ -37,14 +42,26 @@
     error: (e) => (error = e),
     status: (s) => (status = s),
     projects: (p) => (projects = p),
+    library: (answer) => {
+      if (answer.type === "LibraryList") found = answer.found;
+      else if (answer.type === "Manufacturers") manufacturers = answer.names;
+      else opened = answer.fixture_type;
+    },
   });
 
   let name = $state("");
-  let typeName = $state("");
   let universe = $state(1);
   let address = $state(1);
 
-  const fixtureType = $derived(show?.fixture_types.find((t) => t.name === typeName));
+  // The fixture library sheet and its answers (ADR-0045).
+  let libraryOpen = $state(false);
+  let found: Found | undefined = $state();
+  let manufacturers: string[] = $state([]);
+  let opened: FixtureType | undefined = $state();
+  /** The type and mode to add; `key` is set for a type of the library. */
+  let chosen: { type: FixtureType; mode: string; key: FixtureKey | null } | undefined = $state();
+
+  const fixtureType = $derived(chosen?.type);
   const attributes = $derived(show ? attributesOf(show, selection) : []);
   // @req NFR-012
   const placement = $derived(tabPlacement(width, height));
@@ -63,7 +80,7 @@
   // @req FR-002, FR-003
   function add(event: SubmitEvent) {
     event.preventDefault();
-    const mode = fixtureType?.modes[0];
+    const mode = fixtureType?.modes.find((m) => m.name === chosen?.mode);
     if (!show || !fixtureType || !mode) return;
     error = "";
     const count = mode.channels.length;
@@ -73,6 +90,10 @@
       universe,
       address,
     );
+    // @req FR-176
+    if (plan.message?.type === "AddFixture" && chosen?.key) {
+      plan.message = { ...plan.message, key: chosen.key };
+    }
     if (plan.error) {
       error = plan.error;
     } else if (plan.overlaps.length > 0) {
@@ -236,17 +257,17 @@
         <section>
           <h2>Add fixture</h2>
           <form onsubmit={add}>
+            <!-- @req FR-171, FR-172, FR-174 -->
             <label class="wide">
               Type
-              <select bind:value={typeName} required>
-                <option value="" disabled>choose …</option>
-                {#each show.fixture_types as t (t.name)}
-                  <option value={t.name}>{t.name}</option>
-                {/each}
-              </select>
+              <button type="button" onclick={() => (libraryOpen = true)}>
+                {chosen
+                  ? `${typeLabel(chosen.type, [chosen.type])} · ${chosen.mode}`
+                  : "Choose from library …"}
+              </button>
             </label>
             <label class="wide">
-              Name <input bind:value={name} placeholder={typeName || "name"} />
+              Name <input bind:value={name} placeholder={chosen?.type.name || "name"} />
             </label>
             <label class="number">
               Universe <input type="number" min="1" bind:value={universe} required />
@@ -256,6 +277,20 @@
             </label>
             <button type="submit" class="primary" disabled={!fixtureType}>Add</button>
           </form>
+          {#if libraryOpen}
+            <Library
+              {show}
+              {send}
+              {found}
+              {manufacturers}
+              {opened}
+              onchoose={(type, mode, key) => {
+                chosen = { type, mode, key };
+                libraryOpen = false;
+              }}
+              onclose={() => (libraryOpen = false)}
+            />
+          {/if}
           {#if pending}
             <!-- @req FR-002 -->
             <div class="callout" role="alertdialog" aria-labelledby="overlap-title">

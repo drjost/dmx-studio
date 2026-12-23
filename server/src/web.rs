@@ -4,7 +4,7 @@
 use std::io;
 use std::net::SocketAddr;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, SystemTime};
 
@@ -25,8 +25,8 @@ use crate::engine::{
     Percent, State,
 };
 use crate::hotspot::HotspotSettings;
-use crate::library::Found;
 use crate::layouts::Layout;
+use crate::library::{self, Found, Library};
 use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
 use crate::stageplan::Placement;
@@ -81,6 +81,11 @@ pub enum ClientMessage {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         confirmed: Option<bool>,
+        /// The library type to add, by its full key (ADR-0043); without it
+        /// the type is found by `type_name`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        key: Option<FixtureKey>,
     },
     Set {
         fixtures: Vec<FixtureId>,
@@ -183,6 +188,8 @@ pub enum ClientMessage {
     OpenFixtureType {
         key: FixtureKey,
     },
+    /// Asks for the manufacturers of the library.
+    ListManufacturers,
     /// Locates the given fixtures (FR-214).
     Locate {
         fixtures: Vec<FixtureId>,
@@ -227,13 +234,24 @@ impl TryFrom<ClientMessage> for Command {
                 universe,
                 address,
                 confirmed,
-            } => Command::AddFixture {
-                name,
-                type_name,
-                mode,
-                universe,
-                address,
-                confirmed: confirmed.unwrap_or(false),
+                key,
+            } => match key {
+                Some(key) => Command::AddLibraryFixture {
+                    key,
+                    name,
+                    mode,
+                    universe,
+                    address,
+                    confirmed: confirmed.unwrap_or(false),
+                },
+                None => Command::AddFixture {
+                    name,
+                    type_name,
+                    mode,
+                    universe,
+                    address,
+                    confirmed: confirmed.unwrap_or(false),
+                },
             },
             ClientMessage::Set {
                 fixtures,
@@ -287,7 +305,8 @@ impl TryFrom<ClientMessage> for Command {
             }
             ClientMessage::SearchLibrary { .. }
             | ClientMessage::LibraryManufacturer { .. }
-            | ClientMessage::OpenFixtureType { .. } => {
+            | ClientMessage::OpenFixtureType { .. }
+            | ClientMessage::ListManufacturers => {
                 return Err(EngineError(
                     "library messages are not engine commands".into(),
                 ));
@@ -340,9 +359,24 @@ pub enum ServerMessage {
     OpenedFixtureType {
         fixture_type: FixtureType,
     },
+    /// The answer to `ListManufacturers`, for the asking device only.
+    Manufacturers {
+        names: Vec<String>,
+    },
 }
 
 impl ClientMessage {
+    /// Whether the message asks the fixture library (ADR-0045).
+    fn is_library_message(&self) -> bool {
+        matches!(
+            self,
+            ClientMessage::SearchLibrary { .. }
+                | ClientMessage::LibraryManufacturer { .. }
+                | ClientMessage::OpenFixtureType { .. }
+                | ClientMessage::ListManufacturers
+        )
+    }
+
     /// Whether the message concerns the projects rather than the show.
     fn is_project_message(&self) -> bool {
         matches!(
@@ -422,6 +456,43 @@ struct App {
     assets: Assets,
     engine: EngineHandle,
     projects: Option<Arc<Projects>>,
+    /// The fixture library, searched here and never in the engine thread.
+    library: Arc<RwLock<Arc<Library>>>,
+}
+
+impl App {
+    fn library(&self) -> Arc<Library> {
+        self.library
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+}
+
+/// Answers a question to the fixture library, for the asking device only.
+// @req FR-171, FR-172, FR-174, NFR-030
+async fn library_message(app: &App, message: ClientMessage) -> Result<ServerMessage, String> {
+    let library = app.library();
+    tokio::task::spawn_blocking(move || match message {
+        ClientMessage::SearchLibrary { text } => Ok(ServerMessage::LibraryList {
+            found: library.search(&text),
+        }),
+        ClientMessage::LibraryManufacturer { name } => Ok(ServerMessage::LibraryList {
+            found: library.of_manufacturer(&name),
+        }),
+        ClientMessage::ListManufacturers => Ok(ServerMessage::Manufacturers {
+            names: library.manufacturers(),
+        }),
+        ClientMessage::OpenFixtureType { key } => library
+            .open(&key)
+            .map(|t| ServerMessage::OpenedFixtureType {
+                fixture_type: t.clone(),
+            })
+            .ok_or_else(|| format!("the library has no fixture type '{}'", key.name)),
+        _ => Err("not a library message".into()),
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// A running web server; stops when dropped.
@@ -442,6 +513,7 @@ impl WebServer {
                 assets,
                 engine,
                 projects: None,
+                library: Arc::new(RwLock::new(Arc::new(Library::new(library::builtin())))),
             },
         )
     }
@@ -489,6 +561,7 @@ impl WebServer {
         folder: Folder,
     ) -> io::Result<Self> {
         let (list, _) = watch::channel(None);
+        let library = Library::new(store.library());
         let projects = Projects {
             store: Mutex::new(store),
             folder,
@@ -500,6 +573,7 @@ impl WebServer {
                 assets,
                 engine,
                 projects: Some(Arc::new(projects)),
+                library: Arc::new(RwLock::new(Arc::new(library))),
             },
         )
     }
@@ -762,6 +836,8 @@ async fn project_message(
             })
             .await
             .map_err(|e| e.to_string())?;
+            *app.library.write().unwrap_or_else(PoisonError::into_inner) =
+                Arc::new(Library::new(types.clone()));
             command = Some(Command::SetLibrary { types });
         }
         ClientMessage::SetSwitchFade { fade_ms } => {
@@ -863,6 +939,9 @@ async fn session(mut socket: WebSocket, app: App) {
                 let result = match serde_json::from_str::<ClientMessage>(&text) {
                     Ok(message) if message.is_project_message() => {
                         project_message(&app, message).await
+                    }
+                    Ok(message) if message.is_library_message() => {
+                        library_message(&app, message).await.map(Some)
                     }
                     Ok(message) => match Command::try_from(message) {
                         Ok(command) => app.engine.execute(command).await.map(|()| None).map_err(|e| e.0),

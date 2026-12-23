@@ -313,3 +313,15 @@ fn after_an_update_the_projects_and_the_own_fixture_types_are_unchanged() {
         "the own type is gone or changed"
     );
 }
+
+// @req US-080, NFR-031
+#[test]
+fn the_embedded_built_in_library_adds_at_most_50_mb() {
+    let bytes = library::BUILTIN_LIBRARY.len();
+
+    assert!(bytes <= 50 * 1024 * 1024, "{bytes} bytes");
+    assert!(
+        library::builtin().len() > library::generic().len(),
+        "the embedded library cannot be read"
+    );
+}

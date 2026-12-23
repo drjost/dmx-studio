@@ -2,10 +2,16 @@
 
 use crate::engine::Attribute::{Blue, Green, Intensity, Red, White};
 use crate::engine::{Attribute, FixtureKey, FixtureType, Mode, Source};
+use std::io::Read;
+use std::sync::OnceLock;
+
+use flate2::read::GzDecoder;
 use serde::Serialize;
 use ts_rs::TS;
 
-fn generic(name: &str, channels: &[Attribute]) -> FixtureType {
+use crate::engine::CHANNELS;
+
+fn generic_type(name: &str, channels: &[Attribute]) -> FixtureType {
     let count = channels.len();
     FixtureType {
         name: name.to_string(),
@@ -18,15 +24,110 @@ fn generic(name: &str, channels: &[Attribute]) -> FixtureType {
     }
 }
 
-/// The fixture types that are available without an import.
+/// The built-in fixture library, compressed (ADR-0046); written by
+/// `tools/build_library.py`.
+// @req FR-170, NFR-031
+pub const BUILTIN_LIBRARY: &[u8] = include_bytes!("../library/builtin.json.gz");
+
+/// The fixture types of [`BUILTIN_LIBRARY`], unpacked once.
+fn unpacked() -> &'static [FixtureType] {
+    static TYPES: OnceLock<Vec<FixtureType>> = OnceLock::new();
+    TYPES.get_or_init(|| {
+        let mut json = String::new();
+        let read = GzDecoder::new(BUILTIN_LIBRARY).read_to_string(&mut json);
+        match read.map_err(|e| e.to_string()).and_then(|_| {
+            serde_json::from_str::<Vec<FixtureType>>(&json).map_err(|e| e.to_string())
+        }) {
+            Ok(types) => types,
+            Err(error) => {
+                eprintln!("the built-in fixture library is damaged: {error}");
+                Vec::new()
+            }
+        }
+    })
+}
+
+/// The generic fixture types, which need no unpacking.
 // @req FR-064
-pub fn builtin() -> Vec<FixtureType> {
+pub fn generic() -> Vec<FixtureType> {
     vec![
-        generic("Generic dimmer", &[Intensity]),
-        generic("Generic RGB", &[Red, Green, Blue]),
-        generic("Generic RGBW", &[Red, Green, Blue, White]),
-        generic("Generic RGB with dimmer", &[Intensity, Red, Green, Blue]),
+        generic_type("Generic dimmer", &[Intensity]),
+        generic_type("Generic RGB", &[Red, Green, Blue]),
+        generic_type("Generic RGBW", &[Red, Green, Blue, White]),
+        generic_type("Generic RGB with dimmer", &[Intensity, Red, Green, Blue]),
     ]
+}
+
+/// The fixture types that are available without an import: the generic
+/// ones, then those of the built-in fixture library.
+// @req FR-064, FR-170
+pub fn builtin() -> Vec<FixtureType> {
+    let mut types = generic();
+    types.extend_from_slice(unpacked());
+    types
+}
+
+/// Why a fixture type cannot be saved, if it cannot (FR-182).
+// @req FR-182
+pub fn check(fixture_type: &FixtureType) -> Result<(), String> {
+    let name = &fixture_type.name;
+    if name.trim().is_empty() {
+        return Err("a fixture type needs a name".into());
+    }
+    if fixture_type.modes.is_empty() {
+        return Err(format!("'{name}' needs at least one mode"));
+    }
+    for mode in &fixture_type.modes {
+        let count = mode.channels.len();
+        if count == 0 {
+            return Err(format!(
+                "the mode '{}' of '{name}' has no channels",
+                mode.name
+            ));
+        }
+        if count > CHANNELS {
+            return Err(format!(
+                "the mode '{}' of '{name}' has {count} channels, at most 512 fit a universe",
+                mode.name
+            ));
+        }
+        if !mode.details.is_empty() && mode.details.len() != count {
+            return Err(format!(
+                "the mode '{}' of '{name}' describes {} of its {count} channels",
+                mode.name,
+                mode.details.len()
+            ));
+        }
+        for (index, detail) in mode.details.iter().enumerate() {
+            if let Some(coarse) = detail.fine_of {
+                let coarse = usize::from(coarse);
+                let valid = coarse != index
+                    && mode.channels.get(coarse) == Some(&mode.channels[index])
+                    && mode
+                        .details
+                        .get(coarse)
+                        .is_some_and(|d| d.fine_of.is_none());
+                if !valid {
+                    return Err(format!(
+                        "channel {} of the mode '{}' is a fine channel without its coarse channel",
+                        index + 1,
+                        mode.name
+                    ));
+                }
+            }
+            for range in &detail.ranges {
+                if range.low > range.high || range.high > 255 {
+                    return Err(format!(
+                        "the range '{}' of channel {} of the mode '{}' is not within 0 to 255",
+                        range.name,
+                        index + 1,
+                        mode.name
+                    ));
+                }
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Most fixture types in one answer to a search or a manufacturer
@@ -61,41 +162,99 @@ pub struct Found {
     pub more: bool,
 }
 
-/// Fixture types to search and browse.
+/// Fixture types to search and browse, sorted by key (ADR-0045).
 #[derive(Clone, Debug, Default)]
 pub struct Library {
     types: Vec<FixtureType>,
+    /// Manufacturer, name and version of each type in lower case, one
+    /// line each, in the order of `types`.
+    texts: Vec<String>,
+}
+
+fn summary(fixture_type: &FixtureType) -> TypeSummary {
+    TypeSummary {
+        key: fixture_type.key(),
+        source: fixture_type.source.clone(),
+        modes: fixture_type
+            .modes
+            .iter()
+            .map(|m| ModeSummary {
+                name: m.name.clone(),
+                channels: u16::try_from(m.channels.len()).unwrap_or(u16::MAX),
+            })
+            .collect(),
+    }
 }
 
 impl Library {
-    pub fn new(types: Vec<FixtureType>) -> Self {
-        Self { types }
+    pub fn new(mut types: Vec<FixtureType>) -> Self {
+        types.sort_by_cached_key(FixtureType::key);
+        let texts = types
+            .iter()
+            .map(|t| {
+                format!(
+                    "{}\n{}\n{}",
+                    t.manufacturer,
+                    t.name,
+                    t.version.as_deref().unwrap_or("")
+                )
+                .to_lowercase()
+            })
+            .collect();
+        Self { types, texts }
     }
 
     pub fn types(&self) -> &[FixtureType] {
         &self.types
     }
 
-    /// The fixture types whose manufacturer, name or version contains `text`.
+    fn found<'a>(&self, mut matching: impl Iterator<Item = &'a FixtureType>) -> Found {
+        let types = matching.by_ref().take(MAX_FOUND).map(summary).collect();
+        Found {
+            types,
+            more: matching.next().is_some(),
+        }
+    }
+
+    /// The fixture types whose manufacturer, name or version contains `text`,
+    /// ignoring case.
+    // @req FR-171, FR-173, NFR-030
     pub fn search(&self, text: &str) -> Found {
-        let _ = text;
-        Found::default()
+        let text = text.to_lowercase();
+        self.found(
+            self.types
+                .iter()
+                .zip(&self.texts)
+                .filter(|(_, t)| t.split('\n').any(|field| field.contains(&text)))
+                .map(|(t, _)| t),
+        )
     }
 
-    /// The manufacturers of the fixture types.
+    /// The manufacturers of the fixture types, in alphabetical order.
+    // @req FR-172
     pub fn manufacturers(&self) -> Vec<String> {
-        Vec::new()
+        let mut names: Vec<String> = self
+            .types
+            .iter()
+            .filter(|t| !t.manufacturer.is_empty())
+            .map(|t| t.manufacturer.clone())
+            .collect();
+        names.dedup();
+        names
     }
 
-    /// The fixture types of `manufacturer`.
+    /// The fixture types of `manufacturer` in alphabetical order.
+    // @req FR-172, FR-173
     pub fn of_manufacturer(&self, manufacturer: &str) -> Found {
-        let _ = manufacturer;
-        Found::default()
+        self.found(self.types.iter().filter(|t| t.manufacturer == manufacturer))
     }
 
     /// The whole fixture type `key`, if the library has it.
+    // @req FR-174
     pub fn open(&self, key: &FixtureKey) -> Option<&FixtureType> {
-        let _ = key;
-        None
+        self.types
+            .binary_search_by(|t| t.key().cmp(key))
+            .ok()
+            .map(|i| &self.types[i])
     }
 }

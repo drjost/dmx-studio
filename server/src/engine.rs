@@ -313,8 +313,13 @@ pub struct Engine {
 }
 
 impl Engine {
+    /// An engine without a project, which offers the generic fixture types
+    /// until a project is loaded.
     pub fn new() -> Self {
-        Self::default()
+        Self {
+            fixture_types: library::generic(),
+            ..Self::default()
+        }
     }
 
     /// Adds a fixture of the given type and mode to the show.
@@ -350,6 +355,14 @@ impl Engine {
                  the highest valid start address is {}",
                 CHANNELS - count + 1
             )));
+        }
+        // @req FR-176
+        if !self
+            .fixture_types
+            .iter()
+            .any(|t| t.key() == fixture_type.key())
+        {
+            self.fixture_types.push(fixture_type.clone());
         }
         self.next_id += 1;
         let id = FixtureId(self.next_id);
@@ -938,13 +951,102 @@ impl Engine {
     /// Replaces the fixture type of the loaded project that has the
     /// manufacturer, name and version of `fixture_type`; refused, naming the
     /// fixtures, if a fixture would end beyond channel 512.
+    // @req FR-180, FR-181, FR-227
     pub fn correct_fixture_type(
         &mut self,
         fixture_type: FixtureType,
         confirmed: bool,
     ) -> Result<Correction, EngineError> {
-        let _ = (fixture_type, confirmed);
+        let same = |t: &FixtureType| {
+            t.manufacturer == fixture_type.manufacturer
+                && t.name == fixture_type.name
+                && t.version == fixture_type.version
+        };
+        let index = self.fixture_types.iter().position(same).ok_or_else(|| {
+            EngineError(format!(
+                "the project has no fixture type '{}'",
+                fixture_type.name
+            ))
+        })?;
+        let old_name = self.fixture_types[index].name.clone();
+        // The channels each fixture of the type gets.
+        let corrected: Vec<(usize, Vec<Attribute>)> = self
+            .fixtures
+            .iter()
+            .enumerate()
+            .filter(|(_, f)| f.type_name == old_name)
+            .filter_map(|(i, f)| {
+                let mode = fixture_type.modes.iter().find(|m| m.name == f.mode)?;
+                Some((i, mode.channels.clone()))
+            })
+            .collect();
+        let range = |i: usize| {
+            let fixture = &self.fixtures[i];
+            let count = corrected
+                .iter()
+                .find(|(c, _)| *c == i)
+                .map_or(fixture.channels.len(), |(_, channels)| channels.len());
+            let start = usize::from(fixture.address);
+            (fixture.universe, start, start + count.max(1) - 1)
+        };
+        // @req FR-227
+        let beyond: Vec<String> = corrected
+            .iter()
+            .filter(|(i, _)| range(*i).2 > CHANNELS)
+            .map(|(i, _)| self.fixtures[*i].name.clone())
+            .collect();
+        if !beyond.is_empty() {
+            return Err(EngineError(format!(
+                "the correction would end {} beyond channel 512; nothing was changed",
+                beyond.join(", ")
+            )));
+        }
+        // @req FR-181
+        if !confirmed {
+            let mut overlapping: Vec<String> = Vec::new();
+            for (i, _) in &corrected {
+                let (universe, start, end) = range(*i);
+                for other in 0..self.fixtures.len() {
+                    let (u, s, e) = range(other);
+                    if other != *i && u == universe && s <= end && start <= e {
+                        for name in [&self.fixtures[*i].name, &self.fixtures[other].name] {
+                            if !overlapping.contains(name) {
+                                overlapping.push(name.clone());
+                            }
+                        }
+                    }
+                }
+            }
+            let grew = corrected
+                .iter()
+                .any(|(i, channels)| channels.len() != self.fixtures[*i].channels.len());
+            if grew && !overlapping.is_empty() {
+                return Ok(Correction::Confirm {
+                    fixtures: overlapping,
+                });
+            }
+        }
+        for (i, channels) in corrected {
+            let fixture = &mut self.fixtures[i];
+            fixture.channels = channels;
+            fixture.type_name = fixture_type.name.clone();
+        }
+        self.fixture_types[index] = FixtureType {
+            changed: true,
+            ..fixture_type
+        };
         Ok(Correction::Applied)
+    }
+
+    /// The channel details of a fixture in the order of its channels, or
+    /// none if its type gives none.
+    fn details(&self, fixture: &Fixture) -> &[ChannelDetail] {
+        self.fixture_types
+            .iter()
+            .filter(|t| t.name == fixture.type_name)
+            .flat_map(|t| &t.modes)
+            .find(|m| m.name == fixture.mode && m.channels == fixture.channels)
+            .map_or(&[], |m| m.details.as_slice())
     }
 
     /// Computes the channel values of the frame at `now`, with running fades.
@@ -973,23 +1075,27 @@ impl Engine {
                 .universes
                 .entry(fixture.universe)
                 .or_insert([0; CHANNELS]);
+            let details = self.details(fixture);
             for (offset, attribute) in fixture.channels.iter().enumerate() {
                 let channel = fixture.address + offset as u16;
                 let key = (fixture.id, *attribute);
                 let set = self.values.get(&key);
-                match faders.get(&key) {
+                let level = match faders.get(&key) {
                     Some(fader) if set.is_none_or(|v| fader.order > v.order) => {
-                        data[usize::from(channel) - 1] = fader.level.to_dmx();
-                        orders.insert((fixture.universe, channel), fader.order);
+                        Some((fader.level, fader.order))
                     }
-                    _ => {
-                        if let Some(value) = set {
-                            data[usize::from(channel) - 1] =
-                                Percent(self.current(key, now)).to_dmx();
-                            orders.insert((fixture.universe, channel), value.order);
-                        }
+                    _ => set.map(|value| (Percent(self.current(key, now)), value.order)),
+                };
+                let detail = details.get(offset);
+                let value = match level {
+                    Some((level, order)) => {
+                        orders.insert((fixture.universe, channel), order);
+                        channel_value(level, offset, details)
                     }
-                }
+                    // @req FR-178
+                    None => detail.map_or(0, |d| d.default),
+                };
+                data[usize::from(channel) - 1] = value;
             }
         }
         for (&(universe, channel), o) in &self.overrides {
@@ -1074,6 +1180,19 @@ impl Engine {
 }
 
 /// The trimmed scene name, or an error if it is empty.
+/// The DMX value of the channel at `offset` for `level`: the coarse or the
+/// fine part of a 16-bit value where the mode has a fine channel for it
+/// (ADR-0044).
+// @req FR-178
+fn channel_value(level: Percent, offset: usize, details: &[ChannelDetail]) -> u8 {
+    let wide = || (f64::from(level.0.clamp(0.0, 100.0)) / 100.0 * 65535.0).round() as u16;
+    match details.get(offset).and_then(|d| d.fine_of) {
+        Some(_) => (wide() & 0xFF) as u8,
+        None if details.iter().any(|d| d.fine_of == Some(offset as u16)) => (wide() >> 8) as u8,
+        None => level.to_dmx(),
+    }
+}
+
 fn scene_name(name: &str) -> Result<String, EngineError> {
     let name = name.trim();
     if name.is_empty() {
@@ -1103,6 +1222,15 @@ pub enum Command {
     AddFixture {
         name: String,
         type_name: String,
+        mode: String,
+        universe: u16,
+        address: u16,
+        confirmed: bool,
+    },
+    /// Adds a fixture of the library type `key`, as `AddFixture`.
+    AddLibraryFixture {
+        key: FixtureKey,
+        name: String,
         mode: String,
         universe: u16,
         address: u16,
@@ -1351,7 +1479,7 @@ pub fn spawn(engine: Engine, output: Output) -> Running {
     let mut worker = Worker {
         engine,
         output,
-        library: library::builtin(),
+        library: library::generic(),
         state: None,
         heartbeat,
         updates,
@@ -1474,24 +1602,26 @@ impl Worker {
                     .into_iter()
                     .find(|t| t.name == type_name)
                     .ok_or_else(|| EngineError(format!("unknown fixture type '{type_name}'")))?;
-                // @req FR-002
-                if !confirmed {
-                    let count = fixture_type
-                        .modes
-                        .iter()
-                        .find(|m| m.name == mode)
-                        .map_or(1, |m| m.channels.len());
-                    let overlapping = self.engine.overlapping(universe, address, count);
-                    if !overlapping.is_empty() {
-                        return Err(EngineError(format!(
-                            "addresses overlap {}; confirm to add anyway",
-                            overlapping.join(", ")
-                        )));
-                    }
-                }
-                self.engine
-                    .add_fixture(&name, &fixture_type, &mode, universe, address)
-                    .map(|_| ())
+                self.add(&fixture_type, &name, &mode, universe, address, confirmed)
+            }
+            // @req FR-176
+            Command::AddLibraryFixture {
+                key,
+                name,
+                mode,
+                universe,
+                address,
+                confirmed,
+            } => {
+                let fixture_type = self
+                    .engine
+                    .fixture_types()
+                    .iter()
+                    .chain(&self.library)
+                    .find(|t| t.key() == key)
+                    .cloned()
+                    .ok_or_else(|| EngineError(format!("unknown fixture type '{}'", key.name)))?;
+                self.add(&fixture_type, &name, &mode, universe, address, confirmed)
             }
             Command::SetChannel {
                 universe,
@@ -1591,6 +1721,37 @@ impl Worker {
         }
     }
 
+    /// Adds a fixture of `fixture_type`; one that overlaps others only when
+    /// `confirmed`.
+    fn add(
+        &mut self,
+        fixture_type: &FixtureType,
+        name: &str,
+        mode: &str,
+        universe: u16,
+        address: u16,
+        confirmed: bool,
+    ) -> Result<(), EngineError> {
+        // @req FR-002
+        if !confirmed {
+            let count = fixture_type
+                .modes
+                .iter()
+                .find(|m| m.name == mode)
+                .map_or(1, |m| m.channels.len());
+            let overlapping = self.engine.overlapping(universe, address, count);
+            if !overlapping.is_empty() {
+                return Err(EngineError(format!(
+                    "addresses overlap {}; confirm to add anyway",
+                    overlapping.join(", ")
+                )));
+            }
+        }
+        self.engine
+            .add_fixture(name, fixture_type, mode, universe, address)
+            .map(|_| ())
+    }
+
     /// The fixture types of the loaded project, then those of the library
     /// that the project has no own copy of.
     fn fixture_types(&self) -> Vec<FixtureType> {
@@ -1634,7 +1795,8 @@ impl Worker {
             })
             .collect();
         State {
-            fixture_types: self.fixture_types(),
+            // @req NFR-030
+            fixture_types: self.engine.fixture_types().to_vec(),
             fixtures,
             universes,
             scenes: self.engine.scenes().to_vec(),

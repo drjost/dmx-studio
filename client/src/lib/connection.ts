@@ -9,11 +9,18 @@ export type Status = "connecting" | "connected" | "outdated";
 /** The project list, the active project and the switch fade time. */
 export type ProjectList = Extract<ServerMessage, { type: "Projects" }>;
 
+/** An answer of the fixture library, for this device only (ADR-0045). */
+export type LibraryAnswer = Extract<
+  ServerMessage,
+  { type: "LibraryList" | "OpenedFixtureType" | "Manufacturers" }
+>;
+
 export interface Handlers {
   state: (state: State) => void;
   error: (message: string) => void;
   status: (status: Status) => void;
   projects?: (list: ProjectList) => void;
+  library?: (answer: LibraryAnswer) => void;
 }
 
 /** Time between two attempts to reach the server. */
@@ -48,6 +55,12 @@ export class Connection {
       if (message.type === "State") this.handlers.state(message.state);
       else if (message.type === "Error") this.handlers.error(message.message);
       else if (message.type === "Projects") this.handlers.projects?.(message);
+      else if (
+        message.type === "LibraryList" ||
+        message.type === "OpenedFixtureType" ||
+        message.type === "Manufacturers"
+      )
+        this.handlers.library?.(message);
     };
     socket.onclose = () => {
       if (this.status === "connected") this.setStatus("outdated");

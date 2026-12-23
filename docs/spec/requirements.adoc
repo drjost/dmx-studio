@@ -1179,7 +1179,7 @@ their channels and named value ranges.
 
 [#FR-171]
 === FR-171: Search the fixture library
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-032>>
 Priority:: must
@@ -1190,7 +1190,7 @@ ignoring case.
 
 [#FR-172]
 === FR-172: Browse the fixture library by manufacturer
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-032>>
 Priority:: must
@@ -1200,7 +1200,7 @@ shall list the fixture types of that manufacturer in alphabetical order.
 
 [#FR-173]
 === FR-173: Tell versions of a fixture apart
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-032>>
 Priority:: must
@@ -1210,7 +1210,7 @@ show the version of each wherever they are listed.
 
 [#FR-174]
 === FR-174: Show the modes of a fixture type
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-032>>, <<NEED-001>>
 Priority:: must
@@ -1221,7 +1221,7 @@ channel, for the operator to choose one.
 
 [#FR-175]
 === FR-175: Show the source of a fixture type
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-032>>
 Priority:: must
@@ -1232,7 +1232,7 @@ in dmx-studio) and whether it was changed in dmx-studio.
 
 [#FR-176]
 === FR-176: Library updates leave projects unchanged
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-032>>
 Priority:: must
@@ -2209,7 +2209,7 @@ the matching fixture types within 300 milliseconds at the 95th percentile.
 
 [#NFR-031]
 === NFR-031: Size of the built-in fixture library
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Quality:: performance efficiency
 Traces to:: <<NEED-032>>

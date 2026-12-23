@@ -13,7 +13,10 @@ use std::time::{Duration, SystemTime};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::engine::{Attribute, Fixture, FixtureId, FixtureType, Mode, Scene, SceneValue, State};
+use crate::engine::{
+    Attribute, ChannelDetail, Fixture, FixtureId, FixtureType, Mode, Scene, SceneValue, Source,
+    State,
+};
 use crate::layouts::{Control, Layout, Page};
 use crate::output::RouteSetting;
 use crate::stageplan::Placement;
@@ -168,6 +171,9 @@ pub enum ProjectError {
     },
     /// A project needs a name.
     NoName,
+    /// A change to the fixture library was refused, with the reason
+    /// (FR-182, FR-183).
+    Refused(String),
     Io(String),
 }
 
@@ -214,7 +220,7 @@ impl std::fmt::Display for ProjectError {
             ),
             ProjectError::Unknown { name } => write!(f, "there is no '{name}'"),
             ProjectError::NoName => f.write_str("a project needs a name"),
-            ProjectError::Io(reason) => f.write_str(reason),
+            ProjectError::Refused(reason) | ProjectError::Io(reason) => f.write_str(reason),
         }
     }
 }
@@ -298,8 +304,22 @@ mod v1 {
     #[derive(Debug, Serialize, Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct FixtureType {
+        /// Manufacturer, version, source and own mark (ADR-0043, ADR-0047);
+        /// files without them have none.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        pub manufacturer: String,
         pub name: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub version: Option<String>,
         pub modes: Vec<Mode>,
+        #[serde(default, skip_serializing_if = "is_created")]
+        pub source: Source,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        pub changed: bool,
+    }
+
+    fn is_created(source: &Source) -> bool {
+        *source == Source::Created
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -307,6 +327,10 @@ mod v1 {
     pub struct Mode {
         pub name: String,
         pub channels: Vec<Attribute>,
+        /// Defaults, fine channels and value ranges (ADR-0044); files
+        /// without them have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub details: Vec<ChannelDetail>,
     }
 
     /// A fixture; its channels come from the mode of its fixture type.
@@ -419,15 +443,20 @@ fn to_v1(project: &Project) -> v1::File {
             .fixture_types
             .iter()
             .map(|t| v1::FixtureType {
+                manufacturer: t.manufacturer.clone(),
                 name: t.name.clone(),
+                version: t.version.clone(),
                 modes: t
                     .modes
                     .iter()
                     .map(|m| v1::Mode {
                         name: m.name.clone(),
                         channels: m.channels.clone(),
+                        details: m.details.clone(),
                     })
                     .collect(),
+                source: t.source.clone(),
+                changed: t.changed,
             })
             .collect(),
         fixtures: project
@@ -532,18 +561,22 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
     let fixture_types: Vec<FixtureType> = file
         .fixture_types
         .into_iter()
+        // @req FR-176
         .map(|t| FixtureType {
+            manufacturer: t.manufacturer,
             name: t.name,
+            version: t.version,
             modes: t
                 .modes
                 .into_iter()
                 .map(|m| Mode {
                     name: m.name,
                     channels: m.channels,
-                    ..Default::default()
+                    details: m.details,
                 })
                 .collect(),
-            ..Default::default()
+            source: t.source,
+            changed: t.changed,
         })
         .collect();
     let fixtures = file

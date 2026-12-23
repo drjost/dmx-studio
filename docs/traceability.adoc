@@ -365,32 +365,54 @@
 `+client/src/lib/projects.ts+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-170,FR-170>> |Built-in fixture library |approved |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>>, <<ADR-0046,ADR-0046>> |`+server/tests/fixture_library.rs+` |–
-|<<FR-171,FR-171>> |Search the fixture library |approved |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
+|<<FR-170,FR-170>> |Built-in fixture library |approved |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>>, <<ADR-0046,ADR-0046>> |`+server/tests/fixture_library.rs+` |`+server/src/library.rs+`
+|<<FR-171,FR-171>> |Search the fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
 `+server/tests/fixture_library.rs+` +
-`+server/tests/project_files.rs+` |–
-|<<FR-172,FR-172>> |Browse the fixture library by manufacturer |approved |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+server/tests/fixture_library.rs+` +
-`+server/tests/project_files.rs+` |–
-|<<FR-173,FR-173>> |Tell versions of a fixture apart |approved |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
-`+server/tests/fixture_library.rs+` |–
-|<<FR-174,FR-174>> |Show the modes of a fixture type |approved |<<NEED-001,NEED-001>>, <<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0044,ADR-0044>>, <<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
+`+server/tests/project_files.rs+` |`+client/src/App.svelte+` +
+`+client/src/Library.svelte+` +
+`+client/src/lib/fixtures.ts+` +
+`+server/src/library.rs+` +
+`+server/src/web.rs+`
+|<<FR-172,FR-172>> |Browse the fixture library by manufacturer |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+server/tests/fixture_library.rs+` +
+`+server/tests/project_files.rs+` |`+client/src/App.svelte+` +
+`+client/src/Library.svelte+` +
+`+server/src/library.rs+` +
+`+server/src/web.rs+`
+|<<FR-173,FR-173>> |Tell versions of a fixture apart |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
+`+server/tests/fixture_library.rs+` |`+client/src/lib/fixtures.ts+` +
+`+server/src/library.rs+`
+|<<FR-174,FR-174>> |Show the modes of a fixture type |implemented |<<NEED-001,NEED-001>>, <<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0044,ADR-0044>>, <<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
 `+server/tests/fixture_library.rs+` +
-`+server/tests/project_files.rs+` |–
-|<<FR-175,FR-175>> |Show the source of a fixture type |approved |<<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |`+client/tests/fixtures.test.ts+` |–
-|<<FR-176,FR-176>> |Library updates leave projects unchanged |approved |<<NEED-032,NEED-032>> |<<US-082,US-082>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |`+server/tests/fixture_library.rs+` |–
-|<<FR-177,FR-177>> |Create a fixture type |approved |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |`+server/tests/fixture_editor.rs+` |–
+`+server/tests/project_files.rs+` |`+client/src/App.svelte+` +
+`+client/src/Library.svelte+` +
+`+client/src/lib/fixtures.ts+` +
+`+server/src/library.rs+` +
+`+server/src/web.rs+`
+|<<FR-175,FR-175>> |Show the source of a fixture type |implemented |<<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |`+client/tests/fixtures.test.ts+` |`+client/src/Library.svelte+` +
+`+client/src/lib/fixtures.ts+`
+|<<FR-176,FR-176>> |Library updates leave projects unchanged |implemented |<<NEED-032,NEED-032>> |<<US-082,US-082>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |`+server/tests/fixture_library.rs+` |`+client/src/App.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/projects.rs+` +
+`+server/src/store.rs+`
+|<<FR-177,FR-177>> |Create a fixture type |approved |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |`+server/tests/fixture_editor.rs+` |`+server/src/store.rs+`
 |<<FR-178,FR-178>> |Describe the channels of a mode |approved |<<NEED-033,NEED-033>> |<<US-083,US-083>> |<<ADR-0044,ADR-0044>>, <<ADR-0047,ADR-0047>> |`+client/tests/fixtures.test.ts+` +
-`+server/tests/fixture_editor.rs+` |–
+`+server/tests/fixture_editor.rs+` |`+client/src/lib/fixtures.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/store.rs+`
 |<<FR-179,FR-179>> |Name value ranges of a channel |approved |<<NEED-033,NEED-033>> |<<US-083,US-083>> |<<ADR-0044,ADR-0044>> |`+client/tests/fixtures.test.ts+` +
-`+server/tests/fixture_editor.rs+` |–
-|<<FR-180,FR-180>> |Correct a fixture type |approved |<<NEED-033,NEED-033>> |<<US-084,US-084>> |<<ADR-0043,ADR-0043>> |`+server/tests/fixture_correction.rs+` |–
-|<<FR-181,FR-181>> |Confirm corrections that move addresses |approved |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/fixture_correction.rs+` |–
-|<<FR-182,FR-182>> |Reject an invalid fixture type |approved |<<NEED-033,NEED-033>> |<<US-083,US-083>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>> |`+server/tests/fixture_editor.rs+` |–
+`+server/tests/fixture_editor.rs+` |`+client/src/lib/fixtures.ts+` +
+`+server/src/store.rs+`
+|<<FR-180,FR-180>> |Correct a fixture type |approved |<<NEED-033,NEED-033>> |<<US-084,US-084>> |<<ADR-0043,ADR-0043>> |`+server/tests/fixture_correction.rs+` |`+server/src/engine.rs+`
+|<<FR-181,FR-181>> |Confirm corrections that move addresses |approved |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/fixture_correction.rs+` |`+server/src/engine.rs+`
+|<<FR-182,FR-182>> |Reject an invalid fixture type |approved |<<NEED-033,NEED-033>> |<<US-083,US-083>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>> |`+server/tests/fixture_editor.rs+` |`+server/src/library.rs+` +
+`+server/src/store.rs+`
 |<<FR-183,FR-183>> |Delete an own fixture type |approved |<<NEED-033,NEED-033>> |<<US-085,US-085>> |<<ADR-0043,ADR-0043>> |`+client/tests/fixtures.test.ts+` +
-`+server/tests/fixture_correction.rs+` |–
+`+server/tests/fixture_correction.rs+` |`+client/src/lib/fixtures.ts+` +
+`+server/src/store.rs+`
 |<<FR-184,FR-184>> |Save a correction to the library |approved |<<NEED-033,NEED-033>> |<<US-084,US-084>> |<<ADR-0043,ADR-0043>> |`+client/tests/fixtures.test.ts+` +
 `+server/tests/fixture_correction.rs+` +
-`+server/tests/fixture_library.rs+` |–
+`+server/tests/fixture_library.rs+` |`+client/src/lib/fixtures.ts+` +
+`+server/src/store.rs+`
 |<<FR-200,FR-200>> |Grand master |draft |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |– |–
 |<<FR-201,FR-201>> |Grand master on fixtures without an intensity channel |draft |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |– |–
 |<<FR-202,FR-202>> |Set the grand master |draft |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |– |–
@@ -431,7 +453,7 @@
 |<<FR-224,FR-224>> |Number the names of a selection |draft |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
 |<<FR-225,FR-225>> |Save moving-head settings in project files |draft |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |<<US-009,US-009>>, <<US-010,US-010>> |– |– |–
 |<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |draft |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |– |–
-|<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |approved |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/fixture_correction.rs+` |–
+|<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |approved |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/fixture_correction.rs+` |`+server/src/engine.rs+`
 |<<FR-228,FR-228>> |Start and stop an animation from a control |draft |<<NEED-004,NEED-004>>, <<NEED-015,NEED-015>> |<<US-014,US-014>> |– |– |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
@@ -474,8 +496,11 @@
 |<<NFR-028,NFR-028>> |Reject foreign websites for project files |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/project_files.rs+` |`+server/src/web.rs+`
 |<<NFR-030,NFR-030>> |Time to search the fixture library |approved |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |<<TC-045,TC-045>> +
 `+server/tests/fixture_library.rs+` +
-`+server/tests/project_files.rs+` |–
-|<<NFR-031,NFR-031>> |Size of the built-in fixture library |approved |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0046,ADR-0046>> |<<TC-046,TC-046>> |–
+`+server/tests/project_files.rs+` |`+server/src/engine.rs+` +
+`+server/src/library.rs+` +
+`+server/src/web.rs+`
+|<<NFR-031,NFR-031>> |Size of the built-in fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0046,ADR-0046>> |<<TC-046,TC-046>> +
+`+server/tests/fixture_library.rs+` |`+server/src/library.rs+`
 |===
 
 == Questions
