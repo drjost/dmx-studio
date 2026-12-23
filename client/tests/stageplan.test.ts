@@ -26,6 +26,9 @@ function show(values: number[], changes: Partial<State> = {}): State {
         address: 1,
         channels: ["Intensity"],
         levels: {},
+        invert_pan: false,
+        invert_tilt: false,
+        swap: false,
       },
       {
         id: 2,
@@ -36,6 +39,9 @@ function show(values: number[], changes: Partial<State> = {}): State {
         address: 2,
         channels: ["Intensity", "Red", "Green", "Blue"],
         levels: {},
+        invert_pan: false,
+        invert_tilt: false,
+        swap: false,
       },
     ],
     universes: [universe(values)],
@@ -50,6 +56,9 @@ function show(values: number[], changes: Partial<State> = {}): State {
     preparing_nodes: false,
     layouts: [],
     located: [],
+    groups: [],
+    palettes: [],
+    grand_master: 100,
     ...changes,
   };
 }

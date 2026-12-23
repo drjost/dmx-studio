@@ -21,8 +21,10 @@ fn spot() -> FixtureType {
             .map(|n| Mode {
                 name: format!("{n}ch"),
                 channels: vec![Attribute::Intensity; n],
+                ..Default::default()
             })
             .collect(),
+        ..Default::default()
     }
 }
 

@@ -91,3 +91,13 @@ include::0050-groups-and-palette-colours-referenced-by-name.adoc[leveloffset=+1]
 include::0051-master-role-as-a-message-per-device.adoc[leveloffset=+1]
 
 include::0052-orientation-of-moving-heads-on-the-patched-fixture.adoc[leveloffset=+1]
+
+include::0060-signal-routing-and-mixing-model.adoc[leveloffset=+1]
+
+include::0061-session-grid-and-device-chains.adoc[leveloffset=+1]
+
+include::0062-own-small-expression-language-for-the-expression-device.adoc[leveloffset=+1]
+
+include::0063-shell-with-setup-live-channels-and-a-masters-bar.adoc[leveloffset=+1]
+
+include::0064-control-pages-on-a-fixed-8x6-grid.adoc[leveloffset=+1]

@@ -19,6 +19,7 @@
     linkMissing,
     moveControl,
     pressMessage,
+    releaseMessage,
     removeControl,
     resizeControl,
     visiblePages,
@@ -26,6 +27,8 @@
   } from "./lib/controlpages";
   import { columnChoices, setColumns } from "./lib/layouts";
   import { levelOf, setMessage } from "./lib/show";
+  import { selectGroup } from "./lib/groups";
+  import { paletteButtons, paletteMessage } from "./lib/palettes";
 
   let {
     show,
@@ -73,6 +76,25 @@
   let error = $state("");
   // Positions of faders linked to scenes; the server keeps no fader positions.
   let sceneLevels: Record<string, number> = $state({});
+  // Positions of the crossfaders moved on this device, by number (FR-116).
+  let crossfaderLevels: Record<number, number> = $state({});
+
+  // The next scene of a crossfader; picking one starts its travel at 0.
+  // @req FR-116
+  function pickNext(control: Control, event: Event) {
+    if (control.link?.type !== "Crossfader") return;
+    const number = control.link.number;
+    const value = (event.target as HTMLSelectElement).value;
+    crossfaderLevels[number] = 0;
+    send({ type: "SetNextScene", crossfader: number, scene: value === "" ? null : value });
+  }
+
+  // The next scene of the crossfader a control is linked to, or "".
+  function nextOf(control: Control): string {
+    const link = control.link;
+    if (link?.type !== "Crossfader") return "";
+    return show.crossfaders?.find((c) => c.number === link.number)?.next ?? "";
+  }
 
   const current = $derived(layout ? Math.min(page, Math.max(layout.pages.length - 1, 0)) : 0);
   const shown = $derived(layout ? visiblePages(layout, current, width, height) : []);
@@ -160,32 +182,90 @@
     adding = undefined;
   }
 
+  // A link as the value of an option, with its fields in a fixed order.
   function linkValue(link: Link | null): string {
     if (!link) return "";
     switch (link.type) {
       case "Scene":
-        return `Scene:${link.name}`;
+      case "Animation":
+        return JSON.stringify([link.type, link.name]);
       case "Attribute":
-        return `Attribute:${link.attribute}`;
+        return JSON.stringify([link.type, link.attribute, link.group ?? null]);
+      case "Palette":
+        return JSON.stringify([link.type, link.palette, link.group ?? null]);
+      case "Crossfader":
+        return JSON.stringify([link.type, link.number]);
+      case "Flash":
+        return link.target.type === "Scene"
+          ? JSON.stringify([link.type, "Scene", link.target.name])
+          : JSON.stringify([link.type, "Fixtures", link.target.fixtures]);
       default:
-        return link.type;
+        return JSON.stringify([link.type]);
     }
   }
 
+  // @req FR-206, FR-207
   function parseLink(value: string): Link | null {
-    if (value === "Blackout" || value === "Freeze") return { type: value };
-    const [type, name] = [value.slice(0, value.indexOf(":")), value.slice(value.indexOf(":") + 1)];
-    if (type === "Scene") return { type: "Scene", name };
-    if (type === "Attribute") return { type: "Attribute", attribute: name as Attribute };
+    if (value === "") return null;
+    const [type, name, group] = JSON.parse(value) as [string, string?, unknown?];
+    const inGroup = typeof group === "string" ? { group } : {};
+    if (type === "Blackout" || type === "Freeze") return { type };
+    if (type === "Scene") return { type: "Scene", name: name! };
+    // @req FR-116
+    if (type === "Crossfader") return { type: "Crossfader", number: Number(name) };
+    if (type === "Attribute") {
+      return { type: "Attribute", attribute: name as Attribute, ...inGroup };
+    }
+    // @req FR-059
+    if (type === "Palette") return { type: "Palette", palette: name!, ...inGroup };
+    if (type === "Flash" && name === "Scene") {
+      return { type: "Flash", target: { type: "Scene", name: group as string } };
+    }
+    if (type === "Flash" && name === "Fixtures") {
+      return { type: "Flash", target: { type: "Fixtures", fixtures: group as number[] } };
+    }
     return null;
   }
+
+  // The link value that flashes the selected fixtures.
+  const flashSelection = $derived(
+    linkValue({ type: "Flash", target: { type: "Fixtures", fixtures: selection } }),
+  );
 
   function label(control: Control): string {
     const link = control.link;
     if (!link) return control.name;
-    if (link.type === "Scene") return link.name;
-    if (link.type === "Attribute") return link.attribute;
+    if (link.type === "Scene" || link.type === "Animation") return link.name;
+    // @req FR-054
+    if (link.type === "Attribute") {
+      return link.group === undefined ? link.attribute : `${link.attribute} · ${link.group}`;
+    }
+    if (link.type === "Palette") {
+      return link.group === undefined ? link.palette : `${link.palette} · ${link.group}`;
+    }
+    if (link.type === "Crossfader") return `Crossfader ${link.number}`;
+    if (link.type === "Flash") {
+      const target = link.target;
+      return target.type === "Scene"
+        ? `Flash ${target.name}`
+        : `Flash ${target.fixtures.length} fixture${target.fixtures.length === 1 ? "" : "s"}`;
+    }
     return link.type;
+  }
+
+  // The colours of the palette a control is linked to.
+  function paletteOf(control: Control) {
+    const link = control.link;
+    if (link?.type !== "Palette") return [];
+    const palette = show.palettes.find((p) => p.name === link.palette);
+    return palette ? paletteButtons(palette) : [];
+  }
+
+  // @req FR-058, FR-059
+  function touchColour(control: Control, colour: string) {
+    if (editing) return;
+    const message = paletteMessage(control, colour, selection);
+    if (message) send(message);
   }
 
   // Edit mode starts only by holding the lock (ADR-0022, FR-041).
@@ -209,15 +289,53 @@
   }
 
   function press(control: Control) {
-    if (editing) return;
+    if (editing || control.link?.type === "Flash") return;
     const message = pressMessage(control, show);
     if (message) send(message);
+  }
+
+  // Flash buttons held on this device, by control name (FR-206 to FR-208).
+  let held: string[] = $state([]);
+
+  // @req FR-206, FR-207
+  function hold(control: Control) {
+    if (editing || control.link?.type !== "Flash" || held.includes(control.name)) return;
+    const message = pressMessage(control, show);
+    if (!message) return;
+    held = [...held, control.name];
+    send(message);
+  }
+
+  // @req FR-208
+  function letGo(control: Control) {
+    if (!held.includes(control.name)) return;
+    held = held.filter((name) => name !== control.name);
+    const message = releaseMessage(control, show);
+    if (message) send(message);
+  }
+
+  function holdPointer(control: Control, event: PointerEvent) {
+    if (control.link?.type !== "Flash") return;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    hold(control);
+  }
+
+  function holdKey(control: Control, event: KeyboardEvent) {
+    if ((event.key === " " || event.key === "Enter") && !event.repeat) hold(control);
+  }
+
+  function letGoKey(control: Control, event: KeyboardEvent) {
+    if (event.key === " " || event.key === "Enter") letGo(control);
   }
 
   function faderLevel(control: Control): number {
     const link = control.link;
     if (link?.type === "Scene") return sceneLevels[link.name] ?? 0;
-    if (link?.type === "Attribute") return levelOf(show, selection, link.attribute);
+    if (link?.type === "Crossfader") return crossfaderLevels[link.number] ?? 0;
+    if (link?.type === "Attribute") {
+      const fixtures = link.group === undefined ? selection : selectGroup(show.groups, link.group);
+      return levelOf(show, fixtures, link.attribute);
+    }
     return 0;
   }
 
@@ -225,6 +343,7 @@
     if (editing) return;
     const level = Number((event.target as HTMLInputElement).value);
     if (control.link?.type === "Scene") sceneLevels[control.link.name] = level;
+    if (control.link?.type === "Crossfader") crossfaderLevels[control.link.number] = level;
     const message = faderMessage(control, show, selection, level);
     if (message) send(message);
   }
@@ -384,6 +503,23 @@
                 <strong>{label(control)}</strong>
                 <small>{control.w} × {control.h}</small>
               </button>
+            {:else if control.kind === "Button" && control.link?.type === "Palette"}
+              <!-- @req FR-059 -->
+              <div class="swatches" role="group" aria-label={label(control)}>
+                {#each paletteOf(control) as c (c.name)}
+                  <button
+                    type="button"
+                    class="swatch"
+                    style:--swatch={c.css}
+                    title={c.name}
+                    onclick={() => touchColour(control, c.name)}
+                  >
+                    <span class="chip" aria-hidden="true"></span>{c.name}
+                  </button>
+                {:else}
+                  <small>{label(control)}: no colours</small>
+                {/each}
+              </div>
             {:else if control.kind === "Button"}
               <!-- @req FR-040 -->
               <button
@@ -393,10 +529,18 @@
                   {
                     active:
                       (control.link?.type === "Blackout" && show.blackout) ||
-                      (control.link?.type === "Freeze" && show.frozen),
+                      (control.link?.type === "Freeze" && show.frozen) ||
+                      held.includes(control.name),
                   },
                 ]}
                 onclick={() => press(control)}
+                onpointerdown={(e) => holdPointer(control, e)}
+                onpointerup={() => letGo(control)}
+                onpointercancel={() => letGo(control)}
+                onlostpointercapture={() => letGo(control)}
+                onkeydown={(e) => holdKey(control, e)}
+                onkeyup={(e) => letGoKey(control, e)}
+                onblur={() => letGo(control)}
                 aria-disabled={linkMissing(control, show) || !control.link}
               >
                 {label(control)}
@@ -421,6 +565,19 @@
                     ? "Scene missing"
                     : `${Math.round(faderLevel(control))} %`}
                 </output>
+                {#if control.link?.type === "Crossfader"}
+                  <select
+                    aria-label="Next scene"
+                    value={nextOf(control)}
+                    disabled={editing}
+                    onchange={(e) => pickNext(control, e)}
+                  >
+                    <option value="">next scene …</option>
+                    {#each show.scenes as s (s.name)}
+                      <option value={s.name}>{s.name}</option>
+                    {/each}
+                  </select>
+                {/if}
               </label>
             {:else if control.kind === "ColourPicker"}
               <label class="colour">
@@ -473,15 +630,56 @@
           >
             <option value="">not linked</option>
             {#each show.scenes as s (s.name)}
-              <option value={`Scene:${s.name}`}>Scene {s.name}</option>
+              <option value={linkValue({ type: "Scene", name: s.name })}>Scene {s.name}</option>
             {/each}
             {#if selectedControl.kind === "Fader"}
+              <!-- @req FR-116 -->
+              {#each [1, 2, 3, 4] as n (n)}
+                <option value={linkValue({ type: "Crossfader", number: n })}>Crossfader {n}</option>
+              {/each}
               {#each ATTRIBUTES as a (a)}
-                <option value={`Attribute:${a}`}>{a} of the selection</option>
+                <option value={linkValue({ type: "Attribute", attribute: a })}>
+                  {a} of the selection
+                </option>
+              {/each}
+              <!-- @req FR-054 -->
+              {#each show.groups as g (g.name)}
+                {#each ATTRIBUTES as a (a)}
+                  <option value={linkValue({ type: "Attribute", attribute: a, group: g.name })}>
+                    {a} of group {g.name}
+                  </option>
+                {/each}
               {/each}
             {:else}
-              <option value="Blackout">Blackout</option>
-              <option value="Freeze">Freeze</option>
+              <option value={linkValue({ type: "Blackout" })}>Blackout</option>
+              <option value={linkValue({ type: "Freeze" })}>Freeze</option>
+              <!-- @req FR-059 -->
+              {#each show.palettes as pal (pal.name)}
+                <option value={linkValue({ type: "Palette", palette: pal.name })}>
+                  Palette {pal.name} for the selection
+                </option>
+                {#each show.groups as g (g.name)}
+                  <option value={linkValue({ type: "Palette", palette: pal.name, group: g.name })}>
+                    Palette {pal.name} for group {g.name}
+                  </option>
+                {/each}
+              {/each}
+              <!-- @req FR-206, FR-207 -->
+              {#each show.scenes as s (s.name)}
+                <option
+                  value={linkValue({ type: "Flash", target: { type: "Scene", name: s.name } })}
+                >
+                  Flash scene {s.name}
+                </option>
+              {/each}
+              {#if selectedControl.link?.type === "Flash" && selectedControl.link.target.type === "Fixtures" && linkValue(selectedControl.link) !== flashSelection}
+                <option value={linkValue(selectedControl.link)}>
+                  {label(selectedControl)} (as set)
+                </option>
+              {/if}
+              <option value={flashSelection} disabled={selection.length === 0}>
+                Flash the {selection.length} selected fixture{selection.length === 1 ? "" : "s"}
+              </option>
             {/if}
           </select>
         </label>
@@ -676,6 +874,30 @@
     white-space: normal;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    height: 100%;
+    overflow: auto;
+    align-content: flex-start;
+  }
+  .swatch {
+    flex: 1 1 4rem;
+    gap: 4px;
+    padding: 0 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: var(--fs-small);
+  }
+  .chip {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--swatch);
+    flex: none;
   }
   .press.active {
     background: var(--accent);

@@ -61,6 +61,32 @@ export function sharedSettings(state: State, selection: number[]): SharedSetting
   };
 }
 
+/** How pan and tilt of a selection are mounted, as the settings sheet shows it. */
+export interface SharedOrientation {
+  invertPan: Shared<boolean>;
+  invertTilt: Shared<boolean>;
+  swap: Shared<boolean>;
+}
+
+/**
+ * Pan and tilt inverted or swapped for the fixtures in `selection` that have
+ * pan or tilt, with differing ones marked; null when none of them has pan or tilt.
+ */
+// @req FR-219, FR-037
+export function sharedOrientation(state: State, selection: number[]): SharedOrientation | null {
+  const heads = selection.flatMap((id) =>
+    state.fixtures.filter(
+      (f) => f.id === id && (f.channels.includes("Pan") || f.channels.includes("Tilt")),
+    ),
+  );
+  if (heads.length === 0) return null;
+  return {
+    invertPan: shared(heads.map((f) => f.invert_pan)),
+    invertTilt: shared(heads.map((f) => f.invert_tilt)),
+    swap: shared(heads.map((f) => f.swap)),
+  };
+}
+
 /** `name` for the fixture at `index` in the order of selection, numbered up if it ends with a number. */
 // @req FR-224
 export function numbered(name: string, index: number): string {

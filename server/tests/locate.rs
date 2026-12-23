@@ -358,3 +358,94 @@ fn with_several_located_next_locates_only_the_fixture_after_the_last_in_patch_or
         "before C, the first of them, comes Spot 3"
     );
 }
+
+/// A moving head with 16-bit pan (channels 1-2), tilt (3), a gobo wheel
+/// whose "Open" range is 10 to 19 (4), a prism (5) and intensity (6), and a
+/// spot with a gobo wheel without named ranges (11) and intensity (12).
+fn moving_heads() -> (Engine, FixtureId, FixtureId) {
+    use dmx_studio::engine::{ChannelDetail, FixtureType, Mode, ValueRange};
+    let mut engine = Engine::new();
+    let head = FixtureType {
+        name: "Head".into(),
+        modes: vec![Mode {
+            name: "Standard".into(),
+            channels: vec![
+                Attribute::Pan,
+                Attribute::Pan,
+                Attribute::Tilt,
+                Attribute::Gobo,
+                Attribute::Prism,
+                Attribute::Intensity,
+            ],
+            details: vec![
+                ChannelDetail::default(),
+                ChannelDetail {
+                    fine_of: Some(0),
+                    ..ChannelDetail::default()
+                },
+                ChannelDetail::default(),
+                ChannelDetail {
+                    ranges: vec![
+                        ValueRange {
+                            name: "Stars".into(),
+                            low: 0,
+                            high: 9,
+                        },
+                        ValueRange {
+                            name: "Open".into(),
+                            low: 10,
+                            high: 19,
+                        },
+                    ],
+                    ..ChannelDetail::default()
+                },
+                ChannelDetail::default(),
+                ChannelDetail::default(),
+            ],
+        }],
+        ..Default::default()
+    };
+    let spot = fixture_type("Spot", &[Attribute::Gobo, Attribute::Intensity]);
+    let head = engine.add_fixture("Head", &head, "Standard", 1, 1).unwrap();
+    let spot = engine
+        .add_fixture("Spot", &spot, "Standard", 1, 11)
+        .unwrap();
+    (engine, head, spot)
+}
+
+// @req US-093, FR-214
+#[test]
+fn a_located_moving_head_is_centred_without_prism_and_with_the_open_gobo() {
+    let (mut engine, head, spot) = moving_heads();
+    engine
+        .set_orientation(
+            head,
+            dmx_studio::engine::Orientation {
+                invert_pan: true,
+                invert_tilt: false,
+                swap: true,
+            },
+        )
+        .unwrap();
+    engine.set(&[head], Attribute::Pan, Percent(10.0));
+    engine.set(&[head], Attribute::Tilt, Percent(90.0));
+    engine.set(&[head], Attribute::Prism, Percent(80.0));
+    engine.choose_slot(&[head], Attribute::Gobo, "Stars");
+    engine.set(&[spot], Attribute::Gobo, Percent(60.0));
+
+    engine.locate(&[head, spot]);
+
+    assert_eq!(
+        [1, 2, 3].map(|c| channel(&engine, 1, c)),
+        [0x80, 0x00, 128],
+        "pan (16 bit) and tilt at their centre"
+    );
+    let gobo = channel(&engine, 1, 4);
+    assert!(
+        (10..=19).contains(&gobo),
+        "the 'Open' gobo range, is {gobo}"
+    );
+    assert_eq!(channel(&engine, 1, 5), 0, "no prism");
+    assert_eq!(channel(&engine, 1, 6), 255, "intensity 100 %");
+    assert_eq!(channel(&engine, 1, 11), 0, "no named open gobo: DMX 0");
+}

@@ -52,6 +52,32 @@ export function setMessage(
   return { type: "Set", fixtures: selection, attribute, level };
 }
 
+/** The messages that aim the selection at `pan` and `tilt` (percent) from the position pad. */
+// @req FR-036
+export function positionMessages(selection: number[], pan: number, tilt: number): ClientMessage[] {
+  return [setMessage(selection, "Pan", pan), setMessage(selection, "Tilt", tilt)];
+}
+
+/** The names of the positions of `attribute` (gobo, colour wheel, prism) that
+ * at least one selected fixture describes, in first-seen order. */
+// @req FR-038
+export function slotNames(state: State, selection: number[], attribute: Attribute): string[] {
+  const names: string[] = [];
+  for (const fixture of state.fixtures) {
+    if (!selection.includes(fixture.id)) continue;
+    const mode = state.fixture_types
+      .find((t) => t.name === fixture.type_name)
+      ?.modes.find((m) => m.name === fixture.mode);
+    mode?.details.forEach((detail, i) => {
+      if (mode.channels[i] !== attribute || detail.fine_of !== null) return;
+      for (const range of detail.ranges) {
+        if (!names.includes(range.name)) names.push(range.name);
+      }
+    });
+  }
+  return names;
+}
+
 /** The patch of a located fixture, as every device shows it. */
 export type LocatedFixture = {
   name: string;

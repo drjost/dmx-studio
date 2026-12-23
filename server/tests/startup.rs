@@ -10,7 +10,9 @@ use std::time::{Duration, Instant};
 
 use common::{node, receive_art_dmx, temp_path};
 use dmx_studio::engine::FixtureType;
-use dmx_studio::engine::{self, Attribute, Fixture, FixtureId, Mode, Percent, Scene, SceneValue};
+use dmx_studio::engine::{
+    self, Attribute, Fixture, FixtureId, Mode, Percent, Scene, SceneTiming, SceneValue,
+};
 use dmx_studio::output::RouteSetting;
 use dmx_studio::projects::{Outputs, Project};
 use dmx_studio::startup;
@@ -26,7 +28,9 @@ fn dimmer_type() -> FixtureType {
         modes: vec![Mode {
             name: "1 channel".into(),
             channels: vec![Attribute::Intensity],
+            ..Default::default()
         }],
+        ..Default::default()
     }
 }
 
@@ -39,6 +43,9 @@ fn dimmer(id: u32, universe: u16, address: u16) -> Fixture {
         universe,
         address,
         channels: vec![Attribute::Intensity],
+        invert_pan: false,
+        invert_tilt: false,
+        swap: false,
     }
 }
 
@@ -74,6 +81,9 @@ fn gala(fallback: Option<&str>) -> Project {
                 attribute: Attribute::Intensity,
                 level: 70.0,
             }],
+            colours: Vec::new(),
+            animations: Vec::new(),
+            timing: SceneTiming::default(),
         }],
         outputs: BTreeMap::from([
             (1, art_net("127.0.0.1:6454".parse().unwrap(), 0)),
@@ -83,6 +93,8 @@ fn gala(fallback: Option<&str>) -> Project {
         fallback: fallback.map(str::to_string),
         layouts: Vec::new(),
         placements: Vec::new(),
+        groups: Vec::new(),
+        palettes: Vec::new(),
     }
 }
 
@@ -200,6 +212,9 @@ fn full_rig(target: SocketAddr) -> Project {
             name: format!("Scene {n}"),
             fade_ms: 2000,
             values: values(n as f32 * 5.0),
+            colours: Vec::new(),
+            animations: Vec::new(),
+            timing: SceneTiming::default(),
         })
         .collect();
     Project {
@@ -214,6 +229,8 @@ fn full_rig(target: SocketAddr) -> Project {
         fallback: None,
         layouts: Vec::new(),
         placements: Vec::new(),
+        groups: Vec::new(),
+        palettes: Vec::new(),
     }
 }
 

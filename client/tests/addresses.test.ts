@@ -15,11 +15,16 @@ function show(): State {
         universe: 1,
         address: 1,
         channels: ["Intensity", "Red", "Green", "Blue", "White", "Zoom", "Focus", "Iris"],
+        invert_pan: false,
+        invert_tilt: false,
+        swap: false,
         levels: {},
       },
     ],
     universes: [],
     scenes: [],
+    groups: [],
+    palettes: [],
     fallback: null,
     hang_output: "Hold",
     output_enabled: true,
@@ -30,6 +35,7 @@ function show(): State {
     preparing_nodes: false,
     located: [],
     layouts: [],
+    grand_master: 100,
   };
 }
 

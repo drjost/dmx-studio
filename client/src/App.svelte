@@ -7,11 +7,20 @@
   import Settings from "./Settings.svelte";
   import ChannelView from "./ChannelView.svelte";
   import Scenes from "./Scenes.svelte";
+  import Animations from "./Animations.svelte";
+  import Groups from "./Groups.svelte";
+  import Palettes from "./Palettes.svelte";
   import ControlPages from "./ControlPages.svelte";
   import Projects from "./Projects.svelte";
   import PatchSheet from "./PatchSheet.svelte";
   import StagePlan from "./StagePlan.svelte";
   import Locate from "./Locate.svelte";
+  import Library from "./Library.svelte";
+  import type { FixtureKey } from "./protocol/FixtureKey";
+  import type { FixtureType } from "./protocol/FixtureType";
+  import type { Found } from "./protocol/Found";
+  import { typeLabel } from "./lib/fixtures";
+  import PositionPad from "./PositionPad.svelte";
   import type { ProjectList } from "./lib/connection";
   import { planAdd, type AddPlan } from "./lib/addresses";
   import { attributesOf, levelOf, setMessage, toggle } from "./lib/show";
@@ -19,6 +28,7 @@
     AREAS,
     blackoutMessage,
     freezeMessage,
+    grandMasterMessage,
     notices,
     tabPlacement,
     type Area,
@@ -41,14 +51,26 @@
     error: (e) => (error = e),
     status: (s) => (status = s),
     projects: (p) => (projects = p),
+    library: (answer) => {
+      if (answer.type === "LibraryList") found = answer.found;
+      else if (answer.type === "Manufacturers") manufacturers = answer.names;
+      else opened = answer.fixture_type;
+    },
   });
 
   let name = $state("");
-  let typeName = $state("");
   let universe = $state(1);
   let address = $state(1);
 
-  const fixtureType = $derived(show?.fixture_types.find((t) => t.name === typeName));
+  // The fixture library sheet and its answers (ADR-0045).
+  let libraryOpen = $state(false);
+  let found: Found | undefined = $state();
+  let manufacturers: string[] = $state([]);
+  let opened: FixtureType | undefined = $state();
+  /** The type and mode to add; `key` is set for a type of the library. */
+  let chosen: { type: FixtureType; mode: string; key: FixtureKey | null } | undefined = $state();
+
+  const fixtureType = $derived(chosen?.type);
   const attributes = $derived(show ? attributesOf(show, selection) : []);
   // Re-creates the settings sheet when the selection or its patch changes.
   const patchSelected = $derived(
@@ -58,7 +80,9 @@
     JSON.stringify(
       patchSelected.map((id) => {
         const f = show?.fixtures.find((x) => x.id === id);
-        return f ? [f.id, f.name, f.mode, f.universe, f.address] : [id];
+        return f
+          ? [f.id, f.name, f.mode, f.universe, f.address, f.invert_pan, f.invert_tilt, f.swap]
+          : [id];
       }),
     ),
   );
@@ -79,7 +103,7 @@
   // @req FR-002, FR-003
   function add(event: SubmitEvent) {
     event.preventDefault();
-    const mode = fixtureType?.modes[0];
+    const mode = fixtureType?.modes.find((m) => m.name === chosen?.mode);
     if (!show || !fixtureType || !mode) return;
     error = "";
     const count = mode.channels.length;
@@ -89,6 +113,10 @@
       universe,
       address,
     );
+    // @req FR-176
+    if (plan.message?.type === "AddFixture" && chosen?.key) {
+      plan.message = { ...plan.message, key: chosen.key };
+    }
     if (plan.error) {
       error = plan.error;
     } else if (plan.overlaps.length > 0) {
@@ -111,6 +139,11 @@
   }
 
   const send = (m: Parameters<typeof connection.send>[0]) => connection.send(m);
+
+  // @req FR-202
+  function setGrandMaster(event: Event) {
+    send(grandMasterMessage(Number((event.target as HTMLInputElement).value)));
+  }
 </script>
 
 <svelte:window bind:innerWidth={width} bind:innerHeight={height} />
@@ -126,6 +159,19 @@
     </div>
     {#if show}
       <div class="safety">
+        <!-- @req FR-202, FR-203 -->
+        <label class={["master", { lowered: show.grand_master < 100 }]}>
+          <span>GM {Math.round(show.grand_master)} %</span>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value={show.grand_master}
+            aria-label="Grand master"
+            oninput={setGrandMaster}
+          />
+        </label>
         <button
           type="button"
           class={["freeze", { on: show.frozen }]}
@@ -233,7 +279,15 @@
             </div>
           </section>
         {/if}
+        <!-- @req FR-051, FR-052, FR-055, FR-056 -->
+        <Groups {show} {selection} {send} select={(ids) => (selection = ids)} />
+        <!-- @req FR-057, FR-058, FR-063 -->
+        <Palettes {show} {selection} {send} />
+        <!-- @req FR-036, FR-038 -->
+        <PositionPad {show} {selection} {send} />
         <Scenes {show} {selection} {send} />
+        <!-- @req FR-016, FR-017, FR-019, FR-020, FR-043, FR-053, FR-106, FR-114, FR-115 -->
+        <Animations {show} {selection} {send} />
         <!-- @req FR-034, FR-035 -->
         <StagePlan {show} {send} />
       {:else if area === "Patch"}
@@ -252,17 +306,17 @@
         <section>
           <h2>Add fixture</h2>
           <form onsubmit={add}>
+            <!-- @req FR-171, FR-172, FR-174 -->
             <label class="wide">
               Type
-              <select bind:value={typeName} required>
-                <option value="" disabled>choose …</option>
-                {#each show.fixture_types as t (t.name)}
-                  <option value={t.name}>{t.name}</option>
-                {/each}
-              </select>
+              <button type="button" onclick={() => (libraryOpen = true)}>
+                {chosen
+                  ? `${typeLabel(chosen.type, [chosen.type])} · ${chosen.mode}`
+                  : "Choose from library …"}
+              </button>
             </label>
             <label class="wide">
-              Name <input bind:value={name} placeholder={typeName || "name"} />
+              Name <input bind:value={name} placeholder={chosen?.type.name || "name"} />
             </label>
             <label class="number">
               Universe <input type="number" min="1" bind:value={universe} required />
@@ -272,6 +326,20 @@
             </label>
             <button type="submit" class="primary" disabled={!fixtureType}>Add</button>
           </form>
+          {#if libraryOpen}
+            <Library
+              {show}
+              {send}
+              {found}
+              {manufacturers}
+              {opened}
+              onchoose={(type, mode, key) => {
+                chosen = { type, mode, key };
+                libraryOpen = false;
+              }}
+              onclose={() => (libraryOpen = false)}
+            />
+          {/if}
           {#if pending}
             <!-- @req FR-002 -->
             <div class="callout" role="alertdialog" aria-labelledby="overlap-title">
@@ -324,6 +392,28 @@
                       {f.type_name} · {f.mode} · U{f.universe}.{f.address}
                     </span>
                   </label>
+                  {#if f.channels.includes("Pan") || f.channels.includes("Tilt")}
+                    <!-- @req FR-037 -->
+                    {#each [["invert_pan", "Invert pan"], ["invert_tilt", "Invert tilt"], ["swap", "Swap"]] as const as [field, label] (field)}
+                      <button
+                        type="button"
+                        class={["switch", { off: !f[field] }]}
+                        aria-pressed={f[field]}
+                        aria-label={`${label} of ${f.name}`}
+                        onclick={() =>
+                          send({
+                            type: "SetOrientation",
+                            fixture: f.id,
+                            invert_pan: f.invert_pan,
+                            invert_tilt: f.invert_tilt,
+                            swap: f.swap,
+                            [field]: !f[field],
+                          })}
+                      >
+                        {label}
+                      </button>
+                    {/each}
+                  {/if}
                   <!-- @req FR-214 -->
                   <button
                     type="button"
@@ -472,6 +562,21 @@
     background: var(--accent);
     color: var(--accent-ink);
   }
+  .master {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    color: var(--label);
+  }
+  .master input {
+    width: 88px;
+  }
+  .master.lowered {
+    color: var(--accent);
+  }
   .notice {
     flex-shrink: 0;
     margin: 0;
@@ -490,6 +595,10 @@
   .notice.freeze {
     background: #5ea8ff;
     color: #04101f;
+  }
+  .notice.grandmaster {
+    background: var(--accent-bg);
+    color: var(--accent);
   }
   .notice.outdated {
     background: var(--accent);

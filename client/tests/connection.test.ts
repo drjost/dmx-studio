@@ -163,3 +163,25 @@ describe("master device", () => {
     expect(statuses).toEqual([{ type: "Master", master: false, fallback_in_ms: 25000 }]);
   });
 });
+
+describe("ping", () => {
+  // @req US-091, FR-210
+  it("pings the server every second while connected and stops when the connection is lost", () => {
+    vi.useFakeTimers();
+    new Connection("ws://x/ws", { state: () => {}, error: () => {}, status: () => {} });
+    const socket = FakeSocket.last;
+    vi.advanceTimersByTime(3000);
+    expect(socket.sent).toEqual([]);
+
+    socket.onopen?.();
+    vi.advanceTimersByTime(3000);
+    expect(socket.sent).toEqual(Array(3).fill('{"type":"Ping"}'));
+
+    socket.close();
+    vi.advanceTimersByTime(500);
+    socket.sent = [];
+    vi.advanceTimersByTime(3000);
+    expect(socket.sent).toEqual([]);
+    vi.useRealTimers();
+  });
+});

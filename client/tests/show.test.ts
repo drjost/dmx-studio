@@ -5,13 +5,21 @@ import {
   attributesOf,
   levelOf,
   locatedFixtures,
+  positionMessages,
   setMessage,
   toggle,
 } from "../src/lib/show";
 
 const state: State = {
   fixture_types: [
-    { name: "Generic dimmer", modes: [{ name: "1 channel", channels: ["Intensity"] }] },
+    {
+      manufacturer: "",
+      name: "Generic dimmer",
+      version: null,
+      modes: [{ name: "1 channel", channels: ["Intensity"], details: [] }],
+      source: { kind: "Created" },
+      changed: false,
+    },
   ],
   fixtures: [
     {
@@ -22,6 +30,9 @@ const state: State = {
       universe: 1,
       address: 1,
       channels: ["Intensity", "Zoom"],
+      invert_pan: false,
+      invert_tilt: false,
+      swap: false,
       levels: { Intensity: 40 },
     },
     {
@@ -32,11 +43,16 @@ const state: State = {
       universe: 1,
       address: 10,
       channels: ["Intensity"],
+      invert_pan: false,
+      invert_tilt: false,
+      swap: false,
       levels: {},
     },
   ],
   universes: [],
   scenes: [],
+  groups: [],
+  palettes: [],
   fallback: null,
   hang_output: "Hold",
   output_enabled: true,
@@ -47,6 +63,7 @@ const state: State = {
   preparing_nodes: false,
   located: [],
   layouts: [],
+  grand_master: 100,
 };
 
 describe("selection", () => {
@@ -104,6 +121,16 @@ describe("locate", () => {
   it("shows name, fixture type, mode, universe and start address of each located fixture", () => {
     expect(locatedFixtures({ ...state, located: [1] })).toEqual([
       { name: "Spot", type_name: "Spot", mode: "Standard", universe: 1, address: 1 },
+    ]);
+  });
+});
+
+describe("position pad", () => {
+  // @req US-009, FR-036
+  it("sets pan and tilt of the selected fixtures", () => {
+    expect(positionMessages([1, 2], 25, 70)).toEqual([
+      { type: "Set", fixtures: [1, 2], attribute: "Pan", level: 25 },
+      { type: "Set", fixtures: [1, 2], attribute: "Tilt", level: 70 },
     ]);
   });
 });

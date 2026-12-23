@@ -15,6 +15,7 @@ import {
   linkMissing,
   moveControl,
   pressMessage,
+  releaseMessage,
   removeControl,
   resizeControl,
   visiblePages,
@@ -27,6 +28,8 @@ function show(patch: Partial<State> = {}): State {
     fixtures: [],
     universes: [],
     scenes: [{ name: "Warm wash", fade_ms: 0, values: [] }],
+    groups: [],
+    palettes: [],
     fallback: null,
     hang_output: "Hold",
     output_enabled: true,
@@ -37,6 +40,7 @@ function show(patch: Partial<State> = {}): State {
     preparing_nodes: false,
     located: [],
     layouts: [],
+    grand_master: 100,
     ...patch,
   };
 }
@@ -251,5 +255,49 @@ describe("the layout of a device", () => {
 
     expect(chosenLayout(tablet, [phone()])?.name).toBe("Phone");
     expect(chosenLayout(tablet, [])).toBeUndefined();
+  });
+});
+
+describe("flash buttons", () => {
+  const strobe: Control = {
+    ...button,
+    name: "Strobe",
+    link: { type: "Flash", target: { type: "Scene", name: "Warm wash" } },
+  };
+  const front: Control = {
+    ...button,
+    name: "Front",
+    link: { type: "Flash", target: { type: "Fixtures", fixtures: [1, 2] } },
+  };
+
+  // @req US-091, FR-206, FR-208
+  it("flashes the scene while the button is held and ends the flash on release", () => {
+    expect(pressMessage(strobe, show())).toEqual({
+      type: "PressFlash",
+      target: { type: "Scene", name: "Warm wash" },
+    });
+    expect(releaseMessage(strobe, show())).toEqual({
+      type: "ReleaseFlash",
+      target: { type: "Scene", name: "Warm wash" },
+    });
+    expect(releaseMessage(button, show())).toBeNull();
+  });
+
+  // @req US-091, FR-207, FR-208
+  it("flashes the fixtures while the button is held and ends the flash on release", () => {
+    expect(pressMessage(front, show())).toEqual({
+      type: "PressFlash",
+      target: { type: "Fixtures", fixtures: [1, 2] },
+    });
+    expect(releaseMessage(front, show())).toEqual({
+      type: "ReleaseFlash",
+      target: { type: "Fixtures", fixtures: [1, 2] },
+    });
+  });
+
+  // @req US-091, FR-206
+  it("shows the missing target of a flash button whose scene was deleted", () => {
+    expect(linkMissing(strobe, show({ scenes: [] }))).toBe(true);
+    expect(pressMessage(strobe, show({ scenes: [] }))).toBeNull();
   });
 });
