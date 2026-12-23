@@ -153,3 +153,25 @@ include::US-093-find-the-physical-light-of-a-fixture.adoc[leveloffset=+1]
 include::US-094-change-several-fixtures-in-one-step.adoc[leveloffset=+1]
 
 include::US-095-patch-a-row-of-fixtures-in-one-step.adoc[leveloffset=+1]
+
+include::US-113-group-channels-of-a-group.adoc[leveloffset=+1]
+
+include::US-114-route-a-group-channel.adoc[leveloffset=+1]
+
+include::US-115-shape-a-group-channel.adoc[leveloffset=+1]
+
+include::US-116-mute-and-solo.adoc[leveloffset=+1]
+
+include::US-117-mute-and-solo-with-other-masters.adoc[leveloffset=+1]
+
+include::US-118-group-master.adoc[leveloffset=+1]
+
+include::US-119-set-channels-by-hand.adoc[leveloffset=+1]
+
+include::US-120-mix-sources.adoc[leveloffset=+1]
+
+include::US-121-signal-flow-of-a-fixture.adoc[leveloffset=+1]
+
+include::US-122-signal-flow-of-a-control.adoc[leveloffset=+1]
+
+include::US-123-steady-output-with-group-channels.adoc[leveloffset=+1]

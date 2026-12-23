@@ -1,0 +1,21 @@
+[#US-121]
+= US-121: See why a fixture shows its value
+Status:: draft
+Traces to:: <<FR-374>>, <<FR-375>>, <<FR-376>>, <<FR-377>>, <<NFR-044>>
+
+As a lighting operator, I want to see for each channel of a fixture every
+source, the rule, the processing, the masters and the DMX value, so that I
+can find out quickly why a light does what it does.
+
+== Acceptance criteria
+
+* Given a fixture with a scene and a control on its intensity, when I pick it
+in Signal flow, then the intensity row lists both sources with their levels,
+the rule "highest value", the source that counts and the overruled one.
+* Given a channel nobody sends to, when I look at it, then it says
+"nothing sends".
+* Given a group channel with a limit and the group muted, when I look at the
+channel, then the processing shows the limit and the masters show "muted"
+and the grand master in percent.
+* Given a 16-bit pan, when I look at it, then both DMX addresses and the
+value sent are shown and equal the output.

@@ -659,7 +659,7 @@
 |<<FR-336,FR-336>> |Show a 16-bit function as one fader |draft |<<NEED-014,NEED-014>>, <<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-337,FR-337>> |Faders follow the output |draft |<<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-338,FR-338>> |Name the source of a channel value |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-339,FR-339>> |Set a channel by hand |draft |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |– |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-339,FR-339>> |Set a channel by hand |draft |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |– |–
 |<<FR-341,FR-341>> |Release one channel |draft |<<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-342,FR-342>> |Release one fixture |draft |<<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-343,FR-343>> |Release all channels |draft |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |– |– |– |–
@@ -669,36 +669,36 @@
 |<<FR-347,FR-347>> |Explain why a channel has its value |draft |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-348,FR-348>> |Set by hand from the explanation |draft |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-349,FR-349>> |Open the fixture properties from the Channels view |draft |<<NEED-020,NEED-020>>, <<NEED-037,NEED-037>> |– |– |– |–
-|<<FR-350,FR-350>> |Automatic group channels for shared attributes |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-351,FR-351>> |Keep automatic group channels up to date |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-352,FR-352>> |Offer attributes that only some fixtures have |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-353,FR-353>> |Add a group channel for an attribute of some fixtures |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-354,FR-354>> |Create an own group channel |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-355,FR-355>> |Delete an added or own group channel |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-356,FR-356>> |Show the group channels of a group |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-357,FR-357>> |Choose the channel a group channel drives on each fixture |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-358,FR-358>> |Scale a route |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-359,FR-359>> |Invert a route |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-360,FR-360>> |Pass a group channel value to the fixtures |draft |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-361,FR-361>> |Return a group channel to automatic routing |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-362,FR-362>> |Limit a group channel |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-363,FR-363>> |Response curve of a group channel |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-364,FR-364>> |Smooth a group channel |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-365,FR-365>> |Process before routing and mixing |draft |<<NEED-018,NEED-018>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-366,FR-366>> |Mute a group or a fixture |draft |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-367,FR-367>> |Solo groups and fixtures |draft |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-368,FR-368>> |Mute wins over solo |draft |<<NEED-045,NEED-045>> |– |– |– |–
-|<<FR-369,FR-369>> |Bring muted fixtures back |draft |<<NEED-045,NEED-045>> |– |– |– |–
-|<<FR-370,FR-370>> |Show which groups and fixtures give no light |draft |<<NEED-045,NEED-045>> |– |– |– |–
-|<<FR-371,FR-371>> |A value set by hand wins |draft |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-372,FR-372>> |Highest intensity wins |draft |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-373,FR-373>> |Latest change wins for other attributes |draft |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-374,FR-374>> |Signal flow of a fixture: sources |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-375,FR-375>> |Signal flow: the rule and the source that counts |draft |<<NEED-044,NEED-044>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-376,FR-376>> |Signal flow: processing and masters |draft |<<NEED-006,NEED-006>>, <<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |– |– |– |–
-|<<FR-377,FR-377>> |Signal flow: DMX address and output |draft |<<NEED-020,NEED-020>>, <<NEED-037,NEED-037>>, <<NEED-044,NEED-044>> |– |– |– |–
-|<<FR-378,FR-378>> |Signal flow of a control |draft |<<NEED-015,NEED-015>>, <<NEED-044,NEED-044>> |– |– |– |–
-|<<FR-379,FR-379>> |Set a group channel in the Channels view |draft |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |– |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-350,FR-350>> |Automatic group channels for shared attributes |draft |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |– |–
+|<<FR-351,FR-351>> |Keep automatic group channels up to date |draft |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |– |–
+|<<FR-352,FR-352>> |Offer attributes that only some fixtures have |draft |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |– |–
+|<<FR-353,FR-353>> |Add a group channel for an attribute of some fixtures |draft |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |– |–
+|<<FR-354,FR-354>> |Create an own group channel |draft |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |– |–
+|<<FR-355,FR-355>> |Delete an added or own group channel |draft |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |– |–
+|<<FR-356,FR-356>> |Show the group channels of a group |draft |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |– |–
+|<<FR-357,FR-357>> |Choose the channel a group channel drives on each fixture |draft |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |– |–
+|<<FR-358,FR-358>> |Scale a route |draft |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |– |–
+|<<FR-359,FR-359>> |Invert a route |draft |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |– |–
+|<<FR-360,FR-360>> |Pass a group channel value to the fixtures |draft |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-114,US-114>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-361,FR-361>> |Return a group channel to automatic routing |draft |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |– |–
+|<<FR-362,FR-362>> |Limit a group channel |draft |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |– |–
+|<<FR-363,FR-363>> |Response curve of a group channel |draft |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |– |–
+|<<FR-364,FR-364>> |Smooth a group channel |draft |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |– |–
+|<<FR-365,FR-365>> |Process before routing and mixing |draft |<<NEED-018,NEED-018>> |<<US-115,US-115>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-366,FR-366>> |Mute a group or a fixture |draft |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |<<US-116,US-116>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-367,FR-367>> |Solo groups and fixtures |draft |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |<<US-116,US-116>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-368,FR-368>> |Mute wins over solo |draft |<<NEED-045,NEED-045>> |<<US-116,US-116>> |– |– |–
+|<<FR-369,FR-369>> |Bring muted fixtures back |draft |<<NEED-045,NEED-045>> |<<US-116,US-116>> |– |– |–
+|<<FR-370,FR-370>> |Show which groups and fixtures give no light |draft |<<NEED-045,NEED-045>> |<<US-116,US-116>> |– |– |–
+|<<FR-371,FR-371>> |A value set by hand wins |draft |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-372,FR-372>> |Highest intensity wins |draft |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-120,US-120>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-373,FR-373>> |Latest change wins for other attributes |draft |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-120,US-120>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-374,FR-374>> |Signal flow of a fixture: sources |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-121,US-121>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-375,FR-375>> |Signal flow: the rule and the source that counts |draft |<<NEED-044,NEED-044>> |<<US-121,US-121>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-376,FR-376>> |Signal flow: processing and masters |draft |<<NEED-006,NEED-006>>, <<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-121,US-121>> |– |– |–
+|<<FR-377,FR-377>> |Signal flow: DMX address and output |draft |<<NEED-020,NEED-020>>, <<NEED-037,NEED-037>>, <<NEED-044,NEED-044>> |<<US-121,US-121>> |– |– |–
+|<<FR-378,FR-378>> |Signal flow of a control |draft |<<NEED-015,NEED-015>>, <<NEED-044,NEED-044>> |<<US-122,US-122>> |– |– |–
+|<<FR-379,FR-379>> |Set a group channel in the Channels view |draft |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |– |–
 |<<FR-380,FR-380>> |Fixed strip on the Live screen |draft |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |– |<<ADR-0063,ADR-0063>> |– |–
 |<<FR-381,FR-381>> |Tap the show tempo in the fixed strip |draft |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-382,FR-382>> |Control pages on an 8 × 6 grid |draft |<<NEED-015,NEED-015>> |– |<<ADR-0064,ADR-0064>> |– |–
@@ -848,14 +848,14 @@
 |<<FR-532,FR-532>> |Delete a group from its header |draft |<<NEED-018,NEED-018>> |– |– |– |–
 |<<FR-533,FR-533>> |One colour per group |draft |<<NEED-018,NEED-018>> |– |– |– |–
 |<<FR-534,FR-534>> |Confirm removing fixtures in use |draft |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-535,FR-535>> |Property panel values count as set by hand |draft |<<NEED-020,NEED-020>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-536,FR-536>> |Release hand-set values on a project switch |draft |<<NEED-020,NEED-020>>, <<NEED-031,NEED-031>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-537,FR-537>> |Mute and solo act after flash |draft |<<NEED-045,NEED-045>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-538,FR-538>> |Locate ignores mute and solo |draft |<<NEED-037,NEED-037>>, <<NEED-045,NEED-045>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-539,FR-539>> |Freeze holds mute and solo |draft |<<NEED-006,NEED-006>>, <<NEED-045,NEED-045>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-540,FR-540>> |Keep mute and solo over a restart |draft |<<NEED-011,NEED-011>>, <<NEED-045,NEED-045>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-541,FR-541>> |Group master |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-543,FR-543>> |One processing concept for group channels, links and chains |draft |<<NEED-018,NEED-018>>, <<NEED-044,NEED-044>>, <<NEED-052,NEED-052>> |– |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-535,FR-535>> |Property panel values count as set by hand |draft |<<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-536,FR-536>> |Release hand-set values on a project switch |draft |<<NEED-020,NEED-020>>, <<NEED-031,NEED-031>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-537,FR-537>> |Mute and solo act after flash |draft |<<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-538,FR-538>> |Locate ignores mute and solo |draft |<<NEED-037,NEED-037>>, <<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-539,FR-539>> |Freeze holds mute and solo |draft |<<NEED-006,NEED-006>>, <<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-540,FR-540>> |Keep mute and solo over a restart |draft |<<NEED-011,NEED-011>>, <<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-541,FR-541>> |Group master |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-118,US-118>> |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-543,FR-543>> |One processing concept for group channels, links and chains |draft |<<NEED-018,NEED-018>>, <<NEED-044,NEED-044>>, <<NEED-052,NEED-052>> |<<US-115,US-115>> |<<ADR-0060,ADR-0060>> |– |–
 |<<FR-544,FR-544>> |Convert existing control pages to the 8 × 6 grid |draft |<<NEED-015,NEED-015>> |– |<<ADR-0064,ADR-0064>> |– |–
 |<<FR-545,FR-545>> |Enter edit mode by holding the lock |draft |<<NEED-015,NEED-015>> |– |<<ADR-0064,ADR-0064>> |– |–
 |<<FR-546,FR-546>> |Save a device chain as a preset |draft |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |– |<<ADR-0061,ADR-0061>> |– |–
@@ -916,8 +916,8 @@
 |<<NFR-040,NFR-040>> |Steps to add fixtures into a group |draft |<<NEED-040,NEED-040>> |– |– |– |–
 |<<NFR-042,NFR-042>> |Time for faders to follow the output |draft |<<NEED-020,NEED-020>> |– |– |– |–
 |<<NFR-043,NFR-043>> |Channel functions not by colour alone |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<NFR-044,NFR-044>> |Signal flow shows what is sent |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |– |–
-|<<NFR-045,NFR-045>> |Steady output with group channels |draft |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |– |– |– |–
+|<<NFR-044,NFR-044>> |Signal flow shows what is sent |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-121,US-121>> |– |– |–
+|<<NFR-045,NFR-045>> |Steady output with group channels |draft |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-123,US-123>> |– |– |–
 |<<NFR-048,NFR-048>> |Time to search the target picker |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |– |– |– |–
 |<<NFR-049,NFR-049>> |Operate the target picker by keyboard |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |– |– |– |–
 |<<NFR-050,NFR-050>> |Start a waiting clip on time |draft |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |– |– |– |–
