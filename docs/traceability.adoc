@@ -184,7 +184,7 @@
 |<<FR-052,FR-052>> |Select a group |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/Groups.svelte+` +
 `+client/src/lib/groups.ts+`
-|<<FR-053,FR-053>> |Run an animation on a group |approved |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-053,FR-053>> |Run an animation on a group |draft |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |<<ADR-0050,ADR-0050>> |– |–
 |<<FR-054,FR-054>> |Link a control to a group |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` +
 `+server/tests/groups.rs+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/controlpages.ts+` +

@@ -575,8 +575,7 @@ the group in the order of the group.
 
 [#FR-053]
 === FR-053: Run an animation on a group
-Status:: approved
-Approved by:: drjost, 2026-12-22
+Status:: draft
 Traces to:: <<NEED-018>>, <<NEED-004>>
 Priority:: must
 
