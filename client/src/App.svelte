@@ -7,6 +7,8 @@
   import Settings from "./Settings.svelte";
   import ChannelView from "./ChannelView.svelte";
   import Scenes from "./Scenes.svelte";
+  import Groups from "./Groups.svelte";
+  import Palettes from "./Palettes.svelte";
   import ControlPages from "./ControlPages.svelte";
   import Projects from "./Projects.svelte";
   import PatchSheet from "./PatchSheet.svelte";
@@ -233,6 +235,10 @@
             </div>
           </section>
         {/if}
+        <!-- @req FR-051, FR-052, FR-055, FR-056 -->
+        <Groups {show} {selection} {send} select={(ids) => (selection = ids)} />
+        <!-- @req FR-057, FR-058, FR-063 -->
+        <Palettes {show} {selection} {send} />
         <Scenes {show} {selection} {send} />
         <!-- @req FR-034, FR-035 -->
         <StagePlan {show} {send} />

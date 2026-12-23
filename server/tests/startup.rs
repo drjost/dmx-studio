@@ -74,6 +74,7 @@ fn gala(fallback: Option<&str>) -> Project {
                 attribute: Attribute::Intensity,
                 level: 70.0,
             }],
+            colours: Vec::new(),
         }],
         outputs: BTreeMap::from([
             (1, art_net("127.0.0.1:6454".parse().unwrap(), 0)),
@@ -202,6 +203,7 @@ fn full_rig(target: SocketAddr) -> Project {
             name: format!("Scene {n}"),
             fade_ms: 2000,
             values: values(n as f32 * 5.0),
+            colours: Vec::new(),
         })
         .collect();
     Project {

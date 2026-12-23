@@ -28,6 +28,7 @@ fn rehearsal() -> Project {
             name: "Warm".into(),
             fade_ms: 0,
             values: Vec::new(),
+            colours: Vec::new(),
         }],
         levels: vec![SceneValue {
             fixture: FixtureId(1),

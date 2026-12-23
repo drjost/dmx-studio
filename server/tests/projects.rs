@@ -63,6 +63,7 @@ fn gala() -> Project {
                 attribute: Intensity,
                 level: 80.0,
             }],
+            colours: Vec::new(),
         }],
         outputs: BTreeMap::from([(
             1,

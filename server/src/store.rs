@@ -175,6 +175,7 @@ fn open(path: &Path) -> Result<Connection, ProjectError> {
                     name,
                     fade_ms,
                     values,
+                    colours: Vec::new(),
                 })
             })
             .collect::<Result<Vec<_>, ProjectError>>()?;

@@ -21,8 +21,8 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, HangOutput, Percent,
-    State,
+    Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, HangOutput,
+    PaletteColour, Percent, Rgb, State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::layouts::Layout;
@@ -206,10 +206,58 @@ pub enum ClientMessage {
         name: String,
         level: f32,
     },
+    /// Saves fixtures in the order of selection as a group.
+    SaveGroup {
+        name: String,
+        fixtures: Vec<FixtureId>,
+    },
+    /// Replaces the fixtures of a group, in this order.
+    SetGroupFixtures {
+        name: String,
+        fixtures: Vec<FixtureId>,
+    },
     /// Renames a group and every use of it.
     RenameGroup {
         from: String,
         to: String,
+    },
+    /// Saves named colours in their order as a palette.
+    SavePalette {
+        name: String,
+        colours: Vec<PaletteColour>,
+    },
+    /// Renames a palette and every use of it.
+    RenamePalette {
+        from: String,
+        to: String,
+    },
+    /// Adds a colour at the end of a palette.
+    AddPaletteColour {
+        palette: String,
+        colour: PaletteColour,
+    },
+    /// Renames a colour of a palette and every use of it.
+    RenamePaletteColour {
+        palette: String,
+        from: String,
+        to: String,
+    },
+    /// Moves a colour of a palette to a position, counted from 0.
+    MovePaletteColour {
+        palette: String,
+        colour: String,
+        index: u32,
+    },
+    /// Removes a colour from a palette.
+    RemovePaletteColour {
+        palette: String,
+        colour: String,
+    },
+    /// Changes the value of a colour of a palette.
+    SetPaletteColour {
+        palette: String,
+        colour: String,
+        value: Rgb,
     },
     /// Deletes a group; one in use only after the device has asked.
     DeleteGroup {
@@ -333,7 +381,41 @@ impl TryFrom<ClientMessage> for Command {
                 name,
                 level: Percent(level),
             },
+            // @req FR-051, FR-055, FR-057, FR-063
+            ClientMessage::SaveGroup { name, fixtures } => Command::SaveGroup { name, fixtures },
+            ClientMessage::SetGroupFixtures { name, fixtures } => {
+                Command::SetGroupFixtures { name, fixtures }
+            }
             ClientMessage::RenameGroup { from, to } => Command::RenameGroup { from, to },
+            ClientMessage::SavePalette { name, colours } => Command::SavePalette { name, colours },
+            ClientMessage::RenamePalette { from, to } => Command::RenamePalette { from, to },
+            ClientMessage::AddPaletteColour { palette, colour } => {
+                Command::AddPaletteColour { palette, colour }
+            }
+            ClientMessage::RenamePaletteColour { palette, from, to } => {
+                Command::RenamePaletteColour { palette, from, to }
+            }
+            ClientMessage::MovePaletteColour {
+                palette,
+                colour,
+                index,
+            } => Command::MovePaletteColour {
+                palette,
+                colour,
+                index: usize::try_from(index).unwrap_or(usize::MAX),
+            },
+            ClientMessage::RemovePaletteColour { palette, colour } => {
+                Command::RemovePaletteColour { palette, colour }
+            }
+            ClientMessage::SetPaletteColour {
+                palette,
+                colour,
+                value,
+            } => Command::SetPaletteColour {
+                palette,
+                colour,
+                value,
+            },
             ClientMessage::DeleteGroup { name, confirmed } => {
                 Command::DeleteGroup { name, confirmed }
             }
@@ -374,7 +456,7 @@ impl TryFrom<ClientMessage> for Command {
 #[ts(export)]
 pub enum ServerMessage {
     State {
-        state: State,
+        state: Box<State>,
     },
     Error {
         message: String,
@@ -881,7 +963,9 @@ async fn session(mut socket: WebSocket, app: App) {
                     return;
                 }
                 let current = state.borrow_and_update().as_ref().clone();
-                if send(&mut socket, &ServerMessage::State { state: current }).await.is_err() {
+                if send(&mut socket, &ServerMessage::State {
+                    state: Box::new(current),
+                }).await.is_err() {
                     return;
                 }
             }
