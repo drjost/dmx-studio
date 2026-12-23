@@ -649,30 +649,42 @@ async fn after_a_server_start_the_countdown_runs_while_the_known_master_device_i
     let _ = std::fs::remove_dir_all(folder);
 }
 
-/// Reads every message of `socket` for `duration`, so that it answers the
-/// pings of the server, and gives it back.
-async fn answer_for(mut socket: Socket, duration: Duration) -> Socket {
+/// Pings the server every second for `duration`, as the client does
+/// (FR-210), reads every message meanwhile and gives the socket back.
+async fn ping_for(mut socket: Socket, duration: Duration) -> Socket {
     let end = tokio::time::Instant::now() + duration;
-    while let Ok(Some(Ok(_))) = tokio::time::timeout_at(end, socket.next()).await {}
-    socket
+    let mut pings = tokio::time::interval(Duration::from_secs(1));
+    loop {
+        tokio::select! {
+            () = tokio::time::sleep_until(end) => return socket,
+            _ = pings.tick() => send(&mut socket, json!({"type": "Ping"})).await,
+            message = socket.next() => {
+                if !matches!(message, Some(Ok(_))) {
+                    return socket;
+                }
+            }
+        }
+    }
 }
 
+// A lost master device is found with the app-level ping of FR-210, not
+// with WebSocket ping/pong (ADR-0051 addendum 2026-12-23).
 // @req US-032, FR-075, FR-076
 #[tokio::test(flavor = "multi_thread")]
-async fn a_master_device_that_stops_answering_counts_as_without_connection() {
+async fn a_master_device_that_stops_pinging_counts_as_without_connection() {
     let (engine, _) = show(0.0, Duration::ZERO);
     let (server, running) = start(engine);
     let (phone, mut tablet) = phone_and_tablet(&server, Some(SHORTEST_TIMEOUT_S)).await;
     let countdown = |m: &Value| m["type"] == "Master" && m["fallback_in_ms"].is_u64();
 
-    // The phone answers but sends nothing of its own, as an idle device does.
+    // The phone pings but sends nothing else, as an idle device does.
     let (phone, early) = tokio::join!(
-        answer_for(phone, Duration::from_secs(8)),
+        ping_for(phone, Duration::from_secs(8)),
         message_where(&mut tablet, Duration::from_secs(8), countdown),
     );
-    assert_eq!(early, None, "an answering device is connected");
+    assert_eq!(early, None, "a pinging device is connected");
 
-    // The phone stays connected but answers nothing, as a locked phone.
+    // The phone stays connected but sends nothing, as a locked phone.
     let silent = Instant::now();
     let status = message_where(&mut tablet, Duration::from_secs(11), countdown)
         .await
