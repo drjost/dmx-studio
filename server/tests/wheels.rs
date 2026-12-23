@@ -33,6 +33,7 @@ fn spot(name: &str, channels: &[Attribute], details: Vec<ChannelDetail>) -> Fixt
             channels: channels.to_vec(),
             details,
         }],
+        ..Default::default()
     }
 }
 

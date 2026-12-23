@@ -403,6 +403,7 @@ fn moving_heads() -> (Engine, FixtureId, FixtureId) {
                 ChannelDetail::default(),
             ],
         }],
+        ..Default::default()
     };
     let spot = fixture_type("Spot", &[Attribute::Gobo, Attribute::Intensity]);
     let head = engine.add_fixture("Head", &head, "Standard", 1, 1).unwrap();

@@ -10,6 +10,7 @@ unsafe_code = "forbid"
 
 [dependencies]
 axum = { version = "0.8.9", features = ["ws"] }
+flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 rust-embed = { version = "8.14.0", features = ["mime-guess"] }
 sacn = "0.12.0"

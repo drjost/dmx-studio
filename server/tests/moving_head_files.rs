@@ -54,6 +54,7 @@ fn head_type() -> FixtureType {
                 ChannelDetail::default(),
             ],
         }],
+        ..Default::default()
     }
 }
 
@@ -65,6 +66,7 @@ fn dimmer_type() -> FixtureType {
             channels: vec![Intensity],
             details: Vec::new(),
         }],
+        ..Default::default()
     }
 }
 

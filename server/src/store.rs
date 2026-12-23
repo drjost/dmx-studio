@@ -20,7 +20,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use rusqlite::{Connection, OptionalExtension, params};
 use tokio::sync::watch;
 
-use crate::engine::{FixtureType, Percent, Scene, SceneValue, State};
+use crate::engine::{FixtureKey, FixtureType, Percent, Scene, SceneValue, State};
 use crate::hotspot::HotspotSettings;
 use crate::library;
 use crate::projects::{self, DEFAULT_SWITCH_FADE, OnClash, Outputs, Project, ProjectError};
@@ -507,29 +507,54 @@ impl ProjectStore {
         Ok(())
     }
 
-    /// The fixture types of the library of the server: the built-in ones and
-    /// those added from projects, which replace built-in ones of their name.
-    pub fn library(&self) -> Vec<FixtureType> {
-        let mut types = library::builtin();
-        let added = self
-            .connection
-            .prepare("SELECT data FROM library ORDER BY position")
+    /// The own fixture types of the library, with the text that identifies
+    /// each in the table (its key as JSON).
+    fn own_types(&self) -> Vec<(String, FixtureType)> {
+        self.connection
+            .prepare("SELECT name, data FROM library ORDER BY position")
             .and_then(|mut statement| {
                 statement
-                    .query_map([], |row| row.get::<_, String>(0))?
+                    .query_map([], |row| {
+                        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+                    })?
                     .collect::<Result<Vec<_>, _>>()
             })
-            .unwrap_or_default();
-        for data in added {
-            let Ok(added) = serde_json::from_str::<FixtureType>(&data) else {
-                continue;
-            };
-            match types.iter_mut().find(|t| t.name == added.name) {
-                Some(existing) => *existing = added,
-                None => types.push(added),
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|(id, data)| Some((id, serde_json::from_str(&data).ok()?)))
+            .collect()
+    }
+
+    /// The fixture types of the library of the server: the built-in ones and
+    /// the own ones, which replace built-in ones of their key (ADR-0043).
+    // @req FR-176, FR-177
+    pub fn library(&self) -> Vec<FixtureType> {
+        let mut types = library::builtin();
+        for (_, own) in self.own_types() {
+            match types.iter_mut().find(|t| t.key() == own.key()) {
+                Some(existing) => *existing = own,
+                None => types.push(own),
             }
         }
         types
+    }
+
+    /// Writes `fixture_type` to the library table, replacing the one of its
+    /// key.
+    fn put(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        let id = serde_json::to_string(&fixture_type.key())
+            .map_err(|e| ProjectError::Io(e.to_string()))?;
+        let data =
+            serde_json::to_string(fixture_type).map_err(|e| ProjectError::Io(e.to_string()))?;
+        self.connection
+            .execute(
+                "INSERT INTO library (position, name, data)
+                 VALUES ((SELECT COALESCE(MAX(position), 0) + 1 FROM library), ?1, ?2)
+                 ON CONFLICT (name) DO UPDATE SET data = excluded.data",
+                params![id, data],
+            )
+            .map_err(db)?;
+        Ok(())
     }
 
     /// Copies a fixture type of a project to the library.
@@ -543,15 +568,64 @@ impl ProjectStore {
             .ok_or_else(|| ProjectError::Unknown {
                 name: type_name.into(),
             })?;
-        let data =
-            serde_json::to_string(&fixture_type).map_err(|e| ProjectError::Io(e.to_string()))?;
+        self.put(&fixture_type)
+    }
+
+    /// Adds a fixture type described in dmx-studio to the library.
+    // @req FR-177, FR-178, FR-179, FR-182
+    pub fn save_fixture_type(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        library::check(fixture_type).map_err(ProjectError::Refused)?;
+        let key = fixture_type.key();
+        if self.library().iter().any(|t| t.key() == key) {
+            return Err(ProjectError::Refused(format!(
+                "the library already has '{}' by '{}'{}; give it another name or version",
+                key.name,
+                key.manufacturer,
+                key.version
+                    .map(|v| format!(" in version '{v}'"))
+                    .unwrap_or_default()
+            )));
+        }
+        self.put(fixture_type)
+    }
+
+    /// Stores a corrected fixture type in the library as an own version
+    /// beside the original; replaces an earlier own version of the same
+    /// original (ADR-0043).
+    // @req FR-184
+    pub fn save_own_version(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        library::check(fixture_type).map_err(ProjectError::Refused)?;
+        self.put(&FixtureType {
+            changed: true,
+            ..fixture_type.clone()
+        })
+    }
+
+    /// Removes the own fixture type `key` from the library; refused while a
+    /// fixture of the active project uses it.
+    // @req FR-183
+    pub fn delete_fixture_type(&mut self, key: &FixtureKey) -> Result<(), ProjectError> {
+        let Some((id, _)) = self.own_types().into_iter().find(|(_, t)| t.key() == *key) else {
+            return Err(ProjectError::Refused(format!(
+                "'{}' is not an own fixture type; built-in types cannot be deleted",
+                key.name
+            )));
+        };
+        if let Some(active) = self.active() {
+            let project = self.load(&active)?;
+            let used = project
+                .fixture_types
+                .iter()
+                .any(|t| t.key() == *key && project.fixtures.iter().any(|f| f.type_name == t.name));
+            if used {
+                return Err(ProjectError::Refused(format!(
+                    "fixtures of the project '{active}' use '{}'; remove them first",
+                    key.name
+                )));
+            }
+        }
         self.connection
-            .execute(
-                "INSERT INTO library (position, name, data)
-                 VALUES ((SELECT COALESCE(MAX(position), 0) + 1 FROM library), ?1, ?2)
-                 ON CONFLICT (name) DO UPDATE SET data = excluded.data",
-                params![fixture_type.name, data],
-            )
+            .execute("DELETE FROM library WHERE name = ?1", params![id])
             .map_err(db)?;
         Ok(())
     }

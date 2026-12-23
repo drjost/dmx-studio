@@ -1185,7 +1185,8 @@ the system shall send it with a priority one above the priority of that
 universe, and at most 200.
 [#FR-170]
 === FR-170: Built-in fixture library
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-032>>
 Priority:: must
 
@@ -1196,7 +1197,8 @@ their channels and named value ranges.
 
 [#FR-171]
 === FR-171: Search the fixture library
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-032>>
 Priority:: must
 
@@ -1206,7 +1208,8 @@ ignoring case.
 
 [#FR-172]
 === FR-172: Browse the fixture library by manufacturer
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-032>>
 Priority:: must
 
@@ -1215,7 +1218,8 @@ shall list the fixture types of that manufacturer in alphabetical order.
 
 [#FR-173]
 === FR-173: Tell versions of a fixture apart
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-032>>
 Priority:: must
 
@@ -1224,7 +1228,8 @@ show the version of each wherever they are listed.
 
 [#FR-174]
 === FR-174: Show the modes of a fixture type
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-032>>, <<NEED-001>>
 Priority:: must
 
@@ -1234,7 +1239,8 @@ channel, for the operator to choose one.
 
 [#FR-175]
 === FR-175: Show the source of a fixture type
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-032>>
 Priority:: must
 
@@ -1244,7 +1250,8 @@ in dmx-studio) and whether it was changed in dmx-studio.
 
 [#FR-176]
 === FR-176: Library updates leave projects unchanged
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-032>>
 Priority:: must
 
@@ -1255,7 +1262,8 @@ project the project's copy of its fixture type.
 
 [#FR-177]
 === FR-177: Create a fixture type
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>
 Priority:: must
 
@@ -1265,7 +1273,8 @@ shall add it to the fixture library and show it on every connected device.
 
 [#FR-178]
 === FR-178: Describe the channels of a mode
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>
 Priority:: must
 
@@ -1277,7 +1286,8 @@ channel that carries the fine part.
 
 [#FR-179]
 === FR-179: Name value ranges of a channel
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>
 Priority:: must
 
@@ -1287,7 +1297,8 @@ that channel is set.
 
 [#FR-180]
 === FR-180: Correct a fixture type
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>
 Priority:: must
 
@@ -1297,7 +1308,8 @@ project and mark the type as changed in dmx-studio.
 
 [#FR-181]
 === FR-181: Confirm corrections that move addresses
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>, <<NEED-001>>
 Priority:: must
 
@@ -1308,7 +1320,8 @@ correction only after the operator confirms it.
 
 [#FR-227]
 === FR-227: Refuse corrections that move addresses beyond channel 512
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>, <<NEED-001>>
 Priority:: must
 
@@ -1319,7 +1332,8 @@ fixtures.
 
 [#FR-182]
 === FR-182: Reject an invalid fixture type
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>
 Priority:: must
 
@@ -1335,7 +1349,8 @@ a duplicate.
 
 [#FR-183]
 === FR-183: Delete an own fixture type
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>
 Priority:: should
 
@@ -1345,7 +1360,8 @@ fixture of the active project uses, the system shall remove it from the library 
 types of every project unchanged.
 [#FR-184]
 === FR-184: Save a correction to the library
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>
 Priority:: should
 
@@ -2219,7 +2235,8 @@ show the change on every connected device within 10 seconds.
 
 [#NFR-030]
 === NFR-030: Time to search the fixture library
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Quality:: performance efficiency
 Traces to:: <<NEED-032>>
 
@@ -2229,7 +2246,8 @@ the matching fixture types within 300 milliseconds at the 95th percentile.
 
 [#NFR-031]
 === NFR-031: Size of the built-in fixture library
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Quality:: performance efficiency
 Traces to:: <<NEED-032>>
 

@@ -69,19 +69,26 @@ async fn a_browser_adds_a_fixture_and_sets_it_to_full_intensity() {
     .unwrap();
     let mut socket = connect(&server).await;
 
-    let first = next_of_type(&mut socket, "State").await;
-    let types: Vec<_> = first["state"]["fixture_types"]
+    // The State carries only the project's fixture types (ADR-0045), so
+    // the browser finds the type in the library.
+    send(
+        &mut socket,
+        json!({"type": "SearchLibrary", "text": "generic dimmer"}),
+    )
+    .await;
+    let answer = next_of_type(&mut socket, "LibraryList").await;
+    let key = answer["found"]["types"]
         .as_array()
         .unwrap()
         .iter()
-        .map(|t| t["name"].as_str().unwrap().to_string())
-        .collect();
-    assert!(types.contains(&"Generic dimmer".to_string()), "{types:?}");
+        .map(|t| t["key"].clone())
+        .find(|k| k["name"] == "Generic dimmer")
+        .unwrap_or_else(|| panic!("Generic dimmer not found: {answer}"));
 
     send(
         &mut socket,
         json!({"type": "AddFixture", "name": "Front left", "type_name": "Generic dimmer",
-               "mode": "1 channel", "universe": 1, "address": 10}),
+               "key": key, "mode": "1 channel", "universe": 1, "address": 10}),
     )
     .await;
     let state = next_of_type(&mut socket, "State").await;

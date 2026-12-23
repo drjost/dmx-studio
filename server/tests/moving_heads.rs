@@ -42,6 +42,7 @@ fn head16() -> FixtureType {
                 ChannelDetail::default(),
             ],
         }],
+        ..Default::default()
     }
 }
 
@@ -316,6 +317,7 @@ fn the_grand_master_dims_a_16_bit_intensity_as_one_value() {
             channels: vec![Intensity, Intensity],
             details: vec![ChannelDetail::default(), fine_of(0)],
         }],
+        ..Default::default()
     };
     let d = engine
         .add_fixture("Dimmer", &dimmer16, "16 bit", 1, 1)

@@ -26,8 +26,9 @@ fn dimmer_type() -> FixtureType {
         modes: vec![Mode {
             name: "1 channel".into(),
             channels: vec![Attribute::Intensity],
-            details: Vec::new(),
+            ..Default::default()
         }],
+        ..Default::default()
     }
 }
 
