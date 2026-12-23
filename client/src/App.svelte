@@ -10,6 +10,7 @@
   import ControlPages from "./ControlPages.svelte";
   import Projects from "./Projects.svelte";
   import PatchSheet from "./PatchSheet.svelte";
+  import StagePlan from "./StagePlan.svelte";
   import Locate from "./Locate.svelte";
   import type { ProjectList } from "./lib/connection";
   import { planAdd, type AddPlan } from "./lib/addresses";
@@ -233,6 +234,8 @@
           </section>
         {/if}
         <Scenes {show} {selection} {send} />
+        <!-- @req FR-034, FR-035 -->
+        <StagePlan {show} {send} />
       {:else if area === "Patch"}
         <ul class="stats" aria-label="Overview">
           <li>
