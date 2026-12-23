@@ -177,7 +177,7 @@ fn a_confirmation_does_not_apply_a_correction_beyond_channel_512() {
 #[test]
 fn a_correction_that_makes_fixtures_overlap_and_one_end_beyond_512_is_refused_naming_that_one() {
     let eight = [Intensity, Red, Green, Blue, Intensity, Red, Green, Blue];
-    let mut engine = engine_with(&project("Gala", &spot(&eight), &[1, 9, 503]));
+    let mut engine = engine_with(&project("Gala", &spot(&eight), &[1, 9, 504]));
     let mut ten = eight.to_vec();
     ten.extend([Red, Green]);
 

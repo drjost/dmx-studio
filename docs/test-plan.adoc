@@ -165,7 +165,11 @@ known network in range no hotspot opens.
 === TC-045: Fixture search on a Raspberry Pi 4
 Traces to:: <<NFR-030>>, <<US-080>>
 
-Steps:: Run a release build of the server on a Raspberry Pi 4 with the
+Steps:: Build the full built-in library with `tools/build_library.py`
+(release build, see the script) and run the test that needs it:
+`cargo test --manifest-path server/Cargo.toml --test fixture_library -- --ignored`;
+it must pass before the searches are timed (FR-170).
+Run a release build of the server on a Raspberry Pi 4 with the
 built-in library filled up to 10,000 fixture types (built-in and own ones).
 Open the fixture library on a phone in the same network and type 20
 different search texts, such as "par 7", "spot", "lumo" and a text that
