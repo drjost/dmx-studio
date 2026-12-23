@@ -5,12 +5,12 @@ mod common;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use common::{fixture_type, temp_path};
+use common::{fixture_type, temp_dir, temp_path};
 use dmx_studio::engine::{
     self, Attribute, Command, Engine, FixtureId, FlashTarget, Percent, Running, State,
 };
 use dmx_studio::output::Output;
-use dmx_studio::projects::Project;
+use dmx_studio::projects::{Folder, Project};
 use dmx_studio::store::{ProjectStore, Saver};
 use dmx_studio::web::{Assets, WebServer};
 use futures_util::{SinkExt, StreamExt};
@@ -243,4 +243,40 @@ fn opening_another_project_sets_the_grand_master_to_full() {
         .unwrap();
 
     assert_eq!(engine.grand_master(), Percent(100.0));
+}
+
+// @req US-090, FR-205
+#[tokio::test(flavor = "multi_thread")]
+async fn creating_a_project_sets_the_grand_master_to_full() {
+    let store = ProjectStore::open(&temp_path("gm-create").with_extension("db")).unwrap();
+    let folder = Folder::new(temp_dir("gm-create-folder"));
+    let running = engine::spawn(Engine::new(), Output::new().unwrap());
+    running.send(Command::SetGrandMaster {
+        level: Percent(30.0),
+    });
+    published(&running, |s| s.grand_master == 30.0);
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client");
+    let server = WebServer::start_with_projects(
+        "127.0.0.1:0".parse().unwrap(),
+        Assets::Dir(assets),
+        running.handle(),
+        store,
+        folder,
+    )
+    .unwrap();
+    let mut laptop = connect(&server).await;
+    state_where(&mut laptop, |s| s["grand_master"] == 30.0).await;
+
+    laptop
+        .send(Message::Text(
+            json!({"type": "CreateProject", "name": "Tour"})
+                .to_string()
+                .into(),
+        ))
+        .await
+        .unwrap();
+
+    state_where(&mut laptop, |s| s["grand_master"] == 100.0).await;
+    drop(server);
+    running.stop();
 }

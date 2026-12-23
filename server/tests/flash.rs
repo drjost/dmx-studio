@@ -138,6 +138,8 @@ fn releasing_a_flash_shows_a_running_fade_at_its_current_state() {
     engine
         .save_scene("Bright", &front, Duration::from_secs(1))
         .unwrap();
+    // Back to the 60 % of "Warm wash", so that "Bright" fades from there.
+    engine.set(&front, Attribute::Intensity, Percent(60.0));
     let start = Instant::now();
     engine.recall_scene("Bright", start).unwrap();
     engine.press_flash(1, scene("Dark front")).unwrap();
@@ -208,6 +210,33 @@ fn freeze_holds_the_output_while_a_flash_is_pressed() {
     assert_eq!(par(&engine, 1)[0], 255, "the flash after freeze");
 }
 
+// @req US-091, FR-207
+#[test]
+fn a_fixture_flash_without_intensity_outputs_full_red_green_and_blue() {
+    let mut engine = Engine::new();
+    let led = fixture_type(
+        "LED",
+        &[
+            Attribute::Red,
+            Attribute::Green,
+            Attribute::Blue,
+            Attribute::Zoom,
+        ],
+    );
+    let id = engine.add_fixture("LED 1", &led, "Standard", 1, 1).unwrap();
+    engine.set(&[id], Attribute::Red, Percent(20.0));
+    engine.set(&[id], Attribute::Zoom, Percent(40.0));
+
+    engine.press_flash(1, fixtures(&[id])).unwrap();
+    let data = engine.frame_at(Instant::now()).universe(1);
+    assert_eq!(&data[..3], &[255, 255, 255], "full red, green and blue");
+    assert_eq!(data[3], Percent(40.0).to_dmx(), "zoom unchanged");
+    engine.release_flash(1, &fixtures(&[id]));
+
+    let data = engine.frame_at(Instant::now()).universe(1);
+    assert_eq!(&data[..3], &[Percent(20.0).to_dmx(), 0, 0]);
+}
+
 type Socket =
     tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
 
@@ -271,6 +300,58 @@ async fn a_flash_ends_when_its_device_loses_the_connection() {
     drop(phone);
 
     state_where(&mut laptop, |s| first_channel(s) == Some(warm)).await;
+    drop(server);
+    running.stop();
+}
+
+// @req US-091, FR-210
+#[tokio::test(flavor = "multi_thread")]
+async fn a_flash_ends_when_its_device_sends_no_ping_for_five_seconds() {
+    let (engine, front, _) = show();
+    let running = engine::spawn(engine, Output::new().unwrap());
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client");
+    let server = WebServer::start(
+        "127.0.0.1:0".parse().unwrap(),
+        Assets::Dir(assets),
+        running.handle(),
+    )
+    .unwrap();
+    let mut phone = connect(&server).await;
+    let mut laptop = connect(&server).await;
+    let warm = u64::from(Percent(60.0).to_dmx());
+    state_where(&mut laptop, |s| first_channel(s) == Some(warm)).await;
+    phone
+        .send(Message::Text(
+            json!({"type": "PressFlash", "target": {"type": "Fixtures", "fixtures": front}})
+                .to_string()
+                .into(),
+        ))
+        .await
+        .unwrap();
+    state_where(&mut laptop, |s| first_channel(s) == Some(255)).await;
+    let pressed = std::time::Instant::now();
+
+    // The phone stays connected but no longer reads, so it answers no ping;
+    // the laptop keeps reading and answering.
+    tokio::time::timeout(Duration::from_secs(9), async {
+        loop {
+            if let Message::Text(text) = laptop.next().await.unwrap().unwrap() {
+                let message: Value = serde_json::from_str(&text).unwrap();
+                if message["type"] == "State" && first_channel(&message["state"]) == Some(warm) {
+                    return;
+                }
+            }
+        }
+    })
+    .await
+    .expect("the flash ends");
+
+    let after = pressed.elapsed();
+    assert!(
+        after >= Duration::from_secs(4),
+        "not before about 5 s of silence: {after:?}"
+    );
+    drop(phone);
     drop(server);
     running.stop();
 }

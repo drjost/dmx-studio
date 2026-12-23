@@ -362,27 +362,41 @@
 |<<FR-182,FR-182>> |Reject an invalid fixture type |draft |<<NEED-033,NEED-033>> |<<US-083,US-083>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>> |– |–
 |<<FR-183,FR-183>> |Delete an own fixture type |draft |<<NEED-033,NEED-033>> |<<US-085,US-085>> |<<ADR-0043,ADR-0043>> |– |–
 |<<FR-184,FR-184>> |Save a correction to the library |draft |<<NEED-033,NEED-033>> |<<US-084,US-084>> |<<ADR-0043,ADR-0043>> |– |–
-|<<FR-200,FR-200>> |Grand master |approved |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` |–
-|<<FR-201,FR-201>> |Grand master on fixtures without an intensity channel |approved |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` |–
-|<<FR-202,FR-202>> |Set the grand master |approved |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |<<TC-065,TC-065>> +
+|<<FR-200,FR-200>> |Grand master |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` |`+server/src/engine.rs+`
+|<<FR-201,FR-201>> |Grand master on fixtures without an intensity channel |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` |`+server/src/engine.rs+`
+|<<FR-202,FR-202>> |Set the grand master |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |<<TC-065,TC-065>> +
 `+client/tests/shell.test.ts+` +
-`+server/tests/grand_master.rs+` |–
-|<<FR-203,FR-203>> |Show a lowered grand master |approved |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |<<TC-065,TC-065>> +
-`+client/tests/shell.test.ts+` |–
-|<<FR-204,FR-204>> |Keep the grand master over a restart |approved |<<NEED-011,NEED-011>>, <<NEED-035,NEED-035>> |<<US-090,US-090>> |– |<<TC-065,TC-065>> +
-`+server/tests/grand_master.rs+` |–
-|<<FR-205,FR-205>> |Full grand master in a newly opened project |approved |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` |–
-|<<FR-206,FR-206>> |Flash a scene |approved |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
-`+server/tests/flash.rs+` |–
-|<<FR-207,FR-207>> |Flash fixtures at full |approved |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
-`+server/tests/flash.rs+` |–
-|<<FR-208,FR-208>> |Release a flash |approved |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
-`+server/tests/flash.rs+` |–
-|<<FR-209,FR-209>> |Hold several flash buttons |approved |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/flash.rs+` |–
-|<<FR-210,FR-210>> |End a flash when the device is lost |approved |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |<<TC-066,TC-066>> +
-`+server/tests/flash.rs+` |–
-|<<FR-211,FR-211>> |No flash during blackout |approved |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/flash.rs+` |–
-|<<FR-212,FR-212>> |No flash during freeze |approved |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/flash.rs+` |–
+`+server/tests/grand_master.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/shell.ts+` +
+`+server/src/engine.rs+`
+|<<FR-203,FR-203>> |Show a lowered grand master |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |<<TC-065,TC-065>> +
+`+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/lib/shell.ts+`
+|<<FR-204,FR-204>> |Keep the grand master over a restart |implemented |<<NEED-011,NEED-011>>, <<NEED-035,NEED-035>> |<<US-090,US-090>> |– |<<TC-065,TC-065>> +
+`+server/tests/grand_master.rs+` |`+server/src/main.rs+` +
+`+server/src/store.rs+`
+|<<FR-205,FR-205>> |Full grand master in a newly opened project |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` |`+server/src/engine.rs+` +
+`+server/src/web.rs+`
+|<<FR-206,FR-206>> |Flash a scene |implemented |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
+`+server/tests/flash.rs+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/controlpages.ts+` +
+`+server/src/engine.rs+`
+|<<FR-207,FR-207>> |Flash fixtures at full |implemented |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
+`+server/tests/flash.rs+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/controlpages.ts+` +
+`+server/src/engine.rs+`
+|<<FR-208,FR-208>> |Release a flash |implemented |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
+`+server/tests/flash.rs+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/controlpages.ts+` +
+`+server/src/engine.rs+`
+|<<FR-209,FR-209>> |Hold several flash buttons |implemented |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/flash.rs+` |`+server/src/engine.rs+`
+|<<FR-210,FR-210>> |End a flash when the device is lost |implemented |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |<<TC-066,TC-066>> +
+`+client/tests/connection.test.ts+` +
+`+server/tests/flash.rs+` |`+client/src/lib/connection.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/web.rs+`
+|<<FR-211,FR-211>> |No flash during blackout |implemented |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/flash.rs+` |`+server/src/engine.rs+`
+|<<FR-212,FR-212>> |No flash during freeze |implemented |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/flash.rs+` |`+server/src/engine.rs+`
 |<<FR-213,FR-213>> |Flash with a MIDI button |draft |<<NEED-012,NEED-012>>, <<NEED-036,NEED-036>> |<<US-092,US-092>> |– |– |–
 |<<FR-214,FR-214>> |Locate fixtures |approved |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
 `+server/tests/locate.rs+` |`+client/src/App.svelte+` +

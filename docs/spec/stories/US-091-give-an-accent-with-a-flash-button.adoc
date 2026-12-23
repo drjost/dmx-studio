@@ -1,6 +1,6 @@
 [#US-091]
 = US-091: Give an accent with a flash button
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-206>>, <<FR-207>>, <<FR-208>>, <<FR-209>>, <<FR-210>>, <<FR-211>>, <<FR-212>>
 
 As a lighting operator, I want a look or full brightness only for as long as

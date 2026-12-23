@@ -19,6 +19,7 @@
     linkMissing,
     moveControl,
     pressMessage,
+    releaseMessage,
     removeControl,
     resizeControl,
     visiblePages,
@@ -167,24 +168,43 @@
         return `Scene:${link.name}`;
       case "Attribute":
         return `Attribute:${link.attribute}`;
+      case "Flash":
+        return link.target.type === "Scene"
+          ? `FlashScene:${link.target.name}`
+          : `FlashFixtures:${link.target.fixtures.join(",")}`;
       default:
         return link.type;
     }
   }
 
+  // @req FR-206, FR-207
   function parseLink(value: string): Link | null {
     if (value === "Blackout" || value === "Freeze") return { type: value };
     const [type, name] = [value.slice(0, value.indexOf(":")), value.slice(value.indexOf(":") + 1)];
     if (type === "Scene") return { type: "Scene", name };
     if (type === "Attribute") return { type: "Attribute", attribute: name as Attribute };
+    if (type === "FlashScene") return { type: "Flash", target: { type: "Scene", name } };
+    if (type === "FlashFixtures") {
+      const fixtures = name.split(",").filter(Boolean).map(Number);
+      return { type: "Flash", target: { type: "Fixtures", fixtures } };
+    }
     return null;
   }
+
+  // The link value that flashes the selected fixtures.
+  const flashSelection = $derived(`FlashFixtures:${selection.join(",")}`);
 
   function label(control: Control): string {
     const link = control.link;
     if (!link) return control.name;
     if (link.type === "Scene") return link.name;
     if (link.type === "Attribute") return link.attribute;
+    if (link.type === "Flash") {
+      const target = link.target;
+      return target.type === "Scene"
+        ? `Flash ${target.name}`
+        : `Flash ${target.fixtures.length} fixture${target.fixtures.length === 1 ? "" : "s"}`;
+    }
     return link.type;
   }
 
@@ -209,9 +229,43 @@
   }
 
   function press(control: Control) {
-    if (editing) return;
+    if (editing || control.link?.type === "Flash") return;
     const message = pressMessage(control, show);
     if (message) send(message);
+  }
+
+  // Flash buttons held on this device, by control name (FR-206 to FR-208).
+  let held: string[] = $state([]);
+
+  // @req FR-206, FR-207
+  function hold(control: Control) {
+    if (editing || control.link?.type !== "Flash" || held.includes(control.name)) return;
+    const message = pressMessage(control, show);
+    if (!message) return;
+    held = [...held, control.name];
+    send(message);
+  }
+
+  // @req FR-208
+  function letGo(control: Control) {
+    if (!held.includes(control.name)) return;
+    held = held.filter((name) => name !== control.name);
+    const message = releaseMessage(control, show);
+    if (message) send(message);
+  }
+
+  function holdPointer(control: Control, event: PointerEvent) {
+    if (control.link?.type !== "Flash") return;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    hold(control);
+  }
+
+  function holdKey(control: Control, event: KeyboardEvent) {
+    if ((event.key === " " || event.key === "Enter") && !event.repeat) hold(control);
+  }
+
+  function letGoKey(control: Control, event: KeyboardEvent) {
+    if (event.key === " " || event.key === "Enter") letGo(control);
   }
 
   function faderLevel(control: Control): number {
@@ -393,10 +447,18 @@
                   {
                     active:
                       (control.link?.type === "Blackout" && show.blackout) ||
-                      (control.link?.type === "Freeze" && show.frozen),
+                      (control.link?.type === "Freeze" && show.frozen) ||
+                      held.includes(control.name),
                   },
                 ]}
                 onclick={() => press(control)}
+                onpointerdown={(e) => holdPointer(control, e)}
+                onpointerup={() => letGo(control)}
+                onpointercancel={() => letGo(control)}
+                onlostpointercapture={() => letGo(control)}
+                onkeydown={(e) => holdKey(control, e)}
+                onkeyup={(e) => letGoKey(control, e)}
+                onblur={() => letGo(control)}
                 aria-disabled={linkMissing(control, show) || !control.link}
               >
                 {label(control)}
@@ -482,6 +544,18 @@
             {:else}
               <option value="Blackout">Blackout</option>
               <option value="Freeze">Freeze</option>
+              <!-- @req FR-206, FR-207 -->
+              {#each show.scenes as s (s.name)}
+                <option value={`FlashScene:${s.name}`}>Flash scene {s.name}</option>
+              {/each}
+              {#if selectedControl.link?.type === "Flash" && selectedControl.link.target.type === "Fixtures" && linkValue(selectedControl.link) !== flashSelection}
+                <option value={linkValue(selectedControl.link)}>
+                  {label(selectedControl)} (as set)
+                </option>
+              {/if}
+              <option value={flashSelection} disabled={selection.length === 0}>
+                Flash the {selection.length} selected fixture{selection.length === 1 ? "" : "s"}
+              </option>
             {/if}
           </select>
         </label>

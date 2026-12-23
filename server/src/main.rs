@@ -53,6 +53,8 @@ fn main() -> std::io::Result<()> {
             },
         );
     }
+    // @req FR-204
+    engine.set_grand_master(store.grand_master());
     let library = store.library();
     let hotspot_file = show_file.clone();
     dmx_studio::hotspot::watch(move || {

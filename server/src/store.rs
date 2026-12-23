@@ -38,6 +38,7 @@ const FIRST_PROJECT: &str = "Show";
 const ACTIVE: &str = "active";
 const SWITCH_FADE_MS: &str = "switch_fade_ms";
 const HOTSPOT_PASSWORD: &str = "hotspot_password";
+const GRAND_MASTER: &str = "grand_master";
 
 /// What the active project of a show file holds of the show.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -455,6 +456,10 @@ impl ProjectStore {
     /// that no longer exists is not created again.
     // @req NFR-006, FR-029
     pub fn save_state(&mut self, state: &State) -> Result<(), ProjectError> {
+        // @req FR-204
+        if self.grand_master().0 != state.grand_master {
+            self.set_setting(GRAND_MASTER, &state.grand_master.to_string())?;
+        }
         let Some(name) = state.project.clone().or_else(|| self.active()) else {
             return Ok(());
         };
@@ -558,8 +563,14 @@ impl ProjectStore {
         self.set_setting(HOTSPOT_PASSWORD, settings.password())
     }
 
-    /// The grand master the server had when it stopped.
+    /// The grand master the server had when it stopped; full if none was kept.
+    // @req FR-204
     pub fn grand_master(&self) -> Percent {
-        Percent(100.0)
+        let level = self
+            .setting(GRAND_MASTER)
+            .and_then(|value| value.parse::<f32>().ok())
+            .filter(|level| level.is_finite())
+            .map_or(100.0, |level| level.clamp(0.0, 100.0));
+        Percent(level)
     }
 }
