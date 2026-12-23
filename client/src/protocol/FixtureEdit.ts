@@ -10,4 +10,16 @@ export type FixtureEdit = {
  * The name; a name ending with a number is numbered up in the order of
  * selection.
  */
-name: string | null, mode: string | null, universe: number | null, addresses: AddressRun | null, };
+name: string | null, mode: string | null, universe: number | null, addresses: AddressRun | null, 
+/**
+ * Pan mirrored (FR-037).
+ */
+invert_pan?: boolean, 
+/**
+ * Tilt mirrored (FR-037).
+ */
+invert_tilt?: boolean, 
+/**
+ * Pan and tilt swapped (FR-037).
+ */
+swap?: boolean, };

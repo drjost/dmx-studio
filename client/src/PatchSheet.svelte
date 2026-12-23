@@ -5,7 +5,13 @@
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { FixtureEdit } from "./protocol/FixtureEdit";
   import type { State } from "./protocol/State";
-  import { editMessage, planEdit, sharedSettings, type Shared } from "./lib/patch";
+  import {
+    editMessage,
+    planEdit,
+    sharedOrientation,
+    sharedSettings,
+    type Shared,
+  } from "./lib/patch";
 
   let {
     show,
@@ -20,6 +26,7 @@
   } = $props();
 
   const initial = () => sharedSettings(show, selection);
+  const initialOrientation = () => sharedOrientation(show, selection);
   const text = (s: Shared<string>) => (s.same ? s.value : "");
   const value = (s: Shared<number>) => (s.same ? s.value : null);
 
@@ -33,6 +40,12 @@
   let universe: number | null = $state(value(initial().universe));
   let address: number | null = $state(value(initial().address));
   let gap: number | null = $state(0);
+  // Pan and tilt inverted or swapped; null where the selected heads differ (FR-219).
+  const flag = (s: Shared<boolean> | undefined) => (s?.same ? s.value : null);
+  const orientation = initialOrientation();
+  let invertPan: boolean | null = $state(flag(orientation?.invertPan));
+  let invertTilt: boolean | null = $state(flag(orientation?.invertTilt));
+  let swap: boolean | null = $state(flag(orientation?.swap));
   let problem = $state("");
   // A change that overlaps fixtures and waits for the operator (FR-002).
   let pending: { edit: FixtureEdit; overlaps: string[] } | undefined = $state();
@@ -58,6 +71,14 @@
       if (!Number.isInteger(g) || g < 0) return "The gap is 0 or more channels.";
       edit.addresses = { start: a, gap: g };
     }
+    // @req FR-037
+    if (orientation) {
+      if (invertPan !== null && invertPan !== flag(orientation.invertPan))
+        edit.invert_pan = invertPan;
+      if (invertTilt !== null && invertTilt !== flag(orientation.invertTilt))
+        edit.invert_tilt = invertTilt;
+      if (swap !== null && swap !== flag(orientation.swap)) edit.swap = swap;
+    }
     return edit;
   }
 
@@ -74,7 +95,10 @@
       edit.name === null &&
       edit.mode === null &&
       edit.universe === null &&
-      edit.addresses === null
+      edit.addresses === null &&
+      edit.invert_pan === undefined &&
+      edit.invert_tilt === undefined &&
+      edit.swap === undefined
     ) {
       problem = "Nothing changed.";
       return;
@@ -158,6 +182,35 @@
         Gap
         <input type="number" min="0" bind:value={gap} />
       </label>
+    {/if}
+    {#if orientation}
+      <!-- @req FR-219, FR-037 -->
+      <div class="actions orientation">
+        <button
+          type="button"
+          class={["switch", { off: invertPan !== true }]}
+          aria-pressed={invertPan === null ? "mixed" : invertPan}
+          onclick={() => (invertPan = invertPan !== true)}
+        >
+          Invert pan{invertPan === null ? " (various)" : ""}
+        </button>
+        <button
+          type="button"
+          class={["switch", { off: invertTilt !== true }]}
+          aria-pressed={invertTilt === null ? "mixed" : invertTilt}
+          onclick={() => (invertTilt = invertTilt !== true)}
+        >
+          Invert tilt{invertTilt === null ? " (various)" : ""}
+        </button>
+        <button
+          type="button"
+          class={["switch", { off: swap !== true }]}
+          aria-pressed={swap === null ? "mixed" : swap}
+          onclick={() => (swap = swap !== true)}
+        >
+          Swap pan and tilt{swap === null ? " (various)" : ""}
+        </button>
+      </div>
     {/if}
     <div class="actions">
       <button type="submit" class="primary">Apply</button>

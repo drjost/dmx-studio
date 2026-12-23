@@ -176,7 +176,8 @@ animation until it is stopped.
 
 [#FR-017]
 === FR-017: Animate movement
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-014>>
 Priority:: must
 
@@ -381,7 +382,8 @@ show their effect in the preview without sending DMX data.
 
 [#FR-036]
 === FR-036: Aim fixtures
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-014>>
 Priority:: must
 
@@ -390,7 +392,8 @@ the selected fixtures with the resolution of the fixture (8 or 16 bit).
 
 [#FR-037]
 === FR-037: Invert or swap pan and tilt
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-014>>
 Priority:: must
 
@@ -399,7 +402,8 @@ shall apply this setting to every position it outputs for that fixture.
 
 [#FR-038]
 === FR-038: Choose gobo, colour wheel and prism positions by name
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-014>>
 Priority:: must
 
@@ -1073,7 +1077,8 @@ projects unchanged.
 
 [#FR-225]
 === FR-225: Save moving-head settings in project files
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-014>>, <<NEED-030>>
 Priority:: must
 
@@ -1558,7 +1563,7 @@ with locate ended and output the restored values on those fixtures.
 
 [#FR-219]
 === FR-219: Show the shared settings of a selection
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>
 Priority:: should

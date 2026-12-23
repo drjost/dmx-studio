@@ -25,6 +25,7 @@ fn mode(name: &str, channels: &[Attribute]) -> Mode {
     Mode {
         name: name.into(),
         channels: channels.to_vec(),
+        details: Vec::new(),
     }
 }
 
@@ -47,6 +48,9 @@ fn gala() -> Project {
         universe: 1,
         address,
         channels: t.modes[0].channels.clone(),
+        invert_pan: false,
+        invert_tilt: false,
+        swap: false,
     };
     Project {
         name: "Gala".into(),

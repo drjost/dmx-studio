@@ -161,6 +161,18 @@ Expected:: The network "dmx-studio" appears with WPA2 after 2 minutes; the
 user interface opens; after the change only "venue-2027" is accepted; with a
 known network in range no hotspot opens.
 
+[#TC-060]
+=== TC-060: Aim real moving heads
+Traces to:: <<FR-036>>, <<FR-037>>, <<US-009>>
+
+Steps:: Patch two moving heads through an Art-Net node: one in a mode with
+16-bit pan and tilt, one hung upside down with inverted pan. Select both and
+drag the position pad slowly from left to right, then from bottom to top.
+Set the second head to swapped pan and tilt and repeat.
+Expected:: The 16-bit head moves smoothly without visible steps; both heads
+turn to the same side of the stage while the pad moves to the right; with
+swap set the second head still follows the pad in the same direction.
+
 [#TC-065]
 === TC-065: Grand master on every device
 Traces to:: <<US-090>>, <<FR-202>>, <<FR-203>>, <<FR-204>>

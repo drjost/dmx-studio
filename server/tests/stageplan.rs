@@ -20,6 +20,9 @@ fn dimmer(id: u32) -> Fixture {
         universe: 1,
         address: id as u16,
         channels: vec![Attribute::Intensity],
+        invert_pan: false,
+        invert_tilt: false,
+        swap: false,
     }
 }
 
