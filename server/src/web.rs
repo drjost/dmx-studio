@@ -175,6 +175,16 @@ pub enum ClientMessage {
         edit: FixtureEdit,
         confirmed: bool,
     },
+    /// Locates the given fixtures (FR-214).
+    Locate {
+        fixtures: Vec<FixtureId>,
+    },
+    /// Ends locate (FR-215).
+    EndLocate,
+    /// Locates the next fixture by universe and address (FR-216).
+    LocateNext,
+    /// Locates the previous fixture by universe and address (FR-216).
+    LocatePrevious,
     /// Adds a layout of control pages or replaces the one of the same name.
     SetLayout {
         layout: Layout,
@@ -273,6 +283,11 @@ impl TryFrom<ClientMessage> for Command {
                 edit,
                 confirmed,
             },
+            // @req FR-214, FR-215, FR-216
+            ClientMessage::Locate { fixtures } => Command::Locate { fixtures },
+            ClientMessage::EndLocate => Command::EndLocate,
+            ClientMessage::LocateNext => Command::LocateNext,
+            ClientMessage::LocatePrevious => Command::LocatePrevious,
             ClientMessage::SetLayout { layout } => Command::SetLayout { layout },
             ClientMessage::DeleteLayout { name } => Command::DeleteLayout { name },
             ClientMessage::SetSceneFader { name, level } => Command::SetSceneFader {

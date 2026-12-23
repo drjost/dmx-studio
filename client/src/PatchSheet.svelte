@@ -96,30 +96,30 @@
 </script>
 
 <!-- @req US-094, US-095, FR-219, FR-221 -->
-<section class="sheet" aria-labelledby="sheet-title">
+<div class="backdrop" role="presentation" onclick={close}></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="patch-sheet-title">
   <div class="heading">
-    <h2 id="sheet-title">
+    <h3 id="patch-sheet-title">
       Settings of {selection.length} fixture{selection.length === 1 ? "" : "s"}
-    </h2>
+    </h3>
     <button type="button" onclick={close}>Close</button>
   </div>
   <form onsubmit={apply}>
-    <label>
+    <label class="wide">
       Name
       <input bind:value={name} placeholder={settings.name.same ? "" : "various"} />
-      {#if selection.length > 1}
-        <small>A name ending with a number is counted up in the order of selection.</small>
-      {/if}
     </label>
-    <label>
+    {#if selection.length > 1}
+      <p class="hint">A name ending with a number is counted up in the order of selection.</p>
+    {/if}
+    <label class="wide">
       Fixture type
       <input value={settings.typeName.same ? settings.typeName.value : "various"} readonly />
     </label>
-    <label>
+    <label class="wide">
       Mode
       {#if settings.modeLocked}
         <input value={settings.mode.same ? settings.mode.value : "various"} disabled />
-        <small>Not changeable: {settings.modeLocked}.</small>
       {:else}
         <select bind:value={mode}>
           {#if !settings.mode.same}
@@ -131,7 +131,10 @@
         </select>
       {/if}
     </label>
-    <label>
+    {#if settings.modeLocked}
+      <p class="hint">Mode not changeable: {settings.modeLocked}.</p>
+    {/if}
+    <label class="number">
       Universe
       <input
         type="number"
@@ -140,7 +143,7 @@
         placeholder={settings.universe.same ? "" : "various"}
       />
     </label>
-    <label>
+    <label class="number">
       Start address
       <input
         type="number"
@@ -151,85 +154,62 @@
       />
     </label>
     {#if selection.length > 1}
-      <label>
-        Gap (channels)
+      <label class="number">
+        Gap
         <input type="number" min="0" bind:value={gap} />
       </label>
     {/if}
-    <button type="submit" class="primary">Apply</button>
+    <div class="actions">
+      <button type="submit" class="primary">Apply</button>
+    </div>
   </form>
   {#if problem}
     <p class="problem" role="alert">{problem}</p>
   {/if}
   {#if pending}
     <!-- @req FR-002 -->
-    <div class="confirm" role="alertdialog" aria-labelledby="edit-overlap-title">
+    <div class="callout" role="alertdialog" aria-labelledby="edit-overlap-title">
       <strong id="edit-overlap-title">Addresses already in use</strong>
       <p>
         The change overlaps {pending.overlaps.join(", ")}. They would react to the same channels.
       </p>
-      <div class="confirm-actions">
+      <div class="actions">
         <button type="button" onclick={() => (pending = undefined)}>Cancel</button>
         <button type="button" class="primary" onclick={confirmPending}>Change anyway</button>
       </div>
     </div>
   {/if}
-</section>
+</div>
 
 <style>
+  /* Shared tokens and base styles: app.css (ADR-0042). */
   .heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--pad);
   }
-  .heading h2 {
+  h3 {
     margin: 0;
+    font-size: var(--fs);
+    color: var(--text);
+    text-transform: none;
+    letter-spacing: normal;
   }
   form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: end;
-    margin-top: 0.5rem;
+    margin-top: var(--gap);
   }
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    font-size: 13px;
-    color: #c9cdd3;
+  .wide {
+    flex: 1 1 100%;
   }
-  small {
-    color: #9ba1ab;
-    max-width: 16rem;
+  .number {
+    flex: 1 1 5.5rem;
   }
-  /* @req NFR-020 */
-  input,
-  select,
-  button {
-    min-height: 44px;
-    font-size: 1rem;
+  .hint,
+  .actions {
+    width: 100%;
   }
   .problem {
-    background: #3a1515;
-    border: 1px solid #b23a3e;
-    border-radius: 12px;
-    padding: 0.5rem 0.75rem;
-  }
-  .confirm {
-    margin-top: 0.75rem;
-    padding: 0.75rem;
-    border: 1px solid #f5b544;
-    border-radius: 12px;
-    background: #211a0c;
-  }
-  .confirm p {
-    margin: 0.4rem 0;
-  }
-  .confirm-actions {
-    display: flex;
-    gap: 0.5rem;
-    justify-content: flex-end;
+    margin-top: var(--pad);
   }
 </style>
