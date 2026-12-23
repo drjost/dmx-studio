@@ -1455,3 +1455,551 @@ Recommended:: yes, as a new draft requirement for drjost to approve later: press
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-22
 Applied in:: <<FR-228>>, <<US-014>>
+
+[#Q-210]
+== Q-210: What should the second UI prototype start from?
+Status:: answered
+Traces to:: <<NEED-002>>, <<NEED-016>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: the user interface as main ships it today, with enhancements on top
+Answer:: A fresh concept that only borrows from what exists.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0063>>, <<NEED-040>>, <<FR-300>>, <<FR-314>>, <<FR-330>>, <<FR-380>>, <<FR-440>>, <<FR-460>>
+
+[#Q-211]
+== Q-211: Which areas should the second UI prototype improve?
+Status:: answered
+Traces to:: <<NEED-001>>, <<NEED-016>>
+Asked:: 2026-12-23, UI prototype 2
+Answer:: Setup and patching, and live control.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0063>>, <<NEED-040>>, <<FR-314>>, <<FR-322>>, <<FR-380>>
+
+[#Q-212]
+== Q-212: Which screen size should the second UI prototype focus on?
+Status:: answered
+Traces to:: <<NEED-002>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: phone and tablet side by side
+Answer:: All sizes: phone, tablet and desktop.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0063>>, <<FR-500>>, <<FR-501>>, <<FR-502>>, <<NFR-056>>
+
+[#Q-213]
+== Q-213: What bothers you most about the current user interface?
+Status:: answered
+Traces to:: <<NEED-001>>, <<NEED-016>>
+Asked:: 2026-12-23, UI prototype 2
+Answer:: Setup is tedious; overall the interface is not user friendly and not fast to use.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0063>>, <<NEED-040>>, <<FR-302>>, <<FR-305>>, <<FR-335>>, <<NFR-040>>
+
+[#Q-214]
+== Q-214: What should setup and patching be organised around?
+Status:: answered
+Traces to:: <<NEED-016>>, <<NEED-037>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: the patch list as the main view, with the stage plan as a second view of the same fixtures
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0063>>, <<FR-314>>, <<FR-322>>
+
+[#Q-215]
+== Q-215: How should live control be structured?
+Status:: answered
+Traces to:: <<NEED-001>>, <<NEED-006>>, <<NEED-015>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: a fixed strip with the controls that must always be in reach (grand master, blackout, freeze, flash) next to control pages that the operator arranges
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0063>>, <<FR-380>>, <<FR-382>>, <<FR-383>>, <<FR-384>>, <<FR-385>>, <<FR-386>>, <<FR-387>>
+
+[#Q-216]
+== Q-216: Which visual style should the second UI prototype have?
+Status:: answered
+Traces to:: <<NEED-002>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: dark, high contrast, large touch targets, as at a lighting desk in a dark room
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0063>>, <<NEED-056>>, <<NFR-056>>
+
+[#Q-217]
+== Q-217: Where should automatically given addresses start?
+Status:: answered
+Traces to:: <<NEED-032>>, <<NEED-038>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: after the highest used address of the universe; into the first free gap only when the end of the universe is full; then in the next universe
+Answer:: At the selection: right after the fixture selected in the patch; if nothing is selected, after the highest used address.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-304>>, <<FR-306>>, <<FR-307>>, <<FR-308>>, <<FR-309>>
+
+[#Q-218]
+== Q-218: Which group do fixtures get when they are added from the library?
+Status:: answered
+Traces to:: <<NEED-018>>, <<NEED-032>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: no group; the added fixtures stay selected, so the property panel can give them a group and names at once
+Answer:: The group selected in the patch tree; no group if none is selected.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-304>>, <<FR-310>>, <<FR-312>>
+
+[#Q-219]
+== Q-219: Can a fixture belong to more than one group?
+Status:: answered
+Traces to:: <<NEED-018>>
+Asked:: 2026-12-23, UI prototype 2
+Recommended:: yes in the data (a group is a saved selection), but the setup tree shows each fixture under its first group; moving it there changes only that group
+Answer:: One group only: a fixture is in exactly one group or in none, so Session columns never overlap.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-313>>, <<FR-317>>, <<FR-318>>, <<FR-319>>, <<ADR-0060>>, <<ADR-0061>>
+
+[#Q-220]
+== Q-220: How does the operator link a control to what it operates?
+Status:: answered
+Traces to:: <<NEED-015>>
+Asked:: 2026-12-23, UI prototype 2, live control
+Recommended:: drag a scene, animation, group or palette from a side drawer onto the grid, which creates a matching control; then refine it in the property panel (target, behaviour, fixtures)
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-388>>, <<FR-389>>, <<FR-390>>, <<FR-391>>, <<FR-392>>, <<FR-394>>, <<FR-395>>, <<FR-396>>
+
+[#Q-221]
+== Q-221: Can one control operate several targets at once?
+Status:: answered
+Traces to:: <<NEED-015>>
+Asked:: 2026-12-23, UI prototype 2, live control
+Recommended:: yes: a control holds a short list of actions (for example scene "Chorus" plus animation "Strobe"), all with the same behaviour
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-392>>, <<FR-393>>, <<FR-399>>
+
+[#Q-222]
+== Q-222: Which controls belong in the fixed strip of the live screen?
+Status:: answered
+Traces to:: <<NEED-006>>, <<NEED-035>>
+Asked:: 2026-12-23, UI prototype 2, live control
+Recommended:: grand master, blackout, freeze, flash all, stop all animations, tap tempo with speed master
+Answer:: Grand master, blackout, freeze, stop all animations, tap tempo with speed master; no flash-all button.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-380>>, <<FR-381>>
+
+[#Q-223]
+== Q-223: Which ways of connecting fixtures to DMX channels should the second UI prototype show?
+Status:: answered
+Traces to:: <<NEED-015>>
+Asked:: 2026-12-23, UI prototype 2, patching
+Recommended:: the address map as the main patch tool (drag fixtures onto channels, move blocks, see conflicts) together with help at the rig (DIP switch view, address in the format the fixture's display shows, identify by flashing)
+Answer:: Misunderstood: the topic is how controls connect to the channels of fixtures, not address assignment; see Q-224.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-410>>
+
+[#Q-224]
+== Q-224: How should the operator connect a control to the channels of fixtures?
+Status:: answered
+Traces to:: <<NEED-015>>, <<NEED-018>>
+Asked:: 2026-12-23, UI prototype 2, live control
+Recommended:: by attribute: pick fixtures or groups with the setup tree, then choose from the attributes they share (intensity, colour, pan/tilt, zoom …); the system maps each attribute to every fixture's own channels, with range, invert and fan per connection; a raw channel stays possible for special fixtures
+Answer:: All four: by attribute, range/invert/fan per connection, raw channel, and a connection matrix.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<NEED-048>>, <<FR-410>>, <<FR-411>>, <<FR-412>>, <<FR-413>>, <<FR-414>>, <<FR-415>>, <<FR-416>>, <<FR-417>>, <<FR-418>>, <<FR-419>>, <<FR-420>>, <<FR-421>>, <<FR-435>>, <<FR-436>>, <<FR-437>>, <<FR-438>>, <<FR-439>>
+
+[#Q-225]
+== Q-225: When a group channel and a fixture's own channel both set a value, which one counts?
+Status:: answered
+Traces to:: <<NEED-018>>, <<NEED-020>>
+Asked:: 2026-12-23, UI prototype 2, group channels
+Recommended:: a channel set by hand on the fixture wins; otherwise the group channel wins over scenes and animations; for intensity the higher value counts (as for other intensity sources)
+Answer:: As in the Signal flow board: a value set by hand wins; for intensity the highest value wins; for everything else the latest change wins, whether it comes from the group channel or from the fixture.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-371>>, <<FR-372>>, <<FR-373>>, <<FR-375>>, <<ADR-0060>>
+
+[#Q-226]
+== Q-226: How far should the prototype take a routing model like audio routing?
+Status:: answered
+Traces to:: <<NEED-015>>, <<NEED-037>>
+Asked:: 2026-12-23, UI prototype 2, routing
+Recommended:: use signal flow as the common model and show it in two places only: a signal flow view for one fixture or control (sources → group channels → fixture channels → DMX, with live meters and the mixing rule where values meet), and processing chain, sends with amounts, mute and solo in the Link and Group panels; no free patching canvas
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0060>>, <<NEED-044>>, <<NEED-045>>, <<FR-362>>, <<FR-363>>, <<FR-364>>, <<FR-365>>, <<FR-366>>, <<FR-367>>, <<FR-368>>, <<FR-369>>, <<FR-370>>, <<FR-374>>, <<FR-375>>, <<FR-376>>, <<FR-377>>, <<FR-378>>, <<FR-424>>, <<FR-425>>, <<NFR-044>>, <<NFR-045>>
+
+[#Q-227]
+== Q-227: What is an animation and what is an effect?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-23, UI prototype 2, animations and effects
+Recommended:: "Animation" stays the one word for what moves over time and becomes a modulator in the Ableton sense: a source (shape like sine or saw, steps, or a movement figure) with rate synced to the tempo, depth, phase spread over fixtures and relative or absolute mode, mapped onto group channels or attributes like a send; "effect" is the word for processing in a channel's chain (strobe, flicker, noise, smooth, limit, curve), applied to whatever value arrives
+Answer:: The basics were OK; the redesign is about how the operator uses animations, combines them, and how they are presented.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0061>>, <<NEED-052>>, <<FR-467>>, <<FR-469>>, <<FR-471>>, <<FR-472>>, <<FR-479>>, <<FR-480>>, <<FR-481>>, <<FR-482>>, <<FR-488>>
+
+[#Q-228]
+== Q-228: Where does the operator create and map an animation?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-23, UI prototype 2, animations and effects
+Recommended:: both: an Animations screen with a list, a large waveform preview and the mappings, and a Map button on Live controls and group channels that opens the same editor in place, so an animation can be tied to a target without leaving the page
+Answer:: Asked again after Q-227, with the answer to Q-227 in mind. Second answer: as recommended (Animations screen plus Map in place).
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0061>>, <<FR-460>>, <<FR-462>>, <<FR-489>>
+
+[#Q-229]
+== Q-229: Which ways of combining animations should the prototype show?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-23, UI prototype 2, animations and effects
+Recommended:: stacking on one target (relative ones add, an absolute one replaces what is below it, shown as layers), a Live control as macro for depth, speed or spread of one or more animations, and starting quantised to the next beat or bar; modulating one animation's parameter by another and chaining animations into a sequence only later
+Answer:: All four: control as macro, stack on one target, start on the beat, modulate an animation. Also: discuss adapting Ableton's Session view and Device view for animations and effects, and offer scripted functions.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0061>>, <<NEED-050>>, <<NEED-052>>, <<NEED-054>>, <<FR-381>>, <<FR-444>>, <<FR-445>>, <<FR-446>>, <<FR-455>>, <<FR-465>>, <<FR-468>>, <<FR-476>>, <<FR-477>>, <<FR-478>>, <<FR-483>>, <<FR-484>>, <<FR-485>>, <<FR-486>>, <<FR-487>>, <<FR-458>>, <<NFR-050>>
+
+[#Q-230]
+== Q-230: What are the columns and rows of a session grid for light?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-23, UI prototype 2, session and device view
+Recommended:: columns are groups (plus free columns such as Atmosphere or FX), rows are scenes; a cell holds a clip (an animation, a look, or a script); one clip plays per column, launching a row starts its clips, and each column has a stop button
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0061>>, <<FR-441>>, <<FR-442>>, <<FR-443>>, <<FR-448>>, <<FR-449>>, <<FR-450>>, <<FR-459>>
+
+[#Q-231]
+== Q-231: Where does a device chain sit?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-23, UI prototype 2, session and device view
+Recommended:: one chain per column (group), left to right: clip or look, animations (modulators with Map), effects (strobe, flicker, smooth, limit, curve), macros; each device chooses the group channels it acts on, and Signal flow shows the same chain per fixture
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0061>>, <<FR-457>>, <<FR-460>>, <<FR-461>>, <<FR-462>>, <<FR-474>>
+
+[#Q-232]
+== Q-232: How far do scripted functions go?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-23, UI prototype 2, session and device view
+Recommended:: start with an expression device: one formula per parameter with t, beat, i, n and value, a live plot and the error line; full scripts with state and inputs later; the language, the sandbox and any new dependency go to an ADR and need approval
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0062>>, <<NEED-054>>, <<FR-490>>, <<FR-491>>, <<FR-492>>, <<FR-493>>, <<FR-494>>, <<FR-495>>, <<FR-496>>, <<FR-497>>, <<FR-498>>, <<FR-499>>, <<NFR-054>>, <<NFR-055>>
+
+[#Q-233]
+== Q-233: Is the session grid its own screen or a kind of Live page?
+Status:: answered
+Traces to:: <<NEED-004>>
+Asked:: 2026-12-23, UI prototype 2, session and device view
+Recommended:: a kind of Live page ("Session"), so it sits beside the control pages with the fixed strip, and controls on other pages can launch its clips and drive its macros
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0061>>, <<FR-440>>, <<FR-457>>, <<FR-458>>
+
+[#Q-234]
+== Q-234: Which screens does a phone offer?
+Status:: answered
+Traces to:: <<NEED-002>>
+Asked:: 2026-12-23, UI prototype 2, small screens
+Recommended:: Live, Channels and Setup in a phone layout (Setup for quick fixes: name, address, group, locate); Signal flow, Animations and the Connection matrix stay reachable under "More" in the wide layout with scrolling, so all functions stay available on phones as NFR-008 requires; Channels gets a "Why this value?" sheet that shows the Signal flow of one channel
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0063>>, <<FR-500>>, <<FR-508>>, <<FR-510>>, <<FR-511>>, <<FR-347>>, <<FR-348>>, <<FR-329>>
+
+[#Q-235]
+== Q-235: Do tablets use the wide layout?
+Status:: answered
+Traces to:: <<NEED-002>>
+Asked:: 2026-12-23, UI prototype 2, small screens
+Recommended:: yes from 1024 px width, as ADR-0023 decides; below about 1280 px the side panels (library, property panel, macros, Link panel) become drawers over the workspace; touch keeps 44 px touch areas (NFR-020, ADR-0042), drag starts with a long press and a long press replaces the right click; tablets in portrait (below 1024 px) use the phone layout
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0063>>, <<FR-500>>, <<FR-501>>, <<FR-502>>, <<FR-512>>, <<FR-513>>, <<FR-514>>, <<FR-515>>
+
+[#Q-236]
+== Q-236: How does the Live screen fit a phone?
+Status:: answered
+Traces to:: <<NEED-002>>, <<NEED-006>>, <<NEED-015>>
+Asked:: 2026-12-23, UI prototype 2, small screens
+Recommended:: the fixed strip becomes a bottom bar that is always visible (grand master, blackout, freeze, stop all, tap); a control page shows its controls in a 4-column grid in page order, with each control at least 2 cells high; the Session page shows the scene rows as large launch buttons and one column at a time on swipe
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<ADR-0063>>, <<FR-503>>, <<FR-504>>, <<FR-505>>, <<FR-506>>, <<FR-507>>
+
+[#Q-237]
+== Q-237: Does the tap in the fixed strip set one show tempo for the whole project?
+Status:: answered
+Traces to:: <<FR-381>>, <<FR-472>>, <<FR-445>>, <<ADR-0061>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: yes: one show tempo (40 to 240 BPM, 4 beats per bar) that the Session launch quantisation and every animation whose speed is set in beats follow; speeds set in seconds stay free; FR-105 (tap sets the cycle of one animation) and FR-145 would be replaced or reworded; the first tap of a new count marks beat 1
+Answer:: As recommended: one show tempo.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-381>>, <<FR-472>>, <<FR-445>>, <<FR-479>>, <<ADR-0061>>
+
+[#Q-238]
+== Q-238: Should NEED-009 (light in time with the music) come back now?
+Status:: answered
+Traces to:: <<NEED-009>>, <<FR-381>>, <<FR-444>>, <<FR-455>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: yes: raise NEED-009 from won't to should, without music analysis (tempo by tap only), and trace the tempo, beat and launch-quantisation requirements to it
+Answer:: As recommended: NEED-009 back as should, tempo by tap only, no audio analysis.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<NEED-009>>, <<FR-381>>, <<FR-444>>, <<FR-445>>, <<FR-455>>, <<ADR-0061>>
+
+[#Q-239]
+== Q-239: How does a scene become a row of clips, and what does recalling a scene from a button do?
+Status:: answered
+Traces to:: <<FR-441>>, <<FR-448>>, <<FR-449>>, <<ADR-0061>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: a scene's values for the fixtures of a group form that column's look clip, its animations become animation clips; a row launch keeps columns with empty cells running and a stop mark stops a column; a scene button or crossfader keeps today's behaviour (FR-108: what only the old scene holds fades out); migrated scenes get stop marks so they behave as before
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-441>>, <<FR-448>>, <<FR-449>>, <<FR-520>>, <<FR-521>>, <<FR-522>>, <<ADR-0061>>
+
+[#Q-240]
+== Q-240: Which fade applies when a clip replaces another in a column, and what does launching a playing clip do?
+Status:: answered
+Traces to:: <<FR-443>>, <<FR-445>>, <<FR-459>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: the new clip fades in over its scene's fade time from the quantised moment, an animation that both clips hold keeps its phase (FR-109); launching a clip that already plays restarts it at the quantised moment; chain animation devices run only while a clip plays, effects always when on
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-443>>, <<FR-459>>, <<FR-523>>, <<FR-524>>, <<ADR-0061>>
+
+[#Q-241]
+== Q-241: Where are scenes edited, and where do Settings and Projects live?
+Status:: answered
+Traces to:: <<ADR-0063>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: no sixth navigation item: scenes are recorded and launched from Live (controls and Session rows) and edited in a Scenes panel opened from Live; a menu at the show name in the top bar holds Projects and Settings, the output chip opens Settings > Output; on phones both under More
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-525>>, <<FR-526>>, <<ADR-0063>>
+
+[#Q-242]
+== Q-242: Is the stage plan a third view of Setup, deferred, or dropped?
+Status:: answered
+Traces to:: <<FR-322>>, <<ADR-0063>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: a third view Fixtures, Addresses, Stage plan, built after the first two (deferred)
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-322>>, <<FR-527>>, <<ADR-0063>>
+
+[#Q-243]
+== Q-243: Where do automatic addresses go when nothing is selected or nothing is free after the selection?
+Status:: answered
+Traces to:: <<FR-306>>, <<FR-307>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: nothing selected: after the highest used address overall, then the next universe, gaps only when no universe has room at its end; selection full behind it: the next universe after the selection's universe; any universe up to the project's limit, with the warning of FR-090 when a universe has no node
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-306>>, <<FR-307>>, <<FR-528>>
+
+[#Q-244]
+== Q-244: Do consecutive addresses and numbered names follow the address order or the selection order?
+Status:: answered
+Traces to:: <<FR-311>>, <<NEED-040>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: address order, and numbers are appended to any name; keep an optional gap field; this would reword FR-223 and FR-224
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-311>>, <<FR-529>>, <<FR-530>>
+
+[#Q-245]
+== Q-245: How are groups renamed, deleted and coloured, and what happens when fixtures in use are removed?
+Status:: answered
+Traces to:: <<FR-314>>, <<FR-319>>, <<FR-321>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: rename in the group header, delete with the confirmation of FR-056, one colour per group given automatically and shared by all boards; removing fixtures that scenes, controls or animations use names these users and asks first, as FR-056 does
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-321>>, <<FR-531>>, <<FR-532>>, <<FR-533>>, <<FR-534>>
+
+[#Q-246]
+== Q-246: Does a recalled scene stay a separate intensity source under the highest-value rule?
+Status:: answered
+Traces to:: <<ADR-0060>>, <<FR-372>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: no: all recalled scenes form one scene contribution per channel in which the latest scene wins with its fade; each scene fader is its own contribution; otherwise a darker later scene could never lower intensity
+Answer:: As recommended: one scene contribution per channel, the latest scene wins with its fade; each scene fader is its own contribution.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-372>>, <<ADR-0060>>
+
+[#Q-247]
+== Q-247: What counts as set by hand, and does it stay over a restart?
+Status:: answered
+Traces to:: <<FR-339>>, <<FR-371>>, <<FR-379>>, <<ADR-0060>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: values set in the Channels view and the Why sheet, and per-fixture values in the property panel; Live controls never; a group fader in the Channels view counts as set by hand for its routed channels, a hand-set fixture channel wins over it; relative animations do not change a hand-set value; hand-set values are released on a project switch
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-339>>, <<FR-371>>, <<FR-379>>, <<FR-535>>, <<FR-536>>, <<ADR-0060>>
+
+[#Q-248]
+== Q-248: How do mute and solo act on fixtures without intensity, on flash, locate and freeze, and after a restart?
+Status:: answered
+Traces to:: <<FR-366>>, <<FR-367>>, <<NEED-045>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: fixtures without intensity get their colour channels at zero (as FR-201); mute and solo act after flash (a held flash does not light a muted fixture); locate ignores mute and solo; freeze holds mute and solo changes too; mute and solo survive a server restart but are not stored in scenes and are cleared when a project is opened; Setup tree and Signal flow both offer them per fixture
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-366>>, <<FR-367>>, <<FR-537>>, <<FR-538>>, <<FR-539>>, <<FR-540>>, <<ADR-0060>>
+
+[#Q-249]
+== Q-249: Is a group dimmer (a master that scales a group) wanted beside mute and solo?
+Status:: answered
+Traces to:: <<ADR-0060>>, <<FR-372>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: ask: under the highest-value rule a group fader cannot dim a scene; if a 'dim this group' fader is wanted, add a group master that multiplies after the mix, otherwise none
+Answer:: Yes: each group gets a group master (0 to 100 %) that scales the group's intensity after the mix, like the grand master per group.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-541>>, <<FR-376>>, <<ADR-0060>>
+
+[#Q-250]
+== Q-250: Are range, invert, curve and fan set per control or per target?
+Status:: answered
+Traces to:: <<FR-416>>, <<FR-417>>, <<FR-418>>, <<FR-419>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: per control as on the board (all targets of a control share them; the send amount stays per target); keep the order curve, invert, range, fan, limit, send
+Answer:: As recommended: per control; the send amount per target.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-416>>, <<FR-417>>, <<FR-418>>, <<FR-419>>
+
+[#Q-251]
+== Q-251: Are limit, curve and smooth one concept in group channels, links and device chains?
+Status:: answered
+Traces to:: <<FR-362>>, <<FR-363>>, <<FR-364>>, <<FR-418>>, <<FR-481>>, <<FR-482>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: one concept with the same names and formulas (S-curve 3x² − 2x³ as FR-111, square x², root √x): the group-channel processing and the link shaping use the same devices as the chain effects, and Signal flow shows them in one processing step; the boards differ in values (fixed steps on group channels, sliders on devices), which need one choice
+Answer:: As recommended: one concept with the same names and formulas, sliders everywhere.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-362>>, <<FR-363>>, <<FR-364>>, <<FR-418>>, <<FR-481>>, <<FR-482>>, <<FR-543>>, <<FR-376>>, <<ADR-0060>>
+
+[#Q-252]
+== Q-252: Does the fixed 8 × 6 grid replace the column choice of FR-131, and are pages kept per layout?
+Status:: answered
+Traces to:: <<FR-382>>, <<FR-504>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: 8 × 6 on the wide layout, 4 columns reflowed on phones; existing pages are converted and controls that do not fit are named (as FR-140); layouts stay per device (FR-042) and hold the pages; ADR-0022 needs a successor ADR
+Answer:: As recommended: 8 x 6 on wide screens, 4 columns on phones, pages converted, layouts per device, a successor ADR to ADR-0022.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-382>>, <<FR-504>>, <<FR-544>>, <<ADR-0064>>, <<ADR-0063>>
+
+[#Q-253]
+== Q-253: How is the edit mode of a control page entered and guarded?
+Status:: answered
+Traces to:: <<FR-388>>, <<FR-389>>, <<FR-394>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: keep the guarded entry of ADR-0022 (hold the lock) so that a page is not changed by accident during the event; a page deletion is confirmed, a control deletion needs no confirmation in edit mode
+Answer:: As recommended: keep the guarded entry (hold the lock); deleting a page is confirmed, deleting a control in edit mode is not.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-387>>, <<FR-398>>, <<FR-545>>, <<ADR-0064>>
+
+[#Q-254]
+== Q-254: Do the faders of the Channels view show the value before or after the masters, and is the Why sheet in every layout?
+Status:: answered
+Traces to:: <<FR-330>>, <<FR-347>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: faders before the masters with a mark when a master lowers the channel; the Why sheet opens from the source label in every layout, not only on phones; 'Release all' acts on all universes
+Answer:: As recommended: faders show the value before the masters, with a mark when a master lowers the channel; the Why sheet opens from the source label in every layout; Release all acts on all universes.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-330>>, <<FR-343>>, <<FR-347>>
+
+[#Q-255]
+== Q-255: Does switching a device off act at once, and where are the fade times of devices?
+Status:: answered
+Traces to:: <<FR-464>>, <<FR-473>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: switch off over the fade-out time (FR-113, FR-020) so that a live switch does not jump; fade-in and fade-out in a 'more' section of each device
+Answer:: As recommended: a switched-off device fades out over its fade-out time; fade-in and fade-out sit in a 'more' section of each device.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-464>>, <<FR-473>>, <<ADR-0061>>
+
+[#Q-256]
+== Q-256: What happens to the animation presets and to cancel while editing a chain?
+Status:: answered
+Traces to:: <<FR-462>>, <<FR-465>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: presets become saved device chains in a section 'Presets' of the device browser (replacing FR-114 presets); chains edit live without a separate edit mode, undo (FR-149) covers device changes, which would make FR-143 (cancel) obsolete for chains; copy, paste and duplicate (FR-146 to FR-148) apply to devices
+Answer:: As recommended: presets become saved device chains in a Presets section of the device browser; chains edit live, undo covers device changes, cancel becomes obsolete for chains; copy, paste and duplicate apply to devices.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-462>>, <<FR-465>>, <<FR-546>>, <<FR-547>>, <<FR-548>>, <<ADR-0061>>
+
+[#Q-257]
+== Q-257: How do macros and modulation get their ranges, and are modulation loops refused?
+Status:: answered
+Traces to:: <<FR-483>>, <<FR-484>>, <<FR-485>>, <<FR-486>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: a lowest and highest value per macro mapping (default full range); a ± amount (−100 to +100 %) on the modulation tag; a mapping that would close a loop is refused with the reason; a macro follows a parameter changed by hand only when it has one mapping; speed is modulated once per device
+Answer:: As recommended: a lowest and highest value per macro mapping (default full range); a modulation amount from -100 to +100 %; a mapping that would close a loop is refused with the reason; a macro follows a hand-changed parameter only with one mapping; speed is modulated once per device.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-483>>, <<FR-485>>, <<FR-486>>, <<FR-549>>, <<ADR-0061>>
+
+[#Q-258]
+== Q-258: What can a movement device act on, and which spread orders do devices offer?
+Status:: answered
+Traces to:: <<FR-473>>, <<FR-474>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: a movement acts on the pan and tilt pair of its targets (fixtures and the group, not single channels); spread orders forward, reverse, centre out, outside in, mirrored and random stay (FR-018) beside the amount; 'random' becomes a shape of the existing engine
+Answer:: As recommended: a movement acts on the pan and tilt pair of fixtures and groups; the spread orders of FR-018 stay beside the amount; random becomes a shape of the existing engine.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-462>>, <<FR-463>>, <<FR-473>>, <<FR-550>>, <<ADR-0061>>
+
+[#Q-259]
+== Q-259: How do expression devices start, and from when do t and beat count?
+Status:: answered
+Traces to:: <<FR-491>>, <<FR-498>>, <<ADR-0062>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: a new expression device is absolute (a formula usually describes the whole value; value is there for relative use), unlike FR-103; t and beat count from the launch of the clip or the start of the device; a saved refused text is stored with the last valid formula, which runs after loading
+Answer:: As recommended: a new expression device is absolute (value available for relative use); t and beat count from the clip launch or device start; a saved refused text is stored with the last valid formula, which runs after loading.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-463>>, <<FR-491>>, <<FR-498>>, <<FR-551>>, <<ADR-0061>>, <<ADR-0062>>
+
+[#Q-260]
+== Q-260: Which limits and precedence does the formula language use?
+Status:: answered
+Traces to:: <<FR-493>>, <<FR-494>>, <<ADR-0062>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: at most 256 characters and 32 levels of brackets (ADR-0062; the Scripts fragment proposed 500); -2^2 is -4 as in mathematics (the prototype gives 4); noise stays a step noise
+Answer:: As recommended: at most 256 characters and 32 levels of brackets; -2^2 is -4; noise stays a step noise.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-492>>, <<FR-493>>, <<FR-494>>, <<ADR-0062>>
+
+[#Q-261]
+== Q-261: What does a long press do on an item that can be moved and also has properties?
+Status:: answered
+Traces to:: <<FR-512>>, <<FR-514>>, <<FR-515>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: a long press moves where an item can be moved; the ⋯ button opens properties on every item; a long press opens the menu only on items that cannot be moved
+Answer:: As recommended: a long press moves where an item can be moved; the ... button opens properties on every item; a long press opens the menu only on items that cannot be moved.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-512>>, <<FR-514>>, <<FR-515>>
+
+[#Q-262]
+== Q-262: How does a phone held sideways look, and which masters do wide screens other than Live show?
+Status:: answered
+Traces to:: <<FR-500>>, <<FR-503>>, <<ADR-0063>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: phone layout with the tabs in a left rail and the masters as a strip along the right edge, no two pages side by side; the masters bar stays visible over sheets; the wide layout shows grand master, Blackout and Freeze on every screen, and the running-animations count beside the output state
+Answer:: As recommended: sideways phones keep the phone layout with the tabs in a left rail and the masters as a strip on the right edge, no two pages side by side; the masters bar stays visible over sheets; the wide layout shows grand master, Blackout and Freeze on every screen and the running-animations count beside the output state.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<FR-503>>, <<FR-552>>, <<FR-553>>, <<ADR-0063>>, <<ADR-0064>>
+
+[#Q-263]
+== Q-263: Which contrast and visible sizes count as dark and high contrast?
+Status:: answered
+Traces to:: <<NFR-056>>, <<NEED-056>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: 4.5:1 for text, values and states, 3:1 for control borders and focus marks; masters, navigation and live controls keep a visible size of 44 px also with a mouse, tables and lists stay at 32 px rows (amends ADR-0042)
+Answer:: As recommended: 4.5:1 for text, values and states, 3:1 for control borders and focus marks; masters, navigation and live controls keep a visible size of 44 px also with a mouse; tables and lists stay at 32 px rows (amends ADR-0042).
+Answered by:: drjost, 2026-12-23
+Applied in:: <<NFR-056>>, <<NFR-057>>, <<ADR-0063>>
+
+[#Q-264]
+== Q-264: Are the numbers proposed by agents for steps, times and sizes right?
+Status:: answered
+Traces to:: <<NFR-040>>, <<NFR-048>>, <<NFR-050>>, <<NFR-053>>
+Asked:: 2026-12-23, UI prototype 2, derivation
+Recommended:: confirm or correct: n + 2 actions to add n fixtures into a group (NFR-040), 300 ms for the picker search with 4 universes (NFR-048), 25 ms for a quantised start (NFR-050), 8 devices per column (NFR-053; ADR-0061 proposes 16 devices, 4 mappings per device and 8 macros per column); a performance rule for large patches (for example 500 fixtures) still needs a target size and device
+Answer:: Accepted: n + 2 actions (NFR-040), 300 ms picker search with 4 universes (NFR-048), 25 ms quantised start (NFR-050); limits as in ADR-0061: 16 devices per column, 4 mappings per device, 8 macros per column (NFR-053 changes from 8 to 16); a large-patch rule: 500 fixtures on a Raspberry Pi 4 stay within the existing time limits.
+Answered by:: drjost, 2026-12-23
+Applied in:: <<NFR-040>>, <<NFR-048>>, <<NFR-050>>, <<NFR-053>>, <<NFR-058>>, <<FR-554>>, <<ADR-0061>>

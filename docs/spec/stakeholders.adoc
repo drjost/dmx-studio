@@ -120,7 +120,8 @@ worse.
 
 [#NEED-007]
 === NEED-007: Take a show to the next venue
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: won't
 Postponed:: drjost, 2026-12-21; not in the first version, proposed as must
@@ -132,7 +133,8 @@ each event.
 
 [#NEED-008]
 === NEED-008: Follow the running order of the event
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: won't
 Postponed:: drjost, 2026-12-21; not in the first version, proposed as should
@@ -144,18 +146,20 @@ song or a speech.
 
 [#NEED-009]
 === NEED-009: Light in time with the music
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
-Priority:: won't
-Postponed:: drjost, 2026-12-21; not in the first version, proposed as should
-Source:: suggested by agent, from SoundSwitch and Lightkey
+Priority:: should
+Source:: suggested by agent, from SoundSwitch and Lightkey; raised from won't to should by drjost, 2026-12-23 (Q-238: tempo by tap only, no audio analysis)
 
 The lighting operator wants the light changes to match the tempo of the
-music, so that light and music feel like one performance.
+music, so that light and music feel like one performance. The tempo is set
+by tapping; the first version does not analyse the audio.
 
 [#NEED-010]
 === NEED-010: Keep strangers away from the lights
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: won't
 Postponed:: drjost, 2026-12-21; not in the first version, proposed as should
@@ -290,7 +294,8 @@ addressing, the cabling or a fixture.
 
 [#NEED-021]
 === NEED-021: Let other software use the lights
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-003>>
 Priority:: won't
 Postponed:: drjost, 2026-12-22; not in the first version
@@ -302,7 +307,8 @@ part in a larger system without someone operating a dmx-studio screen.
 
 [#NEED-022]
 === NEED-022: Connect a device without typing the address
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: won't
 Postponed:: drjost, 2026-12-22; not in the first version
@@ -450,3 +456,111 @@ The lighting operator needs to see the settings that several selected
 fixtures have in common and change a setting for all of them at once, so
 that setting up a row of identical lights does not take one edit per
 fixture.
+
+[#NEED-040]
+=== NEED-040: Patch a venue quickly and see its addresses at a glance
+Status:: approved
+Approved by:: drjost, 2026-12-23
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: Q-213 ("setup is tedious; overall the interface is not user friendly and not fast to use"), Q-214, Q-217, prototype board Setup
+
+The lighting operator needs to add the fixtures of a venue in few steps,
+give them addresses and groups without working out each address by hand,
+and see at a glance which addresses of each universe are used, free or
+shared, so that setting up in a new venue is fast and no address conflict
+goes unnoticed.
+
+[#NEED-044]
+=== NEED-044: See why a light has its value
+Status:: approved
+Approved by:: drjost, 2026-12-23
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: Q-226 answered by drjost, 2026-12-23 (signal flow view as in audio routing, without a free patching canvas), prototype board Signal flow
+
+The lighting operator needs to see, for any light, which scenes, controls,
+animations and hand-set values compete for it, which one counts and what
+changes the value on its way to the DMX output, so that they can find out
+quickly why a light does not do what they expect during setup or a show.
+
+[#NEED-045]
+=== NEED-045: Take part of the rig out for a moment
+Status:: approved
+Approved by:: drjost, 2026-12-23
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: Q-226 answered by drjost, 2026-12-23 (mute and solo as in audio mixing), prototype boards Setup and Signal flow
+
+The lighting operator needs to take a group or a single fixture out of the
+light, or light only some of them, for a moment and bring them back as they
+were, so that they can check or focus part of the rig without losing what
+they have programmed.
+
+[#NEED-048]
+=== NEED-048: See what each control drives
+Status:: approved
+Approved by:: drjost, 2026-12-23
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: Q-224 (answer: "a connection matrix"), prototype board Connections, derived by agent 2026-12-23
+
+The lighting operator needs to see, for every control, which fixtures and
+which of their channels it drives, and, for every fixture, which controls
+reach it, so that missing links, fixtures that cannot follow a control and
+channels driven by several controls are found before the event and not
+during it.
+
+[#NEED-050]
+=== NEED-050: Build the light live from prepared parts
+Status:: approved
+Approved by:: drjost, 2026-12-23
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: drjost, 2026-12-23, Q-229 ("adapt Ableton's session view"), Q-230, Q-233; prototype board Session
+
+The lighting operator wants to prepare parts of the light for each group of
+fixtures, such as a look, a chase or a movement, and combine them freely
+during the event, one part per group, so that they can follow the music and
+the room without having to prepare every combination as a scene of its own.
+
+[#NEED-052]
+=== NEED-052: Build varied animations from a few simple parts
+Status:: approved
+Approved by:: drjost, 2026-12-23
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: Q-227, Q-229 and Q-231 answered by drjost, 2026-12-23 ("the redesign is about how the operator uses animations, combines them, and how they are presented"); suggested by agent from Ableton Live's device view
+
+The lighting operator wants to combine a few simple animations and effects
+into richer results, layer them on the same lights, let one of them change
+another, shape what comes out, and steer several settings with one control,
+so that a varied show does not need a separately built animation for every
+look and stays easy to play live.
+
+[#NEED-054]
+=== NEED-054: Make own patterns with a formula
+Status:: approved
+Approved by:: drjost, 2026-12-23
+Traces to:: <<STK-001>>
+Priority:: could
+Source:: requested by drjost, 2026-12-23 (Q-229 answer: "also providing a possibility for scripted functions"), scope from Q-232
+
+The lighting operator wants to describe a pattern in a short formula when
+the built-in animations and effects do not offer it, so that unusual looks,
+such as a wave with its own shape across a row of fixtures, need no new
+program version. The first version covers one formula per device; full
+scripts with their own state and inputs are not included.
+
+[#NEED-056]
+=== NEED-056: Use the screen in a dark venue
+Status:: approved
+Approved by:: drjost, 2026-12-23
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: Q-216 (answer: "As recommended": dark, high contrast, large touch targets, as at a lighting desk in a dark room), Q-212 (all sizes)
+
+The lighting operator needs to read and operate the screen of every device
+in a dark room, as at a lighting desk, so that the screen neither dazzles
+them nor lights up the area around them, and they still hit the right
+control.

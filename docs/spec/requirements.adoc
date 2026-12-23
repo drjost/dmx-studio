@@ -61,6 +61,8 @@ When a scene, an absolute animation or a manual change sets an attribute
 that another source already controls, the system shall output the value of
 the most recently triggered source.
 
+To be replaced by:: FR-339, FR-371, FR-372, FR-536 and ADR-0060; becomes obsolete when they are implemented (drjost, 2026-12-23)
+
 [#FR-006]
 === FR-006: Send Art-Net
 Status:: implemented
@@ -742,6 +744,8 @@ Priority:: must
 When the operator sets a channel to a value from 0 to 255 in the channel
 view, the system shall output that value on this channel until the channel
 is released or another source changes it.
+
+To be replaced by:: FR-339, FR-371, FR-536 and ADR-0060; becomes obsolete when they are implemented (drjost, 2026-12-23)
 
 [#FR-067]
 === FR-067: Release a channel
@@ -1653,6 +1657,8 @@ a selection of fixtures, the system shall give the fixtures consecutive
 address ranges in the order of selection, the first starting at that address
 and each following one after the gap.
 
+To be replaced by:: FR-529 (address order, Q-244); becomes obsolete when it is implemented (drjost, 2026-12-23)
+
 [#FR-224]
 === FR-224: Number the names of a selection
 Status:: implemented
@@ -1663,6 +1669,8 @@ Priority:: should
 When the operator applies a name that ends with a number to a selection of
 fixtures, the system shall name the fixtures in the order of selection with
 that name and numbers counting up by one from that number.
+
+To be replaced by:: FR-530 (address order, Q-244); becomes obsolete when it is implemented (drjost, 2026-12-23)
 
 [#FR-100]
 === FR-100: Run a step animation
@@ -1707,6 +1715,8 @@ When the operator creates an animation, the system shall make it relative
 for intensity and movement and absolute for colour, until the operator
 changes this setting of the animation.
 
+To be refined by:: FR-463: stays for animations; a new expression device starts absolute (Q-259) (drjost, 2026-12-23)
+
 [#FR-104]
 === FR-104: Show animation speed in seconds and beats
 Status:: implemented
@@ -1730,6 +1740,8 @@ editor, to the mean of the last 4 intervals between taps, or of all intervals
 if there are fewer, where a pause of more than 2 seconds between two taps
 starts a new count.
 
+To be replaced by:: FR-381 (one show tempo, Q-237); becomes obsolete when it is implemented (drjost, 2026-12-23)
+
 [#FR-106]
 === FR-106: Speed master
 Status:: implemented
@@ -1752,6 +1764,8 @@ When the operator adds an animation to a scene, the system shall store the
 animation with its settings in the scene and start it whenever the scene is
 recalled.
 
+To be replaced by:: FR-522 (scenes become rows of clips, Q-239); becomes obsolete when it is implemented (drjost, 2026-12-23)
+
 [#FR-108]
 === FR-108: Crossfade animations between scenes
 Status:: implemented
@@ -1764,6 +1778,8 @@ run, the system shall fade the size of animations that only the old scene
 contains to zero, and of animations that only the new scene contains from
 zero to their set size, over the fade time of the new scene.
 
+To be refined by:: FR-521 and FR-443: applies per Session column (Q-239, Q-240) (drjost, 2026-12-23)
+
 [#FR-109]
 === FR-109: Keep an animation that both scenes contain
 Status:: implemented
@@ -1774,6 +1790,8 @@ Priority:: must
 When the operator recalls a scene that contains an animation that is already
 running, the system shall change the settings of the animation to those of
 the new scene over its fade time without restarting the pattern.
+
+To be refined by:: FR-443: applies per Session column (Q-240) (drjost, 2026-12-23)
 
 [#FR-110]
 === FR-110: Split fade times by attribute type
@@ -1833,6 +1851,8 @@ Priority:: should
 When the operator creates an animation, the system shall offer the presets
 pulse, chase, rainbow, circle, figure eight, pan sweep, palette steps and
 strobe, and create the animation from the chosen preset.
+
+To be replaced by:: FR-546 (presets become saved chains, Q-256); becomes obsolete when it is implemented (drjost, 2026-12-23)
 
 [#FR-115]
 === FR-115: Preview changes while editing
@@ -1912,6 +1932,8 @@ Priority:: should
 When the operator sets the number of columns of a layout to 4, 8 or 12, the
 system shall place the controls of every page of this layout on a grid with
 that number of columns.
+
+To be replaced by:: FR-382, FR-504 and ADR-0064 (8 x 6 grid, Q-252); becomes obsolete when they are implemented (drjost, 2026-12-23)
 
 [#FR-132]
 === FR-132: Find Art-Net nodes
@@ -2013,6 +2035,8 @@ If the operator sets fewer columns than the controls of a layout use, then the
 system shall keep the current number of columns and name every control that
 would not fit.
 
+To be replaced by:: FR-544 (pages converted to the grid, Q-252); becomes obsolete when it is implemented (drjost, 2026-12-23)
+
 [#FR-141]
 === FR-141: Show the running animations
 Status:: approved
@@ -2047,6 +2071,8 @@ restore at once the settings the animation had before editing, without
 restarting its pattern, and stop it over its fade-out time if it did not run
 before editing.
 
+To be replaced by:: FR-547 (chains edit live with undo, Q-256); becomes obsolete when device chains are implemented (drjost, 2026-12-23)
+
 [#FR-144]
 === FR-144: Offer the running animations when saving a scene
 Status:: approved
@@ -2068,6 +2094,8 @@ Priority:: should
 While a tap-tempo control is linked to an animation, the system shall show
 the cycle time of that animation on the control and flash the control at the
 start of each cycle.
+
+To be replaced by:: FR-381 (one show tempo, Q-237); becomes obsolete when it is implemented (drjost, 2026-12-23)
 
 [#FR-146]
 === FR-146: Copy an animation
@@ -2240,6 +2268,8 @@ Traces to:: <<NEED-002>>
 The system shall provide all functions in portrait and in landscape
 orientation on screens from 360 by 640 CSS pixels.
 
+To be refined by:: FR-552: the two pages side by side on a sideways phone give way to the left rail and masters strip (Q-262); the rest stays (drjost, 2026-12-23)
+
 [#NFR-013]
 === NFR-013: Time to the fallback look after a hang
 Status:: implemented
@@ -2333,3 +2363,3280 @@ Traces to:: <<NEED-002>>, <<NEED-015>>
 While a device is operated by touch, the system shall show every control
 with a touch area of 44 by 44 CSS pixels or larger on screens from 360 CSS
 pixels in width.
+
+== UI concept 2: Setup and patching
+
+Requirements derived from UI prototype 2 and the answers to Q-210 to
+Q-236 (2026-12-23). All are drafts and wait for the person's approval.
+
+[#FR-300]
+=== FR-300: Browse the library as a tree of manufacturer, fixture type and mode
+Status:: draft
+Traces to:: <<NEED-032>>, <<NEED-040>>
+Priority:: must
+
+The system shall show the fixture library as a tree with the manufacturers
+at the first level, their fixture types at the second level and the modes
+of each fixture type with their number of channels at the third level, each
+level opened and closed by the operator.
+
+Source:: prototype board Setup (library), Q-213
+
+[#FR-301]
+=== FR-301: Filter the library tree by the search text
+Status:: draft
+Traces to:: <<NEED-032>>
+Priority:: must
+
+While the operator has entered text in the library search, the system shall
+show in the library tree only the manufacturers and fixture types whose
+manufacturer and fixture name together contain the text, ignoring case, with
+every shown branch opened down to its modes.
+
+Source:: prototype board Setup (library search)
+
+[#FR-302]
+=== FR-302: Queue a fixture per click on a mode
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-032>>
+Priority:: must
+
+When the operator clicks or taps a mode in the library tree, the system
+shall add one fixture of that mode to the end of the list of fixtures to
+add, also when the list already holds that mode, and show the number of
+queued fixtures of that mode beside it in the tree.
+
+Source:: prototype boards Setup and Tablet (queue "To add")
+
+[#FR-303]
+=== FR-303: Show and edit the fixtures to add
+Status:: draft
+Traces to:: <<NEED-040>>
+Priority:: must
+
+While fixtures are queued to add, the system shall show them in click order
+with their position, fixture type and mode, the number of fixtures and their
+total number of channels, and let the operator remove a single queued
+fixture or clear the whole list.
+
+Source:: prototype board Setup (queue)
+
+[#FR-304]
+=== FR-304: Show where queued fixtures will go
+Status:: draft
+Traces to:: <<NEED-040>>
+Priority:: should
+
+While fixtures are queued to add, the system shall show, before they are
+added, the address range from the first to the last queued fixture and the
+group they will get, as given by FR-306 to FR-310.
+
+Source:: Q-217, Q-218, prototype boards Setup and Tablet ("Goes after …, into group …")
+
+[#FR-305]
+=== FR-305: Add the queued fixtures to the patch
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-032>>
+Priority:: must
+
+When the operator adds the queued fixtures to the patch, the system shall
+add one fixture per queued entry in click order, empty the queue and select
+exactly the added fixtures.
+
+Source:: prototype boards Setup and Tablet ("Add to patch")
+
+[#FR-306]
+=== FR-306: Give added fixtures addresses after the selection
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-038>>
+Priority:: must
+
+When the operator adds fixtures while fixtures are selected in the patch, the
+system shall give the first added fixture the first free address range of its
+size in the universe of the selected fixture with the highest end address,
+starting at the address after that end address, or, if no such range follows
+there, the first free range of its size in the next universe up to the
+universe limit of the project, and give each further added fixture the first
+free range after the previous added one.
+
+Source:: Q-217 ("at the selection: right after the fixture selected in the patch"), prototype board Setup, Q-243
+
+[#FR-307]
+=== FR-307: Give added fixtures addresses after the highest used address
+Status:: draft
+Traces to:: <<NEED-040>>
+Priority:: must
+
+When the operator adds fixtures while no fixture is selected, the system shall
+give each added fixture the address after the highest used address of all
+universes, or the start of the next universe up to the universe limit of the
+project if it does not fit there before channel 512, and, only when no
+universe has room at its end, the first free gap of its size.
+
+Source:: Q-217 ("if nothing is selected, after the highest used address"), prototype board Setup, Q-243
+
+[#FR-308]
+=== FR-308: Never overlap automatic addresses
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-001>>
+Priority:: must
+
+The system shall give automatic addresses only as ranges that overlap
+neither the range of an existing fixture nor the range of another fixture
+added in the same step, and that end at or before channel 512.
+
+Source:: prototype board Setup ("automatic addresses without overlaps")
+
+[#FR-309]
+=== FR-309: Refuse adding fixtures that find no free addresses
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-001>>
+Priority:: must
+
+If no free address range is found for one of the queued fixtures, then the
+system shall add none of the queued fixtures, keep the queue and name the
+queued fixture that does not fit.
+
+Source:: prototype board Setup (placement has no result when every universe is full)
+
+[#FR-528]
+=== FR-528: Warn when added fixtures go to a universe without a node
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-024>>
+Priority:: must
+
+When the system gives added fixtures addresses in a universe that has no
+reachable node, the system shall add the fixtures and show the warning of
+FR-090 at that universe.
+
+Source:: Q-243
+
+[#FR-310]
+=== FR-310: Put added fixtures into the group of the selection
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-040>>
+Priority:: must
+
+When the operator adds fixtures while all selected fixtures belong to the
+same group, the system shall put the added fixtures into that group, and
+otherwise into no group.
+
+Source:: Q-218 ("the group selected in the patch tree; no group if none is selected"), prototype boards Setup and Tablet
+
+[#FR-311]
+=== FR-311: Name added fixtures with a running number
+Status:: draft
+Traces to:: <<NEED-040>>
+Priority:: should
+
+When the system adds fixtures from the library, the system shall name each
+with the name of its fixture type followed by a number one higher than the
+number of fixtures of that fixture type already in the patch, counting the
+added fixtures in address order.
+
+Source:: prototype boards Setup and Tablet (names such as "Flat Pro 18 5"), Q-244
+
+[#FR-529]
+=== FR-529: Give a selection consecutive addresses in address order
+Status:: draft
+Traces to:: <<NEED-038>>, <<NEED-040>>
+Priority:: should
+
+When the operator applies a start address and an optional gap of 0 or more
+channels to selected fixtures, the system shall give the fixtures consecutive
+address ranges in the order of their current addresses, the first starting at
+that address and each following one after the gap, where an empty gap counts
+as 0.
+
+This is the address order that Q-244 asks for in place of the selection order
+of FR-223.
+
+Source:: Q-244
+
+[#FR-530]
+=== FR-530: Number the names of a selection in address order
+Status:: draft
+Traces to:: <<NEED-038>>, <<NEED-040>>
+Priority:: should
+
+When the operator applies a name to selected fixtures, the system shall name
+the fixtures in the order of their addresses with that name followed by a
+number counting up by one, starting from the number the name ends with, or
+from 1 if it ends with none.
+
+This is the address order that Q-244 asks for in place of the selection order
+of FR-224.
+
+Source:: Q-244
+
+[#FR-312]
+=== FR-312: Drag a library mode into a group
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-018>>
+Priority:: should
+
+When the operator drags a mode from the library onto a group, onto "No
+group" or onto the area for a new group in the patch, the system shall add
+one fixture of that mode with an automatic address as given by FR-307 and
+FR-308, put it into that group, into no group or into a new group, and
+select it.
+
+Source:: prototype board Setup ("Click to queue · drag to a group")
+
+[#FR-313]
+=== FR-313: Keep a fixture in one group at most
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: must
+
+The system shall keep every fixture in exactly one group or in no group, and
+when a fixture is put into a group, remove it from the group it was in.
+
+Source:: Q-219 ("one group only: a fixture is in exactly one group or in none, so Session columns never overlap")
+
+[#FR-314]
+=== FR-314: Show the patch as a tree grouped by group
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-040>>
+Priority:: must
+
+The system shall show the patch as one section per group and one section
+"No group", each headed by the group name, its number of fixtures and its
+address range, and listing its fixtures by universe and start address with
+name, fixture type, number of channels and address range.
+
+Source:: Q-214 (patch list as the main view), prototype board Setup (view Fixtures)
+
+[#FR-315]
+=== FR-315: Select fixtures in the patch tree
+Status:: draft
+Traces to:: <<NEED-038>>, <<NEED-018>>
+Priority:: must
+
+When the operator clicks or taps a fixture row in the patch tree, the system
+shall add the fixture to the selection or, if it is selected, remove it from
+the selection, and keep every other selected fixture selected.
+
+Source:: prototype boards Setup and Tablet (rows and group headers)
+
+[#FR-316]
+=== FR-316: Select a whole group from its header
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-038>>
+Priority:: must
+
+When the operator clicks the name in a group header, the system shall add
+every fixture of the group to the selection or, if all of them are already
+selected, remove them from the selection, and show in the header how many of
+its fixtures are selected.
+
+Source:: prototype board Setup (group name "Select the whole group")
+
+[#FR-317]
+=== FR-317: Move fixtures between groups by drag and drop
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: must
+
+When the operator drags a fixture row onto another group or onto "No group",
+the system shall move every selected fixture there if the dragged fixture is
+selected, and otherwise only the dragged fixture, and leave the moved
+fixtures selected.
+
+Source:: prototype board Setup (drag rows onto group sections)
+
+[#FR-318]
+=== FR-318: Move the selection with a button in a group header
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: must
+
+While selected fixtures are outside a group, the system shall offer in the
+header of that group to move them into it, and in the header of "No group"
+to remove them from their groups, each naming the number of fixtures it
+moves.
+
+Source:: prototype board Setup ("Move n here", "Remove n from group")
+
+[#FR-319]
+=== FR-319: Make a new group from the selection
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: must
+
+When the operator makes a new group from the selected fixtures or drops
+fixtures on the area for a new group, the system shall create a group named
+"Group" followed by the lowest number that no other group uses, and move
+these fixtures into it.
+
+Source:: prototype board Setup ("New group from n", drop area for a new group)
+
+[#FR-531]
+=== FR-531: Rename a group in its header
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: must
+
+When the operator renames a group in its header in the patch tree, the system
+shall show and use the group under the new name everywhere.
+
+Source:: Q-245
+
+[#FR-532]
+=== FR-532: Delete a group from its header
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: must
+
+When the operator deletes a group from its header in the patch tree, the
+system shall delete the group after the confirmation of FR-056 and show its
+fixtures under "No group".
+
+Source:: Q-245
+
+[#FR-533]
+=== FR-533: One colour per group
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: should
+
+When a group is created, the system shall give it a colour of its own
+automatically and show the group in that colour on every screen.
+
+Source:: Q-245
+
+[#FR-320]
+=== FR-320: Show shared and overlapping addresses in the patch tree
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-001>>
+Priority:: must
+
+While the address range of a fixture shares channels with another fixture,
+the system shall show on its row "Same address as" and the other fixture's
+name where both have the same start address and number of channels, and
+otherwise "Overlaps", the names of the other fixtures and the number of
+shared channels, the two cases in different colours.
+
+Source:: prototype board Setup (column Note)
+
+[#FR-321]
+=== FR-321: Remove fixtures from the patch
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-001>>
+Priority:: must
+
+When the operator removes the selected fixtures, the system shall delete
+them from the patch and from their groups and leave the selection empty.
+
+Fixtures that scenes, controls or animations use are removed only after
+confirmation (FR-534, Q-245).
+
+Source:: prototype board Setup (property panel button Remove), Q-245
+
+[#FR-534]
+=== FR-534: Confirm removing fixtures in use
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-001>>
+Priority:: must
+
+If the operator removes fixtures that scenes, controls or animations use, then
+the system shall name these users and remove the fixtures only after the
+operator confirms.
+
+Source:: Q-245 (as FR-056 does for groups)
+
+[#FR-322]
+=== FR-322: Switch between the Fixtures and Addresses views
+Status:: draft
+Traces to:: <<NEED-040>>
+Priority:: must
+
+When the operator switches the setup page between the views Fixtures and
+Addresses, the system shall show the same patch with the same selection and
+the same property panel.
+
+A third view, Stage plan, follows after these two (FR-527, Q-242).
+
+Source:: Q-214, prototype board Setup (tabs Fixtures and Addresses), Q-242
+
+[#FR-527]
+=== FR-527: Stage plan as the third view of Setup
+Status:: draft
+Traces to:: <<NEED-040>>
+Priority:: could
+
+Where the stage plan is built, the system shall offer it as a third view Stage
+plan of the setup page beside Fixtures and Addresses, with the same patch,
+selection and property panel.
+
+Deferred: built after the views Fixtures and Addresses (Q-242).
+
+Source:: Q-242, ADR-0063
+
+[#FR-323]
+=== FR-323: Show the 512 addresses of a universe
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-001>>
+Priority:: must
+
+While the operator views the addresses of a universe, the system shall show
+its 512 addresses as cells, each free cell marked as free, each used cell in
+the colour of the group of its fixture, each cell used by two or more
+fixtures with a separate shared pattern, and the cells of selected fixtures
+outlined, and shall name for each cell its address and the fixtures that
+use it.
+
+Source:: prototype board Setup (view Addresses)
+
+[#FR-324]
+=== FR-324: Choose the universe in the address overview
+Status:: draft
+Traces to:: <<NEED-040>>
+Priority:: must
+
+While the operator views the addresses, the system shall offer every
+universe that a fixture uses, and universe 1, each with its number of used
+addresses, for the operator to choose.
+
+Source:: prototype board Setup (universe tabs "Universe n · m used")
+
+[#FR-325]
+=== FR-325: Select fixtures from an address cell
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-038>>
+Priority:: should
+
+When the operator clicks a used address cell, the system shall select
+exactly the fixtures that use that address.
+
+Source:: prototype board Setup (click a cell)
+
+[#FR-326]
+=== FR-326: List the fixtures of a universe with their channels
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-020>>
+Priority:: should
+
+While the operator views the addresses of a universe, the system shall list
+its fixtures by start address with address range, group colour, name,
+fixture type, number of channels and the overlap note of FR-320, and, when
+the operator opens a fixture, list each of its channels with its address and
+function.
+
+Source:: prototype board Setup (list below the address cells)
+
+[#FR-327]
+=== FR-327: Show only the settings the selection has in common
+Status:: draft
+Traces to:: <<NEED-038>>
+Priority:: should
+
+While fixtures are selected, the system shall show in the property panel
+their name, fixture type, mode, universe, start address and group, and the
+movement settings (invert pan, invert tilt, swap pan and tilt) only where
+every selected fixture has pan and tilt, each with its value where all
+selected fixtures share it and "Differs" without a value where they do not.
+
+Source:: prototype boards Setup and Tablet (property panel)
+
+[#FR-328]
+=== FR-328: Apply only the changed fields of the property panel
+Status:: draft
+Traces to:: <<NEED-038>>
+Priority:: should
+
+When the operator applies the property panel to the selected fixtures, the
+system shall set only the fields the operator changed since the panel showed
+the selection, on every selected fixture, and leave every field that the
+operator did not change, including each field shown as "Differs", as it is
+on each fixture.
+
+Source:: prototype boards Setup and Tablet ("Fields that say 'Differs' stay as they are"; "only fields you change are applied")
+
+[#FR-329]
+=== FR-329: Warn about overlaps before addresses are applied
+Status:: draft
+Traces to:: <<NEED-038>>, <<NEED-040>>, <<NEED-001>>, <<NEED-002>>
+Priority:: should
+
+While the operator has entered a universe and start address in the property
+panel or in the quick fixes of the phone layout and not yet applied them,
+the system shall show the address range the fixtures would use, the names
+of the fixtures outside the selection whose addresses the new ranges would
+use, or that the ranges would run past channel 512.
+
+Source:: prototype boards Setup (warning in the property panel) and Phone, Q-234 ("address with overlap warning")
+
+[#NFR-040]
+=== NFR-040: Steps to add fixtures into a group
+Status:: draft
+Quality:: interaction capability
+Traces to:: <<NEED-040>>
+
+When the operator adds n fixtures from an opened library branch into an
+existing group with automatic addresses, the system shall need no more than
+n + 2 operator actions (n clicks or taps on modes, one to select the group,
+one to add).
+
+Source:: Q-213, prototype board Setup (queue and "Add to patch"); n + 2 confirmed in Q-264
+
+== UI concept 2: Channels view
+
+[#FR-330]
+=== FR-330: Show every channel of a universe as a fader
+Status:: draft
+Traces to:: <<NEED-020>>
+
+While the operator views the Channels view of the universe they chose, the
+system shall show each channel as a vertical fader with its address, its value
+from 0 to 255 and its value in percent, both before the masters, and a mark on
+the fader while a master lowers the output of that channel.
+
+Source:: Q-210, Q-213, prototype board Channels, Q-254
+
+[#FR-331]
+=== FR-331: Name the fixture that uses a channel
+Status:: draft
+Traces to:: <<NEED-020>>
+
+The system shall show the faders of each fixture in the Channels view under one band in the
+colour of the fixture's group that names the fixture, its fixture type and its address range.
+
+Source:: prototype board Channels
+
+[#FR-332]
+=== FR-332: Show fixtures that share an address
+Status:: draft
+Traces to:: <<NEED-020>>
+
+Where two or more fixtures of a universe start at the same address, the system shall show their
+channels once in the Channels view, under one band that names all of these fixtures and marks the
+channels as shared.
+
+Source:: prototype board Channels
+
+[#FR-333]
+=== FR-333: Show the resulting colour of a fixture
+Status:: draft
+Traces to:: <<NEED-020>>
+
+Where a fixture has red, green and blue channels, the system shall show on its band in the
+Channels view a swatch of the colour that its current red, green and blue values give, scaled by
+its intensity channel if it has one.
+
+Source:: prototype board Channels
+
+[#FR-334]
+=== FR-334: Show only used channels
+Status:: draft
+Traces to:: <<NEED-020>>
+
+While the "Used only" switch of the Channels view is on, the system shall hide the channels that
+no fixture uses; while it is off, the system shall show all 512 channels, with unused channels in
+blocks marked "Free".
+
+Source:: prototype board Channels
+
+[#FR-335]
+=== FR-335: Show the function of a channel by symbol and colour
+Status:: draft
+Traces to:: <<NEED-020>>
+
+Where the fixture type gives a channel a known function, the system shall show the function's
+name on the channel's fader in the Channels view together with a large symbol or colour: intensity,
+red, green, blue, white, amber and UV in their light colour with a brightness that follows the
+value, and pan, tilt, strobe, speed, colour wheel, gobo, gobo rotation, prism, focus and macro with
+their own symbol.
+
+Source:: Q-213, prototype board Channels
+
+[#FR-336]
+=== FR-336: Show a 16-bit function as one fader
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-014>>
+
+Where a fixture type gives a function a fine channel (16 bit), the system shall show the coarse
+and the fine channel as one fader in the Channels view with a value from 0 to 65535, labelled with
+both addresses, and moving it shall set both channels.
+
+Source:: prototype board Channels
+
+[#FR-337]
+=== FR-337: Faders follow the output
+Status:: draft
+Traces to:: <<NEED-020>>
+
+While scenes, animations, effects, controls or group channels change the value of a channel, the
+system shall move that channel's fader in the Channels view and update its value to match.
+
+Source:: prototype board Channels
+
+[#FR-338]
+=== FR-338: Name the source of a channel value
+Status:: draft
+Traces to:: <<NEED-020>>
+
+The system shall show under each fader of the Channels view the source that gives the channel its
+current value: the name of the scene, animation, effect, control or group, "By hand" for a channel
+set by hand, or nothing when no source sends to the channel.
+
+Source:: prototype board Channels
+
+[#FR-339]
+=== FR-339: Set a channel by hand
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-001>>
+
+When the operator moves a fader in the Channels view or sets a value in the
+"Why this value?" sheet, the system shall output that value on the channel,
+mark the channel as "set by hand" and keep the value until the operator
+releases the channel.
+
+Per-fixture values from the property panel also count as set by hand (FR-535);
+a Live control never sets a channel by hand (Q-247).
+
+Source:: Q-225, prototype board Channels, Q-247
+
+[#FR-535]
+=== FR-535: Property panel values count as set by hand
+Status:: draft
+Traces to:: <<NEED-020>>
+Priority:: should
+
+When the operator sets a value of a single fixture in the property panel, the
+system shall treat the channels it sets as set by hand (FR-371).
+
+Source:: Q-247
+
+[#FR-341]
+=== FR-341: Release one channel
+Status:: draft
+Traces to:: <<NEED-020>>
+
+When the operator releases a channel that is set by hand in the Channels view, the system shall
+output the value that scenes, animations, effects, controls and group channels give it again, and
+for a 16-bit function shall release the coarse and the fine channel together.
+
+Source:: prototype board Channels
+
+[#FR-342]
+=== FR-342: Release one fixture
+Status:: draft
+Traces to:: <<NEED-020>>
+
+When the operator releases a fixture in its property panel in the Channels view, the system shall
+release every channel of that fixture that is set by hand.
+
+Source:: prototype board Channels
+
+[#FR-343]
+=== FR-343: Release all channels
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-001>>
+
+When the operator chooses "Release all" in the Channels view, the system shall release every
+channel that is set by hand in every universe and show the number of channels set by hand as 0.
+
+Source:: prototype boards Channels and Phone; Q-254 (all universes)
+
+[#FR-536]
+=== FR-536: Release hand-set values on a project switch
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-031>>
+Priority:: should
+
+When a project is opened, the system shall release every channel that is set
+by hand.
+
+Source:: Q-247
+
+[#FR-344]
+=== FR-344: Choose groups, fixtures or both in the Channels view
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-018>>
+
+When the operator chooses the view "Both", "Groups" or "Fixtures" in the Channels view, the system
+shall show the group strips before the fixture faders, only the group strips, or only the fixture
+faders.
+
+Source:: prototype board Channels
+
+[#FR-345]
+=== FR-345: Group strips with group channels
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-020>>
+
+The system shall show each group of the universe in the Channels view as a
+strip with one fader per group channel, each showing its value or "not set"
+and the number of fixtures it passes its value to.
+
+Source:: Q-225, prototype board Channels
+
+[#FR-346]
+=== FR-346: Filter the Channels view
+Status:: draft
+Traces to:: <<NEED-020>>
+
+When the operator types a filter in the Channels view, the system shall show only the channels
+with these addresses if the filter consists of numbers, ranges and lists (for example "45",
+"21-30", "1, 5, 9"), and otherwise only the fixtures and groups whose name, fixture type or group
+contains the text.
+
+Source:: prototype boards Channels and Phone
+
+[#FR-347]
+=== FR-347: Explain why a channel has its value
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-002>>
+
+When the operator chooses the source label of a channel in the Channels view,
+in any layout, the system shall show a "Why this value?" sheet with the
+channel's fixture, function and address, every source that sends to the
+channel with its value and the route it takes, the winning source marked, the
+rule that decides (set by hand, highest value for intensity, latest change,
+one source, or nothing sends), the masters that act on the channel, the
+resulting DMX value, and a link to the full Signal flow.
+
+Source:: Q-234, prototype board Phone, Q-254 (every layout)
+
+[#FR-348]
+=== FR-348: Set by hand from the explanation
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-002>>
+
+When the operator chooses "Set by hand" in the "Why this value?" sheet of a channel, the system
+shall set the channel by hand to the value it has at that moment and close the sheet.
+
+Source:: Q-234, prototype board Phone
+
+[#FR-349]
+=== FR-349: Open the fixture properties from the Channels view
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-037>>
+
+When the operator clicks or right-clicks the band of a fixture in the Channels view, the system
+shall open the fixture's property panel, as in Setup, with its fixture type, its address, a link to
+change the patch in Setup, its intensity, colour and position where the fixture has these
+functions (changes there set the channels by hand), "Release this fixture" and "Locate".
+
+Source:: prototype board Channels
+
+[#NFR-042]
+=== NFR-042: Time for faders to follow the output
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-020>>
+
+While the Channels view shows all 512 channels of a universe and animations change their values
+while 5 devices are connected over a local network, the system shall show each changed value on
+every device within 200 ms at the 95th percentile.
+
+Source:: prototype board Channels, value taken from NFR-004
+
+[#NFR-043]
+=== NFR-043: Channel functions not by colour alone
+Status:: draft
+Quality:: interaction capability
+Traces to:: <<NEED-020>>
+
+The system shall show the function of every channel in the Channels view as text as well as by
+colour or symbol, and mark a channel set by hand by more than its colour.
+
+Source:: prototype board Channels
+
+== UI concept 2: Group channels, routing, mixing and Signal flow
+
+[#FR-350]
+=== FR-350: Automatic group channels for shared attributes
+Status:: draft
+Traces to:: <<NEED-018>>
+
+The system shall give every group one automatic group channel for each
+attribute (such as intensity, red, green, blue, white, pan, tilt or zoom)
+that every fixture of the group has.
+
+Source:: prototype board Setup (group panel "N channels"), Flow
+
+[#FR-351]
+=== FR-351: Keep automatic group channels up to date
+Status:: draft
+Traces to:: <<NEED-018>>
+
+When fixtures join or leave a group or a member changes its mode, the system
+shall add or remove the automatic group channels of the group so that they
+match the attributes that all its current fixtures share.
+
+Source:: prototype board Setup
+
+[#FR-352]
+=== FR-352: Offer attributes that only some fixtures have
+Status:: draft
+Traces to:: <<NEED-018>>
+
+While the operator views the group channels of a group, the system shall
+list every attribute that some but not all of its fixtures have, each with
+the number of fixtures that have it out of the number in the group (such as
+"2 of 4").
+
+Source:: prototype board Setup ("Only some fixtures have these – add as group channel")
+
+[#FR-353]
+=== FR-353: Add a group channel for an attribute of some fixtures
+Status:: draft
+Traces to:: <<NEED-018>>
+
+When the operator adds a group channel for an attribute that only some
+fixtures of the group have, the system shall create the group channel and
+route it to that attribute's channel on each fixture that has it, and leave
+the other fixtures not routed.
+
+Source:: prototype board Setup (kind "added")
+
+[#FR-354]
+=== FR-354: Create an own group channel
+Status:: draft
+Traces to:: <<NEED-018>>
+
+When the operator creates a new group channel in a group, the system shall
+create a group channel with a name that the operator can change and that
+drives no fixture channel until the operator routes it.
+
+Source:: prototype board Setup (kind "own", example "Warm" → White on some fixtures, Amber on others)
+
+[#FR-355]
+=== FR-355: Delete an added or own group channel
+Status:: draft
+Traces to:: <<NEED-018>>
+
+When the operator deletes an added or an own group channel, the system shall
+remove the group channel with its routing and processing, and the system
+shall offer no deletion for an automatic group channel.
+
+Source:: prototype board Setup ("Delete group channel" only for added and own channels)
+
+[#FR-356]
+=== FR-356: Show the group channels of a group
+Status:: draft
+Traces to:: <<NEED-018>>
+
+When the operator opens the group channels of a group from its group header,
+which shows the number of its group channels, the system shall list each
+group channel with its name, its kind (automatic, added, own, or changed for
+an automatic or added channel whose routing differs from the automatic one)
+and the number of routed fixtures out of the number in the group.
+
+Source:: prototype board Setup (group header button "N channels", group channel list)
+
+[#FR-357]
+=== FR-357: Choose the channel a group channel drives on each fixture
+Status:: draft
+Traces to:: <<NEED-018>>
+
+When the operator chooses, in the routing of a group channel, one channel of
+a fixture of the group or "not routed" for that fixture, the system shall
+pass the value of the group channel to that channel of the fixture, or to no
+channel of the fixture.
+
+Source:: prototype board Setup (routing table, column "Drives channel")
+
+[#FR-358]
+=== FR-358: Scale a route
+Status:: draft
+Traces to:: <<NEED-018>>
+
+When the operator sets the scale of a fixture in the routing of a group
+channel to a percentage from 0 to 100, the system shall pass the group
+channel value to that fixture's channel multiplied by this percentage.
+
+Source:: prototype board Setup (routing table, column "Scale")
+
+[#FR-359]
+=== FR-359: Invert a route
+Status:: draft
+Traces to:: <<NEED-018>>
+
+While the route of a fixture in a group channel is inverted, the system shall
+pass the value to that fixture's channel as the highest value of the channel
+minus the scaled value.
+
+Source:: prototype board Setup (routing table, column "Inv.")
+
+[#FR-360]
+=== FR-360: Pass a group channel value to the fixtures
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-001>>
+
+When a group channel receives a value from a control, an animation or the
+operator, the system shall give each routed fixture channel the value after
+the processing of the group channel and the scale and invert of its route,
+and for a 16-bit fixture channel both its coarse and its fine channel.
+
+Source:: prototype boards Setup, Flow, Channels ("group channels pass their value on to the fixtures")
+
+[#FR-361]
+=== FR-361: Return a group channel to automatic routing
+Status:: draft
+Traces to:: <<NEED-018>>
+
+When the operator returns an automatic or an added group channel whose
+routing they changed to automatic, the system shall discard the changed
+channel choices, scales and inverts of all its fixtures and route it again
+to the attribute's channel of every fixture that has it, at 100 % and not
+inverted.
+
+Source:: prototype board Setup ("Back to automatic")
+
+[#FR-362]
+=== FR-362: Limit a group channel
+Status:: draft
+Traces to:: <<NEED-018>>
+
+While a limit is set on a group channel with its slider from 0 to 100 %, the
+system shall pass on no value above that percentage of the group channel's
+range, whatever source sends to the group channel.
+
+Source:: Q-226, prototype board Setup (processing "Limit": none, 90 %, 75 %, 50 %, 25 %); Q-251 (slider, as the limit effect FR-482)
+
+[#FR-363]
+=== FR-363: Response curve of a group channel
+Status:: draft
+Traces to:: <<NEED-018>>
+
+While the curve of a group channel is set to S-curve, square or root with a
+strength above 0 %, the system shall pass on each value that it receives
+reshaped by that curve to the extent of the strength, where the inputs 0 % and
+100 % stay unchanged.
+
+For x from 0 to 1: S-curve 3x² − 2x³ (as FR-111), square x², root √x; a
+strength s from 0 to 1 gives (1 − s)·x + s·f(x). Links (FR-418) and the curve
+effect (FR-482) use the same curves (Q-251).
+
+Source:: Q-226, prototype board Setup (processing "Curve": Linear, S-curve, Square, Root); Q-251
+
+[#FR-364]
+=== FR-364: Smooth a group channel
+Status:: draft
+Traces to:: <<NEED-018>>
+
+While smoothing is set on a group channel with its slider to a glide time
+above 0 seconds, when the value it receives changes, the system shall move the
+value it passes on to the new value over that time instead of at once.
+
+Source:: Q-226, prototype board Setup (processing "Smooth": off, 0.1 s, 0.5 s, 2 s); Q-251 (slider, as the smooth effect FR-481)
+
+[#FR-365]
+=== FR-365: Process before routing and mixing
+Status:: draft
+Traces to:: <<NEED-018>>
+
+The system shall apply the limit, then the curve, then the smoothing of a
+group channel to every value sent to it, before the scale and invert of its
+routes and before the mixing rule compares the result with other sources of
+the fixture channel.
+
+Source:: Q-226, prototype boards Setup ("Applied before the fixtures get the value") and Flow
+
+[#FR-543]
+=== FR-543: One processing concept for group channels, links and chains
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-044>>, <<NEED-052>>
+Priority:: should
+
+The system shall offer limit, curve and smooth with the same names, formulas
+and sliders on group channels, on links and as effect devices of a chain, and
+show them in Signal flow as one processing step.
+
+Source:: Q-251
+
+[#FR-366]
+=== FR-366: Mute a group or a fixture
+Status:: draft
+Traces to:: <<NEED-045>>, <<NEED-018>>
+
+While a group or a fixture is muted, the system shall output zero intensity on
+the muted fixtures, or zero on their colour channels where they have no
+intensity channel (as FR-201), and keep their scenes, controls, animations,
+routing and other channel values unchanged.
+
+The Setup tree and Signal flow offer mute and solo per fixture (Q-248).
+
+Source:: Q-226, prototype boards Setup (group header "M") and Flow (fixture "M"), Q-248
+
+[#FR-367]
+=== FR-367: Solo groups and fixtures
+Status:: draft
+Traces to:: <<NEED-045>>, <<NEED-018>>
+
+While at least one group or fixture is soloed, the system shall output zero
+intensity, or zero on the colour channels of a fixture without an intensity
+channel, on every fixture that is neither soloed itself nor in a soloed group.
+
+Source:: Q-226, prototype boards Setup (group header "S") and Flow (fixture "S"), Q-248
+
+[#FR-368]
+=== FR-368: Mute wins over solo
+Status:: draft
+Traces to:: <<NEED-045>>
+
+If a fixture is muted or in a muted group while it or its group is soloed,
+then the system shall output zero intensity on it.
+
+Source:: prototype board Flow (mute is checked before solo)
+
+[#FR-369]
+=== FR-369: Bring muted fixtures back
+Status:: draft
+Traces to:: <<NEED-045>>
+
+When the operator ends the mute or the last solo that kept a fixture dark,
+the system shall output the intensity that the sources of the fixture give it
+at that moment.
+
+Source:: prototype board Setup ("Mute: the group gives no light (programming stays)")
+
+[#FR-370]
+=== FR-370: Show which groups and fixtures give no light
+Status:: draft
+Traces to:: <<NEED-045>>
+
+While a group or a fixture is dark because it is muted or not soloed, the
+system shall mark it as "muted" or "not soloed" in the Setup tree and in the
+fixture list of the Signal flow view.
+
+Source:: prototype boards Setup (group header "muted" / "not soloed") and Flow (dimmed fixture rows)
+
+[#FR-537]
+=== FR-537: Mute and solo act after flash
+Status:: draft
+Traces to:: <<NEED-045>>
+Priority:: should
+
+While a flash is held on a fixture that is muted or that solo leaves dark, the
+system shall keep that fixture dark.
+
+Source:: Q-248
+
+[#FR-538]
+=== FR-538: Locate ignores mute and solo
+Status:: draft
+Traces to:: <<NEED-045>>, <<NEED-037>>
+Priority:: should
+
+While the operator locates a fixture, the system shall output it as FR-214
+gives, whether it is muted or left dark by solo.
+
+Source:: Q-248
+
+[#FR-539]
+=== FR-539: Freeze holds mute and solo
+Status:: draft
+Traces to:: <<NEED-045>>, <<NEED-006>>
+Priority:: should
+
+While the output is frozen, the system shall keep the output unchanged when
+the operator changes mute or solo.
+
+Source:: Q-248
+
+[#FR-540]
+=== FR-540: Keep mute and solo over a restart
+Status:: draft
+Traces to:: <<NEED-045>>, <<NEED-011>>
+Priority:: should
+
+When the server restarts, the system shall restore the mute and solo of every
+group and fixture, where mute and solo are not stored in scenes and are
+cleared when a project is opened.
+
+Source:: Q-248
+
+[#FR-541]
+=== FR-541: Group master
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-035>>
+Priority:: should
+
+The system shall give each group a group master from 0 to 100 % that scales
+the intensity output of the group's fixtures after the mix, or their colour
+channels where they have no intensity channel, as the grand master does for
+all fixtures.
+
+Under the highest-value rule (FR-372) a group channel cannot dim a scene; the
+group master does (Q-249).
+
+Source:: Q-249
+
+[#FR-371]
+=== FR-371: A value set by hand wins
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-001>>
+
+While the operator has set a fixture channel by hand and not released it, the
+system shall output the hand-set value on that channel in place of the values
+of scenes, controls, group channels and animations, relative animations
+included.
+
+Source:: Q-225, Q-247
+
+[#FR-372]
+=== FR-372: Highest intensity wins
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-018>>
+
+While two or more sources (scenes, controls, group channels, animations) give
+a value to the intensity channel of a fixture and none is set by hand, the
+system shall output the highest of these values, where all recalled scenes
+count as one source per channel in which the latest scene wins with its fade,
+and each scene fader counts as a source of its own.
+
+Source:: Q-225, Q-246
+
+[#FR-373]
+=== FR-373: Latest change wins for other attributes
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-018>>
+
+While two or more sources give a value to a fixture channel other than
+intensity and none is set by hand, the system shall output the value of the
+source that changed last, treating a group channel and the fixture's own
+channel alike.
+
+Source:: Q-225
+
+[#FR-374]
+=== FR-374: Signal flow of a fixture: sources
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-020>>
+
+When the operator picks a fixture in the Signal flow view, the system shall
+show for each of its channels every source that gives it a value (scene,
+control, animation, set by hand), each with its name, the group channel it
+comes through, if any, and its level, or "nothing sends" if there is none.
+
+Source:: Q-226, prototype board Flow ("By fixture")
+
+[#FR-375]
+=== FR-375: Signal flow: the rule and the source that counts
+Status:: draft
+Traces to:: <<NEED-044>>
+
+While the Signal flow view shows a fixture channel, the system shall name the
+rule that decides its value (set by hand, highest value, latest change, or
+one source), mark the source whose value counts and mark every other source
+as overruled.
+
+Source:: Q-225, Q-226, prototype board Flow (rule labels BY HAND, HTP, LTP, ONE SOURCE)
+
+[#FR-376]
+=== FR-376: Signal flow: processing and masters
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-045>>, <<NEED-006>>
+
+While the Signal flow view shows a fixture channel, the system shall show the
+processing that applies to the counting value (limit, curve, smoothing,
+range of the link) and the masters that change it (muted, not soloed, solo,
+group master and grand master with their percentages, blackout).
+
+Source:: Q-226, prototype board Flow (columns PROCESSING and MASTERS); Q-249 (group master), Q-251 (one processing step)
+
+[#FR-377]
+=== FR-377: Signal flow: DMX address and output
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-037>>
+
+While the Signal flow view shows a fixture channel, the system shall show
+its universe and DMX address (both addresses for a 16-bit channel), the value
+it sends there and a meter of that value, and update them when the value
+changes.
+
+Source:: Q-226, prototype board Flow (column DMX OUTPUT)
+
+[#FR-378]
+=== FR-378: Signal flow of a control
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-015>>
+
+When the operator picks a control or an animation in the Signal flow view,
+the system shall list every fixture channel that it reaches, each with the
+group channel and processing it passes, its universe and address, the output
+value, and whether its value counts there or which source overrules it, or
+state that it reaches no fixture channel.
+
+Source:: Q-226, prototype board Flow ("By control")
+
+[#FR-379]
+=== FR-379: Set a group channel in the Channels view
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-018>>
+
+When the operator moves the fader of a group channel in the Channels view, the
+system shall set the group channel to the fader's value, pass it to the routed
+fixture channels as given by FR-360 and treat these channels as set by hand
+until the operator releases it, where a fixture channel set by hand itself
+wins over the group channel.
+
+Source:: prototype board Channels (group strips, view "Both / Groups / Fixtures"); Q-247
+
+[#NFR-044]
+=== NFR-044: Signal flow shows what is sent
+Status:: draft
+Quality:: functional suitability
+Traces to:: <<NEED-044>>, <<NEED-020>>
+
+While the Signal flow view shows a fixture channel and its value does not
+change, the system shall show the same output value that it sends on that
+DMX address.
+
+Source:: Q-226
+
+[#NFR-045]
+=== NFR-045: Steady output with group channels
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-001>>, <<NEED-018>>
+
+While 4 universes run animations on a Raspberry Pi 4 and every fixture is
+driven through group channels with limit, curve and smoothing set, the system
+shall send each universe 40 times per second with no gap longer than 50 ms.
+
+Source:: Q-226, NFR-001
+
+== UI concept 2: Live screen and control pages
+
+[#FR-380]
+=== FR-380: Fixed strip on the Live screen
+Status:: draft
+Traces to:: <<NEED-006>>, <<NEED-035>>, <<NEED-004>>, <<NEED-015>>
+
+The system shall show on the Live screen, beside every control page and also
+in edit mode, a fixed strip outside the page grid with exactly these controls:
+grand master, blackout, freeze, stop all animations, tap tempo and speed
+master, and no button that flashes all fixtures.
+
+Source:: Q-215, Q-222, prototype board Live
+
+[#FR-381]
+=== FR-381: Tap the show tempo in the fixed strip
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-009>>, <<NEED-050>>
+
+When the operator taps the tap control of the fixed strip at least twice, the
+system shall set the one show tempo of the project, from 40 to 240 beats per
+minute with 4 beats per bar, to the mean of the last 4 intervals between taps,
+or of all intervals if there are fewer, where a pause of more than 2 seconds
+starts a new count whose first tap marks beat 1, and show the tempo in beats
+per minute in the strip.
+
+The show tempo drives the launch quantisation of the Session page (FR-444,
+FR-445) and every speed set in beats (FR-472); speeds set in seconds do not
+follow it. The tempo comes from taps only; the system does not analyse audio
+(Q-237, Q-238).
+
+Source:: Q-222, Q-229 ("start on the beat"), prototype boards Live and Session (TAP in the fixed strip); holds the tap rule of the Session fragment as well; one show tempo and tap only: Q-237, Q-238
+
+[#FR-382]
+=== FR-382: Control pages on an 8 × 6 grid
+Status:: draft
+Traces to:: <<NEED-015>>
+
+While the Live screen uses the wide layout, the system shall place the
+controls of every control page on a grid of 8 columns and 6 rows, where each
+control covers a rectangle of whole cells and no cell holds more than one
+control.
+
+Layouts stay per device (FR-042) and hold the pages. The grid replaces the
+column choice of FR-131; ADR-0064 is the proposed successor of ADR-0022
+(Q-252).
+
+Source:: Q-215, prototype board Live, Q-252
+
+[#FR-544]
+=== FR-544: Convert existing control pages to the 8 × 6 grid
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: should
+
+When the system loads a control page made with the column choice of FR-131,
+the system shall place its controls on the 8 × 6 grid in their order, row by
+row by their top-left cell, and name every control that does not fit.
+
+Source:: Q-252, ADR-0064 (as FR-140 names controls that do not fit)
+
+[#FR-383]
+=== FR-383: Add a control page
+Status:: draft
+Traces to:: <<NEED-015>>
+
+When the operator adds a control page, the system shall create an empty page
+named "Page _n_", where _n_ is the number of pages after the addition and a
+number is added if the name is taken, place it after the last page and show it.
+
+Source:: Q-215, prototype board Live
+
+[#FR-384]
+=== FR-384: Duplicate a control page
+Status:: draft
+Traces to:: <<NEED-015>>
+
+When the operator duplicates a control page, the system shall create a page
+named "_name_ copy" (with a number added if the name is taken) directly after
+it, holding a copy of every control with its position, size, label, colour,
+targets and behaviour, and show the copy.
+
+Source:: Q-215, prototype board Live
+
+[#FR-385]
+=== FR-385: Rename a control page
+Status:: draft
+Traces to:: <<NEED-015>>
+
+When the operator renames a control page, the system shall store the new name,
+and if the name is empty or used by another page, then the system shall keep
+the old name and say why.
+
+Source:: Q-215, prototype board Live
+
+[#FR-386]
+=== FR-386: Reorder control pages
+Status:: draft
+Traces to:: <<NEED-015>>
+
+When the operator moves a control page one place to the left or to the right,
+the system shall change the order of the page tabs accordingly on every device
+that shows the layout.
+
+Source:: Q-215, prototype board Live
+
+[#FR-387]
+=== FR-387: Delete a control page after confirmation
+Status:: draft
+Traces to:: <<NEED-015>>
+
+When the operator deletes a control page that holds controls, the system shall
+ask for confirmation before deleting it, delete an empty page without asking,
+show the page to its left afterwards, and not offer deletion while only one
+page is left.
+
+Source:: Q-215, prototype board Live, Q-253
+
+[#FR-545]
+=== FR-545: Enter edit mode by holding the lock
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: should
+
+When the operator holds the lock of the Live screen, the system shall put the
+shown control page into edit mode and show a bar across the page that names
+the edit mode.
+
+Source:: Q-253, ADR-0064 (guarded entry kept from ADR-0022)
+
+[#FR-388]
+=== FR-388: Drawer of the edit mode
+Status:: draft
+Traces to:: <<NEED-015>>
+
+While a control page is in edit mode, the system shall show a drawer with the
+tabs Controls, Scenes, Animations, Groups, Palettes and Functions, where
+Controls lists the control kinds and every other tab lists the items of that
+type in the project, each ready to be dragged onto the page.
+
+Source:: Q-220, prototype board Live
+
+[#FR-389]
+=== FR-389: Select a control in edit mode
+Status:: draft
+Traces to:: <<NEED-015>>
+
+While a control page is in edit mode, when the operator presses a control, the
+system shall select the control and show its properties (label, targets,
+behaviour, colour and size) instead of operating its targets.
+
+Source:: Q-220, prototype board Live
+
+[#FR-390]
+=== FR-390: Create a control by dropping an item on an empty cell
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-003>>, <<NEED-004>>, <<NEED-018>>, <<NEED-019>>
+
+When the operator drops a scene, animation, group, palette or function from the
+drawer on an empty cell, the system shall create there a control linked to it
+and select it: a scene gives a Go button of 1 × 1 cells, an animation a Toggle
+button of 1 × 1, a group a Level fader of 1 × 3, a palette a colour row of
+3 × 1 and a function a Go button of 1 × 1, each made lower and then narrower
+until it fits the free cells.
+
+Source:: Q-220, prototype board Live
+
+[#FR-391]
+=== FR-391: Create an unlinked control of a chosen kind
+Status:: draft
+Traces to:: <<NEED-015>>
+
+When the operator drops a control kind from the Controls tab of the drawer on
+an empty cell, the system shall create there a control of that kind without
+targets, with its default size (fader 1 × 3, button 1 × 1, colour picker 2 × 2,
+XY pad 2 × 2, knob 1 × 1, crossfader 3 × 1, gobo wheel 3 × 1, label 2 × 1,
+colour mixer 3 × 2, positions 4 × 1) made smaller to fit as in FR-390, and
+select it.
+
+Source:: Q-220, prototype board Live
+
+[#FR-392]
+=== FR-392: Add a target by dropping an item on a control
+Status:: draft
+Traces to:: <<NEED-015>>
+
+When the operator drops a scene, animation, group, palette or function from the
+drawer on a control, the system shall add it to the targets of that control,
+unless the control has it already, and select the control.
+
+Source:: Q-220, Q-221, prototype board Live
+
+[#FR-393]
+=== FR-393: Operate several targets with one behaviour
+Status:: draft
+Traces to:: <<NEED-015>>
+
+When the operator operates a control that has several targets, the system shall
+apply the one behaviour of the control to all of its targets at the same time.
+
+For example, a Go button with scene "Chorus" and animation "Strobe" recalls the
+scene and starts the animation with one press.
+
+Source:: Q-221, prototype board Live
+
+[#FR-394]
+=== FR-394: Move a control by dragging
+Status:: draft
+Traces to:: <<NEED-015>>
+
+While a control page is in edit mode, when the operator drags a control to a
+cell, the system shall move the control there if it fits whole on free cells
+inside the grid, and otherwise leave it where it was.
+
+Source:: Q-220, prototype board Live
+
+[#FR-395]
+=== FR-395: Resize a control
+Status:: draft
+Traces to:: <<NEED-015>>
+
+When the operator makes a control one cell wider, narrower, higher or lower,
+the system shall apply the change only if the control stays at least 1 × 1
+cells, inside the 8 × 6 grid and off the cells of other controls.
+
+Source:: Q-220, prototype board Live
+
+[#FR-396]
+=== FR-396: Label and colour of a control
+Status:: draft
+Traces to:: <<NEED-015>>
+
+When the operator sets the label or chooses one of the six control colours for
+a control, the system shall show the control with that label and colour,
+where a control without a chosen colour takes the colour of the type of its
+first target.
+
+A control of the kind label shows its text only and operates nothing.
+
+Source:: Q-220, prototype board Live
+
+[#FR-397]
+=== FR-397: Duplicate a control
+Status:: draft
+Traces to:: <<NEED-015>>
+
+When the operator duplicates a control, the system shall place a copy with the
+same size, label, colour, targets and behaviour on the first free place of the
+page where it fits, searched row by row from the top left, and select the copy.
+
+Source:: prototype board Live
+
+[#FR-398]
+=== FR-398: Delete a control
+Status:: draft
+Traces to:: <<NEED-015>>
+
+When the operator deletes a control in edit mode, the system shall remove it
+from the page at once without asking for confirmation, free its cells, and
+leave its targets (scenes, animations, groups, palettes) unchanged.
+
+Source:: prototype board Live, Q-253
+
+[#FR-399]
+=== FR-399: Behaviours of a button
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-003>>, <<NEED-004>>, <<NEED-036>>
+
+When the operator presses a button control, the system shall act on all of its
+targets by the behaviour of the button: Go recalls its scenes, starts its
+animations and runs its functions; Toggle starts its targets on one press and
+stops them on the next; Flash applies its targets only while the button is held
+(FR-206, FR-207).
+
+If some but not all animations of a Toggle button run, then a press starts all
+of them.
+
+Source:: Q-221, prototype board Live
+
+[#FR-400]
+=== FR-400: Show the state of a button
+Status:: draft
+Traces to:: <<NEED-015>>
+
+The system shall show on every button control on every device whether it is
+active: "Running" while all of its animations run, "Active" while one of its
+scenes is the current scene, "Flashing" while it is held as a flash button,
+and otherwise "Off" for a Toggle button and "Go" for a Go button.
+
+Source:: prototype board Live
+
+[#FR-401]
+=== FR-401: Behaviours of a fader
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-003>>, <<NEED-004>>, <<NEED-018>>
+
+When the operator moves a fader control, the system shall apply its position to
+its targets by the behaviour of the fader: Level scales the intensity of its
+scenes and groups (FR-130), Attribute sets the one attribute chosen for the
+fader on its fixtures, Speed sets the speed of its animations from 0 to 200 %,
+and Size sets the size of its animations from 0 to 100 %.
+
+Source:: prototype board Live
+
+[#FR-402]
+=== FR-402: Behaviours of a knob
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-014>>, <<NEED-004>>
+
+When the operator turns a knob control, the system shall apply its position to
+its targets by the behaviour of the knob as for a fader (FR-401): Attribute
+for one of zoom, focus, iris, gobo rotation, prism rotation or hue, Speed or
+Size.
+
+Source:: prototype board Live
+
+[#FR-403]
+=== FR-403: Aim fixtures with an XY pad control
+Status:: draft
+Traces to:: <<NEED-014>>, <<NEED-015>>
+
+When the operator moves the point of an XY pad control, the system shall set pan
+from the horizontal and tilt from the vertical position of the point on every
+fixture of its targets that has pan and tilt.
+
+Source:: prototype board Live
+
+[#FR-404]
+=== FR-404: Set a colour with a colour picker control
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-015>>
+
+When the operator picks a point on the colour wheel of a colour picker control,
+the system shall set the hue and saturation of that point on every fixture of
+its targets, mixed into the colour channels each fixture has.
+
+Source:: prototype board Live
+
+[#FR-405]
+=== FR-405: Choose a wheel slot with a gobo wheel control
+Status:: draft
+Traces to:: <<NEED-014>>, <<NEED-015>>
+
+The system shall show a gobo wheel control as one button per named slot of the
+wheel of its fixtures, and when the operator presses a slot, output that slot
+on every fixture of its targets by the value its fixture description assigns
+(FR-038).
+
+Source:: prototype board Live
+
+[#FR-406]
+=== FR-406: Edit the colours of a colour row control
+Status:: draft
+Traces to:: <<NEED-019>>, <<NEED-015>>
+
+When the operator adds, renames, recolours or removes a colour of a colour row
+control, the system shall change only that control if it uses own colours, and
+otherwise change the shared palette so that every scene and control that uses
+the palette follows (FR-061).
+
+Switching a colour row to own colours copies the colours of its palette;
+switching back uses the palette again.
+
+Source:: prototype board Live
+
+[#FR-407]
+=== FR-407: Mix colour channels with a colour mixer control
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-015>>
+
+When the operator moves a part of a colour mixer control in the mode RGB, RGBW,
+RGBA, RGBAW or RGBAW+UV, the system shall set that colour channel from 0 to 255
+on every fixture of its targets, and mix white and amber from red, green and
+blue on fixtures that have no white or amber channel.
+
+Source:: prototype board Live
+
+[#FR-408]
+=== FR-408: Recall a stored position per fixture
+Status:: draft
+Traces to:: <<NEED-014>>, <<NEED-015>>
+
+When the operator presses a preset of a positions control, the system shall move
+every fixture of its targets that has pan and tilt to the pan and tilt stored
+for that very fixture in the preset, over the move time of the control, and
+mark the preset as active.
+
+Source:: prototype board Live
+
+[#FR-409]
+=== FR-409: Edit the presets of a positions control
+Status:: draft
+Traces to:: <<NEED-014>>, <<NEED-015>>
+
+While a positions control is selected in edit mode, the system shall show a
+table with pan and tilt in percent for each fixture of the chosen preset, let
+the operator add, rename and delete presets (never the last one) and set the
+move time in seconds, and when the operator stores the current positions, store
+the current pan and tilt of every fixture of the control in the chosen preset.
+
+Source:: prototype board Live
+
+[#FR-525]
+=== FR-525: Edit scenes in a Scenes panel opened from Live
+Status:: draft
+Traces to:: <<NEED-003>>
+Priority:: should
+
+When the operator opens the Scenes panel from the Live screen, the system
+shall list the scenes of the project there for editing, with no separate
+navigation item for scenes.
+
+Scenes are recorded and launched from Live, by controls and by Session rows
+(Q-241).
+
+Source:: Q-241, ADR-0063
+
+== UI concept 2: Linking controls to fixtures and channels
+
+[#FR-410]
+=== FR-410: Link a control to groups, group channels, fixtures and channels
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-018>>, <<NEED-020>>
+Priority:: must
+
+When the operator links an on-screen control to any mix of groups, group
+channels, fixtures and single DMX channels, the system shall operate every
+one of these targets through the control.
+
+Source:: Q-224, prototype board Live (Link panel, "Fixtures & channels")
+
+[#FR-411]
+=== FR-411: Offer only the attributes the linked fixtures have
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-018>>
+Priority:: must
+
+While the operator chooses the attribute of a fader or knob that is linked to
+groups or fixtures, the system shall offer only the attributes that at least
+one linked fixture has, each with the count of linked fixtures that have it
+in the form "3 of 4 fixtures".
+
+Source:: Q-224, prototype board Live (Link panel, "Attribute · only those the fixtures have")
+
+[#FR-412]
+=== FR-412: Map an attribute to each fixture's own channels
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-018>>
+Priority:: must
+
+When a control that is linked to groups or fixtures by an attribute changes
+its value, the system shall output the value on the channel or channels that
+each linked fixture uses for this attribute, at the full resolution of the
+channel (both channels of a 16-bit attribute).
+
+Source:: Q-224, prototype board Live (Link panel table)
+
+[#FR-413]
+=== FR-413: Leave fixtures without the attribute alone
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-018>>
+Priority:: must
+
+If a fixture linked to a control has no channel for the control's attribute,
+then the system shall leave every channel of this fixture unchanged by the
+control and name the fixture in the Link panel as left alone.
+
+Source:: Q-224, prototype board Live (Link panel, "… has no … channel and is left alone")
+
+[#FR-414]
+=== FR-414: Show the channels a control reaches per fixture
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-048>>
+Priority:: should
+
+While the operator edits the links of a control, the system shall show one
+row per reached fixture with the fixture name, the DMX address of each
+channel it drives, the function of each channel and the value the control
+gives it at its current position, and "not on this fixture" for a fixture
+without the attribute.
+
+Source:: Q-224, prototype board Live (Link panel table Fixture · Channel · Function · Out)
+
+[#FR-415]
+=== FR-415: Show the attribute a control kind fixes
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: should
+
+Where the kind of a control fixes the attribute it drives (XY pad and
+positions: pan and tilt; colour picker and colour row: colour channels;
+gobo wheel: gobo; fader set to level: intensity), the system shall show this
+attribute in the Link panel in place of an attribute choice.
+
+Source:: prototype board Live (Link panel, "Attribute: …")
+
+[#FR-416]
+=== FR-416: Limit a control to a range
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: should
+
+Where a fader or knob linked to fixtures or channels has a range from a lower
+to an upper value between 0 and 100 %, the system shall output the lower
+value at the bottom of the control's travel, the upper value at the top and
+values in between in proportion.
+
+The lower value cannot be set above the upper value. The steps are applied in
+this order: curve (FR-418), invert (FR-417), range, fan (FR-419), limit to
+0–100 %, send amount (FR-424).
+
+Range, invert, curve and fan are set once per control and apply to all its
+targets; only the send amount (FR-424) is set per target (Q-250).
+
+Source:: Q-224 ("range/invert/fan per connection"), prototype board Live (Link panel From/To), Q-250
+
+[#FR-417]
+=== FR-417: Invert a control
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: should
+
+Where a fader or knob linked to fixtures or channels is set to invert, the
+system shall output the upper value of its range at the bottom of the travel
+and the lower value at the top.
+
+Source:: Q-224, prototype board Live (Link panel "Invert")
+
+[#FR-418]
+=== FR-418: Shape a control with a curve
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: should
+
+Where a fader or knob linked to fixtures or channels has the curve S-curve,
+square (soft start) or root (fast start) with a strength above 0 %, the system
+shall map the position of the control to its output with that curve to the
+extent of the strength, and linearly otherwise.
+
+For a position x from 0 to 1: S-curve 3x² − 2x³, square x², root √x, with
+strength as in FR-363 (Q-251).
+
+Source:: prototype board Live (Link panel "Curve"); Q-251
+
+[#FR-419]
+=== FR-419: Fan a value across the fixtures
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-018>>
+Priority:: should
+
+Where a fader or knob linked to two or more fixtures has a fan from −100 to
++100 %, the system shall shift the value of the first fixture by minus half
+the fan and of the last fixture by plus half the fan, in percentage points,
+shift the fixtures between them in equal steps and limit every result to
+0–100 %.
+
+Example: fan 40 % at a value of 50 % on 3 fixtures gives 30 %, 50 % and
+70 %. The order of the fixtures is the order of the targets, a group in the
+order of its members. A fan of 0 gives the same value to all.
+
+Source:: Q-224, prototype board Live (Link panel "Fan across the fixtures")
+
+[#FR-420]
+=== FR-420: Drive a raw channel from a control
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-001>>
+Priority:: must
+
+When a fader or knob linked to a single DMX channel of a fixture changes its
+value, the system shall output the value after range, invert, curve and send
+amount on that channel, from 0 at 0 % to 255 at 100 %, without mapping it to
+an attribute.
+
+Source:: Q-224 ("raw channel"), prototype board Live (page Ambient: Haze, Haze fan)
+
+[#FR-421]
+=== FR-421: Flash a raw channel from a button
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-036>>
+Priority:: should
+
+While the operator holds an on-screen button that is set to flash and linked
+to a single DMX channel, the system shall output 255 on that channel.
+
+Source:: prototype board Live (page Ambient: Fog burst, button · raw · flash)
+
+[#FR-422]
+=== FR-422: Drive a group channel from a control
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-015>>
+Priority:: must
+
+When a control linked to a group channel changes its value, the system shall
+output the value on the channel that the group channel's routing, as set up
+in Setup, gives each member fixture, and shall show in the Link panel that
+the attribute is set by this routing.
+
+Source:: Q-226, prototype board Live (page Ambient: Front warm), Setup (group channels)
+
+[#FR-423]
+=== FR-423: Leave members without a route alone
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: should
+
+If a member fixture of a group has no route in a group channel that a control
+is linked to, then the system shall leave this fixture unchanged by the
+control and name it in the Link panel as not routed.
+
+Source:: prototype board Live (Link panel, "… not routed: left alone")
+
+[#FR-424]
+=== FR-424: Scale a target by its send amount
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-018>>
+Priority:: should
+
+Where a target of a control has a send amount from 0 to 100 %, the system
+shall output on that target the control's value multiplied by the send
+amount.
+
+A new target starts at 100 %. A fixture reached both on its own and through a
+group takes the send amount of its own target.
+
+Source:: Q-226 (sends with amounts in the Link panel), prototype board Live (page Ambient: Front soft, Back at 40 %)
+
+[#FR-425]
+=== FR-425: Show the send amount of each target
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-048>>
+Priority:: should
+
+While the operator edits the links of a control, the system shall show the
+send amount on every target, let the operator change it, and mark every
+amount below 100 % so that it stands out.
+
+Source:: Q-226, prototype board Live (target chips with "send … %")
+
+[#FR-426]
+=== FR-426: Open the target picker with the current targets
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-018>>
+Priority:: must
+
+When the operator chooses "Choose groups, fixtures, channels…" in the Link
+panel, the system shall open the target picker as a modal window with every
+current group, group channel, fixture and channel target of the control
+ticked and the groups and fixtures that hold them opened.
+
+Source:: request of drjost (linking: "an overlay / modal window with a treeview … searchable and then multiselect"), prototype board Live (target picker)
+
+[#FR-427]
+=== FR-427: Show targets as a tree
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-020>>
+Priority:: must
+
+While the target picker shows the tree, the system shall list every group
+with its group channels and its fixtures, every fixture with its channels,
+the fixtures in no group under "Not in a group" and the group "All" under
+"Everything", with the number of fixtures of each group, the address range of
+each fixture and the address and kind of each channel.
+
+Source:: prototype board Live (target picker, tab Tree)
+
+[#FR-428]
+=== FR-428: Search the target picker
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-020>>
+Priority:: must
+
+While the search field of the target picker holds text, the system shall
+show only the entries whose name, fixture type, channel function, attribute
+kind or address contains the text, ignoring case, with every group and
+fixture above a match opened, and "Nothing matches" when there is none.
+
+Source:: prototype board Live (target picker search, e.g. "dimmer", "front 2", "pan")
+
+[#FR-429]
+=== FR-429: List targets of one type and tick all shown
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-038>>
+Priority:: should
+
+When the operator chooses the tab Groups, Group channels, Fixtures or
+Channels in the target picker, the system shall show a flat list of all
+entries of this type with their count on the tab and offer "Tick all n
+shown", which ticks every listed entry that the search leaves and that is
+not already included.
+
+Source:: prototype board Live (target picker tabs Groups, Group channels, Fixtures, Channels; "Tick all shown")
+
+[#FR-430]
+=== FR-430: Open or close all branches of the tree
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: could
+
+When the operator chooses "Open all" in the tree of the target picker, the
+system shall open every group and fixture, and when the operator chooses
+"Close all", close them again.
+
+Source:: prototype board Live (target picker "Open all" / "Close all")
+
+[#FR-431]
+=== FR-431: Tick several targets and see a summary
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-038>>
+Priority:: must
+
+While the target picker is open, the system shall let the operator tick and
+untick any number of entries and show the number of ticked groups, group
+channels, fixtures and channels, the number already included by a group, and
+"Nothing ticked: the control will operate nothing" when nothing is ticked.
+
+Source:: prototype board Live (target picker tick boxes and footer)
+
+[#FR-432]
+=== FR-432: Show entries a ticked entry already includes
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: must
+
+While a group or fixture is ticked in the target picker, the system shall
+show every fixture and channel it includes (the members of a group, every
+fixture under "All", the channels of a ticked fixture) as ticked, greyed out
+and marked "included via" the including entry, and shall not let the
+operator tick or untick them.
+
+Source:: request of drjost ("grey out channels inside a ticked group"), prototype board Live (target picker)
+
+[#FR-433]
+=== FR-433: Apply the targets chosen in the picker
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-018>>
+Priority:: must
+
+When the operator chooses Apply in the target picker, the system shall make
+the ticked entries that no other ticked entry includes the group, group
+channel, fixture and channel targets of the control, drop the included
+entries, keep the send amount of every target that stays, give new targets
+100 % and leave the control's other targets (scenes, animations, functions)
+unchanged.
+
+Source:: prototype board Live (target picker "Apply")
+
+[#FR-434]
+=== FR-434: Leave the target picker without changes
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: must
+
+When the operator chooses Cancel or the close button or presses Escape in the
+target picker, the system shall close it and keep the targets of the control
+unchanged, and when the operator chooses "Untick all", untick every entry
+without changing the control until Apply.
+
+Source:: prototype board Live (target picker Cancel, ×, Escape, "Untick all")
+
+[#FR-435]
+=== FR-435: Show the connection matrix
+Status:: draft
+Traces to:: <<NEED-048>>, <<NEED-015>>
+Priority:: should
+
+When the operator opens the connection matrix, the system shall show one row
+per control with its name, kind and page and one column per fixture with its
+address range, limited to the controls of one page or of all pages as the
+operator chooses.
+
+Source:: Q-224 ("a connection matrix"), prototype board Connections
+
+[#FR-436]
+=== FR-436: Name in each cell what a control drives
+Status:: draft
+Traces to:: <<NEED-048>>
+Priority:: should
+
+While the connection matrix is shown, the system shall name in each cell what
+the control drives on the fixture (such as Dim, Colour, RGBW, P/T, Pan, Zoom,
+Gobo, Anim, or the channel function for a raw or group channel target), show
+a dash where the fixture is a target but has no such channel or route, and
+leave the cell empty where the fixture is not a target.
+
+Source:: prototype board Connections (cells Dim, Colour, RGBW, P/T, Pan, Zoom, Gobo, Anim, raw function; dash)
+
+[#FR-437]
+=== FR-437: Show everything that affects a fixture
+Status:: draft
+Traces to:: <<NEED-048>>, <<NEED-020>>
+Priority:: should
+
+When the operator chooses a fixture in the connection matrix, the system
+shall list every control that reaches it with the control's kind and page,
+the address and function of each channel it drives, and "no matching
+channel – left alone" where it drives none.
+
+Source:: prototype board Connections (column header "What affects …")
+
+[#FR-438]
+=== FR-438: Warn about a channel driven by several controls
+Status:: draft
+Traces to:: <<NEED-048>>
+Priority:: should
+
+If a channel of the fixture chosen in the connection matrix is driven by more
+than one control, then the system shall show a warning that names the
+channel, its address, every control that drives it and the rule of FR-371
+to FR-373 that decides its value.
+
+Source:: Q-225 (mixing rule), prototype board Connections (warning in the fixture detail)
+
+[#FR-439]
+=== FR-439: Show everything a control drives
+Status:: draft
+Traces to:: <<NEED-048>>
+Priority:: should
+
+When the operator chooses a control in the connection matrix, the system
+shall list every fixture the control reaches with its address and the
+address and function of each channel the control drives on it, or "no
+matching channel – left alone".
+
+Source:: prototype board Connections (row header)
+
+[#NFR-048]
+=== NFR-048: Time to search the target picker
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-015>>, <<NEED-018>>
+
+When the operator enters text in the search of the target picker in a project
+with 4 universes of 512 patched channels each, on a server on a Raspberry Pi 4,
+the system shall show the matching entries within 300 milliseconds.
+
+Source:: request of drjost (the list "is hardly usable with many entries"), prototype board Live (target picker); 300 ms confirmed in Q-264
+
+[#NFR-049]
+=== NFR-049: Operate the target picker by keyboard
+Status:: draft
+Quality:: interaction capability
+Traces to:: <<NEED-015>>, <<NEED-002>>
+
+The system shall let the operator search, open and close branches, tick and
+untick entries, apply and cancel in the target picker with the keyboard
+alone, and shall expose the picker to assistive technology as a modal dialog
+holding a tree with multiple selection.
+
+Source:: prototype board Live (target picker: role tree, multi-select, Escape)
+
+== UI concept 2: Session page
+
+[#FR-440]
+=== FR-440: Session page among the control pages
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-015>>
+Priority:: should
+
+The system shall offer a Session page as a kind of Live page, listed with the
+control pages and shown beside the fixed strip of masters, blackout, freeze,
+stop all and tap tempo.
+
+Source:: Q-233, prototype board Session
+
+[#FR-441]
+=== FR-441: Columns and rows of the session grid
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-018>>, <<NEED-003>>
+Priority:: should
+
+The system shall show the Session page as a grid with one column per group
+plus free columns that belong to no group, and one row per scene.
+
+A scene's values for the fixtures of a group form the look clip of that
+group's column, and its animations form animation clips (Q-239).
+
+Source:: Q-230, prototype board Session, Q-239
+
+[#FR-442]
+=== FR-442: Clips in the cells of the session grid
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-004>>, <<NEED-003>>
+Priority:: should
+
+The system shall let each cell of the session grid hold either nothing or one
+clip, where a clip is an animation, a look of static values, or a script.
+
+Source:: Q-230, prototype board Session
+
+[#FR-443]
+=== FR-443: One clip plays per column
+Status:: draft
+Traces to:: <<NEED-050>>
+Priority:: should
+
+When a clip starts in a column in which another clip plays, the system shall
+stop the other clip at that moment and fade the new clip in over the fade time
+of its scene from that moment, where an animation that both clips hold keeps
+its phase.
+
+Source:: Q-230, prototype board Session, Q-240 (fade and phase as FR-109)
+
+[#FR-444]
+=== FR-444: Choose the launch quantisation
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-004>>, <<NEED-009>>
+Priority:: should
+
+The system shall let the operator set the launch quantisation of the Session
+page to at once, next beat, next bar, or next 2 bars.
+
+Source:: Q-229 ("start on the beat"), prototype board Session, Q-238
+
+[#FR-445]
+=== FR-445: Launch a clip on the beat
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-004>>, <<NEED-009>>
+Priority:: should
+
+When the operator launches a clip, the system shall start it at the next
+moment that the launch quantisation allows: at once, at the start of the next
+beat, at the start of the next bar, or at the start of the next pair of bars
+counted from bar 1 of the show tempo (FR-381).
+
+Source:: Q-229 ("start on the beat"), Q-230, prototype board Session, Q-237, Q-238
+
+[#FR-446]
+=== FR-446: Mark waiting clips
+Status:: draft
+Traces to:: <<NEED-050>>
+Priority:: should
+
+While a launched clip waits for its start, or a playing clip waits for its
+quantised stop, the system shall mark that clip as waiting, distinct from
+playing and stopped clips, and say in the clip's description when it will
+start.
+
+Source:: prototype board Session
+
+[#FR-447]
+=== FR-447: A later launch replaces a waiting one
+Status:: draft
+Traces to:: <<NEED-050>>
+Priority:: should
+
+When the operator launches a clip or stops a column while another launch or
+stop waits in the same column, the system shall drop the waiting one and wait
+with the new one instead.
+
+Source:: prototype board Session
+
+[#FR-523]
+=== FR-523: Launch a playing clip again
+Status:: draft
+Traces to:: <<NEED-050>>
+Priority:: should
+
+When the operator launches the clip that already plays in its column, the
+system shall restart that clip from its beginning at the next moment that the
+launch quantisation allows.
+
+Source:: Q-240
+
+[#FR-448]
+=== FR-448: Launch a scene row
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-003>>
+Priority:: should
+
+When the operator launches a row of the session grid, the system shall start
+every clip of that row at the same quantised moment.
+
+Source:: Q-230, prototype board Session
+
+[#FR-449]
+=== FR-449: An empty cell keeps its column running
+Status:: draft
+Traces to:: <<NEED-050>>
+Priority:: should
+
+When the operator launches a row that has an empty cell, the system shall
+leave the clip that plays in that cell's column running and show the empty
+cell as one that keeps its column running.
+
+Source:: Q-230, prototype board Session
+
+[#FR-520]
+=== FR-520: A stop mark stops its column on a row launch
+Status:: draft
+Traces to:: <<NEED-050>>
+Priority:: should
+
+When the operator launches a row whose cell in a column holds a stop mark, the
+system shall stop the clip that plays in that column at the row's quantised
+moment.
+
+Source:: Q-239, ADR-0061 (cell: empty, clip or stop mark)
+
+[#FR-450]
+=== FR-450: Stop a column
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-004>>
+Priority:: should
+
+When the operator presses the stop button of a column in which a clip plays,
+the system shall stop that clip at the next moment that the launch
+quantisation allows.
+
+Source:: Q-230, prototype board Session
+
+[#FR-451]
+=== FR-451: Stop all clips at once
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-004>>, <<NEED-006>>
+Priority:: should
+
+When the operator presses stop all in the fixed strip, the system shall stop
+every playing clip of the Session page and drop every waiting launch, without
+waiting for the launch quantisation.
+
+Source:: prototype board Session (Stop all in the fixed strip)
+
+[#FR-452]
+=== FR-452: Show the progress of playing clips
+Status:: draft
+Traces to:: <<NEED-050>>
+Priority:: should
+
+While a clip that has a length plays, the system shall show its position
+within that length, starting again at each repeat, and while a look plays,
+the system shall show it as fully running.
+
+Source:: prototype board Session
+
+[#FR-453]
+=== FR-453: Show the length of a clip
+Status:: draft
+Traces to:: <<NEED-050>>
+Priority:: should
+
+The system shall show on each clip its kind and its length in beats, or in
+bars where the length is a whole number of 4-beat bars, and show a look as
+one that holds.
+
+Source:: prototype board Session
+
+[#FR-454]
+=== FR-454: Show the state of rows and columns
+Status:: draft
+Traces to:: <<NEED-050>>
+Priority:: should
+
+The system shall show for each row whether all of its clips play, some of
+them wait, or how many clips it holds, and for each column whether it plays,
+waits to stop, or is stopped.
+
+Source:: prototype board Session
+
+[#FR-455]
+=== FR-455: Show the beat and the bar
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-004>>, <<NEED-009>>
+Priority:: should
+
+While the Session page is shown, the system shall show the number of the
+current bar and the current beat of 4, with the first beat of the bar marked
+apart from the others.
+
+Source:: Q-229 ("start on the beat"), prototype board Session, Q-238
+
+[#FR-457]
+=== FR-457: Show the chain of a column
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-004>>
+Priority:: should
+
+When the operator selects the header of a column, the system shall show below
+the grid the device chain of that column, from the playing clip through its
+animations and effects to the fixtures, with the column's macros as
+adjustable controls and a way to open the chain on the Animations page.
+
+Source:: Q-231, Q-233, prototype board Session (device strip)
+
+[#FR-458]
+=== FR-458: Launch clips and set macros from other control pages
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-015>>
+Priority:: should
+
+When the operator links an on-screen control on another Live page to a clip,
+a row or the stop of a column of the Session page, or to a macro of a column,
+the system shall launch, stop or set that target through the control in the
+same way as on the Session page.
+
+Source:: Q-233, Q-229 ("control as macro")
+
+[#FR-459]
+=== FR-459: Release the values of a stopped clip
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-004>>
+Priority:: should
+
+When a clip stops, the system shall return the attributes it set to the
+values that apply without the clip by the end of the clip's fade-out time.
+
+Source:: Q-230, prototype board Session; follows FR-020 and FR-113
+
+[#FR-521]
+=== FR-521: Recall a scene from a button or crossfader as before
+Status:: draft
+Traces to:: <<NEED-003>>, <<NEED-050>>
+Priority:: should
+
+When the operator recalls a scene from a scene button or a scene crossfader on
+a control page, the system shall fade in the clips of that scene and fade out
+what only the scene it replaces holds, over the fade time of the new scene, as
+FR-108 does today.
+
+Source:: Q-239
+
+[#FR-522]
+=== FR-522: Turn the scenes of an older project into rows of clips
+Status:: draft
+Traces to:: <<NEED-003>>, <<NEED-050>>, <<NEED-030>>
+Priority:: should
+
+When the system loads a project whose scenes hold values and animations, the
+system shall make the values of each scene for the fixtures of a group the
+look clip of that group's column, its animations the animation clips of their
+columns, and put a stop mark in every column that another scene uses and this
+scene does not, so that recalling the scene behaves as before.
+
+Source:: Q-239, ADR-0061 (persistence and migration)
+
+[#NFR-050]
+=== NFR-050: Start a waiting clip on time
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-050>>, <<NEED-004>>
+
+When the quantised start of a waiting clip comes, the system shall send the
+first DMX values of that clip within 25 ms of the beat at the 95th
+percentile.
+
+Source:: Q-229 ("start on the beat"); 25 ms confirmed in Q-264
+
+[#NFR-051]
+=== NFR-051: Show motion only when the device allows it
+Status:: draft
+Quality:: interaction capability
+Traces to:: <<NEED-050>>, <<NEED-052>>
+
+While the browser of a device asks for reduced motion, the system shall show
+waiting clips, the beat, the device previews and the result of a chain
+without blinking or animation, update the beat indicator at most once per
+beat and the previews only when a setting changes, while the output to the
+fixtures keeps running.
+
+Source:: prototype boards Session and Devices (reduced motion)
+
+== UI concept 2: Animations screen and device chains
+
+[#FR-460]
+=== FR-460: One device chain per Session column
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-052>>, <<NEED-018>>
+
+The system shall keep one device chain for each column of the Session page and
+show on the Animations screen the chain of the column that the operator
+selects from the list of columns.
+
+Source:: Q-228, Q-231, prototype board Devices
+
+[#FR-461]
+=== FR-461: Order of the device chain
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-052>>
+
+The system shall show a device chain from left to right as the clip launched
+in the column (named, with a note that it comes from the Session page), then
+the devices in their order, then the output to the group channels of the
+column and its fixtures, and shall compute each device on the value that the
+devices to its left produce.
+
+Source:: Q-231, prototype board Devices
+
+[#FR-462]
+=== FR-462: Add a device from the device browser
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-052>>
+
+When the operator clicks a device or a saved chain in the device browser, the
+system shall add it at the right end of the chain of the selected column,
+where the browser offers the animations sine, saw, triangle, square, steps and
+random, the movements circle, figure eight and line, the effects strobe,
+flicker, noise, smooth, limit and curve, the script expression, and in a
+section Presets the saved device chains.
+
+Random is a shape of the existing animation engine (Q-258). Saved chains
+replace the animation presets of FR-114 (Q-256).
+
+Source:: Q-228, Q-231, prototype board Devices, Q-256, Q-258
+
+[#FR-546]
+=== FR-546: Save a device chain as a preset
+Status:: draft
+Traces to:: <<NEED-052>>, <<NEED-004>>
+Priority:: should
+
+When the operator saves the device chain of a column as a preset under a name,
+the system shall list the chain under that name in the Presets section of the
+device browser.
+
+Source:: Q-256
+
+[#FR-463]
+=== FR-463: Starting settings of a new device
+Status:: draft
+Traces to:: <<NEED-004>>
+
+When the operator adds a device to a chain, the system shall make it act on
+the first group channel of the column (the pan and tilt pair for a movement,
+where the column has them), make it relative, or absolute for an expression
+device, and set an animation or movement to a speed of 2 beats, a depth or
+size of 50 % and no spread over fixtures.
+
+Source:: prototype board Devices; Q-258 (pan and tilt), Q-259 (expression absolute)
+
+[#FR-464]
+=== FR-464: Switch a device off and on
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-052>>
+
+When the operator switches a device off, the system shall fade out its effect
+over the device's fade-out time and then leave the value from its left
+unchanged, keep all its settings, mappings and modulations, and show the
+device dimmed with the word "off" between it and the device to its left.
+
+Source:: prototype board Devices; Q-255 (fade out as FR-113, FR-020)
+
+[#FR-465]
+=== FR-465: Move a device in the chain
+Status:: draft
+Traces to:: <<NEED-052>>
+
+When the operator moves a device one place to the left or to the right, the
+system shall change its place in the chain and apply the new order to the
+output at once, without restarting any pattern.
+
+Chains are edited live: there is no separate edit mode and no Cancel for
+chains (FR-143); undo covers device changes (FR-547, Q-256).
+
+Source:: Q-229, prototype board Devices, Q-256
+
+[#FR-466]
+=== FR-466: Remove a device
+Status:: draft
+Traces to:: <<NEED-052>>
+
+When the operator removes a device from a chain, the system shall also remove
+every modulation from or to that device and every macro mapping to its
+parameters.
+
+Source:: prototype board Devices
+
+[#FR-547]
+=== FR-547: Undo a change to a device chain
+Status:: draft
+Traces to:: <<NEED-052>>, <<NEED-004>>
+Priority:: should
+
+When the operator undoes a change to a device chain, from its confirmation
+message or with Ctrl+Z as FR-149 allows for animations, the system shall
+return the chain to its state before that change.
+
+Source:: Q-256
+
+[#FR-548]
+=== FR-548: Copy, paste and duplicate devices
+Status:: draft
+Traces to:: <<NEED-052>>, <<NEED-004>>
+Priority:: should
+
+When the operator copies, pastes or duplicates devices of a chain, the system
+shall treat them as FR-146 to FR-148 treat animations, without restarting a
+running pattern.
+
+Source:: Q-256
+
+[#FR-467]
+=== FR-467: Name what a device does
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-052>>
+
+The system shall show on each device its name, its kind (animation, movement,
+effect or script) and either the attributes it acts on, the parameters it
+modulates, or "not mapped".
+
+Source:: Q-227, prototype board Devices
+
+[#FR-468]
+=== FR-468: Show how a device joins the chain
+Status:: draft
+Traces to:: <<NEED-052>>
+
+The system shall show between each device and the device to its left whether
+the device adds, replaces, sets (absolute with nothing before it on the same
+attribute), processes (an effect), only modulates, acts on nothing, or is off.
+
+Source:: Q-229, prototype board Devices
+
+[#FR-524]
+=== FR-524: Effects run with no clip playing
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-052>>
+Priority:: should
+
+While no clip plays in a Session column, the system shall keep the animation
+and movement devices of its chain from changing any value and still apply
+every switched-on effect device of the chain.
+
+Source:: Q-240, ADR-0061 (engine)
+
+[#FR-469]
+=== FR-469: Live preview of an animation device
+Status:: draft
+Traces to:: <<NEED-004>>
+
+While the Animations screen shows an animation device, the system shall show
+its shape over two cycles with one dot per fixture of the column at the point
+of the shape where that fixture is now, so that the spread over fixtures is
+visible.
+
+Source:: Q-227, prototype board Devices
+
+[#FR-470]
+=== FR-470: Live preview of a movement device
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-014>>
+
+While the Animations screen shows a movement device, the system shall show its
+path at the set size with one dot per fixture of the column at the point of
+the path where that fixture is now.
+
+Source:: prototype board Devices
+
+[#FR-471]
+=== FR-471: Preview of an effect device
+Status:: draft
+Traces to:: <<NEED-052>>
+
+The system shall show on each effect device how it changes a value: for limit
+and curve the output against the input beside the unchanged line, for strobe
+the flashes over one bar, for flicker and noise the random dips or changes,
+and for smooth a jump with the smoothed answer.
+
+Source:: prototype board Devices
+
+[#FR-472]
+=== FR-472: Speed in beats and bars
+Status:: draft
+Traces to:: <<NEED-004>>
+
+When the operator sets the speed of an animation or movement device in beats,
+the system shall express one cycle in parts of a beat, in beats or in bars of
+the show tempo (FR-381), and keep the cycle at that number of beats when the
+tempo changes, without restarting the pattern.
+
+A speed set in seconds stays the same when the show tempo changes (Q-237).
+
+Source:: Q-227, prototype board Devices, Q-237
+
+[#FR-473]
+=== FR-473: Parameters of the devices
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-052>>
+
+The system shall offer on an animation device speed, depth and spread over
+fixtures, on a movement device speed, size and spread over fixtures, where a
+spread has an amount and one of the orders forward, reverse, centre out,
+outside in, mirrored and random (as FR-018), on strobe flashes per beat and on
+time, on flicker an amount, on noise an amount and changes per beat, on smooth
+a glide time, on limit a highest value, on curve the shape and its strength,
+and on every device a section "more" with its fade-in and fade-out times.
+
+Source:: prototype board Devices; Q-255 (fade times under "more"), Q-258 (spread orders)
+
+[#FR-474]
+=== FR-474: Choose what a device acts on
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-018>>, <<NEED-020>>
+
+When the operator chooses "Acts on" on a device, the system shall open the
+shared target picker (FR-426 to FR-434) with the group channels of the
+column and, per fixture of the column, its single channels, and make the
+device act only on the ticked targets after Apply.
+
+Source:: Q-231, prototype board Devices (shared target picker, as in Live's Link panel); movement devices: FR-550 (Q-258)
+
+[#FR-550]
+=== FR-550: A movement device acts on pan and tilt
+Status:: draft
+Traces to:: <<NEED-014>>, <<NEED-052>>
+Priority:: should
+
+When the operator chooses "Acts on" on a movement device, the system shall
+offer the fixtures and the group of the column but no single channels, and
+make the device drive the pan and tilt pair of the ticked targets.
+
+Source:: Q-258
+
+[#FR-475]
+=== FR-475: A group channel covers its fixtures' channels
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-052>>
+
+While a group channel is ticked in the "Acts on" picker of a device, the system
+shall show that channel of each fixture of the column greyed and marked as
+included through the group channel, and shall not store it as a separate
+target.
+
+Source:: prototype board Devices, answer of drjost on the target picker ("grey out channels inside a ticked group")
+
+[#FR-476]
+=== FR-476: A device that acts on nothing
+Status:: draft
+Traces to:: <<NEED-052>>
+
+While an animation device acts on no target, the system shall use it only as a
+source of modulation for other devices and say so on the device; while an
+effect acts on no target, the system shall show that it acts on nothing.
+
+Source:: Q-229, prototype board Devices
+
+[#FR-477]
+=== FR-477: Stack devices on one target
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-052>>
+
+While two or more switched-on devices of a chain act on the same channel, the
+system shall let a relative device change the value that arrives from its
+left and let an absolute device replace that value, so that an absolute device
+overrides everything to its left on that channel.
+
+Source:: Q-229 ("stack on one target"), prototype board Devices
+
+[#FR-478]
+=== FR-478: Choose adds or replaces
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-052>>
+
+Where an animation, movement or expression device acts on at least one target,
+the system shall offer the choice "Adds" (relative) or "Replaces" (absolute)
+on the device.
+
+Source:: Q-229, prototype board Devices
+
+[#FR-479]
+=== FR-479: Strobe effect
+Status:: draft
+Traces to:: <<NEED-052>>
+
+While a strobe effect is switched on, the system shall output the value from
+its left during the set on time of each flash and zero for the rest, with 1 to
+8 flashes per beat of the show tempo.
+
+Source:: Q-227 (effects as processing), prototype board Devices
+
+[#FR-480]
+=== FR-480: Flicker and noise effects
+Status:: draft
+Traces to:: <<NEED-052>>
+
+While a flicker effect is switched on, the system shall lower the value from
+its left at random moments by up to the set amount; while a noise effect is
+switched on, the system shall move that value up and down at random by up to
+the set amount, as often per beat as set.
+
+Source:: Q-227, prototype board Devices
+
+[#FR-481]
+=== FR-481: Smooth effect
+Status:: draft
+Traces to:: <<NEED-052>>
+
+While a smooth effect is switched on, the system shall follow each change of
+the value from its left over the set glide time instead of jumping, and show
+the glide time in seconds.
+
+Group channels use the same smoothing with the same slider (FR-364, Q-251).
+
+Source:: Q-227, prototype board Devices, Q-251
+
+[#FR-482]
+=== FR-482: Limit and curve effects
+Status:: draft
+Traces to:: <<NEED-052>>
+
+While a limit effect is switched on, the system shall never output more than
+its highest value; while a curve effect is switched on, the system shall
+reshape the value from its left along the chosen curve (S-curve, square or
+root, as FR-363) to the extent of a strength the operator sets from 0 %
+(unchanged) to 100 %.
+
+Source:: Q-227, prototype board Devices, Q-251
+
+[#FR-483]
+=== FR-483: Modulate a parameter with an animation
+Status:: draft
+Traces to:: <<NEED-052>>
+
+When the operator maps an animation device to parameters with the shared
+target picker (FR-426 to FR-434), which offers the parameters of the other
+devices of the same column, the system shall swing each mapped parameter around its own setting by the
+animation's shape, scaled by the animation's depth and the mapping amount, which the operator
+sets from −100 to +100 % (30 % to start), within the range of the parameter.
+
+Speed is modulated once per device, so that a device keeps one phase
+(ADR-0061, Q-257).
+
+Source:: Q-229 ("modulate an animation"), prototype board Devices, Q-257
+
+[#FR-484]
+=== FR-484: Show a modulation on the modulated parameter
+Status:: draft
+Traces to:: <<NEED-052>>
+
+While a parameter is modulated, the system shall show at that parameter the
+source and the amount (for example "~ Slow saw ± 30 %"), the value it has now
+in a colour that differs from the set value, and a control to remove the
+modulation.
+
+Source:: Q-229, prototype board Devices
+
+[#FR-549]
+=== FR-549: Refuse a modulation loop
+Status:: draft
+Traces to:: <<NEED-052>>
+Priority:: should
+
+If the operator makes a modulation or macro mapping that would make a
+parameter depend on itself, then the system shall refuse the mapping and name
+the devices that would form the loop.
+
+Source:: Q-257
+
+[#FR-485]
+=== FR-485: Macros of a column
+Status:: draft
+Traces to:: <<NEED-052>>
+
+When the operator moves a macro of a column, the system shall set every
+parameter mapped to that macro within the lowest and highest value of its
+mapping (the full range of the parameter unless the operator sets them), where
+the operator maps parameters of any device of the column with the shared
+target picker (FR-426 to FR-434) and the macro lists the parameters it sets,
+or "Not mapped yet".
+
+Source:: Q-229 ("control as macro"), Q-231, prototype board Devices, Q-257
+
+[#FR-486]
+=== FR-486: A mapped parameter moves its macro
+Status:: draft
+Traces to:: <<NEED-052>>
+
+When the operator changes a parameter that is the only parameter mapped to a
+macro, the system shall move that macro to the matching value, so that the
+macro shows the setting of its parameter.
+
+Source:: prototype board Devices, Q-257 (only with one mapping)
+
+[#FR-487]
+=== FR-487: Show which control drives a macro
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-052>>
+
+While a Live control is linked to a macro of a column (FR-458), the system
+shall show on the macro which control on which page drives it.
+
+Source:: Q-229 ("control as macro"), prototype boards Devices and Session; the link itself is FR-458
+
+[#FR-488]
+=== FR-488: Result of the whole chain
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-052>>
+
+While the Animations screen shows a chain, the system shall show for the
+attribute the operator picks among those the chain acts on what the whole
+chain sends over the last 2 bars, one line per fixture of the column with bar
+lines, and the value each fixture has now.
+
+Source:: Q-227 (presentation), prototype board Devices
+
+[#FR-554]
+=== FR-554: Limits of a column
+Status:: draft
+Traces to:: <<NEED-052>>, <<NEED-001>>
+Priority:: should
+
+If the operator adds a seventeenth device to a column, a fifth mapping to a
+device or a ninth macro to a column, then the system shall refuse it and name
+the limit.
+
+Source:: Q-264, ADR-0061
+
+[#FR-489]
+=== FR-489: Open a column's chain from where the operator works
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-015>>
+
+When the operator chooses to open the chain of a column from the Session page,
+or chooses Map on a Live control or a group channel, the system shall show the
+device chain of that column, from the Session page on the Animations screen
+and from a Live control or group channel in place without leaving the page.
+
+Source:: Q-228 (Animations screen plus Map in place), prototype board Session ("Open in Animations")
+
+[#NFR-053]
+=== NFR-053: Steady output with device chains
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-001>>, <<NEED-004>>
+
+While every column runs a chain of 16 switched-on devices with 4 mappings per
+device and 8 macros, on 4 universes on a Raspberry Pi 4, the system shall send
+each universe 40 times per second with no gap longer than 50 ms.
+
+Source:: Q-264 (limits as in ADR-0061: 16 devices per column, 4 mappings per device, 8 macros per column), extends NFR-001 to device chains
+
+== UI concept 2: Expression device (scripted functions)
+
+[#FR-490]
+=== FR-490: Add an expression device to a device chain
+Status:: draft
+Traces to:: <<NEED-054>>, <<NEED-004>>
+
+When the operator adds an expression device to the device chain of a
+column, the system shall give the device one formula whose result, from 0
+to 1, the device applies to each fixture it acts on.
+
+Source:: Q-232, prototype board Animations (devices), device browser section Scripts
+
+[#FR-491]
+=== FR-491: Variables of a formula
+Status:: draft
+Traces to:: <<NEED-054>>
+
+While the system evaluates a formula for a fixture, the system shall provide
+the variables t (time in seconds since the launch of the clip or the start of
+the device), beat (time in beats of the show tempo since the same moment), i
+(index of the fixture among the fixtures of the device, 0 to n-1), n (number
+of these fixtures) and value (the value that arrives from the device on the
+left, 0 to 1).
+
+Source:: Q-232, prototype board Animations (devices), column Washes "Rainbow wave", Q-259
+
+[#FR-492]
+=== FR-492: Functions and constants of a formula
+Status:: draft
+Traces to:: <<NEED-054>>
+
+The system shall accept in a formula the functions sin, cos, abs, min, max,
+floor, sqrt, pow, clamp (a value limited to a lower and an upper bound) and
+noise (a random value from 0 to 1 that stays the same while the whole-number
+part of its argument stays the same), and the constants PI and TAU (2 × PI).
+
+Source:: Q-232, prototype board Animations (devices), Q-260 (noise stays a step noise)
+
+[#FR-493]
+=== FR-493: Operators of a formula
+Status:: draft
+Traces to:: <<NEED-054>>
+
+The system shall accept in a formula decimal numbers, the operators +, -, *,
+/, % (remainder) and ^ (power, grouped from the right), a leading plus or
+minus sign and round brackets, with ^ before a leading sign, a leading sign
+before *, / and %, and these before + and -, so that -2^2 gives -4.
+
+Source:: Q-232, prototype board Animations (devices), Q-260
+
+[#FR-494]
+=== FR-494: Refuse an invalid formula with a plain message
+Status:: draft
+Traces to:: <<NEED-054>>
+
+If the operator enters a formula that contains a word, sign or structure
+that FR-491 to FR-493 do not allow, that is longer than 256 characters or
+that nests brackets deeper than 32 levels, then the system shall refuse the
+formula and show a plain message under it that names the first unknown word
+or unexpected sign, or the limit that the formula exceeds.
+
+Source:: Q-232, ADR-0062 (limits), prototype board Animations (devices), error line under the formula, Q-260
+
+[#FR-495]
+=== FR-495: Keep the last valid formula while the text is invalid
+Status:: draft
+Traces to:: <<NEED-054>>, <<NEED-001>>
+
+While the text of a formula is refused, the system shall keep evaluating
+the last valid formula of the device.
+
+Source:: Q-232, task brief A9 ("the formula keeps its last valid result")
+
+[#FR-551]
+=== FR-551: Keep a refused formula text in the project
+Status:: draft
+Traces to:: <<NEED-054>>
+Priority:: should
+
+When the system saves a project while the text of a formula is refused, the
+system shall store the refused text together with the last valid formula and
+evaluate the last valid formula after the project is loaded.
+
+Source:: Q-259
+
+[#FR-496]
+=== FR-496: Limit the result of a formula
+Status:: draft
+Traces to:: <<NEED-054>>
+
+If a formula gives a result below 0 or above 1 for a fixture, then the
+system shall use 0 or 1 instead, and pass on the value that arrives from the
+left for that fixture and frame where the formula gives no number (for
+example after a division by zero).
+
+Source:: Q-232, ADR-0062 (result that is not a number), prototype board Animations (devices), plot limited to 0 … 1
+
+[#FR-497]
+=== FR-497: Show a live plot of a formula
+Status:: draft
+Traces to:: <<NEED-054>>
+
+While an expression device is shown with a valid formula, the system shall
+show the result of the formula over 2 bars at the current tempo as one line
+per fixture the device acts on.
+
+Source:: Q-232, prototype board Animations (devices), "Formula over 2 bars, one line per fixture"
+
+[#FR-498]
+=== FR-498: Relative and absolute expression devices
+Status:: draft
+Traces to:: <<NEED-054>>, <<NEED-004>>
+
+While an expression device runs, the system shall output its result as the
+value if the device is absolute, as a new expression device is, and change the
+value that arrives from the left by the result minus 0.5 if the device is
+relative.
+
+In absolute mode the formula still has the variable value (FR-491) (Q-259).
+
+Source:: Q-232, prototype board Animations (devices), mode switch of the device, Q-259
+
+[#FR-499]
+=== FR-499: Keep the output running when a formula fails
+Status:: draft
+Traces to:: <<NEED-054>>, <<NEED-001>>
+
+If the evaluation of a formula fails for a fixture in an output frame, then
+the system shall send that frame on time with the value that arrives from
+the left for that fixture and evaluate the formula again in the next frame.
+
+NOTE: The language, its limits and the sandbox are decided in <<ADR-0062>>.
+
+Source:: Q-232 ("errors never stop output"), ADR-0062
+
+[#NFR-054]
+=== NFR-054: Formulas cannot reach outside their inputs
+Status:: draft
+Quality:: security
+Traces to:: <<NEED-054>>
+
+The system shall evaluate a formula with access only to the variables,
+functions and constants of FR-491 and FR-492, so that a formula cannot read
+or write files, use the network, start programs or change other parts of
+the system.
+
+NOTE: How the sandbox is built is decided in <<ADR-0062>>.
+
+Source:: Q-232 ("the language, the sandbox and any new dependency go to an ADR")
+
+[#NFR-055]
+=== NFR-055: Steady output with formulas
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-054>>, <<NEED-001>>, <<NEED-004>>
+
+While expression devices act on every fixture of 4 universes on a
+Raspberry Pi 4, the system shall send each universe 40 times per second
+with no gap longer than 50 ms.
+
+Source:: Q-232, values from NFR-001 (Q-013, Q-014)
+
+== UI concept 2: Screen sizes and touch
+
+[#FR-500]
+=== FR-500: Phone layout below 1024 pixels
+Status:: draft
+Traces to:: <<NEED-002>>
+
+While the screen is less than 1024 CSS pixels wide, the system shall show
+the phone layout with the four tabs Live, Channels, Setup and More.
+
+Note: this includes tablets held upright (Q-235).
+
+Source:: Q-234, Q-235, Q-212, prototype board Phone
+
+[#FR-501]
+=== FR-501: Wide layout from 1024 pixels
+Status:: draft
+Traces to:: <<NEED-002>>
+
+While the screen is 1024 CSS pixels wide or wider, the system shall show the
+wide layout, whether the device is operated by touch or with a mouse.
+
+Source:: Q-235, ADR-0023, prototype board Tablet
+
+[#FR-502]
+=== FR-502: Side panels as drawers below 1280 pixels
+Status:: draft
+Traces to:: <<NEED-002>>
+
+While the wide layout is shown on a screen less than 1280 CSS pixels wide,
+the system shall show the fixture library, the property panel, the macros and
+the Link panel as drawers that open over the workspace on request and close
+again, instead of beside the workspace.
+
+Source:: Q-235, prototype board Tablet
+
+[#FR-503]
+=== FR-503: Masters bar on the phone
+Status:: draft
+Traces to:: <<NEED-006>>, <<NEED-035>>, <<NEED-002>>
+
+While the phone layout is shown, the system shall keep a masters bar with
+the grand master, blackout, freeze, stop all animations and tap tempo
+visible on every tab, including while a sheet is open.
+
+Source:: Q-236, prototype board Phone, Q-262
+
+[#FR-552]
+=== FR-552: Phone held sideways
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+While the phone layout is shown on a screen that is wider than it is high, the
+system shall show the tabs in a rail along the left edge, the masters bar as a
+strip along the right edge and one page at a time.
+
+Source:: Q-262
+
+[#FR-553]
+=== FR-553: Masters on every screen of the wide layout
+Status:: draft
+Traces to:: <<NEED-006>>, <<NEED-035>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows a screen other than Live, the system shall show
+the grand master, Blackout and Freeze in the top bar and the number of running
+animations beside the output state.
+
+Source:: Q-262, ADR-0063
+
+[#FR-504]
+=== FR-504: Control pages in four columns on the phone
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-002>>
+
+When the phone layout shows a control page, the system shall place the
+controls of that page in a grid of 4 columns in the page order of the wide
+layout, with every control at least 2 cells high.
+
+Source:: Q-236, prototype board Phone, Q-252
+
+[#FR-505]
+=== FR-505: Choose a page on the phone
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-002>>
+
+While the phone layout shows the Live tab, the system shall offer one page
+tab for every page of the layout, Session pages included, in page order, and
+show the page whose tab the operator taps.
+
+Source:: Q-236, prototype board Phone
+
+[#FR-506]
+=== FR-506: Scene rows as launch buttons on the phone
+Status:: draft
+Traces to:: <<NEED-003>>, <<NEED-004>>, <<NEED-002>>
+
+When the phone layout shows a Session page, the system shall show every
+scene row of that page as a launch button across the full width of the
+screen that launches the row as on the wide layout.
+
+Source:: Q-236, prototype board Phone
+
+[#FR-507]
+=== FR-507: One Session column at a time on the phone
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-002>>
+
+When the phone layout shows a Session page, the system shall show the clips
+of one column at a time, show the next or previous column when the operator
+swipes sideways or taps the next or previous button, and let the operator
+launch a clip of that column or stop that column.
+
+Source:: Q-236, prototype board Phone
+
+[#FR-508]
+=== FR-508: Quick fixes to a fixture on the phone
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-018>>, <<NEED-037>>, <<NEED-002>>
+
+When the operator opens a fixture in the Setup tab of the phone layout, the
+system shall offer to change its name, universe, start address and group, and
+to locate it.
+
+Source:: Q-234, prototype board Phone
+
+[#FR-510]
+=== FR-510: Fixture list by group on the phone
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-002>>
+
+While the phone layout shows the Setup tab, the system shall list the
+fixtures under their groups, with fixtures in no group listed last, and show
+only the fixtures whose name or fixture type contains the text the operator
+enters in the search field.
+
+Source:: Q-234, prototype board Phone
+
+[#FR-511]
+=== FR-511: Reach every screen from More on the phone
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-016>>
+
+When the operator opens More in the phone layout, the system shall offer
+Signal flow, Animations, the connection matrix, the page editor and the
+fixture library, and show the chosen screen in the wide layout, which the
+operator can scroll sideways and zoom with two fingers.
+
+Source:: Q-234, NFR-008, prototype board Phone
+
+[#FR-526]
+=== FR-526: Projects and Settings from the show name
+Status:: draft
+Traces to:: <<NEED-016>>, <<NEED-031>>
+Priority:: should
+
+When the operator opens the menu at the show name in the top bar of the wide
+layout, the system shall offer Projects and Settings there, where the output
+state in the top bar opens Settings > Output and the phone layout offers
+Projects and Settings under More.
+
+Source:: Q-241, ADR-0063
+
+[#FR-512]
+=== FR-512: Long press starts moving
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-015>>
+
+While a device is operated by touch, when the operator holds a finger on an
+item that can be moved by dragging with a mouse for 0.5 seconds, the system
+shall start moving that item, and the selected items with it if it is
+selected.
+
+Source:: Q-235, prototype board Tablet, Q-261
+
+[#FR-513]
+=== FR-513: Move fixtures to a group by touch
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-038>>, <<NEED-002>>
+
+While fixtures are being moved by touch, the system shall mark every group
+header as a target, put the moved fixtures into the group whose header the
+operator taps, and end the move without changes when the operator taps
+Cancel.
+
+Source:: Q-235, prototype board Tablet
+
+[#FR-514]
+=== FR-514: Properties button instead of the right mouse button
+Status:: draft
+Traces to:: <<NEED-002>>
+
+While a device is operated by touch, the system shall show a ⋯ button on
+every item that opens a menu or its properties with the right mouse button,
+and open that menu or those properties when the operator taps it.
+
+Source:: Q-235, prototype board Tablet ("⋯ for properties"), Q-261
+
+[#FR-515]
+=== FR-515: Long press instead of the right mouse button
+Status:: draft
+Traces to:: <<NEED-002>>
+
+While a device is operated by touch, when the operator holds a finger for
+0.5 seconds on an item that cannot be moved and that opens a menu or its
+properties with the right mouse button, the system shall open that menu or
+those properties.
+
+Source:: Q-235, Q-261
+
+[#NFR-056]
+=== NFR-056: Dark screens with high contrast
+Status:: draft
+Quality:: interaction capability
+Traces to:: <<NEED-056>>, <<NEED-002>>
+
+The system shall show every screen, in the phone layout and in the wide
+layout, with light text on a dark background, a contrast ratio of at least
+4.5:1 between every text, value and control state and its background, and of
+at least 3:1 for control borders and focus marks.
+
+Source:: Q-216, Q-212, ADR-0042, prototype boards Live and Phone, Q-263
+
+[#NFR-057]
+=== NFR-057: Visible size of live controls with a mouse
+Status:: draft
+Quality:: interaction capability
+Traces to:: <<NEED-056>>, <<NEED-002>>
+
+The system shall show the masters, the navigation and the live controls with a
+visible size of at least 44 by 44 CSS pixels also when operated with a mouse,
+and rows of tables and lists at least 32 CSS pixels high.
+
+Source:: Q-263 (amends ADR-0042)
+
+[#NFR-058]
+=== NFR-058: Time limits with a large patch
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-040>>, <<NEED-001>>
+
+While 500 fixtures are patched in a project on a server on a Raspberry Pi 4,
+the system shall meet the time limits of NFR-001, NFR-002, NFR-003, NFR-042,
+NFR-048 and NFR-050.
+
+Source:: Q-264
