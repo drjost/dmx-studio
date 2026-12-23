@@ -390,7 +390,7 @@ fn on_front() -> (Engine, Vec<FixtureId>, Instant) {
     (engine, ids, start)
 }
 
-// @req FR-055, FR-016
+// @req FR-055, FR-016, FR-053
 #[test]
 fn an_animation_on_a_group_runs_on_the_current_fixtures_of_the_group() {
     let (mut engine, ids, start) = on_front();

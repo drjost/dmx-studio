@@ -76,6 +76,25 @@
   let error = $state("");
   // Positions of faders linked to scenes; the server keeps no fader positions.
   let sceneLevels: Record<string, number> = $state({});
+  // Positions of the crossfaders moved on this device, by number (FR-116).
+  let crossfaderLevels: Record<number, number> = $state({});
+
+  // The next scene of a crossfader; picking one starts its travel at 0.
+  // @req FR-116
+  function pickNext(control: Control, event: Event) {
+    if (control.link?.type !== "Crossfader") return;
+    const number = control.link.number;
+    const value = (event.target as HTMLSelectElement).value;
+    crossfaderLevels[number] = 0;
+    send({ type: "SetNextScene", crossfader: number, scene: value === "" ? null : value });
+  }
+
+  // The next scene of the crossfader a control is linked to, or "".
+  function nextOf(control: Control): string {
+    const link = control.link;
+    if (link?.type !== "Crossfader") return "";
+    return show.crossfaders?.find((c) => c.number === link.number)?.next ?? "";
+  }
 
   const current = $derived(layout ? Math.min(page, Math.max(layout.pages.length - 1, 0)) : 0);
   const shown = $derived(layout ? visiblePages(layout, current, width, height) : []);
@@ -174,6 +193,8 @@
         return JSON.stringify([link.type, link.attribute, link.group ?? null]);
       case "Palette":
         return JSON.stringify([link.type, link.palette, link.group ?? null]);
+      case "Crossfader":
+        return JSON.stringify([link.type, link.number]);
       case "Flash":
         return link.target.type === "Scene"
           ? JSON.stringify([link.type, "Scene", link.target.name])
@@ -190,6 +211,8 @@
     const inGroup = typeof group === "string" ? { group } : {};
     if (type === "Blackout" || type === "Freeze") return { type };
     if (type === "Scene") return { type: "Scene", name: name! };
+    // @req FR-116
+    if (type === "Crossfader") return { type: "Crossfader", number: Number(name) };
     if (type === "Attribute") {
       return { type: "Attribute", attribute: name as Attribute, ...inGroup };
     }
@@ -220,6 +243,7 @@
     if (link.type === "Palette") {
       return link.group === undefined ? link.palette : `${link.palette} · ${link.group}`;
     }
+    if (link.type === "Crossfader") return `Crossfader ${link.number}`;
     if (link.type === "Flash") {
       const target = link.target;
       return target.type === "Scene"
@@ -307,6 +331,7 @@
   function faderLevel(control: Control): number {
     const link = control.link;
     if (link?.type === "Scene") return sceneLevels[link.name] ?? 0;
+    if (link?.type === "Crossfader") return crossfaderLevels[link.number] ?? 0;
     if (link?.type === "Attribute") {
       const fixtures = link.group === undefined ? selection : selectGroup(show.groups, link.group);
       return levelOf(show, fixtures, link.attribute);
@@ -318,6 +343,7 @@
     if (editing) return;
     const level = Number((event.target as HTMLInputElement).value);
     if (control.link?.type === "Scene") sceneLevels[control.link.name] = level;
+    if (control.link?.type === "Crossfader") crossfaderLevels[control.link.number] = level;
     const message = faderMessage(control, show, selection, level);
     if (message) send(message);
   }
@@ -539,6 +565,19 @@
                     ? "Scene missing"
                     : `${Math.round(faderLevel(control))} %`}
                 </output>
+                {#if control.link?.type === "Crossfader"}
+                  <select
+                    aria-label="Next scene"
+                    value={nextOf(control)}
+                    disabled={editing}
+                    onchange={(e) => pickNext(control, e)}
+                  >
+                    <option value="">next scene …</option>
+                    {#each show.scenes as s (s.name)}
+                      <option value={s.name}>{s.name}</option>
+                    {/each}
+                  </select>
+                {/if}
               </label>
             {:else if control.kind === "ColourPicker"}
               <label class="colour">
@@ -594,6 +633,10 @@
               <option value={linkValue({ type: "Scene", name: s.name })}>Scene {s.name}</option>
             {/each}
             {#if selectedControl.kind === "Fader"}
+              <!-- @req FR-116 -->
+              {#each [1, 2, 3, 4] as n (n)}
+                <option value={linkValue({ type: "Crossfader", number: n })}>Crossfader {n}</option>
+              {/each}
               {#each ATTRIBUTES as a (a)}
                 <option value={linkValue({ type: "Attribute", attribute: a })}>
                   {a} of the selection

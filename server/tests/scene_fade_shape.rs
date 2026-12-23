@@ -29,6 +29,9 @@ fn spot() -> Engine {
     for attribute in channels {
         engine.set(&[id], attribute, Percent(0.0));
     }
+    // Move in black is off, so that the dark spot fades its colour and beam
+    // too (FR-112).
+    engine.set_move_in_black(false);
     engine
 }
 
