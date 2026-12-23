@@ -1,0 +1,778 @@
+<script lang="ts">
+  // Control pages on a grid of cells, edited in a guarded edit mode (US-014, ADR-0022).
+  import type { State } from "./protocol/State";
+  import type { ClientMessage } from "./protocol/ClientMessage";
+  import type { Control } from "./protocol/Control";
+  import type { ControlKind } from "./protocol/ControlKind";
+  import type { Layout } from "./protocol/Layout";
+  import type { Link } from "./protocol/Link";
+  import type { Attribute } from "./protocol/Attribute";
+  import {
+    ROWS,
+    addControl,
+    chooseLayout,
+    chosenLayout,
+    editMessage,
+    emptyCells,
+    faderMessage,
+    linkControl,
+    linkMissing,
+    moveControl,
+    pressMessage,
+    removeControl,
+    resizeControl,
+    visiblePages,
+    type Change,
+  } from "./lib/controlpages";
+  import { columnChoices, setColumns } from "./lib/layouts";
+  import { levelOf, setMessage } from "./lib/show";
+
+  let {
+    show,
+    selection,
+    send,
+    width,
+    height,
+  }: {
+    show: State;
+    selection: number[];
+    send: (message: ClientMessage) => void;
+    width: number;
+    height: number;
+  } = $props();
+
+  const ATTRIBUTES: Attribute[] = [
+    "Intensity",
+    "Red",
+    "Green",
+    "Blue",
+    "White",
+    "Zoom",
+    "Focus",
+    "Iris",
+  ];
+  const KINDS: { kind: ControlKind; label: string }[] = [
+    { kind: "Button", label: "Button" },
+    { kind: "Fader", label: "Fader" },
+    { kind: "ColourPicker", label: "Colour picker" },
+    { kind: "PositionPad", label: "Position pad" },
+  ];
+  const HOLD_MS = 600;
+
+  // Which layout this device shows (FR-042); bumped when the choice changes.
+  let choice = $state(0);
+  const layout: Layout | undefined = $derived.by(() => {
+    void choice;
+    return chosenLayout(localStorage, show.layouts);
+  });
+
+  let page = $state(0);
+  let editing = $state(false);
+  let selected: number | undefined = $state();
+  let adding: { x: number; y: number } | undefined = $state();
+  let error = $state("");
+  // Positions of faders linked to scenes; the server keeps no fader positions.
+  let sceneLevels: Record<string, number> = $state({});
+
+  const current = $derived(layout ? Math.min(page, Math.max(layout.pages.length - 1, 0)) : 0);
+  const shown = $derived(layout ? visiblePages(layout, current, width, height) : []);
+  const shownPages = $derived(
+    layout ? shown.flatMap((i) => (layout.pages[i] ? [{ index: i, p: layout.pages[i] }] : [])) : [],
+  );
+  const sel = $derived(selected ?? -1);
+  const selectedControl = $derived(
+    layout && selected !== undefined ? layout.pages[current]?.controls[selected] : undefined,
+  );
+
+  function choose(name: string) {
+    chooseLayout(localStorage, name);
+    choice += 1;
+    page = 0;
+    selected = undefined;
+  }
+
+  function uniqueName(base: string, taken: string[]): string {
+    if (!taken.includes(base)) return base;
+    let n = 2;
+    while (taken.includes(`${base} ${n}`)) n += 1;
+    return `${base} ${n}`;
+  }
+
+  function newLayout() {
+    const name = uniqueName(
+      "Phone",
+      show.layouts.map((l) => l.name),
+    );
+    send({
+      type: "SetLayout",
+      layout: { name, columns: 4, pages: [{ name: "Page 1", controls: [] }] },
+    });
+    choose(name);
+    editing = true;
+  }
+
+  // @req FR-039, FR-041
+  function apply(change: Change) {
+    error = change.error ?? "";
+    const message = editMessage(editing, change);
+    if (message) send(message);
+  }
+
+  function addPage() {
+    if (!layout) return;
+    const name = uniqueName(
+      `Page ${layout.pages.length + 1}`,
+      layout.pages.map((p) => p.name),
+    );
+    apply({ layout: { ...layout, pages: [...layout.pages, { name, controls: [] }] }, error: null });
+    page = layout.pages.length;
+  }
+
+  function removePage() {
+    if (!layout || layout.pages.length < 2) return;
+    apply({
+      layout: { ...layout, pages: layout.pages.filter((_, i) => i !== current) },
+      error: null,
+    });
+    page = Math.max(current - 1, 0);
+    selected = undefined;
+  }
+
+  // @req FR-131, FR-140
+  function columns(event: Event) {
+    if (!layout) return;
+    const { layout: next, notFitting } = setColumns(
+      layout,
+      Number((event.target as HTMLSelectElement).value),
+    );
+    if (notFitting.length > 0) {
+      error = `Fewer columns do not fit: ${notFitting.join(", ")}. Move or shrink them first.`;
+      return;
+    }
+    apply({ layout: next, error: null });
+  }
+
+  function add(kind: ControlKind) {
+    if (!layout || !adding) return;
+    const change = addControl(layout, current, kind, adding.x, adding.y);
+    apply(change);
+    if (!change.error) selected = change.layout.pages[current]!.controls.length - 1;
+    adding = undefined;
+  }
+
+  function linkValue(link: Link | null): string {
+    if (!link) return "";
+    switch (link.type) {
+      case "Scene":
+        return `Scene:${link.name}`;
+      case "Attribute":
+        return `Attribute:${link.attribute}`;
+      default:
+        return link.type;
+    }
+  }
+
+  function parseLink(value: string): Link | null {
+    if (value === "Blackout" || value === "Freeze") return { type: value };
+    const [type, name] = [value.slice(0, value.indexOf(":")), value.slice(value.indexOf(":") + 1)];
+    if (type === "Scene") return { type: "Scene", name };
+    if (type === "Attribute") return { type: "Attribute", attribute: name as Attribute };
+    return null;
+  }
+
+  function label(control: Control): string {
+    const link = control.link;
+    if (!link) return control.name;
+    if (link.type === "Scene") return link.name;
+    if (link.type === "Attribute") return link.attribute;
+    return link.type;
+  }
+
+  // Edit mode starts only by holding the lock (ADR-0022, FR-041).
+  let holdTimer: ReturnType<typeof setTimeout> | undefined;
+  function holdStart() {
+    holdTimer = setTimeout(() => {
+      editing = true;
+      holdTimer = undefined;
+    }, HOLD_MS);
+  }
+  function holdEnd() {
+    if (holdTimer) clearTimeout(holdTimer);
+    holdTimer = undefined;
+  }
+
+  function stopEditing() {
+    editing = false;
+    selected = undefined;
+    adding = undefined;
+    error = "";
+  }
+
+  function press(control: Control) {
+    if (editing) return;
+    const message = pressMessage(control, show);
+    if (message) send(message);
+  }
+
+  function faderLevel(control: Control): number {
+    const link = control.link;
+    if (link?.type === "Scene") return sceneLevels[link.name] ?? 0;
+    if (link?.type === "Attribute") return levelOf(show, selection, link.attribute);
+    return 0;
+  }
+
+  function fade(control: Control, event: Event) {
+    if (editing) return;
+    const level = Number((event.target as HTMLInputElement).value);
+    if (control.link?.type === "Scene") sceneLevels[control.link.name] = level;
+    const message = faderMessage(control, show, selection, level);
+    if (message) send(message);
+  }
+
+  function colour(event: Event) {
+    if (editing) return;
+    const hex = (event.target as HTMLInputElement).value;
+    const parts: [Attribute, number][] = [
+      ["Red", parseInt(hex.slice(1, 3), 16)],
+      ["Green", parseInt(hex.slice(3, 5), 16)],
+      ["Blue", parseInt(hex.slice(5, 7), 16)],
+    ];
+    for (const [attribute, value] of parts) {
+      send(setMessage(selection, attribute, Math.round((value / 255) * 100)));
+    }
+  }
+
+  function tap(control: Control, index: number) {
+    if (editing) {
+      selected = index;
+      adding = undefined;
+    } else if (control.kind === "Button") {
+      press(control);
+    }
+  }
+</script>
+
+{#if show.layouts.length === 0}
+  <section class="empty">
+    <h2>Control pages</h2>
+    <p>No layout yet. A layout holds pages of buttons, faders and pickers.</p>
+    <button type="button" class="primary" onclick={newLayout}>Create a layout</button>
+  </section>
+{:else if layout}
+  <div class="bar">
+    <label class="picker">
+      <span class="visually-hidden">Layout</span>
+      <select value={layout.name} onchange={(e) => choose((e.target as HTMLSelectElement).value)}>
+        {#each show.layouts as l (l.name)}
+          <option value={l.name}>{l.name}</option>
+        {/each}
+      </select>
+    </label>
+    <div class="tabs" role="tablist">
+      {#each layout.pages as p, i (p.name)}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={shown.includes(i)}
+          onclick={() => {
+            page = i;
+            selected = undefined;
+          }}
+        >
+          {p.name}
+        </button>
+      {/each}
+      {#if editing}
+        <button type="button" onclick={addPage} aria-label="Add a page">+</button>
+      {/if}
+    </div>
+    {#if !editing}
+      <!-- @req FR-041 -->
+      <button
+        type="button"
+        class="lock"
+        aria-label="Hold to edit this layout"
+        title="Hold to edit"
+        onpointerdown={holdStart}
+        onpointerup={holdEnd}
+        onpointerleave={holdEnd}
+        oncontextmenu={(e) => e.preventDefault()}
+      >
+        🔒
+      </button>
+    {/if}
+  </div>
+
+  {#if editing}
+    <div class="editbar" role="status">
+      <span>Editing “{layout.name}”: changes are saved at once</span>
+      <button type="button" onclick={stopEditing}>Done</button>
+    </div>
+    <div class="toolbar layout-tools">
+      <label>
+        Columns
+        <select value={layout.columns} onchange={columns}>
+          {#each columnChoices() as c (c)}
+            <option value={c}>{c}</option>
+          {/each}
+        </select>
+      </label>
+      <button type="button" onclick={removePage} disabled={layout.pages.length < 2}>
+        Remove page
+      </button>
+      <button type="button" onclick={newLayout}>New layout</button>
+      <button
+        type="button"
+        onclick={() => {
+          send({ type: "DeleteLayout", name: layout!.name });
+          stopEditing();
+        }}
+      >
+        Delete layout
+      </button>
+    </div>
+  {/if}
+
+  {#if error}
+    <p class="error" role="alert">{error}</p>
+  {/if}
+
+  <div class="pages">
+    {#each shownPages as { index, p } (index)}
+      <div
+        class="grid"
+        style:grid-template-columns={`repeat(${layout.columns}, minmax(0, 1fr))`}
+        style:grid-template-rows={`repeat(${ROWS}, minmax(var(--cell-h), 1fr))`}
+      >
+        {#if editing && index === current}
+          {#each emptyCells(layout, index) as cell (`${cell.x}:${cell.y}`)}
+            <button
+              type="button"
+              class={["cell", { chosen: adding?.x === cell.x && adding?.y === cell.y }]}
+              style:grid-column={`${cell.x} / span 1`}
+              style:grid-row={`${cell.y} / span 1`}
+              aria-label={`Add a control at column ${cell.x}, row ${cell.y}`}
+              onclick={() => {
+                adding = cell;
+                selected = undefined;
+              }}
+            >
+              +
+            </button>
+          {/each}
+        {/if}
+        {#each p.controls as control, i (control.name)}
+          <div
+            class={[
+              "control",
+              control.kind,
+              {
+                missing: linkMissing(control, show),
+                selected: editing && index === current && selected === i,
+              },
+            ]}
+            style:grid-column={`${control.x} / span ${control.w}`}
+            style:grid-row={`${control.y} / span ${control.h}`}
+          >
+            {#if editing}
+              <button
+                type="button"
+                class="pick"
+                disabled={index !== current}
+                onclick={() => tap(control, i)}
+              >
+                <strong>{label(control)}</strong>
+                <small>{control.w} × {control.h}</small>
+              </button>
+            {:else if control.kind === "Button"}
+              <!-- @req FR-040 -->
+              <button
+                type="button"
+                class={[
+                  "press",
+                  {
+                    active:
+                      (control.link?.type === "Blackout" && show.blackout) ||
+                      (control.link?.type === "Freeze" && show.frozen),
+                  },
+                ]}
+                onclick={() => press(control)}
+                aria-disabled={linkMissing(control, show) || !control.link}
+              >
+                {label(control)}
+                {#if linkMissing(control, show)}<small>
+                    Scene missing
+                  </small>{:else if !control.link}<small> Not linked </small>{/if}
+              </button>
+            {:else if control.kind === "Fader"}
+              <label class="fader">
+                <span>{label(control)}</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value={faderLevel(control)}
+                  disabled={linkMissing(control, show) || !control.link}
+                  oninput={(e) => fade(control, e)}
+                />
+                <output>
+                  {linkMissing(control, show)
+                    ? "Scene missing"
+                    : `${Math.round(faderLevel(control))} %`}
+                </output>
+              </label>
+            {:else if control.kind === "ColourPicker"}
+              <label class="colour">
+                <span>{control.name}</span>
+                <input type="color" disabled={selection.length === 0} oninput={colour} />
+                <small>
+                  {selection.length === 0 ? "Select fixtures first" : "Selected fixtures"}
+                </small>
+              </label>
+            {:else}
+              <div class="pad">
+                <span>{control.name}</span>
+                <small>Pan and tilt come with aiming moving heads</small>
+              </div>
+            {/if}
+          </div>
+        {/each}
+      </div>
+    {/each}
+  </div>
+
+  {#if editing && adding}
+    <div class="dock" role="region" aria-label="Add a control">
+      <strong>Add at column {adding.x}, row {adding.y}</strong>
+      <div class="actions">
+        {#each KINDS as k (k.kind)}
+          <button type="button" onclick={() => add(k.kind)}>{k.label}</button>
+        {/each}
+        <button type="button" onclick={() => (adding = undefined)}>Cancel</button>
+      </div>
+    </div>
+  {:else if editing && selectedControl && selected !== undefined}
+    <!-- @req FR-039, FR-040 -->
+    <div class="dock" role="region" aria-label="Selected control">
+      <strong>{label(selectedControl)}</strong>
+      {#if selectedControl.kind === "Button" || selectedControl.kind === "Fader"}
+        <label>
+          Link
+          <select
+            value={linkValue(selectedControl.link)}
+            onchange={(e) =>
+              apply(
+                linkControl(
+                  layout!,
+                  current,
+                  sel,
+                  parseLink((e.target as HTMLSelectElement).value),
+                ),
+              )}
+          >
+            <option value="">not linked</option>
+            {#each show.scenes as s (s.name)}
+              <option value={`Scene:${s.name}`}>Scene {s.name}</option>
+            {/each}
+            {#if selectedControl.kind === "Fader"}
+              {#each ATTRIBUTES as a (a)}
+                <option value={`Attribute:${a}`}>{a} of the selection</option>
+              {/each}
+            {:else}
+              <option value="Blackout">Blackout</option>
+              <option value="Freeze">Freeze</option>
+            {/if}
+          </select>
+        </label>
+      {/if}
+      <div class="steppers">
+        <span>Move</span>
+        <button
+          type="button"
+          aria-label="Move left"
+          onclick={() => apply(moveControl(layout!, current, sel, -1, 0))}
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          aria-label="Move up"
+          onclick={() => apply(moveControl(layout!, current, sel, 0, -1))}
+        >
+          ↑
+        </button>
+        <button
+          type="button"
+          aria-label="Move down"
+          onclick={() => apply(moveControl(layout!, current, sel, 0, 1))}
+        >
+          ↓
+        </button>
+        <button
+          type="button"
+          aria-label="Move right"
+          onclick={() => apply(moveControl(layout!, current, sel, 1, 0))}
+        >
+          →
+        </button>
+      </div>
+      <div class="steppers">
+        <span>Width {selectedControl.w}</span>
+        <button
+          type="button"
+          aria-label="Narrower"
+          onclick={() => apply(resizeControl(layout!, current, sel, -1, 0))}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          aria-label="Wider"
+          onclick={() => apply(resizeControl(layout!, current, sel, 1, 0))}
+        >
+          +
+        </button>
+        <span>Height {selectedControl.h}</span>
+        <button
+          type="button"
+          aria-label="Lower"
+          onclick={() => apply(resizeControl(layout!, current, sel, 0, -1))}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          aria-label="Taller"
+          onclick={() => apply(resizeControl(layout!, current, sel, 0, 1))}
+        >
+          +
+        </button>
+      </div>
+      <div class="actions">
+        <button
+          type="button"
+          class="danger"
+          onclick={() => {
+            apply(removeControl(layout!, current, sel));
+            selected = undefined;
+          }}
+        >
+          Remove
+        </button>
+        <button type="button" onclick={() => (selected = undefined)}>Close</button>
+      </div>
+    </div>
+  {/if}
+{/if}
+
+<style>
+  /* Shared tokens and base styles: app.css (ADR-0042). */
+  .empty p {
+    color: var(--muted);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    margin: 0 0 10px;
+    padding-bottom: var(--gap);
+    border-bottom: 1px solid var(--line);
+  }
+  .picker select {
+    max-width: 9rem;
+  }
+  .tabs {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 2px;
+    padding-block: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .tabs button {
+    background: transparent;
+    border-color: transparent;
+    color: var(--muted);
+  }
+  .tabs button[aria-selected="true"] {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .lock {
+    min-width: var(--control-h);
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .editbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap);
+    margin: 0 calc(-1 * var(--pad)) 10px;
+    padding: 4px var(--pad);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+    font-size: var(--fs-small);
+  }
+  .editbar button {
+    background: var(--accent-ink);
+    color: var(--accent);
+    border-color: var(--accent-ink);
+  }
+  .layout-tools {
+    margin-bottom: 10px;
+  }
+  .error {
+    margin-bottom: 10px;
+  }
+  .pages {
+    display: flex;
+    gap: var(--pad);
+  }
+  .grid {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+  }
+  .cell {
+    height: 100%;
+    border: 1px dashed var(--line-strong);
+    background: transparent;
+    color: var(--muted);
+  }
+  .cell.chosen {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .control {
+    min-width: 0;
+    display: flex;
+  }
+  .control > * {
+    flex: 1;
+    min-width: 0;
+  }
+  .control.selected .pick {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+  .pick,
+  .press {
+    height: 100%;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-weight: 600;
+    white-space: normal;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .press.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .press.active small {
+    color: var(--accent-ink);
+  }
+  .missing .press,
+  .missing .fader {
+    border-style: dashed;
+    border-color: var(--danger-line);
+    color: var(--danger);
+  }
+  small {
+    font-size: var(--fs-label);
+    font-weight: 400;
+  }
+  .fader,
+  .colour,
+  .pad {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: center;
+    color: var(--text);
+  }
+  .fader output {
+    font-size: var(--fs-label);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .fader input {
+    flex: 1;
+    writing-mode: vertical-lr;
+    direction: rtl;
+    height: auto;
+    min-height: 0;
+    width: var(--control-h);
+  }
+  .colour input {
+    flex: 1;
+    width: 100%;
+    height: auto;
+    min-height: var(--control-h);
+    padding: 0;
+    border: 0;
+  }
+  .dock {
+    position: sticky;
+    bottom: calc(-1 * var(--pad));
+    margin: var(--pad) calc(-1 * var(--pad)) calc(-1 * var(--pad));
+    padding: 10px var(--pad) var(--pad);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dock label {
+    align-self: flex-start;
+  }
+  .steppers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap);
+  }
+  .actions {
+    justify-content: flex-start;
+  }
+  .steppers span {
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    min-width: 4.5rem;
+  }
+  .steppers button {
+    min-width: var(--control-h);
+    padding: 0;
+  }
+  @media (pointer: coarse) {
+    .fader input {
+      width: var(--touch);
+    }
+  }
+</style>

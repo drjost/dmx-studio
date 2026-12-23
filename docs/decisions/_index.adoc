@@ -69,3 +69,25 @@ include::0037-project-files-over-http-endpoints.adoc[leveloffset=+1]
 include::0040-one-shell-with-tabs-safety-bar-and-sheets.adoc[leveloffset=+1]
 
 include::0041-automatic-unicast-to-found-nodes.adoc[leveloffset=+1]
+
+include::0042-compact-dense-user-interface.adoc[leveloffset=+1]
+
+include::0043-fixture-type-identity-with-an-own-mark.adoc[leveloffset=+1]
+
+include::0044-channel-details-beside-the-channel-list.adoc[leveloffset=+1]
+
+include::0045-search-the-fixture-library-on-the-server.adoc[leveloffset=+1]
+
+include::0046-built-in-fixture-library-embedded-and-compressed.adoc[leveloffset=+1]
+
+include::0047-new-show-data-as-optional-fields-of-format-1.adoc[leveloffset=+1]
+
+include::0048-running-animations-keyed-by-name.adoc[leveloffset=+1]
+
+include::0049-scene-animations-and-timing-as-scene-fields.adoc[leveloffset=+1]
+
+include::0050-groups-and-palette-colours-referenced-by-name.adoc[leveloffset=+1]
+
+include::0051-master-role-as-a-message-per-device.adoc[leveloffset=+1]
+
+include::0052-orientation-of-moving-heads-on-the-patched-fixture.adoc[leveloffset=+1]

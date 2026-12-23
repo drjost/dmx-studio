@@ -80,6 +80,7 @@ fn gala() -> Project {
             level: 50.0,
         }],
         fallback: None,
+        layouts: Vec::new(),
     }
 }
 

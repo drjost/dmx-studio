@@ -132,8 +132,7 @@ fn a_correction_that_makes_fixtures_overlap_names_them_and_waits_for_confirmatio
     assert_eq!(channel_counts(&engine), vec![10, 10]);
 }
 
-// Verifies FR-227; its marker follows once FR-227 is on main.
-// @req US-084
+// @req US-084, FR-227
 #[test]
 fn a_correction_that_ends_a_fixture_beyond_channel_512_is_refused_naming_it() {
     let mut engine = engine_with(&project("Gala", &spot(&[Red, Green, Blue]), &[510]));
@@ -160,8 +159,7 @@ fn a_correction_that_ends_a_fixture_beyond_channel_512_is_refused_naming_it() {
     assert_eq!(channel_counts(&engine), vec![3]);
 }
 
-// Verifies FR-227; its marker follows once FR-227 is on main.
-// @req US-084
+// @req US-084, FR-227
 #[test]
 fn a_confirmation_does_not_apply_a_correction_beyond_channel_512() {
     let mut engine = engine_with(&project("Gala", &spot(&[Red, Green, Blue]), &[510]));
@@ -175,8 +173,7 @@ fn a_confirmation_does_not_apply_a_correction_beyond_channel_512() {
     );
 }
 
-// Verifies FR-227 too; its marker follows once FR-227 is on main.
-// @req US-084, FR-181
+// @req US-084, FR-181, FR-227
 #[test]
 fn a_correction_that_makes_fixtures_overlap_and_one_end_beyond_512_is_refused_naming_that_one() {
     let eight = [Intensity, Red, Green, Blue, Intensity, Red, Green, Blue];

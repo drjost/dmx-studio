@@ -14,5 +14,6 @@ server is updated to a version whose library describes that type differently,
 then the fixture in the project keeps its previous modes and channels.
 * Given an own fixture type in the library, when the server is updated, then
 the own type is still in the library, unchanged.
-* Given the updated server, when I add a new fixture "Lumo Spot 60", then it
-uses the description of the new library.
+* Given the updated server and the project with the fixture "Lumo Spot 60",
+when I add another fixture "Lumo Spot 60" to that project, then it uses the
+project's copy of the type with the previous modes and channels.
