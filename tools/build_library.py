@@ -292,7 +292,7 @@ def qlc(folder: Path) -> tuple[list[dict], int]:
                 attrs.append(attribute)
                 details.append(d)
             fine = [channels[n][1].get("fine") for n in names]
-            if any(f and d["fine_of"] is None for f, d in zip(fine, details)):
+            if any(f and d["fine_of"] is None for f, d in zip(fine, details, strict=True)):
                 modes = []
                 break
             modes.append(mode(m.get("Name", ""), attrs, details))
