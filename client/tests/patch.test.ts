@@ -61,6 +61,9 @@ function show(fixtures: FixtureState[]): State {
     output_enabled: true,
     blackout: false,
     frozen: false,
+    master_timeout_s: 30,
+    fallback_active: false,
+    preparing_nodes: false,
     located: [],
   };
 }

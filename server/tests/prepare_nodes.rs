@@ -76,6 +76,27 @@ fn while_the_nodes_are_prepared_the_fallback_look_is_sent_whatever_else_is_activ
     assert_eq!(frame.universe(2)[4], 255);
 }
 
+// @req US-033, FR-081
+#[test]
+fn while_the_nodes_are_prepared_a_universe_without_fixtures_of_the_fallback_look_is_zero() {
+    let mut engine = show();
+    let dimmer = fixture_type("Generic dimmer", &[Attribute::Intensity]);
+    let c = engine.add_fixture("C", &dimmer, "Standard", 3, 1).unwrap();
+    engine.set(&[c], Attribute::Intensity, Percent(100.0));
+    engine.set_channel(3, 9, 200).unwrap();
+    engine.set_fallback(Some("Work light")).unwrap();
+    assert_eq!(engine.frame().universe(3)[0], 255);
+
+    engine.set_preparing_nodes(true).unwrap();
+
+    let frame = engine.frame();
+    assert!(
+        frame.universe(3).iter().all(|&value| value == 0),
+        "zero on every channel of universe 3"
+    );
+    assert_eq!(frame.universe(1)[0], Percent(80.0).to_dmx());
+}
+
 fn start(engine: Engine, output: Output) -> (WebServer, Running) {
     let running = engine::spawn(engine, output);
     let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client");

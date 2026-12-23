@@ -230,7 +230,8 @@
 `+server/tests/master_loss.rs+` |–
 |<<FR-079,FR-079>> |Keep the master device over a restart |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>>, <<ADR-0051,ADR-0051>> |`+client/tests/connection.test.ts+` +
 `+client/tests/master.test.ts+` +
-`+server/tests/master.rs+` |–
+`+server/tests/master.rs+` +
+`+server/tests/master_loss.rs+` |–
 |<<FR-080,FR-080>> |Start without a restorable state |implemented |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |<<ADR-0051,ADR-0051>> |<<TC-080,TC-080>> +
 `+server/tests/startup.rs+` |`+server/src/main.rs+` +
 `+server/src/startup.rs+` +

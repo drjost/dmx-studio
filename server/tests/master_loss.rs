@@ -6,9 +6,9 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use common::{fixture_type, temp_dir};
-use dmx_studio::engine::{self, Attribute, Engine, FixtureId, Percent, Running};
+use dmx_studio::engine::{self, Attribute, Engine, FixtureId, Percent, Running, State};
 use dmx_studio::output::Output;
-use dmx_studio::projects::Folder;
+use dmx_studio::projects::{self, Folder, Project};
 use dmx_studio::store::ProjectStore;
 use dmx_studio::web::{Assets, WebServer};
 use futures_util::{SinkExt, StreamExt};
@@ -119,6 +119,73 @@ fn the_fallback_look_overrides_blackout_and_freeze() {
     assert_eq!(
         channel_1(&engine, now + Duration::from_millis(50)),
         dmx(80.0)
+    );
+}
+
+// @req US-032, FR-077
+#[test]
+fn blackout_applies_again_when_the_operator_ends_the_fallback_look() {
+    let (mut engine, id) = show(20.0, Duration::ZERO);
+    let now = Instant::now();
+    engine.set_blackout(true);
+    engine.activate_fallback(now).unwrap();
+    assert_eq!(
+        channel_1(&engine, now + Duration::from_millis(50)),
+        dmx(80.0)
+    );
+
+    engine.set(&[id], Attribute::Intensity, Percent(10.0));
+
+    assert!(!engine.fallback_active());
+    assert!(engine.blackout(), "the blackout flag stays set");
+    assert_eq!(channel_1(&engine, Instant::now()), 0);
+}
+
+// @req US-032, FR-077
+#[test]
+fn freeze_applies_again_when_the_operator_ends_the_fallback_look() {
+    let (mut engine, id) = show(20.0, Duration::ZERO);
+    let now = Instant::now();
+    engine.set_freeze(true, now);
+    engine.activate_fallback(now).unwrap();
+    assert_eq!(
+        channel_1(&engine, now + Duration::from_millis(50)),
+        dmx(80.0)
+    );
+
+    engine.set(&[id], Attribute::Intensity, Percent(10.0));
+
+    assert!(!engine.fallback_active());
+    assert!(engine.frozen(), "the freeze flag stays set");
+    assert_eq!(
+        channel_1(&engine, Instant::now()),
+        dmx(20.0),
+        "the frozen look"
+    );
+}
+
+// @req US-032, FR-077
+#[test]
+fn switching_blackout_or_freeze_during_the_fallback_look_does_not_end_it() {
+    let (mut engine, id) = show(20.0, Duration::ZERO);
+    let now = Instant::now();
+    engine.activate_fallback(now).unwrap();
+    let later = now + Duration::from_millis(50);
+
+    engine.set_blackout(true);
+    engine.set_freeze(true, later);
+    engine.set_freeze(false, later);
+    engine.set_blackout(false);
+    engine.set_blackout(true);
+
+    assert!(engine.fallback_active(), "the fallback look stays");
+    assert_eq!(channel_1(&engine, later), dmx(80.0));
+    engine.set(&[id], Attribute::Intensity, Percent(10.0));
+    assert!(!engine.fallback_active());
+    assert_eq!(
+        channel_1(&engine, Instant::now()),
+        0,
+        "the blackout set during the fallback look applies"
     );
 }
 
@@ -528,4 +595,141 @@ async fn a_created_project_starts_with_a_master_timeout_of_30_seconds() {
     drop(server);
     running.stop();
     let _ = std::fs::remove_dir_all(folder);
+}
+
+// @req US-032, FR-075, FR-079
+#[tokio::test(flavor = "multi_thread")]
+async fn after_a_server_start_the_countdown_runs_while_the_known_master_device_is_away() {
+    let folder = temp_dir("master-countdown-start");
+    let show_file = folder.join("show.db");
+    ProjectStore::open(&show_file)
+        .unwrap()
+        .set_master_device("phone")
+        .unwrap();
+    let (mut engine, _) = show(0.0, Duration::ZERO);
+    engine
+        .set_master_timeout(Some(Duration::from_secs(SHORTEST_TIMEOUT_S)))
+        .unwrap();
+    let started = Instant::now();
+    let running = engine::spawn(engine, Output::new().unwrap());
+    let server = WebServer::start_with_projects(
+        "127.0.0.1:0".parse().unwrap(),
+        assets(),
+        running.handle(),
+        ProjectStore::open(&show_file).unwrap(),
+        Folder::new(folder.join("projects")),
+    )
+    .unwrap();
+
+    let mut tablet = device(&server, "tablet").await;
+
+    let status = message_where(&mut tablet, Duration::from_secs(3), |m| {
+        master_is(m, false) && m["fallback_in_ms"].is_u64()
+    })
+    .await
+    .expect("the tablet shows the time left");
+    let left = status["fallback_in_ms"].as_u64().unwrap();
+    assert!(left <= SHORTEST_TIMEOUT_S * 1000, "{left} ms left");
+    assert!(
+        state_where(&mut tablet, Duration::from_secs(15), |s| {
+            s["fallback_active"] == true && value_1(s) == dmx(80.0)
+        })
+        .await
+        .is_some(),
+        "the fallback look"
+    );
+    let elapsed = started.elapsed();
+    assert!(
+        elapsed >= Duration::from_millis(SHORTEST_TIMEOUT_S * 1000 - 500)
+            && elapsed < Duration::from_secs(SHORTEST_TIMEOUT_S + 3),
+        "counted from the server start: {elapsed:?}"
+    );
+    drop(server);
+    running.stop();
+    let _ = std::fs::remove_dir_all(folder);
+}
+
+/// Reads every message of `socket` for `duration`, so that it answers the
+/// pings of the server, and gives it back.
+async fn answer_for(mut socket: Socket, duration: Duration) -> Socket {
+    let end = tokio::time::Instant::now() + duration;
+    while let Ok(Some(Ok(_))) = tokio::time::timeout_at(end, socket.next()).await {}
+    socket
+}
+
+// @req US-032, FR-075, FR-076
+#[tokio::test(flavor = "multi_thread")]
+async fn a_master_device_that_stops_answering_counts_as_without_connection() {
+    let (engine, _) = show(0.0, Duration::ZERO);
+    let (server, running) = start(engine);
+    let (phone, mut tablet) = phone_and_tablet(&server, Some(SHORTEST_TIMEOUT_S)).await;
+    let countdown = |m: &Value| m["type"] == "Master" && m["fallback_in_ms"].is_u64();
+
+    // The phone answers but sends nothing of its own, as an idle device does.
+    let (phone, early) = tokio::join!(
+        answer_for(phone, Duration::from_secs(8)),
+        message_where(&mut tablet, Duration::from_secs(8), countdown),
+    );
+    assert_eq!(early, None, "an answering device is connected");
+
+    // The phone stays connected but answers nothing, as a locked phone.
+    let silent = Instant::now();
+    let status = message_where(&mut tablet, Duration::from_secs(11), countdown)
+        .await
+        .expect("the tablet shows the time left within 10 seconds");
+    assert!(
+        silent.elapsed() <= Duration::from_secs(10),
+        "after {:?}",
+        silent.elapsed()
+    );
+    let left = status["fallback_in_ms"].as_u64().unwrap();
+    assert!(left <= SHORTEST_TIMEOUT_S * 1000, "{left} ms left");
+    drop(phone);
+    running.stop();
+}
+
+// @req US-032, FR-078, FR-082
+#[test]
+fn the_master_timeout_is_kept_with_the_project_and_its_file() {
+    let mut engine = Engine::new();
+    for timeout_s in [Some(90), None] {
+        let state = State {
+            master_timeout_s: timeout_s,
+            ..State::default()
+        };
+        let bytes = projects::to_file(&Project::from_state("Gala", &state)).unwrap();
+        let file: Value = serde_json::from_slice(&bytes).unwrap();
+        if let Some(seconds) = timeout_s {
+            assert_eq!(file["master_timeout_s"], json!(seconds), "{file}");
+        }
+
+        let project = projects::from_file(&bytes).unwrap();
+        engine
+            .load_project(&project, Instant::now(), Duration::ZERO)
+            .unwrap();
+
+        assert_eq!(
+            engine.master_timeout(),
+            timeout_s.map(|s| Duration::from_secs(u64::from(s))),
+            "{timeout_s:?}"
+        );
+    }
+}
+
+// @req US-032, FR-082
+#[test]
+fn a_project_file_without_a_master_timeout_has_30_seconds() {
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/projects/v1-gala.dmxstudio.json");
+    let project = projects::from_file(&std::fs::read(path).unwrap()).unwrap();
+    let mut engine = Engine::new();
+    engine
+        .set_master_timeout(Some(Duration::from_secs(120)))
+        .unwrap();
+
+    engine
+        .load_project(&project, Instant::now(), Duration::ZERO)
+        .unwrap();
+
+    assert_eq!(engine.master_timeout(), Some(Duration::from_secs(30)));
 }
