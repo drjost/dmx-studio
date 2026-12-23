@@ -68,6 +68,13 @@ the control of hoists, flames or other hazardous devices (R-07).
   JSON file with its own fixture types (<<ADR-0035>>), modelled by its own
   types and upgraded step by step (<<ADR-0036>>), downloaded and uploaded
   over HTTP (<<ADR-0037>>).
+* Fixture types are identified by
+  manufacturer, name, version and an own mark (<<ADR-0043>>), describe
+  their channels with a details list (<<ADR-0044>>), are searched on the
+  server by request and answer (<<ADR-0045>>) and ship embedded and
+  compressed (<<ADR-0046>>); new show data extends project format 1 until
+  the first release (<<ADR-0047>>); animations, scenes, groups, palettes,
+  the master role and moving heads follow <<ADR-0048>> to <<ADR-0052>>.
 
 == Building block view
 
@@ -100,13 +107,13 @@ flowchart TB
 |output |Sends frames as Art-Net or sACN, an Art-Net universe also to several targets or automatically to the listed nodes that listen to it (<<ADR-0041>>); can be switched off, the watchdog then sends nothing either |<<FR-006>>, <<FR-007>>, <<FR-035>>, <<FR-133>>, <<FR-136>>, <<FR-137>>
 |discovery |Sends ArtPoll to every connected IPv4 network, receives ArtPollReply on UDP 6454, pings every listed node, keeps the node list with new and confirmed nodes, and warns about universes whose route has no matching node (<<ADR-0031>>, <<ADR-0032>>) |<<FR-085>> to <<FR-088>>, <<FR-090>>, <<NFR-014>>
 |watchdog |Watches the engine heartbeat; on a hang sends the fallback look, or the last frame or zero (<<FR-083>>), with its own socket until the heartbeat returns (<<ADR-0024>>) |<<FR-070>>, <<FR-071>>, <<FR-083>>, <<NFR-013>>
-|web |Delivers the client, checks the origin (also for the project file endpoints, <<ADR-0037>>), exchanges commands and state; keeps the master role by device ID and runs the master timeout (<<ADR-0025>>) |<<FR-008>>, <<FR-009>>, <<FR-072>> to <<FR-076>>, <<FR-078>>, <<FR-079>>, <<NFR-004>>, <<NFR-010>>
+|web |Delivers the client, checks the origin (also for the project file endpoints, <<ADR-0037>>), exchanges commands and state; keeps the master role by device ID and runs the master timeout (<<ADR-0025>>); tells each device its role in its own `Master` message (<<ADR-0051>>) and answers library searches to the asking device (<<ADR-0045>>) |<<FR-008>>, <<FR-009>>, <<FR-072>> to <<FR-076>>, <<FR-078>>, <<FR-079>>, <<NFR-004>>, <<NFR-010>>
 |midi |Finds controllers, turns their input into commands |<<FR-031>> to <<FR-033>>
-|library |Fixture descriptions and one importer per format, with size limits |<<FR-021>> to <<FR-025>>, <<FR-064>>, <<NFR-011>>
+|library |Fixture descriptions and one importer per format, with size limits; the built-in library unpacked at start, own versions beside the originals, and search by text and manufacturer for `web` (<<ADR-0043>> to <<ADR-0046>>) |<<FR-021>> to <<FR-025>>, <<FR-064>>, <<NFR-011>>, <<FR-170>> to <<FR-184>>, <<NFR-030>>, <<NFR-031>>
 |projects |Lists the projects and the project folder, exports a project to a file, imports, upgrades and checks files, keeps uploads inside the folder, creates, renames and deletes projects, and switches the active project; runs on a blocking worker, never in the engine (<<ADR-0035>> to <<ADR-0037>>) |<<FR-150>> to <<FR-165>>, <<NFR-025>> to <<NFR-028>>
 |store |Saves and restores several projects (show, own fixture types, scenes, layouts, last state, fallback look, master timeout, added and confirmed nodes), the active project, the library, the master device and the hotspot password |<<FR-029>>, <<FR-079>>, <<FR-082>>, <<FR-091>>, <<NFR-005>>, <<NFR-006>>, <<FR-139>>
 |main |Starts the blocks; sets up automatic start; 2 minutes after start opens the fallback hotspot through NetworkManager (`nmcli`) if there is no network (module `hotspot`) |<<FR-030>>, <<FR-138>>, <<NFR-007>>
-|client |Shell with top bar (connection, Freeze, Blackout), notices and the four areas as bottom tabs or left rail (<<ADR-0040>>), universe sheet that keeps the input on a change from another device, operating pages, layout editor, show set-up, stage plan, connection status, master role and countdown, node list and routing from it, project list with export, upload, import and confirmed switch; keeps the screen of the master device on |<<FR-011>>, <<FR-089>>, <<FR-034>>, <<FR-039>> to <<FR-043>>, <<FR-073>>, <<FR-076>>, <<FR-092>>, <<NFR-008>>, <<NFR-009>>, <<FR-026>> to <<FR-028>>, <<FR-068>>, <<NFR-012>>
+|client |Shell with top bar (connection, Freeze, Blackout), notices and the four areas as bottom tabs or left rail (<<ADR-0040>>) in a compact, dense dark look with shared style tokens, 44 px touch areas on touch screens (<<ADR-0042>>), universe sheet that keeps the input on a change from another device, operating pages, layout editor, show set-up, stage plan, connection status, master role and countdown, node list and routing from it, project list with export, upload, import and confirmed switch; keeps the screen of the master device on |<<FR-011>>, <<FR-089>>, <<FR-034>>, <<FR-039>> to <<FR-043>>, <<FR-073>>, <<FR-076>>, <<FR-092>>, <<NFR-008>>, <<NFR-009>>, <<FR-026>> to <<FR-028>>, <<FR-068>>, <<NFR-012>>
 |===
 
 The blocks up to `main` are modules in `server/`; `client/` is the client.
@@ -136,7 +143,10 @@ sequenceDiagram
 Each frame runs in this order: active sources, invert or swap pan and tilt,
 freeze, blackout, fallback look, node preparation, output. Blackout comes
 after freeze, so it wins over every source; the fallback look comes after
-blackout, so it wins when control is lost (<<Q-038>>).
+blackout, so it wins when control is lost (<<Q-038>>). Per
+<<ADR-0051>>, the fallback look leaves the blackout and freeze flags
+unchanged, so both apply again when it ends; node preparation sends zero on
+assigned universes without fixtures of the fallback look.
 
 Hang of the engine (<<US-030>>, <<ADR-0024>>):
 
@@ -254,7 +264,13 @@ files are read in memory and never unpacked to disk (<<ADR-0017>>). Uploaded
 project files are written only inside the project folder under a name the
 server builds (<<NFR-026>>).
 Fixture model:: All importers create the same internal description, so the
-engine does not know the file formats.
+engine does not know the file formats. Per <<ADR-0044>>, a mode keeps
+one attribute per channel and beside it optional details per channel
+(default value, fine channel, named value ranges); named wheel positions are
+these ranges, and the engine splits 16-bit values into coarse and fine.
+References by name:: Per <<ADR-0050>>, groups, palettes and palette
+colours are referred to by name; the engine resolves them when it acts and
+rewrites every reference when one is renamed.
 
 == Architecture decisions
 

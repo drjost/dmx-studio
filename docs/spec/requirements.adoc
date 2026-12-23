@@ -193,9 +193,12 @@ Priority:: must
 While an animation runs on two or more fixtures, the system shall delay the
 pattern from one fixture to the next by the set offset, in the set order:
 forward, reverse, from the centre outwards, from the outside to the centre,
-mirrored in two halves (both halves run in parallel in the same direction,
-with 4 fixtures first 1 and 3, then 2 and 4), or random in an order that
-stays fixed while the animation runs.
+mirrored in two halves (the second half is the mirror image of the first),
+or random in an order that stays fixed while the animation runs.
+
+For an even number of fixtures, "mirrored in two halves" gives the same
+delays as "from the outside to the centre": with 4 fixtures first 1 and 4,
+then 2 and 3 (Q-197, replaces the answer to Q-172).
 
 [#FR-019]
 === FR-019: Adjust a running animation
@@ -309,12 +312,18 @@ values, scenes and animations that were active before it stopped.
 
 [#FR-030]
 === FR-030: Start with the computer
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-011>>
 Priority:: should
 
 Where automatic start is enabled, the system shall start the server when the
 operating system starts, without a login.
+
+Automatic start is enabled with the command-line option
+`dmx-studio --install-autostart`, which writes the service file of the
+operating system, and disabled with `dmx-studio --remove-autostart`, which
+removes it. On Linux the service runs as the user who installed it (Q-193).
 
 [#FR-031]
 === FR-031: Assign a MIDI control
@@ -346,7 +355,8 @@ links without a restart of the server.
 
 [#FR-034]
 === FR-034: Preview the show
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-013>>
 Priority:: could
 
@@ -354,9 +364,15 @@ While fixtures are placed on the stage plan, the system shall show the
 current intensity, colour and direction of each fixture on a two-dimensional
 view.
 
+The view shows the computed light whenever fixtures are placed, whether
+output is on or off (Q-192, amendment of ADR-0023). The placements are stored
+in the project as optional fields of format 1 (ADR-0047), so every device
+shows the same plan (Q-191).
+
 [#FR-035]
 === FR-035: Prepare without output
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-013>>
 Priority:: could
 
@@ -411,6 +427,16 @@ Priority:: must
 
 When the operator links an on-screen control to a function, scene, animation
 or attribute, the system shall operate that target through the control.
+
+[#FR-228]
+=== FR-228: Start and stop an animation from a control
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-004>>
+Priority:: should
+
+When the operator presses an on-screen control that is linked to an
+animation, the system shall start that animation if it is stopped and stop
+it if it is running (Q-198).
 
 [#FR-041]
 === FR-041: Protect a layout during the event
@@ -529,7 +555,8 @@ local network under the configured host name, `dmx-studio.local` by default.
 
 [#FR-051]
 === FR-051: Save a group
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -538,7 +565,8 @@ system shall store the group with its fixtures in the order of selection.
 
 [#FR-052]
 === FR-052: Select a group
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -547,7 +575,8 @@ the group in the order of the group.
 
 [#FR-053]
 === FR-053: Run an animation on a group
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>, <<NEED-004>>
 Priority:: must
 
@@ -556,7 +585,8 @@ animation on the current fixtures of the group in the order of the group.
 
 [#FR-054]
 === FR-054: Link a control to a group
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>, <<NEED-015>>
 Priority:: must
 
@@ -566,7 +596,8 @@ fixture of the group.
 
 [#FR-055]
 === FR-055: Maintain groups
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -575,7 +606,8 @@ the system shall store the change and apply it wherever the group is used.
 
 [#FR-056]
 === FR-056: Confirm deleting a group in use
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -585,7 +617,8 @@ the operator confirms.
 
 [#FR-057]
 === FR-057: Save a colour palette
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>
 Priority:: must
 
@@ -594,7 +627,8 @@ the system shall store the palette with its colours in their order.
 
 [#FR-226]
 === FR-226: Refuse empty or duplicate names of groups and palettes
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>, <<NEED-019>>
 Priority:: must
 
@@ -604,7 +638,8 @@ keep the previous state and state the reason.
 
 [#FR-058]
 === FR-058: Apply a palette colour
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>
 Priority:: must
 
@@ -616,7 +651,8 @@ white channels shows the part shared by red, green and blue with white.
 
 [#FR-059]
 === FR-059: Show a palette on a control page
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>, <<NEED-015>>
 Priority:: must
 
@@ -626,7 +662,8 @@ current fixture of the group linked to the palette.
 
 [#FR-060]
 === FR-060: Refer to palette colours in scenes
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>, <<NEED-003>>
 Priority:: must
 
@@ -636,7 +673,8 @@ of the colour value.
 
 [#FR-061]
 === FR-061: Follow a changed palette colour
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>, <<NEED-003>>
 Priority:: must
 
@@ -645,7 +683,8 @@ colour in every scene that refers to it, including active scenes.
 
 [#FR-062]
 === FR-062: Keep the colour of a deleted palette colour
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>
 Priority:: must
 
@@ -654,7 +693,8 @@ system shall store its last colour value in these scenes.
 
 [#FR-063]
 === FR-063: Maintain palettes
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>
 Priority:: must
 
@@ -826,7 +866,8 @@ without a connection from the server start.
 
 [#FR-080]
 === FR-080: Start without a restorable state
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>, <<NEED-011>>
 Priority:: must
 
@@ -1281,8 +1322,12 @@ Priority:: must
 If the operator saves a fixture type that has a mode without channels, a mode
 with more than 512 channels, a fine channel without its coarse channel, a
 value range outside 0 to 255 or the same manufacturer, name, version and
-own mark as another fixture type in the library, then the system shall keep the previous
-state and state the reason.
+own mark as another fixture type in the library, then the system shall keep
+the previous state and state the reason.
+
+Manufacturer, name, version and own mark together identify a fixture type in
+the library (ADR-0043); saving a correction as an own version (FR-184) is not
+a duplicate.
 
 [#FR-183]
 === FR-183: Delete an own fixture type
@@ -1303,7 +1348,11 @@ Priority:: should
 When the operator saves a correction with "also save to library", the system
 shall store the corrected fixture type in the library as an own version beside
 the unchanged original, with an own mark and shown with "(own)" after its
-name.
+name, replacing an earlier own version with the same manufacturer, name and
+version.
+
+A fixture type in the library is identified by manufacturer, name, version and
+own mark (ADR-0043).
 
 [#FR-200]
 === FR-200: Grand master
@@ -1362,6 +1411,9 @@ Priority:: should
 When the operator creates, opens or switches to a project, the system shall
 set the grand master to 100 %.
 
+Creating a new project sets the grand master to 100 % in the same way as
+opening or switching to one (Q-194).
+
 [#FR-206]
 === FR-206: Flash a scene
 Status:: draft
@@ -1381,6 +1433,9 @@ Priority:: should
 While the operator holds an on-screen button that is set to flash fixtures or
 a group, the system shall output those fixtures at 100 % intensity and leave
 their other attributes unchanged.
+
+For a fixture without an intensity channel, 100 % intensity means red, green
+and blue at full, the same rule as for locating (FR-214, Q-195).
 
 [#FR-208]
 === FR-208: Release a flash
@@ -1409,6 +1464,9 @@ Priority:: should
 
 If the device on which a flash button is held loses its connection to the
 server, then the system shall end that flash as if the button were released.
+
+The device has lost its connection when its connection closes or when the
+server has received no ping from it for 5 s (Q-196).
 
 [#FR-211]
 === FR-211: No flash during blackout
@@ -1439,7 +1497,8 @@ the system shall flash its target as while an on-screen flash button is held.
 
 [#FR-214]
 === FR-214: Locate fixtures
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
@@ -1448,9 +1507,15 @@ those fixtures at 100 % intensity with open white, open shutter, no gobo, no
 prism and pan and tilt at their centre, and leave every other fixture
 unchanged.
 
+"No gobo" is the named "open" range of the gobo channel if the fixture type
+has one (ADR-0044), otherwise DMX 0 (Q-190). Blackout and freeze win over
+locate; locate wins over every other source, including a channel set in the
+channel view (Q-188).
+
 [#FR-215]
 === FR-215: End locate
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
@@ -1459,7 +1524,8 @@ that the other sources have at that moment on the located fixtures.
 
 [#FR-216]
 === FR-216: Step through the fixtures while locating
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
@@ -1467,9 +1533,14 @@ While locate is active, when the operator goes to the next or previous
 fixture, the system shall end locate on the current fixtures and locate the
 next or previous fixture by universe and start address.
 
+After the last fixture, next goes to the first; before the first, previous
+goes to the last. With several fixtures located, next steps on from the last
+of them in patch order and locates only the following fixture (Q-189).
+
 [#FR-217]
 === FR-217: Show the patch of a located fixture
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>, <<NEED-001>>
 Priority:: should
 
@@ -1478,7 +1549,8 @@ mode, universe and start address on every connected device.
 
 [#FR-218]
 === FR-218: Start without locate
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
@@ -1487,7 +1559,8 @@ with locate ended and output the restored values on those fixtures.
 
 [#FR-219]
 === FR-219: Show the shared settings of a selection
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>
 Priority:: should
 
@@ -1499,7 +1572,8 @@ where they do not.
 
 [#FR-220]
 === FR-220: Change a setting of a selection
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>
 Priority:: should
 
@@ -1509,7 +1583,8 @@ setting of each fixture unchanged.
 
 [#FR-221]
 === FR-221: Change the mode only within one fixture type
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>
 Priority:: should
 
@@ -1518,7 +1593,8 @@ show their mode as not changeable and give the reason.
 
 [#FR-222]
 === FR-222: Change a selection completely or not at all
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>, <<NEED-001>>
 Priority:: should
 
@@ -1528,7 +1604,8 @@ fixtures and name the fixtures that prevent the change.
 
 [#FR-223]
 === FR-223: Give a selection consecutive addresses
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>, <<NEED-001>>
 Priority:: should
 
@@ -1539,7 +1616,8 @@ and each following one after the gap.
 
 [#FR-224]
 === FR-224: Number the names of a selection
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>
 Priority:: should
 
@@ -2002,7 +2080,8 @@ within 100 ms at the 95th percentile.
 
 [#NFR-003]
 === NFR-003: Blackout time
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Quality:: safety
 Traces to:: <<NEED-006>>
 
@@ -2021,7 +2100,8 @@ system shall show it on all of them within 200 ms at the 95th percentile.
 
 [#NFR-005]
 === NFR-005: Recovery time
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Quality:: reliability
 Traces to:: <<NEED-011>>, <<NEED-023>>
 

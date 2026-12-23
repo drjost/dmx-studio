@@ -21,12 +21,14 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
+    Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, HangOutput, Percent,
+    State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::layouts::Layout;
 use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
+use crate::stageplan::Placement;
 use crate::store::ProjectStore;
 
 /// The built client, compiled into the program.
@@ -167,12 +169,37 @@ pub enum ClientMessage {
     SetFreeze {
         active: bool,
     },
+    /// Changes the patch settings of several fixtures in one step; an
+    /// overlap is applied only when `confirmed`.
+    EditFixtures {
+        fixtures: Vec<FixtureId>,
+        edit: FixtureEdit,
+        confirmed: bool,
+    },
+    /// Locates the given fixtures (FR-214).
+    Locate {
+        fixtures: Vec<FixtureId>,
+    },
+    /// Ends locate (FR-215).
+    EndLocate,
+    /// Locates the next fixture by universe and address (FR-216).
+    LocateNext,
+    /// Locates the previous fixture by universe and address (FR-216).
+    LocatePrevious,
     /// Adds a layout of control pages or replaces the one of the same name.
     SetLayout {
         layout: Layout,
     },
     DeleteLayout {
         name: String,
+    },
+    /// Places a fixture on the stage plan, or moves it there.
+    SetPlacement {
+        placement: Placement,
+    },
+    /// Takes a fixture off the stage plan.
+    RemovePlacement {
+        fixture: FixtureId,
     },
     /// Moves the on-screen fader of a scene, in percent.
     SetSceneFader {
@@ -284,8 +311,24 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetOutputEnabled { enabled } => Command::SetOutputEnabled { enabled },
             ClientMessage::SetBlackout { active } => Command::SetBlackout { active },
             ClientMessage::SetFreeze { active } => Command::SetFreeze { active },
+            ClientMessage::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            } => Command::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            },
+            // @req FR-214, FR-215, FR-216
+            ClientMessage::Locate { fixtures } => Command::Locate { fixtures },
+            ClientMessage::EndLocate => Command::EndLocate,
+            ClientMessage::LocateNext => Command::LocateNext,
+            ClientMessage::LocatePrevious => Command::LocatePrevious,
             ClientMessage::SetLayout { layout } => Command::SetLayout { layout },
             ClientMessage::DeleteLayout { name } => Command::DeleteLayout { name },
+            ClientMessage::SetPlacement { placement } => Command::SetPlacement { placement },
+            ClientMessage::RemovePlacement { fixture } => Command::RemovePlacement { fixture },
             ClientMessage::SetSceneFader { name, level } => Command::SetSceneFader {
                 name,
                 level: Percent(level),

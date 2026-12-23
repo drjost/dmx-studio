@@ -9,6 +9,9 @@
   import Scenes from "./Scenes.svelte";
   import ControlPages from "./ControlPages.svelte";
   import Projects from "./Projects.svelte";
+  import PatchSheet from "./PatchSheet.svelte";
+  import StagePlan from "./StagePlan.svelte";
+  import Locate from "./Locate.svelte";
   import type { ProjectList } from "./lib/connection";
   import { planAdd, type AddPlan } from "./lib/addresses";
   import { attributesOf, levelOf, setMessage, toggle } from "./lib/show";
@@ -24,6 +27,9 @@
   let show: State | undefined = $state();
   let error = $state("");
   let selection: number[] = $state([]);
+  // Fixtures selected in the Patch area, in the order of selection (US-094).
+  let patchSelection: number[] = $state([]);
+  let patchSheetOpen = $state(false);
   let status = $state<Status>("connecting");
   let projects: ProjectList | undefined = $state();
   let area: Area = $state("Play");
@@ -44,6 +50,18 @@
 
   const fixtureType = $derived(show?.fixture_types.find((t) => t.name === typeName));
   const attributes = $derived(show ? attributesOf(show, selection) : []);
+  // Re-creates the settings sheet when the selection or its patch changes.
+  const patchSelected = $derived(
+    patchSelection.filter((id) => show?.fixtures.some((f) => f.id === id)),
+  );
+  const sheetKey = $derived(
+    JSON.stringify(
+      patchSelected.map((id) => {
+        const f = show?.fixtures.find((x) => x.id === id);
+        return f ? [f.id, f.name, f.mode, f.universe, f.address] : [id];
+      }),
+    ),
+  );
   // @req NFR-012
   const placement = $derived(tabPlacement(width, height));
 
@@ -134,6 +152,10 @@
     {/each}
   {/if}
 
+  {#if show}
+    <Locate {show} {send} />
+  {/if}
+
   {#if status === "outdated"}
     <p class="notice outdated" role="status">
       Connection to the server lost. The values shown may be outdated; reconnecting …
@@ -154,22 +176,29 @@
       {:else if area === "Play"}
         <ControlPages {show} {selection} {send} {width} {height} />
       {:else if area === "Programme"}
+        <ul class="stats" aria-label="Overview">
+          <li>
+            <span class="value">{show.fixtures.length}</span><span class="key">Fixtures</span>
+          </li>
+          <li><span class="value">{selection.length}</span><span class="key">Selected</span></li>
+          <li><span class="value">{show.scenes.length}</span><span class="key">Scenes</span></li>
+        </ul>
         <section>
           <h2>Select fixtures</h2>
           {#if show.fixtures.length === 0}
             <p class="empty">No fixtures yet. Add them under Patch.</p>
           {:else}
-            <ul class="fixtures">
+            <ul class="list fixtures">
               {#each show.fixtures as f (f.id)}
-                <li>
-                  <label class={{ selected: selection.includes(f.id) }}>
+                <li class={{ selected: selection.includes(f.id) }}>
+                  <label>
                     <input
                       type="checkbox"
                       checked={selection.includes(f.id)}
                       onchange={() => (selection = toggle(selection, f.id))}
                     />
-                    <strong>{f.name}</strong>
-                    <small>{f.type_name} · U{f.universe}.{f.address}</small>
+                    <span class="grow">{f.name}</span>
+                    <span class="meta">{f.type_name} · U{f.universe}.{f.address}</span>
                   </label>
                 </li>
               {/each}
@@ -179,29 +208,51 @@
 
         {#if attributes.length > 0}
           <section>
-            <h2>Selected fixtures</h2>
-            {#each attributes as attribute (attribute)}
-              <label class="fader">
-                <span>{attribute}</span>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  step="1"
-                  value={levelOf(show, selection, attribute)}
-                  oninput={(e) => set(attribute, e)}
-                />
-                <output>{Math.round(levelOf(show, selection, attribute))} %</output>
-              </label>
-            {/each}
+            <div class="heading">
+              <h2>Selected fixtures</h2>
+              <!-- @req FR-214 -->
+              <button type="button" onclick={() => send({ type: "Locate", fixtures: selection })}>
+                Locate
+              </button>
+            </div>
+            <div class="list">
+              {#each attributes as attribute (attribute)}
+                <label class="fader">
+                  <span>{attribute}</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={levelOf(show, selection, attribute)}
+                    oninput={(e) => set(attribute, e)}
+                  />
+                  <output>{Math.round(levelOf(show, selection, attribute))} %</output>
+                </label>
+              {/each}
+            </div>
           </section>
         {/if}
         <Scenes {show} {selection} {send} />
+        <!-- @req FR-034, FR-035 -->
+        <StagePlan {show} {send} />
       {:else if area === "Patch"}
+        <ul class="stats" aria-label="Overview">
+          <li>
+            <span class="value">{show.fixtures.length}</span><span class="key">Fixtures</span>
+          </li>
+          <li>
+            <span class="value">{new Set(show.fixtures.map((f) => f.universe)).size}</span>
+            <span class="key">Universes</span>
+          </li>
+          <li>
+            <span class="value">{show.fixture_types.length}</span><span class="key">Types</span>
+          </li>
+        </ul>
         <section>
           <h2>Add fixture</h2>
           <form onsubmit={add}>
-            <label>
+            <label class="wide">
               Type
               <select bind:value={typeName} required>
                 <option value="" disabled>choose …</option>
@@ -210,22 +261,26 @@
                 {/each}
               </select>
             </label>
-            <label>Name <input bind:value={name} placeholder={typeName || "name"} /></label>
-            <label>Universe <input type="number" min="1" bind:value={universe} required /></label>
-            <label>
+            <label class="wide">
+              Name <input bind:value={name} placeholder={typeName || "name"} />
+            </label>
+            <label class="number">
+              Universe <input type="number" min="1" bind:value={universe} required />
+            </label>
+            <label class="number">
               Address <input type="number" min="1" max="512" bind:value={address} required />
             </label>
             <button type="submit" class="primary" disabled={!fixtureType}>Add</button>
           </form>
           {#if pending}
             <!-- @req FR-002 -->
-            <div class="confirm" role="alertdialog" aria-labelledby="overlap-title">
+            <div class="callout" role="alertdialog" aria-labelledby="overlap-title">
               <strong id="overlap-title">Addresses already in use</strong>
               <p>
                 Universe {universe}, address {address} overlaps {pending.plan.overlaps.join(", ")}.
                 Both would react to the same channels.
               </p>
-              <div class="confirm-actions">
+              <div class="actions">
                 <button type="button" onclick={() => (pending = undefined)}>Cancel</button>
                 <button
                   type="button"
@@ -239,21 +294,76 @@
           {/if}
         </section>
         <section>
-          <h2>Fixtures</h2>
+          <div class="heading">
+            <h2>Fixtures</h2>
+            {#if patchSelected.length > 0}
+              <div class="actions">
+                <span class="hint">{patchSelected.length} selected</span>
+                <button type="button" onclick={() => (patchSelection = [])}>Clear</button>
+                <button type="button" class="primary" onclick={() => (patchSheetOpen = true)}>
+                  Settings
+                </button>
+              </div>
+            {/if}
+          </div>
           {#if show.fixtures.length === 0}
             <p class="empty">No fixtures yet.</p>
           {:else}
-            <ul class="rows">
+            <!-- @req US-094, FR-219 -->
+            <ul class="list fixtures">
               {#each show.fixtures as f (f.id)}
-                <li>
-                  <strong>{f.name}</strong>
-                  <small>{f.type_name} · universe {f.universe}, address {f.address}</small>
+                <li class={{ selected: patchSelection.includes(f.id) }}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={patchSelection.includes(f.id)}
+                      onchange={() => (patchSelection = toggle(patchSelection, f.id))}
+                    />
+                    <span class="grow">{f.name}</span>
+                    <span class="meta">
+                      {f.type_name} · {f.mode} · U{f.universe}.{f.address}
+                    </span>
+                  </label>
+                  <!-- @req FR-214 -->
+                  <button
+                    type="button"
+                    aria-label={`Locate ${f.name}`}
+                    onclick={() => send({ type: "Locate", fixtures: [f.id] })}
+                  >
+                    Locate
+                  </button>
                 </li>
               {/each}
             </ul>
           {/if}
         </section>
+        {#if patchSheetOpen && patchSelected.length > 0}
+          {#key sheetKey}
+            <PatchSheet
+              {show}
+              selection={patchSelected}
+              {send}
+              close={() => (patchSheetOpen = false)}
+            />
+          {/key}
+        {/if}
       {:else}
+        <ul class="stats" aria-label="Overview">
+          <li>
+            <span class={["value", show.output_enabled ? "on" : "off"]}>
+              {show.output_enabled ? "On" : "Off"}
+            </span>
+            <span class="key">DMX output</span>
+          </li>
+          <li>
+            <span class="value">{show.universes.filter((u) => u.route !== null).length}</span>
+            <span class="key">Universes sent</span>
+          </li>
+          <li>
+            <span class="value">{projects?.projects.length ?? "–"}</span>
+            <span class="key">Projects</span>
+          </li>
+        </ul>
         <section>
           <div class="heading">
             <h2>Output</h2>
@@ -293,64 +403,8 @@
 </div>
 
 <style>
-  :global(body) {
-    margin: 0;
-    font-family: Inter, system-ui, sans-serif;
-    font-size: 15px;
-    background: #0e0f12;
-    color: #e8eaed;
-  }
-  :global(a) {
-    color: #f5b544;
-  }
-  :global(button),
-  :global(input),
-  :global(select) {
-    font: inherit;
-    color: inherit;
-  }
-  :global(input),
-  :global(select) {
-    background: #16181d;
-    border: 1px solid #3a3f48;
-    border-radius: 10px;
-    padding: 0 0.75rem;
-  }
-  :global(button) {
-    background: #23262d;
-    border: 1px solid #3a3f48;
-    border-radius: 10px;
-    padding: 0 0.9rem;
-    cursor: pointer;
-  }
-  :global(button:disabled) {
-    opacity: 0.5;
-    cursor: default;
-  }
-  :global(button.primary),
-  :global(form button[type="submit"]) {
-    background: #f5b544;
-    border-color: #f5b544;
-    color: #1a1200;
-    font-weight: 600;
-  }
-  :global(:focus-visible) {
-    outline: 2px solid #f5b544;
-    outline-offset: 2px;
-  }
-  :global(h2) {
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #9ba1ab;
-    margin: 0 0 0.5rem;
-  }
-  :global(main section) {
-    padding: 0;
-    margin-bottom: 1.25rem;
-  }
-
+  /* Shared tokens and base styles: app.css (ADR-0042).
+     @req NFR-020: the 44 px touch areas of every control come from app.css. */
   .shell {
     height: 100vh;
     height: 100dvh;
@@ -358,74 +412,71 @@
     flex-direction: column;
   }
   .top {
-    height: 60px;
+    height: var(--top-h);
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 12px 0 16px;
-    background: #15171b;
-    border-bottom: 1px solid #23262d;
+    gap: var(--pad);
+    padding: 0 var(--gap) 0 var(--pad);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
   }
   .name {
+    min-width: 0;
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: center;
+    gap: 10px;
   }
   .title {
     font-weight: 700;
-    font-size: 16px;
+    font-size: 14px;
+    white-space: nowrap;
   }
   .status {
+    min-width: 0;
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: #f5b544;
+    gap: 5px;
+    font-size: var(--fs-small);
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .status.connected {
-    color: #7ee2a8;
+    color: var(--ok);
   }
   .status.outdated {
-    color: #ff9a9a;
+    color: var(--danger);
   }
   .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 4px;
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
     background: currentColor;
   }
   .safety {
     display: flex;
-    gap: 8px;
+    gap: var(--gap);
   }
-  /* @req NFR-020 */
+  /* Freeze and Blackout carry the amber accent (ADR-0042). */
   .safety button {
-    min-height: 44px;
-    font-size: 14px;
     font-weight: 600;
+    border-color: var(--accent);
+    color: var(--accent);
+    background: transparent;
   }
-  .freeze {
-    border-color: #3b6fb0;
-    color: #9cc8ff;
-  }
-  .freeze.on {
-    background: #5ea8ff;
-    color: #04101f;
-  }
-  .blackout {
-    border-color: #b23a3e;
-    color: #ff9a9a;
-  }
-  .blackout.on {
-    background: #ff6b6b;
-    color: #1a0505;
+  .safety button.on {
+    background: var(--accent);
+    color: var(--accent-ink);
   }
   .notice {
     flex-shrink: 0;
     margin: 0;
-    padding: 8px 16px;
-    font-size: 13px;
+    padding: 5px var(--pad);
+    font-size: var(--fs-small);
     font-weight: 600;
   }
   .notice.blackout {
@@ -433,7 +484,7 @@
     color: #1a0505;
   }
   .notice.output {
-    background: #3a3f48;
+    background: var(--line-strong);
     color: #fff;
   }
   .notice.freeze {
@@ -441,8 +492,8 @@
     color: #04101f;
   }
   .notice.outdated {
-    background: #f5b544;
-    color: #1a1200;
+    background: var(--accent);
+    color: var(--accent-ink);
   }
 
   .body {
@@ -458,164 +509,131 @@
     flex: 1;
     min-width: 0;
     overflow-y: auto;
-    padding: 16px;
+    padding: var(--pad);
   }
   nav {
     flex-shrink: 0;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    background: #15171b;
-    border-top: 1px solid #23262d;
+    height: var(--bar-h);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
   }
   .rail nav {
-    width: 88px;
+    width: var(--rail-w);
+    height: auto;
     grid-template-columns: 1fr;
-    grid-auto-rows: 72px;
+    grid-auto-rows: var(--rail-w);
+    align-content: start;
     border-top: 0;
-    border-right: 1px solid #23262d;
+    border-right: 1px solid var(--line);
   }
-  /* @req NFR-020 */
   nav button {
-    min-height: 60px;
-    display: flex;
+    height: 100%;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
+    gap: 3px;
+    padding: 0 2px;
     background: transparent;
     border: 0;
     border-radius: 0;
-    color: #9ba1ab;
-    font-size: 12px;
+    color: var(--muted);
+    font-size: 10px;
     font-weight: 600;
   }
+  nav button:hover:not(:disabled) {
+    color: var(--text);
+  }
   nav button[aria-current="page"] {
-    color: #f5b544;
+    color: var(--accent);
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+  .rail nav button[aria-current="page"] {
+    box-shadow: inset 2px 0 0 var(--accent);
   }
   .icon {
-    font-size: 18px;
+    font-size: 15px;
     line-height: 1;
   }
 
+  .stats .on {
+    color: var(--ok);
+  }
+  .stats .off {
+    color: var(--danger);
+  }
   .heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--pad);
   }
   .heading h2 {
     margin: 0;
   }
-  /* @req NFR-020 */
   .switch {
-    min-height: 44px;
-    background: #1f3a2a;
-    border-color: #4ade80;
-    color: #7ee2a8;
     font-weight: 600;
+    background: var(--ok-bg);
+    border-color: var(--ok-line);
+    color: var(--ok);
   }
   .switch.off {
-    background: #3a3f48;
-    border-color: #9ba1ab;
+    background: var(--line-strong);
+    border-color: var(--muted);
     color: #fff;
   }
-  form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: end;
+  .wide {
+    flex: 1 1 9rem;
   }
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    font-size: 13px;
-    color: #c9cdd3;
-  }
-  /* @req NFR-020 */
-  input,
-  select,
-  button {
-    min-height: 44px;
-    font-size: 1rem;
-  }
-  .fixtures,
-  .rows {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 0.5rem;
-  }
-  .fixtures {
-    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  .number input {
+    width: 5.5rem;
   }
   .fixtures label {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--row-h);
     flex-direction: row;
     align-items: center;
-    padding: 0.5rem 0.75rem;
-    background: #16181d;
-    border: 1px solid #23262d;
-    border-radius: 12px;
-    min-height: 44px;
-    color: #e8eaed;
+    gap: 8px;
+    font-size: var(--fs);
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--text);
+    cursor: pointer;
   }
-  .fixtures label.selected {
-    border-color: #f5b544;
-    background: #211a0c;
-  }
-  .rows li {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 0.6rem 0.75rem;
-    background: #16181d;
-    border: 1px solid #23262d;
-    border-radius: 12px;
-  }
-  small {
-    color: #9ba1ab;
+  .fixtures li.selected {
+    background: var(--accent-bg);
+    box-shadow: inset 2px 0 0 var(--accent);
   }
   .fader {
+    min-height: var(--row-h);
     flex-direction: row;
     align-items: center;
-    gap: 1rem;
-    color: #e8eaed;
+    gap: var(--pad);
+    padding: 0 10px;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs);
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--text);
+  }
+  .fader:first-child {
+    border-top: 0;
   }
   .fader span {
-    width: 6rem;
+    width: 5.5rem;
   }
   .fader input {
     flex: 1;
-    accent-color: #f5b544;
   }
-  .empty {
-    color: #9ba1ab;
-  }
-  .confirm {
-    margin-top: 0.75rem;
-    padding: 0.75rem;
-    border: 1px solid #f5b544;
-    border-radius: 12px;
-    background: #211a0c;
-  }
-  .confirm p {
-    margin: 0.4rem 0;
-  }
-  .confirm-actions {
-    display: flex;
-    gap: 0.5rem;
-    justify-content: flex-end;
+  .fader output {
+    width: 3rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
   }
   .error {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    background: #3a1515;
-    border: 1px solid #b23a3e;
-    border-radius: 12px;
-    padding: 0.5rem 0.75rem;
-    margin: 0 0 1rem;
+    margin-bottom: var(--pad);
   }
 </style>

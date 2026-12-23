@@ -124,8 +124,8 @@
 
 <section>
   <h2>Projects</h2>
-  <p>
-    Active project: <strong>{active ?? "none"}</strong>
+  <p class="toolbar current">
+    <span class="grow">Active project: <strong>{active ?? "none"}</strong></span>
     {#if active}
       <a class="button" href={exportUrl(active)} download>Export</a>
     {/if}
@@ -136,10 +136,10 @@
     <p class="problem" role="alert">{problem}</p>
   {/if}
 
-  <ul class="projects">
+  <ul class="list projects">
     {#each rows as row (row.name)}
       <li class={{ active: row.name === active }}>
-        <div>
+        <div class="grow">
           <strong>{row.name}</strong>
           <small>
             {row.stored ? "on the server" : "file only"}{row.file ? ` · file ${row.file}` : ""}
@@ -157,7 +157,7 @@
             <a class="button" href={exportUrl(row.name)} download>Export</a>
             <button type="button" onclick={() => rename(row.name)}>Rename</button>
             {#if row.name !== active}
-              <button type="button" onclick={() => remove(row.name)}>Delete</button>
+              <button type="button" class="danger" onclick={() => remove(row.name)}>Delete</button>
             {/if}
           {/if}
         </div>
@@ -166,7 +166,7 @@
   </ul>
 
   {#if importing}
-    <form onsubmit={confirmImport}>
+    <form class="callout" onsubmit={confirmImport}>
       <h3>Import {importing.file}</h3>
       <fieldset>
         <legend>Outputs</legend>
@@ -189,7 +189,7 @@
     </form>
   {/if}
 
-  <div class="tools">
+  <div class="toolbar tools">
     <label>
       Upload a project file
       <input type="file" accept=".json,application/json" onchange={upload} />
@@ -209,10 +209,10 @@
 
   {#if active && usedTypes.length > 0}
     <h3>Fixture types of this project</h3>
-    <ul class="types">
+    <ul class="list types">
       {#each usedTypes as typeName (typeName)}
         <li>
-          <span>{typeName}</span>
+          <span class="grow">{typeName}</span>
           <button type="button" onclick={() => send(addToLibraryMessage(active, typeName))}>
             Add to library
           </button>
@@ -223,79 +223,72 @@
 </section>
 
 <style>
-  .projects,
-  .types {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 0.5rem;
-  }
-  .projects li,
-  .types li {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+  /* Shared tokens and base styles: app.css (ADR-0042).
+     @req NFR-020: the 44 px touch areas of every control come from app.css. */
+  .current {
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.25rem 0.5rem;
-    background: #222;
-    border-radius: 4px;
+    margin-bottom: var(--gap);
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .projects li {
+    flex-wrap: wrap;
+    padding-top: 4px;
+    padding-bottom: 4px;
   }
   .projects li.active {
-    outline: 2px solid #4af;
+    box-shadow: inset 2px 0 0 var(--accent);
+    background: var(--accent-bg);
   }
   .projects small {
     display: block;
-    opacity: 0.8;
+    font-size: var(--fs-label);
   }
-  .actions,
+  .projects .actions button,
+  .projects .actions .button,
+  .types button {
+    min-height: 24px;
+    padding: 0 8px;
+    font-size: var(--fs-small);
+  }
   .tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: end;
+    margin-top: var(--pad);
   }
-  form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: end;
-    margin-top: 0.5rem;
+  .tools form {
+    margin: 0;
+  }
+  form.callout {
+    align-items: flex-start;
   }
   fieldset {
-    border: 1px solid #444;
+    margin: 0;
+    padding: 4px 10px 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+  }
+  legend {
+    padding: 0 4px;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
   h3 {
     width: 100%;
-    margin: 0.5rem 0 0;
-  }
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
+    margin: 0;
   }
   fieldset label {
+    min-height: var(--row-h);
     flex-direction: row;
     align-items: center;
-  }
-  /* @req NFR-020 */
-  input,
-  button,
-  .button {
-    min-height: 44px;
-    font-size: 1rem;
-  }
-  .button {
-    display: inline-flex;
-    align-items: center;
-    padding: 0 0.75rem;
-    background: #333;
-    color: #eee;
-    border-radius: 4px;
-    text-decoration: none;
-  }
-  .problem {
-    background: #622;
-    padding: 0.5rem;
+    gap: 8px;
+    font-size: var(--fs);
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--text);
   }
 </style>

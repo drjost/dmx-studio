@@ -80,6 +80,7 @@ fn gala() -> Project {
         groups: Vec::new(),
         palettes: Vec::new(),
         layouts: Vec::new(),
+        placements: Vec::new(),
     }
 }
 

@@ -71,6 +71,7 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
         groups: Vec::new(),
         palettes: Vec::new(),
         layouts: Vec::new(),
+        placements: Vec::new(),
     }
 }
 
