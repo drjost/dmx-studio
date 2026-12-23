@@ -14,12 +14,12 @@ export function tabPlacement(width: number, height: number): "bottom" | "rail" {
 }
 
 export interface Notice {
-  kind: "blackout" | "freeze" | "output";
+  kind: "blackout" | "freeze" | "output" | "grandmaster";
   text: string;
 }
 
 /** The notices under the top bar, most urgent first. */
-// @req FR-026, FR-028, FR-136
+// @req FR-026, FR-028, FR-136, FR-203
 export function notices(state: State): Notice[] {
   const list: Notice[] = [];
   if (state.blackout) {
@@ -40,6 +40,12 @@ export function notices(state: State): Notice[] {
       text: "Frozen: output held. Changes are applied after Freeze is released.",
     });
   }
+  if (state.grand_master < 100) {
+    list.push({
+      kind: "grandmaster",
+      text: `Grand master at ${Math.round(state.grand_master)} %: every light is dimmed.`,
+    });
+  }
   return list;
 }
 
@@ -53,4 +59,10 @@ export function blackoutMessage(state: State): ClientMessage {
 // @req FR-028
 export function freezeMessage(state: State): ClientMessage {
   return { type: "SetFreeze", active: !state.frozen };
+}
+
+/** The message that sets the grand master to `level` percent, kept within 0 to 100. */
+// @req FR-202
+export function grandMasterMessage(level: number): ClientMessage {
+  return { type: "SetGrandMaster", level: Math.min(100, Math.max(0, level)) };
 }

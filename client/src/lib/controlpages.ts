@@ -165,15 +165,21 @@ export function editMessage(editing: boolean, change: Change): ClientMessage | n
   return { type: "SetLayout", layout: change.layout };
 }
 
-/** Whether the control is linked to a scene that no longer exists. */
-// @req FR-040
+/** Whether the control is linked to a scene that no longer exists, also through a flash. */
+// @req FR-040, FR-206
 export function linkMissing(control: Control, show: State): boolean {
   const link = control.link;
-  return link?.type === "Scene" && !show.scenes.some((s) => s.name === link.name);
+  const scene =
+    link?.type === "Scene"
+      ? link.name
+      : link?.type === "Flash" && link.target.type === "Scene"
+        ? link.target.name
+        : null;
+  return scene !== null && !show.scenes.some((s) => s.name === scene);
 }
 
 /** The message a press on a button sends; none if its target is missing. */
-// @req FR-040
+// @req FR-040, FR-206, FR-207
 export function pressMessage(control: Control, show: State): ClientMessage | null {
   const link = control.link;
   if (!link || linkMissing(control, show)) return null;
@@ -184,9 +190,19 @@ export function pressMessage(control: Control, show: State): ClientMessage | nul
       return { type: "SetBlackout", active: !show.blackout };
     case "Freeze":
       return { type: "SetFreeze", active: !show.frozen };
+    case "Flash":
+      return { type: "PressFlash", target: link.target };
     case "Attribute":
       return null;
   }
+}
+
+/** The message the release of a button sends: the end of its flash; none for other buttons. */
+// @req FR-208
+export function releaseMessage(control: Control, show: State): ClientMessage | null {
+  void show;
+  const link = control.link;
+  return link?.type === "Flash" ? { type: "ReleaseFlash", target: link.target } : null;
 }
 
 /** The message a fader at `level` percent sends; none if its target is missing. */

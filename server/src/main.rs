@@ -56,7 +56,9 @@ fn main() -> std::io::Result<()> {
     }
     let store = ProjectStore::open(&show_file)
         .map_err(|e| std::io::Error::other(format!("show file {}: {e}", show_file.display())))?;
-    let Start { engine, output } = startup::restore(&store)?;
+    let Start { mut engine, output } = startup::restore(&store)?;
+    // @req FR-204
+    engine.set_grand_master(store.grand_master());
     let hotspot_file = show_file.clone();
     dmx_studio::hotspot::watch(move || {
         ProjectStore::open(&hotspot_file)

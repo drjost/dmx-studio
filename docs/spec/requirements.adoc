@@ -1358,7 +1358,8 @@ own mark (ADR-0043).
 
 [#FR-200]
 === FR-200: Grand master
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-035>>
 Priority:: should
 
@@ -1368,7 +1369,8 @@ and manual changes give it, multiplied by the grand master.
 
 [#FR-201]
 === FR-201: Grand master on fixtures without an intensity channel
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-035>>
 Priority:: should
 
@@ -1378,7 +1380,8 @@ grand master.
 
 [#FR-202]
 === FR-202: Set the grand master
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-035>>
 Priority:: should
 
@@ -1388,7 +1391,8 @@ show the new value on every connected device.
 
 [#FR-203]
 === FR-203: Show a lowered grand master
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-035>>
 Priority:: should
 
@@ -1397,7 +1401,8 @@ on every screen of every connected device.
 
 [#FR-204]
 === FR-204: Keep the grand master over a restart
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-035>>, <<NEED-011>>
 Priority:: should
 
@@ -1406,7 +1411,8 @@ had before the server stopped.
 
 [#FR-205]
 === FR-205: Full grand master in a newly opened project
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-035>>
 Priority:: should
 
@@ -1418,7 +1424,8 @@ opening or switching to one (Q-194).
 
 [#FR-206]
 === FR-206: Flash a scene
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-036>>, <<NEED-015>>
 Priority:: should
 
@@ -1428,7 +1435,8 @@ values of every other source.
 
 [#FR-207]
 === FR-207: Flash fixtures at full
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-036>>, <<NEED-015>>
 Priority:: should
 
@@ -1441,7 +1449,8 @@ and blue at full, the same rule as for locating (FR-214, Q-195).
 
 [#FR-208]
 === FR-208: Release a flash
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-036>>
 Priority:: should
 
@@ -1450,7 +1459,8 @@ the values that the other sources have at that moment.
 
 [#FR-209]
 === FR-209: Hold several flash buttons
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-036>>
 Priority:: should
 
@@ -1460,7 +1470,8 @@ button pressed most recently.
 
 [#FR-210]
 === FR-210: End a flash when the device is lost
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-036>>
 Priority:: should
 
@@ -1472,7 +1483,8 @@ server has received no ping from it for 5 s (Q-196).
 
 [#FR-211]
 === FR-211: No flash during blackout
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-036>>, <<NEED-006>>
 Priority:: should
 
@@ -1481,7 +1493,8 @@ fixture also while a flash button is held.
 
 [#FR-212]
 === FR-212: No flash during freeze
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-036>>, <<NEED-006>>
 Priority:: should
 
@@ -1561,7 +1574,8 @@ with locate ended and output the restored values on those fixtures.
 
 [#FR-219]
 === FR-219: Show the shared settings of a selection
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>
 Priority:: should
 
@@ -1573,7 +1587,8 @@ where they do not.
 
 [#FR-220]
 === FR-220: Change a setting of a selection
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>
 Priority:: should
 
@@ -1583,7 +1598,8 @@ setting of each fixture unchanged.
 
 [#FR-221]
 === FR-221: Change the mode only within one fixture type
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>
 Priority:: should
 
@@ -1592,7 +1608,8 @@ show their mode as not changeable and give the reason.
 
 [#FR-222]
 === FR-222: Change a selection completely or not at all
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>, <<NEED-001>>
 Priority:: should
 
@@ -1602,7 +1619,8 @@ fixtures and name the fixtures that prevent the change.
 
 [#FR-223]
 === FR-223: Give a selection consecutive addresses
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>, <<NEED-001>>
 Priority:: should
 
@@ -1613,7 +1631,8 @@ and each following one after the gap.
 
 [#FR-224]
 === FR-224: Number the names of a selection
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>
 Priority:: should
 

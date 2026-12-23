@@ -189,6 +189,46 @@ size of the installed files.
 Expected:: The installation with the built-in fixture library is at most
 50 MB larger.
 
+[#TC-065]
+=== TC-065: Grand master on every device
+Traces to:: <<US-090>>, <<FR-202>>, <<FR-203>>, <<FR-204>>
+
+Steps:: Open the user interface on a laptop and two phones; recall a scene
+with fixtures at 80 % on an Art-Net node. Set the grand master to 70 % on one
+phone and open every area on each device. Restart the server, then set the
+grand master to 100 %.
+Expected:: Within 1 second every device shows 70 % and the fixtures dim to
+56 % without a jump; every area of every device shows that the grand master
+is at 70 %; after the restart the fixtures return at 56 % and the notice is
+still shown; at 100 % the notice disappears on every device.
+
+[#TC-066]
+=== TC-066: Flash ends when a phone loses Wi-Fi
+Traces to:: <<US-091>>, <<FR-210>>
+
+Steps:: On a phone, hold a flash button for the group "Front" on a control
+page while a scene is active. While holding, switch the Wi-Fi of the phone
+off or walk out of range, without lifting the finger.
+Expected:: The front fixtures return to the values of the scene without
+anyone touching a device, within the time the server needs to notice the lost
+connection (at most 5 seconds); a laptop shows the ended flash.
+
+[#TC-075]
+=== TC-075: Patching a row of fixtures in the Patch area
+Traces to:: <<US-094>>, <<US-095>>, <<FR-219>>, <<FR-221>>, <<FR-002>>
+
+Steps:: Patch four 16-channel moving heads A to D in universe 1 at 100, 200,
+300 and 400 and a dimmer at address 20. In Patch select A, B, C and D in this
+order and open their settings. Apply the name "Spot 1" and start address 1
+with gap 0; read the message; confirm. Then select one moving head and the
+dimmer and open their settings.
+Expected:: The settings show type and mode with their values and the name
+and address as differing; the fixture type cannot be changed. Before the
+change the message names B and the dimmer and nothing has changed; after the
+confirmation the heads are named "Spot 1" to "Spot 4" at 1, 17, 33 and 49 on
+every connected device. For the head and the dimmer the mode cannot be
+changed and "different fixture types" is shown.
+
 [#TC-080]
 === TC-080: Recovery time on a Raspberry Pi 4
 Traces to:: <<NFR-005>>, <<FR-029>>, <<FR-080>>, <<US-019>>
