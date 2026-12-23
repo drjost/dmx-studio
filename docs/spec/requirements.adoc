@@ -2268,7 +2268,7 @@ Traces to:: <<NEED-002>>
 The system shall provide all functions in portrait and in landscape
 orientation on screens from 360 by 640 CSS pixels.
 
-Refined by:: <<FR-552>>: the two pages side by side on a sideways phone give way to the left rail and masters strip (Q-262); the rest stays (drjost, 2026-12-23)
+Refined by:: FR-552: the two pages side by side on a sideways phone give way to the left rail and masters strip (Q-262); the rest stays (drjost, 2026-12-23)
 
 [#NFR-013]
 === NFR-013: Time to the fallback look after a hang
