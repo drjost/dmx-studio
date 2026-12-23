@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { State } from "../src/protocol/State";
-import { addFixtureMessage, attributesOf, levelOf, setMessage, toggle } from "../src/lib/show";
+import {
+  addFixtureMessage,
+  attributesOf,
+  levelOf,
+  locatedFixtures,
+  setMessage,
+  toggle,
+} from "../src/lib/show";
 
 const state: State = {
   fixture_types: [
@@ -38,6 +45,8 @@ const state: State = {
   master_timeout_s: 30,
   fallback_active: false,
   preparing_nodes: false,
+  located: [],
+  layouts: [],
 };
 
 describe("selection", () => {
@@ -87,5 +96,14 @@ describe("messages", () => {
       attribute: "Zoom",
       level: 50,
     });
+  });
+});
+
+describe("locate", () => {
+  // @req US-093, FR-217
+  it("shows name, fixture type, mode, universe and start address of each located fixture", () => {
+    expect(locatedFixtures({ ...state, located: [1] })).toEqual([
+      { name: "Spot", type_name: "Spot", mode: "Standard", universe: 1, address: 1 },
+    ]);
   });
 });

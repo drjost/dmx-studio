@@ -16,6 +16,8 @@ function state(patch: Partial<State> = {}): State {
     master_timeout_s: 30,
     fallback_active: false,
     preparing_nodes: false,
+    located: [],
+    layouts: [],
     ...patch,
   };
 }

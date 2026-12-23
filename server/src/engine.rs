@@ -13,9 +13,11 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
+use crate::layouts::{self, Layout};
 use crate::library;
 use crate::output::{Output, Route, RouteSetting};
 use crate::projects::Project;
+use crate::stageplan::Placement;
 use crate::watchdog::{self, Watchdog};
 
 /// Number of channels in one DMX universe.
@@ -148,6 +150,59 @@ pub struct Scene {
     pub values: Vec<SceneValue>,
 }
 
+/// Consecutive address ranges for a selection: the first fixture starts at
+/// `start`, each following one `gap` channels after the end of the one before.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct AddressRun {
+    pub start: u16,
+    pub gap: u16,
+}
+
+/// The patch settings to change on a selection of fixtures; `None` leaves a
+/// setting as it is.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct FixtureEdit {
+    /// The name; a name ending with a number is numbered up in the order of
+    /// selection.
+    pub name: Option<String>,
+    pub mode: Option<String>,
+    pub universe: Option<u16>,
+    pub addresses: Option<AddressRun>,
+}
+
+/// Why a change to a selection of fixtures was refused; no fixture changed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum EditRefusal {
+    /// The address ranges of these fixtures would end beyond channel 512.
+    BeyondLastChannel(Vec<FixtureId>),
+    /// The new address ranges overlap; these fixtures are affected. Apply
+    /// again with confirmation to change them anyway.
+    Overlaps(Vec<FixtureId>),
+    /// The selected fixtures have different fixture types, so their mode
+    /// cannot change.
+    DifferentTypes,
+    /// Another reason, such as an unknown fixture or mode.
+    Invalid(String),
+}
+
+/// `name` for the fixture at `index` in the order of selection: a name that
+/// ends with a number counts up from it, keeping its width; any other name
+/// stays as it is.
+// @req FR-224
+fn numbered(name: &str, index: usize) -> String {
+    let prefix = name.trim_end_matches(|c: char| c.is_ascii_digit());
+    let digits = &name[prefix.len()..];
+    match digits.parse::<u64>() {
+        Ok(first) if index > 0 => {
+            let number = first.saturating_add(index as u64);
+            format!("{prefix}{number:0width$}", width = digits.len())
+        }
+        _ => name.to_string(),
+    }
+}
+
 /// What the output sends on a hang when no fallback look is chosen (FR-083).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -210,7 +265,13 @@ pub struct Engine {
     blackout: bool,
     /// The output held while freeze is active.
     frozen: Option<Frame>,
+    /// The located fixtures (FR-214); never saved, so a restart ends locate.
+    located: Vec<FixtureId>,
     fallback: Option<String>,
+    /// The layouts of control pages (FR-039).
+    layouts: Vec<Layout>,
+    /// The fixtures on the stage plan (FR-034).
+    placements: Vec<Placement>,
     hang_output: HangOutput,
     next_id: u32,
     /// Counts changes, so that the newest of two sources wins.
@@ -246,11 +307,14 @@ impl Engine {
         if universe == 0 {
             return Err(EngineError("universes are counted from 1".into()));
         }
-        let last = usize::from(address) + channels.len().max(1) - 1;
+        // @req FR-003
+        let count = channels.len().max(1);
+        let last = usize::from(address) + count - 1;
         if address == 0 || last > CHANNELS {
             return Err(EngineError(format!(
-                "address {address} does not fit {} channel(s) into the universe",
-                channels.len()
+                "address {address} does not fit {count} channel(s) into the universe; \
+                 the highest valid start address is {}",
+                CHANNELS - count + 1
             )));
         }
         self.next_id += 1;
@@ -265,6 +329,188 @@ impl Engine {
             channels,
         });
         Ok(id)
+    }
+
+    /// Changes the patch settings of the `fixtures` (in the order of
+    /// selection) as `edit` says, all of them or none; `fixture_types`
+    /// provides the modes. An overlap is applied only when `confirmed`.
+    pub fn edit_fixtures(
+        &mut self,
+        fixtures: &[FixtureId],
+        edit: &FixtureEdit,
+        fixture_types: &[FixtureType],
+        confirmed: bool,
+    ) -> Result<(), EditRefusal> {
+        let planned = self.plan_edit(fixtures, edit, fixture_types)?;
+        // @req FR-222
+        let beyond: Vec<FixtureId> = planned
+            .iter()
+            .filter(|f| usize::from(f.address) + f.channels.len().max(1) - 1 > CHANNELS)
+            .map(|f| f.id)
+            .collect();
+        if !beyond.is_empty() {
+            return Err(EditRefusal::BeyondLastChannel(beyond));
+        }
+        // @req FR-002
+        if !confirmed {
+            let overlaps = self.edit_overlaps(&planned);
+            if !overlaps.is_empty() {
+                return Err(EditRefusal::Overlaps(overlaps));
+            }
+        }
+        for new in planned {
+            if let Some(f) = self.fixtures.iter_mut().find(|f| f.id == new.id) {
+                *f = new;
+            }
+        }
+        Ok(())
+    }
+
+    /// The selected fixtures, in the order of selection, as `edit` would
+    /// leave them; an address beyond channel 512 is kept for the caller to
+    /// refuse.
+    // @req FR-220, FR-221, FR-223, FR-224
+    fn plan_edit(
+        &self,
+        fixtures: &[FixtureId],
+        edit: &FixtureEdit,
+        fixture_types: &[FixtureType],
+    ) -> Result<Vec<Fixture>, EditRefusal> {
+        let mut planned = Vec::with_capacity(fixtures.len());
+        for (i, id) in fixtures.iter().enumerate() {
+            if fixtures[..i].contains(id) {
+                return Err(EditRefusal::Invalid(format!(
+                    "fixture {} is selected twice",
+                    id.0
+                )));
+            }
+            let fixture = self
+                .fixtures
+                .iter()
+                .find(|f| f.id == *id)
+                .ok_or_else(|| EditRefusal::Invalid(format!("unknown fixture {}", id.0)))?;
+            planned.push(fixture.clone());
+        }
+        if let Some(mode) = &edit.mode {
+            if planned.iter().any(|f| f.type_name != planned[0].type_name) {
+                return Err(EditRefusal::DifferentTypes);
+            }
+            for f in &mut planned {
+                let channels = fixture_types
+                    .iter()
+                    .find(|t| t.name == f.type_name)
+                    .and_then(|t| t.modes.iter().find(|m| m.name == *mode))
+                    .ok_or_else(|| {
+                        EditRefusal::Invalid(format!(
+                            "fixture type '{}' has no mode '{mode}'",
+                            f.type_name
+                        ))
+                    })?;
+                f.mode.clone_from(mode);
+                f.channels.clone_from(&channels.channels);
+            }
+        }
+        if let Some(universe) = edit.universe {
+            if universe == 0 {
+                return Err(EditRefusal::Invalid("universes are counted from 1".into()));
+            }
+            for f in &mut planned {
+                f.universe = universe;
+            }
+        }
+        if let Some(run) = edit.addresses {
+            if run.start == 0 {
+                return Err(EditRefusal::Invalid("addresses start at 1".into()));
+            }
+            let mut next = usize::from(run.start);
+            for f in &mut planned {
+                f.address = u16::try_from(next).unwrap_or(u16::MAX);
+                next += f.channels.len().max(1) + usize::from(run.gap);
+            }
+        }
+        if let Some(name) = &edit.name {
+            for (i, f) in planned.iter_mut().enumerate() {
+                f.name = numbered(name, i);
+            }
+        }
+        Ok(planned)
+    }
+
+    /// The fixtures whose ranges would overlap after the selected fixtures
+    /// took the `planned` patch: selected ones and others, each once.
+    // @req FR-002
+    fn edit_overlaps(&self, planned: &[Fixture]) -> Vec<FixtureId> {
+        let after: Vec<&Fixture> = self
+            .fixtures
+            .iter()
+            .filter(|f| planned.iter().all(|p| p.id != f.id))
+            .chain(planned)
+            .collect();
+        let range = |f: &Fixture| {
+            let start = usize::from(f.address);
+            (start, start + f.channels.len().max(1) - 1)
+        };
+        let mut named = Vec::new();
+        for p in planned {
+            let (first, last) = range(p);
+            for f in &after {
+                let (start, end) = range(f);
+                if f.id != p.id && f.universe == p.universe && start <= last && first <= end {
+                    for id in [p.id, f.id] {
+                        if !named.contains(&id) {
+                            named.push(id);
+                        }
+                    }
+                }
+            }
+        }
+        named
+    }
+
+    /// A text for `refusal` that names the fixtures.
+    pub fn describe_refusal(&self, refusal: &EditRefusal) -> String {
+        let names = |ids: &[FixtureId]| {
+            ids.iter()
+                .map(|id| {
+                    self.fixtures
+                        .iter()
+                        .find(|f| f.id == *id)
+                        .map_or_else(|| id.0.to_string(), |f| f.name.clone())
+                })
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        match refusal {
+            EditRefusal::BeyondLastChannel(ids) => format!(
+                "no fixture changed: {} would extend beyond channel {CHANNELS}",
+                names(ids)
+            ),
+            EditRefusal::Overlaps(ids) => {
+                format!("addresses overlap {}; confirm to change anyway", names(ids))
+            }
+            EditRefusal::DifferentTypes => {
+                "no fixture changed: the mode cannot change for different fixture types".into()
+            }
+            EditRefusal::Invalid(reason) => reason.clone(),
+        }
+    }
+
+    /// The names of the fixtures whose channels overlap `count` channels
+    /// from `address` in `universe`.
+    // @req FR-002
+    pub fn overlapping(&self, universe: u16, address: u16, count: usize) -> Vec<String> {
+        let first = usize::from(address);
+        let last = first + count.max(1) - 1;
+        self.fixtures
+            .iter()
+            .filter(|f| f.universe == universe)
+            .filter(|f| {
+                let start = usize::from(f.address);
+                let end = start + f.channels.len().max(1) - 1;
+                start <= last && first <= end
+            })
+            .map(|f| f.name.clone())
+            .collect()
     }
 
     /// The fixtures of the show in the order they were added.
@@ -471,6 +717,88 @@ impl Engine {
         self.frozen.is_some()
     }
 
+    /// Locates `fixtures`, so that they can be found in the rig; unknown
+    /// fixtures are ignored.
+    // @req FR-214
+    pub fn locate(&mut self, fixtures: &[FixtureId]) {
+        self.located.clear();
+        for &id in fixtures {
+            if !self.located.contains(&id) && self.fixtures.iter().any(|f| f.id == id) {
+                self.located.push(id);
+            }
+        }
+    }
+
+    /// Ends locate on every located fixture; they output the values of the
+    /// other sources at once, without a fade.
+    // @req FR-215
+    pub fn end_locate(&mut self) {
+        self.located.clear();
+    }
+
+    /// Locates only the fixture after the last located one, by universe and
+    /// address; after the last fixture comes the first (Q-189).
+    // @req FR-216
+    pub fn locate_next(&mut self) {
+        let order = self.patch_order();
+        let Some(last) = order.iter().rposition(|id| self.located.contains(id)) else {
+            return;
+        };
+        self.located = vec![order[(last + 1) % order.len()]];
+    }
+
+    /// Locates only the fixture before the first located one, by universe
+    /// and address; before the first fixture comes the last (Q-189).
+    // @req FR-216
+    pub fn locate_previous(&mut self) {
+        let order = self.patch_order();
+        let Some(first) = order.iter().position(|id| self.located.contains(id)) else {
+            return;
+        };
+        self.located = vec![order[(first + order.len() - 1) % order.len()]];
+    }
+
+    /// The located fixtures.
+    pub fn located(&self) -> &[FixtureId] {
+        &self.located
+    }
+
+    /// The fixtures by universe and start address.
+    fn patch_order(&self) -> Vec<FixtureId> {
+        let mut fixtures: Vec<&Fixture> = self.fixtures.iter().collect();
+        fixtures.sort_by_key(|f| (f.universe, f.address, f.id));
+        fixtures.into_iter().map(|f| f.id).collect()
+    }
+
+    /// Outputs the located fixtures at full intensity in open white, without
+    /// gobo; this wins over every other source (Q-188). The fixture types
+    /// carry no named gobo ranges yet, so "no gobo" is DMX 0 (Q-190).
+    // @req FR-214
+    fn light_located(&self, frame: &mut Frame) {
+        for fixture in self
+            .fixtures
+            .iter()
+            .filter(|f| self.located.contains(&f.id))
+        {
+            let data = frame
+                .universes
+                .entry(fixture.universe)
+                .or_insert([0; CHANNELS]);
+            for (offset, attribute) in fixture.channels.iter().enumerate() {
+                let value = match attribute {
+                    Attribute::Intensity
+                    | Attribute::Red
+                    | Attribute::Green
+                    | Attribute::Blue
+                    | Attribute::White => 255,
+                    Attribute::Gobo => 0,
+                    _ => continue,
+                };
+                data[usize::from(fixture.address) - 1 + offset] = value;
+            }
+        }
+    }
+
     /// Sets the intensity of every fixture to zero, and red, green, blue and
     /// white of the fixtures without intensity.
     // @req FR-026
@@ -544,6 +872,75 @@ impl Engine {
         self.fallback.as_deref()
     }
 
+    /// Adds the layout, or replaces the layout of the same name, after
+    /// checking its controls.
+    // @req FR-039
+    pub fn set_layout(&mut self, layout: Layout) -> Result<(), EngineError> {
+        layouts::check(&layout)?;
+        match self.layouts.iter_mut().find(|l| l.name == layout.name) {
+            Some(existing) => *existing = layout,
+            None => self.layouts.push(layout),
+        }
+        Ok(())
+    }
+
+    /// Removes the layout of this name.
+    // @req FR-039
+    pub fn delete_layout(&mut self, name: &str) -> Result<(), EngineError> {
+        let before = self.layouts.len();
+        self.layouts.retain(|l| l.name != name);
+        if self.layouts.len() == before {
+            return Err(EngineError(format!("there is no layout '{name}'")));
+        }
+        Ok(())
+    }
+
+    pub fn layouts(&self) -> &[Layout] {
+        &self.layouts
+    }
+
+    /// Places a fixture on the stage plan, or moves it there.
+    // @req FR-034
+    pub fn set_placement(&mut self, placement: Placement) -> Result<(), EngineError> {
+        if !self.fixtures.iter().any(|f| f.id == placement.fixture) {
+            return Err(EngineError(format!(
+                "there is no fixture {}",
+                placement.fixture.0
+            )));
+        }
+        let placement = placement
+            .on_plan()
+            .ok_or_else(|| EngineError("a place on the stage plan must be a number".into()))?;
+        match self
+            .placements
+            .iter_mut()
+            .find(|p| p.fixture == placement.fixture)
+        {
+            Some(existing) => *existing = placement,
+            None => self.placements.push(placement),
+        }
+        Ok(())
+    }
+
+    /// Takes a fixture off the stage plan.
+    // @req FR-034
+    pub fn remove_placement(&mut self, fixture: FixtureId) -> Result<(), EngineError> {
+        let before = self.placements.len();
+        self.placements.retain(|p| p.fixture != fixture);
+        if self.placements.len() == before {
+            return Err(EngineError(format!(
+                "fixture {} is not on the stage plan",
+                fixture.0
+            )));
+        }
+        Ok(())
+    }
+
+    /// The fixtures on the stage plan.
+    pub fn placements(&self) -> &[Placement] {
+        &self.placements
+    }
+
     /// Chooses what is sent on a hang without a fallback look.
     pub fn set_hang_output(&mut self, output: HangOutput) {
         self.hang_output = output;
@@ -613,6 +1010,8 @@ impl Engine {
         self.values.clear();
         self.overrides.clear();
         self.fades.clear();
+        // @req FR-218
+        self.located.clear();
         self.order += 1;
         let order = self.order;
         for value in &project.levels {
@@ -632,6 +1031,13 @@ impl Engine {
         }
         self.scenes = project.scenes.clone();
         self.scene_faders.clear();
+        self.layouts = project.layouts.clone();
+        self.placements = project
+            .placements
+            .iter()
+            .filter(|p| self.fixtures.iter().any(|f| f.id == p.fixture))
+            .filter_map(|p| p.on_plan())
+            .collect();
         self.fallback = project
             .fallback
             .clone()
@@ -716,6 +1122,7 @@ impl Engine {
         if let Some(transition) = &self.transition {
             self.blend(&mut frame, transition, now);
         }
+        self.light_located(&mut frame);
         frame
     }
 
@@ -846,12 +1253,14 @@ pub enum Command {
         attribute: Attribute,
         level: Percent,
     },
+    /// Adds a fixture; one that overlaps others only when `confirmed`.
     AddFixture {
         name: String,
         type_name: String,
         mode: String,
         universe: u16,
         address: u16,
+        confirmed: bool,
     },
     SetChannel {
         universe: u16,
@@ -892,6 +1301,12 @@ pub enum Command {
     SetProjectName {
         name: String,
     },
+    /// Changes the patch settings of several fixtures in one step.
+    EditFixtures {
+        fixtures: Vec<FixtureId>,
+        edit: FixtureEdit,
+        confirmed: bool,
+    },
     /// Replaces the fixture types of the library of the server.
     SetLibrary {
         types: Vec<FixtureType>,
@@ -925,6 +1340,36 @@ pub enum Command {
     /// DMX nodes to record.
     PrepareNodes {
         active: bool,
+    },
+    /// Locates fixtures.
+    Locate {
+        fixtures: Vec<FixtureId>,
+    },
+    /// Ends locate.
+    EndLocate,
+    /// Locates the next fixture by universe and address.
+    LocateNext,
+    /// Locates the previous fixture by universe and address.
+    LocatePrevious,
+    /// Adds a layout or replaces the one of the same name.
+    SetLayout {
+        layout: Layout,
+    },
+    DeleteLayout {
+        name: String,
+    },
+    /// Places a fixture on the stage plan, or moves it there.
+    SetPlacement {
+        placement: Placement,
+    },
+    /// Takes a fixture off the stage plan.
+    RemovePlacement {
+        fixture: FixtureId,
+    },
+    /// Moves the on-screen fader of a scene.
+    SetSceneFader {
+        name: String,
+        level: Percent,
     },
     /// Blocks the engine thread, as a hang does. For tests only; devices
     /// cannot send it.
@@ -985,6 +1430,14 @@ pub struct State {
     pub fallback_active: bool,
     /// Whether the DMX nodes are being prepared.
     pub preparing_nodes: bool,
+    /// The located fixtures.
+    pub located: Vec<FixtureId>,
+    /// The layouts of control pages (FR-039).
+    pub layouts: Vec<Layout>,
+    /// The fixtures on the stage plan (FR-034); omitted while there are none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<Placement>>")]
+    pub placements: Vec<Placement>,
 }
 
 enum Message {
@@ -1191,15 +1644,42 @@ impl Worker {
                 mode,
                 universe,
                 address,
+                confirmed,
             } => {
                 let fixture_type = self
                     .fixture_types()
                     .into_iter()
                     .find(|t| t.name == type_name)
                     .ok_or_else(|| EngineError(format!("unknown fixture type '{type_name}'")))?;
+                // @req FR-002
+                if !confirmed {
+                    let count = fixture_type
+                        .modes
+                        .iter()
+                        .find(|m| m.name == mode)
+                        .map_or(1, |m| m.channels.len());
+                    let overlapping = self.engine.overlapping(universe, address, count);
+                    if !overlapping.is_empty() {
+                        return Err(EngineError(format!(
+                            "addresses overlap {}; confirm to add anyway",
+                            overlapping.join(", ")
+                        )));
+                    }
+                }
                 self.engine
                     .add_fixture(&name, &fixture_type, &mode, universe, address)
                     .map(|_| ())
+            }
+            // @req FR-220, FR-222, FR-223, FR-224
+            Command::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            } => {
+                let types = self.fixture_types();
+                self.engine
+                    .edit_fixtures(&fixtures, &edit, &types, confirmed)
+                    .map_err(|refusal| EngineError(self.engine.describe_refusal(&refusal)))
             }
             Command::SetChannel {
                 universe,
@@ -1270,6 +1750,31 @@ impl Worker {
             Command::SetMasterTimeout { timeout } => self.engine.set_master_timeout(timeout),
             Command::ActivateFallback => self.engine.activate_fallback(Instant::now()),
             Command::PrepareNodes { active } => self.engine.set_preparing_nodes(active),
+            // @req FR-214, FR-215, FR-216
+            Command::Locate { fixtures } => {
+                self.engine.locate(&fixtures);
+                Ok(())
+            }
+            Command::EndLocate => {
+                self.engine.end_locate();
+                Ok(())
+            }
+            Command::LocateNext => {
+                self.engine.locate_next();
+                Ok(())
+            }
+            Command::LocatePrevious => {
+                self.engine.locate_previous();
+                Ok(())
+            }
+            // @req FR-039
+            Command::SetLayout { layout } => self.engine.set_layout(layout),
+            Command::DeleteLayout { name } => self.engine.delete_layout(&name),
+            // @req FR-034
+            Command::SetPlacement { placement } => self.engine.set_placement(placement),
+            Command::RemovePlacement { fixture } => self.engine.remove_placement(fixture),
+            // @req FR-040, FR-130
+            Command::SetSceneFader { name, level } => self.engine.set_scene_fader(&name, level),
             Command::Stall { duration } => {
                 thread::sleep(duration);
                 Ok(())
@@ -1329,6 +1834,8 @@ impl Worker {
             hang_output: self.engine.hang_output(),
             output_enabled: self.output.is_enabled(),
             blackout: self.engine.blackout(),
+            layouts: self.engine.layouts().to_vec(),
+            placements: self.engine.placements().to_vec(),
             frozen: self.engine.frozen(),
             master_timeout_s: self
                 .engine
@@ -1336,6 +1843,8 @@ impl Worker {
                 .map(|t| u32::try_from(t.as_secs()).unwrap_or(u32::MAX)),
             fallback_active: self.engine.fallback_active(),
             preparing_nodes: self.engine.preparing_nodes(),
+            // @req FR-217
+            located: self.engine.located().to_vec(),
         }
     }
 }

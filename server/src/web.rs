@@ -21,11 +21,14 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
+    Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, HangOutput, Percent,
+    State,
 };
 use crate::hotspot::HotspotSettings;
+use crate::layouts::Layout;
 use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
+use crate::stageplan::Placement;
 use crate::store::ProjectStore;
 
 /// The built client, compiled into the program.
@@ -73,6 +76,10 @@ pub enum ClientMessage {
         mode: String,
         universe: u16,
         address: u16,
+        /// Set after the operator confirmed an overlap with other fixtures (FR-002).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        confirmed: Option<bool>,
     },
     Set {
         fixtures: Vec<FixtureId>,
@@ -178,6 +185,43 @@ pub enum ClientMessage {
     PrepareNodes {
         active: bool,
     },
+    /// Changes the patch settings of several fixtures in one step; an
+    /// overlap is applied only when `confirmed`.
+    EditFixtures {
+        fixtures: Vec<FixtureId>,
+        edit: FixtureEdit,
+        confirmed: bool,
+    },
+    /// Locates the given fixtures (FR-214).
+    Locate {
+        fixtures: Vec<FixtureId>,
+    },
+    /// Ends locate (FR-215).
+    EndLocate,
+    /// Locates the next fixture by universe and address (FR-216).
+    LocateNext,
+    /// Locates the previous fixture by universe and address (FR-216).
+    LocatePrevious,
+    /// Adds a layout of control pages or replaces the one of the same name.
+    SetLayout {
+        layout: Layout,
+    },
+    DeleteLayout {
+        name: String,
+    },
+    /// Places a fixture on the stage plan, or moves it there.
+    SetPlacement {
+        placement: Placement,
+    },
+    /// Takes a fixture off the stage plan.
+    RemovePlacement {
+        fixture: FixtureId,
+    },
+    /// Moves the on-screen fader of a scene, in percent.
+    SetSceneFader {
+        name: String,
+        level: f32,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -191,12 +235,14 @@ impl TryFrom<ClientMessage> for Command {
                 mode,
                 universe,
                 address,
+                confirmed,
             } => Command::AddFixture {
                 name,
                 type_name,
                 mode,
                 universe,
                 address,
+                confirmed: confirmed.unwrap_or(false),
             },
             ClientMessage::Set {
                 fixtures,
@@ -262,6 +308,28 @@ impl TryFrom<ClientMessage> for Command {
                 timeout: timeout_s.map(|s| Duration::from_secs(u64::from(s))),
             },
             ClientMessage::PrepareNodes { active } => Command::PrepareNodes { active },
+            ClientMessage::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            } => Command::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            },
+            // @req FR-214, FR-215, FR-216
+            ClientMessage::Locate { fixtures } => Command::Locate { fixtures },
+            ClientMessage::EndLocate => Command::EndLocate,
+            ClientMessage::LocateNext => Command::LocateNext,
+            ClientMessage::LocatePrevious => Command::LocatePrevious,
+            ClientMessage::SetLayout { layout } => Command::SetLayout { layout },
+            ClientMessage::DeleteLayout { name } => Command::DeleteLayout { name },
+            ClientMessage::SetPlacement { placement } => Command::SetPlacement { placement },
+            ClientMessage::RemovePlacement { fixture } => Command::RemovePlacement { fixture },
+            ClientMessage::SetSceneFader { name, level } => Command::SetSceneFader {
+                name,
+                level: Percent(level),
+            },
         })
     }
 }

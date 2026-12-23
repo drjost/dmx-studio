@@ -34,10 +34,10 @@ export function columnChoices(): number[] {
  * controls that would not fit are named.
  */
 // @req FR-131, FR-140
-export function setColumns(
-  layout: Layout,
+export function setColumns<L extends Layout>(
+  layout: L,
   columns: number,
-): { layout: Layout; notFitting: string[] } {
+): { layout: L; notFitting: string[] } {
   if (!CHOICES.includes(columns)) {
     return { layout, notFitting: [] };
   }

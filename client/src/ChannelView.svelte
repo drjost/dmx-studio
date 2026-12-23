@@ -36,16 +36,17 @@
   </label>
 
   {#if selected !== undefined}
-    <form onsubmit={apply}>
+    <form class="editor" onsubmit={apply}>
       <strong>Channel {selected}</strong>
       <input
         type="range"
         min="0"
         max="255"
+        class="slider"
         bind:value
         oninput={() => send(setChannelMessage(universe, selected ?? 1, value))}
       />
-      <input type="number" min="0" max="255" bind:value />
+      <input type="number" min="0" max="255" class="number" bind:value />
       <button type="submit">Set</button>
       <button type="button" onclick={release} disabled={!setChannels.includes(selected)}>
         Release
@@ -79,24 +80,31 @@
 </section>
 
 <style>
+  /* Shared tokens and base styles: app.css (ADR-0042). */
   .universe {
-    display: inline-flex;
-    gap: 0.5rem;
+    flex-direction: row;
     align-items: center;
+    gap: 8px;
   }
-  input,
-  button {
-    min-height: 44px;
-    font-size: 1rem;
+  .universe input {
+    width: 5rem;
   }
-  form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+  .editor {
     align-items: center;
-    margin: 0.5rem 0;
+    margin: var(--gap) 0;
+    padding: 6px 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .slider {
+    flex: 1 1 8rem;
+  }
+  .number {
+    width: 4.5rem;
   }
   .grid {
+    margin-top: var(--gap);
     overflow-x: auto;
     font-variant-numeric: tabular-nums;
   }
@@ -106,25 +114,38 @@
     margin-bottom: 2px;
   }
   .first {
-    width: 2.5rem;
-    min-width: 2.5rem;
+    width: 2.25rem;
+    min-width: 2.25rem;
     text-align: right;
-    padding-right: 0.25rem;
-    color: #888;
+    padding-right: 4px;
+    font-size: var(--fs-label);
+    color: var(--muted);
     align-self: center;
   }
   .cell {
-    min-width: 44px;
-    min-height: 44px;
+    min-width: var(--control-h);
+    height: var(--control-h);
     padding: 0;
-    background: #222;
-    color: #eee;
-    border: 1px solid #333;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    font-size: var(--fs-label);
+    color: var(--text);
   }
   .cell.set {
-    background: #a60;
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
   }
   .cell.selected {
-    outline: 2px solid #4af;
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+  /* @req NFR-020: grid cells sit close together, so they are full size on touch. */
+  @media (pointer: coarse) {
+    .cell {
+      min-width: var(--touch);
+      height: var(--touch);
+    }
   }
 </style>

@@ -336,6 +336,30 @@ impl ProjectStore {
 
     /// The project `name` with its own fixture types and last state.
     pub fn load(&self, name: &str) -> Result<Project, ProjectError> {
+        let data = self.data(name)?;
+        let mut project = projects::from_file(data.as_bytes())?;
+        project.name = name.to_string();
+        Ok(project)
+    }
+
+    /// The project `name` without its last levels, for when those cannot be
+    /// read (FR-080).
+    // @req FR-080
+    pub fn load_without_levels(&self, name: &str) -> Result<Project, ProjectError> {
+        let data = self.data(name)?;
+        let mut file: serde_json::Value = serde_json::from_str(&data)
+            .map_err(|e| ProjectError::Io(format!("project {name}: {e}")))?;
+        if let Some(fields) = file.as_object_mut() {
+            fields.insert("levels".into(), serde_json::Value::Array(Vec::new()));
+        }
+        let bytes = serde_json::to_vec(&file).map_err(|e| ProjectError::Io(e.to_string()))?;
+        let mut project = projects::from_file(&bytes)?;
+        project.name = name.to_string();
+        Ok(project)
+    }
+
+    /// The stored project file of the project `name`.
+    fn data(&self, name: &str) -> Result<String, ProjectError> {
         let data: Option<String> = self
             .connection
             .query_row(
@@ -345,10 +369,7 @@ impl ProjectStore {
             )
             .optional()
             .map_err(db)?;
-        let data = data.ok_or_else(|| ProjectError::Unknown { name: name.into() })?;
-        let mut project = projects::from_file(data.as_bytes())?;
-        project.name = name.to_string();
-        Ok(project)
+        data.ok_or_else(|| ProjectError::Unknown { name: name.into() })
     }
 
     /// Adds an empty project.
