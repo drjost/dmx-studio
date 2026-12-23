@@ -46,6 +46,7 @@ function show(values: number[], changes: Partial<State> = {}): State {
     blackout: false,
     frozen: false,
     layouts: [],
+    located: [],
     ...changes,
   };
 }

@@ -24,6 +24,7 @@ function show(changes: Partial<State> = {}): State {
     blackout: false,
     frozen: false,
     layouts: [],
+    located: [],
     ...changes,
   };
 }

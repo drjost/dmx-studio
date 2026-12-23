@@ -212,6 +212,8 @@ pub struct Engine {
     blackout: bool,
     /// The output held while freeze is active.
     frozen: Option<Frame>,
+    /// The located fixtures (FR-214); never saved, so a restart ends locate.
+    located: Vec<FixtureId>,
     fallback: Option<String>,
     /// The layouts of control pages (FR-039).
     layouts: Vec<Layout>,
@@ -498,6 +500,88 @@ impl Engine {
         self.frozen.is_some()
     }
 
+    /// Locates `fixtures`, so that they can be found in the rig; unknown
+    /// fixtures are ignored.
+    // @req FR-214
+    pub fn locate(&mut self, fixtures: &[FixtureId]) {
+        self.located.clear();
+        for &id in fixtures {
+            if !self.located.contains(&id) && self.fixtures.iter().any(|f| f.id == id) {
+                self.located.push(id);
+            }
+        }
+    }
+
+    /// Ends locate on every located fixture; they output the values of the
+    /// other sources at once, without a fade.
+    // @req FR-215
+    pub fn end_locate(&mut self) {
+        self.located.clear();
+    }
+
+    /// Locates only the fixture after the last located one, by universe and
+    /// address; after the last fixture comes the first (Q-189).
+    // @req FR-216
+    pub fn locate_next(&mut self) {
+        let order = self.patch_order();
+        let Some(last) = order.iter().rposition(|id| self.located.contains(id)) else {
+            return;
+        };
+        self.located = vec![order[(last + 1) % order.len()]];
+    }
+
+    /// Locates only the fixture before the first located one, by universe
+    /// and address; before the first fixture comes the last (Q-189).
+    // @req FR-216
+    pub fn locate_previous(&mut self) {
+        let order = self.patch_order();
+        let Some(first) = order.iter().position(|id| self.located.contains(id)) else {
+            return;
+        };
+        self.located = vec![order[(first + order.len() - 1) % order.len()]];
+    }
+
+    /// The located fixtures.
+    pub fn located(&self) -> &[FixtureId] {
+        &self.located
+    }
+
+    /// The fixtures by universe and start address.
+    fn patch_order(&self) -> Vec<FixtureId> {
+        let mut fixtures: Vec<&Fixture> = self.fixtures.iter().collect();
+        fixtures.sort_by_key(|f| (f.universe, f.address, f.id));
+        fixtures.into_iter().map(|f| f.id).collect()
+    }
+
+    /// Outputs the located fixtures at full intensity in open white, without
+    /// gobo; this wins over every other source (Q-188). The fixture types
+    /// carry no named gobo ranges yet, so "no gobo" is DMX 0 (Q-190).
+    // @req FR-214
+    fn light_located(&self, frame: &mut Frame) {
+        for fixture in self
+            .fixtures
+            .iter()
+            .filter(|f| self.located.contains(&f.id))
+        {
+            let data = frame
+                .universes
+                .entry(fixture.universe)
+                .or_insert([0; CHANNELS]);
+            for (offset, attribute) in fixture.channels.iter().enumerate() {
+                let value = match attribute {
+                    Attribute::Intensity
+                    | Attribute::Red
+                    | Attribute::Green
+                    | Attribute::Blue
+                    | Attribute::White => 255,
+                    Attribute::Gobo => 0,
+                    _ => continue,
+                };
+                data[usize::from(fixture.address) - 1 + offset] = value;
+            }
+        }
+    }
+
     /// Sets the intensity of every fixture to zero, and red, green, blue and
     /// white of the fixtures without intensity.
     // @req FR-026
@@ -709,6 +793,8 @@ impl Engine {
         self.values.clear();
         self.overrides.clear();
         self.fades.clear();
+        // @req FR-218
+        self.located.clear();
         self.order += 1;
         let order = self.order;
         for value in &project.levels {
@@ -819,6 +905,7 @@ impl Engine {
         if let Some(transition) = &self.transition {
             self.blend(&mut frame, transition, now);
         }
+        self.light_located(&mut frame);
         frame
     }
 
@@ -984,6 +1071,16 @@ pub enum Command {
     SetFreeze {
         active: bool,
     },
+    /// Locates fixtures.
+    Locate {
+        fixtures: Vec<FixtureId>,
+    },
+    /// Ends locate.
+    EndLocate,
+    /// Locates the next fixture by universe and address.
+    LocateNext,
+    /// Locates the previous fixture by universe and address.
+    LocatePrevious,
     /// Adds a layout or replaces the one of the same name.
     SetLayout {
         layout: Layout,
@@ -1057,6 +1154,8 @@ pub struct State {
     pub blackout: bool,
     /// Whether freeze is active (FR-028).
     pub frozen: bool,
+    /// The located fixtures.
+    pub located: Vec<FixtureId>,
     /// The layouts of control pages (FR-039).
     pub layouts: Vec<Layout>,
     /// The fixtures on the stage plan (FR-034); omitted while there are none.
@@ -1361,6 +1460,23 @@ impl Worker {
                 self.engine.set_freeze(active, Instant::now());
                 Ok(())
             }
+            // @req FR-214, FR-215, FR-216
+            Command::Locate { fixtures } => {
+                self.engine.locate(&fixtures);
+                Ok(())
+            }
+            Command::EndLocate => {
+                self.engine.end_locate();
+                Ok(())
+            }
+            Command::LocateNext => {
+                self.engine.locate_next();
+                Ok(())
+            }
+            Command::LocatePrevious => {
+                self.engine.locate_previous();
+                Ok(())
+            }
             // @req FR-039
             Command::SetLayout { layout } => self.engine.set_layout(layout),
             Command::DeleteLayout { name } => self.engine.delete_layout(&name),
@@ -1431,6 +1547,8 @@ impl Worker {
             layouts: self.engine.layouts().to_vec(),
             placements: self.engine.placements().to_vec(),
             frozen: self.engine.frozen(),
+            // @req FR-217
+            located: self.engine.located().to_vec(),
         }
     }
 }

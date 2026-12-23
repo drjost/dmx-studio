@@ -25,6 +25,7 @@ function show(): State {
     output_enabled: true,
     blackout: false,
     frozen: false,
+    located: [],
     layouts: [],
   };
 }

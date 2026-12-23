@@ -352,7 +352,7 @@ links without a restart of the server.
 
 [#FR-034]
 === FR-034: Preview the show
-Status:: implemented
+Status:: approved
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-013>>
 Priority:: could
@@ -1461,7 +1461,8 @@ the system shall flash its target as while an on-screen flash button is held.
 
 [#FR-214]
 === FR-214: Locate fixtures
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
@@ -1477,7 +1478,8 @@ channel view (Q-188).
 
 [#FR-215]
 === FR-215: End locate
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
@@ -1486,7 +1488,8 @@ that the other sources have at that moment on the located fixtures.
 
 [#FR-216]
 === FR-216: Step through the fixtures while locating
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
@@ -1500,7 +1503,8 @@ of them in patch order and locates only the following fixture (Q-189).
 
 [#FR-217]
 === FR-217: Show the patch of a located fixture
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>, <<NEED-001>>
 Priority:: should
 
@@ -1509,7 +1513,8 @@ mode, universe and start address on every connected device.
 
 [#FR-218]
 === FR-218: Start without locate
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
 
