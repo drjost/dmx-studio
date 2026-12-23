@@ -161,6 +161,22 @@ Expected:: The network "dmx-studio" appears with WPA2 after 2 minutes; the
 user interface opens; after the change only "venue-2027" is accepted; with a
 known network in range no hotspot opens.
 
+[#TC-075]
+=== TC-075: Patching a row of fixtures in the Patch area
+Traces to:: <<US-094>>, <<US-095>>, <<FR-219>>, <<FR-221>>, <<FR-002>>
+
+Steps:: Patch four 16-channel moving heads A to D in universe 1 at 100, 200,
+300 and 400 and a dimmer at address 20. In Patch select A, B, C and D in this
+order and open their settings. Apply the name "Spot 1" and start address 1
+with gap 0; read the message; confirm. Then select one moving head and the
+dimmer and open their settings.
+Expected:: The settings show type and mode with their values and the name
+and address as differing; the fixture type cannot be changed. Before the
+change the message names B and the dimmer and nothing has changed; after the
+confirmation the heads are named "Spot 1" to "Spot 4" at 1, 17, 33 and 49 on
+every connected device. For the head and the dimmer the mode cannot be
+changed and "different fixture types" is shown.
+
 [#TC-080]
 === TC-080: Recovery time on a Raspberry Pi 4
 Traces to:: <<NFR-005>>, <<FR-029>>, <<FR-080>>, <<US-019>>

@@ -54,9 +54,14 @@
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-002,FR-002>> |Confirm overlapping addresses |implemented |<<NEED-001,NEED-001>> |<<US-002,US-002>>, <<US-095,US-095>> |– |`+client/tests/addresses.test.ts+` +
-`+server/tests/addresses.rs+` |`+client/src/App.svelte+` +
+|<<FR-002,FR-002>> |Confirm overlapping addresses |implemented |<<NEED-001,NEED-001>> |<<US-002,US-002>>, <<US-095,US-095>> |– |<<TC-075,TC-075>> +
+`+client/tests/addresses.test.ts+` +
+`+client/tests/patch.test.ts+` +
+`+server/tests/addresses.rs+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/App.svelte+` +
+`+client/src/PatchSheet.svelte+` +
 `+client/src/lib/addresses.ts+` +
+`+client/src/lib/patch.ts+` +
 `+server/src/engine.rs+`
 |<<FR-003,FR-003>> |Reject addresses beyond the universe |implemented |<<NEED-001,NEED-001>> |<<US-002,US-002>> |– |`+client/tests/addresses.test.ts+` +
 `+server/tests/addresses.rs+` |`+client/src/App.svelte+` +
@@ -412,12 +417,30 @@
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+`
 |<<FR-218,FR-218>> |Start without locate |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |`+server/tests/locate.rs+` |`+server/src/engine.rs+`
-|<<FR-219,FR-219>> |Show the shared settings of a selection |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
-|<<FR-220,FR-220>> |Change a setting of a selection |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
-|<<FR-221,FR-221>> |Change the mode only within one fixture type |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
-|<<FR-222,FR-222>> |Change a selection completely or not at all |draft |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-094,US-094>>, <<US-095,US-095>> |– |– |–
-|<<FR-223,FR-223>> |Give a selection consecutive addresses |draft |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
-|<<FR-224,FR-224>> |Number the names of a selection |draft |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
+|<<FR-219,FR-219>> |Show the shared settings of a selection |approved |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
+`+client/tests/patch.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+`
+|<<FR-220,FR-220>> |Change a setting of a selection |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
+|<<FR-221,FR-221>> |Change the mode only within one fixture type |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
+`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
+|<<FR-222,FR-222>> |Change a selection completely or not at all |implemented |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-094,US-094>>, <<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
+|<<FR-223,FR-223>> |Give a selection consecutive addresses |implemented |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
+|<<FR-224,FR-224>> |Number the names of a selection |implemented |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
 |<<FR-225,FR-225>> |Save moving-head settings in project files |draft |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |<<US-009,US-009>>, <<US-010,US-010>> |– |– |–
 |<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |draft |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |– |–
 |<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |draft |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–

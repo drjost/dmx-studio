@@ -21,7 +21,8 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
+    Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, HangOutput, Percent,
+    State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::layouts::Layout;
@@ -168,6 +169,13 @@ pub enum ClientMessage {
     SetFreeze {
         active: bool,
     },
+    /// Changes the patch settings of several fixtures in one step; an
+    /// overlap is applied only when `confirmed`.
+    EditFixtures {
+        fixtures: Vec<FixtureId>,
+        edit: FixtureEdit,
+        confirmed: bool,
+    },
     /// Locates the given fixtures (FR-214).
     Locate {
         fixtures: Vec<FixtureId>,
@@ -275,6 +283,15 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetOutputEnabled { enabled } => Command::SetOutputEnabled { enabled },
             ClientMessage::SetBlackout { active } => Command::SetBlackout { active },
             ClientMessage::SetFreeze { active } => Command::SetFreeze { active },
+            ClientMessage::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            } => Command::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            },
             // @req FR-214, FR-215, FR-216
             ClientMessage::Locate { fixtures } => Command::Locate { fixtures },
             ClientMessage::EndLocate => Command::EndLocate,

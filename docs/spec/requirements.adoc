@@ -1545,7 +1545,8 @@ with locate ended and output the restored values on those fixtures.
 
 [#FR-219]
 === FR-219: Show the shared settings of a selection
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>
 Priority:: should
 
@@ -1557,7 +1558,8 @@ where they do not.
 
 [#FR-220]
 === FR-220: Change a setting of a selection
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>
 Priority:: should
 
@@ -1567,7 +1569,8 @@ setting of each fixture unchanged.
 
 [#FR-221]
 === FR-221: Change the mode only within one fixture type
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>
 Priority:: should
 
@@ -1576,7 +1579,8 @@ show their mode as not changeable and give the reason.
 
 [#FR-222]
 === FR-222: Change a selection completely or not at all
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>, <<NEED-001>>
 Priority:: should
 
@@ -1586,7 +1590,8 @@ fixtures and name the fixtures that prevent the change.
 
 [#FR-223]
 === FR-223: Give a selection consecutive addresses
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>, <<NEED-001>>
 Priority:: should
 
@@ -1597,7 +1602,8 @@ and each following one after the gap.
 
 [#FR-224]
 === FR-224: Number the names of a selection
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>
 Priority:: should
 
