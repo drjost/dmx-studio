@@ -59,7 +59,6 @@ fn main() -> std::io::Result<()> {
     let Start { mut engine, output } = startup::restore(&store)?;
     // @req FR-204
     engine.set_grand_master(store.grand_master());
-    let library = store.library();
     let hotspot_file = show_file.clone();
     dmx_studio::hotspot::watch(move || {
         ProjectStore::open(&hotspot_file)
@@ -67,7 +66,11 @@ fn main() -> std::io::Result<()> {
             .unwrap_or_default()
     });
     let running = engine::spawn(engine, output);
-    running.send(Command::SetLibrary { types: library });
+    // Unpacked after the output started, so that light does not wait
+    // (ADR-0046).
+    running.send(Command::SetLibrary {
+        types: store.library(),
+    });
     let _saver = Saver::start(&show_file, running.handle().state())?;
     println!("show file: {}", show_file.display());
     let folder = Folder::new(

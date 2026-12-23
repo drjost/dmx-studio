@@ -28,7 +28,7 @@ fn mode(name: &str, channels: &[Attribute]) -> Mode {
     Mode {
         name: name.into(),
         channels: channels.to_vec(),
-        details: Vec::new(),
+        ..Default::default()
     }
 }
 
@@ -38,10 +38,12 @@ fn gala() -> Project {
     let dimmer = FixtureType {
         name: "Generic dimmer".into(),
         modes: vec![mode("1 channel", &[Intensity])],
+        ..Default::default()
     };
     let rgb = FixtureType {
         name: "Stage RGB".into(),
         modes: vec![mode("3 channels", &[Red, Green, Blue])],
+        ..Default::default()
     };
     let fixture = |id, name: &str, t: &FixtureType, address| Fixture {
         id: FixtureId(id),

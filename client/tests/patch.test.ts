@@ -5,6 +5,10 @@ import type { State } from "../src/protocol/State";
 import { editMessage, planEdit, sharedOrientation, sharedSettings } from "../src/lib/patch";
 
 const spotType = {
+  manufacturer: "",
+  version: null,
+  source: { kind: "Created" as const },
+  changed: false,
   name: "Spot",
   modes: [8, 16].map((n) => ({
     name: `${n}ch`,
@@ -13,6 +17,10 @@ const spotType = {
   })),
 };
 const dimmerType = {
+  manufacturer: "",
+  version: null,
+  source: { kind: "Created" as const },
+  changed: false,
   name: "Dimmer",
   modes: [{ name: "Standard", channels: ["Intensity" as const], details: [] }],
 };

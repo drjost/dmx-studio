@@ -5,7 +5,7 @@ use std::io;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, SystemTime};
 
@@ -22,11 +22,13 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Animation, Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, FlashTarget,
-    HangOutput, Orientation, PaletteColour, Percent, Rgb, SceneTiming, State,
+    Animation, Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, FixtureKey,
+    FixtureType, FlashTarget, HangOutput, Orientation, PaletteColour, Percent, Rgb, SceneTiming,
+    State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::layouts::Layout;
+use crate::library::{self, Found, Library};
 use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
 use crate::stageplan::Placement;
@@ -81,6 +83,11 @@ pub enum ClientMessage {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         confirmed: Option<bool>,
+        /// The library type to add, by its full key (ADR-0043); without it
+        /// the type is found by `type_name`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        key: Option<FixtureKey>,
     },
     Set {
         fixtures: Vec<FixtureId>,
@@ -170,6 +177,21 @@ pub enum ClientMessage {
     SetFreeze {
         active: bool,
     },
+    /// Asks for the fixture types of the library that contain `text`
+    /// (ADR-0045).
+    SearchLibrary {
+        text: String,
+    },
+    /// Asks for the fixture types of the manufacturer `name`.
+    LibraryManufacturer {
+        name: String,
+    },
+    /// Asks for the whole fixture type `key`.
+    OpenFixtureType {
+        key: FixtureKey,
+    },
+    /// Asks for the manufacturers of the library.
+    ListManufacturers,
     /// Changes the patch settings of several fixtures in one step; an
     /// overlap is applied only when `confirmed`.
     EditFixtures {
@@ -369,13 +391,24 @@ impl TryFrom<ClientMessage> for Command {
                 universe,
                 address,
                 confirmed,
-            } => Command::AddFixture {
-                name,
-                type_name,
-                mode,
-                universe,
-                address,
-                confirmed: confirmed.unwrap_or(false),
+                key,
+            } => match key {
+                Some(key) => Command::AddLibraryFixture {
+                    key,
+                    name,
+                    mode,
+                    universe,
+                    address,
+                    confirmed: confirmed.unwrap_or(false),
+                },
+                None => Command::AddFixture {
+                    name,
+                    type_name,
+                    mode,
+                    universe,
+                    address,
+                    confirmed: confirmed.unwrap_or(false),
+                },
             },
             ClientMessage::Set {
                 fixtures,
@@ -425,6 +458,14 @@ impl TryFrom<ClientMessage> for Command {
             | ClientMessage::SetHotspotPassword { .. } => {
                 return Err(EngineError(
                     "project messages are not engine commands".into(),
+                ));
+            }
+            ClientMessage::SearchLibrary { .. }
+            | ClientMessage::LibraryManufacturer { .. }
+            | ClientMessage::OpenFixtureType { .. }
+            | ClientMessage::ListManufacturers => {
+                return Err(EngineError(
+                    "library messages are not engine commands".into(),
                 ));
             }
             ClientMessage::SetFallback { scene } => Command::SetFallback { scene },
@@ -597,9 +638,33 @@ pub enum ServerMessage {
         active: Option<String>,
         switch_fade_ms: u32,
     },
+    /// The answer to `SearchLibrary` or `LibraryManufacturer`, for the
+    /// asking device only.
+    LibraryList {
+        found: Found,
+    },
+    /// The answer to `OpenFixtureType`, for the asking device only.
+    OpenedFixtureType {
+        fixture_type: FixtureType,
+    },
+    /// The answer to `ListManufacturers`, for the asking device only.
+    Manufacturers {
+        names: Vec<String>,
+    },
 }
 
 impl ClientMessage {
+    /// Whether the message asks the fixture library (ADR-0045).
+    fn is_library_message(&self) -> bool {
+        matches!(
+            self,
+            ClientMessage::SearchLibrary { .. }
+                | ClientMessage::LibraryManufacturer { .. }
+                | ClientMessage::OpenFixtureType { .. }
+                | ClientMessage::ListManufacturers
+        )
+    }
+
     /// Whether the message concerns the projects rather than the show.
     fn is_project_message(&self) -> bool {
         matches!(
@@ -679,6 +744,43 @@ struct App {
     assets: Assets,
     engine: EngineHandle,
     projects: Option<Arc<Projects>>,
+    /// The fixture library, searched here and never in the engine thread.
+    library: Arc<RwLock<Arc<Library>>>,
+}
+
+impl App {
+    fn library(&self) -> Arc<Library> {
+        self.library
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+}
+
+/// Answers a question to the fixture library, for the asking device only.
+// @req FR-171, FR-172, FR-174, NFR-030
+async fn library_message(app: &App, message: ClientMessage) -> Result<ServerMessage, String> {
+    let library = app.library();
+    tokio::task::spawn_blocking(move || match message {
+        ClientMessage::SearchLibrary { text } => Ok(ServerMessage::LibraryList {
+            found: library.search(&text),
+        }),
+        ClientMessage::LibraryManufacturer { name } => Ok(ServerMessage::LibraryList {
+            found: library.of_manufacturer(&name),
+        }),
+        ClientMessage::ListManufacturers => Ok(ServerMessage::Manufacturers {
+            names: library.manufacturers(),
+        }),
+        ClientMessage::OpenFixtureType { key } => library
+            .open(&key)
+            .map(|t| ServerMessage::OpenedFixtureType {
+                fixture_type: t.clone(),
+            })
+            .ok_or_else(|| format!("the library has no fixture type '{}'", key.name)),
+        _ => Err("not a library message".into()),
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// A running web server; stops when dropped.
@@ -699,6 +801,7 @@ impl WebServer {
                 assets,
                 engine,
                 projects: None,
+                library: Arc::new(RwLock::new(Arc::new(Library::new(library::builtin())))),
             },
         )
     }
@@ -746,6 +849,7 @@ impl WebServer {
         folder: Folder,
     ) -> io::Result<Self> {
         let (list, _) = watch::channel(None);
+        let library = Library::new(store.library());
         let projects = Projects {
             store: Mutex::new(store),
             folder,
@@ -757,6 +861,7 @@ impl WebServer {
                 assets,
                 engine,
                 projects: Some(Arc::new(projects)),
+                library: Arc::new(RwLock::new(Arc::new(library))),
             },
         )
     }
@@ -1023,6 +1128,8 @@ async fn project_message(
             })
             .await
             .map_err(|e| e.to_string())?;
+            *app.library.write().unwrap_or_else(PoisonError::into_inner) =
+                Arc::new(Library::new(types.clone()));
             command = Some(Command::SetLibrary { types });
         }
         ClientMessage::SetSwitchFade { fade_ms } => {
@@ -1109,7 +1216,19 @@ async fn session(socket: WebSocket, app: App) {
 // @req FR-001, FR-004, FR-009, FR-048, FR-065, NFR-004
 async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut state = app.engine.state();
-    state.mark_changed();
+    // The state goes out first, before any answer to the device's messages.
+    let current = state.borrow_and_update().as_ref().clone();
+    if send(
+        &mut socket,
+        &ServerMessage::State {
+            state: Box::new(current),
+        },
+    )
+    .await
+    .is_err()
+    {
+        return;
+    }
     let mut lists = app.projects.as_ref().map(|p| p.list.subscribe());
     // @req FR-210
     // The device pings every second. A device that sends nothing, not even a
@@ -1163,6 +1282,9 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     Ok(ClientMessage::Ping) => continue,
                     Ok(message) if message.is_project_message() => {
                         project_message(&app, message).await
+                    }
+                    Ok(message) if message.is_library_message() => {
+                        library_message(&app, message).await.map(Some)
                     }
                     Ok(message) => match Command::try_from(message) {
                         Ok(mut command) => {

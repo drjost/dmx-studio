@@ -359,3 +359,119 @@ async fn the_switch_fade_time_is_set_for_every_device() {
     assert!(wait_for(&mut first, zero).await.is_some());
     assert!(wait_for(&mut second, zero).await.is_some());
 }
+
+// --- Fixture library over the WebSocket (ADR-0045) ---
+
+fn found_names(value: &Value) -> Vec<String> {
+    value["found"]["types"]
+        .as_array()
+        .map(|types| {
+            types
+                .iter()
+                .filter_map(|t| t["key"]["name"].as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+// @req US-080, FR-171
+#[tokio::test(flavor = "multi_thread")]
+async fn a_library_search_is_answered_to_the_asking_device_only() {
+    let server = start();
+    let mut asking = connect(&server).await;
+    let mut other = connect(&server).await;
+
+    let name = dmx_studio::library::builtin().remove(0).name.to_lowercase();
+
+    send(
+        &mut asking,
+        json!({ "type": "SearchLibrary", "text": name.to_uppercase() }),
+    )
+    .await;
+
+    let answer = wait_for(&mut asking, |v| v["type"] == "LibraryList").await;
+    let names = found_names(&answer.expect("no answer"));
+    assert!(
+        names.iter().any(|n| n.to_lowercase() == name),
+        "'{name}' not found: {names:?}"
+    );
+    assert!(
+        wait_for(&mut other, |v| v["type"] == "LibraryList")
+            .await
+            .is_none(),
+        "another device got the answer"
+    );
+}
+
+// @req US-080, FR-172
+#[tokio::test(flavor = "multi_thread")]
+async fn a_manufacturer_of_the_library_is_answered_with_its_types() {
+    let server = start();
+    let mut device = connect(&server).await;
+    let manufacturer = dmx_studio::library::builtin()
+        .into_iter()
+        .find(|t| !t.manufacturer.is_empty())
+        .expect("a built-in type with a manufacturer")
+        .manufacturer;
+
+    send(
+        &mut device,
+        json!({ "type": "LibraryManufacturer", "name": manufacturer }),
+    )
+    .await;
+
+    let answer = wait_for(&mut device, |v| v["type"] == "LibraryList").await;
+    let answer = answer.expect("no answer");
+    let types = answer["found"]["types"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    assert!(!types.is_empty(), "nothing listed");
+    assert!(
+        types
+            .iter()
+            .all(|t| t["key"]["manufacturer"] == manufacturer.as_str())
+    );
+}
+
+// @req US-081, FR-174
+#[tokio::test(flavor = "multi_thread")]
+async fn opening_a_fixture_type_sends_it_whole_to_the_asking_device() {
+    let server = start();
+    let mut device = connect(&server).await;
+    let wanted = dmx_studio::library::builtin().remove(0);
+
+    send(
+        &mut device,
+        json!({ "type": "OpenFixtureType", "key": wanted.key() }),
+    )
+    .await;
+
+    let answer = wait_for(&mut device, |v| v["type"] == "OpenedFixtureType").await;
+    let answer = answer.expect("no answer");
+    assert_eq!(answer["fixture_type"], json!(wanted));
+}
+
+// @req US-080, NFR-030
+#[tokio::test(flavor = "multi_thread")]
+async fn the_state_carries_only_the_fixture_types_of_the_project() {
+    let server = start();
+    let mut device = connect(&server).await;
+
+    send(
+        &mut device,
+        json!({ "type": "SwitchProject", "name": "Rehearsal" }),
+    )
+    .await;
+
+    let state = wait_for(&mut device, |v| {
+        v["type"] == "State" && v["state"]["project"] == "Rehearsal"
+    })
+    .await
+    .expect("no state of Rehearsal");
+    assert_eq!(
+        state["state"]["fixture_types"],
+        json!([]),
+        "the state lists types that Rehearsal does not hold"
+    );
+}

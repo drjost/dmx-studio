@@ -15,7 +15,7 @@ use ts_rs::TS;
 
 use crate::engine::{
     Animation, Attribute, ChannelDetail, Fixture, FixtureId, FixtureType, Group, Mode, Palette,
-    PaletteColour, Rgb, Scene, SceneColour, SceneTiming, SceneValue, State, ValueRange,
+    PaletteColour, Rgb, Scene, SceneColour, SceneTiming, SceneValue, Source, State, ValueRange,
 };
 use crate::layouts::{Control, Layout, Page};
 use crate::output::RouteSetting;
@@ -79,6 +79,7 @@ impl Project {
                     fixture_types.push(known.unwrap_or_else(|| FixtureType {
                         name: fixture.type_name.clone(),
                         modes: Vec::new(),
+                        ..Default::default()
                     }));
                     fixture_types.len() - 1
                 }
@@ -90,7 +91,7 @@ impl Project {
                 modes.push(Mode {
                     name: fixture.mode.clone(),
                     channels: fixture.channels.clone(),
-                    details: Vec::new(),
+                    ..Default::default()
                 });
             }
         }
@@ -174,6 +175,9 @@ pub enum ProjectError {
     },
     /// A project needs a name.
     NoName,
+    /// A change to the fixture library was refused, with the reason
+    /// (FR-182, FR-183).
+    Refused(String),
     Io(String),
 }
 
@@ -220,7 +224,7 @@ impl std::fmt::Display for ProjectError {
             ),
             ProjectError::Unknown { name } => write!(f, "there is no '{name}'"),
             ProjectError::NoName => f.write_str("a project needs a name"),
-            ProjectError::Io(reason) => f.write_str(reason),
+            ProjectError::Refused(reason) | ProjectError::Io(reason) => f.write_str(reason),
         }
     }
 }
@@ -343,8 +347,22 @@ mod v1 {
     #[derive(Debug, Serialize, Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct FixtureType {
+        /// Manufacturer, version, source and own mark (ADR-0043, ADR-0047);
+        /// files without them have none.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        pub manufacturer: String,
         pub name: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub version: Option<String>,
         pub modes: Vec<Mode>,
+        #[serde(default, skip_serializing_if = "is_created")]
+        pub source: Source,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        pub changed: bool,
+    }
+
+    fn is_created(source: &Source) -> bool {
+        *source == Source::Created
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -565,7 +583,9 @@ fn to_v1(project: &Project) -> v1::File {
             .fixture_types
             .iter()
             .map(|t| v1::FixtureType {
+                manufacturer: t.manufacturer.clone(),
                 name: t.name.clone(),
+                version: t.version.clone(),
                 modes: t
                     .modes
                     .iter()
@@ -591,6 +611,8 @@ fn to_v1(project: &Project) -> v1::File {
                             .collect(),
                     })
                     .collect(),
+                source: t.source.clone(),
+                changed: t.changed,
             })
             .collect(),
         fixtures: project
@@ -735,6 +757,7 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
     let fixture_types: Vec<FixtureType> = file
         .fixture_types
         .into_iter()
+        // @req FR-176
         .map(|t| {
             let modes = t
                 .modes
@@ -742,8 +765,12 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
                 .map(|m| from_v1_mode(&t.name, m))
                 .collect::<Result<_, _>>()?;
             Ok(FixtureType {
+                manufacturer: t.manufacturer,
                 name: t.name,
+                version: t.version,
                 modes,
+                source: t.source,
+                changed: t.changed,
             })
         })
         .collect::<Result<_, ProjectError>>()?;
