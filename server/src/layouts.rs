@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::engine::{Attribute, EngineError};
+use crate::engine::{Attribute, EngineError, FlashTarget};
 
 /// Rows of every page; a phone page has 4 × 8 cells (ADR-0022).
 pub const ROWS: u8 = 8;
@@ -52,6 +52,10 @@ pub enum Link {
     },
     Blackout,
     Freeze,
+    /// A button that flashes its target while it is held.
+    Flash {
+        target: FlashTarget,
+    },
 }
 
 /// A control on a page; `x` and `y` count cells from 1.

@@ -2,18 +2,19 @@ import { describe, expect, it } from "vitest";
 import type { FixtureEdit } from "../src/protocol/FixtureEdit";
 import type { FixtureState } from "../src/protocol/FixtureState";
 import type { State } from "../src/protocol/State";
-import { editMessage, planEdit, sharedSettings } from "../src/lib/patch";
+import { editMessage, planEdit, sharedOrientation, sharedSettings } from "../src/lib/patch";
 
 const spotType = {
   name: "Spot",
   modes: [8, 16].map((n) => ({
     name: `${n}ch`,
     channels: Array<"Intensity">(n).fill("Intensity"),
+    details: [],
   })),
 };
 const dimmerType = {
   name: "Dimmer",
-  modes: [{ name: "Standard", channels: ["Intensity" as const] }],
+  modes: [{ name: "Standard", channels: ["Intensity" as const], details: [] }],
 };
 
 function spot(
@@ -33,6 +34,9 @@ function spot(
     address,
     channels: Array<"Intensity">(channels).fill("Intensity"),
     levels: {},
+    invert_pan: false,
+    invert_tilt: false,
+    swap: false,
   };
 }
 
@@ -46,6 +50,9 @@ function dimmer(id: number, address: number): FixtureState {
     address,
     channels: ["Intensity"],
     levels: {},
+    invert_pan: false,
+    invert_tilt: false,
+    swap: false,
   };
 }
 
@@ -64,6 +71,7 @@ function show(fixtures: FixtureState[]): State {
     located: [],
     groups: [],
     palettes: [],
+    grand_master: 100,
   };
 }
 
@@ -123,6 +131,45 @@ describe("settings of a selection", () => {
 
     expect(settings.typeName).toEqual({ same: false });
     expect(settings.modeLocked).toBe("different fixture types");
+  });
+});
+
+describe("pan and tilt of a selection", () => {
+  function head(id: number, invert_pan: boolean, swap: boolean): FixtureState {
+    return {
+      ...spot(id, `H${id}`, "8ch", 1, id * 10),
+      channels: ["Pan", "Tilt", "Intensity"],
+      invert_pan,
+      swap,
+    };
+  }
+
+  // @req US-094, FR-219
+  it("shows a shared swap and marks a differing pan inversion, ignoring fixtures without pan or tilt", () => {
+    const rig = show([head(1, true, true), head(2, false, true), dimmer(3, 100)]);
+
+    expect(sharedOrientation(rig, [1, 2, 3])).toEqual({
+      invertPan: { same: false },
+      invertTilt: { same: true, value: false },
+      swap: { same: true, value: true },
+    });
+  });
+
+  // @req FR-219
+  it("shows no pan and tilt settings for a selection without pan or tilt", () => {
+    expect(sharedOrientation(six, [1, 2])).toBeNull();
+  });
+
+  // @req FR-037
+  it("sends a changed pan inversion with the other settings left out", () => {
+    const message = editMessage([1, 2], { ...edit({}), invert_pan: true }, false);
+
+    expect(message).toEqual({
+      type: "EditFixtures",
+      fixtures: [1, 2],
+      edit: { name: null, mode: null, universe: null, addresses: null, invert_pan: true },
+      confirmed: false,
+    });
   });
 });
 

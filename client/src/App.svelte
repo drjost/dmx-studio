@@ -14,6 +14,7 @@
   import PatchSheet from "./PatchSheet.svelte";
   import StagePlan from "./StagePlan.svelte";
   import Locate from "./Locate.svelte";
+  import PositionPad from "./PositionPad.svelte";
   import type { ProjectList } from "./lib/connection";
   import { planAdd, type AddPlan } from "./lib/addresses";
   import { attributesOf, levelOf, setMessage, toggle } from "./lib/show";
@@ -21,6 +22,7 @@
     AREAS,
     blackoutMessage,
     freezeMessage,
+    grandMasterMessage,
     notices,
     tabPlacement,
     type Area,
@@ -60,7 +62,9 @@
     JSON.stringify(
       patchSelected.map((id) => {
         const f = show?.fixtures.find((x) => x.id === id);
-        return f ? [f.id, f.name, f.mode, f.universe, f.address] : [id];
+        return f
+          ? [f.id, f.name, f.mode, f.universe, f.address, f.invert_pan, f.invert_tilt, f.swap]
+          : [id];
       }),
     ),
   );
@@ -113,6 +117,11 @@
   }
 
   const send = (m: Parameters<typeof connection.send>[0]) => connection.send(m);
+
+  // @req FR-202
+  function setGrandMaster(event: Event) {
+    send(grandMasterMessage(Number((event.target as HTMLInputElement).value)));
+  }
 </script>
 
 <svelte:window bind:innerWidth={width} bind:innerHeight={height} />
@@ -128,6 +137,19 @@
     </div>
     {#if show}
       <div class="safety">
+        <!-- @req FR-202, FR-203 -->
+        <label class={["master", { lowered: show.grand_master < 100 }]}>
+          <span>GM {Math.round(show.grand_master)} %</span>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value={show.grand_master}
+            aria-label="Grand master"
+            oninput={setGrandMaster}
+          />
+        </label>
         <button
           type="button"
           class={["freeze", { on: show.frozen }]}
@@ -239,6 +261,8 @@
         <Groups {show} {selection} {send} select={(ids) => (selection = ids)} />
         <!-- @req FR-057, FR-058, FR-063 -->
         <Palettes {show} {selection} {send} />
+        <!-- @req FR-036, FR-038 -->
+        <PositionPad {show} {selection} {send} />
         <Scenes {show} {selection} {send} />
         <!-- @req FR-034, FR-035 -->
         <StagePlan {show} {send} />
@@ -330,6 +354,28 @@
                       {f.type_name} · {f.mode} · U{f.universe}.{f.address}
                     </span>
                   </label>
+                  {#if f.channels.includes("Pan") || f.channels.includes("Tilt")}
+                    <!-- @req FR-037 -->
+                    {#each [["invert_pan", "Invert pan"], ["invert_tilt", "Invert tilt"], ["swap", "Swap"]] as const as [field, label] (field)}
+                      <button
+                        type="button"
+                        class={["switch", { off: !f[field] }]}
+                        aria-pressed={f[field]}
+                        aria-label={`${label} of ${f.name}`}
+                        onclick={() =>
+                          send({
+                            type: "SetOrientation",
+                            fixture: f.id,
+                            invert_pan: f.invert_pan,
+                            invert_tilt: f.invert_tilt,
+                            swap: f.swap,
+                            [field]: !f[field],
+                          })}
+                      >
+                        {label}
+                      </button>
+                    {/each}
+                  {/if}
                   <!-- @req FR-214 -->
                   <button
                     type="button"
@@ -478,6 +524,21 @@
     background: var(--accent);
     color: var(--accent-ink);
   }
+  .master {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    color: var(--label);
+  }
+  .master input {
+    width: 88px;
+  }
+  .master.lowered {
+    color: var(--accent);
+  }
   .notice {
     flex-shrink: 0;
     margin: 0;
@@ -496,6 +557,10 @@
   .notice.freeze {
     background: #5ea8ff;
     color: #04101f;
+  }
+  .notice.grandmaster {
+    background: var(--accent-bg);
+    color: var(--accent);
   }
   .notice.outdated {
     background: var(--accent);

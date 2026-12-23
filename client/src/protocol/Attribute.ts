@@ -3,4 +3,4 @@
 /**
  * A controllable property of a fixture.
  */
-export type Attribute = "Intensity" | "Red" | "Green" | "Blue" | "White" | "Zoom" | "Focus" | "Iris" | "Gobo";
+export type Attribute = "Intensity" | "Red" | "Green" | "Blue" | "White" | "Zoom" | "Focus" | "Iris" | "Gobo" | "Pan" | "Tilt" | "ColorWheel" | "Prism";

@@ -26,6 +26,7 @@ fn dimmer_type() -> FixtureType {
         modes: vec![Mode {
             name: "1 channel".into(),
             channels: vec![Attribute::Intensity],
+            details: Vec::new(),
         }],
     }
 }
@@ -39,6 +40,9 @@ fn dimmer(id: u32, universe: u16, address: u16) -> Fixture {
         universe,
         address,
         channels: vec![Attribute::Intensity],
+        invert_pan: false,
+        invert_tilt: false,
+        swap: false,
     }
 }
 

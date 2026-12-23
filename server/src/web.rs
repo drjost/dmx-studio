@@ -4,6 +4,7 @@
 use std::io;
 use std::net::SocketAddr;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, SystemTime};
@@ -21,8 +22,8 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, HangOutput,
-    PaletteColour, Percent, Rgb, State,
+    Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, FlashTarget, HangOutput,
+    Orientation, PaletteColour, Percent, Rgb, State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::layouts::Layout;
@@ -282,6 +283,33 @@ pub enum ClientMessage {
         palette: String,
         colour: String,
     },
+    /// Sets how pan and tilt of a fixture are mounted (FR-037).
+    SetOrientation {
+        fixture: FixtureId,
+        invert_pan: bool,
+        invert_tilt: bool,
+        swap: bool,
+    },
+    /// Chooses a named gobo, colour wheel or prism position (FR-038).
+    ChooseSlot {
+        fixtures: Vec<FixtureId>,
+        attribute: Attribute,
+        name: String,
+    },
+    /// Sets the grand master, in percent.
+    SetGrandMaster {
+        level: f32,
+    },
+    /// A flash button is pressed on this device.
+    PressFlash {
+        target: FlashTarget,
+    },
+    /// A flash button is released on this device.
+    ReleaseFlash {
+        target: FlashTarget,
+    },
+    /// The device is still there; it sends this every second (FR-210).
+    Ping,
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -446,6 +474,39 @@ impl TryFrom<ClientMessage> for Command {
                 palette,
                 colour,
             },
+            // @req FR-037
+            ClientMessage::SetOrientation {
+                fixture,
+                invert_pan,
+                invert_tilt,
+                swap,
+            } => Command::SetOrientation {
+                fixture,
+                orientation: Orientation {
+                    invert_pan,
+                    invert_tilt,
+                    swap,
+                },
+            },
+            // @req FR-038
+            ClientMessage::ChooseSlot {
+                fixtures,
+                attribute,
+                name,
+            } => Command::ChooseSlot {
+                fixtures,
+                attribute,
+                name,
+            },
+            ClientMessage::SetGrandMaster { level } => Command::SetGrandMaster {
+                level: Percent(level),
+            },
+            // The session puts in the device that holds the flash.
+            ClientMessage::PressFlash { target } => Command::PressFlash { holder: 0, target },
+            ClientMessage::ReleaseFlash { target } => Command::ReleaseFlash { holder: 0, target },
+            ClientMessage::Ping => {
+                return Err(EngineError("a ping is not an engine command".into()));
+            }
         })
     }
 }
@@ -858,6 +919,10 @@ async fn project_message(
             blocking(move || shared.store().create(&name))
                 .await
                 .map_err(|e| e.to_string())?;
+            // @req FR-205
+            command = Some(Command::SetGrandMaster {
+                level: Percent(100.0),
+            });
         }
         ClientMessage::RenameProject { from, to } => {
             let renamed = blocking(move || {
@@ -950,14 +1015,48 @@ fn accepted_host(host: &str) -> bool {
     name.parse::<std::net::Ipv4Addr>().is_ok() || name == "localhost" || name.ends_with(".local")
 }
 
+/// How often the server checks whether a device has gone silent.
+const CHECK_EVERY: Duration = Duration::from_millis(250);
+
+/// After how long without a message, not even a ping, a device has lost its
+/// connection (FR-210, Q-196).
+const SILENCE: Duration = Duration::from_secs(5);
+
+/// Gives every connection its own number, so that the engine knows which
+/// device holds a flash.
+static NEXT_DEVICE: AtomicU64 = AtomicU64::new(1);
+
+/// Serves one device; when its connection ends, for whatever reason, the
+/// flashes it holds end with it.
+// @req FR-210
+async fn session(socket: WebSocket, app: App) {
+    let device = NEXT_DEVICE.fetch_add(1, Ordering::Relaxed);
+    let engine = app.engine.clone();
+    serve(socket, app, device).await;
+    engine.send(Command::ReleaseFlashes { holder: device });
+}
+
 /// Sends the state on every change and forwards the device's commands.
 // @req FR-001, FR-004, FR-009, FR-048, FR-065, NFR-004
-async fn session(mut socket: WebSocket, app: App) {
+async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut state = app.engine.state();
     state.mark_changed();
     let mut lists = app.projects.as_ref().map(|p| p.list.subscribe());
+    // @req FR-210
+    // The device pings every second. A device that sends nothing, not even a
+    // ping, for `SILENCE` has lost its connection, and its flashes end
+    // (Q-196).
+    let mut checks = tokio::time::interval(CHECK_EVERY);
+    let mut heard = tokio::time::Instant::now();
+    let mut released = false;
     loop {
         tokio::select! {
+            _ = checks.tick() => {
+                if !released && heard.elapsed() >= SILENCE {
+                    released = true;
+                    app.engine.send(Command::ReleaseFlashes { holder: device });
+                }
+            }
             changed = state.changed() => {
                 if changed.is_err() {
                     return;
@@ -988,13 +1087,24 @@ async fn session(mut socket: WebSocket, app: App) {
             }
             incoming = socket.recv() => {
                 let Some(Ok(message)) = incoming else { return };
+                heard = tokio::time::Instant::now();
+                released = false;
                 let Message::Text(text) = message else { continue };
                 let result = match serde_json::from_str::<ClientMessage>(&text) {
+                    Ok(ClientMessage::Ping) => continue,
                     Ok(message) if message.is_project_message() => {
                         project_message(&app, message).await
                     }
                     Ok(message) => match Command::try_from(message) {
-                        Ok(command) => app.engine.execute(command).await.map(|()| None).map_err(|e| e.0),
+                        Ok(mut command) => {
+                            // @req FR-210
+                            if let Command::PressFlash { holder, .. }
+                            | Command::ReleaseFlash { holder, .. } = &mut command
+                            {
+                                *holder = device;
+                            }
+                            app.engine.execute(command).await.map(|()| None).map_err(|e| e.0)
+                        }
                         Err(error) => Err(error.0),
                     },
                     Err(error) => Err(format!("unreadable message: {error}")),

@@ -14,8 +14,8 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::engine::{
-    Attribute, Fixture, FixtureId, FixtureType, Group, Mode, Palette, PaletteColour, Rgb, Scene,
-    SceneColour, SceneValue, State,
+    Attribute, ChannelDetail, Fixture, FixtureId, FixtureType, Group, Mode, Palette, PaletteColour,
+    Rgb, Scene, SceneColour, SceneValue, State, ValueRange,
 };
 use crate::layouts::{Control, Layout, Page};
 use crate::output::RouteSetting;
@@ -90,6 +90,7 @@ impl Project {
                 modes.push(Mode {
                     name: fixture.mode.clone(),
                     channels: fixture.channels.clone(),
+                    details: Vec::new(),
                 });
             }
         }
@@ -351,6 +352,38 @@ mod v1 {
     pub struct Mode {
         pub name: String,
         pub channels: Vec<Attribute>,
+        /// Details per channel (ADR-0044); files without them have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub details: Vec<ChannelDetail>,
+    }
+
+    /// What a mode says about one channel; each field is left out at its
+    /// default (ADR-0047).
+    #[derive(Debug, Default, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ChannelDetail {
+        #[serde(default, skip_serializing_if = "is_zero")]
+        pub default: u8,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub fine_of: Option<u16>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub ranges: Vec<ValueRange>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ValueRange {
+        pub name: String,
+        pub low: u16,
+        pub high: u16,
+    }
+
+    fn is_zero(value: &u8) -> bool {
+        *value == 0
+    }
+
+    fn is_false(value: &bool) -> bool {
+        !*value
     }
 
     /// A fixture; its channels come from the mode of its fixture type.
@@ -363,6 +396,13 @@ mod v1 {
         pub mode: String,
         pub universe: u16,
         pub address: u16,
+        /// How pan and tilt are mounted (ADR-0052); left out when not set.
+        #[serde(default, skip_serializing_if = "is_false")]
+        pub invert_pan: bool,
+        #[serde(default, skip_serializing_if = "is_false")]
+        pub invert_tilt: bool,
+        #[serde(default, skip_serializing_if = "is_false")]
+        pub swap: bool,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -457,6 +497,54 @@ fn from_v1_value(value: v1::Value) -> SceneValue {
     }
 }
 
+/// A mode of the file; its details are empty or one per channel, and a fine
+/// channel names a coarse channel of the same mode (ADR-0044).
+fn from_v1_mode(type_name: &str, mode: v1::Mode) -> Result<Mode, ProjectError> {
+    let count = mode.channels.len();
+    let wrong = |reason: &str| {
+        unreadable(format!(
+            "mode '{}' of fixture type '{type_name}' {reason}",
+            mode.name
+        ))
+    };
+    if !mode.details.is_empty() && mode.details.len() != count {
+        return Err(wrong(&format!(
+            "has {} channel details for {count} channels",
+            mode.details.len()
+        )));
+    }
+    if mode
+        .details
+        .iter()
+        .any(|d| d.fine_of.is_some_and(|c| usize::from(c) >= count))
+    {
+        return Err(wrong("has a fine channel of a channel it does not have"));
+    }
+    let details = mode
+        .details
+        .into_iter()
+        .map(|d| ChannelDetail {
+            default: d.default,
+            fine_of: d.fine_of,
+            ranges: d
+                .ranges
+                .into_iter()
+                .map(|r| ValueRange {
+                    name: r.name,
+                    low: r.low,
+                    high: r.high,
+                })
+                .collect(),
+        })
+        .collect();
+    Ok(Mode {
+        name: mode.name,
+        channels: mode.channels,
+        details,
+    })
+}
+
+// @req FR-225
 fn to_v1(project: &Project) -> v1::File {
     v1::File {
         format: FORMAT.to_string(),
@@ -473,6 +561,23 @@ fn to_v1(project: &Project) -> v1::File {
                     .map(|m| v1::Mode {
                         name: m.name.clone(),
                         channels: m.channels.clone(),
+                        details: m
+                            .details
+                            .iter()
+                            .map(|d| v1::ChannelDetail {
+                                default: d.default,
+                                fine_of: d.fine_of,
+                                ranges: d
+                                    .ranges
+                                    .iter()
+                                    .map(|r| v1::ValueRange {
+                                        name: r.name.clone(),
+                                        low: r.low,
+                                        high: r.high,
+                                    })
+                                    .collect(),
+                            })
+                            .collect(),
                     })
                     .collect(),
             })
@@ -487,6 +592,9 @@ fn to_v1(project: &Project) -> v1::File {
                 mode: f.mode.clone(),
                 universe: f.universe,
                 address: f.address,
+                invert_pan: f.invert_pan,
+                invert_tilt: f.invert_tilt,
+                swap: f.swap,
             })
             .collect(),
         scenes: project
@@ -609,22 +717,23 @@ fn to_v1(project: &Project) -> v1::File {
     }
 }
 
+// @req FR-225
 fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
     let fixture_types: Vec<FixtureType> = file
         .fixture_types
         .into_iter()
-        .map(|t| FixtureType {
-            name: t.name,
-            modes: t
+        .map(|t| {
+            let modes = t
                 .modes
                 .into_iter()
-                .map(|m| Mode {
-                    name: m.name,
-                    channels: m.channels,
-                })
-                .collect(),
+                .map(|m| from_v1_mode(&t.name, m))
+                .collect::<Result<_, _>>()?;
+            Ok(FixtureType {
+                name: t.name,
+                modes,
+            })
         })
-        .collect();
+        .collect::<Result<_, ProjectError>>()?;
     let fixtures = file
         .fixtures
         .into_iter()
@@ -649,6 +758,9 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
                 universe: f.universe,
                 address: f.address,
                 channels,
+                invert_pan: f.invert_pan,
+                invert_tilt: f.invert_tilt,
+                swap: f.swap,
             })
         })
         .collect::<Result<Vec<_>, ProjectError>>()?;

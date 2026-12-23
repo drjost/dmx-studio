@@ -15,6 +15,9 @@ function show(): State {
         universe: 1,
         address: 1,
         channels: ["Intensity", "Red", "Green", "Blue", "White", "Zoom", "Focus", "Iris"],
+        invert_pan: false,
+        invert_tilt: false,
+        swap: false,
         levels: {},
       },
     ],
@@ -29,6 +32,7 @@ function show(): State {
     frozen: false,
     located: [],
     layouts: [],
+    grand_master: 100,
   };
 }
 

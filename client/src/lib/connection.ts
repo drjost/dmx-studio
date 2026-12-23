@@ -19,6 +19,9 @@ export interface Handlers {
 /** Time between two attempts to reach the server. */
 export const RETRY_MS = 1000;
 
+/** Time between two pings that tell the server the device is still there. */
+export const PING_MS = 1000;
+
 /** The WebSocket address of the server that delivered the page. */
 // @req FR-008
 export function serverUrl(location: { protocol: string; host: string }): string {
@@ -29,6 +32,7 @@ export function serverUrl(location: { protocol: string; host: string }): string 
 export class Connection {
   private socket!: WebSocket;
   private status: Status = "connecting";
+  private pings: ReturnType<typeof setInterval> | undefined;
 
   constructor(
     private readonly url: string,
@@ -42,7 +46,13 @@ export class Connection {
   private open(): void {
     const socket = new WebSocket(this.url);
     this.socket = socket;
-    socket.onopen = () => this.setStatus("connected");
+    socket.onopen = () => {
+      this.setStatus("connected");
+      // @req FR-210
+      // The server ends this device's flashes after 5 s without a ping (Q-196).
+      clearInterval(this.pings);
+      this.pings = setInterval(() => socket.send(JSON.stringify({ type: "Ping" })), PING_MS);
+    };
     socket.onmessage = (event: MessageEvent<string>) => {
       const message = JSON.parse(event.data) as ServerMessage;
       if (message.type === "State") this.handlers.state(message.state);
@@ -50,6 +60,7 @@ export class Connection {
       else if (message.type === "Projects") this.handlers.projects?.(message);
     };
     socket.onclose = () => {
+      clearInterval(this.pings);
       if (this.status === "connected") this.setStatus("outdated");
       setTimeout(() => this.open(), RETRY_MS);
     };
