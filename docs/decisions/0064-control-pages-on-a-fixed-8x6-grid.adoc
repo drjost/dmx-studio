@@ -1,0 +1,94 @@
+[#ADR-0064]
+= ADR-0064: Control pages on a fixed 8 × 6 grid, reflowed to 4 columns on phones, edited by drag in a guarded edit mode
+:status: proposed
+:date: 2026-12-23
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-382>>, <<FR-387>>, <<FR-388>>, <<FR-394>>, <<FR-395>>, <<FR-398>>, <<FR-504>>, <<FR-544>>, <<FR-545>>, <<FR-552>>, <<ADR-0022>>, <<ADR-0063>>
+Affects existing items:: <<FR-039>>, <<FR-041>>, <<FR-042>>, <<FR-131>>, <<FR-140>>, <<NFR-012>> (implemented or approved; they change only through new or reworded requirements after this ADR is accepted)
+
+== Context and problem statement
+
+<<ADR-0022>> puts controls on a snapping grid whose layout sets 4, 8 or 12
+columns (<<FR-131>>), edits them with steppers and arrows in a guarded edit
+mode, and shows two neighbouring pages side by side on a phone held
+sideways. UI prototype 2 (board "Live", board "Phone") uses a fixed grid of
+8 columns and 6 rows on the wide layout, edits by dragging from a drawer,
+and reflows a page to 4 columns on phones. The person answered Q-252
+(8 × 6 on wide screens, 4 columns on phones, pages converted, layouts per
+device, a successor ADR to ADR-0022), Q-253 (keep the guarded entry by
+holding the lock; deleting a page is confirmed, deleting a control in edit
+mode is not) and Q-262 (a phone held sideways shows one page, no two pages
+side by side). How are control pages laid out and edited from now on?
+
+== Decision drivers
+
+* The answers of drjost to Q-252, Q-253 and Q-262 (2026-12-23).
+* A page must not change by accident during the event (<<FR-041>>).
+* The same page must be usable on phone, tablet and desktop, with mouse and
+  touch (<<NFR-012>>, <<NFR-020>>).
+* Existing layouts and pages must load without loss.
+* Layouts stay per device (<<FR-042>>).
+
+== Considered options
+
+* Keep ADR-0022 as it is (column choice 4, 8 or 12, steppers, two pages
+  sideways)
+* A fixed 8 × 6 grid on the wide layout, reflowed to 4 columns on phones,
+  edited by drag from a drawer, with the guarded entry of ADR-0022
+* Free placement in pixels on the wide layout, with a separate phone page
+
+== Decision outcome
+
+Chosen option: "a fixed 8 × 6 grid, reflowed to 4 columns on phones, edited
+by drag, with the guarded entry", because the person chose it (Q-252,
+Q-253), it gives every page the same size on every wide screen, and the
+reflow needs no second page per phone.
+
+* *Grid.* On the wide layout every page has 8 columns and 6 rows; a control
+  covers a rectangle of whole cells and no cell holds two controls
+  (<<FR-382>>). On phones the page is reflowed to 4 columns in the page
+  order of the wide layout, row by row by the top-left cell of each control,
+  each control at least 2 cells high (<<FR-504>>). The column choice of
+  <<FR-131>> goes.
+* *Layouts.* Layouts stay per device (<<FR-042>>) and hold the pages.
+* *Conversion.* Pages of the column choice are converted when loaded:
+  controls keep their order, row by row by their top-left cell, and every
+  control that does not fit is named, as <<FR-140>> does today
+  (<<FR-544>>).
+* *Edit mode.* Edit mode starts only by holding the lock, as in ADR-0022,
+  and a bar shows it (<<FR-545>>). In edit mode a drawer offers control kinds
+  and project items to drag onto the page (<<FR-388>>); controls are moved
+  and resized by dragging (<<FR-394>>, <<FR-395>>). Deleting a page that
+  holds controls is confirmed (<<FR-387>>); deleting a control in edit mode
+  is not (<<FR-398>>).
+* *Sideways phone.* A phone held sideways keeps the phone layout and shows
+  one page at a time (<<FR-552>>); the two pages side by side of ADR-0022
+  go.
+
+=== Consequences
+
+* Good, because a page looks the same on every wide screen and is
+  converted, not rebuilt, on a phone.
+* Good, because the guarded entry stays, so a page does not change by
+  accident during the event.
+* Good, because dragging from a drawer is faster than steppers and arrows.
+* Bad, because existing pages with 12 columns lose controls that do not fit
+  in 8 columns; they are named so that the operator can place them again.
+* Bad, because <<FR-131>>, <<FR-140>> and the sideways rule of <<NFR-012>>
+  need new versions, and the tests of US-014 change.
+
+=== Confirmation
+
+Tests: a control that would overlap or leave the 8 × 6 grid is refused; a
+page with 12 columns converts and names the controls that do not fit; the
+phone reflow keeps the page order; edit mode starts only by holding the
+lock; a page deletion asks, a control deletion does not. Review of the edit
+mode against the prototype boards "Live" and "Phone".
+
+== More information
+
+* If accepted, this ADR supersedes <<ADR-0022>>; ADR-0022 is not edited
+  here.
+* Questions: Q-252, Q-253, Q-262. Shell: <<ADR-0063>>.

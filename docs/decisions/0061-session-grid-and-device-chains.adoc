@@ -5,7 +5,7 @@
 :decision-makers: drjost, proposed by agent
 
 Status:: {status}
-Traces to:: <<FR-381>>, <<FR-440>>, <<FR-441>>, <<FR-442>>, <<FR-443>>, <<FR-445>>, <<FR-448>>, <<FR-449>>, <<FR-460>>, <<FR-461>>, <<FR-477>>, <<FR-483>>, <<FR-485>>, <<FR-228>>, <<ADR-0012>>, <<ADR-0018>>, <<ADR-0030>>, <<ADR-0047>>, <<ADR-0048>>, <<ADR-0049>>, <<ADR-0050>>
+Traces to:: <<FR-381>>, <<FR-440>>, <<FR-441>>, <<FR-442>>, <<FR-443>>, <<FR-445>>, <<FR-448>>, <<FR-449>>, <<FR-460>>, <<FR-461>>, <<FR-477>>, <<FR-483>>, <<FR-485>>, <<FR-520>>, <<FR-521>>, <<FR-522>>, <<FR-523>>, <<FR-524>>, <<FR-546>>, <<FR-547>>, <<FR-549>>, <<FR-550>>, <<FR-554>>, <<NFR-053>>, <<FR-228>>, <<ADR-0012>>, <<ADR-0018>>, <<ADR-0030>>, <<ADR-0047>>, <<ADR-0048>>, <<ADR-0049>>, <<ADR-0050>>
 Affects existing items:: <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-053>>, <<FR-100>>, <<FR-102>>, <<FR-104>>, <<FR-105>>, <<FR-106>>, <<FR-107>>, <<FR-108>>, <<FR-109>>, <<FR-113>>, <<FR-141>>, <<FR-142>>, <<NFR-001>>, <<NFR-008>> (implemented or approved; they change only through new or reworded requirements after this ADR is accepted)
 
 == Context and problem statement
@@ -95,7 +95,11 @@ engine", because
   an order; group columns come first in group order unless moved.
 * *Row.* A row is a scene: the row order is the scene order and launching a
   row recalls the scene and launches its clips. The scene gains a field
-  `clips`: per column name at most one cell.
+  `clips`: per column name at most one cell. A scene's values for the
+  fixtures of a group form that column's look clip and its animations form
+  animation clips (Q-239). A scene button or crossfader on a control page
+  keeps today's behaviour: what only the old scene holds fades out (FR-108,
+  FR-521).
 * *Cell.* Empty (the column keeps playing on a row launch, board Session),
   a clip, or a stop mark (the column stops on a row launch).
 * *Clip.* A name, a length in beats (0 = holds), and one content:
@@ -116,14 +120,27 @@ engine", because
   the shared target picker (board Live, Link panel). A device without
   "Acts on" acts on no channel and can still modulate.
 * *Modulation.* An animation device can be mapped to parameters of other
-  devices in the same column with an amount in percent (an LFO on an LFO).
+  devices in the same column with an amount from -100 to +100 % (an LFO on
+  an LFO). A modulation or macro mapping that would close a loop is refused
+  with the reason (FR-549, Q-257).
+* *Limits.* At most 16 devices per column, 4 mappings per device and 8
+  macros per column; more are refused (FR-554). NFR-053 measures the output
+  at these limits (Q-264).
+* *Movement.* A movement device acts on the pan and tilt pair of fixtures
+  and of the group, not on single channels (FR-550). Spread orders forward,
+  reverse, centre out, outside in, mirrored and random stay beside the
+  amount (FR-018); random is a shape of today's engine (Q-258).
 * *Macro.* Per column, named values 0 to 100, each mapped to one or more
-  device parameters of the column, each with a range. A Live control drives
+  device parameters of the column, each with a lowest and a highest value
+  (default the full range). A macro follows a parameter changed by hand only
+  when it has one mapping (Q-257). A Live control drives
   a macro through a new link `Macro { column, macro }`; a control launches a
   clip or a row through new links `Clip { column, scene }` and
   `Row { scene }` (Q-233).
-* *Session settings.* Tempo in beats per minute (40 to 240), beats per bar
-  (4), launch quantise (none, beat, bar, 2 bars).
+* *Session settings.* One show tempo for the whole project in beats per
+  minute (40 to 240), beats per bar (4), launch quantise (none, beat, bar,
+  2 bars). The launch quantisation and every speed set in beats follow the
+  show tempo; speeds set in seconds stay free (Q-237).
 * Device ids are numbers inside one column, not names: names like "Limit"
   repeat, and mappings and macros refer to a device only inside its column.
   Everything that is referenced across the show (columns, scenes, groups,
@@ -134,7 +151,8 @@ engine", because
 * *Tempo clock.* The engine keeps the tempo and an anchor (beat number at
   an instant). Tap tempo becomes an engine command, so every device and
   MIDI tap the same clock; a tempo change re-anchors so that the beat count
-  continues. A device speed is either in beats (follows the tempo) or in
+  continues. The first tap of a new count marks beat 1 (FR-381). The tempo
+  comes from taps only, without audio analysis (Q-238). A device speed is either in beats (follows the tempo) or in
   seconds (free); the speed master (FR-106) still multiplies both.
 * *Launch queue.* `launch(column, scene or stop, now)` and
   `launch_row(scene, now)` compute the next boundary from the quantise
@@ -142,7 +160,8 @@ engine", because
   anchored to the boundary instant, not to the frame time, so patterns stay
   on the beat even though a frame is 25 ms. Quantise "none" fires at once.
   A second launch in the same column before the boundary replaces the
-  queued one.
+  queued one. Launching the clip that already plays restarts it at the
+  boundary (FR-523, Q-240).
 * *Per column state.* The playing clip (scene name), its start beat and the
   queued launch. Running state is keyed by column, not by animation name;
   one clip per column replaces "names unique among running animations".
@@ -165,20 +184,26 @@ engine", because
 . output: range limit, grand master, blackout, freeze (unchanged).
 * Animation devices of a column run while a clip plays in it (with the
   fade-in and fade-out of FR-113 on start and stop); effects run whenever
-  they are on, so a limit or curve also applies with nothing playing.
+  they are on, so a limit or curve also applies with nothing playing
+  (FR-524). A device switched off fades out over its fade-out time; fade-in
+  and fade-out sit in a 'more' section of each device (FR-464, FR-473,
+  Q-255).
 * *Modulation and macros per frame.* A parameter value is its own value or
   its macro value, plus the sum of its modulators (shape value centred on
   0, times amount and the modulator's depth), limited to 0 to 100. Speed is
   modulated once per device (no spread), so each device keeps one phase and
   a speed change never restarts it (FR-019); other parameters are
   modulated per fixture. Smooth keeps the last value per channel.
-* *Clip change.* When a column changes from one clip to another, animation
-  devices only in the old clip fade out, those only in the new clip fade
-  in, and a device with the same name in both keeps its phase and moves to
+* *Clip change.* When a column changes from one clip to another, the new
+  clip fades in over its scene's fade time from the quantised moment
+  (FR-443, Q-240); animation devices only in the old clip fade out, those
+  only in the new clip fade in, and a device with the same name in both keeps its phase and moves to
   its new settings over its fade time (FR-108, FR-109 now per column).
 * *Expression device.* A formula over `t`, `beat`, `i`, `n` and `value`,
   parsed once when it is set (errors returned to the client) and evaluated
-  per fixture and frame; no loops, no state, length limited. Language,
+  per fixture and frame; no loops, no state, length limited. A new
+  expression device is absolute; `t` and `beat` count from the clip launch
+  or the device start (Q-259). Language,
   evaluator and any dependency need their own ADR and approval (Q-232).
 
 === Protocol (WebSocket commands, ADR-0014)
@@ -240,9 +265,12 @@ no snapshot is sent per beat.
   only as a speed in seconds.
 * Bad, because the State grows with chains and clips; acceptable for shows
   of the first version (ADR-0018), to be watched on phones.
-* Neutral: the device defaults and presets stay in the client (ADR-0048);
-  a second client (MIDI) launches clips and moves macros but does not
-  create devices.
+* Neutral: the device defaults stay in the client (ADR-0048); presets
+  become saved device chains in a section Presets of the device browser
+  (FR-546, Q-256). Chains edit live without a separate edit mode; undo
+  covers device changes (FR-547) and copy, paste and duplicate apply to
+  devices (FR-548). A second client (MIDI) launches clips and moves macros
+  but does not create devices.
 
 === Confirmation
 
@@ -266,7 +294,8 @@ no snapshot is sent per beat.
   Map to parameters, macros, expression with plot and error line, result
   per fixture), `Phone.dc.html` (Session page on a phone).
 * Questions: Q-227, Q-228, Q-229, Q-230, Q-231, Q-233; Q-219 (one group per
-  fixture), Q-225 (mixing rule), Q-232 (expression device), Q-236 (phone).
+  fixture), Q-225 (mixing rule), Q-232 (expression device), Q-236 (phone);
+  answers applied: Q-237 to Q-240, Q-255 to Q-259, Q-264.
 * Follow-ups: an ADR for the expression language and evaluator (Q-232); the
   Signal flow ADR for the mixing rule of the base layer and for showing the
   chain per fixture; requirements for the Session page, launch quantise,

@@ -5,7 +5,7 @@
 :decision-makers: drjost, proposed by agent
 
 Status:: {status}
-Traces to:: <<FR-380>>, <<FR-500>>, <<FR-501>>, <<FR-502>>, <<FR-503>>, <<FR-511>>, <<NFR-056>>, <<ADR-0022>>, <<ADR-0023>>, <<ADR-0040>>, <<ADR-0042>>, <<Q-210>>, <<Q-212>>, <<Q-215>>, <<Q-216>>, <<Q-234>>, <<Q-235>>, <<Q-236>>
+Traces to:: <<FR-380>>, <<FR-500>>, <<FR-501>>, <<FR-502>>, <<FR-503>>, <<FR-511>>, <<FR-525>>, <<FR-526>>, <<FR-527>>, <<FR-552>>, <<FR-553>>, <<NFR-056>>, <<NFR-057>>, <<ADR-0064>>, <<ADR-0022>>, <<ADR-0023>>, <<ADR-0040>>, <<ADR-0042>>, <<Q-210>>, <<Q-212>>, <<Q-215>>, <<Q-216>>, <<Q-234>>, <<Q-235>>, <<Q-236>>
 Affects existing items:: <<NFR-008>>, <<NFR-012>>, <<NFR-020>>, <<FR-011>>, <<FR-026>>, <<FR-028>>, <<FR-136>>, <<FR-141>>, <<FR-142>>, <<FR-203>> (implemented or approved; they change only through new or reworded requirements after this ADR is accepted)
 
 == Context and problem statement
@@ -66,12 +66,16 @@ The shell has these screens:
 * *Animations*: the device chain of one Session column.
 
 The connection matrix is not a top-level screen; it opens from Live and from
-Signal flow.
+Signal flow. There is no sixth navigation item for scenes: scenes are
+recorded and launched from Live (controls and Session rows) and edited in a
+Scenes panel opened from Live (FR-525, Q-241).
 
 *Wide layout (from 1024 px width).* A top bar shows the product and show name
 with its save state, the navigation Setup · Live · Channels · Signal flow ·
-Animations, the output state ("Output on · 2 universes") and, on every screen
-but Live, Freeze and Blackout. On Live the fixed strip on the left holds the
+Animations, the output state ("Output on · 2 universes") with the number of
+running animations beside it and, on every screen but Live, the grand master,
+Blackout and Freeze (FR-553, Q-262). A menu at the show name holds Projects
+and Settings; the output state opens Settings > Output (FR-526, Q-241). On Live the fixed strip on the left holds the
 grand master, Blackout, Freeze, Stop all animations, tap tempo and speed.
 The notices of today's shell (blackout, output off, freeze, grand master
 below 100 %, connection lost) stay under the top bar on every screen.
@@ -83,7 +87,10 @@ the right mouse button; touch areas stay at least 44 px (<<NFR-020>>).
 
 *Phone (below 1024 px, also tablets in portrait).* Tabs Live · Channels ·
 Setup · More, and a masters bar with grand master, Blackout, Freeze, Stop all
-and Tap that is always visible above the tabs (Q-234, Q-236). Live shows the
+and Tap that is always visible above the tabs, also over sheets (Q-234,
+Q-236). Held sideways, a phone keeps the phone layout with the tabs in a
+left rail and the masters as a strip on the right edge, one page at a time,
+never two pages side by side (FR-552, Q-262). Live shows the
 controls of a page in a 4-column grid in page order, each control at least 2
 cells high; Session shows the scene rows as launch buttons and one column at a
 time on swipe. Channels offers filter, faders, set by hand, release and a
@@ -112,13 +119,13 @@ every function stays available (<<NFR-008>>).
 |Live: palettes and position pads as controls, from the edit drawer
 
 |Programme: scenes and scene timing (`Scenes`, `SceneTiming`)
-|Session rows and Live controls; editing of scenes: see open points
+|Session rows and Live controls; editing in a Scenes panel opened from Live (Q-241)
 
 |Programme: animations (`Animations`)
 |Animations (device chain) and Session clips
 
 |Programme: stage plan (`StagePlan`)
-|Setup, second view of the same fixtures (Q-214)
+|Setup, third view Stage plan of the same fixtures, built after Fixtures and Addresses (FR-527, Q-214, Q-242)
 
 |Patch: fixture table, library, patch sheet, orientation (`PatchSheet`, `Library`)
 |Setup
@@ -127,7 +134,7 @@ every function stays available (<<NFR-008>>).
 |Setup, per fixture and for the selection; phone Setup quick fix
 
 |Setup: DMX output switch
-|The output state in the top bar opens it
+|The output state in the top bar opens Settings > Output
 
 |Setup: settings (network, universes, nodes) and projects (`Settings`, `Projects`)
 |A menu at the show name in the top bar; on phone under More
@@ -152,8 +159,8 @@ configuration, which becomes "Settings".
 * Bad, because phone users reach Signal flow, Animations and the matrix only
   in the wide layout with scrolling and zoom.
 * Bad, because the Live grid of the prototype (8 × 6 on wide, 4 columns
-  reflowed on phone) differs from the fixed grid of <<ADR-0022>>; that ADR
-  needs a decision of its own (see the notes).
+  reflowed on phone) differs from the fixed grid of <<ADR-0022>>; the
+  proposed successor is <<ADR-0064>> (Q-252).
 
 === Confirmation
 
@@ -167,7 +174,9 @@ notices of <<FR-136>>, <<FR-141>> and <<FR-203>> show on every screen.
 
 If accepted, this ADR supersedes the area set and the top bar of
 <<ADR-0040>> and amends <<ADR-0023>> (screens of the wide layout, drawers
-below 1280 px, long press on touch) and <<ADR-0042>> (larger visible size of
-live controls, Q-216). The existing ADRs are not edited here; the needed
+below 1280 px, long press on touch) and <<ADR-0042>> (Q-216, Q-263: masters,
+navigation and live controls keep a visible size of 44 px also with a mouse;
+tables and lists stay at 32 px rows; 4.5:1 contrast for text, values and
+states and 3:1 for control borders and focus marks; NFR-056, NFR-057). The existing ADRs are not edited here; the needed
 changes are listed in the notes of this proposal. Revisit when Scenes,
 Settings and Projects get their own boards.

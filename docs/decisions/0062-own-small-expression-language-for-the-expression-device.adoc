@@ -5,7 +5,7 @@
 :decision-makers: drjost, proposed by agent
 
 Status:: {status}
-Traces to:: <<FR-490>>, <<FR-491>>, <<FR-492>>, <<FR-493>>, <<FR-494>>, <<FR-495>>, <<FR-496>>, <<FR-499>>, <<NFR-054>>, <<NFR-055>>, <<ADR-0012>>, <<ADR-0030>>
+Traces to:: <<FR-490>>, <<FR-491>>, <<FR-492>>, <<FR-493>>, <<FR-494>>, <<FR-495>>, <<FR-496>>, <<FR-498>>, <<FR-499>>, <<FR-551>>, <<NFR-054>>, <<NFR-055>>, <<ADR-0012>>, <<ADR-0030>>
 Affects existing items:: <<NFR-001>>, <<NFR-007>>, <<NFR-008>> (implemented or approved; they change only through new or reworded requirements after this ADR is accepted)
 
 == Context and problem statement
@@ -136,18 +136,24 @@ The language and sandbox are:
 
 * Grammar: numbers, the five variables, the two constants, calls of the ten
   functions, unary `+ -`, binary `+ - * / %`, `^` (right-associative, binds
-  tighter than `* / %`), brackets. Nothing else: no assignment, no strings, no
+  tighter than the unary sign, which binds tighter than `* / %`; so `-2^2` is
+  -4 as in mathematics, Q-260), brackets. Nothing else: no assignment, no strings, no
   comparison, no loops, no user names.
-* Limits: at most 256 characters and at most 32 levels of nesting (values
-  proposed; see open points). Every function checks its argument count when
+* Limits: at most 256 characters and at most 32 levels of nesting
+  (confirmed in Q-260). Every function checks its argument count when
   the formula is compiled, not while it runs.
 * Arithmetic in 64-bit floating point on both sides. `noise(x)` is defined as a
   fixed integer hash of `floor(x)` mapped to 0 … 1, written the same way in
-  Rust and TypeScript, so both give the same value.
+  Rust and TypeScript, so both give the same value; it stays a step noise
+  (Q-260).
+* Time: `t` and `beat` count from the launch of the clip or the start of the
+  device (FR-491). A new expression device is absolute; `value` is there for
+  relative use (FR-498, Q-259).
 * Compile once when the formula changes; the engine stores the compiled form
   and only evaluates it per frame and fixture. A formula that does not compile
   is never handed to the engine; the server rejects it with the error message
-  and the device keeps its last good formula.
+  and the device keeps its last good formula. A refused text is saved with
+  the last good formula, which runs after loading (FR-551, Q-259).
 * While running, a result that is not a finite number (for example `sqrt(-1)`
   or a division by zero) makes the device pass `value` through for that
   fixture and frame; a finite result is clamped to 0 … 1. The evaluator returns
@@ -186,7 +192,8 @@ The language and sandbox are:
 
 == More information
 
-* Source: Q-232 (answer: as recommended, drjost, 2026-12-23); prototype board
+* Source: Q-232 (answer: as recommended, drjost, 2026-12-23); Q-259, Q-260;
+  prototype board
   "Devices", expression device "Rainbow wave"
   (`0.5 + 0.5*sin(beat/4*TAU + i/n*TAU)`).
 * Should option (2) or (3) be chosen instead, the new dependency needs the
