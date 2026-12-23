@@ -21,7 +21,8 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
+    Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Orientation, Percent,
+    State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::layouts::Layout;
@@ -189,6 +190,19 @@ pub enum ClientMessage {
         name: String,
         level: f32,
     },
+    /// Sets how pan and tilt of a fixture are mounted (FR-037).
+    SetOrientation {
+        fixture: FixtureId,
+        invert_pan: bool,
+        invert_tilt: bool,
+        swap: bool,
+    },
+    /// Chooses a named gobo, colour wheel or prism position (FR-038).
+    ChooseSlot {
+        fixtures: Vec<FixtureId>,
+        attribute: Attribute,
+        name: String,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -276,6 +290,30 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetSceneFader { name, level } => Command::SetSceneFader {
                 name,
                 level: Percent(level),
+            },
+            // @req FR-037
+            ClientMessage::SetOrientation {
+                fixture,
+                invert_pan,
+                invert_tilt,
+                swap,
+            } => Command::SetOrientation {
+                fixture,
+                orientation: Orientation {
+                    invert_pan,
+                    invert_tilt,
+                    swap,
+                },
+            },
+            // @req FR-038
+            ClientMessage::ChooseSlot {
+                fixtures,
+                attribute,
+                name,
+            } => Command::ChooseSlot {
+                fixtures,
+                attribute,
+                name,
             },
         })
     }

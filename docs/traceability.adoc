@@ -100,7 +100,7 @@
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+`
 |<<FR-016,FR-016>> |Animate colour and intensity |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |– |–
-|<<FR-017,FR-017>> |Animate movement |approved |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>> |<<US-012,US-012>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>>, <<ADR-0052,ADR-0052>> |`+server/tests/movement.rs+` |–
+|<<FR-017,FR-017>> |Animate movement |approved |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>> |<<US-012,US-012>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>>, <<ADR-0052,ADR-0052>> |`+server/tests/movement.rs+` |`+server/src/movement.rs+`
 |<<FR-018,FR-018>> |Spread an animation across fixtures |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0048,ADR-0048>> |– |–
 |<<FR-019,FR-019>> |Adjust a running animation |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |– |–
 |<<FR-020,FR-020>> |Stop an animation |draft |<<NEED-004,NEED-004>> |<<US-011,US-011>>, <<US-046,US-046>> |<<ADR-0012,ADR-0012>>, <<ADR-0048,ADR-0048>> |– |–
@@ -128,15 +128,24 @@
 |<<FR-033,FR-033>> |Reconnect a MIDI controller |draft |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>> |– |–
 |<<FR-034,FR-034>> |Preview the show |draft |<<NEED-013,NEED-013>> |<<US-020,US-020>> |<<ADR-0023,ADR-0023>> |– |–
 |<<FR-035,FR-035>> |Prepare without output |draft |<<NEED-013,NEED-013>> |<<US-020,US-020>> |<<ADR-0023,ADR-0023>> |– |–
-|<<FR-036,FR-036>> |Aim fixtures |approved |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0044,ADR-0044>>, <<ADR-0052,ADR-0052>> |<<TC-060,TC-060>> +
+|<<FR-036,FR-036>> |Aim fixtures |implemented |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0044,ADR-0044>>, <<ADR-0052,ADR-0052>> |<<TC-060,TC-060>> +
 `+client/tests/show.test.ts+` +
 `+server/tests/moving_head_files.rs+` +
-`+server/tests/moving_heads.rs+` |–
-|<<FR-037,FR-037>> |Invert or swap pan and tilt |approved |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |<<TC-060,TC-060>> +
+`+server/tests/moving_heads.rs+` |`+client/src/App.svelte+` +
+`+client/src/PositionPad.svelte+` +
+`+client/src/lib/show.ts+` +
+`+server/src/engine.rs+`
+|<<FR-037,FR-037>> |Invert or swap pan and tilt |implemented |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |<<TC-060,TC-060>> +
 `+server/tests/moving_head_files.rs+` +
-`+server/tests/moving_heads.rs+` |–
-|<<FR-038,FR-038>> |Choose gobo, colour wheel and prism positions by name |approved |<<NEED-014,NEED-014>> |<<US-010,US-010>> |<<ADR-0044,ADR-0044>>, <<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |`+server/tests/moving_head_files.rs+` +
-`+server/tests/wheels.rs+` |–
+`+server/tests/moving_heads.rs+` |`+client/src/App.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/web.rs+`
+|<<FR-038,FR-038>> |Choose gobo, colour wheel and prism positions by name |implemented |<<NEED-014,NEED-014>> |<<US-010,US-010>> |<<ADR-0044,ADR-0044>>, <<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |`+server/tests/moving_head_files.rs+` +
+`+server/tests/wheels.rs+` |`+client/src/App.svelte+` +
+`+client/src/PositionPad.svelte+` +
+`+client/src/lib/show.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/web.rs+`
 |<<FR-039,FR-039>> |Edit a control page |implemented |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>>, <<ADR-0022,ADR-0022>> |<<TC-023,TC-023>> +
 `+client/tests/controlpages.test.ts+` +
 `+server/tests/layouts.rs+` |`+client/src/ControlPages.svelte+` +
@@ -406,7 +415,7 @@
 |<<FR-222,FR-222>> |Change a selection completely or not at all |draft |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-094,US-094>>, <<US-095,US-095>> |– |– |–
 |<<FR-223,FR-223>> |Give a selection consecutive addresses |draft |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
 |<<FR-224,FR-224>> |Number the names of a selection |draft |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
-|<<FR-225,FR-225>> |Save moving-head settings in project files |approved |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |<<US-009,US-009>>, <<US-010,US-010>> |– |`+server/tests/moving_head_files.rs+` |–
+|<<FR-225,FR-225>> |Save moving-head settings in project files |implemented |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |<<US-009,US-009>>, <<US-010,US-010>> |– |`+server/tests/moving_head_files.rs+` |`+server/src/projects.rs+`
 |<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |draft |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |– |–
 |<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |draft |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–
 |<<FR-228,FR-228>> |Start and stop an animation from a control |draft |<<NEED-004,NEED-004>>, <<NEED-015,NEED-015>> |<<US-014,US-014>> |– |– |–

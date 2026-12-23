@@ -22,8 +22,23 @@ pub struct Movement {
 }
 
 /// Pan and tilt in percent at `elapsed` after the start of `movement`
-/// around `centre` (pan, tilt in percent).
+/// around `centre` (pan, tilt in percent). A shape that reaches beyond the
+/// range stays at its end instead of jumping to the other side.
+// @req FR-017
 pub fn position(movement: &Movement, centre: (f32, f32), elapsed: Duration) -> (f32, f32) {
-    let _ = (movement, elapsed);
-    centre
+    let cycle = movement.cycle.as_secs_f64();
+    if cycle <= 0.0 {
+        return centre;
+    }
+    let angle = (elapsed.as_secs_f64() % cycle / cycle * std::f64::consts::TAU) as f32;
+    let size = movement.size;
+    let (pan, tilt) = match movement.shape {
+        Shape::Circle => (size * angle.cos(), size * angle.sin()),
+        Shape::FigureEight => (size * angle.sin(), size / 2.0 * (2.0 * angle).sin()),
+        Shape::Line => (size * angle.sin(), 0.0),
+    };
+    (
+        (centre.0 + pan).clamp(0.0, 100.0),
+        (centre.1 + tilt).clamp(0.0, 100.0),
+    )
 }

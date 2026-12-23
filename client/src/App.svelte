@@ -10,6 +10,7 @@
   import ControlPages from "./ControlPages.svelte";
   import Projects from "./Projects.svelte";
   import Locate from "./Locate.svelte";
+  import PositionPad from "./PositionPad.svelte";
   import type { ProjectList } from "./lib/connection";
   import { planAdd, type AddPlan } from "./lib/addresses";
   import { attributesOf, levelOf, setMessage, toggle } from "./lib/show";
@@ -216,6 +217,8 @@
             </div>
           </section>
         {/if}
+        <!-- @req FR-036, FR-038 -->
+        <PositionPad {show} {selection} {send} />
         <Scenes {show} {selection} {send} />
       {:else if area === "Patch"}
         <ul class="stats" aria-label="Overview">
@@ -286,6 +289,28 @@
                   <span class="meta">
                     {f.type_name} · universe {f.universe}, address {f.address}
                   </span>
+                  {#if f.channels.includes("Pan") || f.channels.includes("Tilt")}
+                    <!-- @req FR-037 -->
+                    {#each [["invert_pan", "Invert pan"], ["invert_tilt", "Invert tilt"], ["swap", "Swap"]] as const as [field, label] (field)}
+                      <button
+                        type="button"
+                        class={["switch", { off: !f[field] }]}
+                        aria-pressed={f[field]}
+                        aria-label={`${label} of ${f.name}`}
+                        onclick={() =>
+                          send({
+                            type: "SetOrientation",
+                            fixture: f.id,
+                            invert_pan: f.invert_pan,
+                            invert_tilt: f.invert_tilt,
+                            swap: f.swap,
+                            [field]: !f[field],
+                          })}
+                      >
+                        {label}
+                      </button>
+                    {/each}
+                  {/if}
                   <!-- @req FR-214 -->
                   <button
                     type="button"

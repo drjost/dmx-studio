@@ -262,6 +262,8 @@ pub struct Engine {
     frozen: Option<Frame>,
     /// The located fixtures (FR-214); never saved, so a restart ends locate.
     located: Vec<FixtureId>,
+    /// The channel details of the mode of each fixture that has them (ADR-0044).
+    details: HashMap<FixtureId, Vec<ChannelDetail>>,
     fallback: Option<String>,
     /// The layouts of control pages (FR-039).
     layouts: Vec<Layout>,
@@ -286,17 +288,17 @@ impl Engine {
         universe: u16,
         address: u16,
     ) -> Result<FixtureId, EngineError> {
-        let channels = fixture_type
+        let found = fixture_type
             .modes
             .iter()
             .find(|m| m.name == mode)
-            .map(|m| m.channels.clone())
             .ok_or_else(|| {
                 EngineError(format!(
                     "fixture type '{}' has no mode '{mode}'",
                     fixture_type.name
                 ))
             })?;
+        let channels = found.channels.clone();
         if universe == 0 {
             return Err(EngineError("universes are counted from 1".into()));
         }
@@ -312,6 +314,9 @@ impl Engine {
         }
         self.next_id += 1;
         let id = FixtureId(self.next_id);
+        if !found.details.is_empty() {
+            self.details.insert(id, found.details.clone());
+        }
         self.fixtures.push(Fixture {
             id,
             name: name.to_string(),
@@ -364,20 +369,41 @@ impl Engine {
         }
     }
 
-    /// Sets how pan and tilt of `fixture` are mounted.
+    /// Sets how pan and tilt of `fixture` are mounted; every position it
+    /// outputs from then on is inverted or swapped accordingly (ADR-0052).
+    // @req FR-037
     pub fn set_orientation(
         &mut self,
         fixture: FixtureId,
         orientation: Orientation,
     ) -> Result<(), EngineError> {
-        let _ = (fixture, orientation);
+        let fixture = self
+            .fixtures
+            .iter_mut()
+            .find(|f| f.id == fixture)
+            .ok_or_else(|| EngineError(format!("there is no fixture {}", fixture.0)))?;
+        fixture.invert_pan = orientation.invert_pan;
+        fixture.invert_tilt = orientation.invert_tilt;
+        fixture.swap = orientation.swap;
         Ok(())
     }
 
     /// Chooses the named range `name` of the `attribute` channel on every
-    /// given fixture whose mode has it.
+    /// given fixture whose mode has it: the middle of the range is output
+    /// (ADR-0044). Fixtures without a range of this name keep their value.
+    // @req FR-038
     pub fn choose_slot(&mut self, fixtures: &[FixtureId], attribute: Attribute, name: &str) {
-        let _ = (fixtures, attribute, name);
+        self.order += 1;
+        let order = self.order;
+        for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
+            let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
+            let Some(level) = range_level(fixture, details, attribute, |r| r.name == name) else {
+                continue;
+            };
+            self.values
+                .insert((fixture.id, attribute), Value { level, order });
+            self.fades.remove(&(fixture.id, attribute));
+        }
     }
 
     /// The level of an attribute of a fixture, if one was set.
@@ -619,8 +645,10 @@ impl Engine {
     }
 
     /// Outputs the located fixtures at full intensity in open white, without
-    /// gobo; this wins over every other source (Q-188). The fixture types
-    /// carry no named gobo ranges yet, so "no gobo" is DMX 0 (Q-190).
+    /// gobo and prism, with pan and tilt at their centre; this wins over
+    /// every other source (Q-188). "No gobo" is the range named "open" of the
+    /// gobo channel, otherwise DMX 0 (Q-190); the colour wheel and the prism
+    /// follow the same rule.
     // @req FR-214
     fn light_located(&self, frame: &mut Frame) {
         for fixture in self
@@ -628,21 +656,37 @@ impl Engine {
             .iter()
             .filter(|f| self.located.contains(&f.id))
         {
+            let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
+            let levels: HashMap<Attribute, (f32, u64)> = fixture
+                .channels
+                .iter()
+                .filter_map(|&attribute| {
+                    let level = match attribute {
+                        Attribute::Intensity
+                        | Attribute::Red
+                        | Attribute::Green
+                        | Attribute::Blue
+                        | Attribute::White => 100.0,
+                        Attribute::Pan | Attribute::Tilt => 50.0,
+                        Attribute::Gobo | Attribute::ColorWheel | Attribute::Prism => {
+                            range_level(fixture, details, attribute, |r| {
+                                r.name.eq_ignore_ascii_case("open")
+                            })
+                            .map_or(0.0, |l| l.0)
+                        }
+                        _ => return None,
+                    };
+                    Some((attribute, (level, 0)))
+                })
+                .collect();
             let data = frame
                 .universes
                 .entry(fixture.universe)
                 .or_insert([0; CHANNELS]);
-            for (offset, attribute) in fixture.channels.iter().enumerate() {
-                let value = match attribute {
-                    Attribute::Intensity
-                    | Attribute::Red
-                    | Attribute::Green
-                    | Attribute::Blue
-                    | Attribute::White => 255,
-                    Attribute::Gobo => 0,
-                    _ => continue,
-                };
-                data[usize::from(fixture.address) - 1 + offset] = value;
+            for (offset, out) in render(fixture, details, &levels).into_iter().enumerate() {
+                if let Some((value, _)) = out {
+                    data[usize::from(fixture.address) - 1 + offset] = value;
+                }
             }
         }
     }
@@ -697,18 +741,24 @@ impl Engine {
             .iter()
             .find(|s| Some(&s.name) == self.fallback.as_ref())?;
         let mut frame = Frame::default();
-        for value in &scene.values {
-            let Some(fixture) = self.fixtures.iter().find(|f| f.id == value.fixture) else {
+        for fixture in &self.fixtures {
+            let levels: HashMap<Attribute, (f32, u64)> = scene
+                .values
+                .iter()
+                .filter(|v| v.fixture == fixture.id)
+                .map(|v| (v.attribute, (v.level, 0)))
+                .collect();
+            if levels.is_empty() {
                 continue;
-            };
+            }
+            let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
             let data = frame
                 .universes
                 .entry(fixture.universe)
                 .or_insert([0; CHANNELS]);
-            for (offset, attribute) in fixture.channels.iter().enumerate() {
-                if *attribute == value.attribute {
-                    let channel = usize::from(fixture.address) + offset;
-                    data[channel - 1] = Percent(value.level).to_dmx();
+            for (offset, out) in render(fixture, details, &levels).into_iter().enumerate() {
+                if let Some((value, _)) = out {
+                    data[usize::from(fixture.address) - 1 + offset] = value;
                 }
             }
         }
@@ -812,6 +862,20 @@ impl Engine {
         self.project = Some(project.name.clone());
         self.fixture_types = project.fixture_types.clone();
         self.fixtures = project.fixtures.clone();
+        self.details = self
+            .fixtures
+            .iter()
+            .filter_map(|f| {
+                let mode = project
+                    .fixture_types
+                    .iter()
+                    .find(|t| t.name == f.type_name)?
+                    .modes
+                    .iter()
+                    .find(|m| m.name == f.mode)?;
+                (!mode.details.is_empty()).then(|| (f.id, mode.details.clone()))
+            })
+            .collect();
         self.next_id = self.fixtures.iter().map(|f| f.id.0).max().unwrap_or(0);
         self.values.clear();
         self.overrides.clear();
@@ -881,32 +945,37 @@ impl Engine {
     }
 
     /// The values of the scenes, fades, faders and changes at `now`.
-    // @req FR-004, FR-005, FR-013, FR-066, FR-130
+    // @req FR-004, FR-005, FR-013, FR-066, FR-130, FR-036, FR-037
     fn live_frame(&self, now: Instant) -> Frame {
         let mut frame = Frame::default();
         let mut orders: HashMap<(u16, u16), u64> = HashMap::new();
         let faders = self.fader_values();
         for fixture in &self.fixtures {
+            let mut levels: HashMap<Attribute, (f32, u64)> = HashMap::new();
+            for &attribute in &fixture.channels {
+                let key = (fixture.id, attribute);
+                let set = self.values.get(&key);
+                match faders.get(&key) {
+                    Some(fader) if set.is_none_or(|v| fader.order > v.order) => {
+                        levels.insert(attribute, (fader.level.0, fader.order));
+                    }
+                    _ => {
+                        if let Some(value) = set {
+                            levels.insert(attribute, (self.current(key, now), value.order));
+                        }
+                    }
+                }
+            }
+            let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
             let data = frame
                 .universes
                 .entry(fixture.universe)
                 .or_insert([0; CHANNELS]);
-            for (offset, attribute) in fixture.channels.iter().enumerate() {
-                let channel = fixture.address + offset as u16;
-                let key = (fixture.id, *attribute);
-                let set = self.values.get(&key);
-                match faders.get(&key) {
-                    Some(fader) if set.is_none_or(|v| fader.order > v.order) => {
-                        data[usize::from(channel) - 1] = fader.level.to_dmx();
-                        orders.insert((fixture.universe, channel), fader.order);
-                    }
-                    _ => {
-                        if let Some(value) = set {
-                            data[usize::from(channel) - 1] =
-                                Percent(self.current(key, now)).to_dmx();
-                            orders.insert((fixture.universe, channel), value.order);
-                        }
-                    }
+            for (offset, out) in render(fixture, details, &levels).into_iter().enumerate() {
+                if let Some((value, order)) = out {
+                    let channel = fixture.address + offset as u16;
+                    data[usize::from(channel) - 1] = value;
+                    orders.insert((fixture.universe, channel), order);
                 }
             }
         }
@@ -991,6 +1060,80 @@ impl Engine {
     }
 }
 
+/// The channel values of `fixture` for a level and order per attribute:
+/// pan and tilt are mirrored and swapped as the fixture is mounted (ADR-0052),
+/// then a level with a fine channel is split into coarse and fine part
+/// (ADR-0044). Channels whose attribute has no level stay `None`.
+// @req FR-036, FR-037
+fn render(
+    fixture: &Fixture,
+    details: &[ChannelDetail],
+    levels: &HashMap<Attribute, (f32, u64)>,
+) -> Vec<Option<(u8, u64)>> {
+    let mut levels = levels.clone();
+    for (inverted, attribute) in [
+        (fixture.invert_pan, Attribute::Pan),
+        (fixture.invert_tilt, Attribute::Tilt),
+    ] {
+        if let (true, Some(entry)) = (inverted, levels.get_mut(&attribute)) {
+            entry.0 = 100.0 - entry.0.clamp(0.0, 100.0);
+        }
+    }
+    if fixture.swap {
+        let pan = levels.remove(&Attribute::Pan);
+        let tilt = levels.remove(&Attribute::Tilt);
+        if let Some(tilt) = tilt {
+            levels.insert(Attribute::Pan, tilt);
+        }
+        if let Some(pan) = pan {
+            levels.insert(Attribute::Tilt, pan);
+        }
+    }
+    let fine = |offset: usize| details.get(offset).and_then(|d| d.fine_of);
+    let has_fine = |offset: usize| {
+        details
+            .iter()
+            .any(|d| d.fine_of.map(usize::from) == Some(offset))
+    };
+    let wide = |level: f32| (level.clamp(0.0, 100.0) / 100.0 * 65535.0).round() as u16;
+    fixture
+        .channels
+        .iter()
+        .enumerate()
+        .map(|(offset, attribute)| {
+            let &(level, order) = levels.get(attribute)?;
+            let value = if fine(offset).is_some() {
+                (wide(level) & 0xFF) as u8
+            } else if has_fine(offset) {
+                (wide(level) >> 8) as u8
+            } else {
+                Percent(level).to_dmx()
+            };
+            Some((value, order))
+        })
+        .collect()
+}
+
+/// The level that outputs the middle of the first range of a coarse
+/// `attribute` channel of `fixture` that `matches` (ADR-0044).
+fn range_level(
+    fixture: &Fixture,
+    details: &[ChannelDetail],
+    attribute: Attribute,
+    matches: impl Fn(&ValueRange) -> bool,
+) -> Option<Percent> {
+    fixture
+        .channels
+        .iter()
+        .zip(details)
+        .filter(|(a, d)| **a == attribute && d.fine_of.is_none())
+        .find_map(|(_, d)| d.ranges.iter().find(|r| matches(r)))
+        .map(|r| {
+            let middle = (f32::from(r.low) + f32::from(r.high)) / 2.0;
+            Percent(middle.round().min(255.0) / 255.0 * 100.0)
+        })
+}
+
 /// The trimmed scene name, or an error if it is empty.
 fn scene_name(name: &str) -> Result<String, EngineError> {
     let name = name.trim();
@@ -1016,6 +1159,17 @@ pub enum Command {
         fixtures: Vec<FixtureId>,
         attribute: Attribute,
         level: Percent,
+    },
+    /// Sets how pan and tilt of a fixture are mounted.
+    SetOrientation {
+        fixture: FixtureId,
+        orientation: Orientation,
+    },
+    /// Chooses a named gobo, colour wheel or prism position.
+    ChooseSlot {
+        fixtures: Vec<FixtureId>,
+        attribute: Attribute,
+        name: String,
     },
     /// Adds a fixture; one that overlaps others only when `confirmed`.
     AddFixture {
@@ -1365,6 +1519,20 @@ impl Worker {
                 level,
             } => {
                 self.engine.set(&fixtures, attribute, level);
+                Ok(())
+            }
+            // @req FR-037
+            Command::SetOrientation {
+                fixture,
+                orientation,
+            } => self.engine.set_orientation(fixture, orientation),
+            // @req FR-038
+            Command::ChooseSlot {
+                fixtures,
+                attribute,
+                name,
+            } => {
+                self.engine.choose_slot(&fixtures, attribute, &name);
                 Ok(())
             }
             Command::AddFixture {
