@@ -559,7 +559,8 @@ local network under the configured host name, `dmx-studio.local` by default.
 
 [#FR-051]
 === FR-051: Save a group
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -568,7 +569,8 @@ system shall store the group with its fixtures in the order of selection.
 
 [#FR-052]
 === FR-052: Select a group
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -586,7 +588,8 @@ animation on the current fixtures of the group in the order of the group.
 
 [#FR-054]
 === FR-054: Link a control to a group
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>, <<NEED-015>>
 Priority:: must
 
@@ -596,7 +599,8 @@ fixture of the group.
 
 [#FR-055]
 === FR-055: Maintain groups
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -605,7 +609,8 @@ the system shall store the change and apply it wherever the group is used.
 
 [#FR-056]
 === FR-056: Confirm deleting a group in use
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -615,7 +620,8 @@ the operator confirms.
 
 [#FR-057]
 === FR-057: Save a colour palette
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>
 Priority:: must
 
@@ -624,7 +630,8 @@ the system shall store the palette with its colours in their order.
 
 [#FR-226]
 === FR-226: Refuse empty or duplicate names of groups and palettes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>, <<NEED-019>>
 Priority:: must
 
@@ -634,7 +641,8 @@ keep the previous state and state the reason.
 
 [#FR-058]
 === FR-058: Apply a palette colour
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>
 Priority:: must
 
@@ -646,7 +654,8 @@ white channels shows the part shared by red, green and blue with white.
 
 [#FR-059]
 === FR-059: Show a palette on a control page
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>, <<NEED-015>>
 Priority:: must
 
@@ -656,7 +665,8 @@ current fixture of the group linked to the palette.
 
 [#FR-060]
 === FR-060: Refer to palette colours in scenes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>, <<NEED-003>>
 Priority:: must
 
@@ -666,7 +676,8 @@ of the colour value.
 
 [#FR-061]
 === FR-061: Follow a changed palette colour
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>, <<NEED-003>>
 Priority:: must
 
@@ -675,7 +686,8 @@ colour in every scene that refers to it, including active scenes.
 
 [#FR-062]
 === FR-062: Keep the colour of a deleted palette colour
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>
 Priority:: must
 
@@ -684,7 +696,8 @@ system shall store its last colour value in these scenes.
 
 [#FR-063]
 === FR-063: Maintain palettes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>
 Priority:: must
 

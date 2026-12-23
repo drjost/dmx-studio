@@ -193,6 +193,8 @@ export function pressMessage(control: Control, show: State): ClientMessage | nul
     case "Flash":
       return { type: "PressFlash", target: link.target };
     case "Attribute":
+    case "Palette":
+    case "Animation":
       return null;
   }
 }
@@ -216,6 +218,10 @@ export function faderMessage(
   const link = control.link;
   if (!link || linkMissing(control, show)) return null;
   if (link.type === "Scene") return { type: "SetSceneFader", name: link.name, level };
+  // @req FR-054
+  if (link.type === "Attribute" && link.group !== undefined) {
+    return { type: "SetGroup", group: link.group, attribute: link.attribute, level };
+  }
   if (link.type === "Attribute" && selection.length > 0) {
     return { type: "Set", fixtures: selection, attribute: link.attribute, level };
   }

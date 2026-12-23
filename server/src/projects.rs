@@ -14,8 +14,8 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::engine::{
-    Attribute, ChannelDetail, Fixture, FixtureId, FixtureType, Mode, Scene, SceneValue, State,
-    ValueRange,
+    Attribute, ChannelDetail, Fixture, FixtureId, FixtureType, Group, Mode, Palette, PaletteColour,
+    Rgb, Scene, SceneColour, SceneValue, State, ValueRange,
 };
 use crate::layouts::{Control, Layout, Page};
 use crate::output::RouteSetting;
@@ -44,6 +44,8 @@ pub struct Project {
     pub fixture_types: Vec<FixtureType>,
     pub fixtures: Vec<Fixture>,
     pub scenes: Vec<Scene>,
+    pub groups: Vec<Group>,
+    pub palettes: Vec<Palette>,
     /// Output assignment per universe.
     pub outputs: BTreeMap<u16, RouteSetting>,
     /// The levels that were set when the project was last active.
@@ -97,6 +99,8 @@ impl Project {
             fixture_types,
             fixtures: state.fixtures.iter().map(|f| f.fixture.clone()).collect(),
             scenes: state.scenes.clone(),
+            groups: state.groups.clone(),
+            palettes: state.palettes.clone(),
             outputs: state
                 .universes
                 .iter()
@@ -260,6 +264,45 @@ mod v1 {
         /// The stage plan (FR-034, ADR-0047); files without it have none.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub placements: Vec<Placement>,
+        /// Groups of fixtures (FR-051, ADR-0047); files without them have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub groups: Vec<Group>,
+        /// Colour palettes (FR-057, ADR-0047); files without them have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub palettes: Vec<Palette>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Group {
+        pub name: String,
+        pub fixtures: Vec<u32>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Palette {
+        pub name: String,
+        pub colours: Vec<Colour>,
+    }
+
+    /// A named colour: red, green and blue in percent.
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Colour {
+        pub name: String,
+        pub red: f32,
+        pub green: f32,
+        pub blue: f32,
+    }
+
+    /// A fixture of a scene that shows a palette colour (FR-060).
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct SceneColour {
+        pub fixture: u32,
+        pub palette: String,
+        pub colour: String,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -368,6 +411,9 @@ mod v1 {
         pub name: String,
         pub fade_ms: u32,
         pub values: Vec<Value>,
+        /// Palette colours of the scene (FR-060, ADR-0047).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub colours: Vec<SceneColour>,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -558,6 +604,15 @@ fn to_v1(project: &Project) -> v1::File {
                 name: s.name.clone(),
                 fade_ms: s.fade_ms,
                 values: s.values.iter().map(to_v1_value).collect(),
+                colours: s
+                    .colours
+                    .iter()
+                    .map(|c| v1::SceneColour {
+                        fixture: c.fixture.0,
+                        palette: c.palette.clone(),
+                        colour: c.colour.clone(),
+                    })
+                    .collect(),
             })
             .collect(),
         outputs: project
@@ -634,6 +689,31 @@ fn to_v1(project: &Project) -> v1::File {
                 y: p.y,
             })
             .collect(),
+        groups: project
+            .groups
+            .iter()
+            .map(|g| v1::Group {
+                name: g.name.clone(),
+                fixtures: g.fixtures.iter().map(|f| f.0).collect(),
+            })
+            .collect(),
+        palettes: project
+            .palettes
+            .iter()
+            .map(|p| v1::Palette {
+                name: p.name.clone(),
+                colours: p
+                    .colours
+                    .iter()
+                    .map(|c| v1::Colour {
+                        name: c.name.clone(),
+                        red: c.colour.red,
+                        green: c.colour.green,
+                        blue: c.colour.blue,
+                    })
+                    .collect(),
+            })
+            .collect(),
     }
 }
 
@@ -695,6 +775,42 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
                 name: s.name,
                 fade_ms: s.fade_ms,
                 values: s.values.into_iter().map(from_v1_value).collect(),
+                colours: s
+                    .colours
+                    .into_iter()
+                    .map(|c| SceneColour {
+                        fixture: FixtureId(c.fixture),
+                        palette: c.palette,
+                        colour: c.colour,
+                    })
+                    .collect(),
+            })
+            .collect(),
+        groups: file
+            .groups
+            .into_iter()
+            .map(|g| Group {
+                name: g.name,
+                fixtures: g.fixtures.into_iter().map(FixtureId).collect(),
+            })
+            .collect(),
+        palettes: file
+            .palettes
+            .into_iter()
+            .map(|p| Palette {
+                name: p.name,
+                colours: p
+                    .colours
+                    .into_iter()
+                    .map(|c| PaletteColour {
+                        name: c.name,
+                        colour: Rgb {
+                            red: c.red,
+                            green: c.green,
+                            blue: c.blue,
+                        },
+                    })
+                    .collect(),
             })
             .collect(),
         outputs: file

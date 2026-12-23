@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
-use crate::layouts::{self, Layout};
+use crate::layouts::{self, Layout, Link};
 use crate::library;
 use crate::output::{Output, Route, RouteSetting};
 use crate::projects::Project;
@@ -197,6 +197,119 @@ pub struct Scene {
     /// Fade time in milliseconds.
     pub fade_ms: u32,
     pub values: Vec<SceneValue>,
+    /// The fixtures that showed a palette colour when the scene was saved;
+    /// their colour follows the palette colour (FR-060, ADR-0047).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<SceneColour>>")]
+    pub colours: Vec<SceneColour>,
+}
+
+/// A fixture of a scene that shows a palette colour (FR-060).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SceneColour {
+    pub fixture: FixtureId,
+    pub palette: String,
+    pub colour: String,
+}
+
+/// A named list of fixtures in a fixed order.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Group {
+    pub name: String,
+    pub fixtures: Vec<FixtureId>,
+}
+
+/// A colour as red, green and blue levels in percent.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Rgb {
+    pub red: f32,
+    pub green: f32,
+    pub blue: f32,
+}
+
+/// A named colour of a palette.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PaletteColour {
+    pub name: String,
+    pub colour: Rgb,
+}
+
+/// A named list of colours in a fixed order.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Palette {
+    pub name: String,
+    pub colours: Vec<PaletteColour>,
+}
+
+/// A colour of a palette, referred to by the names of palette and colour
+/// (ADR-0050).
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct PaletteRef {
+    palette: String,
+    colour: String,
+}
+
+/// The levels of the colour attributes of `fixture` that show `value`: red,
+/// green and blue as they are, or with their shared part on white for a
+/// fixture with red, green, blue and white (Q-177). Empty for a fixture
+/// without red, green or blue.
+// @req FR-058
+fn colour_levels(fixture: &Fixture, value: Rgb) -> Vec<(Attribute, f32)> {
+    let has = |a: Attribute| fixture.channels.contains(&a);
+    let mut rgb = [
+        (Attribute::Red, value.red),
+        (Attribute::Green, value.green),
+        (Attribute::Blue, value.blue),
+    ];
+    let mut levels = Vec::new();
+    if rgb.iter().all(|&(a, _)| has(a)) && has(Attribute::White) {
+        let white = value.red.min(value.green).min(value.blue);
+        for (_, level) in &mut rgb {
+            *level -= white;
+        }
+        levels.push((Attribute::White, white));
+    }
+    levels.splice(0..0, rgb.into_iter().filter(|&(a, _)| has(a)));
+    if levels.iter().all(|&(a, _)| a == Attribute::White) {
+        return Vec::new();
+    }
+    levels
+}
+
+/// The trimmed `name` for a `kind` of item, if it is not empty and none of
+/// `names` other than `current` has it.
+// @req FR-226
+fn free_name(
+    kind: &str,
+    names: &[&str],
+    name: &str,
+    current: Option<&str>,
+) -> Result<String, EngineError> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(EngineError(format!("a {kind} needs a name")));
+    }
+    if Some(name) != current && names.contains(&name) {
+        return Err(EngineError(format!(
+            "a {kind} named '{name}' already exists"
+        )));
+    }
+    Ok(name.to_string())
+}
+
+/// The trimmed colour name, if no other colour of `palette` has it.
+fn free_colour_name(
+    palette: &Palette,
+    name: &str,
+    current: Option<&str>,
+) -> Result<String, EngineError> {
+    let names: Vec<&str> = palette.colours.iter().map(|c| c.name.as_str()).collect();
+    free_name("colour", &names, name, current)
 }
 
 /// What a flash button brings while it is held.
@@ -367,6 +480,13 @@ pub struct Engine {
     layouts: Vec<Layout>,
     /// The fixtures on the stage plan (FR-034).
     placements: Vec<Placement>,
+    /// The groups of fixtures (FR-051).
+    groups: Vec<Group>,
+    /// The colour palettes (FR-057).
+    palettes: Vec<Palette>,
+    /// The palette colour each fixture shows, until one of its colour
+    /// attributes is set otherwise (FR-060).
+    showing: HashMap<FixtureId, PaletteRef>,
     hang_output: HangOutput,
     next_id: u32,
     /// Counts changes, so that the newest of two sources wins.
@@ -657,6 +777,9 @@ impl Engine {
                 self.values
                     .insert((fixture.id, attribute), Value { level, order });
                 self.fades.remove(&(fixture.id, attribute));
+                if is_colour(attribute) {
+                    self.showing.remove(&fixture.id);
+                }
             }
         }
     }
@@ -765,10 +888,24 @@ impl Engine {
                 })
             })
             .collect();
+        // @req FR-060
+        let colours = self
+            .fixtures
+            .iter()
+            .filter(|f| fixtures.contains(&f.id))
+            .filter_map(|f| {
+                self.showing.get(&f.id).map(|r| SceneColour {
+                    fixture: f.id,
+                    palette: r.palette.clone(),
+                    colour: r.colour.clone(),
+                })
+            })
+            .collect();
         let scene = Scene {
             name,
             fade_ms: u32::try_from(fade.as_millis()).unwrap_or(u32::MAX),
             values,
+            colours,
         };
         match self.scenes.iter_mut().find(|s| s.name == scene.name) {
             Some(existing) => *existing = scene,
@@ -853,6 +990,404 @@ impl Engine {
             }
         }
         values
+    }
+
+    /// Stores the fixtures `fixtures` in this order as the group `name`.
+    // @req FR-051, FR-226
+    pub fn save_group(&mut self, name: &str, fixtures: &[FixtureId]) -> Result<(), EngineError> {
+        let name = self.free_group_name(name, None)?;
+        let fixtures = self.known_fixtures(fixtures)?;
+        self.groups.push(Group { name, fixtures });
+        Ok(())
+    }
+
+    /// The groups of the show.
+    pub fn groups(&self) -> &[Group] {
+        &self.groups
+    }
+
+    /// Gives the group `from` the name `to` and renames it in every control
+    /// link that uses it, in one step.
+    // @req FR-055, FR-226
+    pub fn rename_group(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
+        let index = self.group_index(from)?;
+        let to = self.free_group_name(to, Some(from))?;
+        for link in self.links_mut() {
+            if let Link::Attribute { group, .. } | Link::Palette { group, .. } = link
+                && group.as_deref() == Some(from)
+            {
+                *group = Some(to.clone());
+            }
+        }
+        self.groups[index].name = to;
+        Ok(())
+    }
+
+    /// Replaces the fixtures of the group `name`, in this order.
+    // @req FR-055
+    pub fn set_group_fixtures(
+        &mut self,
+        name: &str,
+        fixtures: &[FixtureId],
+    ) -> Result<(), EngineError> {
+        let index = self.group_index(name)?;
+        self.groups[index].fixtures = self.known_fixtures(fixtures)?;
+        Ok(())
+    }
+
+    /// Deletes the group `name`. A group that a control uses is deleted only
+    /// if `confirmed` is set; otherwise the error names its users.
+    // @req FR-056
+    pub fn delete_group(&mut self, name: &str, confirmed: bool) -> Result<(), EngineError> {
+        let index = self.group_index(name)?;
+        let users: Vec<&str> = self
+            .layouts
+            .iter()
+            .flat_map(|l| &l.pages)
+            .flat_map(|p| &p.controls)
+            .filter(|c| match &c.link {
+                Some(Link::Attribute { group, .. } | Link::Palette { group, .. }) => {
+                    group.as_deref() == Some(name)
+                }
+                _ => false,
+            })
+            .map(|c| c.name.as_str())
+            .collect();
+        if !users.is_empty() && !confirmed {
+            return Err(EngineError(format!(
+                "group '{name}' is used by {}; confirm to delete it",
+                users.join(", ")
+            )));
+        }
+        self.groups.remove(index);
+        Ok(())
+    }
+
+    /// Sets an attribute on every current fixture of the group `group`.
+    // @req FR-054
+    pub fn set_group(
+        &mut self,
+        group: &str,
+        attribute: Attribute,
+        level: Percent,
+    ) -> Result<(), EngineError> {
+        let fixtures = self.groups[self.group_index(group)?].fixtures.clone();
+        self.set(&fixtures, attribute, level);
+        Ok(())
+    }
+
+    /// Stores the colours `colours` in this order as the palette `name`.
+    // @req FR-057, FR-226
+    pub fn save_palette(
+        &mut self,
+        name: &str,
+        colours: &[PaletteColour],
+    ) -> Result<(), EngineError> {
+        let name = self.free_palette_name(name, None)?;
+        let mut palette = Palette {
+            name,
+            colours: Vec::new(),
+        };
+        for colour in colours {
+            let name = free_colour_name(&palette, &colour.name, None)?;
+            palette.colours.push(PaletteColour {
+                name,
+                colour: colour.colour,
+            });
+        }
+        self.palettes.push(palette);
+        Ok(())
+    }
+
+    /// The palettes of the show.
+    pub fn palettes(&self) -> &[Palette] {
+        &self.palettes
+    }
+
+    /// Gives the palette `from` the name `to` and renames it in every
+    /// control link and scene that uses it, in one step.
+    // @req FR-063, FR-226
+    pub fn rename_palette(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
+        let index = self.palette_index(from)?;
+        let to = self.free_palette_name(to, Some(from))?;
+        for link in self.links_mut() {
+            if let Link::Palette { palette, .. } = link
+                && palette == from
+            {
+                *palette = to.clone();
+            }
+        }
+        self.rewrite_colour_refs(|r| {
+            if r.palette == from {
+                r.palette = to.clone();
+            }
+        });
+        self.palettes[index].name = to;
+        Ok(())
+    }
+
+    /// Adds `colour` at the end of the palette `palette`.
+    // @req FR-063
+    pub fn add_palette_colour(
+        &mut self,
+        palette: &str,
+        colour: PaletteColour,
+    ) -> Result<(), EngineError> {
+        let index = self.palette_index(palette)?;
+        let name = free_colour_name(&self.palettes[index], &colour.name, None)?;
+        self.palettes[index].colours.push(PaletteColour {
+            name,
+            colour: colour.colour,
+        });
+        Ok(())
+    }
+
+    /// Gives the colour `from` of the palette `palette` the name `to`; scenes
+    /// and fixtures that show it keep following it.
+    // @req FR-063, FR-061
+    pub fn rename_palette_colour(
+        &mut self,
+        palette: &str,
+        from: &str,
+        to: &str,
+    ) -> Result<(), EngineError> {
+        let (p, c) = self.colour_index(palette, from)?;
+        let to = free_colour_name(&self.palettes[p], to, Some(from))?;
+        self.rewrite_colour_refs(|r| {
+            if r.palette == palette && r.colour == from {
+                r.colour = to.clone();
+            }
+        });
+        self.palettes[p].colours[c].name = to;
+        Ok(())
+    }
+
+    /// Moves the colour `colour` of the palette `palette` to position `index`
+    /// (from 0); a position beyond the end moves it to the end.
+    // @req FR-063
+    pub fn move_palette_colour(
+        &mut self,
+        palette: &str,
+        colour: &str,
+        index: usize,
+    ) -> Result<(), EngineError> {
+        let (p, c) = self.colour_index(palette, colour)?;
+        let colours = &mut self.palettes[p].colours;
+        let moved = colours.remove(c);
+        colours.insert(index.min(colours.len()), moved);
+        Ok(())
+    }
+
+    /// Removes the colour `colour` from the palette `palette`; scenes that
+    /// refer to it keep its last value.
+    // @req FR-063, FR-062
+    pub fn remove_palette_colour(
+        &mut self,
+        palette: &str,
+        colour: &str,
+    ) -> Result<(), EngineError> {
+        let (p, c) = self.colour_index(palette, colour)?;
+        self.palettes[p].colours.remove(c);
+        let gone = |fixture_palette: &str, fixture_colour: &str| {
+            fixture_palette == palette && fixture_colour == colour
+        };
+        for scene in &mut self.scenes {
+            scene.colours.retain(|r| !gone(&r.palette, &r.colour));
+        }
+        self.showing.retain(|_, r| !gone(&r.palette, &r.colour));
+        Ok(())
+    }
+
+    /// Changes the value of the colour `colour` of the palette `palette`; the
+    /// scenes and fixtures that show it follow at once.
+    // @req FR-061, FR-063
+    pub fn set_palette_colour(
+        &mut self,
+        palette: &str,
+        colour: &str,
+        value: Rgb,
+    ) -> Result<(), EngineError> {
+        let (p, c) = self.colour_index(palette, colour)?;
+        self.palettes[p].colours[c].colour = value;
+        let shows = |r_palette: &str, r_colour: &str| r_palette == palette && r_colour == colour;
+        let fixtures = self.fixtures.clone();
+        for scene in &mut self.scenes {
+            for reference in &scene.colours {
+                if !shows(&reference.palette, &reference.colour) {
+                    continue;
+                }
+                let Some(fixture) = fixtures.iter().find(|f| f.id == reference.fixture) else {
+                    continue;
+                };
+                for (attribute, level) in colour_levels(fixture, value) {
+                    match scene
+                        .values
+                        .iter_mut()
+                        .find(|v| v.fixture == fixture.id && v.attribute == attribute)
+                    {
+                        Some(stored) => stored.level = level,
+                        None => scene.values.push(SceneValue {
+                            fixture: fixture.id,
+                            attribute,
+                            level,
+                        }),
+                    }
+                }
+            }
+        }
+        let following: Vec<FixtureId> = self
+            .showing
+            .iter()
+            .filter(|(_, r)| shows(&r.palette, &r.colour))
+            .map(|(&id, _)| id)
+            .collect();
+        self.set_colour(&following, value);
+        Ok(())
+    }
+
+    /// Sets every given fixture that has a colour attribute to the colour
+    /// `colour` of the palette `palette`.
+    // @req FR-058
+    pub fn apply_palette_colour(
+        &mut self,
+        fixtures: &[FixtureId],
+        palette: &str,
+        colour: &str,
+    ) -> Result<(), EngineError> {
+        let (p, c) = self.colour_index(palette, colour)?;
+        let found = &self.palettes[p];
+        let reference = PaletteRef {
+            palette: found.name.clone(),
+            colour: found.colours[c].name.clone(),
+        };
+        let value = found.colours[c].colour;
+        let coloured = self.set_colour(fixtures, value);
+        for id in coloured {
+            self.showing.insert(id, reference.clone());
+        }
+        Ok(())
+    }
+
+    /// Applies the colour `colour` of the palette `palette` to every current
+    /// fixture of the group `group`.
+    // @req FR-059
+    pub fn apply_palette_colour_to_group(
+        &mut self,
+        group: &str,
+        palette: &str,
+        colour: &str,
+    ) -> Result<(), EngineError> {
+        let fixtures = self.groups[self.group_index(group)?].fixtures.clone();
+        self.apply_palette_colour(&fixtures, palette, colour)
+    }
+
+    /// Sets the colour attributes of the given fixtures to `value`; returns
+    /// the fixtures that have a colour attribute.
+    fn set_colour(&mut self, fixtures: &[FixtureId], value: Rgb) -> Vec<FixtureId> {
+        self.order += 1;
+        let order = self.order;
+        let mut coloured = Vec::new();
+        for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
+            let levels = colour_levels(fixture, value);
+            if levels.is_empty() {
+                continue;
+            }
+            for (attribute, level) in levels {
+                let key = (fixture.id, attribute);
+                self.values.insert(
+                    key,
+                    Value {
+                        level: Percent(level),
+                        order,
+                    },
+                );
+                self.fades.remove(&key);
+            }
+            coloured.push(fixture.id);
+        }
+        coloured
+    }
+
+    /// Applies `change` to every palette colour reference of scenes and
+    /// fixtures.
+    fn rewrite_colour_refs(&mut self, mut change: impl FnMut(&mut PaletteRef)) {
+        for scene in &mut self.scenes {
+            for stored in &mut scene.colours {
+                let mut reference = PaletteRef {
+                    palette: std::mem::take(&mut stored.palette),
+                    colour: std::mem::take(&mut stored.colour),
+                };
+                change(&mut reference);
+                stored.palette = reference.palette;
+                stored.colour = reference.colour;
+            }
+        }
+        for reference in self.showing.values_mut() {
+            change(reference);
+        }
+    }
+
+    /// The links of every control of every layout.
+    fn links_mut(&mut self) -> impl Iterator<Item = &mut Link> {
+        self.layouts
+            .iter_mut()
+            .flat_map(|l| &mut l.pages)
+            .flat_map(|p| &mut p.controls)
+            .filter_map(|c| c.link.as_mut())
+    }
+
+    /// The fixtures, in this order, after checking that each exists.
+    fn known_fixtures(&self, fixtures: &[FixtureId]) -> Result<Vec<FixtureId>, EngineError> {
+        if fixtures.is_empty() {
+            return Err(EngineError(
+                "select at least one fixture for the group".into(),
+            ));
+        }
+        for id in fixtures {
+            if !self.fixtures.iter().any(|f| f.id == *id) {
+                return Err(EngineError(format!("there is no fixture {}", id.0)));
+            }
+        }
+        Ok(fixtures.to_vec())
+    }
+
+    fn group_index(&self, name: &str) -> Result<usize, EngineError> {
+        self.groups
+            .iter()
+            .position(|g| g.name == name)
+            .ok_or_else(|| EngineError(format!("there is no group '{name}'")))
+    }
+
+    fn palette_index(&self, name: &str) -> Result<usize, EngineError> {
+        self.palettes
+            .iter()
+            .position(|p| p.name == name)
+            .ok_or_else(|| EngineError(format!("there is no palette '{name}'")))
+    }
+
+    fn colour_index(&self, palette: &str, colour: &str) -> Result<(usize, usize), EngineError> {
+        let p = self.palette_index(palette)?;
+        let c = self.palettes[p]
+            .colours
+            .iter()
+            .position(|c| c.name == colour)
+            .ok_or_else(|| EngineError(format!("palette '{palette}' has no colour '{colour}'")))?;
+        Ok((p, c))
+    }
+
+    /// The trimmed group name, if no other group has it; `current` is the
+    /// name of the group being renamed.
+    // @req FR-226
+    fn free_group_name(&self, name: &str, current: Option<&str>) -> Result<String, EngineError> {
+        let names: Vec<&str> = self.groups.iter().map(|g| g.name.as_str()).collect();
+        free_name("group", &names, name, current)
+    }
+
+    /// The trimmed palette name, if no other palette has it.
+    // @req FR-226
+    fn free_palette_name(&self, name: &str, current: Option<&str>) -> Result<String, EngineError> {
+        let names: Vec<&str> = self.palettes.iter().map(|p| p.name.as_str()).collect();
+        free_name("palette", &names, name, current)
     }
 
     /// Activates or releases blackout; scenes, fades and changes go on
@@ -1291,6 +1826,19 @@ impl Engine {
                     },
                 );
             }
+            if is_colour(value.attribute) {
+                self.showing.remove(&value.fixture);
+            }
+        }
+        // @req FR-061
+        for reference in &scene.colours {
+            self.showing.insert(
+                reference.fixture,
+                PaletteRef {
+                    palette: reference.palette.clone(),
+                    colour: reference.colour.clone(),
+                },
+            );
         }
         Ok(())
     }
@@ -1348,6 +1896,10 @@ impl Engine {
         }
         self.scenes = project.scenes.clone();
         self.scene_faders.clear();
+        // @req FR-051, FR-057
+        self.groups = project.groups.clone();
+        self.palettes = project.palettes.clone();
+        self.showing.clear();
         // @req FR-205
         self.flashes.clear();
         self.grand_master = GrandMaster::default();
@@ -1546,6 +2098,14 @@ impl Engine {
     }
 }
 
+/// Whether the attribute belongs to the colour of a fixture.
+fn is_colour(attribute: Attribute) -> bool {
+    matches!(
+        attribute,
+        Attribute::Red | Attribute::Green | Attribute::Blue | Attribute::White
+    )
+}
+
 /// The channel values of `fixture` for a level and order per attribute:
 /// pan and tilt are mirrored and swapped as the fixture is mounted (ADR-0052),
 /// then a level with a fine channel is split into coarse and fine part
@@ -1708,6 +2268,78 @@ pub enum Command {
     RecallScene {
         name: String,
     },
+    SaveGroup {
+        name: String,
+        fixtures: Vec<FixtureId>,
+    },
+    /// Replaces the fixtures of a group, in this order.
+    SetGroupFixtures {
+        name: String,
+        fixtures: Vec<FixtureId>,
+    },
+    SavePalette {
+        name: String,
+        colours: Vec<PaletteColour>,
+    },
+    /// Renames a palette and every use of it.
+    RenamePalette {
+        from: String,
+        to: String,
+    },
+    AddPaletteColour {
+        palette: String,
+        colour: PaletteColour,
+    },
+    /// Renames a colour of a palette and every use of it.
+    RenamePaletteColour {
+        palette: String,
+        from: String,
+        to: String,
+    },
+    /// Moves a colour of a palette to a position, counted from 0.
+    MovePaletteColour {
+        palette: String,
+        colour: String,
+        index: usize,
+    },
+    RemovePaletteColour {
+        palette: String,
+        colour: String,
+    },
+    /// Changes the value of a colour of a palette.
+    SetPaletteColour {
+        palette: String,
+        colour: String,
+        value: Rgb,
+    },
+    /// Renames a group and every use of it.
+    RenameGroup {
+        from: String,
+        to: String,
+    },
+    /// Deletes a group; one in use only if `confirmed` is set.
+    DeleteGroup {
+        name: String,
+        confirmed: bool,
+    },
+    /// Sets an attribute on the current fixtures of a group.
+    SetGroup {
+        group: String,
+        attribute: Attribute,
+        level: Percent,
+    },
+    /// Sets the fixtures to a colour of a palette.
+    ApplyPaletteColour {
+        fixtures: Vec<FixtureId>,
+        palette: String,
+        colour: String,
+    },
+    /// Sets the current fixtures of a group to a colour of a palette.
+    ApplyPaletteColourToGroup {
+        group: String,
+        palette: String,
+        colour: String,
+    },
     /// Replaces the show by a project, sends its outputs and fades to its
     /// last state.
     LoadProject {
@@ -1834,6 +2466,8 @@ pub struct State {
     /// Universes that carry fixtures or set channels, or are assigned to an output.
     pub universes: Vec<UniverseState>,
     pub scenes: Vec<Scene>,
+    pub groups: Vec<Group>,
+    pub palettes: Vec<Palette>,
     /// Name of the active project.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -2140,6 +2774,52 @@ impl Worker {
             Command::RenameScene { from, to } => self.engine.rename_scene(&from, &to),
             Command::DeleteScene { name } => self.engine.delete_scene(&name),
             Command::RecallScene { name } => self.engine.recall_scene(&name, Instant::now()),
+            Command::SaveGroup { name, fixtures } => self.engine.save_group(&name, &fixtures),
+            Command::SetGroupFixtures { name, fixtures } => {
+                self.engine.set_group_fixtures(&name, &fixtures)
+            }
+            Command::SavePalette { name, colours } => self.engine.save_palette(&name, &colours),
+            Command::RenamePalette { from, to } => self.engine.rename_palette(&from, &to),
+            Command::AddPaletteColour { palette, colour } => {
+                self.engine.add_palette_colour(&palette, colour)
+            }
+            Command::RenamePaletteColour { palette, from, to } => {
+                self.engine.rename_palette_colour(&palette, &from, &to)
+            }
+            Command::MovePaletteColour {
+                palette,
+                colour,
+                index,
+            } => self.engine.move_palette_colour(&palette, &colour, index),
+            Command::RemovePaletteColour { palette, colour } => {
+                self.engine.remove_palette_colour(&palette, &colour)
+            }
+            Command::SetPaletteColour {
+                palette,
+                colour,
+                value,
+            } => self.engine.set_palette_colour(&palette, &colour, value),
+            Command::RenameGroup { from, to } => self.engine.rename_group(&from, &to),
+            Command::DeleteGroup { name, confirmed } => self.engine.delete_group(&name, confirmed),
+            Command::SetGroup {
+                group,
+                attribute,
+                level,
+            } => self.engine.set_group(&group, attribute, level),
+            Command::ApplyPaletteColour {
+                fixtures,
+                palette,
+                colour,
+            } => self
+                .engine
+                .apply_palette_colour(&fixtures, &palette, &colour),
+            Command::ApplyPaletteColourToGroup {
+                group,
+                palette,
+                colour,
+            } => self
+                .engine
+                .apply_palette_colour_to_group(&group, &palette, &colour),
             Command::LoadProject { project, fade } => {
                 self.engine.load_project(&project, Instant::now(), fade)?;
                 let assigned: Vec<u16> = self.output.routes().keys().copied().collect();
@@ -2272,6 +2952,8 @@ impl Worker {
             fixtures,
             universes,
             scenes: self.engine.scenes().to_vec(),
+            groups: self.engine.groups().to_vec(),
+            palettes: self.engine.palettes().to_vec(),
             project: self.engine.project_name().map(str::to_string),
             fallback: self.engine.fallback().map(str::to_string),
             hang_output: self.engine.hang_output(),
