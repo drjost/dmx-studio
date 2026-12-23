@@ -17,6 +17,7 @@ use crate::layouts::{self, Layout};
 use crate::library;
 use crate::output::{Output, Route, RouteSetting};
 use crate::projects::Project;
+use crate::stageplan::Placement;
 use crate::watchdog::{self, Watchdog};
 
 /// Number of channels in one DMX universe.
@@ -216,6 +217,8 @@ pub struct Engine {
     fallback: Option<String>,
     /// The layouts of control pages (FR-039).
     layouts: Vec<Layout>,
+    /// The fixtures on the stage plan (FR-034).
+    placements: Vec<Placement>,
     hang_output: HangOutput,
     next_id: u32,
     /// Counts changes, so that the newest of two sources wins.
@@ -679,6 +682,48 @@ impl Engine {
         &self.layouts
     }
 
+    /// Places a fixture on the stage plan, or moves it there.
+    // @req FR-034
+    pub fn set_placement(&mut self, placement: Placement) -> Result<(), EngineError> {
+        if !self.fixtures.iter().any(|f| f.id == placement.fixture) {
+            return Err(EngineError(format!(
+                "there is no fixture {}",
+                placement.fixture.0
+            )));
+        }
+        let placement = placement
+            .on_plan()
+            .ok_or_else(|| EngineError("a place on the stage plan must be a number".into()))?;
+        match self
+            .placements
+            .iter_mut()
+            .find(|p| p.fixture == placement.fixture)
+        {
+            Some(existing) => *existing = placement,
+            None => self.placements.push(placement),
+        }
+        Ok(())
+    }
+
+    /// Takes a fixture off the stage plan.
+    // @req FR-034
+    pub fn remove_placement(&mut self, fixture: FixtureId) -> Result<(), EngineError> {
+        let before = self.placements.len();
+        self.placements.retain(|p| p.fixture != fixture);
+        if self.placements.len() == before {
+            return Err(EngineError(format!(
+                "fixture {} is not on the stage plan",
+                fixture.0
+            )));
+        }
+        Ok(())
+    }
+
+    /// The fixtures on the stage plan.
+    pub fn placements(&self) -> &[Placement] {
+        &self.placements
+    }
+
     /// Chooses what is sent on a hang without a fallback look.
     pub fn set_hang_output(&mut self, output: HangOutput) {
         self.hang_output = output;
@@ -770,6 +815,12 @@ impl Engine {
         self.scenes = project.scenes.clone();
         self.scene_faders.clear();
         self.layouts = project.layouts.clone();
+        self.placements = project
+            .placements
+            .iter()
+            .filter(|p| self.fixtures.iter().any(|f| f.id == p.fixture))
+            .filter_map(|p| p.on_plan())
+            .collect();
         self.fallback = project
             .fallback
             .clone()
@@ -1037,6 +1088,14 @@ pub enum Command {
     DeleteLayout {
         name: String,
     },
+    /// Places a fixture on the stage plan, or moves it there.
+    SetPlacement {
+        placement: Placement,
+    },
+    /// Takes a fixture off the stage plan.
+    RemovePlacement {
+        fixture: FixtureId,
+    },
     /// Moves the on-screen fader of a scene.
     SetSceneFader {
         name: String,
@@ -1099,6 +1158,10 @@ pub struct State {
     pub located: Vec<FixtureId>,
     /// The layouts of control pages (FR-039).
     pub layouts: Vec<Layout>,
+    /// The fixtures on the stage plan (FR-034); omitted while there are none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<Placement>>")]
+    pub placements: Vec<Placement>,
 }
 
 enum Message {
@@ -1417,6 +1480,9 @@ impl Worker {
             // @req FR-039
             Command::SetLayout { layout } => self.engine.set_layout(layout),
             Command::DeleteLayout { name } => self.engine.delete_layout(&name),
+            // @req FR-034
+            Command::SetPlacement { placement } => self.engine.set_placement(placement),
+            Command::RemovePlacement { fixture } => self.engine.remove_placement(fixture),
             // @req FR-040, FR-130
             Command::SetSceneFader { name, level } => self.engine.set_scene_fader(&name, level),
             Command::Stall { duration } => {
@@ -1479,6 +1545,7 @@ impl Worker {
             output_enabled: self.output.is_enabled(),
             blackout: self.engine.blackout(),
             layouts: self.engine.layouts().to_vec(),
+            placements: self.engine.placements().to_vec(),
             frozen: self.engine.frozen(),
             // @req FR-217
             located: self.engine.located().to_vec(),

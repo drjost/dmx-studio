@@ -161,6 +161,58 @@ Expected:: The network "dmx-studio" appears with WPA2 after 2 minutes; the
 user interface opens; after the change only "venue-2027" is accepted; with a
 known network in range no hotspot opens.
 
+[#TC-080]
+=== TC-080: Recovery time on a Raspberry Pi 4
+Traces to:: <<NFR-005>>, <<FR-029>>, <<FR-080>>, <<US-019>>
+
+Steps:: Run the server on a Raspberry Pi 4 with an SD card and a project of
+4 universes with 512 channels each, an active scene and a running animation.
+Record the Art-Net packets with Wireshark on a second computer in the same
+wired network. End the server process with `kill -9` and start it again;
+repeat 10 times. Repeat with a show file whose active project has the
+fallback look "Work light" and damaged last values, and with no show file.
+Expected:: Each time the restored state, the fallback look "Work light" or
+zero on every channel of universe 1 is sent within 10 seconds after the
+process started; the scene and the animation are active again.
+
+[#TC-081]
+=== TC-081: Start with the computer
+Traces to:: <<FR-030>>, <<US-019>>
+
+Steps:: Enable automatic start on Windows 11, on macOS, on 64-bit Debian 13
+and on 64-bit Raspberry Pi OS on a Raspberry Pi 4. Restart each computer and
+do not log in. Open the user interface from a second device and watch
+universe 1 with a node or Wireshark. Then disable automatic start and
+restart again.
+Expected:: With automatic start enabled the server runs without a login, uses
+the same show file as before and sends its last state; after it is disabled
+the server does not start.
+
+[#TC-082]
+=== TC-082: Blackout and freeze time on a Raspberry Pi 4
+Traces to:: <<NFR-003>>, <<US-008>>
+
+Steps:: Run the server on a Raspberry Pi 4 with 4 universes assigned to
+Art-Net, active scenes and running animations, and 5 connected devices.
+Record the WebSocket messages and the Art-Net packets with Wireshark on the
+server. Activate and release blackout 500 times and freeze 500 times from a
+phone.
+Expected:: In at least 999 of 1000 cases the first packet with the resulting
+values (zero intensity for blackout, the held values for freeze) is sent
+within 100 ms after the message reached the server.
+
+[#TC-083]
+=== TC-083: Prepare a show on the stage plan without output
+Traces to:: <<FR-034>>, <<FR-035>>, <<US-020>>
+
+Steps:: On a laptop with a mouse and on a tablet, switch the DMX output off,
+place a dimmer, an RGB par and a moving head on the stage plan, recall scenes
+with different intensities, colours and directions and move the faders,
+while Wireshark records the network. Switch the output on.
+Expected:: The plan shows the intensity, colour and direction of each fixture
+after every change; no DMX packet is sent while the output is off; after
+switching on, the current values are sent.
+
 [#TC-070]
 === TC-070: Locate a fixture in the rig
 Traces to:: <<FR-214>>, <<FR-215>>, <<FR-216>>, <<FR-217>>, <<US-093>>

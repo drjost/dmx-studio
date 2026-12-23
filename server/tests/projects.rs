@@ -78,6 +78,7 @@ fn gala() -> Project {
         }],
         fallback: None,
         layouts: Vec::new(),
+        placements: Vec::new(),
     }
 }
 
