@@ -1,6 +1,6 @@
 [#ADR-0061]
 = ADR-0061: A session grid of group columns and scene rows, with one device chain per column, as server show data on top of today's animation engine
-:status: proposed
+:status: accepted
 :date: 2026-12-23
 :decision-makers: drjost, proposed by agent
 

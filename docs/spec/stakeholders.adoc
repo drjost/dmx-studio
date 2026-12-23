@@ -120,7 +120,8 @@ worse.
 
 [#NEED-007]
 === NEED-007: Take a show to the next venue
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: won't
 Postponed:: drjost, 2026-12-21; not in the first version, proposed as must
@@ -132,7 +133,8 @@ each event.
 
 [#NEED-008]
 === NEED-008: Follow the running order of the event
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: won't
 Postponed:: drjost, 2026-12-21; not in the first version, proposed as should
@@ -144,18 +146,20 @@ song or a speech.
 
 [#NEED-009]
 === NEED-009: Light in time with the music
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
-Priority:: won't
-Postponed:: drjost, 2026-12-21; not in the first version, proposed as should
-Source:: suggested by agent, from SoundSwitch and Lightkey
+Priority:: should
+Source:: suggested by agent, from SoundSwitch and Lightkey; raised from won't to should by drjost, 2026-12-23 (Q-238: tempo by tap only, no audio analysis)
 
 The lighting operator wants the light changes to match the tempo of the
-music, so that light and music feel like one performance.
+music, so that light and music feel like one performance. The tempo is set
+by tapping; the first version does not analyse the audio.
 
 [#NEED-010]
 === NEED-010: Keep strangers away from the lights
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: won't
 Postponed:: drjost, 2026-12-21; not in the first version, proposed as should
@@ -290,7 +294,8 @@ addressing, the cabling or a fixture.
 
 [#NEED-021]
 === NEED-021: Let other software use the lights
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-003>>
 Priority:: won't
 Postponed:: drjost, 2026-12-22; not in the first version
@@ -302,7 +307,8 @@ part in a larger system without someone operating a dmx-studio screen.
 
 [#NEED-022]
 === NEED-022: Connect a device without typing the address
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: won't
 Postponed:: drjost, 2026-12-22; not in the first version
@@ -453,7 +459,8 @@ fixture.
 
 [#NEED-040]
 === NEED-040: Patch a venue quickly and see its addresses at a glance
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: must
 Source:: Q-213 ("setup is tedious; overall the interface is not user friendly and not fast to use"), Q-214, Q-217, prototype board Setup
@@ -466,7 +473,8 @@ goes unnoticed.
 
 [#NEED-044]
 === NEED-044: See why a light has its value
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: Q-226 answered by drjost, 2026-12-23 (signal flow view as in audio routing, without a free patching canvas), prototype board Signal flow
@@ -478,7 +486,8 @@ quickly why a light does not do what they expect during setup or a show.
 
 [#NEED-045]
 === NEED-045: Take part of the rig out for a moment
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: Q-226 answered by drjost, 2026-12-23 (mute and solo as in audio mixing), prototype boards Setup and Signal flow
@@ -490,7 +499,8 @@ they have programmed.
 
 [#NEED-048]
 === NEED-048: See what each control drives
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: Q-224 (answer: "a connection matrix"), prototype board Connections, derived by agent 2026-12-23
@@ -503,7 +513,8 @@ during it.
 
 [#NEED-050]
 === NEED-050: Build the light live from prepared parts
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: drjost, 2026-12-23, Q-229 ("adapt Ableton's session view"), Q-230, Q-233; prototype board Session
@@ -515,7 +526,8 @@ the room without having to prepare every combination as a scene of its own.
 
 [#NEED-052]
 === NEED-052: Build varied animations from a few simple parts
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: Q-227, Q-229 and Q-231 answered by drjost, 2026-12-23 ("the redesign is about how the operator uses animations, combines them, and how they are presented"); suggested by agent from Ableton Live's device view
@@ -528,7 +540,8 @@ look and stays easy to play live.
 
 [#NEED-054]
 === NEED-054: Make own patterns with a formula
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: could
 Source:: requested by drjost, 2026-12-23 (Q-229 answer: "also providing a possibility for scripted functions"), scope from Q-232
@@ -541,7 +554,8 @@ scripts with their own state and inputs are not included.
 
 [#NEED-056]
 === NEED-056: Use the screen in a dark venue
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: Q-216 (answer: "As recommended": dark, high contrast, large touch targets, as at a lighting desk in a dark room), Q-212 (all sizes)

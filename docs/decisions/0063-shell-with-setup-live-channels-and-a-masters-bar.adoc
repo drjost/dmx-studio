@@ -1,6 +1,6 @@
 [#ADR-0063]
 = ADR-0063: The shell of UI prototype 2: screens Setup, Live, Channels, Signal flow and Animations, with masters always in reach
-:status: proposed
+:status: accepted
 :date: 2026-12-23
 :decision-makers: drjost, proposed by agent
 

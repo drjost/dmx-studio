@@ -1742,7 +1742,7 @@ Asked:: 2026-12-23, UI prototype 2, derivation
 Recommended:: yes: raise NEED-009 from won't to should, without music analysis (tempo by tap only), and trace the tempo, beat and launch-quantisation requirements to it
 Answer:: As recommended: NEED-009 back as should, tempo by tap only, no audio analysis.
 Answered by:: drjost, 2026-12-23
-Applied in:: <<FR-381>>, <<FR-444>>, <<FR-445>>, <<FR-455>>, <<ADR-0061>>
+Applied in:: <<NEED-009>>, <<FR-381>>, <<FR-444>>, <<FR-445>>, <<FR-455>>, <<ADR-0061>>
 
 [#Q-239]
 == Q-239: How does a scene become a row of clips, and what does recalling a scene from a button do?

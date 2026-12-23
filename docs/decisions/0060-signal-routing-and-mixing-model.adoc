@@ -1,6 +1,6 @@
 [#ADR-0060]
 = ADR-0060: Signal routing and mixing: a source list per fixture channel with one fixed mix rule, shown and not patched
-:status: proposed
+:status: accepted
 :date: 2026-12-23
 :decision-makers: drjost, proposed by agent
 

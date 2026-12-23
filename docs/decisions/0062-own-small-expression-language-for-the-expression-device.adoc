@@ -1,6 +1,6 @@
 [#ADR-0062]
 = ADR-0062: An own small expression language, evaluated in the engine and in the client, for the expression device
-:status: proposed
+:status: accepted
 :date: 2026-12-23
 :decision-makers: drjost, proposed by agent
 

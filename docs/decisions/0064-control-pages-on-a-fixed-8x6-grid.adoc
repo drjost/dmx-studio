@@ -1,6 +1,6 @@
 [#ADR-0064]
 = ADR-0064: Control pages on a fixed 8 × 6 grid, reflowed to 4 columns on phones, edited by drag in a guarded edit mode
-:status: proposed
+:status: accepted
 :date: 2026-12-23
 :decision-makers: drjost, proposed by agent
 
