@@ -9,6 +9,8 @@
   import Scenes from "./Scenes.svelte";
   import ControlPages from "./ControlPages.svelte";
   import Projects from "./Projects.svelte";
+  import PatchSheet from "./PatchSheet.svelte";
+  import StagePlan from "./StagePlan.svelte";
   import Locate from "./Locate.svelte";
   import PositionPad from "./PositionPad.svelte";
   import type { ProjectList } from "./lib/connection";
@@ -18,6 +20,7 @@
     AREAS,
     blackoutMessage,
     freezeMessage,
+    grandMasterMessage,
     notices,
     tabPlacement,
     type Area,
@@ -26,6 +29,9 @@
   let show: State | undefined = $state();
   let error = $state("");
   let selection: number[] = $state([]);
+  // Fixtures selected in the Patch area, in the order of selection (US-094).
+  let patchSelection: number[] = $state([]);
+  let patchSheetOpen = $state(false);
   let status = $state<Status>("connecting");
   let projects: ProjectList | undefined = $state();
   let area: Area = $state("Play");
@@ -46,6 +52,20 @@
 
   const fixtureType = $derived(show?.fixture_types.find((t) => t.name === typeName));
   const attributes = $derived(show ? attributesOf(show, selection) : []);
+  // Re-creates the settings sheet when the selection or its patch changes.
+  const patchSelected = $derived(
+    patchSelection.filter((id) => show?.fixtures.some((f) => f.id === id)),
+  );
+  const sheetKey = $derived(
+    JSON.stringify(
+      patchSelected.map((id) => {
+        const f = show?.fixtures.find((x) => x.id === id);
+        return f
+          ? [f.id, f.name, f.mode, f.universe, f.address, f.invert_pan, f.invert_tilt, f.swap]
+          : [id];
+      }),
+    ),
+  );
   // @req NFR-012
   const placement = $derived(tabPlacement(width, height));
 
@@ -95,6 +115,11 @@
   }
 
   const send = (m: Parameters<typeof connection.send>[0]) => connection.send(m);
+
+  // @req FR-202
+  function setGrandMaster(event: Event) {
+    send(grandMasterMessage(Number((event.target as HTMLInputElement).value)));
+  }
 </script>
 
 <svelte:window bind:innerWidth={width} bind:innerHeight={height} />
@@ -110,6 +135,19 @@
     </div>
     {#if show}
       <div class="safety">
+        <!-- @req FR-202, FR-203 -->
+        <label class={["master", { lowered: show.grand_master < 100 }]}>
+          <span>GM {Math.round(show.grand_master)} %</span>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value={show.grand_master}
+            aria-label="Grand master"
+            oninput={setGrandMaster}
+          />
+        </label>
         <button
           type="button"
           class={["freeze", { on: show.frozen }]}
@@ -220,6 +258,8 @@
         <!-- @req FR-036, FR-038 -->
         <PositionPad {show} {selection} {send} />
         <Scenes {show} {selection} {send} />
+        <!-- @req FR-034, FR-035 -->
+        <StagePlan {show} {send} />
       {:else if area === "Patch"}
         <ul class="stats" aria-label="Overview">
           <li>
@@ -278,17 +318,36 @@
           {/if}
         </section>
         <section>
-          <h2>Fixtures</h2>
+          <div class="heading">
+            <h2>Fixtures</h2>
+            {#if patchSelected.length > 0}
+              <div class="actions">
+                <span class="hint">{patchSelected.length} selected</span>
+                <button type="button" onclick={() => (patchSelection = [])}>Clear</button>
+                <button type="button" class="primary" onclick={() => (patchSheetOpen = true)}>
+                  Settings
+                </button>
+              </div>
+            {/if}
+          </div>
           {#if show.fixtures.length === 0}
             <p class="empty">No fixtures yet.</p>
           {:else}
-            <ul class="list">
+            <!-- @req US-094, FR-219 -->
+            <ul class="list fixtures">
               {#each show.fixtures as f (f.id)}
-                <li>
-                  <span class="grow">{f.name}</span>
-                  <span class="meta">
-                    {f.type_name} · universe {f.universe}, address {f.address}
-                  </span>
+                <li class={{ selected: patchSelection.includes(f.id) }}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={patchSelection.includes(f.id)}
+                      onchange={() => (patchSelection = toggle(patchSelection, f.id))}
+                    />
+                    <span class="grow">{f.name}</span>
+                    <span class="meta">
+                      {f.type_name} · {f.mode} · U{f.universe}.{f.address}
+                    </span>
+                  </label>
                   {#if f.channels.includes("Pan") || f.channels.includes("Tilt")}
                     <!-- @req FR-037 -->
                     {#each [["invert_pan", "Invert pan"], ["invert_tilt", "Invert tilt"], ["swap", "Swap"]] as const as [field, label] (field)}
@@ -324,6 +383,16 @@
             </ul>
           {/if}
         </section>
+        {#if patchSheetOpen && patchSelected.length > 0}
+          {#key sheetKey}
+            <PatchSheet
+              {show}
+              selection={patchSelected}
+              {send}
+              close={() => (patchSheetOpen = false)}
+            />
+          {/key}
+        {/if}
       {:else}
         <ul class="stats" aria-label="Overview">
           <li>
@@ -449,6 +518,21 @@
     background: var(--accent);
     color: var(--accent-ink);
   }
+  .master {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    color: var(--label);
+  }
+  .master input {
+    width: 88px;
+  }
+  .master.lowered {
+    color: var(--accent);
+  }
   .notice {
     flex-shrink: 0;
     margin: 0;
@@ -467,6 +551,10 @@
   .notice.freeze {
     background: #5ea8ff;
     color: #04101f;
+  }
+  .notice.grandmaster {
+    background: var(--accent-bg);
+    color: var(--accent);
   }
   .notice.outdated {
     background: var(--accent);

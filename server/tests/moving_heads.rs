@@ -7,7 +7,8 @@ use std::time::{Duration, Instant};
 use common::fixture_type;
 use dmx_studio::engine::Attribute::{Intensity, Pan, Tilt};
 use dmx_studio::engine::{
-    ChannelDetail, Engine, FixtureId, FixtureType, Mode, Orientation, Percent,
+    ChannelDetail, Engine, FixtureEdit, FixtureId, FixtureType, FlashTarget, Mode, Orientation,
+    Percent,
 };
 
 const NO_FADE: Duration = Duration::ZERO;
@@ -235,4 +236,94 @@ fn an_inverted_swapped_16_bit_head_outputs_the_scene_position_on_four_channels()
         vec![0xAB, 0xCD, 0xED, 0xCB],
         "pan channels carry tilt, tilt channels carry the mirrored pan"
     );
+}
+
+// @req US-094, FR-219, FR-220, FR-037
+#[test]
+fn inverted_and_swapped_pan_and_tilt_are_set_on_every_selected_head_at_once() {
+    let (mut engine, a, b, c) = rig();
+    engine
+        .set_orientation(
+            b,
+            Orientation {
+                invert_tilt: true,
+                ..Orientation::default()
+            },
+        )
+        .unwrap();
+    let edit = FixtureEdit {
+        invert_pan: Some(true),
+        swap: Some(true),
+        ..FixtureEdit::default()
+    };
+
+    engine.edit_fixtures(&[a, b], &edit, &[], false).unwrap();
+
+    let fixture = |id| {
+        engine
+            .fixtures()
+            .iter()
+            .find(|f| f.id == id)
+            .unwrap()
+            .clone()
+    };
+    let (a, b, c) = (fixture(a), fixture(b), fixture(c));
+    assert!(a.invert_pan && !a.invert_tilt && a.swap, "{a:?}");
+    assert!(b.invert_pan && b.invert_tilt && b.swap, "tilt kept: {b:?}");
+    assert!(!c.invert_pan && !c.swap, "not selected: {c:?}");
+    assert_eq!((a.address, b.address), (1, 11), "addresses unchanged");
+}
+
+// @req US-009, FR-037, FR-206
+#[test]
+fn a_flashed_scene_position_is_inverted_too() {
+    let (mut engine, _, b, _) = rig();
+    engine
+        .set_orientation(
+            b,
+            Orientation {
+                invert_pan: true,
+                ..Orientation::default()
+            },
+        )
+        .unwrap();
+    engine.set(&[b], Pan, Percent(20.0));
+    engine.set(&[b], Tilt, Percent(10.0));
+    engine.save_scene("Drums", &[b], NO_FADE).unwrap();
+    engine.set(&[b], Pan, Percent(0.0));
+
+    engine
+        .press_flash(
+            1,
+            FlashTarget::Scene {
+                name: "Drums".into(),
+            },
+        )
+        .unwrap();
+
+    assert_eq!(output(&engine, 11), 204, "flashed pan at 20 % inverted");
+    assert_eq!(output(&engine, 12), 26, "flashed tilt");
+}
+
+// @req US-009, FR-036, FR-200
+#[test]
+fn the_grand_master_dims_a_16_bit_intensity_as_one_value() {
+    let mut engine = Engine::new();
+    let dimmer16 = FixtureType {
+        name: "Dimmer 16".into(),
+        modes: vec![Mode {
+            name: "16 bit".into(),
+            channels: vec![Intensity, Intensity],
+            details: vec![ChannelDetail::default(), fine_of(0)],
+        }],
+    };
+    let d = engine
+        .add_fixture("Dimmer", &dimmer16, "16 bit", 1, 1)
+        .unwrap();
+    engine.set(&[d], Intensity, level16(0x0101));
+
+    engine.set_grand_master(Percent(50.0));
+
+    assert_eq!(output(&engine, 1), 0x00, "coarse of half of 0x0101");
+    assert_eq!(output(&engine, 2), 0x81, "fine of half of 0x0101");
 }

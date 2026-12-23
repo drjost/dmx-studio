@@ -30,6 +30,7 @@ function show(): State {
     frozen: false,
     located: [],
     layouts: [],
+    grand_master: 100,
   };
 }
 

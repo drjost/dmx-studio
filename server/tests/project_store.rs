@@ -73,6 +73,7 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
         levels: Vec::new(),
         fallback: None,
         layouts: Vec::new(),
+        placements: Vec::new(),
     }
 }
 
