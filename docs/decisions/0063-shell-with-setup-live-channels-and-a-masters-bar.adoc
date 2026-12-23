@@ -1,0 +1,173 @@
+[#ADR-0063]
+= ADR-0063: The shell of UI prototype 2: screens Setup, Live, Channels, Signal flow and Animations, with masters always in reach
+:status: proposed
+:date: 2026-12-23
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-380>>, <<FR-500>>, <<FR-501>>, <<FR-502>>, <<FR-503>>, <<FR-511>>, <<NFR-056>>, <<ADR-0022>>, <<ADR-0023>>, <<ADR-0040>>, <<ADR-0042>>, <<Q-210>>, <<Q-212>>, <<Q-215>>, <<Q-216>>, <<Q-234>>, <<Q-235>>, <<Q-236>>
+Affects existing items:: <<NFR-008>>, <<NFR-012>>, <<NFR-020>>, <<FR-011>>, <<FR-026>>, <<FR-028>>, <<FR-136>>, <<FR-141>>, <<FR-142>>, <<FR-203>> (implemented or approved; they change only through new or reworded requirements after this ADR is accepted)
+
+== Context and problem statement
+
+The person chose a fresh concept for the user interface that only borrows
+from what exists (Q-210). It covers setup and patching and live control
+(Q-211), on phone, tablet and desktop (Q-212), in a dark, high-contrast desk
+style with large touch targets (Q-216). Today's client has one shell with four
+areas, Play, Programme, Patch and Setup (<<ADR-0040>>), a wide variant from
+1024 px (<<ADR-0023>>) and a compact dark style (<<ADR-0042>>). The prototype
+has a different set of screens and a different place for the masters. How is
+the shell organised, which screens does it have on each size, and where do
+today's screens go?
+Prototype: UI prototype 2, boards "Setup", "Live", "Channels", "Signal flow",
+"Animations", "Session", "Connections", "Phone" and "Tablet" (`canvas.json`,
+notes n1 to n8).
+
+== Decision drivers
+
+* Q-213: setup is tedious; the interface is not user friendly and not fast.
+* <<FR-026>>, <<FR-028>>: Blackout and Freeze must work whatever is running,
+  so they must be in reach on every screen; Q-215 adds the grand master and
+  a fixed strip on Live.
+* <<FR-011>>, <<FR-136>>, <<FR-141>>, <<FR-203>>: connection state, output
+  state, running animations and a lowered grand master are shown on every
+  screen.
+* <<NFR-008>>: all functions in mobile browsers; <<NFR-012>>: portrait and
+  landscape from 360 × 640 px; <<NFR-020>>: 44 px touch areas on touch.
+* One code base and one app for every device (<<ADR-0023>>).
+
+== Considered options
+
+* Keep today's shell (Play, Programme, Patch, Setup) and add the new screens
+  inside its areas
+* Replace the shell completely with the prototype, including layout rules,
+  density and style
+* Hybrid: keep the foundations of the shell (one app, width chooses the
+  layout, the input device chooses density, dark style with amber accent,
+  44 px touch areas, notices, connection state) and replace its screens and
+  navigation with those of the prototype
+
+== Decision outcome
+
+Chosen option: "hybrid", because the person asked for a fresh concept
+(Q-210) whose screens do not fit today's four areas, while the layout and
+density rules of <<ADR-0023>> and <<ADR-0042>> and the touch rule of
+<<NFR-020>> are what the prototype already uses and are implemented and
+tested.
+
+The shell has these screens:
+
+* *Setup*: the patch list as the main view, with library and property panel
+  (Q-214).
+* *Live*: the fixed strip with the masters next to the control pages; the
+  Session page is one of the pages (Q-215).
+* *Channels*: every channel of a universe as a fader.
+* *Signal flow*: why a channel has its value.
+* *Animations*: the device chain of one Session column.
+
+The connection matrix is not a top-level screen; it opens from Live and from
+Signal flow.
+
+*Wide layout (from 1024 px width).* A top bar shows the product and show name
+with its save state, the navigation Setup · Live · Channels · Signal flow ·
+Animations, the output state ("Output on · 2 universes") and, on every screen
+but Live, Freeze and Blackout. On Live the fixed strip on the left holds the
+grand master, Blackout, Freeze, Stop all animations, tap tempo and speed.
+The notices of today's shell (blackout, output off, freeze, grand master
+below 100 %, connection lost) stay under the top bar on every screen.
+
+*Tablet (from 1024 px, landscape).* The wide layout (Q-235). Below about
+1280 px the side panels (library, property panel, macros, Link panel) become
+drawers over the workspace. On touch, a long press starts a drag and replaces
+the right mouse button; touch areas stay at least 44 px (<<NFR-020>>).
+
+*Phone (below 1024 px, also tablets in portrait).* Tabs Live · Channels ·
+Setup · More, and a masters bar with grand master, Blackout, Freeze, Stop all
+and Tap that is always visible above the tabs (Q-234, Q-236). Live shows the
+controls of a page in a 4-column grid in page order, each control at least 2
+cells high; Session shows the scene rows as launch buttons and one column at a
+time on swipe. Channels offers filter, faders, set by hand, release and a
+"Why this value?" sheet with the signal flow of one channel. Setup offers
+quick fixes: name, address, group and locate. More opens Signal flow,
+Animations, the connection matrix, the Live page editor and patching from the
+library in the wide layout, with sideways scrolling and pinch zoom, so that
+every function stays available (<<NFR-008>>).
+
+*Today's screens* move as follows (from `client/src`):
+
+[cols="2,3"]
+|===
+|Today |New place
+
+|Play: control pages (`ControlPages`)
+|Live, control pages
+
+|Programme: select fixtures and faders
+|Channels (set by hand) and Setup's property panel
+
+|Programme: groups (`Groups`)
+|Setup, group headers and group channels
+
+|Programme: palettes (`Palettes`), position pad (`PositionPad`)
+|Live: palettes and position pads as controls, from the edit drawer
+
+|Programme: scenes and scene timing (`Scenes`, `SceneTiming`)
+|Session rows and Live controls; editing of scenes: see open points
+
+|Programme: animations (`Animations`)
+|Animations (device chain) and Session clips
+
+|Programme: stage plan (`StagePlan`)
+|Setup, second view of the same fixtures (Q-214)
+
+|Patch: fixture table, library, patch sheet, orientation (`PatchSheet`, `Library`)
+|Setup
+
+|Top bar: locate (`Locate`)
+|Setup, per fixture and for the selection; phone Setup quick fix
+
+|Setup: DMX output switch
+|The output state in the top bar opens it
+
+|Setup: settings (network, universes, nodes) and projects (`Settings`, `Projects`)
+|A menu at the show name in the top bar; on phone under More
+
+|Setup: channel view (`ChannelView`)
+|Channels
+|===
+
+The word "Setup" changes its meaning: it names patching, not the general
+configuration, which becomes "Settings".
+
+=== Consequences
+
+* Good, because the screens match the two areas the person wants improved
+  (Q-211) and each has one clear job.
+* Good, because the masters are in reach on every screen and every size,
+  as <<FR-026>> and <<FR-028>> need.
+* Good, because layout, density and touch rules, their tests (TC-004, TC-022,
+  TC-023) and the style tokens of `app.css` stay.
+* Bad, because `App.svelte` and `lib/shell.ts` are restructured again, and
+  the code markers of <<NFR-012>> and the shell tests move with them.
+* Bad, because phone users reach Signal flow, Animations and the matrix only
+  in the wide layout with scrolling and zoom.
+* Bad, because the Live grid of the prototype (8 × 6 on wide, 4 columns
+  reflowed on phone) differs from the fixed grid of <<ADR-0022>>; that ADR
+  needs a decision of its own (see the notes).
+
+=== Confirmation
+
+A review of each screen against the prototype boards at 390, 1180 and
+1440 px, with mouse and with touch. TC-004 (touch areas) and TC-022
+(orientations) run against the new shell. A shell test checks that Blackout
+and Freeze are reachable on every screen and every size, and that the
+notices of <<FR-136>>, <<FR-141>> and <<FR-203>> show on every screen.
+
+== More information
+
+If accepted, this ADR supersedes the area set and the top bar of
+<<ADR-0040>> and amends <<ADR-0023>> (screens of the wide layout, drawers
+below 1280 px, long press on touch) and <<ADR-0042>> (larger visible size of
+live controls, Q-216). The existing ADRs are not edited here; the needed
+changes are listed in the notes of this proposal. Revisit when Scenes,
+Settings and Projects get their own boards.

@@ -1,0 +1,195 @@
+[#ADR-0062]
+= ADR-0062: An own small expression language, evaluated in the engine and in the client, for the expression device
+:status: proposed
+:date: 2026-12-23
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-490>>, <<FR-491>>, <<FR-492>>, <<FR-493>>, <<FR-494>>, <<FR-495>>, <<FR-496>>, <<FR-499>>, <<NFR-054>>, <<NFR-055>>, <<ADR-0012>>, <<ADR-0030>>
+Affects existing items:: <<NFR-001>>, <<NFR-007>>, <<NFR-008>> (implemented or approved; they change only through new or reworded requirements after this ADR is accepted)
+
+== Context and problem statement
+
+The person decided in Q-232 to start scripted functions with an expression
+device: one formula per device in the device chain, with the variables `t`
+(seconds), `beat`, `i` (fixture 0 … n-1), `n` (fixtures) and `value` (the value
+from the device to the left, 0 … 1); the functions `sin cos abs min max floor
+sqrt pow clamp noise`; the constants `PI TAU`; the operators `+ - * / % ^` and
+brackets. Full scripts with state and inputs come later. The engine thread
+(<<ADR-0012>>) evaluates the formula every output frame for every fixture of
+the target, and the client draws the same formula as a live plot with an error
+line in plain words. Which language and evaluator do we use, how is it kept
+safe, and does it need a new dependency? Prototype: board "Devices"
+(`Devices.dc.html`, function `compile()` is the sketch parser).
+
+== Decision drivers
+
+* Safety: a formula is user data from a project file or any connected client.
+  No access to files, network, processes or memory outside the evaluator;
+  bounded time per evaluation; no panic that could stop the output
+  (<<NFR-001>>: 40 frames per second per universe, no gap over 50 ms, on a
+  Raspberry Pi 4).
+* Performance: worst case about 2,048 channels × 40 frames = about 82,000
+  evaluations per second on a Raspberry Pi 4, beside everything else in the frame.
+* Same result in the client: the live plot must show what the engine sends,
+  without a round trip per point. The client has no runtime dependencies today.
+* Cross-platform build on Windows 11, macOS, Debian 13 and Raspberry Pi OS
+  (<<NFR-007>>); the server crate forbids `unsafe_code`.
+* Licence: CI rejects GPL-3.0 and AGPL-3.0 licences; the project is MIT.
+* Maintenance, binary size, error messages in plain English words (operator
+  vocabulary, no parser jargon).
+* A path to full scripts (state, inputs) later, without locking that choice now.
+* Adding a dependency needs the person's approval (AGENTS.md).
+
+== Considered options
+
+* (1) An own small parser and evaluator in Rust, and the same grammar in
+  TypeScript in the client, no new dependency
+* (2) An expression crate: `evalexpr`, `meval` or `fasteval`
+* (3) An embeddable script language usable later for full scripts: Rhai,
+  Lua through `mlua`, JavaScript through `boa` or QuickJS
+
+=== Assessment
+
+Version and licence facts below come from memory, without research; items
+marked (unverified) must be checked before any choice that depends on them.
+
+[cols="2,3,3,3",options="header"]
+|===
+| Criterion | (1) Own evaluator | (2) Expression crate | (3) Script language
+
+| Safety
+| Grammar has no loops, no assignment, no names beyond the fixed list: time is
+  linear in the formula length; length and nesting limits make it bounded. We
+  write it without `unsafe` and without panicking paths.
+| No I/O, but each crate brings its own function set and syntax that we must
+  restrict. `fasteval` uses `unsafe` internally (unverified).
+| Rhai: no I/O by default, operation and depth limits exist, pure Rust. Lua and
+  QuickJS: C code, sandbox must be built by removing libraries; a fault in C
+  code can take down the process. `boa`: pure Rust, large surface.
+
+| Performance per frame
+| Compile once to a small tree or stack code, evaluate with `f64`; well below
+  1 µs per evaluation on a Pi 4 for formulas of the prototype's size (estimate).
+| Similar; `fasteval` is fast, `evalexpr` slower (dynamic values).
+| Rhai: interpreted, slower per call, still likely enough for short
+  expressions (estimate). Lua (`mlua`) fast but crosses an FFI boundary per call.
+
+| Binary size
+| A few hundred lines; negligible.
+| Small.
+| Rhai: grows the server binary by roughly 1 MB or more (unverified). Lua and
+  QuickJS: small C library plus bindings. `boa`: several MB.
+
+| Licence
+| MIT (ours).
+| `evalexpr`: moved to AGPL-3.0 in recent major versions (unverified), which CI
+  rejects. `meval`, `fasteval`: MIT or Apache-2.0 (unverified).
+| Rhai: MIT or Apache-2.0. `mlua`, Lua: MIT. `boa`: MIT or Unlicense. QuickJS:
+  MIT (unverified for each).
+
+| Maintenance
+| Ours; small and fully tested.
+| `meval` and `fasteval` have seen no release for years (unverified).
+| Rhai, `mlua`, `boa` are active (unverified).
+
+| Cross-platform build
+| Nothing new.
+| Pure Rust; nothing new.
+| Rhai, `boa`: pure Rust. `mlua` with vendored Lua and QuickJS need a C build
+  per platform (a C compiler is already present for `rusqlite` bundled, but
+  each new C library is another cross-build risk on the Pi).
+
+| Same result in the client
+| Same grammar in TypeScript (about 150 lines, as the prototype shows), checked
+  against one shared table of formulas and expected values.
+| Needs a separate client implementation of that crate's syntax, with
+  differences in edge cases.
+| Needs the interpreter in the browser as WebAssembly (a new client dependency
+  and download) or a second implementation, which is unrealistic for a full
+  language.
+
+| Error messages
+| We write them in operator words, as the prototype does ("“x” is not known
+  here", "the formula ends too early").
+| Crate messages are technical; we would need to translate them.
+| Technical parser messages; translation is partial at best.
+
+| Path to full scripts
+| Does not grow into scripts; a later ADR picks a script language. The formula
+  grammar stays as the expression device.
+| None.
+| Direct: the same engine runs later scripts.
+|===
+
+== Decision outcome
+
+Chosen option: "(1) An own small parser and evaluator, in Rust and in
+TypeScript", because the grammar of Q-232 is tiny and closed, it needs no new
+dependency and no approval for one, it is the only option that gives the live
+plot exactly the engine's values without a WebAssembly download, and it keeps
+the frame loop free of foreign code and of C. Full scripts are a different
+problem (state, inputs, loops, time limits) and get their own ADR when the
+person asks for them; Rhai is the first candidate to evaluate then.
+
+The language and sandbox are:
+
+* Grammar: numbers, the five variables, the two constants, calls of the ten
+  functions, unary `+ -`, binary `+ - * / %`, `^` (right-associative, binds
+  tighter than `* / %`), brackets. Nothing else: no assignment, no strings, no
+  comparison, no loops, no user names.
+* Limits: at most 256 characters and at most 32 levels of nesting (values
+  proposed; see open points). Every function checks its argument count when
+  the formula is compiled, not while it runs.
+* Arithmetic in 64-bit floating point on both sides. `noise(x)` is defined as a
+  fixed integer hash of `floor(x)` mapped to 0 … 1, written the same way in
+  Rust and TypeScript, so both give the same value.
+* Compile once when the formula changes; the engine stores the compiled form
+  and only evaluates it per frame and fixture. A formula that does not compile
+  is never handed to the engine; the server rejects it with the error message
+  and the device keeps its last good formula.
+* While running, a result that is not a finite number (for example `sqrt(-1)`
+  or a division by zero) makes the device pass `value` through for that
+  fixture and frame; a finite result is clamped to 0 … 1. The evaluator returns
+  a result and never panics; the engine needs no `catch_unwind`.
+* Error messages are short English sentences in operator words and name the
+  token where the problem is, the same text in the client and the server.
+
+=== Consequences
+
+* Good, because no new dependency, no licence or cross-build risk, no change to
+  `server/Cargo.toml` or `client/package.json`.
+* Good, because evaluation time is bounded by construction, so the formula
+  cannot break the frame budget of <<NFR-001>>.
+* Good, because the client plots exactly what the engine sends, offline and
+  without a round trip.
+* Bad, because we keep two implementations of the same grammar in sync; the
+  shared test table is the guard.
+* Bad, because it does not grow into full scripts; a second language will come
+  later, and the expression device stays beside it.
+* Bad, because floating-point functions such as `sin` may differ in the last
+  bit between Rust and browsers; harmless for an 8- or 16-bit DMX value and for
+  a plot.
+
+=== Confirmation
+
+* One shared file of test formulas (valid ones with expected values at chosen
+  `t, beat, i, n, value`, invalid ones with the expected message) is run by
+  the Rust tests and the client tests; both must pass.
+* A Rust test feeds random and hostile formulas (very long, deeply nested,
+  unknown names, huge numbers) to the compiler and evaluator and asserts no
+  panic and a bounded run time.
+* The timing test of <<NFR-001>> (`server/tests/timing.rs`) runs with an
+  expression device on every fixture of 4 universes.
+* Review: `server/Cargo.toml` and `client/package.json` gain no dependency for
+  this decision.
+
+== More information
+
+* Source: Q-232 (answer: as recommended, drjost, 2026-12-23); prototype board
+  "Devices", expression device "Rainbow wave"
+  (`0.5 + 0.5*sin(beat/4*TAU + i/n*TAU)`).
+* Should option (2) or (3) be chosen instead, the new dependency needs the
+  person's approval before implementation (AGENTS.md), and its licence must be
+  checked against the CI rule (no GPL-3.0, no AGPL-3.0).
+* Revisit when full scripts with state and inputs are requested.

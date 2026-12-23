@@ -1,0 +1,275 @@
+[#ADR-0061]
+= ADR-0061: A session grid of group columns and scene rows, with one device chain per column, as server show data on top of today's animation engine
+:status: proposed
+:date: 2026-12-23
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-381>>, <<FR-440>>, <<FR-441>>, <<FR-442>>, <<FR-443>>, <<FR-445>>, <<FR-448>>, <<FR-449>>, <<FR-460>>, <<FR-461>>, <<FR-477>>, <<FR-483>>, <<FR-485>>, <<FR-228>>, <<ADR-0012>>, <<ADR-0018>>, <<ADR-0030>>, <<ADR-0047>>, <<ADR-0048>>, <<ADR-0049>>, <<ADR-0050>>
+Affects existing items:: <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-053>>, <<FR-100>>, <<FR-102>>, <<FR-104>>, <<FR-105>>, <<FR-106>>, <<FR-107>>, <<FR-108>>, <<FR-109>>, <<FR-113>>, <<FR-141>>, <<FR-142>>, <<NFR-001>>, <<NFR-008>> (implemented or approved; they change only through new or reworded requirements after this ADR is accepted)
+
+== Context and problem statement
+
+Today an animation is one long form (preset, fields, Start) and a list of
+running animations, keyed by name (ADR-0048); scenes store animations and
+crossfade them (FR-107 to FR-109, ADR-0049). The person kept the basics of
+an animation (Q-227) but wants a new way to use, combine and present them,
+modelled on Ableton's Session view and Device view (Q-229):
+
+* a Session page, a kind of Live page beside the control pages (Q-233),
+  with columns = groups plus free columns and rows = scenes; a cell holds a
+  clip (an animation, a look or a script); one clip plays per column;
+  launching a row starts its clips; each column has a stop button (Q-230);
+* launches wait for the next beat or bar of a tempo clock with tap tempo
+  (Q-229 "start on the beat");
+* one device chain per column, left to right: the playing clip, animations
+  (modulators with "Acts on" and "Map"), effects (strobe, flicker, noise,
+  smooth, limit, curve), scripts, and macros that Live controls can drive
+  (Q-231, Q-229 "control as macro", "stack on one target", "modulate an
+  animation");
+* an Animations screen plus Map in place on Live controls (Q-228);
+* a fixture is in exactly one group, so group columns never overlap (Q-219);
+* scripted functions start as an expression device (Q-232).
+
+Where does this model live (client, control pages, or server show data),
+how does the engine time launches and evaluate chains, and what happens to
+today's animations, scene animations and show files?
+
+== Decision drivers
+
+* One output for all devices: every phone, tablet and MIDI input must see
+  and launch the same clips at the same beat (ADR-0009, ADR-0018, NFR-008).
+* Steady output: 40 frames per second on a Raspberry Pi 4 with running
+  animations (NFR-001); the engine does no waiting (ADR-0012).
+* Keep what works: shapes, steps, movement, spread, relative and absolute,
+  phase continuity on change, fades in and out (ADR-0030, FR-019, FR-113).
+* The show file carries everything of a show (FR-150, ADR-0035); new data
+  as optional fields of format 1 until the first release (ADR-0047).
+* Existing show files with scene animations must load without loss.
+* The phone shows scene rows and one column at a time (Q-236, board Phone);
+  the data must not depend on the screen size.
+
+== Considered options
+
+. *UI over today's animation list.* The client keeps the grid, chains and
+  macros; a launch calls `start_animation` / `stop_animation`; the client
+  times quantised launches.
+. *Grid stored with the control pages; engine adds only a tempo clock and a
+  launch queue.* The Session page is a layout; cells link to today's named
+  animations; effects, modulation and macros stay out of the engine.
+. *Session as server show data on top of today's animation engine.* The
+  show gets columns, clips and chains; the engine gets a tempo clock, a
+  launch queue and chain stages, and evaluates an animation device with
+  the frame computation of ADR-0030.
+. *New device engine.* As option 3, but the engine replaces the animation
+  model of ADR-0030 and ADR-0048 with a general node graph.
+. *Do nothing.* Keep the form and the running list; add a Session look only
+  in a later version.
+
+== Decision outcome
+
+Chosen option: "3. Session as server show data on top of today's animation
+engine", because
+
+* quantised launches must fire in the same frame for every device and for
+  MIDI; only the engine thread has the clock that writes the frames
+  (options 1 and 2 time launches in browsers, with network jitter and one
+  clock per device);
+* effects, modulation and macros change values per frame and per fixture;
+  outside the engine they cannot reach the output (option 1) or need a
+  second, client-side frame loop (option 2);
+* the person said the basics were right (Q-227): the shape, step and
+  movement maths, phase, spread, ramps and relative or absolute mode of
+  ADR-0030 already fit a modulator; a new node engine (option 4) would
+  rewrite tested code (FR-016 to FR-020, FR-100 to FR-119) for no gain the
+  person asked for;
+* the grid, chains and macros are part of the show: they must travel in
+  the project file and appear on every device through the State (ADR-0018).
+
+=== Data model (show)
+
+* *Column.* A group column exists for every group, follows its rename and
+  delete by name (ADR-0050) and acts on the current fixtures of the group.
+  A free column (such as Atmosphere or FX) has a name and no fixtures of
+  its own; its devices act only on what their "Acts on" picks. Columns have
+  an order; group columns come first in group order unless moved.
+* *Row.* A row is a scene: the row order is the scene order and launching a
+  row recalls the scene and launches its clips. The scene gains a field
+  `clips`: per column name at most one cell.
+* *Cell.* Empty (the column keeps playing on a row launch, board Session),
+  a clip, or a stop mark (the column stops on a row launch).
+* *Clip.* A name, a length in beats (0 = holds), and one content:
+** animation clip: one or more animation devices (a short stack); this is
+   today's `Animation` value with its pattern (shape, steps, movement),
+   size, spread, offset, layer and fades, and a target as below;
+** look clip: values for fixtures of the column, with a fade time, applied
+   as a source of the base layer while the clip plays;
+** script clip: one expression device (below).
+* *Chain.* Per column, an ordered list of devices after the clip slot.
+  Each device has an id unique in its column, a kind, a display name, on or
+  off, parameters (0 to 100 unless the kind says otherwise) and "Acts on".
+  Kinds: animation (shape, steps, random, movement figure; relative or
+  absolute), effect (strobe, flicker, noise, smooth, limit, curve) and
+  expression.
+* *Acts on.* A list of group channels of the column (an attribute of the
+  group, such as Intensity or Red) or of single fixture channels, chosen in
+  the shared target picker (board Live, Link panel). A device without
+  "Acts on" acts on no channel and can still modulate.
+* *Modulation.* An animation device can be mapped to parameters of other
+  devices in the same column with an amount in percent (an LFO on an LFO).
+* *Macro.* Per column, named values 0 to 100, each mapped to one or more
+  device parameters of the column, each with a range. A Live control drives
+  a macro through a new link `Macro { column, macro }`; a control launches a
+  clip or a row through new links `Clip { column, scene }` and
+  `Row { scene }` (Q-233).
+* *Session settings.* Tempo in beats per minute (40 to 240), beats per bar
+  (4), launch quantise (none, beat, bar, 2 bars).
+* Device ids are numbers inside one column, not names: names like "Limit"
+  repeat, and mappings and macros refer to a device only inside its column.
+  Everything that is referenced across the show (columns, scenes, groups,
+  palettes) stays referenced by name (ADR-0050).
+
+=== Engine
+
+* *Tempo clock.* The engine keeps the tempo and an anchor (beat number at
+  an instant). Tap tempo becomes an engine command, so every device and
+  MIDI tap the same clock; a tempo change re-anchors so that the beat count
+  continues. A device speed is either in beats (follows the tempo) or in
+  seconds (free); the speed master (FR-106) still multiplies both.
+* *Launch queue.* `launch(column, scene or stop, now)` and
+  `launch_row(scene, now)` compute the next boundary from the quantise
+  setting and fire in the first frame at or after it; the clip phase is
+  anchored to the boundary instant, not to the frame time, so patterns stay
+  on the beat even though a frame is 25 ms. Quantise "none" fires at once.
+  A second launch in the same column before the boundary replaces the
+  queued one.
+* *Per column state.* The playing clip (scene name), its start beat and the
+  queued launch. Running state is keyed by column, not by animation name;
+  one clip per column replaces "names unique among running animations".
+* *Frame computation.* ADR-0030 stays with one refinement: chains are
+  computed per column, and their results enter the mix of ADR-0060 as
+  sources or as modifiers. Per channel:
+. column chain, in chain order: the clip's animation devices, then the
+  chain's animation devices (relative adds to the value arriving, absolute
+  replaces it; this is "stacking by chain order", FR-477), effects
+  processing the value arriving, expression devices;
+. base: the sources under the mixing rule of ADR-0060 (Q-225): values set
+  by hand, scenes, Live controls, look clips, and the result of every
+  column chain that holds a look clip or an absolute device (its result
+  from the last absolute device on); a value set by hand wins;
+. modifiers: chains that only add (relative devices and effects with no
+  look clip or absolute device before them) change the mixed value in
+  chain order, as relative animations do today; a channel reached by
+  several such columns (a free column and a group column) is processed by
+  each column in column order; a channel set by hand is not changed;
+. output: range limit, grand master, blackout, freeze (unchanged).
+* Animation devices of a column run while a clip plays in it (with the
+  fade-in and fade-out of FR-113 on start and stop); effects run whenever
+  they are on, so a limit or curve also applies with nothing playing.
+* *Modulation and macros per frame.* A parameter value is its own value or
+  its macro value, plus the sum of its modulators (shape value centred on
+  0, times amount and the modulator's depth), limited to 0 to 100. Speed is
+  modulated once per device (no spread), so each device keeps one phase and
+  a speed change never restarts it (FR-019); other parameters are
+  modulated per fixture. Smooth keeps the last value per channel.
+* *Clip change.* When a column changes from one clip to another, animation
+  devices only in the old clip fade out, those only in the new clip fade
+  in, and a device with the same name in both keeps its phase and moves to
+  its new settings over its fade time (FR-108, FR-109 now per column).
+* *Expression device.* A formula over `t`, `beat`, `i`, `n` and `value`,
+  parsed once when it is set (errors returned to the client) and evaluated
+  per fixture and frame; no loops, no state, length limited. Language,
+  evaluator and any dependency need their own ADR and approval (Q-232).
+
+=== Protocol (WebSocket commands, ADR-0014)
+
+New commands, each refused with a reason like today: `Launch`, `LaunchRow`,
+`StopColumn`, `StopAll` (FR-142 now stops every column), `SetTempo`, `Tap`,
+`SetQuantise`, `SetColumn` (create, rename, move, delete a free column),
+`SetClip` (scene, column, cell), `AddDevice`, `UpdateDevice` (keeps the
+phase, as `update_animation`), `MoveDevice`, `RemoveDevice`, `SetMapping`
+(modulation), `SetMacro` (value, frequent from controls), `MapMacro`.
+The State (ADR-0018) carries the session definition, per column the playing
+and queued clip and the clock anchor; it does not carry the beat position
+per frame: devices extrapolate beat and clip progress from the anchor, so
+no snapshot is sent per beat.
+
+=== Persistence and migration
+
+* New optional fields of format 1 (ADR-0047): `session` (free columns,
+  column order, per column chain and macros, tempo, quantise) and scene
+  `clips`. Defaults equal today's behaviour.
+* Scene `animations` (FR-107) is still read: on load each animation
+  becomes a device of an animation clip of that scene, in the column of its
+  group (`Target::Group`) or in a free column "Animations" (fixture list);
+  several animations in one column form one clip; files are written with
+  `clips` only. Columns that held scene animations get a stop mark in
+  scenes without animations there, so a recall still fades them out as
+  FR-108 does today.
+* Last state: playing clips, macro values and tempo restart after a
+  server restart with phase 0 (as ADR-0048).
+* Running animations started outside a scene (today's Start button, FR-228
+  controls) become clips launched in their column without a row; the
+  Animations screen edits clips and chains.
+
+=== Consequences
+
+* Good, because every device, the phone included, launches on the same
+  engine beat, and controls on other pages can launch clips and drive
+  macros (Q-233).
+* Good, because shapes, steps, movement, spread, ramps and phase
+  continuity keep their code and tests; scene animations migrate without
+  loss.
+* Good, because "one clip per column" and "one group per fixture" (Q-219)
+  make it obvious which animation drives a fixture, which ADR-0030 named as
+  its weak point.
+* Good, because the phone needs no own data: it shows the same State with
+  scene rows and one column at a time (Q-236); the Animations screen stays
+  in the wide layout under More.
+* Bad, because the engine gains a clock, a launch queue, effect and
+  modulation stages and per-channel smoothing state: more work per frame.
+  Limits per column (devices, mappings) and a measurement with a full
+  sample session in the NFR-001 test are needed.
+* Bad, because ADR-0048 (running animations keyed by name), ADR-0049
+  (scene field `animations`) and ADR-0030 (absolute animations in the base
+  layer under "latest wins") change; they would be marked as amended when
+  this ADR is accepted, and FR-107, FR-108, FR-141, FR-145, FR-228 need
+  new or refined requirements.
+* Bad, because tap tempo moves from the client (FR-105 sets the cycle of
+  one animation) to a show-wide clock; a per-animation tap remains possible
+  only as a speed in seconds.
+* Bad, because the State grows with chains and clips; acceptable for shows
+  of the first version (ADR-0018), to be watched on phones.
+* Neutral: the device defaults and presets stay in the client (ADR-0048);
+  a second client (MIDI) launches clips and moves macros but does not
+  create devices.
+
+=== Confirmation
+
+* Engine tests with a fixed clock: a launch at beat 2.5 with quantise
+  "bar" fires at beat 4 and the clip phase is 0 there; a tempo change keeps
+  the beat count; a speed modulation does not restart the phase; chain
+  order decides relative and absolute stacking; a limit applies with no
+  clip playing.
+* Project tests: a file with scene animations loads into clips and stop
+  marks and writes back without `animations`; the NFR-025 round trip sets
+  every new field.
+* The NFR-001 measurement runs with a sample session (5 columns, 4 devices
+  each, 2 mappings, one expression) on a Raspberry Pi 4.
+* Review rejects launch timing, macro evaluation or modulation in the
+  client.
+
+== More information
+
+* Prototype boards: `Session.dc.html` (grid, quantise, row launch, column
+  stop, chain and macros below), `Devices.dc.html` (device chain, Acts on,
+  Map to parameters, macros, expression with plot and error line, result
+  per fixture), `Phone.dc.html` (Session page on a phone).
+* Questions: Q-227, Q-228, Q-229, Q-230, Q-231, Q-233; Q-219 (one group per
+  fixture), Q-225 (mixing rule), Q-232 (expression device), Q-236 (phone).
+* Follow-ups: an ADR for the expression language and evaluator (Q-232); the
+  Signal flow ADR for the mixing rule of the base layer and for showing the
+  chain per fixture; requirements for the Session page, launch quantise,
+  device chain, modulation, macros and migration.
+* Revisit when full scripts with state and inputs are wanted, or when the
+  NFR-001 measurement fails.
