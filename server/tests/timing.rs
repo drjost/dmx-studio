@@ -1,5 +1,5 @@
-// Timing of the running engine on the build machine (US-001).
-// The full measurements on a Raspberry Pi 4 are TC-001 and TC-002 in
+// Timing of the running engine on the build machine (US-001, US-008).
+// The full measurements on a Raspberry Pi 4 are TC-001, TC-002 and TC-082 in
 // docs/test-plan.adoc.
 
 mod common;
@@ -9,7 +9,7 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use common::{fixture_type, node, receive_art_dmx};
+use common::{drain, fixture_type, node, receive_art_dmx};
 use dmx_studio::engine::{self, Attribute, Command, Engine, Percent};
 use dmx_studio::output::{Output, Route};
 
@@ -145,4 +145,109 @@ fn a_changed_value_is_sent_within_100_ms_in_95_percent_of_cases() {
     latencies.sort();
     let p95 = latencies[latencies.len() * 95 / 100 - 1];
     assert!(p95 <= Duration::from_millis(100), "95th percentile {p95:?}");
+}
+
+/// Waits for the next packet whose first channel satisfies `done` and returns
+/// when it arrived.
+fn arrival(socket: &std::net::UdpSocket, done: impl Fn(u8) -> bool) -> Instant {
+    let start = Instant::now();
+    loop {
+        let (_, data) = receive_art_dmx(socket).expect("output keeps running");
+        if done(data[0]) {
+            return Instant::now();
+        }
+        assert!(
+            start.elapsed() < Duration::from_secs(1),
+            "value never arrived"
+        );
+    }
+}
+
+/// The arrival of the first packet of the held output after freeze: the first
+/// of three packets in a row with the same value, while a fade is running.
+fn held_arrival(socket: &std::net::UdpSocket) -> Instant {
+    let start = Instant::now();
+    let mut run: Option<(u8, Instant, u32)> = None;
+    loop {
+        let (_, data) = receive_art_dmx(socket).expect("output keeps running");
+        let now = Instant::now();
+        run = match run {
+            Some((value, first, count)) if value == data[0] => {
+                if count + 1 == 3 {
+                    return first;
+                }
+                Some((value, first, count + 1))
+            }
+            _ => Some((data[0], now, 1)),
+        };
+        assert!(
+            start.elapsed() < Duration::from_secs(1),
+            "the output was never held"
+        );
+    }
+}
+
+// @req US-008, NFR-003
+#[test]
+#[ignore = "real-time test: needs an idle CPU; CI runs it with --ignored"]
+fn blackout_and_freeze_are_sent_within_100_ms_in_99_9_percent_of_cases() {
+    let (socket, target) = node();
+    let mut engine = Engine::new();
+    let dimmer = fixture_type("Generic dimmer", &[Attribute::Intensity]);
+    let id = engine
+        .add_fixture("Dimmer", &dimmer, "Standard", 1, 1)
+        .unwrap();
+    // A fade of 1 s raises the value by about 6 in every frame, so two
+    // frames in a row differ until freeze holds the output.
+    engine.set(&[id], Attribute::Intensity, Percent(100.0));
+    engine
+        .save_scene("Up", &[id], Duration::from_secs(1))
+        .unwrap();
+    let mut output = Output::new().unwrap();
+    output.assign(
+        1,
+        Route::ArtNet {
+            target,
+            port_address: 0,
+        },
+    );
+    let running = engine::spawn(engine, output);
+    let set = |level: f32| Command::Set {
+        fixtures: vec![id],
+        attribute: Attribute::Intensity,
+        level: Percent(level),
+    };
+
+    let mut latencies = Vec::new();
+    for sample in 0..500u64 {
+        running.send(set(100.0));
+        arrival(&socket, |v| v == 255);
+        thread::sleep(Duration::from_millis(sample % 25));
+        drain(&socket);
+        let sent = Instant::now();
+        running.send(Command::SetBlackout { active: true });
+        latencies.push(arrival(&socket, |v| v == 0).duration_since(sent));
+        running.send(Command::SetBlackout { active: false });
+    }
+    for sample in 0..500u64 {
+        running.send(set(0.0));
+        arrival(&socket, |v| v == 0);
+        running.send(Command::RecallScene { name: "Up".into() });
+        thread::sleep(Duration::from_millis(100 + sample % 25));
+        drain(&socket);
+        let sent = Instant::now();
+        running.send(Command::SetFreeze { active: true });
+        latencies.push(held_arrival(&socket).saturating_duration_since(sent));
+        running.send(Command::SetFreeze { active: false });
+    }
+    running.stop();
+
+    latencies.sort();
+    let p999 = latencies[latencies.len() * 999 / 1000 - 1];
+    assert!(
+        p999 <= Duration::from_millis(100),
+        "99.9th percentile {p999:?}, median {:?}, slowest {:?}",
+        latencies[latencies.len() / 2],
+        latencies.last()
+    );
 }

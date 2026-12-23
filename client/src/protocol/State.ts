@@ -4,6 +4,7 @@ import type { FixtureState } from "./FixtureState";
 import type { FixtureType } from "./FixtureType";
 import type { HangOutput } from "./HangOutput";
 import type { Layout } from "./Layout";
+import type { Placement } from "./Placement";
 import type { Scene } from "./Scene";
 import type { UniverseState } from "./UniverseState";
 
@@ -46,4 +47,8 @@ layouts: Array<Layout>,
 /**
  * The grand master in percent.
  */
-grand_master: number, };
+grand_master: number, 
+/**
+ * The fixtures on the stage plan (FR-034); omitted while there are none.
+ */
+placements?: Array<Placement>, };

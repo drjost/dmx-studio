@@ -54,9 +54,14 @@
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-002,FR-002>> |Confirm overlapping addresses |implemented |<<NEED-001,NEED-001>> |<<US-002,US-002>>, <<US-095,US-095>> |– |`+client/tests/addresses.test.ts+` +
-`+server/tests/addresses.rs+` |`+client/src/App.svelte+` +
+|<<FR-002,FR-002>> |Confirm overlapping addresses |implemented |<<NEED-001,NEED-001>> |<<US-002,US-002>>, <<US-095,US-095>> |– |<<TC-075,TC-075>> +
+`+client/tests/addresses.test.ts+` +
+`+client/tests/patch.test.ts+` +
+`+server/tests/addresses.rs+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/App.svelte+` +
+`+client/src/PatchSheet.svelte+` +
 `+client/src/lib/addresses.ts+` +
+`+client/src/lib/patch.ts+` +
 `+server/src/engine.rs+`
 |<<FR-003,FR-003>> |Reject addresses beyond the universe |implemented |<<NEED-001,NEED-001>> |<<US-002,US-002>> |– |`+client/tests/addresses.test.ts+` +
 `+server/tests/addresses.rs+` |`+client/src/App.svelte+` +
@@ -119,15 +124,30 @@
 `+server/tests/blackout.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/shell.ts+` +
 `+server/src/engine.rs+`
-|<<FR-029,FR-029>> |Restore the last state |implemented |<<NEED-011,NEED-011>> |<<US-019,US-019>>, <<US-073,US-073>> |<<ADR-0013,ADR-0013>> |`+server/tests/project_store.rs+` |`+server/src/engine.rs+` +
+|<<FR-029,FR-029>> |Restore the last state |implemented |<<NEED-011,NEED-011>> |<<US-019,US-019>>, <<US-073,US-073>> |<<ADR-0013,ADR-0013>> |<<TC-080,TC-080>> +
+`+server/tests/project_store.rs+` |`+server/src/engine.rs+` +
 `+server/src/main.rs+` +
+`+server/src/startup.rs+` +
 `+server/src/store.rs+`
-|<<FR-030,FR-030>> |Start with the computer |draft |<<NEED-011,NEED-011>> |<<US-019,US-019>> |– |– |–
+|<<FR-030,FR-030>> |Start with the computer |implemented |<<NEED-011,NEED-011>> |<<US-019,US-019>> |– |<<TC-081,TC-081>> +
+`+server/tests/autostart.rs+` |`+server/src/autostart.rs+` +
+`+server/src/main.rs+`
 |<<FR-031,FR-031>> |Assign a MIDI control |draft |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>> |– |–
 |<<FR-032,FR-032>> |Act on MIDI input |draft |<<NEED-012,NEED-012>> |<<US-013,US-013>> |– |– |–
 |<<FR-033,FR-033>> |Reconnect a MIDI controller |draft |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>> |– |–
-|<<FR-034,FR-034>> |Preview the show |draft |<<NEED-013,NEED-013>> |<<US-020,US-020>> |<<ADR-0023,ADR-0023>> |– |–
-|<<FR-035,FR-035>> |Prepare without output |draft |<<NEED-013,NEED-013>> |<<US-020,US-020>> |<<ADR-0023,ADR-0023>> |– |–
+|<<FR-034,FR-034>> |Preview the show |approved |<<NEED-013,NEED-013>> |<<US-020,US-020>> |<<ADR-0023,ADR-0023>> |<<TC-083,TC-083>> +
+`+client/tests/stageplan-place.test.ts+` +
+`+client/tests/stageplan.test.ts+` +
+`+server/tests/stageplan.rs+` |`+client/src/App.svelte+` +
+`+client/src/StagePlan.svelte+` +
+`+client/src/lib/stageplan.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/stageplan.rs+`
+|<<FR-035,FR-035>> |Prepare without output |implemented |<<NEED-013,NEED-013>> |<<US-020,US-020>> |<<ADR-0023,ADR-0023>> |<<TC-083,TC-083>> +
+`+client/tests/stageplan.test.ts+` +
+`+server/tests/output_switch.rs+` |`+client/src/App.svelte+` +
+`+client/src/StagePlan.svelte+` +
+`+client/src/lib/stageplan.ts+`
 |<<FR-036,FR-036>> |Aim fixtures |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0044,ADR-0044>>, <<ADR-0052,ADR-0052>> |– |–
 |<<FR-037,FR-037>> |Invert or swap pan and tilt |draft |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |– |–
 |<<FR-038,FR-038>> |Choose gobo, colour wheel and prism positions by name |draft |<<NEED-014,NEED-014>> |<<US-010,US-010>> |<<ADR-0044,ADR-0044>>, <<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |– |–
@@ -198,7 +218,10 @@
 |<<FR-077,FR-077>> |Keep the fallback look after a lost connection |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |– |–
 |<<FR-078,FR-078>> |Set the master timeout |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |– |–
 |<<FR-079,FR-079>> |Keep the master device over a restart |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>>, <<ADR-0051,ADR-0051>> |– |–
-|<<FR-080,FR-080>> |Start without a restorable state |draft |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |<<ADR-0051,ADR-0051>> |– |–
+|<<FR-080,FR-080>> |Start without a restorable state |implemented |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |<<ADR-0051,ADR-0051>> |<<TC-080,TC-080>> +
+`+server/tests/startup.rs+` |`+server/src/main.rs+` +
+`+server/src/startup.rs+` +
+`+server/src/store.rs+`
 |<<FR-081,FR-081>> |Prepare the fallback of the DMX nodes |draft |<<NEED-023,NEED-023>> |<<US-033,US-033>> |<<ADR-0051,ADR-0051>> |– |–
 |<<FR-082,FR-082>> |Default master timeout |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |– |–
 |<<FR-083,FR-083>> |Hang without a fallback look |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+client/tests/fallback.test.ts+` +
@@ -416,12 +439,30 @@
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+`
 |<<FR-218,FR-218>> |Start without locate |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |`+server/tests/locate.rs+` |`+server/src/engine.rs+`
-|<<FR-219,FR-219>> |Show the shared settings of a selection |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
-|<<FR-220,FR-220>> |Change a setting of a selection |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
-|<<FR-221,FR-221>> |Change the mode only within one fixture type |draft |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |– |–
-|<<FR-222,FR-222>> |Change a selection completely or not at all |draft |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-094,US-094>>, <<US-095,US-095>> |– |– |–
-|<<FR-223,FR-223>> |Give a selection consecutive addresses |draft |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
-|<<FR-224,FR-224>> |Number the names of a selection |draft |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
+|<<FR-219,FR-219>> |Show the shared settings of a selection |approved |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
+`+client/tests/patch.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+`
+|<<FR-220,FR-220>> |Change a setting of a selection |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
+|<<FR-221,FR-221>> |Change the mode only within one fixture type |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
+`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
+|<<FR-222,FR-222>> |Change a selection completely or not at all |implemented |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-094,US-094>>, <<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
+|<<FR-223,FR-223>> |Give a selection consecutive addresses |implemented |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
+|<<FR-224,FR-224>> |Number the names of a selection |implemented |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
+`+client/src/lib/patch.ts+` +
+`+server/src/engine.rs+`
 |<<FR-225,FR-225>> |Save moving-head settings in project files |draft |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |<<US-009,US-009>>, <<US-010,US-010>> |– |– |–
 |<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |draft |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |– |–
 |<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |draft |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |– |–
@@ -430,9 +471,11 @@
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002,NFR-002>> |Reaction time |implemented |<<NEED-001,NEED-001>>, <<NEED-012,NEED-012>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>>, <<ADR-0014,ADR-0014>>, <<ADR-0018,ADR-0018>> |<<TC-002,TC-002>> +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
-|<<NFR-003,NFR-003>> |Blackout time |draft |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0012,ADR-0012>> |– |–
+|<<NFR-003,NFR-003>> |Blackout time |approved |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0012,ADR-0012>> |<<TC-082,TC-082>> +
+`+server/tests/timing.rs+` |–
 |<<NFR-004,NFR-004>> |Same state on all devices |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |<<ADR-0014,ADR-0014>>, <<ADR-0016,ADR-0016>>, <<ADR-0018,ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
-|<<NFR-005,NFR-005>> |Recovery time |draft |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |– |– |–
+|<<NFR-005,NFR-005>> |Recovery time |approved |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |– |<<TC-080,TC-080>> +
+`+server/tests/startup.rs+` |`+server/src/startup.rs+`
 |<<NFR-006,NFR-006>> |Limit of lost changes |implemented |<<NEED-003,NEED-003>>, <<NEED-011,NEED-011>>, <<NEED-015,NEED-015>> |<<US-006,US-006>> |<<ADR-0013,ADR-0013>>, <<ADR-0026,ADR-0026>> |<<TC-006,TC-006>> +
 `+server/tests/store.rs+` |`+server/src/store.rs+`
 |<<NFR-007,NFR-007>> |Server platforms |approved |<<NEED-002,NEED-002>> |<<US-019,US-019>> |<<ADR-0021,ADR-0021>>, <<ADR-0046,ADR-0046>> |<<TC-005,TC-005>> |–

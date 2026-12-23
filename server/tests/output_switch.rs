@@ -22,7 +22,7 @@ fn setup() -> (Engine, Output, std::net::UdpSocket) {
     (engine, output, socket)
 }
 
-// @req US-055, FR-136
+// @req US-055, FR-136, US-020, FR-035
 #[test]
 fn with_the_output_off_no_universe_is_sent() {
     let (engine, mut output, socket) = setup();
@@ -34,7 +34,7 @@ fn with_the_output_off_no_universe_is_sent() {
     assert!(receive_art_dmx(&socket).is_none(), "no packet while off");
 }
 
-// @req US-055, FR-136
+// @req US-055, FR-136, US-020, FR-035
 #[test]
 fn a_fader_moved_while_off_changes_the_values_but_sends_nothing() {
     let (mut engine, mut output, socket) = setup();
@@ -48,7 +48,7 @@ fn a_fader_moved_while_off_changes_the_values_but_sends_nothing() {
     assert!(receive_art_dmx(&socket).is_none(), "no packet while off");
 }
 
-// @req US-055, FR-136
+// @req US-055, FR-136, US-020, FR-035
 #[test]
 fn switching_the_output_on_sends_the_current_values_from_the_next_frame() {
     let (mut engine, mut output, socket) = setup();

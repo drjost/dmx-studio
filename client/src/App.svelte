@@ -9,6 +9,8 @@
   import Scenes from "./Scenes.svelte";
   import ControlPages from "./ControlPages.svelte";
   import Projects from "./Projects.svelte";
+  import PatchSheet from "./PatchSheet.svelte";
+  import StagePlan from "./StagePlan.svelte";
   import Locate from "./Locate.svelte";
   import type { ProjectList } from "./lib/connection";
   import { planAdd, type AddPlan } from "./lib/addresses";
@@ -26,6 +28,9 @@
   let show: State | undefined = $state();
   let error = $state("");
   let selection: number[] = $state([]);
+  // Fixtures selected in the Patch area, in the order of selection (US-094).
+  let patchSelection: number[] = $state([]);
+  let patchSheetOpen = $state(false);
   let status = $state<Status>("connecting");
   let projects: ProjectList | undefined = $state();
   let area: Area = $state("Play");
@@ -46,6 +51,18 @@
 
   const fixtureType = $derived(show?.fixture_types.find((t) => t.name === typeName));
   const attributes = $derived(show ? attributesOf(show, selection) : []);
+  // Re-creates the settings sheet when the selection or its patch changes.
+  const patchSelected = $derived(
+    patchSelection.filter((id) => show?.fixtures.some((f) => f.id === id)),
+  );
+  const sheetKey = $derived(
+    JSON.stringify(
+      patchSelected.map((id) => {
+        const f = show?.fixtures.find((x) => x.id === id);
+        return f ? [f.id, f.name, f.mode, f.universe, f.address] : [id];
+      }),
+    ),
+  );
   // @req NFR-012
   const placement = $derived(tabPlacement(width, height));
 
@@ -236,6 +253,8 @@
           </section>
         {/if}
         <Scenes {show} {selection} {send} />
+        <!-- @req FR-034, FR-035 -->
+        <StagePlan {show} {send} />
       {:else if area === "Patch"}
         <ul class="stats" aria-label="Overview">
           <li>
@@ -294,17 +313,36 @@
           {/if}
         </section>
         <section>
-          <h2>Fixtures</h2>
+          <div class="heading">
+            <h2>Fixtures</h2>
+            {#if patchSelected.length > 0}
+              <div class="actions">
+                <span class="hint">{patchSelected.length} selected</span>
+                <button type="button" onclick={() => (patchSelection = [])}>Clear</button>
+                <button type="button" class="primary" onclick={() => (patchSheetOpen = true)}>
+                  Settings
+                </button>
+              </div>
+            {/if}
+          </div>
           {#if show.fixtures.length === 0}
             <p class="empty">No fixtures yet.</p>
           {:else}
-            <ul class="list">
+            <!-- @req US-094, FR-219 -->
+            <ul class="list fixtures">
               {#each show.fixtures as f (f.id)}
-                <li>
-                  <span class="grow">{f.name}</span>
-                  <span class="meta">
-                    {f.type_name} · universe {f.universe}, address {f.address}
-                  </span>
+                <li class={{ selected: patchSelection.includes(f.id) }}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={patchSelection.includes(f.id)}
+                      onchange={() => (patchSelection = toggle(patchSelection, f.id))}
+                    />
+                    <span class="grow">{f.name}</span>
+                    <span class="meta">
+                      {f.type_name} · {f.mode} · U{f.universe}.{f.address}
+                    </span>
+                  </label>
                   <!-- @req FR-214 -->
                   <button
                     type="button"
@@ -318,6 +356,16 @@
             </ul>
           {/if}
         </section>
+        {#if patchSheetOpen && patchSelected.length > 0}
+          {#key sheetKey}
+            <PatchSheet
+              {show}
+              selection={patchSelected}
+              {send}
+              close={() => (patchSheetOpen = false)}
+            />
+          {/key}
+        {/if}
       {:else}
         <ul class="stats" aria-label="Overview">
           <li>
