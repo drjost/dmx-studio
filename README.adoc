@@ -76,7 +76,7 @@ run them in one go with `python tools/sdd_check.py`.
 |`AGENTS.md` |Rules for coding agents, tool-neutral
 |`.agents/skills/` |17 skills, one per process step plus `sdd-orchestrate` (`.claude/skills` links here)
 |`.agents/roles/` |Sub-agent roles; copied to `.claude/agents/` and `.github/agents/` by `sdd_skills.py sync`
-|`.sdd/workflow.toml` |Workflow phases: order, skill, role, human gates, parallel work
+|`.sdd/workflow.toml` |Workflow phases: order, skill, role, human gates, parallel work; model tier per skill
 |`docs/index.adoc` |Whole specification rendered as one linked document
 |`docs/constitution.adoc` |Principles, quality targets, definitions of ready and done
 |`docs/process.adoc` |Phases, gates, fast lane, change control, roles

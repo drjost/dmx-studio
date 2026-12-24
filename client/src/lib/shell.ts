@@ -5,7 +5,6 @@
 // `PHONE_TABS` or `MORE_ITEMS` where it is reached), then register its
 // component in `client/src/screens/index.ts`. The shell in `App.svelte`
 // needs no change.
-import type { Animation } from "../protocol/Animation";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { State } from "../protocol/State";
 
@@ -124,17 +123,6 @@ export function runningCount(state: State): number {
 // @req FR-503, FR-142
 export function stopAllMessages(state: State): ClientMessage[] {
   return (state.animations ?? []).map((a) => ({ type: "StopAnimation", name: a.name }));
-}
-
-/** Tap of the masters: the tapped time becomes the cycle of every running animation (Q-275). */
-// @req FR-503
-export function tapMessages(state: State, seconds: number): ClientMessage[] {
-  const secs = Math.floor(seconds);
-  const cycle = { secs, nanos: Math.round((seconds - secs) * 1e9) };
-  return (state.animations ?? []).map((a: Animation): ClientMessage => ({
-    type: "UpdateAnimation",
-    animation: { ...a, cycle },
-  }));
 }
 
 export interface Notice {

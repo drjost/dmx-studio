@@ -17,7 +17,6 @@ import {
   SHOW_MENU,
   stopAllMessages,
   tabPlacement,
-  tapMessages,
   WIDE_SCREENS,
 } from "../src/lib/shell";
 import type { Animation } from "../src/protocol/Animation";
@@ -162,18 +161,6 @@ describe("output state and running animations", () => {
       ],
     );
     expect(stopAllMessages(state())).toEqual([]);
-  });
-
-  // @req US-103, FR-503
-  it("sets the tapped time as the cycle of every running animation (Q-275)", () => {
-    const messages = tapMessages(state({ animations: [animation("Chase")] }), 0.5);
-
-    expect(messages).toHaveLength(1);
-    expect(messages[0]).toMatchObject({
-      type: "UpdateAnimation",
-      animation: { name: "Chase", cycle: { secs: 0, nanos: 500_000_000 } },
-    });
-    expect(tapMessages(state(), 0.5)).toEqual([]);
   });
 });
 

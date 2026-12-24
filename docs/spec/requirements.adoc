@@ -1755,7 +1755,7 @@ or as beats per minute, the system shall show the speed in both units.
 
 [#FR-105]
 === FR-105: Tap the tempo
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
@@ -1766,7 +1766,7 @@ editor, to the mean of the last 4 intervals between taps, or of all intervals
 if there are fewer, where a pause of more than 2 seconds between two taps
 starts a new count.
 
-To be replaced by:: FR-381 (one show tempo, Q-237); becomes obsolete when it is implemented (drjost, 2026-12-23)
+Replaced by:: <<FR-381>> (drjost, 2026-12-23; implemented on feat/ui2-live)
 
 [#FR-106]
 === FR-106: Speed master
@@ -1950,7 +1950,7 @@ the other attributes of the scene at their stored values.
 
 [#FR-131]
 === FR-131: Choose the column count of a layout
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: should
@@ -1959,7 +1959,7 @@ When the operator sets the number of columns of a layout to 4, 8 or 12, the
 system shall place the controls of every page of this layout on a grid with
 that number of columns.
 
-To be replaced by:: FR-382, FR-504 and ADR-0064 (8 x 6 grid, Q-252); becomes obsolete when they are implemented (drjost, 2026-12-23)
+Replaced by:: <<FR-382>>, <<FR-504>>, <<FR-544>> (drjost, 2026-12-23; implemented on feat/ui2-live)
 
 [#FR-132]
 === FR-132: Find Art-Net nodes
@@ -2052,7 +2052,7 @@ opens; until the first change the password is `dmx-studio`.
 
 [#FR-140]
 === FR-140: Keep controls when columns are reduced
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: should
@@ -2061,7 +2061,7 @@ If the operator sets fewer columns than the controls of a layout use, then the
 system shall keep the current number of columns and name every control that
 would not fit.
 
-To be replaced by:: FR-544 (pages converted to the grid, Q-252); becomes obsolete when it is implemented (drjost, 2026-12-23)
+Replaced by:: <<FR-544>> (drjost, 2026-12-23; implemented on feat/ui2-live)
 
 [#FR-141]
 === FR-141: Show the running animations
@@ -2112,7 +2112,7 @@ of them selected until the operator selects it.
 
 [#FR-145]
 === FR-145: Show the tempo on a tap control
-Status:: approved
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-015>>
 Priority:: should
@@ -2121,7 +2121,7 @@ While a tap-tempo control is linked to an animation, the system shall show
 the cycle time of that animation on the control and flash the control at the
 start of each cycle.
 
-To be replaced by:: FR-381 (one show tempo, Q-237); becomes obsolete when it is implemented (drjost, 2026-12-23)
+Replaced by:: <<FR-381>> (drjost, 2026-12-23; implemented on feat/ui2-live)
 
 [#FR-146]
 === FR-146: Copy an animation
@@ -3732,7 +3732,8 @@ Source:: Q-226, NFR-001
 
 [#FR-380]
 === FR-380: Fixed strip on the Live screen
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-006>>, <<NEED-035>>, <<NEED-004>>, <<NEED-015>>
 
 The system shall show on the Live screen, beside every control page and also
@@ -3744,7 +3745,8 @@ Source:: Q-215, Q-222, prototype board Live
 
 [#FR-381]
 === FR-381: Tap the show tempo in the fixed strip
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-009>>, <<NEED-050>>
 
 When the operator taps the tap control of the fixed strip at least twice, the
@@ -3763,7 +3765,8 @@ Source:: Q-222, Q-229 ("start on the beat"), prototype boards Live and Session (
 
 [#FR-382]
 === FR-382: Control pages on an 8 × 6 grid
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 While the Live screen uses the wide layout, the system shall place the
@@ -3779,7 +3782,8 @@ Source:: Q-215, prototype board Live, Q-252
 
 [#FR-544]
 === FR-544: Convert existing control pages to the 8 × 6 grid
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -3791,7 +3795,8 @@ Source:: Q-252, ADR-0064 (as FR-140 names controls that do not fit)
 
 [#FR-383]
 === FR-383: Add a control page
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 When the operator adds a control page, the system shall create an empty page
@@ -3802,7 +3807,8 @@ Source:: Q-215, prototype board Live
 
 [#FR-384]
 === FR-384: Duplicate a control page
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 When the operator duplicates a control page, the system shall create a page
@@ -3814,7 +3820,8 @@ Source:: Q-215, prototype board Live
 
 [#FR-385]
 === FR-385: Rename a control page
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 When the operator renames a control page, the system shall store the new name,
@@ -3825,7 +3832,8 @@ Source:: Q-215, prototype board Live
 
 [#FR-386]
 === FR-386: Reorder control pages
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 When the operator moves a control page one place to the left or to the right,
@@ -3836,7 +3844,8 @@ Source:: Q-215, prototype board Live
 
 [#FR-387]
 === FR-387: Delete a control page after confirmation
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 When the operator deletes a control page that holds controls, the system shall
@@ -3848,7 +3857,8 @@ Source:: Q-215, prototype board Live, Q-253
 
 [#FR-545]
 === FR-545: Enter edit mode by holding the lock
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -3860,7 +3870,8 @@ Source:: Q-253, ADR-0064 (guarded entry kept from ADR-0022)
 
 [#FR-388]
 === FR-388: Drawer of the edit mode
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 While a control page is in edit mode, the system shall show a drawer with the
@@ -3872,7 +3883,8 @@ Source:: Q-220, prototype board Live
 
 [#FR-389]
 === FR-389: Select a control in edit mode
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 While a control page is in edit mode, when the operator presses a control, the
@@ -3883,7 +3895,8 @@ Source:: Q-220, prototype board Live
 
 [#FR-390]
 === FR-390: Create a control by dropping an item on an empty cell
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-003>>, <<NEED-004>>, <<NEED-018>>, <<NEED-019>>
 
 When the operator drops a scene, animation, group, palette or function from the
@@ -3897,7 +3910,8 @@ Source:: Q-220, prototype board Live
 
 [#FR-391]
 === FR-391: Create an unlinked control of a chosen kind
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 When the operator drops a control kind from the Controls tab of the drawer on
@@ -3911,7 +3925,8 @@ Source:: Q-220, prototype board Live
 
 [#FR-392]
 === FR-392: Add a target by dropping an item on a control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 When the operator drops a scene, animation, group, palette or function from the
@@ -3922,7 +3937,8 @@ Source:: Q-220, Q-221, prototype board Live
 
 [#FR-393]
 === FR-393: Operate several targets with one behaviour
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 When the operator operates a control that has several targets, the system shall
@@ -3935,7 +3951,8 @@ Source:: Q-221, prototype board Live
 
 [#FR-394]
 === FR-394: Move a control by dragging
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 While a control page is in edit mode, when the operator drags a control to a
@@ -3946,7 +3963,8 @@ Source:: Q-220, prototype board Live
 
 [#FR-395]
 === FR-395: Resize a control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 When the operator makes a control one cell wider, narrower, higher or lower,
@@ -3957,7 +3975,8 @@ Source:: Q-220, prototype board Live
 
 [#FR-396]
 === FR-396: Label and colour of a control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 When the operator sets the label or chooses one of the six control colours for
@@ -3971,7 +3990,8 @@ Source:: Q-220, prototype board Live
 
 [#FR-397]
 === FR-397: Duplicate a control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 When the operator duplicates a control, the system shall place a copy with the
@@ -3982,7 +4002,8 @@ Source:: prototype board Live
 
 [#FR-398]
 === FR-398: Delete a control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 When the operator deletes a control in edit mode, the system shall remove it
@@ -3993,7 +4014,8 @@ Source:: prototype board Live, Q-253
 
 [#FR-399]
 === FR-399: Behaviours of a button
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-003>>, <<NEED-004>>, <<NEED-036>>
 
 When the operator presses a button control, the system shall act on all of its
@@ -4009,7 +4031,8 @@ Source:: Q-221, prototype board Live
 
 [#FR-400]
 === FR-400: Show the state of a button
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 
 The system shall show on every button control on every device whether it is
@@ -4021,7 +4044,8 @@ Source:: prototype board Live
 
 [#FR-401]
 === FR-401: Behaviours of a fader
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-003>>, <<NEED-004>>, <<NEED-018>>
 
 When the operator moves a fader control, the system shall apply its position to
@@ -4034,7 +4058,8 @@ Source:: prototype board Live
 
 [#FR-402]
 === FR-402: Behaviours of a knob
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-014>>, <<NEED-004>>
 
 When the operator turns a knob control, the system shall apply its position to
@@ -4046,7 +4071,8 @@ Source:: prototype board Live
 
 [#FR-403]
 === FR-403: Aim fixtures with an XY pad control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-014>>, <<NEED-015>>
 
 When the operator moves the point of an XY pad control, the system shall set pan
@@ -4057,7 +4083,8 @@ Source:: prototype board Live
 
 [#FR-404]
 === FR-404: Set a colour with a colour picker control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-001>>, <<NEED-015>>
 
 When the operator picks a point on the colour wheel of a colour picker control,
@@ -4068,7 +4095,8 @@ Source:: prototype board Live
 
 [#FR-405]
 === FR-405: Choose a wheel slot with a gobo wheel control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-014>>, <<NEED-015>>
 
 The system shall show a gobo wheel control as one button per named slot of the
@@ -4080,7 +4108,8 @@ Source:: prototype board Live
 
 [#FR-406]
 === FR-406: Edit the colours of a colour row control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-019>>, <<NEED-015>>
 
 When the operator adds, renames, recolours or removes a colour of a colour row
@@ -4095,7 +4124,8 @@ Source:: prototype board Live
 
 [#FR-407]
 === FR-407: Mix colour channels with a colour mixer control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-001>>, <<NEED-015>>
 
 When the operator moves a part of a colour mixer control in the mode RGB, RGBW,
@@ -4107,7 +4137,8 @@ Source:: prototype board Live
 
 [#FR-408]
 === FR-408: Recall a stored position per fixture
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-014>>, <<NEED-015>>
 
 When the operator presses a preset of a positions control, the system shall move
@@ -4119,7 +4150,8 @@ Source:: prototype board Live
 
 [#FR-409]
 === FR-409: Edit the presets of a positions control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-014>>, <<NEED-015>>
 
 While a positions control is selected in edit mode, the system shall show a
@@ -4150,7 +4182,8 @@ Source:: Q-241, ADR-0063
 
 [#FR-410]
 === FR-410: Link a control to groups, group channels, fixtures and channels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-018>>, <<NEED-020>>
 Priority:: must
 
@@ -4162,7 +4195,8 @@ Source:: Q-224, prototype board Live (Link panel, "Fixtures & channels")
 
 [#FR-411]
 === FR-411: Offer only the attributes the linked fixtures have
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-018>>
 Priority:: must
 
@@ -4175,7 +4209,8 @@ Source:: Q-224, prototype board Live (Link panel, "Attribute · only those the f
 
 [#FR-412]
 === FR-412: Map an attribute to each fixture's own channels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-001>>, <<NEED-018>>
 Priority:: must
 
@@ -4188,7 +4223,8 @@ Source:: Q-224, prototype board Live (Link panel table)
 
 [#FR-413]
 === FR-413: Leave fixtures without the attribute alone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-001>>, <<NEED-018>>
 Priority:: must
 

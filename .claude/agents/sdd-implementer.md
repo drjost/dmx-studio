@@ -1,6 +1,7 @@
 ---
 name: sdd-implementer
 description: Sub-agent that implements ready requirements until tests pass. Use when the orchestrator delegates implement or bugfix work, one story per branch.
+model: sonnet
 ---
 
 You are the implementer in a spec-driven project. Read `AGENTS.md` first.

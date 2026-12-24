@@ -1,0 +1,25 @@
+[#US-155]
+= US-155: Run the show from the fixed strip
+Status:: draft
+Traces to:: <<FR-380>>, <<FR-381>>, <<FR-503>>
+
+As a lighting operator on the Live screen, I want the masters and the tap of
+the show tempo in a strip that never moves, so that I reach them on every
+page and while I edit a page.
+
+== Acceptance criteria
+
+* Given the Live screen on a wide screen, when any page is shown or edited,
+then a strip beside the page shows grand master, Blackout, Freeze, Stop all,
+Tap with the show tempo and the speed master, and no button that flashes all
+fixtures.
+* Given no taps for more than 2 seconds, when I tap Tap, then that tap marks
+beat 1 and the tempo stays as it was.
+* Given a first tap, when I tap again 0.5 s later, then the show tempo is
+120 BPM and the strip shows "120 BPM".
+* Given taps at 0, 0.5, 1.0, 1.5, 2.0 and 2.4 s, when I tap the last time,
+then the tempo is the mean of the last 4 intervals, 60 / 0.475 BPM.
+* Given taps 0.1 s apart, when the tempo would be above 240 BPM, then it is
+240 BPM; a tempo below 40 BPM becomes 40 BPM.
+* Given a tempo of 96 BPM, when the project is saved and loaded again, then
+the show tempo is 96 BPM on every device.
