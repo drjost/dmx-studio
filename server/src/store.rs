@@ -26,6 +26,7 @@ use crate::engine::{
 };
 use crate::hotspot::HotspotSettings;
 use crate::library;
+use crate::mdns::{DEFAULT_HOST_NAME, check_host_name};
 use crate::network::NetworkSettings;
 use crate::projects::{self, DEFAULT_SWITCH_FADE, OnClash, Outputs, Project, ProjectError};
 
@@ -47,6 +48,7 @@ const MUTE_SOLO: &str = "mute_solo";
 const MASTER_DEVICE: &str = "master_device";
 const NODES: &str = "nodes";
 const NETWORK: &str = "network";
+const HOST_NAME: &str = "host_name";
 
 /// What the active project of a show file holds of the show.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -741,6 +743,19 @@ impl ProjectStore {
     pub fn set_network(&mut self, settings: &NetworkSettings) -> Result<(), ProjectError> {
         let value = serde_json::to_string(settings).map_err(|e| ProjectError::Io(e.to_string()))?;
         self.set_setting(NETWORK, &value)
+    }
+
+    /// The host name the server announces itself under (FR-050).
+    // @req FR-050
+    pub fn host_name(&self) -> String {
+        self.setting(HOST_NAME)
+            .and_then(|name| check_host_name(&name).ok())
+            .unwrap_or_else(|| DEFAULT_HOST_NAME.to_string())
+    }
+
+    // @req FR-050
+    pub fn set_host_name(&mut self, name: &str) -> Result<(), ProjectError> {
+        self.set_setting(HOST_NAME, name)
     }
 
     /// The grand master the server had when it stopped; full if none was kept.

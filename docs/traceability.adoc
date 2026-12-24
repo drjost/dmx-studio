@@ -253,7 +253,7 @@
 |<<FR-044,FR-044>> |Assign a universe to an output |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/output.rs+`
-|<<FR-045,FR-045>> |Change the network settings of the server |approved |<<NEED-016,NEED-016>> |<<US-022,US-022>> |<<ADR-0040,ADR-0040>>, <<ADR-0079,ADR-0079>> |`+client/tests/network.test.ts+` +
+|<<FR-045,FR-045>> |Change the network settings of the server |implemented |<<NEED-016,NEED-016>> |<<US-022,US-022>> |<<ADR-0040,ADR-0040>>, <<ADR-0079,ADR-0079>> |`+client/tests/network.test.ts+` +
 `+server/tests/headless.rs+` +
 `+server/tests/network.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
@@ -266,7 +266,7 @@
 `+server/src/output.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-046,FR-046>> |Return to working network settings |approved |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-022,US-022>> |<<ADR-0040,ADR-0040>>, <<ADR-0079,ADR-0079>> |`+client/tests/network.test.ts+` +
+|<<FR-046,FR-046>> |Return to working network settings |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-022,US-022>> |<<ADR-0040,ADR-0040>>, <<ADR-0079,ADR-0079>> |`+client/tests/network.test.ts+` +
 `+server/tests/network.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
 `+client/src/lib/network.ts+` +
@@ -279,7 +279,7 @@
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/web.rs+`
 |<<FR-049,FR-049>> |Run without screen, keyboard or mouse |implemented |<<NEED-017,NEED-017>> |<<US-023,US-023>> |– |`+server/tests/headless.rs+` |`+client/src/screens/SettingsScreen.svelte+`
-|<<FR-050,FR-050>> |Announce the server in the network |approved |<<NEED-017,NEED-017>> |<<US-023,US-023>> |<<ADR-0020,ADR-0020>>, <<ADR-0079,ADR-0079>>, <<ADR-0083,ADR-0083>> |`+client/tests/network.test.ts+` +
+|<<FR-050,FR-050>> |Announce the server in the network |implemented |<<NEED-017,NEED-017>> |<<US-023,US-023>> |<<ADR-0020,ADR-0020>>, <<ADR-0079,ADR-0079>>, <<ADR-0083,ADR-0083>> |`+client/tests/network.test.ts+` +
 `+server/tests/mdns.rs+` +
 `+server/tests/network.rs+` |`+client/src/lib/network.ts+` +
 `+client/src/screens/settings/NetworkSettings.svelte+` +
@@ -415,7 +415,7 @@
 `+server/tests/fallback.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/fallback.ts+` +
 `+server/src/engine.rs+`
-|<<FR-085,FR-085>> |Find Art-Net nodes |approved |<<NEED-024,NEED-024>> |<<US-034,US-034>> |<<ADR-0031,ADR-0031>>, <<ADR-0041,ADR-0041>>, <<ADR-0079,ADR-0079>> |<<TC-115,TC-115>> +
+|<<FR-085,FR-085>> |Find Art-Net nodes |implemented |<<NEED-024,NEED-024>> |<<US-034,US-034>> |<<ADR-0031,ADR-0031>>, <<ADR-0041,ADR-0041>>, <<ADR-0079,ADR-0079>> |<<TC-115,TC-115>> +
 `+server/tests/discovery.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
@@ -429,7 +429,7 @@
 `+client/src/screens/settings/NodeList.svelte+` +
 `+server/src/discovery.rs+` +
 `+server/src/web.rs+`
-|<<FR-087,FR-087>> |Check that nodes are reachable |approved |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>>, <<ADR-0079,ADR-0079>> |<<TC-115,TC-115>> +
+|<<FR-087,FR-087>> |Check that nodes are reachable |implemented |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>>, <<ADR-0079,ADR-0079>> |<<TC-115,TC-115>> +
 `+client/tests/nodes.test.ts+` +
 `+server/tests/discovery.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +

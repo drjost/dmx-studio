@@ -117,3 +117,5 @@ include::0078-midi-through-web-midi-in-the-browser-links-in-the-show.adoc[levelo
 include::0079-network-settings-and-nodes-without-new-libraries.adoc[leveloffset=+1]
 
 include::0081-model-tiers-per-skill.adoc[leveloffset=+1]
+
+include::0083-socket2-for-the-multicast-dns-responder.adoc[leveloffset=+1]

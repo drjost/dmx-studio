@@ -62,3 +62,17 @@ export function trialText(status: NetworkStatus, elapsedMs: number): string | nu
 export function interfaceLabel(address: string | null): string {
   return address === null || address === "" ? "every interface" : address;
 }
+
+/** The message that announces the server under another name (FR-050). */
+// @req FR-050
+export function hostNameMessage(name: string): ClientMessage {
+  return { type: "SetHostName", name: name.trim() };
+}
+
+/** The address of the user interface under the announced name, or `null`. */
+// @req FR-050
+export function announcedAddress(status: NetworkStatus): string | null {
+  if (status.host_name === null) return null;
+  const port = status.settings.web_port === 80 ? "" : `:${status.settings.web_port}`;
+  return `http://${status.host_name}.local${port}`;
+}

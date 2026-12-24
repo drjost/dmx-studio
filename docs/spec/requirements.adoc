@@ -502,7 +502,7 @@ that universe with the new settings from the next frame on.
 
 [#FR-045]
 === FR-045: Change the network settings of the server
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-016>>
 Priority:: must
@@ -513,7 +513,7 @@ user interface under its new address on every connected device.
 
 [#FR-046]
 === FR-046: Return to working network settings
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-016>>, <<NEED-017>>
 Priority:: must
@@ -569,7 +569,7 @@ computer.
 
 [#FR-050]
 === FR-050: Announce the server in the network
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-24
 Traces to:: <<NEED-017>>
 Priority:: must
@@ -946,7 +946,7 @@ that no fallback look is chosen.
 
 [#FR-085]
 === FR-085: Find Art-Net nodes
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>
 Priority:: must
@@ -967,7 +967,7 @@ that node to the node list, also if it does not answer ArtPoll.
 
 [#FR-087]
 === FR-087: Check that nodes are reachable
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>
 Priority:: must

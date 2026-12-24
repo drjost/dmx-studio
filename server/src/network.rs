@@ -81,6 +81,9 @@ pub struct NetworkStatus {
     pub trial: Option<NetworkTrial>,
     /// The IPv4 addresses of this computer to choose for DMX output.
     pub addresses: Vec<String>,
+    /// The name the server announces itself under as `<name>.local`;
+    /// `null` where it does not announce itself (FR-050).
+    pub host_name: Option<String>,
     /// Set after the previous settings returned because no device
     /// connected through the new web port (FR-046).
     pub reverted: bool,
