@@ -573,42 +573,69 @@ export function withParam(device: Device, param: ParamControl["param"], value: n
   }
 }
 
-export interface ActsOnOptions {
-  movement: boolean;
-  groupChannels: string[];
-  fixtures: { id: number; name: string; channels: { attribute: Attribute; covered: boolean }[] }[];
-}
-
-/** What the "Acts on" picker offers (FR-474, FR-475, FR-550): the group
- * channels of the column and the single channels of each fixture, greyed
- * where a ticked group channel covers them; a movement gets the group and
- * its fixtures but no single channels. */
+/** The targets of a device as the links the shared target picker shows
+ * (FR-474, FR-475, FR-550): the column group, its group channels, fixtures
+ * and single channels. */
 // @req FR-474, FR-475, FR-550
-export function actsOnOptions(state: State, column: string, device: Device): ActsOnOptions {
-  const movement = device.kind.type === "Movement";
-  const channels = groupChannels(state, column);
-  const covered = new Set<string>();
-  for (const target of device.acts_on) {
-    if (target.type !== "GroupChannel") continue;
-    const channel = channels.find((c) => c.name === target.channel);
-    for (const route of channel?.routes ?? []) {
-      if (route.attribute) covered.add(`${route.fixture}:${route.attribute}`);
+export function targetsToLinks(targets: ChainTarget[], state: State, column: string): Link[] {
+  const out: Link[] = [];
+  for (const t of targets) {
+    if (t.type === "Group") out.push({ type: "Group", name: column });
+    else if (t.type === "GroupChannel")
+      out.push({ type: "GroupChannel", group: column, channel: t.channel });
+    else if (t.type === "Fixture") out.push({ type: "Fixture", fixture: t.fixture });
+    else {
+      const f = state.fixtures.find((x) => x.id === t.fixture);
+      const i = f ? f.channels.indexOf(t.attribute) : -1;
+      if (f && i >= 0) out.push({ type: "Channel", universe: f.universe, channel: f.address + i });
     }
   }
-  return {
-    movement,
-    groupChannels: movement ? [] : channels.map((c) => c.name),
-    fixtures: columnFixtures(state, column).map((f) => ({
-      id: f.id,
-      name: f.name,
-      channels: movement
-        ? []
-        : f.channels.map((attribute) => ({
-            attribute,
-            covered: covered.has(`${f.id}:${attribute}`),
-          })),
-    })),
+  return out;
+}
+
+/** The targets the picker chose, as the device stores them (FR-474, FR-475,
+ * FR-550). A movement acts on the group or on fixtures; any other device on
+ * group channels or single channels, so a group or fixture becomes its
+ * channels. A group other than the column becomes its fixtures. */
+// @req FR-474, FR-475, FR-550
+export function linksToTargets(
+  links: Link[],
+  state: State,
+  column: string,
+  movement: boolean,
+): ChainTarget[] {
+  const out: ChainTarget[] = [];
+  const fixture = (id: number) => {
+    const f = state.fixtures.find((x) => x.id === id);
+    if (!f) return;
+    if (movement) out.push({ type: "Fixture", fixture: id });
+    else for (const attribute of f.channels) out.push({ type: "Channel", fixture: id, attribute });
   };
+  for (const l of links) {
+    if (l.type === "Group") {
+      if (l.name === column) {
+        if (movement) out.push({ type: "Group" });
+        else
+          for (const c of groupChannels(state, column))
+            out.push({ type: "GroupChannel", channel: c.name });
+      } else {
+        for (const id of state.groups.find((g) => g.name === l.name)?.fixtures ?? []) fixture(id);
+      }
+    } else if (l.type === "GroupChannel") {
+      if (!movement && l.group === column) out.push({ type: "GroupChannel", channel: l.channel });
+    } else if (l.type === "Fixture") fixture(l.fixture);
+    else if (l.type === "Channel" && !movement) {
+      const f = state.fixtures.find(
+        (x) =>
+          x.universe === l.universe &&
+          l.channel >= x.address &&
+          l.channel < x.address + x.channels.length,
+      );
+      const attribute = f?.channels[l.channel - (f?.address ?? 0)];
+      if (f && attribute) out.push({ type: "Channel", fixture: f.id, attribute });
+    }
+  }
+  return normaliseTargets(out, state, column);
 }
 
 /** The targets without the channels a ticked group channel covers (FR-475). */

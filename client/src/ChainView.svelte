@@ -9,14 +9,15 @@
   import type { ChainTarget } from "./protocol/ChainTarget";
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { Device } from "./protocol/Device";
+  import type { Link } from "./protocol/Link";
   import type { Param } from "./protocol/Param";
   import type { State } from "./protocol/State";
+  import TargetPicker from "./components/TargetPicker.svelte";
   import {
     BEAT_STEPS,
     BROWSER,
     ChainHistory,
     actsOnNothing,
-    actsOnOptions,
     addDeviceMessage,
     addPresetMessage,
     chainOf,
@@ -39,7 +40,8 @@
     movementDots,
     movementPath,
     newDevice,
-    normaliseTargets,
+    linksToTargets,
+    targetsToLinks,
     offersLayer,
     paramLabel,
     paramValue,
@@ -224,32 +226,15 @@
 
   // ---- acts on (FR-474, FR-475, FR-550) ----------------------------------
   let picking: Device | undefined = $state();
-  let ticked: ChainTarget[] = $state([]);
-  let search = $state("");
-  const options = $derived(
-    picking ? actsOnOptions(show, name, { ...picking, acts_on: ticked }) : undefined,
-  );
 
   function openPicker(device: Device) {
     picking = device;
-    ticked = structuredClone(device.acts_on);
-    search = "";
-  }
-
-  function has(target: ChainTarget) {
-    return ticked.some((t) => JSON.stringify(t) === JSON.stringify(target));
-  }
-
-  function tick(target: ChainTarget, on: boolean) {
-    ticked = on
-      ? [...ticked, target]
-      : ticked.filter((t) => JSON.stringify(t) !== JSON.stringify(target));
   }
 
   // @req FR-474, FR-475
-  function applyPicker() {
+  function applyPicker(links: Link[]) {
     if (!picking) return;
-    const acts_on = normaliseTargets(ticked, show, name);
+    const acts_on = linksToTargets(links, show, name, picking.kind.type === "Movement");
     update({ ...picking, acts_on }, `Changed what ${picking.name} acts on`);
     picking = undefined;
   }
@@ -935,96 +920,15 @@
   {/if}
 </section>
 
-{#if picking && options}
+{#if picking}
   <!-- @req FR-474, FR-475, FR-550 -->
-  <div class="backdrop" role="presentation" onclick={() => (picking = undefined)}></div>
-  <div class="sheet drawer picker" role="dialog" aria-modal="true" aria-label="Acts on">
-    <div class="head">
-      <h3>{picking.name} acts on</h3>
-      <button type="button" onclick={() => (picking = undefined)}>Close</button>
-    </div>
-    <input type="search" placeholder="Search" bind:value={search} aria-label="Search" />
-    <ul class="tree">
-      {#if options.movement}
-        <li>
-          <label>
-            <input
-              type="checkbox"
-              checked={has({ type: "Group" })}
-              onchange={(e) => tick({ type: "Group" }, (e.target as HTMLInputElement).checked)}
-            />
-            Group {name} (pan and tilt)
-          </label>
-        </li>
-      {/if}
-      {#each options.groupChannels.filter((c) => c
-          .toLowerCase()
-          .includes(search.toLowerCase())) as channel (channel)}
-        <li>
-          <label>
-            <input
-              type="checkbox"
-              checked={has({ type: "GroupChannel", channel })}
-              onchange={(e) =>
-                tick({ type: "GroupChannel", channel }, (e.target as HTMLInputElement).checked)}
-            />
-            {name} · {channel}
-          </label>
-        </li>
-      {/each}
-      {#each options.fixtures.filter((f) => f.name
-            .toLowerCase()
-            .includes(search.toLowerCase()) || f.channels.some((c) => c.attribute
-              .toLowerCase()
-              .includes(search.toLowerCase()))) as fixture (fixture.id)}
-        <li>
-          {#if options.movement}
-            <label>
-              <input
-                type="checkbox"
-                checked={has({ type: "Fixture", fixture: fixture.id })}
-                onchange={(e) =>
-                  tick(
-                    { type: "Fixture", fixture: fixture.id },
-                    (e.target as HTMLInputElement).checked,
-                  )}
-              />
-              {fixture.name}
-            </label>
-          {:else}
-            <details open={search !== ""}>
-              <summary>{fixture.name}</summary>
-              <ul>
-                {#each fixture.channels as channel (channel.attribute)}
-                  {const target: ChainTarget = $derived({
-                    type: "Channel",
-                    fixture: fixture.id,
-                    attribute: channel.attribute,
-                  })}
-                  <li class={{ covered: channel.covered }}>
-                    <label>
-                      <input
-                        type="checkbox"
-                        disabled={channel.covered}
-                        checked={channel.covered || has(target)}
-                        onchange={(e) => tick(target, (e.target as HTMLInputElement).checked)}
-                      />
-                      {channel.attribute}
-                      {#if channel.covered}<small>included through the group channel</small>{/if}
-                    </label>
-                  </li>
-                {/each}
-              </ul>
-            </details>
-          {/if}
-        </li>
-      {/each}
-    </ul>
-    <div class="actions">
-      <button type="button" onclick={() => (ticked = [])}>Nothing</button>
-      <button type="button" class="primary" onclick={applyPicker}>Apply</button>
-    </div>
-  </div>
+  <TargetPicker
+    {show}
+    chosen={targetsToLinks(picking.acts_on, show, name)}
+    title={`${picking.name} acts on`}
+    onapply={applyPicker}
+    onclose={() => (picking = undefined)}
+  />
 {/if}
 
 <style>
@@ -1263,30 +1167,6 @@
     gap: var(--gap);
     border: 1px solid var(--line);
     border-radius: var(--radius);
-  }
-  .picker {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap);
-  }
-  .tree {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    overflow-y: auto;
-  }
-  .tree ul {
-    list-style: none;
-    padding-left: var(--pad);
-  }
-  .tree label {
-    display: flex;
-    align-items: center;
-    gap: var(--gap);
-    min-height: var(--row-h);
-  }
-  .covered {
-    color: var(--muted);
   }
   .undo {
     display: flex;
