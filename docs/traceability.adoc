@@ -1836,11 +1836,11 @@
 |<<Q-311,Q-311>> |Does a scene button stop the look of a column whose cell in the new scene is empty? |answered |<<US-178,US-178>> |<<US-178,US-178>> |drjost, 2026-12-24
 |<<Q-312,Q-312>> |Which values does a stopped look return to? |answered |<<US-175,US-175>> |<<US-175,US-175>> |drjost, 2026-12-24
 |<<Q-313,Q-313>> |Where is the Session page opened until Live lists pages as tabs? |answered |<<US-106,US-106>>, <<US-173,US-173>> |<<US-106,US-106>>, <<US-173,US-173>> |drjost, 2026-12-24
-|<<Q-315,Q-315>> |Which picker chooses what a device acts on until the shared target picker exists? |open |<<US-190,US-190>> |– |–
-|<<Q-316,Q-316>> |What does "spread" mean for a device that acts on many fixtures? |open |<<US-184,US-184>> |– |–
-|<<Q-317,Q-317>> |Which shapes does the device browser offer as animation devices? |open |<<US-184,US-184>> |– |–
-|<<Q-318,Q-318>> |Where is the result of the chain (FR-488) worked out? |open |<<US-188,US-188>> |– |–
-|<<Q-319,Q-319>> |How large is the show for the frame-time test of device chains (NFR-053)? |open |<<US-195,US-195>> |– |–
+|<<Q-315,Q-315>> |Which picker chooses what a device acts on until the shared target picker exists? |answered |<<US-190,US-190>> |<<FR-426,FR-426>>, <<FR-474,FR-474>>, <<FR-475,FR-475>>, <<FR-550,FR-550>> |drjost, 2026-12-24
+|<<Q-316,Q-316>> |What does "spread" mean for a device that acts on many fixtures? |answered |<<US-184,US-184>> |<<FR-018,FR-018>>, <<FR-462,FR-462>> |drjost, 2026-12-24
+|<<Q-317,Q-317>> |Which shapes does the device browser offer as animation devices? |answered |<<US-184,US-184>> |<<FR-461,FR-461>>, <<FR-464,FR-464>> |drjost, 2026-12-24
+|<<Q-318,Q-318>> |Where is the result of the chain (FR-488) worked out? |answered |<<US-188,US-188>> |<<FR-488,FR-488>> |drjost, 2026-12-24
+|<<Q-319,Q-319>> |How large is the show for the frame-time test of device chains (NFR-053)? |answered |<<US-195,US-195>> |<<NFR-053,NFR-053>> |drjost, 2026-12-24
 |<<Q-325,Q-325>> |Where is a MIDI controller plugged in: at the server or at a device with the user interface? |answered |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |drjost, 2026-12-24
 |<<Q-330,Q-330>> |When does a universe with automatic or broadcast Art-Net targets get the warning of FR-090? |answered |<<US-036,US-036>> |<<FR-090,FR-090>> |drjost, 2026-12-24
 |<<Q-331,Q-331>> |How does the server announce `dmx-studio.local` (FR-050) without a new library? |answered |<<US-023,US-023>> |<<FR-050,FR-050>>, <<ADR-0083,ADR-0083>> |drjost, 2026-12-24

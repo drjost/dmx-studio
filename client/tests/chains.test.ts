@@ -5,13 +5,16 @@ import { describe, expect, it } from "vitest";
 import type { Chain } from "../src/protocol/Chain";
 import type { Device } from "../src/protocol/Device";
 import type { DeviceKind } from "../src/protocol/DeviceKind";
+import type { ChainTarget } from "../src/protocol/ChainTarget";
+import type { Link } from "../src/protocol/Link";
 import type { State } from "../src/protocol/State";
 import type { Control } from "../src/protocol/Control";
 import {
   BROWSER,
   ChainHistory,
   actsOnNothing,
-  actsOnOptions,
+  linksToTargets,
+  targetsToLinks,
   addDeviceMessage,
   addPresetMessage,
   chainOf,
@@ -34,7 +37,6 @@ import {
   moveDeviceMessage,
   movementPath,
   newDevice,
-  normaliseTargets,
   offersLayer,
   parameters,
   pasteSettings,
@@ -481,34 +483,50 @@ describe("Parameters (US-189)", () => {
 
 describe("Acts on (US-190)", () => {
   // @req US-190, FR-474, FR-475
-  it("offers the group channels and single channels and greys channels inside a ticked group channel", () => {
-    const options = actsOnOptions(state(), "Front", sine());
-    expect(options.groupChannels).toEqual(["Intensity", "Red", "Green", "Blue"]);
-    const par2 = must(options.fixtures.find((f) => f.name === "Par 2"));
-    expect(must(par2.channels.find((c) => c.attribute === "Intensity")).covered).toBe(true);
-    expect(must(par2.channels.find((c) => c.attribute === "Red")).covered).toBe(false);
+  it("turns the picker's choice into targets and drops channels a ticked group channel covers", () => {
+    const st = state();
+    const group = (n: string): Link => ({ type: "GroupChannel", group: "Front", channel: n });
+    const par2 = must(st.fixtures.find((f) => f.id === 2));
+    const at = (a: string) => par2.address + par2.channels.indexOf(a as never);
     expect(
-      normaliseTargets(
+      linksToTargets(
         [
-          { type: "GroupChannel", channel: "Intensity" },
-          { type: "Channel", fixture: 2, attribute: "Intensity" },
-          { type: "Channel", fixture: 2, attribute: "Red" },
+          group("Intensity"),
+          { type: "Channel", universe: par2.universe, channel: at("Intensity") },
+          { type: "Channel", universe: par2.universe, channel: at("Red") },
         ],
-        state(),
+        st,
         "Front",
+        false,
       ),
     ).toEqual([
       { type: "GroupChannel", channel: "Intensity" },
       { type: "Channel", fixture: 2, attribute: "Red" },
     ]);
+    const targets: ChainTarget[] = [
+      { type: "GroupChannel", channel: "Red" },
+      { type: "Channel", fixture: 2, attribute: "Red" },
+    ];
+    expect(linksToTargets(targetsToLinks(targets, st, "Front"), st, "Front", false)).toEqual([
+      { type: "GroupChannel", channel: "Red" },
+    ]);
   });
 
   // @req US-190, FR-550
-  it("offers a movement the group and its fixtures but no single channels", () => {
-    const options = actsOnOptions(state(), "Heads", device("Circle", kind("Circle")));
-    expect(options.movement).toBe(true);
-    expect(options.groupChannels).toEqual([]);
-    expect(options.fixtures.map((f) => [f.name, f.channels.length])).toEqual([["Head 1", 0]]);
+  it("gives a movement the group and fixtures and no single channels", () => {
+    const st = state();
+    const links: Link[] = [
+      { type: "Group", name: "Heads" },
+      { type: "Fixture", fixture: 1 },
+      { type: "Channel", universe: 1, channel: 1 },
+    ];
+    expect(linksToTargets(links, st, "Heads", true)).toEqual([
+      { type: "Group" },
+      { type: "Fixture", fixture: 1 },
+    ]);
+    expect(targetsToLinks([{ type: "Group" }], st, "Heads")).toEqual([
+      { type: "Group", name: "Heads" },
+    ]);
   });
 
   // @req US-190, FR-476, US-191, FR-478
