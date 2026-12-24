@@ -76,8 +76,10 @@ function state(patch: Partial<State> = {}): State {
 }
 
 function expression(patch: Partial<Device> = {}): Device {
+  const kind = item().kind;
+  if (!kind) throw new Error("no kind");
   return {
-    ...newDevice("Expression", item().kind!, state(), "Front"),
+    ...newDevice("Expression", kind, state(), "Front"),
     id: 1,
     acts_on: [{ type: "GroupChannel", channel: "Intensity" }],
     ...patch,
