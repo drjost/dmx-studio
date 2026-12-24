@@ -704,8 +704,7 @@
 `+server/tests/midi.rs+` |`+client/src/lib/midi.ts+`
 |<<FR-214,FR-214>> |Locate fixtures |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
 `+server/tests/locate.rs+` |`+client/src/FixtureProperties.svelte+` +
-`+client/src/screens/setup/PatchTree.svelte+` +
-`+client/src/screens/setup/PropertyPanel.svelte+` +
+`+client/src/screens/SetupScreen.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-215,FR-215>> |End locate |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
@@ -802,6 +801,7 @@
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-319,FR-319>> |Make a new group from the selection |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` +
 `+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-320,FR-320>> |Show shared and overlapping addresses in the patch tree |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-134,US-134>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
@@ -895,22 +895,31 @@
 |<<FR-352,FR-352>> |Offer attributes that only some fixtures have |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+client/tests/mixing.test.ts+` +
 `+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/lib/mixing.ts+` +
+`+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-353,FR-353>> |Add a group channel for an attribute of some fixtures |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-354,FR-354>> |Create an own group channel |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-355,FR-355>> |Delete an added or own group channel |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-356,FR-356>> |Show the group channels of a group |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+client/tests/mixing.test.ts+` +
 `+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/lib/mixing.ts+` +
+`+client/src/screens/setup/GroupPanel.svelte+` +
+`+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-357,FR-357>> |Choose the channel a group channel drives on each fixture |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-358,FR-358>> |Scale a route |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-359,FR-359>> |Invert a route |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-360,FR-360>> |Pass a group channel value to the fixtures |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-114,US-114>> |<<ADR-0060,ADR-0060>> |`+client/tests/groups.test.ts+` +
 `+server/tests/group_channels.rs+` |`+client/src/lib/controlpages.ts+` +
@@ -918,25 +927,32 @@
 `+server/src/engine/mixing.rs+` +
 `+server/src/web.rs+`
 |<<FR-361,FR-361>> |Return a group channel to automatic routing |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-362,FR-362>> |Limit a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-363,FR-363>> |Response curve of a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-364,FR-364>> |Smooth a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-365,FR-365>> |Process before routing and mixing |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |<<ADR-0060,ADR-0060>> |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-366,FR-366>> |Mute a group or a fixture |implemented |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |<<US-116,US-116>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
 `+server/tests/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/SignalFlow.svelte+` +
 `+client/src/lib/mixing.ts+` +
+`+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-367,FR-367>> |Solo groups and fixtures |implemented |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |<<US-116,US-116>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
 `+server/tests/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/SignalFlow.svelte+` +
 `+client/src/lib/mixing.ts+` +
+`+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-368,FR-368>> |Mute wins over solo |implemented |<<NEED-045,NEED-045>> |<<US-116,US-116>> |– |`+client/tests/mixing.test.ts+` +
@@ -948,6 +964,7 @@
 `+server/tests/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/SignalFlow.svelte+` +
 `+client/src/lib/mixing.ts+` +
+`+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-371,FR-371>> |A value set by hand wins |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+server/tests/channels.rs+` +
 `+server/tests/mixing.rs+` |`+server/src/engine.rs+` +
@@ -1416,12 +1433,15 @@
 `+client/src/lib/shell.ts+`
 |<<FR-512,FR-512>> |Long press starts moving |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-109,US-109>> |– |<<TC-093,TC-093>> +
 `+client/tests/touch.test.ts+` |`+client/src/lib/touch.ts+` +
-`+client/src/screens/SetupScreen.svelte+`
+`+client/src/screens/SetupScreen.svelte+` +
+`+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-513,FR-513>> |Move fixtures to a group by touch |implemented |<<NEED-002,NEED-002>>, <<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |<<US-109,US-109>> |– |<<TC-093,TC-093>> +
 `+client/tests/touch.test.ts+` |`+client/src/lib/touch.ts+` +
-`+client/src/screens/SetupScreen.svelte+`
+`+client/src/screens/SetupScreen.svelte+` +
+`+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-514,FR-514>> |Properties button instead of the right mouse button |implemented |<<NEED-002,NEED-002>> |<<US-109,US-109>> |– |<<TC-093,TC-093>> +
-`+client/tests/look.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
+`+client/tests/look.test.ts+` |`+client/src/screens/SetupScreen.svelte+` +
+`+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-515,FR-515>> |Long press instead of the right mouse button |implemented |<<NEED-002,NEED-002>> |<<US-109,US-109>> |– |<<TC-093,TC-093>> +
 `+client/tests/touch.test.ts+` |`+client/src/lib/touch.ts+` +
 `+client/src/screens/SetupScreen.svelte+`
@@ -1493,6 +1513,7 @@
 |<<FR-543,FR-543>> |One processing concept for group channels, links and chains |implemented |<<NEED-018,NEED-018>>, <<NEED-044,NEED-044>>, <<NEED-052,NEED-052>> |<<US-115,US-115>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
 `+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/lib/mixing.ts+` +
+`+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-544,FR-544>> |Convert existing control pages to the 8 × 6 grid |implemented |<<NEED-015,NEED-015>> |<<US-156,US-156>> |<<ADR-0064,ADR-0064>> |`+client/tests/pages.test.ts+` +
 `+server/tests/layouts.rs+` |`+client/src/ControlPages.svelte+` +
