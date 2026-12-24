@@ -4697,7 +4697,7 @@ Source:: Q-230, prototype board Session, Q-239
 
 [#FR-442]
 === FR-442: Clips in the cells of the session grid
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-004>>, <<NEED-003>>
 Priority:: should
@@ -5511,7 +5511,7 @@ Source:: Q-264 (limits as in ADR-0061: 16 devices per column, 4 mappings per dev
 
 [#FR-490]
 === FR-490: Add an expression device to a device chain
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>, <<NEED-004>>
 
@@ -5523,7 +5523,7 @@ Source:: Q-232, prototype board Animations (devices), device browser section Scr
 
 [#FR-491]
 === FR-491: Variables of a formula
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
@@ -5538,7 +5538,7 @@ Source:: Q-232, prototype board Animations (devices), column Washes "Rainbow wav
 
 [#FR-492]
 === FR-492: Functions and constants of a formula
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
@@ -5551,7 +5551,7 @@ Source:: Q-232, prototype board Animations (devices), Q-260 (noise stays a step 
 
 [#FR-493]
 === FR-493: Operators of a formula
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
@@ -5564,7 +5564,7 @@ Source:: Q-232, prototype board Animations (devices), Q-260
 
 [#FR-494]
 === FR-494: Refuse an invalid formula with a plain message
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
@@ -5578,7 +5578,7 @@ Source:: Q-232, ADR-0062 (limits), prototype board Animations (devices), error l
 
 [#FR-495]
 === FR-495: Keep the last valid formula while the text is invalid
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>, <<NEED-001>>
 
@@ -5589,7 +5589,7 @@ Source:: Q-232, task brief A9 ("the formula keeps its last valid result")
 
 [#FR-551]
 === FR-551: Keep a refused formula text in the project
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 Priority:: should
@@ -5602,7 +5602,7 @@ Source:: Q-259
 
 [#FR-496]
 === FR-496: Limit the result of a formula
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
@@ -5615,7 +5615,7 @@ Source:: Q-232, ADR-0062 (result that is not a number), prototype board Animatio
 
 [#FR-497]
 === FR-497: Show a live plot of a formula
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
@@ -5627,7 +5627,7 @@ Source:: Q-232, prototype board Animations (devices), "Formula over 2 bars, one 
 
 [#FR-498]
 === FR-498: Relative and absolute expression devices
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>, <<NEED-004>>
 
@@ -5642,7 +5642,7 @@ Source:: Q-232, prototype board Animations (devices), mode switch of the device,
 
 [#FR-499]
 === FR-499: Keep the output running when a formula fails
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>, <<NEED-001>>
 
@@ -5656,7 +5656,7 @@ Source:: Q-232 ("errors never stop output"), ADR-0062
 
 [#NFR-054]
 === NFR-054: Formulas cannot reach outside their inputs
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Quality:: security
 Traces to:: <<NEED-054>>
@@ -5672,7 +5672,7 @@ Source:: Q-232 ("the language, the sandbox and any new dependency go to an ADR")
 
 [#NFR-055]
 === NFR-055: Steady output with formulas
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-054>>, <<NEED-001>>, <<NEED-004>>

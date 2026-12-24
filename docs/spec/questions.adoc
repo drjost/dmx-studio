@@ -2446,35 +2446,51 @@ Applied in:: <<FR-087>>
 
 [#Q-320]
 == Q-320: Which attribute does a script clip drive, and absolute or relative?
-Status:: open
+Status:: answered
 Traces to:: <<US-199>>
 Asked:: 2026-12-24, night run, UI concept 2 Expression device
 Recommended:: One attribute chosen in the script editor of the Session page (Intensity at first, also Red, Green, Blue, Pan or Tilt), for the fixtures of the column's group, absolute (replacing) as a new expression device is, or relative on choice. Used until answered.
+Answer:: As built.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-199>>
 
 [#Q-321]
 == Q-321: Does the server accept a formula text it refuses?
-Status:: open
+Status:: answered
 Traces to:: <<US-197>>, <<ADR-0077>>
 Asked:: 2026-12-24, night run, UI concept 2 Expression device
 Recommended:: Yes: the device stores the text and the last valid formula (FR-551 needs the text saved), and runs the last valid one; only a new device without any valid formula is refused with the message. ADR-0062 worded this as "the server rejects it".
+Answer:: As built.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-197>>, <<ADR-0077>>
 
 [#Q-322]
 == Q-322: What does a relative expression device do where the formula gives no number?
-Status:: open
+Status:: answered
 Traces to:: <<US-197>>
 Asked:: 2026-12-24, night run, UI concept 2 Expression device
 Recommended:: It leaves the value from the left unchanged, as an absolute one does (not "value minus 0.5").
+Answer:: As built.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-197>>
 
 [#Q-323]
 == Q-323: Where does a script clip stand in the chain of its column?
-Status:: open
+Status:: answered
 Traces to:: <<US-199>>
 Asked:: 2026-12-24, night run, UI concept 2 Expression device
 Recommended:: Before the first device of the chain, so that the chain's effects and limits work on its result, like the animations of a clip.
+Answer:: As built.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-199>>
 
 [#Q-324]
 == Q-324: When is a typed formula sent, and what does the plot assume for `value`?
-Status:: open
+Status:: answered
 Traces to:: <<US-198>>
 Asked:: 2026-12-24, night run, UI concept 2 Expression device
 Recommended:: The text is checked at once and sent 500 ms after the last key or when the field loses focus. The plot of a device assumes 0.5 for `value`; the result of the whole chain (FR-488) uses the real values.
+
+Answer:: As built.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-198>>

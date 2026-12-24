@@ -1,8 +1,8 @@
 [#ADR-0077]
 = ADR-0077: How the expression device compiles, caches and evaluates formulas, and where a refused text lives
-:status: proposed
+:status: accepted
 :date: 2026-12-24
-:decision-makers: drjost, proposed by agent
+:decision-makers: drjost (accepted 2026-12-24), proposed by agent
 
 Status:: {status}
 Traces to:: <<FR-442>>, <<FR-490>>, <<FR-491>>, <<FR-492>>, <<FR-493>>, <<FR-494>>, <<FR-495>>, <<FR-496>>, <<FR-498>>, <<FR-499>>, <<FR-551>>, <<NFR-054>>, <<NFR-055>>, <<ADR-0062>>, <<ADR-0061>>
