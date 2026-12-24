@@ -82,7 +82,7 @@ fn gala(fallback: Option<&str>) -> Project {
                 level: 70.0,
             }],
             colours: Vec::new(),
-            animations: Vec::new(),
+            clips: BTreeMap::new(),
             timing: SceneTiming::default(),
         }],
         outputs: BTreeMap::from([
@@ -94,6 +94,8 @@ fn gala(fallback: Option<&str>) -> Project {
         layouts: Vec::new(),
         placements: Vec::new(),
         master_timeout_s: Some(30),
+        show_tempo: 120.0,
+        session: Default::default(),
         groups: Vec::new(),
         palettes: Vec::new(),
     }
@@ -214,7 +216,7 @@ fn full_rig(target: SocketAddr) -> Project {
             fade_ms: 2000,
             values: values(n as f32 * 5.0),
             colours: Vec::new(),
-            animations: Vec::new(),
+            clips: BTreeMap::new(),
             timing: SceneTiming::default(),
         })
         .collect();
@@ -231,6 +233,8 @@ fn full_rig(target: SocketAddr) -> Project {
         layouts: Vec::new(),
         placements: Vec::new(),
         master_timeout_s: Some(30),
+        show_tempo: 120.0,
+        session: Default::default(),
         groups: Vec::new(),
         palettes: Vec::new(),
     }

@@ -221,3 +221,15 @@ include::US-141-address-and-name-a-selection-in-address-order.adoc[leveloffset=+
 include::US-142-work-with-500-fixtures-on-a-raspberry-pi.adoc[leveloffset=+1]
 
 include::US-143-place-fixtures-on-the-stage-plan-in-setup.adoc[leveloffset=+1]
+
+include::US-173-launch-clips-on-the-beat.adoc[leveloffset=+1]
+
+include::US-174-launch-a-scene-row.adoc[leveloffset=+1]
+
+include::US-175-stop-columns-and-everything.adoc[leveloffset=+1]
+
+include::US-176-see-what-plays.adoc[leveloffset=+1]
+
+include::US-177-column-chain-and-launch-from-pages.adoc[leveloffset=+1]
+
+include::US-178-keep-my-scenes-working.adoc[leveloffset=+1]

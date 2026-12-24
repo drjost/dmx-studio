@@ -14,8 +14,9 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::engine::{
-    Animation, Attribute, ChannelDetail, Fixture, FixtureId, FixtureType, Group, Mode, Palette,
-    PaletteColour, Rgb, Scene, SceneColour, SceneTiming, SceneValue, Source, State, ValueRange,
+    Animation, Attribute, Cell, ChannelDetail, Fixture, FixtureId, FixtureType, Group, Mode,
+    Palette, PaletteColour, Rgb, Scene, SceneColour, SceneTiming, SceneValue, Session, Source,
+    State, ValueRange, migrate_scene_animations,
 };
 use crate::layouts::{Control, Layout, Page};
 use crate::output::RouteSetting;
@@ -58,6 +59,10 @@ pub struct Project {
     pub placements: Vec<Placement>,
     /// The master timeout in seconds; `None` while it is off (ADR-0051).
     pub master_timeout_s: Option<u32>,
+    /// The one show tempo in beats per minute (FR-381).
+    pub show_tempo: f32,
+    /// Quantisation and free columns of the Session page (ADR-0061).
+    pub session: Session,
 }
 
 impl Default for Project {
@@ -77,6 +82,8 @@ impl Default for Project {
             layouts: Vec::new(),
             placements: Vec::new(),
             master_timeout_s: Some(DEFAULT_MASTER_TIMEOUT_S),
+            show_tempo: crate::engine::DEFAULT_TEMPO,
+            session: Session::default(),
         }
     }
 }
@@ -149,6 +156,18 @@ impl Project {
             layouts: state.layouts.clone(),
             placements: state.placements.clone(),
             master_timeout_s: state.master_timeout_s,
+            show_tempo: state.show_tempo,
+            // @req FR-441, FR-444
+            session: Session {
+                quantise: state.session.quantise,
+                free_columns: state
+                    .session
+                    .columns
+                    .iter()
+                    .filter(|c| !c.group)
+                    .map(|c| c.name.clone())
+                    .collect(),
+            },
         }
     }
 }
@@ -306,6 +325,18 @@ mod v1 {
         /// without it have 30 seconds (FR-082, ADR-0051 addendum).
         #[serde(default = "default_master_timeout_s")]
         pub master_timeout_s: Option<u32>,
+        /// The show tempo in beats per minute; files without it have 120
+        /// (FR-381).
+        #[serde(default = "default_show_tempo")]
+        pub show_tempo: f32,
+        /// Quantisation and free columns of the Session page (ADR-0061);
+        /// files without it have the defaults.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub session: Option<Session>,
+    }
+
+    fn default_show_tempo() -> f32 {
+        crate::engine::DEFAULT_TEMPO
     }
 
     #[allow(clippy::unnecessary_wraps)]
@@ -475,9 +506,13 @@ mod v1 {
         /// Palette colours of the scene (FR-060, ADR-0047).
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub colours: Vec<SceneColour>,
-        /// Animations of the scene (FR-107, ADR-0049).
+        /// Animations of the scene in older files (ADR-0049); read into
+        /// clips and never written (FR-522, ADR-0061).
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub animations: Vec<Animation>,
+        /// The cells of the scene's row on the Session page (ADR-0061).
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        pub clips: BTreeMap<String, Cell>,
         /// Split fades, curve and move in black of the scene (FR-110 to
         /// FR-112, ADR-0049).
         #[serde(default, skip_serializing_if = "is_default_timing")]
@@ -689,7 +724,8 @@ fn to_v1(project: &Project) -> v1::File {
                         colour: c.colour.clone(),
                     })
                     .collect(),
-                animations: s.animations.clone(),
+                animations: Vec::new(),
+                clips: s.clips.clone(),
                 timing: s.timing,
             })
             .collect(),
@@ -731,6 +767,8 @@ fn to_v1(project: &Project) -> v1::File {
         levels: project.levels.iter().map(to_v1_value).collect(),
         fallback: project.fallback.clone(),
         master_timeout_s: project.master_timeout_s,
+        show_tempo: project.show_tempo,
+        session: (project.session != Session::default()).then(|| project.session.clone()),
         layouts: project
             .layouts
             .iter()
@@ -799,7 +837,12 @@ fn to_v1(project: &Project) -> v1::File {
 }
 
 // @req FR-225
-fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
+fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
+    let animations: Vec<Vec<Animation>> = file
+        .scenes
+        .iter_mut()
+        .map(|s| std::mem::take(&mut s.animations))
+        .collect();
     let fixture_types: Vec<FixtureType> = file
         .fixture_types
         .into_iter()
@@ -850,7 +893,7 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
             })
         })
         .collect::<Result<Vec<_>, ProjectError>>()?;
-    Ok(Project {
+    let mut project = Project {
         name: file.name,
         fixture_types,
         fixtures,
@@ -870,7 +913,7 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
                         colour: c.colour,
                     })
                     .collect(),
-                animations: s.animations,
+                clips: s.clips,
                 timing: s.timing,
             })
             .collect(),
@@ -940,6 +983,8 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
         levels: file.levels.into_iter().map(from_v1_value).collect(),
         fallback: file.fallback,
         master_timeout_s: file.master_timeout_s,
+        show_tempo: file.show_tempo,
+        session: file.session.unwrap_or_default(),
         layouts: file.layouts.into_iter().map(from_v1_layout).collect(),
         placements: file
             .placements
@@ -950,7 +995,16 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
                 y: p.y,
             })
             .collect(),
-    })
+    };
+    // @req FR-522
+    migrate_scene_animations(
+        &mut project.scenes,
+        animations,
+        &project.groups,
+        &mut project.session,
+        project.show_tempo,
+    );
+    Ok(project)
 }
 
 /// Writes `project` as a project file of the current format version.

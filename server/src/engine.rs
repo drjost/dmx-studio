@@ -23,6 +23,7 @@ use crate::stageplan::Placement;
 use crate::watchdog::{self, Watchdog};
 
 mod mixing;
+mod session;
 
 use mixing::{ChannelMix, GroupSend, Mode as MixMode, Tables};
 pub use mixing::{
@@ -31,6 +32,11 @@ pub use mixing::{
     HandSet, MixRule, MuteSolo, MuteTarget, OfferedAttribute, PROGRAMMER, Processing,
     ResponseCurve, SourceKind,
 };
+pub use session::{
+    Cell, ColumnState, DEFAULT_TEMPO, FREE_ANIMATIONS, Quantise, Queued, Session, SessionState,
+    TEMPO_RANGE, migrate_scene_animations,
+};
+use session::{ColumnRun, ShowTempo};
 
 /// Number of channels in one DMX universe.
 pub const CHANNELS: usize = 512;
@@ -275,10 +281,13 @@ pub struct Scene {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<SceneColour>>")]
     pub colours: Vec<SceneColour>,
-    /// The animations the scene starts when it is recalled (FR-107).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[ts(as = "Option<Vec<Animation>>", optional)]
-    pub animations: Vec<Animation>,
+    /// The cells of the scene's row on the Session page, by column name:
+    /// clips with animations and stop marks (FR-442, FR-520, ADR-0061). The
+    /// look clip of a group column is the scene's values for the fixtures
+    /// of the group and needs no cell (FR-441).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[ts(as = "Option<BTreeMap<String, Cell>>", optional)]
+    pub clips: BTreeMap<String, Cell>,
     /// Split fades, curve and move in black of the scene (FR-110 to FR-112).
     #[serde(default, skip_serializing_if = "is_default")]
     #[ts(as = "Option<SceneTiming>", optional)]
@@ -693,6 +702,8 @@ struct RunningAnimation {
     stopping: bool,
     /// The scene that started the animation (FR-108).
     scene: Option<String>,
+    /// The Session column whose clip runs the animation (ADR-0061).
+    column: Option<String>,
     /// Fixes the order of a random spread (FR-018).
     seed: u64,
 }
@@ -906,9 +917,19 @@ pub struct Engine {
     no_move_in_black: bool,
     /// The crossfaders that have a next scene, by number (ADR-0049).
     crossfaders: BTreeMap<u32, Crossfader>,
+    /// The settings of the Session page (ADR-0061).
+    session: Session,
+    /// Where the beat count starts while no beat 1 was tapped (ADR-0061).
+    clock: session::Clock,
+    /// What plays and waits in each Session column (ADR-0061).
+    columns: BTreeMap<String, ColumnRun>,
+    /// The values of a waiting row launch on fixtures of no group column.
+    pending_row: Option<(String, Instant)>,
     next_id: u32,
     /// Counts changes, so that the newest of two sources wins.
     order: u64,
+    /// The one show tempo of the project (FR-381).
+    show_tempo: ShowTempo,
 }
 
 impl Engine {
@@ -1124,7 +1145,7 @@ impl Engine {
         for scene in &self.scenes {
             if scene.values.iter().any(|v| fixtures.contains(&v.fixture))
                 || scene.colours.iter().any(|c| fixtures.contains(&c.fixture))
-                || scene.animations.iter().any(targets)
+                || scene.clips.values().flat_map(Cell::animations).any(targets)
             {
                 users.push(format!("scene '{}'", scene.name));
             }
@@ -1494,12 +1515,12 @@ impl Engine {
         fade: Duration,
     ) -> Result<(), EngineError> {
         let name = scene_name(name)?;
-        // @req FR-107
-        let (animations, timing) = self
+        // @req FR-442
+        let (clips, timing) = self
             .scenes
             .iter()
             .find(|s| s.name == name)
-            .map(|s| (s.animations.clone(), s.timing))
+            .map(|s| (s.clips.clone(), s.timing))
             .unwrap_or_default();
         if fixtures.is_empty() {
             return Err(EngineError(
@@ -1541,7 +1562,7 @@ impl Engine {
             fade_ms: u32::try_from(fade.as_millis()).unwrap_or(u32::MAX),
             values,
             colours,
-            animations,
+            clips,
             timing,
         };
         match self.scenes.iter_mut().find(|s| s.name == scene.name) {
@@ -1663,6 +1684,8 @@ impl Engine {
             }
         }
         self.rename_group_uses(from, &to);
+        // @req FR-441
+        self.rename_column_data(from, &to);
         self.groups[index].name = to;
         Ok(())
     }
@@ -1708,6 +1731,8 @@ impl Engine {
         }
         self.groups.remove(index);
         self.forget_group_uses(name);
+        // @req FR-441
+        self.forget_column(name);
         Ok(())
     }
 
@@ -2000,7 +2025,8 @@ impl Engine {
     fn all_animations_mut(&mut self) -> impl Iterator<Item = &mut Animation> {
         self.scenes
             .iter_mut()
-            .flat_map(|s| s.animations.iter_mut())
+            .flat_map(|s| s.clips.values_mut())
+            .flat_map(|c| c.animations_mut().iter_mut())
             .chain(self.animations.iter_mut().map(|r| &mut r.animation))
     }
 
@@ -2495,7 +2521,7 @@ impl Engine {
     /// Starts the fade to the scene `name` at `now`: continuous attributes
     /// change linearly over the fade time, stepped ones switch at once.
     // @req FR-372, FR-013, FR-014
-    // @req FR-107, FR-108, FR-109, FR-110, FR-111, FR-112
+    // @req FR-108, FR-109, FR-110, FR-111, FR-112, FR-521
     pub fn recall_scene(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
         self.recall(name, now, false)
     }
@@ -2506,11 +2532,30 @@ impl Engine {
     /// position and beam at once (move in black).
     fn recall(&mut self, name: &str, now: Instant, at_once: bool) -> Result<(), EngineError> {
         let scene = self.scenes[self.scene_index(name)?].clone();
-        let dark = self.dark_fixtures(&scene, now);
+        self.apply_values(&scene, |_| true, now, at_once);
+        let fade = if at_once {
+            Duration::ZERO
+        } else {
+            Duration::from_millis(u64::from(scene.fade_ms))
+        };
+        self.recall_clips(&scene, fade, now);
+        Ok(())
+    }
+
+    /// Fades the values and palette colours of `scene` on the fixtures that
+    /// `keep` accepts in from `now`; the order of the new values.
+    fn apply_values(
+        &mut self,
+        scene: &Scene,
+        keep: impl Fn(FixtureId) -> bool,
+        now: Instant,
+        at_once: bool,
+    ) -> u64 {
+        let dark = self.dark_fixtures(scene, now);
         self.order += 1;
         self.end_fallback();
         let order = self.order;
-        for value in &scene.values {
+        for value in scene.values.iter().filter(|v| keep(v.fixture)) {
             let key = (value.fixture, value.attribute);
             let from = self.current(key, now);
             self.values.insert(
@@ -2521,7 +2566,7 @@ impl Engine {
                 },
             );
             self.origins.insert(key, scene.name.clone());
-            let split = split_of(&scene, value.attribute);
+            let split = split_of(scene, value.attribute);
             let stepped = value.attribute.is_stepped();
             let in_black = dark.contains(&value.fixture)
                 && attribute_type(value.attribute) != AttributeType::Intensity;
@@ -2545,7 +2590,7 @@ impl Engine {
             }
         }
         // @req FR-061
-        for reference in &scene.colours {
+        for reference in scene.colours.iter().filter(|c| keep(c.fixture)) {
             self.showing.insert(
                 reference.fixture,
                 PaletteRef {
@@ -2554,13 +2599,7 @@ impl Engine {
                 },
             );
         }
-        let fade = if at_once {
-            Duration::ZERO
-        } else {
-            Duration::from_millis(u64::from(scene.fade_ms))
-        };
-        self.take_over_animations(&scene, fade, now);
-        Ok(())
+        order
     }
 
     /// Replaces the show by `project` and fades the output from its current
@@ -2633,6 +2672,7 @@ impl Engine {
         self.grand_master = GrandMaster::default();
         self.animations.clear();
         self.crossfaders.clear();
+        self.load_session(&project.session, project.show_tempo);
         self.layouts = project.layouts.clone();
         self.placements = project
             .placements
@@ -3043,7 +3083,7 @@ impl Engine {
             start: now,
             duration: animation.fade_in,
         };
-        self.launch(animation, level, None, now);
+        self.launch(animation, level, None, None, now);
         Ok(())
     }
 
@@ -3112,36 +3152,6 @@ impl Engine {
     /// The speed master in percent.
     pub fn speed_master(&self) -> f32 {
         self.speed_master.0
-    }
-
-    /// Adds `animation` to the scene `scene`, replacing one of the same name.
-    // @req FR-107
-    pub fn add_scene_animation(
-        &mut self,
-        scene: &str,
-        animation: Animation,
-    ) -> Result<(), EngineError> {
-        check_animation(&animation)?;
-        let index = self.scene_index(scene)?;
-        let animations = &mut self.scenes[index].animations;
-        match animations.iter_mut().find(|a| a.name == animation.name) {
-            Some(existing) => *existing = animation,
-            None => animations.push(animation),
-        }
-        Ok(())
-    }
-
-    /// Removes the animation `name` from the scene `scene`.
-    // @req FR-107
-    pub fn remove_scene_animation(&mut self, scene: &str, name: &str) -> Result<(), EngineError> {
-        let index = self.scene_index(scene)?;
-        let animations = &mut self.scenes[index].animations;
-        let position = animations
-            .iter()
-            .position(|a| a.name == name)
-            .ok_or_else(|| EngineError(format!("the scene '{scene}' has no animation '{name}'")))?;
-        animations.remove(position);
-        Ok(())
     }
 
     /// Sets the split fades, curve and move in black of the scene `scene`.
@@ -3327,10 +3337,17 @@ impl Engine {
     }
 
     /// Adds `animation` to the running animations from `now`.
-    fn launch(&mut self, animation: Animation, level: Ramp, scene: Option<String>, now: Instant) {
+    fn launch(
+        &mut self,
+        animation: Animation,
+        level: Ramp,
+        scene: Option<String>,
+        column: Option<String>,
+        now: Instant,
+    ) {
         use std::hash::BuildHasher;
         self.animations
-            .retain(|r| r.animation.name != animation.name);
+            .retain(|r| r.animation.name != animation.name || r.column != column);
         self.order += 1;
         self.end_fallback();
         let seed = std::collections::hash_map::RandomState::new().hash_one(&animation.name);
@@ -3343,6 +3360,7 @@ impl Engine {
             size: Ramp::fixed(animation.size, now),
             stopping: false,
             scene,
+            column,
             seed,
             animation,
         });
@@ -3352,54 +3370,6 @@ impl Engine {
     fn prune_animations(&mut self, now: Instant) {
         self.animations
             .retain(|r| !(r.stopping && r.level.done(now)));
-    }
-
-    /// Lets the animations of `scene` take over from those of the scene
-    /// before over `fade`: animations only in the old scene fade out, those
-    /// only in the new one fade in, and those in both take the new settings
-    /// without restarting.
-    // @req FR-107, FR-108, FR-109
-    fn take_over_animations(&mut self, scene: &Scene, fade: Duration, now: Instant) {
-        self.prune_animations(now);
-        for running in &mut self.animations {
-            let kept = scene
-                .animations
-                .iter()
-                .any(|a| a.name == running.animation.name);
-            if running.stopping || running.scene.is_none() || kept {
-                continue;
-            }
-            running.level = running.level.towards(0.0, now, fade);
-            running.stopping = true;
-        }
-        let speed = self.speed_master.0;
-        for animation in &scene.animations {
-            match self.running(&animation.name) {
-                Some(index) => {
-                    self.order += 1;
-                    self.end_fallback();
-                    self.end_fallback();
-                    self.end_fallback();
-                    let order = self.order;
-                    let running = &mut self.animations[index];
-                    running.set_rate(cycle_rate(animation, speed), now);
-                    running.size = running.size.towards(animation.size, now, fade);
-                    running.animation = animation.clone();
-                    running.order = order;
-                    running.scene = Some(scene.name.clone());
-                }
-                None => {
-                    let level = Ramp {
-                        from: 0.0,
-                        to: 1.0,
-                        start: now,
-                        duration: fade,
-                    };
-                    self.launch(animation.clone(), level, Some(scene.name.clone()), now);
-                }
-            }
-        }
-        self.prune_animations(now);
     }
 
     /// The fixtures an animation runs on: its list, or the current fixtures
@@ -3955,7 +3925,51 @@ pub enum Command {
     SetSpeedMaster {
         level: f32,
     },
-    /// Adds an animation to a scene, or replaces one of the same name (FR-107).
+    /// Launches the clip of a scene in a Session column (FR-445).
+    Launch {
+        column: String,
+        scene: String,
+    },
+    /// Launches the row of a scene on the Session page (FR-448).
+    LaunchRow {
+        scene: String,
+    },
+    /// Stops a Session column at the next quantised moment (FR-450).
+    StopColumn {
+        column: String,
+    },
+    /// Stops every clip and animation at once (FR-451).
+    StopAll,
+    /// Sets the one show tempo; with `beat_one` now is beat 1 (FR-381).
+    SetShowTempo {
+        bpm: f32,
+        beat_one: bool,
+    },
+    /// Sets the launch quantisation of the Session page (FR-444).
+    SetQuantise {
+        quantise: Quantise,
+    },
+    /// Adds a free Session column (FR-441).
+    AddColumn {
+        name: String,
+    },
+    /// Renames a free Session column.
+    RenameColumn {
+        from: String,
+        to: String,
+    },
+    /// Deletes a free Session column.
+    DeleteColumn {
+        name: String,
+    },
+    /// Sets or empties a cell of the session grid (FR-442, FR-520).
+    SetClip {
+        scene: String,
+        column: String,
+        cell: Option<Cell>,
+    },
+    /// Adds an animation to the clip of a scene in the column of its
+    /// target, or replaces one of the same name (FR-442).
     AddSceneAnimation {
         scene: String,
         animation: Animation,
@@ -4173,6 +4187,12 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<GroupHandSet>>")]
     pub group_hand: Vec<GroupHandSet>,
+    /// The one show tempo in beats per minute (FR-381).
+    #[ts(optional, as = "Option<f32>")]
+    pub show_tempo: f32,
+    /// The Session page: quantisation, beat and columns (ADR-0061).
+    #[ts(optional, as = "Option<SessionState>")]
+    pub session: SessionState,
 }
 
 /// A crossfader and its next scene, as devices show it.
@@ -4361,6 +4381,10 @@ impl Worker {
                     Ok(Message::Stop) | Err(mpsc::TryRecvError::Disconnected) => return,
                     Err(mpsc::TryRecvError::Empty) => break,
                 }
+            }
+            // @req FR-445, NFR-050
+            if self.engine.tick(Instant::now()) {
+                changed = true;
             }
             let frame = self.engine.frame();
             // A failed send is repeated with the next frame; nothing to do here.
@@ -4701,7 +4725,7 @@ impl Worker {
                 self.engine.release_flashes(holder);
                 Ok(())
             }
-            // @req FR-016, FR-019, FR-020, FR-106, FR-107, FR-110, FR-112, FR-116
+            // @req FR-016, FR-019, FR-020, FR-106, FR-442, FR-110, FR-112, FR-116
             Command::StartAnimation { animation } => {
                 self.engine.start_animation(animation, Instant::now())
             }
@@ -4716,6 +4740,32 @@ impl Worker {
             Command::AddSceneAnimation { scene, animation } => {
                 self.engine.add_scene_animation(&scene, animation)
             }
+            Command::Launch { column, scene } => {
+                self.engine.launch_clip(&column, &scene, Instant::now())
+            }
+            Command::LaunchRow { scene } => self.engine.launch_row(&scene, Instant::now()),
+            Command::StopColumn { column } => self.engine.stop_column(&column, Instant::now()),
+            Command::StopAll => {
+                self.engine.stop_all(Instant::now());
+                Ok(())
+            }
+            // @req FR-445
+            Command::SetShowTempo { bpm, beat_one } => {
+                self.engine.set_show_tempo(bpm, beat_one, Instant::now());
+                Ok(())
+            }
+            Command::SetQuantise { quantise } => {
+                self.engine.set_quantise(quantise);
+                Ok(())
+            }
+            Command::AddColumn { name } => self.engine.add_column(&name),
+            Command::RenameColumn { from, to } => self.engine.rename_column(&from, &to),
+            Command::DeleteColumn { name } => self.engine.delete_column(&name, Instant::now()),
+            Command::SetClip {
+                scene,
+                column,
+                cell,
+            } => self.engine.set_clip(&scene, &column, cell),
             Command::RemoveSceneAnimation { scene, name } => {
                 self.engine.remove_scene_animation(&scene, &name)
             }
@@ -4860,6 +4910,8 @@ impl Worker {
                 .map(|(fixture, attribute)| HandSet { fixture, attribute })
                 .collect(),
             group_hand: self.engine.group_channels_by_hand(),
+            show_tempo: self.engine.show_tempo(),
+            session: self.engine.session_state(Instant::now()),
         }
     }
 }
