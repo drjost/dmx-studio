@@ -435,6 +435,40 @@ while watching the preview and the fixtures on stage.
 Expected:: Each change shows in the preview and on stage within one second,
 before the animation is saved; the pattern does not restart.
 
+[#TC-105]
+=== TC-105: Build a page by dragging, with touch and mouse
+Traces to:: <<FR-545>>, <<FR-388>>, <<FR-389>>, <<FR-390>>, <<FR-392>>, <<FR-394>>, <<FR-395>>, <<FR-396>>, <<FR-397>>, <<FR-398>>, <<FR-387>>, <<US-158>>, <<US-159>>, <<US-157>>
+
+Steps:: On a tablet (touch) and on a laptop (mouse) open Live with a project
+holding scenes "Intro" and "Chorus", a running animation "Strobe", groups and
+a palette. Tap the lock, then hold it. Drag scene "Chorus" onto an empty cell,
+then drag "Strobe" onto the new button. Drag group "Pars" to row 5. Drag the
+fader to another cell and onto the button; drag its corner one cell wider.
+Set label "Go" and colour Purple, duplicate the button, delete the copy.
+Delete a page with controls, then an empty page. Leave edit mode and press the
+button.
+Expected:: A tap on the lock does nothing; holding it shows the edit bar and
+the drawer. The button is created 1 × 1 with both targets after the second
+drop; the group fader is 1 × 2. The fader moves to the free cell, stays when
+dropped on the button and grows by one cell. The copy appears on the first
+free place and goes at once without a question. Deleting the page with
+controls asks first; the empty page goes at once. Outside edit mode one press
+recalls "Chorus" and starts "Strobe"; the button shows "Running" on every
+device.
+
+[#TC-106]
+=== TC-106: Tap the show tempo and recall positions on real fixtures
+Traces to:: <<FR-380>>, <<FR-381>>, <<FR-403>>, <<FR-408>>, <<US-155>>, <<US-163>>
+
+Steps:: With two moving heads on an Art-Net node, open Live on a laptop and a
+phone. Tap Tap in the fixed strip four times in time with a 128 BPM click,
+wait 3 seconds and tap once more. Put a positions control on both heads, aim
+each head with an XY pad, store the preset "Drums", aim them elsewhere, set the
+move time to 3 s and press "Drums".
+Expected:: The strip shows about 128 BPM on both devices after the fourth tap;
+the single tap after the pause keeps the tempo. Both heads travel to their own
+stored positions in 3 seconds and "Drums" is marked.
+
 [#TC-100]
 === TC-100: 500 fixtures on a Raspberry Pi 4
 Traces to:: <<NFR-058>>, <<US-142>>
@@ -474,39 +508,6 @@ Expected:: Each dropped mode adds one selected fixture with a free address
 into that group, no group or a new group "Group n"; both selected fixtures
 move to "Front" and stay selected; the shared cell selects exactly its
 fixtures; every view keeps the selection and the property panel.
-[#TC-105]
-=== TC-105: Build a page by dragging, with touch and mouse
-Traces to:: <<FR-545>>, <<FR-388>>, <<FR-389>>, <<FR-390>>, <<FR-392>>, <<FR-394>>, <<FR-395>>, <<FR-396>>, <<FR-397>>, <<FR-398>>, <<FR-387>>, <<US-158>>, <<US-159>>, <<US-157>>
-
-Steps:: On a tablet (touch) and on a laptop (mouse) open Live with a project
-holding scenes "Intro" and "Chorus", a running animation "Strobe", groups and
-a palette. Tap the lock, then hold it. Drag scene "Chorus" onto an empty cell,
-then drag "Strobe" onto the new button. Drag group "Pars" to row 5. Drag the
-fader to another cell and onto the button; drag its corner one cell wider.
-Set label "Go" and colour Purple, duplicate the button, delete the copy.
-Delete a page with controls, then an empty page. Leave edit mode and press the
-button.
-Expected:: A tap on the lock does nothing; holding it shows the edit bar and
-the drawer. The button is created 1 × 1 with both targets after the second
-drop; the group fader is 1 × 2. The fader moves to the free cell, stays when
-dropped on the button and grows by one cell. The copy appears on the first
-free place and goes at once without a question. Deleting the page with
-controls asks first; the empty page goes at once. Outside edit mode one press
-recalls "Chorus" and starts "Strobe"; the button shows "Running" on every
-device.
-
-[#TC-106]
-=== TC-106: Tap the show tempo and recall positions on real fixtures
-Traces to:: <<FR-380>>, <<FR-381>>, <<FR-403>>, <<FR-408>>, <<US-155>>, <<US-163>>
-
-Steps:: With two moving heads on an Art-Net node, open Live on a laptop and a
-phone. Tap Tap in the fixed strip four times in time with a 128 BPM click,
-wait 3 seconds and tap once more. Put a positions control on both heads, aim
-each head with an XY pad, store the preset "Drums", aim them elsewhere, set the
-move time to 3 s and press "Drums".
-Expected:: The strip shows about 128 BPM on both devices after the fourth tap;
-the single tap after the pause keeps the tempo. Both heads travel to their own
-stored positions in 3 seconds and "Drums" is marked.
 
 [#TC-095]
 === TC-095: Steady output with group channels on a Raspberry Pi 4
