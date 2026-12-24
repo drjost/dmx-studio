@@ -10,6 +10,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use common::{drain, fixture_type, node, receive_art_dmx};
+use dmx_studio::engine as chain;
 use dmx_studio::engine::{
     self, Attribute, Command, Engine, Layer, Pattern, Percent, Processing, ResponseCurve, Shape,
     Spread, Target,
@@ -373,4 +374,131 @@ fn four_universes_through_group_channels_are_each_sent_40_times_per_second() {
             port_address + 1
         );
     }
+}
+
+/// An animation device on the group channel Intensity (device chains).
+fn chain_wave(name: &str, shape: Shape, layer: Layer) -> chain::Device {
+    chain::Device {
+        acts_on: vec![chain::ChainTarget::GroupChannel {
+            channel: "Intensity".into(),
+        }],
+        layer,
+        depth: 100.0,
+        ..chain::Device::new(name, chain::DeviceKind::Animation { shape, steps: 0 })
+    }
+}
+
+/// An effect on the group channel Intensity (device chains).
+fn chain_effect(name: &str, effect: chain::Effect) -> chain::Device {
+    chain::Device {
+        acts_on: vec![chain::ChainTarget::GroupChannel {
+            channel: "Intensity".into(),
+        }],
+        ..chain::Device::new(name, chain::DeviceKind::Effect { effect })
+    }
+}
+
+// Every column at the limits of NFR-053 (16 devices with 4 mappings each and
+// 8 macros); the frame of a debug build must stay within half a frame
+// period. The measurement on a Raspberry Pi 4 is TC-111.
+// @req US-195, NFR-053
+#[test]
+#[ignore = "real-time test: needs an idle CPU; CI runs it with --ignored"]
+fn a_frame_with_full_chains_in_every_column_takes_under_half_a_frame_period() {
+    let start = Instant::now();
+    let mut engine = Engine::new();
+    let par = fixture_type(
+        "Par",
+        &[
+            Attribute::Intensity,
+            Attribute::Red,
+            Attribute::Green,
+            Attribute::Blue,
+        ],
+    );
+    // 4 universes of 32 pars, one group (column) per universe: every
+    // fixture is reached by 16 devices. The measurement on a Raspberry Pi 4
+    // with more fixtures is TC-111.
+    for universe in 1..=4u16 {
+        let ids: Vec<engine::FixtureId> = (0..32u16)
+            .map(|i| {
+                engine
+                    .add_fixture(
+                        &format!("Par {universe}.{i}"),
+                        &par,
+                        "Standard",
+                        universe,
+                        1 + 4 * i,
+                    )
+                    .unwrap()
+            })
+            .collect();
+        engine.set(&ids, Attribute::Intensity, Percent(80.0));
+        engine
+            .save_group(&format!("Universe {universe}"), &ids)
+            .unwrap();
+    }
+    engine.set_quantise(engine::Quantise::None);
+    let all: Vec<engine::FixtureId> = engine.fixtures().iter().map(|f| f.id).collect();
+    engine.save_scene("Show", &all, Duration::ZERO).unwrap();
+    for universe in 1..=4 {
+        let column = format!("Universe {universe}");
+        let mut ids = Vec::new();
+        for k in 0..16 {
+            let device = if k % 4 == 3 {
+                chain_effect(&format!("Effect {k}"), chain::Effect::Limit)
+            } else {
+                chain::Device {
+                    spread: 50.0,
+                    ..chain_wave(&format!("Wave {k}"), Shape::Sine, Layer::Relative)
+                }
+            };
+            ids.push(engine.add_device(&column, device, None, start).unwrap());
+        }
+        for (k, source) in ids.iter().enumerate() {
+            for m in 1..=4 {
+                let target = ids[(k + m) % 16];
+                if target > *source {
+                    let _ = engine.set_modulation(
+                        &column,
+                        *source,
+                        target,
+                        chain::Param::Depth,
+                        Some(10.0),
+                    );
+                }
+            }
+        }
+        for m in 0..8 {
+            let name = engine.add_macro(&column, &format!("Macro {m}")).unwrap();
+            engine
+                .map_macro(
+                    &column,
+                    &name,
+                    chain::MacroMapping {
+                        device: ids[m * 2],
+                        param: chain::Param::Spread,
+                        low: 0.0,
+                        high: 100.0,
+                    },
+                    false,
+                )
+                .unwrap();
+        }
+        engine.launch_clip(&column, "Show", start).unwrap();
+    }
+
+    let frames = 20;
+    let began = Instant::now();
+    for k in 0..frames {
+        let at = start + Duration::from_millis(25 * k);
+        engine.tick(at);
+        let frame = engine.frame_at(at);
+        assert_eq!(frame.universes().len(), 4);
+    }
+    let each = began.elapsed() / frames as u32;
+    assert!(
+        each < Duration::from_micros(12_500),
+        "one frame took {each:?}"
+    );
 }

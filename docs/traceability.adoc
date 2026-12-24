@@ -1453,7 +1453,7 @@
 `+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+`
 |<<NFR-053,NFR-053>> |Steady output with device chains |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-195,US-195>> |<<ADR-0061,ADR-0061>> |<<TC-111,TC-111>> +
-`+server/tests/device_chains.rs+` |`+server/src/engine/chain.rs+`
+`+server/tests/timing.rs+` |`+server/src/engine/chain.rs+`
 |<<NFR-054,NFR-054>> |Formulas cannot reach outside their inputs |draft |<<NEED-054,NEED-054>> |– |<<ADR-0062,ADR-0062>> |– |–
 |<<NFR-055,NFR-055>> |Steady output with formulas |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |– |<<ADR-0062,ADR-0062>> |– |–
 |<<NFR-056,NFR-056>> |Dark screens with high contrast |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-110,US-110>> |<<ADR-0063,ADR-0063>> |<<TC-094,TC-094>> +

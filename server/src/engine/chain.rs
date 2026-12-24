@@ -374,7 +374,8 @@ pub(super) struct DevicePlan<'a> {
     /// Switch on or off, times the clip for animations and movements.
     weight: f32,
     phase: f64,
-    position: HashMap<FixtureId, usize>,
+    /// The position of each fixture in the spread, sorted by fixture.
+    position: Vec<(FixtureId, usize)>,
     /// The lag of each position at a spread of one cycle per fixture.
     steps: Vec<f32>,
     count: usize,
@@ -382,8 +383,29 @@ pub(super) struct DevicePlan<'a> {
     /// The modulations that reach this device: source index, parameter,
     /// amount.
     incoming: Vec<(usize, Param, f32)>,
-    /// The fixture channels it reaches, with the route of a group channel.
-    targets: HashMap<FixtureId, Vec<(Attribute, Option<ChannelRoute>)>>,
+    /// The fixture channels it reaches, with the route of a group channel,
+    /// sorted by fixture.
+    targets: Vec<Target>,
+}
+
+/// A fixture channel a device reaches, with the route of a group channel.
+type Target = (FixtureId, Attribute, Option<ChannelRoute>);
+
+impl DevicePlan<'_> {
+    /// The channels of `fixture` the device reaches.
+    fn targets_of(&self, fixture: FixtureId) -> &[Target] {
+        let from = self.targets.partition_point(|t| t.0 < fixture);
+        let to = from + self.targets[from..].partition_point(|t| t.0 == fixture);
+        &self.targets[from..to]
+    }
+
+    /// The position of `fixture` in the spread.
+    fn position_of(&self, fixture: FixtureId) -> Option<usize> {
+        self.position
+            .binary_search_by_key(&fixture, |p| p.0)
+            .ok()
+            .map(|at| self.position[at].1)
+    }
 }
 
 /// A column chain as one frame computes it.
@@ -410,6 +432,16 @@ impl Memo {
             phases: vec![f64::NAN; devices],
         }
     }
+
+    /// Forgets every value, for `devices` devices.
+    fn reset(&mut self, devices: usize) {
+        self.params.clear();
+        self.params.resize(devices, [f32::NAN; 9]);
+        self.waves.clear();
+        self.waves.resize(devices, f32::NAN);
+        self.phases.clear();
+        self.phases.resize(devices, f64::NAN);
+    }
 }
 
 fn param_index(param: Param) -> usize {
@@ -433,8 +465,8 @@ impl ColumnPlan<'_> {
             return memo.phases[i];
         }
         let plan = &self.devices[i];
-        let lag = match fixture.and_then(|f| plan.position.get(&f)) {
-            Some(&p) => {
+        let lag = match fixture.and_then(|f| plan.position_of(f)) {
+            Some(p) => {
                 let spread = self.param(memo, i, Param::Spread, fixture) / 100.0;
                 plan.steps[p] * spread / plan.count.max(1) as f32
             }
@@ -1391,18 +1423,20 @@ impl Engine {
                         device,
                         weight: (switched * clip).clamp(0.0, 1.0),
                         phase: run.map_or(0.0, |r| r.phase_at(now)),
-                        position: fixtures
-                            .iter()
-                            .enumerate()
-                            .map(|(i, &f)| (f, i))
-                            .rev()
-                            .collect(),
+                        position: {
+                            let mut position: Vec<(FixtureId, usize)> =
+                                fixtures.iter().enumerate().map(|(i, &f)| (f, i)).collect();
+                            // The first place of a fixture counts.
+                            position.sort_by_key(|p| p.0);
+                            position.dedup_by_key(|p| p.0);
+                            position
+                        },
                         steps: anim::lags(device.order, fixtures.len(), 1.0, seed),
                         count: fixtures.len(),
                         seed,
                         incoming: Vec::new(),
                         targets: routing
-                            .map_or_else(HashMap::new, |r| Self::chain_targets(group, device, r)),
+                            .map_or_else(Vec::new, |r| Self::chain_targets(group, device, r)),
                     }
                 })
                 .collect::<Vec<_>>();
@@ -1431,13 +1465,10 @@ impl Engine {
         group: Option<&super::Group>,
         device: &Device,
         routing: &Routing<'_>,
-    ) -> HashMap<FixtureId, Vec<(Attribute, Option<ChannelRoute>)>> {
-        let mut out: HashMap<FixtureId, Vec<(Attribute, Option<ChannelRoute>)>> = HashMap::new();
+    ) -> Vec<Target> {
+        let mut out: Vec<Target> = Vec::new();
         let mut add = |fixture: FixtureId, attribute: Attribute, route: Option<ChannelRoute>| {
-            let list = out.entry(fixture).or_default();
-            if !list.iter().any(|(a, _)| *a == attribute) {
-                list.push((attribute, route));
-            }
+            out.push((fixture, attribute, route));
         };
         for target in &device.acts_on {
             match target {
@@ -1468,7 +1499,16 @@ impl Engine {
                 }
             }
         }
-        out
+        // Stable: the first target of a fixture channel counts.
+        out.sort_by_key(|t| t.0);
+        let mut kept: Vec<Target> = Vec::with_capacity(out.len());
+        for t in out {
+            let first = kept.partition_point(|k| k.0 < t.0);
+            if !kept[first..].iter().any(|k| k.1 == t.1) {
+                kept.push(t);
+            }
+        }
+        kept
     }
 
     /// Applies the chains of every column to the mixed channels of
@@ -1483,16 +1523,22 @@ impl Engine {
         plans: &[ColumnPlan<'a>],
         now: Instant,
     ) {
+        let mut memo = Memo::new(0);
         for plan in plans {
-            let mut memo = Memo::new(plan.devices.len());
+            let mut fresh = false;
             for (i, dp) in plan.devices.iter().enumerate() {
                 let device = dp.device;
                 if dp.weight <= 0.0 {
                     continue;
                 }
-                let Some(targets) = dp.targets.get(&fixture.id) else {
+                let targets = dp.targets_of(fixture.id);
+                if targets.is_empty() {
                     continue;
-                };
+                }
+                if !fresh {
+                    memo.reset(plan.devices.len());
+                    fresh = true;
+                }
                 let weight = dp.weight;
                 let name = device.name.as_str();
                 let at = Some(fixture.id);
@@ -1500,7 +1546,7 @@ impl Engine {
                     DeviceKind::Animation { .. } => {
                         let value = plan.wave(&mut memo, i, at);
                         let depth = plan.param(&mut memo, i, Param::Depth, at) / 100.0;
-                        for &(attribute, route) in targets {
+                        for &(_, attribute, route) in targets {
                             let Some(channel) =
                                 channels.iter_mut().find(|c| c.attribute == attribute)
                             else {
@@ -1554,7 +1600,7 @@ impl Engine {
                         };
                         let (pan, tilt) =
                             movement::position(&movement, centre, Duration::from_secs_f64(phase));
-                        for &(attribute, _) in targets {
+                        for &(_, attribute, _) in targets {
                             let to = if attribute == Attribute::Pan {
                                 pan
                             } else {
@@ -1568,7 +1614,7 @@ impl Engine {
                         }
                     }
                     DeviceKind::Effect { effect } => {
-                        for &(attribute, _) in targets {
+                        for &(_, attribute, _) in targets {
                             let Some(channel) =
                                 channels.iter_mut().find(|c| c.attribute == attribute)
                             else {
