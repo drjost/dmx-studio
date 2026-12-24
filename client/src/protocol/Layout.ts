@@ -2,6 +2,8 @@
 import type { Page } from "./Page";
 
 /**
- * A named set of control pages.
+ * A named set of control pages. `rows` is 6 for a layout on the 8 × 6 grid;
+ * a layout with another number (0 in files of ADR-0022) is converted when it
+ * is loaded (FR-544).
  */
-export type Layout = { name: string, columns: number, pages: Array<Page>, };
+export type Layout = { name: string, columns: number, rows: number, pages: Array<Page>, };

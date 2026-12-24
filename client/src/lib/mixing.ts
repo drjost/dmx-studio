@@ -213,7 +213,7 @@ export function flowSources(show: State): { kind: "control" | "animation"; name:
   const controls = show.layouts
     .flatMap((l) => l.pages)
     .flatMap((p) => p.controls)
-    .filter((c) => c.link !== null && c.link !== undefined)
+    .filter((c) => (c.link !== null && c.link !== undefined) || (c.targets?.length ?? 0) > 0)
     .map((c) => ({ kind: "control" as const, name: c.name }));
   const animations = (show.animations ?? []).map((a) => ({
     kind: "animation" as const,

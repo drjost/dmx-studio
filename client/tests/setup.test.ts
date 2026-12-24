@@ -492,6 +492,7 @@ describe("selecting and naming in the patch tree", () => {
       {
         name: "Tablet",
         columns: 8,
+        rows: 6,
         pages: [
           {
             name: "Show",
