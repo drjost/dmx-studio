@@ -1,9 +1,9 @@
 /*
  * The look of the UI prototype 2 boards Channels, Flow and Devices
- * (ADR-0093). Screen-local tokens (--b-*), used until the shared tokens of
- * app.css carry the look of the prototype (ADR-0090); the values are the
- * ones of the boards. The three screens fill the whole workspace, so the
- * padding of the shell's <main> is taken away while one of them shows.
+ * (ADR-0093). Screen-local names (--b-*) for the shared tokens of app.css
+ * (ADR-0090), and the few values of the boards that have no shared token.
+ * The three screens fill the whole workspace, so the padding of the shell's
+ * <main> is taken away while one of them shows.
  */
 body main:has(> .content > .board-root) {
   padding: 0;
@@ -18,24 +18,24 @@ body .content:has(> .board-root) {
 }
 
 .board-root {
-  --b-bg: #0e1014;
-  --b-panel: #12151b;
-  --b-card: #161a20;
-  --b-line: #262c35;
-  --b-line-2: #333b47;
-  --b-line-3: #1e232b;
-  --b-text: #e6e9ee;
-  --b-muted: #a0a8b4;
-  --b-faint: #7f8896;
+  --b-bg: var(--bg);
+  --b-panel: var(--surface);
+  --b-card: var(--surface-2);
+  --b-line: var(--line);
+  --b-line-2: var(--line-strong);
+  --b-line-3: var(--line-soft);
+  --b-text: var(--text);
+  --b-muted: var(--muted);
+  --b-faint: var(--faint);
   --b-dim: #5e6673;
-  --b-blue: #4c9aff;
-  --b-sel: #1c2b44;
-  --b-link: #8ab8ff;
-  --b-amber: #f5a524;
-  --b-amber-text: #f5c26b;
-  --b-green: #3fcf8e;
+  --b-blue: var(--accent);
+  --b-sel: var(--accent-bg);
+  --b-link: var(--accent-text);
+  --b-amber: var(--warn);
+  --b-amber-text: var(--warn-text);
+  --b-green: var(--ok);
   --b-teal: #3fb8af;
-  --b-red-text: #ff8a80;
+  --b-red-text: var(--danger);
   --b-seg: #2a3340;
   flex: 1;
   min-width: 0;
@@ -57,7 +57,7 @@ body .content:has(> .board-root) {
   color: var(--b-link);
 }
 .board-root .mono {
-  font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  font-family: var(--mono);
 }
 .board-root h1,
 .board-root h2,

@@ -26,7 +26,7 @@
 |<<NEED-017,NEED-017>> |Run the server without a screen |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-046,FR-046>>, <<FR-049,FR-049>>, <<FR-050,FR-050>>, <<FR-138,FR-138>>, <<FR-139,FR-139>>
 |<<NEED-018,NEED-018>> |Work with groups of fixtures |<<STK-001,STK-001>> |<<FR-051,FR-051>>, <<FR-052,FR-052>>, <<FR-053,FR-053>>, <<FR-054,FR-054>>, <<FR-055,FR-055>>, <<FR-056,FR-056>>, <<FR-226,FR-226>>, <<FR-310,FR-310>>, <<FR-312,FR-312>>, <<FR-313,FR-313>>, <<FR-314,FR-314>>, <<FR-315,FR-315>>, <<FR-316,FR-316>>, <<FR-317,FR-317>>, <<FR-318,FR-318>>, <<FR-319,FR-319>>, <<FR-344,FR-344>>, <<FR-345,FR-345>>, <<FR-350,FR-350>>, <<FR-351,FR-351>>, <<FR-352,FR-352>>, <<FR-353,FR-353>>, <<FR-354,FR-354>>, <<FR-355,FR-355>>, <<FR-356,FR-356>>, <<FR-357,FR-357>>, <<FR-358,FR-358>>, <<FR-359,FR-359>>, <<FR-360,FR-360>>, <<FR-361,FR-361>>, <<FR-362,FR-362>>, <<FR-363,FR-363>>, <<FR-364,FR-364>>, <<FR-365,FR-365>>, <<FR-366,FR-366>>, <<FR-367,FR-367>>, <<FR-372,FR-372>>, <<FR-373,FR-373>>, <<FR-379,FR-379>>, <<FR-390,FR-390>>, <<FR-401,FR-401>>, <<FR-410,FR-410>>, <<FR-411,FR-411>>, <<FR-412,FR-412>>, <<FR-413,FR-413>>, <<FR-419,FR-419>>, <<FR-422,FR-422>>, <<FR-423,FR-423>>, <<FR-424,FR-424>>, <<FR-426,FR-426>>, <<FR-427,FR-427>>, <<FR-428,FR-428>>, <<FR-429,FR-429>>, <<FR-430,FR-430>>, <<FR-432,FR-432>>, <<FR-433,FR-433>>, <<FR-441,FR-441>>, <<FR-460,FR-460>>, <<FR-474,FR-474>>, <<FR-475,FR-475>>, <<FR-508,FR-508>>, <<FR-510,FR-510>>, <<FR-513,FR-513>>, <<FR-531,FR-531>>, <<FR-532,FR-532>>, <<FR-533,FR-533>>, <<FR-541,FR-541>>, <<FR-543,FR-543>>, <<NFR-045,NFR-045>>, <<NFR-048,NFR-048>>
 |<<NEED-019,NEED-019>> |Define colour palettes |<<STK-001,STK-001>> |<<FR-057,FR-057>>, <<FR-058,FR-058>>, <<FR-059,FR-059>>, <<FR-060,FR-060>>, <<FR-061,FR-061>>, <<FR-062,FR-062>>, <<FR-063,FR-063>>, <<FR-101,FR-101>>, <<FR-119,FR-119>>, <<FR-226,FR-226>>, <<FR-390,FR-390>>, <<FR-406,FR-406>>
-|<<NEED-020,NEED-020>> |Check and set single channels |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-065,FR-065>>, <<FR-066,FR-066>>, <<FR-067,FR-067>>, <<FR-326,FR-326>>, <<FR-330,FR-330>>, <<FR-331,FR-331>>, <<FR-332,FR-332>>, <<FR-333,FR-333>>, <<FR-334,FR-334>>, <<FR-335,FR-335>>, <<FR-336,FR-336>>, <<FR-337,FR-337>>, <<FR-338,FR-338>>, <<FR-339,FR-339>>, <<FR-341,FR-341>>, <<FR-342,FR-342>>, <<FR-343,FR-343>>, <<FR-344,FR-344>>, <<FR-345,FR-345>>, <<FR-346,FR-346>>, <<FR-347,FR-347>>, <<FR-348,FR-348>>, <<FR-349,FR-349>>, <<FR-371,FR-371>>, <<FR-374,FR-374>>, <<FR-377,FR-377>>, <<FR-379,FR-379>>, <<FR-410,FR-410>>, <<FR-420,FR-420>>, <<FR-421,FR-421>>, <<FR-427,FR-427>>, <<FR-428,FR-428>>, <<FR-437,FR-437>>, <<FR-474,FR-474>>, <<FR-535,FR-535>>, <<FR-536,FR-536>>, <<NFR-042,NFR-042>>, <<NFR-043,NFR-043>>, <<NFR-044,NFR-044>>
+|<<NEED-020,NEED-020>> |Check and set single channels |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-065,FR-065>>, <<FR-066,FR-066>>, <<FR-067,FR-067>>, <<FR-326,FR-326>>, <<FR-330,FR-330>>, <<FR-331,FR-331>>, <<FR-332,FR-332>>, <<FR-333,FR-333>>, <<FR-334,FR-334>>, <<FR-335,FR-335>>, <<FR-336,FR-336>>, <<FR-337,FR-337>>, <<FR-338,FR-338>>, <<FR-339,FR-339>>, <<FR-341,FR-341>>, <<FR-342,FR-342>>, <<FR-343,FR-343>>, <<FR-344,FR-344>>, <<FR-345,FR-345>>, <<FR-346,FR-346>>, <<FR-347,FR-347>>, <<FR-348,FR-348>>, <<FR-349,FR-349>>, <<FR-371,FR-371>>, <<FR-374,FR-374>>, <<FR-377,FR-377>>, <<FR-379,FR-379>>, <<FR-410,FR-410>>, <<FR-420,FR-420>>, <<FR-421,FR-421>>, <<FR-427,FR-427>>, <<FR-428,FR-428>>, <<FR-437,FR-437>>, <<FR-474,FR-474>>, <<FR-535,FR-535>>, <<FR-536,FR-536>>, <<FR-640,FR-640>>, <<FR-641,FR-641>>, <<NFR-042,NFR-042>>, <<NFR-043,NFR-043>>, <<NFR-044,NFR-044>>
 |<<NEED-021,NEED-021>> |Let other software use the lights |<<STK-003,STK-003>> |–
 |<<NEED-022,NEED-022>> |Connect a device without typing the address |<<STK-001,STK-001>> |–
 |<<NEED-023,NEED-023>> |Keep people able to see when control fails |<<STK-001,STK-001>> |<<FR-069,FR-069>>, <<FR-070,FR-070>>, <<FR-071,FR-071>>, <<FR-072,FR-072>>, <<FR-073,FR-073>>, <<FR-074,FR-074>>, <<FR-075,FR-075>>, <<FR-076,FR-076>>, <<FR-077,FR-077>>, <<FR-078,FR-078>>, <<FR-079,FR-079>>, <<FR-080,FR-080>>, <<FR-081,FR-081>>, <<FR-082,FR-082>>, <<FR-083,FR-083>>, <<FR-084,FR-084>>, <<FR-092,FR-092>>, <<FR-093,FR-093>>, <<NFR-005,NFR-005>>, <<NFR-013,NFR-013>>
@@ -40,7 +40,7 @@
 |<<NEED-037,NEED-037>> |Find which physical light a fixture is |<<STK-001,STK-001>> |<<FR-214,FR-214>>, <<FR-215,FR-215>>, <<FR-216,FR-216>>, <<FR-217,FR-217>>, <<FR-218,FR-218>>, <<FR-349,FR-349>>, <<FR-377,FR-377>>, <<FR-508,FR-508>>, <<FR-538,FR-538>>
 |<<NEED-038,NEED-038>> |Change several fixtures in one step |<<STK-001,STK-001>> |<<FR-219,FR-219>>, <<FR-220,FR-220>>, <<FR-221,FR-221>>, <<FR-222,FR-222>>, <<FR-223,FR-223>>, <<FR-224,FR-224>>, <<FR-306,FR-306>>, <<FR-315,FR-315>>, <<FR-316,FR-316>>, <<FR-325,FR-325>>, <<FR-327,FR-327>>, <<FR-328,FR-328>>, <<FR-329,FR-329>>, <<FR-429,FR-429>>, <<FR-431,FR-431>>, <<FR-513,FR-513>>, <<FR-529,FR-529>>, <<FR-530,FR-530>>
 |<<NEED-040,NEED-040>> |Patch a venue quickly and see its addresses at a glance |<<STK-001,STK-001>> |<<FR-300,FR-300>>, <<FR-302,FR-302>>, <<FR-303,FR-303>>, <<FR-304,FR-304>>, <<FR-305,FR-305>>, <<FR-306,FR-306>>, <<FR-307,FR-307>>, <<FR-308,FR-308>>, <<FR-309,FR-309>>, <<FR-310,FR-310>>, <<FR-311,FR-311>>, <<FR-312,FR-312>>, <<FR-314,FR-314>>, <<FR-320,FR-320>>, <<FR-321,FR-321>>, <<FR-322,FR-322>>, <<FR-323,FR-323>>, <<FR-324,FR-324>>, <<FR-325,FR-325>>, <<FR-326,FR-326>>, <<FR-329,FR-329>>, <<FR-527,FR-527>>, <<FR-528,FR-528>>, <<FR-529,FR-529>>, <<FR-530,FR-530>>, <<FR-534,FR-534>>, <<NFR-040,NFR-040>>, <<NFR-058,NFR-058>>
-|<<NEED-044,NEED-044>> |See why a light has its value |<<STK-001,STK-001>> |<<FR-374,FR-374>>, <<FR-375,FR-375>>, <<FR-376,FR-376>>, <<FR-377,FR-377>>, <<FR-378,FR-378>>, <<FR-543,FR-543>>, <<NFR-044,NFR-044>>
+|<<NEED-044,NEED-044>> |See why a light has its value |<<STK-001,STK-001>> |<<FR-374,FR-374>>, <<FR-375,FR-375>>, <<FR-376,FR-376>>, <<FR-377,FR-377>>, <<FR-378,FR-378>>, <<FR-543,FR-543>>, <<FR-641,FR-641>>, <<NFR-044,NFR-044>>
 |<<NEED-045,NEED-045>> |Take part of the rig out for a moment |<<STK-001,STK-001>> |<<FR-366,FR-366>>, <<FR-367,FR-367>>, <<FR-368,FR-368>>, <<FR-369,FR-369>>, <<FR-370,FR-370>>, <<FR-376,FR-376>>, <<FR-537,FR-537>>, <<FR-538,FR-538>>, <<FR-539,FR-539>>, <<FR-540,FR-540>>
 |<<NEED-048,NEED-048>> |See what each control drives |<<STK-001,STK-001>> |<<FR-414,FR-414>>, <<FR-425,FR-425>>, <<FR-435,FR-435>>, <<FR-436,FR-436>>, <<FR-437,FR-437>>, <<FR-438,FR-438>>, <<FR-439,FR-439>>
 |<<NEED-050,NEED-050>> |Build the light live from prepared parts |<<STK-001,STK-001>> |<<FR-381,FR-381>>, <<FR-440,FR-440>>, <<FR-441,FR-441>>, <<FR-442,FR-442>>, <<FR-443,FR-443>>, <<FR-444,FR-444>>, <<FR-445,FR-445>>, <<FR-446,FR-446>>, <<FR-447,FR-447>>, <<FR-448,FR-448>>, <<FR-449,FR-449>>, <<FR-450,FR-450>>, <<FR-451,FR-451>>, <<FR-452,FR-452>>, <<FR-453,FR-453>>, <<FR-454,FR-454>>, <<FR-455,FR-455>>, <<FR-457,FR-457>>, <<FR-458,FR-458>>, <<FR-459,FR-459>>, <<FR-520,FR-520>>, <<FR-521,FR-521>>, <<FR-522,FR-522>>, <<FR-523,FR-523>>, <<NFR-050,NFR-050>>, <<NFR-051,NFR-051>>
@@ -840,10 +840,14 @@
 |<<FR-334,FR-334>> |Show only used channels |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-335,FR-335>> |Show the function of a channel by symbol and colour |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |<<TC-104,TC-104>> +
-`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/tests/boardlooks.test.ts+` +
+`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-336,FR-336>> |Show a 16-bit function as one fader |implemented |<<NEED-014,NEED-014>>, <<NEED-020,NEED-020>> |<<US-145,US-145>> |– |<<TC-104,TC-104>> +
-`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/tests/boardlooks.test.ts+` +
+`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-337,FR-337>> |Faders follow the output |implemented |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |<<TC-103,TC-103>> +
 `+client/tests/channelsview.test.ts+` +
@@ -853,8 +857,10 @@
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/web.rs+`
-|<<FR-338,FR-338>> |Name the source of a channel value |implemented |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |`+client/tests/channelsview.test.ts+` +
-`+server/tests/channels_view.rs+` |`+client/src/lib/channelsview.ts+` +
+|<<FR-338,FR-338>> |Name the source of a channel value |implemented |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |`+client/tests/boardlooks.test.ts+` +
+`+client/tests/channelsview.test.ts+` +
+`+server/tests/channels_view.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-339,FR-339>> |Set a channel by hand |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-028,US-028>>, <<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/channels.test.ts+` +
@@ -866,7 +872,8 @@
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-341,FR-341>> |Release one channel |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+|<<FR-341,FR-341>> |Release one channel |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/boardlooks.test.ts+` +
+`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-342,FR-342>> |Release one fixture |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/lib/channelsview.ts+`
@@ -876,7 +883,8 @@
 |<<FR-344,FR-344>> |Choose groups, fixtures or both in the Channels view |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-148,US-148>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-345,FR-345>> |Group strips with group channels |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-148,US-148>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/GroupStrips.svelte+` +
-`+client/src/lib/channelsview.ts+`
+`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-346,FR-346>> |Filter the Channels view |implemented |<<NEED-020,NEED-020>> |<<US-148,US-148>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-347,FR-347>> |Explain why a channel has its value |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-149,US-149>> |– |<<TC-104,TC-104>> +
@@ -886,7 +894,9 @@
 |<<FR-348,FR-348>> |Set by hand from the explanation |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-149,US-149>> |– |<<TC-104,TC-104>> +
 `+client/tests/channelsview.test.ts+` |`+client/src/WhySheet.svelte+` +
 `+client/src/lib/channelsview.ts+`
-|<<FR-349,FR-349>> |Open the fixture properties from the Channels view |implemented |<<NEED-020,NEED-020>>, <<NEED-037,NEED-037>> |<<US-150,US-150>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/FixtureProperties.svelte+` +
+|<<FR-349,FR-349>> |Open the fixture properties from the Channels view |implemented |<<NEED-020,NEED-020>>, <<NEED-037,NEED-037>> |<<US-150,US-150>> |– |`+client/tests/boardlooks.test.ts+` +
+`+client/tests/channelsview.test.ts+` |`+client/src/FixtureProperties.svelte+` +
+`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-350,FR-350>> |Automatic group channels for shared attributes |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
@@ -960,38 +970,48 @@
 |<<FR-373,FR-373>> |Latest change wins for other attributes |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-120,US-120>> |<<ADR-0060,ADR-0060>> |`+server/tests/mixing.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-374,FR-374>> |Signal flow of a fixture: sources |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-121,US-121>> |<<ADR-0060,ADR-0060>> |<<TC-096,TC-096>> +
+`+client/tests/boardlooks.test.ts+` +
 `+client/tests/connection.test.ts+` +
 `+client/tests/mixing.test.ts+` +
 `+server/tests/signal_flow.rs+` |`+client/src/App.svelte+` +
 `+client/src/SignalFlow.svelte+` +
+`+client/src/lib/flowboard.ts+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/SignalFlowScreen.svelte+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/web.rs+`
 |<<FR-375,FR-375>> |Signal flow: the rule and the source that counts |implemented |<<NEED-044,NEED-044>> |<<US-121,US-121>> |<<ADR-0060,ADR-0060>> |<<TC-096,TC-096>> +
+`+client/tests/boardlooks.test.ts+` +
 `+client/tests/mixing.test.ts+` +
 `+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/flowboard.ts+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/SignalFlowScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-376,FR-376>> |Signal flow: processing and masters |implemented |<<NEED-006,NEED-006>>, <<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-121,US-121>> |– |<<TC-096,TC-096>> +
+`+client/tests/boardlooks.test.ts+` +
 `+client/tests/mixing.test.ts+` +
 `+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/flowboard.ts+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/SignalFlowScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-377,FR-377>> |Signal flow: DMX address and output |implemented |<<NEED-020,NEED-020>>, <<NEED-037,NEED-037>>, <<NEED-044,NEED-044>> |<<US-121,US-121>> |– |<<TC-096,TC-096>> +
+`+client/tests/boardlooks.test.ts+` +
 `+client/tests/mixing.test.ts+` +
 `+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/flowboard.ts+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/SignalFlowScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-378,FR-378>> |Signal flow of a control |implemented |<<NEED-015,NEED-015>>, <<NEED-044,NEED-044>> |<<US-122,US-122>> |– |<<TC-096,TC-096>> +
+`+client/tests/boardlooks.test.ts+` +
 `+client/tests/controlpages.test.ts+` +
 `+client/tests/groups.test.ts+` +
 `+client/tests/mixing.test.ts+` +
 `+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/lib/controlpages.ts+` +
+`+client/src/lib/flowboard.ts+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/SignalFlowScreen.svelte+` +
 `+server/src/engine/mixing.rs+` +
@@ -1000,6 +1020,7 @@
 `+server/tests/mixing.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/GroupStrips.svelte+` +
 `+client/src/lib/mixing.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/SignalFlowScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-380,FR-380>> |Fixed strip on the Live screen |implemented |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |<<US-155,US-155>> |<<ADR-0063,ADR-0063>> |<<TC-106,TC-106>> |`+client/src/Masters.svelte+` +
@@ -1251,7 +1272,9 @@
 `+server/src/engine.rs+` +
 `+server/src/engine/chain.rs+`
 |<<FR-462,FR-462>> |Add a device from the device browser |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-184,US-184>> |– |<<TC-112,TC-112>> +
+`+client/tests/boardlooks.test.ts+` +
 `+client/tests/chains.test.ts+` |`+client/src/ChainView.svelte+` +
+`+client/src/lib/chainboard.ts+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/animation.rs+` +
 `+server/src/engine/chain.rs+`
@@ -1271,7 +1294,8 @@
 `+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
-|<<FR-467,FR-467>> |Name what a device does |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> |– |`+client/tests/chains.test.ts+` |`+client/src/ChainView.svelte+` +
+|<<FR-467,FR-467>> |Name what a device does |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> |– |`+client/tests/boardlooks.test.ts+` +
+`+client/tests/chains.test.ts+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+`
 |<<FR-468,FR-468>> |Show how a device joins the chain |implemented |<<NEED-052,NEED-052>> |<<US-183,US-183>> |– |`+client/tests/chains.test.ts+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+`
@@ -1290,9 +1314,11 @@
 `+client/src/lib/chains.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/chain.rs+`
-|<<FR-473,FR-473>> |Parameters of the devices |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-189,US-189>> |– |`+client/tests/chains.test.ts+` +
+|<<FR-473,FR-473>> |Parameters of the devices |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-189,US-189>> |– |`+client/tests/boardlooks.test.ts+` +
+`+client/tests/chains.test.ts+` +
 `+client/tests/expressiondevice.test.ts+` +
 `+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+client/src/lib/chainboard.ts+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-474,FR-474>> |Choose what a device acts on |implemented |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-190,US-190>> |– |<<TC-112,TC-112>> +
@@ -1317,15 +1343,19 @@
 |<<FR-481,FR-481>> |Smooth effect |implemented |<<NEED-052,NEED-052>> |<<US-191,US-191>> |– |`+server/tests/device_chains.rs+` |`+server/src/engine/chain.rs+`
 |<<FR-482,FR-482>> |Limit and curve effects |implemented |<<NEED-052,NEED-052>> |<<US-191,US-191>> |– |`+server/tests/device_chains.rs+` |`+server/src/engine/chain.rs+`
 |<<FR-483,FR-483>> |Modulate a parameter with an animation |implemented |<<NEED-052,NEED-052>> |<<US-192,US-192>> |<<ADR-0061,ADR-0061>> |<<TC-112,TC-112>> +
+`+client/tests/boardlooks.test.ts+` +
 `+client/tests/chains.test.ts+` +
 `+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+client/src/lib/chainboard.ts+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-484,FR-484>> |Show a modulation on the modulated parameter |implemented |<<NEED-052,NEED-052>> |<<US-192,US-192>> |– |`+client/tests/chains.test.ts+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+`
 |<<FR-485,FR-485>> |Macros of a column |implemented |<<NEED-052,NEED-052>> |<<US-193,US-193>> |<<ADR-0061,ADR-0061>> |<<TC-112,TC-112>> +
+`+client/tests/boardlooks.test.ts+` +
 `+client/tests/chains.test.ts+` +
 `+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+client/src/lib/chainboard.ts+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-486,FR-486>> |A mapped parameter moves its macro |implemented |<<NEED-052,NEED-052>> |<<US-193,US-193>> |– |`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
@@ -1542,11 +1572,15 @@
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-560,FR-560>> |Import channels without an attribute as raw channels |implemented |<<NEED-005,NEED-005>> |<<US-211,US-211>> |<<ADR-0080,ADR-0080>> |<<TC-098,TC-098>> +
+`+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
 `+server/tests/fixture_imports.rs+` +
-`+server/tests/raw_channels.rs+` |`+client/src/lib/channelsview.ts+` +
+`+server/tests/raw_channels.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
+|<<FR-640,FR-640>> |Legend and count of faders in the Channels view |draft |<<NEED-020,NEED-020>> |– |– |– |–
+|<<FR-641,FR-641>> |Title, hint and legend of the Signal flow view |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |– |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
@@ -1608,12 +1642,16 @@
 `+server/tests/channels_view.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/web.rs+`
 |<<NFR-043,NFR-043>> |Channel functions not by colour alone |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |<<TC-104,TC-104>> +
+`+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` |`+client/src/GroupStrips.svelte+` +
+`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<NFR-044,NFR-044>> |Signal flow shows what is sent |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-121,US-121>> |– |<<TC-096,TC-096>> +
+`+client/tests/boardlooks.test.ts+` +
 `+server/tests/mixing_timing.rs+` +
 `+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/flowboard.ts+` +
 `+server/src/engine/mixing.rs+`
 |<<NFR-045,NFR-045>> |Steady output with group channels |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-123,US-123>> |– |<<TC-095,TC-095>> +
 `+server/tests/mixing_timing.rs+` +
@@ -1899,4 +1937,6 @@
 |<<Q-332,Q-332>> |Which library pings the nodes without administrator rights (ADR-0032)? |answered |<<US-035,US-035>> |<<FR-087,FR-087>> |drjost, 2026-12-24
 |<<Q-400,Q-400>> |Does the app adopt the look of UI prototype 2? |answered |<<ADR-0090,ADR-0090>> |<<ADR-0090,ADR-0090>> |drjost, 2026-12-24
 |<<Q-401,Q-401>> |Which font does the app use? |answered |<<ADR-0090,ADR-0090>> |<<ADR-0090,ADR-0090>> |drjost, 2026-12-24
+|<<Q-420,Q-420>> |Approve the draft requirements for the legend, count and headings on the Channels and Signal flow boards? |open |<<FR-640,FR-640>>, <<FR-641,FR-641>> |– |–
+|<<Q-421,Q-421>> |Where does the group mixer (mute, solo and master per group) stand now that no board shows it? |open |<<ADR-0093,ADR-0093>> |– |–
 |===
