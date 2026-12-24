@@ -550,6 +550,7 @@
 |<<FR-148,FR-148>> |Duplicate an animation |implemented |<<NEED-004,NEED-004>> |<<US-062,US-062>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
 |<<FR-149,FR-149>> |Undo a paste or a duplicate |implemented |<<NEED-004,NEED-004>> |<<US-061,US-061>>, <<US-062,US-062>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
 |<<FR-150,FR-150>> |Export a project |implemented |<<NEED-030,NEED-030>> |<<US-070,US-070>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>>, <<ADR-0037,ADR-0037>> |`+client/tests/projects.test.ts+` +
+`+server/tests/demo_show.rs+` +
 `+server/tests/project_files.rs+` +
 `+server/tests/projects.rs+` |`+client/src/lib/projects.ts+` +
 `+server/src/projects.rs+` +
@@ -566,6 +567,7 @@
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-153,FR-153>> |Import a project file |implemented |<<NEED-030,NEED-030>> |<<US-071,US-071>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+client/tests/projects.test.ts+` +
+`+server/tests/demo_show.rs+` +
 `+server/tests/project_files.rs+` +
 `+server/tests/project_store.rs+` +
 `+server/tests/projects.rs+` |`+client/src/Projects.svelte+` +
@@ -1630,7 +1632,8 @@
 `+server/tests/expression.rs+` |`+server/src/expression.rs+`
 |<<NFR-055,NFR-055>> |Steady output with formulas |approved |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |<<US-200,US-200>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
 `+client/tests/expression.test.ts+` +
-`+server/tests/expression.rs+` |–
+`+server/tests/expression.rs+` +
+`+server/tests/expression_device.rs+` |–
 |<<NFR-056,NFR-056>> |Dark screens with high contrast |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-110,US-110>> |<<ADR-0063,ADR-0063>> |<<TC-094,TC-094>> +
 `+client/tests/look.test.ts+` |–
 |<<NFR-057,NFR-057>> |Visible size of live controls with a mouse |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-110,US-110>> |<<ADR-0042,ADR-0042>>, <<ADR-0063,ADR-0063>> |<<TC-094,TC-094>> +
@@ -1880,11 +1883,11 @@
 |<<Q-311,Q-311>> |Does a scene button stop the look of a column whose cell in the new scene is empty? |answered |<<US-178,US-178>> |<<US-178,US-178>> |drjost, 2026-12-24
 |<<Q-312,Q-312>> |Which values does a stopped look return to? |answered |<<US-175,US-175>> |<<US-175,US-175>> |drjost, 2026-12-24
 |<<Q-313,Q-313>> |Where is the Session page opened until Live lists pages as tabs? |answered |<<US-106,US-106>>, <<US-173,US-173>> |<<US-106,US-106>>, <<US-173,US-173>> |drjost, 2026-12-24
-|<<Q-315,Q-315>> |Which picker chooses what a device acts on until the shared target picker exists? |open |<<US-190,US-190>> |– |–
-|<<Q-316,Q-316>> |What does "spread" mean for a device that acts on many fixtures? |open |<<US-184,US-184>> |– |–
-|<<Q-317,Q-317>> |Which shapes does the device browser offer as animation devices? |open |<<US-184,US-184>> |– |–
-|<<Q-318,Q-318>> |Where is the result of the chain (FR-488) worked out? |open |<<US-188,US-188>> |– |–
-|<<Q-319,Q-319>> |How large is the show for the frame-time test of device chains (NFR-053)? |open |<<US-195,US-195>> |– |–
+|<<Q-315,Q-315>> |Which picker chooses what a device acts on until the shared target picker exists? |answered |<<US-190,US-190>> |<<FR-426,FR-426>>, <<FR-474,FR-474>>, <<FR-475,FR-475>>, <<FR-550,FR-550>> |drjost, 2026-12-24
+|<<Q-316,Q-316>> |What does "spread" mean for a device that acts on many fixtures? |answered |<<US-184,US-184>> |<<FR-018,FR-018>>, <<FR-462,FR-462>> |drjost, 2026-12-24
+|<<Q-317,Q-317>> |Which shapes does the device browser offer as animation devices? |answered |<<US-184,US-184>> |<<FR-461,FR-461>>, <<FR-464,FR-464>> |drjost, 2026-12-24
+|<<Q-318,Q-318>> |Where is the result of the chain (FR-488) worked out? |answered |<<US-188,US-188>> |<<FR-488,FR-488>> |drjost, 2026-12-24
+|<<Q-319,Q-319>> |How large is the show for the frame-time test of device chains (NFR-053)? |answered |<<US-195,US-195>> |<<NFR-053,NFR-053>> |drjost, 2026-12-24
 |<<Q-320,Q-320>> |Which attribute does a script clip drive, and absolute or relative? |open |<<US-199,US-199>> |– |–
 |<<Q-321,Q-321>> |Does the server accept a formula text it refuses? |open |<<US-197,US-197>>, <<ADR-0077,ADR-0077>> |– |–
 |<<Q-322,Q-322>> |What does a relative expression device do where the formula gives no number? |open |<<US-197,US-197>> |– |–
