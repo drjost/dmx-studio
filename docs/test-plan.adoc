@@ -352,6 +352,51 @@ Expected:: The plan shows the intensity, colour and direction of each fixture
 after every change; no DMX packet is sent while the output is off; after
 switching on, the current values are sent.
 
+[#TC-092]
+=== TC-092: The shell on phone, tablet and desktop
+Traces to:: <<FR-500>>, <<FR-501>>, <<FR-502>>, <<FR-503>>, <<FR-511>>, <<FR-526>>, <<FR-552>>, <<FR-553>>, <<NFR-012>>, <<US-103>>, <<US-104>>, <<US-108>>
+
+Steps:: Open the client at 390 by 844 (phone upright), 844 by 390 (phone
+sideways), 820 by 1180 (tablet upright), 1180 by 820 (tablet sideways) and
+1440 by 900 (desktop), with a mouse and with touch. On each size visit every
+tab or screen, open the fixture library and the property panel, open a sheet,
+open More (phone) or the show-name menu (wide) and tap the output state.
+Expected:: Below 1024 px the tabs Live, Channels, Setup and More and the
+masters bar are shown, the bar stays visible over sheets, sideways the tabs
+are in a left rail and the masters on the right; from 1024 px the top bar
+shows Setup · Live · Channels · Signal flow · Animations, the masters on every
+screen but Live (where the strip holds them) and the running-animation count
+beside the output state; below 1280 px library and property panel open as
+drawers, from 1280 px beside the workspace; every screen of More opens in the
+wide layout and can be scrolled sideways and zoomed with two fingers.
+
+[#TC-093]
+=== TC-093: Touch instead of dragging and the right mouse button
+Traces to:: <<FR-512>>, <<FR-513>>, <<FR-514>>, <<FR-515>>, <<US-109>>
+
+Steps:: On a tablet operated by touch open Setup, select two fixtures of the
+group "Front", hold a finger on one of them for half a second, tap the group
+header "Back"; repeat and tap Cancel; tap ⋯ on a fixture and on a group
+header; hold a finger on a group header for half a second. Repeat with a
+mouse.
+Expected:: With touch, moving starts after half a second with both fixtures,
+every group header is marked as a target, the fixtures end in "Back"; Cancel
+changes nothing; ⋯ opens the properties of the fixture and the menu of the
+group; holding the group header opens its menu. With a mouse no ⋯ button is
+shown and the right mouse button opens the same properties and menu.
+
+[#TC-094]
+=== TC-094: Contrast and sizes in a dark venue
+Traces to:: <<NFR-056>>, <<NFR-057>>, <<US-110>>
+
+Steps:: With the browser's developer tools at 390 and 1440 px measure the
+contrast of text, values, control states, control borders and focus marks on
+every screen and the size of the masters, the tabs and navigation, the live
+controls and the rows of lists, with a mouse.
+Expected:: Text, values and states at least 4.5:1, borders and focus marks at
+least 3:1; masters, navigation and live controls at least 44 by 44 px; rows
+at least 32 px high.
+
 [#TC-070]
 === TC-070: Locate a fixture in the rig
 Traces to:: <<FR-214>>, <<FR-215>>, <<FR-216>>, <<FR-217>>, <<US-093>>

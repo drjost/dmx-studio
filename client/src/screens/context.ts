@@ -1,0 +1,32 @@
+// What every screen of the shell gets (ADR-0063). One object, so that a new
+// screen needs no change in the shell.
+import type { ClientMessage } from "../protocol/ClientMessage";
+import type { FixtureType } from "../protocol/FixtureType";
+import type { Found } from "../protocol/Found";
+import type { State } from "../protocol/State";
+import type { ProjectList } from "../lib/connection";
+import type { MasterStatus } from "../lib/master";
+import type { View } from "../lib/shell";
+
+export interface ScreenContext {
+  show: State;
+  send: (message: ClientMessage) => void;
+  /** The layout the screen is drawn in; screens opened from More are drawn wide. */
+  layout: "phone" | "wide";
+  width: number;
+  height: number;
+  /** How side panels open (FR-502). */
+  panels: "sheet" | "drawer" | "side";
+  /** The fixtures selected for setting by hand, shared by Live and Channels. */
+  selection: number[];
+  select: (ids: number[]) => void;
+  projects: ProjectList | undefined;
+  /** The last answers of the fixture library (ADR-0045). */
+  library: { found: Found | undefined; manufacturers: string[]; opened: FixtureType | undefined };
+  /** A part of the screen to show first, e.g. "Output" in Settings. */
+  section: string | undefined;
+  /** Opens another view, e.g. Settings from a button on a screen. */
+  open: (view: View, section?: string) => void;
+  /** The master role of this device and the one before it (US-031). */
+  master: { status: MasterStatus | undefined; previous: MasterStatus | null };
+}
