@@ -277,6 +277,8 @@ export function visiblePages(
 
 /** Columns of a control page in the phone layout. */
 const PHONE_COLUMNS = 4;
+/** Every control is at least this many cells high on the phone (FR-504). */
+const PHONE_MIN_HEIGHT = 2;
 
 /**
  * The controls of a page placed for the phone: 4 columns, in the page order of
@@ -284,7 +286,10 @@ const PHONE_COLUMNS = 4;
  * at most 4 wide, each in the first free place after the one before.
  */
 // @req FR-504
-export function phoneGrid(controls: Control[]): Control[] {
+export function phoneGrid(
+  controls: Control[],
+  minHeight: (control: Control) => number = () => PHONE_MIN_HEIGHT,
+): Control[] {
   const ordered = [...controls].sort((a, b) => a.y - b.y || a.x - b.x);
   const taken = new Set<string>();
   const free = (x: number, y: number, w: number, h: number) => {
@@ -296,7 +301,7 @@ export function phoneGrid(controls: Control[]): Control[] {
   let cursor = 0;
   return ordered.map((control) => {
     const w = Math.min(Math.max(control.w, 1), PHONE_COLUMNS);
-    const h = Math.max(control.h, 2);
+    const h = Math.max(control.h, minHeight(control), PHONE_MIN_HEIGHT);
     let slot = cursor;
     for (;;) {
       const x = (slot % PHONE_COLUMNS) + 1;

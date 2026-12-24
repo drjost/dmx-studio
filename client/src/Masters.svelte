@@ -61,25 +61,28 @@
       oninput={setGrandMaster}
     />
   </label>
-  <button
-    type="button"
-    class={["freeze", { on: show.frozen }]}
-    aria-pressed={show.frozen}
-    onclick={() => send(freezeMessage(show))}
-  >
-    Freeze
-  </button>
-  <button
-    type="button"
-    class={["blackout", { on: show.blackout }]}
-    aria-pressed={show.blackout}
-    onclick={() => send(blackoutMessage(show))}
-  >
-    Blackout
-  </button>
-  {#if full}
-    <button type="button" class="plain" disabled={running === 0} onclick={stopAll}>
-      Stop all
+  {#if place === "bar"}
+    <!-- The bar of the board Phone: Blackout first, short labels (FR-503). -->
+    <button
+      type="button"
+      class={["blackout", { on: show.blackout }]}
+      aria-pressed={show.blackout}
+      aria-label="Blackout"
+      onclick={() => send(blackoutMessage(show))}
+    >
+      BLACK<br />OUT
+    </button>
+    <button
+      type="button"
+      class={["freeze", { on: show.frozen }]}
+      aria-pressed={show.frozen}
+      aria-label="Freeze"
+      onclick={() => send(freezeMessage(show))}
+    >
+      FRZ
+    </button>
+    <button type="button" class="plain stop" aria-label="Stop all animations" onclick={stopAll}>
+      STOP
     </button>
     <button
       type="button"
@@ -88,9 +91,41 @@
       title="Tap the show tempo"
       aria-label={`Tap the show tempo, now ${tempoText(show.show_tempo)}`}
     >
-      Tap
-      {#if place === "strip" || place === "right"}<small>{tempoText(show.show_tempo)}</small>{/if}
+      <span class="taplabel">TAP</span>
+      <span class="mono bpm">{Math.round(show.show_tempo ?? 120)}</span>
     </button>
+  {:else}
+    <button
+      type="button"
+      class={["freeze", { on: show.frozen }]}
+      aria-pressed={show.frozen}
+      onclick={() => send(freezeMessage(show))}
+    >
+      Freeze
+    </button>
+    <button
+      type="button"
+      class={["blackout", { on: show.blackout }]}
+      aria-pressed={show.blackout}
+      onclick={() => send(blackoutMessage(show))}
+    >
+      Blackout
+    </button>
+    {#if full}
+      <button type="button" class="plain" disabled={running === 0} onclick={stopAll}>
+        Stop all
+      </button>
+      <button
+        type="button"
+        class="plain tap"
+        onclick={tap}
+        title="Tap the show tempo"
+        aria-label={`Tap the show tempo, now ${tempoText(show.show_tempo)}`}
+      >
+        Tap
+        {#if place === "strip" || place === "right"}<small>{tempoText(show.show_tempo)}</small>{/if}
+      </button>
+    {/if}
   {/if}
   {#if place === "strip"}
     <label class="master">
@@ -195,25 +230,76 @@
     border-color: var(--warn);
   }
 
-  /* Phone: a bar above the tabs. */
-  .bar {
-    padding: 4px var(--gap);
-    background: var(--surface);
-    border-top: 1px solid var(--line);
-  }
+  /* Phone: a bar above the tabs (board Phone): 48 px buttons, short labels. */
   .bar {
     min-width: 0;
+    gap: 6px;
+    padding: 8px 10px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
   }
   .bar .master {
     flex: 1 1 0;
     min-width: 0;
+    gap: 0;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .bar .master .value {
+    font-size: var(--fs-label);
   }
   .bar .master input {
     width: 100%;
     min-width: 0;
+    height: 26px;
+    margin: 0;
+    accent-color: var(--warn);
   }
   .bar button {
-    padding: 0 8px;
+    flex: none;
+    height: 48px;
+    padding: 0;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .bar .blackout {
+    width: 58px;
+    border-width: 2px;
+    border-color: #8a2e2e;
+  }
+  .bar .freeze {
+    width: 50px;
+    border-width: 2px;
+    border-color: var(--accent-line);
+    background: var(--surface-2);
+    color: var(--accent-text);
+  }
+  .bar .freeze.on {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .bar .stop {
+    width: 50px;
+    border-color: var(--line-strong);
+  }
+  .bar .tap {
+    width: 54px;
+    border-color: var(--line-strong);
+    gap: 0;
+  }
+  .taplabel {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .bpm {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--warn);
   }
 
   /* Sideways phone and Live: a strip along the edge. */
