@@ -45,7 +45,7 @@ fn assert_size(engine: &Engine, channel: usize, at: Instant, expected: f32, what
     );
 }
 
-// @req US-043, FR-107
+// @req US-043, US-178, FR-521
 #[test]
 fn recalling_a_scene_starts_its_animations() {
     let (mut engine, _) = verse_and_chorus(Duration::ZERO);
@@ -123,9 +123,9 @@ fn an_animation_in_both_scenes_takes_the_new_settings_without_restarting() {
     assert_period(&engine, 1, recall + secs(4.0), secs(1.0));
 }
 
-// @req US-043, FR-107
+// @req US-178, FR-442, FR-522
 #[test]
-fn an_added_animation_is_stored_in_the_scene() {
+fn an_added_animation_is_stored_in_the_clip_of_its_column() {
     let (engine, ids) = verse_and_chorus(Duration::ZERO);
 
     let verse = engine.scenes().iter().find(|s| s.name == "Verse").unwrap();
@@ -134,10 +134,11 @@ fn an_added_animation_is_stored_in_the_scene() {
         cycle: CYCLE,
         ..relative("Pulse", &ids[..1], Shape::Square)
     };
-    assert_eq!(verse.animations, vec![expected]);
+    // Animations on a fixture list go to the free column "Animations".
+    assert_eq!(verse.clips["Animations"].animations(), [expected]);
 }
 
-// @req FR-107
+// @req FR-442
 #[test]
 fn an_animation_for_an_unknown_scene_is_refused() {
     let (mut engine, ids) = dimmers(1);

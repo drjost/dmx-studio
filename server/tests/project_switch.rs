@@ -2,6 +2,8 @@
 
 mod common;
 
+use std::collections::BTreeMap;
+
 use std::time::{Duration, Instant};
 
 use common::fixture_type;
@@ -34,7 +36,7 @@ fn rehearsal() -> Project {
             fade_ms: 0,
             values: Vec::new(),
             colours: Vec::new(),
-            animations: Vec::new(),
+            clips: BTreeMap::new(),
             timing: SceneTiming::default(),
         }],
         levels: vec![SceneValue {

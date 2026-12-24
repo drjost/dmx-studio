@@ -1771,7 +1771,7 @@ the patterns.
 
 [#FR-107]
 === FR-107: Store animations in a scene
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-004>>
 Priority:: must
@@ -1780,7 +1780,7 @@ When the operator adds an animation to a scene, the system shall store the
 animation with its settings in the scene and start it whenever the scene is
 recalled.
 
-To be replaced by:: FR-522 (scenes become rows of clips, Q-239); becomes obsolete when it is implemented (drjost, 2026-12-23)
+Replaced by:: <<FR-522>> (scenes become rows of clips, Q-239; drjost, 2026-12-23)
 
 [#FR-108]
 === FR-108: Crossfade animations between scenes
@@ -1794,7 +1794,7 @@ run, the system shall fade the size of animations that only the old scene
 contains to zero, and of animations that only the new scene contains from
 zero to their set size, over the fade time of the new scene.
 
-To be refined by:: FR-521 and FR-443: applies per Session column (Q-239, Q-240) (drjost, 2026-12-23)
+Refined by:: FR-521 and FR-443: applies per Session column (Q-239, Q-240) (drjost, 2026-12-23)
 
 [#FR-109]
 === FR-109: Keep an animation that both scenes contain
@@ -1807,7 +1807,7 @@ When the operator recalls a scene that contains an animation that is already
 running, the system shall change the settings of the animation to those of
 the new scene over its fade time without restarting the pattern.
 
-To be refined by:: FR-443: applies per Session column (Q-240) (drjost, 2026-12-23)
+Refined by:: FR-443: applies per Session column (Q-240) (drjost, 2026-12-23)
 
 [#FR-110]
 === FR-110: Split fade times by attribute type
@@ -4153,7 +4153,8 @@ Source:: prototype board Live
 
 [#FR-525]
 === FR-525: Edit scenes in a Scenes panel opened from Live
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-003>>
 Priority:: should
 
@@ -4607,7 +4608,8 @@ Source:: prototype board Live (target picker: role tree, multi-select, Escape)
 
 [#FR-440]
 === FR-440: Session page among the control pages
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-015>>
 Priority:: should
 
@@ -4619,7 +4621,8 @@ Source:: Q-233, prototype board Session
 
 [#FR-441]
 === FR-441: Columns and rows of the session grid
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-018>>, <<NEED-003>>
 Priority:: should
 
@@ -4633,7 +4636,8 @@ Source:: Q-230, prototype board Session, Q-239
 
 [#FR-442]
 === FR-442: Clips in the cells of the session grid
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-004>>, <<NEED-003>>
 Priority:: should
 
@@ -4644,7 +4648,8 @@ Source:: Q-230, prototype board Session
 
 [#FR-443]
 === FR-443: One clip plays per column
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>
 Priority:: should
 
@@ -4657,7 +4662,8 @@ Source:: Q-230, prototype board Session, Q-240 (fade and phase as FR-109)
 
 [#FR-444]
 === FR-444: Choose the launch quantisation
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-004>>, <<NEED-009>>
 Priority:: should
 
@@ -4668,7 +4674,8 @@ Source:: Q-229 ("start on the beat"), prototype board Session, Q-238
 
 [#FR-445]
 === FR-445: Launch a clip on the beat
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-004>>, <<NEED-009>>
 Priority:: should
 
@@ -4681,7 +4688,8 @@ Source:: Q-229 ("start on the beat"), Q-230, prototype board Session, Q-237, Q-2
 
 [#FR-446]
 === FR-446: Mark waiting clips
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>
 Priority:: should
 
@@ -4694,7 +4702,8 @@ Source:: prototype board Session
 
 [#FR-447]
 === FR-447: A later launch replaces a waiting one
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>
 Priority:: should
 
@@ -4706,7 +4715,8 @@ Source:: prototype board Session
 
 [#FR-523]
 === FR-523: Launch a playing clip again
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>
 Priority:: should
 
@@ -4718,7 +4728,8 @@ Source:: Q-240
 
 [#FR-448]
 === FR-448: Launch a scene row
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-003>>
 Priority:: should
 
@@ -4729,7 +4740,8 @@ Source:: Q-230, prototype board Session
 
 [#FR-449]
 === FR-449: An empty cell keeps its column running
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>
 Priority:: should
 
@@ -4741,7 +4753,8 @@ Source:: Q-230, prototype board Session
 
 [#FR-520]
 === FR-520: A stop mark stops its column on a row launch
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>
 Priority:: should
 
@@ -4753,7 +4766,8 @@ Source:: Q-239, ADR-0061 (cell: empty, clip or stop mark)
 
 [#FR-450]
 === FR-450: Stop a column
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-004>>
 Priority:: should
 
@@ -4765,7 +4779,8 @@ Source:: Q-230, prototype board Session
 
 [#FR-451]
 === FR-451: Stop all clips at once
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-004>>, <<NEED-006>>
 Priority:: should
 
@@ -4777,7 +4792,8 @@ Source:: prototype board Session (Stop all in the fixed strip)
 
 [#FR-452]
 === FR-452: Show the progress of playing clips
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>
 Priority:: should
 
@@ -4789,7 +4805,8 @@ Source:: prototype board Session
 
 [#FR-453]
 === FR-453: Show the length of a clip
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>
 Priority:: should
 
@@ -4801,7 +4818,8 @@ Source:: prototype board Session
 
 [#FR-454]
 === FR-454: Show the state of rows and columns
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>
 Priority:: should
 
@@ -4813,7 +4831,8 @@ Source:: prototype board Session
 
 [#FR-455]
 === FR-455: Show the beat and the bar
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-004>>, <<NEED-009>>
 Priority:: should
 
@@ -4825,7 +4844,8 @@ Source:: Q-229 ("start on the beat"), prototype board Session, Q-238
 
 [#FR-457]
 === FR-457: Show the chain of a column
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-004>>
 Priority:: should
 
@@ -4851,7 +4871,8 @@ Source:: Q-233, Q-229 ("control as macro")
 
 [#FR-459]
 === FR-459: Release the values of a stopped clip
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-004>>
 Priority:: should
 
@@ -4862,7 +4883,8 @@ Source:: Q-230, prototype board Session; follows FR-020 and FR-113
 
 [#FR-521]
 === FR-521: Recall a scene from a button or crossfader as before
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-003>>, <<NEED-050>>
 Priority:: should
 
@@ -4875,7 +4897,8 @@ Source:: Q-239
 
 [#FR-522]
 === FR-522: Turn the scenes of an older project into rows of clips
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-003>>, <<NEED-050>>, <<NEED-030>>
 Priority:: should
 
@@ -4889,7 +4912,8 @@ Source:: Q-239, ADR-0061 (persistence and migration)
 
 [#NFR-050]
 === NFR-050: Start a waiting clip on time
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-050>>, <<NEED-004>>
 
@@ -4901,7 +4925,8 @@ Source:: Q-229 ("start on the beat"); 25 ms confirmed in Q-264
 
 [#NFR-051]
 === NFR-051: Show motion only when the device allows it
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Quality:: interaction capability
 Traces to:: <<NEED-050>>, <<NEED-052>>
 
@@ -5648,7 +5673,8 @@ Source:: Q-236, prototype board Phone
 
 [#FR-506]
 === FR-506: Scene rows as launch buttons on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-003>>, <<NEED-004>>, <<NEED-002>>
 
 When the phone layout shows a Session page, the system shall show every
@@ -5659,7 +5685,8 @@ Source:: Q-236, prototype board Phone
 
 [#FR-507]
 === FR-507: One Session column at a time on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-002>>
 
 When the phone layout shows a Session page, the system shall show the clips

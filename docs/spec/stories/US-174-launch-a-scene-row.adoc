@@ -1,0 +1,23 @@
+[#US-174]
+= US-174: Launch a whole scene row
+Status:: draft
+Traces to:: <<FR-441>>, <<FR-448>>, <<FR-449>>, <<FR-520>>
+
+As a lighting operator, I want each scene to be a row of clips across the
+group columns, so that one press starts the whole look on the beat while
+columns the scene leaves alone keep running.
+
+== Acceptance criteria
+
+* Given groups "Front" and "Back", a free column "FX" and scenes "Verse" and
+"Chorus", when I open the Session page, then it shows the columns Front,
+Back and FX and the rows Verse and Chorus, and the values of Verse for the
+fixtures of Front form the look clip of Verse in Front (FR-441).
+* Given the row "Chorus" with clips in Front and Back, when I launch the
+row, then both clips start at the same quantised moment (FR-448).
+* Given the row "Verse" with an empty cell in Back while a clip plays in
+Back, when I launch the row, then the clip in Back keeps running and the
+empty cell shows that it keeps its column running (FR-449).
+* Given the row "Blackout" with a stop mark in FX while a clip plays in FX,
+when I launch the row, then the clip in FX stops at the row's quantised
+moment (FR-520).

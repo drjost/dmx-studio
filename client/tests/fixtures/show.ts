@@ -79,7 +79,12 @@ export function show(patch: Partial<State> = {}): State {
     universes: [{ universe: 1, route: null, values: [], set_channels: [7, 9] }],
     scenes: [
       { name: "Intro", fade_ms: 0, values: [] },
-      { name: "Chorus", fade_ms: 0, values: [], animations: [animation("Strobe", 1)] },
+      {
+        name: "Chorus",
+        fade_ms: 0,
+        values: [],
+        clips: { Pars: { type: "Clip", length_beats: 4, animations: [animation("Strobe", 1)] } },
+      },
     ],
     groups: [
       { name: "Pars", fixtures: [2, 1] },

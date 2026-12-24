@@ -14,6 +14,7 @@ import type { MuteSolo } from "./MuteSolo";
 import type { Palette } from "./Palette";
 import type { Placement } from "./Placement";
 import type { Scene } from "./Scene";
+import type { SessionState } from "./SessionState";
 import type { UniverseState } from "./UniverseState";
 
 /**
@@ -111,4 +112,8 @@ by_hand?: Array<HandSet>,
 /**
  * The group channels set by hand (FR-379).
  */
-group_hand?: Array<GroupHandSet>, };
+group_hand?: Array<GroupHandSet>, 
+/**
+ * The Session page: quantisation, beat and columns (ADR-0061).
+ */
+session?: SessionState, };

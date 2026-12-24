@@ -1,0 +1,34 @@
+[#US-173]
+= US-173: Launch clips on the beat
+Status:: draft
+Traces to:: <<FR-440>>, <<FR-442>>, <<FR-443>>, <<FR-444>>, <<FR-445>>, <<FR-446>>, <<FR-447>>, <<FR-523>>, <<NFR-050>>
+
+As a lighting operator, I want to launch the clips of a Session page so that
+they start on the next beat or bar of the music, one clip per column, so that
+changes land in time without counting myself.
+
+== Acceptance criteria
+
+* Given the Live screen, when I open its pages, then a Session page is
+listed beside the control pages and the fixed strip with masters, blackout,
+freeze, stop all and tap stays beside it (FR-440).
+* Given a cell of the session grid, when I look at it, then it holds nothing
+or one clip: a look of static values or an animation (FR-442).
+* Given a clip playing in the column "Front", when the clip of another scene
+in "Front" starts, then the first clip stops at that moment, the new clip
+fades in over its scene's fade time, and an animation both clips hold keeps
+its phase (FR-443).
+* Given the quantise menu, when I choose at once, next beat, next bar or next
+2 bars, then later launches wait for that moment (FR-444).
+* Given a tempo of 120 BPM and quantise "next bar", when I launch a clip at
+beat 2.5, then it starts at beat 4 with its phase at zero there (FR-445).
+* Given a launched clip that waits, when I look at it, then it is marked as
+waiting, apart from playing and stopped clips, and its description says when
+it starts (FR-446).
+* Given a launch waiting in a column, when I launch another clip of that
+column or stop it, then the first launch is dropped and the new one waits
+(FR-447).
+* Given a clip that plays, when I launch it again, then it restarts from its
+beginning at the next quantised moment (FR-523).
+* Given a waiting clip, when its quantised start comes, then its first DMX
+values leave within 25 ms of the beat at the 95th percentile (NFR-050).
