@@ -124,10 +124,13 @@
             {section.group ?? "No group"}
           </button>
           <span class="meta">
-            {ids.length}
-            {ids.length === 1 ? "fixture" : "fixtures"}{#if section.selected > 0}
-              · {section.selected} selected{/if}{#if section.range}
-              · {section.range}{/if}
+            {[
+              `${ids.length} ${ids.length === 1 ? "fixture" : "fixtures"}`,
+              section.selected > 0 ? `${section.selected} selected` : "",
+              section.range,
+            ]
+              .filter((part) => part !== "")
+              .join(" · ")}
           </span>
           <span class="actions">
             {#if away.length > 0}
@@ -312,6 +315,7 @@
   }
   .row {
     flex: 1;
+    font-weight: 400;
     min-width: 0;
     display: grid;
     grid-template-columns: minmax(8em, 2fr) minmax(6em, 2fr) 3.5em 7.5em minmax(0, 3fr);
