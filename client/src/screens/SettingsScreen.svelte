@@ -2,6 +2,7 @@
   // Settings: output, network, universes and nodes, from the show-name menu,
   // the output state in the top bar or More (FR-526).
   import MasterDevice from "../MasterDevice.svelte";
+  import MidiLinks from "../MidiLinks.svelte";
   import Settings from "../Settings.svelte";
   import type { ScreenContext } from "./context";
 
@@ -36,6 +37,10 @@
   previous={ctx.master.previous}
 />
 <Settings show={ctx.show} send={ctx.send} />
+<!-- @req FR-031, FR-033 -->
+{#if ctx.midi}
+  <MidiLinks show={ctx.show} send={ctx.send} router={ctx.midi.router} version={ctx.midi.version} />
+{/if}
 
 <style>
   .heading {

@@ -16,6 +16,7 @@ use ts_rs::TS;
 use crate::animation::{self as anim, Ramp, fade_point};
 use crate::layouts::{self, Layout, Link, StoredPosition};
 use crate::library;
+use crate::midi::{self, MidiInput, MidiLink};
 use crate::movement::{self, Movement};
 use crate::output::{Output, Route, RouteSetting};
 use crate::projects::Project;
@@ -985,6 +986,9 @@ pub struct Engine {
     layouts: Vec<Layout>,
     /// The fixtures on the stage plan (FR-034).
     placements: Vec<Placement>,
+    /// The buttons and faders of MIDI controllers linked to functions
+    /// (FR-031, ADR-0078).
+    midi_links: Vec<MidiLink>,
     /// The groups of fixtures (FR-051).
     groups: Vec<Group>,
     /// The colour palettes (FR-057).
@@ -2640,6 +2644,37 @@ impl Engine {
         &self.placements
     }
 
+    /// Links a button or fader of a MIDI controller to a function, or gives
+    /// a linked one its new function (FR-031).
+    // @req FR-031
+    pub fn set_midi_link(&mut self, link: MidiLink) -> Result<(), EngineError> {
+        midi::check(&link.input)?;
+        match self.midi_links.iter_mut().find(|l| l.input == link.input) {
+            Some(existing) => *existing = link,
+            None => self.midi_links.push(link),
+        }
+        Ok(())
+    }
+
+    /// Removes the link of a button or fader of a MIDI controller.
+    // @req FR-031
+    pub fn remove_midi_link(&mut self, input: &MidiInput) -> Result<(), EngineError> {
+        let before = self.midi_links.len();
+        self.midi_links.retain(|l| &l.input != input);
+        if self.midi_links.len() == before {
+            return Err(EngineError(format!(
+                "{} {:?} {} on channel {} is not linked",
+                input.device, input.kind, input.number, input.channel
+            )));
+        }
+        Ok(())
+    }
+
+    /// The buttons and faders of MIDI controllers linked to functions.
+    pub fn midi_links(&self) -> &[MidiLink] {
+        &self.midi_links
+    }
+
     /// Chooses what is sent on a hang without a fallback look.
     pub fn set_hang_output(&mut self, output: HangOutput) {
         self.hang_output = output;
@@ -2889,6 +2924,8 @@ impl Engine {
         self.crossfaders.clear();
         self.load_session(&project.session);
         self.layouts = project.layouts.clone();
+        // @req FR-033
+        self.midi_links = project.midi_links.clone();
         // @req FR-544
         for layout in &mut self.layouts {
             layouts::convert(layout);
@@ -4115,6 +4152,14 @@ pub enum Command {
     SetPlacement {
         placement: Placement,
     },
+    /// Links a button or fader of a MIDI controller to a function (FR-031).
+    SetMidiLink {
+        link: MidiLink,
+    },
+    /// Removes the link of a button or fader of a MIDI controller.
+    RemoveMidiLink {
+        input: MidiInput,
+    },
     /// Takes a fixture off the stage plan.
     RemovePlacement {
         fixture: FixtureId,
@@ -4394,6 +4439,11 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<Placement>>")]
     pub placements: Vec<Placement>,
+    /// The buttons and faders of MIDI controllers linked to functions
+    /// (FR-031); omitted while there are none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<MidiLink>>")]
+    pub midi_links: Vec<MidiLink>,
     /// The running animations that are not stopping (ADR-0048).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<Animation>>")]
@@ -4968,6 +5018,9 @@ impl Worker {
             // @req FR-034
             Command::SetPlacement { placement } => self.engine.set_placement(placement),
             Command::RemovePlacement { fixture } => self.engine.remove_placement(fixture),
+            // @req FR-031
+            Command::SetMidiLink { link } => self.engine.set_midi_link(link),
+            Command::RemoveMidiLink { input } => self.engine.remove_midi_link(&input),
             // @req FR-040, FR-130
             Command::SetSceneFader { name, level } => self.engine.set_scene_fader(&name, level),
             Command::SetGrandMaster { level } => {
@@ -5145,6 +5198,7 @@ impl Worker {
             blackout: self.engine.blackout(),
             layouts: self.engine.layouts().to_vec(),
             placements: self.engine.placements().to_vec(),
+            midi_links: self.engine.midi_links().to_vec(),
             frozen: self.engine.frozen(),
             master_timeout_s: self
                 .engine
