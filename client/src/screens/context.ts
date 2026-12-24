@@ -5,6 +5,7 @@ import type { FixtureType } from "../protocol/FixtureType";
 import type { Found } from "../protocol/Found";
 import type { State } from "../protocol/State";
 import type { ProjectList } from "../lib/connection";
+import type { MasterStatus } from "../lib/master";
 import type { View } from "../lib/shell";
 
 export interface ScreenContext {
@@ -26,4 +27,6 @@ export interface ScreenContext {
   section: string | undefined;
   /** Opens another view, e.g. Settings from a button on a screen. */
   open: (view: View, section?: string) => void;
+  /** The master role of this device and the one before it (US-031). */
+  master: { status: MasterStatus | undefined; previous: MasterStatus | null };
 }

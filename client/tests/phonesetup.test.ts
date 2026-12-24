@@ -44,6 +44,9 @@ function show(): State {
     located: [],
     layouts: [],
     grand_master: 100,
+    master_timeout_s: 30,
+    fallback_active: false,
+    preparing_nodes: false,
   };
 }
 

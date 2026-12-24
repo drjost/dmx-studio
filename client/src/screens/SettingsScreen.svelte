@@ -1,6 +1,7 @@
 <script lang="ts">
   // Settings: output, network, universes and nodes, from the show-name menu,
   // the output state in the top bar or More (FR-526).
+  import MasterDevice from "../MasterDevice.svelte";
   import Settings from "../Settings.svelte";
   import type { ScreenContext } from "./context";
 
@@ -27,6 +28,13 @@
     </button>
   </div>
 </section>
+<!-- @req FR-073, FR-074, FR-078, FR-081 -->
+<MasterDevice
+  show={ctx.show}
+  send={ctx.send}
+  status={ctx.master.status}
+  previous={ctx.master.previous}
+/>
 <Settings show={ctx.show} send={ctx.send} />
 
 <style>

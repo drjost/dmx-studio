@@ -2004,6 +2004,13 @@ Answer:: Accepted: n + 2 actions (NFR-040), 300 ms picker search with 4 universe
 Answered by:: drjost, 2026-12-23
 Applied in:: <<NFR-040>>, <<NFR-048>>, <<NFR-050>>, <<NFR-053>>, <<NFR-058>>, <<FR-554>>, <<ADR-0061>>
 
+[#Q-270]
+== Q-270: What happens when the master device is lost and no fallback look is chosen?
+Status:: open
+Traces to:: <<ADR-0051>>
+Asked:: 2026-12-24, night run, master device implementation
+Recommended:: nothing changes and no countdown is shown, because FR-075 needs a fallback look to change to and FR-081 refuses the node preparation without one; a countdown that ends in no change would mislead (alternative: fade to zero on every channel as FR-080 does at a start without a restorable state)
+
 [#Q-275]
 == Q-275: What does Tap in the masters bar do before there is one show tempo?
 Status:: open

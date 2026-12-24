@@ -37,7 +37,7 @@ pub const FILE_SUFFIX: &str = ".dmxstudio.json";
 pub const DEFAULT_SWITCH_FADE: Duration = Duration::from_secs(3);
 
 /// Everything of one show that a project file carries.
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Project {
     pub name: String,
     /// The project's own copies of the fixture types it uses (Q-103).
@@ -56,7 +56,34 @@ pub struct Project {
     pub layouts: Vec<Layout>,
     /// The fixtures on the stage plan (FR-034, Q-191).
     pub placements: Vec<Placement>,
+    /// The master timeout in seconds; `None` while it is off (ADR-0051).
+    pub master_timeout_s: Option<u32>,
 }
+
+impl Default for Project {
+    /// An empty project with the master timeout of a new show (FR-082).
+    // @req FR-082
+    fn default() -> Self {
+        Project {
+            name: String::new(),
+            fixture_types: Vec::new(),
+            fixtures: Vec::new(),
+            scenes: Vec::new(),
+            groups: Vec::new(),
+            palettes: Vec::new(),
+            outputs: BTreeMap::new(),
+            levels: Vec::new(),
+            fallback: None,
+            layouts: Vec::new(),
+            placements: Vec::new(),
+            master_timeout_s: Some(DEFAULT_MASTER_TIMEOUT_S),
+        }
+    }
+}
+
+/// The master timeout of a new show and of a project file without one, in
+/// seconds (FR-082).
+const DEFAULT_MASTER_TIMEOUT_S: u32 = 30;
 
 impl Project {
     /// The project `name` as the published state shows it: the fixtures with
@@ -121,6 +148,7 @@ impl Project {
             fallback: state.fallback.clone(),
             layouts: state.layouts.clone(),
             placements: state.placements.clone(),
+            master_timeout_s: state.master_timeout_s,
         }
     }
 }
@@ -274,6 +302,15 @@ mod v1 {
         /// Colour palettes (FR-057, ADR-0047); files without them have none.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub palettes: Vec<Palette>,
+        /// The master timeout in seconds, `null` while it is off; files
+        /// without it have 30 seconds (FR-082, ADR-0051 addendum).
+        #[serde(default = "default_master_timeout_s")]
+        pub master_timeout_s: Option<u32>,
+    }
+
+    #[allow(clippy::unnecessary_wraps)]
+    fn default_master_timeout_s() -> Option<u32> {
+        Some(DEFAULT_MASTER_TIMEOUT_S)
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -687,6 +724,7 @@ fn to_v1(project: &Project) -> v1::File {
             .collect(),
         levels: project.levels.iter().map(to_v1_value).collect(),
         fallback: project.fallback.clone(),
+        master_timeout_s: project.master_timeout_s,
         layouts: project
             .layouts
             .iter()
@@ -892,6 +930,7 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
             .collect(),
         levels: file.levels.into_iter().map(from_v1_value).collect(),
         fallback: file.fallback,
+        master_timeout_s: file.master_timeout_s,
         layouts: file.layouts.into_iter().map(from_v1_layout).collect(),
         placements: file
             .placements
