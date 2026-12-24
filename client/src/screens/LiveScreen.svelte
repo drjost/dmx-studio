@@ -86,10 +86,6 @@
     height: calc(100% + 2 * var(--pad));
     min-height: 0;
   }
-  /* The shell's content wrapper has no height of its own; Live fills the work area. */
-  :global(.content:has(> .live.wide)) {
-    height: 100%;
-  }
   .pages {
     flex: 1;
     min-width: 0;

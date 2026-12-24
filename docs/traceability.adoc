@@ -157,14 +157,16 @@
 `+server/src/import.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-026,FR-026>> |Blackout |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0040,ADR-0040>> |`+client/tests/shell.test.ts+` +
+|<<FR-026,FR-026>> |Blackout |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0040,ADR-0040>> |`+client/tests/look.test.ts+` +
+`+client/tests/shell.test.ts+` +
 `+server/tests/blackout.rs+` |`+client/src/App.svelte+` +
 `+client/src/Masters.svelte+` +
 `+client/src/lib/shell.ts+` +
 `+server/src/engine.rs+`
 |<<FR-027,FR-027>> |Release blackout |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |– |`+server/tests/blackout.rs+` |`+client/src/lib/shell.ts+` +
 `+server/src/engine.rs+`
-|<<FR-028,FR-028>> |Freeze |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0040,ADR-0040>> |`+client/tests/shell.test.ts+` +
+|<<FR-028,FR-028>> |Freeze |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0040,ADR-0040>> |`+client/tests/look.test.ts+` +
+`+client/tests/shell.test.ts+` +
 `+server/tests/blackout.rs+` |`+client/src/App.svelte+` +
 `+client/src/Masters.svelte+` +
 `+client/src/lib/shell.ts+` +
@@ -1062,7 +1064,8 @@
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/SignalFlowScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-380,FR-380>> |Fixed strip on the Live screen |implemented |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |<<US-155,US-155>> |<<ADR-0063,ADR-0063>> |<<TC-106,TC-106>> |`+client/src/Masters.svelte+` +
+|<<FR-380,FR-380>> |Fixed strip on the Live screen |implemented |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |<<US-155,US-155>> |<<ADR-0063,ADR-0063>> |<<TC-106,TC-106>> +
+`+client/tests/look.test.ts+` |`+client/src/Masters.svelte+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-381,FR-381>> |Tap the show tempo in the fixed strip |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-155,US-155>> |<<ADR-0061,ADR-0061>> |<<TC-106,TC-106>> +
 `+client/tests/tempo.test.ts+` +
@@ -1673,6 +1676,7 @@
 `+client/src/lib/controlpages.ts+` +
 `+client/src/lib/shell.ts+`
 |<<FR-553,FR-553>> |Masters on every screen of the wide layout |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>>, <<NEED-035,NEED-035>> |<<US-104,US-104>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
+`+client/tests/look.test.ts+` +
 `+client/tests/phone.test.ts+` +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/Masters.svelte+` +

@@ -748,6 +748,11 @@
     padding: var(--pad);
   }
   /* @req FR-511: the wide layout on a phone, scrolled sideways and zoomed by the browser. */
+  /* The screens fill the work area: .content is as high as main, and taller screens scroll in main. */
+  .content {
+    box-sizing: border-box;
+    height: 100%;
+  }
   main.flush {
     padding: 0;
     overflow: hidden;

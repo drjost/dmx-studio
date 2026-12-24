@@ -48,88 +48,61 @@
 </script>
 
 <!-- @req FR-026, FR-028, FR-202, FR-203, FR-503, FR-552, FR-553, FR-380 -->
-<div class={["masters", place]} role="group" aria-label="Masters">
-  <label class={["master", { lowered: show.grand_master < 100 }]}>
-    <span class="gm">GM <span class="mono value">{Math.round(show.grand_master)}%</span></span>
-    <input
-      type="range"
-      min="0"
-      max="100"
-      step="1"
-      value={show.grand_master}
-      aria-label="Grand master"
-      oninput={setGrandMaster}
-    />
-  </label>
-  {#if place === "bar"}
-    <!-- The bar of the board Phone: Blackout first, short labels (FR-503). -->
+{#if place === "strip"}
+  <!-- The fixed strip of Live and Session as on the board: a tall grand master, big Blackout and
+       Freeze, Stop all with its count, and at the bottom Tap and Speed (ADR-0090). -->
+  <div class="masters strip" role="group" aria-label="Masters">
+    <div class={["gmbox", { lowered: show.grand_master < 100 }]}>
+      <span class="cap">Grand master</span>
+      <input
+        class="vf"
+        type="range"
+        min="0"
+        max="100"
+        step="1"
+        value={show.grand_master}
+        aria-label="Grand master"
+        oninput={setGrandMaster}
+      />
+      <span class="mono gmvalue">{Math.round(show.grand_master)}%</span>
+    </div>
     <button
       type="button"
-      class={["blackout", { on: show.blackout }]}
-      aria-pressed={show.blackout}
-      aria-label="Blackout"
-      onclick={() => send(blackoutMessage(show))}
-    >
-      BLACK<br />OUT
-    </button>
-    <button
-      type="button"
-      class={["freeze", { on: show.frozen }]}
-      aria-pressed={show.frozen}
-      aria-label="Freeze"
-      onclick={() => send(freezeMessage(show))}
-    >
-      FRZ
-    </button>
-    <button type="button" class="plain stop" aria-label="Stop all animations" onclick={stopAll}>
-      STOP
-    </button>
-    <button
-      type="button"
-      class="plain tap"
-      onclick={tap}
-      title="Tap the show tempo"
-      aria-label={`Tap the show tempo, now ${tempoText(show.show_tempo)}`}
-    >
-      <span class="taplabel">TAP</span>
-      <span class="mono bpm">{Math.round(show.show_tempo ?? 120)}</span>
-    </button>
-  {:else}
-    <button
-      type="button"
-      class={["freeze", { on: show.frozen }]}
-      aria-pressed={show.frozen}
-      onclick={() => send(freezeMessage(show))}
-    >
-      Freeze
-    </button>
-    <button
-      type="button"
-      class={["blackout", { on: show.blackout }]}
+      class={["big blackout", { on: show.blackout }]}
       aria-pressed={show.blackout}
       onclick={() => send(blackoutMessage(show))}
     >
       Blackout
     </button>
-    {#if full}
-      <button type="button" class="plain" disabled={running === 0} onclick={stopAll}>
-        Stop all
-      </button>
-      <button
-        type="button"
-        class="plain tap"
-        onclick={tap}
-        title="Tap the show tempo"
-        aria-label={`Tap the show tempo, now ${tempoText(show.show_tempo)}`}
-      >
-        Tap
-        {#if place === "strip" || place === "right"}<small>{tempoText(show.show_tempo)}</small>{/if}
-      </button>
-    {/if}
-  {/if}
-  {#if place === "strip"}
-    <label class="master">
-      <span>Speed {Math.round(show.speed_master ?? 100)} %</span>
+    <button
+      type="button"
+      class={["big freeze", { on: show.frozen }]}
+      aria-pressed={show.frozen}
+      onclick={() => send(freezeMessage(show))}
+    >
+      Freeze
+    </button>
+    <button type="button" class="big plain stopall" disabled={running === 0} onclick={stopAll}>
+      Stop all
+      <small class={{ some: running > 0 }}>
+        {running > 0 ? `${running} running` : "none running"}
+      </small>
+    </button>
+    <div class="spacer"></div>
+    <button
+      type="button"
+      class="big plain tapbox"
+      onclick={tap}
+      title="Tap the show tempo"
+      aria-label={`Tap the show tempo, now ${tempoText(show.show_tempo)}`}
+    >
+      <span class="cap">Tap</span>
+      <span class="mono bpm">{Math.round(show.show_tempo ?? 120)}</span>
+      <span class="unit">BPM</span>
+    </button>
+    <label class="speed">
+      Speed
+      <span class="mono">{Math.round(show.speed_master ?? 100)}%</span>
       <input
         type="range"
         min="0"
@@ -140,8 +113,89 @@
         oninput={setSpeed}
       />
     </label>
-  {/if}
-</div>
+  </div>
+{:else}
+  <div class={["masters", place]} role="group" aria-label="Masters">
+    <label class={["master", { lowered: show.grand_master < 100 }]}>
+      <span class="gm">GM <span class="mono value">{Math.round(show.grand_master)}%</span></span>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        step="1"
+        value={show.grand_master}
+        aria-label="Grand master"
+        oninput={setGrandMaster}
+      />
+    </label>
+    {#if place === "bar"}
+      <!-- The bar of the board Phone: Blackout first, short labels (FR-503). -->
+      <button
+        type="button"
+        class={["blackout", { on: show.blackout }]}
+        aria-pressed={show.blackout}
+        aria-label="Blackout"
+        onclick={() => send(blackoutMessage(show))}
+      >
+        BLACK<br />OUT
+      </button>
+      <button
+        type="button"
+        class={["freeze", { on: show.frozen }]}
+        aria-pressed={show.frozen}
+        aria-label="Freeze"
+        onclick={() => send(freezeMessage(show))}
+      >
+        FRZ
+      </button>
+      <button type="button" class="plain stop" aria-label="Stop all animations" onclick={stopAll}>
+        STOP
+      </button>
+      <button
+        type="button"
+        class="plain tap"
+        onclick={tap}
+        title="Tap the show tempo"
+        aria-label={`Tap the show tempo, now ${tempoText(show.show_tempo)}`}
+      >
+        <span class="taplabel">TAP</span>
+        <span class="mono bpm">{Math.round(show.show_tempo ?? 120)}</span>
+      </button>
+    {:else}
+      <button
+        type="button"
+        class={["freeze", { on: show.frozen }]}
+        aria-pressed={show.frozen}
+        onclick={() => send(freezeMessage(show))}
+      >
+        Freeze
+      </button>
+      <button
+        type="button"
+        class={["blackout", { on: show.blackout }]}
+        aria-pressed={show.blackout}
+        onclick={() => send(blackoutMessage(show))}
+      >
+        Blackout
+      </button>
+      {#if full}
+        <button type="button" class="plain" disabled={running === 0} onclick={stopAll}>
+          Stop all
+        </button>
+        <button
+          type="button"
+          class="plain tap"
+          onclick={tap}
+          title="Tap the show tempo"
+          aria-label={`Tap the show tempo, now ${tempoText(show.show_tempo)}`}
+        >
+          Tap
+          {#if place === "right"}<small>{tempoText(show.show_tempo)}</small>{/if}
+        </button>
+      {/if}
+    {/if}
+  </div>
+{/if}
 
 <style>
   /* @req NFR-057: masters keep 44 px also with a mouse. */
@@ -291,20 +345,19 @@
     border-color: var(--line-strong);
     gap: 0;
   }
-  .taplabel {
+  .bar .taplabel {
     font-size: 10px;
     font-weight: 700;
     color: var(--muted);
   }
-  .bpm {
+  .bar .bpm {
     font-size: 14px;
     font-weight: 700;
     color: var(--warn);
   }
 
   /* Sideways phone and Live: a strip along the edge. */
-  .right,
-  .strip {
+  .right {
     flex-direction: column;
     align-items: stretch;
     padding: var(--gap);
@@ -315,12 +368,139 @@
     width: 96px;
     border-left: 1px solid var(--line);
   }
-  .strip {
-    width: 120px;
-    border-right: 1px solid var(--line);
-  }
-  .right .master input,
-  .strip .master input {
+  .right .master input {
     width: 100%;
+  }
+
+  /* The strip of Live and Session, from the board: 136 px wide, big targets. */
+  .strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 136px;
+    box-sizing: border-box;
+    padding: 12px 10px;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+  }
+  .strip .cap {
+    font-size: var(--fs-label);
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .gmbox {
+    flex: 1 1 auto;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+  }
+  .gmbox .vf {
+    flex: 1 1 0;
+    min-height: 100px;
+    width: 34px;
+    height: auto;
+    margin: 0;
+    writing-mode: vertical-lr;
+    direction: rtl;
+    cursor: ns-resize;
+    accent-color: var(--text);
+  }
+  .gmvalue {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .gmbox.lowered .vf {
+    accent-color: var(--warn);
+  }
+  .gmbox.lowered .gmvalue {
+    color: var(--warn);
+  }
+  .strip .big {
+    box-sizing: border-box;
+    width: 100%;
+    border-radius: 10px;
+    border-width: 2px;
+    padding: 0 4px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .strip .blackout {
+    min-height: 64px;
+    font-size: 15px;
+  }
+  .strip .freeze {
+    min-height: 56px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .strip .stopall {
+    min-height: 64px;
+    flex-direction: column;
+    gap: 2px;
+    border-width: 1px;
+    font-size: var(--fs-button);
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .stopall small {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .stopall small.some {
+    color: var(--accent-text);
+  }
+  .spacer {
+    flex: 0 0 0;
+  }
+  .strip .tapbox {
+    min-height: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-width: 1px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .tapbox .bpm {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--warn);
+  }
+  .tapbox .unit {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .speed {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .speed .mono {
+    color: var(--text);
+  }
+  .speed input {
+    width: 100%;
+    height: 28px;
+    accent-color: var(--accent-text);
   }
 </style>
