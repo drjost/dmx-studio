@@ -63,3 +63,26 @@ universe.
 Decided by drjost on 2026-12-22: switching blackout or freeze during the
 fallback look does not end it; only a value change or a scene recall
 does, as FR-077 says.
+
+== Addendum 2026-12-23, decided by drjost
+
+*How a lost master device is found.* The master device counts as without
+connection when its connection closes or when it has sent nothing, not even
+the app-level `Ping` of FR-210, for 5 seconds; the same rule that ends its
+flashes (PR #46, Q-196). WebSocket ping/pong is not used: browsers answer it
+without the page, so a locked phone whose page is suspended could still
+count as connected, and the client already pings every second. The countdown
+of FR-075 starts when the loss is found, so a locked phone shows the time
+left on the other devices within about 5 seconds.
+
+*How "off" is written* (technical choice inside this ADR, by the agent):
+the project file, and with it the show file, which keeps each project as a
+project file, has the field `master_timeout_s`: a number of seconds from 5
+to 600, or `null` when the master timeout is off. A file without the field
+has 30 seconds (FR-082), so older files keep their behaviour and "off" stays
+distinct from "not set". A value outside the range in a file is clamped to
+it when the project is loaded. The State carries the same field with the
+same meaning.
+
+*Without a fallback look* no countdown runs and nothing changes when the
+master device is lost (Q-270).

@@ -14,7 +14,7 @@ export function tabPlacement(width: number, height: number): "bottom" | "rail" {
 }
 
 export interface Notice {
-  kind: "blackout" | "freeze" | "output" | "grandmaster";
+  kind: "fallback" | "preparing" | "blackout" | "freeze" | "output" | "grandmaster";
   text: string;
 }
 
@@ -22,6 +22,20 @@ export interface Notice {
 // @req FR-026, FR-028, FR-136, FR-203
 export function notices(state: State): Notice[] {
   const list: Notice[] = [];
+  // @req FR-077
+  if (state.fallback_active) {
+    list.push({
+      kind: "fallback",
+      text: "Fallback look: the master device was lost. Change a value or recall a scene to end it.",
+    });
+  }
+  // @req FR-081
+  if (state.preparing_nodes) {
+    list.push({
+      kind: "preparing",
+      text: "Preparing the DMX nodes: the fallback look is sent. End it in Setup › Master device.",
+    });
+  }
   if (state.blackout) {
     list.push({
       kind: "blackout",

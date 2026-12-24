@@ -45,6 +45,18 @@ blackout: boolean,
  */
 frozen: boolean, 
 /**
+ * The master timeout in seconds; `None` while it is off.
+ */
+master_timeout_s: number | null, 
+/**
+ * Whether the fallback look is active because the master device was lost.
+ */
+fallback_active: boolean, 
+/**
+ * Whether the DMX nodes are being prepared.
+ */
+preparing_nodes: boolean, 
+/**
  * The located fixtures.
  */
 located: Array<FixtureId>, 

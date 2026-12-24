@@ -42,6 +42,7 @@ const SWITCH_FADE_MS: &str = "switch_fade_ms";
 const HOTSPOT_PASSWORD: &str = "hotspot_password";
 const GRAND_MASTER: &str = "grand_master";
 const MUTE_SOLO: &str = "mute_solo";
+const MASTER_DEVICE: &str = "master_device";
 
 /// What the active project of a show file holds of the show.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -677,6 +678,18 @@ impl ProjectStore {
         self.setting(MUTE_SOLO)
             .and_then(|value| serde_json::from_str(&value).ok())
             .unwrap_or_default()
+    }
+
+    /// The device ID of the master device, kept over a restart.
+    // @req FR-079
+    pub fn master_device(&self) -> Option<String> {
+        self.setting(MASTER_DEVICE).filter(|id| !id.is_empty())
+    }
+
+    /// Keeps `device_id` as the device ID of the master device.
+    // @req FR-079
+    pub fn set_master_device(&mut self, device_id: &str) -> Result<(), ProjectError> {
+        self.set_setting(MASTER_DEVICE, device_id)
     }
 
     /// The grand master the server had when it stopped; full if none was kept.

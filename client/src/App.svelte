@@ -20,6 +20,16 @@
   import StagePlan from "./StagePlan.svelte";
   import Locate from "./Locate.svelte";
   import Library from "./Library.svelte";
+  import MasterDevice from "./MasterDevice.svelte";
+  import {
+    ScreenKeeper,
+    countdownText,
+    deviceId,
+    masterView,
+    randomDeviceId,
+    type MasterStatus,
+    type WakeLock,
+  } from "./lib/master";
   import type { FixtureKey } from "./protocol/FixtureKey";
   import type { FixtureType } from "./protocol/FixtureType";
   import type { Found } from "./protocol/Found";
@@ -51,17 +61,59 @@
   let width = $state(360);
   let height = $state(640);
 
-  const connection = new Connection(serverUrl(window.location), {
-    state: (s) => (show = s),
-    error: (e) => (error = e),
-    status: (s) => (status = s),
-    projects: (p) => (projects = p),
-    flow: (r) => (flowReport = r),
-    library: (answer) => {
-      if (answer.type === "LibraryList") found = answer.found;
-      else if (answer.type === "Manufacturers") manufacturers = answer.names;
-      else opened = answer.fixture_type;
+  // The master role of this device (US-031, ADR-0051).
+  let master: MasterStatus | undefined = $state();
+  let previousMaster: MasterStatus | null = $state(null);
+  let masterAt = $state(0);
+  let now = $state(Date.now());
+  let visible = $state(document.visibilityState === "visible");
+  const screen = new ScreenKeeper((navigator as Navigator & { wakeLock?: WakeLock }).wakeLock);
+
+  /** The device ID kept in the browser; a new one if storage is refused. */
+  function ownDeviceId(): string {
+    try {
+      return deviceId(window.localStorage, randomDeviceId);
+    } catch {
+      return randomDeviceId();
+    }
+  }
+
+  const connection = new Connection(
+    serverUrl(window.location),
+    {
+      state: (s) => (show = s),
+      error: (e) => (error = e),
+      status: (s) => (status = s),
+      projects: (p) => (projects = p),
+      flow: (r) => (flowReport = r),
+      // @req FR-073, FR-074, FR-076
+      master: (m) => {
+        previousMaster = master ?? null;
+        master = m;
+        masterAt = Date.now();
+        now = masterAt;
+      },
+      library: (answer) => {
+        if (answer.type === "LibraryList") found = answer.found;
+        else if (answer.type === "Manufacturers") manufacturers = answer.names;
+        else opened = answer.fixture_type;
+      },
     },
+    ownDeviceId(),
+  );
+
+  // @req FR-076
+  const countdown = $derived(master ? countdownText(master, now - masterAt) : null);
+  // @req FR-074
+  const lostRole = $derived(master ? masterView(master, previousMaster).notice : null);
+  $effect(() => {
+    if (master?.fallback_in_ms === null || master === undefined) return;
+    const timer = setInterval(() => (now = Date.now()), 250);
+    return () => clearInterval(timer);
+  });
+  // @req FR-092
+  $effect(() => {
+    void screen.update(master?.master === true, visible);
   });
 
   let name = $state("");
@@ -154,6 +206,7 @@
 </script>
 
 <svelte:window bind:innerWidth={width} bind:innerHeight={height} />
+<svelte:document onvisibilitychange={() => (visible = document.visibilityState === "visible")} />
 
 <div class={["shell", placement]}>
   <!-- @req FR-026, FR-028, FR-011 -->
@@ -203,6 +256,18 @@
     {#each notices(show) as notice (notice.kind)}
       <p class={["notice", notice.kind]} role="status">{notice.text}</p>
     {/each}
+  {/if}
+
+  {#if countdown}
+    <!-- @req FR-076 -->
+    <p class="notice countdown" role="alert">{countdown}</p>
+  {/if}
+  {#if lostRole}
+    <!-- @req FR-074 -->
+    <p class="notice lost" role="status">
+      {lostRole}
+      <button type="button" class="dismiss" onclick={() => (previousMaster = null)}>OK</button>
+    </p>
   {/if}
 
   {#if show}
@@ -489,6 +554,8 @@
             </button>
           </div>
         </section>
+        <!-- @req FR-073, FR-074, FR-078, FR-081 -->
+        <MasterDevice {show} {send} status={master} previous={previousMaster} />
         <Settings {show} {send} />
         <Projects {show} {projects} {send} />
         <ChannelView {show} {send} />
@@ -604,6 +671,16 @@
     padding: 5px var(--pad);
     font-size: var(--fs-small);
     font-weight: 600;
+  }
+  .notice.fallback,
+  .notice.countdown {
+    background: #ffb347;
+    color: #1f1200;
+  }
+  .notice.preparing,
+  .notice.lost {
+    background: var(--accent-bg);
+    color: var(--accent);
   }
   .notice.blackout {
     background: #ff6b6b;

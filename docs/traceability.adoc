@@ -290,20 +290,63 @@
 |<<FR-070,FR-070>> |Fallback look on a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/engine.rs+` +
 `+server/src/watchdog.rs+`
 |<<FR-071,FR-071>> |Return after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
-|<<FR-072,FR-072>> |First device becomes the master device |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>>, <<ADR-0051,ADR-0051>> |– |–
-|<<FR-073,FR-073>> |Show the master role |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0051,ADR-0051>> |– |–
-|<<FR-074,FR-074>> |Take over the master role |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>>, <<ADR-0051,ADR-0051>> |– |–
-|<<FR-075,FR-075>> |Fallback look on loss of the master device |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |– |–
-|<<FR-076,FR-076>> |Warn before the fallback look |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |– |–
-|<<FR-077,FR-077>> |Keep the fallback look after a lost connection |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |– |–
-|<<FR-078,FR-078>> |Set the master timeout |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |– |–
-|<<FR-079,FR-079>> |Keep the master device over a restart |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>>, <<ADR-0051,ADR-0051>> |– |–
+|<<FR-072,FR-072>> |First device becomes the master device |implemented |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>>, <<ADR-0051,ADR-0051>> |`+client/tests/connection.test.ts+` +
+`+server/tests/master.rs+` |`+client/src/lib/connection.ts+` +
+`+server/src/web.rs+`
+|<<FR-073,FR-073>> |Show the master role |implemented |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0051,ADR-0051>> |`+client/tests/connection.test.ts+` +
+`+client/tests/master.test.ts+` +
+`+server/tests/master.rs+` |`+client/src/App.svelte+` +
+`+client/src/MasterDevice.svelte+` +
+`+client/src/lib/connection.ts+` +
+`+client/src/lib/master.ts+` +
+`+server/src/web.rs+`
+|<<FR-074,FR-074>> |Take over the master role |implemented |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>>, <<ADR-0051,ADR-0051>> |`+client/tests/master.test.ts+` +
+`+server/tests/master.rs+` +
+`+server/tests/master_loss.rs+` |`+client/src/App.svelte+` +
+`+client/src/MasterDevice.svelte+` +
+`+client/src/lib/master.ts+` +
+`+server/src/web.rs+`
+|<<FR-075,FR-075>> |Fallback look on loss of the master device |implemented |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |<<TC-056,TC-056>> +
+`+server/tests/master_loss.rs+` |`+server/src/engine.rs+` +
+`+server/src/web.rs+`
+|<<FR-076,FR-076>> |Warn before the fallback look |implemented |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |<<TC-056,TC-056>> +
+`+client/tests/connection.test.ts+` +
+`+client/tests/master.test.ts+` +
+`+server/tests/master_loss.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/connection.ts+` +
+`+client/src/lib/master.ts+` +
+`+server/src/web.rs+`
+|<<FR-077,FR-077>> |Keep the fallback look after a lost connection |implemented |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |<<TC-056,TC-056>> +
+`+server/tests/master_loss.rs+` |`+client/src/lib/shell.ts+` +
+`+server/src/engine.rs+`
+|<<FR-078,FR-078>> |Set the master timeout |implemented |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |`+client/tests/master.test.ts+` +
+`+server/tests/master_loss.rs+` |`+client/src/App.svelte+` +
+`+client/src/MasterDevice.svelte+` +
+`+client/src/lib/master.ts+` +
+`+server/src/engine.rs+`
+|<<FR-079,FR-079>> |Keep the master device over a restart |implemented |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>>, <<ADR-0051,ADR-0051>> |`+client/tests/connection.test.ts+` +
+`+client/tests/master.test.ts+` +
+`+server/tests/master.rs+` +
+`+server/tests/master_loss.rs+` |`+client/src/lib/connection.ts+` +
+`+client/src/lib/master.ts+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
 |<<FR-080,FR-080>> |Start without a restorable state |implemented |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |<<ADR-0051,ADR-0051>> |<<TC-080,TC-080>> +
 `+server/tests/startup.rs+` |`+server/src/main.rs+` +
 `+server/src/startup.rs+` +
 `+server/src/store.rs+`
-|<<FR-081,FR-081>> |Prepare the fallback of the DMX nodes |draft |<<NEED-023,NEED-023>> |<<US-033,US-033>> |<<ADR-0051,ADR-0051>> |– |–
-|<<FR-082,FR-082>> |Default master timeout |draft |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |– |–
+|<<FR-081,FR-081>> |Prepare the fallback of the DMX nodes |implemented |<<NEED-023,NEED-023>> |<<US-033,US-033>> |<<ADR-0051,ADR-0051>> |<<TC-057,TC-057>> +
+`+client/tests/master.test.ts+` +
+`+server/tests/prepare_nodes.rs+` |`+client/src/App.svelte+` +
+`+client/src/MasterDevice.svelte+` +
+`+client/src/lib/master.ts+` +
+`+client/src/lib/shell.ts+` +
+`+server/src/engine.rs+`
+|<<FR-082,FR-082>> |Default master timeout |implemented |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |`+client/tests/master.test.ts+` +
+`+server/tests/master_loss.rs+` |`+client/src/MasterDevice.svelte+` +
+`+client/src/lib/master.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/projects.rs+`
 |<<FR-083,FR-083>> |Hang without a fallback look |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+client/tests/fallback.test.ts+` +
 `+server/tests/watchdog.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/fallback.ts+` +
@@ -319,7 +362,9 @@
 |<<FR-089,FR-089>> |Route a universe to a listed node |draft |<<NEED-016,NEED-016>>, <<NEED-024,NEED-024>> |<<US-036,US-036>> |– |– |–
 |<<FR-090,FR-090>> |Warn about a universe without a node |draft |<<NEED-024,NEED-024>> |<<US-036,US-036>> |<<ADR-0031,ADR-0031>> |– |–
 |<<FR-091,FR-091>> |Keep the node list with the show |draft |<<NEED-024,NEED-024>> |<<US-037,US-037>> |<<ADR-0031,ADR-0031>> |– |–
-|<<FR-092,FR-092>> |Keep the screen of the master device on |draft |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0051,ADR-0051>> |– |–
+|<<FR-092,FR-092>> |Keep the screen of the master device on |implemented |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0051,ADR-0051>> |<<TC-055,TC-055>> +
+`+client/tests/master.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/lib/master.ts+`
 |<<FR-093,FR-093>> |Fallback look over sACN wins at once |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |– |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<FR-100,FR-100>> |Run a step animation |implemented |<<NEED-004,NEED-004>> |<<US-040,US-040>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |`+server/tests/animation_steps.rs+` |`+client/src/lib/animations.ts+` +
 `+server/src/animation.rs+` +
@@ -1244,6 +1289,7 @@
 |<<Q-262,Q-262>> |How does a phone held sideways look, and which masters do wide screens other than Live show? |answered |<<FR-500,FR-500>>, <<FR-503,FR-503>>, <<ADR-0063,ADR-0063>> |<<FR-503,FR-503>>, <<FR-552,FR-552>>, <<FR-553,FR-553>>, <<ADR-0063,ADR-0063>>, <<ADR-0064,ADR-0064>> |drjost, 2026-12-23
 |<<Q-263,Q-263>> |Which contrast and visible sizes count as dark and high contrast? |answered |<<NEED-056,NEED-056>>, <<NFR-056,NFR-056>> |<<NFR-056,NFR-056>>, <<NFR-057,NFR-057>>, <<ADR-0063,ADR-0063>> |drjost, 2026-12-23
 |<<Q-264,Q-264>> |Are the numbers proposed by agents for steps, times and sizes right? |answered |<<NFR-040,NFR-040>>, <<NFR-048,NFR-048>>, <<NFR-050,NFR-050>>, <<NFR-053,NFR-053>> |<<FR-554,FR-554>>, <<NFR-040,NFR-040>>, <<NFR-048,NFR-048>>, <<NFR-050,NFR-050>>, <<NFR-053,NFR-053>>, <<NFR-058,NFR-058>>, <<ADR-0061,ADR-0061>> |drjost, 2026-12-23
+|<<Q-270,Q-270>> |What happens when the master device is lost and no fallback look is chosen? |open |<<ADR-0051,ADR-0051>> |– |–
 |<<Q-280,Q-280>> |Where do changes go that no control names, such as the property panel for several fixtures, palettes and gobo choices? |open |<<ADR-0060,ADR-0060>> |– |–
 |<<Q-281,Q-281>> |Does the smoothing of a group channel also apply to an animation that runs on the group? |open |<<ADR-0060,ADR-0060>> |– |–
 |<<Q-282,Q-282>> |Is the group master stored in the project file or reset on start like the masters bar? |open |<<ADR-0067,ADR-0067>> |– |–

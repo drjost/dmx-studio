@@ -2038,3 +2038,10 @@ Status:: open
 Traces to:: <<ADR-0060>>
 Asked:: 2026-12-24, night run, implementation of ADR-0060
 Recommended:: FR-372, as ADR-0060 states ("an absolute intensity animation below a scene shows only where it is higher"); an absolute animation replaces other attributes when it started after their last change; reword FR-102 accordingly
+
+[#Q-270]
+== Q-270: What happens when the master device is lost and no fallback look is chosen?
+Status:: open
+Traces to:: <<ADR-0051>>
+Asked:: 2026-12-24, night run, master device implementation
+Recommended:: nothing changes and no countdown is shown, because FR-075 needs a fallback look to change to and FR-081 refuses the node preparation without one; a countdown that ends in no change would mislead (alternative: fade to zero on every channel as FR-080 does at a start without a restorable state)
