@@ -5954,7 +5954,7 @@ Source:: Q-264
 
 [#FR-640]
 === FR-640: Legend and count of faders in the Channels view
-Status:: approved
+Status:: implemented
 Traces to:: <<NEED-020>>
 Approved by:: drjost, 2026-12-24
 
@@ -5966,7 +5966,7 @@ Source:: prototype board Channels (toolbar: "115 faders shown . 2 set by hand", 
 
 [#FR-641]
 === FR-641: Title, hint and legend of the Signal flow view
-Status:: approved
+Status:: implemented
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Approved by:: drjost, 2026-12-24
 
@@ -5981,7 +5981,7 @@ Source:: prototype board Flow (title, hint, column headings, legend); Q-420
 
 [#FR-660]
 === FR-660: Header of the phone layout
-Status:: approved
+Status:: implemented
 Traces to:: <<NEED-002>>, <<NEED-020>>
 Approved by:: drjost, 2026-12-24
 

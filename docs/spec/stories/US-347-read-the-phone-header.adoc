@@ -1,6 +1,6 @@
 [#US-347]
 = US-347: Read where I am and the output state in the phone header
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-660>>, <<NEED-002>>
 
 As a lighting operator with only a phone in my hand, I want the header to show

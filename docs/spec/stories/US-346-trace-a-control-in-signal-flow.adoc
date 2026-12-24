@@ -1,6 +1,6 @@
 [#US-346]
 = US-346: Read the title, hint, headings and legend of Signal flow
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-641>>, <<NEED-044>>
 
 As a lighting operator, I want the Signal flow view to name the fixture or

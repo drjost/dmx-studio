@@ -35,6 +35,12 @@ export function phoneHeader(
   return { title: tab, subtitle: tab === "Live" ? page : (project ?? "") };
 }
 
+/** The output state at the right of the phone header (FR-660). */
+// @req FR-660
+export function phoneOutputText(outputEnabled: boolean): string {
+  return outputEnabled ? "Output on" : "Output off";
+}
+
 /** What More lists: the name, a line of words and the view it opens (board Phone). */
 export const MORE_LIST: { item: MoreItem; name: string; sub: string }[] = [
   { item: "Signal flow", name: "Signal flow", sub: "Why a channel has its value" },

@@ -19,7 +19,7 @@
   import Masters from "./Masters.svelte";
   import PhoneMore from "./phone/PhoneMore.svelte";
   import { PHONE_SCREENS } from "./phone";
-  import { PHONE_ICONS, phoneHeader, phoneSubtitle } from "./lib/phone";
+  import { PHONE_ICONS, phoneHeader, phoneOutputText, phoneSubtitle } from "./lib/phone";
   import { MidiRouter, resumeMidi } from "./lib/midi";
   import { SCREENS } from "./screens";
   import type { ScreenContext } from "./screens/context";
@@ -297,7 +297,7 @@
             class={["plain", "output", { off: !show.output_enabled }]}
             onclick={() => open(OUTPUT_TARGET.view, OUTPUT_TARGET.section)}
           >
-            {show.output_enabled ? "Output on" : "Output off"}
+            {phoneOutputText(show.output_enabled)}
           </button>
         {/if}
       </div>
