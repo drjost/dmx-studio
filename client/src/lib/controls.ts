@@ -809,3 +809,30 @@ export function setMoveTime(control: Control, secondsValue: number): Control {
   const ms = Math.round(Math.max(0, secondsValue) * 1000);
   return { ...control, move_ms: ms };
 }
+
+/** Sets the pan or the tilt (0 to 100 %) of one fixture in a preset by hand; the other value stays, a fixture not yet stored starts at 50 % (FR-409). */
+// @req FR-409
+export function setPresetPosition(
+  control: Control,
+  preset: number,
+  fixture: number,
+  field: "pan" | "tilt",
+  percent: number,
+): Control {
+  if (!Number.isFinite(percent)) return control;
+  const value = Math.min(100, Math.max(0, percent));
+  return {
+    ...control,
+    presets: presetsOf(control).map((p, i) => {
+      if (i !== preset) return p;
+      const stored = p.positions.find((s) => s.fixture === fixture);
+      const next = { fixture, pan: stored?.pan ?? 50, tilt: stored?.tilt ?? 50, [field]: value };
+      return {
+        ...p,
+        positions: stored
+          ? p.positions.map((s) => (s.fixture === fixture ? next : s))
+          : [...p.positions, next],
+      };
+    }),
+  };
+}

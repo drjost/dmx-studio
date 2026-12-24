@@ -16,6 +16,7 @@
     pickerMessages,
     presetMessage,
     presetsOf,
+    presetTable,
     pressMessages,
     releaseMessages,
     rowColours,
@@ -25,6 +26,7 @@
     type MixerChannel,
   } from "../lib/controls";
   import { cssColour } from "../lib/palettes";
+  import { dial, MIXER_LOOK, mixerColour, subText, valueText, wheelColour } from "../lib/livecard";
   import { colourOf, labelOf, targetsOf } from "../lib/pages";
   import { linkMissing } from "../lib/controlpages";
 
@@ -83,10 +85,26 @@
     if (!down) letGo();
   }
   const status = $derived(buttonState(control, show, held));
+  const sub = $derived(subText(control, show));
+  const lit = $derived(status !== "Go" && status !== "Off");
+  /** The colour of the button state text and dot. */
+  const stateText = $derived(
+    missing
+      ? "Scene missing"
+      : targets.length === 0
+        ? "Not linked"
+        : behaviour === "Flash" && status !== "Flashing"
+          ? "Hold to flash"
+          : status,
+  );
+  /** A colour of the row chosen on this device (marked with a white ring). */
+  let chosenColour: string | undefined = $state();
+  const crossCurrent = $derived(show.current_scene ?? "");
 
   // Faders and knobs (FR-401, FR-402): the position moved here, else what devices see.
   let moved: number | undefined = $state();
   const level = $derived(levelOf(control, show, selection) ?? moved ?? 0);
+  const knob = $derived(dial(level, travelOf(control)));
   function fade(event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
     moved = value;
@@ -110,6 +128,8 @@
 
   // XY pad (FR-403) and colour picker (FR-404): a point in a square or a wheel.
   let point: { x: number; y: number } | undefined = $state();
+  /** The colour last picked on this device (the small swatch beside the wheel). */
+  let picked: string | undefined = $state();
   function pointer(event: PointerEvent, wheel: boolean) {
     if (event.type === "pointerdown") {
       (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
@@ -130,6 +150,7 @@
       x: 0.5 + (dx / Math.max(Math.hypot(dx, dy), 1e-6)) * radius * 0.5,
       y: 0.5 + (dy / Math.max(Math.hypot(dx, dy), 1e-6)) * radius * 0.5,
     };
+    picked = wheelColour(hue, radius);
     sendAll(pickerMessages(control, show, selection, Math.round(hue), Math.round(radius * 100)));
   }
 
@@ -142,6 +163,8 @@
 
   // Positions (FR-408): the preset pressed last on this device is marked.
   let active: number | undefined = $state();
+  /** The gobo slot chosen last on this device. */
+  let slotChosen: string | undefined = $state();
   function recall(i: number) {
     const message = presetMessage(control, show, selection, i);
     if (message) send(message);
@@ -149,32 +172,46 @@
   }
 </script>
 
-<div class={["live", control.kind, { missing }]} style:--kind={colour}>
+<div
+  class={["live", control.kind, { missing, lit }]}
+  style:--kind={colour}
+  data-kind={control.kind}
+>
+  <span class="strip" aria-hidden="true"></span>
   {#if control.kind === "Label"}
     <!-- @req FR-396 -->
     <div class="label-only">{label}</div>
   {:else if isRow}
     <!-- @req FR-406, FR-059 -->
-    <div class="row" role="group" aria-label={label}>
-      {#each rowColours(control, show) as c (c.name)}
-        <button
-          type="button"
-          class="swatch"
-          style:--swatch={cssColour(c.colour)}
-          title={c.name}
-          onclick={() => sendAll(rowPressMessages(control, show, selection, c.name))}
-        >
-          <span class="chip" aria-hidden="true"></span>{c.name}
-        </button>
-      {:else}
-        <small>{label}: no colours</small>
-      {/each}
+    <div class="card" role="group" aria-label={label}>
+      <span class="title">
+        {label}
+        {#if sub}<span class="sub">· {sub}</span>{/if}
+      </span>
+      <div class="swatches" style:--count={Math.max(1, rowColours(control, show).length)}>
+        {#each rowColours(control, show) as c (c.name)}
+          <button
+            type="button"
+            class={["swatch", { chosen: chosenColour === c.name }]}
+            style:--swatch={cssColour(c.colour)}
+            title={c.name}
+            aria-label={c.name}
+            aria-pressed={chosenColour === c.name}
+            onclick={() => {
+              chosenColour = c.name;
+              sendAll(rowPressMessages(control, show, selection, c.name));
+            }}
+          ></button>
+        {:else}
+          <small>{label}: no colours</small>
+        {/each}
+      </div>
     </div>
   {:else if control.kind === "Button"}
     <!-- @req FR-393, FR-399, FR-400 -->
     <button
       type="button"
-      class={["press", { on: status !== "Go" && status !== "Off" }]}
+      class="press"
       onclick={press}
       onpointerdown={hold}
       onpointerup={letGo}
@@ -184,34 +221,44 @@
       onkeyup={(e) => key(e, false)}
       onblur={letGo}
       aria-disabled={missing || targets.length === 0}
-      aria-pressed={status !== "Go" && status !== "Off"}
+      aria-pressed={lit}
     >
       <span class="name">{label}</span>
-      <small>
-        {missing
-          ? "Scene missing"
-          : targets.length === 0
-            ? "Not linked"
-            : behaviour === "Flash" && status !== "Flashing"
-              ? "Flash"
-              : status}
-      </small>
+      <span class="state">
+        <span class={["dot", { run: status === "Running" }]} aria-hidden="true"></span>
+        {stateText}
+      </span>
+      <span class="sub">{sub}</span>
     </button>
   {:else if crossfader}
     <!-- @req FR-116, FR-117 -->
-    <label class="slider horizontal">
-      <span class="name">{label}</span>
-      <input type="range" min="0" max="100" step="1" value={moved ?? 0} oninput={crossfade} />
-      <select aria-label="Next scene" value={next} onchange={pickNext}>
-        <option value="">next scene …</option>
-        {#each show.scenes as s (s.name)}
-          <option value={s.name}>{s.name}</option>
-        {/each}
-      </select>
-    </label>
-  {:else if control.kind === "Fader" || control.kind === "Knob"}
-    <!-- @req FR-401, FR-402 -->
-    <label class={["slider", control.kind === "Fader" ? "vertical" : "horizontal"]}>
+    <div class="card cross">
+      <div class="ab">
+        <span class="a">A · {crossCurrent}</span>
+        <span class="title">{label}</span>
+        <label class="b">
+          <span aria-hidden="true">B ·</span>
+          <select aria-label="Next scene (B)" value={next} onchange={pickNext}>
+            <option value="">next scene …</option>
+            {#each show.scenes as s (s.name)}
+              <option value={s.name}>{s.name}</option>
+            {/each}
+          </select>
+        </label>
+      </div>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        step="1"
+        value={moved ?? 0}
+        oninput={crossfade}
+        aria-label={`Crossfade from ${crossCurrent} to ${next}`}
+      />
+    </div>
+  {:else if control.kind === "Fader"}
+    <!-- @req FR-401 -->
+    <label class="card slider vertical">
       <span class="name">{label}</span>
       <input
         type="range"
@@ -222,179 +269,346 @@
         disabled={missing || targets.length === 0}
         oninput={fade}
       />
-      <output>
-        {missing ? "Scene missing" : targets.length === 0 ? "Not linked" : `${Math.round(level)} %`}
+      <output class="value mono">
+        {missing
+          ? "Scene missing"
+          : targets.length === 0
+            ? "Not linked"
+            : valueText(control, level)}
       </output>
+      <span class="sub">{sub}</span>
+    </label>
+  {:else if control.kind === "Knob"}
+    <!-- @req FR-402 -->
+    <label class="card knob">
+      <span class="name">
+        {label}
+        <span class="mono value">
+          {missing ? "Scene missing" : targets.length === 0 ? "" : valueText(control, level, false)}
+        </span>
+      </span>
+      <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="19" fill="var(--bg)" stroke="var(--line-strong)" stroke-width="4"
+        ></circle>
+        <circle
+          cx="24"
+          cy="24"
+          r="19"
+          fill="none"
+          stroke="var(--kind)"
+          stroke-width="4"
+          stroke-dasharray={knob.arc}
+          transform="rotate(135 24 24)"
+          stroke-linecap="round"
+        ></circle>
+        <line
+          x1="24"
+          y1="24"
+          x2={knob.x}
+          y2={knob.y}
+          stroke="var(--text)"
+          stroke-width="3"
+          stroke-linecap="round"
+        ></line>
+      </svg>
+      <input
+        type="range"
+        min="0"
+        max={travelOf(control)}
+        step="1"
+        value={level}
+        disabled={missing || targets.length === 0}
+        oninput={fade}
+      />
     </label>
   {:else if control.kind === "PositionPad" || control.kind === "ColourPicker"}
     <!-- @req FR-403, FR-404 -->
-    <div class="surface">
-      <span class="name">{label}</span>
-      <div
-        class={["area", { wheel: control.kind === "ColourPicker" }]}
-        role="slider"
-        tabindex="0"
-        aria-label={control.kind === "ColourPicker"
-          ? `${label}: hue and saturation`
-          : `${label}: pan and tilt`}
-        aria-valuenow={point ? Math.round(point.x * 100) : 50}
-        onpointerdown={(e) => pointer(e, control.kind === "ColourPicker")}
-        onpointermove={(e) => pointer(e, control.kind === "ColourPicker")}
-      >
-        {#if point}
-          <span class="dot" style:left={`${point.x * 100}%`} style:top={`${point.y * 100}%`}></span>
-        {/if}
-      </div>
+    <div class="card surface">
+      <span class="title">
+        {label}
+        {#if sub}<span class="sub">· {sub}</span>{/if}
+      </span>
+      {#if control.kind === "ColourPicker"}
+        <div class="wheelrow">
+          <div
+            class="area wheel"
+            role="slider"
+            tabindex="0"
+            aria-label={`${label}: hue and saturation`}
+            aria-valuenow={point ? Math.round(point.x * 100) : 50}
+            onpointerdown={(e) => pointer(e, true)}
+            onpointermove={(e) => pointer(e, true)}
+          >
+            {#if point}
+              <span class="dot" style:left={`${point.x * 100}%`} style:top={`${point.y * 100}%`}
+              ></span>
+            {/if}
+          </div>
+          {#if picked}<span class="picked" style:background={picked}></span>{/if}
+        </div>
+      {:else}
+        <div
+          class="area"
+          role="slider"
+          tabindex="0"
+          aria-label={`${label}: pan and tilt`}
+          aria-valuenow={point ? Math.round(point.x * 100) : 50}
+          onpointerdown={(e) => pointer(e, false)}
+          onpointermove={(e) => pointer(e, false)}
+        >
+          <span class="cross-h" aria-hidden="true"></span>
+          <span class="cross-v" aria-hidden="true"></span>
+          <span
+            class="dot"
+            style:left={`${(point?.x ?? 0.5) * 100}%`}
+            style:top={`${(point?.y ?? 0.5) * 100}%`}
+          ></span>
+        </div>
+      {/if}
     </div>
   {:else if control.kind === "GoboWheel"}
     <!-- @req FR-405 -->
-    <div class="row" role="group" aria-label={label}>
-      {#each goboSlots(control, show, selection) as slot (slot)}
-        <button
-          type="button"
-          onclick={() => {
-            const m = goboMessage(control, show, selection, slot);
-            if (m) send(m);
-          }}
-        >
-          {slot}
-        </button>
-      {:else}
-        <small>{label}: no gobo wheel on its fixtures</small>
-      {/each}
+    <div class="card" role="group" aria-label={label}>
+      <span class="title">
+        {label}
+        {#if sub}<span class="sub">· {sub}</span>{/if}
+      </span>
+      <div class="slots">
+        {#each goboSlots(control, show, selection) as slot (slot)}
+          <button
+            type="button"
+            class={{ on: slotChosen === slot }}
+            aria-pressed={slotChosen === slot}
+            onclick={() => {
+              const m = goboMessage(control, show, selection, slot);
+              if (m) send(m);
+              slotChosen = slot;
+            }}
+          >
+            {slot}
+          </button>
+        {:else}
+          <small>{label}: no gobo wheel on its fixtures</small>
+        {/each}
+      </div>
     </div>
   {:else if control.kind === "ColourMixer"}
     <!-- @req FR-407 -->
-    <div class="mixer" role="group" aria-label={label}>
-      {#each mixerChannels(control.mixer ?? "Rgb") as channel (channel)}
-        <label>
-          <span>{channel}</span>
-          <input
-            type="range"
-            min="0"
-            max="255"
-            step="1"
-            value={mix[channel] ?? 0}
-            oninput={(e) => setMix(channel, e)}
-          />
-        </label>
-      {/each}
+    <div class="card mixer" role="group" aria-label={label}>
+      <span class="title">
+        {label}
+        <span class="sub">· {(control.mixer ?? "Rgb").replace("Uv", "+UV").toUpperCase()}</span>
+        <span
+          class="result"
+          title="Resulting colour"
+          style:background={mixerColour(mix)}
+          style:box-shadow={`0 0 12px ${mixerColour(mix)}`}
+        ></span>
+      </span>
+      <div class="channels">
+        {#each mixerChannels(control.mixer ?? "Rgb") as channel (channel)}
+          <label>
+            <input
+              type="range"
+              min="0"
+              max="255"
+              step="1"
+              value={mix[channel] ?? 0}
+              style:accent-color={MIXER_LOOK[channel].colour}
+              aria-label={channel}
+              oninput={(e) => setMix(channel, e)}
+            />
+            <span class="letter" style:color={MIXER_LOOK[channel].colour}>
+              {MIXER_LOOK[channel].letter}
+            </span>
+            <span class="mono sub">{mix[channel] ?? 0}</span>
+          </label>
+        {/each}
+      </div>
     </div>
   {:else if control.kind === "Positions"}
     <!-- @req FR-408 -->
-    <div class="row" role="group" aria-label={label}>
-      {#each presetsOf(control) as preset, i (preset.name)}
-        <button
-          type="button"
-          class={{ on: active === i }}
-          aria-pressed={active === i}
-          onclick={() => recall(i)}
-        >
-          {preset.name}
-        </button>
-      {/each}
+    <div class="card" role="group" aria-label={label}>
+      <span class="title">
+        {label}
+        <span class="sub">
+          · {sub} · {presetTable(control, show, selection, 0).length} fixtures
+        </span>
+      </span>
+      <div class="slots" style:--count={presetsOf(control).length}>
+        {#each presetsOf(control) as preset, i (preset.name)}
+          <button
+            type="button"
+            class={["preset", { on: active === i }]}
+            aria-pressed={active === i}
+            onclick={() => recall(i)}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2"></circle>
+              <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
+            </svg>
+            {preset.name}
+          </button>
+        {/each}
+      </div>
     </div>
   {/if}
 </div>
 
 <style>
+  /* One card per control (UI prototype 2, board Live, ADR-0090). */
   .live {
     height: 100%;
     min-width: 0;
     display: flex;
-    border-top: 3px solid var(--kind);
-    border-radius: var(--radius);
-    background: var(--surface);
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+    overflow: hidden;
   }
-  .live > * {
+  .live.lit {
+    border: 2px solid var(--kind);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--kind) 20%, transparent),
+      var(--surface-2) 70%
+    );
+  }
+  .live > :not(.strip) {
     flex: 1;
     min-width: 0;
+    min-height: 0;
   }
-  .missing {
-    border-top-style: dashed;
-    border-top-color: var(--danger-line);
+  .strip {
+    flex: none;
+    height: 4px;
+    background: var(--kind);
+  }
+  .missing .strip {
+    background: repeating-linear-gradient(90deg, var(--danger-line) 0 6px, transparent 6px 10px);
   }
   .name {
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     max-width: 100%;
   }
-  small,
-  output {
+  .title {
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sub {
     font-size: var(--fs-label);
-    font-weight: 400;
+    font-weight: 500;
     color: var(--muted);
-    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .value {
+    font-weight: 700;
+    color: var(--kind);
+    font-size: 15px;
+  }
+  small {
+    font-size: var(--fs-label);
+    color: var(--muted);
   }
   .label-only {
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 4px;
-    font-weight: 600;
-    color: var(--label);
+    padding: 0 12px;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--kind);
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    color: var(--text);
   }
   .press {
     height: 100%;
     flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
     gap: 2px;
-    padding: 4px;
-    background: var(--surface);
-    border: 1px solid var(--control-line);
-    border-top: 0;
+    padding: 10px 12px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    text-align: left;
     white-space: normal;
   }
-  .press.on {
-    background: var(--kind);
-    border-color: var(--kind);
-    color: var(--accent-ink);
+  .press .name {
+    font-size: 15px;
   }
-  .press.on small {
-    color: var(--accent-ink);
-  }
-  .row {
+  .state {
     display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
-    padding: 2px;
-    align-content: flex-start;
-    overflow: auto;
-  }
-  .row button {
-    flex: 1 1 4rem;
-    min-height: var(--live-h);
-    font-size: var(--fs-small);
-  }
-  .row button.on {
-    background: var(--kind);
-    color: var(--accent-ink);
-  }
-  .swatch {
-    gap: 4px;
-    padding: 0 6px;
-  }
-  .chip {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 1px solid var(--line);
-    background: var(--swatch);
-    flex: none;
-  }
-  .slider,
-  .surface,
-  .mixer {
-    display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 4px;
-    padding: 4px;
-    font-size: var(--fs-small);
-    text-transform: none;
-    letter-spacing: normal;
-    color: var(--text);
+    gap: 6px;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .lit .state {
+    color: var(--kind);
+  }
+  .state .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--line-strong);
+  }
+  .lit .state .dot {
+    background: var(--kind);
+  }
+  .state .dot.run {
+    animation: run 1.2s ease-in-out infinite;
+  }
+  @keyframes run {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .state .dot.run {
+      animation: none;
+    }
+  }
+  .slider {
+    align-items: center;
+    gap: 6px;
+    padding: 8px 4px;
+  }
+  .slider .name {
+    text-align: center;
   }
   .slider.vertical input {
     flex: 1;
@@ -403,48 +617,214 @@
     height: auto;
     min-height: 0;
     width: var(--live-h);
+    accent-color: var(--kind);
   }
-  .slider.horizontal input,
-  .mixer input {
-    width: 100%;
+  .slider .sub {
+    text-align: center;
   }
-  .mixer label {
-    display: grid;
-    grid-template-columns: 3rem 1fr;
+  .knob {
     align-items: center;
-    width: 100%;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px;
+  }
+  .knob .name {
+    font-size: 12px;
+  }
+  .knob .value {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .knob input {
+    width: 88%;
+    accent-color: var(--kind);
+  }
+  .cross {
+    justify-content: center;
+    padding: 8px 12px;
+  }
+  .ab {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .ab .title {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .ab .b {
+    display: flex;
+    align-items: center;
     gap: 4px;
+    color: var(--kind);
+  }
+  .ab select {
+    min-height: 0;
+    height: 28px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--kind);
+    font-size: 12px;
+    font-weight: 700;
+    max-width: 8rem;
+  }
+  .cross input {
+    width: 100%;
+    accent-color: var(--kind);
+  }
+  .swatches,
+  .slots {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--count, 6), minmax(0, 1fr));
+    gap: 6px;
+  }
+  .slots {
+    grid-template-columns: repeat(var(--count, 6), minmax(0, 1fr));
+  }
+  .swatch {
+    min-height: var(--live-h);
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--swatch);
+  }
+  .swatch.chosen {
+    border: 3px solid #fff;
+  }
+  .slots button {
+    min-height: var(--live-h);
+    padding: 2px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .slots button.on {
+    border: 2px solid var(--kind);
+    background: var(--accent-bg);
+  }
+  .slots .preset {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .slots .preset.on {
+    color: var(--text);
+  }
+  .slots .preset.on svg {
+    color: var(--kind);
+  }
+  .mixer .title {
+    gap: 8px;
+  }
+  .result {
+    margin-left: auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 11px;
+    border: 1px solid var(--line-strong);
+    flex: none;
+  }
+  .channels {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: space-around;
+    gap: 4px;
+  }
+  .channels label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .channels input {
+    flex: 1;
+    min-height: 0;
+    writing-mode: vertical-lr;
+    direction: rtl;
+    width: 34px;
+    height: auto;
+  }
+  .letter {
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .wheelrow {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .picked {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--line-strong);
   }
   .area {
     position: relative;
     flex: 1;
     width: 100%;
     min-height: var(--live-h);
-    border: 1px solid var(--control-line);
-    border-radius: var(--radius);
-    background:
-      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 25% 25%,
-      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 25% 25%,
-      var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--bg);
     touch-action: none;
   }
+  .cross-h,
+  .cross-v {
+    position: absolute;
+    background: var(--line);
+  }
+  .cross-v {
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+  }
+  .cross-h {
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+  }
   .area.wheel {
+    flex: none;
+    height: 100%;
+    max-height: 150px;
     aspect-ratio: 1;
     width: auto;
-    max-width: 100%;
     border-radius: 50%;
     background:
       radial-gradient(circle, #fff 0%, transparent 70%),
       conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
   }
-  .dot {
+  .area .dot {
     position: absolute;
-    width: 14px;
-    height: 14px;
-    margin: -7px 0 0 -7px;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
     border-radius: 50%;
-    border: 2px solid var(--text);
     background: var(--kind);
     pointer-events: none;
+  }
+  .area.wheel .dot {
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    background: transparent;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 1px #000;
   }
 </style>

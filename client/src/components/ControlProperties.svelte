@@ -2,7 +2,6 @@
   // The properties of the control selected in edit mode (FR-389): label,
   // targets, behaviour, colour and size, and the settings of its kind.
   import type { Attribute } from "../protocol/Attribute";
-  import type { Behaviour } from "../protocol/Behaviour";
   import type { ClientMessage } from "../protocol/ClientMessage";
   import type { Control } from "../protocol/Control";
   import type { ControlColour } from "../protocol/ControlColour";
@@ -24,6 +23,7 @@
     renamePreset,
     rowColours,
     setMoveTime,
+    setPresetPosition,
     storePositions,
     useOwnColours,
     usePalette,
@@ -32,6 +32,8 @@
   import {
     COLOURS,
     deleteControl,
+    dropItem,
+    drawerItems,
     duplicateControl,
     kindInfo,
     labelOf,
@@ -42,8 +44,10 @@
     targetName,
     targetsOf,
     updateControl,
+    type DrawerTab,
     type Edit,
   } from "../lib/pages";
+  import { BEHAVIOUR_HELP, targetColour, typeName } from "../lib/livecard";
   import {
     currentLevel,
     fixedAttribute,
@@ -71,6 +75,7 @@
     send,
     onedit,
     onclose,
+    onmatrix,
   }: {
     layout: Layout;
     page: number;
@@ -80,6 +85,8 @@
     send: (message: ClientMessage) => void;
     onedit: (edit: Edit) => void;
     onclose: () => void;
+    /** Opens the connection matrix (FR-435). */
+    onmatrix?: () => void;
   } = $props();
 
   const control: Control = $derived(layout.pages[page]!.controls[index]!);
@@ -182,18 +189,41 @@
     targets.map(mapColumnOfLink).find((c): c is string => c !== undefined),
   );
   let mapping = $state(false);
+  /** The targets that are not groups, fixtures or channels: "What it operates" (FR-393). */
+  const operated = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [] : [{ t, i }])));
+  const picked = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [{ t, i }] : [])));
+  /** Controls that show the box of fixtures and channels. */
+  const reaching = $derived(control.kind !== "Label" && control.kind !== "Crossfader");
+  const ADD_TABS: DrawerTab[] = ["Scenes", "Animations", "Groups", "Palettes", "Functions"];
+  const addChoices = $derived(
+    ADD_TABS.flatMap((tab) =>
+      drawerItems(show, tab).map((entry, n) => ({ value: `${tab}|${String(n)}`, tab, ...entry })),
+    ),
+  );
+  /** A target chosen in the "Add a target" list: the same as a drop of the drawer item on the control. */
+  function addChosen(value: string) {
+    const entry = addChoices.find((c) => c.value === value);
+    if (entry) onedit(dropItem(layout, page, control.x, control.y, entry.item));
+  }
+  const hasRow = $derived(
+    control.kind === "ColourRow" || (control.kind === "Button" && targets[0]?.type === "Palette"),
+  );
 </script>
 
-<div class="dock" role="region" aria-label="Selected control">
-  <div class="head">
-    <strong>{labelOf(control, show)}</strong>
-    <small>{kindInfo(control.kind).name} · {control.w} × {control.h}</small>
-    <button type="button" class="plain" onclick={onclose} aria-label="Close properties">✕</button>
+<aside class="side" aria-label="Link">
+  <div class="side-head" role="region" aria-label="Selected control">
+    <div class="titles">
+      <h2>Link</h2>
+      <span class="sub">{kindInfo(control.kind).name} · {control.w} × {control.h} cells</span>
+    </div>
+    <button type="button" class="plain close" onclick={onclose} aria-label="Close properties">
+      ×
+    </button>
   </div>
 
-  <div class="fields">
+  <div class="side-body">
     <!-- @req FR-396 -->
-    <label>
+    <label class="field">
       Label
       <input
         type="text"
@@ -204,442 +234,596 @@
       />
     </label>
 
-    {#if behaviours.length > 0}
-      <!-- @req FR-399, FR-401, FR-402 -->
-      <label>
-        Behaviour
+    {#if control.kind !== "Label"}
+      <!-- @req FR-392, FR-393, FR-458 -->
+      <div class="field">
+        <span>What it operates</span>
+        {#each operated as { t, i } (i)}
+          <div class="row">
+            <span class="mark" style:background={targetColour(t)}></span>
+            <div class="what">
+              <strong>{targetName(t, show)}</strong>
+              <small>{typeName(t)}</small>
+            </div>
+            <button
+              type="button"
+              class="plain x"
+              aria-label={`Remove ${targetName(t, show)}`}
+              onclick={() => onedit(removeTarget(layout, page, index, i))}
+            >
+              ×
+            </button>
+          </div>
+        {/each}
         <select
-          value={behaviour}
-          onchange={(e) =>
-            onedit(
-              updateControl(layout, page, index, {
-                behaviour: (e.target as HTMLSelectElement).value as Behaviour,
-              }),
-            )}
-        >
-          {#each behaviours as b (b)}
-            <option value={b}>{b}</option>
-          {/each}
-        </select>
-      </label>
-    {/if}
-
-    {#if (control.kind === "Fader" || control.kind === "Knob") && behaviour === "Attribute"}
-      <!-- @req FR-411 -->
-      <label>
-        Attribute
-        <select
-          value={control.attribute ?? ""}
-          onchange={(e) =>
-            onedit(
-              updateControl(layout, page, index, {
-                attribute: (e.target as HTMLSelectElement).value as Attribute,
-              }),
-            )}
-        >
-          <option value="" disabled>choose …</option>
-          {#each choices as c (c.attribute)}
-            <option value={c.attribute}>{c.attribute} · {c.text}</option>
-          {/each}
-        </select>
-      </label>
-    {/if}
-
-    {#if fixed && !(behaviour === "Attribute" && (control.kind === "Fader" || control.kind === "Knob"))}
-      <!-- @req FR-415 -->
-      <span class="fixed">Attribute: <strong>{fixed}</strong></span>
-    {/if}
-
-    {#if control.kind === "ColourMixer"}
-      <!-- @req FR-407 -->
-      <label>
-        Mode
-        <select
-          value={control.mixer ?? "Rgb"}
-          onchange={(e) =>
-            onedit(
-              updateControl(layout, page, index, {
-                mixer: (e.target as HTMLSelectElement).value as MixerMode,
-              }),
-            )}
-        >
-          {#each MIXER_MODES as m (m)}
-            <option value={m}>{m.replace("Uv", "+UV").toUpperCase()}</option>
-          {/each}
-        </select>
-      </label>
-    {/if}
-  </div>
-
-  {#if alone.length > 0}
-    <!-- @req FR-413 -->
-    <p class="note">
-      Left alone: {alone.join(", ")}
-      {alone.length === 1 ? "has" : "have"} no {control.attribute}
-      channel.
-    </p>
-  {/if}
-
-  <!-- @req FR-392, FR-393, FR-410, FR-424, FR-425 -->
-  {#if control.kind !== "Label"}
-    <div class="targets">
-      <span class="caption">Targets</span>
-      {#each targets as t, i (i)}
-        <span class="target">
-          {targetName(t, show)}
-          {#if PICKED.includes(t.type)}
-            <label class={["send", { reduced: amountOf(t) < 100 }]}>
-              <span class="visually-hidden">Send amount of {targetName(t, show)}</span>
-              <input
-                type="number"
-                min="0"
-                max="100"
-                step="5"
-                value={amountOf(t)}
-                aria-label={`Send amount of ${targetName(t, show)}`}
-                onchange={(e) => reshape(setSend(control, t, num(e)))}
-              />
-              %
-            </label>
-          {/if}
-          <button
-            type="button"
-            class="plain"
-            aria-label={`Remove ${targetName(t, show)}`}
-            onclick={() => onedit(removeTarget(layout, page, index, i))}
-          >
-            ✕
-          </button>
-        </span>
-      {:else}
-        <small>None yet: drop an item from the drawer on the control.</small>
-      {/each}
-      <button type="button" onclick={() => (picking = true)}>
-        Choose groups, fixtures, channels…
-      </button>
-      {#if sessionTargets.length > 0}
-        <!-- @req FR-458 -->
-        <select
-          aria-label="Add a Session target"
+          class="add"
+          aria-label="Add a target"
           value=""
           onchange={(e) => {
-            addSessionTarget((e.target as HTMLSelectElement).value);
+            addChosen((e.target as HTMLSelectElement).value);
             (e.target as HTMLSelectElement).value = "";
           }}
         >
-          <option value="" disabled>Session …</option>
-          {#each sessionTargets as t, i (i)}
-            <option value={String(i)}>{t.label}</option>
+          <option value="">+ Add a target (or drag one onto the control)</option>
+          {#each ADD_TABS as tab (tab)}
+            {const group = $derived(addChoices.filter((c) => c.tab === tab))}
+            {#if group.length > 0}
+              <optgroup label={tab}>
+                {#each group as c (c.value)}
+                  <option value={c.value}>{c.name}</option>
+                {/each}
+              </optgroup>
+            {/if}
           {/each}
         </select>
-      {/if}
-      {#if mapColumn}
-        <!-- @req FR-489 -->
-        <button type="button" onclick={() => (mapping = true)}>Map</button>
-      {/if}
-    </div>
-  {/if}
-
-  {#if shapeable}
-    <!-- @req FR-416, FR-417, FR-418, FR-419 -->
-    <div class="shaping" role="group" aria-label="Shape">
-      <span class="caption">Shape</span>
-      <label>
-        From %
-        <input
-          type="number"
-          min="0"
-          max="100"
-          value={shape.low}
-          onchange={(e) => reshape(setShape(control, { low: num(e) }))}
-        />
-      </label>
-      <label>
-        To %
-        <input
-          type="number"
-          min="0"
-          max="100"
-          value={shape.high}
-          onchange={(e) => reshape(setShape(control, { high: num(e) }))}
-        />
-      </label>
-      <label class="check">
-        <input
-          type="checkbox"
-          checked={shape.invert}
-          onchange={(e) =>
-            reshape(setShape(control, { invert: (e.target as HTMLInputElement).checked }))}
-        />
-        Invert
-      </label>
-      <label>
-        Curve
-        <select
-          value={shape.curve}
-          onchange={(e) =>
-            reshape(
-              setShape(control, {
-                curve: (e.target as HTMLSelectElement).value as Shape["curve"],
-              }),
-            )}
-        >
-          <option value="Linear">Linear</option>
-          <option value="SCurve">S-curve</option>
-          <option value="Square">Square (soft start)</option>
-          <option value="Root">Root (fast start)</option>
-        </select>
-      </label>
-      {#if shape.curve !== "Linear"}
-        <label>
-          Strength %
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={shape.strength}
-            onchange={(e) => reshape(setShape(control, { strength: num(e) }))}
-          />
-        </label>
-      {/if}
-      {#if fixtureCount >= 2}
-        <label>
-          Fan across the fixtures %
-          <input
-            type="range"
-            min="-100"
-            max="100"
-            value={shape.fan}
-            onchange={(e) => reshape(setShape(control, { fan: num(e) }))}
-          />
-          <output>{shape.fan}</output>
-        </label>
-      {/if}
-    </div>
-  {/if}
-
-  {#if rows.length > 0}
-    <!-- @req FR-414, FR-422, FR-423 -->
-    <table class="reach" aria-label="Channels this control drives">
-      <thead><tr><th>Fixture</th><th>Channel</th><th>Function</th><th>Out</th></tr></thead>
-      <tbody>
-        {#each rows as r (r.fixture)}
-          {#if r.channels.length === 0}
-            <tr class="alone">
-              <td>{r.name}</td>
-              <td colspan="3">{r.note}</td>
-            </tr>
-          {:else}
-            {#each r.channels as c (c.address)}
-              <tr>
-                <td>{r.name}</td>
-                <td>{c.universe}.{c.address}</td>
-                <td>{c.function}</td>
-                <td>{c.out}{c.unit === "%" ? " %" : ""}</td>
-              </tr>
+        {#if sessionTargets.length > 0}
+          <!-- @req FR-458 -->
+          <select
+            class="add"
+            aria-label="Add a Session target"
+            value=""
+            onchange={(e) => {
+              addSessionTarget((e.target as HTMLSelectElement).value);
+              (e.target as HTMLSelectElement).value = "";
+            }}
+          >
+            <option value="">+ Session …</option>
+            {#each sessionTargets as t, i (i)}
+              <option value={String(i)}>{t.label}</option>
             {/each}
-          {/if}
+          </select>
+        {/if}
+        {#if mapColumn}
+          <!-- @req FR-489 -->
+          <button type="button" onclick={() => (mapping = true)}>Map</button>
+        {/if}
+      </div>
+    {/if}
+
+    {#if reaching}
+      <div class="box">
+        <div class="boxhead">
+          <span class="caption">Fixtures &amp; channels</span>
+          <button type="button" class="plain link" onclick={() => onmatrix?.()}>
+            Connection matrix
+          </button>
+        </div>
+        <!-- @req FR-410, FR-424, FR-425 -->
+        <div class="chips">
+          {#each picked as { t, i } (i)}
+            <span class="chip">
+              <span class="mark small" style:background={targetColour(t)}></span>
+              {targetName(t, show)}
+              <label
+                class={["send", { reduced: amountOf(t) < 100 }]}
+                title="Send: how much of this control reaches this target"
+              >
+                send
+                <input
+                  type="number"
+                  class="mono"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value={amountOf(t)}
+                  aria-label={`Send amount of ${targetName(t, show)}`}
+                  onchange={(e) => reshape(setSend(control, t, num(e)))}
+                />
+                %
+              </label>
+              <button
+                type="button"
+                class="plain x"
+                aria-label={`Remove ${targetName(t, show)}`}
+                onclick={() => onedit(removeTarget(layout, page, index, i))}
+              >
+                ×
+              </button>
+            </span>
+          {/each}
+        </div>
+        <button type="button" class="dashed" onclick={() => (picking = true)}>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path>
+          </svg>
+          Choose groups, fixtures, channels…
+        </button>
+
+        {#if (control.kind === "Fader" || control.kind === "Knob") && behaviour === "Attribute"}
+          <!-- @req FR-411 -->
+          <label class="field">
+            Attribute · only those the fixtures have
+            <select
+              value={control.attribute ?? ""}
+              onchange={(e) =>
+                onedit(
+                  updateControl(layout, page, index, {
+                    attribute: (e.target as HTMLSelectElement).value as Attribute,
+                  }),
+                )}
+            >
+              <option value="" disabled>choose …</option>
+              {#each choices as c (c.attribute)}
+                <option value={c.attribute}>{c.attribute} · {c.text}</option>
+              {/each}
+            </select>
+          </label>
+        {/if}
+        {#if fixed && !(behaviour === "Attribute" && (control.kind === "Fader" || control.kind === "Knob"))}
+          <!-- @req FR-415 -->
+          <span class="fixed">Attribute: <strong>{fixed}</strong></span>
+        {/if}
+        {#if alone.length > 0}
+          <!-- @req FR-413 -->
+          <p class="warnline">
+            Left alone: {alone.join(", ")}
+            {alone.length === 1 ? "has" : "have"} no {control.attribute}
+            channel.
+          </p>
+        {/if}
+
+        {#if rows.length > 0}
+          <!-- @req FR-414, FR-422, FR-423 -->
+          <table class="reach" aria-label="Channels this control drives">
+            <thead>
+              <tr>
+                <th scope="col">Fixture</th>
+                <th scope="col">Channel</th>
+                <th scope="col">Function</th>
+                <th scope="col" class="out">Out</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each rows as r (r.fixture)}
+                {#if r.channels.length === 0}
+                  <tr class="alone">
+                    <th scope="row">{r.name}</th>
+                    <td colspan="3">{r.note}</td>
+                  </tr>
+                {:else}
+                  {#each r.channels as c (c.address)}
+                    <tr>
+                      <th scope="row">{r.name}</th>
+                      <td class="mono">{c.universe}.{c.address}</td>
+                      <td>{c.function}</td>
+                      <td class="mono out">{c.out}{c.unit === "%" ? " %" : ""}</td>
+                    </tr>
+                  {/each}
+                {/if}
+              {/each}
+            </tbody>
+          </table>
+        {/if}
+
+        {#if shapeable}
+          <!-- @req FR-416, FR-417, FR-418, FR-419 -->
+          <div class="shaping" role="group" aria-label="Shape">
+            <div class="two">
+              <label class="field">
+                From <span class="mono val">{shape.low} %</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={shape.low}
+                  aria-label="From %"
+                  onchange={(e) => reshape(setShape(control, { low: num(e) }))}
+                />
+              </label>
+              <label class="field">
+                To <span class="mono val">{shape.high} %</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={shape.high}
+                  aria-label="To %"
+                  onchange={(e) => reshape(setShape(control, { high: num(e) }))}
+                />
+              </label>
+            </div>
+            <div class="two centre">
+              <label class="check">
+                <input
+                  type="checkbox"
+                  checked={shape.invert}
+                  onchange={(e) =>
+                    reshape(setShape(control, { invert: (e.target as HTMLInputElement).checked }))}
+                />
+                Invert
+              </label>
+              <label class="check grow">
+                Curve
+                <select
+                  value={shape.curve}
+                  onchange={(e) =>
+                    reshape(
+                      setShape(control, {
+                        curve: (e.target as HTMLSelectElement).value as Shape["curve"],
+                      }),
+                    )}
+                >
+                  <option value="Linear">Linear</option>
+                  <option value="SCurve">S-curve</option>
+                  <option value="Square">Square (soft start)</option>
+                  <option value="Root">Root (fast start)</option>
+                </select>
+              </label>
+            </div>
+            {#if shape.curve !== "Linear"}
+              <label class="field">
+                Strength <span class="mono val">{shape.strength} %</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={shape.strength}
+                  aria-label="Strength %"
+                  onchange={(e) => reshape(setShape(control, { strength: num(e) }))}
+                />
+              </label>
+            {/if}
+            {#if fixtureCount >= 2}
+              <label class="field">
+                Fan across the fixtures
+                <span class="mono val">
+                  {shape.fan === 0 ? "off: same value for all" : `${shape.fan} %`}
+                </span>
+                <input
+                  type="range"
+                  min="-100"
+                  max="100"
+                  value={shape.fan}
+                  aria-label="Fan across the fixtures %"
+                  onchange={(e) => reshape(setShape(control, { fan: num(e) }))}
+                />
+              </label>
+            {/if}
+          </div>
+        {/if}
+      </div>
+    {/if}
+
+    {#if behaviours.length > 0 || control.kind === "ColourMixer"}
+      <div class="field">
+        <span>How it behaves</span>
+        {#if behaviours.length > 0}
+          <!-- @req FR-399, FR-401, FR-402 -->
+          <div class="segment" role="group" aria-label="Behaviour">
+            {#each behaviours as b (b)}
+              <button
+                type="button"
+                class={{ on: behaviour === b }}
+                aria-pressed={behaviour === b}
+                title={BEHAVIOUR_HELP[b]}
+                onclick={() => onedit(updateControl(layout, page, index, { behaviour: b }))}
+              >
+                {b}
+              </button>
+            {/each}
+          </div>
+          <span class="help">{BEHAVIOUR_HELP[behaviour]}</span>
+        {/if}
+        {#if control.kind === "ColourMixer"}
+          <!-- @req FR-407 -->
+          <label class="field">
+            Colour channels
+            <select
+              value={control.mixer ?? "Rgb"}
+              onchange={(e) =>
+                onedit(
+                  updateControl(layout, page, index, {
+                    mixer: (e.target as HTMLSelectElement).value as MixerMode,
+                  }),
+                )}
+            >
+              {#each MIXER_MODES as m (m)}
+                <option value={m}>{m.replace("Uv", "+UV").toUpperCase()}</option>
+              {/each}
+            </select>
+          </label>
+        {/if}
+      </div>
+    {/if}
+
+    {#if hasRow}
+      <!-- @req FR-406 -->
+      <div class="field">
+        <span>Colours of the buttons</span>
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={!!control.colours}
+            onchange={(e) =>
+              change(
+                (e.target as HTMLInputElement).checked
+                  ? useOwnColours(control, show)
+                  : usePalette(control),
+              )}
+          />
+          Own colours for this control only
+        </label>
+        <span class="help">
+          {control.colours
+            ? `Only this control changes. The palette “${paletteOf(control) ?? ""}” stays as it is.`
+            : `Changes the palette “${paletteOf(control) ?? "—"}”: every scene and control that uses it follows.`}
+        </span>
+        {#each rowColours(control, show) as c (c.name)}
+          <span class="colour">
+            <input
+              type="color"
+              value={cssColour(c.colour)}
+              aria-label={`Colour of ${c.name}`}
+              onchange={(e) =>
+                row({
+                  op: "recolour",
+                  name: c.name,
+                  colour: rgbOf((e.target as HTMLInputElement).value),
+                })}
+            />
+            <input
+              type="text"
+              value={c.name}
+              aria-label="Name"
+              onchange={(e) =>
+                row({ op: "rename", from: c.name, to: (e.target as HTMLInputElement).value })}
+            />
+            <span class="mono hex">{cssColour(c.colour)}</span>
+            <button
+              type="button"
+              class="plain x"
+              aria-label={`Remove ${c.name}`}
+              onclick={() => row({ op: "remove", name: c.name })}
+            >
+              ×
+            </button>
+          </span>
         {/each}
-      </tbody>
-    </table>
-  {/if}
-
-  <!-- @req FR-396 -->
-  <div class="swatches" role="group" aria-label="Colour">
-    <span class="caption">Colour</span>
-    <button
-      type="button"
-      class="auto"
-      aria-pressed={!control.colour}
-      onclick={() => onedit(setColour(layout, page, index, null))}
-    >
-      Auto
-    </button>
-    {#each COLOUR_NAMES as c (c)}
-      <button
-        type="button"
-        class="swatch"
-        style:--swatch={COLOURS[c]}
-        aria-label={c}
-        aria-pressed={control.colour === c}
-        onclick={() => onedit(setColour(layout, page, index, c))}
-      ></button>
-    {/each}
-  </div>
-
-  <!-- @req FR-395 -->
-  <div class="steppers">
-    <span class="caption">Size</span>
-    <button
-      type="button"
-      aria-label="Narrower"
-      onclick={() => onedit(resizeControlBy(layout, page, index, -1, 0))}
-    >
-      −
-    </button>
-    <span>{control.w} wide</span>
-    <button
-      type="button"
-      aria-label="Wider"
-      onclick={() => onedit(resizeControlBy(layout, page, index, 1, 0))}
-    >
-      +
-    </button>
-    <button
-      type="button"
-      aria-label="Lower"
-      onclick={() => onedit(resizeControlBy(layout, page, index, 0, -1))}
-    >
-      −
-    </button>
-    <span>{control.h} high</span>
-    <button
-      type="button"
-      aria-label="Higher"
-      onclick={() => onedit(resizeControlBy(layout, page, index, 0, 1))}
-    >
-      +
-    </button>
-  </div>
-
-  {#if control.kind === "ColourRow" || (control.kind === "Button" && targets[0]?.type === "Palette")}
-    <!-- @req FR-406 -->
-    <div class="colours">
-      <span class="caption">
-        {control.colours ? "Own colours" : `Palette ${paletteOf(control) ?? "—"} (shared)`}
-      </span>
-      {#each rowColours(control, show) as c (c.name)}
         <span class="colour">
           <input
-            type="color"
-            value={cssColour(c.colour)}
-            aria-label={`Colour of ${c.name}`}
-            onchange={(e) =>
-              row({
-                op: "recolour",
-                name: c.name,
-                colour: rgbOf((e.target as HTMLInputElement).value),
-              })}
-          />
-          <input
             type="text"
-            value={c.name}
-            aria-label="Name"
-            onchange={(e) =>
-              row({ op: "rename", from: c.name, to: (e.target as HTMLInputElement).value })}
+            placeholder="New colour"
+            aria-label="New colour"
+            bind:value={newColour}
           />
           <button
             type="button"
-            class="plain"
-            aria-label={`Remove ${c.name}`}
-            onclick={() => row({ op: "remove", name: c.name })}
+            class="dashed"
+            disabled={newColour.trim() === ""}
+            onclick={() => {
+              row({
+                op: "add",
+                colour: { name: newColour.trim(), colour: { red: 100, green: 100, blue: 100 } },
+              });
+              newColour = "";
+            }}
           >
-            ✕
+            + Add colour
           </button>
         </span>
-      {/each}
-      <span class="colour">
-        <input
-          type="text"
-          placeholder="New colour"
-          aria-label="New colour"
-          bind:value={newColour}
-        />
-        <button
-          type="button"
-          disabled={newColour.trim() === ""}
-          onclick={() => {
-            row({
-              op: "add",
-              colour: { name: newColour.trim(), colour: { red: 100, green: 100, blue: 100 } },
-            });
-            newColour = "";
-          }}
-        >
-          Add
-        </button>
-      </span>
-      <label class="check">
-        <input
-          type="checkbox"
-          checked={!!control.colours}
-          onchange={(e) =>
-            change(
-              (e.target as HTMLInputElement).checked
-                ? useOwnColours(control, show)
-                : usePalette(control),
-            )}
-        />
-        Own colours for this control only
-      </label>
-    </div>
-  {/if}
+      </div>
+    {/if}
 
-  {#if control.kind === "Positions"}
-    <!-- @req FR-409 -->
-    <div class="positions">
-      <div class="steppers">
-        <select
-          value={chosen}
-          aria-label="Preset"
-          onchange={(e) => (preset = Number((e.target as HTMLSelectElement).value))}
-        >
+    {#if control.kind === "Positions"}
+      <!-- @req FR-409 -->
+      <div class="field">
+        <span>Positions · each fixture has its own pan and tilt</span>
+        <div class="chips">
           {#each presets as p, i (p.name)}
-            <option value={i}>{p.name}</option>
+            <button
+              type="button"
+              class={["pill", { on: i === chosen }]}
+              aria-pressed={i === chosen}
+              onclick={() => (preset = i)}
+            >
+              {p.name}
+            </button>
           {/each}
-        </select>
-        <input
-          type="text"
-          value={presets[chosen]?.name}
-          aria-label="Preset name"
-          onchange={(e) =>
-            change(renamePreset(control, chosen, (e.target as HTMLInputElement).value))}
-        />
-        <button type="button" onclick={() => change(addPreset(control))}>Add</button>
-        <button
-          type="button"
-          disabled={presets.length < 2}
-          onclick={() => change(deletePreset(control, chosen))}
-        >
-          Delete
-        </button>
-        <button
-          type="button"
-          class="primary"
-          onclick={() => change(storePositions(control, show, selection, chosen))}
-        >
-          Store current positions
-        </button>
-        <label>
-          Move time (s)
+          <button type="button" class="pill dashed" onclick={() => change(addPreset(control))}>
+            + Add
+          </button>
+        </div>
+        <label class="field">
+          Name
+          <input
+            type="text"
+            value={presets[chosen]?.name}
+            aria-label="Preset name"
+            onchange={(e) =>
+              change(renamePreset(control, chosen, (e.target as HTMLInputElement).value))}
+          />
+        </label>
+        <table class="reach" aria-label="Pan and tilt of the preset">
+          <thead>
+            <tr>
+              <th scope="col">Fixture</th>
+              <th scope="col">Pan %</th>
+              <th scope="col">Tilt %</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each presetTable(control, show, selection, chosen) as r (r.fixture)}
+              <tr>
+                <th scope="row">{r.name}</th>
+                <td>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    class="mono cellinput"
+                    aria-label={`Pan of ${r.name}`}
+                    value={r.pan === null ? "" : Math.round(r.pan)}
+                    onchange={(e) =>
+                      change(
+                        setPresetPosition(
+                          control,
+                          chosen,
+                          r.fixture,
+                          "pan",
+                          Number((e.target as HTMLInputElement).value),
+                        ),
+                      )}
+                  />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    class="mono cellinput"
+                    aria-label={`Tilt of ${r.name}`}
+                    value={r.tilt === null ? "" : Math.round(r.tilt)}
+                    onchange={(e) =>
+                      change(
+                        setPresetPosition(
+                          control,
+                          chosen,
+                          r.fixture,
+                          "tilt",
+                          Number((e.target as HTMLInputElement).value),
+                        ),
+                      )}
+                  />
+                </td>
+              </tr>
+            {:else}
+              <tr class="alone">
+                <td colspan="3">No fixture with pan and tilt among the targets.</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+        <div class="two">
+          <button
+            type="button"
+            class="store"
+            title="Takes the current pan and tilt of every connected fixture"
+            onclick={() => change(storePositions(control, show, selection, chosen))}
+          >
+            Store current positions
+          </button>
+          <button
+            type="button"
+            class="danger fit"
+            disabled={presets.length < 2}
+            onclick={() => change(deletePreset(control, chosen))}
+          >
+            Delete
+          </button>
+        </div>
+        <label class="check">
+          Move time
           <input
             type="number"
+            class="mono short"
             min="0"
             step="0.1"
             value={(control.move_ms ?? 0) / 1000}
             onchange={(e) =>
               change(setMoveTime(control, Number((e.target as HTMLInputElement).value)))}
           />
+          s
         </label>
       </div>
-      <table>
-        <thead><tr><th>Fixture</th><th>Pan %</th><th>Tilt %</th></tr></thead>
-        <tbody>
-          {#each presetTable(control, show, selection, chosen) as r (r.fixture)}
-            <tr>
-              <td>{r.name}</td><td>{r.pan === null ? "—" : Math.round(r.pan)}</td><td>
-                {r.tilt === null ? "—" : Math.round(r.tilt)}
-              </td>
-            </tr>
-          {:else}
-            <tr><td colspan="3">No fixture with pan and tilt among the targets.</td></tr>
-          {/each}
-        </tbody>
-      </table>
-    </div>
-  {/if}
+    {/if}
 
-  <div class="actions">
+    <!-- @req FR-396 -->
+    <div class="field" role="group" aria-label="Colour">
+      <span>Colour</span>
+      <div class="swatches">
+        {#each COLOUR_NAMES as c (c)}
+          <button
+            type="button"
+            class="swatch"
+            style:--swatch={COLOURS[c]}
+            aria-label={c}
+            aria-pressed={control.colour === c}
+            onclick={() => onedit(setColour(layout, page, index, c))}
+          ></button>
+        {/each}
+        <button
+          type="button"
+          class="auto"
+          aria-pressed={!control.colour}
+          onclick={() => onedit(setColour(layout, page, index, null))}
+        >
+          Auto
+        </button>
+      </div>
+    </div>
+
+    <!-- @req FR-395 -->
+    <div class="two sizes">
+      <div class="field">
+        <span>Width</span>
+        <div class="stepper">
+          <button
+            type="button"
+            aria-label="Narrower"
+            onclick={() => onedit(resizeControlBy(layout, page, index, -1, 0))}
+          >
+            −
+          </button>
+          <span class="mono" aria-label={`${control.w} wide`}>{control.w}</span>
+          <button
+            type="button"
+            aria-label="Wider"
+            onclick={() => onedit(resizeControlBy(layout, page, index, 1, 0))}
+          >
+            +
+          </button>
+        </div>
+      </div>
+      <div class="field">
+        <span>Height</span>
+        <div class="stepper">
+          <button
+            type="button"
+            aria-label="Lower"
+            onclick={() => onedit(resizeControlBy(layout, page, index, 0, -1))}
+          >
+            −
+          </button>
+          <span class="mono" aria-label={`${control.h} high`}>{control.h}</span>
+          <button
+            type="button"
+            aria-label="Higher"
+            onclick={() => onedit(resizeControlBy(layout, page, index, 0, 1))}
+          >
+            +
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="side-foot">
     <!-- @req FR-397 -->
     <button type="button" onclick={() => onedit(duplicateControl(layout, page, index))}>
       Duplicate
@@ -649,7 +833,7 @@
       Delete
     </button>
   </div>
-</div>
+</aside>
 
 {#if mapping && mapColumn}
   <!-- @req FR-489 -->
@@ -662,144 +846,408 @@
   <TargetPicker
     {show}
     chosen={targets.filter((t) => PICKED.includes(t.type))}
-    title={`Targets of ${labelOf(control, show)}`}
+    title={`What “${labelOf(control, show)}” operates`}
     onapply={applyPicked}
     onclose={() => (picking = false)}
   />
 {/if}
 
 <style>
-  .dock {
+  /* The Link panel of the board Live (ADR-0090): 360 px beside the page. */
+  .side {
+    flex: none;
+    width: 360px;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 10px var(--pad);
+    border-left: 1px solid var(--line);
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+    min-height: 0;
   }
-  .head {
+  .side-head {
     display: flex;
-    align-items: baseline;
-    gap: var(--gap);
+    align-items: center;
+    gap: 8px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
   }
-  .head small {
+  .titles {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .titles h2 {
+    margin: 0;
+  }
+  .sub {
+    font-size: var(--fs-small);
     color: var(--muted);
   }
-  .fields,
-  .targets,
-  .swatches,
-  .steppers,
-  .actions {
+  .close {
+    width: 40px;
+    padding: 0;
+    font-size: 18px;
+    color: var(--muted);
+  }
+  .side-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 14px 16px;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .side-foot {
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    gap: 8px;
+  }
+  .side-foot button {
+    flex: 1;
+    min-height: 44px;
+  }
+  .side-foot .danger {
+    background: transparent;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .field input[type="text"],
+  .field input:not([type]),
+  .field select {
+    font-size: var(--fs);
+    font-weight: 400;
+  }
+  .row {
+    display: flex;
     align-items: center;
-    gap: var(--gap);
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 6px 6px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface-2);
+  }
+  .mark {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex: none;
+  }
+  .mark.small {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+  .what {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .what strong {
+    font-size: 14px;
+    color: var(--text);
+  }
+  .x {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .add {
+    border-style: dashed;
+    border-color: var(--line-strong);
+    color: var(--muted);
+    font-size: var(--fs-button);
+    font-weight: 400;
+  }
+  .box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  .boxhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
   .caption {
-    font-size: var(--fs-label);
+    font-size: var(--fs-small);
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--muted);
-    min-width: 4.5rem;
   }
-  .target {
-    display: inline-flex;
+  .link {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--info);
+    font-size: var(--fs-small);
+    font-weight: 400;
+    text-decoration: underline;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 4px 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .chip .x {
+    width: 26px;
+    min-width: 26px;
+    height: 26px;
+    min-height: 26px;
+  }
+  .send {
+    display: flex;
+    flex-direction: row;
+    white-space: nowrap;
     align-items: center;
     gap: 2px;
-    padding: 0 0 0 8px;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
+    margin-left: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .send input {
+    width: 46px;
+    min-height: 24px;
+    height: 24px;
+    padding: 0 4px;
+    font-size: 12px;
+    text-align: right;
+  }
+  .send.reduced {
+    color: var(--warn);
+  }
+  .send.reduced input {
+    color: var(--warn);
+    border-color: var(--warn);
+  }
+  .dashed {
+    border-style: dashed;
+    border-color: var(--accent-line);
+    background: var(--bg);
+    color: var(--accent-text);
+    font-size: var(--fs-button);
+  }
+  .fixed {
+    font-size: 13px;
+  }
+  .warnline {
+    margin: 0;
+    font-size: var(--fs-small);
+    color: var(--warn-text);
+    line-height: 1.4;
+  }
+  .reach {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: clip;
+    border: 1px solid var(--line);
+    border-radius: 8px;
     font-size: var(--fs-small);
   }
+  .reach th,
+  .reach td {
+    padding: 6px 8px;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .reach thead th {
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom-color: var(--line);
+  }
+  .reach tbody th {
+    font-weight: 600;
+  }
+  .reach .out {
+    text-align: right;
+    color: var(--warn);
+  }
+  .reach tr.alone td {
+    color: var(--muted);
+  }
+  .shaping {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .two {
+    display: flex;
+    gap: 10px;
+  }
+  .two > * {
+    flex: 1;
+    min-width: 0;
+  }
+  .two.centre {
+    align-items: center;
+  }
+  .val {
+    color: var(--text);
+  }
+  .check {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text);
+  }
+  .check.grow select {
+    flex: 1;
+  }
+  .check .short {
+    width: 64px;
+    min-height: 36px;
+  }
+  .segment {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .segment button {
+    min-height: 44px;
+    padding: 0;
+    color: var(--muted);
+    border-color: var(--line-strong);
+  }
+  .segment button.on {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+    color: var(--text);
+  }
+  .help {
+    font-weight: 400;
+    line-height: 1.4;
+  }
+  .colour {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .colour input[type="color"] {
+    width: 44px;
+    padding: 2px;
+  }
+  .colour input[type="text"] {
+    flex: 1;
+    min-width: 0;
+  }
+  .hex {
+    width: 58px;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .pill {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .pill.on {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+  .cellinput {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 34px;
+    padding: 0 8px;
+  }
+  .store {
+    border-color: var(--accent-line);
+    background: var(--accent-bg);
+    color: var(--accent-bright);
+  }
+  .fit {
+    flex: none;
+    padding: 0 12px;
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
   .swatch {
-    width: var(--control-h);
-    min-width: var(--control-h);
+    height: 36px;
+    min-height: 36px;
     padding: 0;
     background: var(--swatch);
     border-color: var(--line-strong);
   }
-  .swatch[aria-pressed="true"],
+  .swatch[aria-pressed="true"] {
+    border: 3px solid #fff;
+  }
+  .auto {
+    min-height: 36px;
+    padding: 0;
+    font-size: 12px;
+  }
   .auto[aria-pressed="true"] {
-    outline: 2px solid var(--text);
-    outline-offset: 1px;
+    border: 2px solid #fff;
   }
-  .steppers button {
-    min-width: var(--control-h);
-    padding: 0;
-  }
-  .colours,
-  .positions {
+  .stepper {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .colour {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-  }
-  .colour input[type="color"] {
-    width: var(--control-h);
-    padding: 0;
-  }
-  .check {
-    flex-direction: row;
     align-items: center;
     gap: 6px;
   }
-  .fixed {
-    font-size: var(--fs-small);
+  .stepper button {
+    width: 44px;
+    padding: 0;
+    font-size: 18px;
   }
-  .shaping {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--gap);
-  }
-  .shaping input[type="number"],
-  .send input {
-    width: 4.5rem;
-  }
-  .send {
-    flex-direction: row;
-    align-items: center;
-    gap: 2px;
-    font-size: var(--fs-small);
-  }
-  .send.reduced {
-    color: var(--accent);
-    font-weight: 600;
-  }
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  tr.alone td {
-    color: var(--muted);
-  }
-  .note {
-    margin: 0;
-    color: var(--muted);
-    font-size: var(--fs-small);
+  .stepper span {
+    flex: 1;
+    text-align: center;
+    color: var(--text);
+    font-size: var(--fs);
   }
   small {
     color: var(--muted);
     font-size: var(--fs-small);
   }
-  table {
-    border-collapse: collapse;
-    font-size: var(--fs-small);
-  }
-  th,
-  td {
-    text-align: left;
-    padding: 2px 8px 2px 0;
-    font-variant-numeric: tabular-nums;
+  @media (max-width: 1023px) {
+    .side {
+      width: auto;
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
   }
 </style>
