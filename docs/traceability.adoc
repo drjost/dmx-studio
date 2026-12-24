@@ -1026,7 +1026,9 @@
 `+client/tests/pages.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/pages.ts+`
 |<<FR-388,FR-388>> |Drawer of the edit mode |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |<<ADR-0064,ADR-0064>> |<<TC-105,TC-105>> +
+`+client/tests/livecard.test.ts+` +
 `+client/tests/pages.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/livecard.ts+` +
 `+client/src/lib/pages.ts+`
 |<<FR-389,FR-389>> |Select a control in edit mode |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |– |<<TC-105,TC-105>> +
 `+client/tests/pages.test.ts+` |`+client/src/ControlPages.svelte+` +
@@ -1040,9 +1042,11 @@
 `+client/tests/pages.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/pages.ts+`
-|<<FR-393,FR-393>> |Operate several targets with one behaviour |implemented |<<NEED-015,NEED-015>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+|<<FR-393,FR-393>> |Operate several targets with one behaviour |implemented |<<NEED-015,NEED-015>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` +
+`+client/tests/livecard.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+`
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/livecard.ts+`
 |<<FR-394,FR-394>> |Move a control by dragging |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |<<ADR-0064,ADR-0064>> |<<TC-105,TC-105>> +
 `+client/tests/pages.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/pages.ts+`
@@ -1060,38 +1064,50 @@
 |<<FR-398,FR-398>> |Delete a control |implemented |<<NEED-015,NEED-015>> |<<US-159,US-159>> |<<ADR-0064,ADR-0064>> |<<TC-105,TC-105>> +
 `+client/tests/pages.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/pages.ts+`
-|<<FR-399,FR-399>> |Behaviours of a button |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+|<<FR-399,FR-399>> |Behaviours of a button |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` +
+`+client/tests/livecard.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+`
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/livecard.ts+`
 |<<FR-400,FR-400>> |Show the state of a button |implemented |<<NEED-015,NEED-015>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` +
 `+server/tests/layouts.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
+`+client/src/lib/livecard.ts+` +
 `+server/src/engine.rs+`
-|<<FR-401,FR-401>> |Behaviours of a fader |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+|<<FR-401,FR-401>> |Behaviours of a fader |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` +
+`+client/tests/livecard.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+`
-|<<FR-402,FR-402>> |Behaviours of a knob |implemented |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/livecard.ts+`
+|<<FR-402,FR-402>> |Behaviours of a knob |implemented |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` +
+`+client/tests/livecard.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+`
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/livecard.ts+`
 |<<FR-403,FR-403>> |Aim fixtures with an XY pad control |implemented |<<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-163,US-163>> |– |<<TC-106,TC-106>> +
 `+client/tests/controls.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+`
-|<<FR-404,FR-404>> |Set a colour with a colour picker control |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>> |<<US-162,US-162>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+`
+|<<FR-404,FR-404>> |Set a colour with a colour picker control |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>> |<<US-162,US-162>> |– |`+client/tests/controls.test.ts+` +
+`+client/tests/livecard.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/livecard.ts+`
 |<<FR-405,FR-405>> |Choose a wheel slot with a gobo wheel control |implemented |<<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-162,US-162>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+`
 |<<FR-406,FR-406>> |Edit the colours of a colour row control |implemented |<<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-162,US-162>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+`
-|<<FR-407,FR-407>> |Mix colour channels with a colour mixer control |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>> |<<US-162,US-162>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+|<<FR-407,FR-407>> |Mix colour channels with a colour mixer control |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>> |<<US-162,US-162>> |– |`+client/tests/controls.test.ts+` +
+`+client/tests/livecard.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+`
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/livecard.ts+`
 |<<FR-408,FR-408>> |Recall a stored position per fixture |implemented |<<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-163,US-163>> |– |<<TC-106,TC-106>> +
 `+client/tests/controls.test.ts+` +
 `+server/tests/layouts.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+`
-|<<FR-409,FR-409>> |Edit the presets of a positions control |implemented |<<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-163,US-163>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+|<<FR-409,FR-409>> |Edit the presets of a positions control |implemented |<<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-163,US-163>> |– |`+client/tests/controls.test.ts+` +
+`+client/tests/livecard.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/controls.ts+`
 |<<FR-410,FR-410>> |Link a control to groups, group channels, fixtures and channels |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-164,US-164>> |– |`+client/tests/controls.test.ts+` +
 `+client/tests/targetpicker.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
@@ -1153,11 +1169,13 @@
 `+client/src/lib/targetpicker.ts+`
 |<<FR-434,FR-434>> |Leave the target picker without changes |implemented |<<NEED-015,NEED-015>> |<<US-170,US-170>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/components/TargetPicker.svelte+` +
 `+client/src/lib/targetpicker.ts+`
-|<<FR-435,FR-435>> |Show the connection matrix |implemented |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
+|<<FR-435,FR-435>> |Show the connection matrix |implemented |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/linking.ts+` +
 `+client/src/screens/ConnectionsScreen.svelte+` +
 `+client/src/screens/LiveScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
-|<<FR-436,FR-436>> |Name in each cell what a control drives |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
+|<<FR-436,FR-436>> |Name in each cell what a control drives |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` +
+`+client/tests/livecard.test.ts+` |`+client/src/lib/linking.ts+` +
 `+client/src/screens/ConnectionsScreen.svelte+`
 |<<FR-437,FR-437>> |Show everything that affects a fixture |implemented |<<NEED-020,NEED-020>>, <<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
 `+client/src/screens/ConnectionsScreen.svelte+`
@@ -1165,7 +1183,8 @@
 `+client/src/screens/ConnectionsScreen.svelte+`
 |<<FR-439,FR-439>> |Show everything a control drives |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
 `+client/src/screens/ConnectionsScreen.svelte+`
-|<<FR-440,FR-440>> |Session page among the control pages |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+|<<FR-440,FR-440>> |Session page among the control pages |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/Session.svelte+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-441,FR-441>> |Columns and rows of the session grid |implemented |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-050,NEED-050>> |<<US-174,US-174>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
 `+server/tests/session.rs+` |`+client/src/Session.svelte+` +
@@ -1175,6 +1194,7 @@
 `+server/src/projects.rs+`
 |<<FR-442,FR-442>> |Clips in the cells of the session grid |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-173,US-173>>, <<US-199,US-199>> |<<ADR-0061,ADR-0061>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
 `+client/tests/expressiondevice.test.ts+` +
+`+client/tests/livecard.test.ts+` +
 `+client/tests/session.test.ts+` +
 `+server/tests/expression_device.rs+` +
 `+server/tests/projects.rs+` +
@@ -1189,6 +1209,7 @@
 |<<FR-443,FR-443>> |One clip plays per column |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+server/tests/session.rs+` |`+server/src/engine/session.rs+`
 |<<FR-444,FR-444>> |Choose the launch quantisation |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |– |`+client/tests/session.test.ts+` +
 `+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+client/src/SessionBar.svelte+` +
 `+client/src/lib/session.ts+` +
 `+server/src/engine/session.rs+` +
 `+server/src/projects.rs+`
@@ -1211,7 +1232,8 @@
 |<<FR-449,FR-449>> |An empty cell keeps its column running |implemented |<<NEED-050,NEED-050>> |<<US-174,US-174>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
 `+server/tests/session.rs+` |`+client/src/Session.svelte+` +
 `+server/src/engine/session.rs+`
-|<<FR-450,FR-450>> |Stop a column |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-175,US-175>> |– |`+client/tests/session.test.ts+` +
+|<<FR-450,FR-450>> |Stop a column |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-175,US-175>> |– |`+client/tests/livecard.test.ts+` +
+`+client/tests/session.test.ts+` +
 `+server/tests/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
 `+server/src/engine/session.rs+`
@@ -1222,17 +1244,21 @@
 |<<FR-452,FR-452>> |Show the progress of playing clips |implemented |<<NEED-050,NEED-050>> |<<US-176,US-176>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
 `+server/src/engine/session.rs+`
-|<<FR-453,FR-453>> |Show the length of a clip |implemented |<<NEED-050,NEED-050>> |<<US-176,US-176>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+|<<FR-453,FR-453>> |Show the length of a clip |implemented |<<NEED-050,NEED-050>> |<<US-176,US-176>> |– |`+client/tests/livecard.test.ts+` +
+`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+`
-|<<FR-454,FR-454>> |Show the state of rows and columns |implemented |<<NEED-050,NEED-050>> |<<US-176,US-176>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+|<<FR-454,FR-454>> |Show the state of rows and columns |implemented |<<NEED-050,NEED-050>> |<<US-176,US-176>> |– |`+client/tests/livecard.test.ts+` +
+`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
 `+server/src/engine/session.rs+`
 |<<FR-455,FR-455>> |Show the beat and the bar |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-176,US-176>> |– |<<TC-110,TC-110>> +
 `+client/tests/session.test.ts+` +
 `+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+client/src/SessionBar.svelte+` +
 `+client/src/lib/session.ts+` +
 `+server/src/engine/session.rs+`
 |<<FR-457,FR-457>> |Show the chain of a column |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-177,US-177>>, <<US-193,US-193>> |– |`+client/tests/chains.test.ts+` +
+`+client/tests/livecard.test.ts+` +
 `+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+`
 |<<FR-458,FR-458>> |Launch clips and set macros from other control pages |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-177,US-177>>, <<US-194,US-194>> |– |`+client/tests/chains.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
@@ -1241,9 +1267,11 @@
 |<<FR-459,FR-459>> |Release the values of a stopped clip |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-175,US-175>> |– |`+server/tests/session.rs+` |`+server/src/engine/session.rs+`
 |<<FR-460,FR-460>> |One device chain per Session column |implemented |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> |<<ADR-0061,ADR-0061>> |<<TC-112,TC-112>> +
 `+client/tests/chains.test.ts+` +
+`+client/tests/livecard.test.ts+` +
 `+server/tests/device_chains.rs+` +
 `+server/tests/projects.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
+`+client/src/lib/session.ts+` +
 `+client/src/screens/AnimationsScreen.svelte+` +
 `+server/src/engine/chain.rs+` +
 `+server/src/projects.rs+`
@@ -1271,8 +1299,10 @@
 `+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
-|<<FR-467,FR-467>> |Name what a device does |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> |– |`+client/tests/chains.test.ts+` |`+client/src/ChainView.svelte+` +
-`+client/src/lib/chains.ts+`
+|<<FR-467,FR-467>> |Name what a device does |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> |– |`+client/tests/chains.test.ts+` +
+`+client/tests/livecard.test.ts+` |`+client/src/ChainView.svelte+` +
+`+client/src/lib/chains.ts+` +
+`+client/src/lib/session.ts+`
 |<<FR-468,FR-468>> |Show how a device joins the chain |implemented |<<NEED-052,NEED-052>> |<<US-183,US-183>> |– |`+client/tests/chains.test.ts+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+`
 |<<FR-469,FR-469>> |Live preview of an animation device |implemented |<<NEED-004,NEED-004>> |<<US-188,US-188>> |– |<<TC-112,TC-112>> +
@@ -1499,7 +1529,8 @@
 `+client/src/lib/pages.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/layouts.rs+`
-|<<FR-545,FR-545>> |Enter edit mode by holding the lock |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |<<ADR-0064,ADR-0064>> |<<TC-105,TC-105>> |`+client/src/ControlPages.svelte+`
+|<<FR-545,FR-545>> |Enter edit mode by holding the lock |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |<<ADR-0064,ADR-0064>> |<<TC-105,TC-105>> |`+client/src/ControlPages.svelte+` +
+`+client/src/screens/LiveScreen.svelte+`
 |<<FR-546,FR-546>> |Save a device chain as a preset |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-187,US-187>> |<<ADR-0061,ADR-0061>> |`+client/tests/chains.test.ts+` +
 `+server/tests/device_chains.rs+` +
 `+server/tests/projects.rs+` |`+client/src/ChainView.svelte+` +
@@ -1625,6 +1656,7 @@
 `+server/src/engine/session.rs+`
 |<<NFR-051,NFR-051>> |Show motion only when the device allows it |implemented |<<NEED-050,NEED-050>>, <<NEED-052,NEED-052>> |<<US-176,US-176>> |– |<<TC-110,TC-110>> +
 `+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+`+client/src/SessionBar.svelte+` +
 `+client/src/lib/session.ts+`
 |<<NFR-053,NFR-053>> |Steady output with device chains |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-195,US-195>> |<<ADR-0061,ADR-0061>> |<<TC-111,TC-111>> +
 `+server/tests/timing.rs+` |`+server/src/engine/chain.rs+`
