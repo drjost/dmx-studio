@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addNodeMessage,
   confirmNodeMessage,
+  nodeOutputs,
   nodeStatus,
   routeToNode,
   warningText,
@@ -46,6 +47,23 @@ describe("routeToNode", () => {
       universe: 2,
       route: { protocol: "ArtNet", target: "192.168.1.50", port_address: 1 },
     });
+  });
+});
+
+describe("nodeOutputs", () => {
+  // @req US-036, FR-089
+  it("offers every output of every listed node with its Art-Net universe", () => {
+    const outputs = nodeOutputs(list([]));
+    expect(outputs.map((o) => [o.node.address, o.portAddress])).toEqual([
+      ["192.168.1.50", 0],
+      ["192.168.1.50", 1],
+    ]);
+    expect(outputs[1]?.label).toBe("Stage left, Art-Net universe 1 (0:0:1)");
+  });
+
+  // @req FR-089
+  it("offers nothing without a node list", () => {
+    expect(nodeOutputs(undefined)).toEqual([]);
   });
 });
 

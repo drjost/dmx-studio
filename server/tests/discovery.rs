@@ -463,6 +463,7 @@ fn without_ping_an_art_net_node_counts_as_reachable_while_it_answers_artpoll() {
 
 // @req FR-087
 #[test]
+#[ignore = "needs an ICMP library, not approved yet (ADR-0032, ADR-0079)"]
 fn pinging_the_local_computer_gets_an_answer() {
     let pinger = IcmpPinger::new().unwrap();
     let rtt = pinger.ping(Ipv4Addr::LOCALHOST, Duration::from_secs(1));
