@@ -2,6 +2,8 @@
   // The 512 addresses of a universe (US-139): free, used in the group colour,
   // shared with a pattern and selected outlined; click a cell to select its
   // fixtures, open a fixture below to see its channels.
+  import type { NodeList } from "../../protocol/NodeList";
+  import { warningText } from "../../lib/nodes";
   import type { State } from "../../protocol/State";
   import {
     addressCells,
@@ -17,9 +19,12 @@
     show,
     selection,
     select,
+    nodes,
     onoutput,
   }: {
     show: State;
+    /** The node list, for the warning of FR-090 at the universe (FR-528). */
+    nodes?: NodeList;
     selection: number[];
     select: (ids: number[]) => void;
     /** Opens the output settings, for a universe without an output (FR-528). */
@@ -34,7 +39,10 @@
   const cells = $derived(addressCells(show, universe, selection));
   const fixtures = $derived(universeFixtures(show, universe));
   let opened = $state(new Set<number>());
-  const routed = $derived(show.universes.some((u) => u.universe === universe && u.route !== null));
+  const routed = $derived(
+    show.universes.some((u) => u.universe === universe && u.route !== null) &&
+      warningText(nodes, universe) === null,
+  );
 
   function toggleOpen(id: number) {
     const next = new Set(opened);

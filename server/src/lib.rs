@@ -2,12 +2,15 @@
 
 pub mod animation;
 pub mod autostart;
+pub mod discovery;
 pub mod engine;
 pub mod hotspot;
 pub mod import;
 pub mod layouts;
 pub mod library;
+pub mod midi;
 pub mod movement;
+pub mod network;
 pub mod output;
 pub mod projects;
 pub mod stageplan;

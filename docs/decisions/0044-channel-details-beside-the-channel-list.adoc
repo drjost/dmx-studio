@@ -59,3 +59,9 @@ while the model still covers every function that OFL and QLC+ describe.
 
 Tests: a 16-bit pan outputs coarse and fine bytes; moving a channel keeps
 `fine_of` right; a mode with details of the wrong length is refused.
+
+== Addendum 2026-12-24: raw channels (FR-560)
+
+A channel of an imported file that dmx-studio has no attribute for has the
+attribute `Raw(n)` (n: its channel number in the mode from 1) and its
+detail carries the `name` from the file; see ADR-0080 (proposed).

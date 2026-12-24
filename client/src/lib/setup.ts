@@ -1,6 +1,7 @@
 // The Setup screen of UI concept 2 (US-130 to US-141, ADR-0071): the library
 // tree and the queue of fixtures to add, automatic addresses, the patch tree
 // by group, the address overview and the property panel of a selection.
+import type { NodeList } from "../protocol/NodeList";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { FixtureEdit } from "../protocol/FixtureEdit";
 import type { FixtureKey } from "../protocol/FixtureKey";
@@ -11,6 +12,9 @@ import type { ModeSummary } from "../protocol/ModeSummary";
 import type { State } from "../protocol/State";
 import { CHANNELS } from "./addresses";
 import { groupUsers } from "./groups";
+import { GROUP_COLOURS, groupColour } from "./groupcolours";
+
+export { GROUP_COLOURS, groupColour };
 import { sceneAnimations } from "./session";
 import { sharedOrientation, sharedSettings, type Shared, type SharedOrientation } from "./patch";
 
@@ -155,30 +159,6 @@ export function newGroupName(show: State): string {
   let n = 1;
   while (names.has(`Group ${n}`)) n += 1;
   return `Group ${n}`;
-}
-
-/** Distinct group colours on the dark background (ADR-0042), 3:1 or more. */
-export const GROUP_COLOURS = [
-  "#4f9dff",
-  "#f0a23b",
-  "#4cc38a",
-  "#e5609b",
-  "#a98bff",
-  "#3fc7c7",
-  "#e3d24d",
-  "#ff7a59",
-  "#8fbf4f",
-  "#c58f63",
-  "#6fa8dc",
-  "#d67fe0",
-];
-
-/** The colour of a group: one of its own by the order the groups were created (Q-291). */
-// @req FR-533
-export function groupColour(show: State, group: string | null): string {
-  const index = show.groups.findIndex((g) => g.name === group);
-  if (group === null || index < 0) return "var(--muted)";
-  return GROUP_COLOURS[index % GROUP_COLOURS.length] ?? "var(--muted)";
 }
 
 /** Where moved fixtures go: a group, no group, or a new group. */
@@ -421,15 +401,19 @@ export function placementSummary(placement: Placement): string {
 }
 
 /**
- * The universes the placed fixtures use that send to no output; until node
- * reachability (FR-090) is known, a universe without an assigned output
- * counts as one without a node (Q-293).
+ * The universes the placed fixtures use that have no node: without an
+ * assigned output, or with the warning of FR-090 from the node list (Q-293).
  */
-// @req FR-528
-export function universesWithoutOutput(show: State, placement: Placement): number[] {
+// @req FR-528, FR-090
+export function universesWithoutOutput(
+  show: State,
+  placement: Placement,
+  nodes?: NodeList,
+): number[] {
   const routed = new Set(show.universes.filter((u) => u.route !== null).map((u) => u.universe));
+  const warned = new Set((nodes?.warnings ?? []).map((w) => w.universe));
   return [...new Set(placement.fixtures.map((f) => f.universe))]
-    .filter((u) => !routed.has(u))
+    .filter((u) => !routed.has(u) || warned.has(u))
     .sort((a, b) => a - b);
 }
 

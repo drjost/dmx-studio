@@ -222,7 +222,7 @@ within 300 milliseconds.
 
 [#TC-098]
 === TC-098: Import real fixture files of each format
-Traces to:: <<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>, <<US-125>>
+Traces to:: <<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>, <<FR-560>>, <<US-125>>, <<US-211>>
 
 Steps:: The automatic tests use sample files written for them. Take two
 published files of each format, among them one moving head and one LED
@@ -232,10 +232,11 @@ library of a DMXControl 3 installation. Import each in the fixture library
 sheet, open the imported type and compare its modes, channel order, fine
 channels and named ranges with the manual of the fixture.
 
-Expected:: Every file is imported with the channels of the manual, or is
-refused with its file name and a reason that names the channel or part
-that dmx-studio cannot import (Q-285). The output does not stop during an
-import.
+Expected:: Every file is imported with the channels of the manual, a
+channel without an attribute in dmx-studio as a raw channel named after its
+function (FR-560, Q-285), or is refused with its file name and a reason
+that names the part that dmx-studio cannot read. The output does not stop
+during an import.
 
 [#TC-046]
 === TC-046: Installed size of the built-in fixture library
@@ -562,6 +563,23 @@ value; after "Set by hand" the channel shows "By hand"; pan is one fader with
 both addresses; after "Release all" the count shows 0 and the channels follow
 the scene again.
 
+[#TC-114]
+=== TC-114: Operate with a real MIDI controller
+Traces to:: <<FR-031>>, <<FR-032>>, <<FR-033>>, <<FR-213>>, <<FR-228>>, <<US-013>>, <<US-092>>
+
+Steps:: Patch two pars in the group "Front" and start the server. On the
+server computer open http://localhost:8080 in Chrome or Edge and plug in a
+USB MIDI controller with buttons and faders (for example a Korg
+nanoKONTROL2). In Settings choose "Use MIDI on this device" and allow MIDI.
+Assign "Blackout" to a button, "Front intensity" to a fader, "Flash Front"
+to a second button and a running animation to a third button. Press and move
+them; unplug the controller and plug it in again; press the blackout button.
+Expected:: The links appear in the list on every connected device; the
+blackout button switches blackout on and off; the fader at its upper end
+gives the pars 100 % and at its lower end 0 %; the pars flash at full while
+the flash button is held and return when it is let go; the animation button
+stops the running animation and starts it again; after plugging in again the
+buttons work without a restart of the server or a reload of the page.
 [#TC-109]
 === TC-109: A waiting clip starts on the beat
 Traces to:: <<NFR-050>>, <<FR-445>>, <<US-173>>
@@ -613,3 +631,17 @@ a clip of Front while watching the stage.
 Expected:: Each change shows on stage within one second without a jump or a
 restart of the sine; the previews and the chain result follow the stage; the
 macro shows the fader that drives it; with no clip playing only the limit acts.
+
+[#TC-115]
+=== TC-115: Find and watch a real Art-Net node
+Traces to:: <<FR-085>>, <<FR-087>>, <<NFR-014>>, <<US-034>>, <<US-035>>
+
+Steps:: Start the server on a Raspberry Pi 4 in a wired network with one
+Art-Net node of another maker and, once it exists, the ESP32 Ethernet node
+(<<Q-043>>). Open the node list on a phone and a laptop. Unplug the network
+cable of one node, wait, and plug it in again. Measure the times with a
+stopwatch.
+Expected:: Both nodes appear with name, address and the universes they
+output within 3 seconds after the server starts. An unplugged node is shown
+as unreachable on both devices within 10 seconds, and as reachable again
+within 10 seconds after it is plugged in.

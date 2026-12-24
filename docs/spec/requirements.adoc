@@ -281,6 +281,19 @@ If a fixture file is damaged, incomplete or in an unknown format, then the
 system shall leave the fixture library unchanged and state the file name and
 the reason.
 
+[#FR-560]
+=== FR-560: Import channels without an attribute as raw channels
+Status:: approved
+Approved by:: drjost, 2026-12-24
+Traces to:: <<NEED-005>>
+Priority:: must
+
+When an imported fixture file has a channel whose function dmx-studio has no
+attribute for, the system shall import the fixture with that channel as a
+raw channel named after its function in the file, keep the addresses of all
+following channels, and let the operator set it as a DMX value in the
+Channels view and in scenes.
+
 [#FR-026]
 === FR-026: Blackout
 Status:: implemented
@@ -339,7 +352,8 @@ removes it. On Linux the service runs as the user who installed it (Q-193).
 
 [#FR-031]
 === FR-031: Assign a MIDI control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-012>>
 Priority:: must
 
@@ -349,7 +363,8 @@ button or fader to the function.
 
 [#FR-032]
 === FR-032: Act on MIDI input
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-012>>
 Priority:: must
 
@@ -358,7 +373,8 @@ shall carry out the linked function with the received value.
 
 [#FR-033]
 === FR-033: Reconnect a MIDI controller
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-012>>
 Priority:: must
 
@@ -445,7 +461,8 @@ or attribute, the system shall operate that target through the control.
 
 [#FR-228]
 === FR-228: Start and stop an animation from a control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-004>>
 Priority:: should
 
@@ -498,7 +515,8 @@ that universe with the new settings from the next frame on.
 
 [#FR-045]
 === FR-045: Change the network settings of the server
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-016>>
 Priority:: must
 
@@ -508,7 +526,8 @@ user interface under its new address on every connected device.
 
 [#FR-046]
 === FR-046: Return to working network settings
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-016>>, <<NEED-017>>
 Priority:: must
 
@@ -552,7 +571,8 @@ connected device.
 
 [#FR-049]
 === FR-049: Run without screen, keyboard or mouse
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-017>>
 Priority:: must
 
@@ -938,7 +958,8 @@ that no fallback look is chosen.
 
 [#FR-085]
 === FR-085: Find Art-Net nodes
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>
 Priority:: must
 
@@ -948,7 +969,8 @@ its name, network address and the Art-Net port-addresses it outputs.
 
 [#FR-086]
 === FR-086: Add a node by its address
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>
 Priority:: must
 
@@ -957,7 +979,8 @@ that node to the node list, also if it does not answer ArtPoll.
 
 [#FR-087]
 === FR-087: Check that nodes are reachable
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>
 Priority:: must
 
@@ -967,7 +990,8 @@ unreachable after 3 pings in a row without an answer.
 
 [#FR-088]
 === FR-088: Mark newly found nodes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>
 Priority:: must
 
@@ -976,7 +1000,8 @@ show it as new on every connected device until the operator confirms it.
 
 [#FR-089]
 === FR-089: Route a universe to a listed node
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>, <<NEED-016>>
 Priority:: must
 
@@ -986,7 +1011,8 @@ port-address of that output.
 
 [#FR-090]
 === FR-090: Warn about a universe without a node
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>
 Priority:: must
 
@@ -997,7 +1023,8 @@ device.
 
 [#FR-091]
 === FR-091: Keep the node list with the show
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>
 Priority:: must
 
@@ -1547,7 +1574,8 @@ channel also while a flash button is held.
 
 [#FR-213]
 === FR-213: Flash with a MIDI button
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-036>>, <<NEED-012>>
 Priority:: could
 
@@ -1719,6 +1747,7 @@ Priority:: must
 While an animation runs, the system shall change the value that applies
 without the animation by the animation value if the animation is relative,
 and output the animation value if it is absolute.
+Refined by:: FR-372 (Q-284, drjost 2026-12-24)
 
 [#FR-103]
 === FR-103: Default mode of an animation
@@ -2298,7 +2327,8 @@ fallback look within 1 second.
 
 [#NFR-014]
 === NFR-014: Time to show a change of a node
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-024>>
 
@@ -2939,7 +2969,7 @@ Source:: Q-213, prototype board Setup (queue and "Add to patch"); n + 2 confirme
 
 [#FR-330]
 === FR-330: Show every channel of a universe as a fader
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -3025,7 +3055,7 @@ Source:: prototype board Channels
 
 [#FR-337]
 === FR-337: Faders follow the output
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -3036,7 +3066,7 @@ Source:: prototype board Channels
 
 [#FR-338]
 === FR-338: Name the source of a channel value
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -3199,7 +3229,7 @@ Source:: prototype board Channels
 
 [#NFR-042]
 === NFR-042: Time for faders to follow the output
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-020>>

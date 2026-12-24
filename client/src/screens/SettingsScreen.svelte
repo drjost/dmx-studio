@@ -2,15 +2,20 @@
   // Settings: output, network, universes and nodes, from the show-name menu,
   // the output state in the top bar or More (FR-526).
   import MasterDevice from "../MasterDevice.svelte";
+  import MidiLinks from "../MidiLinks.svelte";
   import Settings from "../Settings.svelte";
   import type { ScreenContext } from "./context";
+  import NetworkSettings from "./settings/NetworkSettings.svelte";
+  import NodeList from "./settings/NodeList.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
   let output: HTMLElement | undefined = $state();
+  let network: HTMLElement | undefined = $state();
 
   // @req FR-526
   $effect(() => {
     if (ctx.section === "Output") output?.scrollIntoView?.({ block: "start" });
+    if (ctx.section === "Network") network?.scrollIntoView?.({ block: "start" });
   });
 </script>
 
@@ -35,7 +40,17 @@
   status={ctx.master.status}
   previous={ctx.master.previous}
 />
-<Settings show={ctx.show} send={ctx.send} />
+<Settings show={ctx.show} send={ctx.send} nodes={ctx.nodes} />
+<!-- @req FR-085, FR-086, FR-087, FR-088 -->
+<NodeList nodes={ctx.nodes} send={ctx.send} />
+<div bind:this={network} id="network">
+  <!-- @req FR-045, FR-046, FR-049 -->
+  <NetworkSettings network={ctx.network} send={ctx.send} />
+</div>
+<!-- @req FR-031, FR-033 -->
+{#if ctx.midi}
+  <MidiLinks show={ctx.show} send={ctx.send} router={ctx.midi.router} version={ctx.midi.version} />
+{/if}
 
 <style>
   .heading {

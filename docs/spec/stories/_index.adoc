@@ -291,3 +291,5 @@ include::US-193-macros-of-a-column.adoc[leveloffset=+1]
 include::US-194-drive-session-and-macros-from-pages.adoc[leveloffset=+1]
 
 include::US-195-steady-output-with-full-chains.adoc[leveloffset=+1]
+
+include::US-211-import-a-fixture-with-channels-without-an-attribute.adoc[leveloffset=+1]

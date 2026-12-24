@@ -20,11 +20,13 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use rusqlite::{Connection, OptionalExtension, params};
 use tokio::sync::watch;
 
+use crate::discovery::SavedNodes;
 use crate::engine::{
     FixtureKey, FixtureType, MuteSolo, Percent, Scene, SceneTiming, SceneValue, Source, State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::library;
+use crate::network::NetworkSettings;
 use crate::projects::{self, DEFAULT_SWITCH_FADE, OnClash, Outputs, Project, ProjectError};
 
 /// Time between two commits.
@@ -43,6 +45,8 @@ const HOTSPOT_PASSWORD: &str = "hotspot_password";
 const GRAND_MASTER: &str = "grand_master";
 const MUTE_SOLO: &str = "mute_solo";
 const MASTER_DEVICE: &str = "master_device";
+const NODES: &str = "nodes";
+const NETWORK: &str = "network";
 
 /// What the active project of a show file holds of the show.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -709,6 +713,34 @@ impl ProjectStore {
     // @req FR-079
     pub fn set_master_device(&mut self, device_id: &str) -> Result<(), ProjectError> {
         self.set_setting(MASTER_DEVICE, device_id)
+    }
+
+    /// The nodes added by address and the confirmed nodes (FR-091).
+    // @req FR-091
+    pub fn nodes(&self) -> SavedNodes {
+        self.setting(NODES)
+            .and_then(|value| serde_json::from_str(&value).ok())
+            .unwrap_or_default()
+    }
+
+    // @req FR-091
+    pub fn set_nodes(&mut self, nodes: &SavedNodes) -> Result<(), ProjectError> {
+        let value = serde_json::to_string(nodes).map_err(|e| ProjectError::Io(e.to_string()))?;
+        self.set_setting(NODES, &value)
+    }
+
+    /// The network settings that were kept; the defaults if none were.
+    // @req FR-045
+    pub fn network(&self) -> NetworkSettings {
+        self.setting(NETWORK)
+            .and_then(|value| serde_json::from_str(&value).ok())
+            .unwrap_or_default()
+    }
+
+    // @req FR-045
+    pub fn set_network(&mut self, settings: &NetworkSettings) -> Result<(), ProjectError> {
+        let value = serde_json::to_string(settings).map_err(|e| ProjectError::Io(e.to_string()))?;
+        self.set_setting(NETWORK, &value)
     }
 
     /// The grand master the server had when it stopped; full if none was kept.

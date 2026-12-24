@@ -1,8 +1,8 @@
 [#ADR-0067]
 = ADR-0067: Group channels and group master are stored with the group in the project file; automatic channels are derived
-:status: proposed
+:status: accepted
 :date: 2026-12-24
-:decision-makers: drjost, proposed by agent
+:decision-makers: drjost (accepted 2026-12-24), proposed by agent
 
 Status:: {status}
 Traces to:: <<ADR-0060>>, <<ADR-0047>>

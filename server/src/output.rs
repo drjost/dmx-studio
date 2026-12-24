@@ -243,6 +243,7 @@ pub struct Output {
     enabled: bool,
     sequence: u8,
     sacn: Option<SacnSource>,
+    local: Ipv4Addr,
 }
 
 impl std::fmt::Debug for Output {
@@ -264,6 +265,7 @@ impl Output {
             enabled: true,
             sequence: 0,
             sacn: None,
+            local: Ipv4Addr::UNSPECIFIED,
         })
     }
 
@@ -285,6 +287,31 @@ impl Output {
     /// The route of every assigned universe.
     pub fn routes(&self) -> &BTreeMap<u16, Route> {
         &self.routes
+    }
+
+    /// Sends from the network interface with the local address `address`,
+    /// or from every interface with `None`; refuses an address that is not
+    /// one of this computer and keeps the previous one.
+    // @req FR-045
+    pub fn set_local_address(&mut self, address: Option<Ipv4Addr>) -> io::Result<()> {
+        let local = address.unwrap_or(Ipv4Addr::UNSPECIFIED);
+        let socket = UdpSocket::bind((local, 0)).map_err(|e| {
+            io::Error::new(
+                e.kind(),
+                format!("{local} is not an address of this computer: {e}"),
+            )
+        })?;
+        socket.set_broadcast(true)?;
+        self.socket = socket;
+        self.local = local;
+        // The sACN source starts again from the new address with its next frame.
+        self.sacn = None;
+        Ok(())
+    }
+
+    /// The local address DMX is sent from; unspecified for every interface.
+    pub fn local_address(&self) -> Ipv4Addr {
+        self.local
     }
 
     /// The nodes of the node list with the Port-Addresses they listen to.
@@ -346,9 +373,8 @@ impl Output {
 
     fn sacn_source(&mut self) -> io::Result<&mut SacnSource> {
         if self.sacn.is_none() {
-            let source =
-                SacnSource::with_ip("dmx-studio", SocketAddr::from((Ipv4Addr::UNSPECIFIED, 0)))
-                    .map_err(io::Error::other)?;
+            let source = SacnSource::with_ip("dmx-studio", SocketAddr::from((self.local, 0)))
+                .map_err(io::Error::other)?;
             self.sacn = Some(source);
         }
         Ok(self.sacn.as_mut().expect("created above"))

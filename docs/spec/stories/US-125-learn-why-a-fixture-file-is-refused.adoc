@@ -12,8 +12,8 @@ that I can fix the file or choose another one without guessing.
 DMXControl 3, when I import it, then the library is unchanged and I see the
 file name and that the format is unknown.
 * Given a fixture file with a channel whose function dmx-studio cannot yet
-control, when I import it, then the library is unchanged and I see the file
-name and the name of that channel (Q-285).
+control, when I import it, then it is not refused: the channel becomes a
+raw channel named after its function (Q-285, FR-560, US-211).
 * Given a fixture file larger than 50 MB, when I import it, then it is
 refused and I see the file name and the limit.
 * Given an imported fixture type already in the library, when I import a

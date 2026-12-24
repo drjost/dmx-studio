@@ -22,6 +22,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
+use crate::discovery::{DiscoveryHandle, NodeId, NodeList};
 use crate::engine::{
     Animation, Attribute, Cell, Chain, ChannelRoute, ChannelsReport, Command, Device, EngineError,
     EngineHandle, FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery,
@@ -32,6 +33,8 @@ use crate::hotspot::HotspotSettings;
 use crate::import;
 use crate::layouts::{Layout, StoredPosition};
 use crate::library::{self, Found, Library};
+use crate::midi::{MidiInput, MidiLink};
+use crate::network::{self, HostSystem, NetworkSettings, NetworkStatus, NetworkTrial, System};
 use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
 use crate::stageplan::Placement;
@@ -258,6 +261,15 @@ pub enum ClientMessage {
     /// Takes a fixture off the stage plan.
     RemovePlacement {
         fixture: FixtureId,
+    },
+    /// Links a button or fader of a MIDI controller to a function, or gives
+    /// a linked one a new function (FR-031).
+    SetMidiLink {
+        link: MidiLink,
+    },
+    /// Removes the link of a button or fader of a MIDI controller.
+    RemoveMidiLink {
+        input: MidiInput,
     },
     /// Moves the on-screen fader of a scene, in percent.
     SetSceneFader {
@@ -627,6 +639,19 @@ pub enum ClientMessage {
     },
     /// The device is still there; it sends this every second (FR-210).
     Ping,
+    /// Adds a node by its IPv4 address (FR-086).
+    AddNode {
+        address: String,
+    },
+    /// Confirms a node found by ArtPoll (FR-088).
+    ConfirmNode {
+        id: NodeId,
+    },
+    /// Tries new network settings; they stay if a device connects through
+    /// the new web port within 60 seconds (FR-045, FR-046).
+    SetNetwork {
+        settings: NetworkSettings,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -770,6 +795,9 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::DeleteLayout { name } => Command::DeleteLayout { name },
             ClientMessage::SetPlacement { placement } => Command::SetPlacement { placement },
             ClientMessage::RemovePlacement { fixture } => Command::RemovePlacement { fixture },
+            // @req FR-031
+            ClientMessage::SetMidiLink { link } => Command::SetMidiLink { link },
+            ClientMessage::RemoveMidiLink { input } => Command::RemoveMidiLink { input },
             ClientMessage::SetSceneFader { name, level } => Command::SetSceneFader {
                 name,
                 level: Percent(level),
@@ -1040,6 +1068,11 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::WatchFlow { .. } | ClientMessage::WatchChannels { .. } => {
                 return Err(EngineError("watching is not an engine command".into()));
             }
+            ClientMessage::AddNode { .. }
+            | ClientMessage::ConfirmNode { .. }
+            | ClientMessage::SetNetwork { .. } => {
+                return Err(EngineError("not an engine command".into()));
+            }
         })
     }
 }
@@ -1088,6 +1121,14 @@ pub enum ServerMessage {
     /// FR-338).
     Channels {
         report: ChannelsReport,
+    },
+    /// The node list, sent on every change (FR-085 to FR-090).
+    Nodes {
+        nodes: NodeList,
+    },
+    /// The network settings, sent on every change (FR-045, FR-046).
+    Network {
+        status: NetworkStatus,
     },
 }
 
@@ -1186,6 +1227,10 @@ struct App {
     library: Arc<RwLock<Arc<Library>>>,
     /// The master device and whether it is connected (ADR-0051).
     master: Arc<MasterRole>,
+    /// The node list of the discovery (ADR-0031).
+    nodes: Option<DiscoveryHandle>,
+    /// The web port and the output interface (FR-045, FR-046).
+    network: Option<Arc<NetworkControl>>,
 }
 
 impl App {
@@ -1235,14 +1280,67 @@ impl WebServer {
     /// Starts serving the client from `assets` on `addr` (port 0: any free port).
     // @req FR-008
     pub fn start(addr: SocketAddr, assets: Assets, engine: EngineHandle) -> io::Result<Self> {
+        Self::start_with(addr, assets, engine, Parts::default())
+    }
+
+    /// Like [`WebServer::start`], and sends the node list of `nodes` to
+    /// every device and forwards their node commands.
+    // @req FR-085, FR-086, FR-088
+    pub fn start_with_nodes(
+        addr: SocketAddr,
+        assets: Assets,
+        engine: EngineHandle,
+        nodes: DiscoveryHandle,
+    ) -> io::Result<Self> {
+        Self::start_with(
+            addr,
+            assets,
+            engine,
+            Parts {
+                nodes: Some(nodes),
+                ..Parts::default()
+            },
+        )
+    }
+
+    /// Starts serving as [`WebServer::start`] with the optional parts.
+    pub fn start_with(
+        addr: SocketAddr,
+        assets: Assets,
+        engine: EngineHandle,
+        parts: Parts,
+    ) -> io::Result<Self> {
+        let (projects, library, master) = match parts.projects {
+            Some((store, folder)) => {
+                let (list, _) = watch::channel(None);
+                let library = Library::new(store.library());
+                let master = MasterRole::new(store.master_device());
+                let projects = Projects {
+                    store: Mutex::new(store),
+                    folder,
+                    list,
+                };
+                (Some(Arc::new(projects)), library, master)
+            }
+            None => (
+                None,
+                Library::new(library::builtin()),
+                MasterRole::new(None),
+            ),
+        };
+        let network = parts
+            .network
+            .map(|options| Arc::new(NetworkControl::new(options, addr.ip())));
         Self::serve(
             addr,
             App {
                 assets,
                 engine,
-                projects: None,
-                library: Arc::new(RwLock::new(Arc::new(Library::new(library::builtin())))),
-                master: Arc::new(MasterRole::new(None)),
+                projects,
+                library: Arc::new(RwLock::new(Arc::new(library))),
+                master: Arc::new(master),
+                nodes: parts.nodes,
+                network,
             },
         )
     }
@@ -1257,22 +1355,32 @@ impl WebServer {
             .build()?;
         let (shutdown, stopped) = oneshot::channel::<()>();
         let supervised = app.clone();
-        let app = Router::new()
+        let network = app.network.clone();
+        let router = Router::new()
             .route("/ws", get(connect))
             .route("/api/projects/{name}/file", get(download))
             .route("/api/projects/files", post(upload))
             .route("/api/library/files/{name}", post(import_fixture_file))
             .fallback(get(file))
             .with_state(app);
+        if let Some(network) = &network {
+            let _ = network.router.set(router.clone());
+        }
+        let port = addr.port();
         let thread = thread::Builder::new().name("web".into()).spawn(move || {
             runtime.block_on(async move {
                 tokio::spawn(watch_master(supervised));
                 let listener = tokio::net::TcpListener::from_std(listener).expect("listener");
-                let _ = axum::serve(listener, app)
-                    .with_graceful_shutdown(async {
-                        let _ = stopped.await;
-                    })
-                    .await;
+                let stop = listen(router, listener, port);
+                // Kept while the server runs: dropping it stops the listener.
+                let _stop = match &network {
+                    Some(network) => {
+                        network.listeners().insert(port, stop);
+                        None
+                    }
+                    None => Some(stop),
+                };
+                let _ = stopped.await;
             });
         })?;
         Ok(Self {
@@ -1292,22 +1400,13 @@ impl WebServer {
         store: ProjectStore,
         folder: Folder,
     ) -> io::Result<Self> {
-        let (list, _) = watch::channel(None);
-        let library = Library::new(store.library());
-        let master = Arc::new(MasterRole::new(store.master_device()));
-        let projects = Projects {
-            store: Mutex::new(store),
-            folder,
-            list,
-        };
-        Self::serve(
+        Self::start_with(
             addr,
-            App {
-                assets,
-                engine,
-                projects: Some(Arc::new(projects)),
-                library: Arc::new(RwLock::new(Arc::new(library))),
-                master,
+            assets,
+            engine,
+            Parts {
+                projects: Some((store, folder)),
+                ..Parts::default()
             },
         )
     }
@@ -1360,13 +1459,15 @@ fn mime_type(path: &str) -> &'static str {
 
 async fn connect(
     Shared(app): Shared<App>,
+    port: Option<axum::Extension<ListenPort>>,
     headers: HeaderMap,
     upgrade: WebSocketUpgrade,
 ) -> Response {
     if !allowed(&headers) {
         return StatusCode::FORBIDDEN.into_response();
     }
-    upgrade.on_upgrade(move |socket| session(socket, app))
+    let port = port.map(|p| p.0.0);
+    upgrade.on_upgrade(move |socket| session(socket, app, port))
 }
 
 /// The value of a `Content-Disposition` header that saves `project_name` as
@@ -1725,7 +1826,11 @@ static NEXT_DEVICE: AtomicU64 = AtomicU64::new(1);
 /// Serves one device; when its connection ends, for whatever reason, the
 /// flashes it holds end with it.
 // @req FR-210
-async fn session(socket: WebSocket, app: App) {
+async fn session(socket: WebSocket, app: App, port: Option<u16>) {
+    // @req FR-046
+    if let Some(port) = port {
+        confirm_network(&app, port).await;
+    }
     let device = NEXT_DEVICE.fetch_add(1, Ordering::Relaxed);
     let engine = app.engine.clone();
     let master = app.master.clone();
@@ -1752,6 +1857,29 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
         return;
     }
     let mut lists = app.projects.as_ref().map(|p| p.list.subscribe());
+    // @req FR-085, FR-087, FR-088, FR-090, NFR-014
+    let mut node_lists = app.nodes.as_ref().map(DiscoveryHandle::nodes);
+    if let Some(lists) = node_lists.as_mut() {
+        let nodes = lists.borrow_and_update().as_ref().clone();
+        if send(&mut socket, &ServerMessage::Nodes { nodes })
+            .await
+            .is_err()
+        {
+            return;
+        }
+    }
+    // @req FR-045, FR-046
+    let mut network_changes = app.network.as_ref().map(|n| n.changed.subscribe());
+    if let Some(network) = &app.network {
+        network_changes.as_mut().map(|c| c.borrow_and_update());
+        let status = network.status();
+        if send(&mut socket, &ServerMessage::Network { status })
+            .await
+            .is_err()
+        {
+            return;
+        }
+    }
     // @req FR-210
     // The device pings every second. A device that sends nothing, not even a
     // ping, for `SILENCE` has lost its connection, and its flashes end
@@ -1829,6 +1957,41 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                 }
             }
             changed = async {
+                match node_lists.as_mut() {
+                    Some(list) => list.changed().await,
+                    None => std::future::pending().await,
+                }
+            } => {
+                if changed.is_err() {
+                    node_lists = None;
+                    continue;
+                }
+                let nodes = match node_lists.as_mut() {
+                    Some(list) => list.borrow_and_update().as_ref().clone(),
+                    None => continue,
+                };
+                if send(&mut socket, &ServerMessage::Nodes { nodes }).await.is_err() {
+                    return;
+                }
+            }
+            changed = async {
+                match network_changes.as_mut() {
+                    Some(changes) => changes.changed().await,
+                    None => std::future::pending().await,
+                }
+            } => {
+                if changed.is_err() {
+                    network_changes = None;
+                    continue;
+                }
+                network_changes.as_mut().map(|c| c.borrow_and_update());
+                let Some(network) = &app.network else { continue };
+                let status = network.status();
+                if send(&mut socket, &ServerMessage::Network { status }).await.is_err() {
+                    return;
+                }
+            }
+            changed = async {
                 match lists.as_mut() {
                     Some(list) => list.changed().await,
                     None => std::future::pending().await,
@@ -1888,6 +2051,19 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                         Some(id) => take_master(&app, id).await.map(|()| None),
                         None => Err("this device has to name itself with Hello first".into()),
                     },
+                    // @req FR-086, FR-088
+                    Ok(ClientMessage::AddNode { address }) => match &app.nodes {
+                        Some(nodes) => nodes.add(&address).map(|()| None).map_err(|e| e.0),
+                        None => Err("this server has no node list".into()),
+                    },
+                    Ok(ClientMessage::ConfirmNode { id }) => match &app.nodes {
+                        Some(nodes) => nodes.confirm(&id).map(|()| None).map_err(|e| e.0),
+                        None => Err("this server has no node list".into()),
+                    },
+                    // @req FR-045, FR-046
+                    Ok(ClientMessage::SetNetwork { settings }) => {
+                        set_network(&app, settings).await.map(|()| None)
+                    }
                     Ok(message) if message.is_project_message() => {
                         project_message(&app, message).await
                     }
@@ -2178,4 +2354,269 @@ async fn watch_master(app: App) {
 async fn send(socket: &mut WebSocket, message: &ServerMessage) -> Result<(), axum::Error> {
     let text = serde_json::to_string(message).expect("messages serialise");
     socket.send(Message::Text(text.into())).await
+}
+
+/// The parts a server may run with besides the engine.
+#[derive(Default)]
+pub struct Parts {
+    /// The show file and the project folder (ADR-0037).
+    pub projects: Option<(ProjectStore, Folder)>,
+    /// The node list of the discovery (ADR-0031).
+    pub nodes: Option<DiscoveryHandle>,
+    /// Lets devices change the web port and the output interface (FR-045).
+    pub network: Option<NetworkOptions>,
+}
+
+/// How the network settings start and are tried.
+pub struct NetworkOptions {
+    /// The settings the server started with.
+    pub settings: NetworkSettings,
+    /// How long new settings wait for a device on the new web port (FR-046).
+    pub trial: Duration,
+    /// The system asked for the addresses of this computer.
+    pub system: Arc<dyn System>,
+}
+
+impl Default for NetworkOptions {
+    fn default() -> Self {
+        Self {
+            settings: NetworkSettings::default(),
+            trial: network::TRIAL,
+            system: Arc::new(HostSystem),
+        }
+    }
+}
+
+/// The web port a connection came through.
+#[derive(Clone, Copy, Debug)]
+struct ListenPort(u16);
+
+/// Serves `router` on `listener` until the returned sender is used or
+/// dropped.
+fn listen(router: Router, listener: tokio::net::TcpListener, port: u16) -> oneshot::Sender<()> {
+    let (stop, stopped) = oneshot::channel::<()>();
+    let router = router.layer(axum::Extension(ListenPort(port)));
+    tokio::spawn(async move {
+        let _ = axum::serve(listener, router)
+            .with_graceful_shutdown(async {
+                let _ = stopped.await;
+            })
+            .await;
+    });
+    stop
+}
+
+/// New settings that wait for a device on the new web port.
+struct Trial {
+    id: u32,
+    previous: NetworkSettings,
+    deadline: tokio::time::Instant,
+}
+
+struct NetworkState {
+    settings: NetworkSettings,
+    trial: Option<Trial>,
+    next_id: u32,
+    reverted: bool,
+}
+
+/// The network settings, the listeners of the web ports and the trial of
+/// new settings (FR-045, FR-046).
+struct NetworkControl {
+    trial_time: Duration,
+    system: Arc<dyn System>,
+    /// The address the web ports listen on.
+    ip: std::net::IpAddr,
+    state: Mutex<NetworkState>,
+    /// Counts the changes; every session sends the status on each one.
+    changed: watch::Sender<u64>,
+    router: std::sync::OnceLock<Router>,
+    listeners: Mutex<HashMap<u16, oneshot::Sender<()>>>,
+}
+
+impl NetworkControl {
+    fn new(options: NetworkOptions, ip: std::net::IpAddr) -> Self {
+        Self {
+            trial_time: options.trial,
+            system: options.system,
+            ip,
+            state: Mutex::new(NetworkState {
+                settings: options.settings,
+                trial: None,
+                next_id: 1,
+                reverted: false,
+            }),
+            changed: watch::channel(0).0,
+            router: std::sync::OnceLock::new(),
+            listeners: Mutex::new(HashMap::new()),
+        }
+    }
+
+    fn state(&self) -> MutexGuard<'_, NetworkState> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn listeners(&self) -> MutexGuard<'_, HashMap<u16, oneshot::Sender<()>>> {
+        self.listeners
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Stops listening on `port`.
+    fn close(&self, port: u16) {
+        if let Some(stop) = self.listeners().remove(&port) {
+            let _ = stop.send(());
+        }
+    }
+
+    fn notify(&self) {
+        self.changed.send_modify(|count| *count += 1);
+    }
+
+    // @req FR-045, FR-046
+    fn status(&self) -> NetworkStatus {
+        let state = self.state();
+        let now = tokio::time::Instant::now();
+        NetworkStatus {
+            settings: state.settings.clone(),
+            trial: state.trial.as_ref().map(|t| NetworkTrial {
+                id: t.id,
+                previous: t.previous.clone(),
+                revert_in_ms: u32::try_from(t.deadline.saturating_duration_since(now).as_millis())
+                    .unwrap_or(u32::MAX),
+            }),
+            addresses: self
+                .system
+                .local_addresses()
+                .iter()
+                .map(ToString::to_string)
+                .collect(),
+            reverted: state.reverted,
+        }
+    }
+}
+
+/// Tries new network settings: listens on the new web port as well, sends
+/// DMX from the new interface and tells every device, which then opens the
+/// new address; without a device on the new port in time, the previous
+/// settings return (FR-046).
+// @req FR-045, FR-046
+async fn set_network(app: &App, settings: NetworkSettings) -> Result<(), String> {
+    let Some(control) = app.network.clone() else {
+        return Err("this server cannot change its network settings".into());
+    };
+    let output_ip = settings.check()?;
+    if let Some(ip) = output_ip
+        && !control.system.local_addresses().contains(&ip)
+    {
+        return Err(format!("{ip} is not an address of this computer"));
+    }
+    let previous = {
+        let state = control.state();
+        if state.trial.is_some() {
+            return Err("other network settings are still being tried".into());
+        }
+        state.settings.clone()
+    };
+    if settings == previous {
+        return Ok(());
+    }
+    let new_port = settings.web_port != previous.web_port;
+    if new_port {
+        let listener = tokio::net::TcpListener::bind((control.ip, settings.web_port))
+            .await
+            .map_err(|e| format!("the web port {} cannot be used: {e}", settings.web_port))?;
+        let router = control
+            .router
+            .get()
+            .cloned()
+            .ok_or("the web server is not ready yet")?;
+        let stop = listen(router, listener, settings.web_port);
+        control.listeners().insert(settings.web_port, stop);
+    }
+    if settings.output_address != previous.output_address
+        && let Err(error) = app
+            .engine
+            .execute(Command::SetOutputAddress { address: output_ip })
+            .await
+    {
+        if new_port {
+            control.close(settings.web_port);
+        }
+        return Err(error.0);
+    }
+    let id = {
+        let mut state = control.state();
+        let id = state.next_id;
+        state.next_id = state.next_id.wrapping_add(1);
+        state.settings = settings;
+        state.reverted = false;
+        state.trial = Some(Trial {
+            id,
+            previous,
+            deadline: tokio::time::Instant::now() + control.trial_time,
+        });
+        id
+    };
+    control.notify();
+    let app = app.clone();
+    tokio::spawn(async move {
+        tokio::time::sleep(control.trial_time).await;
+        revert_network(&app, &control, id).await;
+    });
+    Ok(())
+}
+
+/// Keeps the tried settings once a device connects through their web port.
+// @req FR-046
+async fn confirm_network(app: &App, port: u16) {
+    let Some(control) = &app.network else { return };
+    let kept = {
+        let mut state = control.state();
+        if state.trial.is_none() || state.settings.web_port != port {
+            return;
+        }
+        let trial = state.trial.take().expect("checked above");
+        (trial.previous, state.settings.clone())
+    };
+    let (previous, settings) = kept;
+    if previous.web_port != settings.web_port {
+        control.close(previous.web_port);
+    }
+    if let Some(projects) = app.projects.clone() {
+        let kept = settings.clone();
+        if let Err(error) = blocking(move || projects.store().set_network(&kept)).await {
+            eprintln!("keeping the network settings failed: {error}");
+        }
+    }
+    control.notify();
+}
+
+/// Returns to the previous settings if trial `id` is still waiting.
+// @req FR-046
+async fn revert_network(app: &App, control: &NetworkControl, id: u32) {
+    let (tried, previous) = {
+        let mut state = control.state();
+        if state.trial.as_ref().is_none_or(|t| t.id != id) {
+            return;
+        }
+        let trial = state.trial.take().expect("checked above");
+        let tried = std::mem::replace(&mut state.settings, trial.previous.clone());
+        state.reverted = true;
+        (tried, trial.previous)
+    };
+    if tried.web_port != previous.web_port {
+        control.close(tried.web_port);
+    }
+    if tried.output_address != previous.output_address {
+        let address = previous.output_ip().ok().flatten();
+        if let Err(error) = app
+            .engine
+            .execute(Command::SetOutputAddress { address })
+            .await
+        {
+            eprintln!("returning to the previous output interface failed: {error}");
+        }
+    }
+    control.notify();
 }

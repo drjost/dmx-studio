@@ -16,8 +16,9 @@ use ts_rs::TS;
 use crate::animation::{self as anim, Ramp, fade_point};
 use crate::layouts::{self, Layout, Link, StoredPosition};
 use crate::library;
+use crate::midi::{self, MidiInput, MidiLink};
 use crate::movement::{self, Movement};
-use crate::output::{Output, Route, RouteSetting};
+use crate::output::{ListeningNode, Output, Route, RouteSetting};
 use crate::projects::Project;
 use crate::stageplan::Placement;
 use crate::watchdog::{self, Watchdog};
@@ -50,9 +51,13 @@ pub const CHANNELS: usize = 512;
 /// Time between two frames: 40 frames per second.
 pub const FRAME_PERIOD: Duration = Duration::from_millis(25);
 
-/// A controllable property of a fixture.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, TS)]
-#[ts(export)]
+/// A controllable property of a fixture. Written by name ("Red"); a raw
+/// channel as "Raw:" and its channel number ("Raw:4", ADR-0080).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, TS)]
+#[ts(
+    export,
+    type = "\"Intensity\" | \"Red\" | \"Green\" | \"Blue\" | \"White\" | \"Zoom\" | \"Focus\" | \"Iris\" | \"Gobo\" | \"Pan\" | \"Tilt\" | \"ColorWheel\" | \"Prism\" | `Raw:${number}`"
+)]
 pub enum Attribute {
     Intensity,
     Red,
@@ -72,12 +77,85 @@ pub enum Attribute {
     ColorWheel,
     /// A prism position.
     Prism,
+    /// A channel of an imported fixture that dmx-studio has no attribute
+    /// for, by its channel number in the mode from 1; it is set as a DMX
+    /// value (FR-560, ADR-0080). Its name is in the channel's detail.
+    Raw(u16),
 }
 
+/// The attributes written by name, with their names.
+const NAMED: [(Attribute, &str); 13] = [
+    (Attribute::Intensity, "Intensity"),
+    (Attribute::Red, "Red"),
+    (Attribute::Green, "Green"),
+    (Attribute::Blue, "Blue"),
+    (Attribute::White, "White"),
+    (Attribute::Zoom, "Zoom"),
+    (Attribute::Focus, "Focus"),
+    (Attribute::Iris, "Iris"),
+    (Attribute::Gobo, "Gobo"),
+    (Attribute::Pan, "Pan"),
+    (Attribute::Tilt, "Tilt"),
+    (Attribute::ColorWheel, "ColorWheel"),
+    (Attribute::Prism, "Prism"),
+];
+
 impl Attribute {
-    /// Whether the attribute jumps between positions instead of fading.
+    /// Whether the attribute jumps between positions instead of fading; a
+    /// raw channel jumps too, so that a fade never runs through macros or
+    /// strobe speeds (ADR-0080).
+    // @req FR-560
     pub fn is_stepped(self) -> bool {
-        matches!(self, Attribute::Gobo)
+        matches!(self, Attribute::Gobo | Attribute::Raw(_))
+    }
+}
+
+impl std::fmt::Display for Attribute {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Attribute::Raw(channel) => write!(f, "Raw:{channel}"),
+            named => {
+                let name = NAMED
+                    .iter()
+                    .find(|(a, _)| a == named)
+                    .map_or("", |(_, n)| n);
+                f.write_str(name)
+            }
+        }
+    }
+}
+
+impl std::str::FromStr for Attribute {
+    type Err = String;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        if let Some(channel) = text.strip_prefix("Raw:") {
+            return channel
+                .parse::<u16>()
+                .ok()
+                .filter(|&c| c >= 1)
+                .map(Attribute::Raw)
+                .ok_or_else(|| format!("'{text}' is not a raw channel number"));
+        }
+        NAMED
+            .iter()
+            .find(|(_, n)| *n == text)
+            .map(|(a, _)| *a)
+            .ok_or_else(|| format!("unknown attribute '{text}'"))
+    }
+}
+
+// @req FR-560
+impl Serialize for Attribute {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.collect_str(self)
+    }
+}
+
+impl<'de> Deserialize<'de> for Attribute {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let text = std::borrow::Cow::<str>::deserialize(deserializer)?;
+        text.parse().map_err(serde::de::Error::custom)
     }
 }
 
@@ -114,6 +192,11 @@ pub struct ChannelDetail {
     /// channel carries.
     pub fine_of: Option<u16>,
     pub ranges: Vec<ValueRange>,
+    /// The name the imported file gives a raw channel (FR-560); empty for
+    /// other channels.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    #[ts(optional, as = "Option<String>")]
+    pub name: String,
 }
 
 /// One channel layout of a fixture type, one attribute per channel.
@@ -775,7 +858,8 @@ fn attribute_type(attribute: Attribute) -> AttributeType {
         | Attribute::Focus
         | Attribute::Iris
         | Attribute::Gobo
-        | Attribute::Prism => AttributeType::Beam,
+        | Attribute::Prism
+        | Attribute::Raw(_) => AttributeType::Beam,
     }
 }
 
@@ -910,6 +994,9 @@ pub struct Engine {
     layouts: Vec<Layout>,
     /// The fixtures on the stage plan (FR-034).
     placements: Vec<Placement>,
+    /// The buttons and faders of MIDI controllers linked to functions
+    /// (FR-031, ADR-0078).
+    midi_links: Vec<MidiLink>,
     /// The groups of fixtures (FR-051).
     groups: Vec<Group>,
     /// The colour palettes (FR-057).
@@ -1546,7 +1633,7 @@ impl Engine {
 
     /// Stores the current values of `fixtures` as the scene `name`; a scene
     /// of the same name is replaced.
-    // @req FR-012, FR-015
+    // @req FR-012, FR-015, FR-560
     pub fn save_scene(
         &mut self,
         name: &str,
@@ -1567,20 +1654,36 @@ impl Engine {
             ));
         }
         let levels = self.programmed_levels();
+        let overrides = &self.overrides;
         let values = self
             .fixtures
             .iter()
             .filter(|f| fixtures.contains(&f.id))
             .flat_map(|f| {
                 let set = levels.get(&f.id);
-                f.channels.iter().filter_map(move |&attribute| {
-                    set.and_then(|s| s.get(&attribute))
-                        .map(|&level| SceneValue {
-                            fixture: f.id,
-                            attribute,
-                            level,
-                        })
-                })
+                f.channels
+                    .iter()
+                    .enumerate()
+                    .filter_map(move |(offset, &attribute)| {
+                        // A raw channel set by hand in the Channels view is
+                        // stored with its DMX value (FR-560).
+                        let by_hand = match attribute {
+                            Attribute::Raw(n) if usize::from(n) == offset + 1 => {
+                                u16::try_from(offset)
+                                    .ok()
+                                    .and_then(|o| overrides.get(&(f.universe, f.address + o)))
+                                    .map(|o| f32::from(o.value) / 255.0 * 100.0)
+                            }
+                            _ => None,
+                        };
+                        by_hand
+                            .or_else(|| set.and_then(|s| s.get(&attribute)).copied())
+                            .map(|level| SceneValue {
+                                fixture: f.id,
+                                attribute,
+                                level,
+                            })
+                    })
             })
             .collect();
         // @req FR-060
@@ -2556,6 +2659,37 @@ impl Engine {
         &self.placements
     }
 
+    /// Links a button or fader of a MIDI controller to a function, or gives
+    /// a linked one its new function (FR-031).
+    // @req FR-031
+    pub fn set_midi_link(&mut self, link: MidiLink) -> Result<(), EngineError> {
+        midi::check(&link.input)?;
+        match self.midi_links.iter_mut().find(|l| l.input == link.input) {
+            Some(existing) => *existing = link,
+            None => self.midi_links.push(link),
+        }
+        Ok(())
+    }
+
+    /// Removes the link of a button or fader of a MIDI controller.
+    // @req FR-031
+    pub fn remove_midi_link(&mut self, input: &MidiInput) -> Result<(), EngineError> {
+        let before = self.midi_links.len();
+        self.midi_links.retain(|l| &l.input != input);
+        if self.midi_links.len() == before {
+            return Err(EngineError(format!(
+                "{} {:?} {} on channel {} is not linked",
+                input.device, input.kind, input.number, input.channel
+            )));
+        }
+        Ok(())
+    }
+
+    /// The buttons and faders of MIDI controllers linked to functions.
+    pub fn midi_links(&self) -> &[MidiLink] {
+        &self.midi_links
+    }
+
     /// Chooses what is sent on a hang without a fallback look.
     pub fn set_hang_output(&mut self, output: HangOutput) {
         self.hang_output = output;
@@ -2807,6 +2941,8 @@ impl Engine {
         self.crossfaders.clear();
         self.load_session(&project.session);
         self.layouts = project.layouts.clone();
+        // @req FR-033
+        self.midi_links = project.midi_links.clone();
         // @req FR-544
         for layout in &mut self.layouts {
             layouts::convert(layout);
@@ -3996,6 +4132,16 @@ pub enum Command {
     SetOutputEnabled {
         enabled: bool,
     },
+    /// The nodes of the node list that listen to Art-Net Port-Addresses,
+    /// for the automatic targets (FR-133).
+    SetListeningNodes {
+        nodes: Vec<ListeningNode>,
+    },
+    /// Sends DMX from the network interface with this local address, or
+    /// from every interface with `None` (FR-045).
+    SetOutputAddress {
+        address: Option<std::net::Ipv4Addr>,
+    },
     /// Activates or releases blackout.
     SetBlackout {
         active: bool,
@@ -4035,6 +4181,14 @@ pub enum Command {
     /// Places a fixture on the stage plan, or moves it there.
     SetPlacement {
         placement: Placement,
+    },
+    /// Links a button or fader of a MIDI controller to a function (FR-031).
+    SetMidiLink {
+        link: MidiLink,
+    },
+    /// Removes the link of a button or fader of a MIDI controller.
+    RemoveMidiLink {
+        input: MidiInput,
     },
     /// Takes a fixture off the stage plan.
     RemovePlacement {
@@ -4385,6 +4539,11 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<Placement>>")]
     pub placements: Vec<Placement>,
+    /// The buttons and faders of MIDI controllers linked to functions
+    /// (FR-031); omitted while there are none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<MidiLink>>")]
+    pub midi_links: Vec<MidiLink>,
     /// The running animations that are not stopping (ADR-0048).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<Animation>>")]
@@ -4925,6 +5084,16 @@ impl Worker {
                 self.output.set_enabled(enabled);
                 Ok(())
             }
+            // @req FR-133
+            Command::SetListeningNodes { nodes } => {
+                self.output.set_listening_nodes(nodes);
+                Ok(())
+            }
+            // @req FR-045
+            Command::SetOutputAddress { address } => self
+                .output
+                .set_local_address(address)
+                .map_err(|e| EngineError(e.to_string())),
             Command::SetBlackout { active } => {
                 self.engine.set_blackout(active);
                 Ok(())
@@ -4959,6 +5128,9 @@ impl Worker {
             // @req FR-034
             Command::SetPlacement { placement } => self.engine.set_placement(placement),
             Command::RemovePlacement { fixture } => self.engine.remove_placement(fixture),
+            // @req FR-031
+            Command::SetMidiLink { link } => self.engine.set_midi_link(link),
+            Command::RemoveMidiLink { input } => self.engine.remove_midi_link(&input),
             // @req FR-040, FR-130
             Command::SetSceneFader { name, level } => self.engine.set_scene_fader(&name, level),
             Command::SetGrandMaster { level } => {
@@ -5178,6 +5350,7 @@ impl Worker {
             blackout: self.engine.blackout(),
             layouts: self.engine.layouts().to_vec(),
             placements: self.engine.placements().to_vec(),
+            midi_links: self.engine.midi_links().to_vec(),
             frozen: self.engine.frozen(),
             master_timeout_s: self
                 .engine
