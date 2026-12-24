@@ -41,11 +41,11 @@ export interface MidiAccess {
 // @req FR-031, FR-032
 export function parseMidi(data: ArrayLike<number> | null): MidiEvent | null {
   if (!data || data.length < 3) return null;
-  const status = data[0]!;
+  const status = data[0] ?? 0;
   const kind = status & 0xf0;
   const channel = (status & 0x0f) + 1;
-  const number = data[1]! & 0x7f;
-  const value = data[2]! & 0x7f;
+  const number = (data[1] ?? 0) & 0x7f;
+  const value = (data[2] ?? 0) & 0x7f;
   if (kind === 0x90) return { kind: "Note", channel, number, value };
   if (kind === 0x80) return { kind: "Note", channel, number, value: 0 };
   if (kind === 0xb0) return { kind: "ControlChange", channel, number, value };
