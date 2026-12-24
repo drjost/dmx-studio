@@ -569,7 +569,8 @@ computer.
 
 [#FR-050]
 === FR-050: Announce the server in the network
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-24
 Traces to:: <<NEED-017>>
 Priority:: must
 
@@ -974,6 +975,8 @@ Priority:: must
 While a node is in the node list, the system shall ping it every 3 seconds,
 show on every connected device its last round-trip time, and show it as
 unreachable after 3 pings in a row without an answer.
+
+Refined by:: Q-332 (drjost 2026-12-24): reachable means answering ArtPoll; no ICMP ping
 
 [#FR-088]
 === FR-088: Mark newly found nodes

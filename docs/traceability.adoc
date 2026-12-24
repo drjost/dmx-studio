@@ -279,7 +279,14 @@
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/web.rs+`
 |<<FR-049,FR-049>> |Run without screen, keyboard or mouse |implemented |<<NEED-017,NEED-017>> |<<US-023,US-023>> |– |`+server/tests/headless.rs+` |`+client/src/screens/SettingsScreen.svelte+`
-|<<FR-050,FR-050>> |Announce the server in the network |draft |<<NEED-017,NEED-017>> |<<US-023,US-023>> |<<ADR-0020,ADR-0020>>, <<ADR-0079,ADR-0079>> |– |–
+|<<FR-050,FR-050>> |Announce the server in the network |approved |<<NEED-017,NEED-017>> |<<US-023,US-023>> |<<ADR-0020,ADR-0020>>, <<ADR-0079,ADR-0079>>, <<ADR-0083,ADR-0083>> |`+client/tests/network.test.ts+` +
+`+server/tests/mdns.rs+` +
+`+server/tests/network.rs+` |`+client/src/lib/network.ts+` +
+`+client/src/screens/settings/NetworkSettings.svelte+` +
+`+server/src/main.rs+` +
+`+server/src/mdns.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
 |<<FR-051,FR-051>> |Save a group |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |`+server/tests/groups.rs+` |`+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-052,FR-052>> |Select a group |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` |`+client/src/lib/groups.ts+`
@@ -1685,7 +1692,7 @@
 |<<Q-290,Q-290>> |What is the universe limit of a project for automatic addresses? |open |<<US-132,US-132>>, <<ADR-0071,ADR-0071>> |– |–
 |<<Q-291,Q-291>> |Where is the colour of a group kept? |open |<<US-137,US-137>>, <<ADR-0071,ADR-0071>> |– |–
 |<<Q-292,Q-292>> |Does a name without a number get a number when it is applied to one fixture? |open |<<US-141,US-141>> |– |–
-|<<Q-293,Q-293>> |Which universes count as "without a node" for the warning after adding fixtures? |open |<<US-132,US-132>> |– |–
+|<<Q-293,Q-293>> |Which universes count as "without a node" for the warning after adding fixtures? |answered |<<US-132,US-132>> |<<FR-090,FR-090>>, <<FR-528,FR-528>> |drjost, 2026-12-24
 |<<Q-294,Q-294>> |Is the form to add a fixture at a chosen universe and address kept in Setup? |open |<<US-132,US-132>>, <<US-140,US-140>> |– |–
 |<<Q-295,Q-295>> |How does the Channels view show amber, UV, strobe, speed, gobo rotation and macro channels? |open |<<US-145,US-145>> |– |–
 |<<Q-296,Q-296>> |Which colour does the band of a fixture get, as groups have no colour yet? |open |<<US-145,US-145>> |– |–
@@ -1702,7 +1709,7 @@
 |<<Q-312,Q-312>> |Which values does a stopped look return to? |open |<<US-175,US-175>> |– |–
 |<<Q-313,Q-313>> |Where is the Session page opened until Live lists pages as tabs? |open |<<US-106,US-106>>, <<US-173,US-173>> |– |–
 |<<Q-325,Q-325>> |Where is a MIDI controller plugged in: at the server or at a device with the user interface? |answered |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |drjost, 2026-12-24
-|<<Q-330,Q-330>> |When does a universe with automatic or broadcast Art-Net targets get the warning of FR-090? |open |<<US-036,US-036>> |– |–
-|<<Q-331,Q-331>> |How does the server announce `dmx-studio.local` (FR-050) without a new library? |open |<<US-023,US-023>> |– |–
-|<<Q-332,Q-332>> |Which library pings the nodes without administrator rights (ADR-0032)? |open |<<US-035,US-035>> |– |–
+|<<Q-330,Q-330>> |When does a universe with automatic or broadcast Art-Net targets get the warning of FR-090? |answered |<<US-036,US-036>> |<<FR-090,FR-090>> |drjost, 2026-12-24
+|<<Q-331,Q-331>> |How does the server announce `dmx-studio.local` (FR-050) without a new library? |answered |<<US-023,US-023>> |<<FR-050,FR-050>>, <<ADR-0083,ADR-0083>> |drjost, 2026-12-24
+|<<Q-332,Q-332>> |Which library pings the nodes without administrator rights (ADR-0032)? |answered |<<US-035,US-035>> |<<FR-087,FR-087>> |drjost, 2026-12-24
 |===
