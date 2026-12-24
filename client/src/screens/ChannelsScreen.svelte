@@ -20,6 +20,8 @@
     filterBands,
     groupStrips,
     fadersShownCount,
+    channelsCountText,
+    CHANNELS_LEGEND,
     handCount,
     isByHand,
     parseFilter,
@@ -214,12 +216,12 @@
       </label>
       <!-- @req FR-343, FR-640 -->
       <span class="count" aria-live="polite">
-        {fadersShown} faders shown · {handSet} set by hand
+        {channelsCountText(fadersShown, handSet)}
       </span>
       <div class="grow"></div>
-      <span class="legend"><span class="hdot"></span>set by hand</span>
+      <span class="legend"><span class="hdot"></span>{CHANNELS_LEGEND.hand}</span>
       <span class="legend">
-        <span class="mono chip16">16</span>16-bit: one fader for coarse and fine
+        <span class="mono chip16">16</span>{CHANNELS_LEGEND.wide}
       </span>
       <button type="button" class="bbtn small" onclick={() => (mixer = true)}>Group mixer</button>
       <button

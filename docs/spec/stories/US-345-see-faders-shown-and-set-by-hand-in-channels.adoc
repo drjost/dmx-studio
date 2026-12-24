@@ -1,6 +1,6 @@
 [#US-345]
 = US-345: See how many faders are shown and set by hand in Channels
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-640>>, <<NEED-020>>
 
 As a lighting operator, I want the Channels view to show the number of faders

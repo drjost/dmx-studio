@@ -12,14 +12,24 @@ import {
   stripWidth,
   SWATCHES,
 } from "../src/lib/channelsboard";
-import { fadersShownCount, type Fader } from "../src/lib/channelsview";
+import {
+  CHANNELS_LEGEND,
+  channelsCountText,
+  fadersShownCount,
+  handCount,
+  type Fader,
+} from "../src/lib/channelsview";
 import {
   flowChain,
   flowMasters,
   flowOutput,
   flowRule,
   flowSourceChips,
+  FLOW_LEGEND,
+  flowColumns,
+  flowHint,
   flowSubtitle,
+  flowTitle,
   kindColour,
 } from "../src/lib/flowboard";
 import {
@@ -310,5 +320,84 @@ describe("Channels toolbar count (prototype board Channels)", () => {
     expect(fadersShownCount("Both", 90, 25)).toBe(115);
     expect(fadersShownCount("Fixtures", 90, 25)).toBe(90);
     expect(fadersShownCount("Groups", 90, 25)).toBe(25);
+  });
+});
+
+describe("Channels toolbar text and legend (US-345)", () => {
+  // @req FR-640
+  it("words the count beside the hand-set count, also with none", () => {
+    expect(channelsCountText(115, 2)).toBe("115 faders shown · 2 set by hand");
+    expect(channelsCountText(115, 1)).toContain("1 set by hand");
+    expect(channelsCountText(40, 0)).toBe("40 faders shown · 0 set by hand");
+  });
+
+  // @req FR-640
+  it("counts only channels set by hand and drops one on release", () => {
+    const show = (set: number[]) =>
+      ({
+        universes: [{ universe: 1, set_channels: set }],
+        by_hand: [],
+        group_hand: [],
+      }) as unknown as State;
+    expect(handCount(show([3, 9]))).toBe(2);
+    expect(handCount(show([3]))).toBe(1);
+    expect(handCount(show([]))).toBe(0);
+  });
+
+  // @req FR-640
+  it("explains the hand-set mark and the 16 mark", () => {
+    expect(CHANNELS_LEGEND.hand).toBe("set by hand");
+    expect(CHANNELS_LEGEND.wide).toBe("16-bit: one fader for coarse and fine");
+  });
+});
+
+describe("Signal flow title, hint, headings and legend (US-346)", () => {
+  const show = {
+    fixtures: [{ id: 3, name: "Wash 1", address: 101 }],
+    groups: [{ name: "Front", fixtures: [3] }],
+  } as unknown as State;
+
+  // @req FR-641
+  it("names the fixture with its group and address, or the control", () => {
+    expect(flowTitle(show, "fixture", 3, null)).toBe("Signal flow · Wash 1");
+    expect(flowSubtitle(show, "fixture", 3)).toContain("Group Front · address 101");
+    expect(flowTitle(show, "control", null, "Fader 1")).toBe("Signal flow · Fader 1");
+  });
+
+  // @req FR-641
+  it("heads the five columns by fixture and by control", () => {
+    expect(flowColumns("fixture")).toEqual([
+      "SOURCES",
+      "MIX",
+      "PROCESSING",
+      "MASTERS",
+      "DMX OUTPUT",
+    ]);
+    expect(flowColumns("control")).toEqual([
+      "THIS CONTROL",
+      "MIX",
+      "GROUP CHANNEL · PROCESSING",
+      "MASTERS",
+      "FIXTURE CHANNEL",
+    ]);
+  });
+
+  // @req FR-641
+  it("hints how to pick and what mute and solo do", () => {
+    expect(flowHint("fixture")).toMatch(/^Pick a fixture/);
+    expect(flowHint("fixture")).toContain("M mutes a fixture, S solos it");
+    expect(flowHint("control")).toMatch(/^Pick a control/);
+  });
+
+  // @req FR-641
+  it("has a legend of scene, control, animation, set by hand and processing", () => {
+    expect(FLOW_LEGEND.map((l) => l.name)).toEqual([
+      "Scene",
+      "Control",
+      "Animation",
+      "By hand",
+      "Processing",
+    ]);
+    expect(new Set(FLOW_LEGEND.map((l) => l.colour)).size).toBe(5);
   });
 });

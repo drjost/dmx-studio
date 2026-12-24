@@ -14,6 +14,7 @@ import {
   functionColour,
   padText,
   phoneHeader,
+  phoneOutputText,
   ruleWords,
 } from "../src/lib/phone";
 import { quickFixMessages } from "../src/lib/phonesetup";
@@ -64,6 +65,13 @@ describe("the phone header", () => {
     expect(phoneHeader("Setup", "", undefined)).toEqual({ title: "Setup", subtitle: "" });
   });
 
+  // @req FR-660
+  it("shows the output state at the right, on and off", () => {
+    expect(phoneOutputText(true)).toBe("Output on");
+    expect(phoneOutputText(false)).toBe("Output off");
+    expect(app).toContain("phoneOutputText(show.output_enabled)");
+  });
+
   // @req FR-500, FR-511, FR-660
   it("shows More and the name of a view opened from More", () => {
     expect(phoneHeader("Signal flow", "", "Club Night", true)).toEqual({
@@ -79,7 +87,7 @@ describe("the phone header", () => {
 
   // @req FR-500, FR-553
   it("shows the output state at the right of the header", () => {
-    expect(app).toMatch(/Output on/);
+    expect(app).toMatch(/phoneOutputText\(show.output_enabled\)/);
     expect(app).toMatch(/phonehead/);
   });
 });

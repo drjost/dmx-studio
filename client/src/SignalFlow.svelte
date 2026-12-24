@@ -29,6 +29,9 @@
     flowRule,
     flowSourceChips,
     flowSubtitle,
+    flowTitle,
+    flowHint,
+    flowColumns,
     kindColour,
   } from "./lib/flowboard";
 
@@ -77,14 +80,9 @@
     return { kind: "Fixture", id };
   }
 
-  const fixtureName = $derived(show.fixtures.find((f) => f.id === fixture)?.name ?? "");
-  const title = $derived(`Signal flow · ${by === "fixture" ? fixtureName : (source ?? "")}`);
+  const title = $derived(flowTitle(show, by, fixture, source));
   const subtitle = $derived(flowSubtitle(show, by, fixture));
-  const cols = $derived(
-    by === "fixture"
-      ? ["SOURCES", "PROCESSING", "DMX OUTPUT"]
-      : ["THIS CONTROL", "GROUP CHANNEL · PROCESSING", "FIXTURE CHANNEL"],
-  );
+  const cols = $derived(flowColumns(by));
 
   interface Row {
     key: string;
@@ -107,7 +105,7 @@
   });
 </script>
 
-<!-- @req FR-374, FR-375, FR-376, FR-377, FR-378 -->
+<!-- @req FR-374, FR-375, FR-376, FR-377, FR-378, FR-641 -->
 <div class="board-root flow">
   <aside class="trace" aria-label="Trace">
     <div class="modes" role="tablist" aria-label="Trace by">
@@ -119,11 +117,7 @@
       </button>
     </div>
     <div class="hint">
-      {#if by === "fixture"}
-        Pick a fixture to see where each of its values comes from. M mutes a fixture, S solos it.
-      {:else}
-        Pick a control to see every channel it reaches and whether it counts there.
-      {/if}
+      {flowHint(by)}
     </div>
     <div class="items">
       {#if by === "fixture"}
@@ -191,9 +185,7 @@
       {/each}
     </div>
     <div class="cols head">
-      <span>{cols[0]}</span><span>MIX</span><span>{cols[1]}</span><span>MASTERS</span><span>
-        {cols[2]}
-      </span>
+      {#each cols as c (c)}<span>{c}</span>{/each}
     </div>
     <div class="rows">
       {#if query === null}

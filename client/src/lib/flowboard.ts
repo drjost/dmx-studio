@@ -43,6 +43,35 @@ export function kindColour(kind: SourceKind): string {
   }
 }
 
+/** The title: the fixture or the control that is traced (FR-641). */
+// @req FR-641
+export function flowTitle(
+  show: State,
+  by: "fixture" | "control",
+  fixture: number | null,
+  control: string | null,
+): string {
+  const name =
+    by === "fixture" ? (show.fixtures.find((f) => f.id === fixture)?.name ?? "") : (control ?? "");
+  return `Signal flow · ${name}`;
+}
+
+/** The hint on how to pick, and on mute and solo (FR-641). */
+// @req FR-641
+export function flowHint(by: "fixture" | "control"): string {
+  return by === "fixture"
+    ? "Pick a fixture to see where each of its values comes from. M mutes a fixture, S solos it."
+    : "Pick a control to see every channel it reaches and whether it counts there.";
+}
+
+/** The five column headings over the rows (FR-641). */
+// @req FR-641
+export function flowColumns(by: "fixture" | "control"): string[] {
+  return by === "fixture"
+    ? ["SOURCES", "MIX", "PROCESSING", "MASTERS", "DMX OUTPUT"]
+    : ["THIS CONTROL", "MIX", "GROUP CHANNEL · PROCESSING", "MASTERS", "FIXTURE CHANNEL"];
+}
+
 /** The line under the title: the group and address of the fixture, or what By control shows. */
 // @req FR-374, FR-378
 export function flowSubtitle(

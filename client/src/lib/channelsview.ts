@@ -455,3 +455,16 @@ export function fadersShownCount(
 ): number {
   return (view === "Groups" ? 0 : fixtureFaders) + (view === "Fixtures" ? 0 : groupChannels);
 }
+
+/** The count in the toolbar of the Channels view (FR-640). */
+// @req FR-640
+export function channelsCountText(fadersShown: number, handSet: number): string {
+  return `${fadersShown} faders shown · ${handSet} set by hand`;
+}
+
+/** The legend of the Channels view: the mark of a hand-set channel and the "16" mark (FR-640). */
+// @req FR-640
+export const CHANNELS_LEGEND = {
+  hand: "set by hand",
+  wide: "16-bit: one fader for coarse and fine",
+} as const;
