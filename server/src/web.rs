@@ -33,6 +33,7 @@ use crate::hotspot::HotspotSettings;
 use crate::import;
 use crate::layouts::{Layout, StoredPosition};
 use crate::library::{self, Found, Library};
+use crate::mdns::{HostName, check_host_name};
 use crate::midi::{MidiInput, MidiLink};
 use crate::network::{self, HostSystem, NetworkSettings, NetworkStatus, NetworkTrial, System};
 use crate::output::RouteSetting;
@@ -580,6 +581,10 @@ pub enum ClientMessage {
     SetNetwork {
         settings: NetworkSettings,
     },
+    /// Changes the name the server announces itself under (FR-050).
+    SetHostName {
+        name: String,
+    },
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -952,7 +957,8 @@ impl TryFrom<ClientMessage> for Command {
             }
             ClientMessage::AddNode { .. }
             | ClientMessage::ConfirmNode { .. }
-            | ClientMessage::SetNetwork { .. } => {
+            | ClientMessage::SetNetwork { .. }
+            | ClientMessage::SetHostName { .. } => {
                 return Err(EngineError("not an engine command".into()));
             }
         })
@@ -1946,6 +1952,10 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     Ok(ClientMessage::SetNetwork { settings }) => {
                         set_network(&app, settings).await.map(|()| None)
                     }
+                    // @req FR-050
+                    Ok(ClientMessage::SetHostName { name }) => {
+                        set_host_name(&app, &name).await.map(|()| None)
+                    }
                     Ok(message) if message.is_project_message() => {
                         project_message(&app, message).await
                     }
@@ -2257,6 +2267,8 @@ pub struct NetworkOptions {
     pub trial: Duration,
     /// The system asked for the addresses of this computer.
     pub system: Arc<dyn System>,
+    /// The name the multicast DNS responder answers to, if one runs (FR-050).
+    pub host_name: Option<HostName>,
 }
 
 impl Default for NetworkOptions {
@@ -2265,6 +2277,7 @@ impl Default for NetworkOptions {
             settings: NetworkSettings::default(),
             trial: network::TRIAL,
             system: Arc::new(HostSystem),
+            host_name: None,
         }
     }
 }
@@ -2307,6 +2320,7 @@ struct NetworkState {
 struct NetworkControl {
     trial_time: Duration,
     system: Arc<dyn System>,
+    host_name: Option<HostName>,
     /// The address the web ports listen on.
     ip: std::net::IpAddr,
     state: Mutex<NetworkState>,
@@ -2321,6 +2335,7 @@ impl NetworkControl {
         Self {
             trial_time: options.trial,
             system: options.system,
+            host_name: options.host_name,
             ip,
             state: Mutex::new(NetworkState {
                 settings: options.settings,
@@ -2373,6 +2388,7 @@ impl NetworkControl {
                 .iter()
                 .map(ToString::to_string)
                 .collect(),
+            host_name: self.host_name.as_ref().map(HostName::get),
             reverted: state.reverted,
         }
     }
@@ -2501,4 +2517,26 @@ async fn revert_network(app: &App, control: &NetworkControl, id: u32) {
         }
     }
     control.notify();
+}
+
+/// Announces the server under a new name at once and keeps it in the show
+/// file (FR-050).
+// @req FR-050
+async fn set_host_name(app: &App, name: &str) -> Result<(), String> {
+    let Some(control) = app.network.clone() else {
+        return Err("this server does not announce itself".into());
+    };
+    let Some(host_name) = control.host_name.clone() else {
+        return Err("this server does not announce itself".into());
+    };
+    let name = check_host_name(name)?;
+    host_name.set(&name);
+    if let Some(projects) = app.projects.clone() {
+        let kept = name.clone();
+        if let Err(error) = blocking(move || projects.store().set_host_name(&kept)).await {
+            eprintln!("keeping the host name failed: {error}");
+        }
+    }
+    control.notify();
+    Ok(())
 }

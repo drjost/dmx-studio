@@ -8,7 +8,8 @@ use std::sync::Arc;
 use dmx_studio::autostart::{self, Action};
 use dmx_studio::discovery::{self, Config, IcmpPinger, NoPinger, Pinger};
 use dmx_studio::engine::{self, Command};
-use dmx_studio::network::{DEFAULT_WEB_PORT, NetworkSettings};
+use dmx_studio::mdns::{self, HostName};
+use dmx_studio::network::{DEFAULT_WEB_PORT, HostSystem, NetworkSettings, System};
 use dmx_studio::projects::Folder;
 use dmx_studio::startup::{self, Start};
 use dmx_studio::store::{ProjectStore, Saver};
@@ -111,11 +112,33 @@ fn main() -> std::io::Result<()> {
         eprintln!("client files missing: run `npm --prefix client run build` before `cargo build`");
     }
     let nodes = start_discovery(&show_file, &store, &running);
+    // @req FR-050
+    let host_name = HostName::new(&store.host_name());
+    let _announcer = match mdns::spawn(mdns::Config::for_network(
+        host_name.clone(),
+        Arc::new(|| {
+            HostSystem
+                .local_addresses()
+                .into_iter()
+                .filter(|a| !a.is_loopback())
+                .collect()
+        }),
+    )) {
+        Ok(responder) => {
+            println!("announced as: http://{}.local", host_name.get());
+            Some(responder)
+        }
+        Err(error) => {
+            eprintln!("announcing {}.local: {error}", host_name.get());
+            None
+        }
+    };
     let parts = |network: NetworkSettings, store, folder| Parts {
         projects: Some((store, folder)),
         nodes: nodes.as_ref().map(discovery::Discovery::handle),
         network: Some(NetworkOptions {
             settings: network,
+            host_name: _announcer.as_ref().map(|_| host_name.clone()),
             ..NetworkOptions::default()
         }),
     };

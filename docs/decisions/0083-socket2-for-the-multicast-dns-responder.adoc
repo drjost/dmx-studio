@@ -1,0 +1,53 @@
+[#ADR-0083]
+= ADR-0083: socket2 for a multicast DNS responder of our own
+:status: accepted
+:date: 2026-12-24
+:decision-makers: drjost (dependency approved 2026-12-24), proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-050>>, <<ADR-0079>>, <<ADR-0020>>
+
+== Context and problem statement
+
+FR-050 asks the server to announce its user interface as
+`dmx-studio.local`, under a name the operator can change. Multicast DNS uses
+UDP port 5353, which the responder of the system (Windows DNS client, Avahi,
+mDNSResponder) already holds. The standard library cannot set
+`SO_REUSEADDR` or `SO_REUSEPORT` before binding, and the server forbids
+`unsafe` code (Q-331).
+
+== Considered options
+
+* `socket2` as a direct dependency and a small responder of our own that
+  answers A questions for its name
+* A complete mDNS/DNS-SD crate (for example `mdns-sd`)
+* Register the name with the system responder (Avahi service files, Bonjour)
+* Leave FR-050 open
+
+== Decision outcome
+
+Chosen option: "`socket2` and a responder of our own", because `socket2`
+(MIT/Apache-2.0) is already in Cargo.lock through other crates, gives safe
+access to the socket options needed to share port 5353 and join the group
+224.0.0.251, and the responder stays small: it answers only A and ANY
+questions for `<name>.local` with the addresses of the computer, by
+multicast or, for a QU question or a plain resolver, by unicast. The name is
+kept in the show file and changed from Settings › Network; it takes effect
+at once. If the port cannot be shared, the server runs without the
+announcement and says so. Approved by drjost on 2026-12-24 for FR-050 only.
+
+=== Consequences
+
+* Good, because no new transitive crates and no system configuration.
+* Good, because the answer can be tested on the loopback interface by
+  unicast, without joining the group of the real network.
+* Bad, because there is no service record (`_http._tcp`): the port has to be
+  typed unless it is 80.
+* Bad, because the answer always lists the address towards the default route,
+  not the one of the interface a question came in on.
+
+=== Confirmation
+
+`server/tests/mdns.rs` asks a running responder on 127.0.0.1 by unicast and
+checks the encoding of answers; a real check opens `http://dmx-studio.local:8080`
+from a phone in the same network (TC-115 style, by hand).

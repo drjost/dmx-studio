@@ -1,8 +1,8 @@
 [#ADR-0079]
 = ADR-0079: Network settings and node discovery without new libraries
-:status: proposed
+:status: accepted
 :date: 2026-12-24
-:decision-makers: night run (implementer), to be confirmed by drjost
+:decision-makers: drjost (accepted 2026-12-24), proposed by agent
 
 Status:: {status}
 Traces to:: <<FR-045>>, <<FR-046>>, <<FR-050>>, <<FR-085>>, <<FR-087>>, <<ADR-0031>>, <<ADR-0032>>

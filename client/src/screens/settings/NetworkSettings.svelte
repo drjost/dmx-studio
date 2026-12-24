@@ -4,6 +4,8 @@
   import type { ClientMessage } from "../../protocol/ClientMessage";
   import type { NetworkStatus } from "../../protocol/NetworkStatus";
   import {
+    announcedAddress,
+    hostNameMessage,
     interfaceLabel,
     networkForm,
     networkMessage,
@@ -20,11 +22,15 @@
   } = $props();
 
   let form: NetworkForm | undefined = $state();
+  let hostName = $state("");
   let now = $state(Date.now());
 
   // The form starts again from the server's settings whenever they change.
   $effect(() => {
-    if (network.status) form = networkForm(network.status);
+    if (network.status) {
+      form = networkForm(network.status);
+      hostName = network.status.host_name ?? "";
+    }
   });
 
   $effect(() => {
@@ -37,6 +43,12 @@
   const countdown = $derived(
     network.status ? trialText(network.status, Math.max(0, now - network.at)) : null,
   );
+
+  // @req FR-050
+  function rename(event: SubmitEvent) {
+    event.preventDefault();
+    send(hostNameMessage(hostName));
+  }
 
   // @req FR-045
   function apply(event: SubmitEvent) {
@@ -66,6 +78,24 @@
       <div class="callout" role="status">
         No device connected through the new web port: the previous settings are back.
       </div>
+    {/if}
+    {#if network.status.host_name !== null}
+      <!-- @req FR-050 -->
+      <form onsubmit={rename}>
+        <label>
+          Host name
+          <span class="host">
+            <input bind:value={hostName} maxlength="63" required autocomplete="off" />
+            <span>.local</span>
+          </span>
+        </label>
+        <p class="hint">
+          Devices in this network open the user interface at {announcedAddress(network.status)}.
+        </p>
+        <div class="actions">
+          <button type="submit">Rename</button>
+        </div>
+      </form>
     {/if}
     <form onsubmit={apply}>
       <label>
@@ -105,5 +135,13 @@
   }
   .hint {
     width: 100%;
+  }
+  .host {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .host input {
+    flex: 1;
   }
 </style>
