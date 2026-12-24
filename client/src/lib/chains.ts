@@ -14,6 +14,7 @@ import type { MoveShape } from "../protocol/MoveShape";
 import type { Param } from "../protocol/Param";
 import type { Shape } from "../protocol/Shape";
 import type { Speed } from "../protocol/Speed";
+import { compile, formulaError } from "./expression";
 import type { Spread } from "../protocol/Spread";
 import type { State } from "../protocol/State";
 
@@ -24,10 +25,13 @@ export const MAX_MACROS = 8;
 /** Beats in one bar. */
 const BAR = 4;
 
+/** The formula of a new expression device (FR-490). */
+export const STARTING_FORMULA = "0.5 + 0.5*sin(beat/4*TAU + i/n*TAU)";
+
 export interface BrowserItem {
   label: string;
   kind: DeviceKind | null;
-  /** False for devices that come with a later version (the expression). */
+  /** False for devices that are not available yet. */
   available: boolean;
 }
 
@@ -65,7 +69,16 @@ export const BROWSER: { section: string; items: BrowserItem[] }[] = [
       available: true,
     })),
   },
-  { section: "Scripts", items: [{ label: "Expression", kind: null, available: false }] },
+  {
+    section: "Scripts",
+    items: [
+      {
+        label: "Expression",
+        kind: { type: "Expression", formula: STARTING_FORMULA, last_valid: STARTING_FORMULA },
+        available: true,
+      },
+    ],
+  },
 ];
 
 const EMPTY: Chain = { devices: [], macros: [] };
@@ -116,7 +129,9 @@ export function newDevice(label: string, kind: DeviceKind, state: State, column:
     on: true,
     kind,
     acts_on,
-    layer: "Relative",
+    // A formula usually describes the whole value, so a new expression
+    // device is absolute; `value` is there for relative use (FR-463).
+    layer: kind.type === "Expression" ? "Absolute" : "Relative",
     speed: { Beats: 2 },
     depth: 50,
     spread: 0,
@@ -144,6 +159,8 @@ export function kindLabel(device: Device): "animation" | "movement" | "effect" |
       return "movement";
     case "Effect":
       return "effect";
+    case "Expression":
+      return "script";
   }
 }
 
@@ -488,6 +505,8 @@ export function parameters(device: Device): ParamControl[] {
       return [speed, p("Depth", "Depth", 0, 100), p("Spread", "Spread", 0, 100), ...fades];
     case "Movement":
       return [speed, p("Depth", "Size", 0, 100), p("Spread", "Spread", 0, 100), ...fades];
+    case "Expression":
+      return fades;
     case "Effect":
       switch (device.kind.effect) {
         case "Strobe":
@@ -950,6 +969,23 @@ export function chainResult(
           if (device.layer === "Absolute") value = depth * 100 * v;
           else if (attribute === "Intensity") value = value * (1 - depth * v);
           else value = Math.max(0, Math.min(100, value + depth * 100 * (v - 0.5)));
+        } else if (device.kind.type === "Expression") {
+          const program = compile(runningFormula(device.kind));
+          const result = program.ok
+            ? program.formula.level({
+                t: (beat * 60) / bpm,
+                beat,
+                i: index,
+                n: fixtures.length,
+                value: value / 100,
+              })
+            : null;
+          if (result !== null) {
+            value =
+              device.layer === "Absolute"
+                ? result * 100
+                : Math.max(0, Math.min(100, value + (result - 0.5) * 100));
+          }
         } else if (device.kind.type === "Effect") {
           const effect = device.kind.effect;
           if (effect === "Limit") value = Math.min(value, device.limit);
@@ -966,6 +1002,57 @@ export function chainResult(
     return { name: fixture.name, points, now: points.at(-1) ?? base };
   });
   return { fixtures: lines, bars: [0, 0.5, 1] };
+}
+
+// ---- expression device ------------------------------------------------------
+
+/** The device `device` with the formula text `text`: a valid text is also
+ * the last valid formula, a refused one is kept beside the last valid
+ * formula, which keeps running (FR-494, FR-495, FR-551). */
+// @req FR-494, FR-495, FR-551
+export function withFormula(device: Device, text: string): Device {
+  if (device.kind.type !== "Expression") return device;
+  const valid = compile(text).ok ? text : device.kind.last_valid;
+  return { ...device, kind: { type: "Expression", formula: text, last_valid: valid } };
+}
+
+/** The message under the formula field, empty for a valid text (FR-494). */
+export function formulaMessage(device: Device): string {
+  return device.kind.type === "Expression" ? formulaError(device.kind.formula) : "";
+}
+
+/** The formula of `kind` that runs: the text, or the last valid one
+ * while the text is refused (FR-495). */
+export function runningFormula(kind: { formula: string; last_valid: string }): string {
+  return compile(kind.formula).ok ? kind.formula : kind.last_valid;
+}
+
+export interface FormulaPlot {
+  /** One line per fixture the device acts on, 0 to 1 at each point; a
+   * point where the formula gives no number is null (FR-496). */
+  lines: (number | null)[][];
+  /** Time of the points in beats, from 0 to 2 bars. */
+  beats: number[];
+}
+
+/** The result of a formula over 2 bars at `bpm`, one line per fixture
+ * (FR-497). A device that is relative shows the value 0.5 on its left. */
+// @req FR-497
+export function formulaPlot(
+  formula: string,
+  fixtures: number,
+  bpm: number,
+  samples = 64,
+  left = 0.5,
+): FormulaPlot {
+  const compiled = compile(formula);
+  const n = Math.max(1, fixtures);
+  const beats = Array.from({ length: samples }, (_, k) => (2 * BAR * k) / (samples - 1));
+  if (!compiled.ok) return { lines: [], beats };
+  const lines = Array.from({ length: n }, (_, i) =>
+    beats.map((beat) => compiled.formula.level({ t: (beat * 60) / bpm, beat, i, n, value: left })),
+  );
+  return { lines, beats };
 }
 
 // ---- messages ---------------------------------------------------------------

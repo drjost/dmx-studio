@@ -25,6 +25,7 @@
     describe,
     duplicateDevice,
     effectPreview,
+    formulaPlot,
     fixtureDots,
     flashWarning,
     joinLabel,
@@ -48,14 +49,17 @@
     parameters,
     pasteSettings,
     removeDeviceMessage,
+    runningFormula,
     savePresetMessage,
     setMacroMessage,
     shapePoints,
     speedLabel,
     updateDeviceMessage,
+    withFormula,
     withParam,
     type DeviceSetting,
   } from "./lib/chains";
+  import { formulaError } from "./lib/expression";
   import { beatNow, columnsOf, sessionOf, tempoOf } from "./lib/session";
 
   let {
@@ -324,6 +328,66 @@
     macroFor = "";
   }
 
+  // ---- expression device (FR-490 to FR-499) --------------------------------
+  // The text being typed is checked at once; it is sent a moment after the
+  // last key and when the field loses focus, so that one change is one step
+  // of Undo.
+  let drafts: Record<number, string> = $state({});
+  let draftTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function formulaText(device: Device): string {
+    if (device.kind.type !== "Expression") return "";
+    return drafts[device.id] ?? device.kind.formula;
+  }
+
+  // @req FR-494, FR-495
+  function commitFormula(device: Device) {
+    if (draftTimer) clearTimeout(draftTimer);
+    const text = drafts[device.id];
+    if (text === undefined || device.kind.type !== "Expression") return;
+    if (text !== device.kind.formula) update(withFormula(device, text), "Changed the formula");
+  }
+
+  function typeFormula(device: Device, text: string) {
+    drafts[device.id] = text;
+    if (draftTimer) clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => commitFormula(device), 500);
+  }
+
+  // @req FR-497
+  const plot = $derived(
+    selected?.kind.type === "Expression"
+      ? formulaPlot(
+          runningFormula({
+            formula: formulaText(selected),
+            last_valid: selected.kind.last_valid,
+          }),
+          fixtureCount,
+          bpm,
+          64,
+          0.5,
+        )
+      : undefined,
+  );
+
+  /** The runs of points of one plot line that are numbers; a gap where the
+   * formula gives none (FR-496). */
+  function runs(points: (number | null)[]): string[] {
+    const out: string[] = [];
+    let current: string[] = [];
+    points.forEach((v, k) => {
+      if (v === null) {
+        if (current.length > 1) out.push(current.join(" "));
+        current = [];
+      } else {
+        const x = (k / Math.max(1, points.length - 1)) * W;
+        current.push(`${x.toFixed(1)},${(H - v * H).toFixed(1)}`);
+      }
+    });
+    if (current.length > 1) out.push(current.join(" "));
+    return out;
+  }
+
   // ---- previews -----------------------------------------------------------
   const W = 240;
   const H = 96;
@@ -554,6 +618,25 @@
                       <circle cx={p} cy={100 - t} r="3" class="dot" />
                     {/each}
                   </svg>
+                {:else if device.kind.type === "Expression"}
+                  <!-- @req FR-497 -->
+                  <svg
+                    viewBox="0 0 {W} {H}"
+                    role="img"
+                    aria-label="Formula over 2 bars, one line per fixture"
+                  >
+                    <line x1={W / 2} y1="0" x2={W / 2} y2={H} class="grid-line" />
+                    {#each plot?.lines ?? [] as points, i (i)}
+                      {#each runs(points) as line (line)}
+                        <polyline
+                          points={line}
+                          class="line"
+                          style:stroke={LINE_COLOURS[i % LINE_COLOURS.length]}
+                        />
+                      {/each}
+                    {/each}
+                  </svg>
+                  <small>Result 0 to 1 over 2 bars at {bpm} BPM, one line per fixture</small>
                 {:else}
                   <!-- @req FR-471 -->
                   {const preview = $derived(effectPreview(device))}
@@ -588,6 +671,38 @@
                     {device.acts_on.length > 0 ? describe(device, chain, show) : "Choose…"}
                   </button>
                 </div>
+                {#if device.kind.type === "Expression"}
+                  <!-- @req FR-490, FR-494, FR-495 -->
+                  {const text = $derived(formulaText(device))}
+                  {const message = $derived(formulaError(text))}
+                  <label class="formula">
+                    <span class="label">Formula</span>
+                    <input
+                      type="text"
+                      class="mono"
+                      spellcheck="false"
+                      autocomplete="off"
+                      maxlength="256"
+                      value={text}
+                      aria-invalid={message !== ""}
+                      aria-describedby="formula-message"
+                      oninput={(e) => typeFormula(device, (e.target as HTMLInputElement).value)}
+                      onblur={() => commitFormula(device)}
+                    />
+                  </label>
+                  <p
+                    id="formula-message"
+                    class={["formula-message", { error: message !== "" }]}
+                    role={message ? "alert" : undefined}
+                  >
+                    {#if message}
+                      {message} The last valid formula keeps running.
+                    {:else}
+                      Variables t, beat, i, n, value. Functions sin cos abs min max floor sqrt pow
+                      clamp noise. Constants PI TAU.
+                    {/if}
+                  </p>
+                {/if}
                 {#if offersLayer(device)}
                   <!-- @req FR-478 -->
                   <div class="row" role="radiogroup" aria-label="Adds or replaces">
@@ -1089,6 +1204,24 @@
     fill: none;
     stroke: var(--accent);
     stroke-width: 2;
+  }
+  .formula {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .formula input.mono {
+    font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
+    min-height: var(--cell-h, 44px);
+    width: 100%;
+  }
+  .formula-message {
+    margin: 0;
+    font-size: 0.85em;
+    color: var(--text-muted, inherit);
+  }
+  .formula-message.error {
+    color: var(--danger);
   }
   .unchanged {
     fill: none;

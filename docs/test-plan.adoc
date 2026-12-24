@@ -647,6 +647,27 @@ is at 0 % and the last at 40 %; at the top 60 % and 100 %; the middle spot is
 always at the range value between. Channel 1.40 outputs at most 51 (80 % of
 255 times 50 %), seen in Channels.
 
+[#TC-113]
+=== TC-113: Write formulas, watch the plot and run a script clip
+Traces to:: <<FR-490>>, <<FR-494>>, <<FR-495>>, <<FR-497>>, <<FR-498>>, <<FR-442>>, <<NFR-055>>, <<US-196>>, <<US-197>>, <<US-198>>, <<US-199>>, <<US-200>>
+
+Steps:: On a laptop with the group "Front" of 4 par lights on an Art-Net node,
+open Animations, select the column Front and add "Expression" from the
+section Scripts. Read the plot, then type `0.5 + 0.5*sin(beat/4*TAU + i/n*TAU)`,
+then `foo`, then `1/0`, then `-2^2`. Launch a clip of Front and watch the
+stage while typing. Save the project with the text `foo` in the field, load it
+again. In Session open "Script clip", choose a scene, Front and Intensity,
+type `t/8` and set it, then launch that scene. On a Raspberry Pi 4 put an
+expression device on every fixture of 4 universes and record the Art-Net
+packets for 60 s.
+Expected:: The plot shows one line per fixture over 2 bars and matches the
+stage; the message under `foo` says `"foo" is not known here.` and the stage
+keeps the last good formula without a flicker; `1/0` leaves the value from
+the left and shows a gap in the plot; `-2^2` gives 0 %; after loading, the
+field shows `foo` and the stage runs the last valid formula; the script clip
+rises over 8 seconds from its launch; each universe is sent 40 times per
+second with no gap longer than 50 ms.
+
 [#TC-115]
 === TC-115: Find and watch a real Art-Net node
 Traces to:: <<FR-085>>, <<FR-087>>, <<NFR-014>>, <<US-034>>, <<US-035>>

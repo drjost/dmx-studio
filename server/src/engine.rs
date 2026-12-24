@@ -14,6 +14,7 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::animation::{self as anim, Ramp, fade_point};
+use crate::expression;
 use crate::layouts::{self, Layout, Link, StoredPosition};
 use crate::library;
 use crate::midi::{self, MidiInput, MidiLink};
@@ -30,7 +31,7 @@ mod session;
 pub use crate::movement::Shape as MoveShape;
 pub use chain::{
     Chain, ChainTarget, Device, DeviceKind, DevicePhase, Effect, MAX_DEVICES, MAX_MACROS,
-    MAX_MAPPINGS, Macro, MacroMapping, Modulation, Param, SavedChain, Speed,
+    MAX_MAPPINGS, Macro, MacroMapping, Modulation, Param, STARTING_FORMULA, SavedChain, Speed,
 };
 use mixing::{ChannelMix, GroupSend, Mode as MixMode, Tables};
 pub use mixing::{
@@ -41,7 +42,7 @@ pub use mixing::{
 };
 use session::ColumnRun;
 pub use session::{
-    Cell, ColumnState, FREE_ANIMATIONS, Quantise, Queued, Session, SessionState,
+    Cell, ColumnState, FREE_ANIMATIONS, Quantise, Queued, Script, Session, SessionState,
     migrate_scene_animations,
 };
 
@@ -1034,6 +1035,8 @@ pub struct Engine {
     chain_epoch: Option<Instant>,
     /// The glides of the smooth effects (FR-481); computed with the frame.
     glides: std::sync::Mutex<HashMap<chain::GlideKey, chain::Glide>>,
+    /// The formulas compiled so far, by text (FR-495, ADR-0062).
+    formulas: std::sync::Mutex<HashMap<String, Option<Arc<expression::Formula>>>>,
 }
 
 /// The lowest and highest show tempo in beats per minute (FR-381).

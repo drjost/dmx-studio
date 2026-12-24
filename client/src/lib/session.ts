@@ -3,7 +3,12 @@
 // server times every launch; this module only shows the State and builds
 // messages, so that it can be tested without the DOM.
 import type { Animation } from "../protocol/Animation";
+import type { Attribute } from "../protocol/Attribute";
+import type { Cell } from "../protocol/Cell";
+import type { Layer } from "../protocol/Layer";
 import type { Macro } from "../protocol/Macro";
+import type { Script } from "../protocol/Script";
+import { compile } from "./expression";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { ColumnState } from "../protocol/ColumnState";
 import type { Quantise } from "../protocol/Quantise";
@@ -21,13 +26,15 @@ export type LivePanel = (typeof LIVE_PANELS)[number];
 export const BEATS_PER_BAR = 4;
 
 /** What a cell of the grid holds. */
-export type CellKind = "empty" | "look" | "animation" | "stop";
+export type CellKind = "empty" | "look" | "animation" | "script" | "stop";
 
 export interface GridCell {
   kind: CellKind;
   /** Length in beats; 0 for a look that holds. */
   lengthBeats: number;
   animations: Animation[];
+  /** The script of a script clip (FR-442). */
+  script?: Script;
 }
 
 /** The choices of the launch quantisation, in menu order (FR-444). */
@@ -72,6 +79,9 @@ export function cellOf(state: State, scene: Scene, column: ColumnState): GridCel
   const cell = scene.clips?.[column.name];
   if (cell?.type === "Stop") return { kind: "stop", lengthBeats: 0, animations: [] };
   const animations = cell?.type === "Clip" ? (cell.animations ?? []) : [];
+  if (cell?.type === "Clip" && cell.script) {
+    return { kind: "script", lengthBeats: cell.length_beats, animations, script: cell.script };
+  }
   if (animations.length > 0 && cell?.type === "Clip") {
     return { kind: "animation", lengthBeats: cell.length_beats, animations };
   }
@@ -85,7 +95,7 @@ export function cellOf(state: State, scene: Scene, column: ColumnState): GridCel
 
 /** Whether a cell holds a clip that can be launched. */
 export function launchable(cell: GridCell): boolean {
-  return cell.kind === "look" || cell.kind === "animation";
+  return cell.kind === "look" || cell.kind === "animation" || cell.kind === "script";
 }
 
 /** The kind and length of a clip, e.g. "Animation · 2 bars" (FR-453). */
@@ -98,6 +108,8 @@ export function lengthLabel(cell: GridCell): string {
       return "Stop";
     case "empty":
       return "Keeps running";
+    case "script":
+      return cell.lengthBeats > 0 ? `Script · ${cell.lengthBeats} beats` : "Script · holds";
     case "animation": {
       const beats = cell.lengthBeats;
       if (beats > 0 && beats % BEATS_PER_BAR === 0) {
@@ -283,4 +295,29 @@ export function swipeStep(dx: number, threshold = 40): -1 | 0 | 1 {
 // @req NFR-051
 export function refreshMs(bpm: number, reduced: boolean): number | "frame" {
   return reduced ? 60000 / bpm : "frame";
+}
+
+/** The attributes a script clip can drive (FR-442). */
+export const SCRIPT_ATTRIBUTES: Attribute[] = ["Intensity", "Red", "Green", "Blue", "Pan", "Tilt"];
+
+/** The cell for a script clip with `formula`; a refused text keeps the last
+ * valid formula of `before` beside it (FR-494, FR-551). */
+// @req FR-442, FR-494, FR-551
+export function scriptCell(
+  before: Script | undefined,
+  formula: string,
+  attribute: Attribute,
+  layer: Layer,
+): Cell {
+  const last_valid = compile(formula).ok ? formula : (before?.last_valid ?? "");
+  return {
+    type: "Clip",
+    length_beats: 0,
+    script: { formula, last_valid, attribute, layer },
+  };
+}
+
+/** Puts `cell` into the cell of `scene` in `column`, or empties it (FR-442). */
+export function setClipMessage(scene: string, column: string, cell: Cell | null): ClientMessage {
+  return { type: "SetClip", scene, column, cell };
 }

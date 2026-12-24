@@ -1,0 +1,24 @@
+[#US-196]
+= US-196: Add an expression device and write a formula for it
+Status:: draft
+Traces to:: <<FR-490>>, <<FR-491>>, <<FR-492>>, <<FR-493>>, <<FR-498>>
+
+As a lighting operator, I want to add an expression device to a column and
+describe its result as a formula, so that I get a movement of light that the
+ready-made animations do not offer.
+
+== Acceptance criteria
+
+* Given the device browser, when I look at the section Scripts, then it lists
+"Expression", and adding it puts a device with one formula into the chain of
+the column, absolute and acting on the first group channel (FR-490, FR-463).
+* Given a formula, when it runs for a fixture, then it can read t (seconds),
+beat, i (fixture 0 to n-1), n and value, counted from the launch of the clip
+(FR-491).
+* Given the formula `0.5 + 0.5*sin(beat/4*TAU + i/n*TAU)` on 2 fixtures, when
+the clip plays, then the fixtures are half a cycle apart (FR-491, FR-492).
+* Given the formula `-2^2`, when it runs, then it gives -4, and `2^3^2` gives
+512 (FR-493).
+* Given an absolute expression device and a relative one with the same
+formula 0.75 on a value of 50 %, when they run, then the first sends 75 % and
+the second adds 25 % (FR-498).

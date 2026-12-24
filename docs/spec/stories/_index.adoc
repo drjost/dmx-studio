@@ -308,4 +308,14 @@ include::US-194-drive-session-and-macros-from-pages.adoc[leveloffset=+1]
 
 include::US-195-steady-output-with-full-chains.adoc[leveloffset=+1]
 
+include::US-196-add-an-expression-device.adoc[leveloffset=+1]
+
+include::US-197-see-what-is-wrong-with-a-formula.adoc[leveloffset=+1]
+
+include::US-198-watch-a-formula-as-a-plot.adoc[leveloffset=+1]
+
+include::US-199-put-a-script-in-a-cell.adoc[leveloffset=+1]
+
+include::US-200-steady-output-with-formulas.adoc[leveloffset=+1]
+
 include::US-211-import-a-fixture-with-channels-without-an-attribute.adoc[leveloffset=+1]

@@ -114,6 +114,8 @@ include::0072-live-channel-values-for-the-channels-view.adoc[leveloffset=+1]
 
 include::0074-link-shaping-and-send-amounts-in-the-control.adoc[leveloffset=+1]
 
+include::0077-how-the-expression-device-evaluates-formulas-and-stores-refused-text.adoc[leveloffset=+1]
+
 include::0078-midi-through-web-midi-in-the-browser-links-in-the-show.adoc[leveloffset=+1]
 
 include::0079-network-settings-and-nodes-without-new-libraries.adoc[leveloffset=+1]

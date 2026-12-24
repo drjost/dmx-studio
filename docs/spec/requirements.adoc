@@ -5511,7 +5511,8 @@ Source:: Q-264 (limits as in ADR-0061: 16 devices per column, 4 mappings per dev
 
 [#FR-490]
 === FR-490: Add an expression device to a device chain
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>, <<NEED-004>>
 
 When the operator adds an expression device to the device chain of a
@@ -5522,7 +5523,8 @@ Source:: Q-232, prototype board Animations (devices), device browser section Scr
 
 [#FR-491]
 === FR-491: Variables of a formula
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
 While the system evaluates a formula for a fixture, the system shall provide
@@ -5536,7 +5538,8 @@ Source:: Q-232, prototype board Animations (devices), column Washes "Rainbow wav
 
 [#FR-492]
 === FR-492: Functions and constants of a formula
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
 The system shall accept in a formula the functions sin, cos, abs, min, max,
@@ -5548,7 +5551,8 @@ Source:: Q-232, prototype board Animations (devices), Q-260 (noise stays a step 
 
 [#FR-493]
 === FR-493: Operators of a formula
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
 The system shall accept in a formula decimal numbers, the operators +, -, *,
@@ -5560,7 +5564,8 @@ Source:: Q-232, prototype board Animations (devices), Q-260
 
 [#FR-494]
 === FR-494: Refuse an invalid formula with a plain message
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
 If the operator enters a formula that contains a word, sign or structure
@@ -5573,7 +5578,8 @@ Source:: Q-232, ADR-0062 (limits), prototype board Animations (devices), error l
 
 [#FR-495]
 === FR-495: Keep the last valid formula while the text is invalid
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>, <<NEED-001>>
 
 While the text of a formula is refused, the system shall keep evaluating
@@ -5583,7 +5589,8 @@ Source:: Q-232, task brief A9 ("the formula keeps its last valid result")
 
 [#FR-551]
 === FR-551: Keep a refused formula text in the project
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 Priority:: should
 
@@ -5595,7 +5602,8 @@ Source:: Q-259
 
 [#FR-496]
 === FR-496: Limit the result of a formula
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
 If a formula gives a result below 0 or above 1 for a fixture, then the
@@ -5607,7 +5615,8 @@ Source:: Q-232, ADR-0062 (result that is not a number), prototype board Animatio
 
 [#FR-497]
 === FR-497: Show a live plot of a formula
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
 While an expression device is shown with a valid formula, the system shall
@@ -5618,7 +5627,8 @@ Source:: Q-232, prototype board Animations (devices), "Formula over 2 bars, one 
 
 [#FR-498]
 === FR-498: Relative and absolute expression devices
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>, <<NEED-004>>
 
 While an expression device runs, the system shall output its result as the
@@ -5632,20 +5642,22 @@ Source:: Q-232, prototype board Animations (devices), mode switch of the device,
 
 [#FR-499]
 === FR-499: Keep the output running when a formula fails
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>, <<NEED-001>>
 
 If the evaluation of a formula fails for a fixture in an output frame, then
 the system shall send that frame on time with the value that arrives from
 the left for that fixture and evaluate the formula again in the next frame.
 
-NOTE: The language, its limits and the sandbox are decided in <<ADR-0062>>.
+NOTE: The language, its limits and the sandbox are decided in ADR-0062.
 
 Source:: Q-232 ("errors never stop output"), ADR-0062
 
 [#NFR-054]
 === NFR-054: Formulas cannot reach outside their inputs
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Quality:: security
 Traces to:: <<NEED-054>>
 
@@ -5654,13 +5666,14 @@ functions and constants of FR-491 and FR-492, so that a formula cannot read
 or write files, use the network, start programs or change other parts of
 the system.
 
-NOTE: How the sandbox is built is decided in <<ADR-0062>>.
+NOTE: How the sandbox is built is decided in ADR-0062.
 
 Source:: Q-232 ("the language, the sandbox and any new dependency go to an ADR")
 
 [#NFR-055]
 === NFR-055: Steady output with formulas
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-054>>, <<NEED-001>>, <<NEED-004>>
 

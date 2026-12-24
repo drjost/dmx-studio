@@ -4,6 +4,7 @@ pub mod animation;
 pub mod autostart;
 pub mod discovery;
 pub mod engine;
+pub mod expression;
 pub mod hotspot;
 pub mod import;
 pub mod layouts;
