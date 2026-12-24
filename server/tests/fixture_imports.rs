@@ -217,6 +217,7 @@ fn an_open_fixture_library_strobe_channel_is_imported_as_a_raw_channel_in_its_pl
 #[test]
 fn qlc_strobe_and_macro_channels_are_imported_as_raw_channels_named_after_them() {
     let file = sample_text("par-12.qxf")
+        .replace("\r\n", "\n")
         .replace(
             " <Mode Name=\"4 Channel\">",
             " <Channel Name=\"Macro\">\n  <Group Byte=\"0\">Effect</Group>\n  <Capability Min=\"0\" Max=\"255\">Macros</Capability>\n </Channel>\n <Mode Name=\"4 Channel\">",
@@ -241,10 +242,8 @@ fn qlc_strobe_and_macro_channels_are_imported_as_raw_channels_named_after_them()
 // @req US-211, FR-560, FR-024
 #[test]
 fn a_dmxcontrol_amber_channel_is_imported_as_a_raw_channel_and_no_channel_moves() {
-    let file = sample_text("beam-7.xml").replace(
-        "<dimmer dmxchannel=\"3\"/>",
-        "<amber dmxchannel=\"3\"/>",
-    );
+    let file = sample_text("beam-7.xml")
+        .replace("<dimmer dmxchannel=\"3\"/>", "<amber dmxchannel=\"3\"/>");
 
     let beam = import::read("beam-7.xml", file.as_bytes()).expect("imported");
 

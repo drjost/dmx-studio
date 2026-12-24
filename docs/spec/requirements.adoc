@@ -2953,7 +2953,7 @@ Source:: Q-213, prototype board Setup (queue and "Add to patch"); n + 2 confirme
 
 [#FR-330]
 === FR-330: Show every channel of a universe as a fader
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -3039,7 +3039,7 @@ Source:: prototype board Channels
 
 [#FR-337]
 === FR-337: Faders follow the output
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -3050,7 +3050,7 @@ Source:: prototype board Channels
 
 [#FR-338]
 === FR-338: Name the source of a channel value
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -3213,7 +3213,7 @@ Source:: prototype board Channels
 
 [#NFR-042]
 === NFR-042: Time for faders to follow the output
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-020>>

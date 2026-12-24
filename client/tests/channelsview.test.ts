@@ -193,14 +193,15 @@ describe("bands of the Channels view", () => {
       fixtures: [fixture(9, "Strobe 1", "Strobe par", 1, ["Intensity", "Raw:2", "Red"], 3)],
     });
     const band = fixtureBand(bands(s, 3, true), "Strobe 1");
-    const raw = band.faders[1]!;
+    const raw = band.faders[1];
+    if (!raw) throw new Error("no raw fader");
     expect(raw.addresses).toEqual([2]);
     expect(raw.max).toBe(255);
     expect(raw.name).toBe("Strobe");
     expect(channelKind(raw.attribute, raw.name).name).toBe("Strobe");
     expect(channelKind(raw.attribute, raw.name).light).toBeNull();
     expect(channelKind("Raw:2").name).toBe("Raw");
-    expect(band.faders[2]!.addresses).toEqual([3]);
+    expect(band.faders[2]?.addresses).toEqual([3]);
   });
 
   // @req US-145, FR-332

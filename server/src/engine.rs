@@ -44,9 +44,13 @@ pub const CHANNELS: usize = 512;
 /// Time between two frames: 40 frames per second.
 pub const FRAME_PERIOD: Duration = Duration::from_millis(25);
 
-/// A controllable property of a fixture.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, TS)]
-#[ts(export)]
+/// A controllable property of a fixture. Written by name ("Red"); a raw
+/// channel as "Raw:" and its channel number ("Raw:4", ADR-0080).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, TS)]
+#[ts(
+    export,
+    type = "\"Intensity\" | \"Red\" | \"Green\" | \"Blue\" | \"White\" | \"Zoom\" | \"Focus\" | \"Iris\" | \"Gobo\" | \"Pan\" | \"Tilt\" | \"ColorWheel\" | \"Prism\" | `Raw:${number}`"
+)]
 pub enum Attribute {
     Intensity,
     Red,
@@ -66,12 +70,85 @@ pub enum Attribute {
     ColorWheel,
     /// A prism position.
     Prism,
+    /// A channel of an imported fixture that dmx-studio has no attribute
+    /// for, by its channel number in the mode from 1; it is set as a DMX
+    /// value (FR-560, ADR-0080). Its name is in the channel's detail.
+    Raw(u16),
 }
 
+/// The attributes written by name, with their names.
+const NAMED: [(Attribute, &str); 13] = [
+    (Attribute::Intensity, "Intensity"),
+    (Attribute::Red, "Red"),
+    (Attribute::Green, "Green"),
+    (Attribute::Blue, "Blue"),
+    (Attribute::White, "White"),
+    (Attribute::Zoom, "Zoom"),
+    (Attribute::Focus, "Focus"),
+    (Attribute::Iris, "Iris"),
+    (Attribute::Gobo, "Gobo"),
+    (Attribute::Pan, "Pan"),
+    (Attribute::Tilt, "Tilt"),
+    (Attribute::ColorWheel, "ColorWheel"),
+    (Attribute::Prism, "Prism"),
+];
+
 impl Attribute {
-    /// Whether the attribute jumps between positions instead of fading.
+    /// Whether the attribute jumps between positions instead of fading; a
+    /// raw channel jumps too, so that a fade never runs through macros or
+    /// strobe speeds (ADR-0080).
+    // @req FR-560
     pub fn is_stepped(self) -> bool {
-        matches!(self, Attribute::Gobo)
+        matches!(self, Attribute::Gobo | Attribute::Raw(_))
+    }
+}
+
+impl std::fmt::Display for Attribute {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Attribute::Raw(channel) => write!(f, "Raw:{channel}"),
+            named => {
+                let name = NAMED
+                    .iter()
+                    .find(|(a, _)| a == named)
+                    .map_or("", |(_, n)| n);
+                f.write_str(name)
+            }
+        }
+    }
+}
+
+impl std::str::FromStr for Attribute {
+    type Err = String;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        if let Some(channel) = text.strip_prefix("Raw:") {
+            return channel
+                .parse::<u16>()
+                .ok()
+                .filter(|&c| c >= 1)
+                .map(Attribute::Raw)
+                .ok_or_else(|| format!("'{text}' is not a raw channel number"));
+        }
+        NAMED
+            .iter()
+            .find(|(_, n)| *n == text)
+            .map(|(a, _)| *a)
+            .ok_or_else(|| format!("unknown attribute '{text}'"))
+    }
+}
+
+// @req FR-560
+impl Serialize for Attribute {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.collect_str(self)
+    }
+}
+
+impl<'de> Deserialize<'de> for Attribute {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let text = std::borrow::Cow::<str>::deserialize(deserializer)?;
+        text.parse().map_err(serde::de::Error::custom)
     }
 }
 
@@ -108,6 +185,11 @@ pub struct ChannelDetail {
     /// channel carries.
     pub fine_of: Option<u16>,
     pub ranges: Vec<ValueRange>,
+    /// The name the imported file gives a raw channel (FR-560); empty for
+    /// other channels.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    #[ts(optional, as = "Option<String>")]
+    pub name: String,
 }
 
 /// One channel layout of a fixture type, one attribute per channel.
@@ -767,7 +849,8 @@ fn attribute_type(attribute: Attribute) -> AttributeType {
         | Attribute::Focus
         | Attribute::Iris
         | Attribute::Gobo
-        | Attribute::Prism => AttributeType::Beam,
+        | Attribute::Prism
+        | Attribute::Raw(_) => AttributeType::Beam,
     }
 }
 
@@ -1507,7 +1590,7 @@ impl Engine {
 
     /// Stores the current values of `fixtures` as the scene `name`; a scene
     /// of the same name is replaced.
-    // @req FR-012, FR-015
+    // @req FR-012, FR-015, FR-560
     pub fn save_scene(
         &mut self,
         name: &str,
@@ -1528,20 +1611,36 @@ impl Engine {
             ));
         }
         let levels = self.programmed_levels();
+        let overrides = &self.overrides;
         let values = self
             .fixtures
             .iter()
             .filter(|f| fixtures.contains(&f.id))
             .flat_map(|f| {
                 let set = levels.get(&f.id);
-                f.channels.iter().filter_map(move |&attribute| {
-                    set.and_then(|s| s.get(&attribute))
-                        .map(|&level| SceneValue {
-                            fixture: f.id,
-                            attribute,
-                            level,
-                        })
-                })
+                f.channels
+                    .iter()
+                    .enumerate()
+                    .filter_map(move |(offset, &attribute)| {
+                        // A raw channel set by hand in the Channels view is
+                        // stored with its DMX value (FR-560).
+                        let by_hand = match attribute {
+                            Attribute::Raw(n) if usize::from(n) == offset + 1 => {
+                                u16::try_from(offset)
+                                    .ok()
+                                    .and_then(|o| overrides.get(&(f.universe, f.address + o)))
+                                    .map(|o| f32::from(o.value) / 255.0 * 100.0)
+                            }
+                            _ => None,
+                        };
+                        by_hand
+                            .or_else(|| set.and_then(|s| s.get(&attribute)).copied())
+                            .map(|level| SceneValue {
+                                fixture: f.id,
+                                attribute,
+                                level,
+                            })
+                    })
             })
             .collect();
         // @req FR-060

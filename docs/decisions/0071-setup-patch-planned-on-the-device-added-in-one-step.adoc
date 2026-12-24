@@ -58,6 +58,8 @@ batch if one range is taken meanwhile (FR-308, FR-309).
   server (FR-529, FR-530), so older devices get the same result.
 * Group colours are derived on every device from the order in which the groups
   were created (Q-291) until the group data of ADR-0060 can carry a colour.
+  The bands of the Channels view use the same colours (Q-296, drjost
+  2026-12-24), from one function in `client/src/lib/groupcolours.ts`.
 * A running animation's lags are computed once per frame instead of once per
   fixture, so 500 fixtures stay far within the frame period (NFR-058).
 
