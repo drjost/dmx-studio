@@ -185,7 +185,7 @@ describe("pan and tilt of a selection", () => {
 });
 
 describe("planning a change of a selection", () => {
-  // @req US-095, FR-223
+  // @req US-095, FR-529
   it("gives start address 1 with gap 0 back-to-back ranges in the order of selection", () => {
     const plan = planEdit(row, abcd, edit({ addresses: { start: 1, gap: 0 } }));
 
@@ -199,14 +199,14 @@ describe("planning a change of a selection", () => {
     expect(plan.overlaps).toEqual([]);
   });
 
-  // @req US-095, FR-223
+  // @req US-095, FR-529
   it("leaves 4 channels between the fixtures for start address 101 with gap 4", () => {
     const plan = planEdit(row, abcd, edit({ addresses: { start: 101, gap: 4 } }));
 
     expect(plan.fixtures.map((f) => f.address)).toEqual([101, 121, 141, 161]);
   });
 
-  // @req US-095, FR-224
+  // @req US-095, FR-530
   it("numbers the name Spot 1 up in the order of selection", () => {
     const plan = planEdit(row, abcd, edit({ name: "Spot 1" }));
 
@@ -244,7 +244,7 @@ describe("planning a change of a selection", () => {
     expect([...plan.overlaps].sort((a, b) => a - b)).toEqual([13, 20]);
   });
 
-  // @req FR-002, FR-223
+  // @req FR-002, FR-529
   it("does not count the old addresses of the selected fixtures as an overlap", () => {
     const packed = show([
       spot(1, "S1", "16ch", 1, 1),
@@ -260,7 +260,7 @@ describe("planning a change of a selection", () => {
 });
 
 describe("applying a change of a selection", () => {
-  // @req US-095, FR-002, FR-223
+  // @req US-095, FR-002, FR-529
   it("sends the selection in its order with the change and the confirmation", () => {
     const change = edit({ addresses: { start: 1, gap: 0 } });
 

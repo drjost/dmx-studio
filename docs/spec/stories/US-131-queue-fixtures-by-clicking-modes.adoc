@@ -1,0 +1,20 @@
+[#US-131]
+= US-131: Queue fixtures by clicking modes
+Status:: draft
+Traces to:: <<FR-302>>, <<FR-303>>, <<FR-304>>
+
+As a lighting operator, I want each click on a mode to queue one fixture and
+see the queue before I add it, so that I can collect a mixed rig in the order
+I hang it.
+
+== Acceptance criteria
+
+* Given an opened fixture type, when I click its 8-channel mode three times,
+then the queue lists three fixtures of that mode in click order and the tree
+shows 3 beside the mode.
+* Given a queue of four fixtures, when I look at it, then I see each entry
+with its position, fixture type and mode, the number of fixtures and their
+total channels, and I can remove one entry or clear the queue.
+* Given a queue, when I look at its footer, then it names the address range
+from the first to the last queued fixture and the group they will go into,
+before anything is added.
