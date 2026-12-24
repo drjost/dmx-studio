@@ -1,0 +1,18 @@
+[#US-108]
+= US-108: Reach every screen on a phone
+Status:: draft
+Traces to:: <<FR-511>>, <<FR-526>>
+
+As a lighting operator with only a phone, I want every screen of the wide
+layout under More, so that no function is out of reach when the laptop is
+not there.
+
+== Acceptance criteria
+
+* Given the phone layout, when I open More, then it offers Signal flow,
+Animations, the connection matrix, the page editor, the fixture library,
+Projects and Settings.
+* Given More, when I choose Animations, then the Animations screen is shown
+in the wide layout, which I can scroll sideways and zoom with two fingers.
+* Given a screen opened from More, when I tap a tab, then the phone layout of
+that tab is shown again.

@@ -1,0 +1,26 @@
+[#US-104]
+= US-104: Use the app on a tablet or a desktop
+Status:: draft
+Traces to:: <<FR-501>>, <<FR-502>>, <<FR-553>>, <<FR-526>>
+
+As a lighting operator at a laptop or a tablet held sideways, I want the
+screens Setup, Live, Channels, Signal flow and Animations in one top bar with
+the masters on every screen, so that I never have to search for Blackout and
+can move between patching and playing in one tap.
+
+== Acceptance criteria
+
+* Given a screen 1180 pixels wide, operated by touch or with a mouse, when
+the app opens, then it shows the wide layout with the navigation Setup ·
+Live · Channels · Signal flow · Animations in the top bar.
+* Given the wide layout on Setup, Channels, Signal flow or Animations, when
+I look at the top bar, then it shows the grand master, Blackout and Freeze
+and the number of running animations beside the output state.
+* Given the wide layout on Live, when I look at the screen, then the masters
+are in the fixed strip on the left and not in the top bar.
+* Given a screen 1180 pixels wide, when I open the fixture library or the
+property panel, then it opens as a drawer over the workspace and closes
+again; at 1440 pixels it is shown beside the workspace.
+* Given the wide layout, when I open the menu at the show name, then it
+offers Projects and Settings; when I tap the output state, then Settings
+opens at Output.
