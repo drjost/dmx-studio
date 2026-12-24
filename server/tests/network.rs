@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 
 use common::{parse_art_dmx, temp_dir, temp_path};
 use dmx_studio::engine::{self, Engine, Running};
+use dmx_studio::mdns::HostName;
 use dmx_studio::network::{NetworkSettings, System};
 use dmx_studio::output::Output;
 use dmx_studio::projects::Folder;
@@ -64,6 +65,7 @@ fn start_with(trial: Duration, projects: Option<(ProjectStore, Folder)>) -> Serv
                 },
                 trial,
                 system: Arc::new(TwoInterfaces),
+                host_name: Some(HostName::new("dmx-studio")),
             }),
             ..Parts::default()
         },
@@ -362,5 +364,49 @@ async fn kept_settings_are_stored_in_the_show_file() {
         }
         assert!(Instant::now() < end, "not stored: {kept:?}");
         tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+}
+
+// ------------------------------------------------- US-023: the host name
+
+// @req US-023, FR-050
+#[tokio::test]
+async fn the_host_name_is_shown_changed_on_one_device_and_kept_in_the_show_file() {
+    let path = temp_path("host-name").with_extension("db");
+    let store = ProjectStore::open(&path).unwrap();
+    assert_eq!(store.host_name(), "dmx-studio");
+    let server = start_with(
+        Duration::from_secs(5),
+        Some((store, Folder::new(temp_dir("host-name-folder")))),
+    );
+    let mut phone = connect(server.port).await;
+    let mut laptop = connect(server.port).await;
+    let status = network_where(&mut phone, |_| true).await;
+    assert_eq!(status["host_name"], "dmx-studio");
+
+    send(
+        &mut phone,
+        json!({"type": "SetHostName", "name": "Stage-Left.local"}),
+    )
+    .await;
+    for device in [&mut phone, &mut laptop] {
+        network_where(device, |s| s["host_name"] == "stage-left").await;
+    }
+    let end = Instant::now() + Duration::from_secs(2);
+    while ProjectStore::open(&path).unwrap().host_name() != "stage-left" {
+        assert!(Instant::now() < end, "host name not stored");
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+}
+
+// @req US-023, FR-050
+#[tokio::test]
+async fn an_invalid_host_name_is_refused() {
+    let server = start(Duration::from_secs(5));
+    let mut phone = connect(server.port).await;
+    network_where(&mut phone, |_| true).await;
+    for name in ["", "stage left", "-stage", "über"] {
+        send(&mut phone, json!({"type": "SetHostName", "name": name})).await;
+        assert!(error_of(&mut phone).await.contains("host name"), "{name}");
     }
 }

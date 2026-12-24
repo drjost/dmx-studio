@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   addressOnPort,
+  announcedAddress,
+  hostNameMessage,
   followTarget,
   interfaceLabel,
   networkForm,
@@ -13,6 +15,7 @@ const kept: NetworkStatus = {
   settings: { web_port: 8080, output_address: null },
   trial: null,
   addresses: ["127.0.0.1", "192.168.1.10", "10.0.0.5"],
+  host_name: "dmx-studio",
   reverted: false,
 };
 
@@ -78,5 +81,21 @@ describe("trial countdown", () => {
     );
     expect(trialText(trying, 70000)).toContain("returns in 0 s");
     expect(trialText(kept, 0)).toBeNull();
+  });
+});
+
+describe("host name", () => {
+  // @req US-023, FR-050
+  it("renames the server", () => {
+    expect(hostNameMessage(" stage-left ")).toEqual({ type: "SetHostName", name: "stage-left" });
+  });
+
+  // @req US-023, FR-050
+  it("shows the address under the announced name", () => {
+    expect(announcedAddress(kept)).toBe("http://dmx-studio.local:8080");
+    expect(announcedAddress({ ...kept, settings: { web_port: 80, output_address: null } })).toBe(
+      "http://dmx-studio.local",
+    );
+    expect(announcedAddress({ ...kept, host_name: null })).toBeNull();
   });
 });
