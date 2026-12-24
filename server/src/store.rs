@@ -181,7 +181,7 @@ fn open(path: &Path) -> Result<Connection, ProjectError> {
                     fade_ms,
                     values,
                     colours: Vec::new(),
-                    animations: Vec::new(),
+                    clips: std::collections::BTreeMap::new(),
                     timing: SceneTiming::default(),
                 })
             })

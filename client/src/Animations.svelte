@@ -88,7 +88,7 @@
     }
   }
 
-  // @req FR-107
+  // @req FR-442
   function addToScene() {
     if (draft && scene !== "") {
       send({ type: "AddSceneAnimation", scene, animation: toWire(draft) });

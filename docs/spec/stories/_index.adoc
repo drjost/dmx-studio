@@ -233,3 +233,15 @@ include::US-148-find-channels-and-groups.adoc[leveloffset=+1]
 include::US-149-learn-why-a-channel-has-its-value.adoc[leveloffset=+1]
 
 include::US-150-open-fixture-properties-from-the-channels-view.adoc[leveloffset=+1]
+
+include::US-173-launch-clips-on-the-beat.adoc[leveloffset=+1]
+
+include::US-174-launch-a-scene-row.adoc[leveloffset=+1]
+
+include::US-175-stop-columns-and-everything.adoc[leveloffset=+1]
+
+include::US-176-see-what-plays.adoc[leveloffset=+1]
+
+include::US-177-column-chain-and-launch-from-pages.adoc[leveloffset=+1]
+
+include::US-178-keep-my-scenes-working.adoc[leveloffset=+1]

@@ -1,0 +1,21 @@
+[#US-175]
+= US-175: Stop a column or everything
+Status:: draft
+Traces to:: <<FR-450>>, <<FR-451>>, <<FR-459>>
+
+As a lighting operator, I want to stop one column on the beat or stop
+everything at once, so that I can end an effect musically or react to an
+emergency.
+
+== Acceptance criteria
+
+* Given a clip playing in "Front" and quantise "next bar", when I press the
+stop button of "Front", then the clip stops at the start of the next bar
+(FR-450).
+* Given clips playing in two columns and a launch waiting in a third, when I
+press Stop all in the fixed strip, then every clip stops at once and the
+waiting launch is dropped (FR-451).
+* Given a look clip that set the intensity of "Front" from 20 % to 80 %,
+when the clip stops, then the intensity returns to 20 % by the end of the
+clip's fade time, and the animations of the clip fade out over their
+fade-out time (FR-459).

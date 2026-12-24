@@ -11,6 +11,7 @@ import type { ModeSummary } from "../protocol/ModeSummary";
 import type { State } from "../protocol/State";
 import { CHANNELS } from "./addresses";
 import { groupUsers } from "./groups";
+import { sceneAnimations } from "./session";
 import { sharedOrientation, sharedSettings, type Shared, type SharedOrientation } from "./patch";
 
 /** The highest universe automatic addresses use (Q-290). */
@@ -573,7 +574,7 @@ export function fixtureUsers(show: State, ids: number[]): string[] {
     if (
       s.values.some((v) => ids.includes(v.fixture)) ||
       (s.colours ?? []).some((c) => ids.includes(c.fixture)) ||
-      (s.animations ?? []).some(targets)
+      sceneAnimations(s).some(targets)
     ) {
       users.push(`scene ${s.name}`);
     }

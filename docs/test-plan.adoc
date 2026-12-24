@@ -527,3 +527,28 @@ the sheet lists the scene as winning, the rule, the grand master and the DMX
 value; after "Set by hand" the channel shows "By hand"; pan is one fader with
 both addresses; after "Release all" the count shows 0 and the channels follow
 the scene again.
+
+[#TC-109]
+=== TC-109: A waiting clip starts on the beat
+Traces to:: <<NFR-050>>, <<FR-445>>, <<US-173>>
+
+Steps:: On a Raspberry Pi 4 patch two dimmer groups "Front" and "Back" on an
+Art-Net node and save a scene "Verse" with Front at 80 % and an animation
+clip on Back. Set the show tempo to 120 BPM with a beat 1, the launch
+quantisation to "Next bar". Record the Art-Net packets with Wireshark while a
+phone launches the clip of Verse in Front 100 times, each at a random moment.
+Expected:: For at least 95 of the 100 launches the first packet with the new
+value of Front leaves within 25 ms after the bar start computed from the beat
+1 and the tempo; every universe stays at 40 packets per second.
+
+[#TC-110]
+=== TC-110: The Session page with reduced motion
+Traces to:: <<NFR-051>>, <<FR-446>>, <<FR-455>>, <<US-176>>
+
+Steps:: On a laptop switch on "reduce motion" in the operating system and open
+Live, Session. Launch a clip with quantise "Next 2 bars" and watch the
+waiting clip and the beat indicator; repeat with reduced motion off.
+Expected:: With reduced motion the waiting clip is marked by its dashed border
+and text without blinking, and the beat indicator changes at most once per
+beat; the fixtures keep their animation. Without reduced motion the waiting
+clip blinks.

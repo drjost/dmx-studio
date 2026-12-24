@@ -1,22 +1,23 @@
 <script lang="ts">
   // Live (ADR-0063): the fixed strip with the masters next to the control
   // pages on wide screens; on the phone the masters are in the shell's bar.
-  // Scenes and palettes open as panels until the Session page and the edit
-  // drawer of later steps take them over (Q-277).
+  // Scenes and palettes open as panels (FR-525, Q-277); the Session page is
+  // a Live page beside the control pages (FR-440, ADR-0061).
   import ControlPages from "../ControlPages.svelte";
   import Masters from "../Masters.svelte";
   import Palettes from "../Palettes.svelte";
   import PositionPad from "../PositionPad.svelte";
   import Scenes from "../Scenes.svelte";
+  import Session from "../Session.svelte";
   import Panel from "./Panel.svelte";
-  import Placeholder from "./Placeholder.svelte";
   import type { ScreenContext } from "./context";
+  import { LIVE_PANELS as PANELS, type LivePanel } from "../lib/session";
 
   let { ctx }: { ctx: ScreenContext } = $props();
 
-  type LivePanel = "Scenes" | "Palettes" | "Session";
-  const PANELS: LivePanel[] = ["Scenes", "Palettes", "Session"];
   let panel: LivePanel | undefined = $state();
+  /** Whether the Session page is shown instead of the control pages. */
+  let session = $state(false);
   const wide = $derived(ctx.layout === "wide");
 </script>
 
@@ -27,6 +28,10 @@
   {/if}
   <div class="pages">
     <div class="toolbar" role="toolbar" aria-label="Live panels">
+      <!-- @req FR-440 -->
+      <button type="button" aria-pressed={session} onclick={() => (session = !session)}>
+        Session
+      </button>
       {#each PANELS as p (p)}
         <button
           type="button"
@@ -39,29 +44,35 @@
     </div>
     <div class="row">
       <div class="grow">
-        <ControlPages
-          show={ctx.show}
-          selection={ctx.selection}
-          send={ctx.send}
-          width={ctx.width}
-          height={ctx.height}
-          phone={!wide}
-        />
+        {#if session}
+          <!-- @req FR-440, FR-506, FR-507 -->
+          <Session
+            show={ctx.show}
+            send={ctx.send}
+            phone={!wide}
+            openChain={(column) => ctx.open("Animations", column)}
+          />
+        {:else}
+          <ControlPages
+            show={ctx.show}
+            selection={ctx.selection}
+            send={ctx.send}
+            width={ctx.width}
+            height={ctx.height}
+            phone={!wide}
+          />
+        {/if}
       </div>
       {#if panel}
         <Panel title={panel} mode={ctx.panels} onclose={() => (panel = undefined)}>
           {#if panel === "Scenes"}
+            <!-- @req FR-525 -->
             <Scenes show={ctx.show} selection={ctx.selection} send={ctx.send} />
-          {:else if panel === "Palettes"}
+          {:else}
             <!-- @req FR-057, FR-058, FR-063 -->
             <Palettes show={ctx.show} selection={ctx.selection} send={ctx.send} />
             <!-- @req FR-036, FR-038 -->
             <PositionPad show={ctx.show} selection={ctx.selection} send={ctx.send} />
-          {:else}
-            <Placeholder
-              title="Session"
-              text="Here you will launch scenes by row and clips by column, in time with the music."
-            />
           {/if}
         </Panel>
       {/if}

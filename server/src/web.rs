@@ -23,10 +23,10 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Animation, Attribute, ChannelRoute, ChannelsReport, Command, EngineError, EngineHandle,
+    Animation, Attribute, Cell, ChannelRoute, ChannelsReport, Command, EngineError, EngineHandle,
     FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery, FlowReport,
     HangOutput, MuteTarget, NewFixture, Orientation, PROGRAMMER, PaletteColour, Percent,
-    Processing, Rgb, SceneTiming, State,
+    Processing, Quantise, Rgb, SceneTiming, State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
@@ -389,7 +389,52 @@ pub enum ClientMessage {
     SetSpeedMaster {
         level: f32,
     },
-    /// Adds an animation to a scene (FR-107).
+    /// Launches the clip of a scene in a Session column (FR-445).
+    Launch {
+        column: String,
+        scene: String,
+    },
+    /// Launches the row of a scene on the Session page (FR-448).
+    LaunchRow {
+        scene: String,
+    },
+    /// Stops a Session column at the next quantised moment (FR-450).
+    StopColumn {
+        column: String,
+    },
+    /// Stops every clip and animation at once (FR-451).
+    StopAll,
+    /// Sets the one show tempo in beats per minute; with `beat_one` the
+    /// moment the message arrives is beat 1 (FR-381).
+    SetShowTempo {
+        bpm: f32,
+        #[serde(default)]
+        beat_one: bool,
+    },
+    /// Sets the launch quantisation of the Session page (FR-444).
+    SetQuantise {
+        quantise: Quantise,
+    },
+    /// Adds a free Session column (FR-441).
+    AddColumn {
+        name: String,
+    },
+    /// Renames a free Session column.
+    RenameColumn {
+        from: String,
+        to: String,
+    },
+    /// Deletes a free Session column.
+    DeleteColumn {
+        name: String,
+    },
+    /// Sets or empties a cell of the session grid (FR-442, FR-520).
+    SetClip {
+        scene: String,
+        column: String,
+        cell: Option<Cell>,
+    },
+    /// Adds an animation to the clip of a scene in its column (FR-442).
     AddSceneAnimation {
         scene: String,
         animation: Animation,
@@ -826,6 +871,26 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::AddSceneAnimation { scene, animation } => {
                 Command::AddSceneAnimation { scene, animation }
             }
+            ClientMessage::Launch { column, scene } => Command::Launch { column, scene },
+            ClientMessage::LaunchRow { scene } => Command::LaunchRow { scene },
+            ClientMessage::StopColumn { column } => Command::StopColumn { column },
+            ClientMessage::StopAll => Command::StopAll,
+            ClientMessage::SetShowTempo { bpm, beat_one } => {
+                Command::SetShowTempo { bpm, beat_one }
+            }
+            ClientMessage::SetQuantise { quantise } => Command::SetQuantise { quantise },
+            ClientMessage::AddColumn { name } => Command::AddColumn { name },
+            ClientMessage::RenameColumn { from, to } => Command::RenameColumn { from, to },
+            ClientMessage::DeleteColumn { name } => Command::DeleteColumn { name },
+            ClientMessage::SetClip {
+                scene,
+                column,
+                cell,
+            } => Command::SetClip {
+                scene,
+                column,
+                cell,
+            },
             ClientMessage::RemoveSceneAnimation { scene, name } => {
                 Command::RemoveSceneAnimation { scene, name }
             }
