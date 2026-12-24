@@ -199,6 +199,8 @@ export interface Reach {
   word: string;
   /** Whether a group channel routes the fixture. */
   routed?: boolean;
+  /** Set when a raw channel or a group channel, not an attribute, reaches the fixture. */
+  via?: "raw" | "group channel";
   /** Why no channel is driven, if so. */
   note?: string;
 }
@@ -264,7 +266,9 @@ export function reaches(control: Control, show: State, selection: number[]): Rea
       const f = ownerOf(show, t.universe, t.channel);
       if (!f) continue;
       const function_ = f.channels[t.channel - f.address] ?? "Channel";
-      add(entry(f), [{ universe: t.universe, address: t.channel, function: function_ }], function_);
+      const r = entry(f);
+      if (r.word === "") r.via = "raw";
+      add(r, [{ universe: t.universe, address: t.channel, function: function_ }], function_);
     } else if (t.type === "GroupChannel") {
       const members = show.groups.find((g) => g.name === t.group)?.fixtures ?? [];
       const state = show.group_channels
@@ -277,6 +281,7 @@ export function reaches(control: Control, show: State, selection: number[]): Rea
         const route = state?.routes.find((x) => x.fixture === id);
         if (route?.attribute) {
           r.routed = true;
+          if (r.word === "") r.via = "group channel";
           add(r, channelsOf(f, [route.attribute]), route.attribute);
         } else if (r.routed === undefined) r.routed = false;
       }
@@ -397,9 +402,43 @@ export function matrixRows(layout: Layout, show: State, page: number | "all"): M
   return { rows, fixtures };
 }
 
+/** The kinds of connection the matrix colours its chips by (board Connections). */
+export type ChipKind =
+  "Intensity" | "Colour" | "Position" | "Beam" | "Animation" | "Group channel" | "Raw";
+
+/** The colours of the chip kinds; the legend of the matrix shows them in this order. */
+export const CHIP_COLOURS: Record<ChipKind, string> = {
+  Intensity: "#e8a33d",
+  Colour: "#e86a8a",
+  Position: "#8ab8ff",
+  Beam: "#b57cf0",
+  Animation: "#3fb8af",
+  "Group channel": "#7fd8a8",
+  Raw: "#e0c341",
+};
+
+const COLOUR_WORDS = ["Colour", "RGBW", "Red", "Green", "Blue", "White", "Amber", "UV", "Hue"];
+
+/** The kind of a chip from the way the fixture is reached and its word (FR-436). */
+// @req FR-436
+export function chipKind(via: Reach["via"], word: string): ChipKind {
+  if (via === "raw") return "Raw";
+  if (via === "group channel") return "Group channel";
+  const first = word.split(" + ")[0] ?? "";
+  if (first === "Anim") return "Animation";
+  if (first === "Dim" || first === "Intensity") return "Intensity";
+  if (first === "P/T" || first === "Pan" || first === "Tilt" || first === "Pan+Tilt") {
+    return "Position";
+  }
+  if (COLOUR_WORDS.includes(first) || first.startsWith("Red+")) return "Colour";
+  return "Beam";
+}
+
 export interface MatrixCell {
   kind: "text" | "dash" | "empty";
   text: string;
+  /** What the chip of a text cell stands for, for its colour. */
+  chip?: ChipKind;
 }
 
 /** What a control drives on a fixture: its word, a dash, or nothing (FR-436). */
@@ -408,7 +447,7 @@ export function matrixCell(row: MatrixRow, fixture: number): MatrixCell {
   const r = row.reaches.find((x) => x.fixture.id === fixture);
   if (!r) return { kind: "empty", text: "" };
   if (r.channels.length === 0 && r.word === "") return { kind: "dash", text: "–" };
-  return { kind: "text", text: r.word };
+  return { kind: "text", text: r.word, chip: chipKind(r.via, r.word) };
 }
 
 export interface DetailChannel {
