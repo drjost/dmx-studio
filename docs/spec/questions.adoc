@@ -2116,6 +2116,41 @@ Traces to:: <<US-125>>
 Asked:: 2026-12-24, night run, fixture imports
 Recommended:: the imported type replaces a built-in or earlier imported type of the same manufacturer, name and version, because importing a newer file of the same fixture is the usual reason; it is refused when a type of that key was created in dmx-studio, so the operator's own work is never overwritten; own versions (ADR-0043) have their own key and stay
 
+[#Q-295]
+== Q-295: How does the Channels view show amber, UV, strobe, speed, gobo rotation and macro channels?
+Status:: open
+Traces to:: <<US-145>>
+Asked:: 2026-12-24, night run, UI concept 2 Channels view
+Recommended:: The attribute model knows intensity, red, green, blue, white, zoom, focus, iris, gobo, pan, tilt, colour wheel and prism only (Q-285), so today every channel has one of these functions and gets its symbol or light colour. The symbol table of the Channels view already holds amber, UV, strobe, speed, gobo rotation and macro, so they show as soon as the attribute model grows (its own requirement and ADR); until then such fixture files are refused (Q-285).
+
+[#Q-296]
+== Q-296: Which colour does the band of a fixture get, as groups have no colour yet?
+Status:: open
+Traces to:: <<US-145>>
+Asked:: 2026-12-24, night run, UI concept 2 Channels view
+Recommended:: The colour of a group comes from a fixed palette of eight colours by the group's place in the group list, the same on every device; a fixture in several groups takes the colour of its first group, a fixture in no group a neutral grey. A colour chosen per group can replace this later.
+
+[#Q-297]
+== Q-297: How does a fader of the Channels view set a fixture channel by hand?
+Status:: open
+Traces to:: <<US-145>>, <<US-147>>
+Asked:: 2026-12-24, night run, UI concept 2 Channels view
+Recommended:: As a DMX channel set by hand (the channel override of FR-339), not as an attribute level: the fader shows and sets exact DMX values (0 to 255, 0 to 65535 for a 16-bit function), it works on free channels and on fixtures that share an address, and the mixing already counts it as set by hand (Signal flow rule "set by hand"). The property panel sets attribute levels by hand (FR-535); "Release this fixture" and "Release all" release both kinds.
+
+[#Q-298]
+== Q-298: Does "Release all" in the Channels view also release group channels set by hand?
+Status:: open
+Traces to:: <<US-147>>
+Asked:: 2026-12-24, night run, UI concept 2 Channels view
+Recommended:: Yes. The group strips are part of the Channels view and their faders set by hand too (FR-379); after "Release all" nothing in the Channels view is set by hand, and the count of channels set by hand counts DMX channels, fixture channels and group channels set by hand.
+
+[#Q-299]
+== Q-299: Which value does "Set by hand" in the "Why this value?" sheet keep, and which value counts as "before the masters" while freeze holds the output?
+Status:: open
+Traces to:: <<US-149>>, <<US-145>>
+Asked:: 2026-12-24, night run, UI concept 2 Channels view
+Recommended:: "Set by hand" keeps the value before the masters, the one the fader shows, so that the grand master, mute and blackout still act on it as before. The value before the masters is always the live mix; while freeze holds a lower output the fader shows the mark that a master lowers it.
+
 [#Q-310]
 == Q-310: When can a cell of the session grid hold a script clip?
 Status:: open

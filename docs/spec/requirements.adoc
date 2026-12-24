@@ -2939,7 +2939,8 @@ Source:: Q-213, prototype board Setup (queue and "Add to patch"); n + 2 confirme
 
 [#FR-330]
 === FR-330: Show every channel of a universe as a fader
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
 While the operator views the Channels view of the universe they chose, the
@@ -2951,7 +2952,8 @@ Source:: Q-210, Q-213, prototype board Channels, Q-254
 
 [#FR-331]
 === FR-331: Name the fixture that uses a channel
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
 The system shall show the faders of each fixture in the Channels view under one band in the
@@ -2961,7 +2963,8 @@ Source:: prototype board Channels
 
 [#FR-332]
 === FR-332: Show fixtures that share an address
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
 Where two or more fixtures of a universe start at the same address, the system shall show their
@@ -2972,7 +2975,8 @@ Source:: prototype board Channels
 
 [#FR-333]
 === FR-333: Show the resulting colour of a fixture
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
 Where a fixture has red, green and blue channels, the system shall show on its band in the
@@ -2983,7 +2987,8 @@ Source:: prototype board Channels
 
 [#FR-334]
 === FR-334: Show only used channels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
 While the "Used only" switch of the Channels view is on, the system shall hide the channels that
@@ -2994,7 +2999,8 @@ Source:: prototype board Channels
 
 [#FR-335]
 === FR-335: Show the function of a channel by symbol and colour
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
 Where the fixture type gives a channel a known function, the system shall show the function's
@@ -3007,7 +3013,8 @@ Source:: Q-213, prototype board Channels
 
 [#FR-336]
 === FR-336: Show a 16-bit function as one fader
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-014>>
 
 Where a fixture type gives a function a fine channel (16 bit), the system shall show the coarse
@@ -3018,7 +3025,8 @@ Source:: prototype board Channels
 
 [#FR-337]
 === FR-337: Faders follow the output
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
 While scenes, animations, effects, controls or group channels change the value of a channel, the
@@ -3028,7 +3036,8 @@ Source:: prototype board Channels
 
 [#FR-338]
 === FR-338: Name the source of a channel value
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
 The system shall show under each fader of the Channels view the source that gives the channel its
@@ -3067,7 +3076,8 @@ Source:: Q-247
 
 [#FR-341]
 === FR-341: Release one channel
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
 When the operator releases a channel that is set by hand in the Channels view, the system shall
@@ -3078,7 +3088,8 @@ Source:: prototype board Channels
 
 [#FR-342]
 === FR-342: Release one fixture
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
 When the operator releases a fixture in its property panel in the Channels view, the system shall
@@ -3088,7 +3099,8 @@ Source:: prototype board Channels
 
 [#FR-343]
 === FR-343: Release all channels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-001>>
 
 When the operator chooses "Release all" in the Channels view, the system shall release every
@@ -3110,7 +3122,8 @@ Source:: Q-247
 
 [#FR-344]
 === FR-344: Choose groups, fixtures or both in the Channels view
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-018>>
 
 When the operator chooses the view "Both", "Groups" or "Fixtures" in the Channels view, the system
@@ -3121,7 +3134,8 @@ Source:: prototype board Channels
 
 [#FR-345]
 === FR-345: Group strips with group channels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-020>>
 
 The system shall show each group of the universe in the Channels view as a
@@ -3132,7 +3146,8 @@ Source:: Q-225, prototype board Channels
 
 [#FR-346]
 === FR-346: Filter the Channels view
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
 When the operator types a filter in the Channels view, the system shall show only the channels
@@ -3144,7 +3159,8 @@ Source:: prototype boards Channels and Phone
 
 [#FR-347]
 === FR-347: Explain why a channel has its value
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-002>>
 
 When the operator chooses the source label of a channel in the Channels view,
@@ -3159,7 +3175,8 @@ Source:: Q-234, prototype board Phone, Q-254 (every layout)
 
 [#FR-348]
 === FR-348: Set by hand from the explanation
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-002>>
 
 When the operator chooses "Set by hand" in the "Why this value?" sheet of a channel, the system
@@ -3169,7 +3186,8 @@ Source:: Q-234, prototype board Phone
 
 [#FR-349]
 === FR-349: Open the fixture properties from the Channels view
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-037>>
 
 When the operator clicks or right-clicks the band of a fixture in the Channels view, the system
@@ -3181,7 +3199,8 @@ Source:: prototype board Channels
 
 [#NFR-042]
 === NFR-042: Time for faders to follow the output
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-020>>
 
@@ -3193,7 +3212,8 @@ Source:: prototype board Channels, value taken from NFR-004
 
 [#NFR-043]
 === NFR-043: Channel functions not by colour alone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Quality:: interaction capability
 Traces to:: <<NEED-020>>
 

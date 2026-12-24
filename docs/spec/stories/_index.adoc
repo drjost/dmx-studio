@@ -222,6 +222,18 @@ include::US-142-work-with-500-fixtures-on-a-raspberry-pi.adoc[leveloffset=+1]
 
 include::US-143-place-fixtures-on-the-stage-plan-in-setup.adoc[leveloffset=+1]
 
+include::US-145-see-every-channel-as-a-fader.adoc[leveloffset=+1]
+
+include::US-146-faders-follow-the-output.adoc[leveloffset=+1]
+
+include::US-147-release-channels-set-by-hand.adoc[leveloffset=+1]
+
+include::US-148-find-channels-and-groups.adoc[leveloffset=+1]
+
+include::US-149-learn-why-a-channel-has-its-value.adoc[leveloffset=+1]
+
+include::US-150-open-fixture-properties-from-the-channels-view.adoc[leveloffset=+1]
+
 include::US-173-launch-clips-on-the-beat.adoc[leveloffset=+1]
 
 include::US-174-launch-a-scene-row.adoc[leveloffset=+1]
