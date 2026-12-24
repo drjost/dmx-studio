@@ -732,6 +732,13 @@ fn scene_length(scene: &Scene) -> Duration {
         .unwrap_or(Duration::ZERO)
 }
 
+/// The master timeout of a new show (FR-082, Q-037).
+pub const DEFAULT_MASTER_TIMEOUT: Duration = Duration::from_secs(30);
+/// The shortest master timeout (FR-078).
+pub const MASTER_TIMEOUT_MIN: Duration = Duration::from_secs(5);
+/// The longest master timeout (FR-078).
+pub const MASTER_TIMEOUT_MAX: Duration = Duration::from_secs(600);
+
 /// The speed master, in percent; 100 % unless the operator changes it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct SpeedMaster(f32);
@@ -803,6 +810,12 @@ pub struct Engine {
     /// The flashes held on devices, oldest first.
     flashes: Vec<Flash>,
     fallback: Option<String>,
+    /// How long the master device may be gone; `None` while off (FR-078).
+    master_timeout: Option<Duration>,
+    /// The fade to the fallback look after the master device was lost.
+    fallback_look: Option<Transition>,
+    /// Whether the fallback look is sent for the DMX nodes to record.
+    preparing_nodes: bool,
     /// The layouts of control pages (FR-039).
     layouts: Vec<Layout>,
     /// The fixtures on the stage plan (FR-034).
@@ -833,6 +846,7 @@ impl Engine {
     pub fn new() -> Self {
         Self {
             fixture_types: library::generic(),
+            master_timeout: Some(DEFAULT_MASTER_TIMEOUT),
             ..Self::default()
         }
     }
@@ -1118,6 +1132,7 @@ impl Engine {
     // @req FR-004
     pub fn set(&mut self, fixtures: &[FixtureId], attribute: Attribute, level: Percent) {
         self.order += 1;
+        self.end_fallback();
         for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
             if fixture.channels.contains(&attribute) {
                 let order = self.order;
@@ -1156,6 +1171,7 @@ impl Engine {
     // @req FR-038
     pub fn choose_slot(&mut self, fixtures: &[FixtureId], attribute: Attribute, name: &str) {
         self.order += 1;
+        self.end_fallback();
         let order = self.order;
         for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
             let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
@@ -1183,6 +1199,7 @@ impl Engine {
     ) -> Result<(), EngineError> {
         check_channel(universe, channel)?;
         self.order += 1;
+        self.end_fallback();
         let order = self.order;
         self.overrides
             .insert((universe, channel), Override { value, order });
@@ -1322,6 +1339,8 @@ impl Engine {
             self.scene_faders.remove(name);
         } else {
             self.order += 1;
+            self.end_fallback();
+            self.end_fallback();
             let fader = Value {
                 level: Percent(level.0.min(100.0)),
                 order: self.order,
@@ -1669,6 +1688,7 @@ impl Engine {
     /// the fixtures that have a colour attribute.
     fn set_colour(&mut self, fixtures: &[FixtureId], value: Rgb) -> Vec<FixtureId> {
         self.order += 1;
+        self.end_fallback();
         let order = self.order;
         let mut coloured = Vec::new();
         for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
@@ -1837,6 +1857,7 @@ impl Engine {
         self.flashes
             .retain(|f| !(f.holder == holder && f.target == target));
         self.order += 1;
+        self.end_fallback();
         self.flashes.push(Flash {
             holder,
             target,
@@ -2224,6 +2245,7 @@ impl Engine {
         let scene = self.scenes[self.scene_index(name)?].clone();
         let dark = self.dark_fixtures(&scene, now);
         self.order += 1;
+        self.end_fallback();
         let order = self.order;
         for value in &scene.values {
             let key = (value.fixture, value.attribute);
@@ -2312,6 +2334,7 @@ impl Engine {
         // @req FR-218
         self.located.clear();
         self.order += 1;
+        self.end_fallback();
         let order = self.order;
         for value in &project.levels {
             let known = self
@@ -2350,6 +2373,10 @@ impl Engine {
             .fallback
             .clone()
             .filter(|name| self.scenes.iter().any(|s| &s.name == name));
+        // @req FR-078, FR-082
+        self.master_timeout = project.master_timeout_s.map(|s| {
+            Duration::from_secs(u64::from(s)).clamp(MASTER_TIMEOUT_MIN, MASTER_TIMEOUT_MAX)
+        });
         self.transition = (!fade.is_zero()).then_some(Transition {
             from,
             start: now,
@@ -2485,6 +2512,19 @@ impl Engine {
         };
         if self.blackout {
             self.dim(&mut frame, 0.0);
+        }
+        // @req FR-075
+        if let Some(look) = &self.fallback_look
+            && let Some(mut target) = self.fallback_target(&frame)
+        {
+            self.blend(&mut target, look, now);
+            frame = target;
+        }
+        // @req FR-081
+        if self.preparing_nodes
+            && let Some(target) = self.fallback_target(&frame)
+        {
+            frame = target;
         }
         frame
     }
@@ -2641,37 +2681,84 @@ impl Engine {
     /// How long the master device may be gone before the fallback look
     /// appears; `None` while the master timeout is off.
     pub fn master_timeout(&self) -> Option<Duration> {
-        None
+        self.master_timeout
     }
 
-    /// Sets the master timeout, or switches it off with `None`.
+    /// Sets the master timeout, from 5 seconds to 10 minutes, or switches it
+    /// off with `None`; other values are refused with the range.
+    // @req FR-078
     pub fn set_master_timeout(&mut self, timeout: Option<Duration>) -> Result<(), EngineError> {
-        let _ = timeout;
+        if let Some(timeout) = timeout
+            && !(MASTER_TIMEOUT_MIN..=MASTER_TIMEOUT_MAX).contains(&timeout)
+        {
+            return Err(EngineError(
+                "the master timeout must be from 5 seconds to 10 minutes, or off".into(),
+            ));
+        }
+        self.master_timeout = timeout;
         Ok(())
     }
 
     /// Starts the fade to the fallback look at `now`, after the master
-    /// device was lost.
+    /// device was lost: from the output of that moment over the fade time of
+    /// its scene, over blackout and freeze (ADR-0051).
+    // @req FR-075
     pub fn activate_fallback(&mut self, now: Instant) -> Result<(), EngineError> {
-        let _ = now;
+        let scene = self
+            .scenes
+            .iter()
+            .find(|s| Some(&s.name) == self.fallback.as_ref())
+            .ok_or_else(|| EngineError("a fallback look has to be chosen first".into()))?;
+        let duration = Duration::from_millis(u64::from(scene.fade_ms));
+        let from = self.frame_at(now);
+        self.fallback_look = Some(Transition {
+            from,
+            start: now,
+            duration,
+        });
         Ok(())
     }
 
     /// Whether the fallback look is active because the master device was lost.
     pub fn fallback_active(&self) -> bool {
-        false
+        self.fallback_look.is_some()
+    }
+
+    /// Ends the fallback look after the master device was lost; blackout
+    /// and freeze apply again where they are still active (Q-186).
+    // @req FR-077
+    fn end_fallback(&mut self) {
+        self.fallback_look = None;
     }
 
     /// Starts (`true`) or ends (`false`) sending the fallback look for the
-    /// DMX nodes to record.
+    /// DMX nodes to record; starting is refused without a fallback look.
+    // @req FR-081
     pub fn set_preparing_nodes(&mut self, active: bool) -> Result<(), EngineError> {
-        let _ = active;
+        if active && self.fallback_frame().is_none() {
+            return Err(EngineError(
+                "a fallback look has to be chosen first; choose a scene as the fallback look"
+                    .into(),
+            ));
+        }
+        self.preparing_nodes = active;
         Ok(())
     }
 
     /// Whether the DMX nodes are being prepared.
     pub fn preparing_nodes(&self) -> bool {
-        false
+        self.preparing_nodes
+    }
+
+    /// The fallback look on every universe of `frame` and of the fallback
+    /// scene: the values of the scene, zero on every other channel (Q-187).
+    // @req FR-075, FR-081
+    fn fallback_target(&self, frame: &Frame) -> Option<Frame> {
+        let mut target = self.fallback_frame()?;
+        for universe in frame.universes() {
+            target.universes.entry(universe).or_insert([0; CHANNELS]);
+        }
+        Some(target)
     }
 
     /// Starts `animation` at `now`, growing to its size over its fade-in
@@ -2838,6 +2925,8 @@ impl Engine {
         let dark = self.dark_fixtures(&scene, now);
         if !dark.is_empty() {
             self.order += 1;
+            self.end_fallback();
+            self.end_fallback();
             let order = self.order;
             for value in &scene.values {
                 if dark.contains(&value.fixture)
@@ -2904,6 +2993,7 @@ impl Engine {
         let scene = self.scenes[index].clone();
         let elapsed = scene_length(&scene).mul_f32(share);
         self.order += 1;
+        self.end_fallback();
         let order = self.order;
         for value in &scene.values {
             let key = (value.fixture, value.attribute);
@@ -2981,6 +3071,7 @@ impl Engine {
         self.animations
             .retain(|r| r.animation.name != animation.name);
         self.order += 1;
+        self.end_fallback();
         let seed = std::collections::hash_map::RandomState::new().hash_one(&animation.name);
         self.animations.push(RunningAnimation {
             order: self.order,
@@ -3025,6 +3116,9 @@ impl Engine {
             match self.running(&animation.name) {
                 Some(index) => {
                     self.order += 1;
+                    self.end_fallback();
+                    self.end_fallback();
+                    self.end_fallback();
                     let order = self.order;
                     let running = &mut self.animations[index];
                     running.set_rate(cycle_rate(animation, speed), now);

@@ -1,6 +1,6 @@
 [#US-033]
 = US-033: Store the fallback look in the DMX nodes
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-081>>
 
 As a lighting operator, I want dmx-studio to send the fallback look while I

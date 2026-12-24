@@ -59,6 +59,10 @@ export class Connection {
     this.socket = socket;
     socket.onopen = () => {
       this.setStatus("connected");
+      // @req FR-072, FR-079
+      if (this.deviceId !== undefined) {
+        socket.send(JSON.stringify({ type: "Hello", device_id: this.deviceId }));
+      }
       // @req FR-210
       // The server ends this device's flashes after 5 s without a ping (Q-196).
       clearInterval(this.pings);
@@ -69,6 +73,8 @@ export class Connection {
       if (message.type === "State") this.handlers.state(message.state);
       else if (message.type === "Error") this.handlers.error(message.message);
       else if (message.type === "Projects") this.handlers.projects?.(message);
+      // @req FR-073, FR-076
+      else if (message.type === "Master") this.handlers.master?.(message);
       else if (
         message.type === "LibraryList" ||
         message.type === "OpenedFixtureType" ||

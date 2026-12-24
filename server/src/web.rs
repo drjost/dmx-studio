@@ -1,6 +1,7 @@
 //! Delivers the client and exchanges commands and state with devices
 //! (architecture: building block `web`).
 
+use std::collections::HashMap;
 use std::io;
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -777,6 +778,8 @@ struct App {
     projects: Option<Arc<Projects>>,
     /// The fixture library, searched here and never in the engine thread.
     library: Arc<RwLock<Arc<Library>>>,
+    /// The master device and whether it is connected (ADR-0051).
+    master: Arc<MasterRole>,
 }
 
 impl App {
@@ -833,6 +836,7 @@ impl WebServer {
                 engine,
                 projects: None,
                 library: Arc::new(RwLock::new(Arc::new(Library::new(library::builtin())))),
+                master: Arc::new(MasterRole::new(None)),
             },
         )
     }
@@ -846,6 +850,7 @@ impl WebServer {
             .enable_all()
             .build()?;
         let (shutdown, stopped) = oneshot::channel::<()>();
+        let supervised = app.clone();
         let app = Router::new()
             .route("/ws", get(connect))
             .route("/api/projects/{name}/file", get(download))
@@ -854,6 +859,7 @@ impl WebServer {
             .with_state(app);
         let thread = thread::Builder::new().name("web".into()).spawn(move || {
             runtime.block_on(async move {
+                tokio::spawn(watch_master(supervised));
                 let listener = tokio::net::TcpListener::from_std(listener).expect("listener");
                 let _ = axum::serve(listener, app)
                     .with_graceful_shutdown(async {
@@ -881,6 +887,7 @@ impl WebServer {
     ) -> io::Result<Self> {
         let (list, _) = watch::channel(None);
         let library = Library::new(store.library());
+        let master = Arc::new(MasterRole::new(store.master_device()));
         let projects = Projects {
             store: Mutex::new(store),
             folder,
@@ -893,6 +900,7 @@ impl WebServer {
                 engine,
                 projects: Some(Arc::new(projects)),
                 library: Arc::new(RwLock::new(Arc::new(library))),
+                master,
             },
         )
     }
@@ -1239,8 +1247,10 @@ static NEXT_DEVICE: AtomicU64 = AtomicU64::new(1);
 async fn session(socket: WebSocket, app: App) {
     let device = NEXT_DEVICE.fetch_add(1, Ordering::Relaxed);
     let engine = app.engine.clone();
+    let master = app.master.clone();
     serve(socket, app, device).await;
     engine.send(Command::ReleaseFlashes { holder: device });
+    master.leave(device);
 }
 
 /// Sends the state on every change and forwards the device's commands.
@@ -1268,8 +1278,23 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut checks = tokio::time::interval(CHECK_EVERY);
     let mut heard = tokio::time::Instant::now();
     let mut released = false;
+    // @req FR-073, FR-076
+    // The device ID this device named itself with, and the master status it
+    // was sent last.
+    let mut roles = app.master.changed.subscribe();
+    let mut named: Option<String> = None;
+    let mut shown: Option<Shown> = None;
     loop {
         tokio::select! {
+            changed = roles.changed() => {
+                if changed.is_err() {
+                    return;
+                }
+                roles.borrow_and_update();
+                if show_master(&mut socket, &app, named.as_deref(), &mut shown).await.is_err() {
+                    return;
+                }
+            }
             _ = checks.tick() => {
                 if !released && heard.elapsed() >= SILENCE {
                     released = true;
@@ -1284,6 +1309,10 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                 if send(&mut socket, &ServerMessage::State {
                     state: Box::new(current),
                 }).await.is_err() {
+                    return;
+                }
+                // The master timeout or the fallback look may have changed.
+                if show_master(&mut socket, &app, named.as_deref(), &mut shown).await.is_err() {
                     return;
                 }
             }
@@ -1308,9 +1337,32 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                 let Some(Ok(message)) = incoming else { return };
                 heard = tokio::time::Instant::now();
                 released = false;
+                // @req FR-075
+                app.master.heard(device);
                 let Message::Text(text) = message else { continue };
                 let result = match serde_json::from_str::<ClientMessage>(&text) {
                     Ok(ClientMessage::Ping) => continue,
+                    // @req FR-072, FR-079
+                    Ok(ClientMessage::Hello { device_id }) => {
+                        match master_message(&app, device, ClientMessage::Hello { device_id }).await {
+                            Ok(id) => {
+                                named = Some(id);
+                                if show_master(&mut socket, &app, named.as_deref(), &mut shown)
+                                    .await
+                                    .is_err()
+                                {
+                                    return;
+                                }
+                                Ok(None)
+                            }
+                            Err(error) => Err(error),
+                        }
+                    }
+                    // @req FR-074
+                    Ok(ClientMessage::TakeMaster) => match &named {
+                        Some(id) => take_master(&app, id).await.map(|()| None),
+                        None => Err("this device has to name itself with Hello first".into()),
+                    },
                     Ok(message) if message.is_project_message() => {
                         project_message(&app, message).await
                     }
@@ -1340,6 +1392,260 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     return;
                 }
             }
+        }
+    }
+}
+
+/// The master device and the connections of the named devices, shared by
+/// every session (ADR-0051).
+struct MasterRole {
+    inner: Mutex<MasterState>,
+    /// Counts changes of the role or of the countdown, so that every session
+    /// sends its device its new status.
+    changed: watch::Sender<u64>,
+}
+
+#[derive(Debug, Default)]
+struct MasterState {
+    /// The device ID of the master device.
+    device: Option<String>,
+    /// The named sessions: their device ID and when they were last heard.
+    sessions: HashMap<u64, (String, tokio::time::Instant)>,
+    /// Since when the master device has had no connection, while the master
+    /// timeout runs.
+    lost_since: Option<tokio::time::Instant>,
+    /// Whether the fallback look was activated for the current loss.
+    fired: bool,
+}
+
+/// What a device was told about its master role: whether it is the master
+/// device and when the fallback look is due.
+type Shown = (bool, Option<tokio::time::Instant>);
+
+impl MasterRole {
+    /// The role with the master device kept from before a restart; its
+    /// countdown starts at once (Q-185).
+    // @req FR-079
+    fn new(device: Option<String>) -> Self {
+        let lost_since = device.as_ref().map(|_| tokio::time::Instant::now());
+        Self {
+            inner: Mutex::new(MasterState {
+                device,
+                lost_since,
+                ..MasterState::default()
+            }),
+            changed: watch::channel(0).0,
+        }
+    }
+
+    fn lock(&self) -> MutexGuard<'_, MasterState> {
+        self.inner.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn notify(&self) {
+        self.changed
+            .send_modify(|count| *count = count.wrapping_add(1));
+    }
+
+    /// Notes that the session `session` sent a message.
+    fn heard(&self, session: u64) {
+        if let Some((_, heard)) = self.lock().sessions.get_mut(&session) {
+            *heard = tokio::time::Instant::now();
+        }
+    }
+
+    /// Forgets the session `session` when its connection ends.
+    fn leave(&self, session: u64) {
+        if self.lock().sessions.remove(&session).is_some() {
+            self.notify();
+        }
+    }
+
+    /// Names the session `session` by `device_id`; the first device becomes
+    /// the master device when none is known, kept in `projects`.
+    // @req FR-072, FR-079
+    fn hello(
+        &self,
+        session: u64,
+        device_id: &str,
+        projects: Option<&Projects>,
+    ) -> Result<(), ProjectError> {
+        let mut role = self.lock();
+        role.sessions.insert(
+            session,
+            (device_id.to_string(), tokio::time::Instant::now()),
+        );
+        if role.device.is_none() {
+            if let Some(projects) = projects {
+                projects.store().set_master_device(device_id)?;
+            }
+            role.device = Some(device_id.to_string());
+            role.lost_since = None;
+            role.fired = false;
+        }
+        drop(role);
+        self.notify();
+        Ok(())
+    }
+
+    /// Makes `device_id` the master device, kept in `projects`; a running
+    /// countdown ends and the look stays.
+    // @req FR-074, FR-079
+    fn take(&self, device_id: &str, projects: Option<&Projects>) -> Result<(), ProjectError> {
+        let mut role = self.lock();
+        if let Some(projects) = projects {
+            projects.store().set_master_device(device_id)?;
+        }
+        role.device = Some(device_id.to_string());
+        role.lost_since = None;
+        role.fired = false;
+        drop(role);
+        self.notify();
+        Ok(())
+    }
+}
+
+impl MasterState {
+    /// Whether a session of the master device is open and has been heard
+    /// within `SILENCE`: the app-level ping of FR-210 (ADR-0051 addendum).
+    fn connected(&self) -> bool {
+        let Some(master) = &self.device else {
+            return false;
+        };
+        self.sessions
+            .values()
+            .any(|(id, heard)| id == master && heard.elapsed() < SILENCE)
+    }
+
+    /// What the device `device_id` shows: whether it is the master device,
+    /// and when the fallback look is due while the master device is away.
+    // @req FR-073, FR-076
+    fn shown(&self, device_id: &str, timeout: Option<Duration>) -> Shown {
+        let master = self.device.as_deref() == Some(device_id);
+        let due = match (self.lost_since, timeout) {
+            (Some(lost), Some(timeout)) if !master && !self.fired => Some(lost + timeout),
+            _ => None,
+        };
+        (master, due)
+    }
+}
+
+/// The master timeout that counts: none while it is off or while no
+/// fallback look is chosen (Q-270).
+fn effective_timeout(app: &App) -> Option<Duration> {
+    let state = app.engine.state();
+    let state = state.borrow();
+    state
+        .master_timeout_s
+        .filter(|_| state.fallback.is_some())
+        .map(|s| Duration::from_secs(u64::from(s)))
+}
+
+/// Names the session `session` with the device ID of a `Hello`; gives the
+/// checked device ID back.
+async fn master_message(app: &App, session: u64, message: ClientMessage) -> Result<String, String> {
+    let ClientMessage::Hello { device_id } = message else {
+        return Err("not a master message".into());
+    };
+    let device_id = device_id.trim().to_string();
+    if device_id.is_empty() || device_id.chars().count() > MAX_DEVICE_ID {
+        return Err(format!("a device ID has 1 to {MAX_DEVICE_ID} characters"));
+    }
+    let master = app.master.clone();
+    let projects = app.projects.clone();
+    let id = device_id.clone();
+    blocking(move || master.hello(session, &id, projects.as_deref()))
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(device_id)
+}
+
+/// Makes the device `device_id` the master device.
+async fn take_master(app: &App, device_id: &str) -> Result<(), String> {
+    let master = app.master.clone();
+    let projects = app.projects.clone();
+    let id = device_id.to_string();
+    blocking(move || master.take(&id, projects.as_deref()))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// The longest device ID a device may name itself with.
+const MAX_DEVICE_ID: usize = 100;
+
+/// Sends the named device its master status if it changed since `shown`.
+// @req FR-073, FR-076
+async fn show_master(
+    socket: &mut WebSocket,
+    app: &App,
+    named: Option<&str>,
+    shown: &mut Option<Shown>,
+) -> Result<(), axum::Error> {
+    let Some(device_id) = named else {
+        return Ok(());
+    };
+    let timeout = effective_timeout(app);
+    let now = app.master.lock().shown(device_id, timeout);
+    if *shown == Some(now) {
+        return Ok(());
+    }
+    *shown = Some(now);
+    let (master, due) = now;
+    let fallback_in_ms = due.map(|due| {
+        let left = due.saturating_duration_since(tokio::time::Instant::now());
+        u32::try_from(left.as_millis()).unwrap_or(u32::MAX)
+    });
+    send(
+        socket,
+        &ServerMessage::Master {
+            master,
+            fallback_in_ms,
+        },
+    )
+    .await
+}
+
+/// Watches the connection of the master device: starts the countdown when
+/// it is lost, ends it when it is back and activates the fallback look when
+/// the master timeout runs out (ADR-0051).
+// @req FR-075, FR-076, FR-079
+async fn watch_master(app: App) {
+    let mut checks = tokio::time::interval(CHECK_EVERY);
+    loop {
+        checks.tick().await;
+        let timeout = effective_timeout(&app);
+        let fire = {
+            let mut role = app.master.lock();
+            let mut changed = false;
+            if role.connected() || timeout.is_none() {
+                if role.lost_since.is_some() {
+                    role.lost_since = None;
+                    changed = true;
+                }
+                if role.connected() && role.fired {
+                    role.fired = false;
+                }
+            } else if role.device.is_some() && role.lost_since.is_none() && !role.fired {
+                role.lost_since = Some(tokio::time::Instant::now());
+                changed = true;
+            }
+            let fire = !role.fired
+                && role
+                    .lost_since
+                    .zip(timeout)
+                    .is_some_and(|(lost, timeout)| lost.elapsed() >= timeout);
+            if fire {
+                role.fired = true;
+                changed = true;
+            }
+            drop(role);
+            if changed {
+                app.master.notify();
+            }
+            fire
+        };
+        if fire && let Err(error) = app.engine.execute(Command::ActivateFallback).await {
+            eprintln!("the fallback look could not be activated: {error}");
         }
     }
 }

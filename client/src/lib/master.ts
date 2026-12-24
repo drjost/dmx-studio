@@ -10,12 +10,21 @@ export type MasterStatus = Extract<ServerMessage, { type: "Master" }>;
 export const DEVICE_ID_KEY = "dmx-studio-device-id";
 
 /** The device ID kept in `storage`; a new one from `random` the first time. */
+// @req FR-079
 export function deviceId(
   storage: Pick<Storage, "getItem" | "setItem">,
   random: () => string,
 ): string {
-  void [storage, random];
-  return "";
+  const kept = storage.getItem(DEVICE_ID_KEY);
+  if (kept) return kept;
+  const id = random();
+  storage.setItem(DEVICE_ID_KEY, id);
+  return id;
+}
+
+/** A new random device ID (ADR-0025). */
+export function randomDeviceId(): string {
+  return globalThis.crypto.randomUUID();
 }
 
 /** What the device shows about its master role. */
@@ -28,38 +37,64 @@ export interface MasterView {
   notice: string | null;
 }
 
+// @req FR-073, FR-074
 export function masterView(status: MasterStatus, previous: MasterStatus | null): MasterView {
-  void [status, previous];
-  return { label: "", takeOver: null, notice: null };
+  if (status.master) {
+    return { label: "This device is the master device", takeOver: null, notice: null };
+  }
+  return {
+    label: "This device is not the master device",
+    takeOver: { type: "TakeMaster" },
+    notice: previous?.master ? "This device lost the master role to another device." : null,
+  };
 }
 
 /** The time left until the fallback look, `elapsedMs` after the status came. */
+// @req FR-076
 export function countdownText(status: MasterStatus, elapsedMs: number): string | null {
-  void [status, elapsedMs];
-  return null;
+  if (status.fallback_in_ms === null) return null;
+  const left = Math.max(0, Math.ceil((status.fallback_in_ms - elapsedMs) / 1000));
+  return `Master device lost: fallback look in ${left} s`;
 }
 
+/** The shortest and the longest master timeout in seconds (FR-078). */
+export const MASTER_TIMEOUT_MIN_S = 5;
+export const MASTER_TIMEOUT_MAX_S = 600;
+
 /** The master timeout as the settings show it. */
+// @req FR-078, FR-082
 export function masterTimeoutLabel(seconds: number | null): string {
-  void [seconds];
-  return "";
+  if (seconds === null) return "Off";
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  if (minutes === 0) return `${rest} s`;
+  return rest === 0 ? `${minutes} min` : `${minutes} min ${rest} s`;
 }
 
 /** The message that sets the master timeout, or why the value is refused. */
+// @req FR-078
 export function masterTimeoutMessage(
   seconds: number | null,
 ): { message: ClientMessage } | { error: string } {
-  void [seconds];
-  return { error: "" };
+  if (
+    seconds !== null &&
+    (!Number.isInteger(seconds) || seconds < MASTER_TIMEOUT_MIN_S || seconds > MASTER_TIMEOUT_MAX_S)
+  ) {
+    return { error: "The master timeout must be from 5 seconds to 10 minutes, or off." };
+  }
+  return { message: { type: "SetMasterTimeout", timeout_s: seconds } };
 }
 
 /** The message that starts or ends preparing the DMX nodes, or why not. */
+// @req FR-081
 export function prepareNodesMessage(
   fallback: string | null,
   active: boolean,
 ): { message: ClientMessage } | { error: string } {
-  void [fallback, active];
-  return { error: "" };
+  if (active && fallback === null) {
+    return { error: "A fallback look has to be chosen first." };
+  }
+  return { message: { type: "PrepareNodes", active } };
 }
 
 /** The part of the Screen Wake Lock API that keeps the screen on. */
@@ -68,10 +103,26 @@ export interface WakeLock {
 }
 
 /** Keeps the screen on while this device is the master device and visible. */
+// @req FR-092
 export class ScreenKeeper {
+  private sentinel: { release(): Promise<void> } | null = null;
+
   constructor(readonly wakeLock: WakeLock | undefined) {}
 
   async update(master: boolean, visible: boolean): Promise<void> {
-    void [master, visible];
+    if (master && visible) {
+      if (this.sentinel || !this.wakeLock) return;
+      try {
+        this.sentinel = await this.wakeLock.request("screen");
+      } catch {
+        // The browser may refuse, for example on low battery.
+        this.sentinel = null;
+      }
+      return;
+    }
+    const sentinel = this.sentinel;
+    this.sentinel = null;
+    // A hidden page loses its lock anyway; it is asked again when visible.
+    if (sentinel && !master) await sentinel.release().catch(() => undefined);
   }
 }

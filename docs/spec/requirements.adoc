@@ -790,7 +790,7 @@ send them instead of the fallback look.
 
 [#FR-072]
 === FR-072: First device becomes the master device
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
@@ -800,7 +800,7 @@ that device the master device.
 
 [#FR-073]
 === FR-073: Show the master role
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
@@ -810,7 +810,7 @@ device and offer the operator to make it the master device.
 
 [#FR-074]
 === FR-074: Take over the master role
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
@@ -821,7 +821,7 @@ it lost the role.
 
 [#FR-075]
 === FR-075: Fallback look on loss of the master device
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
@@ -833,7 +833,7 @@ and freeze.
 
 [#FR-076]
 === FR-076: Warn before the fallback look
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
@@ -844,7 +844,7 @@ left until the fallback look.
 
 [#FR-077]
 === FR-077: Keep the fallback look after a lost connection
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
@@ -856,7 +856,7 @@ apply blackout and freeze again where they are still active.
 
 [#FR-078]
 === FR-078: Set the master timeout
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
@@ -867,7 +867,7 @@ show it on every connected device.
 
 [#FR-082]
 === FR-082: Default master timeout
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must
@@ -877,7 +877,7 @@ When a show is created, the system shall set its master timeout to
 
 [#FR-079]
 === FR-079: Keep the master device over a restart
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: should
@@ -899,7 +899,7 @@ chosen.
 
 [#FR-081]
 === FR-081: Prepare the fallback of the DMX nodes
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: should
@@ -1002,7 +1002,7 @@ until they answer.
 
 [#FR-092]
 === FR-092: Keep the screen of the master device on
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-023>>
 Priority:: must

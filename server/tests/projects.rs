@@ -93,6 +93,7 @@ fn gala() -> Project {
         palettes: Vec::new(),
         layouts: Vec::new(),
         placements: Vec::new(),
+        master_timeout_s: Some(30),
     }
 }
 
