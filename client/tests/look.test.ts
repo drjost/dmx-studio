@@ -73,6 +73,17 @@ describe("sizes of live controls and rows", () => {
     expect(app).toMatch(/\.tabs button[^{]*\{[^}]*var\(--live-h\)/);
   });
 
+  // @req FR-553, FR-380, FR-026, FR-028
+  it("builds the masters strip of Live like the board: tall grand master, big buttons, Tap and Speed", () => {
+    expect(masters).toMatch(/\.gmbox \.vf \{[^}]*writing-mode: vertical-lr/);
+    expect(masters).toMatch(/\.strip \.blackout \{\s*min-height: 64px/);
+    expect(masters).toMatch(/\.strip \.freeze \{\s*min-height: 56px/);
+    expect(masters).toMatch(/\.strip \.stopall \{\s*min-height: 64px/);
+    expect(masters).toMatch(/\.strip \.tapbox \{\s*min-height: 72px/);
+    expect(masters).toMatch(/width: 136px/);
+    expect(masters).toContain("running`");
+  });
+
   // @req US-110, NFR-057
   it("keeps rows of tables and lists at least 32 pixels high", () => {
     expect(px(token("row-h"))).toBeGreaterThanOrEqual(32);
