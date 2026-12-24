@@ -509,6 +509,9 @@ mod v1 {
         pub fine_of: Option<u16>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub ranges: Vec<ValueRange>,
+        /// The name of a raw channel from the imported file (FR-560).
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        pub name: String,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -695,6 +698,7 @@ fn from_v1_mode(type_name: &str, mode: v1::Mode) -> Result<Mode, ProjectError> {
         .map(|d| ChannelDetail {
             default: d.default,
             fine_of: d.fine_of,
+            name: d.name,
             ranges: d
                 .ranges
                 .into_iter()
@@ -738,6 +742,7 @@ fn to_v1(project: &Project) -> v1::File {
                             .map(|d| v1::ChannelDetail {
                                 default: d.default,
                                 fine_of: d.fine_of,
+                                name: d.name.clone(),
                                 ranges: d
                                     .ranges
                                     .iter()

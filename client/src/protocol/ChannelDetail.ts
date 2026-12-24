@@ -13,4 +13,9 @@ default: number,
  * Position (from 0) in the mode of the channel whose fine part this
  * channel carries.
  */
-fine_of: number | null, ranges: Array<ValueRange>, };
+fine_of: number | null, ranges: Array<ValueRange>, 
+/**
+ * The name the imported file gives a raw channel (FR-560); empty for
+ * other channels.
+ */
+name?: string, };

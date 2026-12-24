@@ -12,6 +12,9 @@ import type { ModeSummary } from "../protocol/ModeSummary";
 import type { State } from "../protocol/State";
 import { CHANNELS } from "./addresses";
 import { groupUsers } from "./groups";
+import { GROUP_COLOURS, groupColour } from "./groupcolours";
+
+export { GROUP_COLOURS, groupColour };
 import { sceneAnimations } from "./session";
 import { sharedOrientation, sharedSettings, type Shared, type SharedOrientation } from "./patch";
 
@@ -156,30 +159,6 @@ export function newGroupName(show: State): string {
   let n = 1;
   while (names.has(`Group ${n}`)) n += 1;
   return `Group ${n}`;
-}
-
-/** Distinct group colours on the dark background (ADR-0042), 3:1 or more. */
-export const GROUP_COLOURS = [
-  "#4f9dff",
-  "#f0a23b",
-  "#4cc38a",
-  "#e5609b",
-  "#a98bff",
-  "#3fc7c7",
-  "#e3d24d",
-  "#ff7a59",
-  "#8fbf4f",
-  "#c58f63",
-  "#6fa8dc",
-  "#d67fe0",
-];
-
-/** The colour of a group: one of its own by the order the groups were created (Q-291). */
-// @req FR-533
-export function groupColour(show: State, group: string | null): string {
-  const index = show.groups.findIndex((g) => g.name === group);
-  if (group === null || index < 0) return "var(--muted)";
-  return GROUP_COLOURS[index % GROUP_COLOURS.length] ?? "var(--muted)";
 }
 
 /** Where moved fixtures go: a group, no group, or a new group. */

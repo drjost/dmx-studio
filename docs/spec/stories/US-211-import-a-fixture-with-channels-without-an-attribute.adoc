@@ -1,0 +1,27 @@
+[#US-211]
+= US-211: Import a fixture with channels dmx-studio has no attribute for
+Status:: draft
+Traces to:: <<FR-560>>, <<FR-021>>, <<FR-023>>, <<FR-024>>
+
+As a lighting operator, I want fixture files with strobe, macro, amber or
+other channels that dmx-studio cannot control yet to import anyway, so that
+I can patch my real fixtures and still set those channels by hand.
+
+== Acceptance criteria
+
+* Given an Open Fixture Library file whose mode has a strobe channel
+between its intensity and its red channel, when I import it, then the
+library holds the fixture, the strobe channel is a raw channel named
+"Strobe" and red keeps its address after it.
+* Given a QLC+ file with a macro channel and a DMXControl 3 file with an
+amber channel, when I import them, then each fixture is in the library with
+that channel as a raw channel named after its function in the file, and no
+channel moves.
+* Given a patched fixture with a raw channel, when I open its universe in
+the Channels view, then the channel is a fader from 0 to 255 labelled with
+its name, and moving it sets that DMX value on the channel.
+* Given a raw channel set to DMX 200 in the Channels view, when I save a
+scene of that fixture and later recall it after releasing the channel, then
+the channel outputs 200 again.
+* Given a file that is damaged or in an unknown format, when I import it,
+then it is still refused with its file name and the reason (FR-025).
