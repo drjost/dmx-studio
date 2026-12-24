@@ -22,6 +22,9 @@
   import type { ScreenContext } from "./screens/context";
   import type { ChannelsReport } from "./protocol/ChannelsReport";
   import type { FlowReport } from "./protocol/FlowReport";
+  import type { NetworkStatus } from "./protocol/NetworkStatus";
+  import type { NodeList } from "./protocol/NodeList";
+  import { followTarget } from "./lib/network";
   import {
     MORE_ITEMS,
     OUTPUT_TARGET,
@@ -58,6 +61,11 @@
   // The master role of this device (US-031, ADR-0051).
   let master: MasterStatus | undefined = $state();
   let previousMaster: MasterStatus | null = $state(null);
+  // The node list and the network settings of the server (US-034, US-022).
+  let nodes: NodeList | undefined = $state();
+  let network: NetworkStatus | undefined = $state();
+  let networkAt = $state(0);
+  let newPortUnreachable = $state(false);
   let masterAt = $state(0);
   let now = $state(Date.now());
   let visible = $state(document.visibilityState === "visible");
@@ -83,6 +91,14 @@
       flow: (r) => (flowReport = r),
       // @req FR-337
       channels: (r) => (channelsReport = r),
+      // @req FR-085, FR-087, FR-088, FR-090
+      nodes: (n) => (nodes = n),
+      // @req FR-045, FR-046
+      network: (n) => {
+        network = n;
+        networkAt = Date.now();
+        void follow(n);
+      },
       // @req FR-073, FR-074, FR-076
       master: (m) => {
         previousMaster = master ?? null;
@@ -113,6 +129,43 @@
     void screen.update(master?.master === true, visible);
   });
   const send = (m: Parameters<typeof connection.send>[0]) => connection.send(m);
+
+  const FOLLOWED = "dmx-studio-network-trial";
+
+  /**
+   * Opens the user interface under the new address of a change this device
+   * has not followed yet, if the new web port answers (FR-045); otherwise
+   * the Settings screen shows the countdown to the old settings (FR-046).
+   */
+  // @req FR-045, FR-046
+  async function follow(status: NetworkStatus) {
+    let followed: number | null = null;
+    try {
+      const kept = window.sessionStorage.getItem(FOLLOWED);
+      followed = kept === null ? null : Number(kept);
+      if (status.trial) window.sessionStorage.setItem(FOLLOWED, String(status.trial.id));
+    } catch {
+      // Without storage the device follows every change it sees once per page.
+    }
+    const target = followTarget(status, window.location, followed);
+    if (target === null) {
+      if (status.trial === null) newPortUnreachable = false;
+      return;
+    }
+    if (String(status.settings.web_port) === window.location.port) {
+      window.location.reload();
+      return;
+    }
+    try {
+      const timeout = new AbortController();
+      const timer = setTimeout(() => timeout.abort(), 3000);
+      await fetch(target, { mode: "no-cors", cache: "no-store", signal: timeout.signal });
+      clearTimeout(timer);
+      window.location.assign(target);
+    } catch {
+      newPortUnreachable = true;
+    }
+  }
 
   // What is shown: a screen of the wide navigation, or on the phone a tab or
   // a view opened from More, drawn in the wide layout (FR-511).
@@ -150,6 +203,8 @@
           master: { status: master, previous: previousMaster },
           flow: flowReport,
           channels: channelsReport,
+          nodes,
+          network: { status: network, at: networkAt, unreachable: newPortUnreachable },
           connected: status === "connected",
         }
       : undefined,

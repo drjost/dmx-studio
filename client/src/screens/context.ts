@@ -5,6 +5,8 @@ import type { ClientMessage } from "../protocol/ClientMessage";
 import type { FixtureType } from "../protocol/FixtureType";
 import type { FlowReport } from "../protocol/FlowReport";
 import type { Found } from "../protocol/Found";
+import type { NetworkStatus } from "../protocol/NetworkStatus";
+import type { NodeList } from "../protocol/NodeList";
 import type { State } from "../protocol/State";
 import type { ProjectList } from "../lib/connection";
 import type { MasterStatus } from "../lib/master";
@@ -35,6 +37,13 @@ export interface ScreenContext {
   flow: FlowReport | undefined;
   /** The last live values of the universe this device watches (ADR-0072). */
   channels: ChannelsReport | undefined;
+  /** The node list of the server (ADR-0031). */
+  nodes: NodeList | undefined;
+  /**
+   * The network settings, when they came, and whether this device could not
+   * reach the new web port (FR-045, FR-046).
+   */
+  network: { status: NetworkStatus | undefined; at: number; unreachable: boolean };
   /** Whether the connection to the server is up. */
   connected: boolean;
 }

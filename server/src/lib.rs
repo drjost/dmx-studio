@@ -9,6 +9,7 @@ pub mod import;
 pub mod layouts;
 pub mod library;
 pub mod movement;
+pub mod network;
 pub mod output;
 pub mod projects;
 pub mod stageplan;
