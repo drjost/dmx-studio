@@ -1,16 +1,140 @@
-// The shell of the client: areas, tabs and the safety bar (ADR-0040).
+// The shell of the client (ADR-0063): screens, phone and wide layout, tabs,
+// masters and notices.
+//
+// Adding a screen: add its name to `View` (and to `WIDE_SCREENS`,
+// `PHONE_TABS` or `MORE_ITEMS` where it is reached), then register its
+// component in `client/src/screens/index.ts`. The shell in `App.svelte`
+// needs no change.
+import type { Animation } from "../protocol/Animation";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { State } from "../protocol/State";
 
-export type Area = "Play" | "Programme" | "Patch" | "Setup";
+/** The screens of the wide navigation, in its order. */
+export type Screen = "Setup" | "Live" | "Channels" | "Signal flow" | "Animations";
 
-/** The areas of the shell in the order of the tabs. */
-export const AREAS: Area[] = ["Play", "Programme", "Patch", "Setup"];
+/** Everything the shell can show: the screens and the views behind the menus. */
+export type View = Screen | "Settings" | "Projects" | "Connections";
+
+/** The tabs of the phone layout. */
+export type PhoneTab = "Live" | "Channels" | "Setup" | "More";
+
+/** The entries of More on the phone. */
+export type MoreItem =
+  | "Signal flow"
+  | "Animations"
+  | "Connections"
+  | "Page editor"
+  | "Fixture library"
+  | "Projects"
+  | "Settings";
+
+// @req FR-501
+export const WIDE_SCREENS: Screen[] = ["Setup", "Live", "Channels", "Signal flow", "Animations"];
+
+// @req FR-500
+export const PHONE_TABS: PhoneTab[] = ["Live", "Channels", "Setup", "More"];
+
+// @req FR-511, FR-526
+export const MORE_ITEMS: MoreItem[] = [
+  "Signal flow",
+  "Animations",
+  "Connections",
+  "Page editor",
+  "Fixture library",
+  "Projects",
+  "Settings",
+];
+
+/** The menu at the show name in the top bar of the wide layout. */
+// @req FR-526
+export const SHOW_MENU: View[] = ["Projects", "Settings"];
+
+/** Where the output state in the top bar leads. */
+// @req FR-526
+export const OUTPUT_TARGET = { view: "Settings", section: "Output" } as const;
+
+/** Width from which the wide layout is shown. */
+const WIDE = 1024;
+/** Width from which side panels stand beside the workspace. */
+const SIDE = 1280;
+
+/** The layout for a screen `width` CSS pixels wide, whatever the input device. */
+// @req FR-500, FR-501
+export function layoutFor(width: number): "phone" | "wide" {
+  return width < WIDE ? "phone" : "wide";
+}
+
+/**
+ * How side panels (library, property panel, macros, Link panel) open: as a
+ * bottom sheet on the phone, as a drawer over the workspace below 1280 px,
+ * beside the workspace from 1280 px.
+ */
+// @req FR-502
+export function panelMode(width: number): "sheet" | "drawer" | "side" {
+  if (width < WIDE) return "sheet";
+  return width < SIDE ? "drawer" : "side";
+}
 
 /** Where the tabs are: at the bottom when upright, in a rail on the left when sideways. */
-// @req NFR-012
+// @req NFR-012, FR-552
 export function tabPlacement(width: number, height: number): "bottom" | "rail" {
   return width > height ? "rail" : "bottom";
+}
+
+export interface Frame {
+  layout: "phone" | "wide";
+  /** bottom or rail: phone tabs; top: the navigation in the top bar. */
+  tabs: "bottom" | "rail" | "top";
+  /** bar: above the phone tabs; right: strip on the right edge; top: in the top bar; strip: Live's strip. */
+  masters: "bar" | "right" | "top" | "strip";
+}
+
+/** Where tabs and masters are for a screen of `width` by `height` showing `view`. */
+// @req FR-500, FR-501, FR-503, FR-552, FR-553, NFR-012
+export function frame(width: number, height: number, view: View): Frame {
+  if (layoutFor(width) === "wide") {
+    return { layout: "wide", tabs: "top", masters: view === "Live" ? "strip" : "top" };
+  }
+  const tabs = tabPlacement(width, height);
+  return { layout: "phone", tabs, masters: tabs === "rail" ? "right" : "bar" };
+}
+
+/** The view a More entry opens; it is shown in the wide layout. */
+// @req FR-511
+export function moreTarget(item: MoreItem): { view: View; wide: true } {
+  const view: View = item === "Page editor" ? "Live" : item === "Fixture library" ? "Setup" : item;
+  return { view, wide: true };
+}
+
+/** The output state of the top bar, e.g. "Output on · 2 universes". */
+// @req FR-553
+export function outputState(state: State): string {
+  if (!state.output_enabled) return "Output off";
+  const sent = state.universes.filter((u) => u.route !== null).length;
+  return `Output on · ${sent} ${sent === 1 ? "universe" : "universes"}`;
+}
+
+/** The number of running animations, shown beside the output state. */
+// @req FR-553, FR-141
+export function runningCount(state: State): number {
+  return state.animations?.length ?? 0;
+}
+
+/** Stop all of the masters: one stop for every running animation. */
+// @req FR-503, FR-142
+export function stopAllMessages(state: State): ClientMessage[] {
+  return (state.animations ?? []).map((a) => ({ type: "StopAnimation", name: a.name }));
+}
+
+/** Tap of the masters: the tapped time becomes the cycle of every running animation (Q-275). */
+// @req FR-503
+export function tapMessages(state: State, seconds: number): ClientMessage[] {
+  const secs = Math.floor(seconds);
+  const cycle = { secs, nanos: Math.round((seconds - secs) * 1e9) };
+  return (state.animations ?? []).map((a: Animation): ClientMessage => ({
+    type: "UpdateAnimation",
+    animation: { ...a, cycle },
+  }));
 }
 
 export interface Notice {
@@ -31,7 +155,7 @@ export function notices(state: State): Notice[] {
   if (!state.output_enabled) {
     list.push({
       kind: "output",
-      text: "DMX output off: nothing is sent. Switch it on in Setup › Output.",
+      text: "DMX output off: nothing is sent. Switch it on in Settings › Output.",
     });
   }
   if (state.frozen) {

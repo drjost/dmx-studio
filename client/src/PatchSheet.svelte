@@ -18,11 +18,14 @@
     selection,
     send,
     close,
+    panel = "sheet",
   }: {
     show: State;
     selection: number[];
     send: (message: ClientMessage) => void;
     close: () => void;
+    /** Bottom sheet, drawer over the workspace or panel beside it (FR-502). */
+    panel?: "sheet" | "drawer" | "side";
   } = $props();
 
   const initial = () => sharedSettings(show, selection);
@@ -120,8 +123,16 @@
 </script>
 
 <!-- @req US-094, US-095, FR-219, FR-221 -->
-<div class="backdrop" role="presentation" onclick={close}></div>
-<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="patch-sheet-title">
+<!-- @req FR-502 -->
+{#if panel !== "side"}
+  <div class="backdrop" role="presentation" onclick={close}></div>
+{/if}
+<div
+  class={["sheet", panel]}
+  role="dialog"
+  aria-modal={panel !== "side"}
+  aria-labelledby="patch-sheet-title"
+>
   <div class="heading">
     <h3 id="patch-sheet-title">
       Settings of {selection.length} fixture{selection.length === 1 ? "" : "s"}

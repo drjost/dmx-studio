@@ -273,7 +273,10 @@ describe("control pages on the phone", () => {
       control("C", 2, 3, 1, 2),
     ]);
     const cells = placed.flatMap((c) =>
-      Array.from({ length: c.w * c.h }, (_, i) => `${c.x + (i % c.w)}:${c.y + Math.floor(i / c.w)}`),
+      Array.from(
+        { length: c.w * c.h },
+        (_, i) => `${c.x + (i % c.w)}:${c.y + Math.floor(i / c.w)}`,
+      ),
     );
 
     expect(new Set(cells).size).toBe(cells.length);

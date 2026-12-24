@@ -23,6 +23,8 @@
     removeControl,
     resizeControl,
     visiblePages,
+    pageTabs,
+    phoneGrid,
     type Change,
   } from "./lib/controlpages";
   import { columnChoices, setColumns } from "./lib/layouts";
@@ -36,12 +38,15 @@
     send,
     width,
     height,
+    phone = false,
   }: {
     show: State;
     selection: number[];
     send: (message: ClientMessage) => void;
     width: number;
     height: number;
+    /** The phone layout: controls in 4 columns in page order (FR-504). */
+    phone?: boolean;
   } = $props();
 
   const ATTRIBUTES: Attribute[] = [
@@ -101,6 +106,14 @@
   const shownPages = $derived(
     layout ? shown.flatMap((i) => (layout.pages[i] ? [{ index: i, p: layout.pages[i] }] : [])) : [],
   );
+  // @req FR-504: on the phone, controls in 4 columns in page order while not editing.
+  const compact = $derived(phone && !editing);
+  function placedOf(controls: Control[]): Control[] {
+    return compact ? phoneGrid(controls) : controls;
+  }
+  function rowsOf(controls: Control[]): number {
+    return compact ? Math.max(2, ...placedOf(controls).map((c) => c.y + c.h - 1)) : ROWS;
+  }
   const sel = $derived(selected ?? -1);
   const selectedControl = $derived(
     layout && selected !== undefined ? layout.pages[current]?.controls[selected] : undefined,
@@ -387,8 +400,9 @@
         {/each}
       </select>
     </label>
+    <!-- @req FR-505 -->
     <div class="tabs" role="tablist">
-      {#each layout.pages as p, i (p.name)}
+      {#each pageTabs(layout) as { index: i, name } (name)}
         <button
           type="button"
           role="tab"
@@ -398,7 +412,7 @@
             selected = undefined;
           }}
         >
-          {p.name}
+          {name}
         </button>
       {/each}
       {#if editing}
@@ -458,10 +472,11 @@
 
   <div class="pages">
     {#each shownPages as { index, p } (index)}
+      <!-- @req FR-504 -->
       <div
-        class="grid"
-        style:grid-template-columns={`repeat(${layout.columns}, minmax(0, 1fr))`}
-        style:grid-template-rows={`repeat(${ROWS}, minmax(var(--cell-h), 1fr))`}
+        class={["grid", { compact }]}
+        style:grid-template-columns={`repeat(${compact ? 4 : layout.columns}, minmax(0, 1fr))`}
+        style:grid-template-rows={`repeat(${rowsOf(p.controls)}, minmax(var(--cell-h), 1fr))`}
       >
         {#if editing && index === current}
           {#each emptyCells(layout, index) as cell (`${cell.x}:${cell.y}`)}
@@ -480,7 +495,7 @@
             </button>
           {/each}
         {/if}
-        {#each p.controls as control, i (control.name)}
+        {#each placedOf(p.controls) as control, i (control.name)}
           <div
             class={[
               "control",

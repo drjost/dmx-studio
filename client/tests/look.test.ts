@@ -1,16 +1,16 @@
 // Contrast and sizes of the shared look (ADR-0042 as amended, ADR-0063).
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import css from "../src/app.css?raw";
+import shell from "../src/App.svelte?raw";
+import masters from "../src/Masters.svelte?raw";
 
-const css = readFileSync(resolve(__dirname, "../src/app.css"), "utf8");
-const app = readFileSync(resolve(__dirname, "../src/App.svelte"), "utf8");
+const app = `${shell}\n${masters}`;
 
 /** The value of a custom property in the first `:root` block of app.css. */
 function token(name: string, source = css): string {
   const match = new RegExp(`--${name}:\\s*([^;]+);`).exec(source);
   if (!match) throw new Error(`token --${name} missing`);
-  return match[1]!.trim();
+  return (match[1] ?? "").trim();
 }
 
 /** The `:root` block inside the `(pointer: coarse)` media query. */

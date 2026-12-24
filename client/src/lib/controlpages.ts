@@ -233,18 +233,63 @@ export function faderMessage(
   return null;
 }
 
-/** The pages shown at once: two neighbouring 4-column pages on a phone held sideways. */
-// @req NFR-012
+/** The pages shown at once: one page at a time, also on a phone held sideways (FR-552). */
+// @req NFR-012, FR-552
 export function visiblePages(
   layout: Layout,
   page: number,
   width: number,
   height: number,
 ): number[] {
-  const count = layout.pages.length;
-  if (width <= height || layout.columns !== 4 || count < 2) return [page];
-  const first = Math.min(page, count - 2);
-  return [first, first + 1];
+  void layout;
+  void width;
+  void height;
+  return [page];
+}
+
+/** Columns of a control page in the phone layout. */
+const PHONE_COLUMNS = 4;
+
+/**
+ * The controls of a page placed for the phone: 4 columns, in the page order of
+ * the wide layout (row by row, left to right), each at least 2 cells high and
+ * at most 4 wide, each in the first free place after the one before.
+ */
+// @req FR-504
+export function phoneGrid(controls: Control[]): Control[] {
+  const ordered = [...controls].sort((a, b) => a.y - b.y || a.x - b.x);
+  const taken = new Set<string>();
+  const free = (x: number, y: number, w: number, h: number) => {
+    for (let dy = 0; dy < h; dy++) {
+      for (let dx = 0; dx < w; dx++) if (taken.has(`${x + dx}:${y + dy}`)) return false;
+    }
+    return true;
+  };
+  let cursor = 0;
+  return ordered.map((control) => {
+    const w = Math.min(Math.max(control.w, 1), PHONE_COLUMNS);
+    const h = Math.max(control.h, 2);
+    let slot = cursor;
+    for (;;) {
+      const x = (slot % PHONE_COLUMNS) + 1;
+      const y = Math.floor(slot / PHONE_COLUMNS) + 1;
+      if (x + w - 1 <= PHONE_COLUMNS && free(x, y, w, h)) break;
+      slot += 1;
+    }
+    const x = (slot % PHONE_COLUMNS) + 1;
+    const y = Math.floor(slot / PHONE_COLUMNS) + 1;
+    for (let dy = 0; dy < h; dy++) {
+      for (let dx = 0; dx < w; dx++) taken.add(`${x + dx}:${y + dy}`);
+    }
+    cursor = slot + w;
+    return { ...control, x, y, w, h };
+  });
+}
+
+/** One tab per page of the layout, in page order. */
+// @req FR-505
+export function pageTabs(layout: Layout): { index: number; name: string }[] {
+  return layout.pages.map((p, index) => ({ index, name: p.name }));
 }
 
 /** Remembers on this device which layout it shows. */

@@ -5397,7 +5397,7 @@ Source:: Q-232, values from NFR-001 (Q-013, Q-014)
 
 [#FR-500]
 === FR-500: Phone layout below 1024 pixels
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
 
@@ -5410,7 +5410,7 @@ Source:: Q-234, Q-235, Q-212, prototype board Phone
 
 [#FR-501]
 === FR-501: Wide layout from 1024 pixels
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
 
@@ -5421,7 +5421,7 @@ Source:: Q-235, ADR-0023, prototype board Tablet
 
 [#FR-502]
 === FR-502: Side panels as drawers below 1280 pixels
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
 
@@ -5434,7 +5434,7 @@ Source:: Q-235, prototype board Tablet
 
 [#FR-503]
 === FR-503: Masters bar on the phone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-006>>, <<NEED-035>>, <<NEED-002>>
 
@@ -5446,7 +5446,7 @@ Source:: Q-236, prototype board Phone, Q-262
 
 [#FR-552]
 === FR-552: Phone held sideways
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
 Priority:: should
@@ -5459,7 +5459,7 @@ Source:: Q-262
 
 [#FR-553]
 === FR-553: Masters on every screen of the wide layout
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-006>>, <<NEED-035>>, <<NEED-002>>
 Priority:: should
@@ -5472,7 +5472,7 @@ Source:: Q-262, ADR-0063
 
 [#FR-504]
 === FR-504: Control pages in four columns on the phone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-002>>
 
@@ -5484,7 +5484,7 @@ Source:: Q-236, prototype board Phone, Q-252
 
 [#FR-505]
 === FR-505: Choose a page on the phone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-002>>
 
@@ -5519,7 +5519,7 @@ Source:: Q-236, prototype board Phone
 
 [#FR-508]
 === FR-508: Quick fixes to a fixture on the phone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-001>>, <<NEED-018>>, <<NEED-037>>, <<NEED-002>>
 
@@ -5531,7 +5531,7 @@ Source:: Q-234, prototype board Phone
 
 [#FR-510]
 === FR-510: Fixture list by group on the phone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-002>>
 
@@ -5544,7 +5544,7 @@ Source:: Q-234, prototype board Phone
 
 [#FR-511]
 === FR-511: Reach every screen from More on the phone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>, <<NEED-016>>
 
@@ -5557,7 +5557,7 @@ Source:: Q-234, NFR-008, prototype board Phone
 
 [#FR-526]
 === FR-526: Projects and Settings from the show name
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-016>>, <<NEED-031>>
 Priority:: should
@@ -5571,7 +5571,7 @@ Source:: Q-241, ADR-0063
 
 [#FR-512]
 === FR-512: Long press starts moving
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>, <<NEED-015>>
 
@@ -5584,7 +5584,7 @@ Source:: Q-235, prototype board Tablet, Q-261
 
 [#FR-513]
 === FR-513: Move fixtures to a group by touch
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-038>>, <<NEED-002>>
 
@@ -5597,7 +5597,7 @@ Source:: Q-235, prototype board Tablet
 
 [#FR-514]
 === FR-514: Properties button instead of the right mouse button
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
 
@@ -5609,7 +5609,7 @@ Source:: Q-235, prototype board Tablet ("⋯ for properties"), Q-261
 
 [#FR-515]
 === FR-515: Long press instead of the right mouse button
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
 
@@ -5622,7 +5622,7 @@ Source:: Q-235, Q-261
 
 [#NFR-056]
 === NFR-056: Dark screens with high contrast
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Quality:: interaction capability
 Traces to:: <<NEED-056>>, <<NEED-002>>
@@ -5636,7 +5636,7 @@ Source:: Q-216, Q-212, ADR-0042, prototype boards Live and Phone, Q-263
 
 [#NFR-057]
 === NFR-057: Visible size of live controls with a mouse
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Quality:: interaction capability
 Traces to:: <<NEED-056>>, <<NEED-002>>

@@ -1,0 +1,53 @@
+<script lang="ts">
+  // Settings: output, network, universes and nodes, from the show-name menu,
+  // the output state in the top bar or More (FR-526).
+  import Settings from "../Settings.svelte";
+  import type { ScreenContext } from "./context";
+
+  let { ctx }: { ctx: ScreenContext } = $props();
+  let output: HTMLElement | undefined = $state();
+
+  // @req FR-526
+  $effect(() => {
+    if (ctx.section === "Output") output?.scrollIntoView?.({ block: "start" });
+  });
+</script>
+
+<section bind:this={output} id="output">
+  <div class="heading">
+    <h2>Output</h2>
+    <!-- @req FR-136 -->
+    <button
+      type="button"
+      class={["switch", { off: !ctx.show.output_enabled }]}
+      aria-pressed={ctx.show.output_enabled}
+      onclick={() => ctx.send({ type: "SetOutputEnabled", enabled: !ctx.show.output_enabled })}
+    >
+      DMX output {ctx.show.output_enabled ? "on" : "off"}
+    </button>
+  </div>
+</section>
+<Settings show={ctx.show} send={ctx.send} />
+
+<style>
+  .heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pad);
+  }
+  .heading h2 {
+    margin: 0;
+  }
+  .switch {
+    font-weight: 600;
+    background: var(--ok-bg);
+    border-color: var(--ok-line);
+    color: var(--ok);
+  }
+  .switch.off {
+    background: var(--line-strong);
+    border-color: var(--muted);
+    color: #fff;
+  }
+</style>

@@ -16,6 +16,7 @@
     opened,
     onchoose,
     onclose,
+    panel = "sheet",
   }: {
     show: State;
     send: (message: ClientMessage) => void;
@@ -27,6 +28,8 @@
     /** Called with the chosen type and mode; `key` is null for a project type. */
     onchoose: (fixtureType: FixtureType, mode: string, key: FixtureKey | null) => void;
     onclose: () => void;
+    /** Bottom sheet, drawer over the workspace or panel beside it (FR-502). */
+    panel?: "sheet" | "drawer" | "side";
   } = $props();
 
   let text = $state("");
@@ -78,8 +81,16 @@
   const asking = $derived(text.trim() !== "" || manufacturer !== "");
 </script>
 
-<div class="backdrop" role="presentation" onclick={onclose}></div>
-<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="library-title">
+<!-- @req FR-502 -->
+{#if panel !== "side"}
+  <div class="backdrop" role="presentation" onclick={onclose}></div>
+{/if}
+<div
+  class={["sheet", panel]}
+  role="dialog"
+  aria-modal={panel !== "side"}
+  aria-labelledby="library-title"
+>
   <div class="heading">
     <h2 id="library-title">Fixture library</h2>
     <button type="button" onclick={onclose}>Close</button>
