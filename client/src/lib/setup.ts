@@ -400,6 +400,15 @@ export function placementSummary(placement: Placement): string {
   return `${range}, ${into}`;
 }
 
+/** "1.41 – 1.72": the addresses the queue takes, in the button "Add to patch (…)"; "auto" without a place. */
+// @req FR-304, FR-305
+export function queuePreview(placement: Placement | undefined): string {
+  const first = placement?.fixtures[0];
+  const last = placement?.fixtures[placement.fixtures.length - 1];
+  if (!placement || placement.error !== null || !first || !last) return "auto";
+  return `${first.universe}.${first.address} – ${last.universe}.${last.address + last.channels - 1}`;
+}
+
 /**
  * The universes the placed fixtures use that have no node: without an
  * assigned output, or with the warning of FR-090 from the node list (Q-293).

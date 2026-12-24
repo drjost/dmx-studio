@@ -11,6 +11,7 @@
     channelList,
     groupColour,
     groupOf,
+    toggleFixture,
     universeFixtures,
     universeTabs,
   } from "../../lib/setup";
@@ -56,17 +57,24 @@
 </script>
 
 <!-- @req FR-324 -->
-<div class="tabs" role="tablist" aria-label="Universes">
-  {#each tabs as t (t.universe)}
-    <button
-      type="button"
-      role="tab"
-      aria-selected={t.universe === universe}
-      onclick={() => (universe = t.universe)}
-    >
-      Universe {t.universe} · {t.used} used
-    </button>
-  {/each}
+<div class="tabs">
+  <div role="tablist" aria-label="Universes" class="tabs">
+    {#each tabs as t (t.universe)}
+      <button
+        type="button"
+        role="tab"
+        aria-selected={t.universe === universe}
+        onclick={() => (universe = t.universe)}
+      >
+        Universe {t.universe} · {t.used} used
+      </button>
+    {/each}
+  </div>
+  <span class="spacer"></span>
+  <p class="legend">
+    <span><i class="swatch shared"></i>shared address</span>
+    <span><i class="swatch free"></i>free</span>
+  </p>
 </div>
 
 {#if fixtures.length > 0 && !routed}
@@ -93,27 +101,27 @@
     </button>
   {/each}
 </div>
-<p class="legend hint">
-  <span class="cell sample"></span> free
-  <span class="cell sample used" style:--cell="var(--info)"></span> used (group colour)
-  <span class="cell sample used shared" style:--cell="var(--info)"></span> shared
-  <span class="cell sample used selected" style:--cell="var(--info)"></span> selected
-</p>
 
 <!-- @req FR-326 -->
-<ul class="list">
+<ul class="rows">
   {#each fixtures as row (row.fixture.id)}
     {const f = $derived(row.fixture)}
-    <li class="fixture">
-      <button
-        type="button"
-        class="open"
-        aria-expanded={opened.has(f.id)}
-        onclick={() => toggleOpen(f.id)}
-      >
-        <span class="meta range">{row.range}</span>
-        <span class="dot" style:background={groupColour(show, groupOf(show, f.id))}></span>
-        <span class="grow">{f.name}</span>
+    <li class={{ selected: selection.includes(f.id) }}>
+      <div class="head">
+        <button
+          type="button"
+          class="fold"
+          aria-expanded={opened.has(f.id)}
+          aria-label="Show channels"
+          onclick={() => toggleOpen(f.id)}
+        >
+          {opened.has(f.id) ? "▾" : "▸"}
+        </button>
+        <span class="mono range">{row.range}</span>
+        <i class="swatch dot" style:background={groupColour(show, groupOf(show, f.id))}></i>
+        <button type="button" class="pick" onclick={() => select(toggleFixture(selection, f.id))}>
+          {f.name}
+        </button>
         <span class="meta">{f.type_name} · {f.channels.length} ch</span>
         {#if row.note}
           <span class={["note", row.note.kind]}>
@@ -121,11 +129,11 @@
             {row.note.others.join(", ")}
           </span>
         {/if}
-      </button>
+      </div>
       {#if opened.has(f.id)}
         <ul class="channels">
           {#each channelList(f) as ch (ch.address)}
-            <li><span class="meta range">{universe}.{ch.address}</span> {ch.function}</li>
+            <li><span class="mono">{universe}.{ch.address}</span>{ch.function}</li>
           {/each}
         </ul>
       {/if}
@@ -139,17 +147,40 @@
   .tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--gap);
-    margin-bottom: var(--gap);
+    gap: 6px;
+    align-items: center;
+  }
+  .spacer {
+    flex: 1;
+  }
+  .tabs button {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+    background: var(--surface-2);
+    color: var(--muted);
   }
   .tabs [aria-selected="true"] {
-    border-color: var(--accent);
-    color: var(--accent);
+    background: var(--accent-bg);
+    border-color: var(--control-line);
+    color: var(--text);
+  }
+  .legend {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  .legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-small);
+    color: var(--muted);
   }
   .warning {
     justify-content: space-between;
-    padding: 6px 10px;
-    border: 1px solid var(--accent);
+    padding: 10px 14px;
+    border: 1px solid var(--accent-line);
     border-radius: var(--radius);
     background: var(--accent-bg);
   }
@@ -157,85 +188,137 @@
     display: grid;
     grid-template-columns: repeat(32, minmax(0, 1fr));
     gap: 2px;
-    margin-bottom: var(--gap);
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
   }
   .cell {
     min-width: 0;
-    min-height: 22px;
+    min-height: 18px;
+    height: 18px;
     padding: 0;
-    font-size: 9px;
-    color: var(--muted);
-    background: var(--surface);
-    border: 1px solid var(--line);
+    font-size: 0;
+    color: transparent;
+    background: #1a1e25;
+    border: 1px solid transparent;
     border-radius: 2px;
   }
   .cell.used {
-    color: var(--accent-ink);
     background: var(--cell);
-    border-color: var(--cell);
   }
   .cell.shared {
-    background: repeating-linear-gradient(45deg, var(--cell) 0 3px, var(--danger-line) 3px 6px);
+    background: repeating-linear-gradient(45deg, #8ab8ff 0 3px, #1c2b44 3px 6px);
   }
   .cell.selected {
-    outline: 2px solid var(--text);
-    outline-offset: -1px;
+    border: 2px solid #fff;
   }
   .cell:disabled {
     opacity: 1;
     cursor: default;
   }
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-    justify-content: flex-start;
-  }
-  .sample {
+  .swatch {
     display: inline-block;
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
   }
-  .fixture {
+  .swatch.free {
+    background: #1a1e25;
+    border: 1px solid var(--line);
+  }
+  .swatch.shared {
+    background: repeating-linear-gradient(45deg, #8ab8ff 0 3px, #1c2b44 3px 6px);
+  }
+  .rows {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .rows > li {
     flex-direction: column;
     align-items: stretch;
+    padding: 0;
+    border-top: 1px solid var(--line-soft);
   }
-  .open {
+  .rows > li:first-child {
+    border-top: 0;
+  }
+  .rows > li.selected {
+    background: var(--accent-bg);
+  }
+  .head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    width: 100%;
-    min-height: var(--row-h);
-    justify-content: flex-start;
-    background: transparent;
-    border: 0;
-    color: var(--text);
-    padding: 0;
-    text-align: left;
+    gap: 10px;
+    height: 42px;
+    padding: 0 10px;
   }
-  .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
+  .fold {
+    width: 30px;
+    min-height: 30px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
   }
   .range {
-    min-width: 6.5em;
-    font-variant-numeric: tabular-nums;
+    width: 110px;
+    font-size: 13px;
+  }
+  .swatch.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+  .pick {
+    min-height: 30px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: var(--fs);
+    font-weight: 600;
+  }
+  .meta {
+    font-size: var(--fs-small);
+    color: var(--muted);
+    font-weight: 400;
   }
   .note {
+    margin-left: auto;
     font-size: var(--fs-small);
+    color: var(--muted);
   }
   .note.same {
-    color: var(--info);
+    color: var(--accent-text);
   }
   .note.overlap {
-    color: var(--danger);
+    color: var(--warn-text);
   }
   .channels {
     list-style: none;
-    margin: 0 0 6px;
-    padding: 0 0 0 20px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0 10px 12px 160px;
+  }
+  .channels li {
+    font-size: var(--fs-small);
+    color: var(--label);
+  }
+  .channels .mono {
+    margin-right: 8px;
+    color: var(--muted);
+  }
+  .empty {
+    padding: 12px;
   }
   @media (max-width: 700px) {
     .cells {

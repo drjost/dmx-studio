@@ -7,11 +7,14 @@
   let {
     title,
     mode,
+    edge = "right",
     onclose,
     children,
   }: {
     title: string;
     mode: "sheet" | "drawer" | "side";
+    /** The edge a drawer opens from. */
+    edge?: "left" | "right";
     onclose: () => void;
     children: Snippet;
   } = $props();
@@ -23,7 +26,12 @@
 {#if mode !== "side"}
   <div class="backdrop" role="presentation" onclick={onclose}></div>
 {/if}
-<div class={["sheet", mode]} role="dialog" aria-modal={mode !== "side"} aria-labelledby={id}>
+<div
+  class={["sheet", mode, { left: mode === "drawer" && edge === "left" }]}
+  role="dialog"
+  aria-modal={mode !== "side"}
+  aria-labelledby={id}
+>
   <div class="heading">
     <h2 {id}>{title}</h2>
     <button type="button" onclick={onclose}>Close</button>
