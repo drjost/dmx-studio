@@ -383,7 +383,7 @@ links without a restart of the server.
 
 [#FR-034]
 === FR-034: Preview the show
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-013>>
 Priority:: could
@@ -451,7 +451,7 @@ change the page accordingly.
 
 [#FR-040]
 === FR-040: Link an on-screen control
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-015>>
 Priority:: must
@@ -1241,7 +1241,7 @@ the system shall send it with a priority one above the priority of that
 universe, and at most 200.
 [#FR-170]
 === FR-170: Built-in fixture library
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-032>>
 Priority:: must
@@ -1318,7 +1318,7 @@ project the project's copy of its fixture type.
 
 [#FR-177]
 === FR-177: Create a fixture type
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>
 Priority:: must
@@ -1329,7 +1329,7 @@ shall add it to the fixture library and show it on every connected device.
 
 [#FR-178]
 === FR-178: Describe the channels of a mode
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>
 Priority:: must
@@ -1342,7 +1342,7 @@ channel that carries the fine part.
 
 [#FR-179]
 === FR-179: Name value ranges of a channel
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>
 Priority:: must
@@ -1353,7 +1353,7 @@ that channel is set.
 
 [#FR-180]
 === FR-180: Correct a fixture type
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>
 Priority:: must
@@ -1364,7 +1364,7 @@ project and mark the type as changed in dmx-studio.
 
 [#FR-181]
 === FR-181: Confirm corrections that move addresses
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>, <<NEED-001>>
 Priority:: must
@@ -1376,7 +1376,7 @@ correction only after the operator confirms it.
 
 [#FR-227]
 === FR-227: Refuse corrections that move addresses beyond channel 512
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>, <<NEED-001>>
 Priority:: must
@@ -1388,7 +1388,7 @@ fixtures.
 
 [#FR-182]
 === FR-182: Reject an invalid fixture type
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>
 Priority:: must
@@ -1405,7 +1405,7 @@ a duplicate.
 
 [#FR-183]
 === FR-183: Delete an own fixture type
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>
 Priority:: should
@@ -1416,7 +1416,7 @@ fixture of the active project uses, the system shall remove it from the library 
 types of every project unchanged.
 [#FR-184]
 === FR-184: Save a correction to the library
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-033>>
 Priority:: should
@@ -1587,7 +1587,7 @@ the system shall flash its target as while an on-screen flash button is held.
 
 [#FR-214]
 === FR-214: Locate fixtures
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-037>>
 Priority:: should
@@ -2019,7 +2019,7 @@ counting from 1 show for it.
 
 [#FR-135]
 === FR-135: Warn about targets in another subnet
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-016>>
 Priority:: should
@@ -2087,7 +2087,7 @@ Replaced by:: <<FR-544>> (drjost, 2026-12-23; implemented on feat/ui2-live)
 
 [#FR-141]
 === FR-141: Show the running animations
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-006>>
 Priority:: should
@@ -2099,7 +2099,7 @@ it.
 
 [#FR-142]
 === FR-142: Stop all animations
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-006>>
 Priority:: should
@@ -2123,7 +2123,7 @@ To be replaced by:: FR-547 (chains edit live with undo, Q-256); becomes obsolete
 
 [#FR-144]
 === FR-144: Offer the running animations when saving a scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-004>>
 Priority:: should
@@ -2147,7 +2147,7 @@ Replaced by:: <<FR-381>> (drjost, 2026-12-23; implemented on feat/ui2-live)
 
 [#FR-146]
 === FR-146: Copy an animation
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
@@ -2158,7 +2158,7 @@ animation until the operator copies another one on that device.
 
 [#FR-147]
 === FR-147: Paste settings onto animations
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
@@ -2172,7 +2172,7 @@ animation for which they were skipped.
 
 [#FR-148]
 === FR-148: Duplicate an animation
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
@@ -2183,7 +2183,7 @@ number, next to the original.
 
 [#FR-149]
 === FR-149: Undo a paste or a duplicate
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
@@ -2215,7 +2215,7 @@ within 100 ms at the 95th percentile.
 
 [#NFR-003]
 === NFR-003: Blackout time
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Quality:: safety
 Traces to:: <<NEED-006>>
@@ -2235,7 +2235,7 @@ system shall show it on all of them within 200 ms at the 95th percentile.
 
 [#NFR-005]
 === NFR-005: Recovery time
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Quality:: reliability
 Traces to:: <<NEED-011>>, <<NEED-023>>
@@ -2340,7 +2340,7 @@ show the change on every connected device within 10 seconds.
 
 [#NFR-030]
 === NFR-030: Time to search the fixture library
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-22
 Quality:: performance efficiency
 Traces to:: <<NEED-032>>
