@@ -1,0 +1,15 @@
+[#US-123]
+= US-123: Steady output with group channels
+Status:: draft
+Traces to:: <<NFR-045>>
+
+As a lighting operator, I want group channels with processing to cost no
+frames, so that the light stays smooth on a Raspberry Pi.
+
+== Acceptance criteria
+
+* Given 4 universes driven through group channels with limit, curve and
+smoothing and running animations, when the output runs, then every universe
+is sent 40 times per second with no gap over 50 ms.
+* Given the same show and a watched Signal flow view, when a frame is
+computed, then it takes well under the 25 ms frame period.

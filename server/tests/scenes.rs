@@ -207,7 +207,7 @@ fn stepped_attributes_switch_at_the_start_of_the_fade() {
     assert!(output(&engine, early, 1) < 5, "intensity still fading");
 }
 
-// @req US-007, FR-005, FR-013
+// @req US-007, FR-372, FR-013
 #[test]
 fn a_fader_moved_during_a_fade_takes_over_its_attribute() {
     let (mut engine, ids) = rig();
@@ -246,7 +246,7 @@ fn a_scene_with_fade_time_zero_is_output_at_once() {
     }
 }
 
-// @req FR-005
+// @req FR-372
 #[test]
 fn a_manual_change_after_a_recalled_scene_wins() {
     let (mut engine, ids) = rig();

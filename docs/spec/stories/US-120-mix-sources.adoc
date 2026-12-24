@@ -1,0 +1,19 @@
+[#US-120]
+= US-120: Highest intensity and latest change win
+Status:: draft
+Traces to:: <<FR-372>>, <<FR-373>>
+
+As a lighting operator, I want intensities to mix by the highest value and
+other attributes by the latest change, so that controls and scenes combine
+the way a lighting desk does.
+
+== Acceptance criteria
+
+* Given a scene at 80 % intensity, when a control on the group sends 30 %,
+then the fixture outputs 80 %; when the control sends 90 %, then it outputs
+90 %.
+* Given two recalled scenes, when the second has less intensity, then the
+latest scene wins inside the scenes; a scene fader counts on its own.
+* Given a scene with red at 80 %, when a control on the group channel sends
+red 20 %, then the fixture outputs 20 %; when the scene is recalled again,
+then it outputs 80 %.

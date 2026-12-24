@@ -78,10 +78,11 @@
 `+server/tests/artnet.rs+` +
 `+server/tests/device.rs+` +
 `+server/tests/engine.rs+` |`+client/src/lib/connection.ts+` +
+`+client/src/lib/mixing.ts+` +
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-005,FR-005>> |Resolve competing values |implemented |<<NEED-001,NEED-001>>, <<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-007,US-007>>, <<US-041,US-041>> |<<ADR-0012,ADR-0012>>, <<ADR-0030,ADR-0030>> |`+server/tests/scenes.rs+` |`+server/src/engine.rs+`
+|<<FR-005,FR-005>> |Resolve competing values |obsolete |<<NEED-001,NEED-001>>, <<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0012,ADR-0012>>, <<ADR-0030,ADR-0030>> |– |–
 |<<FR-006,FR-006>> |Send Art-Net |implemented |<<NEED-001,NEED-001>> |<<US-001,US-001>> |<<ADR-0015,ADR-0015>>, <<ADR-0019,ADR-0019>> |`+server/tests/artnet.rs+` +
 `+server/tests/device.rs+` +
 `+server/tests/sacn.rs+` |`+server/src/output.rs+`
@@ -297,9 +298,7 @@
 |<<FR-065,FR-065>> |Show the channels of a universe |implemented |<<NEED-020,NEED-020>> |<<US-028,US-028>> |– |`+client/tests/channels.test.ts+` +
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/web.rs+`
-|<<FR-066,FR-066>> |Set a channel directly |implemented |<<NEED-020,NEED-020>> |<<US-028,US-028>> |– |`+client/tests/channels.test.ts+` +
-`+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
-`+server/src/engine.rs+`
+|<<FR-066,FR-066>> |Set a channel directly |obsolete |<<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-067,FR-067>> |Release a channel |implemented |<<NEED-020,NEED-020>> |<<US-028,US-028>> |– |`+client/tests/channels.test.ts+` +
 `+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/engine.rs+`
@@ -448,7 +447,8 @@
 |<<FR-130,FR-130>> |Fade a scene with a fader |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-051,US-051>> |– |`+client/tests/controlpages.test.ts+` +
 `+server/tests/layouts.rs+` +
 `+server/tests/scene_fader.rs+` |`+client/src/lib/controlpages.ts+` +
-`+server/src/engine.rs+`
+`+server/src/engine.rs+` +
+`+server/src/engine/mixing.rs+`
 |<<FR-131,FR-131>> |Choose the column count of a layout |implemented |<<NEED-015,NEED-015>> |<<US-052,US-052>> |<<ADR-0022,ADR-0022>> |`+client/tests/layouts.test.ts+` +
 `+server/tests/layouts.rs+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/layouts.ts+` +
@@ -604,7 +604,8 @@
 `+server/tests/fixture_library.rs+` |`+client/src/lib/fixtures.ts+` +
 `+server/src/store.rs+`
 |<<FR-200,FR-200>> |Grand master |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` +
-`+server/tests/moving_heads.rs+` |`+server/src/engine.rs+`
+`+server/tests/moving_heads.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/mixing.rs+`
 |<<FR-201,FR-201>> |Grand master on fixtures without an intensity channel |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` |`+server/src/engine.rs+`
 |<<FR-202,FR-202>> |Set the grand master |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |<<TC-065,TC-065>> +
 `+client/tests/shell.test.ts+` +
@@ -772,7 +773,12 @@
 |<<FR-336,FR-336>> |Show a 16-bit function as one fader |draft |<<NEED-014,NEED-014>>, <<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-337,FR-337>> |Faders follow the output |draft |<<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-338,FR-338>> |Name the source of a channel value |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-339,FR-339>> |Set a channel by hand |draft |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |– |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-339,FR-339>> |Set a channel by hand |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-028,US-028>>, <<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/channels.test.ts+` +
+`+server/tests/channels.rs+` +
+`+server/tests/mixing.rs+` |`+client/src/lib/channels.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/mixing.rs+`
 |<<FR-341,FR-341>> |Release one channel |draft |<<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-342,FR-342>> |Release one fixture |draft |<<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-343,FR-343>> |Release all channels |draft |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |– |– |– |–
@@ -782,36 +788,118 @@
 |<<FR-347,FR-347>> |Explain why a channel has its value |draft |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-348,FR-348>> |Set by hand from the explanation |draft |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-349,FR-349>> |Open the fixture properties from the Channels view |draft |<<NEED-020,NEED-020>>, <<NEED-037,NEED-037>> |– |– |– |–
-|<<FR-350,FR-350>> |Automatic group channels for shared attributes |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-351,FR-351>> |Keep automatic group channels up to date |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-352,FR-352>> |Offer attributes that only some fixtures have |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-353,FR-353>> |Add a group channel for an attribute of some fixtures |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-354,FR-354>> |Create an own group channel |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-355,FR-355>> |Delete an added or own group channel |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-356,FR-356>> |Show the group channels of a group |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-357,FR-357>> |Choose the channel a group channel drives on each fixture |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-358,FR-358>> |Scale a route |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-359,FR-359>> |Invert a route |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-360,FR-360>> |Pass a group channel value to the fixtures |draft |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-361,FR-361>> |Return a group channel to automatic routing |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-362,FR-362>> |Limit a group channel |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-363,FR-363>> |Response curve of a group channel |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-364,FR-364>> |Smooth a group channel |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-365,FR-365>> |Process before routing and mixing |draft |<<NEED-018,NEED-018>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-366,FR-366>> |Mute a group or a fixture |draft |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-367,FR-367>> |Solo groups and fixtures |draft |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-368,FR-368>> |Mute wins over solo |draft |<<NEED-045,NEED-045>> |– |– |– |–
-|<<FR-369,FR-369>> |Bring muted fixtures back |draft |<<NEED-045,NEED-045>> |– |– |– |–
-|<<FR-370,FR-370>> |Show which groups and fixtures give no light |draft |<<NEED-045,NEED-045>> |– |– |– |–
-|<<FR-371,FR-371>> |A value set by hand wins |draft |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-372,FR-372>> |Highest intensity wins |draft |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-373,FR-373>> |Latest change wins for other attributes |draft |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-374,FR-374>> |Signal flow of a fixture: sources |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-375,FR-375>> |Signal flow: the rule and the source that counts |draft |<<NEED-044,NEED-044>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-376,FR-376>> |Signal flow: processing and masters |draft |<<NEED-006,NEED-006>>, <<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |– |– |– |–
-|<<FR-377,FR-377>> |Signal flow: DMX address and output |draft |<<NEED-020,NEED-020>>, <<NEED-037,NEED-037>>, <<NEED-044,NEED-044>> |– |– |– |–
-|<<FR-378,FR-378>> |Signal flow of a control |draft |<<NEED-015,NEED-015>>, <<NEED-044,NEED-044>> |– |– |– |–
-|<<FR-379,FR-379>> |Set a group channel in the Channels view |draft |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |– |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-350,FR-350>> |Automatic group channels for shared attributes |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-351,FR-351>> |Keep automatic group channels up to date |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+server/src/engine/mixing.rs+`
+|<<FR-352,FR-352>> |Offer attributes that only some fixtures have |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+client/tests/mixing.test.ts+` +
+`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/lib/mixing.ts+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-353,FR-353>> |Add a group channel for an attribute of some fixtures |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-354,FR-354>> |Create an own group channel |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-355,FR-355>> |Delete an added or own group channel |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-356,FR-356>> |Show the group channels of a group |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+client/tests/mixing.test.ts+` +
+`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/lib/mixing.ts+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-357,FR-357>> |Choose the channel a group channel drives on each fixture |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-358,FR-358>> |Scale a route |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-359,FR-359>> |Invert a route |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-360,FR-360>> |Pass a group channel value to the fixtures |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-114,US-114>> |<<ADR-0060,ADR-0060>> |`+client/tests/groups.test.ts+` +
+`+server/tests/group_channels.rs+` |`+client/src/lib/controlpages.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/mixing.rs+` +
+`+server/src/web.rs+`
+|<<FR-361,FR-361>> |Return a group channel to automatic routing |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-362,FR-362>> |Limit a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-363,FR-363>> |Response curve of a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-364,FR-364>> |Smooth a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-365,FR-365>> |Process before routing and mixing |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |<<ADR-0060,ADR-0060>> |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-366,FR-366>> |Mute a group or a fixture |implemented |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |<<US-116,US-116>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
+`+server/tests/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/mixing.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-367,FR-367>> |Solo groups and fixtures |implemented |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |<<US-116,US-116>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
+`+server/tests/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/mixing.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-368,FR-368>> |Mute wins over solo |implemented |<<NEED-045,NEED-045>> |<<US-116,US-116>> |– |`+client/tests/mixing.test.ts+` +
+`+server/tests/mute_solo.rs+` |`+client/src/lib/mixing.ts+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-369,FR-369>> |Bring muted fixtures back |implemented |<<NEED-045,NEED-045>> |<<US-116,US-116>> |– |`+server/tests/mute_solo.rs+` |`+server/src/engine/mixing.rs+`
+|<<FR-370,FR-370>> |Show which groups and fixtures give no light |implemented |<<NEED-045,NEED-045>> |<<US-116,US-116>> |– |<<TC-096,TC-096>> +
+`+client/tests/mixing.test.ts+` +
+`+server/tests/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/mixing.ts+` +
+`+server/src/engine.rs+`
+|<<FR-371,FR-371>> |A value set by hand wins |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+server/tests/channels.rs+` +
+`+server/tests/mixing.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-372,FR-372>> |Highest intensity wins |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-007,US-007>>, <<US-120,US-120>> |<<ADR-0060,ADR-0060>> |`+server/tests/animation_layers.rs+` +
+`+server/tests/mixing.rs+` +
+`+server/tests/scenes.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/mixing.rs+` +
+`+server/src/web.rs+`
+|<<FR-373,FR-373>> |Latest change wins for other attributes |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-120,US-120>> |<<ADR-0060,ADR-0060>> |`+server/tests/mixing.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-374,FR-374>> |Signal flow of a fixture: sources |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-121,US-121>> |<<ADR-0060,ADR-0060>> |<<TC-096,TC-096>> +
+`+client/tests/connection.test.ts+` +
+`+client/tests/mixing.test.ts+` +
+`+server/tests/signal_flow.rs+` |`+client/src/App.svelte+` +
+`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/mixing.ts+` +
+`+client/src/screens/SignalFlowScreen.svelte+` +
+`+server/src/engine/mixing.rs+` +
+`+server/src/web.rs+`
+|<<FR-375,FR-375>> |Signal flow: the rule and the source that counts |implemented |<<NEED-044,NEED-044>> |<<US-121,US-121>> |<<ADR-0060,ADR-0060>> |<<TC-096,TC-096>> +
+`+client/tests/mixing.test.ts+` +
+`+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/mixing.ts+` +
+`+client/src/screens/SignalFlowScreen.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-376,FR-376>> |Signal flow: processing and masters |implemented |<<NEED-006,NEED-006>>, <<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-121,US-121>> |– |<<TC-096,TC-096>> +
+`+client/tests/mixing.test.ts+` +
+`+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/mixing.ts+` +
+`+client/src/screens/SignalFlowScreen.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-377,FR-377>> |Signal flow: DMX address and output |implemented |<<NEED-020,NEED-020>>, <<NEED-037,NEED-037>>, <<NEED-044,NEED-044>> |<<US-121,US-121>> |– |<<TC-096,TC-096>> +
+`+client/tests/mixing.test.ts+` +
+`+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/mixing.ts+` +
+`+client/src/screens/SignalFlowScreen.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-378,FR-378>> |Signal flow of a control |implemented |<<NEED-015,NEED-015>>, <<NEED-044,NEED-044>> |<<US-122,US-122>> |– |<<TC-096,TC-096>> +
+`+client/tests/controlpages.test.ts+` +
+`+client/tests/groups.test.ts+` +
+`+client/tests/mixing.test.ts+` +
+`+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/controlpages.ts+` +
+`+client/src/lib/mixing.ts+` +
+`+client/src/screens/SignalFlowScreen.svelte+` +
+`+server/src/engine/mixing.rs+` +
+`+server/src/web.rs+`
+|<<FR-379,FR-379>> |Set a group channel in the Channels view |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
+`+server/tests/mixing.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/lib/mixing.ts+` +
+`+client/src/screens/SignalFlowScreen.svelte+` +
+`+server/src/engine/mixing.rs+`
 |<<FR-380,FR-380>> |Fixed strip on the Live screen |draft |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-015,NEED-015>>, <<NEED-035,NEED-035>> |– |<<ADR-0063,ADR-0063>> |– |–
 |<<FR-381,FR-381>> |Tap the show tempo in the fixed strip |draft |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-382,FR-382>> |Control pages on an 8 × 6 grid |draft |<<NEED-015,NEED-015>> |– |<<ADR-0064,ADR-0064>> |– |–
@@ -1003,14 +1091,29 @@
 `+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+`
-|<<FR-535,FR-535>> |Property panel values count as set by hand |draft |<<NEED-020,NEED-020>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-536,FR-536>> |Release hand-set values on a project switch |draft |<<NEED-020,NEED-020>>, <<NEED-031,NEED-031>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-537,FR-537>> |Mute and solo act after flash |draft |<<NEED-045,NEED-045>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-538,FR-538>> |Locate ignores mute and solo |draft |<<NEED-037,NEED-037>>, <<NEED-045,NEED-045>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-539,FR-539>> |Freeze holds mute and solo |draft |<<NEED-006,NEED-006>>, <<NEED-045,NEED-045>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-540,FR-540>> |Keep mute and solo over a restart |draft |<<NEED-011,NEED-011>>, <<NEED-045,NEED-045>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-541,FR-541>> |Group master |draft |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-543,FR-543>> |One processing concept for group channels, links and chains |draft |<<NEED-018,NEED-018>>, <<NEED-044,NEED-044>>, <<NEED-052,NEED-052>> |– |<<ADR-0060,ADR-0060>> |– |–
+|<<FR-535,FR-535>> |Property panel values count as set by hand |implemented |<<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
+`+server/tests/mixing.rs+` |`+client/src/lib/mixing.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-536,FR-536>> |Release hand-set values on a project switch |implemented |<<NEED-020,NEED-020>>, <<NEED-031,NEED-031>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+server/tests/mixing.rs+` |`+server/src/engine.rs+`
+|<<FR-537,FR-537>> |Mute and solo act after flash |implemented |<<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |`+server/tests/mute_solo.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/src/engine.rs+`
+|<<FR-538,FR-538>> |Locate ignores mute and solo |implemented |<<NEED-037,NEED-037>>, <<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |`+server/tests/mute_solo.rs+` |`+server/src/engine.rs+`
+|<<FR-539,FR-539>> |Freeze holds mute and solo |implemented |<<NEED-006,NEED-006>>, <<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |`+server/tests/mute_solo.rs+` |`+server/src/engine.rs+`
+|<<FR-540,FR-540>> |Keep mute and solo over a restart |implemented |<<NEED-011,NEED-011>>, <<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |`+server/tests/mute_solo.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/mixing.rs+` +
+`+server/src/main.rs+` +
+`+server/src/store.rs+`
+|<<FR-541,FR-541>> |Group master |implemented |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-118,US-118>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
+`+server/tests/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/lib/mixing.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-543,FR-543>> |One processing concept for group channels, links and chains |implemented |<<NEED-018,NEED-018>>, <<NEED-044,NEED-044>>, <<NEED-052,NEED-052>> |<<US-115,US-115>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
+`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/lib/mixing.ts+` +
+`+server/src/engine/mixing.rs+`
 |<<FR-544,FR-544>> |Convert existing control pages to the 8 × 6 grid |draft |<<NEED-015,NEED-015>> |– |<<ADR-0064,ADR-0064>> |– |–
 |<<FR-545,FR-545>> |Enter edit mode by holding the lock |draft |<<NEED-015,NEED-015>> |– |<<ADR-0064,ADR-0064>> |– |–
 |<<FR-546,FR-546>> |Save a device chain as a preset |draft |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |– |<<ADR-0061,ADR-0061>> |– |–
@@ -1089,8 +1192,13 @@
 |<<NFR-040,NFR-040>> |Steps to add fixtures into a group |implemented |<<NEED-040,NEED-040>> |<<US-133,US-133>> |– |<<TC-101,TC-101>> |–
 |<<NFR-042,NFR-042>> |Time for faders to follow the output |draft |<<NEED-020,NEED-020>> |– |– |– |–
 |<<NFR-043,NFR-043>> |Channel functions not by colour alone |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<NFR-044,NFR-044>> |Signal flow shows what is sent |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |– |–
-|<<NFR-045,NFR-045>> |Steady output with group channels |draft |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |– |– |– |–
+|<<NFR-044,NFR-044>> |Signal flow shows what is sent |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-121,US-121>> |– |<<TC-096,TC-096>> +
+`+server/tests/mixing_timing.rs+` +
+`+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<NFR-045,NFR-045>> |Steady output with group channels |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-123,US-123>> |– |<<TC-095,TC-095>> +
+`+server/tests/mixing_timing.rs+` +
+`+server/tests/timing.rs+` |–
 |<<NFR-048,NFR-048>> |Time to search the target picker |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |– |– |– |–
 |<<NFR-049,NFR-049>> |Operate the target picker by keyboard |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |– |– |– |–
 |<<NFR-050,NFR-050>> |Start a waiting clip on time |draft |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |– |– |– |–
@@ -1104,7 +1212,7 @@
 `+client/tests/look.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/Masters.svelte+`
 |<<NFR-058,NFR-058>> |Time limits with a large patch |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-142,US-142>> |– |<<TC-100,TC-100>> +
-`+server/tests/large_patch.rs+` |`+server/src/engine.rs+`
+`+server/tests/large_patch.rs+` |–
 |===
 
 == Questions
@@ -1316,6 +1424,11 @@
 |<<Q-275,Q-275>> |What does Tap in the masters bar do before there is one show tempo? |open |<<US-103,US-103>> |– |–
 |<<Q-276,Q-276>> |When a fixture is put into a group on the phone or by touch, does it leave its other groups? |open |<<US-107,US-107>>, <<US-109,US-109>> |– |–
 |<<Q-277,Q-277>> |Where do today's screens go that the prototype gives no board yet? |open |<<US-104,US-104>>, <<US-108,US-108>> |– |–
+|<<Q-280,Q-280>> |Where do changes go that no control names, such as the property panel for several fixtures, palettes and gobo choices? |open |<<ADR-0060,ADR-0060>> |– |–
+|<<Q-281,Q-281>> |Does the smoothing of a group channel also apply to an animation that runs on the group? |open |<<ADR-0060,ADR-0060>> |– |–
+|<<Q-282,Q-282>> |Is the group master stored in the project file or reset on start like the masters bar? |open |<<ADR-0067,ADR-0067>> |– |–
+|<<Q-283,Q-283>> |Does a held flash light a channel that is set by hand? |open |<<ADR-0060,ADR-0060>> |– |–
+|<<Q-284,Q-284>> |FR-102 says an absolute animation outputs its value; FR-372 says the highest intensity wins. Which applies to intensity? |open |<<ADR-0060,ADR-0060>> |– |–
 |<<Q-285,Q-285>> |How is a fixture file imported whose channels include a function dmx-studio cannot control yet? |open |<<US-125,US-125>> |– |–
 |<<Q-286,Q-286>> |What happens when an imported fixture type has the key of a type already in the library? |open |<<US-125,US-125>> |– |–
 |<<Q-290,Q-290>> |What is the universe limit of a project for automatic addresses? |open |<<US-132,US-132>>, <<ADR-0071,ADR-0071>> |– |–
