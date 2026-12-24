@@ -47,6 +47,7 @@ const layouts: Layout[] = [
   {
     name: "Tablet",
     columns: 8,
+    rows: 6,
     pages: [
       {
         name: "Show",

@@ -1,0 +1,21 @@
+[#US-160]
+= US-160: Operate several targets with one button
+Status:: draft
+Traces to:: <<FR-393>>, <<FR-399>>, <<FR-400>>
+
+As a lighting operator during the show, I want one button to recall a scene
+and start an animation together, and to see whether it is active, so that a
+cue is one press.
+
+== Acceptance criteria
+
+* Given a Go button with scene "Chorus" and animation "Strobe", when I press
+it, then the scene is recalled and the animation starts with one press.
+* Given a Toggle button with two animations that do not run, when I press it,
+then both start; when only one runs, a press starts the other; when both run,
+a press stops both.
+* Given a Flash button with a scene and a group, when I hold it, then both are
+applied, and when I let go, both end.
+* Given a Toggle button, when its animations run, then every device shows
+"Running", otherwise "Off"; a Go button shows "Active" while one of its scenes
+is the current scene, otherwise "Go"; a held Flash button shows "Flashing".

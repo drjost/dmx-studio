@@ -1,0 +1,353 @@
+import { describe, expect, it } from "vitest";
+import {
+  addPreset,
+  attributeChoices,
+  buttonState,
+  deletePreset,
+  editRow,
+  fixturesOf,
+  goboMessage,
+  goboSlots,
+  hueToRgb,
+  leftAlone,
+  levelMessages,
+  mixerChannels,
+  mixerMessages,
+  pickerMessages,
+  presetMessage,
+  presetTable,
+  presetsOf,
+  pressMessages,
+  releaseMessages,
+  renamePreset,
+  rowColours,
+  rowPressMessages,
+  setMoveTime,
+  storePositions,
+  useOwnColours,
+  usePalette,
+  xyMessages,
+} from "../src/lib/controls";
+import type { Control } from "../src/protocol/Control";
+import type { Link } from "../src/protocol/Link";
+import { animation, show } from "./fixtures/show";
+
+function control(kind: Control["kind"], targets: Link[], extra: Partial<Control> = {}): Control {
+  return { name: "C", kind, x: 1, y: 1, w: 1, h: 1, targets, ...extra };
+}
+
+const strobe = animation("Strobe", 1);
+const chorusAndStrobe: Link[] = [
+  { type: "Scene", name: "Chorus" },
+  { type: "Animation", name: "Strobe", animation: strobe },
+];
+
+describe("buttons", () => {
+  // @req US-160, FR-393, FR-399
+  it("recalls the scene and starts the animation of a Go button with one press", () => {
+    const go = control("Button", chorusAndStrobe, { behaviour: "Go" });
+    expect(pressMessages(go, show(), [])).toEqual([
+      { type: "RecallScene", name: "Chorus" },
+      { type: "StartAnimation", animation: strobe },
+    ]);
+    const fn = control("Button", [{ type: "Function", function: "NextScene" }], {
+      behaviour: "Go",
+    });
+    expect(pressMessages(fn, show({ current_scene: "Intro" }), [])).toEqual([
+      { type: "RecallScene", name: "Chorus" },
+    ]);
+    const release = control("Button", [{ type: "Function", function: "ReleaseAllChannels" }]);
+    expect(pressMessages(release, show(), [])).toEqual([
+      { type: "ReleaseChannel", universe: 1, channel: 7 },
+      { type: "ReleaseChannel", universe: 1, channel: 9 },
+    ]);
+  });
+
+  // @req US-160, FR-399
+  it("starts the targets of a Toggle button on one press and stops them on the next", () => {
+    const toggle = control(
+      "Button",
+      [
+        { type: "Animation", name: "Strobe", animation: strobe },
+        { type: "Animation", name: "Wave", animation: animation("Wave") },
+      ],
+      { behaviour: "Toggle" },
+    );
+    expect(pressMessages(toggle, show(), [])).toEqual([
+      { type: "StartAnimation", animation: strobe },
+      { type: "StartAnimation", animation: animation("Wave") },
+    ]);
+    const some = show({ animations: [strobe] });
+    expect(pressMessages(toggle, some, [])).toEqual([
+      { type: "StartAnimation", animation: animation("Wave") },
+    ]);
+    const all = show({ animations: [strobe, animation("Wave")] });
+    expect(pressMessages(toggle, all, [])).toEqual([
+      { type: "StopAnimation", name: "Strobe" },
+      { type: "StopAnimation", name: "Wave" },
+    ]);
+  });
+
+  // @req US-160, FR-399
+  it("applies the targets of a Flash button only while it is held", () => {
+    const flash = control(
+      "Button",
+      [
+        { type: "Scene", name: "Chorus" },
+        { type: "Group", name: "Spots" },
+      ],
+      {
+        behaviour: "Flash",
+      },
+    );
+    expect(pressMessages(flash, show(), [])).toEqual([
+      { type: "PressFlash", target: { type: "Scene", name: "Chorus" } },
+      { type: "PressFlash", target: { type: "Fixtures", fixtures: [3, 4] } },
+    ]);
+    expect(releaseMessages(flash, show(), [])).toEqual([
+      { type: "ReleaseFlash", target: { type: "Scene", name: "Chorus" } },
+      { type: "ReleaseFlash", target: { type: "Fixtures", fixtures: [3, 4] } },
+    ]);
+    expect(releaseMessages(control("Button", chorusAndStrobe), show(), [])).toEqual([]);
+  });
+
+  // @req US-160, FR-400
+  it("shows Running, Active, Flashing, Off or Go", () => {
+    const toggle = control("Button", [{ type: "Animation", name: "Strobe" }], {
+      behaviour: "Toggle",
+    });
+    expect(buttonState(toggle, show(), false)).toBe("Off");
+    expect(buttonState(toggle, show({ animations: [strobe] }), false)).toBe("Running");
+    const go = control("Button", [{ type: "Scene", name: "Chorus" }], { behaviour: "Go" });
+    expect(buttonState(go, show(), false)).toBe("Go");
+    expect(buttonState(go, show({ current_scene: "Chorus" }), false)).toBe("Active");
+    const flash = control("Button", [{ type: "Scene", name: "Chorus" }], { behaviour: "Flash" });
+    expect(buttonState(flash, show(), true)).toBe("Flashing");
+  });
+});
+
+describe("faders and knobs", () => {
+  // @req US-161, FR-401, FR-410
+  it("scales scenes and sets the intensity of groups, fixtures and channels with Level", () => {
+    const fader = control(
+      "Fader",
+      [
+        { type: "Scene", name: "Intro" },
+        { type: "Group", name: "Pars" },
+        { type: "Fixture", fixture: 3 },
+        { type: "Channel", universe: 2, channel: 17 },
+      ],
+      { behaviour: "Level" },
+    );
+    expect(levelMessages(fader, show(), [], 50)).toEqual([
+      { type: "SetSceneFader", name: "Intro", level: 50 },
+      { type: "Set", fixtures: [2, 1, 3], attribute: "Intensity", level: 50 },
+      { type: "SetChannel", universe: 2, channel: 17, value: 128 },
+    ]);
+  });
+
+  // @req US-161, FR-401, FR-412, FR-413
+  it("sets the chosen attribute on every fixture of its targets with Attribute", () => {
+    const zoom = control(
+      "Fader",
+      [
+        { type: "Group", name: "Spots" },
+        { type: "Fixture", fixture: 1 },
+      ],
+      {
+        behaviour: "Attribute",
+        attribute: "Zoom",
+      },
+    );
+    expect(levelMessages(zoom, show(), [], 30)).toEqual([
+      { type: "Set", fixtures: [3, 4, 1], attribute: "Zoom", level: 30 },
+    ]);
+    expect(leftAlone(zoom, show(), [])).toEqual(["Par 1"]);
+  });
+
+  // @req US-161, FR-401, FR-402
+  it("sets the speed (0 to 200 %) and size (0 to 100 %) of its running animations", () => {
+    const running = show({ animations: [strobe] });
+    const speed = control("Knob", [{ type: "Animation", name: "Strobe", animation: strobe }], {
+      behaviour: "Speed",
+    });
+    expect(levelMessages(speed, running, [], 200)).toEqual([
+      { type: "UpdateAnimation", animation: { ...strobe, cycle: { secs: 0, nanos: 500_000_000 } } },
+    ]);
+    const size = control("Fader", [{ type: "Animation", name: "Strobe" }], { behaviour: "Size" });
+    expect(levelMessages(size, running, [], 40)).toEqual([
+      { type: "UpdateAnimation", animation: { ...strobe, size: 40 } },
+    ]);
+    expect(levelMessages(size, show(), [], 40)).toEqual([]);
+  });
+
+  // @req US-164, FR-411, FR-402
+  it("offers only the attributes the linked fixtures have, with their count", () => {
+    const fader = control("Fader", [
+      { type: "Group", name: "Pars" },
+      { type: "Fixture", fixture: 3 },
+    ]);
+    const choices = attributeChoices(fader, show(), []);
+    expect(choices.map((c) => c.attribute)).toEqual([
+      "Intensity",
+      "Red",
+      "Green",
+      "Blue",
+      "White",
+      "Pan",
+      "Tilt",
+      "Zoom",
+      "Gobo",
+    ]);
+    expect(choices.find((c) => c.attribute === "Red")?.text).toBe("2 of 3 fixtures");
+    expect(choices.find((c) => c.attribute === "White")?.text).toBe("1 of 3 fixtures");
+    const knob = control("Knob", [{ type: "Group", name: "Spots" }]);
+    expect(attributeChoices(knob, show(), []).map((c) => c.attribute)).toEqual(["Zoom"]);
+  });
+
+  // @req US-164, FR-410
+  it("takes the fixtures of groups and fixtures in target order, each once, else the selection", () => {
+    const linked = control("Fader", [
+      { type: "Group", name: "Pars" },
+      { type: "Fixture", fixture: 1 },
+      { type: "Group", name: "Spots" },
+    ]);
+    expect(fixturesOf(linked, show(), [4])).toEqual([2, 1, 3, 4]);
+    expect(fixturesOf(control("Fader", []), show(), [4])).toEqual([4]);
+  });
+});
+
+describe("colour and beam controls", () => {
+  // @req US-163, FR-403
+  it("sets pan and tilt from the point of an XY pad on fixtures with pan and tilt", () => {
+    const pad = control("PositionPad", [
+      { type: "Group", name: "Pars" },
+      { type: "Group", name: "Spots" },
+    ]);
+    expect(xyMessages(pad, show(), [], 20, 70)).toEqual([
+      { type: "Set", fixtures: [3, 4], attribute: "Pan", level: 20 },
+      { type: "Set", fixtures: [3, 4], attribute: "Tilt", level: 70 },
+    ]);
+  });
+
+  // @req US-162, FR-404
+  it("sets hue and saturation of the picked point as red, green and blue", () => {
+    expect(hueToRgb(0, 100)).toEqual({ red: 100, green: 0, blue: 0 });
+    expect(hueToRgb(120, 50)).toEqual({ red: 50, green: 100, blue: 50 });
+    const picker = control("ColourPicker", [{ type: "Group", name: "Pars" }]);
+    expect(pickerMessages(picker, show(), [], 240, 100)).toEqual([
+      { type: "Set", fixtures: [2, 1], attribute: "Red", level: 0 },
+      { type: "Set", fixtures: [2, 1], attribute: "Green", level: 0 },
+      { type: "Set", fixtures: [2, 1], attribute: "Blue", level: 100 },
+    ]);
+  });
+
+  // @req US-162, FR-405
+  it("shows one button per named slot and outputs the chosen slot", () => {
+    const wheel = control("GoboWheel", [{ type: "Group", name: "Spots" }]);
+    expect(goboSlots(wheel, show(), [])).toEqual(["Open", "Star"]);
+    expect(goboMessage(wheel, show(), [], "Star")).toEqual({
+      type: "ChooseSlot",
+      fixtures: [3, 4],
+      attribute: "Gobo",
+      name: "Star",
+    });
+  });
+
+  // @req US-162, FR-406
+  it("changes the shared palette, or only the control when it uses own colours", () => {
+    const row = control("ColourRow", [
+      { type: "Palette", palette: "Brand" },
+      { type: "Group", name: "Pars" },
+    ]);
+    expect(rowColours(row, show()).map((c) => c.name)).toEqual(["Gold", "Blue"]);
+    expect(rowPressMessages(row, show(), [], "Gold")).toEqual([
+      { type: "ApplyPaletteColour", fixtures: [2, 1], palette: "Brand", colour: "Gold" },
+    ]);
+    expect(editRow(row, { op: "rename", from: "Gold", to: "Sun" })).toEqual({
+      control: null,
+      messages: [{ type: "RenamePaletteColour", palette: "Brand", from: "Gold", to: "Sun" }],
+    });
+    const own = useOwnColours(row, show());
+    expect(own.colours?.map((c) => c.name)).toEqual(["Gold", "Blue"]);
+    const changed = editRow(own, { op: "remove", name: "Blue" });
+    expect(changed.messages).toEqual([]);
+    expect(changed.control?.colours?.map((c) => c.name)).toEqual(["Gold"]);
+    expect(rowPressMessages(own, show(), [], "Blue")).toEqual([
+      { type: "Set", fixtures: [2, 1], attribute: "Red", level: 0 },
+      { type: "Set", fixtures: [2, 1], attribute: "Green", level: 0 },
+      { type: "Set", fixtures: [2, 1], attribute: "Blue", level: 100 },
+    ]);
+    expect(usePalette(own).colours).toBeUndefined();
+  });
+
+  // @req US-162, FR-407
+  it("sets each colour channel and mixes white and amber on fixtures without them", () => {
+    expect(mixerChannels("Rgbw")).toEqual(["Red", "Green", "Blue", "White"]);
+    expect(mixerChannels("RgbawUv")).toEqual(["Red", "Green", "Blue", "Amber", "White", "UV"]);
+    const mixer = control("ColourMixer", [{ type: "Group", name: "Pars" }], { mixer: "Rgbw" });
+    expect(mixerMessages(mixer, show(), [], { Red: 255, White: 51 })).toEqual([
+      { type: "Set", fixtures: [2], attribute: "Red", level: 100 },
+      { type: "Set", fixtures: [2], attribute: "Green", level: 0 },
+      { type: "Set", fixtures: [2], attribute: "Blue", level: 0 },
+      { type: "Set", fixtures: [2], attribute: "White", level: 20 },
+      { type: "Set", fixtures: [1], attribute: "Red", level: 100 },
+      { type: "Set", fixtures: [1], attribute: "Green", level: 20 },
+      { type: "Set", fixtures: [1], attribute: "Blue", level: 20 },
+    ]);
+  });
+});
+
+describe("positions", () => {
+  const positions = control(
+    "Positions",
+    [
+      { type: "Group", name: "Spots" },
+      { type: "Fixture", fixture: 1 },
+    ],
+    {
+      move_ms: 2000,
+      presets: [
+        {
+          name: "Drums",
+          positions: [
+            { fixture: 3, pan: 10, tilt: 20 },
+            { fixture: 4, pan: 90, tilt: 30 },
+            { fixture: 9, pan: 50, tilt: 50 },
+          ],
+        },
+      ],
+    },
+  );
+
+  // @req US-163, FR-408
+  it("moves every fixture to its own stored position over the move time", () => {
+    expect(presetMessage(positions, show(), [], 0)).toEqual({
+      type: "MovePositions",
+      positions: [
+        { fixture: 3, pan: 10, tilt: 20 },
+        { fixture: 4, pan: 90, tilt: 30 },
+      ],
+      fade_ms: 2000,
+    });
+  });
+
+  // @req US-163, FR-409
+  it("shows, stores, adds, renames and deletes presets and sets the move time", () => {
+    expect(presetTable(positions, show(), [], 0)).toEqual([
+      { fixture: 3, name: "Spot 1", pan: 10, tilt: 20 },
+      { fixture: 4, name: "Spot 2", pan: 90, tilt: 30 },
+    ]);
+    const stored = storePositions(positions, show(), [], 0);
+    expect(presetsOf(stored)[0]?.positions).toEqual([
+      { fixture: 3, pan: 25, tilt: 75 },
+      { fixture: 4, pan: 60, tilt: 40 },
+    ]);
+    const added = addPreset(positions);
+    expect(presetsOf(added).map((p) => p.name)).toEqual(["Drums", "Position 2"]);
+    expect(presetsOf(renamePreset(added, 1, "Crowd"))[1]?.name).toBe("Crowd");
+    expect(presetsOf(deletePreset(added, 0)).map((p) => p.name)).toEqual(["Position 2"]);
+    expect(presetsOf(deletePreset(positions, 0))).toHaveLength(1);
+    expect(setMoveTime(positions, 1.5).move_ms).toBe(1500);
+  });
+});

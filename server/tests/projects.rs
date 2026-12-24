@@ -94,6 +94,7 @@ fn gala() -> Project {
         layouts: Vec::new(),
         placements: Vec::new(),
         master_timeout_s: Some(30),
+        show_tempo: 120.0,
     }
 }
 
