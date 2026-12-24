@@ -1111,30 +1111,30 @@
 `+client/src/lib/linking.ts+`
 |<<FR-415,FR-415>> |Show the attribute a control kind fixes |implemented |<<NEED-015,NEED-015>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
-|<<FR-416,FR-416>> |Limit a control to a range |implemented |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+|<<FR-416,FR-416>> |Limit a control to a range |approved |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
 `+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
-|<<FR-417,FR-417>> |Invert a control |implemented |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+|<<FR-417,FR-417>> |Invert a control |approved |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
 `+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
-|<<FR-418,FR-418>> |Shape a control with a curve |implemented |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+|<<FR-418,FR-418>> |Shape a control with a curve |approved |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
 `+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
-|<<FR-419,FR-419>> |Fan a value across the fixtures |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+|<<FR-419,FR-419>> |Fan a value across the fixtures |approved |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
 `+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
-|<<FR-420,FR-420>> |Drive a raw channel from a control |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-167,US-167>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+|<<FR-420,FR-420>> |Drive a raw channel from a control |approved |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-167,US-167>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` |`+client/src/lib/controls.ts+`
 |<<FR-421,FR-421>> |Flash a raw channel from a button |implemented |<<NEED-020,NEED-020>>, <<NEED-036,NEED-036>> |<<US-167,US-167>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/controls.ts+`
 |<<FR-422,FR-422>> |Drive a group channel from a control |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
 |<<FR-423,FR-423>> |Leave members without a route alone |implemented |<<NEED-018,NEED-018>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
-|<<FR-424,FR-424>> |Scale a target by its send amount |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-168,US-168>> |<<ADR-0060,ADR-0060>>, <<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+|<<FR-424,FR-424>> |Scale a target by its send amount |approved |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-168,US-168>> |<<ADR-0060,ADR-0060>>, <<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
 `+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
