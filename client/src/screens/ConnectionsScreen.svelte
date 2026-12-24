@@ -269,9 +269,6 @@
     margin: calc(-1 * var(--pad));
     height: calc(100% + 2 * var(--pad));
   }
-  :global(.content:has(> .connections.wide)) {
-    height: 100%;
-  }
   .titlebar {
     flex: none;
     min-height: 56px;
