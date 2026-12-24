@@ -7,6 +7,7 @@
   import type { SceneTiming } from "./protocol/SceneTiming";
   import { untrack } from "svelte";
   import { duration, seconds } from "./lib/animations";
+  import { sceneAnimations } from "./lib/session";
 
   let {
     scene,
@@ -103,12 +104,12 @@
       No move in black
     </label>
   </div>
-  {#if (scene.animations ?? []).length > 0}
+  {#if sceneAnimations(scene).length > 0}
     <ul class="list" aria-label="Animations of {scene.name}">
-      {#each scene.animations ?? [] as a (a.name)}
+      {#each sceneAnimations(scene) as a (a.name)}
         <li>
           <span class="grow">{a.name}</span>
-          <!-- @req FR-107 -->
+          <!-- @req FR-442 -->
           <button
             class="danger"
             onclick={() => send({ type: "RemoveSceneAnimation", scene: scene.name, name: a.name })}

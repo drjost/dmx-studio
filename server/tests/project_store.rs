@@ -72,7 +72,7 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
                 level: 40.0,
             }],
             colours: Vec::new(),
-            animations: Vec::new(),
+            clips: BTreeMap::new(),
             timing: SceneTiming::default(),
         }],
         outputs: BTreeMap::from([(1, art_net(output))]),
@@ -85,6 +85,7 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
         midi_links: Vec::new(),
         master_timeout_s: Some(30),
         show_tempo: 120.0,
+        session: Default::default(),
     }
 }
 

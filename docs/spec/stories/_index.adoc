@@ -253,3 +253,15 @@ include::US-162-colour-and-gobo-controls.adoc[leveloffset=+1]
 include::US-163-aim-and-recall-positions.adoc[leveloffset=+1]
 
 include::US-164-link-controls-to-fixtures-and-channels.adoc[leveloffset=+1]
+
+include::US-173-launch-clips-on-the-beat.adoc[leveloffset=+1]
+
+include::US-174-launch-a-scene-row.adoc[leveloffset=+1]
+
+include::US-175-stop-columns-and-everything.adoc[leveloffset=+1]
+
+include::US-176-see-what-plays.adoc[leveloffset=+1]
+
+include::US-177-column-chain-and-launch-from-pages.adoc[leveloffset=+1]
+
+include::US-178-keep-my-scenes-working.adoc[leveloffset=+1]

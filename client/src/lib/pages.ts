@@ -11,6 +11,7 @@ import type { Layout } from "../protocol/Layout";
 import type { Link } from "../protocol/Link";
 import type { Page } from "../protocol/Page";
 import type { State } from "../protocol/State";
+import { sceneAnimations } from "./session";
 
 /** Columns and rows of every page on the wide layout (FR-382). */
 export const COLUMNS = 8;
@@ -74,9 +75,9 @@ export const FUNCTIONS: { function: ControlFunction; name: string }[] = [
   { function: "StopAllAnimations", name: "Stop all animations" },
 ];
 
-/** The animations the drawer offers: the running ones and those stored in scenes, once each. */
+/** The animations the drawer offers: the running ones and those in the clips of scenes, once each. */
 export function drawerAnimations(show: State): { name: string; animation: Animation }[] {
-  const all = [...(show.animations ?? []), ...show.scenes.flatMap((s) => s.animations ?? [])];
+  const all = [...(show.animations ?? []), ...show.scenes.flatMap(sceneAnimations)];
   const seen = new Set<string>();
   return all.flatMap((animation) => {
     if (seen.has(animation.name)) return [];

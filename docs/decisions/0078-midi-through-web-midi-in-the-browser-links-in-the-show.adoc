@@ -1,8 +1,8 @@
 [#ADR-0078]
 = ADR-0078: Read MIDI controllers with Web MIDI in the browser and keep the links in the show on the server
-:status: proposed
+:status: accepted
 :date: 2026-12-24
-:decision-makers: drjost (proposed by agent, night run 2026-12-24)
+:decision-makers: drjost, accepted 2026-12-24 (proposed by agent, night run 2026-12-24)
 
 Status:: {status}
 Traces to:: <<FR-031>>, <<FR-032>>, <<FR-033>>, <<FR-213>>, <<ADR-0015>>, <<ADR-0061>>, <<ADR-0012>>, <<Q-325>>

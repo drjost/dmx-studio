@@ -184,7 +184,7 @@
 |<<FR-030,FR-030>> |Start with the computer |implemented |<<NEED-011,NEED-011>> |<<US-019,US-019>> |– |<<TC-081,TC-081>> +
 `+server/tests/autostart.rs+` |`+server/src/autostart.rs+` +
 `+server/src/main.rs+`
-|<<FR-031,FR-031>> |Assign a MIDI control |approved |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>>, <<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
+|<<FR-031,FR-031>> |Assign a MIDI control |implemented |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>>, <<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
 `+client/tests/midi.test.ts+` +
 `+server/tests/midi.rs+` |`+client/src/MidiLinks.svelte+` +
 `+client/src/lib/midi.ts+` +
@@ -192,10 +192,10 @@
 `+server/src/engine.rs+` +
 `+server/src/midi.rs+` +
 `+server/src/web.rs+`
-|<<FR-032,FR-032>> |Act on MIDI input |approved |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
+|<<FR-032,FR-032>> |Act on MIDI input |implemented |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
 `+client/tests/midi.test.ts+` +
 `+server/tests/midi.rs+` |`+client/src/lib/midi.ts+`
-|<<FR-033,FR-033>> |Reconnect a MIDI controller |approved |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>>, <<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
+|<<FR-033,FR-033>> |Reconnect a MIDI controller |implemented |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>>, <<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
 `+client/tests/midi.test.ts+` +
 `+server/tests/midi.rs+` |`+client/src/MidiLinks.svelte+` +
 `+client/src/lib/midi.ts+` +
@@ -416,13 +416,13 @@
 `+client/src/Masters.svelte+` +
 `+client/src/screens/AnimationsScreen.svelte+` +
 `+server/src/engine.rs+`
-|<<FR-107,FR-107>> |Store animations in a scene |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0047,ADR-0047>>, <<ADR-0049,ADR-0049>> |`+server/tests/projects.rs+` +
-`+server/tests/scene_animations.rs+` |`+client/src/Animations.svelte+` +
-`+client/src/SceneTiming.svelte+` +
-`+client/src/Scenes.svelte+` +
-`+server/src/engine.rs+`
-|<<FR-108,FR-108>> |Crossfade animations between scenes |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0030,ADR-0030>>, <<ADR-0049,ADR-0049>> |`+server/tests/scene_animations.rs+` |`+server/src/engine.rs+`
-|<<FR-109,FR-109>> |Keep an animation that both scenes contain |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0049,ADR-0049>> |`+server/tests/scene_animations.rs+` |`+server/src/engine.rs+`
+|<<FR-107,FR-107>> |Store animations in a scene |obsolete |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0047,ADR-0047>>, <<ADR-0049,ADR-0049>> |– |–
+|<<FR-108,FR-108>> |Crossfade animations between scenes |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0030,ADR-0030>>, <<ADR-0049,ADR-0049>> |`+server/tests/scene_animations.rs+` +
+`+server/tests/session.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/session.rs+`
+|<<FR-109,FR-109>> |Keep an animation that both scenes contain |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0049,ADR-0049>> |`+server/tests/scene_animations.rs+` +
+`+server/tests/session.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/session.rs+`
 |<<FR-110,FR-110>> |Split fade times by attribute type |implemented |<<NEED-003,NEED-003>> |<<US-044,US-044>> |<<ADR-0047,ADR-0047>>, <<ADR-0049,ADR-0049>> |`+server/tests/projects.rs+` +
 `+server/tests/scene_fade_shape.rs+` |`+client/src/SceneTiming.svelte+` +
 `+client/src/Scenes.svelte+` +
@@ -489,7 +489,8 @@
 |<<FR-142,FR-142>> |Stop all animations |approved |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>> |<<US-057,US-057>> |– |`+client/tests/animations.test.ts+` +
 `+client/tests/shell.test.ts+` |`+client/src/Masters.svelte+` +
 `+client/src/lib/animations.ts+` +
-`+client/src/lib/shell.ts+`
+`+client/src/lib/shell.ts+` +
+`+server/src/engine/session.rs+`
 |<<FR-143,FR-143>> |Cancel the editing of an animation |approved |<<NEED-004,NEED-004>> |<<US-058,US-058>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
 |<<FR-144,FR-144>> |Offer the running animations when saving a scene |approved |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-059,US-059>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
 |<<FR-145,FR-145>> |Show the tempo on a tap control |obsolete |<<NEED-004,NEED-004>>, <<NEED-015,NEED-015>> |<<US-060,US-060>> |– |– |–
@@ -645,7 +646,7 @@
 `+server/src/web.rs+`
 |<<FR-211,FR-211>> |No flash during blackout |implemented |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/flash.rs+` |`+server/src/engine.rs+`
 |<<FR-212,FR-212>> |No flash during freeze |implemented |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/flash.rs+` |`+server/src/engine.rs+`
-|<<FR-213,FR-213>> |Flash with a MIDI button |approved |<<NEED-012,NEED-012>>, <<NEED-036,NEED-036>> |<<US-092,US-092>> |<<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
+|<<FR-213,FR-213>> |Flash with a MIDI button |implemented |<<NEED-012,NEED-012>>, <<NEED-036,NEED-036>> |<<US-092,US-092>> |<<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
 `+client/tests/midi.test.ts+` +
 `+server/tests/midi.rs+` |`+client/src/lib/midi.ts+`
 |<<FR-214,FR-214>> |Locate fixtures |approved |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
@@ -1072,25 +1073,74 @@
 |<<FR-437,FR-437>> |Show everything that affects a fixture |draft |<<NEED-020,NEED-020>>, <<NEED-048,NEED-048>> |– |– |– |–
 |<<FR-438,FR-438>> |Warn about a channel driven by several controls |draft |<<NEED-048,NEED-048>> |– |– |– |–
 |<<FR-439,FR-439>> |Show everything a control drives |draft |<<NEED-048,NEED-048>> |– |– |– |–
-|<<FR-440,FR-440>> |Session page among the control pages |draft |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-441,FR-441>> |Columns and rows of the session grid |draft |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-442,FR-442>> |Clips in the cells of the session grid |draft |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-443,FR-443>> |One clip plays per column |draft |<<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-444,FR-444>> |Choose the launch quantisation |draft |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |– |– |– |–
-|<<FR-445,FR-445>> |Launch a clip on the beat |draft |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-446,FR-446>> |Mark waiting clips |draft |<<NEED-050,NEED-050>> |– |– |– |–
-|<<FR-447,FR-447>> |A later launch replaces a waiting one |draft |<<NEED-050,NEED-050>> |– |– |– |–
-|<<FR-448,FR-448>> |Launch a scene row |draft |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-449,FR-449>> |An empty cell keeps its column running |draft |<<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-450,FR-450>> |Stop a column |draft |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |– |– |– |–
-|<<FR-451,FR-451>> |Stop all clips at once |draft |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-050,NEED-050>> |– |– |– |–
-|<<FR-452,FR-452>> |Show the progress of playing clips |draft |<<NEED-050,NEED-050>> |– |– |– |–
-|<<FR-453,FR-453>> |Show the length of a clip |draft |<<NEED-050,NEED-050>> |– |– |– |–
-|<<FR-454,FR-454>> |Show the state of rows and columns |draft |<<NEED-050,NEED-050>> |– |– |– |–
-|<<FR-455,FR-455>> |Show the beat and the bar |draft |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |– |– |– |–
-|<<FR-457,FR-457>> |Show the chain of a column |draft |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |– |– |– |–
-|<<FR-458,FR-458>> |Launch clips and set macros from other control pages |draft |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |– |– |– |–
-|<<FR-459,FR-459>> |Release the values of a stopped clip |draft |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |– |– |– |–
+|<<FR-440,FR-440>> |Session page among the control pages |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+`+client/src/screens/LiveScreen.svelte+`
+|<<FR-441,FR-441>> |Columns and rows of the session grid |implemented |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-050,NEED-050>> |<<US-174,US-174>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
+`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/session.rs+` +
+`+server/src/projects.rs+`
+|<<FR-442,FR-442>> |Clips in the cells of the session grid |approved |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
+`+server/tests/projects.rs+` +
+`+server/tests/scene_animations.rs+` +
+`+server/tests/session.rs+` |`+client/src/Animations.svelte+` +
+`+client/src/SceneTiming.svelte+` +
+`+client/src/Scenes.svelte+` +
+`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/session.rs+`
+|<<FR-443,FR-443>> |One clip plays per column |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+server/tests/session.rs+` |`+server/src/engine/session.rs+`
+|<<FR-444,FR-444>> |Choose the launch quantisation |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |– |`+client/tests/session.test.ts+` +
+`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+` +
+`+server/src/engine/session.rs+` +
+`+server/src/projects.rs+`
+|<<FR-445,FR-445>> |Launch a clip on the beat |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |<<TC-109,TC-109>> +
+`+client/tests/session.test.ts+` +
+`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/session.rs+`
+|<<FR-446,FR-446>> |Mark waiting clips |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |– |<<TC-110,TC-110>> +
+`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+` +
+`+server/src/engine/session.rs+`
+|<<FR-447,FR-447>> |A later launch replaces a waiting one |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |– |`+client/tests/session.test.ts+` +
+`+server/tests/session.rs+` |`+server/src/engine/session.rs+`
+|<<FR-448,FR-448>> |Launch a scene row |implemented |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>> |<<US-174,US-174>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
+`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+` +
+`+server/src/engine/session.rs+`
+|<<FR-449,FR-449>> |An empty cell keeps its column running |implemented |<<NEED-050,NEED-050>> |<<US-174,US-174>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
+`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+server/src/engine/session.rs+`
+|<<FR-450,FR-450>> |Stop a column |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-175,US-175>> |– |`+client/tests/session.test.ts+` +
+`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+` +
+`+server/src/engine/session.rs+`
+|<<FR-451,FR-451>> |Stop all clips at once |implemented |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-050,NEED-050>> |<<US-175,US-175>> |– |`+client/tests/session.test.ts+` +
+`+server/tests/session.rs+` |`+client/src/Masters.svelte+` +
+`+client/src/lib/session.ts+` +
+`+server/src/engine/session.rs+`
+|<<FR-452,FR-452>> |Show the progress of playing clips |implemented |<<NEED-050,NEED-050>> |<<US-176,US-176>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+` +
+`+server/src/engine/session.rs+`
+|<<FR-453,FR-453>> |Show the length of a clip |implemented |<<NEED-050,NEED-050>> |<<US-176,US-176>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+`
+|<<FR-454,FR-454>> |Show the state of rows and columns |implemented |<<NEED-050,NEED-050>> |<<US-176,US-176>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+` +
+`+server/src/engine/session.rs+`
+|<<FR-455,FR-455>> |Show the beat and the bar |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-176,US-176>> |– |<<TC-110,TC-110>> +
+`+client/tests/session.test.ts+` +
+`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+` +
+`+server/src/engine/session.rs+`
+|<<FR-457,FR-457>> |Show the chain of a column |approved |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-177,US-177>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+`
+|<<FR-458,FR-458>> |Launch clips and set macros from other control pages |draft |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-177,US-177>> |– |– |–
+|<<FR-459,FR-459>> |Release the values of a stopped clip |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-175,US-175>> |– |`+server/tests/session.rs+` |`+server/src/engine/session.rs+`
 |<<FR-460,FR-460>> |One device chain per Session column |draft |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>>, <<NEED-052,NEED-052>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-461,FR-461>> |Order of the device chain |draft |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-462,FR-462>> |Add a device from the device browser |draft |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |– |– |– |–
@@ -1151,8 +1201,11 @@
 `+client/src/lib/controlpages.ts+`
 |<<FR-505,FR-505>> |Choose a page on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-105,US-105>> |– |`+client/tests/controlpages.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/controlpages.ts+`
-|<<FR-506,FR-506>> |Scene rows as launch buttons on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-106,US-106>> |– |– |–
-|<<FR-507,FR-507>> |One Session column at a time on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>> |<<US-106,US-106>> |– |– |–
+|<<FR-506,FR-506>> |Scene rows as launch buttons on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-106,US-106>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+`+client/src/screens/LiveScreen.svelte+`
+|<<FR-507,FR-507>> |One Session column at a time on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>> |<<US-106,US-106>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+` +
+`+client/src/screens/LiveScreen.svelte+`
 |<<FR-508,FR-508>> |Quick fixes to a fixture on the phone |implemented |<<NEED-001,NEED-001>>, <<NEED-002,NEED-002>>, <<NEED-018,NEED-018>>, <<NEED-037,NEED-037>> |<<US-107,US-107>> |– |`+client/tests/phonesetup.test.ts+` |`+client/src/lib/phonesetup.ts+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-510,FR-510>> |Fixture list by group on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-018,NEED-018>> |<<US-107,US-107>> |– |`+client/tests/phonesetup.test.ts+` |`+client/src/lib/phonesetup.ts+` +
@@ -1171,12 +1224,22 @@
 |<<FR-515,FR-515>> |Long press instead of the right mouse button |implemented |<<NEED-002,NEED-002>> |<<US-109,US-109>> |– |<<TC-093,TC-093>> +
 `+client/tests/touch.test.ts+` |`+client/src/lib/touch.ts+` +
 `+client/src/screens/SetupScreen.svelte+`
-|<<FR-520,FR-520>> |A stop mark stops its column on a row launch |draft |<<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-521,FR-521>> |Recall a scene from a button or crossfader as before |draft |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-522,FR-522>> |Turn the scenes of an older project into rows of clips |draft |<<NEED-003,NEED-003>>, <<NEED-030,NEED-030>>, <<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-523,FR-523>> |Launch a playing clip again |draft |<<NEED-050,NEED-050>> |– |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-524,FR-524>> |Effects run with no clip playing |draft |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |– |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-525,FR-525>> |Edit scenes in a Scenes panel opened from Live |draft |<<NEED-003,NEED-003>> |– |<<ADR-0063,ADR-0063>> |– |–
+|<<FR-520,FR-520>> |A stop mark stops its column on a row launch |implemented |<<NEED-050,NEED-050>> |<<US-174,US-174>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
+`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+` +
+`+server/src/engine/session.rs+`
+|<<FR-521,FR-521>> |Recall a scene from a button or crossfader as before |implemented |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>> |<<US-178,US-178>> |<<ADR-0061,ADR-0061>> |`+server/tests/scene_animations.rs+` +
+`+server/tests/session.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/session.rs+`
+|<<FR-522,FR-522>> |Turn the scenes of an older project into rows of clips |implemented |<<NEED-003,NEED-003>>, <<NEED-030,NEED-030>>, <<NEED-050,NEED-050>> |<<US-178,US-178>> |<<ADR-0061,ADR-0061>> |`+server/tests/projects.rs+` +
+`+server/tests/scene_animations.rs+` |`+server/src/engine/session.rs+` +
+`+server/src/projects.rs+`
+|<<FR-523,FR-523>> |Launch a playing clip again |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
+`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+server/src/engine/session.rs+`
+|<<FR-524,FR-524>> |Effects run with no clip playing |draft |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-178,US-178>> |<<ADR-0061,ADR-0061>> |– |–
+|<<FR-525,FR-525>> |Edit scenes in a Scenes panel opened from Live |implemented |<<NEED-003,NEED-003>> |<<US-178,US-178>> |<<ADR-0063,ADR-0063>> |`+client/tests/session.test.ts+` |`+client/src/lib/session.ts+` +
+`+client/src/screens/LiveScreen.svelte+`
 |<<FR-526,FR-526>> |Projects and Settings from the show name |implemented |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-104,US-104>>, <<US-108,US-108>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/shell.ts+` +
@@ -1324,8 +1387,12 @@
 `+server/tests/timing.rs+` |–
 |<<NFR-048,NFR-048>> |Time to search the target picker |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |– |– |– |–
 |<<NFR-049,NFR-049>> |Operate the target picker by keyboard |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |– |– |– |–
-|<<NFR-050,NFR-050>> |Start a waiting clip on time |draft |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |– |– |– |–
-|<<NFR-051,NFR-051>> |Show motion only when the device allows it |draft |<<NEED-050,NEED-050>>, <<NEED-052,NEED-052>> |– |– |– |–
+|<<NFR-050,NFR-050>> |Start a waiting clip on time |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |– |<<TC-109,TC-109>> +
+`+server/tests/session.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/session.rs+`
+|<<NFR-051,NFR-051>> |Show motion only when the device allows it |implemented |<<NEED-050,NEED-050>>, <<NEED-052,NEED-052>> |<<US-176,US-176>> |– |<<TC-110,TC-110>> +
+`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+`
 |<<NFR-053,NFR-053>> |Steady output with device chains |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<NFR-054,NFR-054>> |Formulas cannot reach outside their inputs |draft |<<NEED-054,NEED-054>> |– |<<ADR-0062,ADR-0062>> |– |–
 |<<NFR-055,NFR-055>> |Steady output with formulas |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |– |<<ADR-0062,ADR-0062>> |– |–
@@ -1564,10 +1631,14 @@
 |<<Q-297,Q-297>> |How does a fader of the Channels view set a fixture channel by hand? |open |<<US-145,US-145>>, <<US-147,US-147>> |– |–
 |<<Q-298,Q-298>> |Does "Release all" in the Channels view also release group channels set by hand? |open |<<US-147,US-147>> |– |–
 |<<Q-299,Q-299>> |Which value does "Set by hand" in the "Why this value?" sheet keep, and which value counts as "before the masters" while freeze holds the output? |open |<<US-145,US-145>>, <<US-149,US-149>> |– |–
-|<<Q-300,Q-300>> |Does every device show "Flashing" while a flash button is held on one device? |open |<<US-160,US-160>> |– |–
-|<<Q-301,Q-301>> |Which fixtures does a control drive that has no group or fixture among its targets? |open |<<US-161,US-161>>, <<US-162,US-162>>, <<US-163,US-163>>, <<US-164,US-164>> |– |–
-|<<Q-302,Q-302>> |How does a Level fader scale a group? |open |<<US-161,US-161>> |– |–
-|<<Q-303,Q-303>> |What happens to knob and mixer parts whose attribute the fixture model does not have yet? |open |<<US-161,US-161>>, <<US-162,US-162>> |– |–
-|<<Q-304,Q-304>> |Where do the controls of a converted page go when they do not keep their place? |open |<<US-156,US-156>> |– |–
-|<<Q-325,Q-325>> |Where is a MIDI controller plugged in: at the server or at a device with the user interface? |open |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |– |–
+|<<Q-300,Q-300>> |Does every device show "Flashing" while a flash button is held on one device? |answered |<<US-160,US-160>> |<<FR-400,FR-400>>, <<US-160,US-160>> |drjost, 2026-12-24
+|<<Q-301,Q-301>> |Which fixtures does a control drive that has no group or fixture among its targets? |answered |<<US-161,US-161>>, <<US-162,US-162>>, <<US-163,US-163>>, <<US-164,US-164>> |<<US-161,US-161>>, <<US-162,US-162>>, <<US-163,US-163>>, <<US-164,US-164>> |drjost, 2026-12-24
+|<<Q-302,Q-302>> |How does a Level fader scale a group? |answered |<<US-161,US-161>> |<<FR-401,FR-401>>, <<US-161,US-161>> |drjost, 2026-12-24
+|<<Q-303,Q-303>> |What happens to knob and mixer parts whose attribute the fixture model does not have yet? |answered |<<US-161,US-161>>, <<US-162,US-162>> |<<US-161,US-161>>, <<US-162,US-162>> |drjost, 2026-12-24
+|<<Q-304,Q-304>> |Where do the controls of a converted page go when they do not keep their place? |answered |<<US-156,US-156>> |<<FR-544,FR-544>>, <<US-156,US-156>> |drjost, 2026-12-24
+|<<Q-310,Q-310>> |When can a cell of the session grid hold a script clip? |open |<<US-173,US-173>> |– |–
+|<<Q-311,Q-311>> |Does a scene button stop the look of a column whose cell in the new scene is empty? |open |<<US-178,US-178>> |– |–
+|<<Q-312,Q-312>> |Which values does a stopped look return to? |open |<<US-175,US-175>> |– |–
+|<<Q-313,Q-313>> |Where is the Session page opened until Live lists pages as tabs? |open |<<US-106,US-106>>, <<US-173,US-173>> |– |–
+|<<Q-325,Q-325>> |Where is a MIDI controller plugged in: at the server or at a device with the user interface? |answered |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |drjost, 2026-12-24
 |===

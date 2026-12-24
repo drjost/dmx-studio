@@ -8,8 +8,8 @@ use std::time::{Duration, SystemTime};
 
 use common::temp_dir;
 use dmx_studio::engine::{
-    Animation, Attribute, Curve, Fixture, FixtureId, FixtureType, Layer, Mode, PaletteRef, Pattern,
-    Rgb, Scene, SceneTiming, SceneValue, Split, Spread, Step, Target,
+    Animation, Attribute, Cell, Curve, Fixture, FixtureId, FixtureType, Layer, Mode, PaletteRef,
+    Pattern, Quantise, Rgb, Scene, SceneTiming, SceneValue, Session, Split, Spread, Step, Target,
 };
 use dmx_studio::output::RouteSetting;
 use dmx_studio::projects::{
@@ -73,7 +73,7 @@ fn gala() -> Project {
                 level: 80.0,
             }],
             colours: Vec::new(),
-            animations: Vec::new(),
+            clips: BTreeMap::new(),
             timing: SceneTiming::default(),
         }],
         outputs: BTreeMap::from([(
@@ -96,6 +96,7 @@ fn gala() -> Project {
         midi_links: Vec::new(),
         master_timeout_s: Some(30),
         show_tempo: 120.0,
+        session: Default::default(),
     }
 }
 
@@ -179,12 +180,18 @@ fn an_exported_fallback_look_imports_unchanged() {
     assert_eq!(projects::from_file(&bytes).expect("import"), project);
 }
 
-// @req US-043, US-044, FR-107, FR-110, NFR-025
+// @req US-044, US-178, FR-442, FR-110, NFR-025
 #[test]
-fn an_exported_scene_keeps_its_animations_and_timing() {
+fn an_exported_scene_keeps_its_clips_and_timing() {
     let mut project = gala();
+    project.show_tempo = 96.0;
+    project.session = Session {
+        quantise: Quantise::TwoBars,
+        free_columns: vec!["FX".into()],
+    };
     let scene = &mut project.scenes[0];
-    scene.animations = vec![Animation {
+    scene.clips.insert("FX".into(), Cell::Stop);
+    let animations = vec![Animation {
         name: "Pulse".into(),
         target: Target::Group("Front".into()),
         pattern: Pattern::Steps {
@@ -209,6 +216,13 @@ fn an_exported_scene_keeps_its_animations_and_timing() {
         fade_in: Duration::from_millis(500),
         fade_out: Duration::from_secs(1),
     }];
+    scene.clips.insert(
+        "Front".into(),
+        Cell::Clip {
+            length_beats: 8,
+            animations,
+        },
+    );
     scene.timing = SceneTiming {
         colour: Some(Split {
             delay: Duration::from_secs(1),
@@ -222,6 +236,108 @@ fn an_exported_scene_keeps_its_animations_and_timing() {
     let bytes = projects::to_file(&project).expect("export");
 
     assert_eq!(projects::from_file(&bytes).expect("import"), project);
+}
+
+/// A format 1 file of an older server: two groups, "Verse" with a pulse on
+/// the group "Front" and a chase on a fixture list, "Chorus" with values for
+/// "Front" and no animations, "Out" with nothing.
+fn older_file() -> Vec<u8> {
+    let pulse = json!({
+        "name": "Pulse",
+        "target": { "Group": "Front" },
+        "pattern": { "type": "Shape", "shape": "Sine", "attribute": "Intensity" },
+        "size": 50.0,
+        "cycle": { "secs": 2, "nanos": 0 },
+        "offset": 0.0,
+        "spread": "Forward",
+        "layer": "Relative",
+        "fade_in": { "secs": 0, "nanos": 0 },
+        "fade_out": { "secs": 1, "nanos": 0 }
+    });
+    let mut chase = pulse.clone();
+    chase["name"] = json!("Chase");
+    chase["target"] = json!({ "Fixtures": [2] });
+    let file = json!({
+        "format": FORMAT,
+        "version": 1,
+        "name": "Old",
+        "fixture_types": [],
+        "fixtures": [],
+        "scenes": [
+            { "name": "Verse", "fade_ms": 0, "values": [], "animations": [pulse, chase] },
+            { "name": "Chorus", "fade_ms": 0,
+              "values": [{ "fixture": 1, "attribute": "Intensity", "level": 80.0 }] },
+            { "name": "Out", "fade_ms": 0, "values": [] }
+        ],
+        "outputs": [],
+        "levels": [],
+        "groups": [
+            { "name": "Front", "fixtures": [1] },
+            { "name": "Back", "fixtures": [2] }
+        ]
+    });
+    serde_json::to_vec(&file).unwrap()
+}
+
+// @req US-178, FR-522
+#[test]
+fn scene_animations_of_an_older_file_become_clips_of_their_columns() {
+    let project = projects::from_file(&older_file()).expect("import");
+
+    let verse = &project.scenes[0];
+    let names = |column: &str| -> Vec<String> {
+        verse.clips[column]
+            .animations()
+            .iter()
+            .map(|a| a.name.clone())
+            .collect()
+    };
+    assert_eq!(
+        names("Front"),
+        ["Pulse"],
+        "the pulse goes to the group column"
+    );
+    assert_eq!(
+        names("Animations"),
+        ["Chase"],
+        "the chase goes to a free column"
+    );
+    assert_eq!(project.session.free_columns, ["Animations"]);
+    let Cell::Clip { length_beats, .. } = &verse.clips["Front"] else {
+        panic!("Front holds a clip");
+    };
+    assert_eq!(*length_beats, 4, "a 2 s cycle at 120 BPM lasts 4 beats");
+}
+
+// @req US-178, FR-522
+#[test]
+fn scenes_without_a_columns_animations_get_a_stop_mark_there() {
+    let project = projects::from_file(&older_file()).expect("import");
+
+    let chorus = &project.scenes[1];
+    let out = &project.scenes[2];
+    assert!(
+        !chorus.clips.contains_key("Front"),
+        "Chorus has a look clip in Front, so it needs no stop mark"
+    );
+    assert_eq!(chorus.clips["Animations"], Cell::Stop);
+    assert_eq!(out.clips["Front"], Cell::Stop);
+    assert_eq!(out.clips["Animations"], Cell::Stop);
+    assert!(!out.clips.contains_key("Back"), "no scene used Back");
+}
+
+// @req US-178, FR-522
+#[test]
+fn a_migrated_file_is_written_with_clips_only() {
+    let project = projects::from_file(&older_file()).expect("import");
+
+    let bytes = projects::to_file(&project).expect("export");
+
+    let file: Value = serde_json::from_slice(&bytes).unwrap();
+    for scene in file["scenes"].as_array().unwrap() {
+        assert!(scene.get("animations").is_none(), "{scene}");
+    }
+    assert_eq!(projects::from_file(&bytes).expect("again"), project);
 }
 
 // --- Reading files (US-071, US-072) ---

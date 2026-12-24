@@ -8,6 +8,7 @@
   import type { State } from "./protocol/State";
   import { blackoutMessage, freezeMessage, grandMasterMessage, stopAllMessages } from "./lib/shell";
   import { createShowTap, tapTempoMessage, tempoText } from "./lib/tempo";
+  import { sessionActive, stopAllMessage } from "./lib/session";
 
   let {
     show,
@@ -21,16 +22,17 @@
 
   const taps = createShowTap();
   const full = $derived(place !== "top");
-  const running = $derived(show.animations?.length ?? 0);
+  const running = $derived((show.animations?.length ?? 0) + (sessionActive(show) ? 1 : 0));
 
   // @req FR-202
   function setGrandMaster(event: Event) {
     send(grandMasterMessage(Number((event.target as HTMLInputElement).value)));
   }
 
-  // @req FR-503, FR-142
+  // @req FR-503, FR-142, FR-451
   function stopAll() {
     for (const message of stopAllMessages(show)) send(message);
+    if (sessionActive(show)) send(stopAllMessage());
   }
 
   // @req FR-503, FR-381
