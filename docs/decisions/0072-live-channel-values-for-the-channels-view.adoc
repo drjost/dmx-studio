@@ -1,8 +1,8 @@
 [#ADR-0072]
 = ADR-0072: Live channel values for the Channels view through a watched universe
-:status: proposed
+:status: accepted
 :date: 2026-12-24
-:decision-makers: night run (implementer), to be confirmed by drjost
+:decision-makers: drjost (accepted 2026-12-24), proposed by night run (implementer)
 
 Status:: {status}
 Traces to:: <<FR-330>>, <<FR-337>>, <<FR-338>>, <<NFR-042>>, <<ADR-0060>>

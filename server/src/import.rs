@@ -116,7 +116,8 @@ fn text_of(bytes: &[u8]) -> Cow<'_, str> {
 struct Channel {
     /// The name the file gives the channel, for messages.
     name: String,
-    /// `None`: a function dmx-studio cannot control yet (Q-285).
+    /// `None`: a function dmx-studio has no attribute for; it becomes a
+    /// raw channel (FR-560).
     attribute: Option<Attribute>,
     /// Position (from 0) of the coarse channel of a fine channel.
     fine_of: Option<usize>,
@@ -132,6 +133,7 @@ struct Draft {
 }
 
 impl Draft {
+    // @req FR-560, FR-025
     fn finish(self) -> Result<FixtureType, String> {
         if self.name.trim().is_empty() {
             return Err("the file gives the fixture no name".into());
@@ -147,22 +149,25 @@ impl Draft {
             let mut attributes = Vec::new();
             let mut details = Vec::new();
             for (index, channel) in channels.iter().enumerate() {
-                let attribute = match channel.fine_of {
-                    Some(coarse) => channels.get(coarse).and_then(|c| c.attribute),
-                    None => channel.attribute,
-                };
-                let Some(attribute) = attribute else {
-                    return Err(format!(
-                        "channel {} '{}' of the mode '{mode}' has a function dmx-studio cannot control yet",
-                        index + 1,
-                        channel.name
-                    ));
+                // A channel without an attribute is a raw channel in its own
+                // place, so every following address stays (FR-560); its fine
+                // channel shares it.
+                let coarse = channel.fine_of.unwrap_or(index);
+                let raw = channels.get(coarse).is_some_and(|c| c.attribute.is_none());
+                let attribute = match channels.get(coarse).and_then(|c| c.attribute) {
+                    Some(attribute) => attribute,
+                    None => Attribute::Raw(u16::try_from(coarse + 1).unwrap_or(u16::MAX)),
                 };
                 attributes.push(attribute);
                 details.push(ChannelDetail {
                     default: channel.default,
                     fine_of: channel.fine_of.and_then(|c| u16::try_from(c).ok()),
                     ranges: channel.ranges.clone(),
+                    name: if raw {
+                        channel.name.clone()
+                    } else {
+                        String::new()
+                    },
                 });
             }
             modes.push(Mode {
@@ -973,7 +978,7 @@ fn qlc(root: &Element) -> Result<Draft, String> {
                     "the mode '{mode_name}' refers to the channel '{name}', which the file does not define"
                 ));
             };
-            let fine_of = if *fine {
+            let fine_of = if *fine && channel.attribute.is_some() {
                 Some(coarse_before(&list, channel.attribute).ok_or_else(|| {
                     format!(
                         "the fine channel '{name}' of the mode '{mode_name}' comes without its coarse channel"
@@ -982,12 +987,13 @@ fn qlc(root: &Element) -> Result<Draft, String> {
             } else {
                 None
             };
+            let fine = fine_of.is_some();
             list.push(Channel {
                 name: channel.name.clone(),
                 attribute: channel.attribute,
                 fine_of,
-                default: if *fine { 0 } else { channel.default },
-                ranges: if *fine {
+                default: if fine { 0 } else { channel.default },
+                ranges: if fine {
                     Vec::new()
                 } else {
                     channel.ranges.clone()
@@ -1083,7 +1089,7 @@ fn ddf_functions(element: &Element, slots: &mut Vec<Option<Channel>>) -> Result<
         let coarse_at = place(
             at,
             Channel {
-                name: function.name.clone(),
+                name: capitalised(&function.name),
                 attribute,
                 fine_of: None,
                 default,
@@ -1094,7 +1100,7 @@ fn ddf_functions(element: &Element, slots: &mut Vec<Option<Channel>>) -> Result<
             place(
                 fine,
                 Channel {
-                    name: format!("{} fine", function.name),
+                    name: format!("{} fine", capitalised(&function.name)),
                     attribute,
                     fine_of: Some(coarse_at),
                     ..Channel::default()
@@ -1103,6 +1109,15 @@ fn ddf_functions(element: &Element, slots: &mut Vec<Option<Channel>>) -> Result<
         }
     }
     Ok(())
+}
+
+/// "amber" as "Amber", the name of a DDF function for a raw channel.
+fn capitalised(name: &str) -> String {
+    let mut chars = name.chars();
+    chars
+        .next()
+        .map(|c| c.to_uppercase().chain(chars).collect())
+        .unwrap_or_default()
 }
 
 fn ddf(root: &Element) -> Result<Draft, String> {

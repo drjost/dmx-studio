@@ -265,3 +265,5 @@ include::US-176-see-what-plays.adoc[leveloffset=+1]
 include::US-177-column-chain-and-launch-from-pages.adoc[leveloffset=+1]
 
 include::US-178-keep-my-scenes-working.adoc[leveloffset=+1]
+
+include::US-211-import-a-fixture-with-channels-without-an-attribute.adoc[leveloffset=+1]

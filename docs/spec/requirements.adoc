@@ -281,6 +281,19 @@ If a fixture file is damaged, incomplete or in an unknown format, then the
 system shall leave the fixture library unchanged and state the file name and
 the reason.
 
+[#FR-560]
+=== FR-560: Import channels without an attribute as raw channels
+Status:: approved
+Approved by:: drjost, 2026-12-24
+Traces to:: <<NEED-005>>
+Priority:: must
+
+When an imported fixture file has a channel whose function dmx-studio has no
+attribute for, the system shall import the fixture with that channel as a
+raw channel named after its function in the file, keep the addresses of all
+following channels, and let the operator set it as a DMX value in the
+Channels view and in scenes.
+
 [#FR-026]
 === FR-026: Blackout
 Status:: implemented
@@ -1734,6 +1747,7 @@ Priority:: must
 While an animation runs, the system shall change the value that applies
 without the animation by the animation value if the animation is relative,
 and output the animation value if it is absolute.
+Refined by:: FR-372 (Q-284, drjost 2026-12-24)
 
 [#FR-103]
 === FR-103: Default mode of an animation
@@ -2955,7 +2969,7 @@ Source:: Q-213, prototype board Setup (queue and "Add to patch"); n + 2 confirme
 
 [#FR-330]
 === FR-330: Show every channel of a universe as a fader
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -3041,7 +3055,7 @@ Source:: prototype board Channels
 
 [#FR-337]
 === FR-337: Faders follow the output
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -3052,7 +3066,7 @@ Source:: prototype board Channels
 
 [#FR-338]
 === FR-338: Name the source of a channel value
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -3215,7 +3229,7 @@ Source:: prototype board Channels
 
 [#NFR-042]
 === NFR-042: Time for faders to follow the output
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-020>>

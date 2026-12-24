@@ -79,7 +79,7 @@
       faders: band.faders.map((fader) => ({
         fader,
         value: faderValue(values, fader),
-        kind: channelKind(fader.attribute),
+        kind: channelKind(fader.attribute, fader.name ?? null),
         hand: isByHand(ctx.show, universe, fader),
       })),
     })),
