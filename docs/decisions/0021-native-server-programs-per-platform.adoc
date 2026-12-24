@@ -65,3 +65,20 @@ fetches the start page.
 * Good, because CI no longer waits for a macOS runner.
 * Bad, because a macOS-only failure shows up only in the release job or in
   TC-005 on a real Mac.
+
+== Amendment 2026-12-24: macOS tests in their own workflow
+
+The repository is public since 2026-12-22, so hosted macOS minutes no
+longer count against a quota. Two pull request runs on 2026-12-22 and
+2026-12-24 still got no hosted macOS runner within 15 minutes ("capacity
+constraints"), so no step ran. Decided by drjost, 2026-12-24: the server
+tests on macOS run in a separate workflow `macOS` (`.github/workflows/macos.yml`),
+nightly and when started by hand, not in `Server on each platform` of every
+pull request.
+
+* Good, because a macOS-only failure shows up within a day.
+* Good, because a missing macOS runner never marks a pull request or main red.
+* Bad, because a pull request can break macOS without failing its checks;
+  the nightly run shows it the next morning.
+* Bad, because `macos-latest` covers only the latest macOS version; the
+  second version of NFR-007 is still checked by TC-005 on a real Mac.
