@@ -603,3 +603,18 @@ Expected:: With reduced motion the waiting clip is marked by its dashed border
 and text without blinking, and the beat indicator changes at most once per
 beat; the fixtures keep their animation. Without reduced motion the waiting
 clip blinks.
+
+[#TC-107]
+=== TC-107: Link a fader to groups and a raw channel and check the table
+Traces to:: <<FR-414>>, <<FR-416>>, <<FR-417>>, <<FR-418>>, <<FR-419>>, <<FR-420>>, <<FR-424>>, <<FR-425>>, <<FR-426>>, <<FR-433>>, <<US-165>>, <<US-166>>, <<US-167>>, <<US-168>>, <<US-169>>, <<US-170>>
+
+Steps:: With a project of three spots in the group "Front" and a haze machine
+on channel 1.40, add a fader on a page, open its Link panel and choose "Choose
+groups, fixtures, channels...". Tick "Front" and channel 1.40, search "haze",
+apply. Set the send amount of channel 1.40 to 50 %, the range to 20 to 80 %, the
+fan to 40 % and watch the lights while moving the fader slowly.
+Expected:: The table lists each spot with its channel address, function and
+output; the amount 50 % is marked. With the fader at the bottom the first spot
+is at 0 % and the last at 40 %; at the top 60 % and 100 %; the middle spot is
+always at the range value between. Channel 1.40 outputs at most 51 (80 % of
+255 times 50 %), seen in Channels.

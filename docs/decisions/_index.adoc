@@ -112,6 +112,8 @@ include::0071-setup-patch-planned-on-the-device-added-in-one-step.adoc[leveloffs
 
 include::0072-live-channel-values-for-the-channels-view.adoc[leveloffset=+1]
 
+include::0074-link-shaping-and-send-amounts-in-the-control.adoc[leveloffset=+1]
+
 include::0078-midi-through-web-midi-in-the-browser-links-in-the-show.adoc[leveloffset=+1]
 
 include::0081-model-tiers-per-skill.adoc[leveloffset=+1]

@@ -1,0 +1,51 @@
+[#ADR-0074]
+= ADR-0074: Keep the shaping and send amounts of a control in the control and apply them where the client builds its messages
+:status: proposed
+:date: 2026-12-24
+:decision-makers: drjost to accept (proposed by agent, night run 2026-12-24)
+
+Status:: {status}
+Traces to:: <<FR-416>>, <<FR-417>>, <<FR-418>>, <<FR-419>>, <<FR-420>>, <<FR-424>>, <<ADR-0060>>, <<ADR-0064>>, <<Q-250>>, <<Q-305>>
+
+== Context and problem statement
+
+A fader or knob gets a range, invert, curve and fan, and each of its targets a
+send amount (Q-250: shaping per control, send per target). Where are these
+stored, and where are they applied? Controls already turn a position into
+engine commands in the client (`lib/controls.ts`), also for MIDI (ADR-0078).
+
+== Considered options
+
+* Store `shape` and `sends` in the control and apply them in the client
+* Store them in the control and add engine commands that shape on the server
+* Store them in each target (`Link`) variant
+
+== Decision outcome
+
+Chosen option: "Store in the control, apply in the client", because every
+device and MIDI already build their commands with `levelMessages`, the engine
+needs no new command, and a shaped value arrives as an ordinary set.
+
+* `Control.shape` (optional): `low`, `high` (0 to 100), `invert`, `curve`
+  (`ResponseCurve` of ADR-0060), `strength` (0 to 100) and `fan` (-100 to 100).
+  Missing means range 0 to 100, no invert, linear, fan 0.
+* `Control.sends` (optional): send amount in percent per target, keyed by the
+  target key of the picker (`group:Pars`, `fixture:3`, `channel:1.40`,
+  `groupchannel:Pars/Warmth`). A target without an entry has 100 %.
+* Order of the steps: curve, invert, range, fan, limit to 0 to 100 %, send.
+* A Level fader that scales a group through its group master (Q-302) passes the
+  shaped value (without fan) times the send amount to the master.
+
+=== Consequences
+
+* Good, because project files stay compatible (both fields are optional).
+* Good, because there is one code path for screen and MIDI.
+* Bad, because a fader moved on a device without this client code would not
+  shape; all devices run the same client.
+* Bad, because a send amount of a renamed group is lost with the rename.
+
+=== Confirmation
+
+Client tests (`client/tests/linking.test.ts`) check the order of the steps and
+the send amounts; a server test checks that both fields are kept with the
+project.
