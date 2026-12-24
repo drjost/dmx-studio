@@ -1,8 +1,8 @@
 [#ADR-0074]
 = ADR-0074: Keep the shaping and send amounts of a control in the control and apply them where the client builds its messages
-:status: proposed
+:status: accepted
 :date: 2026-12-24
-:decision-makers: drjost to accept (proposed by agent, night run 2026-12-24)
+:decision-makers: drjost (accepted 2026-12-24), proposed by agent
 
 Status:: {status}
 Traces to:: <<FR-416>>, <<FR-417>>, <<FR-418>>, <<FR-419>>, <<FR-420>>, <<FR-424>>, <<ADR-0060>>, <<ADR-0064>>, <<Q-250>>, <<Q-305>>

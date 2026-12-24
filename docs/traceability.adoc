@@ -1120,30 +1120,30 @@
 `+client/src/lib/linking.ts+`
 |<<FR-415,FR-415>> |Show the attribute a control kind fixes |implemented |<<NEED-015,NEED-015>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
-|<<FR-416,FR-416>> |Limit a control to a range |approved |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+|<<FR-416,FR-416>> |Limit a control to a range |implemented |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
 `+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
-|<<FR-417,FR-417>> |Invert a control |approved |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+|<<FR-417,FR-417>> |Invert a control |implemented |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
 `+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
-|<<FR-418,FR-418>> |Shape a control with a curve |approved |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+|<<FR-418,FR-418>> |Shape a control with a curve |implemented |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
 `+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
-|<<FR-419,FR-419>> |Fan a value across the fixtures |approved |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+|<<FR-419,FR-419>> |Fan a value across the fixtures |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
 `+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
-|<<FR-420,FR-420>> |Drive a raw channel from a control |approved |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-167,US-167>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+|<<FR-420,FR-420>> |Drive a raw channel from a control |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-167,US-167>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` |`+client/src/lib/controls.ts+`
 |<<FR-421,FR-421>> |Flash a raw channel from a button |implemented |<<NEED-020,NEED-020>>, <<NEED-036,NEED-036>> |<<US-167,US-167>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/controls.ts+`
 |<<FR-422,FR-422>> |Drive a group channel from a control |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
 |<<FR-423,FR-423>> |Leave members without a route alone |implemented |<<NEED-018,NEED-018>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
-|<<FR-424,FR-424>> |Scale a target by its send amount |approved |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-168,US-168>> |<<ADR-0060,ADR-0060>>, <<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+|<<FR-424,FR-424>> |Scale a target by its send amount |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-168,US-168>> |<<ADR-0060,ADR-0060>>, <<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
 `+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
@@ -1422,7 +1422,7 @@
 `+client/src/lib/shell.ts+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-554,FR-554>> |Limits of a column |draft |<<NEED-001,NEED-001>>, <<NEED-052,NEED-052>> |– |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-560,FR-560>> |Import channels without an attribute as raw channels |approved |<<NEED-005,NEED-005>> |<<US-211,US-211>> |<<ADR-0080,ADR-0080>> |<<TC-098,TC-098>> +
+|<<FR-560,FR-560>> |Import channels without an attribute as raw channels |implemented |<<NEED-005,NEED-005>> |<<US-211,US-211>> |<<ADR-0080,ADR-0080>> |<<TC-098,TC-098>> +
 `+client/tests/channelsview.test.ts+` +
 `+server/tests/fixture_imports.rs+` +
 `+server/tests/raw_channels.rs+` |`+client/src/lib/channelsview.ts+` +
@@ -1750,11 +1750,11 @@
 |<<Q-302,Q-302>> |How does a Level fader scale a group? |answered |<<US-161,US-161>> |<<FR-401,FR-401>>, <<US-161,US-161>> |drjost, 2026-12-24
 |<<Q-303,Q-303>> |What happens to knob and mixer parts whose attribute the fixture model does not have yet? |answered |<<US-161,US-161>>, <<US-162,US-162>> |<<US-161,US-161>>, <<US-162,US-162>> |drjost, 2026-12-24
 |<<Q-304,Q-304>> |Where do the controls of a converted page go when they do not keep their place? |answered |<<US-156,US-156>> |<<FR-544,FR-544>>, <<US-156,US-156>> |drjost, 2026-12-24
-|<<Q-305,Q-305>> |Where are the send amounts of the targets of a control stored? |open |<<US-168,US-168>>, <<ADR-0074,ADR-0074>> |– |–
-|<<Q-306,Q-306>> |Does a fan apply to a Level fader on a group? |open |<<US-166,US-166>>, <<ADR-0074,ADR-0074>> |– |–
-|<<Q-307,Q-307>> |What is "Everything" in the target picker when no group "All" exists? |open |<<US-169,US-169>>, <<US-170,US-170>> |– |–
-|<<Q-308,Q-308>> |Which controls does the connection matrix list? |open |<<US-172,US-172>> |– |–
-|<<Q-309,Q-309>> |Which output does the Link panel show before the control has been moved? |open |<<US-165,US-165>> |– |–
+|<<Q-305,Q-305>> |Where are the send amounts of the targets of a control stored? |answered |<<US-168,US-168>>, <<ADR-0074,ADR-0074>> |<<ADR-0074,ADR-0074>> |drjost, 2026-12-24
+|<<Q-306,Q-306>> |Does a fan apply to a Level fader on a group? |answered |<<US-166,US-166>>, <<ADR-0074,ADR-0074>> |<<ADR-0074,ADR-0074>> |drjost, 2026-12-24
+|<<Q-307,Q-307>> |What is "Everything" in the target picker when no group "All" exists? |answered |<<US-169,US-169>>, <<US-170,US-170>> |<<FR-427,FR-427>> |drjost, 2026-12-24
+|<<Q-308,Q-308>> |Which controls does the connection matrix list? |answered |<<US-172,US-172>> |<<FR-435,FR-435>> |drjost, 2026-12-24
+|<<Q-309,Q-309>> |Which output does the Link panel show before the control has been moved? |answered |<<US-165,US-165>> |<<FR-414,FR-414>> |drjost, 2026-12-24
 |<<Q-310,Q-310>> |When can a cell of the session grid hold a script clip? |answered |<<US-173,US-173>> |<<US-173,US-173>> |drjost, 2026-12-24
 |<<Q-311,Q-311>> |Does a scene button stop the look of a column whose cell in the new scene is empty? |answered |<<US-178,US-178>> |<<US-178,US-178>> |drjost, 2026-12-24
 |<<Q-312,Q-312>> |Which values does a stopped look return to? |answered |<<US-175,US-175>> |<<US-175,US-175>> |drjost, 2026-12-24

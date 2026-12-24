@@ -283,7 +283,7 @@ the reason.
 
 [#FR-560]
 === FR-560: Import channels without an attribute as raw channels
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-24
 Traces to:: <<NEED-005>>
 Priority:: must
@@ -4287,7 +4287,7 @@ Source:: prototype board Live (Link panel, "Attribute: …")
 
 [#FR-416]
 === FR-416: Limit a control to a range
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 Priority:: should
@@ -4308,7 +4308,7 @@ Source:: Q-224 ("range/invert/fan per connection"), prototype board Live (Link p
 
 [#FR-417]
 === FR-417: Invert a control
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 Priority:: should
@@ -4321,7 +4321,7 @@ Source:: Q-224, prototype board Live (Link panel "Invert")
 
 [#FR-418]
 === FR-418: Shape a control with a curve
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 Priority:: should
@@ -4338,7 +4338,7 @@ Source:: prototype board Live (Link panel "Curve"); Q-251
 
 [#FR-419]
 === FR-419: Fan a value across the fixtures
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-018>>
 Priority:: should
@@ -4357,7 +4357,7 @@ Source:: Q-224, prototype board Live (Link panel "Fan across the fixtures")
 
 [#FR-420]
 === FR-420: Drive a raw channel from a control
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-001>>
 Priority:: must
@@ -4410,7 +4410,7 @@ Source:: prototype board Live (Link panel, "… not routed: left alone")
 
 [#FR-424]
 === FR-424: Scale a target by its send amount
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-018>>
 Priority:: should
