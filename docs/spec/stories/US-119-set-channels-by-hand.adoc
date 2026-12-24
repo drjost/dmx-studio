@@ -1,0 +1,20 @@
+[#US-119]
+= US-119: Set channels by hand and release them
+Status:: draft
+Traces to:: <<FR-339>>, <<FR-371>>, <<FR-379>>, <<FR-535>>, <<FR-536>>
+
+As a lighting operator, I want a value I set by hand to stay until I release
+it, so that I can fix one light during a show whatever runs.
+
+== Acceptance criteria
+
+* Given a scene at 80 % intensity, when I set the channel by hand to 20 %,
+then it outputs 20 %, also after another scene is recalled and while a
+relative animation runs on it; when I release it, it follows the scene again.
+* Given a single fixture, when I set its red in the property panel, then the
+channel is marked set by hand and wins over later scenes.
+* Given a group channel fader in the Channels view at 60 %, when a scene
+gives 90 %, then the routed fixtures output 60 %, except a fixture set by hand
+to 10 % itself, which outputs 10 %.
+* Given channels set by hand, when another project is opened, then none is
+set by hand.

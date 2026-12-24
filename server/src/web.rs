@@ -23,9 +23,9 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Animation, Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, FixtureKey,
-    FixtureType, FlashTarget, HangOutput, Orientation, PaletteColour, Percent, Rgb, SceneTiming,
-    State,
+    Animation, Attribute, ChannelRoute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId,
+    FixtureKey, FixtureType, FlashTarget, FlowQuery, FlowReport, HangOutput, MuteTarget,
+    Orientation, PROGRAMMER, PaletteColour, Percent, Processing, Rgb, SceneTiming, State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
@@ -95,6 +95,10 @@ pub enum ClientMessage {
         fixtures: Vec<FixtureId>,
         attribute: Attribute,
         level: f32,
+        /// The control that sends it, shown in Signal flow (FR-378).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        source: Option<String>,
     },
     /// Sends a universe to an output, or stops sending it with `null`.
     Assign {
@@ -310,6 +314,14 @@ pub enum ClientMessage {
         group: String,
         attribute: Attribute,
         level: f32,
+        /// The control that sends it, shown in Signal flow (FR-378).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        source: Option<String>,
+        /// The group channel, if not the one of `attribute` (FR-354).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        channel: Option<String>,
     },
     /// Sets the fixtures to a colour of a palette.
     ApplyPaletteColour {
@@ -393,6 +405,85 @@ pub enum ClientMessage {
         crossfader: u32,
         position: f32,
     },
+    /// Sets an attribute of fixtures by hand (FR-535).
+    SetByHand {
+        fixtures: Vec<FixtureId>,
+        attribute: Attribute,
+        level: f32,
+    },
+    /// Releases every channel of the fixtures that is set by hand.
+    ReleaseByHand {
+        fixtures: Vec<FixtureId>,
+    },
+    /// Sets a group channel by hand in the channel view (FR-379).
+    SetGroupChannelByHand {
+        group: String,
+        channel: String,
+        level: f32,
+    },
+    /// Releases a group channel set by hand (FR-379).
+    ReleaseGroupChannel {
+        group: String,
+        channel: String,
+    },
+    /// Adds a group channel for an attribute of some fixtures (FR-353).
+    AddGroupChannel {
+        group: String,
+        attribute: Attribute,
+    },
+    /// Creates an own group channel (FR-354).
+    CreateGroupChannel {
+        group: String,
+        name: String,
+    },
+    /// Renames an own group channel (FR-354).
+    RenameGroupChannel {
+        group: String,
+        from: String,
+        to: String,
+    },
+    /// Deletes an added or own group channel (FR-355).
+    DeleteGroupChannel {
+        group: String,
+        channel: String,
+    },
+    /// Sets the route of one fixture of a group channel (FR-357 to FR-359).
+    SetChannelRoute {
+        group: String,
+        channel: String,
+        route: ChannelRoute,
+    },
+    /// Returns a group channel to automatic routing (FR-361).
+    ResetGroupChannel {
+        group: String,
+        channel: String,
+    },
+    /// Sets limit, curve and smoothing of a group channel (FR-362 to FR-364).
+    SetProcessing {
+        group: String,
+        channel: String,
+        processing: Processing,
+    },
+    /// Mutes or unmutes a group or a fixture (FR-366).
+    SetMute {
+        target: MuteTarget,
+        on: bool,
+    },
+    /// Solos or ends the solo of a group or a fixture (FR-367).
+    SetSolo {
+        target: MuteTarget,
+        on: bool,
+    },
+    /// Sets the group master of a group (FR-541).
+    SetGroupMaster {
+        group: String,
+        level: f32,
+    },
+    /// Watches fixtures or a control in Signal flow, or stops with `null`;
+    /// the device gets `Flow` up to 10 times per second (ADR-0060).
+    WatchFlow {
+        query: Option<FlowQuery>,
+    },
     /// The device is still there; it sends this every second (FR-210).
     Ping,
 }
@@ -432,10 +523,20 @@ impl TryFrom<ClientMessage> for Command {
                 fixtures,
                 attribute,
                 level,
-            } => Command::Set {
-                fixtures,
-                attribute,
-                level: Percent(level),
+                source,
+            } => match source {
+                // @req FR-372, FR-378
+                Some(source) => Command::SetFrom {
+                    source,
+                    fixtures,
+                    attribute,
+                    level: Percent(level),
+                },
+                None => Command::Set {
+                    fixtures,
+                    attribute,
+                    level: Percent(level),
+                },
             },
             ClientMessage::Assign { universe, route } => Command::Assign {
                 universe,
@@ -564,9 +665,81 @@ impl TryFrom<ClientMessage> for Command {
                 group,
                 attribute,
                 level,
-            } => Command::SetGroup {
-                group,
+                source,
+                channel,
+            } => match (source, channel) {
+                (None, None) => Command::SetGroup {
+                    group,
+                    attribute,
+                    level: Percent(level),
+                },
+                // @req FR-360, FR-378
+                (source, channel) => Command::SendGroupChannel {
+                    source: source.unwrap_or_else(|| PROGRAMMER.to_string()),
+                    group,
+                    channel: channel.unwrap_or_else(|| format!("{attribute:?}")),
+                    level: Percent(level),
+                },
+            },
+            ClientMessage::SetByHand {
+                fixtures,
                 attribute,
+                level,
+            } => Command::SetByHand {
+                fixtures,
+                attribute,
+                level: Percent(level),
+            },
+            ClientMessage::ReleaseByHand { fixtures } => Command::ReleaseByHand { fixtures },
+            ClientMessage::SetGroupChannelByHand {
+                group,
+                channel,
+                level,
+            } => Command::SetGroupChannelByHand {
+                group,
+                channel,
+                level: Percent(level),
+            },
+            ClientMessage::ReleaseGroupChannel { group, channel } => {
+                Command::ReleaseGroupChannel { group, channel }
+            }
+            ClientMessage::AddGroupChannel { group, attribute } => {
+                Command::AddGroupChannel { group, attribute }
+            }
+            ClientMessage::CreateGroupChannel { group, name } => {
+                Command::CreateGroupChannel { group, name }
+            }
+            ClientMessage::RenameGroupChannel { group, from, to } => {
+                Command::RenameGroupChannel { group, from, to }
+            }
+            ClientMessage::DeleteGroupChannel { group, channel } => {
+                Command::DeleteGroupChannel { group, channel }
+            }
+            ClientMessage::SetChannelRoute {
+                group,
+                channel,
+                route,
+            } => Command::SetChannelRoute {
+                group,
+                channel,
+                route,
+            },
+            ClientMessage::ResetGroupChannel { group, channel } => {
+                Command::ResetGroupChannel { group, channel }
+            }
+            ClientMessage::SetProcessing {
+                group,
+                channel,
+                processing,
+            } => Command::SetProcessing {
+                group,
+                channel,
+                processing,
+            },
+            ClientMessage::SetMute { target, on } => Command::SetMute { target, on },
+            ClientMessage::SetSolo { target, on } => Command::SetSolo { target, on },
+            ClientMessage::SetGroupMaster { group, level } => Command::SetGroupMaster {
+                group,
                 level: Percent(level),
             },
             ClientMessage::ApplyPaletteColour {
@@ -644,6 +817,9 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::Ping => {
                 return Err(EngineError("a ping is not an engine command".into()));
             }
+            ClientMessage::WatchFlow { .. } => {
+                return Err(EngineError("watching is not an engine command".into()));
+            }
         })
     }
 }
@@ -683,6 +859,10 @@ pub enum ServerMessage {
     /// The answer to `ListManufacturers`, for the asking device only.
     Manufacturers {
         names: Vec<String>,
+    },
+    /// The Signal flow report of what the device watches (FR-374 to FR-378).
+    Flow {
+        report: FlowReport,
     },
 }
 
@@ -1303,6 +1483,9 @@ fn accepted_host(host: &str) -> bool {
     name.parse::<std::net::Ipv4Addr>().is_ok() || name == "localhost" || name.ends_with(".local")
 }
 
+/// How often a device that watches Signal flow gets its report, at most.
+const REPORT_EVERY: Duration = Duration::from_millis(100);
+
 /// How often the server checks whether a device has gone silent.
 const CHECK_EVERY: Duration = Duration::from_millis(250);
 
@@ -1351,6 +1534,11 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut checks = tokio::time::interval(CHECK_EVERY);
     let mut heard = tokio::time::Instant::now();
     let mut released = false;
+    // What the device watches in Signal flow, and the report it got last
+    // (ADR-0060: at most 10 reports per second).
+    let mut watching: Option<FlowQuery> = None;
+    let mut last_report: Option<FlowReport> = None;
+    let mut reports = tokio::time::interval(REPORT_EVERY);
     // @req FR-073, FR-076
     // The device ID this device named itself with, and the master status it
     // was sent last.
@@ -1359,6 +1547,16 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut shown: Option<Shown> = None;
     loop {
         tokio::select! {
+            _ = reports.tick(), if watching.is_some() => {
+                let Some(query) = watching.clone() else { continue };
+                let Ok(report) = app.engine.report(query).await else { return };
+                if last_report.as_ref() != Some(&report) {
+                    last_report = Some(report.clone());
+                    if send(&mut socket, &ServerMessage::Flow { report }).await.is_err() {
+                        return;
+                    }
+                }
+            }
             changed = roles.changed() => {
                 if changed.is_err() {
                     return;
@@ -1415,6 +1613,12 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                 let Message::Text(text) = message else { continue };
                 let result = match serde_json::from_str::<ClientMessage>(&text) {
                     Ok(ClientMessage::Ping) => continue,
+                    // @req FR-374, FR-378
+                    Ok(ClientMessage::WatchFlow { query }) => {
+                        watching = query;
+                        last_report = None;
+                        continue;
+                    }
                     // @req FR-072, FR-079
                     Ok(ClientMessage::Hello { device_id }) => {
                         match master_message(&app, device, ClientMessage::Hello { device_id }).await {

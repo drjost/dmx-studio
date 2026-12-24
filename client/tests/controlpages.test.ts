@@ -188,7 +188,7 @@ describe("linked controls", () => {
     expect(pressMessage(freeze, show())).toEqual({ type: "SetFreeze", active: true });
   });
 
-  // @req US-014, FR-040, FR-130
+  // @req US-014, FR-040, FR-130, FR-378
   it("fades the linked scene or sets the linked attribute of the selection with a fader", () => {
     const scene: Control = { ...fader, link: { type: "Scene", name: "Warm wash" } };
     const intensity: Control = { ...fader, link: { type: "Attribute", attribute: "Intensity" } };
@@ -203,6 +203,7 @@ describe("linked controls", () => {
       fixtures: [1, 2],
       attribute: "Intensity",
       level: 30,
+      source: "Front",
     });
     expect(faderMessage(intensity, show(), [], 30)).toBeNull();
   });

@@ -1,0 +1,17 @@
+[#US-122]
+= US-122: See where a control goes
+Status:: draft
+Traces to:: <<FR-378>>
+
+As a lighting operator, I want to pick a control in Signal flow and see every
+fixture channel it reaches, so that I know what it changes and where it is
+overruled.
+
+== Acceptance criteria
+
+* Given a control on the intensity of a group of four, when I pick it, then
+four fixture channels are listed with group channel, address and output.
+* Given a scene higher than the control on one fixture, when I pick the
+control, then that channel names the scene as overruling it.
+* Given a control that reaches nothing, when I pick it, then the view says
+so.

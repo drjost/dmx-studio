@@ -2004,6 +2004,41 @@ Answer:: Accepted: n + 2 actions (NFR-040), 300 ms picker search with 4 universe
 Answered by:: drjost, 2026-12-23
 Applied in:: <<NFR-040>>, <<NFR-048>>, <<NFR-050>>, <<NFR-053>>, <<NFR-058>>, <<FR-554>>, <<ADR-0061>>
 
+[#Q-280]
+== Q-280: Where do changes go that no control names, such as the property panel for several fixtures, palettes and gobo choices?
+Status:: open
+Traces to:: <<ADR-0060>>
+Asked:: 2026-12-24, night run, implementation of ADR-0060
+Recommended:: they join the scene source of each channel (one source in which the latest change wins, Q-246) and Signal flow shows them as "Programmer"; Live controls name themselves and count as their own sources
+
+[#Q-281]
+== Q-281: Does the smoothing of a group channel also apply to an animation that runs on the group?
+Status:: open
+Traces to:: <<ADR-0060>>
+Asked:: 2026-12-24, night run, implementation of ADR-0060
+Recommended:: no: an absolute animation on a group passes the limit, the curve and the route of its group channel, but not the smoothing, because a running animation is not a change (ADR-0060); smoothing glides values sent by controls and by hand
+
+[#Q-282]
+== Q-282: Is the group master stored in the project file or reset on start like the masters bar?
+Status:: open
+Traces to:: <<ADR-0067>>
+Asked:: 2026-12-24, night run, implementation of ADR-0060
+Recommended:: stored with the group in the project file (ADR-0067), so that a show opens with the group levels it was left with; the grand master stays a server setting (FR-204)
+
+[#Q-283]
+== Q-283: Does a held flash light a channel that is set by hand?
+Status:: open
+Traces to:: <<ADR-0060>>
+Asked:: 2026-12-24, night run, implementation of ADR-0060
+Recommended:: yes: as in the order of ADR-0060, a held flash replaces the result on its channels, also a value set by hand; mute and solo still keep the fixture dark (FR-537)
+
+[#Q-284]
+== Q-284: FR-102 says an absolute animation outputs its value; FR-372 says the highest intensity wins. Which applies to intensity?
+Status:: open
+Traces to:: <<ADR-0060>>
+Asked:: 2026-12-24, night run, implementation of ADR-0060
+Recommended:: FR-372, as ADR-0060 states ("an absolute intensity animation below a scene shows only where it is higher"); an absolute animation replaces other attributes when it started after their last change; reword FR-102 accordingly
+
 [#Q-270]
 == Q-270: What happens when the master device is lost and no fallback look is chosen?
 Status:: open

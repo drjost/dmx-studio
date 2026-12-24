@@ -5,8 +5,12 @@ import type { FixtureId } from "./FixtureId";
 import type { FixtureState } from "./FixtureState";
 import type { FixtureType } from "./FixtureType";
 import type { Group } from "./Group";
+import type { GroupChannels } from "./GroupChannels";
+import type { GroupHandSet } from "./GroupHandSet";
+import type { HandSet } from "./HandSet";
 import type { HangOutput } from "./HangOutput";
 import type { Layout } from "./Layout";
+import type { MuteSolo } from "./MuteSolo";
 import type { Palette } from "./Palette";
 import type { Placement } from "./Placement";
 import type { Scene } from "./Scene";
@@ -83,4 +87,20 @@ move_in_black?: boolean,
 /**
  * The crossfaders that have a next scene (FR-116).
  */
-crossfaders?: Array<CrossfaderState>, };
+crossfaders?: Array<CrossfaderState>, 
+/**
+ * The groups and fixtures that are muted or soloed (FR-366, FR-367).
+ */
+mute_solo?: MuteSolo, 
+/**
+ * The group channels of every group (FR-350 to FR-356).
+ */
+group_channels?: Array<GroupChannels>, 
+/**
+ * The fixture channels set by hand (FR-371).
+ */
+by_hand?: Array<HandSet>, 
+/**
+ * The group channels set by hand (FR-379).
+ */
+group_hand?: Array<GroupHandSet>, };

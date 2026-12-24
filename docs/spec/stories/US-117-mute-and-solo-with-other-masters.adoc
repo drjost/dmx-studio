@@ -1,0 +1,16 @@
+[#US-117]
+= US-117: Mute and solo with flash, locate, freeze and restart
+Status:: draft
+Traces to:: <<FR-537>>, <<FR-538>>, <<FR-539>>, <<FR-540>>
+
+As a lighting operator, I want mute and solo to behave predictably with the
+other masters, so that a flash or a restart does not surprise me.
+
+== Acceptance criteria
+
+* Given a muted fixture, when I hold a flash on it, then it stays dark.
+* Given a muted fixture, when I locate it, then it lights as locate gives.
+* Given frozen output, when I mute a lit group, then the output does not
+change until freeze is released.
+* Given a muted group and a soloed fixture, when the server restarts, then
+both are restored; when another project is opened, both are cleared.

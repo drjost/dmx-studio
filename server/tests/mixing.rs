@@ -1,0 +1,209 @@
+// How sources meet on a fixture channel: set by hand, highest intensity,
+// latest change (US-119, US-120; ADR-0060).
+
+mod common;
+
+use std::time::{Duration, Instant};
+
+use common::{anim, fixture_type};
+use dmx_studio::engine::{Attribute, Engine, FixtureId, Layer, Percent, Shape};
+use dmx_studio::projects::Project;
+
+/// Four pars with intensity, red, green and blue at addresses 1, 5, 9 and
+/// 13 in the group "Front"; the scene "Look" stores them at 80 % intensity
+/// and 80 % red, the scene "Dim" at 20 % intensity. The programmer is
+/// cleared afterwards.
+fn rig() -> (Engine, Vec<FixtureId>) {
+    let mut engine = Engine::new();
+    let par = fixture_type(
+        "Par",
+        &[
+            Attribute::Intensity,
+            Attribute::Red,
+            Attribute::Green,
+            Attribute::Blue,
+        ],
+    );
+    let ids: Vec<FixtureId> = (0..4u16)
+        .map(|i| {
+            engine
+                .add_fixture(&format!("Par {}", i + 1), &par, "Standard", 1, 1 + i * 4)
+                .unwrap()
+        })
+        .collect();
+    engine.save_group("Front", &ids).unwrap();
+    engine.set(&ids, Attribute::Intensity, Percent(80.0));
+    engine.set(&ids, Attribute::Red, Percent(80.0));
+    engine.save_scene("Look", &ids, Duration::ZERO).unwrap();
+    engine.set(&ids, Attribute::Intensity, Percent(20.0));
+    engine.save_scene("Dim", &ids, Duration::ZERO).unwrap();
+    engine.set(&ids, Attribute::Intensity, Percent(0.0));
+    engine.set(&ids, Attribute::Red, Percent(0.0));
+    (engine, ids)
+}
+
+fn output(engine: &Engine, channel: usize) -> u8 {
+    engine.frame_at(Instant::now()).universe(1)[channel - 1]
+}
+
+fn dmx(level: f32) -> u8 {
+    Percent(level).to_dmx()
+}
+
+// @req US-119, FR-339, FR-371
+#[test]
+fn a_channel_set_by_hand_wins_over_a_later_scene_until_it_is_released() {
+    let (mut engine, _) = rig();
+    let now = Instant::now();
+    engine.recall_scene("Look", now).unwrap();
+
+    engine.set_channel(1, 1, dmx(20.0)).unwrap();
+    engine.recall_scene("Look", now).unwrap();
+
+    assert_eq!(output(&engine, 1), dmx(20.0), "set by hand stays");
+    assert_eq!(engine.set_channels(1), vec![1], "marked as set by hand");
+    engine.release_channel(1, 1).unwrap();
+    assert_eq!(output(&engine, 1), dmx(80.0), "follows the scene again");
+}
+
+// @req US-119, FR-371
+#[test]
+fn a_channel_set_by_hand_is_not_changed_by_a_relative_animation() {
+    let (mut engine, ids) = rig();
+    let now = Instant::now();
+    engine.recall_scene("Look", now).unwrap();
+    engine.set_by_hand(&ids[..1], Attribute::Intensity, Percent(60.0));
+    let mut dimming = anim::shape("Dimming", &ids, Shape::Sine);
+    dimming.layer = Layer::Relative;
+    dimming.size = 100.0;
+    engine.start_animation(dimming, now).unwrap();
+
+    for step in 0..8 {
+        let at = now + Duration::from_millis(125 * step);
+        assert_eq!(engine.frame_at(at).universe(1)[0], dmx(60.0), "step {step}");
+    }
+}
+
+// @req US-119, FR-535, FR-371
+#[test]
+fn a_value_set_by_hand_on_one_fixture_wins_over_scenes_and_controls() {
+    let (mut engine, ids) = rig();
+    let now = Instant::now();
+
+    engine.set_by_hand(&ids[..1], Attribute::Red, Percent(10.0));
+    engine.recall_scene("Look", now).unwrap();
+    engine.set_from("Red fader", &ids, Attribute::Red, Percent(50.0));
+
+    assert_eq!(output(&engine, 2), dmx(10.0), "set by hand");
+    assert_eq!(output(&engine, 6), dmx(50.0), "latest change elsewhere");
+    assert_eq!(engine.by_hand(), vec![(ids[0], Attribute::Red)]);
+    engine.release_by_hand(&ids[..1]);
+    assert_eq!(output(&engine, 2), dmx(50.0));
+    assert!(engine.by_hand().is_empty());
+}
+
+// @req US-119, FR-536
+#[test]
+fn opening_a_project_releases_every_channel_set_by_hand() {
+    let (mut engine, ids) = rig();
+    engine.set_by_hand(&ids, Attribute::Red, Percent(10.0));
+    engine.set_channel(1, 1, 99).unwrap();
+    let project = Project {
+        name: "Other".into(),
+        fixtures: engine.fixtures().to_vec(),
+        ..Project::default()
+    };
+
+    engine
+        .load_project(&project, Instant::now(), Duration::ZERO)
+        .unwrap();
+
+    assert!(engine.by_hand().is_empty());
+    assert!(engine.set_channels(1).is_empty());
+    assert_eq!(output(&engine, 1), 0);
+    assert_eq!(output(&engine, 2), 0);
+}
+
+// @req US-119, FR-379
+#[test]
+fn a_group_channel_set_in_the_channels_view_counts_as_set_by_hand() {
+    let (mut engine, ids) = rig();
+    let now = Instant::now();
+    engine.set_by_hand(&ids[..1], Attribute::Intensity, Percent(10.0));
+
+    engine
+        .set_group_channel_by_hand("Front", "Intensity", Percent(60.0), now)
+        .unwrap();
+    engine.recall_scene("Look", now).unwrap();
+
+    assert_eq!(output(&engine, 1), dmx(10.0), "fixture set by hand itself");
+    for channel in [5, 9, 13] {
+        assert_eq!(output(&engine, channel), dmx(60.0), "channel {channel}");
+    }
+    engine.release_group_channel("Front", "Intensity").unwrap();
+    assert_eq!(output(&engine, 5), dmx(80.0), "released: the scene again");
+}
+
+// @req US-120, FR-372
+#[test]
+fn the_highest_intensity_of_a_scene_and_a_control_wins() {
+    let (mut engine, _) = rig();
+    let now = Instant::now();
+    engine.recall_scene("Look", now).unwrap();
+
+    engine
+        .send_group_channel("Master", "Front", "Intensity", Percent(30.0), now)
+        .unwrap();
+    assert_eq!(output(&engine, 1), dmx(80.0), "the scene is higher");
+
+    engine
+        .send_group_channel("Master", "Front", "Intensity", Percent(90.0), now)
+        .unwrap();
+    assert_eq!(output(&engine, 1), dmx(90.0), "the control is higher");
+}
+
+// @req US-120, FR-372
+#[test]
+fn the_latest_scene_wins_inside_the_scenes_and_a_scene_fader_counts_on_its_own() {
+    let (mut engine, _) = rig();
+    let now = Instant::now();
+    engine.recall_scene("Look", now).unwrap();
+    engine.recall_scene("Dim", now).unwrap();
+    assert_eq!(output(&engine, 1), dmx(20.0), "latest scene");
+
+    engine.set_scene_fader("Look", Percent(50.0)).unwrap();
+    assert_eq!(output(&engine, 1), dmx(40.0), "fader is higher");
+    engine.set_scene_fader("Look", Percent(10.0)).unwrap();
+    assert_eq!(output(&engine, 1), dmx(20.0), "scenes are higher");
+}
+
+// @req US-120, FR-372
+#[test]
+fn a_lower_control_change_does_not_take_a_higher_scene_down() {
+    let (mut engine, ids) = rig();
+    engine.recall_scene("Look", Instant::now()).unwrap();
+
+    engine.set_from("Par fader", &ids[..1], Attribute::Intensity, Percent(10.0));
+
+    assert_eq!(output(&engine, 1), dmx(80.0));
+}
+
+// @req US-120, FR-373
+#[test]
+fn the_latest_change_wins_for_colour_through_a_group_channel_and_the_fixture() {
+    let (mut engine, ids) = rig();
+    let now = Instant::now();
+    engine.recall_scene("Look", now).unwrap();
+
+    engine
+        .send_group_channel("Red", "Front", "Red", Percent(20.0), now)
+        .unwrap();
+    assert_eq!(output(&engine, 2), dmx(20.0), "group channel later");
+
+    engine.recall_scene("Look", now).unwrap();
+    assert_eq!(output(&engine, 2), dmx(80.0), "scene later");
+
+    engine.set_from("Par red", &ids[..1], Attribute::Red, Percent(40.0));
+    assert_eq!(output(&engine, 2), dmx(40.0), "fixture channel later");
+    assert_eq!(output(&engine, 6), dmx(80.0), "others keep the scene");
+}

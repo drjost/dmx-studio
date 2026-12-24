@@ -38,7 +38,7 @@ fn engine_with_full_dimmer_at_10() -> Engine {
     engine
 }
 
-// @req US-028, FR-066
+// @req US-028, FR-339
 #[test]
 fn a_channel_set_directly_is_output() {
     let mut engine = engine_with_full_dimmer_at_10();
@@ -50,7 +50,7 @@ fn a_channel_set_directly_is_output() {
     assert_eq!(universe[9], 255, "channel 10 unchanged");
 }
 
-// @req FR-066
+// @req FR-339
 #[test]
 fn a_channel_can_be_set_in_a_universe_without_fixtures() {
     let mut engine = Engine::new();
@@ -61,7 +61,7 @@ fn a_channel_can_be_set_in_a_universe_without_fixtures() {
     assert_eq!(engine.frame().universes(), vec![3]);
 }
 
-// @req US-028, FR-066, FR-067
+// @req US-028, FR-339, FR-067
 #[test]
 fn a_released_channel_returns_to_the_fixture_value() {
     let mut engine = engine_with_full_dimmer_at_10();
@@ -73,19 +73,19 @@ fn a_released_channel_returns_to_the_fixture_value() {
     assert_eq!(engine.frame().universe(1)[9], 255);
 }
 
-// @req US-028, FR-066
+// @req US-028, US-119, FR-339, FR-371
 #[test]
-fn a_later_change_of_the_fixture_takes_the_channel_back() {
+fn a_later_change_of_the_fixture_does_not_take_a_channel_set_by_hand_back() {
     let mut engine = engine_with_full_dimmer_at_10();
     let id = engine.fixtures()[0].id;
     engine.set_channel(1, 10, 50).unwrap();
 
     engine.set(&[id], Attribute::Intensity, Percent(20.0));
 
-    assert_eq!(engine.frame().universe(1)[9], 51);
+    assert_eq!(engine.frame().universe(1)[9], 50);
 }
 
-// @req FR-066, FR-067
+// @req FR-339, FR-067
 #[test]
 fn channels_outside_the_universe_are_rejected() {
     let mut engine = Engine::new();
@@ -97,7 +97,7 @@ fn channels_outside_the_universe_are_rejected() {
     }
 }
 
-// @req US-028, FR-065, FR-066, FR-067
+// @req US-028, FR-065, FR-339, FR-067
 #[tokio::test(flavor = "multi_thread")]
 async fn a_device_sees_every_channel_and_sets_one() {
     let (node_socket, target) = node();

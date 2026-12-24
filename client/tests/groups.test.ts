@@ -93,9 +93,15 @@ describe("groups", () => {
     expect(deleteGroupQuestion("Back", layouts, animations)).toBeNull();
   });
 
-  // @req US-025, FR-054
+  // @req US-025, FR-054, FR-360, FR-378
   it("sends a fader linked to a group for the group, so the engine reaches its current fixtures", () => {
-    const message = { type: "SetGroup", group: "Front", attribute: "Intensity", level: 40 };
+    const message = {
+      type: "SetGroup",
+      group: "Front",
+      attribute: "Intensity",
+      level: 40,
+      source: "Front fader",
+    };
 
     expect(faderMessage(frontFader, show, [], 40)).toEqual(message);
     expect(faderMessage(frontFader, show, [5, 6], 40)).toEqual(message);

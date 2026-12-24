@@ -3,8 +3,10 @@
   // universe as a fader (ADR-0063). The channel faders of UI concept 2
   // replace this screen's content in a later step.
   import ChannelView from "../ChannelView.svelte";
+  import GroupMixer from "../GroupMixer.svelte";
+  import { propertyMessage } from "../lib/mixing";
   import type { Attribute } from "../protocol/Attribute";
-  import { attributesOf, levelOf, setMessage, toggle } from "../lib/show";
+  import { attributesOf, levelOf, toggle } from "../lib/show";
   import type { ScreenContext } from "./context";
 
   let { ctx }: { ctx: ScreenContext } = $props();
@@ -13,7 +15,8 @@
 
   function set(attribute: Attribute, event: Event) {
     const level = Number((event.target as HTMLInputElement).value);
-    ctx.send(setMessage(ctx.selection, attribute, level));
+    // @req FR-535
+    ctx.send(propertyMessage(ctx.selection, attribute, level));
   }
 </script>
 
@@ -48,6 +51,16 @@
       <button type="button" onclick={() => ctx.send({ type: "Locate", fixtures: ctx.selection })}>
         Locate
       </button>
+      <!-- @req FR-339, FR-535 -->
+      {#if (ctx.show.by_hand ?? []).some((h) => ctx.selection.includes(h.fixture))}
+        <button
+          type="button"
+          title="Release the values set by hand on the selected fixtures"
+          onclick={() => ctx.send({ type: "ReleaseByHand", fixtures: ctx.selection })}
+        >
+          Release by hand
+        </button>
+      {/if}
     </div>
     <div class="list">
       {#each attributes as attribute (attribute)}
@@ -67,6 +80,9 @@
     </div>
   </section>
 {/if}
+
+<!-- @req FR-350, FR-537, FR-541 -->
+<GroupMixer show={ctx.show} send={ctx.send} />
 
 <ChannelView show={ctx.show} send={ctx.send} />
 
