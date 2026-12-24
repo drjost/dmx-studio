@@ -1,5 +1,6 @@
 // The WebSocket connection to the server.
 import type { ClientMessage } from "../protocol/ClientMessage";
+import type { ChannelsReport } from "../protocol/ChannelsReport";
 import type { FlowReport } from "../protocol/FlowReport";
 import type { ServerMessage } from "../protocol/ServerMessage";
 import type { State } from "../protocol/State";
@@ -26,6 +27,8 @@ export interface Handlers {
   library?: (answer: LibraryAnswer) => void;
   /** A Signal flow report of what this device watches (FR-374). */
   flow?: (report: FlowReport) => void;
+  /** The live values of the universe this device watches (FR-337). */
+  channels?: (report: ChannelsReport) => void;
 }
 
 /** Time between two attempts to reach the server. */
@@ -77,6 +80,7 @@ export class Connection {
       else if (message.type === "Error") this.handlers.error(message.message);
       else if (message.type === "Projects") this.handlers.projects?.(message);
       else if (message.type === "Flow") this.handlers.flow?.(message.report);
+      else if (message.type === "Channels") this.handlers.channels?.(message.report);
       // @req FR-073, FR-076
       else if (message.type === "Master") this.handlers.master?.(message);
       else if (

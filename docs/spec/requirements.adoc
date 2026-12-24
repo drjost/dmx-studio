@@ -2913,7 +2913,7 @@ Source:: Q-210, Q-213, prototype board Channels, Q-254
 
 [#FR-331]
 === FR-331: Name the fixture that uses a channel
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -2924,7 +2924,7 @@ Source:: prototype board Channels
 
 [#FR-332]
 === FR-332: Show fixtures that share an address
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -2936,7 +2936,7 @@ Source:: prototype board Channels
 
 [#FR-333]
 === FR-333: Show the resulting colour of a fixture
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -2948,7 +2948,7 @@ Source:: prototype board Channels
 
 [#FR-334]
 === FR-334: Show only used channels
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -2960,7 +2960,7 @@ Source:: prototype board Channels
 
 [#FR-335]
 === FR-335: Show the function of a channel by symbol and colour
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -2974,7 +2974,7 @@ Source:: Q-213, prototype board Channels
 
 [#FR-336]
 === FR-336: Show a 16-bit function as one fader
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-014>>
 
@@ -3037,7 +3037,7 @@ Source:: Q-247
 
 [#FR-341]
 === FR-341: Release one channel
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -3049,7 +3049,7 @@ Source:: prototype board Channels
 
 [#FR-342]
 === FR-342: Release one fixture
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -3060,7 +3060,7 @@ Source:: prototype board Channels
 
 [#FR-343]
 === FR-343: Release all channels
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-001>>
 
@@ -3083,7 +3083,7 @@ Source:: Q-247
 
 [#FR-344]
 === FR-344: Choose groups, fixtures or both in the Channels view
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-018>>
 
@@ -3095,7 +3095,7 @@ Source:: prototype board Channels
 
 [#FR-345]
 === FR-345: Group strips with group channels
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-020>>
 
@@ -3107,7 +3107,7 @@ Source:: Q-225, prototype board Channels
 
 [#FR-346]
 === FR-346: Filter the Channels view
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 
@@ -3120,7 +3120,7 @@ Source:: prototype boards Channels and Phone
 
 [#FR-347]
 === FR-347: Explain why a channel has its value
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-002>>
 
@@ -3136,7 +3136,7 @@ Source:: Q-234, prototype board Phone, Q-254 (every layout)
 
 [#FR-348]
 === FR-348: Set by hand from the explanation
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-002>>
 
@@ -3147,7 +3147,7 @@ Source:: Q-234, prototype board Phone
 
 [#FR-349]
 === FR-349: Open the fixture properties from the Channels view
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-037>>
 
@@ -3173,7 +3173,7 @@ Source:: prototype board Channels, value taken from NFR-004
 
 [#NFR-043]
 === NFR-043: Channel functions not by colour alone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Quality:: interaction capability
 Traces to:: <<NEED-020>>

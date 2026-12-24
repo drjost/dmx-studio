@@ -23,9 +23,10 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::engine::{
-    Animation, Attribute, ChannelRoute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId,
-    FixtureKey, FixtureType, FlashTarget, FlowQuery, FlowReport, HangOutput, MuteTarget,
-    Orientation, PROGRAMMER, PaletteColour, Percent, Processing, Rgb, SceneTiming, State,
+    Animation, Attribute, ChannelRoute, ChannelsReport, Command, EngineError, EngineHandle,
+    FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery, FlowReport,
+    HangOutput, MuteTarget, Orientation, PROGRAMMER, PaletteColour, Percent, Processing, Rgb,
+    SceneTiming, State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
@@ -484,6 +485,12 @@ pub enum ClientMessage {
     WatchFlow {
         query: Option<FlowQuery>,
     },
+    /// Watches the live values of a universe in the Channels view, or stops
+    /// with `null`; the device gets `Channels` up to 10 times per second
+    /// (ADR-0072).
+    WatchChannels {
+        universe: Option<u16>,
+    },
     /// The device is still there; it sends this every second (FR-210).
     Ping,
 }
@@ -817,7 +824,7 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::Ping => {
                 return Err(EngineError("a ping is not an engine command".into()));
             }
-            ClientMessage::WatchFlow { .. } => {
+            ClientMessage::WatchFlow { .. } | ClientMessage::WatchChannels { .. } => {
                 return Err(EngineError("watching is not an engine command".into()));
             }
         })
@@ -863,6 +870,11 @@ pub enum ServerMessage {
     /// The Signal flow report of what the device watches (FR-374 to FR-378).
     Flow {
         report: FlowReport,
+    },
+    /// The live values of the universe the device watches (FR-330, FR-337,
+    /// FR-338).
+    Channels {
+        report: ChannelsReport,
     },
 }
 
@@ -1539,6 +1551,11 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut watching: Option<FlowQuery> = None;
     let mut last_report: Option<FlowReport> = None;
     let mut reports = tokio::time::interval(REPORT_EVERY);
+    // The universe the device watches in the Channels view, and the report
+    // it got last (ADR-0072).
+    let mut channels_of: Option<u16> = None;
+    let mut last_channels: Option<ChannelsReport> = None;
+    let mut channel_reports = tokio::time::interval(REPORT_EVERY);
     // @req FR-073, FR-076
     // The device ID this device named itself with, and the master status it
     // was sent last.
@@ -1553,6 +1570,17 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                 if last_report.as_ref() != Some(&report) {
                     last_report = Some(report.clone());
                     if send(&mut socket, &ServerMessage::Flow { report }).await.is_err() {
+                        return;
+                    }
+                }
+            }
+            // @req FR-337, NFR-042
+            _ = channel_reports.tick(), if channels_of.is_some() => {
+                let Some(universe) = channels_of else { continue };
+                let Ok(report) = app.engine.channels(universe).await else { return };
+                if last_channels.as_ref() != Some(&report) {
+                    last_channels = Some(report.clone());
+                    if send(&mut socket, &ServerMessage::Channels { report }).await.is_err() {
                         return;
                     }
                 }
@@ -1617,6 +1645,13 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     Ok(ClientMessage::WatchFlow { query }) => {
                         watching = query;
                         last_report = None;
+                        continue;
+                    }
+                    // @req FR-337
+                    Ok(ClientMessage::WatchChannels { universe }) => {
+                        channels_of = universe;
+                        last_channels = None;
+                        channel_reports.reset_immediately();
                         continue;
                     }
                     // @req FR-072, FR-079

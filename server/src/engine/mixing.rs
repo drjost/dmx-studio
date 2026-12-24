@@ -317,6 +317,31 @@ pub struct FlowReport {
     pub fixtures: Vec<FixtureFlow>,
 }
 
+/// The live values of one universe for the Channels view (ADR-0072).
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct ChannelsReport {
+    pub universe: u16,
+    /// The 512 values before the masters (FR-330).
+    pub before: Vec<u8>,
+    /// The 512 values sent, after the masters.
+    pub output: Vec<u8>,
+    /// The source that gives each used channel its value (FR-338).
+    pub sources: Vec<ChannelSource>,
+}
+
+/// The source that gives one DMX channel its value (FR-338).
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct ChannelSource {
+    /// The DMX address, 1 to 512.
+    pub address: u16,
+    pub kind: SourceKind,
+    pub name: String,
+    /// The group whose channel set by hand gives the value (FR-379).
+    pub group: Option<String>,
+}
+
 /// A value sent to a group channel, by hand or by a control, with its glide
 /// (FR-364, FR-379).
 #[derive(Clone, Debug, PartialEq)]
@@ -1428,6 +1453,61 @@ impl Engine {
         FlowReport {
             query: query.clone(),
             fixtures,
+        }
+    }
+
+    /// The values of `universe` before and after the masters at `now` and
+    /// the source of each used channel (FR-330, FR-337, FR-338; ADR-0072).
+    // @req FR-330, FR-337, FR-338
+    pub fn channels(&self, universe: u16, now: Instant) -> ChannelsReport {
+        let before = self.mixed_frame(now).universe(universe).to_vec();
+        let output = self.frame_at(now).universe(universe).to_vec();
+        let mut tables = self.prepare(Mode::Frame, now);
+        let mut found: BTreeMap<u16, ChannelSource> = BTreeMap::new();
+        for fixture in self.fixtures.iter().filter(|f| f.universe == universe) {
+            for mix in self.mix_fixture(fixture, &mut tables, Mode::Frame, now) {
+                let Some(winner) = mix.winner.map(|w| &mix.sources[w]) else {
+                    continue;
+                };
+                for (offset, _) in fixture
+                    .channels
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, a)| **a == mix.attribute)
+                {
+                    let address = fixture.address + offset as u16;
+                    found.entry(address).or_insert_with(|| ChannelSource {
+                        address,
+                        kind: winner.kind,
+                        name: winner.name.to_string(),
+                        group: if winner.hand {
+                            winner.via.map(|v| v.group.to_string())
+                        } else {
+                            None
+                        },
+                    });
+                }
+            }
+        }
+        // A DMX channel set by hand wins over every source (FR-339).
+        for &(u, address) in self.overrides.keys() {
+            if u == universe {
+                found.insert(
+                    address,
+                    ChannelSource {
+                        address,
+                        kind: SourceKind::ByHand,
+                        name: String::new(),
+                        group: None,
+                    },
+                );
+            }
+        }
+        ChannelsReport {
+            universe,
+            before,
+            output,
+            sources: found.into_values().collect(),
         }
     }
 

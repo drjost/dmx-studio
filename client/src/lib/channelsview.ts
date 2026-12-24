@@ -1,0 +1,445 @@
+// The Channels view of UI concept 2: one fader per channel under the band
+// of its fixture, the source of each value, releasing and the "Why this
+// value?" sheet (US-145 to US-150; ADR-0060, ADR-0072). The engine mixes;
+// this module only arranges, words and builds messages.
+import type { Attribute } from "../protocol/Attribute";
+import type { ChannelsReport } from "../protocol/ChannelsReport";
+import type { ClientMessage } from "../protocol/ClientMessage";
+import type { FixtureState } from "../protocol/FixtureState";
+import type { FlowChannel } from "../protocol/FlowChannel";
+import type { State } from "../protocol/State";
+import { addressLabel, masterLabel, ruleLabel } from "./mixing";
+
+const CHANNELS = 512;
+
+/** How the function of a channel is shown: a word, a symbol, a light colour. */
+export interface ChannelKind {
+  name: string;
+  symbol: string;
+  /** The colour of the light for functions that are light, else `null`. */
+  light: string | null;
+}
+
+// @req FR-335, NFR-043
+// Amber, UV, strobe, speed, gobo rotation and macro are not attributes yet;
+// they show as soon as the attribute model knows them (Q-295).
+const KINDS: Record<string, ChannelKind> = {
+  Intensity: { name: "Intensity", symbol: "☀", light: "#f5f5f5" },
+  Red: { name: "Red", symbol: "●", light: "#ff3b30" },
+  Green: { name: "Green", symbol: "●", light: "#34c759" },
+  Blue: { name: "Blue", symbol: "●", light: "#0a84ff" },
+  White: { name: "White", symbol: "●", light: "#ffffff" },
+  Amber: { name: "Amber", symbol: "●", light: "#ffb000" },
+  UV: { name: "UV", symbol: "●", light: "#8e44ff" },
+  Pan: { name: "Pan", symbol: "↔", light: null },
+  Tilt: { name: "Tilt", symbol: "↕", light: null },
+  Strobe: { name: "Strobe", symbol: "ϟ", light: null },
+  Speed: { name: "Speed", symbol: "⏱", light: null },
+  ColorWheel: { name: "Colour wheel", symbol: "◔", light: null },
+  Gobo: { name: "Gobo", symbol: "✱", light: null },
+  GoboRotation: { name: "Gobo rotation", symbol: "⟳", light: null },
+  Prism: { name: "Prism", symbol: "◭", light: null },
+  Focus: { name: "Focus", symbol: "◎", light: null },
+  Zoom: { name: "Zoom", symbol: "⤢", light: null },
+  Iris: { name: "Iris", symbol: "◉", light: null },
+  Macro: { name: "Macro", symbol: "▶", light: null },
+};
+
+/** The word, symbol and light colour of a function; `null` is a free channel. */
+// @req FR-335, NFR-043
+export function channelKind(attribute: Attribute | string | null): ChannelKind {
+  if (attribute === null) return { name: "Free", symbol: "·", light: null };
+  return KINDS[attribute] ?? { name: attribute, symbol: "•", light: null };
+}
+
+/** One fader: one channel, or a coarse and a fine channel (16 bit). */
+export interface Fader {
+  /** DMX addresses, coarse first. */
+  addresses: number[];
+  attribute: Attribute | null;
+  max: 255 | 65535;
+  /** The fixtures that use the channel; more than one where they share it. */
+  fixtures: number[];
+}
+
+export type Band =
+  | {
+      kind: "fixtures";
+      fixtures: FixtureState[];
+      shared: boolean;
+      first: number;
+      last: number;
+      colour: string;
+      faders: Fader[];
+    }
+  | { kind: "free"; first: number; last: number; faders: Fader[] };
+
+// Eight colours for groups, by their place in the group list (Q-296).
+const GROUP_COLOURS = [
+  "#4f8cff",
+  "#f2994a",
+  "#27ae60",
+  "#bb6bd9",
+  "#eb5757",
+  "#2ec4b6",
+  "#f2c94c",
+  "#9b8cff",
+];
+
+/** The colour of the fixture's first group; grey without a group (Q-296). */
+// @req FR-331
+export function groupColour(show: State, fixture: number): string {
+  const index = show.groups.findIndex((g) => g.fixtures.includes(fixture));
+  return index < 0 ? "var(--muted)" : (GROUP_COLOURS[index % GROUP_COLOURS.length] ?? "#4f8cff");
+}
+
+/** The faders of a fixture: a fine channel joins its coarse channel (FR-336). */
+// @req FR-336
+function fadersOf(show: State, fixture: FixtureState, ids: number[]): Fader[] {
+  const type = show.fixture_types.find((t) => t.name === fixture.type_name);
+  const details = type?.modes.find((m) => m.name === fixture.mode)?.details ?? [];
+  const fineOf = (offset: number) => details[offset]?.fine_of ?? null;
+  const faders: Fader[] = [];
+  fixture.channels.forEach((attribute, offset) => {
+    if (fineOf(offset) !== null) return;
+    const fine = fixture.channels.findIndex((_, o) => fineOf(o) === offset);
+    const addresses = [fixture.address + offset];
+    if (fine >= 0) addresses.push(fixture.address + fine);
+    faders.push({ addresses, attribute, max: fine >= 0 ? 65535 : 255, fixtures: ids });
+  });
+  return faders;
+}
+
+/**
+ * The bands of `universe` in address order: one per fixture, one for
+ * fixtures that start at the same address, and with `usedOnly` off a block
+ * marked "Free" for each run of unused channels.
+ */
+// @req FR-330, FR-331, FR-332, FR-334
+export function bands(show: State, universe: number, usedOnly: boolean): Band[] {
+  const here = show.fixtures
+    .filter((f) => f.universe === universe)
+    .sort((a, b) => a.address - b.address || a.id - b.id);
+  const result: Band[] = [];
+  const used = new Set<number>();
+  for (const f of here) {
+    const band = result.find((b) => b.kind === "fixtures" && b.fixtures[0]?.address === f.address);
+    if (band && band.kind === "fixtures") {
+      band.fixtures.push(f);
+      band.shared = true;
+      continue;
+    }
+    result.push({
+      kind: "fixtures",
+      fixtures: [f],
+      shared: false,
+      first: f.address,
+      last: f.address + f.channels.length - 1,
+      colour: groupColour(show, f.id),
+      faders: [],
+    });
+  }
+  for (const band of result) {
+    if (band.kind !== "fixtures") continue;
+    const widest = band.fixtures.reduce((a, b) => (b.channels.length > a.channels.length ? b : a));
+    band.faders = fadersOf(
+      show,
+      widest,
+      band.fixtures.map((f) => f.id),
+    );
+    band.last = Math.max(...band.fixtures.map((f) => f.address + f.channels.length - 1));
+    for (const fader of band.faders) fader.addresses.forEach((a) => used.add(a));
+  }
+  if (usedOnly) return result;
+  const free: Band[] = [];
+  let start: number | null = null;
+  for (let a = 1; a <= CHANNELS + 1; a++) {
+    const open = a <= CHANNELS && !used.has(a);
+    if (open && start === null) start = a;
+    if (!open && start !== null) {
+      const faders: Fader[] = [];
+      for (let c = start; c < a; c++) {
+        faders.push({ addresses: [c], attribute: null, max: 255, fixtures: [] });
+      }
+      free.push({ kind: "free", first: start, last: a - 1, faders });
+      start = null;
+    }
+  }
+  return [...result, ...free].sort((a, b) => a.first - b.first);
+}
+
+function range(first: number, last: number): string {
+  return first === last ? `${first}` : `${first}–${last}`;
+}
+
+/** Names, fixture type and address range of a band; "shared" where they share it. */
+// @req FR-331, FR-332
+export function bandTitle(band: Band): string {
+  if (band.kind === "free") return `Free · ${range(band.first, band.last)}`;
+  const names = band.fixtures.map((f) => f.name).join(", ");
+  const types = [...new Set(band.fixtures.map((f) => f.type_name))].join(", ");
+  const shared = band.shared ? " · shared" : "";
+  return `${names} · ${types} · ${range(band.first, band.last)}${shared}`;
+}
+
+/** The value of a fader from the 512 values of a universe. */
+// @req FR-330, FR-336
+export function faderValue(values: number[], fader: Fader): number {
+  const [coarse, fine] = fader.addresses;
+  const high = values[(coarse ?? 1) - 1] ?? 0;
+  if (fader.max === 255 || fine === undefined) return high;
+  return high * 256 + (values[fine - 1] ?? 0);
+}
+
+/** A value in percent of its range, rounded. */
+// @req FR-330
+export function percent(value: number, max: number): number {
+  return Math.round((value / max) * 100);
+}
+
+/** The messages that set a fader by hand: both channels of a 16-bit fader. */
+// @req FR-336, FR-339
+export function faderMessages(universe: number, fader: Fader, value: number): ClientMessage[] {
+  const v = Math.min(fader.max, Math.max(0, Math.round(value)));
+  const [coarse, fine] = fader.addresses;
+  if (coarse === undefined) return [];
+  if (fader.max === 255 || fine === undefined) {
+    return [{ type: "SetChannel", universe, channel: coarse, value: v }];
+  }
+  return [
+    { type: "SetChannel", universe, channel: coarse, value: v >> 8 },
+    { type: "SetChannel", universe, channel: fine, value: v & 255 },
+  ];
+}
+
+/** Whether a master lowers the output of the fader's channel. */
+// @req FR-330
+export function lowered(report: ChannelsReport | undefined, fader: Fader): boolean {
+  if (!report) return false;
+  const a = (fader.addresses[0] ?? 1) - 1;
+  return (report.output[a] ?? 0) < (report.before[a] ?? 0);
+}
+
+/** The colour of red, green and blue scaled by the intensity, or `null`. */
+// @req FR-333
+export function swatch(band: Band, values: number[]): string | null {
+  if (band.kind !== "fixtures") return null;
+  const of = (attribute: Attribute) => band.faders.find((f) => f.attribute === attribute);
+  const [r, g, b] = [of("Red"), of("Green"), of("Blue")];
+  if (!r || !g || !b) return null;
+  const dimmer = of("Intensity");
+  const scale = dimmer ? faderValue(values, dimmer) / dimmer.max : 1;
+  const c = (f: Fader) => Math.round((faderValue(values, f) / f.max) * 255 * scale);
+  return `rgb(${c(r)}, ${c(g)}, ${c(b)})`;
+}
+
+/** The words under a fader: the source of its value, or nothing. */
+// @req FR-338
+export function sourceText(report: ChannelsReport | undefined, fader: Fader): string {
+  const source = report?.sources.find((s) => s.address === fader.addresses[0]);
+  if (!source) return "";
+  if (source.kind === "ByHand") return source.group ?? "By hand";
+  return source.name;
+}
+
+/** Asks for the live values of a universe, or stops with `null` (ADR-0072). */
+// @req FR-337
+export function channelsWatchMessage(universe: number | null): ClientMessage {
+  return { type: "WatchChannels", universe };
+}
+
+/** Whether a fader is set by hand, as a DMX channel or as a fixture channel. */
+// @req FR-339, NFR-043
+export function isByHand(show: State, universe: number, fader: Fader): boolean {
+  const set = show.universes.find((u) => u.universe === universe)?.set_channels ?? [];
+  if (fader.addresses.some((a) => set.includes(a))) return true;
+  return (show.by_hand ?? []).some(
+    (h) => fader.fixtures.includes(h.fixture) && h.attribute === fader.attribute,
+  );
+}
+
+/** Releases a fader: both channels of a 16-bit fader. */
+// @req FR-341
+export function releaseMessages(universe: number, fader: Fader): ClientMessage[] {
+  return fader.addresses.map((channel) => ({ type: "ReleaseChannel", universe, channel }));
+}
+
+/** Releases every channel of a fixture that is set by hand (Q-297). */
+// @req FR-342
+export function releaseFixtureMessages(show: State, id: number): ClientMessage[] {
+  const f = show.fixtures.find((x) => x.id === id);
+  if (!f) return [];
+  const set = show.universes.find((u) => u.universe === f.universe)?.set_channels ?? [];
+  const messages: ClientMessage[] = set
+    .filter((c) => c >= f.address && c < f.address + f.channels.length)
+    .sort((a, b) => a - b)
+    .map((channel) => ({ type: "ReleaseChannel", universe: f.universe, channel }));
+  if ((show.by_hand ?? []).some((h) => h.fixture === id)) {
+    messages.push({ type: "ReleaseByHand", fixtures: [id] });
+  }
+  return messages;
+}
+
+/** How many channels are set by hand: DMX, fixture and group channels (Q-298). */
+// @req FR-343
+export function handCount(show: State): number {
+  const dmx = show.universes.reduce((n, u) => n + u.set_channels.length, 0);
+  return dmx + (show.by_hand ?? []).length + (show.group_hand ?? []).length;
+}
+
+/** Releases everything set by hand in every universe (FR-343, Q-298). */
+// @req FR-343
+export function releaseAllMessages(show: State): ClientMessage[] {
+  const messages: ClientMessage[] = [];
+  for (const u of [...show.universes].sort((a, b) => a.universe - b.universe)) {
+    for (const channel of [...u.set_channels].sort((a, b) => a - b)) {
+      messages.push({ type: "ReleaseChannel", universe: u.universe, channel });
+    }
+  }
+  const fixtures = [...new Set((show.by_hand ?? []).map((h) => h.fixture))];
+  if (fixtures.length > 0) messages.push({ type: "ReleaseByHand", fixtures });
+  for (const h of show.group_hand ?? []) {
+    messages.push({ type: "ReleaseGroupChannel", group: h.group, channel: h.channel });
+  }
+  return messages;
+}
+
+export type Filter =
+  { kind: "none" } | { kind: "addresses"; addresses: Set<number> } | { kind: "text"; text: string };
+
+/** Numbers, ranges and lists are addresses ("21-30", "1, 5, 9"); else text. */
+// @req FR-346
+export function parseFilter(text: string): Filter {
+  const trimmed = text.trim();
+  if (trimmed === "") return { kind: "none" };
+  if (/^\d+(\s*-\s*\d+)?(\s*,\s*\d+(\s*-\s*\d+)?)*$/.test(trimmed)) {
+    const addresses = new Set<number>();
+    for (const part of trimmed.split(",")) {
+      const [from, to] = part.split("-").map((p) => Number(p.trim()));
+      const first = Math.max(1, Math.min(from ?? 1, to ?? from ?? 1));
+      const last = Math.min(CHANNELS, Math.max(from ?? 1, to ?? from ?? 1));
+      for (let a = first; a <= last; a++) addresses.add(a);
+    }
+    return { kind: "addresses", addresses };
+  }
+  return { kind: "text", text: trimmed.toLowerCase() };
+}
+
+function matches(show: State, f: FixtureState, text: string): boolean {
+  const groups = show.groups.filter((g) => g.fixtures.includes(f.id)).map((g) => g.name);
+  return [f.name, f.type_name, ...groups].some((s) => s.toLowerCase().includes(text));
+}
+
+/** The bands with only the channels or fixtures the filter asks for. */
+// @req FR-346
+export function filterBands(show: State, list: Band[], filter: Filter): Band[] {
+  if (filter.kind === "none") return list;
+  if (filter.kind === "text") {
+    return list.filter(
+      (b) => b.kind === "fixtures" && b.fixtures.some((f) => matches(show, f, filter.text)),
+    );
+  }
+  return list
+    .map((b) => ({
+      ...b,
+      faders: b.faders.filter((f) => f.addresses.some((a) => filter.addresses.has(a))),
+    }))
+    .filter((b) => b.faders.length > 0);
+}
+
+/** A group strip: one fader per group channel (FR-345). */
+export interface Strip {
+  group: string;
+  channels: { name: string; level: number | null; passes: number }[];
+}
+
+/** The strips of the groups with fixtures in `universe`. */
+// @req FR-344, FR-345, FR-346
+export function groupStrips(show: State, universe: number, filter: Filter): Strip[] {
+  if (filter.kind === "addresses") return [];
+  const here = new Set(show.fixtures.filter((f) => f.universe === universe).map((f) => f.id));
+  return show.groups
+    .filter((g) => g.fixtures.some((id) => here.has(id)))
+    .filter((g) => filter.kind !== "text" || g.name.toLowerCase().includes(filter.text))
+    .map((g) => ({
+      group: g.name,
+      channels: (show.group_channels?.find((c) => c.group === g.name)?.channels ?? []).map((c) => ({
+        name: c.name,
+        level:
+          show.group_hand?.find((h) => h.group === g.name && h.channel === c.name)?.level ?? null,
+        passes: c.routes.filter((r) => r.attribute !== null).length,
+      })),
+    }));
+}
+
+/** The value of a group channel, or "not set". */
+// @req FR-345
+export function groupChannelText(level: number | null): string {
+  return level === null ? "not set" : `${Math.round(level)} %`;
+}
+
+/** The content of the "Why this value?" sheet for one fixture channel. */
+export interface Why {
+  function: string;
+  address: string;
+  sources: { text: string; value: string; route: string; wins: boolean }[];
+  rule: string;
+  masters: string[];
+  dmx: string;
+}
+
+/** Words the Signal flow report of one channel for the sheet (FR-347). */
+// @req FR-347
+export function explain(channel: FlowChannel): Why {
+  return {
+    function: channelKind(channel.attribute).name,
+    address: addressLabel(channel),
+    sources: channel.sources.map((s) => ({
+      text: s.kind === "ByHand" && s.name === "" ? "By hand" : s.name,
+      value: `${Math.round(s.level)} %`,
+      route: s.group && s.channel ? `via ${s.group} › ${s.channel}` : "direct",
+      wins: s.counts,
+    })),
+    rule: ruleLabel(channel.rule),
+    masters: channel.masters.map(masterLabel),
+    dmx: channel.dmx.join("/"),
+  };
+}
+
+/** Watches the fixture of the sheet in Signal flow; nothing for a free channel. */
+// @req FR-347
+export function whyWatch(fader: Fader): ClientMessage {
+  const fixture = fader.fixtures[0];
+  return {
+    type: "WatchFlow",
+    query: fixture === undefined ? null : { Fixtures: { fixtures: [fixture] } },
+  };
+}
+
+/** Sets the channel by hand to its value before the masters (Q-299). */
+// @req FR-348
+export function setByHandMessages(
+  universe: number,
+  fader: Fader,
+  report: ChannelsReport | undefined,
+): ClientMessage[] {
+  if (!report) return [];
+  return faderMessages(universe, fader, faderValue(report.before, fader));
+}
+
+const PROPERTIES: Attribute[] = ["Intensity", "Red", "Green", "Blue", "White", "Pan", "Tilt"];
+
+/** Fixture type, address and the intensity, colour and position it has. */
+// @req FR-349
+export function properties(
+  show: State,
+  id: number,
+): { type: string; address: string; attributes: Attribute[] } | undefined {
+  const f = show.fixtures.find((x) => x.id === id);
+  if (!f) return undefined;
+  return {
+    type: f.type_name,
+    address: `U${f.universe} · ${range(f.address, f.address + f.channels.length - 1)}`,
+    attributes: PROPERTIES.filter((a) => f.channels.includes(a)),
+  };
+}

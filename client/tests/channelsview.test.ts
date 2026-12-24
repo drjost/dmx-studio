@@ -316,8 +316,9 @@ describe("set by hand and release", () => {
       by_hand: [{ fixture: 1, attribute: "Intensity" }],
       group_hand: [{ group: "Front", channel: "Red", level: 60 }],
     });
-    s.universes[0]!.set_channels = [2, 11, 12];
-    s.universes[1]!.set_channels = [1];
+    const [one, two] = s.universes;
+    if (one) one.set_channels = [2, 11, 12];
+    if (two) two.set_channels = [1];
     return s;
   }
 
@@ -331,9 +332,7 @@ describe("set by hand and release", () => {
 
   // @req US-147, FR-341
   it("releases one channel, both channels of a 16-bit fader", () => {
-    expect(releaseMessages(1, red)).toEqual([
-      { type: "ReleaseChannel", universe: 1, channel: 2 },
-    ]);
+    expect(releaseMessages(1, red)).toEqual([{ type: "ReleaseChannel", universe: 1, channel: 2 }]);
     expect(releaseMessages(1, pan)).toEqual([
       { type: "ReleaseChannel", universe: 1, channel: 11 },
       { type: "ReleaseChannel", universe: 1, channel: 12 },

@@ -104,8 +104,12 @@ fn the_values_follow_a_running_fade_without_a_command() {
     let start = Instant::now();
     engine.recall_scene("Up", start).unwrap();
 
-    let early = engine.channels(1, start + Duration::from_millis(200)).before[0];
-    let later = engine.channels(1, start + Duration::from_millis(1500)).before[0];
+    let early = engine
+        .channels(1, start + Duration::from_millis(200))
+        .before[0];
+    let later = engine
+        .channels(1, start + Duration::from_millis(1500))
+        .before[0];
 
     assert!(early < later, "{early} then {later}");
 }
