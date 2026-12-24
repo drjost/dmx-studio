@@ -8,7 +8,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::chain::{Chain, DevicePhase, SavedChain};
+use super::chain::{Chain, DevicePhase, SavedChain, settle_formula};
 use super::{
     Animation, Attribute, Curve, Engine, EngineError, Fade, FixtureId, Group, Percent, Scene,
     Target, Value, check_animation, cycle_rate, free_name,
@@ -62,6 +62,11 @@ pub enum Cell {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         #[ts(optional, as = "Option<Vec<Animation>>")]
         animations: Vec<Animation>,
+        /// A script: a formula that drives one attribute of the fixtures
+        /// of the column while the clip plays (FR-442, Q-310).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        script: Option<Script>,
     },
     /// Stops the column when the row is launched (FR-520).
     Stop,
@@ -83,6 +88,23 @@ impl Cell {
             Cell::Stop => &mut [],
         }
     }
+}
+
+/// The script of a clip (FR-442): one formula for one attribute of the
+/// fixtures of the column (ADR-0062).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Script {
+    /// The text the operator typed; it may be refused (FR-551).
+    pub formula: String,
+    /// The last formula that was valid; it runs while the text is refused
+    /// (FR-495).
+    #[serde(default)]
+    pub last_valid: String,
+    pub attribute: Attribute,
+    /// Absolute replaces the value, relative changes it by the result
+    /// minus 0.5 (FR-498).
+    pub layer: super::Layer,
 }
 
 /// The settings of the Session page that the project keeps (ADR-0061).
@@ -193,6 +215,13 @@ pub(super) struct ColumnRun {
     orders: Vec<u64>,
 }
 
+impl ColumnRun {
+    /// The scene whose clip plays.
+    pub(super) fn playing(&self) -> Option<&str> {
+        self.playing.as_deref()
+    }
+}
+
 /// What a cell holds, with the look counted as a clip.
 enum Content {
     Empty,
@@ -201,7 +230,7 @@ enum Content {
 }
 
 /// Seconds from `from` to `to`, negative if `to` is earlier.
-fn seconds(from: Instant, to: Instant) -> f64 {
+pub(super) fn seconds(from: Instant, to: Instant) -> f64 {
     if to >= from {
         (to - from).as_secs_f64()
     } else {
@@ -266,6 +295,7 @@ pub fn migrate_scene_animations(
             if let Cell::Clip { animations, .. } = scene.clips.entry(column).or_insert(Cell::Clip {
                 length_beats: 0,
                 animations: Vec::new(),
+                script: None,
             }) {
                 animations.push(animation);
             }
@@ -274,6 +304,7 @@ pub fn migrate_scene_animations(
             if let Cell::Clip {
                 length_beats: length @ 0,
                 animations,
+                ..
             } = cell
             {
                 *length = clip_length(animations, bpm);
@@ -499,9 +530,17 @@ impl Engine {
         let index = self.scene_index(scene)?;
         self.check_column(column)?;
         match cell {
-            Some(cell) => {
+            Some(mut cell) => {
                 for animation in cell.animations() {
                     check_animation(animation)?;
+                }
+                if let Cell::Clip {
+                    script: Some(script),
+                    ..
+                } = &mut cell
+                {
+                    let (valid, _) = settle_formula(&script.formula, &script.last_valid, None)?;
+                    script.last_valid = valid;
                 }
                 self.scenes[index].clips.insert(column.to_string(), cell);
             }
@@ -533,16 +572,19 @@ impl Engine {
             .or_insert(Cell::Clip {
                 length_beats: 0,
                 animations: Vec::new(),
+                script: None,
             });
         if *cell == Cell::Stop {
             *cell = Cell::Clip {
                 length_beats: 0,
                 animations: Vec::new(),
+                script: None,
             };
         }
         if let Cell::Clip {
             length_beats,
             animations,
+            ..
         } = cell
         {
             match animations.iter_mut().find(|a| a.name == animation.name) {

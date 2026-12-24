@@ -6,4 +6,13 @@ import type { Shape } from "./Shape";
 /**
  * The kind of a device and what makes it one.
  */
-export type DeviceKind = { "type": "Animation", shape: Shape, steps: number, } | { "type": "Movement", figure: MoveShape, } | { "type": "Effect", effect: Effect, };
+export type DeviceKind = { "type": "Animation", shape: Shape, steps: number, } | { "type": "Movement", figure: MoveShape, } | { "type": "Effect", effect: Effect, } | { "type": "Expression", 
+/**
+ * The text the operator typed; it may be refused (FR-551).
+ */
+formula: string, 
+/**
+ * The last text that was valid; it runs while `formula` is refused
+ * (FR-495).
+ */
+last_valid: string, };

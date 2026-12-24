@@ -1,0 +1,16 @@
+[#US-198]
+= US-198: Watch a formula as a plot
+Status:: draft
+Traces to:: <<FR-497>>, <<FR-488>>
+
+As a lighting operator, I want to see what a formula does over time and across
+the fixtures, so that I can tune it before I send it to the stage.
+
+== Acceptance criteria
+
+* Given an expression device with a valid formula on 4 fixtures at 120 BPM,
+when I select it, then a plot shows its result over 2 bars as 4 lines (FR-497).
+* Given a formula that gives no number at some points, when it is plotted,
+then the lines have a gap there (FR-496, FR-497).
+* Given an absolute expression device, when I look at the result of the
+whole chain, then it shows what the formula sends (FR-488).

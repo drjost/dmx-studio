@@ -2,7 +2,9 @@
 //! movements and effects in chain order on top of today's animation engine,
 //! with modulation of parameters, macros and saved chains as presets.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -11,6 +13,7 @@ use ts_rs::TS;
 use super::mixing::{ChannelMix, ChannelRoute, Processing, ResponseCurve, Routing};
 use super::{Attribute, Engine, EngineError, Fixture, FixtureId, Layer, Shape, Spread};
 use crate::animation::{self as anim, Ramp};
+use crate::expression::{self, Formula, Vars};
 use crate::movement::{self, Movement, Shape as MoveShape};
 
 /// At most this many devices in one column (FR-554, Q-264).
@@ -53,7 +56,20 @@ pub enum DeviceKind {
     Movement { figure: MoveShape },
     /// Processes the value that arrives from its left.
     Effect { effect: Effect },
+    /// A formula of `t`, `beat`, `i`, `n` and `value` that gives the value
+    /// of each fixture (FR-490, ADR-0062).
+    Expression {
+        /// The text the operator typed; it may be refused (FR-551).
+        formula: String,
+        /// The last text that was valid; it runs while `formula` is refused
+        /// (FR-495).
+        #[serde(default)]
+        last_valid: String,
+    },
 }
+
+/// The formula of a new expression device (the prototype's "Rainbow wave").
+pub const STARTING_FORMULA: &str = "0.5 + 0.5*sin(beat/4*TAU + i/n*TAU)";
 
 /// The time of one cycle: in beats of the show tempo or in seconds (FR-472).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, TS)]
@@ -230,6 +246,7 @@ impl Device {
             DeviceKind::Animation { .. } | DeviceKind::Movement { .. } => {
                 &[Param::Speed, Param::Depth, Param::Spread]
             }
+            DeviceKind::Expression { .. } => &[],
             DeviceKind::Effect { effect } => match effect {
                 Effect::Strobe => &[Param::Rate, Param::OnTime],
                 Effect::Flicker => &[Param::Amount],
@@ -370,7 +387,11 @@ pub(super) type GlideKey = (String, u32, FixtureId, Attribute);
 
 /// A device as one frame computes it.
 pub(super) struct DevicePlan<'a> {
-    device: &'a Device,
+    device: Cow<'a, Device>,
+    /// The formula that runs, compiled once per text (FR-495).
+    program: Option<Arc<Formula>>,
+    /// Seconds since the launch of the clip (FR-491).
+    since: f64,
     /// Switch on or off, times the clip for animations and movements.
     weight: f32,
     phase: f64,
@@ -504,7 +525,7 @@ impl ColumnPlan<'_> {
             return memo.params[i][slot];
         }
         let plan = &self.devices[i];
-        let device = plan.device;
+        let device = &*plan.device;
         let base = device.get(param);
         let mut swing = 0.0;
         for &(source, p, amount) in &plan.incoming {
@@ -608,6 +629,34 @@ fn name_of(chain: &Chain, id: u32) -> &str {
         .iter()
         .find(|d| d.id == id)
         .map_or("?", |d| d.name.as_str())
+}
+
+/// The chain of a column without devices.
+static NO_CHAIN: Chain = Chain {
+    devices: Vec::new(),
+    macros: Vec::new(),
+};
+
+/// The formula to keep as the last valid one: `formula` if it compiles,
+/// else `old` (the last valid formula the device had) or `sent`; the
+/// refusal is the second result, if any (FR-495, FR-551). An error if no
+/// valid formula remains.
+// @req FR-495, FR-551
+pub(super) fn settle_formula(
+    formula: &str,
+    sent: &str,
+    old: Option<&str>,
+) -> Result<(String, Option<expression::ExprError>), EngineError> {
+    let refused = match expression::compile(formula) {
+        Ok(_) => return Ok((formula.to_string(), None)),
+        Err(error) => error,
+    };
+    let candidate = old.unwrap_or(sent);
+    if expression::compile(candidate).is_ok() {
+        Ok((candidate.to_string(), Some(refused)))
+    } else {
+        Err(EngineError(format!("the formula is refused: {refused}")))
+    }
 }
 
 /// Checks the settings of `device` (FR-473, FR-550).
@@ -789,8 +838,23 @@ impl Engine {
         self.column_exists(column)?;
         let mut chain = self.session.chains.get(column).cloned().unwrap_or_default();
         let result = change(&mut chain, self)?;
-        check_chain(&chain)?;
         let before = self.session.chains.get(column).cloned().unwrap_or_default();
+        for device in &mut chain.devices {
+            let old = before.devices.iter().find(|d| d.id == device.id);
+            if let DeviceKind::Expression {
+                formula,
+                last_valid,
+            } = &mut device.kind
+            {
+                let old_valid = old.and_then(|d| match &d.kind {
+                    DeviceKind::Expression { last_valid, .. } => Some(last_valid.as_str()),
+                    _ => None,
+                });
+                let (valid, _) = settle_formula(formula, last_valid, old_valid)?;
+                *last_valid = valid;
+            }
+        }
+        check_chain(&chain)?;
         self.session.chains.insert(column.to_string(), chain);
         self.follow_switches(column, &before, now);
         self.sync_chains(now);
@@ -1386,60 +1450,81 @@ impl Engine {
     }
 
     /// The chains of every column as the frame at `now` computes them.
-    pub(super) fn chain_plans(
-        &self,
+    pub(super) fn chain_plans<'a>(
+        &'a self,
         now: Instant,
         routing: Option<&Routing<'_>>,
-    ) -> Vec<ColumnPlan<'_>> {
-        if self.session.chains.is_empty() {
+    ) -> Vec<ColumnPlan<'a>> {
+        if self.session.chains.is_empty() && self.columns.values().all(|r| r.playing().is_none()) {
             return Vec::new();
         }
         let beat = self.chain_beat(now);
         let mut plans = Vec::new();
         for (column, _) in self.session_columns() {
-            let Some((name, chain)) = self.session.chains.get_key_value(&column) else {
-                continue;
+            let (name, chain) = match self.session.chains.get_key_value(&column) {
+                Some((name, chain)) => (name.as_str(), chain),
+                None => match self.column_name(&column) {
+                    Some(name) => (name, &NO_CHAIN),
+                    None => continue,
+                },
             };
-            if chain.devices.is_empty() {
+            let group = self.groups.iter().find(|g| g.name == name);
+            let group_fixtures = group.map_or(&[][..], |g| g.fixtures.as_slice());
+            // The script of the clip that plays runs first, as the base
+            // of the chain (FR-442).
+            let script = routing.and_then(|_| self.script_device(name, group_fixtures));
+            if chain.devices.is_empty() && script.is_none() {
                 continue;
             }
-            let group = self.groups.iter().find(|g| &g.name == name);
-            let group_fixtures = group.map_or(&[][..], |g| g.fixtures.as_slice());
-            let devices = chain
-                .devices
-                .iter()
-                .map(|device| {
-                    let run = self.chain_runs.get(&(name.clone(), device.id));
-                    let switched =
-                        run.map_or(if device.on { 1.0 } else { 0.0 }, |r| r.level.at(now));
-                    let clip = if device.is_effect() {
-                        1.0
-                    } else {
-                        self.clip_share(name, device, now)
-                    };
-                    let fixtures = Self::device_fixtures(group_fixtures, device);
-                    let seed = seed_of(name, device.id);
-                    DevicePlan {
-                        device,
-                        weight: (switched * clip).clamp(0.0, 1.0),
-                        phase: run.map_or(0.0, |r| r.phase_at(now)),
-                        position: {
-                            let mut position: Vec<(FixtureId, usize)> =
-                                fixtures.iter().enumerate().map(|(i, &f)| (f, i)).collect();
-                            // The first place of a fixture counts.
-                            position.sort_by_key(|p| p.0);
-                            position.dedup_by_key(|p| p.0);
-                            position
-                        },
-                        steps: anim::lags(device.order, fixtures.len(), 1.0, seed),
-                        count: fixtures.len(),
-                        seed,
-                        incoming: Vec::new(),
-                        targets: routing
-                            .map_or_else(Vec::new, |r| Self::chain_targets(group, device, r)),
-                    }
-                })
-                .collect::<Vec<_>>();
+            let first = usize::from(script.is_some());
+            let since = self
+                .column_times(name)
+                .0
+                .map_or(0.0, |start| super::session::seconds(start, now));
+            let make = |device: Cow<'a, Device>| {
+                let run = self.chain_runs.get(&(name.to_string(), device.id));
+                let switched = run.map_or(if device.on { 1.0 } else { 0.0 }, |r| r.level.at(now));
+                let clip = if device.is_effect() {
+                    1.0
+                } else {
+                    self.clip_share(name, &device, now)
+                };
+                let fixtures = Self::device_fixtures(group_fixtures, &device);
+                let seed = seed_of(name, device.id);
+                let program = match &device.kind {
+                    DeviceKind::Expression {
+                        formula,
+                        last_valid,
+                    } => self.formula_for(formula, last_valid),
+                    _ => None,
+                };
+                DevicePlan {
+                    program,
+                    since,
+                    weight: (switched * clip).clamp(0.0, 1.0),
+                    phase: run.map_or(0.0, |r| r.phase_at(now)),
+                    position: {
+                        let mut position: Vec<(FixtureId, usize)> =
+                            fixtures.iter().enumerate().map(|(i, &f)| (f, i)).collect();
+                        // The first place of a fixture counts.
+                        position.sort_by_key(|p| p.0);
+                        position.dedup_by_key(|p| p.0);
+                        position
+                    },
+                    steps: anim::lags(device.order, fixtures.len(), 1.0, seed),
+                    count: fixtures.len(),
+                    seed,
+                    incoming: Vec::new(),
+                    targets: routing
+                        .map_or_else(Vec::new, |r| Self::chain_targets(group, &device, r)),
+                    device,
+                }
+            };
+            let devices: Vec<DevicePlan<'a>> = script
+                .into_iter()
+                .map(|d| make(Cow::Owned(d)))
+                .chain(chain.devices.iter().map(|d| make(Cow::Borrowed(d))))
+                .collect();
             let mut plan = ColumnPlan {
                 column: name,
                 beat,
@@ -1448,15 +1533,85 @@ impl Engine {
             for (source, device) in chain.devices.iter().enumerate() {
                 for m in &device.modulations {
                     if let Some(target) = chain.devices.iter().position(|d| d.id == m.target) {
-                        plan.devices[target]
-                            .incoming
-                            .push((source, m.param, m.amount));
+                        plan.devices[target + first].incoming.push((
+                            source + first,
+                            m.param,
+                            m.amount,
+                        ));
                     }
                 }
             }
             plans.push(plan);
         }
         plans
+    }
+
+    /// The name of `column` as the engine holds it.
+    fn column_name(&self, column: &str) -> Option<&str> {
+        self.groups
+            .iter()
+            .map(|g| g.name.as_str())
+            .chain(self.session.free_columns.iter().map(String::as_str))
+            .find(|name| *name == column)
+    }
+
+    /// The expression device that stands for the script of the clip that
+    /// plays in `column`, acting on the attribute of the script for the
+    /// fixtures of the column (FR-442, Q-310).
+    // @req FR-442
+    fn script_device(&self, column: &str, fixtures: &[FixtureId]) -> Option<Device> {
+        let playing = self.columns.get(column)?.playing()?;
+        let scene = self.scenes.iter().find(|s| s.name == playing)?;
+        let Some(super::Cell::Clip {
+            script: Some(script),
+            ..
+        }) = scene.clips.get(column)
+        else {
+            return None;
+        };
+        let mut device = Device::new(
+            "Script",
+            DeviceKind::Expression {
+                formula: script.formula.clone(),
+                last_valid: script.last_valid.clone(),
+            },
+        );
+        device.layer = script.layer;
+        device.acts_on = fixtures
+            .iter()
+            .map(|&fixture| ChainTarget::Channel {
+                fixture,
+                attribute: script.attribute,
+            })
+            .collect();
+        Some(device)
+    }
+
+    /// The formula that runs for a device: its text, or the last valid one
+    /// while the text is refused (FR-495). Each text is compiled once; the
+    /// result stays in a small cache, so a frame only looks it up.
+    // @req FR-495
+    pub(super) fn formula_for(&self, formula: &str, last_valid: &str) -> Option<Arc<Formula>> {
+        let Ok(mut cache) = self.formulas.lock() else {
+            return None;
+        };
+        if cache.len() > 512 {
+            cache.clear();
+        }
+        for text in [formula, last_valid] {
+            let found = match cache.get(text) {
+                Some(found) => found.clone(),
+                None => {
+                    let found = expression::compile(text).ok().map(Arc::new);
+                    cache.insert(text.to_string(), found.clone());
+                    found
+                }
+            };
+            if found.is_some() {
+                return found;
+            }
+        }
+        None
     }
 
     /// The fixture channels `device` reaches, by fixture, with the route of
@@ -1527,7 +1682,7 @@ impl Engine {
         for plan in plans {
             let mut fresh = false;
             for (i, dp) in plan.devices.iter().enumerate() {
-                let device = dp.device;
+                let device = &*dp.device;
                 if dp.weight <= 0.0 {
                     continue;
                 }
@@ -1540,7 +1695,15 @@ impl Engine {
                     fresh = true;
                 }
                 let weight = dp.weight;
-                let name = device.name.as_str();
+                // The name outlives the frame only for a device of the chain;
+                // the script of a clip is shown as "Script".
+                let name: &'a str = match &dp.device {
+                    Cow::Borrowed(d) => {
+                        let d: &'a Device = d;
+                        d.name.as_str()
+                    }
+                    Cow::Owned(_) => "Script",
+                };
                 let at = Some(fixture.id);
                 match device.kind {
                     DeviceKind::Animation { .. } => {
@@ -1613,6 +1776,51 @@ impl Engine {
                             }
                         }
                     }
+                    // @req FR-490, FR-491, FR-496, FR-498, FR-499
+                    DeviceKind::Expression { .. } => {
+                        // A formula that does not run leaves the value as
+                        // it arrives (FR-499).
+                        let Some(program) = dp.program.as_deref() else {
+                            continue;
+                        };
+                        let place = dp.position_of(fixture.id).unwrap_or(0) as f64;
+                        let count = dp.count.max(1) as f64;
+                        let beat = dp.since * f64::from(self.show_tempo()) / 60.0;
+                        let absolute = device.layer == Layer::Absolute;
+                        for &(_, attribute, route) in targets {
+                            let Some(channel) =
+                                channels.iter_mut().find(|c| c.attribute == attribute)
+                            else {
+                                continue;
+                            };
+                            channel.chain(name, |level| {
+                                let input = level.unwrap_or(0.0);
+                                let vars = Vars {
+                                    t: dp.since,
+                                    beat,
+                                    i: place,
+                                    n: count,
+                                    value: f64::from(input) / 100.0,
+                                };
+                                let Some(result) = program.level(&vars) else {
+                                    return level;
+                                };
+                                if absolute {
+                                    let mut target = result as f32 * 100.0;
+                                    if let Some(route) = route {
+                                        target = route.pass(target);
+                                    }
+                                    Some(input + weight * (target - input))
+                                } else {
+                                    let base = level?;
+                                    Some(
+                                        (base + weight * (result as f32 - 0.5) * 100.0)
+                                            .clamp(0.0, 100.0),
+                                    )
+                                }
+                            });
+                        }
+                    }
                     DeviceKind::Effect { effect } => {
                         for &(_, attribute, _) in targets {
                             let Some(channel) =
@@ -1652,7 +1860,7 @@ impl Engine {
         now: Instant,
     ) -> f32 {
         let dp = &plan.devices[i];
-        let device = dp.device;
+        let device = &*dp.device;
         let at = Some(fixture);
         let mut param = |p: Param| plan.param(memo, i, p, at);
         let beat = plan.beat;

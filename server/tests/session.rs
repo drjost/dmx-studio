@@ -56,6 +56,7 @@ fn clip(animations: Vec<Animation>) -> Option<Cell> {
     Some(Cell::Clip {
         length_beats: 4,
         animations,
+        script: None,
     })
 }
 

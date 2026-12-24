@@ -24,6 +24,9 @@
     progress,
     quantiseMessage,
     refreshMs,
+    SCRIPT_ATTRIBUTES,
+    scriptCell,
+    setClipMessage,
     rowState,
     sessionOf,
     tempoOf,
@@ -33,7 +36,10 @@
     tempoMessage,
     waitText,
   } from "./lib/session";
-  import { setMacroMessage } from "./lib/chains";
+  import { formulaPlot, setMacroMessage, STARTING_FORMULA } from "./lib/chains";
+  import { formulaError } from "./lib/expression";
+  import type { Attribute } from "./protocol/Attribute";
+  import type { Layer } from "./protocol/Layer";
 
   let {
     show,
@@ -109,6 +115,58 @@
     const step = swipeStep(event.clientX - swipeFrom);
     swipeFrom = undefined;
     if (step !== 0) shown = stepColumn(index, columns.length, step);
+  }
+
+  // ---- script clip (FR-442) ------------------------------------------------
+  let scriptScene = $state("");
+  let scriptColumn = $state("");
+  let scriptText = $state(STARTING_FORMULA);
+  let scriptAttribute: Attribute = $state("Intensity");
+  let scriptLayer: Layer = $state("Absolute");
+  const scriptSceneName = $derived(scriptScene || scenes[0]?.name || "");
+  const scriptColumnName = $derived(scriptColumn || columns[0]?.name || "");
+  const scriptTarget = $derived(scenes.find((s) => s.name === scriptSceneName));
+  const scriptBefore = $derived(
+    (() => {
+      const cell = scriptTarget?.clips?.[scriptColumnName];
+      return cell?.type === "Clip" ? cell.script : undefined;
+    })(),
+  );
+  const scriptMessage = $derived(formulaError(scriptText));
+  const scriptPlot = $derived(
+    formulaPlot(
+      formulaError(scriptText) === "" ? scriptText : (scriptBefore?.last_valid ?? scriptText),
+      show.groups.find((g) => g.name === scriptColumnName)?.fixtures.length ?? 1,
+      bpm,
+      48,
+    ),
+  );
+
+  // @req FR-442, FR-494
+  function applyScript() {
+    if (!scriptSceneName || !scriptColumnName) return;
+    if (scriptMessage !== "" && !scriptBefore) return;
+    send(
+      setClipMessage(
+        scriptSceneName,
+        scriptColumnName,
+        scriptCell(scriptBefore, scriptText, scriptAttribute, scriptLayer),
+      ),
+    );
+  }
+
+  function removeScript() {
+    if (scriptSceneName && scriptColumnName)
+      send(setClipMessage(scriptSceneName, scriptColumnName, null));
+  }
+
+  function plotLine(points: (number | null)[]): string {
+    return points
+      .map((v, k) =>
+        v === null ? "" : `${((k / 47) * 240).toFixed(1)},${(60 - v * 60).toFixed(1)}`,
+      )
+      .filter(Boolean)
+      .join(" ");
   }
 
   function title(column: ColumnState, scene: Scene): string {
@@ -357,10 +415,111 @@
         </button>
       </div>
     {/if}
+    <!-- @req FR-442, FR-494, FR-497 -->
+    <details class="script">
+      <summary>Script clip</summary>
+      <div class="script-form">
+        <label>
+          <span>Scene</span>
+          <select bind:value={scriptScene}>
+            {#each scenes as scene (scene.name)}
+              <option value={scene.name}>{scene.name}</option>
+            {/each}
+          </select>
+        </label>
+        <label>
+          <span>Column</span>
+          <select bind:value={scriptColumn}>
+            {#each columns as column (column.name)}
+              <option value={column.name}>{column.name}</option>
+            {/each}
+          </select>
+        </label>
+        <label>
+          <span>Drives</span>
+          <select bind:value={scriptAttribute}>
+            {#each SCRIPT_ATTRIBUTES as attribute (attribute)}
+              <option value={attribute}>{attribute}</option>
+            {/each}
+          </select>
+        </label>
+        <label>
+          <span>Mode</span>
+          <select bind:value={scriptLayer}>
+            <option value="Absolute">Replaces</option>
+            <option value="Relative">Adds</option>
+          </select>
+        </label>
+        <label class="formula">
+          <span>Formula</span>
+          <input
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            maxlength="256"
+            bind:value={scriptText}
+            aria-invalid={scriptMessage !== ""}
+            aria-describedby="script-message"
+          />
+        </label>
+        <p id="script-message" class={["message", { error: scriptMessage !== "" }]}>
+          {scriptMessage || "Variables t, beat, i, n, value; t and beat count from the launch."}
+        </p>
+        <svg viewBox="0 0 240 60" role="img" aria-label="Formula over 2 bars, one line per fixture">
+          {#each scriptPlot.lines as points, i (i)}
+            <polyline points={plotLine(points)} class="plot" />
+          {/each}
+        </svg>
+        <div class="buttons">
+          <button type="button" onclick={applyScript}>Set script clip</button>
+          <button type="button" disabled={!scriptBefore} onclick={removeScript}>Remove</button>
+        </div>
+      </div>
+    </details>
   {/if}
 </section>
 
 <style>
+  .script {
+    margin-top: 12px;
+  }
+  .script-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: end;
+  }
+  .script-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .script-form .formula {
+    flex: 1 1 100%;
+  }
+  .script-form input[type="text"] {
+    font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
+    min-height: var(--cell-h, 44px);
+  }
+  .script-form .message {
+    flex: 1 1 100%;
+    margin: 0;
+    font-size: 0.85em;
+  }
+  .script-form .message.error {
+    color: var(--danger);
+  }
+  .script-form svg {
+    width: 240px;
+    background: var(--surface-2);
+    border-radius: var(--radius);
+  }
+  .script-form .plot {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+
   .session {
     display: flex;
     flex-direction: column;

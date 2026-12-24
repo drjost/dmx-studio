@@ -1,0 +1,23 @@
+[#US-197]
+= US-197: See what is wrong with a formula and keep the last good one
+Status:: draft
+Traces to:: <<FR-494>>, <<FR-495>>, <<FR-496>>, <<FR-499>>, <<FR-551>>
+
+As a lighting operator, I want to be told in plain words what is wrong with a
+formula while the lights keep their last good look, so that a typing mistake
+on stage never darkens or freezes the rig.
+
+== Acceptance criteria
+
+* Given the formula field, when I type `foo + 1`, then a message under it says
+`"foo" is not known here.` at once (FR-494).
+* Given a formula longer than 256 characters or with brackets nested deeper
+than 32 levels, when I type it, then the message names that limit (FR-494).
+* Given a refused text, when the show runs, then the last valid formula keeps
+running (FR-495).
+* Given a project saved while the text is refused, when I load it, then the
+refused text is in the field and the last valid formula runs (FR-551).
+* Given a formula that gives 5 or -5, when it runs, then the device sends 1
+or 0; given `1/0`, then the value from the left stays (FR-496).
+* Given a formula that fails for a fixture in a frame, when the frame is
+sent, then it is sent on time with the value from the left (FR-499).

@@ -1,0 +1,19 @@
+[#US-199]
+= US-199: Put a script into a cell of the Session grid
+Status:: draft
+Traces to:: <<FR-442>>, <<FR-551>>
+
+As a lighting operator, I want a cell of the Session grid to hold a script, so
+that a formula starts on the beat like any other clip.
+
+== Acceptance criteria
+
+* Given a scene and a column, when I set a script clip with a formula, an
+attribute and absolute or relative, then the cell shows a launchable script
+clip (FR-442).
+* Given a launched script clip, when it plays, then t and beat count from its
+launch and the formula drives the attribute of the fixtures of the column
+(FR-442, FR-491).
+* Given a refused text, when I set the clip, then the last valid formula
+keeps running; a text that never was valid is refused (FR-551).
+* Given a stop of the column, when it stops, then the script ends (FR-442).

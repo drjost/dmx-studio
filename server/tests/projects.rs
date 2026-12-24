@@ -273,6 +273,7 @@ fn an_exported_scene_keeps_its_clips_and_timing() {
         Cell::Clip {
             length_beats: 8,
             animations,
+            script: None,
         },
     );
     scene.timing = SceneTiming {
