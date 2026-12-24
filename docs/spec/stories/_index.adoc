@@ -319,3 +319,9 @@ include::US-199-put-a-script-in-a-cell.adoc[leveloffset=+1]
 include::US-200-steady-output-with-formulas.adoc[leveloffset=+1]
 
 include::US-211-import-a-fixture-with-channels-without-an-attribute.adoc[leveloffset=+1]
+
+include::US-345-see-faders-shown-and-set-by-hand-in-channels.adoc[leveloffset=+1]
+
+include::US-346-trace-a-control-in-signal-flow.adoc[leveloffset=+1]
+
+include::US-347-read-the-phone-header.adoc[leveloffset=+1]
