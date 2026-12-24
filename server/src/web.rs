@@ -28,6 +28,7 @@ use crate::engine::{
     State,
 };
 use crate::hotspot::HotspotSettings;
+use crate::import;
 use crate::layouts::Layout;
 use crate::library::{self, Found, Library};
 use crate::output::RouteSetting;
@@ -855,6 +856,7 @@ impl WebServer {
             .route("/ws", get(connect))
             .route("/api/projects/{name}/file", get(download))
             .route("/api/projects/files", post(upload))
+            .route("/api/library/files/{name}", post(import_fixture_file))
             .fallback(get(file))
             .with_state(app);
         let thread = thread::Builder::new().name("web".into()).spawn(move || {
@@ -1063,6 +1065,77 @@ async fn upload(Shared(app): Shared<App>, headers: HeaderMap, body: Body) -> Res
         Ok(entry) => {
             publish(&projects).await;
             let body = serde_json::json!({ "file_name": entry.file_name }).to_string();
+            (
+                StatusCode::CREATED,
+                [(header::CONTENT_TYPE, "application/json")],
+                body,
+            )
+                .into_response()
+        }
+        Err(error) => refused(&error),
+    }
+}
+
+/// Imports an uploaded fixture file into the library of the server
+/// (ADR-0037, ADR-0069, ADR-0070); answers with the key of the imported
+/// type, or refuses with the file name and the reason. A body over 50 MB is
+/// refused before it is read. The file is read on a blocking worker, never
+/// in the engine (NFR-011).
+// @req FR-021, FR-022, FR-023, FR-024, FR-025, NFR-011, NFR-010
+async fn import_fixture_file(
+    Shared(app): Shared<App>,
+    UrlPath(name): UrlPath<String>,
+    headers: HeaderMap,
+    body: Body,
+) -> Response {
+    if !allowed(&headers) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let Some(projects) = app.projects.clone() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let too_large = || {
+        let reason = format!(
+            "{name}: the file has more than {} MB",
+            MAX_FILE_BYTES / (1024 * 1024)
+        );
+        (StatusCode::PAYLOAD_TOO_LARGE, reason).into_response()
+    };
+    let length = headers
+        .get(header::CONTENT_LENGTH)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.parse::<u64>().ok());
+    if length.is_some_and(|l| l > MAX_FILE_BYTES as u64) {
+        return too_large();
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, MAX_FILE_BYTES).await else {
+        return too_large();
+    };
+    let shared = projects.clone();
+    let result = blocking(move || {
+        let fixture_type =
+            import::read(&name, &bytes).map_err(|r| ProjectError::Refused(r.to_string()))?;
+        let mut store = shared.store();
+        store
+            .import_fixture_type(&fixture_type)
+            .map_err(|error| match error {
+                ProjectError::Refused(reason) => ProjectError::Refused(format!("{name}: {reason}")),
+                other => other,
+            })?;
+        Ok((fixture_type.key(), store.library()))
+    })
+    .await;
+    match result {
+        Ok((key, types)) => {
+            *app.library.write().unwrap_or_else(PoisonError::into_inner) =
+                Arc::new(Library::new(types.clone()));
+            if let Err(error) = app.engine.execute(Command::SetLibrary { types }).await {
+                eprintln!(
+                    "the imported fixture type did not reach the engine: {}",
+                    error.0
+                );
+            }
+            let body = serde_json::to_string(&key).unwrap_or_default();
             (
                 StatusCode::CREATED,
                 [(header::CONTENT_TYPE, "application/json")],

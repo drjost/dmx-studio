@@ -20,7 +20,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use rusqlite::{Connection, OptionalExtension, params};
 use tokio::sync::watch;
 
-use crate::engine::{FixtureKey, FixtureType, Percent, Scene, SceneTiming, SceneValue, State};
+use crate::engine::{
+    FixtureKey, FixtureType, Percent, Scene, SceneTiming, SceneValue, Source, State,
+};
 use crate::hotspot::HotspotSettings;
 use crate::library;
 use crate::projects::{self, DEFAULT_SWITCH_FADE, OnClash, Outputs, Project, ProjectError};
@@ -592,9 +594,23 @@ impl ProjectStore {
         self.put(fixture_type)
     }
 
-    /// Adds an imported fixture type to the library.
-    pub fn import_fixture_type(&mut self, _fixture_type: &FixtureType) -> Result<(), ProjectError> {
-        Err(ProjectError::Refused("not yet".into()))
+    /// Adds an imported fixture type to the library; it replaces a built-in
+    /// or imported type of its key, never one created in dmx-studio (Q-286).
+    // @req FR-021, FR-022, FR-023, FR-024, FR-025
+    pub fn import_fixture_type(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        library::check(fixture_type).map_err(ProjectError::Refused)?;
+        let key = fixture_type.key();
+        let created = self
+            .library()
+            .into_iter()
+            .any(|t| t.key() == key && t.source == Source::Created);
+        if created {
+            return Err(ProjectError::Refused(format!(
+                "the library already has '{}' by '{}', created in dmx-studio; it is kept",
+                key.name, key.manufacturer
+            )));
+        }
+        self.put(fixture_type)
     }
 
     /// Stores a corrected fixture type in the library as an own version

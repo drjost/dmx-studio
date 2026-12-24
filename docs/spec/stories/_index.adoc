@@ -153,3 +153,5 @@ include::US-093-find-the-physical-light-of-a-fixture.adoc[leveloffset=+1]
 include::US-094-change-several-fixtures-in-one-step.adoc[leveloffset=+1]
 
 include::US-095-patch-a-row-of-fixtures-in-one-step.adoc[leveloffset=+1]
+
+include::US-125-learn-why-a-fixture-file-is-refused.adoc[leveloffset=+1]

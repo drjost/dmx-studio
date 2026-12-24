@@ -23,8 +23,12 @@ use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 
 fn sample(name: &str) -> Vec<u8> {
-    std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/fixtures").join(name))
-        .expect("sample file")
+    std::fs::read(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/data/fixtures")
+            .join(name),
+    )
+    .expect("sample file")
 }
 
 fn sample_text(name: &str) -> String {
@@ -131,7 +135,9 @@ fn an_open_fixture_library_file_gives_the_fixture_with_both_modes_channels_and_r
     let full = mode(&spot, "9-channel");
     assert_eq!(
         full.channels,
-        [Pan, Pan, Tilt, Tilt, Intensity, ColorWheel, Gobo, Focus, Zoom]
+        [
+            Pan, Pan, Tilt, Tilt, Intensity, ColorWheel, Gobo, Focus, Zoom
+        ]
     );
     assert_eq!(
         fine_of(full),
@@ -274,7 +280,10 @@ fn a_qlc_file_gives_the_fixture_with_its_modes_channels_and_ranges() {
 
     assert_eq!(par.manufacturer, "Example Lights");
     assert_eq!(par.name, "Par 12 & Gobo");
-    assert_eq!(mode(&par, "4 Channel").channels, [Red, Green, Blue, Intensity]);
+    assert_eq!(
+        mode(&par, "4 Channel").channels,
+        [Red, Green, Blue, Intensity]
+    );
     let full = mode(&par, "8 Channel");
     assert_eq!(
         full.channels,
@@ -334,7 +343,9 @@ fn a_dmxcontrol_device_definition_gives_the_fixture_with_its_channels_and_ranges
     let only = mode(&beam, "9 channel");
     assert_eq!(
         only.channels,
-        [Pan, Pan, Tilt, Intensity, Red, Green, Blue, ColorWheel, Zoom]
+        [
+            Pan, Pan, Tilt, Intensity, Red, Green, Blue, ColorWheel, Zoom
+        ]
     );
     assert_eq!(
         fine_of(only),
