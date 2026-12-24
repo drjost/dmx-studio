@@ -1,0 +1,28 @@
+[#US-132]
+= US-132: Add queued fixtures with automatic addresses
+Status:: draft
+Traces to:: <<FR-305>>, <<FR-306>>, <<FR-307>>, <<FR-308>>, <<FR-309>>, <<FR-311>>, <<FR-528>>
+
+As a lighting operator, I want queued fixtures to get free addresses and
+running names by themselves, so that patching ten fixtures takes ten clicks
+and never overlaps.
+
+== Acceptance criteria
+
+* Given a queue and a fixture selected at universe 1 addresses 1 to 16, when I
+add the queue, then the first queued fixture starts at address 17 or the next
+free range after it, the others follow, the queue is empty and exactly the
+added fixtures are selected.
+* Given nothing selected and fixtures up to universe 2 address 500, when I add
+a 16-channel fixture, then it goes to universe 3 address 1; only when no
+universe has room at its end does it fill a gap.
+* Given automatic addresses, when fixtures are added, then no added range
+overlaps an existing fixture or another added fixture and none ends after
+channel 512.
+* Given every universe up to the project's limit is full, when I add the
+queue, then no fixture is added, the queue stays and the message names the
+queued fixture that does not fit.
+* Given four "Flat Pro 18" fixtures in the patch, when I add two more, then
+they are named "Flat Pro 18 5" and "Flat Pro 18 6" in address order.
+* Given fixtures added to a universe that has no reachable node, when they are
+added, then the universe shows the warning of FR-090.

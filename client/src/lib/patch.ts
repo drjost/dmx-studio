@@ -87,18 +87,23 @@ export function sharedOrientation(state: State, selection: number[]): SharedOrie
   };
 }
 
-/** `name` for the fixture at `index` in the order of selection, numbered up if it ends with a number. */
-// @req FR-224
-export function numbered(name: string, index: number): string {
+/**
+ * `name` for the fixture at `index` in the address order of `count` fixtures:
+ * a name ending with a number counts up from it; on several fixtures any
+ * other name gets a number from 1.
+ */
+// @req FR-530
+export function numbered(name: string, index: number, count = 1): string {
   const match = /^(.*?)(\d+)$/.exec(name);
-  if (match === null || index === 0) return name;
+  if (match === null) return count > 1 ? `${name.trimEnd()} ${index + 1}` : name;
+  if (index === 0) return name;
   const [, prefix = "", digits = ""] = match;
   const number = String(Number(digits) + index).padStart(digits.length, "0");
   return `${prefix}${number}`;
 }
 
-/** The fixtures in `selection` (in that order) after `edit`, and what prevents it. */
-// @req FR-002, FR-220, FR-222, FR-223, FR-224
+/** The fixtures in `selection` (in the order of their addresses) after `edit`, and what prevents it. */
+// @req FR-002, FR-220, FR-222, FR-529, FR-530
 export function planEdit(state: State, selection: number[], edit: FixtureEdit): EditPlan {
   const fixtures: PlannedFixture[] = selection.flatMap((id) =>
     state.fixtures
@@ -121,6 +126,9 @@ export function planEdit(state: State, selection: number[], edit: FixtureEdit): 
         };
       }),
   );
+  // @req FR-529, FR-530
+  const before = new Map(state.fixtures.map((f) => [f.id, f.universe * 1000 + f.address]));
+  fixtures.sort((a, b) => (before.get(a.id) ?? 0) - (before.get(b.id) ?? 0));
   if (edit.addresses !== null) {
     let next = edit.addresses.start;
     for (const f of fixtures) {
@@ -130,7 +138,7 @@ export function planEdit(state: State, selection: number[], edit: FixtureEdit): 
   }
   if (edit.name !== null) {
     const name = edit.name;
-    fixtures.forEach((f, i) => (f.name = numbered(name, i)));
+    fixtures.forEach((f, i) => (f.name = numbered(name, i, fixtures.length)));
   }
   const beyondLastChannel = fixtures
     .filter((f) => f.address + Math.max(f.channels, 1) - 1 > CHANNELS)

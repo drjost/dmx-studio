@@ -166,8 +166,8 @@ pub struct Found {
 #[derive(Clone, Debug, Default)]
 pub struct Library {
     types: Vec<FixtureType>,
-    /// Manufacturer, name and version of each type in lower case, one
-    /// line each, in the order of `types`.
+    /// Manufacturer, name, version and manufacturer with name of each type
+    /// in lower case, one line each, in the order of `types` (FR-301).
     texts: Vec<String>,
 }
 
@@ -193,10 +193,12 @@ impl Library {
             .iter()
             .map(|t| {
                 format!(
-                    "{}\n{}\n{}",
+                    "{}\n{}\n{}\n{} {}",
                     t.manufacturer,
                     t.name,
-                    t.version.as_deref().unwrap_or("")
+                    t.version.as_deref().unwrap_or(""),
+                    t.manufacturer,
+                    t.name
                 )
                 .to_lowercase()
             })
@@ -216,9 +218,9 @@ impl Library {
         }
     }
 
-    /// The fixture types whose manufacturer, name or version contains `text`,
-    /// ignoring case.
-    // @req FR-171, FR-173, NFR-030
+    /// The fixture types whose manufacturer, name, version or manufacturer
+    /// and name together contain `text`, ignoring case.
+    // @req FR-171, FR-173, FR-301, NFR-030
     pub fn search(&self, text: &str) -> Found {
         let text = text.to_lowercase();
         self.found(

@@ -1,0 +1,21 @@
+[#US-136]
+= US-136: Move fixtures between groups
+Status:: draft
+Traces to:: <<FR-313>>, <<FR-317>>, <<FR-318>>, <<FR-319>>
+
+As a lighting operator, I want to move fixtures between groups by dragging or
+with one button, so that every fixture is in the right group and in one group
+only.
+
+== Acceptance criteria
+
+* Given a fixture in "Front", when it is put into "Back", then it is in "Back"
+only.
+* Given three selected fixtures, when I drag one of them onto another group or
+"No group", then all three move there and stay selected; dragging an
+unselected fixture moves only that one.
+* Given selected fixtures outside a group, when I look at its header, then it
+offers "Move n here", and "No group" offers "Remove n from group".
+* Given groups "Group 1" and "Group 3", when I make a new group from the
+selection or drop fixtures on the new-group area, then "Group 2" is created
+with these fixtures.

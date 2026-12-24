@@ -10,6 +10,7 @@ import type { FlowQuery } from "./FlowQuery";
 import type { HangOutput } from "./HangOutput";
 import type { Layout } from "./Layout";
 import type { MuteTarget } from "./MuteTarget";
+import type { NewFixture } from "./NewFixture";
 import type { OnClash } from "./OnClash";
 import type { Outputs } from "./Outputs";
 import type { PaletteColour } from "./PaletteColour";
@@ -31,7 +32,7 @@ confirmed?: boolean,
  * The library type to add, by its full key (ADR-0043); without it
  * the type is found by `type_name`.
  */
-key?: FixtureKey, } | { "type": "Set", fixtures: Array<FixtureId>, attribute: Attribute, level: number, 
+key?: FixtureKey, } | { "type": "AddFixtures", fixtures: Array<NewFixture>, group: string | null, } | { "type": "RemoveFixtures", fixtures: Array<FixtureId>, confirmed: boolean, } | { "type": "Set", fixtures: Array<FixtureId>, attribute: Attribute, level: number, 
 /**
  * The control that sends it, shown in Signal flow (FR-378).
  */
