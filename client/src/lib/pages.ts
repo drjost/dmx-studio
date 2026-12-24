@@ -131,6 +131,8 @@ export function targetName(link: Link, show?: State): string {
       return show?.fixtures.find((f) => f.id === link.fixture)?.name ?? `Fixture ${link.fixture}`;
     case "Channel":
       return `${link.universe}.${link.channel}`;
+    case "GroupChannel":
+      return `${link.group} · ${link.channel}`;
     case "Function":
       return FUNCTIONS.find((f) => f.function === link.function)?.name ?? link.function;
     case "Crossfader":
@@ -177,6 +179,7 @@ const TARGET_COLOURS: Record<Link["type"], string> = {
   Freeze: "#A0A8B4",
   Crossfader: COLOURS.Amber,
   Channel: "#E0C341",
+  GroupChannel: "#7FD8A8",
 };
 
 /** The colour a control shows: the one chosen, else that of the type of its first target (FR-396). */

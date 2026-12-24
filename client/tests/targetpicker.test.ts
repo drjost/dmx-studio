@@ -51,4 +51,33 @@ describe("the target picker", () => {
       { type: "Group", name: "Spots" },
     ]);
   });
+
+  // @req US-164, FR-410
+  it("lists the group channels under their group, greyed when the group is chosen", () => {
+    const s = show({
+      group_channels: [
+        {
+          group: "Pars",
+          offered: [],
+          channels: [
+            {
+              name: "Warmth",
+              kind: "Own",
+              changed: false,
+              attribute: null,
+              routes: [],
+              processing: { limit: 100, curve: "Linear", strength: 0, smoothing_ms: 0 },
+            },
+          ],
+        },
+      ],
+    } as never);
+    const entries = pickerEntries(s);
+    const warmth = at(
+      entries.filter((e) => e.key === "groupchannel:Pars/Warmth"),
+      0,
+    );
+    expect(warmth.link).toEqual({ type: "GroupChannel", group: "Pars", channel: "Warmth" });
+    expect(isCovered(warmth, [{ type: "Group", name: "Pars" }], s)).toBe(true);
+  });
 });

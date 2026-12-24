@@ -1,0 +1,230 @@
+// Mute, solo, group masters, group channels, values set by hand and the
+// Signal flow report (US-113 to US-122; ADR-0060). The engine mixes; this
+// module only builds messages and words.
+import type { Attribute } from "../protocol/Attribute";
+import type { ClientMessage } from "../protocol/ClientMessage";
+import type { FlowChannel } from "../protocol/FlowChannel";
+import type { FlowMaster } from "../protocol/FlowMaster";
+import type { FlowQuery } from "../protocol/FlowQuery";
+import type { FlowSource } from "../protocol/FlowSource";
+import type { GroupChannelState } from "../protocol/GroupChannelState";
+import type { MixRule } from "../protocol/MixRule";
+import type { MuteTarget } from "../protocol/MuteTarget";
+import type { OfferedAttribute } from "../protocol/OfferedAttribute";
+import type { Processing } from "../protocol/Processing";
+import type { State } from "../protocol/State";
+
+/** Why a fixture or group gives no light, or `null` if it does. */
+export type Darkness = "muted" | "not soloed" | null;
+
+function same(a: MuteTarget, b: MuteTarget): boolean {
+  return a.kind === "Group" && b.kind === "Group"
+    ? a.name === b.name
+    : a.kind === "Fixture" && b.kind === "Fixture" && a.id === b.id;
+}
+
+/** Whether `target` is muted. */
+// @req FR-366
+export function isMuted(show: State, target: MuteTarget): boolean {
+  return (show.mute_solo?.muted ?? []).some((t) => same(t, target));
+}
+
+/** Whether `target` is soloed. */
+// @req FR-367
+export function isSoloed(show: State, target: MuteTarget): boolean {
+  return (show.mute_solo?.soloed ?? []).some((t) => same(t, target));
+}
+
+// @req FR-366
+export function muteMessage(target: MuteTarget, on: boolean): ClientMessage {
+  return { type: "SetMute", target, on };
+}
+
+// @req FR-367
+export function soloMessage(target: MuteTarget, on: boolean): ClientMessage {
+  return { type: "SetSolo", target, on };
+}
+
+function groupsOf(show: State, fixture: number): string[] {
+  return show.groups.filter((g) => g.fixtures.includes(fixture)).map((g) => g.name);
+}
+
+/** Why the fixture `id` gives no light: mute wins over solo (FR-368). */
+// @req FR-370, FR-368
+export function fixtureDarkness(show: State, id: number): Darkness {
+  const targets: MuteTarget[] = [
+    { kind: "Fixture", id },
+    ...groupsOf(show, id).map((name): MuteTarget => ({ kind: "Group", name })),
+  ];
+  if (targets.some((t) => isMuted(show, t))) return "muted";
+  const soloing = (show.mute_solo?.soloed ?? []).length > 0;
+  if (soloing && !targets.some((t) => isSoloed(show, t))) return "not soloed";
+  return null;
+}
+
+/** Why the group `name` gives no light as a whole, or `null`. */
+// @req FR-370
+export function groupDarkness(show: State, name: string): Darkness {
+  const group: MuteTarget = { kind: "Group", name };
+  if (isMuted(show, group)) return "muted";
+  const soloing = (show.mute_solo?.soloed ?? []).length > 0;
+  if (soloing && !isSoloed(show, group)) {
+    const members = show.groups.find((g) => g.name === name)?.fixtures ?? [];
+    const lit = members.some((id) => isSoloed(show, { kind: "Fixture", id }));
+    if (!lit) return "not soloed";
+  }
+  return null;
+}
+
+/** The group master of the group `name` in percent; full if none was set. */
+// @req FR-541
+export function groupMaster(show: State, name: string): number {
+  return show.groups.find((g) => g.name === name)?.master ?? 100;
+}
+
+// @req FR-541
+export function groupMasterMessage(group: string, level: number): ClientMessage {
+  return { type: "SetGroupMaster", group, level };
+}
+
+/**
+ * The message the property panel sends: a value of a single fixture is set
+ * by hand (FR-535); for several fixtures it is a plain change.
+ */
+// @req FR-535, FR-004
+export function propertyMessage(
+  selection: number[],
+  attribute: Attribute,
+  level: number,
+): ClientMessage {
+  if (selection.length === 1) return { type: "SetByHand", fixtures: selection, attribute, level };
+  return { type: "Set", fixtures: selection, attribute, level };
+}
+
+/** The message of a group channel fader in the channel view; `null` releases it. */
+// @req FR-379
+export function groupChannelFaderMessage(
+  group: string,
+  channel: string,
+  level: number | null,
+): ClientMessage {
+  if (level === null) return { type: "ReleaseGroupChannel", group, channel };
+  return { type: "SetGroupChannelByHand", group, channel, level };
+}
+
+/** The kind of a group channel as the group panel shows it. */
+// @req FR-356
+export function channelKindLabel(channel: GroupChannelState): string {
+  if (channel.changed) return "changed";
+  return { Automatic: "automatic", Added: "added", Own: "own" }[channel.kind];
+}
+
+/** How many fixtures a group channel drives, out of the group. */
+// @req FR-356
+export function routedLabel(channel: GroupChannelState): string {
+  const routed = channel.routes.filter((r) => r.attribute !== null).length;
+  return `${routed} of ${channel.routes.length}`;
+}
+
+/** An attribute of only some fixtures, as offered to add. */
+// @req FR-352
+export function offeredLabel(offered: OfferedAttribute): string {
+  return `${offered.attribute} · ${offered.fixtures} of ${offered.of}`;
+}
+
+const curveNames: Record<Processing["curve"], string> = {
+  Linear: "linear",
+  SCurve: "S-curve",
+  Square: "square",
+  Root: "root",
+};
+
+/** Limit, curve and smooth as one processing step; empty if nothing is set. */
+// @req FR-543, FR-376
+export function processingLabel(processing: Processing): string {
+  const parts: string[] = [];
+  if (processing.limit < 100) parts.push(`Limit ${processing.limit} %`);
+  if (processing.curve !== "Linear" && processing.strength > 0) {
+    parts.push(`Curve ${curveNames[processing.curve]} ${processing.strength} %`);
+  }
+  if (processing.smooth_ms > 0) parts.push(`Smooth ${processing.smooth_ms / 1000} s`);
+  return parts.join(" · ");
+}
+
+/** The words for the rule that decides a channel. */
+// @req FR-375
+export function ruleLabel(rule: MixRule): string {
+  return {
+    ByHand: "set by hand",
+    Highest: "highest value",
+    Latest: "latest change",
+    OneSource: "one source",
+    Nothing: "nothing sends",
+  }[rule];
+}
+
+/** A source with its group channel and level. */
+// @req FR-374
+export function sourceLabel(source: FlowSource): string {
+  const name =
+    source.kind === "ByHand"
+      ? "Set by hand"
+      : source.kind === "Scene" || source.kind === "Fader"
+        ? `${source.kind} ${source.name}`
+        : source.name;
+  const via = source.group && source.channel ? ` via ${source.group} › ${source.channel}` : "";
+  return `${name}${via} · ${Math.round(source.level)} %`;
+}
+
+/** The words for a master that changes a channel. */
+// @req FR-376
+export function masterLabel(master: FlowMaster): string {
+  switch (master.kind) {
+    case "Muted":
+      return "muted";
+    case "NotSoloed":
+      return "not soloed";
+    case "Solo":
+      return "solo";
+    case "GroupMaster":
+      return `group master ${master.group} ${Math.round(master.percent)} %`;
+    case "GrandMaster":
+      return `grand master ${Math.round(master.percent)} %`;
+    case "Blackout":
+      return "blackout";
+    case "Flash":
+      return "flash";
+    case "Locate":
+      return "locate";
+    case "Frozen":
+      return "frozen";
+  }
+}
+
+/** Universe and DMX addresses of a channel, both for a 16-bit channel. */
+// @req FR-377
+export function addressLabel(channel: FlowChannel): string {
+  return `U${channel.universe} · ${channel.addresses.join("/")}`;
+}
+
+/** What can be picked in "By control": controls with a link and running animations. */
+// @req FR-378
+export function flowSources(show: State): { kind: "control" | "animation"; name: string }[] {
+  const controls = show.layouts
+    .flatMap((l) => l.pages)
+    .flatMap((p) => p.controls)
+    .filter((c) => (c.link !== null && c.link !== undefined) || (c.targets?.length ?? 0) > 0)
+    .map((c) => ({ kind: "control" as const, name: c.name }));
+  const animations = (show.animations ?? []).map((a) => ({
+    kind: "animation" as const,
+    name: a.name,
+  }));
+  const seen = new Set<string>();
+  return [...controls, ...animations].filter((s) => !seen.has(s.name) && seen.add(s.name));
+}
+
+/** Asks the server for Signal flow reports of `query`, or stops them with `null`. */
+// @req FR-374, FR-378
+export function watchMessage(query: FlowQuery | null): ClientMessage {
+  return { type: "WatchFlow", query };
+}

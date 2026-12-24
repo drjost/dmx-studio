@@ -52,7 +52,7 @@ every selected fixture that has this attribute.
 
 [#FR-005]
 === FR-005: Resolve competing values
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-001>>, <<NEED-003>>, <<NEED-004>>
 Priority:: must
@@ -61,7 +61,7 @@ When a scene, an absolute animation or a manual change sets an attribute
 that another source already controls, the system shall output the value of
 the most recently triggered source.
 
-To be replaced by:: FR-339, FR-371, FR-372, FR-536 and ADR-0060; becomes obsolete when they are implemented (drjost, 2026-12-23)
+Replaced by:: <<FR-339>>, <<FR-371>>, <<FR-372>>, <<FR-536>>, <<ADR-0060>>
 
 [#FR-006]
 === FR-006: Send Art-Net
@@ -741,7 +741,7 @@ show the current output value of each of its 512 channels.
 
 [#FR-066]
 === FR-066: Set a channel directly
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-020>>
 Priority:: must
@@ -750,7 +750,7 @@ When the operator sets a channel to a value from 0 to 255 in the channel
 view, the system shall output that value on this channel until the channel
 is released or another source changes it.
 
-To be replaced by:: FR-339, FR-371, FR-536 and ADR-0060; becomes obsolete when they are implemented (drjost, 2026-12-23)
+Replaced by:: <<FR-339>>, <<FR-371>>, <<FR-536>>, <<ADR-0060>>
 
 [#FR-067]
 === FR-067: Release a channel
@@ -3000,7 +3000,8 @@ Source:: prototype board Channels
 
 [#FR-339]
 === FR-339: Set a channel by hand
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-001>>
 
 When the operator moves a fader in the Channels view or sets a value in the
@@ -3015,7 +3016,8 @@ Source:: Q-225, prototype board Channels, Q-247
 
 [#FR-535]
 === FR-535: Property panel values count as set by hand
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
 Priority:: should
 
@@ -3057,7 +3059,8 @@ Source:: prototype boards Channels and Phone; Q-254 (all universes)
 
 [#FR-536]
 === FR-536: Release hand-set values on a project switch
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-031>>
 Priority:: should
 
@@ -3164,7 +3167,8 @@ Source:: prototype board Channels
 
 [#FR-350]
 === FR-350: Automatic group channels for shared attributes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 The system shall give every group one automatic group channel for each
@@ -3175,7 +3179,8 @@ Source:: prototype board Setup (group panel "N channels"), Flow
 
 [#FR-351]
 === FR-351: Keep automatic group channels up to date
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 When fixtures join or leave a group or a member changes its mode, the system
@@ -3186,7 +3191,8 @@ Source:: prototype board Setup
 
 [#FR-352]
 === FR-352: Offer attributes that only some fixtures have
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 While the operator views the group channels of a group, the system shall
@@ -3198,7 +3204,8 @@ Source:: prototype board Setup ("Only some fixtures have these – add as group 
 
 [#FR-353]
 === FR-353: Add a group channel for an attribute of some fixtures
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 When the operator adds a group channel for an attribute that only some
@@ -3210,7 +3217,8 @@ Source:: prototype board Setup (kind "added")
 
 [#FR-354]
 === FR-354: Create an own group channel
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 When the operator creates a new group channel in a group, the system shall
@@ -3221,7 +3229,8 @@ Source:: prototype board Setup (kind "own", example "Warm" → White on some fix
 
 [#FR-355]
 === FR-355: Delete an added or own group channel
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 When the operator deletes an added or an own group channel, the system shall
@@ -3232,7 +3241,8 @@ Source:: prototype board Setup ("Delete group channel" only for added and own ch
 
 [#FR-356]
 === FR-356: Show the group channels of a group
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 When the operator opens the group channels of a group from its group header,
@@ -3245,7 +3255,8 @@ Source:: prototype board Setup (group header button "N channels", group channel 
 
 [#FR-357]
 === FR-357: Choose the channel a group channel drives on each fixture
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 When the operator chooses, in the routing of a group channel, one channel of
@@ -3257,7 +3268,8 @@ Source:: prototype board Setup (routing table, column "Drives channel")
 
 [#FR-358]
 === FR-358: Scale a route
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 When the operator sets the scale of a fixture in the routing of a group
@@ -3268,7 +3280,8 @@ Source:: prototype board Setup (routing table, column "Scale")
 
 [#FR-359]
 === FR-359: Invert a route
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 While the route of a fixture in a group channel is inverted, the system shall
@@ -3279,7 +3292,8 @@ Source:: prototype board Setup (routing table, column "Inv.")
 
 [#FR-360]
 === FR-360: Pass a group channel value to the fixtures
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-001>>
 
 When a group channel receives a value from a control, an animation or the
@@ -3291,7 +3305,8 @@ Source:: prototype boards Setup, Flow, Channels ("group channels pass their valu
 
 [#FR-361]
 === FR-361: Return a group channel to automatic routing
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 When the operator returns an automatic or an added group channel whose
@@ -3304,7 +3319,8 @@ Source:: prototype board Setup ("Back to automatic")
 
 [#FR-362]
 === FR-362: Limit a group channel
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 While a limit is set on a group channel with its slider from 0 to 100 %, the
@@ -3315,7 +3331,8 @@ Source:: Q-226, prototype board Setup (processing "Limit": none, 90 %, 75 %, 50 
 
 [#FR-363]
 === FR-363: Response curve of a group channel
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 While the curve of a group channel is set to S-curve, square or root with a
@@ -3331,7 +3348,8 @@ Source:: Q-226, prototype board Setup (processing "Curve": Linear, S-curve, Squa
 
 [#FR-364]
 === FR-364: Smooth a group channel
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 While smoothing is set on a group channel with its slider to a glide time
@@ -3342,7 +3360,8 @@ Source:: Q-226, prototype board Setup (processing "Smooth": off, 0.1 s, 0.5 s, 2
 
 [#FR-365]
 === FR-365: Process before routing and mixing
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 
 The system shall apply the limit, then the curve, then the smoothing of a
@@ -3354,7 +3373,8 @@ Source:: Q-226, prototype boards Setup ("Applied before the fixtures get the val
 
 [#FR-543]
 === FR-543: One processing concept for group channels, links and chains
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-044>>, <<NEED-052>>
 Priority:: should
 
@@ -3366,7 +3386,8 @@ Source:: Q-251
 
 [#FR-366]
 === FR-366: Mute a group or a fixture
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-045>>, <<NEED-018>>
 
 While a group or a fixture is muted, the system shall output zero intensity on
@@ -3380,7 +3401,8 @@ Source:: Q-226, prototype boards Setup (group header "M") and Flow (fixture "M")
 
 [#FR-367]
 === FR-367: Solo groups and fixtures
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-045>>, <<NEED-018>>
 
 While at least one group or fixture is soloed, the system shall output zero
@@ -3391,7 +3413,8 @@ Source:: Q-226, prototype boards Setup (group header "S") and Flow (fixture "S")
 
 [#FR-368]
 === FR-368: Mute wins over solo
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-045>>
 
 If a fixture is muted or in a muted group while it or its group is soloed,
@@ -3401,7 +3424,8 @@ Source:: prototype board Flow (mute is checked before solo)
 
 [#FR-369]
 === FR-369: Bring muted fixtures back
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-045>>
 
 When the operator ends the mute or the last solo that kept a fixture dark,
@@ -3412,7 +3436,8 @@ Source:: prototype board Setup ("Mute: the group gives no light (programming sta
 
 [#FR-370]
 === FR-370: Show which groups and fixtures give no light
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-045>>
 
 While a group or a fixture is dark because it is muted or not soloed, the
@@ -3423,7 +3448,8 @@ Source:: prototype boards Setup (group header "muted" / "not soloed") and Flow (
 
 [#FR-537]
 === FR-537: Mute and solo act after flash
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-045>>
 Priority:: should
 
@@ -3434,7 +3460,8 @@ Source:: Q-248
 
 [#FR-538]
 === FR-538: Locate ignores mute and solo
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-045>>, <<NEED-037>>
 Priority:: should
 
@@ -3445,7 +3472,8 @@ Source:: Q-248
 
 [#FR-539]
 === FR-539: Freeze holds mute and solo
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-045>>, <<NEED-006>>
 Priority:: should
 
@@ -3456,7 +3484,8 @@ Source:: Q-248
 
 [#FR-540]
 === FR-540: Keep mute and solo over a restart
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-045>>, <<NEED-011>>
 Priority:: should
 
@@ -3468,7 +3497,8 @@ Source:: Q-248
 
 [#FR-541]
 === FR-541: Group master
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-035>>
 Priority:: should
 
@@ -3484,7 +3514,8 @@ Source:: Q-249
 
 [#FR-371]
 === FR-371: A value set by hand wins
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-001>>
 
 While the operator has set a fixture channel by hand and not released it, the
@@ -3496,7 +3527,8 @@ Source:: Q-225, Q-247
 
 [#FR-372]
 === FR-372: Highest intensity wins
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-001>>, <<NEED-018>>
 
 While two or more sources (scenes, controls, group channels, animations) give
@@ -3509,7 +3541,8 @@ Source:: Q-225, Q-246
 
 [#FR-373]
 === FR-373: Latest change wins for other attributes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-001>>, <<NEED-018>>
 
 While two or more sources give a value to a fixture channel other than
@@ -3521,7 +3554,8 @@ Source:: Q-225
 
 [#FR-374]
 === FR-374: Signal flow of a fixture: sources
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-044>>, <<NEED-020>>
 
 When the operator picks a fixture in the Signal flow view, the system shall
@@ -3533,7 +3567,8 @@ Source:: Q-226, prototype board Flow ("By fixture")
 
 [#FR-375]
 === FR-375: Signal flow: the rule and the source that counts
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-044>>
 
 While the Signal flow view shows a fixture channel, the system shall name the
@@ -3545,7 +3580,8 @@ Source:: Q-225, Q-226, prototype board Flow (rule labels BY HAND, HTP, LTP, ONE 
 
 [#FR-376]
 === FR-376: Signal flow: processing and masters
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-044>>, <<NEED-045>>, <<NEED-006>>
 
 While the Signal flow view shows a fixture channel, the system shall show the
@@ -3557,7 +3593,8 @@ Source:: Q-226, prototype board Flow (columns PROCESSING and MASTERS); Q-249 (gr
 
 [#FR-377]
 === FR-377: Signal flow: DMX address and output
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-037>>
 
 While the Signal flow view shows a fixture channel, the system shall show
@@ -3569,7 +3606,8 @@ Source:: Q-226, prototype board Flow (column DMX OUTPUT)
 
 [#FR-378]
 === FR-378: Signal flow of a control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-044>>, <<NEED-015>>
 
 When the operator picks a control or an animation in the Signal flow view,
@@ -3582,7 +3620,8 @@ Source:: Q-226, prototype board Flow ("By control")
 
 [#FR-379]
 === FR-379: Set a group channel in the Channels view
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-018>>
 
 When the operator moves the fader of a group channel in the Channels view, the
@@ -3595,7 +3634,8 @@ Source:: prototype board Channels (group strips, view "Both / Groups / Fixtures"
 
 [#NFR-044]
 === NFR-044: Signal flow shows what is sent
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Quality:: functional suitability
 Traces to:: <<NEED-044>>, <<NEED-020>>
 
@@ -3607,7 +3647,8 @@ Source:: Q-226
 
 [#NFR-045]
 === NFR-045: Steady output with group channels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-001>>, <<NEED-018>>
 

@@ -92,19 +92,35 @@ fn a_relative_animation_follows_a_new_scene_underneath() {
     );
 }
 
-// @req FR-102
+// The mix rule of ADR-0060 lets the highest intensity win (FR-372), so an
+// absolute animation replaces a colour underneath and shows on intensity
+// only where it is higher (Q-284).
+// @req FR-102, FR-372
 #[test]
-fn an_absolute_intensity_animation_replaces_the_value_underneath() {
-    let (mut engine, ids) = dimmers(1);
+fn an_absolute_animation_replaces_the_value_underneath() {
+    let (mut engine, ids) = pars(1);
+    engine.set(&ids, Attribute::Red, Percent(30.0));
     engine.set(&ids, Attribute::Intensity, Percent(30.0));
     let start = Instant::now();
+    let mut red = shape("Red pulse", &ids, Shape::Sine);
+    red.pattern = Pattern::Shape {
+        shape: Shape::Sine,
+        attribute: Attribute::Red,
+    };
 
+    engine.start_animation(red, start).unwrap();
     engine
         .start_animation(shape("Pulse", &ids, Shape::Sine), start)
         .unwrap();
 
-    let (low, high) = range(&engine, 1, start + Duration::from_secs(10), CYCLE);
-    assert!(low <= 2.0 && high >= 98.0, "from {low} % to {high} %");
+    let later = start + Duration::from_secs(10);
+    let (low, high) = range(&engine, 2, later, CYCLE);
+    assert!(low <= 2.0 && high >= 98.0, "red from {low} % to {high} %");
+    let (low, high) = range(&engine, 1, later, CYCLE);
+    assert!(
+        (29.0..=31.0).contains(&low) && high >= 98.0,
+        "intensity from {low} % to {high} %"
+    );
 }
 
 // @req US-041, FR-102

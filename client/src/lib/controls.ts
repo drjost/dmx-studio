@@ -269,24 +269,47 @@ export function levelMessages(
     }
     return messages;
   }
+  const source = control.name;
   for (const t of targets) {
     if (t.type === "Scene" && behaviour === "Level") {
       messages.push({ type: "SetSceneFader", name: t.name, level });
+    } else if (t.type === "Group" && behaviour === "Level") {
+      // Level scales a group through its group master (FR-541, Q-302).
+      messages.push({ type: "SetGroupMaster", group: t.name, level });
+    } else if (t.type === "GroupChannel") {
+      const attribute =
+        show.group_channels
+          ?.find((g) => g.group === t.group)
+          ?.channels.find((c) => c.name === t.channel)?.attribute ?? "Intensity";
+      messages.push({
+        type: "SetGroup",
+        group: t.group,
+        attribute,
+        level,
+        source,
+        channel: t.channel,
+      });
     } else if (t.type === "Crossfader") {
       messages.push({ type: "MoveCrossfader", crossfader: t.number, position: level });
     } else if (t.type === "Attribute" && !hasNewFixtureTargets(control)) {
       if (t.group !== undefined) {
-        messages.push({ type: "SetGroup", group: t.group, attribute: t.attribute, level });
+        messages.push({ type: "SetGroup", group: t.group, attribute: t.attribute, level, source });
       } else if (selection.length > 0) {
-        messages.push({ type: "Set", fixtures: selection, attribute: t.attribute, level });
+        messages.push({ type: "Set", fixtures: selection, attribute: t.attribute, level, source });
       }
     }
   }
-  if (hasNewFixtureTargets(control)) {
+  // Attribute: every fixture of the targets; Level: the single fixtures (groups go through their master).
+  const fixtures =
+    behaviour === "Attribute"
+      ? hasNewFixtureTargets(control)
+        ? fixturesOf(control, show, selection)
+        : []
+      : targets.flatMap((t) => (t.type === "Fixture" ? [t.fixture] : []));
+  if (fixtures.length > 0) {
     const attribute: Attribute =
       behaviour === "Attribute" ? (control.attribute ?? "Intensity") : "Intensity";
-    const fixtures = fixturesOf(control, show, selection);
-    if (fixtures.length > 0) messages.push({ type: "Set", fixtures, attribute, level });
+    messages.push({ type: "Set", fixtures, attribute, level, source });
   }
   for (const c of channelTargets(control)) {
     messages.push({

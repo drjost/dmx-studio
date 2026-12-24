@@ -149,6 +149,11 @@ pub enum Link {
     Fixture {
         fixture: FixtureId,
     },
+    /// A group channel of a group (FR-410, ADR-0060).
+    GroupChannel {
+        group: String,
+        channel: String,
+    },
     /// One DMX channel, universe from 1, channel 1 to 512 (FR-410).
     Channel {
         universe: u16,

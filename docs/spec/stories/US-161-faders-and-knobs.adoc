@@ -11,7 +11,8 @@ the show by hand.
 
 * Given a Level fader on scene "Intro", group "Pars", fixture "Spot 1" and
 channel 2.17, when I move it to 50 %, then the scene is scaled to 50 %, the
-intensity of the pars and the spot is 50 % and the channel is 128.
+group master of the pars is 50 %, the intensity of the spot is 50 % and the
+channel is 128.
 * Given an Attribute fader set to zoom on group "Spots", when I move it to
 30 %, then the zoom of both spots is 30 %.
 * Given a Speed knob on a running animation with a cycle of 1 s, when I turn

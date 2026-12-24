@@ -27,7 +27,7 @@ export function rows(values: number[], perRow: number): Row[] {
   return result;
 }
 
-// @req FR-066
+// @req FR-339
 export function setChannelMessage(universe: number, channel: number, value: number): ClientMessage {
   const clamped = Math.min(255, Math.max(0, Math.round(value)));
   return { type: "SetChannel", universe, channel, value: clamped };

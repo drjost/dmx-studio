@@ -128,7 +128,7 @@ describe("buttons", () => {
 
 describe("faders and knobs", () => {
   // @req US-161, FR-401, FR-410
-  it("scales scenes and sets the intensity of groups, fixtures and channels with Level", () => {
+  it("scales scenes and groups and sets the intensity of fixtures and channels with Level", () => {
     const fader = control(
       "Fader",
       [
@@ -141,8 +141,24 @@ describe("faders and knobs", () => {
     );
     expect(levelMessages(fader, show(), [], 50)).toEqual([
       { type: "SetSceneFader", name: "Intro", level: 50 },
-      { type: "Set", fixtures: [2, 1, 3], attribute: "Intensity", level: 50 },
+      { type: "SetGroupMaster", group: "Pars", level: 50 },
+      { type: "Set", fixtures: [3], attribute: "Intensity", level: 50, source: "C" },
       { type: "SetChannel", universe: 2, channel: 17, value: 128 },
+    ]);
+  });
+
+  // @req US-164, FR-410
+  it("sends its position to a group channel as a named source", () => {
+    const fader = control("Fader", [{ type: "GroupChannel", group: "Pars", channel: "Warmth" }]);
+    expect(levelMessages(fader, show(), [], 40)).toEqual([
+      {
+        type: "SetGroup",
+        group: "Pars",
+        attribute: "Intensity",
+        level: 40,
+        source: "C",
+        channel: "Warmth",
+      },
     ]);
   });
 
@@ -160,7 +176,7 @@ describe("faders and knobs", () => {
       },
     );
     expect(levelMessages(zoom, show(), [], 30)).toEqual([
-      { type: "Set", fixtures: [3, 4, 1], attribute: "Zoom", level: 30 },
+      { type: "Set", fixtures: [3, 4, 1], attribute: "Zoom", level: 30, source: "C" },
     ]);
     expect(leftAlone(zoom, show(), [])).toEqual(["Par 1"]);
   });

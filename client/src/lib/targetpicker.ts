@@ -24,6 +24,8 @@ export function linkKey(link: Link): string {
       return `fixture:${link.fixture}`;
     case "Channel":
       return `channel:${link.universe}.${link.channel}`;
+    case "GroupChannel":
+      return `groupchannel:${link.group}/${link.channel}`;
     default:
       return JSON.stringify({ ...link, animation: undefined });
   }
@@ -32,14 +34,26 @@ export function linkKey(link: Link): string {
 /** Every group, every fixture and every channel of each fixture, in this order (FR-410). */
 // @req FR-410
 export function pickerEntries(show: State): PickerEntry[] {
-  const entries: PickerEntry[] = show.groups.map((g) => ({
-    key: `group:${g.name}`,
-    link: { type: "Group", name: g.name },
-    label: g.name,
-    detail: `${g.fixtures.length} fixture${g.fixtures.length === 1 ? "" : "s"}`,
-    depth: 0,
-    section: "Groups",
-  }));
+  const entries: PickerEntry[] = show.groups.flatMap((g): PickerEntry[] => [
+    {
+      key: `group:${g.name}`,
+      link: { type: "Group", name: g.name },
+      label: g.name,
+      detail: `${g.fixtures.length} fixture${g.fixtures.length === 1 ? "" : "s"}`,
+      depth: 0,
+      section: "Groups",
+    },
+    ...(show.group_channels?.find((c) => c.group === g.name)?.channels ?? []).map(
+      (c): PickerEntry => ({
+        key: `groupchannel:${g.name}/${c.name}`,
+        link: { type: "GroupChannel", group: g.name, channel: c.name },
+        label: `${g.name} · ${c.name}`,
+        detail: "group channel",
+        depth: 1,
+        section: "Groups",
+      }),
+    ),
+  ]);
   const fixtures = [...show.fixtures].sort(
     (a, b) => a.universe - b.universe || a.address - b.address,
   );
@@ -99,6 +113,10 @@ export function isCovered(entry: PickerEntry, chosen: Link[], show: State): bool
         l.type === "Group" && show.groups.find((g) => g.name === l.name)?.fixtures.includes(id),
     );
   if (entry.link.type === "Fixture") return inChosenGroup(entry.link.fixture);
+  if (entry.link.type === "GroupChannel") {
+    const group = entry.link.group;
+    return chosen.some((l) => l.type === "Group" && l.name === group);
+  }
   if (entry.link.type === "Channel") {
     const { universe, channel } = entry.link;
     const fixture = show.fixtures.find(

@@ -76,6 +76,7 @@
   const MIXER_MODES: MixerMode[] = ["Rgb", "Rgbw", "Rgba", "Rgbaw", "RgbawUv"];
   const COLOUR_NAMES = Object.keys(COLOURS) as ControlColour[];
 
+  const PICKED: Link["type"][] = ["Group", "GroupChannel", "Fixture", "Channel"];
   let picking = $state(false);
   let preset = $state(0);
   const presets = $derived(presetsOf(control));
@@ -88,9 +89,7 @@
   /** The picker sets the groups, fixtures and channels; other targets stay. */
   // @req FR-410
   function applyPicked(links: Link[]) {
-    const others = targets.filter(
-      (t) => t.type !== "Group" && t.type !== "Fixture" && t.type !== "Channel",
-    );
+    const others = targets.filter((t) => !PICKED.includes(t.type));
     onedit(updateControl(layout, page, index, { link: undefined, targets: [...others, ...links] }));
     picking = false;
   }
@@ -428,9 +427,7 @@
 {#if picking}
   <TargetPicker
     {show}
-    chosen={targets.filter(
-      (t) => t.type === "Group" || t.type === "Fixture" || t.type === "Channel",
-    )}
+    chosen={targets.filter((t) => PICKED.includes(t.type))}
     title={`Targets of ${labelOf(control, show)}`}
     onapply={applyPicked}
     onclose={() => (picking = false)}

@@ -1,0 +1,24 @@
+[#US-114]
+= US-114: Route a group channel to the fixtures
+Status:: draft
+Traces to:: <<FR-357>>, <<FR-358>>, <<FR-359>>, <<FR-360>>, <<FR-361>>
+
+As a lighting operator, I want to choose per fixture which channel a group
+channel drives, with a scale and invert, so that unlike fixtures react to one
+fader as I intend.
+
+== Acceptance criteria
+
+* Given an own channel "Warm" routed to White on one par and to Red on
+another, when a control sends 80 % to "Warm", then the first par
+outputs 80 % White and the second 80 % Red.
+* Given the Intensity route of a par scaled to 50 %, when the group channel
+gets 80 %, then that par outputs 40 % and the others 80 %.
+* Given an inverted route, when the group channel gets 30 %, then that
+fixture outputs 70 %.
+* Given a fixture set to "not routed", when the group channel gets a value,
+then that fixture does not change.
+* Given a 16-bit pan route, when the group channel gets a value, then both
+the coarse and the fine channel follow.
+* Given a changed automatic channel, when I return it to automatic, then
+every fixture is routed to its attribute at 100 % and not inverted again.

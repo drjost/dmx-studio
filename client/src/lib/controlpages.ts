@@ -242,12 +242,21 @@ export function faderMessage(
   if (link.type === "Crossfader") {
     return { type: "MoveCrossfader", crossfader: link.number, position: level };
   }
-  // @req FR-054
+  // The control names itself, so that Signal flow shows it as a source
+  // and the mix treats it as one (FR-372, FR-378).
+  // @req FR-054, FR-360, FR-378
   if (link.type === "Attribute" && link.group !== undefined) {
-    return { type: "SetGroup", group: link.group, attribute: link.attribute, level };
+    const group = link.group;
+    return { type: "SetGroup", group, attribute: link.attribute, level, source: control.name };
   }
   if (link.type === "Attribute" && selection.length > 0) {
-    return { type: "Set", fixtures: selection, attribute: link.attribute, level };
+    return {
+      type: "Set",
+      fixtures: selection,
+      attribute: link.attribute,
+      level,
+      source: control.name,
+    };
   }
   return null;
 }

@@ -10,7 +10,10 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use common::{drain, fixture_type, node, receive_art_dmx};
-use dmx_studio::engine::{self, Attribute, Command, Engine, Percent};
+use dmx_studio::engine::{
+    self, Attribute, Command, Engine, Layer, Pattern, Percent, Processing, ResponseCurve, Shape,
+    Spread, Target,
+};
 use dmx_studio::output::{Output, Route};
 
 const MEASURE: Duration = Duration::from_secs(2);
@@ -250,4 +253,124 @@ fn blackout_and_freeze_are_sent_within_100_ms_in_99_9_percent_of_cases() {
         latencies[latencies.len() / 2],
         latencies.last()
     );
+}
+
+// @req US-123, NFR-045
+#[test]
+#[ignore = "real-time test: needs an idle CPU; CI runs it with --ignored"]
+fn four_universes_through_group_channels_are_each_sent_40_times_per_second() {
+    // A full rig of 408 fixtures needs an optimised build, as on the
+    // Raspberry Pi (TC-095); run with `cargo test --release`.
+    if cfg!(debug_assertions) {
+        eprintln!("skipped: needs an optimised build (cargo test --release)");
+        return;
+    }
+    let (socket, target) = node();
+    let mut engine = Engine::new();
+    let par = fixture_type(
+        "Par",
+        &[
+            Attribute::Intensity,
+            Attribute::Red,
+            Attribute::Green,
+            Attribute::Blue,
+            Attribute::White,
+        ],
+    );
+    let mut output = Output::new().unwrap();
+    let now = Instant::now();
+    for universe in 1..=4u16 {
+        let ids: Vec<_> = (0..102u16)
+            .map(|i| {
+                engine
+                    .add_fixture(
+                        &format!("Par {universe}.{i}"),
+                        &par,
+                        "Standard",
+                        universe,
+                        1 + i * 5,
+                    )
+                    .unwrap()
+            })
+            .collect();
+        let group = format!("Universe {universe}");
+        engine.save_group(&group, &ids).unwrap();
+        for channel in ["Intensity", "Red", "Green", "Blue", "White"] {
+            let processing = Processing {
+                limit: 90.0,
+                curve: ResponseCurve::SCurve,
+                strength: 50.0,
+                smooth_ms: 500,
+            };
+            engine.set_processing(&group, channel, processing).unwrap();
+            engine
+                .send_group_channel("Fader", &group, channel, Percent(70.0), now)
+                .unwrap();
+        }
+        for (name, attribute, layer) in [
+            ("Chase", Attribute::Red, Layer::Absolute),
+            ("Breathe", Attribute::Intensity, Layer::Relative),
+        ] {
+            engine
+                .start_animation(
+                    dmx_studio::engine::Animation {
+                        name: format!("{name} {universe}"),
+                        target: Target::Group(group.clone()),
+                        pattern: Pattern::Shape {
+                            shape: Shape::Sine,
+                            attribute,
+                        },
+                        size: 100.0,
+                        cycle: Duration::from_secs(2),
+                        offset: 0.05,
+                        spread: Spread::Forward,
+                        layer,
+                        fade_in: Duration::ZERO,
+                        fade_out: Duration::ZERO,
+                    },
+                    now,
+                )
+                .unwrap();
+        }
+        output.assign(
+            universe,
+            Route::ArtNet {
+                target,
+                port_address: universe - 1,
+            },
+        );
+    }
+    let running = engine::spawn(engine, output);
+    drain(&socket);
+    let mut arrivals: HashMap<u16, Vec<Instant>> = HashMap::new();
+    let start = Instant::now();
+    while start.elapsed() < MEASURE {
+        if let Some((port_address, _)) = receive_art_dmx(&socket) {
+            arrivals
+                .entry(port_address)
+                .or_default()
+                .push(Instant::now());
+        }
+    }
+    running.stop();
+
+    for port_address in 0..4 {
+        let times = arrivals.get(&port_address).expect("universe was sent");
+        assert!(
+            times.len() >= 76,
+            "universe {}: {} packets in 2 s, expected 80",
+            port_address + 1,
+            times.len()
+        );
+        let longest = times
+            .windows(2)
+            .map(|pair| pair[1].duration_since(pair[0]))
+            .max()
+            .unwrap();
+        assert!(
+            longest <= Duration::from_millis(50),
+            "universe {}: gap of {longest:?}",
+            port_address + 1
+        );
+    }
 }

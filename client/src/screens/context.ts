@@ -2,6 +2,7 @@
 // screen needs no change in the shell.
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { FixtureType } from "../protocol/FixtureType";
+import type { FlowReport } from "../protocol/FlowReport";
 import type { Found } from "../protocol/Found";
 import type { State } from "../protocol/State";
 import type { ProjectList } from "../lib/connection";
@@ -29,4 +30,8 @@ export interface ScreenContext {
   open: (view: View, section?: string) => void;
   /** The master role of this device and the one before it (US-031). */
   master: { status: MasterStatus | undefined; previous: MasterStatus | null };
+  /** The last Signal flow report for what this device watches (ADR-0060). */
+  flow: FlowReport | undefined;
+  /** Whether the connection to the server is up. */
+  connected: boolean;
 }
