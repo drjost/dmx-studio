@@ -78,8 +78,8 @@
         type="button"
         class={{ lamp: true, chosen: chosen === f.fixture }}
         draggable="true"
-        style:left="{f.x * 100}%"
-        style:top="{f.y * 100}%"
+        style:left="clamp(32px, {f.x * 100}%, calc(100% - 32px))"
+        style:top="clamp(26px, {f.y * 100}%, calc(100% - 26px))"
         style:--light={f.colour}
         style:--level={f.intensity}
         title="{f.name}: {Math.round(f.intensity * 100)} %"

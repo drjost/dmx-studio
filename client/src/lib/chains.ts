@@ -14,6 +14,7 @@ import type { MoveShape } from "../protocol/MoveShape";
 import type { Param } from "../protocol/Param";
 import type { Shape } from "../protocol/Shape";
 import type { Speed } from "../protocol/Speed";
+import { cloneData } from "./clone";
 import { compile, formulaError } from "./expression";
 import type { Spread } from "../protocol/Spread";
 import type { State } from "../protocol/State";
@@ -836,7 +837,7 @@ export class ChainHistory {
 
   /** Notes the chain of `column` as it was before the change `label`. */
   record(column: string, before: Chain, label: string): void {
-    this.steps.push({ column, before: structuredClone(before), label });
+    this.steps.push({ column, before: cloneData(before), label });
     if (this.steps.length > 50) this.steps.shift();
   }
 
@@ -918,7 +919,7 @@ export function duplicateDevice(
   while (taken.has(`${base} ${n}`)) n++;
   return {
     device: {
-      ...structuredClone(original),
+      ...cloneData(original),
       id: 0,
       name: `${base} ${n}`,
       on: false,

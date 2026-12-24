@@ -1,5 +1,6 @@
 // Running, editing, copying and pasting animations (US-057 to US-062), and
 // the editor of animations (US-011, US-040 to US-047).
+import { cloneData } from "./clone";
 import type { Animation as WireAnimation } from "../protocol/Animation";
 import type { MoveShape } from "../protocol/MoveShape";
 import type { Pattern } from "../protocol/Pattern";
@@ -167,7 +168,7 @@ export function duplicate(animations: Animation[], ids: number[], nextId: number
     while (names.has(`${base} ${number}`)) number += 1;
     const name = `${base} ${number}`;
     names.add(name);
-    list.push({ ...structuredClone(animation), id, name, running: false });
+    list.push({ ...cloneData(animation), id, name, running: false });
     id += 1;
   }
   return list;
@@ -182,7 +183,7 @@ export function createUndo(windowMs: number): {
   let saved: { before: Animation[]; at: number } | null = null;
   return {
     record(before, at) {
-      saved = { before: structuredClone(before), at };
+      saved = { before: cloneData(before), at };
     },
     undo(at) {
       if (saved === null || at - saved.at > windowMs) return null;

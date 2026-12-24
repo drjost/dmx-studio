@@ -59,6 +59,7 @@
     withParam,
     type DeviceSetting,
   } from "./lib/chains";
+  import { cloneData } from "./lib/clone";
   import { formulaError } from "./lib/expression";
   import { beatNow, columnsOf, sessionOf, tempoOf } from "./lib/session";
 
@@ -564,7 +565,7 @@
                 <button type="button" aria-label="Move right" onclick={() => move(device, 1)}>
                   →
                 </button>
-                <button type="button" onclick={() => (clipboard = structuredClone(device))}>
+                <button type="button" onclick={() => (clipboard = cloneData(device))}>
                   Copy
                 </button>
                 <button type="button" disabled={!clipboard} onclick={() => paste(device)}>
@@ -1244,9 +1245,13 @@
   .row,
   .param {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: var(--gap);
     min-height: var(--row-h);
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
   }
   .label {
     min-width: 7em;
@@ -1255,6 +1260,7 @@
   }
   .param input[type="range"] {
     flex: 1;
+    max-width: 32rem;
   }
   .value {
     min-width: 5em;

@@ -185,6 +185,14 @@ describe("undo", () => {
   });
 
   // @req US-062, FR-149
+  it("remembers animations that the view hands over as reactive proxies", () => {
+    const undo = createUndo(8000);
+    undo.record([new Proxy(pulse, {})], 1000);
+
+    expect(undo.undo(2000)).toEqual([pulse]);
+  });
+
+  // @req US-062, FR-149
   it("cannot undo after 8 seconds", () => {
     const undo = createUndo(8000);
     undo.record([pulse], 1000);
