@@ -79,6 +79,12 @@ Hand-off notes:: each delegated step ends with a short note (result,
 changed files, item statuses, checks, decisions, open questions). Lasting
 results belong in the spec and ADRs, not in the notes.
 
+Model tiers:: each skill has a tier (`light`, `standard`, `strong`) in
+`.sdd/workflow.toml`; implementation and bug fixes get theirs per task. Model
+names appear only in that file, one table per tool, so any vendor fits. If
+gaps remain after one rework, the next tier takes over (see <<ADR-0081>>).
+The person picks the model of the orchestrating session.
+
 == Where things are
 
 [cols="3,4",options="header"]
@@ -91,7 +97,7 @@ results belong in the spec and ADRs, not in the notes.
 |User stories (US) |`docs/spec/stories/US-NNN-*.adoc`
 |Architecture (arc42), risks |`docs/architecture.adoc`
 |Decisions (ADR) |`docs/decisions/NNNN-*.adoc`
-|Workflow phases, sub-agent roles |`.sdd/workflow.toml`, `.agents/roles/`
+|Workflow phases, model tiers, sub-agent roles |`.sdd/workflow.toml`, `.agents/roles/`
 |Test plan, manual tests (TC) |`docs/test-plan.adoc`
 |Whole spec rendered |`docs/index.adoc`
 |===
@@ -109,7 +115,8 @@ python tools/sdd_trace.py list FR --status draft  # IDs, status, title
 python tools/sdd_trace.py show FR-012 --brief  # one item with its links
 python tools/sdd_trace.py impact NEED-003      # everything that depends on an item
 python tools/sdd_trace.py next-id FR           # next free ID
-python tools/sdd_skills.py sync                # after editing .agents/skills or .agents/roles
+python tools/sdd_skills.py sync                # after editing .agents/skills, .agents/roles or model names
+python tools/sdd_skills.py models              # model tier per skill, model names per tool
 python tools/sdd_docs.py                       # build/docs/specification.html
 ----
 
