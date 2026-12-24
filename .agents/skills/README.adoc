@@ -51,3 +51,9 @@ implementer, reviewer. `sdd-orchestrate` delegates by role; the phase-to-role
 mapping is in `.sdd/workflow.toml`. `python tools/sdd_skills.py sync` copies
 the roles into the folders that tools read (`.claude/agents/*.md`,
 `.github/agents/*.agent.md`); edit only the files in `.agents/roles/`.
+
+== Model tiers
+
+Skills and roles never name a model. Each has a tier in `.sdd/workflow.toml`,
+which also maps tiers to model names per tool; a new skill or role needs an
+entry there. `python tools/sdd_skills.py models` shows the result.

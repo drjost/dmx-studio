@@ -51,6 +51,7 @@ function show(mute_solo: State["mute_solo"] = { muted: [], soloed: [] }): State 
       {
         name: "Tablet",
         columns: 8,
+        rows: 6,
         pages: [
           {
             name: "Show",
@@ -64,7 +65,7 @@ function show(mute_solo: State["mute_solo"] = { muted: [], soloed: [] }): State 
                 h: 4,
                 link: { type: "Attribute", attribute: "Intensity", group: "Front" },
               },
-              { name: "Label", kind: "Button", x: 2, y: 1, w: 1, h: 1, link: null },
+              { name: "Label", kind: "Button", x: 2, y: 1, w: 1, h: 1 },
             ],
           },
         ],

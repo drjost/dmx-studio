@@ -252,19 +252,16 @@ fn renaming_a_palette_renames_it_in_every_control_linked_to_it() {
         .set_layout(Layout {
             name: "Tablet".into(),
             columns: 8,
+            rows: 6,
             pages: vec![Page {
                 name: "Show".into(),
+                left_out: Vec::new(),
                 controls: vec![Control {
-                    name: "Brand colours".into(),
-                    kind: ControlKind::Button,
-                    x: 1,
-                    y: 1,
-                    w: 2,
-                    h: 1,
                     link: Some(Link::Palette {
                         palette: "Brand".into(),
                         group: Some("Front".into()),
                     }),
+                    ..Control::new("Brand colours", ControlKind::ColourRow, 1, 1, 2, 1)
                 }],
             }],
         })
@@ -273,11 +270,11 @@ fn renaming_a_palette_renames_it_in_every_control_linked_to_it() {
     engine.rename_palette("Brand", "Sponsor").unwrap();
 
     assert_eq!(
-        engine.layouts()[0].pages[0].controls[0].link,
-        Some(Link::Palette {
+        engine.layouts()[0].pages[0].controls[0].targets,
+        vec![Link::Palette {
             palette: "Sponsor".into(),
             group: Some("Front".into()),
-        })
+        }]
     );
 }
 

@@ -90,6 +90,14 @@ move_in_black?: boolean,
  */
 crossfaders?: Array<CrossfaderState>, 
 /**
+ * The one show tempo in beats per minute (FR-381).
+ */
+show_tempo?: number, 
+/**
+ * The scene recalled last (FR-400).
+ */
+current_scene?: string, 
+/**
  * The groups and fixtures that are muted or soloed (FR-366, FR-367).
  */
 mute_solo?: MuteSolo, 
@@ -105,10 +113,6 @@ by_hand?: Array<HandSet>,
  * The group channels set by hand (FR-379).
  */
 group_hand?: Array<GroupHandSet>, 
-/**
- * The one show tempo in beats per minute (FR-381).
- */
-show_tempo?: number, 
 /**
  * The Session page: quantisation, beat and columns (ADR-0061).
  */

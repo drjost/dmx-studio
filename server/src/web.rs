@@ -30,7 +30,7 @@ use crate::engine::{
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
-use crate::layouts::Layout;
+use crate::layouts::{Layout, StoredPosition};
 use crate::library::{self, Found, Library};
 use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
@@ -404,13 +404,6 @@ pub enum ClientMessage {
     },
     /// Stops every clip and animation at once (FR-451).
     StopAll,
-    /// Sets the one show tempo in beats per minute; with `beat_one` the
-    /// moment the message arrives is beat 1 (FR-381).
-    SetShowTempo {
-        bpm: f32,
-        #[serde(default)]
-        beat_one: bool,
-    },
     /// Sets the launch quantisation of the Session page (FR-444).
     SetQuantise {
         quantise: Quantise,
@@ -462,6 +455,18 @@ pub enum ClientMessage {
     MoveCrossfader {
         crossfader: u32,
         position: f32,
+    },
+    /// Sets the one show tempo in beats per minute; with `beat_one` the
+    /// moment the message arrives is beat 1 (FR-381).
+    SetShowTempo {
+        bpm: f32,
+        #[serde(default)]
+        beat_one: bool,
+    },
+    /// Moves fixtures to their stored pan and tilt over `fade_ms` (FR-408).
+    MovePositions {
+        positions: Vec<StoredPosition>,
+        fade_ms: u32,
     },
     /// Sets an attribute of fixtures by hand (FR-535).
     SetByHand {
@@ -875,9 +880,6 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::LaunchRow { scene } => Command::LaunchRow { scene },
             ClientMessage::StopColumn { column } => Command::StopColumn { column },
             ClientMessage::StopAll => Command::StopAll,
-            ClientMessage::SetShowTempo { bpm, beat_one } => {
-                Command::SetShowTempo { bpm, beat_one }
-            }
             ClientMessage::SetQuantise { quantise } => Command::SetQuantise { quantise },
             ClientMessage::AddColumn { name } => Command::AddColumn { name },
             ClientMessage::RenameColumn { from, to } => Command::RenameColumn { from, to },
@@ -908,6 +910,12 @@ impl TryFrom<ClientMessage> for Command {
                 crossfader,
                 position,
             },
+            ClientMessage::SetShowTempo { bpm, beat_one } => {
+                Command::SetShowTempo { bpm, beat_one }
+            }
+            ClientMessage::MovePositions { positions, fade_ms } => {
+                Command::MovePositions { positions, fade_ms }
+            }
             ClientMessage::Ping => {
                 return Err(EngineError("a ping is not an engine command".into()));
             }
