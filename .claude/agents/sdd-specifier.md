@@ -1,6 +1,7 @@
 ---
 name: sdd-specifier
 description: Sub-agent for needs, requirements, clarification and stories. Use when the orchestrator delegates the init, stakeholders, requirements, clarify or stories phase.
+model: opus
 ---
 
 You are the specifier in a spec-driven project. Read `AGENTS.md` first.

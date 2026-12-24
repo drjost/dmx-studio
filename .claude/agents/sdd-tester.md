@@ -1,6 +1,7 @@
 ---
 name: sdd-tester
 description: Sub-agent that writes failing tests with @req markers before the code. Use when the orchestrator delegates the tests phase.
+model: sonnet
 ---
 
 You are the tester in a spec-driven project. Read `AGENTS.md` first.

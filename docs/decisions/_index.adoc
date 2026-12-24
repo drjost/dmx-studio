@@ -111,3 +111,5 @@ include::0070-zip-for-gdtf-archives.adoc[leveloffset=+1]
 include::0071-setup-patch-planned-on-the-device-added-in-one-step.adoc[leveloffset=+1]
 
 include::0072-live-channel-values-for-the-channels-view.adoc[leveloffset=+1]
+
+include::0081-model-tiers-per-skill.adoc[leveloffset=+1]

@@ -1,0 +1,44 @@
+[#ADR-0081]
+= ADR-0081: Neutral model tiers per skill, chosen per task for code
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost (accepted in sdd-template 2026-12-22, adopted in dmx-studio 2026-12-24), proposed by agent
+
+Status:: {status}
+Traces to:: <<ADR-0002>>, <<ADR-0005>>, <<ADR-0008>>
+
+== Context and problem statement
+
+Sub-agents ran on the model of the session, so routine checks cost as much
+as architecture work. Which model should each skill use, without tying the
+template to one vendor?
+
+== Considered options
+
+* Do nothing: every sub-agent uses the session's model
+* A model name in each skill or role file
+* Neutral tiers per skill, with model names in one table per tool
+
+== Decision outcome
+
+Chosen option: "Neutral tiers per skill", because skills stay portable and a
+model change is one line in `.sdd/workflow.toml`. Requirements, design,
+architecture and review are `strong`, since their mistakes spread; stories
+and tests are `standard`; mechanical, checked work is `light`. Implementation
+and bug fixes are `by-task`: the orchestrator picks the tier by written
+criteria. If gaps remain after one rework, the next tier takes over.
+`sdd_skills.py sync` writes a fallback model per role into the agent files.
+
+=== Consequences
+
+* Good, because cost follows the difficulty and risk of the task.
+* Good, because any tool can be added as a `[models.<tool>]` table.
+* Bad, because the tiers are judgement, not measured; the `Tier` line in the
+  hand-off notes is the data to adjust them.
+* Bad, because Copilot has no default names: its reference does not list them.
+
+=== Confirmation
+
+`sdd_validate.py skills` fails when a skill or role has no valid tier or a
+tool's table is incomplete; `sdd_skills.py check` fails when agent files are
+out of date.
