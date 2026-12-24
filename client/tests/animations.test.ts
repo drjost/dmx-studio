@@ -9,7 +9,6 @@ import {
   pasteSettings,
   runningSummary,
   stopAll,
-  tapDisplay,
   type Animation,
   type ClipStore,
 } from "../src/lib/animations";
@@ -95,24 +94,6 @@ describe("running animations when a scene is saved", () => {
   // @req US-059, FR-144
   it("does not offer an animation the scene already contains", () => {
     expect(offerOnSave(["Circle"], [circle, pulse])).toEqual([{ name: "Pulse", ticked: false }]);
-  });
-});
-
-describe("tap control", () => {
-  // @req US-060, FR-145
-  it("shows the cycle time of its animation and flashes at the start of a cycle", () => {
-    expect(tapDisplay(circle, 0.02)).toEqual({ text: "4 s", flash: true });
-    expect(tapDisplay(circle, 0.5)).toEqual({ text: "4 s", flash: false });
-  });
-
-  // @req US-060, FR-145
-  it("shows the new tempo after tapping", () => {
-    expect(tapDisplay({ ...circle, cycle: 0.5 }, 0)).toEqual({ text: "0.5 s", flash: true });
-  });
-
-  // @req US-060, FR-145
-  it("does not flash for an animation that does not run", () => {
-    expect(tapDisplay(chase, 0)).toEqual({ text: "1.6 s", flash: false });
   });
 });
 

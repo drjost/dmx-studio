@@ -15,14 +15,6 @@ use super::{
 };
 use crate::animation::Ramp;
 
-/// The lowest and highest show tempo in beats per minute (FR-381). Kept
-/// equal to the show tempo of the Live screen (feat/ui2-live), so that the
-/// two branches share one tempo.
-pub const TEMPO_RANGE: (f32, f32) = (40.0, 240.0);
-
-/// The show tempo of a new project in beats per minute.
-pub const DEFAULT_TEMPO: f32 = 120.0;
-
 /// Beats in one bar (FR-381, FR-455).
 const BEATS_PER_BAR: f64 = 4.0;
 /// The free column that takes the scene animations of older projects whose
@@ -170,23 +162,6 @@ impl Default for SessionState {
             chains: BTreeMap::new(),
             presets: Vec::new(),
             phases: Vec::new(),
-        }
-    }
-}
-
-/// The one show tempo and the time of the last beat 1 (FR-381); the same
-/// as on the Live screen, so that both count one tempo.
-#[derive(Clone, Copy, Debug)]
-pub(super) struct ShowTempo {
-    pub(super) bpm: f32,
-    pub(super) beat_one: Option<Instant>,
-}
-
-impl Default for ShowTempo {
-    fn default() -> Self {
-        ShowTempo {
-            bpm: DEFAULT_TEMPO,
-            beat_one: None,
         }
     }
 }
@@ -375,20 +350,6 @@ impl Engine {
 
     // ---- tempo -------------------------------------------------------
 
-    /// Sets the one show tempo, limited to 40 to 240 beats per minute; with
-    /// `beat_one`, `now` is beat 1 of a bar (FR-381, as on the Live screen).
-    // @req FR-445
-    pub fn set_show_tempo(&mut self, bpm: f32, beat_one: bool, now: Instant) {
-        if bpm.is_finite() {
-            self.show_tempo.bpm = bpm.clamp(TEMPO_RANGE.0, TEMPO_RANGE.1);
-        }
-        if beat_one {
-            self.show_tempo.beat_one = Some(now);
-        }
-        // @req FR-472
-        self.retime_chains(now);
-    }
-
     /// Whether the beat count of the Session page has a start.
     pub(super) fn session_counting(&self) -> bool {
         self.count_from().is_some()
@@ -399,16 +360,6 @@ impl Engine {
         self.columns
             .get(column)
             .map_or((None, None), |r| (r.start, r.ended))
-    }
-
-    /// The show tempo in beats per minute.
-    pub fn show_tempo(&self) -> f32 {
-        self.show_tempo.bpm
-    }
-
-    /// The time of the last beat 1 that was tapped, if any.
-    pub fn beat_one(&self) -> Option<Instant> {
-        self.show_tempo.beat_one
     }
 
     /// Where the beat count starts: the last beat 1, or the first launch.
@@ -1012,14 +963,10 @@ impl Engine {
         }
     }
 
-    /// Loads the show tempo and the session settings of a project; nothing
-    /// plays.
-    pub(super) fn load_session(&mut self, session: &Session, bpm: f32) {
+    /// Loads the session settings of a project; nothing plays. The show
+    /// tempo is loaded with the project (FR-381).
+    pub(super) fn load_session(&mut self, session: &Session) {
         self.session = session.clone();
-        self.show_tempo = ShowTempo {
-            bpm: bpm.clamp(TEMPO_RANGE.0, TEMPO_RANGE.1),
-            beat_one: None,
-        };
         self.columns.clear();
         self.pending_row = None;
         self.clock = Clock::default();

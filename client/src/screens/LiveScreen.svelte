@@ -23,7 +23,7 @@
 
 <div class={["live", { wide }]}>
   {#if wide}
-    <!-- @req FR-553 -->
+    <!-- @req FR-553, FR-380: the fixed strip beside every page, also in edit mode. -->
     <Masters show={ctx.show} send={ctx.send} place="strip" />
   {/if}
   <div class="pages">
@@ -53,14 +53,7 @@
             openChain={(column) => ctx.open("Animations", column)}
           />
         {:else}
-          <ControlPages
-            show={ctx.show}
-            selection={ctx.selection}
-            send={ctx.send}
-            width={ctx.width}
-            height={ctx.height}
-            phone={!wide}
-          />
+          <ControlPages show={ctx.show} selection={ctx.selection} send={ctx.send} phone={!wide} />
         {/if}
       </div>
       {#if panel}

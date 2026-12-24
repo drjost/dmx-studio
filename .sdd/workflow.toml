@@ -8,6 +8,9 @@
 # parallel  true if open items can be worked on at the same time (one branch each)
 # action    one line: what has to happen
 #
+# Model tiers per skill and role, and the model names behind them, are at the
+# end of this file.
+#
 # Reorder or remove phases to fit the project; record the change as an ADR.
 # Risk, architecture, review and release have no automatic detection: the
 # orchestrator runs them when a story adds components or when asked.
@@ -84,3 +87,53 @@ actor = "agent"
 skill = "sdd-verify"
 role = "reviewer"
 action = "bring items up to the definition of done (sdd_check.py --done ID)"
+
+# Model tiers (ADR-0081). Skills and roles name a tier, never a model:
+#   light     mechanical work that the checks verify
+#   standard  bounded work with a clear specification
+#   strong    work whose mistakes spread: requirements, design, architecture
+#   by-task   the orchestrator picks the tier per task with the criteria in
+#             .agents/skills/sdd-orchestrate/references/models.md
+# Show the result: python tools/sdd_skills.py models
+
+[skills]
+sdd-stakeholders = "strong"
+sdd-requirements = "strong"
+sdd-clarify = "strong"
+sdd-change = "strong"
+sdd-risk = "strong"
+sdd-architecture = "strong"
+sdd-decision = "strong"
+sdd-review = "strong"
+sdd-stories = "standard"
+sdd-tests = "standard"
+sdd-orchestrate = "standard"  # recommendation: the person picks the session's model
+sdd-implement = "by-task"
+sdd-bugfix = "by-task"
+sdd-init = "light"
+sdd-verify = "light"
+sdd-release = "light"
+sdd-status = "light"
+
+# Fallback tier per role, written into the tool's agent files by
+# `python tools/sdd_skills.py sync`; used when a call names no model.
+[roles]
+specifier = "strong"
+architect = "strong"
+tester = "standard"
+implementer = "standard"
+reviewer = "strong"
+
+# Model names, one table per tool: all three tiers or no table. Without a
+# table the tool uses its own default. Run `sync` after a change.
+[models.claude]
+light = "haiku"
+standard = "sonnet"
+strong = "opus"
+
+# GitHub's reference does not list the accepted names, so there is no default.
+# Take them from the model picker of your Copilot plan:
+# [models.copilot]
+# light = "..."
+# standard = "..."
+# strong = "..."

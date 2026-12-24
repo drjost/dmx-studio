@@ -1,0 +1,32 @@
+[#US-158]
+= US-158: Edit a page by dragging from the drawer
+Status:: draft
+Traces to:: <<FR-545>>, <<FR-388>>, <<FR-389>>, <<FR-390>>, <<FR-391>>, <<FR-392>>, <<FR-394>>, <<FR-395>>
+
+As a lighting operator preparing a show, I want to drag scenes, animations,
+groups, palettes, functions and control kinds onto a page and move and resize
+controls by dragging, so that I build a page quickly and cannot change it by
+accident during the show.
+
+== Acceptance criteria
+
+* Given a page outside edit mode, when I tap the lock, then nothing changes;
+when I hold the lock, then the page enters edit mode and a bar across the page
+names the edit mode.
+* Given edit mode, when I open the drawer, then it has the tabs Controls,
+Scenes, Animations, Groups, Palettes and Functions, each listing its items.
+* Given edit mode, when I press a control, then it is selected and its label,
+targets, behaviour, colour and size are shown instead of operating it.
+* Given an empty cell, when I drop a scene, animation, group, palette or
+function on it, then a Go button 1 × 1, Toggle button 1 × 1, Level fader
+1 × 3, colour row 3 × 1 or Go button 1 × 1 linked to it is created and
+selected, made lower and then narrower until it fits the free cells.
+* Given an empty cell, when I drop a control kind on it, then a control of
+that kind without targets is created in its default size and selected.
+* Given a button on scene "Chorus", when I drop animation "Strobe" on it, then
+it has both targets; dropping "Strobe" again changes nothing.
+* Given a control, when I drag it to a cell where it fits on free cells, then
+it moves there; otherwise it stays.
+* Given a control, when I make it one cell wider, narrower, higher or lower,
+then the change applies only if it stays at least 1 × 1, inside the grid and
+off other controls.

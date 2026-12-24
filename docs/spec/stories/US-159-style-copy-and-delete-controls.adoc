@@ -1,0 +1,21 @@
+[#US-159]
+= US-159: Style, copy and delete controls
+Status:: draft
+Traces to:: <<FR-396>>, <<FR-397>>, <<FR-398>>
+
+As a lighting operator preparing a show, I want to label and colour controls
+and copy or delete them, so that the page reads at a glance.
+
+== Acceptance criteria
+
+* Given a button on scene "Intro" without a label or colour, when I look at
+it, then it shows "Intro" in the colour of scenes; when I set the label
+"Start" and the colour Purple, then it shows "Start" in purple.
+* Given a control of the kind label, when I look at it, then it shows its
+text only and operates nothing.
+* Given a control, when I duplicate it, then a copy with the same size, label,
+colour, targets and behaviour is placed on the first free place row by row
+from the top left and selected.
+* Given a control in edit mode, when I delete it, then it is gone at once
+without a question, its cells are free and its scenes, animations, groups
+and palettes stay.

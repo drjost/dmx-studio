@@ -14,7 +14,7 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::animation::{self as anim, Ramp, fade_point};
-use crate::layouts::{self, Layout, Link};
+use crate::layouts::{self, Layout, Link, StoredPosition};
 use crate::library;
 use crate::movement::{self, Movement};
 use crate::output::{Output, Route, RouteSetting};
@@ -38,11 +38,11 @@ pub use mixing::{
     GroupChannelState, GroupChannels, GroupHandSet, HandSet, MixRule, MuteSolo, MuteTarget,
     OfferedAttribute, PROGRAMMER, Processing, ResponseCurve, SourceKind,
 };
+use session::ColumnRun;
 pub use session::{
-    Cell, ColumnState, DEFAULT_TEMPO, FREE_ANIMATIONS, Quantise, Queued, Session, SessionState,
-    TEMPO_RANGE, migrate_scene_animations,
+    Cell, ColumnState, FREE_ANIMATIONS, Quantise, Queued, Session, SessionState,
+    migrate_scene_animations,
 };
-use session::{ColumnRun, ShowTempo};
 
 /// Number of channels in one DMX universe.
 pub const CHANNELS: usize = 512;
@@ -936,6 +936,8 @@ pub struct Engine {
     next_id: u32,
     /// Counts changes, so that the newest of two sources wins.
     order: u64,
+    /// The scene recalled last, until another project is loaded (FR-400).
+    current_scene: Option<String>,
     /// The one show tempo of the project (FR-381).
     show_tempo: ShowTempo,
     /// The cycle and switch of each device of a chain, by column and id.
@@ -945,6 +947,28 @@ pub struct Engine {
     chain_epoch: Option<Instant>,
     /// The glides of the smooth effects (FR-481); computed with the frame.
     glides: std::sync::Mutex<HashMap<chain::GlideKey, chain::Glide>>,
+}
+
+/// The lowest and highest show tempo in beats per minute (FR-381).
+pub const TEMPO_RANGE: (f32, f32) = (40.0, 240.0);
+
+/// The show tempo of a new project in beats per minute.
+pub const DEFAULT_TEMPO: f32 = 120.0;
+
+/// The one show tempo and the time of the last beat 1 (FR-381).
+#[derive(Clone, Copy, Debug)]
+struct ShowTempo {
+    bpm: f32,
+    beat_one: Option<Instant>,
+}
+
+impl Default for ShowTempo {
+    fn default() -> Self {
+        ShowTempo {
+            bpm: DEFAULT_TEMPO,
+            beat_one: None,
+        }
+    }
 }
 
 impl Engine {
@@ -1689,6 +1713,16 @@ impl Engine {
             {
                 *group = Some(to.clone());
             }
+            if let Link::Group { name } = link
+                && name == from
+            {
+                name.clone_from(&to);
+            }
+            if let Link::GroupChannel { group, .. } = link
+                && group == from
+            {
+                group.clone_from(&to);
+            }
         }
         // @req FR-053
         for target in self.animation_targets_mut() {
@@ -1730,11 +1764,14 @@ impl Engine {
             .iter()
             .flat_map(|l| &l.pages)
             .flat_map(|p| &p.controls)
-            .filter(|c| match &c.link {
-                Some(Link::Attribute { group, .. } | Link::Palette { group, .. }) => {
-                    group.as_deref() == Some(name)
-                }
-                _ => false,
+            .filter(|c| {
+                c.link.iter().chain(&c.targets).any(|link| match link {
+                    Link::Attribute { group, .. } | Link::Palette { group, .. } => {
+                        group.as_deref() == Some(name)
+                    }
+                    Link::Group { name: group } | Link::GroupChannel { group, .. } => group == name,
+                    _ => false,
+                })
             })
             .map(|c| c.name.as_str())
             .collect();
@@ -2066,7 +2103,7 @@ impl Engine {
             .iter_mut()
             .flat_map(|l| &mut l.pages)
             .flat_map(|p| &mut p.controls)
-            .filter_map(|c| c.link.as_mut())
+            .flat_map(|c| c.link.iter_mut().chain(c.targets.iter_mut()))
     }
 
     /// The fixtures, in this order, after checking that each exists.
@@ -2451,7 +2488,9 @@ impl Engine {
     /// Adds the layout, or replaces the layout of the same name, after
     /// checking its controls.
     // @req FR-039
-    pub fn set_layout(&mut self, layout: Layout) -> Result<(), EngineError> {
+    // @req FR-544
+    pub fn set_layout(&mut self, mut layout: Layout) -> Result<(), EngineError> {
+        layouts::convert(&mut layout);
         layouts::check(&layout)?;
         match self.layouts.iter_mut().find(|l| l.name == layout.name) {
             Some(existing) => *existing = layout,
@@ -2554,6 +2593,8 @@ impl Engine {
             Duration::from_millis(u64::from(scene.fade_ms))
         };
         self.recall_clips(&scene, fade, now);
+        // @req FR-400
+        self.current_scene = Some(scene.name.clone());
         Ok(())
     }
 
@@ -2615,6 +2656,83 @@ impl Engine {
             );
         }
         order
+    }
+
+    /// The scene recalled last (FR-400).
+    pub fn current_scene(&self) -> Option<&str> {
+        self.current_scene.as_deref()
+    }
+
+    /// Sets the one show tempo, limited to 40 to 240 beats per minute; with
+    /// `beat_one`, `now` is beat 1 of a bar (FR-381).
+    // @req FR-381, FR-445
+    pub fn set_show_tempo(&mut self, bpm: f32, beat_one: bool, now: Instant) {
+        if bpm.is_finite() {
+            self.show_tempo.bpm = bpm.clamp(TEMPO_RANGE.0, TEMPO_RANGE.1);
+        }
+        if beat_one {
+            self.show_tempo.beat_one = Some(now);
+        }
+        // @req FR-472
+        self.retime_chains(now);
+    }
+
+    /// The show tempo in beats per minute (FR-381).
+    pub fn show_tempo(&self) -> f32 {
+        self.show_tempo.bpm
+    }
+
+    /// The time of the last beat 1 that was tapped, if any (FR-381).
+    pub fn beat_one(&self) -> Option<Instant> {
+        self.show_tempo.beat_one
+    }
+
+    /// Moves pan and tilt of every given fixture that has them to the
+    /// stored position of that fixture over `fade`, starting at `now`
+    /// (FR-408).
+    // @req FR-408
+    pub fn move_positions(&mut self, positions: &[StoredPosition], fade: Duration, now: Instant) {
+        self.order += 1;
+        self.end_fallback();
+        let order = self.order;
+        for position in positions {
+            let Some(fixture) = self.fixtures.iter().find(|f| f.id == position.fixture) else {
+                continue;
+            };
+            let channels = fixture.channels.clone();
+            for (attribute, level) in [
+                (Attribute::Pan, position.pan),
+                (Attribute::Tilt, position.tilt),
+            ] {
+                if !channels.contains(&attribute) {
+                    continue;
+                }
+                let key = (position.fixture, attribute);
+                let from = self.current(key, now);
+                self.values.insert(
+                    key,
+                    Value {
+                        level: Percent(level.clamp(0.0, 100.0)),
+                        order,
+                    },
+                );
+                if fade.is_zero() {
+                    self.fades.remove(&key);
+                } else {
+                    self.fades.insert(
+                        key,
+                        Fade {
+                            from,
+                            start: now,
+                            delay: Duration::ZERO,
+                            duration: fade,
+                            curve: Curve::Linear,
+                            order,
+                        },
+                    );
+                }
+            }
+        }
     }
 
     /// Replaces the show by `project` and fades the output from its current
@@ -2687,8 +2805,18 @@ impl Engine {
         self.grand_master = GrandMaster::default();
         self.animations.clear();
         self.crossfaders.clear();
-        self.load_session(&project.session, project.show_tempo);
+        self.load_session(&project.session);
         self.layouts = project.layouts.clone();
+        // @req FR-544
+        for layout in &mut self.layouts {
+            layouts::convert(layout);
+        }
+        self.current_scene = None;
+        // @req FR-381
+        self.show_tempo = ShowTempo {
+            bpm: project.show_tempo.clamp(TEMPO_RANGE.0, TEMPO_RANGE.1),
+            beat_one: None,
+        };
         self.placements = project
             .placements
             .iter()
@@ -3965,11 +4093,6 @@ pub enum Command {
     },
     /// Stops every clip and animation at once (FR-451).
     StopAll,
-    /// Sets the one show tempo; with `beat_one` now is beat 1 (FR-381).
-    SetShowTempo {
-        bpm: f32,
-        beat_one: bool,
-    },
     /// Sets the launch quantisation of the Session page (FR-444).
     SetQuantise {
         quantise: Quantise,
@@ -4092,6 +4215,16 @@ pub enum Command {
     MoveCrossfader {
         crossfader: u32,
         position: f32,
+    },
+    /// Sets the one show tempo; with `beat_one` now is beat 1 (FR-381).
+    SetShowTempo {
+        bpm: f32,
+        beat_one: bool,
+    },
+    /// Moves fixtures to stored positions over a time (FR-408).
+    MovePositions {
+        positions: Vec<StoredPosition>,
+        fade_ms: u32,
     },
     /// Sends a level from a named control to fixtures (FR-372, FR-373).
     SetFrom {
@@ -4266,6 +4399,13 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<CrossfaderState>>")]
     pub crossfaders: Vec<CrossfaderState>,
+    /// The one show tempo in beats per minute (FR-381).
+    #[ts(optional, as = "Option<f32>")]
+    pub show_tempo: f32,
+    /// The scene recalled last (FR-400).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub current_scene: Option<String>,
     /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
     #[serde(default, skip_serializing_if = "is_default")]
     #[ts(optional, as = "Option<MuteSolo>")]
@@ -4282,9 +4422,6 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<GroupHandSet>>")]
     pub group_hand: Vec<GroupHandSet>,
-    /// The one show tempo in beats per minute (FR-381).
-    #[ts(optional, as = "Option<f32>")]
-    pub show_tempo: f32,
     /// The Session page: quantisation, beat and columns (ADR-0061).
     #[ts(optional, as = "Option<SessionState>")]
     pub session: SessionState,
@@ -4849,6 +4986,20 @@ impl Worker {
                 self.engine.set_speed_master(level, Instant::now());
                 Ok(())
             }
+            // @req FR-381, FR-445
+            Command::SetShowTempo { bpm, beat_one } => {
+                self.engine.set_show_tempo(bpm, beat_one, Instant::now());
+                Ok(())
+            }
+            // @req FR-408
+            Command::MovePositions { positions, fade_ms } => {
+                self.engine.move_positions(
+                    &positions,
+                    Duration::from_millis(u64::from(fade_ms)),
+                    Instant::now(),
+                );
+                Ok(())
+            }
             Command::AddSceneAnimation { scene, animation } => {
                 self.engine.add_scene_animation(&scene, animation)
             }
@@ -4859,11 +5010,6 @@ impl Worker {
             Command::StopColumn { column } => self.engine.stop_column(&column, Instant::now()),
             Command::StopAll => {
                 self.engine.stop_all(Instant::now());
-                Ok(())
-            }
-            // @req FR-445
-            Command::SetShowTempo { bpm, beat_one } => {
-                self.engine.set_show_tempo(bpm, beat_one, Instant::now());
                 Ok(())
             }
             Command::SetQuantise { quantise } => {
@@ -5042,6 +5188,8 @@ impl Worker {
             grand_master: self.engine.grand_master().0,
             animations: self.engine.animations().into_iter().cloned().collect(),
             speed_master: self.engine.speed_master(),
+            show_tempo: self.engine.show_tempo(),
+            current_scene: self.engine.current_scene().map(str::to_string),
             move_in_black: self.engine.move_in_black(),
             crossfaders: self
                 .engine
@@ -5064,7 +5212,6 @@ impl Worker {
                 .map(|(fixture, attribute)| HandSet { fixture, attribute })
                 .collect(),
             group_hand: self.engine.group_channels_by_hand(),
-            show_tempo: self.engine.show_tempo(),
             session: self.engine.session_state(Instant::now()),
         }
     }

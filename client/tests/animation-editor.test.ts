@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  createTapTempo,
   cycleFromBpm,
   flashWarning,
   fromPreset,
@@ -63,22 +62,6 @@ describe("speed", () => {
 
     expect(cycle).toBeCloseTo(0.5);
     expect(speedText(cycle)).toEqual({ seconds: "0.5 s", bpm: "120 BPM" });
-  });
-
-  // @req US-042, FR-105
-  it("sets the cycle time to the mean interval of 4 taps", () => {
-    const tempo = createTapTempo();
-    const results = [0, 500, 1000, 1500].map((at) => tempo.tap(at));
-
-    expect(results[3]).toBeCloseTo(0.5);
-  });
-
-  // @req FR-105
-  it("needs at least two taps", () => {
-    const tempo = createTapTempo();
-
-    expect(tempo.tap(0)).toBeNull();
-    expect(tempo.tap(600)).toBeCloseTo(0.6);
   });
 });
 

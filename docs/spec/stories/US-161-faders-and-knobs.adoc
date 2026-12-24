@@ -1,0 +1,22 @@
+[#US-161]
+= US-161: Set levels, attributes, speed and size with faders and knobs
+Status:: draft
+Traces to:: <<FR-401>>, <<FR-402>>
+
+As a lighting operator, I want faders and knobs that scale scenes and groups,
+set one attribute, or change the speed and size of animations, so that I ride
+the show by hand.
+
+== Acceptance criteria
+
+* Given a Level fader on scene "Intro", group "Pars", fixture "Spot 1" and
+channel 2.17, when I move it to 50 %, then the scene is scaled to 50 %, the
+group master of the pars is 50 %, the intensity of the spot is 50 % and the
+channel is 128.
+* Given an Attribute fader set to zoom on group "Spots", when I move it to
+30 %, then the zoom of both spots is 30 %.
+* Given a Speed knob on a running animation with a cycle of 1 s, when I turn
+it to 200 %, then the cycle is 0.5 s; a Size fader at 40 % sets its size to
+40 %.
+* Given a knob with the behaviour Attribute, when I choose its attribute, then
+only zoom, focus and iris are offered that its fixtures have.

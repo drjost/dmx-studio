@@ -45,7 +45,7 @@ import {
   speedLabel,
 } from "../src/lib/chains";
 import { columnChain } from "../src/lib/session";
-import { faderMessage, pressMessage } from "../src/lib/controlpages";
+import { levelMessages, pressMessages } from "../src/lib/controls";
 
 /** The value, or a failed test when it is missing. */
 function must<T>(value: T | null | undefined): T {
@@ -583,7 +583,9 @@ describe("Macros (US-193, US-194)", () => {
     const s = state(
       {},
       {
-        layouts: [{ name: "Show", columns: 8, pages: [{ name: "Main", controls: [control] }] }],
+        layouts: [
+          { name: "Show", columns: 8, rows: 6, pages: [{ name: "Main", controls: [control] }] },
+        ],
       },
     );
     expect(macroDrivers(s, "Front", "Energy")).toEqual(["Fader Energy on Main"]);
@@ -602,28 +604,38 @@ describe("Macros (US-193, US-194)", () => {
       h: 1,
       link,
     });
-    expect(pressMessage(button({ type: "Clip", column: "Front", scene: "Chorus" }), s)).toEqual({
-      type: "Launch",
-      column: "Front",
-      scene: "Chorus",
-    });
-    expect(pressMessage(button({ type: "Row", scene: "Chorus" }), s)).toEqual({
-      type: "LaunchRow",
-      scene: "Chorus",
-    });
-    expect(pressMessage(button({ type: "StopColumn", column: "Front" }), s)).toEqual({
-      type: "StopColumn",
-      column: "Front",
-    });
+    expect(
+      pressMessages(button({ type: "Clip", column: "Front", scene: "Chorus" }), s, []),
+    ).toEqual([
+      {
+        type: "Launch",
+        column: "Front",
+        scene: "Chorus",
+      },
+    ]);
+    expect(pressMessages(button({ type: "Row", scene: "Chorus" }), s, [])).toEqual([
+      {
+        type: "LaunchRow",
+        scene: "Chorus",
+      },
+    ]);
+    expect(pressMessages(button({ type: "StopColumn", column: "Front" }), s, [])).toEqual([
+      {
+        type: "StopColumn",
+        column: "Front",
+      },
+    ]);
     const fader: Control = {
       ...button({ type: "Macro", column: "Front", name: "Energy" }),
       kind: "Fader",
     };
-    expect(faderMessage(fader, s, [], 70)).toEqual({
-      type: "SetMacro",
-      column: "Front",
-      name: "Energy",
-      value: 70,
-    });
+    expect(levelMessages(fader, s, [], 70)).toEqual([
+      {
+        type: "SetMacro",
+        column: "Front",
+        name: "Energy",
+        value: 70,
+      },
+    ]);
   });
 });

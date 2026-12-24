@@ -768,7 +768,10 @@ export function mapColumnOfLink(link: Link | null): string | undefined {
       return link.column;
     case "Attribute":
     case "Palette":
+    case "GroupChannel":
       return link.group;
+    case "Group":
+      return link.name;
     default:
       return undefined;
   }

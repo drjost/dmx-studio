@@ -4,45 +4,69 @@
 
     python tools/sdd_skills.py sync     # skills: link (or copy); roles: write adapters
     python tools/sdd_skills.py check    # fail if a copy or an adapter is out of date
+    python tools/sdd_skills.py models   # tier per skill, model per tier and tool
 
 Skills: a symlink is used where the file system allows it; otherwise they are
 copied (for example on Windows without developer mode).
 Roles: each .agents/roles/<name>.md is copied to the sub-agent folder of each
-tool, with that tool's file name (same frontmatter: name, description).
+tool, with that tool's file name (same frontmatter: name, description). If
+.sdd/workflow.toml has model names for the tool, the copy also gets a `model`
+line for the role's fallback tier; the source stays free of model names.
 Standard library only.
 """
 
 from __future__ import annotations
 
 import filecmp
+import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sdd_trace as tr  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / ".agents" / "skills"
 TARGETS = [ROOT / ".claude" / "skills"]
 ROLES = ROOT / ".agents" / "roles"
-# (folder, file suffix) per tool that supports project sub-agents / custom agents.
-ROLE_TARGETS = [(ROOT / ".claude" / "agents", ".md"), (ROOT / ".github" / "agents", ".agent.md")]
+# (tool, folder, file suffix) per tool that supports project sub-agents / custom agents.
+# The tool name selects the table [models.<tool>] in .sdd/workflow.toml.
+ROLE_TARGETS = [
+    ("claude", ROOT / ".claude" / "agents", ".md"),
+    ("copilot", ROOT / ".github" / "agents", ".agent.md"),
+]
+
+
+def with_model(text: str, model: str) -> str:
+    """Add a `model` line at the end of the frontmatter."""
+    if not model:
+        return text
+    value = model if re.fullmatch(r"[\w.-]+", model) else json.dumps(model, ensure_ascii=False)
+    head, sep, body = text.partition("\n---\n")
+    return f"{head}\nmodel: {value}{sep}{body}"
 
 
 def role_adapters() -> dict[Path, str]:
     out = {}
+    cfg = tr.load_config(ROOT)
     for src in sorted(ROLES.glob("*.md")):
         text = src.read_text(encoding="utf-8")
         if f"\nname: {src.stem}\n" not in text.split("\n---", 1)[0] + "\n":
             raise SystemExit(f"{src.relative_to(ROOT)}: frontmatter name must be '{src.stem}'")
-        for folder, suffix in ROLE_TARGETS:
-            out[folder / (src.stem + suffix)] = text
+        tier = cfg.get("roles", {}).get(src.stem.removeprefix("sdd-"), "")
+        for tool, folder, suffix in ROLE_TARGETS:
+            model = cfg.get("models", {}).get(tool, {}).get(tier, "")
+            out[folder / (src.stem + suffix)] = with_model(text, model)
     return out
 
 
 def stale_roles() -> list[Path]:
     want = role_adapters()
     bad = [p for p, t in want.items() if not p.exists() or p.read_text(encoding="utf-8") != t]
-    for folder, suffix in ROLE_TARGETS:
+    for _, folder, suffix in ROLE_TARGETS:
         if folder.is_dir():
             bad += [p for p in folder.glob(f"sdd-*{suffix}") if p not in want]
     return bad
@@ -93,6 +117,21 @@ def check() -> int:
     return 1 if bad or roles else 0
 
 
+def models() -> int:
+    cfg = tr.load_config(ROOT)
+    by_tier: dict[str, list[str]] = {}
+    for skill, tier in cfg.get("skills", {}).items():
+        by_tier.setdefault(tier, []).append(skill)
+    for tier in (*tr.TIERS, tr.BY_TASK):
+        print(f"{tier}: {', '.join(by_tier.get(tier, [])) or '-'}")
+    tools = cfg.get("models", {})
+    for tool, names in tools.items():
+        print(f"models for {tool}: " + ", ".join(f"{t} = {names.get(t, '-')}" for t in tr.TIERS))
+    print("other tools: no names set, use the tool's default model" if tools else "no model names set")
+    return 0
+
+
 if __name__ == "__main__":
-    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    sys.exit(sync() if cmd == "sync" else check() if cmd == "check" else (print(__doc__) or 2))
+    commands = {"sync": sync, "check": check, "models": models}
+    cmd = commands.get(sys.argv[1] if len(sys.argv) > 1 else "")
+    sys.exit(cmd() if cmd else (print(__doc__) or 2))

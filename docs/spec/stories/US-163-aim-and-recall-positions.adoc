@@ -1,0 +1,21 @@
+[#US-163]
+= US-163: Aim fixtures and recall stored positions
+Status:: draft
+Traces to:: <<FR-403>>, <<FR-408>>, <<FR-409>>
+
+As a lighting operator with moving heads, I want an XY pad and position
+presets per fixture, so that I aim the heads quickly and send them back to
+the same spots.
+
+== Acceptance criteria
+
+* Given an XY pad on pars and spots, when I move the point to 20 % across and
+70 % up, then pan 20 % and tilt 70 % are set on the spots only.
+* Given a positions control with the preset "Drums" holding pan and tilt per
+spot and a move time of 2 s, when I press "Drums", then each spot moves to its
+own stored position over 2 s and the preset is marked active; a fixture
+without pan and tilt is left alone.
+* Given a selected positions control in edit mode, when I look at it, then a
+table shows pan and tilt in percent per spot for the chosen preset; I can add,
+rename and delete presets (never the last), set the move time and store the
+current positions into the chosen preset.

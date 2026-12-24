@@ -1,4 +1,5 @@
-// Control pages: editing on the grid, links and the layout of a device (US-014, ADR-0022).
+// Control pages: the grid, links and the layout of a device (US-014, ADR-0064).
+// The edit mode of concept 2 is in pages.ts, operating the controls in controls.ts.
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
 import type { ControlKind } from "../protocol/ControlKind";
@@ -6,16 +7,29 @@ import type { Layout } from "../protocol/Layout";
 import type { Link } from "../protocol/Link";
 import type { State } from "../protocol/State";
 
-/** Rows of every page (ADR-0022). */
-export const ROWS = 8;
+/** Rows and columns of every page (FR-382, ADR-0064). */
+export const ROWS = 6;
+export const COLUMNS = 8;
 
-/** Size of a new control in cells (ADR-0022). */
+/** Size of a new control in cells (FR-391). */
 export const DEFAULT_SIZE: Record<ControlKind, { w: number; h: number }> = {
   Button: { w: 1, h: 1 },
-  Fader: { w: 1, h: 4 },
+  Fader: { w: 1, h: 3 },
   ColourPicker: { w: 2, h: 2 },
   PositionPad: { w: 2, h: 2 },
+  Knob: { w: 1, h: 1 },
+  Crossfader: { w: 3, h: 1 },
+  GoboWheel: { w: 3, h: 1 },
+  Label: { w: 2, h: 1 },
+  ColourMixer: { w: 3, h: 2 },
+  Positions: { w: 4, h: 1 },
+  ColourRow: { w: 3, h: 1 },
 };
+
+/** The first target of a control, or its one link of ADR-0022. */
+export function firstLink(control: Control): Link | null {
+  return control.targets?.[0] ?? control.link ?? null;
+}
 
 /** A layout after an edit; with `error`, the layout is the one before it. */
 export interface Change {
@@ -31,6 +45,13 @@ const NAMES: Record<ControlKind, string> = {
   Fader: "Fader",
   ColourPicker: "Colour",
   PositionPad: "Position",
+  Knob: "Knob",
+  Crossfader: "Crossfader",
+  GoboWheel: "Gobo wheel",
+  Label: "Label",
+  ColourMixer: "Mixer",
+  Positions: "Positions",
+  ColourRow: "Colour row",
 };
 
 const STORAGE_KEY = "dmx-studio.layout";
@@ -40,13 +61,15 @@ function overlaps(a: Control, b: Control): boolean {
 }
 
 /** Why `control` cannot stand on the page among `others`, or null. */
+// @req FR-382
 function problem(layout: Layout, control: Control, others: Control[]): string | null {
+  void layout;
   const inside =
     control.x >= 1 &&
     control.y >= 1 &&
     control.w >= 1 &&
     control.h >= 1 &&
-    control.x + control.w - 1 <= layout.columns &&
+    control.x + control.w - 1 <= COLUMNS &&
     control.y + control.h - 1 <= ROWS;
   if (!inside) return `"${control.name}" would leave the page`;
   const hit = others.find((other) => overlaps(control, other));
@@ -90,7 +113,6 @@ export function addControl(
     x,
     y,
     ...DEFAULT_SIZE[kind],
-    link: null,
   };
   const error = problem(layout, control, target.controls);
   if (error) return { layout, error };
@@ -141,7 +163,7 @@ export function linkControl(
 ): Change {
   const control = layout.pages[page]?.controls[index];
   if (!control) return { layout, error: "There is no such control." };
-  return replace(layout, page, index, { ...control, link });
+  return replace(layout, page, index, { ...control, link: undefined, targets: link ? [link] : [] });
 }
 
 /** The cells of a page that no control covers; edit mode offers "add" there. */
@@ -150,8 +172,8 @@ export function emptyCells(layout: Layout, page: number): { x: number; y: number
   const controls = layout.pages[page]?.controls ?? [];
   const cells: { x: number; y: number }[] = [];
   for (let y = 1; y <= ROWS; y++) {
-    for (let x = 1; x <= layout.columns; x++) {
-      const cell = { name: "", kind: "Button" as const, x, y, w: 1, h: 1, link: null };
+    for (let x = 1; x <= COLUMNS; x++) {
+      const cell = { name: "", kind: "Button" as const, x, y, w: 1, h: 1 };
       if (!controls.some((c) => overlaps(cell, c))) cells.push({ x, y });
     }
   }
@@ -168,7 +190,7 @@ export function editMessage(editing: boolean, change: Change): ClientMessage | n
 /** Whether the control is linked to a scene that no longer exists, also through a flash. */
 // @req FR-040, FR-206
 export function linkMissing(control: Control, show: State): boolean {
-  const link = control.link;
+  const link = firstLink(control);
   const scene =
     link?.type === "Scene"
       ? link.name
@@ -181,7 +203,7 @@ export function linkMissing(control: Control, show: State): boolean {
 /** The message a press on a button sends; none if its target is missing. */
 // @req FR-040, FR-206, FR-207
 export function pressMessage(control: Control, show: State): ClientMessage | null {
-  const link = control.link;
+  const link = firstLink(control);
   if (!link || linkMissing(control, show)) return null;
   switch (link.type) {
     case "Scene":
@@ -192,18 +214,7 @@ export function pressMessage(control: Control, show: State): ClientMessage | nul
       return { type: "SetFreeze", active: !show.frozen };
     case "Flash":
       return { type: "PressFlash", target: link.target };
-    // @req FR-458
-    case "Clip":
-      return { type: "Launch", column: link.column, scene: link.scene };
-    case "Row":
-      return { type: "LaunchRow", scene: link.scene };
-    case "StopColumn":
-      return { type: "StopColumn", column: link.column };
-    case "Attribute":
-    case "Palette":
-    case "Animation":
-    case "Crossfader":
-    case "Macro":
+    default:
       return null;
   }
 }
@@ -212,7 +223,7 @@ export function pressMessage(control: Control, show: State): ClientMessage | nul
 // @req FR-208
 export function releaseMessage(control: Control, show: State): ClientMessage | null {
   void show;
-  const link = control.link;
+  const link = firstLink(control);
   return link?.type === "Flash" ? { type: "ReleaseFlash", target: link.target } : null;
 }
 
@@ -224,13 +235,9 @@ export function faderMessage(
   selection: number[],
   level: number,
 ): ClientMessage | null {
-  const link = control.link;
+  const link = firstLink(control);
   if (!link || linkMissing(control, show)) return null;
   if (link.type === "Scene") return { type: "SetSceneFader", name: link.name, level };
-  // @req FR-458
-  if (link.type === "Macro") {
-    return { type: "SetMacro", column: link.column, name: link.name, value: level };
-  }
   // @req FR-116, FR-117
   if (link.type === "Crossfader") {
     return { type: "MoveCrossfader", crossfader: link.number, position: level };

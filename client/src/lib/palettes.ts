@@ -42,7 +42,7 @@ export function paletteMessage(
   colour: string,
   selection: number[],
 ): ClientMessage | null {
-  const link = control.link;
+  const link = control.targets?.[0] ?? control.link;
   if (link?.type !== "Palette") return null;
   if (link.group !== undefined) {
     return { type: "ApplyPaletteColourToGroup", group: link.group, palette: link.palette, colour };
