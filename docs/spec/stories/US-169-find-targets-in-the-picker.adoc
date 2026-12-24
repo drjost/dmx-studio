@@ -1,0 +1,21 @@
+[#US-169]
+= US-169: Find targets in the target picker
+Status:: draft
+Traces to:: <<FR-426>>, <<FR-427>>, <<FR-428>>, <<NFR-048>>
+
+As a lighting operator with many fixtures, I want a searchable tree of groups,
+fixtures and channels, so that I find a target quickly.
+
+== Acceptance criteria
+
+* Given a control with the group "Pars" and the channel 1.3 as targets, when I
+choose "Choose groups, fixtures, channels...", then the picker opens as a modal
+with both ticked and their parents opened (FR-426).
+* Given the tree, then it lists groups with group channels and fixture counts,
+fixtures with address range and channels with address and kind, "Not in a
+group" and "Everything" (FR-427).
+* Given the search text "pan", then only entries that match by name, type,
+function, kind or address stay, every parent of a match is open, and without a
+match "Nothing matches" shows (FR-428).
+* Given 4 universes with 512 channels each, when I type, then the matches show
+within 300 ms (NFR-048).

@@ -464,6 +464,10 @@ mod v1 {
         pub presets: Vec<crate::layouts::PositionPreset>,
         #[serde(default, skip_serializing_if = "is_zero_u32")]
         pub move_ms: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub shape: Option<crate::layouts::Shaping>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub sends: Vec<crate::layouts::TargetSend>,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -651,6 +655,8 @@ fn from_v1_layout(layout: v1::Layout) -> Layout {
                         colours: c.colours,
                         presets: c.presets,
                         move_ms: c.move_ms,
+                        shape: c.shape,
+                        sends: c.sends,
                     })
                     .collect(),
             })
@@ -866,6 +872,8 @@ fn to_v1(project: &Project) -> v1::File {
                                 colours: c.colours.clone(),
                                 presets: c.presets.clone(),
                                 move_ms: c.move_ms,
+                                shape: c.shape.clone(),
+                                sends: c.sends.clone(),
                             })
                             .collect(),
                     })

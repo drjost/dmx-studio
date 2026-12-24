@@ -254,6 +254,22 @@ include::US-163-aim-and-recall-positions.adoc[leveloffset=+1]
 
 include::US-164-link-controls-to-fixtures-and-channels.adoc[leveloffset=+1]
 
+include::US-165-see-what-a-control-reaches.adoc[leveloffset=+1]
+
+include::US-166-shape-a-fader.adoc[leveloffset=+1]
+
+include::US-167-drive-raw-channels-from-controls.adoc[leveloffset=+1]
+
+include::US-168-send-different-amounts-to-targets.adoc[leveloffset=+1]
+
+include::US-169-find-targets-in-the-picker.adoc[leveloffset=+1]
+
+include::US-170-tick-many-targets-and-apply.adoc[leveloffset=+1]
+
+include::US-171-operate-the-picker-by-keyboard.adoc[leveloffset=+1]
+
+include::US-172-see-the-connection-matrix.adoc[leveloffset=+1]
+
 include::US-173-launch-clips-on-the-beat.adoc[leveloffset=+1]
 
 include::US-174-launch-a-scene-row.adoc[leveloffset=+1]

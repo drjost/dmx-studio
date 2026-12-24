@@ -4,7 +4,9 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::engine::{Animation, Attribute, EngineError, FixtureId, FlashTarget, PaletteColour};
+use crate::engine::{
+    Animation, Attribute, EngineError, FixtureId, FlashTarget, PaletteColour, ResponseCurve,
+};
 
 /// Columns of every page on the wide layout (FR-382).
 pub const COLUMNS: u8 = 8;
@@ -187,6 +189,38 @@ fn is_zero(value: &u32) -> bool {
     *value == 0
 }
 
+/// How a fader or knob shapes its value for all of its targets (FR-416 to
+/// FR-419, ADR-0074). Applied in the order curve, invert, range, fan.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Shaping {
+    /// Output at the bottom of the travel in percent.
+    pub low: f32,
+    /// Output at the top of the travel in percent.
+    pub high: f32,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub invert: bool,
+    #[serde(default)]
+    pub curve: ResponseCurve,
+    /// Strength of the curve in percent.
+    #[serde(default)]
+    pub strength: f32,
+    /// Fan across the fixtures from -100 to 100 percent.
+    #[serde(default)]
+    pub fan: f32,
+}
+
+/// The send amount of one target of a control (FR-424, ADR-0074); `target`
+/// is the key of the target in the target picker.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TargetSend {
+    pub target: String,
+    /// Percent from 0 to 100.
+    pub amount: f32,
+}
+
 /// A control on a page; `x` and `y` count cells from 1. `name` identifies
 /// the control in its layout; `label` is what it shows (FR-396).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
@@ -234,6 +268,14 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "is_zero")]
     #[ts(optional, as = "Option<u32>")]
     pub move_ms: u32,
+    /// Range, invert, curve and fan of a fader or knob (FR-416 to FR-419).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub shape: Option<Shaping>,
+    /// The send amounts of the targets; a target without one sends 100 %.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<TargetSend>>")]
+    pub sends: Vec<TargetSend>,
 }
 
 impl Control {
@@ -256,6 +298,8 @@ impl Control {
             colours: None,
             presets: Vec::new(),
             move_ms: 0,
+            shape: None,
+            sends: Vec::new(),
         }
     }
 }
