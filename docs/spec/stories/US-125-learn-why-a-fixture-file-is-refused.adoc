@@ -1,0 +1,22 @@
+[#US-125]
+= US-125: Learn why a fixture file is refused
+Status:: draft
+Traces to:: <<FR-025>>, <<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<NFR-011>>
+
+As a lighting operator, I want to see which file was refused and why, so
+that I can fix the file or choose another one without guessing.
+
+== Acceptance criteria
+
+* Given a file in none of the formats Open Fixture Library, GDTF, QLC+ or
+DMXControl 3, when I import it, then the library is unchanged and I see the
+file name and that the format is unknown.
+* Given a fixture file with a channel whose function dmx-studio cannot yet
+control, when I import it, then the library is unchanged and I see the file
+name and the name of that channel (Q-285).
+* Given a fixture file larger than 50 MB, when I import it, then it is
+refused and I see the file name and the limit.
+* Given an imported fixture type already in the library, when I import a
+newer file of the same fixture, then the library holds the fixture of the
+newer file once; given a fixture type of the same name created in
+dmx-studio, the import is refused and the created type stays (Q-286).

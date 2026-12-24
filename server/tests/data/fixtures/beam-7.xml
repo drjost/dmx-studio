@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<device image="beam7.png">
+  <information>
+    <model>Beam 7</model>
+    <vendor>Example Lights</vendor>
+    <author>dmx-studio tests</author>
+    <mode>9 channel</mode>
+  </information>
+  <functions>
+    <position>
+      <pan dmxchannel="0" finedmxchannel="1">
+        <range type="linear" mindmx="0" maxdmx="255" minval="0" maxval="540"/>
+      </pan>
+      <tilt dmxchannel="2">
+        <range type="linear" mindmx="0" maxdmx="255" minval="0" maxval="270"/>
+      </tilt>
+    </position>
+    <dimmer dmxchannel="3"/>
+    <rgb>
+      <red dmxchannel="4"/>
+      <green dmxchannel="5"/>
+      <blue dmxchannel="6"/>
+    </rgb>
+    <colorwheel dmxchannel="7">
+      <step type="color" val="#FFFFFF" caption="White" mindmx="0" maxdmx="15"/>
+      <step type="color" val="#FF8000" caption="Orange" mindmx="16" maxdmx="31"/>
+      <step type="color" val="#00FFFF" caption="Cyan" mindmx="32" maxdmx="47"/>
+    </colorwheel>
+    <zoom dmxchannel="8">
+      <range type="linear" mindmx="0" maxdmx="255" minval="4" maxval="40"/>
+    </zoom>
+  </functions>
+</device>

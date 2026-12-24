@@ -131,11 +131,41 @@
 `+server/tests/animation_run.rs+` |`+client/src/Animations.svelte+` +
 `+client/src/screens/AnimationsScreen.svelte+` +
 `+server/src/engine.rs+`
-|<<FR-021,FR-021>> |Import from Open Fixture Library |draft |<<NEED-005,NEED-005>> |<<US-005,US-005>> |<<ADR-0044,ADR-0044>> |– |–
-|<<FR-022,FR-022>> |Import GDTF |draft |<<NEED-005,NEED-005>> |<<US-016,US-016>> |<<ADR-0015,ADR-0015>> |– |–
-|<<FR-023,FR-023>> |Import from QLC+ |draft |<<NEED-005,NEED-005>> |<<US-017,US-017>> |<<ADR-0015,ADR-0015>> |– |–
-|<<FR-024,FR-024>> |Import from DMXControl 3 |draft |<<NEED-005,NEED-005>> |<<US-018,US-018>> |<<ADR-0015,ADR-0015>> |– |–
-|<<FR-025,FR-025>> |Reject unreadable fixture files |draft |<<NEED-005,NEED-005>> |<<US-005,US-005>> |– |– |–
+|<<FR-021,FR-021>> |Import from Open Fixture Library |implemented |<<NEED-005,NEED-005>> |<<US-005,US-005>>, <<US-125,US-125>> |<<ADR-0044,ADR-0044>> |<<TC-098,TC-098>> +
+`+client/tests/imports.test.ts+` +
+`+server/tests/fixture_imports.rs+` |`+client/src/Library.svelte+` +
+`+client/src/lib/imports.ts+` +
+`+server/src/import.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-022,FR-022>> |Import GDTF |implemented |<<NEED-005,NEED-005>> |<<US-016,US-016>>, <<US-125,US-125>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>>, <<ADR-0070,ADR-0070>> |<<TC-098,TC-098>> +
+`+client/tests/imports.test.ts+` +
+`+server/tests/fixture_imports.rs+` |`+client/src/Library.svelte+` +
+`+client/src/lib/imports.ts+` +
+`+server/src/import.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-023,FR-023>> |Import from QLC+ |implemented |<<NEED-005,NEED-005>> |<<US-017,US-017>>, <<US-125,US-125>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>> |<<TC-098,TC-098>> +
+`+client/tests/imports.test.ts+` +
+`+server/tests/fixture_imports.rs+` |`+client/src/Library.svelte+` +
+`+client/src/lib/imports.ts+` +
+`+server/src/import.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-024,FR-024>> |Import from DMXControl 3 |implemented |<<NEED-005,NEED-005>> |<<US-018,US-018>>, <<US-125,US-125>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>> |<<TC-098,TC-098>> +
+`+client/tests/imports.test.ts+` +
+`+server/tests/fixture_imports.rs+` |`+client/src/Library.svelte+` +
+`+client/src/lib/imports.ts+` +
+`+server/src/import.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-025,FR-025>> |Reject unreadable fixture files |implemented |<<NEED-005,NEED-005>> |<<US-005,US-005>>, <<US-125,US-125>> |<<ADR-0069,ADR-0069>>, <<ADR-0070,ADR-0070>> |<<TC-098,TC-098>> +
+`+client/tests/imports.test.ts+` +
+`+server/tests/fixture_imports.rs+` |`+client/src/Library.svelte+` +
+`+client/src/lib/imports.ts+` +
+`+server/src/import.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
 |<<FR-026,FR-026>> |Blackout |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0040,ADR-0040>> |`+client/tests/shell.test.ts+` +
 `+server/tests/blackout.rs+` |`+client/src/App.svelte+` +
 `+client/src/Masters.svelte+` +
@@ -1078,10 +1108,15 @@
 |<<NFR-007,NFR-007>> |Server platforms |approved |<<NEED-002,NEED-002>> |<<US-019,US-019>> |<<ADR-0021,ADR-0021>>, <<ADR-0046,ADR-0046>> |<<TC-005,TC-005>> |–
 |<<NFR-008,NFR-008>> |Browsers |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |– |<<TC-003,TC-003>> |–
 |<<NFR-009,NFR-009>> |Touch operation |obsolete |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |– |<<ADR-0016,ADR-0016>> |– |–
-|<<NFR-010,NFR-010>> |Reject foreign websites |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-004,US-004>> |<<ADR-0017,ADR-0017>>, <<ADR-0020,ADR-0020>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
-|<<NFR-011,NFR-011>> |Limit imported files |implemented |<<NEED-005,NEED-005>>, <<NEED-030,NEED-030>> |<<US-016,US-016>>, <<US-071,US-071>> |<<ADR-0017,ADR-0017>>, <<ADR-0037,ADR-0037>> |`+client/tests/projects.test.ts+` +
+|<<NFR-010,NFR-010>> |Reject foreign websites |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-004,US-004>> |<<ADR-0017,ADR-0017>>, <<ADR-0020,ADR-0020>> |`+server/tests/devices.rs+` +
+`+server/tests/fixture_imports.rs+` |`+server/src/web.rs+`
+|<<NFR-011,NFR-011>> |Limit imported files |implemented |<<NEED-005,NEED-005>>, <<NEED-030,NEED-030>> |<<US-016,US-016>>, <<US-071,US-071>>, <<US-125,US-125>> |<<ADR-0017,ADR-0017>>, <<ADR-0037,ADR-0037>>, <<ADR-0069,ADR-0069>>, <<ADR-0070,ADR-0070>> |`+client/tests/imports.test.ts+` +
+`+client/tests/projects.test.ts+` +
+`+server/tests/fixture_imports.rs+` +
 `+server/tests/project_files.rs+` +
-`+server/tests/projects.rs+` |`+client/src/lib/projects.ts+` +
+`+server/tests/projects.rs+` |`+client/src/lib/imports.ts+` +
+`+client/src/lib/projects.ts+` +
+`+server/src/import.rs+` +
 `+server/src/projects.rs+` +
 `+server/src/web.rs+`
 |<<NFR-012,NFR-012>> |Both screen orientations |implemented |<<NEED-002,NEED-002>> |<<US-014,US-014>>, <<US-103,US-103>> |<<ADR-0022,ADR-0022>>, <<ADR-0040,ADR-0040>> |<<TC-022,TC-022>> +
@@ -1350,4 +1385,6 @@
 |<<Q-282,Q-282>> |Is the group master stored in the project file or reset on start like the masters bar? |open |<<ADR-0067,ADR-0067>> |– |–
 |<<Q-283,Q-283>> |Does a held flash light a channel that is set by hand? |open |<<ADR-0060,ADR-0060>> |– |–
 |<<Q-284,Q-284>> |FR-102 says an absolute animation outputs its value; FR-372 says the highest intensity wins. Which applies to intensity? |open |<<ADR-0060,ADR-0060>> |– |–
+|<<Q-285,Q-285>> |How is a fixture file imported whose channels include a function dmx-studio cannot control yet? |open |<<US-125,US-125>> |– |–
+|<<Q-286,Q-286>> |What happens when an imported fixture type has the key of a type already in the library? |open |<<US-125,US-125>> |– |–
 |===

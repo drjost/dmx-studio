@@ -1,0 +1,53 @@
+[#ADR-0070]
+= ADR-0070: Open GDTF archives with zip, deflate only, through flate2
+:status: accepted
+:date: 2026-12-24
+:decision-makers: drjost (dependency approved 2026-12-23), proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-022>>, <<FR-025>>, <<NFR-011>>, <<ADR-0015>>
+
+== Context and problem statement
+
+A GDTF file is a zip archive with `description.xml` and pictures and 3D
+models beside it (DIN SPEC 15800). The server must find and unpack the
+description without unpacking more than 200 MB (NFR-011). Which library
+reads the archive?
+
+== Decision drivers
+
+* Licence without copyleft (CI dependency review refuses GPL and AGPL)
+* As few new crates as possible; reuse `flate2` (ADR-0046)
+* Zip bombs: limits on what is unpacked, not on what the archive claims
+
+== Considered options
+
+* `zip` (MIT) without default features, only `deflate-flate2`
+* `zip` with its default features (AES, bzip2, LZMA, zstd, xz, time)
+* Own reader of the zip central directory on top of `flate2`
+
+== Decision outcome
+
+Chosen option: "`zip` without default features, only `deflate-flate2`",
+because drjost approved this dependency for the imports on 2026-12-23 and
+GDTF archives use only the methods stored and deflate. Deflate goes through
+the `flate2` the server already has, with its pure Rust back end; no C
+library, no encryption and no other compression methods are built in. The
+importer reads only `description.xml`, refuses it when the archive claims
+more than 200 MB for it and stops reading after 200 MB whatever the archive
+claims.
+
+=== Consequences
+
+* Good, because the new crates are small (`zip`, `indexmap`, `typed-path`,
+  `zeroize`, `constant_time_eq`), all MIT or Apache-2.0 or more permissive.
+* Good, because an archive packed with another method is refused with a
+  reason instead of being half read.
+* Bad, because `zip` has frequent major versions; Dependabot proposes them
+  and the GDTF tests check each update.
+
+=== Confirmation
+
+The GDTF tests read an archive written by the tests, an archive without
+description and an archive whose description unpacks beyond the limit;
+the CI licence check watches the crate and its dependencies.

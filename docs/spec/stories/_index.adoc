@@ -191,3 +191,5 @@ include::US-121-signal-flow-of-a-fixture.adoc[leveloffset=+1]
 include::US-122-signal-flow-of-a-control.adoc[leveloffset=+1]
 
 include::US-123-steady-output-with-group-channels.adoc[leveloffset=+1]
+
+include::US-125-learn-why-a-fixture-file-is-refused.adoc[leveloffset=+1]

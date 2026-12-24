@@ -103,3 +103,7 @@ include::0063-shell-with-setup-live-channels-and-a-masters-bar.adoc[leveloffset=
 include::0064-control-pages-on-a-fixed-8x6-grid.adoc[leveloffset=+1]
 
 include::0067-group-channels-and-group-master-stored-with-the-group.adoc[leveloffset=+1]
+
+include::0069-quick-xml-for-the-xml-fixture-formats.adoc[leveloffset=+1]
+
+include::0070-zip-for-gdtf-archives.adoc[leveloffset=+1]
