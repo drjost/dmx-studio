@@ -24,7 +24,7 @@ export const PHONE_ICONS: Record<PhoneTab, string> = {
  * Title and subtitle of the phone header: the tab, and beside it the Live page
  * or the show; for a view opened from More, "More" and the name of the view.
  */
-// @req FR-500
+// @req FR-500, FR-660
 export function phoneHeader(
   tab: PhoneTab | View,
   page: string,

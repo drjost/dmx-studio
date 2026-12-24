@@ -54,7 +54,7 @@ function control(kind: Control["kind"], extra: Partial<Control> = {}): Control {
 }
 
 describe("the phone header", () => {
-  // @req FR-500
+  // @req FR-500, FR-660
   it("shows the tab as the title and the Live page or the show beside it", () => {
     expect(phoneHeader("Live", "Band", "Club Night")).toEqual({ title: "Live", subtitle: "Band" });
     expect(phoneHeader("Channels", "Band", "Club Night")).toEqual({
@@ -64,7 +64,7 @@ describe("the phone header", () => {
     expect(phoneHeader("Setup", "", undefined)).toEqual({ title: "Setup", subtitle: "" });
   });
 
-  // @req FR-500, FR-511
+  // @req FR-500, FR-511, FR-660
   it("shows More and the name of a view opened from More", () => {
     expect(phoneHeader("Signal flow", "", "Club Night", true)).toEqual({
       title: "More",

@@ -2537,14 +2537,20 @@ Applied in:: <<ADR-0093>>
 
 [#Q-430]
 == Q-430: Approve the draft requirement FR-660 for the header of the phone layout?
-Status:: open
+Status:: answered
 Traces to:: <<FR-660>>
 Asked:: 2026-12-24, prototype fidelity rework (area D)
 Recommended:: Approve FR-660. The board Phone shows a header with the tab as title, the Live page or the show beside it and the output state. The phone screens already show it; no approved requirement words it (FR-553 is for the wide layout). If it is not approved, the header comes out again.
+Answer:: Approve FR-660.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<FR-660>>
 
 [#Q-431]
 == Q-431: Where do the functions that no board shows on the phone stand?
-Status:: open
+Status:: answered
 Traces to:: <<FR-660>>
 Asked:: 2026-12-24, prototype fidelity rework (area D)
 Recommended:: Keep the four phone tabs as the board Phone draws them and leave these out of them: the group strips and the group mixer in Channels (FR-345, FR-537), the Scenes and Palettes panels, the Connections button and the lock for edit mode in Live (FR-525, FR-435, FR-545), and the Addresses view, the stage plan and "Add fixtures" in Setup. They stay reachable on the phone through More › Live page editor (Live with its toolbar, drawn wide) and More › Patch from the library (Setup, drawn wide); the group mixer is reachable only on a tablet or computer. Alternative: a "Groups" button beside "Release all" that opens the group mixer in a sheet.
+Answer:: As the board: the four phone tabs as drawn, the rest through More; the group mixer only on tablet or computer.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<FR-660>>
