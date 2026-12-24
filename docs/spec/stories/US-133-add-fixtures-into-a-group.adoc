@@ -1,0 +1,19 @@
+[#US-133]
+= US-133: Add fixtures into a group
+Status:: draft
+Traces to:: <<FR-310>>, <<FR-312>>, <<NFR-040>>
+
+As a lighting operator, I want added fixtures to land in the group I have
+selected or dropped them on, so that my patch is sorted while I build it.
+
+== Acceptance criteria
+
+* Given all selected fixtures in the group "Front", when I add the queue, then
+the added fixtures are in "Front"; with a selection from two groups or none
+they are in no group.
+* Given a library mode, when I drag it onto a group, onto "No group" or onto
+the area for a new group, then one fixture of that mode is added with an
+automatic address into that group, no group or a new group, and selected.
+* Given an opened library branch and an existing group, when I add n fixtures
+into that group, then it takes no more than n + 2 actions: n clicks on modes,
+one to select the group, one to add.

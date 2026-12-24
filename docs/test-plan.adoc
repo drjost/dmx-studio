@@ -435,6 +435,46 @@ while watching the preview and the fixtures on stage.
 Expected:: Each change shows in the preview and on stage within one second,
 before the animation is saved; the pattern does not restart.
 
+[#TC-100]
+=== TC-100: 500 fixtures on a Raspberry Pi 4
+Traces to:: <<NFR-058>>, <<US-142>>
+
+Steps:: On a Raspberry Pi 4 create a project with 500 fixtures of 4 channels,
+125 in each of universes 1 to 4, each universe sent to an Art-Net node or a
+laptop with a sniffer. Start an animation on all fixtures, connect 5 devices
+and measure for 10 minutes: the packets per universe, a fader moved on a
+device, blackout and freeze, as in TC-001, TC-002 and TC-082. Where they are
+built, repeat the measurements of NFR-042, NFR-048 and NFR-050.
+Expected:: Each universe is sent 40 times per second with no gap over 50 ms;
+a changed value arrives within 100 ms at the 95th percentile; blackout and
+freeze within 100 ms in 99.9 % of cases; the other measurements meet their
+limits.
+
+[#TC-101]
+=== TC-101: Add fixtures into a group in n + 2 steps
+Traces to:: <<NFR-040>>, <<FR-302>>, <<FR-305>>, <<FR-310>>, <<US-133>>
+
+Steps:: On a laptop open Setup with a group "Front" of two fixtures and the
+library branch of a fixture type opened. Count every click: click a mode
+three times, click the name in the header of "Front", click "Add to patch".
+Repeat on a tablet by touch.
+Expected:: After 5 actions (3 + 2) three fixtures of that mode are in
+"Front" with free addresses directly after its fixtures and running names,
+and they are selected.
+
+[#TC-102]
+=== TC-102: Patch by drag and drop in Setup
+Traces to:: <<FR-312>>, <<FR-317>>, <<FR-322>>, <<FR-323>>, <<FR-527>>, <<US-133>>, <<US-136>>, <<US-139>>, <<US-143>>
+
+Steps:: On a laptop drag a mode from the library onto the group "Back", onto
+"No group" and onto the area for a new group. Select two fixtures of "Back"
+and drag one of them onto "Front". Switch to Addresses and click a shared
+cell, then to Stage plan.
+Expected:: Each dropped mode adds one selected fixture with a free address
+into that group, no group or a new group "Group n"; both selected fixtures
+move to "Front" and stay selected; the shared cell selects exactly its
+fixtures; every view keeps the selection and the property panel.
+
 [#TC-095]
 === TC-095: Steady output with group channels on a Raspberry Pi 4
 Traces to:: <<NFR-045>>, <<US-123>>

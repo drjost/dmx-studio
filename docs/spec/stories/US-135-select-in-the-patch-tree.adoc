@@ -1,0 +1,15 @@
+[#US-135]
+= US-135: Select in the patch tree
+Status:: draft
+Traces to:: <<FR-315>>, <<FR-316>>
+
+As a lighting operator, I want to pick fixtures and whole groups from the
+patch tree, so that I can change several at once.
+
+== Acceptance criteria
+
+* Given a selection, when I click a fixture row, then that fixture is added to
+or removed from the selection and the others stay selected.
+* Given a group header, when I click its name, then all its fixtures are
+selected, or deselected if all were selected, and the header shows how many of
+its fixtures are selected.

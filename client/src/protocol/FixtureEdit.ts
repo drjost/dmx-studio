@@ -7,8 +7,8 @@ import type { AddressRun } from "./AddressRun";
  */
 export type FixtureEdit = { 
 /**
- * The name; a name ending with a number is numbered up in the order of
- * selection.
+ * The name; on several fixtures it is numbered up in the order of
+ * their addresses (FR-530).
  */
 name: string | null, mode: string | null, universe: number | null, addresses: AddressRun | null, 
 /**

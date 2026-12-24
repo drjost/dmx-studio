@@ -194,7 +194,7 @@ fn a_mode_that_does_not_fit_one_fixture_changes_none_and_names_that_fixture() {
     assert_eq!(engine.fixtures(), &before[..], "no fixture changed");
 }
 
-// @req US-095, FR-223
+// @req US-095, FR-529
 #[test]
 fn start_address_1_with_gap_0_patches_the_row_back_to_back_in_the_order_of_selection() {
     let mut engine = Engine::new();
@@ -207,7 +207,7 @@ fn start_address_1_with_gap_0_patches_the_row_back_to_back_in_the_order_of_selec
     assert_eq!(addresses(&engine, &ids), vec![1, 17, 33, 49]);
 }
 
-// @req US-095, FR-223
+// @req US-095, FR-529
 #[test]
 fn start_address_101_with_gap_4_leaves_4_channels_between_the_fixtures() {
     let mut engine = Engine::new();
@@ -236,7 +236,7 @@ fn a_row_that_would_extend_beyond_channel_512_changes_none_and_names_the_fixture
     assert_eq!(addresses(&engine, &ids), vec![100, 200, 300, 400]);
 }
 
-// @req US-095, FR-224
+// @req US-095, FR-530
 #[test]
 fn a_name_ending_with_a_number_is_counted_up_in_the_order_of_selection() {
     let mut engine = Engine::new();
@@ -254,7 +254,7 @@ fn a_name_ending_with_a_number_is_counted_up_in_the_order_of_selection() {
     assert_eq!(names, vec!["Spot 1", "Spot 2", "Spot 3", "Spot 4"]);
 }
 
-// @req FR-224
+// @req FR-530
 #[test]
 fn numbering_counts_on_from_the_number_the_name_ends_with() {
     let mut engine = Engine::new();
@@ -272,9 +272,9 @@ fn numbering_counts_on_from_the_number_the_name_ends_with() {
     assert_eq!(names, vec!["Wash 9", "Wash 10", "Wash 11"]);
 }
 
-// @req FR-220
+// @req US-141, FR-530
 #[test]
-fn a_name_without_a_number_is_given_to_every_selected_fixture() {
+fn a_name_without_a_number_is_numbered_from_1_on_a_selection() {
     let mut engine = Engine::new();
     let ids = spots(&mut engine, "16ch", &[(1, 1), (1, 17)]);
     let edit = FixtureEdit {
@@ -287,7 +287,7 @@ fn a_name_without_a_number_is_given_to_every_selected_fixture() {
         .expect("change applied");
 
     let names: Vec<_> = engine.fixtures().iter().map(|f| f.name.clone()).collect();
-    assert_eq!(names, vec!["Wash", "Wash"]);
+    assert_eq!(names, vec!["Wash 1", "Wash 2"]);
 }
 
 // @req US-095, FR-002
@@ -328,7 +328,7 @@ fn a_confirmed_row_that_overlaps_another_fixture_is_applied() {
     assert_eq!(addresses(&engine, &ids), vec![1, 17, 33, 49]);
 }
 
-// @req FR-002, FR-223
+// @req FR-002, FR-529
 #[test]
 fn the_old_addresses_of_the_selected_fixtures_do_not_count_as_an_overlap() {
     let mut engine = Engine::new();
@@ -364,7 +364,7 @@ fn a_universe_change_onto_another_fixture_needs_confirmation() {
     assert_eq!(fixture(&engine, ids[0]).universe, 1, "nothing changed");
 }
 
-// @req US-095, FR-223, FR-224
+// @req US-095, FR-529, FR-530
 #[test]
 fn every_device_sees_a_row_patched_by_a_device() {
     let mut engine = Engine::new();
