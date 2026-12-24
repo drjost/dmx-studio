@@ -228,7 +228,8 @@ time.
 
 [#FR-021]
 === FR-021: Import from Open Fixture Library
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-005>>
 Priority:: must
 
@@ -238,7 +239,8 @@ value ranges to the fixture library.
 
 [#FR-022]
 === FR-022: Import GDTF
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-005>>
 Priority:: must
 
@@ -248,7 +250,8 @@ to the fixture library.
 
 [#FR-023]
 === FR-023: Import from QLC+
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-005>>
 Priority:: must
 
@@ -258,7 +261,8 @@ library.
 
 [#FR-024]
 === FR-024: Import from DMXControl 3
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-005>>
 Priority:: must
 
@@ -268,7 +272,8 @@ fixture library.
 
 [#FR-025]
 === FR-025: Reject unreadable fixture files
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-005>>
 Priority:: must
 

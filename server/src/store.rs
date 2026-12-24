@@ -592,6 +592,11 @@ impl ProjectStore {
         self.put(fixture_type)
     }
 
+    /// Adds an imported fixture type to the library.
+    pub fn import_fixture_type(&mut self, _fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        Err(ProjectError::Refused("not yet".into()))
+    }
+
     /// Stores a corrected fixture type in the library as an own version
     /// beside the original; replaces an earlier own version of the same
     /// original (ADR-0043).

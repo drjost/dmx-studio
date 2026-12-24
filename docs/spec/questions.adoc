@@ -2010,3 +2010,17 @@ Status:: open
 Traces to:: <<ADR-0051>>
 Asked:: 2026-12-24, night run, master device implementation
 Recommended:: nothing changes and no countdown is shown, because FR-075 needs a fallback look to change to and FR-081 refuses the node preparation without one; a countdown that ends in no change would mislead (alternative: fade to zero on every channel as FR-080 does at a start without a restorable state)
+
+[#Q-285]
+== Q-285: How is a fixture file imported whose channels include a function dmx-studio cannot control yet?
+Status:: open
+Traces to:: <<US-125>>
+Asked:: 2026-12-24, night run, fixture imports
+Recommended:: refuse the file and name the first such channel (for example a strobe or macro channel), because leaving the channel out would shift every following address and a fixture type must give each channel an attribute (ADR-0044); the built-in library build leaves such fixtures out for the same reason; the mapping tables grow with the attribute model (FR-335), after which more files import (alternative: a generic attribute that is only set by hand, which changes the engine model and needs its own ADR)
+
+[#Q-286]
+== Q-286: What happens when an imported fixture type has the key of a type already in the library?
+Status:: open
+Traces to:: <<US-125>>
+Asked:: 2026-12-24, night run, fixture imports
+Recommended:: the imported type replaces a built-in or earlier imported type of the same manufacturer, name and version, because importing a newer file of the same fixture is the usual reason; it is refused when a type of that key was created in dmx-studio, so the operator's own work is never overwritten; own versions (ADR-0043) have their own key and stay
