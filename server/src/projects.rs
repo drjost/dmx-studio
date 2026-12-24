@@ -18,6 +18,7 @@ use crate::engine::{
     PaletteColour, Rgb, Scene, SceneColour, SceneTiming, SceneValue, Source, State, ValueRange,
 };
 use crate::layouts::{Control, Layout, Page};
+use crate::midi::MidiLink;
 use crate::output::RouteSetting;
 use crate::stageplan::Placement;
 
@@ -56,6 +57,9 @@ pub struct Project {
     pub layouts: Vec<Layout>,
     /// The fixtures on the stage plan (FR-034, Q-191).
     pub placements: Vec<Placement>,
+    /// The buttons and faders of MIDI controllers linked to functions
+    /// (FR-031, FR-033).
+    pub midi_links: Vec<MidiLink>,
     /// The master timeout in seconds; `None` while it is off (ADR-0051).
     pub master_timeout_s: Option<u32>,
 }
@@ -76,6 +80,7 @@ impl Default for Project {
             fallback: None,
             layouts: Vec::new(),
             placements: Vec::new(),
+            midi_links: Vec::new(),
             master_timeout_s: Some(DEFAULT_MASTER_TIMEOUT_S),
         }
     }
@@ -148,6 +153,7 @@ impl Project {
             fallback: state.fallback.clone(),
             layouts: state.layouts.clone(),
             placements: state.placements.clone(),
+            midi_links: state.midi_links.clone(),
             master_timeout_s: state.master_timeout_s,
         }
     }
@@ -296,6 +302,9 @@ mod v1 {
         /// The stage plan (FR-034, ADR-0047); files without it have none.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub placements: Vec<Placement>,
+        /// MIDI links (FR-031, ADR-0078); files without them have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub midi_links: Vec<crate::midi::MidiLink>,
         /// Groups of fixtures (FR-051, ADR-0047); files without them have none.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub groups: Vec<Group>,
@@ -759,6 +768,7 @@ fn to_v1(project: &Project) -> v1::File {
                     .collect(),
             })
             .collect(),
+        midi_links: project.midi_links.clone(),
         placements: project
             .placements
             .iter()
@@ -941,6 +951,7 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
         fallback: file.fallback,
         master_timeout_s: file.master_timeout_s,
         layouts: file.layouts.into_iter().map(from_v1_layout).collect(),
+        midi_links: file.midi_links,
         placements: file
             .placements
             .into_iter()

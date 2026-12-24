@@ -7,6 +7,7 @@ pub mod hotspot;
 pub mod import;
 pub mod layouts;
 pub mod library;
+pub mod midi;
 pub mod movement;
 pub mod output;
 pub mod projects;
