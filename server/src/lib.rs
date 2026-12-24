@@ -1,9 +1,20 @@
 //! Logic lives in this library so that tests can link it; `main.rs` stays thin.
 
+pub mod animation;
+pub mod autostart;
 pub mod discovery;
 pub mod engine;
+pub mod hotspot;
+pub mod import;
+pub mod layouts;
 pub mod library;
+pub mod movement;
 pub mod output;
+pub mod projects;
+pub mod stageplan;
+pub mod startup;
+pub mod store;
+pub mod watchdog;
 pub mod web;
 
 /// Version of the server, taken from `Cargo.toml`.

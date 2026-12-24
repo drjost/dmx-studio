@@ -1,0 +1,16 @@
+[#US-118]
+= US-118: Dim a group with its group master
+Status:: draft
+Traces to:: <<FR-541>>
+
+As a lighting operator, I want a master per group, so that I can dim a group
+below a scene although the highest intensity wins.
+
+== Acceptance criteria
+
+* Given a scene at 80 % on a group, when its group master is at 50 %, then
+the group outputs 40 % and other fixtures keep 80 %.
+* Given an RGB fixture without intensity in the group, when the group master
+is at 50 %, then its colour channels are halved.
+* Given the grand master at 50 % and the group master at 50 %, when the
+scene gives 80 %, then the group outputs 20 %.

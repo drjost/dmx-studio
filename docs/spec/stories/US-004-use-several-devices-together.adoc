@@ -1,7 +1,7 @@
 [#US-004]
 = US-004: Use several devices together
 Status:: implemented
-Traces to:: <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-008>>, <<NFR-009>>, <<NFR-010>>
+Traces to:: <<FR-009>>, <<FR-010>>, <<FR-011>>, <<NFR-004>>, <<NFR-008>>, <<NFR-010>>, <<NFR-020>>
 
 As a lighting operator, I want to operate the same show from laptop, tablet
 and phone, so that I can move around the room.

@@ -1,0 +1,271 @@
+// The Session page (ADR-0061): columns of groups and free columns, rows of
+// scenes, one clip per column, launches on the beat of the show tempo. The
+// server times every launch; this module only shows the State and builds
+// messages, so that it can be tested without the DOM.
+import type { Animation } from "../protocol/Animation";
+import type { ClientMessage } from "../protocol/ClientMessage";
+import type { ColumnState } from "../protocol/ColumnState";
+import type { Quantise } from "../protocol/Quantise";
+import type { Scene } from "../protocol/Scene";
+import type { SessionState } from "../protocol/SessionState";
+import type { State } from "../protocol/State";
+
+/** The panels the toolbar of Live opens; scenes are edited there and have
+ * no navigation item of their own (FR-525). */
+// @req FR-525
+export const LIVE_PANELS = ["Scenes", "Palettes"] as const;
+export type LivePanel = (typeof LIVE_PANELS)[number];
+
+/** Beats in one bar (FR-455). */
+export const BEATS_PER_BAR = 4;
+
+/** What a cell of the grid holds. */
+export type CellKind = "empty" | "look" | "animation" | "stop";
+
+export interface GridCell {
+  kind: CellKind;
+  /** Length in beats; 0 for a look that holds. */
+  lengthBeats: number;
+  animations: Animation[];
+}
+
+/** The choices of the launch quantisation, in menu order (FR-444). */
+// @req FR-444
+export const QUANTISE_OPTIONS: { value: Quantise; label: string }[] = [
+  { value: "None", label: "At once" },
+  { value: "Beat", label: "Next beat" },
+  { value: "Bar", label: "Next bar" },
+  { value: "TwoBars", label: "Next 2 bars" },
+];
+
+const EMPTY: SessionState = { quantise: "Bar", beat: 0, at_ms: 0, columns: [] };
+
+/** The one show tempo in beats per minute (FR-381), shared with Live. */
+export function tempoOf(state: State): number {
+  return state.show_tempo ?? 120;
+}
+
+/** The Session page of the State; an empty one from an older server. */
+export function sessionOf(state: State): SessionState {
+  return state.session ?? EMPTY;
+}
+
+/** The columns: groups first, then free columns (FR-441). */
+// @req FR-441
+export function columnsOf(state: State): ColumnState[] {
+  return sessionOf(state).columns;
+}
+
+/** Every animation of the clips of `scene`. */
+// @req FR-442
+export function sceneAnimations(scene: Scene): Animation[] {
+  return Object.values(scene.clips ?? {}).flatMap((cell) =>
+    cell?.type === "Clip" ? (cell.animations ?? []) : [],
+  );
+}
+
+/** The cell of `scene` in `column`: a stop mark, an animation clip, the look
+ * of the scene for the fixtures of the column's group, or nothing. */
+// @req FR-441, FR-442, FR-520
+export function cellOf(state: State, scene: Scene, column: ColumnState): GridCell {
+  const cell = scene.clips?.[column.name];
+  if (cell?.type === "Stop") return { kind: "stop", lengthBeats: 0, animations: [] };
+  const animations = cell?.type === "Clip" ? (cell.animations ?? []) : [];
+  if (animations.length > 0 && cell?.type === "Clip") {
+    return { kind: "animation", lengthBeats: cell.length_beats, animations };
+  }
+  const fixtures = column.group
+    ? (state.groups.find((g) => g.name === column.name)?.fixtures ?? [])
+    : [];
+  const look = scene.values.some((v) => fixtures.includes(v.fixture));
+  if (look || cell?.type === "Clip") return { kind: "look", lengthBeats: 0, animations: [] };
+  return { kind: "empty", lengthBeats: 0, animations: [] };
+}
+
+/** Whether a cell holds a clip that can be launched. */
+export function launchable(cell: GridCell): boolean {
+  return cell.kind === "look" || cell.kind === "animation";
+}
+
+/** The kind and length of a clip, e.g. "Animation · 2 bars" (FR-453). */
+// @req FR-453
+export function lengthLabel(cell: GridCell): string {
+  switch (cell.kind) {
+    case "look":
+      return "Look · holds";
+    case "stop":
+      return "Stop";
+    case "empty":
+      return "Keeps running";
+    case "animation": {
+      const beats = cell.lengthBeats;
+      if (beats > 0 && beats % BEATS_PER_BAR === 0) {
+        const bars = beats / BEATS_PER_BAR;
+        return `Animation · ${bars} ${bars === 1 ? "bar" : "bars"}`;
+      }
+      return `Animation · ${beats} ${beats === 1 ? "beat" : "beats"}`;
+    }
+  }
+}
+
+/** The beat at `nowMs` at `bpm`, counted on from the State (ADR-0061). */
+// @req FR-455
+export function beatNow(session: SessionState, bpm: number, nowMs: number): number {
+  return session.beat + ((nowMs - session.at_ms) / 60000) * bpm;
+}
+
+/** The bar (from 1) and the beat of 4 (from 1) of `beat` (FR-455). */
+// @req FR-455
+export function barAndBeat(beat: number): { bar: number; beat: number } {
+  const whole = Math.floor(beat + 1e-6);
+  const bar = Math.floor(whole / BEATS_PER_BAR) + 1;
+  const inBar = (((whole % BEATS_PER_BAR) + BEATS_PER_BAR) % BEATS_PER_BAR) + 1;
+  return { bar, beat: inBar };
+}
+
+/** Where a clip stands; a clip that waits to start or to stop is "waiting". */
+export type ClipState = "playing" | "waiting" | "stopped";
+
+/** The state of the clip of `scene` in `column` (FR-446). */
+// @req FR-446
+export function clipState(column: ColumnState, scene: string): ClipState {
+  const queued = column.queued;
+  if (queued && queued.scene === scene) return "waiting";
+  if (column.playing === scene) return queued && queued.scene === null ? "waiting" : "playing";
+  return "stopped";
+}
+
+/** "bar 3" or "bar 3, beat 2" for a moment counted from beat 0. */
+function moment(beat: number): string {
+  const at = barAndBeat(beat);
+  return at.beat === 1 ? `bar ${at.bar}` : `bar ${at.bar}, beat ${at.beat}`;
+}
+
+/** The description of a waiting clip: when it starts or stops (FR-446). */
+// @req FR-446
+export function waitText(column: ColumnState, scene: string): string | undefined {
+  const queued = column.queued;
+  if (!queued) return undefined;
+  if (queued.scene === scene) {
+    return `${column.playing === scene ? "Restarts" : "Starts"} at ${moment(queued.beat)}`;
+  }
+  if (queued.scene === null && column.playing === scene) return `Stops at ${moment(queued.beat)}`;
+  return undefined;
+}
+
+/** The position of a playing clip within its length, 0 to 1, starting again
+ * at each repeat; a playing look is full (FR-452). */
+// @req FR-452
+export function progress(
+  session: SessionState,
+  bpm: number,
+  column: ColumnState,
+  scene: string,
+  cell: GridCell,
+  nowMs: number,
+): number {
+  if (column.playing !== scene) return 0;
+  if (cell.kind === "look" || cell.lengthBeats <= 0) return 1;
+  const played = Math.max(0, beatNow(session, bpm, nowMs) - (column.started_beat ?? 0));
+  return (played % cell.lengthBeats) / cell.lengthBeats;
+}
+
+/** The head of a row: "playing" when all of its clips play, "waiting" when
+ * some wait, otherwise how many clips it holds (FR-454). */
+// @req FR-454
+export function rowState(state: State, scene: Scene): string {
+  const columns = columnsOf(state);
+  const clips = columns.filter((c) => launchable(cellOf(state, scene, c)));
+  if (clips.some((c) => clipState(c, scene.name) === "waiting")) return "waiting";
+  if (clips.length > 0 && clips.every((c) => clipState(c, scene.name) === "playing")) {
+    return "playing";
+  }
+  return `${clips.length} ${clips.length === 1 ? "clip" : "clips"}`;
+}
+
+/** The head of a column: whether it plays, waits to stop or is stopped (FR-454). */
+// @req FR-454
+export function columnState(column: ColumnState): "playing" | "waiting to stop" | "stopped" {
+  if (column.playing === null) return "stopped";
+  return column.queued?.scene === null ? "waiting to stop" : "playing";
+}
+
+/** Whether a clip plays or waits anywhere, so that Stop all has work. */
+// @req FR-451
+export function sessionActive(state: State): boolean {
+  return columnsOf(state).some((c) => c.playing !== null || c.queued !== null);
+}
+
+// @req FR-445
+export function launchMessage(column: string, scene: string): ClientMessage {
+  return { type: "Launch", column, scene };
+}
+
+// @req FR-448
+export function launchRowMessage(scene: string): ClientMessage {
+  return { type: "LaunchRow", scene };
+}
+
+// @req FR-450
+export function stopColumnMessage(column: string): ClientMessage {
+  return { type: "StopColumn", column };
+}
+
+// @req FR-451
+export function stopAllMessage(): ClientMessage {
+  return { type: "StopAll" };
+}
+
+// @req FR-444
+export function quantiseMessage(quantise: Quantise): ClientMessage {
+  return { type: "SetQuantise", quantise };
+}
+
+/** The tempo field of the Session page; values outside 40 to 240 BPM are
+ * not sent. It sets the one show tempo that Tap sets on Live. */
+// @req FR-445
+export function tempoMessage(bpm: number): ClientMessage | undefined {
+  return Number.isFinite(bpm) && bpm >= 40 && bpm <= 240
+    ? { type: "SetShowTempo", bpm, beat_one: false }
+    : undefined;
+}
+
+/** What the chain strip of a column shows (FR-457): the playing clip, its
+ * animations and the fixtures of the column. */
+// @req FR-457
+export function columnChain(
+  state: State,
+  column: ColumnState,
+): { clip: string | null; animations: string[]; fixtures: string[] } {
+  const scene = state.scenes.find((s) => s.name === column.playing);
+  const animations = scene ? cellOf(state, scene, column).animations.map((a) => a.name) : [];
+  const ids = column.group
+    ? (state.groups.find((g) => g.name === column.name)?.fixtures ?? [])
+    : [];
+  const fixtures = ids.map(
+    (id) => state.fixtures.find((f) => f.id === id)?.name ?? `Fixture ${String(id)}`,
+  );
+  return { clip: column.playing, animations, fixtures };
+}
+
+/** The column shown on the phone after a step of `delta`, kept in range (FR-507). */
+// @req FR-507
+export function stepColumn(index: number, count: number, delta: number): number {
+  if (count <= 0) return 0;
+  return Math.min(count - 1, Math.max(0, index + delta));
+}
+
+/** The step of a sideways swipe of `dx` pixels: left shows the next column (FR-507). */
+// @req FR-507
+export function swipeStep(dx: number, threshold = 40): -1 | 0 | 1 {
+  if (dx <= -threshold) return 1;
+  if (dx >= threshold) return -1;
+  return 0;
+}
+
+/** How often the beat display changes: every frame, or with reduced motion
+ * at most once per beat (NFR-051). */
+// @req NFR-051
+export function refreshMs(bpm: number, reduced: boolean): number | "frame" {
+  return reduced ? 60000 / bpm : "frame";
+}

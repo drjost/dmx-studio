@@ -1,123 +1,211 @@
 <script lang="ts">
   import type { State } from "./protocol/State";
   import type { ClientMessage } from "./protocol/ClientMessage";
+  import { untrack } from "svelte";
+  import { describeRoute, universesToShow } from "./lib/settings";
   import {
-    assignMessage,
-    describeRoute,
-    formFor,
-    universesToShow,
-    type RouteForm,
-  } from "./lib/settings";
+    applyUniverse,
+    keepMine,
+    onState,
+    openUniverse,
+    useTheirs,
+    type UniverseEdit,
+  } from "./lib/conflict";
+  import { artNetLabel, oneBasedHint } from "./lib/artnet";
 
   let { show, send }: { show: State; send: (message: ClientMessage) => void } = $props();
 
-  let editing: number | undefined = $state();
-  let form: RouteForm = $state(formFor(1, null));
+  // The universe sheet (ADR-0040) keeps the input when another device changes the universe.
+  let edit: UniverseEdit | undefined = $state();
 
   function routeOf(universe: number) {
     return show.universes.find((u) => u.universe === universe)?.route ?? null;
   }
 
-  function edit(universe: number) {
-    editing = universe;
-    form = formFor(universe, routeOf(universe));
+  function open(universe: number) {
+    edit = openUniverse(universe, routeOf(universe));
+  }
+
+  // @req FR-068
+  $effect(() => {
+    const universes = show.universes;
+    untrack(() => {
+      if (edit) edit = onState(edit, universes);
+    });
+  });
+
+  let password = $state("");
+
+  // @req FR-139
+  function setPassword(event: SubmitEvent) {
+    event.preventDefault();
+    send({ type: "SetHotspotPassword", password });
+    password = "";
   }
 
   function apply(event: SubmitEvent) {
     event.preventDefault();
-    if (editing === undefined) return;
-    send(assignMessage(editing, form));
-    editing = undefined;
+    if (!edit) return;
+    send(applyUniverse(edit));
+    edit = undefined;
   }
 </script>
 
 <section>
-  <h2>Output</h2>
-  <ul class="universes">
+  <h2>Universes</h2>
+  <ul class="list universes">
     {#each universesToShow(show.universes) as universe (universe)}
       <li>
-        <span>Universe {universe}: {describeRoute(routeOf(universe))}</span>
-        <button type="button" onclick={() => edit(universe)}>Change</button>
+        <button type="button" onclick={() => open(universe)}>
+          <strong>U{universe}</strong>
+          <span class="meta">{describeRoute(routeOf(universe))}</span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </button>
       </li>
     {/each}
   </ul>
+</section>
 
-  {#if editing !== undefined}
+{#if edit}
+  <div class="backdrop" role="presentation" onclick={() => (edit = undefined)}></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <h3 id="sheet-title">Universe {edit.universe}</h3>
+    {#if edit.theirs !== null}
+      <!-- @req FR-068 -->
+      <div class="callout" role="alert">
+        <strong>Changed on another device just now</strong>
+        <p>Their values: {describeRoute(edit.theirs)}</p>
+        <p>Your input below is kept. Apply replaces their values with yours.</p>
+        <div class="actions">
+          <button type="button" onclick={() => (edit = useTheirs(edit!))}>Use their values</button>
+          <button type="button" onclick={() => (edit = keepMine(edit!))}>Keep mine</button>
+        </div>
+      </div>
+    {/if}
     <form onsubmit={apply}>
-      <h3>Universe {editing}</h3>
       <label>
         Protocol
-        <select bind:value={form.protocol}>
+        <select bind:value={edit.form.protocol}>
           <option value="none">not sent</option>
           <option value="ArtNet">Art-Net</option>
           <option value="Sacn">sACN</option>
         </select>
       </label>
-      {#if form.protocol === "ArtNet"}
+      {#if edit.form.protocol === "ArtNet"}
         <label>
           Target address
-          <input bind:value={form.target} placeholder="192.168.1.50 or 255.255.255.255" required />
+          <input
+            bind:value={edit.form.target}
+            placeholder="auto, 192.168.1.50, or several separated by commas"
+            required
+          />
         </label>
         <label>
           Art-Net universe
-          <input type="number" min="0" max="32767" bind:value={form.portAddress} required />
+          <input type="number" min="0" max="32767" bind:value={edit.form.portAddress} required />
         </label>
-      {:else if form.protocol === "Sacn"}
+        <!-- @req FR-134 -->
+        <p class="hint">
+          {artNetLabel(edit.form.portAddress)} (net:sub-net:universe); {oneBasedHint(
+            edit.form.portAddress,
+          )}
+        </p>
+      {:else if edit.form.protocol === "Sacn"}
         <label>
           sACN universe
-          <input type="number" min="1" max="63999" bind:value={form.sacnUniverse} required />
+          <input type="number" min="1" max="63999" bind:value={edit.form.sacnUniverse} required />
         </label>
         <label>
           Priority
-          <input type="number" min="0" max="200" bind:value={form.priority} required />
+          <input type="number" min="0" max="200" bind:value={edit.form.priority} required />
         </label>
         <label>
           Target address
-          <input bind:value={form.target} placeholder="empty: multicast" />
+          <input bind:value={edit.form.target} placeholder="empty: multicast" />
         </label>
       {/if}
-      <button type="submit">Apply</button>
-      <button type="button" onclick={() => (editing = undefined)}>Cancel</button>
+      <div class="actions">
+        <button type="button" onclick={() => (edit = undefined)}>Cancel</button>
+        <button type="submit" class="primary">Apply</button>
+      </div>
     </form>
-  {/if}
+  </div>
+{/if}
+
+<section>
+  <h2>Fallback Wi-Fi</h2>
+  <p class="hint">
+    On a Raspberry Pi without a network 2 minutes after start, the server opens the Wi-Fi
+    "dmx-studio". Its password is "dmx-studio" until you change it.
+  </p>
+  <form onsubmit={setPassword}>
+    <label>
+      New password
+      <input
+        type="password"
+        bind:value={password}
+        minlength="8"
+        maxlength="63"
+        autocomplete="new-password"
+        required
+      />
+    </label>
+    <button type="submit">Set password</button>
+  </form>
 </section>
 
 <style>
-  .universes {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 0.5rem;
-  }
+  /* Shared tokens and base styles: app.css (ADR-0042). */
   .universes li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.25rem 0.5rem;
-    background: #222;
-    border-radius: 4px;
+    padding: 0;
+  }
+  .universes button {
+    flex: 1;
+    min-height: var(--row-h);
+    justify-content: flex-start;
+    gap: var(--pad);
+    padding: 0 10px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    text-align: left;
+  }
+  .universes button:hover {
+    background: var(--surface-2);
+  }
+  .universes strong {
+    width: 2.5rem;
+  }
+  .universes .meta {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--muted);
+    font-size: var(--fs-small);
+  }
+  .chevron {
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .actions {
+    width: 100%;
   }
   form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: end;
-    margin-top: 0.5rem;
+    margin-top: var(--gap);
+  }
+  .sheet form label {
+    flex: 1 1 10rem;
   }
   h3 {
     width: 100%;
     margin: 0;
+    font-size: var(--fs);
+    color: var(--text);
+    text-transform: none;
+    letter-spacing: normal;
   }
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-  }
-  input,
-  select,
-  button {
-    min-height: 44px;
-    font-size: 1rem;
+  .hint {
+    width: 100%;
   }
 </style>

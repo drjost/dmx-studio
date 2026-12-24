@@ -1,0 +1,20 @@
+[#US-053]
+= US-053: Send to my nodes without typing addresses
+Status:: draft
+Traces to:: <<FR-133>>, <<FR-137>>
+
+As a lighting operator, I want to pick the Art-Net nodes for a universe from a
+list, so that I need not know or type their addresses and the network carries
+only what each node needs.
+
+== Acceptance criteria
+
+* Given universe 1 on automatic targets and one node in the node list that listens to Art-Net
+universe 0, when universe 1 is sent, then it goes by unicast to that node
+only.
+* Given universe 1 on automatic targets and no node in the node list that listens to Art-Net
+universe 0, when universe 1 is sent, then it goes as broadcast.
+* Given universe 1, when I choose two nodes from the node list and add 10.0.0.5 by hand,
+then each of the three addresses receives universe 1.
+* Given universe 1, when I add the address 10.0.0.300, then it is rejected
+with a message and the targets stay unchanged.

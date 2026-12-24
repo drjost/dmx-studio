@@ -1,0 +1,21 @@
+[#US-056]
+= US-056: Reach the server at any venue
+Status:: draft
+Traces to:: <<FR-138>>, <<FR-139>>
+
+As a lighting operator, I want the server without a screen to open its own Wi-
+Fi when it finds no network, so that I can always reach it with my phone.
+
+== Acceptance criteria
+
+* Given a Raspberry Pi with Wi-Fi that finds no network, when 2 minutes have
+passed since start, then a Wi-Fi network named "dmx-studio" protected by WPA2
+appears.
+* Given the hotspot with the password "dmx-studio", when I join it with my
+phone and open dmx-studio.local, then the user interface appears.
+* Given I set the hotspot password to "venue-2027" in Setup, when the hotspot
+opens the next time, then only "venue-2027" is accepted.
+* Given the hotspot password field, when I apply a password of 5 characters,
+then it is rejected with a message and the current password stays.
+* Given a server that is connected to a network within 2 minutes after start,
+when the 2 minutes have passed, then no hotspot opens.

@@ -62,12 +62,14 @@ faders.
 
 [#TC-004]
 === TC-004: Touch areas on a phone
-Traces to:: <<NFR-009>>, <<US-004>>
+Traces to:: <<NFR-020>>, <<US-004>>
 
 Steps:: Open the user interface in the device emulation of the browser's
-developer tools at 360 CSS pixels width and measure every button, field,
-checkbox area and fader.
-Expected:: Every control is at least 44 by 44 CSS pixels.
+developer tools with touch input at 360 CSS pixels width and measure the
+touch area of every button, field, checkbox row and fader (for buttons the
+hit area shown by the inspector around the visible button).
+Expected:: Every touch area is at least 44 by 44 CSS pixels, even where the
+visible control is smaller (ADR-0042).
 
 [#TC-005]
 === TC-005: Server platforms
@@ -81,8 +83,478 @@ fader while a node or Wireshark receives universe 1.
 Expected:: Every program starts without further installation, serves the
 user interface and sends the changed values.
 
-[#TC-007]
-=== TC-007: Find and watch a real Art-Net node
+[#TC-006]
+=== TC-006: Saved scenes after a power cut
+Traces to:: <<NFR-006>>, <<US-006>>
+
+Steps:: Run the server on a Raspberry Pi 4 with an SD card. Save the scene
+"Ballad", wait 2 seconds, save the scene "Finale" and pull the power plug
+within 1 second. Start the Raspberry Pi again and open the user interface.
+Expected:: "Ballad" exists with its values; the show file opens without an
+error.
+
+[#TC-022]
+=== TC-022: Every function on a phone in both orientations
+Traces to:: <<NFR-012>>, <<ADR-0040>>, <<ADR-0042>>
+
+Steps:: Open the user interface in a browser window of 360 by 640 CSS pixels
+(or on a phone held upright), then of 640 by 360 (held sideways). In each,
+open every area (Play, Programme, Patch, Setup), activate and release
+Freeze and Blackout, and open and apply the editor of universe 1.
+Expected:: In both orientations every control is reachable without zooming
+and without horizontal scrolling; the tabs are at the bottom when upright
+and in a narrow icon rail on the left when sideways; the top bar with
+connection status, Freeze and Blackout is visible in every area; lists use
+compact rows with thin dividers and the text keeps a contrast of at least
+4.5:1 (ADR-0042).
+
+[#TC-023]
+=== TC-023: Build a control page on a phone
+Traces to:: <<US-014>>, <<FR-039>>, <<FR-041>>, <<ADR-0022>>
+
+Steps:: On a phone held upright, open Play and start edit mode by holding the
+lock. Add a button on an empty cell and link it to a scene, add a fader,
+move it with the arrows and widen it with the steppers, then remove the
+button. Leave edit mode and swipe across the fader; then open the same
+layout on a second device.
+Expected:: Edit mode shows the amber bar and the docked panel of the
+selected control while the page stays visible; every change shows at once
+on the second device; outside edit mode a swipe moves the fader but not its
+position, size or link; the page matches the "Control pages" page of the
+prototype.
+
+[#TC-030]
+=== TC-030: Steady output while a large project file is imported
+Traces to:: <<NFR-027>>, <<US-071>>
+
+Steps:: Run the server on a Raspberry Pi 4 with 4 universes assigned to
+Art-Net and running animations, as in TC-001. Record the packets with
+Wireshark on a second computer. From a phone, upload a project file of
+50 MB, open it from the project list and import it; then export the active
+project.
+Expected:: During upload, import and export, each universe is sent 40 times
+per second and no gap between two packets of a universe is longer than
+50 ms.
+
+[#TC-020]
+=== TC-020: Output state on every device
+Traces to:: <<FR-136>>, <<US-055>>
+
+Steps:: Open the user interface on a laptop and two phones. Switch the DMX
+output off on the laptop, then on again on one phone. Watch an Art-Net node
+with a connected fixture.
+Expected:: Within 1 second of each switch every device shows the new state of
+the output; the fixture keeps its last values while the output is off and
+follows the faders again after it is switched on.
+
+[#TC-021]
+=== TC-021: Fallback hotspot on a Raspberry Pi
+Traces to:: <<FR-138>>, <<FR-139>>, <<US-056>>
+
+Steps:: Start the server on a Raspberry Pi 4 with Raspberry Pi OS, Wi-Fi on
+and no known network in range. Wait 2 minutes. Join the network "dmx-studio"
+with a phone using the password "dmx-studio" and open dmx-studio.local. Set
+the hotspot password to "venue-2027" in Setup, restart the Raspberry Pi
+without a network and join again, first with "dmx-studio", then with
+"venue-2027". Repeat the start with a known network in range.
+Expected:: The network "dmx-studio" appears with WPA2 after 2 minutes; the
+user interface opens; after the change only "venue-2027" is accepted; with a
+known network in range no hotspot opens.
+
+[#TC-055]
+=== TC-055: Screen of the master device stays on
+Traces to:: <<FR-092>>, <<US-031>>
+
+Steps:: Set the screen timeout of an Android phone and of an iPhone to
+30 seconds. Open the user interface on each, make the phone the master
+device and leave it untouched for 5 minutes. Then make the iPhone the
+master device and leave both untouched for 5 minutes. Repeat with the
+browser in the background for 1 minute and back in front.
+Expected:: The master device keeps its screen on and its connection; the
+device that is not the master device switches its screen off after
+30 seconds. After the browser comes back to the front, the screen of the
+master device stays on again.
+
+[#TC-056]
+=== TC-056: Fallback look when the master phone locks its screen
+Traces to:: <<FR-075>>, <<FR-076>>, <<FR-077>>, <<US-032>>
+
+Steps:: Run the server with an Art-Net node and two fixtures; choose the
+scene "Work light" with a fade time of 3 seconds as the fallback look and
+set the master timeout to 30 seconds. Make a phone the master device and
+open the user interface on a tablet. Lock the screen of the phone with the
+power button and watch the tablet and the fixtures. Unlock the phone after
+the fallback look appears.
+Expected:: The tablet shows the time left within 10 seconds of locking and
+counts down; when it reaches zero the fixtures fade to "Work light" over
+3 seconds. After unlocking, the phone is the master device again and the
+fixtures stay in "Work light" until a value is changed on one device.
+
+[#TC-057]
+=== TC-057: A DMX node records the fallback look
+Traces to:: <<FR-081>>, <<US-033>>
+
+Steps:: Use an Art-Net node with a record function for its look on signal
+loss (for example a node with "hold last look" or "record snapshot"),
+assigned to universe 1. Choose the fallback look "Work light", activate
+blackout and start preparing the nodes. Record the look in the node's own
+interface, end the preparation, then stop the server.
+Expected:: While preparing, the fixtures show "Work light" despite the
+blackout; after the end they are dark again; after the server stops, the
+node shows "Work light".
+
+[#TC-045]
+=== TC-045: Fixture search on a Raspberry Pi 4
+Traces to:: <<NFR-030>>, <<US-080>>
+
+Steps:: Build the full built-in library with `tools/build_library.py`
+(release build, see the script) and run the test that needs it:
+`cargo test --manifest-path server/Cargo.toml --test fixture_library -- --ignored`;
+it must pass before the searches are timed (FR-170).
+Run a release build of the server on a Raspberry Pi 4 with the
+built-in library filled up to 10,000 fixture types (built-in and own ones).
+Open the fixture library on a phone in the same network and type 20
+different search texts, such as "par 7", "spot", "lumo" and a text that
+matches nothing; record the time from the last key press until the list is
+shown, with the browser's developer tools or a screen recording.
+Expected:: At least 19 of the 20 searches show the matching fixture types
+within 300 milliseconds.
+
+[#TC-098]
+=== TC-098: Import real fixture files of each format
+Traces to:: <<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>, <<US-125>>
+
+Steps:: The automatic tests use sample files written for them. Take two
+published files of each format, among them one moving head and one LED
+fixture: from Open Fixture Library (download "Open Fixture Library JSON"),
+GDTF Share, the fixtures folder of a QLC+ installation and the device
+library of a DMXControl 3 installation. Import each in the fixture library
+sheet, open the imported type and compare its modes, channel order, fine
+channels and named ranges with the manual of the fixture.
+
+Expected:: Every file is imported with the channels of the manual, or is
+refused with its file name and a reason that names the channel or part
+that dmx-studio cannot import (Q-285). The output does not stop during an
+import.
+
+[#TC-046]
+=== TC-046: Installed size of the built-in fixture library
+Traces to:: <<NFR-031>>, <<US-080>>
+
+Steps:: Build the release package of the server for the Raspberry Pi once
+with the built-in fixture library and once without it (only the four
+generic types), install each on a fresh Raspberry Pi OS and compare the
+size of the installed files.
+Expected:: The installation with the built-in fixture library is at most
+50 MB larger.
+
+[#TC-060]
+=== TC-060: Aim real moving heads
+Traces to:: <<FR-036>>, <<FR-037>>, <<US-009>>
+
+Steps:: Patch two moving heads through an Art-Net node: one in a mode with
+16-bit pan and tilt, one hung upside down with inverted pan. Select both and
+drag the position pad slowly from left to right, then from bottom to top.
+Set the second head to swapped pan and tilt and repeat.
+Expected:: The 16-bit head moves smoothly without visible steps; both heads
+turn to the same side of the stage while the pad moves to the right; with
+swap set the second head still follows the pad in the same direction.
+
+[#TC-065]
+=== TC-065: Grand master on every device
+Traces to:: <<US-090>>, <<FR-202>>, <<FR-203>>, <<FR-204>>
+
+Steps:: Open the user interface on a laptop and two phones; recall a scene
+with fixtures at 80 % on an Art-Net node. Set the grand master to 70 % on one
+phone and open every area on each device. Restart the server, then set the
+grand master to 100 %.
+Expected:: Within 1 second every device shows 70 % and the fixtures dim to
+56 % without a jump; every area of every device shows that the grand master
+is at 70 %; after the restart the fixtures return at 56 % and the notice is
+still shown; at 100 % the notice disappears on every device.
+
+[#TC-066]
+=== TC-066: Flash ends when a phone loses Wi-Fi
+Traces to:: <<US-091>>, <<FR-210>>
+
+Steps:: On a phone, hold a flash button for the group "Front" on a control
+page while a scene is active. While holding, switch the Wi-Fi of the phone
+off or walk out of range, without lifting the finger.
+Expected:: The front fixtures return to the values of the scene without
+anyone touching a device, within the time the server needs to notice the lost
+connection (at most 5 seconds); a laptop shows the ended flash.
+
+[#TC-075]
+=== TC-075: Patching a row of fixtures in the Patch area
+Traces to:: <<US-094>>, <<US-095>>, <<FR-219>>, <<FR-221>>, <<FR-002>>
+
+Steps:: Patch four 16-channel moving heads A to D in universe 1 at 100, 200,
+300 and 400 and a dimmer at address 20. In Patch select A, B, C and D in this
+order and open their settings. Apply the name "Spot 1" and start address 1
+with gap 0; read the message; confirm. Then select one moving head and the
+dimmer and open their settings.
+Expected:: The settings show type and mode with their values and the name
+and address as differing; the fixture type cannot be changed. Before the
+change the message names B and the dimmer and nothing has changed; after the
+confirmation the heads are named "Spot 1" to "Spot 4" at 1, 17, 33 and 49 on
+every connected device. For the head and the dimmer the mode cannot be
+changed and "different fixture types" is shown.
+
+[#TC-080]
+=== TC-080: Recovery time on a Raspberry Pi 4
+Traces to:: <<NFR-005>>, <<FR-029>>, <<FR-080>>, <<US-019>>
+
+Steps:: Run the server on a Raspberry Pi 4 with an SD card and a project of
+4 universes with 512 channels each, an active scene and a running animation.
+Record the Art-Net packets with Wireshark on a second computer in the same
+wired network. End the server process with `kill -9` and start it again;
+repeat 10 times. Repeat with a show file whose active project has the
+fallback look "Work light" and damaged last values, and with no show file.
+Expected:: Each time the restored state, the fallback look "Work light" or
+zero on every channel of universe 1 is sent within 10 seconds after the
+process started; the scene and the animation are active again.
+
+[#TC-081]
+=== TC-081: Start with the computer
+Traces to:: <<FR-030>>, <<US-019>>
+
+Steps:: Enable automatic start on Windows 11, on macOS, on 64-bit Debian 13
+and on 64-bit Raspberry Pi OS on a Raspberry Pi 4. Restart each computer and
+do not log in. Open the user interface from a second device and watch
+universe 1 with a node or Wireshark. Then disable automatic start and
+restart again.
+Expected:: With automatic start enabled the server runs without a login, uses
+the same show file as before and sends its last state; after it is disabled
+the server does not start.
+
+[#TC-082]
+=== TC-082: Blackout and freeze time on a Raspberry Pi 4
+Traces to:: <<NFR-003>>, <<US-008>>
+
+Steps:: Run the server on a Raspberry Pi 4 with 4 universes assigned to
+Art-Net, active scenes and running animations, and 5 connected devices.
+Record the WebSocket messages and the Art-Net packets with Wireshark on the
+server. Activate and release blackout 500 times and freeze 500 times from a
+phone.
+Expected:: In at least 999 of 1000 cases the first packet with the resulting
+values (zero intensity for blackout, the held values for freeze) is sent
+within 100 ms after the message reached the server.
+
+[#TC-083]
+=== TC-083: Prepare a show on the stage plan without output
+Traces to:: <<FR-034>>, <<FR-035>>, <<US-020>>
+
+Steps:: On a laptop with a mouse and on a tablet, switch the DMX output off,
+place a dimmer, an RGB par and a moving head on the stage plan, recall scenes
+with different intensities, colours and directions and move the faders,
+while Wireshark records the network. Switch the output on.
+Expected:: The plan shows the intensity, colour and direction of each fixture
+after every change; no DMX packet is sent while the output is off; after
+switching on, the current values are sent.
+
+[#TC-092]
+=== TC-092: The shell on phone, tablet and desktop
+Traces to:: <<FR-500>>, <<FR-501>>, <<FR-502>>, <<FR-503>>, <<FR-511>>, <<FR-526>>, <<FR-552>>, <<FR-553>>, <<NFR-012>>, <<US-103>>, <<US-104>>, <<US-108>>
+
+Steps:: Open the client at 390 by 844 (phone upright), 844 by 390 (phone
+sideways), 820 by 1180 (tablet upright), 1180 by 820 (tablet sideways) and
+1440 by 900 (desktop), with a mouse and with touch. On each size visit every
+tab or screen, open the fixture library and the property panel, open a sheet,
+open More (phone) or the show-name menu (wide) and tap the output state.
+Expected:: Below 1024 px the tabs Live, Channels, Setup and More and the
+masters bar are shown, the bar stays visible over sheets, sideways the tabs
+are in a left rail and the masters on the right; from 1024 px the top bar
+shows Setup · Live · Channels · Signal flow · Animations, the masters on every
+screen but Live (where the strip holds them) and the running-animation count
+beside the output state; below 1280 px library and property panel open as
+drawers, from 1280 px beside the workspace; every screen of More opens in the
+wide layout and can be scrolled sideways and zoomed with two fingers.
+
+[#TC-093]
+=== TC-093: Touch instead of dragging and the right mouse button
+Traces to:: <<FR-512>>, <<FR-513>>, <<FR-514>>, <<FR-515>>, <<US-109>>
+
+Steps:: On a tablet operated by touch open Setup, select two fixtures of the
+group "Front", hold a finger on one of them for half a second, tap the group
+header "Back"; repeat and tap Cancel; tap ⋯ on a fixture and on a group
+header; hold a finger on a group header for half a second. Repeat with a
+mouse.
+Expected:: With touch, moving starts after half a second with both fixtures,
+every group header is marked as a target, the fixtures end in "Back"; Cancel
+changes nothing; ⋯ opens the properties of the fixture and the menu of the
+group; holding the group header opens its menu. With a mouse no ⋯ button is
+shown and the right mouse button opens the same properties and menu.
+
+[#TC-094]
+=== TC-094: Contrast and sizes in a dark venue
+Traces to:: <<NFR-056>>, <<NFR-057>>, <<US-110>>
+
+Steps:: With the browser's developer tools at 390 and 1440 px measure the
+contrast of text, values, control states, control borders and focus marks on
+every screen and the size of the masters, the tabs and navigation, the live
+controls and the rows of lists, with a mouse.
+Expected:: Text, values and states at least 4.5:1, borders and focus marks at
+least 3:1; masters, navigation and live controls at least 44 by 44 px; rows
+at least 32 px high.
+
+[#TC-070]
+=== TC-070: Locate a fixture in the rig
+Traces to:: <<FR-214>>, <<FR-215>>, <<FR-216>>, <<FR-217>>, <<US-093>>
+
+Steps:: Patch a moving head "Spot 3" at universe 1 address 31 and two more
+fixtures, one at a higher start address, and connect them through an
+Art-Net node. Recall a scene that leaves "Spot 3" dark with a gobo and
+pointing at the floor and the other fixtures lit. Open the user interface on
+a laptop and a phone. On the phone select "Spot 3" and choose Locate; then
+go to the next fixture; then end locate.
+Expected:: "Spot 3" lights at full intensity in open white, shutter open,
+without gobo or prism, pointing at the centre of its pan and tilt range,
+while the other fixtures keep their output; both devices show "Spot 3" with
+its fixture type, mode, universe 1 and address 31. After going to the next
+fixture "Spot 3" returns to its look and the fixture with the next start
+address lights up. After ending locate every fixture shows the scene at once.
+
+[#TC-040]
+=== TC-040: Seizure warning in the animation editor
+Traces to:: <<FR-043>>, <<US-011>>, <<US-047>>
+
+Steps:: On a phone create an animation from the preset "Strobe" on a group of
+dimmers connected to an Art-Net node. Set its speed to 4 flashes per second,
+then to 2 flashes per second.
+Expected:: At 4 flashes per second the editor shows a warning about
+photosensitive seizures and the dimmers flash 4 times per second; at 2
+flashes per second the warning disappears. The setting is never blocked.
+
+[#TC-041]
+=== TC-041: Live preview while editing an animation
+Traces to:: <<FR-115>>, <<US-047>>
+
+Steps:: On a phone create an animation from the preset "Pulse" on the group
+"Front wash" without saving it. Change its size, speed, spread and group in turn
+while watching the preview and the fixtures on stage.
+Expected:: Each change shows in the preview and on stage within one second,
+before the animation is saved; the pattern does not restart.
+
+[#TC-100]
+=== TC-100: 500 fixtures on a Raspberry Pi 4
+Traces to:: <<NFR-058>>, <<US-142>>
+
+Steps:: On a Raspberry Pi 4 create a project with 500 fixtures of 4 channels,
+125 in each of universes 1 to 4, each universe sent to an Art-Net node or a
+laptop with a sniffer. Start an animation on all fixtures, connect 5 devices
+and measure for 10 minutes: the packets per universe, a fader moved on a
+device, blackout and freeze, as in TC-001, TC-002 and TC-082. Where they are
+built, repeat the measurements of NFR-042, NFR-048 and NFR-050.
+Expected:: Each universe is sent 40 times per second with no gap over 50 ms;
+a changed value arrives within 100 ms at the 95th percentile; blackout and
+freeze within 100 ms in 99.9 % of cases; the other measurements meet their
+limits.
+
+[#TC-101]
+=== TC-101: Add fixtures into a group in n + 2 steps
+Traces to:: <<NFR-040>>, <<FR-302>>, <<FR-305>>, <<FR-310>>, <<US-133>>
+
+Steps:: On a laptop open Setup with a group "Front" of two fixtures and the
+library branch of a fixture type opened. Count every click: click a mode
+three times, click the name in the header of "Front", click "Add to patch".
+Repeat on a tablet by touch.
+Expected:: After 5 actions (3 + 2) three fixtures of that mode are in
+"Front" with free addresses directly after its fixtures and running names,
+and they are selected.
+
+[#TC-102]
+=== TC-102: Patch by drag and drop in Setup
+Traces to:: <<FR-312>>, <<FR-317>>, <<FR-322>>, <<FR-323>>, <<FR-527>>, <<US-133>>, <<US-136>>, <<US-139>>, <<US-143>>
+
+Steps:: On a laptop drag a mode from the library onto the group "Back", onto
+"No group" and onto the area for a new group. Select two fixtures of "Back"
+and drag one of them onto "Front". Switch to Addresses and click a shared
+cell, then to Stage plan.
+Expected:: Each dropped mode adds one selected fixture with a free address
+into that group, no group or a new group "Group n"; both selected fixtures
+move to "Front" and stay selected; the shared cell selects exactly its
+fixtures; every view keeps the selection and the property panel.
+
+[#TC-095]
+=== TC-095: Steady output with group channels on a Raspberry Pi 4
+Traces to:: <<NFR-045>>, <<US-123>>
+
+Steps:: On a Raspberry Pi 4 patch 4 universes of RGBW pars with intensity,
+one group per universe. Give every group channel a limit of 90 %, an S-curve
+at 50 % and smoothing of 0.5 s; move a control on each group channel and run
+an absolute and a relative animation on every group. Open Signal flow for one
+fixture on a phone. Record the Art-Net packets with Wireshark for 60 s.
+Expected:: Each universe is sent 40 times per second with no gap longer than
+50 ms; the Signal flow view updates while the output runs.
+
+[#TC-096]
+=== TC-096: Signal flow and mute and solo on a phone
+Traces to:: <<FR-370>>, <<FR-374>>, <<FR-375>>, <<FR-376>>, <<FR-377>>, <<FR-378>>, <<NFR-044>>, <<US-116>>, <<US-121>>, <<US-122>>
+
+Steps:: Patch two pars in the group "Front" and a moving head with 16-bit pan,
+connected through an Art-Net node. Recall a scene at 80 % and move a control
+linked to "Front" to 30 %. On a phone open Signal flow, pick a par, then
+"By control" and pick the control; mute "Front"; solo the moving head.
+Expected:: The intensity of the par lists the scene and the control with
+their levels, "highest value", the scene as counting and the control as
+overruled, the group master and grand master in percent, and the DMX value
+the node receives. "By control" lists both pars with their addresses. Muted
+and not soloed fixtures are marked in the list and give no light.
+
+[#TC-103]
+=== TC-103: Faders follow animations on 5 devices
+Traces to:: <<NFR-042>>, <<FR-337>>, <<US-146>>
+
+Steps:: Patch 512 channels of RGB pars in universe 1 behind an Art-Net node
+and run a colour and an intensity animation on all of them. Open the Channels
+view of universe 1 with "Used only" off on 5 devices (two phones, a tablet, two
+laptops) on the same local network. Film the devices and the stage together
+at 120 frames per second for 30 s.
+Expected:: On every device each changed value shows within 200 ms of the
+change on stage in at least 95 % of the measured changes.
+
+[#TC-104]
+=== TC-104: Channels view and "Why this value?" on a phone
+Traces to:: <<FR-330>>, <<FR-335>>, <<FR-336>>, <<FR-343>>, <<FR-347>>, <<FR-348>>, <<NFR-043>>, <<US-145>>, <<US-147>>, <<US-149>>
+
+Steps:: Patch an RGB par in the group "Front" and a moving head with 16-bit
+pan. Recall a scene at 80 %, set the grand master to 50 % and on a phone open
+Channels. Tap the source label under the par's intensity, then "Set by hand";
+move the pan fader; choose "Release all".
+Expected:: Every fader shows its function as a word and a symbol or light
+colour; the intensity shows 204 and 80 % with a mark that a master lowers it;
+the sheet lists the scene as winning, the rule, the grand master and the DMX
+value; after "Set by hand" the channel shows "By hand"; pan is one fader with
+both addresses; after "Release all" the count shows 0 and the channels follow
+the scene again.
+
+[#TC-109]
+=== TC-109: A waiting clip starts on the beat
+Traces to:: <<NFR-050>>, <<FR-445>>, <<US-173>>
+
+Steps:: On a Raspberry Pi 4 patch two dimmer groups "Front" and "Back" on an
+Art-Net node and save a scene "Verse" with Front at 80 % and an animation
+clip on Back. Set the show tempo to 120 BPM with a beat 1, the launch
+quantisation to "Next bar". Record the Art-Net packets with Wireshark while a
+phone launches the clip of Verse in Front 100 times, each at a random moment.
+Expected:: For at least 95 of the 100 launches the first packet with the new
+value of Front leaves within 25 ms after the bar start computed from the beat
+1 and the tempo; every universe stays at 40 packets per second.
+
+[#TC-110]
+=== TC-110: The Session page with reduced motion
+Traces to:: <<NFR-051>>, <<FR-446>>, <<FR-455>>, <<US-176>>
+
+Steps:: On a laptop switch on "reduce motion" in the operating system and open
+Live, Session. Launch a clip with quantise "Next 2 bars" and watch the
+waiting clip and the beat indicator; repeat with reduced motion off.
+Expected:: With reduced motion the waiting clip is marked by its dashed border
+and text without blinking, and the beat indicator changes at most once per
+beat; the fixtures keep their animation. Without reduced motion the waiting
+clip blinks.
+
+[#TC-115]
+=== TC-115: Find and watch a real Art-Net node
 Traces to:: <<FR-085>>, <<FR-087>>, <<NFR-014>>, <<US-034>>, <<US-035>>
 
 Steps:: Start the server on a Raspberry Pi 4 in a wired network with one

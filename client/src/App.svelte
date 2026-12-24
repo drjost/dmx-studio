@@ -1,206 +1,629 @@
 <script lang="ts">
+  // The shell (ADR-0063): the wide layout from 1024 px with the screens in the
+  // top bar, the phone layout below with tabs, masters bar and More. Screens
+  // are registered in `screens/index.ts`; their names live in `lib/shell.ts`.
   import type { State } from "./protocol/State";
-  import type { Attribute } from "./protocol/Attribute";
-  import { Connection, serverUrl, type Status } from "./lib/connection";
-  import Settings from "./Settings.svelte";
-  import ChannelView from "./ChannelView.svelte";
-  import { addFixtureMessage, attributesOf, levelOf, setMessage, toggle } from "./lib/show";
+  import type { FixtureType } from "./protocol/FixtureType";
+  import type { Found } from "./protocol/Found";
+  import { Connection, serverUrl, type ProjectList, type Status } from "./lib/connection";
+  import Locate from "./Locate.svelte";
+  import {
+    ScreenKeeper,
+    countdownText,
+    deviceId,
+    masterView,
+    randomDeviceId,
+    type MasterStatus,
+    type WakeLock,
+  } from "./lib/master";
+  import Masters from "./Masters.svelte";
+  import Panel from "./screens/Panel.svelte";
+  import { SCREENS } from "./screens";
+  import type { ScreenContext } from "./screens/context";
+  import type { ChannelsReport } from "./protocol/ChannelsReport";
+  import type { FlowReport } from "./protocol/FlowReport";
+  import {
+    MORE_ITEMS,
+    OUTPUT_TARGET,
+    PHONE_TABS,
+    SHOW_MENU,
+    WIDE_SCREENS,
+    frame,
+    layoutFor,
+    moreTarget,
+    notices,
+    outputState,
+    panelMode,
+    runningCount,
+    type MoreItem,
+    type PhoneTab,
+    type View,
+  } from "./lib/shell";
 
   let show: State | undefined = $state();
   let error = $state("");
+  let status = $state<Status>("connecting");
+  let projects: ProjectList | undefined = $state();
+  let flowReport: FlowReport | undefined = $state();
+  let channelsReport: ChannelsReport | undefined = $state();
   let selection: number[] = $state([]);
-  let status: Status = $state("connecting");
+  let width = $state(360);
+  let height = $state(640);
 
-  const connection = new Connection(serverUrl(window.location), {
-    state: (s) => (show = s),
-    error: (e) => (error = e),
-    status: (s) => (status = s),
+  // The fixture library's answers (ADR-0045).
+  let found: Found | undefined = $state();
+  let manufacturers: string[] = $state([]);
+  let opened: FixtureType | undefined = $state();
+
+  // The master role of this device (US-031, ADR-0051).
+  let master: MasterStatus | undefined = $state();
+  let previousMaster: MasterStatus | null = $state(null);
+  let masterAt = $state(0);
+  let now = $state(Date.now());
+  let visible = $state(document.visibilityState === "visible");
+  const screen = new ScreenKeeper((navigator as Navigator & { wakeLock?: WakeLock }).wakeLock);
+
+  /** The device ID kept in the browser; a new one if storage is refused. */
+  function ownDeviceId(): string {
+    try {
+      return deviceId(window.localStorage, randomDeviceId);
+    } catch {
+      return randomDeviceId();
+    }
+  }
+
+  const connection = new Connection(
+    serverUrl(window.location),
+    {
+      state: (s) => (show = s),
+      error: (e) => (error = e),
+      status: (s) => (status = s),
+      projects: (p) => (projects = p),
+      // @req FR-374
+      flow: (r) => (flowReport = r),
+      // @req FR-337
+      channels: (r) => (channelsReport = r),
+      // @req FR-073, FR-074, FR-076
+      master: (m) => {
+        previousMaster = master ?? null;
+        master = m;
+        masterAt = Date.now();
+        now = masterAt;
+      },
+      library: (answer) => {
+        if (answer.type === "LibraryList") found = answer.found;
+        else if (answer.type === "Manufacturers") manufacturers = answer.names;
+        else opened = answer.fixture_type;
+      },
+    },
+    ownDeviceId(),
+  );
+
+  // @req FR-076
+  const countdown = $derived(master ? countdownText(master, now - masterAt) : null);
+  // @req FR-074
+  const lostRole = $derived(master ? masterView(master, previousMaster).notice : null);
+  $effect(() => {
+    if (master?.fallback_in_ms === null || master === undefined) return;
+    const timer = setInterval(() => (now = Date.now()), 250);
+    return () => clearInterval(timer);
   });
+  // @req FR-092
+  $effect(() => {
+    void screen.update(master?.master === true, visible);
+  });
+  const send = (m: Parameters<typeof connection.send>[0]) => connection.send(m);
 
-  let name = $state("");
-  let typeName = $state("");
-  let universe = $state(1);
-  let address = $state(1);
+  // What is shown: a screen of the wide navigation, or on the phone a tab or
+  // a view opened from More, drawn in the wide layout (FR-511).
+  let wideView: View = $state("Live");
+  let phoneTab: Exclude<PhoneTab, "More"> = $state("Live");
+  let phoneMore: View | undefined = $state();
+  let moreOpen = $state(false);
+  let showMenu = $state(false);
+  let section: string | undefined = $state();
 
-  const fixtureType = $derived(show?.fixture_types.find((t) => t.name === typeName));
-  const attributes = $derived(show ? attributesOf(show, selection) : []);
+  // @req FR-500, FR-501
+  const layout = $derived(layoutFor(width));
+  const view: View = $derived(layout === "wide" ? wideView : (phoneMore ?? phoneTab));
+  // @req FR-503, FR-552, FR-553, NFR-012
+  const placed = $derived(frame(width, height, view));
+  const forcedWide = $derived(layout === "phone" && phoneMore !== undefined);
+  const Screen = $derived(SCREENS[view]);
 
-  function add(event: SubmitEvent) {
-    event.preventDefault();
-    const mode = fixtureType?.modes[0];
-    if (!fixtureType || !mode) return;
-    error = "";
-    connection.send(
-      addFixtureMessage(name || fixtureType.name, fixtureType.name, mode.name, universe, address),
-    );
-    address += mode.channels.length;
-    name = "";
+  const ctx: ScreenContext | undefined = $derived(
+    show
+      ? {
+          show,
+          send,
+          layout: forcedWide ? "wide" : layout,
+          width: forcedWide ? Math.max(width, 1024) : width,
+          height,
+          // @req FR-502
+          panels: panelMode(forcedWide ? Math.max(width, 1024) : width),
+          selection,
+          select: (ids: number[]) => (selection = ids),
+          projects,
+          library: { found, manufacturers, opened },
+          section,
+          open,
+          master: { status: master, previous: previousMaster },
+          flow: flowReport,
+          channels: channelsReport,
+          connected: status === "connected",
+        }
+      : undefined,
+  );
+
+  const statusText = $derived(
+    status === "connected"
+      ? "Connected"
+      : status === "outdated"
+        ? "Connection lost, reconnecting …"
+        : "Connecting …",
+  );
+
+  /** Opens a view in the current layout; on the phone views without a tab open as from More. */
+  function open(next: View, at?: string) {
+    section = at;
+    showMenu = false;
+    moreOpen = false;
+    if (layout === "wide") {
+      wideView = next;
+    } else if (next === "Live" || next === "Channels" || next === "Setup") {
+      phoneMore = undefined;
+      phoneTab = next;
+    } else {
+      phoneMore = next;
+    }
   }
 
-  function set(attribute: Attribute, event: Event) {
-    const level = Number((event.target as HTMLInputElement).value);
-    connection.send(setMessage(selection, attribute, level));
+  // @req FR-500
+  function chooseTab(tab: PhoneTab) {
+    if (tab === "More") {
+      moreOpen = true;
+      return;
+    }
+    moreOpen = false;
+    phoneMore = undefined;
+    section = undefined;
+    phoneTab = tab;
   }
+
+  // @req FR-511
+  function chooseMore(item: MoreItem) {
+    phoneMore = moreTarget(item).view;
+    section = undefined;
+    moreOpen = false;
+  }
+
+  const TAB_ICONS: Record<PhoneTab, string> = {
+    Live: "▮▮▮",
+    Channels: "☰",
+    Setup: "⊞",
+    More: "⋯",
+  };
 </script>
 
-<header>
-  <h1>dmx-studio</h1>
-  <span class="status">{status === "connecting" ? "connecting …" : status}</span>
-</header>
+<svelte:window bind:innerWidth={width} bind:innerHeight={height} />
+<svelte:document onvisibilitychange={() => (visible = document.visibilityState === "visible")} />
 
-{#if status === "outdated"}
-  <p class="outdated" role="status">
-    Connection to the server lost. The values shown may be outdated; reconnecting …
-  </p>
-{/if}
+<div
+  class={["shell", `layout-${placed.layout}`, `tabs-${placed.tabs}`, `masters-${placed.masters}`]}
+>
+  <!-- @req FR-011, FR-026, FR-028, FR-501, FR-526, FR-553 -->
+  <header class="top">
+    <div class="name">
+      <span class="title">dmx-studio</span>
+      {#if layout === "wide"}
+        <!-- @req FR-526 -->
+        <div class="showmenu">
+          <button
+            type="button"
+            class="plain show"
+            aria-haspopup="menu"
+            aria-expanded={showMenu}
+            onclick={() => (showMenu = !showMenu)}
+          >
+            {show?.project ?? "Show"} ▾
+          </button>
+          {#if showMenu}
+            <div class="dropdown" role="menu">
+              {#each SHOW_MENU as item (item)}
+                <button type="button" role="menuitem" onclick={() => open(item)}>{item}</button>
+              {/each}
+            </div>
+          {/if}
+        </div>
+      {:else if show?.project}
+        <span class="project">{show.project}</span>
+      {/if}
+      <span class={["status", status]} role="status">
+        <span class="dot" aria-hidden="true"></span>{statusText}
+      </span>
+    </div>
+    {#if layout === "wide"}
+      <!-- @req FR-501, NFR-057 -->
+      <nav class="tabs nav" aria-label="Screens">
+        {#each WIDE_SCREENS as s (s)}
+          <button
+            type="button"
+            aria-current={wideView === s ? "page" : undefined}
+            onclick={() => open(s)}
+          >
+            {s}
+          </button>
+        {/each}
+      </nav>
+      {#if show}
+        <div class="state">
+          <!-- @req FR-526, FR-553 -->
+          <button
+            type="button"
+            class={["plain", "output", { off: !show.output_enabled }]}
+            onclick={() => open(OUTPUT_TARGET.view, OUTPUT_TARGET.section)}
+          >
+            {outputState(show)}
+          </button>
+          <span class="running" title="Running animations">▶ {runningCount(show)}</span>
+          {#if placed.masters === "top"}
+            <Masters {show} {send} place="top" />
+          {/if}
+        </div>
+      {/if}
+    {/if}
+  </header>
 
-{#if error}
-  <p class="error" role="alert">{error}</p>
-{/if}
+  {#if show}
+    {#each notices(show) as notice (notice.kind)}
+      <p class={["notice", notice.kind]} role="status">{notice.text}</p>
+    {/each}
+    <Locate {show} {send} />
+  {/if}
 
-{#if show}
-  <section>
-    <h2>Add fixture</h2>
-    <form onsubmit={add}>
-      <label>
-        Type
-        <select bind:value={typeName} required>
-          <option value="" disabled>choose …</option>
-          {#each show.fixture_types as t (t.name)}
-            <option value={t.name}>{t.name}</option>
-          {/each}
-        </select>
-      </label>
-      <label>Name <input bind:value={name} placeholder={typeName || "name"} /></label>
-      <label>Universe <input type="number" min="1" bind:value={universe} required /></label>
-      <label>Address <input type="number" min="1" max="512" bind:value={address} required /></label>
-      <button type="submit" disabled={!fixtureType}>Add</button>
-    </form>
-  </section>
+  {#if countdown}
+    <!-- @req FR-076 -->
+    <p class="notice countdown" role="alert">{countdown}</p>
+  {/if}
+  {#if lostRole}
+    <!-- @req FR-074 -->
+    <p class="notice lost" role="status">
+      {lostRole}
+      <button type="button" class="dismiss" onclick={() => (previousMaster = null)}>OK</button>
+    </p>
+  {/if}
 
-  <section>
-    <h2>Fixtures</h2>
-    {#if show.fixtures.length === 0}
-      <p>No fixtures yet.</p>
-    {:else}
-      <ul class="fixtures">
-        {#each show.fixtures as f (f.id)}
+  {#if status === "outdated"}
+    <p class="notice outdated" role="status">
+      Connection to the server lost. The values shown may be outdated; reconnecting …
+    </p>
+  {/if}
+
+  <div class="body">
+    <main class={{ forced: forcedWide }}>
+      {#if error}
+        <p class="error" role="alert">
+          {error}
+          <button type="button" class="dismiss" onclick={() => (error = "")}>OK</button>
+        </p>
+      {/if}
+      {#if !ctx}
+        <p class="empty">Connecting to the server …</p>
+      {:else}
+        <!-- @req FR-511: a view opened from More is drawn wide; scroll sideways, zoom with two fingers -->
+        <div class="content">
+          <Screen {ctx} />
+        </div>
+      {/if}
+    </main>
+
+    {#if layout === "phone"}
+      {#if show}
+        <!-- @req FR-503, FR-552 -->
+        <Masters {show} {send} place={placed.masters === "right" ? "right" : "bar"} />
+      {/if}
+      <!-- @req FR-500, FR-552, NFR-012, NFR-057 -->
+      <nav class="tabs phonetabs" aria-label="Main">
+        {#each PHONE_TABS as t (t)}
+          <button
+            type="button"
+            aria-current={(
+              t === "More" ? phoneMore !== undefined || moreOpen : !phoneMore && phoneTab === t
+            )
+              ? "page"
+              : undefined}
+            onclick={() => chooseTab(t)}
+          >
+            <span class="icon" aria-hidden="true">{TAB_ICONS[t]}</span>
+            {t}
+          </button>
+        {/each}
+      </nav>
+    {/if}
+  </div>
+
+  {#if moreOpen}
+    <!-- @req FR-511, FR-526 -->
+    <Panel title="More" mode="sheet" onclose={() => (moreOpen = false)}>
+      <ul class="list more">
+        {#each MORE_ITEMS as item (item)}
           <li>
-            <label class={{ selected: selection.includes(f.id) }}>
-              <input
-                type="checkbox"
-                checked={selection.includes(f.id)}
-                onchange={() => (selection = toggle(selection, f.id))}
-              />
-              <strong>{f.name}</strong>
-              <small>{f.type_name} · U{f.universe}.{f.address}</small>
-            </label>
+            <button type="button" class="plain" onclick={() => chooseMore(item)}>{item}</button>
           </li>
         {/each}
       </ul>
-    {/if}
-  </section>
-
-  {#if attributes.length > 0}
-    <section>
-      <h2>Selected fixtures</h2>
-      {#each attributes as attribute (attribute)}
-        <label class="fader">
-          <span>{attribute}</span>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            step="1"
-            value={levelOf(show, selection, attribute)}
-            oninput={(e) => set(attribute, e)}
-          />
-          <output>{Math.round(levelOf(show, selection, attribute))} %</output>
-        </label>
-      {/each}
-    </section>
+    </Panel>
   {/if}
-
-  <Settings {show} send={(m) => connection.send(m)} />
-  <ChannelView {show} send={(m) => connection.send(m)} />
-{/if}
+</div>
 
 <style>
-  :global(body) {
-    margin: 0;
-    font-family: system-ui, sans-serif;
-    background: #111;
-    color: #eee;
-  }
-  header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.5rem 1rem;
-    background: #222;
-  }
-  h1 {
-    font-size: 1.2rem;
-    margin: 0;
-  }
-  section {
-    padding: 0.5rem 1rem;
-  }
-  form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: end;
-  }
-  label {
+  /* Shared tokens and base styles: app.css (ADR-0042).
+     @req NFR-020: the 44 px touch areas of every control come from app.css. */
+  .shell {
+    height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    --masters-h: calc(var(--live-h) + 9px);
   }
-  /* @req NFR-009 */
-  input,
-  select,
-  button {
-    min-height: 44px;
-    font-size: 1rem;
+  /* @req FR-503: sheets end above the masters bar and the tabs. */
+  .shell.layout-phone.tabs-bottom {
+    --sheet-bottom: calc(var(--masters-h) + var(--bar-h));
   }
-  .fixtures {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-    gap: 0.5rem;
+  .shell.layout-phone.tabs-rail {
+    --sheet-left: var(--rail-w);
+    --sheet-right: 96px;
   }
-  .fixtures label {
-    flex-direction: row;
+  .top {
+    min-height: var(--top-h);
+    flex-shrink: 0;
+    display: flex;
     align-items: center;
-    padding: 0.5rem;
-    background: #222;
-    border-radius: 4px;
-    min-height: 44px;
+    justify-content: space-between;
+    gap: var(--pad);
+    padding: 2px var(--gap) 2px var(--pad);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
   }
-  .fixtures label.selected {
-    outline: 2px solid #4af;
-  }
-  .fader {
-    flex-direction: row;
+  .name {
+    min-width: 0;
+    display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 10px;
   }
-  .fader span {
-    width: 6rem;
+  .title {
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
   }
-  .fader input {
-    flex: 1;
+  .project {
+    font-size: var(--fs-small);
+    color: var(--label);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .outdated {
-    background: #653;
-    padding: 0.5rem 1rem;
+  .showmenu {
+    position: relative;
+  }
+  .show {
+    font-weight: 600;
+  }
+  .dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 10rem;
+    padding: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--control-line);
+    border-radius: var(--radius);
+  }
+  .dropdown button {
+    justify-content: flex-start;
+    border: 0;
+    background: transparent;
+  }
+  .status {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: var(--fs-small);
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .status.connected {
+    color: var(--ok);
+  }
+  .status.outdated {
+    color: var(--danger);
+  }
+  .dot {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .state {
+    display: flex;
+    align-items: center;
+    gap: var(--pad);
+  }
+  .output {
+    color: var(--ok);
+    font-weight: 600;
+  }
+  .output.off {
+    color: var(--danger);
+  }
+  .running {
+    font-size: var(--fs-small);
+    color: var(--label);
+    white-space: nowrap;
+  }
+  .notice {
+    flex-shrink: 0;
     margin: 0;
+    padding: 5px var(--pad);
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+  .notice.fallback,
+  .notice.countdown {
+    background: #ffb347;
+    color: #1f1200;
+  }
+  .notice.preparing,
+  .notice.lost {
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+  .notice.blackout {
+    background: #ff6b6b;
+    color: #1a0505;
+  }
+  .notice.output {
+    background: var(--line-strong);
+    color: #fff;
+  }
+  .notice.freeze {
+    background: #5ea8ff;
+    color: #04101f;
+  }
+  .notice.grandmaster {
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+  .notice.outdated {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  /* @req FR-552: sideways phone: rail on the left, masters strip on the right. */
+  .tabs-rail .body {
+    display: grid;
+    grid-template-columns: var(--rail-w) minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .tabs-rail .body > main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .tabs-rail .body > :global(.masters) {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .tabs-rail .body > nav {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  main {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--pad);
+  }
+  /* @req FR-511: the wide layout on a phone, scrolled sideways and zoomed by the browser. */
+  main.forced .content {
+    min-width: 1024px;
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+  .masters-bar :global(.masters),
+  .masters-right :global(.masters) {
+    position: relative;
+    z-index: 12;
+  }
+
+  /* @req NFR-057: navigation keeps 44 px also with a mouse. */
+  .tabs button {
+    min-height: var(--live-h);
+    min-width: var(--live-h);
+  }
+  .nav {
+    display: flex;
+    gap: 2px;
+  }
+  .nav button {
+    padding: 0 12px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .nav button[aria-current="page"] {
+    color: var(--accent);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+  .phonetabs {
+    position: relative;
+    z-index: 12;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: var(--bar-h);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  .tabs-rail .phonetabs {
+    width: var(--rail-w);
+    height: auto;
+    grid-template-columns: 1fr;
+    grid-auto-rows: var(--rail-w);
+    align-content: start;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+  .phonetabs button {
+    height: 100%;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0 2px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .phonetabs button:hover:not(:disabled),
+  .nav button:hover:not(:disabled) {
+    color: var(--text);
+  }
+  .phonetabs button[aria-current="page"] {
+    color: var(--accent);
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+  .tabs-rail .phonetabs button[aria-current="page"] {
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .icon {
+    font-size: 15px;
+    line-height: 1;
+  }
+  .more button {
+    width: 100%;
+    justify-content: flex-start;
+    min-height: var(--live-h);
+    border: 0;
+    background: transparent;
   }
   .error {
-    background: #622;
-    padding: 0.5rem 1rem;
-    margin: 0;
+    margin-bottom: var(--pad);
   }
 </style>

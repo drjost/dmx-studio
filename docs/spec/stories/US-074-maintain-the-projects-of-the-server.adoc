@@ -1,0 +1,22 @@
+[#US-074]
+= US-074: Maintain the projects of the server
+Status:: implemented
+Traces to:: <<FR-161>>, <<FR-162>>, <<FR-163>>, <<FR-164>>
+
+As a lighting operator, I want to create, rename and delete projects and
+reuse their fixture types, so that the list of projects stays tidy and
+useful.
+
+== Acceptance criteria
+
+* Given the project list, when I create the project "Concert", then
+"Concert" appears in the list without fixtures.
+* Given "Concert" is not active, when I delete it, then it disappears from
+the list.
+* Given "Gala" is active, when I try to delete it, then it is refused and
+"Gala" stays.
+* Given the file "Gala" in the project folder is older than the project
+"Gala" on the server, when I open the project list, then the list shows
+that the project on the server is newer.
+* Given a fixture type in "Gala", when I add it to the library, then the
+library contains it and other projects are unchanged.

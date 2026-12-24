@@ -1,0 +1,23 @@
+[#US-113]
+= US-113: See and edit the group channels of a group
+Status:: draft
+Traces to:: <<FR-350>>, <<FR-351>>, <<FR-352>>, <<FR-353>>, <<FR-354>>, <<FR-355>>, <<FR-356>>
+
+As a lighting operator, I want each group to have one channel per attribute
+its fixtures share, and to add channels for attributes only some fixtures
+have or with my own name, so that I can drive a mixed group like one light.
+
+== Acceptance criteria
+
+* Given a group of four RGB pars, when I open its group channels, then it
+lists Intensity, Red, Green and Blue as automatic channels, each with 4 of 4
+fixtures routed.
+* Given two of the four pars also have White, when I open the group
+channels, then White is offered as "2 of 4"; when I add it, then it is listed
+as an added channel with 2 of 4 fixtures routed.
+* Given the group, when a fixture without Blue joins it, then Blue is no
+longer an automatic channel.
+* Given the group, when I create an own channel "Warm", then it is listed as
+own with 0 of 4 fixtures routed and drives nothing.
+* Given an added and an own channel, when I delete them, then they are gone
+with their routing; an automatic channel cannot be deleted.

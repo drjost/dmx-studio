@@ -1,0 +1,42 @@
+[#ADR-0026]
+= ADR-0026: Keep the show file in the working folder unless DMX_STUDIO_SHOW names another
+:status: accepted
+:date: 2026-12-22
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<NFR-006>>, <<FR-012>>, <<ADR-0013>>
+
+== Context and problem statement
+
+ADR-0013 keeps the show in one SQLite file. The server needs to know where
+that file is before anything else starts. Where does it look?
+
+== Considered options
+
+* `dmx-studio-show.db` in the working folder, or the path in the environment
+  variable `DMX_STUDIO_SHOW`
+* The data folder of the operating system (for example `%APPDATA%` or
+  `~/.local/share`), which needs a further library
+* Next to the program file
+
+== Decision outcome
+
+Chosen option: "working folder or DMX_STUDIO_SHOW", because it needs no
+further library, works the same on every platform, matches
+`DMX_STUDIO_CLIENT` (ADR-0019) and lets a service (FR-030) point at a fixed
+path.
+
+=== Consequences
+
+* Good, because the file is easy to find, copy and back up.
+* Bad, because starting the server from another folder starts with another
+  show; the start message prints the path of the show file.
+* Bad, because the program folder may not be writable when the program is
+  installed; then `DMX_STUDIO_SHOW` is needed. FR-030 (automatic start) will
+  set it.
+
+=== Confirmation
+
+The server prints the path of the show file at start; `server/tests/store.rs`
+checks saving and loading at a given path.

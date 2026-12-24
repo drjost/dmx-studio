@@ -1,0 +1,1252 @@
+//! Project files and the project folder (architecture: building block
+//! `projects`, ADR-0035, ADR-0036, ADR-0037).
+//!
+//! A project travels as one versioned JSON file. The file has its own types
+//! per format version; this module maps them to and from [`Project`], the
+//! show model the server works with.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::io;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use crate::engine::{
+    Animation, Attribute, Cell, ChannelDetail, Fixture, FixtureId, FixtureType, Group, Mode,
+    Palette, PaletteColour, Rgb, Scene, SceneColour, SceneTiming, SceneValue, Session, Source,
+    State, ValueRange, migrate_scene_animations,
+};
+use crate::layouts::{Control, Layout, Page};
+use crate::output::RouteSetting;
+use crate::stageplan::Placement;
+
+/// Value of the `format` field of every project file.
+pub const FORMAT: &str = "dmx-studio-project";
+
+/// The format version this server writes and the newest it reads.
+pub const FORMAT_VERSION: u32 = 1;
+
+/// Largest project file the server accepts (NFR-011).
+pub const MAX_FILE_BYTES: usize = 50 * 1024 * 1024;
+
+/// End of the name of every project file.
+pub const FILE_SUFFIX: &str = ".dmxstudio.json";
+
+/// Time a project switch takes until the operator sets another (Q-108).
+pub const DEFAULT_SWITCH_FADE: Duration = Duration::from_secs(3);
+
+/// Everything of one show that a project file carries.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Project {
+    pub name: String,
+    /// The project's own copies of the fixture types it uses (Q-103).
+    pub fixture_types: Vec<FixtureType>,
+    pub fixtures: Vec<Fixture>,
+    pub scenes: Vec<Scene>,
+    pub groups: Vec<Group>,
+    pub palettes: Vec<Palette>,
+    /// Output assignment per universe.
+    pub outputs: BTreeMap<u16, RouteSetting>,
+    /// The levels that were set when the project was last active.
+    pub levels: Vec<SceneValue>,
+    /// The scene that is the fallback look (Q-110).
+    pub fallback: Option<String>,
+    /// The layouts of control pages (FR-039).
+    pub layouts: Vec<Layout>,
+    /// The fixtures on the stage plan (FR-034, Q-191).
+    pub placements: Vec<Placement>,
+    /// The master timeout in seconds; `None` while it is off (ADR-0051).
+    pub master_timeout_s: Option<u32>,
+    /// The one show tempo in beats per minute (FR-381).
+    pub show_tempo: f32,
+    /// Quantisation and free columns of the Session page (ADR-0061).
+    pub session: Session,
+}
+
+impl Default for Project {
+    /// An empty project with the master timeout of a new show (FR-082).
+    // @req FR-082
+    fn default() -> Self {
+        Project {
+            name: String::new(),
+            fixture_types: Vec::new(),
+            fixtures: Vec::new(),
+            scenes: Vec::new(),
+            groups: Vec::new(),
+            palettes: Vec::new(),
+            outputs: BTreeMap::new(),
+            levels: Vec::new(),
+            fallback: None,
+            layouts: Vec::new(),
+            placements: Vec::new(),
+            master_timeout_s: Some(DEFAULT_MASTER_TIMEOUT_S),
+            show_tempo: crate::engine::DEFAULT_TEMPO,
+            session: Session::default(),
+        }
+    }
+}
+
+/// The master timeout of a new show and of a project file without one, in
+/// seconds (FR-082).
+const DEFAULT_MASTER_TIMEOUT_S: u32 = 30;
+
+impl Project {
+    /// The project `name` as the published state shows it: the fixtures with
+    /// their levels, the fixture types they use, the scenes, the output
+    /// assignments and the fallback look.
+    pub fn from_state(name: &str, state: &State) -> Project {
+        let mut fixture_types: Vec<FixtureType> = Vec::new();
+        for fixture in state.fixtures.iter().map(|f| &f.fixture) {
+            let index = match fixture_types
+                .iter()
+                .position(|t| t.name == fixture.type_name)
+            {
+                Some(index) => index,
+                None => {
+                    let known = state
+                        .fixture_types
+                        .iter()
+                        .find(|t| t.name == fixture.type_name)
+                        .cloned();
+                    fixture_types.push(known.unwrap_or_else(|| FixtureType {
+                        name: fixture.type_name.clone(),
+                        modes: Vec::new(),
+                        ..Default::default()
+                    }));
+                    fixture_types.len() - 1
+                }
+            };
+            // Keeps the project readable when a fixture was patched with a
+            // mode its type does not have: the fixture's channels are kept.
+            let modes = &mut fixture_types[index].modes;
+            if !modes.iter().any(|m| m.name == fixture.mode) {
+                modes.push(Mode {
+                    name: fixture.mode.clone(),
+                    channels: fixture.channels.clone(),
+                    ..Default::default()
+                });
+            }
+        }
+        Project {
+            name: name.to_string(),
+            fixture_types,
+            fixtures: state.fixtures.iter().map(|f| f.fixture.clone()).collect(),
+            scenes: state.scenes.clone(),
+            groups: state.groups.clone(),
+            palettes: state.palettes.clone(),
+            outputs: state
+                .universes
+                .iter()
+                .filter_map(|u| u.route.clone().map(|r| (u.universe, r)))
+                .collect(),
+            levels: state
+                .fixtures
+                .iter()
+                .flat_map(|f| {
+                    f.levels.iter().map(|(&attribute, &level)| SceneValue {
+                        fixture: f.fixture.id,
+                        attribute,
+                        level,
+                    })
+                })
+                .collect(),
+            fallback: state.fallback.clone(),
+            layouts: state.layouts.clone(),
+            placements: state.placements.clone(),
+            master_timeout_s: state.master_timeout_s,
+            show_tempo: state.show_tempo,
+            // @req FR-441, FR-444
+            session: Session {
+                quantise: state.session.quantise,
+                free_columns: state
+                    .session
+                    .columns
+                    .iter()
+                    .filter(|c| !c.group)
+                    .map(|c| c.name.clone())
+                    .collect(),
+            },
+        }
+    }
+}
+
+/// Which output assignments an imported project uses (FR-154).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum Outputs {
+    /// Those of the project file.
+    FromFile,
+    /// Those of the active project.
+    FromActive,
+}
+
+/// What an import does when a project of the same name exists (FR-155).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum OnClash {
+    Replace,
+    /// Adds the import under a new name, such as "Gala (2)".
+    Copy,
+}
+
+/// Why a project or project file was refused.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ProjectError {
+    /// The file is larger than [`MAX_FILE_BYTES`].
+    TooLarge {
+        bytes: usize,
+    },
+    /// The file was written by a newer dmx-studio.
+    NewerVersion {
+        file: u32,
+        server: u32,
+    },
+    /// The file is damaged, incomplete or not a project file.
+    Unreadable {
+        file: Option<String>,
+        reason: String,
+    },
+    /// A project of this name exists and no choice was made (FR-155).
+    NameExists {
+        name: String,
+    },
+    /// The active project cannot be deleted (FR-162).
+    Active {
+        name: String,
+    },
+    /// No project, project file or fixture type of this name.
+    Unknown {
+        name: String,
+    },
+    /// A project needs a name.
+    NoName,
+    /// A change to the fixture library was refused, with the reason
+    /// (FR-182, FR-183).
+    Refused(String),
+    Io(String),
+}
+
+impl ProjectError {
+    /// The same error, naming the file it came from.
+    fn in_file(self, file_name: &str) -> ProjectError {
+        match self {
+            ProjectError::Unreadable { file: None, reason } => ProjectError::Unreadable {
+                file: Some(file_name.to_string()),
+                reason,
+            },
+            other => other,
+        }
+    }
+}
+
+impl std::fmt::Display for ProjectError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ProjectError::TooLarge { bytes } => write!(
+                f,
+                "the project file has {} MB, at most {} MB are accepted",
+                bytes.div_ceil(1024 * 1024),
+                MAX_FILE_BYTES / (1024 * 1024)
+            ),
+            ProjectError::NewerVersion { file, server } => write!(
+                f,
+                "the project file has format version {file}, this server reads up to \
+                 version {server}; update dmx-studio to open it"
+            ),
+            ProjectError::Unreadable {
+                file: Some(file),
+                reason,
+            } => write!(f, "{file}: {reason}"),
+            ProjectError::Unreadable { file: None, reason } => {
+                write!(f, "the project file cannot be read: {reason}")
+            }
+            ProjectError::NameExists { name } => {
+                write!(f, "a project named '{name}' already exists")
+            }
+            ProjectError::Active { name } => write!(
+                f,
+                "'{name}' is the active project; switch to another project first"
+            ),
+            ProjectError::Unknown { name } => write!(f, "there is no '{name}'"),
+            ProjectError::NoName => f.write_str("a project needs a name"),
+            ProjectError::Refused(reason) | ProjectError::Io(reason) => f.write_str(reason),
+        }
+    }
+}
+
+impl std::error::Error for ProjectError {}
+
+impl From<io::Error> for ProjectError {
+    fn from(error: io::Error) -> Self {
+        ProjectError::Io(error.to_string())
+    }
+}
+
+fn unreadable(reason: impl Into<String>) -> ProjectError {
+    ProjectError::Unreadable {
+        file: None,
+        reason: reason.into(),
+    }
+}
+
+/// Format version 1 of the project file. Unknown fields are refused, so that
+/// nothing in a file is dropped silently (ADR-0036).
+mod v1 {
+    use super::*;
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct File {
+        pub format: String,
+        pub version: u32,
+        pub name: String,
+        pub fixture_types: Vec<FixtureType>,
+        pub fixtures: Vec<Fixture>,
+        pub scenes: Vec<Scene>,
+        pub outputs: Vec<Output>,
+        pub levels: Vec<Value>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub fallback: Option<String>,
+        /// Control pages (FR-039); files without them have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub layouts: Vec<Layout>,
+        /// The stage plan (FR-034, ADR-0047); files without it have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub placements: Vec<Placement>,
+        /// Groups of fixtures (FR-051, ADR-0047); files without them have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub groups: Vec<Group>,
+        /// Colour palettes (FR-057, ADR-0047); files without them have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub palettes: Vec<Palette>,
+        /// The master timeout in seconds, `null` while it is off; files
+        /// without it have 30 seconds (FR-082, ADR-0051 addendum).
+        #[serde(default = "default_master_timeout_s")]
+        pub master_timeout_s: Option<u32>,
+        /// The show tempo in beats per minute; files without it have 120
+        /// (FR-381).
+        #[serde(default = "default_show_tempo")]
+        pub show_tempo: f32,
+        /// Quantisation and free columns of the Session page (ADR-0061);
+        /// files without it have the defaults.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub session: Option<Session>,
+    }
+
+    fn default_show_tempo() -> f32 {
+        crate::engine::DEFAULT_TEMPO
+    }
+
+    #[allow(clippy::unnecessary_wraps)]
+    fn default_master_timeout_s() -> Option<u32> {
+        Some(DEFAULT_MASTER_TIMEOUT_S)
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Group {
+        pub name: String,
+        pub fixtures: Vec<u32>,
+        /// Group channels (FR-353 to FR-365); files without them have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub channels: Vec<crate::engine::GroupChannel>,
+        /// Group master in percent (FR-541); files without it have 100.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub master: Option<f32>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Palette {
+        pub name: String,
+        pub colours: Vec<Colour>,
+    }
+
+    /// A named colour: red, green and blue in percent.
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Colour {
+        pub name: String,
+        pub red: f32,
+        pub green: f32,
+        pub blue: f32,
+    }
+
+    /// A fixture of a scene that shows a palette colour (FR-060).
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct SceneColour {
+        pub fixture: u32,
+        pub palette: String,
+        pub colour: String,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Placement {
+        pub fixture: u32,
+        pub x: f32,
+        pub y: f32,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Layout {
+        pub name: String,
+        pub columns: u8,
+        pub pages: Vec<Page>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Page {
+        pub name: String,
+        pub controls: Vec<Control>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Control {
+        pub name: String,
+        pub kind: crate::layouts::ControlKind,
+        pub x: u8,
+        pub y: u8,
+        pub w: u8,
+        pub h: u8,
+        pub link: Option<crate::layouts::Link>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct FixtureType {
+        /// Manufacturer, version, source and own mark (ADR-0043, ADR-0047);
+        /// files without them have none.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        pub manufacturer: String,
+        pub name: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub version: Option<String>,
+        pub modes: Vec<Mode>,
+        #[serde(default, skip_serializing_if = "is_created")]
+        pub source: Source,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        pub changed: bool,
+    }
+
+    fn is_created(source: &Source) -> bool {
+        *source == Source::Created
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Mode {
+        pub name: String,
+        pub channels: Vec<Attribute>,
+        /// Details per channel (ADR-0044); files without them have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub details: Vec<ChannelDetail>,
+    }
+
+    /// What a mode says about one channel; each field is left out at its
+    /// default (ADR-0047).
+    #[derive(Debug, Default, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ChannelDetail {
+        #[serde(default, skip_serializing_if = "is_zero")]
+        pub default: u8,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub fine_of: Option<u16>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub ranges: Vec<ValueRange>,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ValueRange {
+        pub name: String,
+        pub low: u16,
+        pub high: u16,
+    }
+
+    fn is_zero(value: &u8) -> bool {
+        *value == 0
+    }
+
+    fn is_false(value: &bool) -> bool {
+        !*value
+    }
+
+    /// A fixture; its channels come from the mode of its fixture type.
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Fixture {
+        pub id: u32,
+        pub name: String,
+        pub type_name: String,
+        pub mode: String,
+        pub universe: u16,
+        pub address: u16,
+        /// How pan and tilt are mounted (ADR-0052); left out when not set.
+        #[serde(default, skip_serializing_if = "is_false")]
+        pub invert_pan: bool,
+        #[serde(default, skip_serializing_if = "is_false")]
+        pub invert_tilt: bool,
+        #[serde(default, skip_serializing_if = "is_false")]
+        pub swap: bool,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Scene {
+        pub name: String,
+        pub fade_ms: u32,
+        pub values: Vec<Value>,
+        /// Palette colours of the scene (FR-060, ADR-0047).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub colours: Vec<SceneColour>,
+        /// Animations of the scene in older files (ADR-0049); read into
+        /// clips and never written (FR-522, ADR-0061).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub animations: Vec<Animation>,
+        /// The cells of the scene's row on the Session page (ADR-0061).
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        pub clips: BTreeMap<String, Cell>,
+        /// Split fades, curve and move in black of the scene (FR-110 to
+        /// FR-112, ADR-0049).
+        #[serde(default, skip_serializing_if = "is_default_timing")]
+        pub timing: SceneTiming,
+    }
+
+    fn is_default_timing(timing: &SceneTiming) -> bool {
+        *timing == SceneTiming::default()
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Value {
+        pub fixture: u32,
+        pub attribute: Attribute,
+        pub level: f32,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Output {
+        pub universe: u16,
+        pub route: Route,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    #[serde(tag = "protocol", deny_unknown_fields)]
+    pub enum Route {
+        ArtNet {
+            target: String,
+            port_address: u16,
+        },
+        Sacn {
+            universe: u16,
+            priority: u8,
+            #[serde(default)]
+            target: Option<String>,
+        },
+        ArtNetAuto {
+            port_address: u16,
+        },
+        ArtNetMany {
+            targets: Vec<String>,
+            port_address: u16,
+        },
+    }
+}
+
+fn to_v1_value(value: &SceneValue) -> v1::Value {
+    v1::Value {
+        fixture: value.fixture.0,
+        attribute: value.attribute,
+        level: value.level,
+    }
+}
+
+fn from_v1_layout(layout: v1::Layout) -> Layout {
+    Layout {
+        name: layout.name,
+        columns: layout.columns,
+        pages: layout
+            .pages
+            .into_iter()
+            .map(|p| Page {
+                name: p.name,
+                controls: p
+                    .controls
+                    .into_iter()
+                    .map(|c| Control {
+                        name: c.name,
+                        kind: c.kind,
+                        x: c.x,
+                        y: c.y,
+                        w: c.w,
+                        h: c.h,
+                        link: c.link,
+                    })
+                    .collect(),
+            })
+            .collect(),
+    }
+}
+
+fn from_v1_value(value: v1::Value) -> SceneValue {
+    SceneValue {
+        fixture: FixtureId(value.fixture),
+        attribute: value.attribute,
+        level: value.level,
+    }
+}
+
+/// A mode of the file; its details are empty or one per channel, and a fine
+/// channel names a coarse channel of the same mode (ADR-0044).
+fn from_v1_mode(type_name: &str, mode: v1::Mode) -> Result<Mode, ProjectError> {
+    let count = mode.channels.len();
+    let wrong = |reason: &str| {
+        unreadable(format!(
+            "mode '{}' of fixture type '{type_name}' {reason}",
+            mode.name
+        ))
+    };
+    if !mode.details.is_empty() && mode.details.len() != count {
+        return Err(wrong(&format!(
+            "has {} channel details for {count} channels",
+            mode.details.len()
+        )));
+    }
+    if mode
+        .details
+        .iter()
+        .any(|d| d.fine_of.is_some_and(|c| usize::from(c) >= count))
+    {
+        return Err(wrong("has a fine channel of a channel it does not have"));
+    }
+    let details = mode
+        .details
+        .into_iter()
+        .map(|d| ChannelDetail {
+            default: d.default,
+            fine_of: d.fine_of,
+            ranges: d
+                .ranges
+                .into_iter()
+                .map(|r| ValueRange {
+                    name: r.name,
+                    low: r.low,
+                    high: r.high,
+                })
+                .collect(),
+        })
+        .collect();
+    Ok(Mode {
+        name: mode.name,
+        channels: mode.channels,
+        details,
+    })
+}
+
+// @req FR-225
+fn to_v1(project: &Project) -> v1::File {
+    v1::File {
+        format: FORMAT.to_string(),
+        version: 1,
+        name: project.name.clone(),
+        fixture_types: project
+            .fixture_types
+            .iter()
+            .map(|t| v1::FixtureType {
+                manufacturer: t.manufacturer.clone(),
+                name: t.name.clone(),
+                version: t.version.clone(),
+                modes: t
+                    .modes
+                    .iter()
+                    .map(|m| v1::Mode {
+                        name: m.name.clone(),
+                        channels: m.channels.clone(),
+                        details: m
+                            .details
+                            .iter()
+                            .map(|d| v1::ChannelDetail {
+                                default: d.default,
+                                fine_of: d.fine_of,
+                                ranges: d
+                                    .ranges
+                                    .iter()
+                                    .map(|r| v1::ValueRange {
+                                        name: r.name.clone(),
+                                        low: r.low,
+                                        high: r.high,
+                                    })
+                                    .collect(),
+                            })
+                            .collect(),
+                    })
+                    .collect(),
+                source: t.source.clone(),
+                changed: t.changed,
+            })
+            .collect(),
+        fixtures: project
+            .fixtures
+            .iter()
+            .map(|f| v1::Fixture {
+                id: f.id.0,
+                name: f.name.clone(),
+                type_name: f.type_name.clone(),
+                mode: f.mode.clone(),
+                universe: f.universe,
+                address: f.address,
+                invert_pan: f.invert_pan,
+                invert_tilt: f.invert_tilt,
+                swap: f.swap,
+            })
+            .collect(),
+        scenes: project
+            .scenes
+            .iter()
+            .map(|s| v1::Scene {
+                name: s.name.clone(),
+                fade_ms: s.fade_ms,
+                values: s.values.iter().map(to_v1_value).collect(),
+                colours: s
+                    .colours
+                    .iter()
+                    .map(|c| v1::SceneColour {
+                        fixture: c.fixture.0,
+                        palette: c.palette.clone(),
+                        colour: c.colour.clone(),
+                    })
+                    .collect(),
+                animations: Vec::new(),
+                clips: s.clips.clone(),
+                timing: s.timing,
+            })
+            .collect(),
+        outputs: project
+            .outputs
+            .iter()
+            .map(|(&universe, route)| v1::Output {
+                universe,
+                route: match route.clone() {
+                    RouteSetting::ArtNet {
+                        target,
+                        port_address,
+                    } => v1::Route::ArtNet {
+                        target,
+                        port_address,
+                    },
+                    RouteSetting::Sacn {
+                        universe,
+                        priority,
+                        target,
+                    } => v1::Route::Sacn {
+                        universe,
+                        priority,
+                        target,
+                    },
+                    RouteSetting::ArtNetAuto { port_address } => {
+                        v1::Route::ArtNetAuto { port_address }
+                    }
+                    RouteSetting::ArtNetMany {
+                        targets,
+                        port_address,
+                    } => v1::Route::ArtNetMany {
+                        targets,
+                        port_address,
+                    },
+                },
+            })
+            .collect(),
+        levels: project.levels.iter().map(to_v1_value).collect(),
+        fallback: project.fallback.clone(),
+        master_timeout_s: project.master_timeout_s,
+        show_tempo: project.show_tempo,
+        session: (project.session != Session::default()).then(|| project.session.clone()),
+        layouts: project
+            .layouts
+            .iter()
+            .map(|l| v1::Layout {
+                name: l.name.clone(),
+                columns: l.columns,
+                pages: l
+                    .pages
+                    .iter()
+                    .map(|p| v1::Page {
+                        name: p.name.clone(),
+                        controls: p
+                            .controls
+                            .iter()
+                            .map(|c| v1::Control {
+                                name: c.name.clone(),
+                                kind: c.kind,
+                                x: c.x,
+                                y: c.y,
+                                w: c.w,
+                                h: c.h,
+                                link: c.link.clone(),
+                            })
+                            .collect(),
+                    })
+                    .collect(),
+            })
+            .collect(),
+        placements: project
+            .placements
+            .iter()
+            .map(|p| v1::Placement {
+                fixture: p.fixture.0,
+                x: p.x,
+                y: p.y,
+            })
+            .collect(),
+        groups: project
+            .groups
+            .iter()
+            .map(|g| v1::Group {
+                name: g.name.clone(),
+                fixtures: g.fixtures.iter().map(|f| f.0).collect(),
+                channels: g.channels.clone(),
+                master: (g.master < 100.0).then_some(g.master),
+            })
+            .collect(),
+        palettes: project
+            .palettes
+            .iter()
+            .map(|p| v1::Palette {
+                name: p.name.clone(),
+                colours: p
+                    .colours
+                    .iter()
+                    .map(|c| v1::Colour {
+                        name: c.name.clone(),
+                        red: c.colour.red,
+                        green: c.colour.green,
+                        blue: c.colour.blue,
+                    })
+                    .collect(),
+            })
+            .collect(),
+    }
+}
+
+// @req FR-225
+fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
+    let animations: Vec<Vec<Animation>> = file
+        .scenes
+        .iter_mut()
+        .map(|s| std::mem::take(&mut s.animations))
+        .collect();
+    let fixture_types: Vec<FixtureType> = file
+        .fixture_types
+        .into_iter()
+        // @req FR-176
+        .map(|t| {
+            let modes = t
+                .modes
+                .into_iter()
+                .map(|m| from_v1_mode(&t.name, m))
+                .collect::<Result<_, _>>()?;
+            Ok(FixtureType {
+                manufacturer: t.manufacturer,
+                name: t.name,
+                version: t.version,
+                modes,
+                source: t.source,
+                changed: t.changed,
+            })
+        })
+        .collect::<Result<_, ProjectError>>()?;
+    let fixtures = file
+        .fixtures
+        .into_iter()
+        .map(|f| {
+            let channels = fixture_types
+                .iter()
+                .find(|t| t.name == f.type_name)
+                .and_then(|t| t.modes.iter().find(|m| m.name == f.mode))
+                .map(|m| m.channels.clone())
+                .ok_or_else(|| {
+                    unreadable(format!(
+                        "fixture '{}' uses mode '{}' of fixture type '{}', which the file \
+                         does not contain",
+                        f.name, f.mode, f.type_name
+                    ))
+                })?;
+            Ok(Fixture {
+                id: FixtureId(f.id),
+                name: f.name,
+                type_name: f.type_name,
+                mode: f.mode,
+                universe: f.universe,
+                address: f.address,
+                channels,
+                invert_pan: f.invert_pan,
+                invert_tilt: f.invert_tilt,
+                swap: f.swap,
+            })
+        })
+        .collect::<Result<Vec<_>, ProjectError>>()?;
+    let mut project = Project {
+        name: file.name,
+        fixture_types,
+        fixtures,
+        scenes: file
+            .scenes
+            .into_iter()
+            .map(|s| Scene {
+                name: s.name,
+                fade_ms: s.fade_ms,
+                values: s.values.into_iter().map(from_v1_value).collect(),
+                colours: s
+                    .colours
+                    .into_iter()
+                    .map(|c| SceneColour {
+                        fixture: FixtureId(c.fixture),
+                        palette: c.palette,
+                        colour: c.colour,
+                    })
+                    .collect(),
+                clips: s.clips,
+                timing: s.timing,
+            })
+            .collect(),
+        groups: file
+            .groups
+            .into_iter()
+            .map(|g| Group {
+                channels: g.channels,
+                master: g.master.map_or(100.0, |m| m.clamp(0.0, 100.0)),
+                ..Group::new(&g.name, g.fixtures.into_iter().map(FixtureId).collect())
+            })
+            .collect(),
+        palettes: file
+            .palettes
+            .into_iter()
+            .map(|p| Palette {
+                name: p.name,
+                colours: p
+                    .colours
+                    .into_iter()
+                    .map(|c| PaletteColour {
+                        name: c.name,
+                        colour: Rgb {
+                            red: c.red,
+                            green: c.green,
+                            blue: c.blue,
+                        },
+                    })
+                    .collect(),
+            })
+            .collect(),
+        outputs: file
+            .outputs
+            .into_iter()
+            .map(|o| {
+                let route = match o.route {
+                    v1::Route::ArtNet {
+                        target,
+                        port_address,
+                    } => RouteSetting::ArtNet {
+                        target,
+                        port_address,
+                    },
+                    v1::Route::Sacn {
+                        universe,
+                        priority,
+                        target,
+                    } => RouteSetting::Sacn {
+                        universe,
+                        priority,
+                        target,
+                    },
+                    v1::Route::ArtNetAuto { port_address } => {
+                        RouteSetting::ArtNetAuto { port_address }
+                    }
+                    v1::Route::ArtNetMany {
+                        targets,
+                        port_address,
+                    } => RouteSetting::ArtNetMany {
+                        targets,
+                        port_address,
+                    },
+                };
+                (o.universe, route)
+            })
+            .collect(),
+        levels: file.levels.into_iter().map(from_v1_value).collect(),
+        fallback: file.fallback,
+        master_timeout_s: file.master_timeout_s,
+        show_tempo: file.show_tempo,
+        session: file.session.unwrap_or_default(),
+        layouts: file.layouts.into_iter().map(from_v1_layout).collect(),
+        placements: file
+            .placements
+            .into_iter()
+            .map(|p| Placement {
+                fixture: FixtureId(p.fixture),
+                x: p.x,
+                y: p.y,
+            })
+            .collect(),
+    };
+    // @req FR-522
+    migrate_scene_animations(
+        &mut project.scenes,
+        animations,
+        &project.groups,
+        &mut project.session,
+        project.show_tempo,
+    );
+    Ok(project)
+}
+
+/// Writes `project` as a project file of the current format version.
+// @req FR-150, NFR-025
+pub fn to_file(project: &Project) -> Result<Vec<u8>, ProjectError> {
+    serde_json::to_vec_pretty(&to_v1(project)).map_err(|e| ProjectError::Io(e.to_string()))
+}
+
+/// Reads a project file of this or an older format version: checks the size,
+/// the format and the version, upgrades older versions step by step and
+/// refuses unknown fields (ADR-0036).
+// @req FR-153, FR-156, FR-157, FR-158, NFR-011, NFR-025
+pub fn from_file(bytes: &[u8]) -> Result<Project, ProjectError> {
+    if bytes.len() > MAX_FILE_BYTES {
+        return Err(ProjectError::TooLarge { bytes: bytes.len() });
+    }
+    let mut file: serde_json::Value =
+        serde_json::from_slice(bytes).map_err(|e| unreadable(e.to_string()))?;
+    if file.get("format").and_then(serde_json::Value::as_str) != Some(FORMAT) {
+        return Err(unreadable("this is not a dmx-studio project file"));
+    }
+    let version = file
+        .get("version")
+        .and_then(serde_json::Value::as_u64)
+        .and_then(|v| u32::try_from(v).ok())
+        .filter(|&v| v >= 1)
+        .ok_or_else(|| unreadable("the project file has no valid format version"))?;
+    if version > FORMAT_VERSION {
+        return Err(ProjectError::NewerVersion {
+            file: version,
+            server: FORMAT_VERSION,
+        });
+    }
+    // The upgrade steps N -> N+1 on the plain JSON go here once version 2
+    // exists; version 1 needs none.
+    file["version"] = FORMAT_VERSION.into();
+    let file: v1::File = serde_json::from_value(file).map_err(|e| unreadable(e.to_string()))?;
+    from_v1(file)
+}
+
+/// The name under which a project is kept as a file: the project name with
+/// every character that could leave the folder or upset a file system
+/// replaced, so that it is always a plain file name (NFR-026).
+// @req NFR-026
+pub fn file_name(project_name: &str) -> String {
+    let replaced: String = project_name
+        .chars()
+        .map(|c| match c {
+            '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|' => '_',
+            c if c.is_control() => '_',
+            c => c,
+        })
+        .collect();
+    let mut stem = replaced
+        .trim_matches(|c: char| c == '.' || c.is_whitespace())
+        .to_string();
+    if stem.is_empty() {
+        stem = "project".into();
+    }
+    let upper = stem.to_ascii_uppercase();
+    let device = upper.len() == 4
+        && (upper.starts_with("COM") || upper.starts_with("LPT"))
+        && upper.as_bytes()[3].is_ascii_digit();
+    if ["CON", "PRN", "AUX", "NUL"].contains(&upper.as_str()) || device {
+        stem.insert(0, '_');
+    }
+    format!("{stem}{FILE_SUFFIX}")
+}
+
+/// A file in the project folder.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FileEntry {
+    pub file_name: String,
+    pub modified: SystemTime,
+}
+
+/// The folder where project files are dropped and uploads are kept.
+#[derive(Clone, Debug)]
+pub struct Folder {
+    root: PathBuf,
+}
+
+impl Folder {
+    pub fn new(root: impl Into<PathBuf>) -> Self {
+        Self { root: root.into() }
+    }
+
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    /// The project files in the folder at this moment, by name; a missing
+    /// folder holds none.
+    // @req FR-152
+    pub fn list(&self) -> io::Result<Vec<FileEntry>> {
+        let entries = match std::fs::read_dir(&self.root) {
+            Ok(entries) => entries,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(error) => return Err(error),
+        };
+        let mut files = Vec::new();
+        for entry in entries {
+            let entry = entry?;
+            let Ok(file_name) = entry.file_name().into_string() else {
+                continue;
+            };
+            let metadata = entry.metadata()?;
+            if metadata.is_file() && file_name.ends_with(FILE_SUFFIX) {
+                files.push(FileEntry {
+                    file_name,
+                    modified: metadata.modified()?,
+                });
+            }
+        }
+        files.sort_by(|a, b| a.file_name.cmp(&b.file_name));
+        Ok(files)
+    }
+
+    /// Checks an uploaded project file and stores it under a name built from
+    /// its project name, inside the folder.
+    // @req FR-151, NFR-026
+    pub fn store_upload(&self, bytes: &[u8]) -> Result<FileEntry, ProjectError> {
+        let project = from_file(bytes)?;
+        std::fs::create_dir_all(&self.root)?;
+        let file_name = file_name(&project.name);
+        let path = self.root.join(&file_name);
+        std::fs::write(&path, bytes)?;
+        Ok(FileEntry {
+            modified: std::fs::metadata(&path)?.modified()?,
+            file_name,
+        })
+    }
+
+    /// Reads the project file `file_name` of the folder.
+    // @req FR-153, FR-158
+    pub fn read(&self, file_name: &str) -> Result<Project, ProjectError> {
+        let plain = Path::new(file_name)
+            .file_name()
+            .is_some_and(|n| n == file_name);
+        if !plain || file_name.contains(['/', '\\']) {
+            return Err(ProjectError::Unknown {
+                name: file_name.to_string(),
+            });
+        }
+        let path = self.root.join(file_name);
+        let bytes = match std::fs::metadata(&path) {
+            Ok(m) if m.len() > MAX_FILE_BYTES as u64 => {
+                return Err(ProjectError::TooLarge {
+                    bytes: usize::try_from(m.len()).unwrap_or(usize::MAX),
+                });
+            }
+            Ok(_) => std::fs::read(&path)?,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                return Err(ProjectError::Unknown {
+                    name: file_name.to_string(),
+                });
+            }
+            Err(error) => return Err(error.into()),
+        };
+        from_file(&bytes).map_err(|e| e.in_file(file_name))
+    }
+}
+
+/// Which of two copies of a project was changed last (FR-163).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum Newer {
+    Stored,
+    File,
+    Same,
+}
+
+/// One line of the project list.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ListEntry {
+    pub name: String,
+    /// When the project of the server was changed last, if there is one.
+    pub stored: Option<SystemTime>,
+    /// The project file of the same name in the folder, if there is one.
+    pub file: Option<String>,
+    /// Set when both exist.
+    pub newer: Option<Newer>,
+}
+
+/// The project list: the projects of the server and the files of the folder,
+/// by name; a file belongs to the project whose name it is built from.
+// @req FR-152, FR-163
+pub fn listing(stored: &[(String, SystemTime)], files: &[FileEntry]) -> Vec<ListEntry> {
+    let keys: BTreeSet<String> = stored
+        .iter()
+        .map(|(name, _)| file_name(name))
+        .chain(files.iter().map(|f| f.file_name.clone()))
+        .collect();
+    let mut list: Vec<ListEntry> = keys
+        .into_iter()
+        .map(|key| {
+            let project = stored.iter().find(|(name, _)| file_name(name) == key);
+            let file = files.iter().find(|f| f.file_name == key);
+            let name = project.map_or_else(
+                || key.trim_end_matches(FILE_SUFFIX).to_string(),
+                |(name, _)| name.clone(),
+            );
+            let newer = match (project, file) {
+                (Some((_, changed)), Some(file)) => Some(match changed.cmp(&file.modified) {
+                    std::cmp::Ordering::Greater => Newer::Stored,
+                    std::cmp::Ordering::Less => Newer::File,
+                    std::cmp::Ordering::Equal => Newer::Same,
+                }),
+                _ => None,
+            };
+            ListEntry {
+                name,
+                stored: project.map(|(_, changed)| *changed),
+                file: file.map(|f| f.file_name.clone()),
+                newer,
+            }
+        })
+        .collect();
+    list.sort_by(|a, b| a.name.cmp(&b.name));
+    list
+}
+
+/// One line of the project list, as devices show it.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct ProjectRow {
+    pub name: String,
+    /// Whether the server keeps a project of this name.
+    pub stored: bool,
+    /// The project file of the same name in the folder.
+    pub file: Option<String>,
+    /// Set when both exist.
+    pub newer: Option<Newer>,
+}
+
+impl From<ListEntry> for ProjectRow {
+    fn from(entry: ListEntry) -> Self {
+        ProjectRow {
+            name: entry.name,
+            stored: entry.stored.is_some(),
+            file: entry.file,
+            newer: entry.newer,
+        }
+    }
+}

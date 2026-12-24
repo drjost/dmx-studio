@@ -126,6 +126,12 @@ jobs:
         run: python3 tools/sdd_profile.py run lint
       - name: Test
         run: python3 tools/sdd_profile.py run test
+      # rust-ts: the real-time tests of NFR-001 and NFR-002 are marked
+      # #[ignore], so that local runs on busy computers skip them; here they
+      # run on their own, after all other tests.
+      - if: steps.profile.outputs.name == 'rust-ts'
+        name: Real-time tests
+        run: cargo test --manifest-path server/Cargo.toml --locked --test timing -- --ignored
 
   # rust-ts: the server tests on the other platforms of NFR-007 (ADR-0021);
   # Linux x86-64 is covered by "Lint and test".
@@ -136,8 +142,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
+      # No macOS in CI: runners waited up to 15 minutes (ADR-0021 amendment).
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-24.04-arm]
+        os: [windows-latest, ubuntu-24.04-arm]
     defaults:
       run:
         shell: bash
@@ -148,14 +155,11 @@ jobs:
           node-version: "24"
       - name: Build the client
         run: npm --prefix client ci --no-fund --no-audit && npm --prefix client run build
-      # The real-time tests of NFR-001 and NFR-002 are skipped here: shared
+      # The real-time tests of NFR-001 and NFR-002 are #[ignore]d: shared
       # hosted runners pause threads for 100 ms at times. "Lint and test"
       # runs them on Linux, and TC-001 measures them on a Raspberry Pi 4.
       - name: Test the server
-        run: >-
-          cargo test --manifest-path server/Cargo.toml --locked --
-          --skip four_changing_universes_are_each_sent_40_times_per_second_without_gaps
-          --skip a_changed_value_is_sent_within_100_ms_in_95_percent_of_cases
+        run: cargo test --manifest-path server/Cargo.toml --locked
       - name: Start the server and fetch the start page
         run: |
           cargo build --manifest-path server/Cargo.toml --locked

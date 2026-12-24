@@ -1,0 +1,17 @@
+[#US-060]
+= US-060: Tap the tempo on a control page
+Status:: draft
+Traces to:: <<FR-145>>
+
+As a lighting operator, I want the tap button on my control page to show the
+tempo of its animation and blink with it, so that I see whether the light
+follows the music.
+
+== Acceptance criteria
+
+* Given a tap button linked to "Circle" with a cycle time of 4 seconds, when I
+look at it, then it shows 4 s and flashes once every 4 seconds.
+* Given that button, when I tap it 4 times at intervals of 0.5 seconds, then
+it shows 0.5 s and flashes twice a second.
+* Given a tap button whose animation does not run, when I look at it, then it
+shows the cycle time and does not flash.

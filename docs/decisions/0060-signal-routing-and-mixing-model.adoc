@@ -1,0 +1,229 @@
+[#ADR-0060]
+= ADR-0060: Signal routing and mixing: a source list per fixture channel with one fixed mix rule, shown and not patched
+:status: accepted
+:date: 2026-12-23
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-339>>, <<FR-360>>, <<FR-365>>, <<FR-366>>, <<FR-367>>, <<FR-371>>, <<FR-372>>, <<FR-373>>, <<FR-374>>, <<FR-375>>, <<FR-379>>, <<FR-424>>, <<FR-535>>, <<FR-536>>, <<FR-537>>, <<FR-538>>, <<FR-539>>, <<FR-540>>, <<FR-541>>, <<FR-543>>, <<ADR-0012>>, <<ADR-0030>>, <<ADR-0048>>, <<ADR-0050>>, <<ADR-0052>>
+Affects existing items:: <<FR-005>>, <<FR-066>>, <<FR-102>>, <<FR-118>>, <<FR-130>>, <<FR-054>>, <<FR-200>>, <<FR-201>>, <<FR-206>>, <<FR-211>>, <<FR-214>>, <<FR-160>>, <<NFR-001>> (implemented or approved; they change only through new or reworded requirements after this ADR is accepted)
+
+== Context and problem statement
+
+UI prototype 2 brings an audio-like model: sources (scenes, Live controls,
+animation device chains of Session columns, values set by hand) send to
+group channels. A group channel routes to one channel per fixture, with
+scale and invert per fixture, and has a processing chain (limit, curve,
+smooth). Controls send to each target with an amount. Mute and solo act per
+group and per fixture. The grand master and blackout act on intensity.
+The person decided how values meet (Q-225): a value set by hand wins; for
+intensity the highest value wins; for everything else the latest change
+wins, whether it comes through a group channel or the fixture's own channel.
+Signal flow is shown, not patched (Q-226): a Signal flow view per fixture
+or control, and the routing settings in the group panel and the Link panel;
+no free patching canvas.
+
+Today's engine (ADR-0012, ADR-0030, `server/src/engine.rs`) keeps one value
+per fixture attribute with an order number (`values`), plus scene faders,
+channel overrides and flashes. It resolves them by "latest order wins"
+(FR-005), also for intensity. Only the winner is kept. Relative animations
+then change the base (ADR-0030, layer 2). Grand master, orientation
+(ADR-0052), blackout and freeze follow. There are no group channels and no
+HTP. The engine cannot say which sources lost.
+
+So: how does the engine model routing and mixing so that it gives Q-225,
+supports the group channels, sends and masters of the prototype, keeps
+40 frames per second (NFR-001) and can report, per channel, which sources
+contributed and which one won?
+
+== Decision drivers
+
+* Q-225: by hand wins; HTP for intensity; LTP otherwise by time of change,
+  whatever the path.
+* Q-226: no free patching; flow shown in Signal flow, group panel and Link
+  panel.
+* The Signal flow view (board Flow) and the 'Why' sheet on the phone need,
+  per fixture channel, every contribution, its path and processing, the
+  rule that decided, the winner, the masters applied and the DMX value.
+* NFR-001: 4 universes with animations at 40 frames per second on a
+  Raspberry Pi 4, no gap over 50 ms. One engine thread (ADR-0012).
+* Keep what works: named animations and phase continuity (ADR-0048,
+  FR-019), relative animations that dim below the base (FR-102, FR-118),
+  orientation at output (ADR-0052), references by name (ADR-0050), flash
+  and blackout order (FR-206, FR-211), project switch fade (FR-160).
+* Simple to explain: one rule, applied in one place.
+
+== Considered options
+
+. *Keep today's layering and add a group-channel layer.* A group channel is
+  a fan-out: a control on a group channel writes one value per fixture
+  attribute into today's `values` map, as a manual change does. Mixing stays
+  "latest order wins".
+. *A source list per fixture channel with one fixed mix rule.* Every active
+  source registers a contribution on each fixture channel it reaches,
+  through a fixed path: source → send amount → group channel (route with
+  scale and invert, processing chain) or the fixture's own channel → mix
+  rule → relative modifiers → masters → output. Paths are configured in
+  panels, not drawn.
+. *A node graph.* Sources, group channels, effects and masters are nodes;
+  the operator or the system connects them with edges; the engine
+  evaluates the graph in topological order each frame.
+. *Do nothing in the engine.* Group channels, sends, mute and solo exist
+  only in the client, which turns them into today's commands.
+
+== Decision outcome
+
+Chosen option: 2, "a source list per fixture channel with one fixed mix
+rule", because it is the only option that gives Q-225 exactly (HTP needs
+all intensity contributions at once; option 1 keeps only the winner), it
+gives the Signal flow view its data from the same code that makes the frame,
+and it keeps the fixed, explainable order that Q-226 asks for. A node graph
+(option 3) is the free patching that Q-226 rules out. Option 4 cannot give
+HTP, mute or solo, or a truthful Signal flow.
+
+=== The model
+
+Terms: a *fixture channel* is one attribute of one patched fixture (a
+16-bit attribute counts as one). A *contribution* is one source's value for
+one fixture channel, with the time of its last change and its path.
+
+Each frame, the engine thread computes in this fixed order:
+
+. *Sources.* Each active source gives values for its targets:
+** a value set by hand on a fixture channel (Channels view, FR-339, FR-371;
+   today FR-066). Set by hand are values set in the Channels view and the
+   'Why' sheet and per-fixture values of the property panel (FR-535), never
+   a Live control. A group fader in the Channels view counts as set by hand
+   for its routed fixture channels, and a fixture channel set by hand itself
+   wins over it (FR-379). Values set by hand are released when a project is
+   opened (FR-536; Q-247);
+** scenes recalled with Go: one scene contribution per fixture channel,
+   inside which the latest scene wins with its fade (FR-005 and the fades of
+   ADR-0030 as today); each scene fader above zero is its own contribution
+   (FR-130); confirmed in Q-246 (FR-372);
+** Live controls: each control's value, times the *send amount* of each
+   target (0 to 100 %, default 100 %);
+** device chains of Session columns (ADR on device chains): a chain whose
+   result is absolute (a look clip, or a device that replaces what arrives
+   from its left, FR-477) is a source; a chain that only adds is a modifier
+   (step 4), as relative animations are today (ADR-0061 states the same);
+** absolute animations started outside a chain (ADR-0048).
+. *Routing.* A target is a group channel or a fixture channel (also a raw
+  DMX channel of a fixture, which counts as that fixture channel).
+  A group channel is a *bus*: it carries each source on its own, it does
+  not sum or mix. It first applies its processing chain (limit, curve,
+  smooth, FR-365; the same devices, names, formulas and sliders as the
+  effects of a device chain and the shaping of a link, FR-543, Q-251), then
+  for each fixture of the group the route (which
+  fixture channel, or not routed; scale in percent; invert; FR-357 to
+  FR-360). The processing chain of a link (Live) applies before the group
+  channel's. A group
+  channel is automatic (one per attribute that all fixtures of the group
+  share), added (an attribute only some have) or own (named, routed by
+  hand per fixture, e.g. "Warm" → White or Amber). Group and group channel
+  are referred to by name (ADR-0050). A fixture is in one group at most
+  (Q-219), so a fixture channel is reached through at most one group.
+. *Mix (Q-225), per fixture channel, once:*
+** if a value set by hand exists, it wins until it is released;
+** otherwise, for intensity, the highest contribution wins (HTP);
+** otherwise the contribution with the latest change wins (LTP), whether
+   it came through a group channel or the fixture's own channel. A change
+   is a recall, a move of a control, a launch, a start or an update; a
+   running animation or smoothing is not a change.
+** A channel without contributions takes its default (FR-178) or zero.
+. *Modifiers.* Relative animations and chains that add change the mixed
+  value (ADR-0030 layer 2, FR-102, FR-118: relative intensity dims below
+  the mixed value). A channel set by hand keeps the value set by hand
+  (FR-371); modifiers, relative animations included, do not change it
+  (Q-247).
+. *Flash.* A held flash replaces the result on its channels (FR-206).
+. *Masters.* Mute and solo per group and per fixture: a muted fixture, or
+  any fixture not soloed while some are soloed, outputs zero intensity, or
+  zero colour where it has no intensity channel; programming stays. They act
+  after flash, so a held flash does not light a muted fixture (FR-537).
+  Mute and solo survive a server restart, are not stored in scenes and are
+  cleared when a project is opened (FR-540; Q-248). Then the group master of
+  the fixture's group (0 to 100 %, FR-541, Q-249), which scales the group's
+  intensity after the mix as the grand master does for all, so that a group
+  can be dimmed below a scene although the mix takes the highest value. Then
+  the grand master (FR-200, on colour where there is no intensity channel,
+  FR-201).
+. *Output.* Orientation and 16-bit split (ADR-0052, ADR-0044), project
+  switch blend (FR-160), locate (FR-214; ignores mute and solo, FR-538),
+  freeze (also holds mute and solo changes, FR-539), blackout (wins over
+  flash, FR-211), fallback look (ADR-0024), node preparation, send.
+
+Contributions are kept in the engine per fixture channel as a small list
+(source id, value, time of change, path). The routing tables (which source
+reaches which fixture channel, through which route and processing) are
+built when the show or a link changes, not in each frame. Smoothing keeps
+its state per source and group channel in the engine.
+
+=== Report for the Signal flow view
+
+One function computes a fixture channel: it returns the contributions with
+their values before and after processing, the rule used (by hand, HTP, LTP,
+one source, nothing), the winner, the modifiers, the masters applied and
+the DMX value. The frame uses only the value; the report uses all of it.
+The engine builds a report only for the fixtures or the control that a
+client watches in Signal flow or the 'Why' sheet, at most 10 times per
+second, and sends it as a message (ADR-0014). "By control" is the same
+report filtered to the contributions of one control.
+
+=== Consequences
+
+* Good, because Q-225 holds in one place and the Signal flow view shows
+  exactly what the engine did: report and frame come from one function.
+* Good, because group channels, sends, mute and solo are plain data in the
+  show; no graph, no cycles, nothing to patch.
+* Good, because what works stays: named animations, phase continuity,
+  relative dimming, orientation, flash and blackout order, project switch.
+* Good, because one group per fixture (Q-219) keeps every fixture channel
+  to at most one group path plus its own channel.
+* Bad, because the mix rule changes behaviour that is implemented and
+  approved: intensity is HTP, not "latest wins" (FR-005), and a value set
+  by hand no longer gives way to a later source (FR-066). These items need
+  new versions; tests in `server/tests/scenes.rs` and
+  `server/tests/channels.rs` change.
+* Bad, because HTP means a lower, later intensity cannot take a higher one
+  down: the operator lowers or releases the higher source, or uses a
+  master. An absolute intensity animation below a scene shows only where it
+  is higher; intensity animations should be relative (the default, FR-103).
+* Bad, because the engine grows: contributions, routes, processing state
+  and the report; `live_frame` in `engine.rs` is rewritten around them.
+  Today it builds hash maps per fixture per frame; the new code should use
+  flat arrays indexed by fixture channel.
+* Performance (NFR-001): 4 universes are at most 2048 channels; with up to
+  8 contributions each, a frame is about 16,000 cheap steps, 650,000 per
+  second at 40 frames per second, well within a Raspberry Pi 4 if no memory
+  is allocated per frame. The report is built only on request and at most
+  10 times per second, for the watched channels only. Smoothing adds a
+  little state, no waiting.
+* Neutral: ADR-0030 is amended (layer 1 "base under FR-005" becomes steps
+  1 to 3; absolute animations are sources, relative ones modifiers);
+  ADR-0048 stays (chains add to it).
+
+=== Confirmation
+
+* Engine tests at fixed times: by hand wins and is released; HTP for
+  intensity across a scene, a scene fader and a control on a group channel;
+  LTP for colour between a group channel and the fixture's own channel in
+  both orders; send amount, scale, invert, limit, curve and smooth; mute,
+  solo and grand master on intensity only.
+* A test that, for random sources, the report's winner and DMX value equal
+  the frame value.
+* The NFR-001 measurement repeated with 4 universes, 8 sources per channel
+  and a watched Signal flow view.
+* Review rejects mixing outside the one mix function, and any free
+  patching surface in the client.
+
+== More information
+
+* Board Flow (Signal flow), board Setup (group channels panel, mute and
+  solo in the group header), board Channels (set by hand, release), board
+  Live (Link panel: send amount per target, processing of the link).
+* Q-225, Q-226; Q-219 (one group per fixture); Q-246 (scenes as one
+  contribution), Q-247 (set by hand), Q-248 (mute and solo), Q-249 (group
+  master), Q-251 (one processing concept).
+* Revisit if fixtures may belong to several groups, or if a free routing
+  canvas is asked for again.

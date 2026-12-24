@@ -1,0 +1,18 @@
+[#US-052]
+= US-052: Use more columns on a bigger screen
+Status:: draft
+Traces to:: <<FR-131>>, <<FR-140>>
+
+As a lighting operator, I want a layout for my laptop or tablet with more
+columns, so that a bigger screen shows more controls at once.
+
+== Acceptance criteria
+
+* Given the layout "Laptop" with 4 columns, when I set 12 columns, then every
+page of "Laptop" shows a grid of 12 columns and every control keeps its cells.
+* Given my phone showing the layout "Phone" with 4 columns, when the laptop
+changes "Laptop" to 8 columns, then my phone still shows 4 columns.
+* Given the column setting of a layout, when I choose the number of columns,
+then only 4, 8 and 12 are offered.
+* Given the layout "Laptop" with 12 columns and a fader in column 10, when I
+set 8 columns, then the layout keeps 12 columns and a message names the fader.

@@ -22,3 +22,6 @@ dist/
 .DS_Store
 # Local agent settings
 .claude/settings.local.json
+
+# Show file of a local server (ADR-0026)
+dmx-studio-show.db*

@@ -1,0 +1,21 @@
+[#US-139]
+= US-139: Check the addresses of a universe
+Status:: draft
+Traces to:: <<FR-322>>, <<FR-323>>, <<FR-324>>, <<FR-325>>, <<FR-326>>
+
+As a lighting operator, I want to see the 512 addresses of a universe coloured
+by group, so that I find free space and overlaps before the show.
+
+== Acceptance criteria
+
+* Given a selection, when I switch between Fixtures and Addresses, then both
+show the same patch, selection and property panel.
+* Given the Addresses view, when I look at a universe, then I see 512 cells:
+free ones marked free, used ones in their group colour, shared ones with a
+pattern, selected ones outlined, and each names its address and fixtures.
+* Given fixtures in universes 2 and 4, when I open Addresses, then I can
+choose universes 1, 2 and 4, each with its number of used addresses.
+* Given a used cell, when I click it, then exactly the fixtures using that
+address are selected.
+* Given the list below the cells, when I open a fixture, then I see each of
+its channels with address and function.

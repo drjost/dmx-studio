@@ -1,0 +1,16 @@
+[#US-055]
+= US-055: Prepare with the output switched off
+Status:: draft
+Traces to:: <<FR-136>>
+
+As a lighting operator, I want to switch the DMX output off and on from any
+device, so that I can prepare or test without the rig reacting.
+
+== Acceptance criteria
+
+* Given the output on, when I switch it off on my laptop, then no universe is
+sent and every device shows that the output is off.
+* Given the output off, when I move a fader, then the channel view shows the
+new value and no DMX packet leaves the server.
+* Given the output off, when I switch it on, then every universe is sent with
+its current values from the next frame on.

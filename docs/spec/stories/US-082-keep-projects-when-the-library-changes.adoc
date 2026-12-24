@@ -1,0 +1,19 @@
+[#US-082]
+= US-082: Keep my projects when the library changes
+Status:: draft
+Traces to:: <<FR-176>>
+
+As a lighting operator, I want a server update to leave the fixtures of my
+projects and my own fixture types as they are, so that a show I prepared runs
+the same after the update.
+
+== Acceptance criteria
+
+* Given a project with a fixture of the built-in type "Lumo Spot 60", when the
+server is updated to a version whose library describes that type differently,
+then the fixture in the project keeps its previous modes and channels.
+* Given an own fixture type in the library, when the server is updated, then
+the own type is still in the library, unchanged.
+* Given the updated server and the project with the fixture "Lumo Spot 60",
+when I add another fixture "Lumo Spot 60" to that project, then it uses the
+project's copy of the type with the previous modes and channels.

@@ -1,25 +1,41 @@
 //! Delivers the client and exchanges commands and state with devices
 //! (architecture: building block `web`).
 
+use std::collections::HashMap;
 use std::io;
 use std::net::SocketAddr;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 use std::thread::{self, JoinHandle};
+use std::time::{Duration, SystemTime};
 
 use axum::Router;
-use axum::extract::State as Shared;
+use axum::body::Body;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
+use axum::extract::{Path as UrlPath, State as Shared};
 use axum::http::{HeaderMap, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
-use axum::routing::get;
+use axum::routing::{get, post};
 use rust_embed::RustEmbed;
 use serde::{Deserialize, Serialize};
-use tokio::sync::oneshot;
+use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
-use crate::discovery::{DiscoveryHandle, NodeId, NodeList};
-use crate::engine::{Attribute, Command, EngineError, EngineHandle, FixtureId, Percent, State};
+use crate::engine::{
+    Animation, Attribute, Cell, ChannelRoute, ChannelsReport, Command, EngineError, EngineHandle,
+    FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery, FlowReport,
+    HangOutput, MuteTarget, NewFixture, Orientation, PROGRAMMER, PaletteColour, Percent,
+    Processing, Quantise, Rgb, SceneTiming, State,
+};
+use crate::hotspot::HotspotSettings;
+use crate::import;
+use crate::layouts::Layout;
+use crate::library::{self, Found, Library};
 use crate::output::RouteSetting;
+use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
+use crate::stageplan::Placement;
+use crate::store::ProjectStore;
 
 /// The built client, compiled into the program.
 #[derive(RustEmbed)]
@@ -66,11 +82,36 @@ pub enum ClientMessage {
         mode: String,
         universe: u16,
         address: u16,
+        /// Set after the operator confirmed an overlap with other fixtures (FR-002).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        confirmed: Option<bool>,
+        /// The library type to add, by its full key (ADR-0043); without it
+        /// the type is found by `type_name`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        key: Option<FixtureKey>,
+    },
+    /// Adds fixtures in one step, all or none, into the group `group`, which
+    /// is created if it does not exist (FR-305, FR-312).
+    AddFixtures {
+        fixtures: Vec<NewFixture>,
+        group: Option<String>,
+    },
+    /// Removes fixtures from the patch; fixtures in use only when
+    /// `confirmed` (FR-321, FR-534).
+    RemoveFixtures {
+        fixtures: Vec<FixtureId>,
+        confirmed: bool,
     },
     Set {
         fixtures: Vec<FixtureId>,
         attribute: Attribute,
         level: f32,
+        /// The control that sends it, shown in Signal flow (FR-378).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        source: Option<String>,
     },
     /// Sends a universe to an output, or stops sending it with `null`.
     Assign {
@@ -86,14 +127,429 @@ pub enum ClientMessage {
         universe: u16,
         channel: u16,
     },
-    /// Adds a node by its IPv4 address.
-    AddNode {
-        address: String,
+    /// Saves the current values of `fixtures` as a scene; replaces a scene of the same name.
+    SaveScene {
+        name: String,
+        fixtures: Vec<FixtureId>,
+        fade_ms: u32,
     },
-    /// Confirms a node found by ArtPoll.
-    ConfirmNode {
-        id: NodeId,
+    RenameScene {
+        from: String,
+        to: String,
     },
+    DeleteScene {
+        name: String,
+    },
+    RecallScene {
+        name: String,
+    },
+    /// Asks for the project list (FR-152).
+    ListProjects,
+    /// Switches to another project; the device has asked for confirmation.
+    SwitchProject {
+        name: String,
+    },
+    /// Imports a project file of the project folder.
+    ImportProject {
+        file_name: String,
+        outputs: Outputs,
+        on_clash: Option<OnClash>,
+    },
+    CreateProject {
+        name: String,
+    },
+    RenameProject {
+        from: String,
+        to: String,
+    },
+    DeleteProject {
+        name: String,
+    },
+    /// Copies a fixture type of a project to the library.
+    AddToLibrary {
+        project: String,
+        type_name: String,
+    },
+    SetSwitchFade {
+        fade_ms: u32,
+    },
+    /// Sets the password of the fallback hotspot for the next time it opens.
+    SetHotspotPassword {
+        password: String,
+    },
+    /// Chooses a scene as the fallback look, or none with `null`.
+    SetFallback {
+        scene: Option<String>,
+    },
+    SetHangOutput {
+        output: HangOutput,
+    },
+    /// Switches the DMX output off (`false`) or on (`true`).
+    SetOutputEnabled {
+        enabled: bool,
+    },
+    /// Activates or releases blackout.
+    SetBlackout {
+        active: bool,
+    },
+    /// Activates or releases freeze.
+    SetFreeze {
+        active: bool,
+    },
+    /// Names the device by the random ID it keeps (ADR-0025); the first
+    /// message after each connect.
+    Hello {
+        device_id: String,
+    },
+    /// Makes this device the master device.
+    TakeMaster,
+    /// Sets the master timeout in seconds, or switches it off with `null`.
+    SetMasterTimeout {
+        timeout_s: Option<u32>,
+    },
+    /// Starts (`true`) or ends (`false`) sending the fallback look for the
+    /// DMX nodes to record.
+    PrepareNodes {
+        active: bool,
+    },
+    /// Asks for the fixture types of the library that contain `text`
+    /// (ADR-0045).
+    SearchLibrary {
+        text: String,
+    },
+    /// Asks for the fixture types of the manufacturer `name`.
+    LibraryManufacturer {
+        name: String,
+    },
+    /// Asks for the whole fixture type `key`.
+    OpenFixtureType {
+        key: FixtureKey,
+    },
+    /// Asks for the manufacturers of the library.
+    ListManufacturers,
+    /// Changes the patch settings of several fixtures in one step; an
+    /// overlap is applied only when `confirmed`.
+    EditFixtures {
+        fixtures: Vec<FixtureId>,
+        edit: FixtureEdit,
+        confirmed: bool,
+    },
+    /// Locates the given fixtures (FR-214).
+    Locate {
+        fixtures: Vec<FixtureId>,
+    },
+    /// Ends locate (FR-215).
+    EndLocate,
+    /// Locates the next fixture by universe and address (FR-216).
+    LocateNext,
+    /// Locates the previous fixture by universe and address (FR-216).
+    LocatePrevious,
+    /// Adds a layout of control pages or replaces the one of the same name.
+    SetLayout {
+        layout: Layout,
+    },
+    DeleteLayout {
+        name: String,
+    },
+    /// Places a fixture on the stage plan, or moves it there.
+    SetPlacement {
+        placement: Placement,
+    },
+    /// Takes a fixture off the stage plan.
+    RemovePlacement {
+        fixture: FixtureId,
+    },
+    /// Moves the on-screen fader of a scene, in percent.
+    SetSceneFader {
+        name: String,
+        level: f32,
+    },
+    /// Saves fixtures in the order of selection as a group.
+    SaveGroup {
+        name: String,
+        fixtures: Vec<FixtureId>,
+    },
+    /// Replaces the fixtures of a group, in this order.
+    SetGroupFixtures {
+        name: String,
+        fixtures: Vec<FixtureId>,
+    },
+    /// Renames a group and every use of it.
+    RenameGroup {
+        from: String,
+        to: String,
+    },
+    /// Saves named colours in their order as a palette.
+    SavePalette {
+        name: String,
+        colours: Vec<PaletteColour>,
+    },
+    /// Renames a palette and every use of it.
+    RenamePalette {
+        from: String,
+        to: String,
+    },
+    /// Adds a colour at the end of a palette.
+    AddPaletteColour {
+        palette: String,
+        colour: PaletteColour,
+    },
+    /// Renames a colour of a palette and every use of it.
+    RenamePaletteColour {
+        palette: String,
+        from: String,
+        to: String,
+    },
+    /// Moves a colour of a palette to a position, counted from 0.
+    MovePaletteColour {
+        palette: String,
+        colour: String,
+        index: u32,
+    },
+    /// Removes a colour from a palette.
+    RemovePaletteColour {
+        palette: String,
+        colour: String,
+    },
+    /// Changes the value of a colour of a palette.
+    SetPaletteColour {
+        palette: String,
+        colour: String,
+        value: Rgb,
+    },
+    /// Deletes a group; one in use only after the device has asked.
+    DeleteGroup {
+        name: String,
+        confirmed: bool,
+    },
+    /// Sets an attribute on the current fixtures of a group, in percent.
+    SetGroup {
+        group: String,
+        attribute: Attribute,
+        level: f32,
+        /// The control that sends it, shown in Signal flow (FR-378).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        source: Option<String>,
+        /// The group channel, if not the one of `attribute` (FR-354).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        channel: Option<String>,
+    },
+    /// Sets the fixtures to a colour of a palette.
+    ApplyPaletteColour {
+        fixtures: Vec<FixtureId>,
+        palette: String,
+        colour: String,
+    },
+    /// Sets the current fixtures of a group to a colour of a palette.
+    ApplyPaletteColourToGroup {
+        group: String,
+        palette: String,
+        colour: String,
+    },
+    /// Sets how pan and tilt of a fixture are mounted (FR-037).
+    SetOrientation {
+        fixture: FixtureId,
+        invert_pan: bool,
+        invert_tilt: bool,
+        swap: bool,
+    },
+    /// Chooses a named gobo, colour wheel or prism position (FR-038).
+    ChooseSlot {
+        fixtures: Vec<FixtureId>,
+        attribute: Attribute,
+        name: String,
+    },
+    /// Sets the grand master, in percent.
+    SetGrandMaster {
+        level: f32,
+    },
+    /// A flash button is pressed on this device.
+    PressFlash {
+        target: FlashTarget,
+    },
+    /// A flash button is released on this device.
+    ReleaseFlash {
+        target: FlashTarget,
+    },
+    /// Starts an animation (FR-016).
+    StartAnimation {
+        animation: Animation,
+    },
+    /// Changes the running animation of the same name (FR-019, FR-115).
+    UpdateAnimation {
+        animation: Animation,
+    },
+    /// Stops an animation (FR-020).
+    StopAnimation {
+        name: String,
+    },
+    /// Sets the speed master, in percent (FR-106).
+    SetSpeedMaster {
+        level: f32,
+    },
+    /// Launches the clip of a scene in a Session column (FR-445).
+    Launch {
+        column: String,
+        scene: String,
+    },
+    /// Launches the row of a scene on the Session page (FR-448).
+    LaunchRow {
+        scene: String,
+    },
+    /// Stops a Session column at the next quantised moment (FR-450).
+    StopColumn {
+        column: String,
+    },
+    /// Stops every clip and animation at once (FR-451).
+    StopAll,
+    /// Sets the one show tempo in beats per minute; with `beat_one` the
+    /// moment the message arrives is beat 1 (FR-381).
+    SetShowTempo {
+        bpm: f32,
+        #[serde(default)]
+        beat_one: bool,
+    },
+    /// Sets the launch quantisation of the Session page (FR-444).
+    SetQuantise {
+        quantise: Quantise,
+    },
+    /// Adds a free Session column (FR-441).
+    AddColumn {
+        name: String,
+    },
+    /// Renames a free Session column.
+    RenameColumn {
+        from: String,
+        to: String,
+    },
+    /// Deletes a free Session column.
+    DeleteColumn {
+        name: String,
+    },
+    /// Sets or empties a cell of the session grid (FR-442, FR-520).
+    SetClip {
+        scene: String,
+        column: String,
+        cell: Option<Cell>,
+    },
+    /// Adds an animation to the clip of a scene in its column (FR-442).
+    AddSceneAnimation {
+        scene: String,
+        animation: Animation,
+    },
+    /// Removes an animation from a scene.
+    RemoveSceneAnimation {
+        scene: String,
+        name: String,
+    },
+    /// Sets split fades, curve and move in black of a scene (FR-110 to FR-112).
+    SetSceneTiming {
+        scene: String,
+        timing: SceneTiming,
+    },
+    /// Switches move in black on or off (FR-112).
+    SetMoveInBlack {
+        on: bool,
+    },
+    /// Picks the next scene of a crossfader, or none (FR-116).
+    SetNextScene {
+        crossfader: u32,
+        scene: Option<String>,
+    },
+    /// Moves a crossfader, in percent of its travel (FR-116, FR-117).
+    MoveCrossfader {
+        crossfader: u32,
+        position: f32,
+    },
+    /// Sets an attribute of fixtures by hand (FR-535).
+    SetByHand {
+        fixtures: Vec<FixtureId>,
+        attribute: Attribute,
+        level: f32,
+    },
+    /// Releases every channel of the fixtures that is set by hand.
+    ReleaseByHand {
+        fixtures: Vec<FixtureId>,
+    },
+    /// Sets a group channel by hand in the channel view (FR-379).
+    SetGroupChannelByHand {
+        group: String,
+        channel: String,
+        level: f32,
+    },
+    /// Releases a group channel set by hand (FR-379).
+    ReleaseGroupChannel {
+        group: String,
+        channel: String,
+    },
+    /// Adds a group channel for an attribute of some fixtures (FR-353).
+    AddGroupChannel {
+        group: String,
+        attribute: Attribute,
+    },
+    /// Creates an own group channel (FR-354).
+    CreateGroupChannel {
+        group: String,
+        name: String,
+    },
+    /// Renames an own group channel (FR-354).
+    RenameGroupChannel {
+        group: String,
+        from: String,
+        to: String,
+    },
+    /// Deletes an added or own group channel (FR-355).
+    DeleteGroupChannel {
+        group: String,
+        channel: String,
+    },
+    /// Sets the route of one fixture of a group channel (FR-357 to FR-359).
+    SetChannelRoute {
+        group: String,
+        channel: String,
+        route: ChannelRoute,
+    },
+    /// Returns a group channel to automatic routing (FR-361).
+    ResetGroupChannel {
+        group: String,
+        channel: String,
+    },
+    /// Sets limit, curve and smoothing of a group channel (FR-362 to FR-364).
+    SetProcessing {
+        group: String,
+        channel: String,
+        processing: Processing,
+    },
+    /// Mutes or unmutes a group or a fixture (FR-366).
+    SetMute {
+        target: MuteTarget,
+        on: bool,
+    },
+    /// Solos or ends the solo of a group or a fixture (FR-367).
+    SetSolo {
+        target: MuteTarget,
+        on: bool,
+    },
+    /// Sets the group master of a group (FR-541).
+    SetGroupMaster {
+        group: String,
+        level: f32,
+    },
+    /// Watches fixtures or a control in Signal flow, or stops with `null`;
+    /// the device gets `Flow` up to 10 times per second (ADR-0060).
+    WatchFlow {
+        query: Option<FlowQuery>,
+    },
+    /// Watches the live values of a universe in the Channels view, or stops
+    /// with `null`; the device gets `Channels` up to 10 times per second
+    /// (ADR-0072).
+    WatchChannels {
+        universe: Option<u16>,
+    },
+    /// The device is still there; it sends this every second (FR-210).
+    Ping,
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -107,21 +563,54 @@ impl TryFrom<ClientMessage> for Command {
                 mode,
                 universe,
                 address,
-            } => Command::AddFixture {
-                name,
-                type_name,
-                mode,
-                universe,
-                address,
+                confirmed,
+                key,
+            } => match key {
+                Some(key) => Command::AddLibraryFixture {
+                    key,
+                    name,
+                    mode,
+                    universe,
+                    address,
+                    confirmed: confirmed.unwrap_or(false),
+                },
+                None => Command::AddFixture {
+                    name,
+                    type_name,
+                    mode,
+                    universe,
+                    address,
+                    confirmed: confirmed.unwrap_or(false),
+                },
+            },
+            ClientMessage::AddFixtures { fixtures, group } => {
+                Command::AddFixtures { fixtures, group }
+            }
+            ClientMessage::RemoveFixtures {
+                fixtures,
+                confirmed,
+            } => Command::RemoveFixtures {
+                fixtures,
+                confirmed,
             },
             ClientMessage::Set {
                 fixtures,
                 attribute,
                 level,
-            } => Command::Set {
-                fixtures,
-                attribute,
-                level: Percent(level),
+                source,
+            } => match source {
+                // @req FR-372, FR-378
+                Some(source) => Command::SetFrom {
+                    source,
+                    fixtures,
+                    attribute,
+                    level: Percent(level),
+                },
+                None => Command::Set {
+                    fixtures,
+                    attribute,
+                    level: Percent(level),
+                },
             },
             ClientMessage::Assign { universe, route } => Command::Assign {
                 universe,
@@ -139,8 +628,291 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::ReleaseChannel { universe, channel } => {
                 Command::ReleaseChannel { universe, channel }
             }
-            ClientMessage::AddNode { .. } | ClientMessage::ConfirmNode { .. } => {
-                return Err(EngineError("not implemented yet".into()));
+            ClientMessage::SaveScene {
+                name,
+                fixtures,
+                fade_ms,
+            } => Command::SaveScene {
+                name,
+                fixtures,
+                fade: std::time::Duration::from_millis(u64::from(fade_ms)),
+            },
+            ClientMessage::RenameScene { from, to } => Command::RenameScene { from, to },
+            ClientMessage::DeleteScene { name } => Command::DeleteScene { name },
+            ClientMessage::RecallScene { name } => Command::RecallScene { name },
+            ClientMessage::ListProjects
+            | ClientMessage::SwitchProject { .. }
+            | ClientMessage::ImportProject { .. }
+            | ClientMessage::CreateProject { .. }
+            | ClientMessage::RenameProject { .. }
+            | ClientMessage::DeleteProject { .. }
+            | ClientMessage::AddToLibrary { .. }
+            | ClientMessage::SetSwitchFade { .. }
+            | ClientMessage::SetHotspotPassword { .. } => {
+                return Err(EngineError(
+                    "project messages are not engine commands".into(),
+                ));
+            }
+            ClientMessage::SearchLibrary { .. }
+            | ClientMessage::LibraryManufacturer { .. }
+            | ClientMessage::OpenFixtureType { .. }
+            | ClientMessage::ListManufacturers => {
+                return Err(EngineError(
+                    "library messages are not engine commands".into(),
+                ));
+            }
+            ClientMessage::SetFallback { scene } => Command::SetFallback { scene },
+            ClientMessage::SetHangOutput { output } => Command::SetHangOutput { output },
+            ClientMessage::SetOutputEnabled { enabled } => Command::SetOutputEnabled { enabled },
+            ClientMessage::SetBlackout { active } => Command::SetBlackout { active },
+            ClientMessage::SetFreeze { active } => Command::SetFreeze { active },
+            ClientMessage::Hello { .. } | ClientMessage::TakeMaster => {
+                return Err(EngineError(
+                    "master messages are not engine commands".into(),
+                ));
+            }
+            ClientMessage::SetMasterTimeout { timeout_s } => Command::SetMasterTimeout {
+                timeout: timeout_s.map(|s| Duration::from_secs(u64::from(s))),
+            },
+            ClientMessage::PrepareNodes { active } => Command::PrepareNodes { active },
+            ClientMessage::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            } => Command::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            },
+            // @req FR-214, FR-215, FR-216
+            ClientMessage::Locate { fixtures } => Command::Locate { fixtures },
+            ClientMessage::EndLocate => Command::EndLocate,
+            ClientMessage::LocateNext => Command::LocateNext,
+            ClientMessage::LocatePrevious => Command::LocatePrevious,
+            ClientMessage::SetLayout { layout } => Command::SetLayout { layout },
+            ClientMessage::DeleteLayout { name } => Command::DeleteLayout { name },
+            ClientMessage::SetPlacement { placement } => Command::SetPlacement { placement },
+            ClientMessage::RemovePlacement { fixture } => Command::RemovePlacement { fixture },
+            ClientMessage::SetSceneFader { name, level } => Command::SetSceneFader {
+                name,
+                level: Percent(level),
+            },
+            // @req FR-051, FR-055, FR-057, FR-063
+            ClientMessage::SaveGroup { name, fixtures } => Command::SaveGroup { name, fixtures },
+            ClientMessage::SetGroupFixtures { name, fixtures } => {
+                Command::SetGroupFixtures { name, fixtures }
+            }
+            ClientMessage::RenameGroup { from, to } => Command::RenameGroup { from, to },
+            ClientMessage::SavePalette { name, colours } => Command::SavePalette { name, colours },
+            ClientMessage::RenamePalette { from, to } => Command::RenamePalette { from, to },
+            ClientMessage::AddPaletteColour { palette, colour } => {
+                Command::AddPaletteColour { palette, colour }
+            }
+            ClientMessage::RenamePaletteColour { palette, from, to } => {
+                Command::RenamePaletteColour { palette, from, to }
+            }
+            ClientMessage::MovePaletteColour {
+                palette,
+                colour,
+                index,
+            } => Command::MovePaletteColour {
+                palette,
+                colour,
+                index: usize::try_from(index).unwrap_or(usize::MAX),
+            },
+            ClientMessage::RemovePaletteColour { palette, colour } => {
+                Command::RemovePaletteColour { palette, colour }
+            }
+            ClientMessage::SetPaletteColour {
+                palette,
+                colour,
+                value,
+            } => Command::SetPaletteColour {
+                palette,
+                colour,
+                value,
+            },
+            ClientMessage::DeleteGroup { name, confirmed } => {
+                Command::DeleteGroup { name, confirmed }
+            }
+            ClientMessage::SetGroup {
+                group,
+                attribute,
+                level,
+                source,
+                channel,
+            } => match (source, channel) {
+                (None, None) => Command::SetGroup {
+                    group,
+                    attribute,
+                    level: Percent(level),
+                },
+                // @req FR-360, FR-378
+                (source, channel) => Command::SendGroupChannel {
+                    source: source.unwrap_or_else(|| PROGRAMMER.to_string()),
+                    group,
+                    channel: channel.unwrap_or_else(|| format!("{attribute:?}")),
+                    level: Percent(level),
+                },
+            },
+            ClientMessage::SetByHand {
+                fixtures,
+                attribute,
+                level,
+            } => Command::SetByHand {
+                fixtures,
+                attribute,
+                level: Percent(level),
+            },
+            ClientMessage::ReleaseByHand { fixtures } => Command::ReleaseByHand { fixtures },
+            ClientMessage::SetGroupChannelByHand {
+                group,
+                channel,
+                level,
+            } => Command::SetGroupChannelByHand {
+                group,
+                channel,
+                level: Percent(level),
+            },
+            ClientMessage::ReleaseGroupChannel { group, channel } => {
+                Command::ReleaseGroupChannel { group, channel }
+            }
+            ClientMessage::AddGroupChannel { group, attribute } => {
+                Command::AddGroupChannel { group, attribute }
+            }
+            ClientMessage::CreateGroupChannel { group, name } => {
+                Command::CreateGroupChannel { group, name }
+            }
+            ClientMessage::RenameGroupChannel { group, from, to } => {
+                Command::RenameGroupChannel { group, from, to }
+            }
+            ClientMessage::DeleteGroupChannel { group, channel } => {
+                Command::DeleteGroupChannel { group, channel }
+            }
+            ClientMessage::SetChannelRoute {
+                group,
+                channel,
+                route,
+            } => Command::SetChannelRoute {
+                group,
+                channel,
+                route,
+            },
+            ClientMessage::ResetGroupChannel { group, channel } => {
+                Command::ResetGroupChannel { group, channel }
+            }
+            ClientMessage::SetProcessing {
+                group,
+                channel,
+                processing,
+            } => Command::SetProcessing {
+                group,
+                channel,
+                processing,
+            },
+            ClientMessage::SetMute { target, on } => Command::SetMute { target, on },
+            ClientMessage::SetSolo { target, on } => Command::SetSolo { target, on },
+            ClientMessage::SetGroupMaster { group, level } => Command::SetGroupMaster {
+                group,
+                level: Percent(level),
+            },
+            ClientMessage::ApplyPaletteColour {
+                fixtures,
+                palette,
+                colour,
+            } => Command::ApplyPaletteColour {
+                fixtures,
+                palette,
+                colour,
+            },
+            ClientMessage::ApplyPaletteColourToGroup {
+                group,
+                palette,
+                colour,
+            } => Command::ApplyPaletteColourToGroup {
+                group,
+                palette,
+                colour,
+            },
+            // @req FR-037
+            ClientMessage::SetOrientation {
+                fixture,
+                invert_pan,
+                invert_tilt,
+                swap,
+            } => Command::SetOrientation {
+                fixture,
+                orientation: Orientation {
+                    invert_pan,
+                    invert_tilt,
+                    swap,
+                },
+            },
+            // @req FR-038
+            ClientMessage::ChooseSlot {
+                fixtures,
+                attribute,
+                name,
+            } => Command::ChooseSlot {
+                fixtures,
+                attribute,
+                name,
+            },
+            ClientMessage::SetGrandMaster { level } => Command::SetGrandMaster {
+                level: Percent(level),
+            },
+            // The session puts in the device that holds the flash.
+            ClientMessage::PressFlash { target } => Command::PressFlash { holder: 0, target },
+            ClientMessage::ReleaseFlash { target } => Command::ReleaseFlash { holder: 0, target },
+            ClientMessage::StartAnimation { animation } => Command::StartAnimation { animation },
+            ClientMessage::UpdateAnimation { animation } => Command::UpdateAnimation { animation },
+            ClientMessage::StopAnimation { name } => Command::StopAnimation { name },
+            ClientMessage::SetSpeedMaster { level } => Command::SetSpeedMaster { level },
+            ClientMessage::AddSceneAnimation { scene, animation } => {
+                Command::AddSceneAnimation { scene, animation }
+            }
+            ClientMessage::Launch { column, scene } => Command::Launch { column, scene },
+            ClientMessage::LaunchRow { scene } => Command::LaunchRow { scene },
+            ClientMessage::StopColumn { column } => Command::StopColumn { column },
+            ClientMessage::StopAll => Command::StopAll,
+            ClientMessage::SetShowTempo { bpm, beat_one } => {
+                Command::SetShowTempo { bpm, beat_one }
+            }
+            ClientMessage::SetQuantise { quantise } => Command::SetQuantise { quantise },
+            ClientMessage::AddColumn { name } => Command::AddColumn { name },
+            ClientMessage::RenameColumn { from, to } => Command::RenameColumn { from, to },
+            ClientMessage::DeleteColumn { name } => Command::DeleteColumn { name },
+            ClientMessage::SetClip {
+                scene,
+                column,
+                cell,
+            } => Command::SetClip {
+                scene,
+                column,
+                cell,
+            },
+            ClientMessage::RemoveSceneAnimation { scene, name } => {
+                Command::RemoveSceneAnimation { scene, name }
+            }
+            ClientMessage::SetSceneTiming { scene, timing } => {
+                Command::SetSceneTiming { scene, timing }
+            }
+            ClientMessage::SetMoveInBlack { on } => Command::SetMoveInBlack { on },
+            ClientMessage::SetNextScene { crossfader, scene } => {
+                Command::SetNextScene { crossfader, scene }
+            }
+            ClientMessage::MoveCrossfader {
+                crossfader,
+                position,
+            } => Command::MoveCrossfader {
+                crossfader,
+                position,
+            },
+            ClientMessage::Ping => {
+                return Err(EngineError("a ping is not an engine command".into()));
+            }
+            ClientMessage::WatchFlow { .. } | ClientMessage::WatchChannels { .. } => {
+                return Err(EngineError("watching is not an engine command".into()));
             }
         })
     }
@@ -152,21 +924,177 @@ impl TryFrom<ClientMessage> for Command {
 #[ts(export)]
 pub enum ServerMessage {
     State {
-        state: State,
+        state: Box<State>,
     },
     Error {
         message: String,
     },
-    /// The node list, sent on every change.
-    Nodes {
-        nodes: NodeList,
+    /// The project list, the active project and the switch fade time.
+    Projects {
+        projects: Vec<ProjectRow>,
+        active: Option<String>,
+        switch_fade_ms: u32,
     },
+    /// The master role as this device sees it, and the time left until the
+    /// fallback look while the master device has no connection.
+    Master {
+        master: bool,
+        fallback_in_ms: Option<u32>,
+    },
+    /// The answer to `SearchLibrary` or `LibraryManufacturer`, for the
+    /// asking device only.
+    LibraryList {
+        found: Found,
+    },
+    /// The answer to `OpenFixtureType`, for the asking device only.
+    OpenedFixtureType {
+        fixture_type: FixtureType,
+    },
+    /// The answer to `ListManufacturers`, for the asking device only.
+    Manufacturers {
+        names: Vec<String>,
+    },
+    /// The Signal flow report of what the device watches (FR-374 to FR-378).
+    Flow {
+        report: FlowReport,
+    },
+    /// The live values of the universe the device watches (FR-330, FR-337,
+    /// FR-338).
+    Channels {
+        report: ChannelsReport,
+    },
+}
+
+impl ClientMessage {
+    /// Whether the message asks the fixture library (ADR-0045).
+    fn is_library_message(&self) -> bool {
+        matches!(
+            self,
+            ClientMessage::SearchLibrary { .. }
+                | ClientMessage::LibraryManufacturer { .. }
+                | ClientMessage::OpenFixtureType { .. }
+                | ClientMessage::ListManufacturers
+        )
+    }
+
+    /// Whether the message concerns the projects rather than the show.
+    fn is_project_message(&self) -> bool {
+        matches!(
+            self,
+            ClientMessage::ListProjects
+                | ClientMessage::SwitchProject { .. }
+                | ClientMessage::ImportProject { .. }
+                | ClientMessage::CreateProject { .. }
+                | ClientMessage::RenameProject { .. }
+                | ClientMessage::DeleteProject { .. }
+                | ClientMessage::AddToLibrary { .. }
+                | ClientMessage::SetSwitchFade { .. }
+                | ClientMessage::SetHotspotPassword { .. }
+        )
+    }
+}
+
+/// The projects of the server, shared by every device (building block
+/// `projects`).
+struct Projects {
+    store: Mutex<ProjectStore>,
+    folder: Folder,
+    /// The newest project list; every connected device gets it.
+    list: watch::Sender<Option<Arc<ServerMessage>>>,
+}
+
+impl Projects {
+    fn store(&self) -> MutexGuard<'_, ProjectStore> {
+        self.store.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// The project list with the files in the folder at this moment.
+    // @req FR-152, FR-163
+    fn listing(&self) -> Result<ServerMessage, ProjectError> {
+        let store = self.store();
+        let stored: Vec<(String, SystemTime)> = store
+            .list()
+            .into_iter()
+            .map(|p| (p.name, p.changed))
+            .collect();
+        let files = self.folder.list()?;
+        Ok(ServerMessage::Projects {
+            projects: projects::listing(&stored, &files)
+                .into_iter()
+                .map(ProjectRow::from)
+                .collect(),
+            active: store.active(),
+            switch_fade_ms: u32::try_from(store.switch_fade().as_millis()).unwrap_or(u32::MAX),
+        })
+    }
+}
+
+/// Runs reading, writing and checking of projects on a blocking worker,
+/// never on the engine thread or the network threads (NFR-027).
+// @req NFR-027
+async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, ProjectError> + Send + 'static,
+) -> Result<T, ProjectError> {
+    tokio::task::spawn_blocking(work)
+        .await
+        .map_err(|e| ProjectError::Io(e.to_string()))?
+}
+
+/// Sends the project list to every connected device.
+async fn publish(projects: &Arc<Projects>) {
+    let shared = projects.clone();
+    match blocking(move || shared.listing()).await {
+        Ok(list) => {
+            projects.list.send_replace(Some(Arc::new(list)));
+        }
+        Err(error) => eprintln!("listing the projects failed: {error}"),
+    }
 }
 
 #[derive(Clone)]
 struct App {
     assets: Assets,
     engine: EngineHandle,
+    projects: Option<Arc<Projects>>,
+    /// The fixture library, searched here and never in the engine thread.
+    library: Arc<RwLock<Arc<Library>>>,
+    /// The master device and whether it is connected (ADR-0051).
+    master: Arc<MasterRole>,
+}
+
+impl App {
+    fn library(&self) -> Arc<Library> {
+        self.library
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+}
+
+/// Answers a question to the fixture library, for the asking device only.
+// @req FR-171, FR-172, FR-174, NFR-030
+async fn library_message(app: &App, message: ClientMessage) -> Result<ServerMessage, String> {
+    let library = app.library();
+    tokio::task::spawn_blocking(move || match message {
+        ClientMessage::SearchLibrary { text } => Ok(ServerMessage::LibraryList {
+            found: library.search(&text),
+        }),
+        ClientMessage::LibraryManufacturer { name } => Ok(ServerMessage::LibraryList {
+            found: library.of_manufacturer(&name),
+        }),
+        ClientMessage::ListManufacturers => Ok(ServerMessage::Manufacturers {
+            names: library.manufacturers(),
+        }),
+        ClientMessage::OpenFixtureType { key } => library
+            .open(&key)
+            .map(|t| ServerMessage::OpenedFixtureType {
+                fixture_type: t.clone(),
+            })
+            .ok_or_else(|| format!("the library has no fixture type '{}'", key.name)),
+        _ => Err("not a library message".into()),
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// A running web server; stops when dropped.
@@ -181,6 +1109,19 @@ impl WebServer {
     /// Starts serving the client from `assets` on `addr` (port 0: any free port).
     // @req FR-008
     pub fn start(addr: SocketAddr, assets: Assets, engine: EngineHandle) -> io::Result<Self> {
+        Self::serve(
+            addr,
+            App {
+                assets,
+                engine,
+                projects: None,
+                library: Arc::new(RwLock::new(Arc::new(Library::new(library::builtin())))),
+                master: Arc::new(MasterRole::new(None)),
+            },
+        )
+    }
+
+    fn serve(addr: SocketAddr, app: App) -> io::Result<Self> {
         let listener = std::net::TcpListener::bind(addr)?;
         listener.set_nonblocking(true)?;
         let addr = listener.local_addr()?;
@@ -189,12 +1130,17 @@ impl WebServer {
             .enable_all()
             .build()?;
         let (shutdown, stopped) = oneshot::channel::<()>();
+        let supervised = app.clone();
         let app = Router::new()
             .route("/ws", get(connect))
+            .route("/api/projects/{name}/file", get(download))
+            .route("/api/projects/files", post(upload))
+            .route("/api/library/files/{name}", post(import_fixture_file))
             .fallback(get(file))
-            .with_state(App { assets, engine });
+            .with_state(app);
         let thread = thread::Builder::new().name("web".into()).spawn(move || {
             runtime.block_on(async move {
+                tokio::spawn(watch_master(supervised));
                 let listener = tokio::net::TcpListener::from_std(listener).expect("listener");
                 let _ = axum::serve(listener, app)
                     .with_graceful_shutdown(async {
@@ -210,15 +1156,34 @@ impl WebServer {
         })
     }
 
-    /// Like [`WebServer::start`], and sends the node list of `nodes` to
-    /// every device and forwards their node commands.
-    pub fn start_with_nodes(
-        _addr: SocketAddr,
-        _assets: Assets,
-        _engine: EngineHandle,
-        _nodes: DiscoveryHandle,
+    /// Starts serving as [`WebServer::start`], with the projects of `store`,
+    /// the project folder and the project file endpoints (ADR-0037).
+    // @req FR-008, FR-150, FR-151
+    pub fn start_with_projects(
+        addr: SocketAddr,
+        assets: Assets,
+        engine: EngineHandle,
+        store: ProjectStore,
+        folder: Folder,
     ) -> io::Result<Self> {
-        todo!("not implemented yet")
+        let (list, _) = watch::channel(None);
+        let library = Library::new(store.library());
+        let master = Arc::new(MasterRole::new(store.master_device()));
+        let projects = Projects {
+            store: Mutex::new(store),
+            folder,
+            list,
+        };
+        Self::serve(
+            addr,
+            App {
+                assets,
+                engine,
+                projects: Some(Arc::new(projects)),
+                library: Arc::new(RwLock::new(Arc::new(library))),
+                master,
+            },
+        )
     }
 
     /// The address the server listens on.
@@ -275,7 +1240,310 @@ async fn connect(
     if !allowed(&headers) {
         return StatusCode::FORBIDDEN.into_response();
     }
-    upgrade.on_upgrade(move |socket| session(socket, app.engine))
+    upgrade.on_upgrade(move |socket| session(socket, app))
+}
+
+/// The value of a `Content-Disposition` header that saves `project_name` as
+/// a project file.
+fn attachment(project_name: &str) -> String {
+    let file_name = projects::file_name(project_name);
+    let plain: String = file_name
+        .chars()
+        .map(|c| {
+            if c.is_ascii_graphic() || c == ' ' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let encoded: String = file_name
+        .bytes()
+        .map(|b| {
+            if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {
+                char::from(b).to_string()
+            } else {
+                format!("%{b:02X}")
+            }
+        })
+        .collect();
+    format!("attachment; filename=\"{plain}\"; filename*=UTF-8''{encoded}")
+}
+
+fn refused(error: &ProjectError) -> Response {
+    let status = match error {
+        ProjectError::Unknown { .. } => StatusCode::NOT_FOUND,
+        ProjectError::TooLarge { .. } => StatusCode::PAYLOAD_TOO_LARGE,
+        ProjectError::Io(_) => StatusCode::INTERNAL_SERVER_ERROR,
+        _ => StatusCode::UNPROCESSABLE_ENTITY,
+    };
+    (status, error.to_string()).into_response()
+}
+
+/// Delivers a project as a project file (ADR-0037).
+// @req FR-150, NFR-028
+async fn download(
+    Shared(app): Shared<App>,
+    UrlPath(name): UrlPath<String>,
+    headers: HeaderMap,
+) -> Response {
+    if !allowed(&headers) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let Some(projects) = app.projects.clone() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let state = app.engine.state().borrow().clone();
+    let result = blocking(move || {
+        let mut store = projects.store();
+        if store.active().as_deref() == Some(name.as_str()) {
+            store.save_state(&state)?;
+        }
+        let project = store.load(&name)?;
+        Ok((project.name.clone(), projects::to_file(&project)?))
+    })
+    .await;
+    match result {
+        Ok((name, file)) => (
+            [
+                (header::CONTENT_TYPE, "application/json".to_string()),
+                (header::CONTENT_DISPOSITION, attachment(&name)),
+            ],
+            file,
+        )
+            .into_response(),
+        Err(error) => refused(&error),
+    }
+}
+
+/// Stores an uploaded project file in the project folder (ADR-0037); a body
+/// over 50 MB is refused before it is read.
+// @req FR-151, NFR-011, NFR-026, NFR-028
+async fn upload(Shared(app): Shared<App>, headers: HeaderMap, body: Body) -> Response {
+    if !allowed(&headers) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let Some(projects) = app.projects.clone() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let length = headers
+        .get(header::CONTENT_LENGTH)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.parse::<u64>().ok());
+    if let Some(bytes) = length.filter(|&l| l > MAX_FILE_BYTES as u64) {
+        let bytes = usize::try_from(bytes).unwrap_or(usize::MAX);
+        return refused(&ProjectError::TooLarge { bytes });
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, MAX_FILE_BYTES).await else {
+        return refused(&ProjectError::TooLarge {
+            bytes: MAX_FILE_BYTES + 1,
+        });
+    };
+    let shared = projects.clone();
+    match blocking(move || shared.folder.store_upload(&bytes)).await {
+        Ok(entry) => {
+            publish(&projects).await;
+            let body = serde_json::json!({ "file_name": entry.file_name }).to_string();
+            (
+                StatusCode::CREATED,
+                [(header::CONTENT_TYPE, "application/json")],
+                body,
+            )
+                .into_response()
+        }
+        Err(error) => refused(&error),
+    }
+}
+
+/// Imports an uploaded fixture file into the library of the server
+/// (ADR-0037, ADR-0069, ADR-0070); answers with the key of the imported
+/// type, or refuses with the file name and the reason. A body over 50 MB is
+/// refused before it is read. The file is read on a blocking worker, never
+/// in the engine (NFR-011).
+// @req FR-021, FR-022, FR-023, FR-024, FR-025, NFR-011, NFR-010
+async fn import_fixture_file(
+    Shared(app): Shared<App>,
+    UrlPath(name): UrlPath<String>,
+    headers: HeaderMap,
+    body: Body,
+) -> Response {
+    if !allowed(&headers) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let Some(projects) = app.projects.clone() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let too_large = || {
+        let reason = format!(
+            "{name}: the file has more than {} MB",
+            MAX_FILE_BYTES / (1024 * 1024)
+        );
+        (StatusCode::PAYLOAD_TOO_LARGE, reason).into_response()
+    };
+    let length = headers
+        .get(header::CONTENT_LENGTH)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.parse::<u64>().ok());
+    if length.is_some_and(|l| l > MAX_FILE_BYTES as u64) {
+        return too_large();
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, MAX_FILE_BYTES).await else {
+        return too_large();
+    };
+    let shared = projects.clone();
+    let result = blocking(move || {
+        let fixture_type =
+            import::read(&name, &bytes).map_err(|r| ProjectError::Refused(r.to_string()))?;
+        let mut store = shared.store();
+        store
+            .import_fixture_type(&fixture_type)
+            .map_err(|error| match error {
+                ProjectError::Refused(reason) => ProjectError::Refused(format!("{name}: {reason}")),
+                other => other,
+            })?;
+        Ok((fixture_type.key(), store.library()))
+    })
+    .await;
+    match result {
+        Ok((key, types)) => {
+            *app.library.write().unwrap_or_else(PoisonError::into_inner) =
+                Arc::new(Library::new(types.clone()));
+            if let Err(error) = app.engine.execute(Command::SetLibrary { types }).await {
+                eprintln!(
+                    "the imported fixture type did not reach the engine: {}",
+                    error.0
+                );
+            }
+            let body = serde_json::to_string(&key).unwrap_or_default();
+            (
+                StatusCode::CREATED,
+                [(header::CONTENT_TYPE, "application/json")],
+                body,
+            )
+                .into_response()
+        }
+        Err(error) => refused(&error),
+    }
+}
+
+/// Carries out a project message; returns the answer for this device only,
+/// and sends the changed project list to every device.
+// @req FR-152, FR-153, FR-154, FR-155, FR-160, FR-161, FR-162, FR-164, FR-165
+async fn project_message(
+    app: &App,
+    message: ClientMessage,
+) -> Result<Option<ServerMessage>, String> {
+    let Some(projects) = app.projects.clone() else {
+        return Err("this server keeps no projects".into());
+    };
+    let state = app.engine.state().borrow().clone();
+    let shared = projects.clone();
+    let mut command = None;
+    match message {
+        ClientMessage::ListProjects => {
+            let list = blocking(move || shared.listing()).await;
+            return list.map(Some).map_err(|e| e.to_string());
+        }
+        ClientMessage::SwitchProject { name } => {
+            let (project, fade) = blocking(move || {
+                let mut store = shared.store();
+                store.save_state(&state)?;
+                let project = store.set_active(&name)?;
+                Ok((project, store.switch_fade()))
+            })
+            .await
+            .map_err(|e| e.to_string())?;
+            command = Some(Command::LoadProject {
+                project: Box::new(project),
+                fade,
+            });
+        }
+        ClientMessage::ImportProject {
+            file_name,
+            outputs,
+            on_clash,
+        } => {
+            let reload = blocking(move || {
+                let project = shared.folder.read(&file_name)?;
+                let mut store = shared.store();
+                store.save_state(&state)?;
+                let name = store.import(project, outputs, on_clash)?;
+                if store.active().as_deref() != Some(name.as_str()) {
+                    return Ok(None);
+                }
+                Ok(Some((store.load(&name)?, store.switch_fade())))
+            })
+            .await
+            .map_err(|e| e.to_string())?;
+            command = reload.map(|(project, fade)| Command::LoadProject {
+                project: Box::new(project),
+                fade,
+            });
+        }
+        ClientMessage::CreateProject { name } => {
+            blocking(move || shared.store().create(&name))
+                .await
+                .map_err(|e| e.to_string())?;
+            // @req FR-205
+            command = Some(Command::SetGrandMaster {
+                level: Percent(100.0),
+            });
+        }
+        ClientMessage::RenameProject { from, to } => {
+            let renamed = blocking(move || {
+                let mut store = shared.store();
+                let was_active = store.active().as_deref() == Some(from.as_str());
+                if was_active {
+                    store.save_state(&state)?;
+                }
+                store.rename(&from, &to)?;
+                Ok(if was_active { store.active() } else { None })
+            })
+            .await
+            .map_err(|e| e.to_string())?;
+            command = renamed.map(|name| Command::SetProjectName { name });
+        }
+        ClientMessage::DeleteProject { name } => {
+            blocking(move || shared.store().delete(&name))
+                .await
+                .map_err(|e| e.to_string())?;
+        }
+        ClientMessage::AddToLibrary { project, type_name } => {
+            let types = blocking(move || {
+                let mut store = shared.store();
+                if store.active().as_deref() == Some(project.as_str()) {
+                    store.save_state(&state)?;
+                }
+                store.add_to_library(&project, &type_name)?;
+                Ok(store.library())
+            })
+            .await
+            .map_err(|e| e.to_string())?;
+            *app.library.write().unwrap_or_else(PoisonError::into_inner) =
+                Arc::new(Library::new(types.clone()));
+            command = Some(Command::SetLibrary { types });
+        }
+        ClientMessage::SetSwitchFade { fade_ms } => {
+            let fade = Duration::from_millis(u64::from(fade_ms));
+            blocking(move || shared.store().set_switch_fade(fade))
+                .await
+                .map_err(|e| e.to_string())?;
+        }
+        // @req FR-139
+        ClientMessage::SetHotspotPassword { password } => {
+            let mut settings = HotspotSettings::default();
+            settings.set_password(&password).map_err(|e| e.0)?;
+            blocking(move || shared.store().set_hotspot(&settings))
+                .await
+                .map_err(|e| e.to_string())?;
+        }
+        _ => return Err("not a project message".into()),
+    }
+    if let Some(command) = command {
+        app.engine.execute(command).await.map_err(|e| e.0)?;
+    }
+    publish(&projects).await;
+    Ok(None)
 }
 
 /// Whether a WebSocket request comes from a page this server delivered under
@@ -314,38 +1582,469 @@ fn accepted_host(host: &str) -> bool {
     name.parse::<std::net::Ipv4Addr>().is_ok() || name == "localhost" || name.ends_with(".local")
 }
 
+/// How often a device that watches Signal flow gets its report, at most.
+const REPORT_EVERY: Duration = Duration::from_millis(100);
+
+/// How often the server checks whether a device has gone silent.
+const CHECK_EVERY: Duration = Duration::from_millis(250);
+
+/// After how long without a message, not even a ping, a device has lost its
+/// connection (FR-210, Q-196).
+const SILENCE: Duration = Duration::from_secs(5);
+
+/// Gives every connection its own number, so that the engine knows which
+/// device holds a flash.
+static NEXT_DEVICE: AtomicU64 = AtomicU64::new(1);
+
+/// Serves one device; when its connection ends, for whatever reason, the
+/// flashes it holds end with it.
+// @req FR-210
+async fn session(socket: WebSocket, app: App) {
+    let device = NEXT_DEVICE.fetch_add(1, Ordering::Relaxed);
+    let engine = app.engine.clone();
+    let master = app.master.clone();
+    serve(socket, app, device).await;
+    engine.send(Command::ReleaseFlashes { holder: device });
+    master.leave(device);
+}
+
 /// Sends the state on every change and forwards the device's commands.
 // @req FR-001, FR-004, FR-009, FR-048, FR-065, NFR-004
-async fn session(mut socket: WebSocket, engine: EngineHandle) {
-    let mut state = engine.state();
-    state.mark_changed();
+async fn serve(mut socket: WebSocket, app: App, device: u64) {
+    let mut state = app.engine.state();
+    // The state goes out first, before any answer to the device's messages.
+    let current = state.borrow_and_update().as_ref().clone();
+    if send(
+        &mut socket,
+        &ServerMessage::State {
+            state: Box::new(current),
+        },
+    )
+    .await
+    .is_err()
+    {
+        return;
+    }
+    let mut lists = app.projects.as_ref().map(|p| p.list.subscribe());
+    // @req FR-210
+    // The device pings every second. A device that sends nothing, not even a
+    // ping, for `SILENCE` has lost its connection, and its flashes end
+    // (Q-196).
+    let mut checks = tokio::time::interval(CHECK_EVERY);
+    let mut heard = tokio::time::Instant::now();
+    let mut released = false;
+    // What the device watches in Signal flow, and the report it got last
+    // (ADR-0060: at most 10 reports per second).
+    let mut watching: Option<FlowQuery> = None;
+    let mut last_report: Option<FlowReport> = None;
+    let mut reports = tokio::time::interval(REPORT_EVERY);
+    // The universe the device watches in the Channels view, and the report
+    // it got last (ADR-0072).
+    let mut channels_of: Option<u16> = None;
+    let mut last_channels: Option<ChannelsReport> = None;
+    let mut channel_reports = tokio::time::interval(REPORT_EVERY);
+    // @req FR-073, FR-076
+    // The device ID this device named itself with, and the master status it
+    // was sent last.
+    let mut roles = app.master.changed.subscribe();
+    let mut named: Option<String> = None;
+    let mut shown: Option<Shown> = None;
     loop {
         tokio::select! {
+            _ = reports.tick(), if watching.is_some() => {
+                let Some(query) = watching.clone() else { continue };
+                let Ok(report) = app.engine.report(query).await else { return };
+                if last_report.as_ref() != Some(&report) {
+                    last_report = Some(report.clone());
+                    if send(&mut socket, &ServerMessage::Flow { report }).await.is_err() {
+                        return;
+                    }
+                }
+            }
+            // @req FR-337, NFR-042
+            _ = channel_reports.tick(), if channels_of.is_some() => {
+                let Some(universe) = channels_of else { continue };
+                let Ok(report) = app.engine.channels(universe).await else { return };
+                if last_channels.as_ref() != Some(&report) {
+                    last_channels = Some(report.clone());
+                    if send(&mut socket, &ServerMessage::Channels { report }).await.is_err() {
+                        return;
+                    }
+                }
+            }
+            changed = roles.changed() => {
+                if changed.is_err() {
+                    return;
+                }
+                roles.borrow_and_update();
+                if show_master(&mut socket, &app, named.as_deref(), &mut shown).await.is_err() {
+                    return;
+                }
+            }
+            _ = checks.tick() => {
+                if !released && heard.elapsed() >= SILENCE {
+                    released = true;
+                    app.engine.send(Command::ReleaseFlashes { holder: device });
+                }
+            }
             changed = state.changed() => {
                 if changed.is_err() {
                     return;
                 }
                 let current = state.borrow_and_update().as_ref().clone();
-                if send(&mut socket, &ServerMessage::State { state: current }).await.is_err() {
+                if send(&mut socket, &ServerMessage::State {
+                    state: Box::new(current),
+                }).await.is_err() {
+                    return;
+                }
+                // The master timeout or the fallback look may have changed.
+                if show_master(&mut socket, &app, named.as_deref(), &mut shown).await.is_err() {
+                    return;
+                }
+            }
+            changed = async {
+                match lists.as_mut() {
+                    Some(list) => list.changed().await,
+                    None => std::future::pending().await,
+                }
+            } => {
+                if changed.is_err() {
+                    lists = None;
+                    continue;
+                }
+                let list = lists.as_mut().and_then(|l| l.borrow_and_update().clone());
+                if let Some(list) = list
+                    && send(&mut socket, &list).await.is_err()
+                {
                     return;
                 }
             }
             incoming = socket.recv() => {
                 let Some(Ok(message)) = incoming else { return };
+                heard = tokio::time::Instant::now();
+                released = false;
+                // @req FR-075
+                app.master.heard(device);
                 let Message::Text(text) = message else { continue };
                 let result = match serde_json::from_str::<ClientMessage>(&text) {
+                    Ok(ClientMessage::Ping) => continue,
+                    // @req FR-374, FR-378
+                    Ok(ClientMessage::WatchFlow { query }) => {
+                        watching = query;
+                        last_report = None;
+                        continue;
+                    }
+                    // @req FR-337
+                    Ok(ClientMessage::WatchChannels { universe }) => {
+                        channels_of = universe;
+                        last_channels = None;
+                        channel_reports.reset_immediately();
+                        continue;
+                    }
+                    // @req FR-072, FR-079
+                    Ok(ClientMessage::Hello { device_id }) => {
+                        match master_message(&app, device, ClientMessage::Hello { device_id }).await {
+                            Ok(id) => {
+                                named = Some(id);
+                                if show_master(&mut socket, &app, named.as_deref(), &mut shown)
+                                    .await
+                                    .is_err()
+                                {
+                                    return;
+                                }
+                                Ok(None)
+                            }
+                            Err(error) => Err(error),
+                        }
+                    }
+                    // @req FR-074
+                    Ok(ClientMessage::TakeMaster) => match &named {
+                        Some(id) => take_master(&app, id).await.map(|()| None),
+                        None => Err("this device has to name itself with Hello first".into()),
+                    },
+                    Ok(message) if message.is_project_message() => {
+                        project_message(&app, message).await
+                    }
+                    Ok(message) if message.is_library_message() => {
+                        library_message(&app, message).await.map(Some)
+                    }
                     Ok(message) => match Command::try_from(message) {
-                        Ok(command) => engine.execute(command).await.map_err(|e| e.0),
+                        Ok(mut command) => {
+                            // @req FR-210
+                            if let Command::PressFlash { holder, .. }
+                            | Command::ReleaseFlash { holder, .. } = &mut command
+                            {
+                                *holder = device;
+                            }
+                            app.engine.execute(command).await.map(|()| None).map_err(|e| e.0)
+                        }
                         Err(error) => Err(error.0),
                     },
                     Err(error) => Err(format!("unreadable message: {error}")),
                 };
-                if let Err(message) = result
-                    && send(&mut socket, &ServerMessage::Error { message }).await.is_err()
-                {
+                let answer = match result {
+                    Ok(None) => continue,
+                    Ok(Some(answer)) => answer,
+                    Err(message) => ServerMessage::Error { message },
+                };
+                if send(&mut socket, &answer).await.is_err() {
                     return;
                 }
             }
+        }
+    }
+}
+
+/// The master device and the connections of the named devices, shared by
+/// every session (ADR-0051).
+struct MasterRole {
+    inner: Mutex<MasterState>,
+    /// Counts changes of the role or of the countdown, so that every session
+    /// sends its device its new status.
+    changed: watch::Sender<u64>,
+}
+
+#[derive(Debug, Default)]
+struct MasterState {
+    /// The device ID of the master device.
+    device: Option<String>,
+    /// The named sessions: their device ID and when they were last heard.
+    sessions: HashMap<u64, (String, tokio::time::Instant)>,
+    /// Since when the master device has had no connection, while the master
+    /// timeout runs.
+    lost_since: Option<tokio::time::Instant>,
+    /// Whether the fallback look was activated for the current loss.
+    fired: bool,
+}
+
+/// What a device was told about its master role: whether it is the master
+/// device and when the fallback look is due.
+type Shown = (bool, Option<tokio::time::Instant>);
+
+impl MasterRole {
+    /// The role with the master device kept from before a restart; its
+    /// countdown starts at once (Q-185).
+    // @req FR-079
+    fn new(device: Option<String>) -> Self {
+        let lost_since = device.as_ref().map(|_| tokio::time::Instant::now());
+        Self {
+            inner: Mutex::new(MasterState {
+                device,
+                lost_since,
+                ..MasterState::default()
+            }),
+            changed: watch::channel(0).0,
+        }
+    }
+
+    fn lock(&self) -> MutexGuard<'_, MasterState> {
+        self.inner.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn notify(&self) {
+        self.changed
+            .send_modify(|count| *count = count.wrapping_add(1));
+    }
+
+    /// Notes that the session `session` sent a message.
+    fn heard(&self, session: u64) {
+        if let Some((_, heard)) = self.lock().sessions.get_mut(&session) {
+            *heard = tokio::time::Instant::now();
+        }
+    }
+
+    /// Forgets the session `session` when its connection ends.
+    fn leave(&self, session: u64) {
+        if self.lock().sessions.remove(&session).is_some() {
+            self.notify();
+        }
+    }
+
+    /// Names the session `session` by `device_id`; the first device becomes
+    /// the master device when none is known, kept in `projects`.
+    // @req FR-072, FR-079
+    fn hello(
+        &self,
+        session: u64,
+        device_id: &str,
+        projects: Option<&Projects>,
+    ) -> Result<(), ProjectError> {
+        let mut role = self.lock();
+        role.sessions.insert(
+            session,
+            (device_id.to_string(), tokio::time::Instant::now()),
+        );
+        if role.device.is_none() {
+            if let Some(projects) = projects {
+                projects.store().set_master_device(device_id)?;
+            }
+            role.device = Some(device_id.to_string());
+            role.lost_since = None;
+            role.fired = false;
+        }
+        drop(role);
+        self.notify();
+        Ok(())
+    }
+
+    /// Makes `device_id` the master device, kept in `projects`; a running
+    /// countdown ends and the look stays.
+    // @req FR-074, FR-079
+    fn take(&self, device_id: &str, projects: Option<&Projects>) -> Result<(), ProjectError> {
+        let mut role = self.lock();
+        if let Some(projects) = projects {
+            projects.store().set_master_device(device_id)?;
+        }
+        role.device = Some(device_id.to_string());
+        role.lost_since = None;
+        role.fired = false;
+        drop(role);
+        self.notify();
+        Ok(())
+    }
+}
+
+impl MasterState {
+    /// Whether a session of the master device is open and has been heard
+    /// within `SILENCE`: the app-level ping of FR-210 (ADR-0051 addendum).
+    fn connected(&self) -> bool {
+        let Some(master) = &self.device else {
+            return false;
+        };
+        self.sessions
+            .values()
+            .any(|(id, heard)| id == master && heard.elapsed() < SILENCE)
+    }
+
+    /// What the device `device_id` shows: whether it is the master device,
+    /// and when the fallback look is due while the master device is away.
+    // @req FR-073, FR-076
+    fn shown(&self, device_id: &str, timeout: Option<Duration>) -> Shown {
+        let master = self.device.as_deref() == Some(device_id);
+        let due = match (self.lost_since, timeout) {
+            (Some(lost), Some(timeout)) if !master && !self.fired => Some(lost + timeout),
+            _ => None,
+        };
+        (master, due)
+    }
+}
+
+/// The master timeout that counts: none while it is off or while no
+/// fallback look is chosen (Q-270).
+fn effective_timeout(app: &App) -> Option<Duration> {
+    let state = app.engine.state();
+    let state = state.borrow();
+    state
+        .master_timeout_s
+        .filter(|_| state.fallback.is_some())
+        .map(|s| Duration::from_secs(u64::from(s)))
+}
+
+/// Names the session `session` with the device ID of a `Hello`; gives the
+/// checked device ID back.
+async fn master_message(app: &App, session: u64, message: ClientMessage) -> Result<String, String> {
+    let ClientMessage::Hello { device_id } = message else {
+        return Err("not a master message".into());
+    };
+    let device_id = device_id.trim().to_string();
+    if device_id.is_empty() || device_id.chars().count() > MAX_DEVICE_ID {
+        return Err(format!("a device ID has 1 to {MAX_DEVICE_ID} characters"));
+    }
+    let master = app.master.clone();
+    let projects = app.projects.clone();
+    let id = device_id.clone();
+    blocking(move || master.hello(session, &id, projects.as_deref()))
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(device_id)
+}
+
+/// Makes the device `device_id` the master device.
+async fn take_master(app: &App, device_id: &str) -> Result<(), String> {
+    let master = app.master.clone();
+    let projects = app.projects.clone();
+    let id = device_id.to_string();
+    blocking(move || master.take(&id, projects.as_deref()))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// The longest device ID a device may name itself with.
+const MAX_DEVICE_ID: usize = 100;
+
+/// Sends the named device its master status if it changed since `shown`.
+// @req FR-073, FR-076
+async fn show_master(
+    socket: &mut WebSocket,
+    app: &App,
+    named: Option<&str>,
+    shown: &mut Option<Shown>,
+) -> Result<(), axum::Error> {
+    let Some(device_id) = named else {
+        return Ok(());
+    };
+    let timeout = effective_timeout(app);
+    let now = app.master.lock().shown(device_id, timeout);
+    if *shown == Some(now) {
+        return Ok(());
+    }
+    *shown = Some(now);
+    let (master, due) = now;
+    let fallback_in_ms = due.map(|due| {
+        let left = due.saturating_duration_since(tokio::time::Instant::now());
+        u32::try_from(left.as_millis()).unwrap_or(u32::MAX)
+    });
+    send(
+        socket,
+        &ServerMessage::Master {
+            master,
+            fallback_in_ms,
+        },
+    )
+    .await
+}
+
+/// Watches the connection of the master device: starts the countdown when
+/// it is lost, ends it when it is back and activates the fallback look when
+/// the master timeout runs out (ADR-0051).
+// @req FR-075, FR-076, FR-079
+async fn watch_master(app: App) {
+    let mut checks = tokio::time::interval(CHECK_EVERY);
+    loop {
+        checks.tick().await;
+        let timeout = effective_timeout(&app);
+        let fire = {
+            let mut role = app.master.lock();
+            let mut changed = false;
+            if role.connected() || timeout.is_none() {
+                if role.lost_since.is_some() {
+                    role.lost_since = None;
+                    changed = true;
+                }
+                if role.connected() && role.fired {
+                    role.fired = false;
+                }
+            } else if role.device.is_some() && role.lost_since.is_none() && !role.fired {
+                role.lost_since = Some(tokio::time::Instant::now());
+                changed = true;
+            }
+            let fire = !role.fired
+                && role
+                    .lost_since
+                    .zip(timeout)
+                    .is_some_and(|(lost, timeout)| lost.elapsed() >= timeout);
+            if fire {
+                role.fired = true;
+                changed = true;
+            }
+            drop(role);
+            if changed {
+                app.master.notify();
+            }
+            fire
+        };
+        if fire && let Err(error) = app.engine.execute(Command::ActivateFallback).await {
+            eprintln!("the fallback look could not be activated: {error}");
         }
     }
 }

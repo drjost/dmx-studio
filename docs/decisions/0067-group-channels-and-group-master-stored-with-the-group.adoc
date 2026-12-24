@@ -1,0 +1,74 @@
+[#ADR-0067]
+= ADR-0067: Group channels and group master are stored with the group in the project file; automatic channels are derived
+:status: proposed
+:date: 2026-12-24
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<ADR-0060>>, <<ADR-0047>>
+
+Concerns the storage behind FR-350, FR-351, FR-353, FR-354, FR-357, FR-361, FR-365, FR-540 and FR-541,
+which are implemented as described here; accepting or changing this ADR
+changes only where the settings are kept.
+
+== Context and problem statement
+
+ADR-0060 makes group channels, their routing and processing, and the group
+master plain show data. The engine needs them every frame, the project file
+has to carry them (ADR-0047), and automatic channels must follow the
+fixtures of a group as they join, leave or change mode (FR-351). Where do
+these settings live, and which of them are stored at all?
+
+== Decision drivers
+
+* FR-351: automatic channels always match the shared attributes.
+* FR-361: "back to automatic" restores the derived routing exactly.
+* ADR-0047: project files stay readable by older versions where possible;
+  new fields are optional.
+* Q-248: mute and solo are not show data (not in scenes, cleared when a
+  project is opened, kept over a restart).
+
+== Considered options
+
+. *Store every group channel, automatic ones included*, and rewrite the
+  list whenever the fixtures of a group change.
+. *Store only what differs from automatic*: own and added channels, and an
+  automatic channel only when its routing or processing changed; derive
+  the automatic channels and default routes from the current fixtures on
+  every read. Group master stored with the group.
+. *Keep group channels and group master outside the project*, as server
+  settings like the grand master.
+
+== Decision outcome
+
+Chosen option: 2, because derived automatic channels cannot go stale
+(FR-351), "back to automatic" is simply dropping the stored routes
+(FR-361), and a project file without group channels is valid as it is.
+A routing entry lists fixtures by id; a fixture not listed keeps its
+automatic route, so fixtures that join later are routed as expected. The
+group master is stored with the group (optional, left out at 100 %), so a
+show opens with the group levels it was left with (Q-282). Mute and solo
+stay outside the project: a server setting next to the grand master
+(FR-540, Q-248).
+
+=== Consequences
+
+* Good, because the file only grows for groups that are actually changed.
+* Good, because one function (`channels_of`) gives the engine, the state
+  and the report the same channels.
+* Bad, because the automatic channels are recomputed for every frame; with
+  a few groups this is cheap (NFR-045 test), with very many groups it may
+  need a cache invalidated when groups or fixtures change.
+* Neutral: the names of automatic and added channels are the attribute
+  names; own channels have free, unique names within the group.
+
+=== Confirmation
+
+Tests in `server/tests/group_channels.rs` (FR-350 to FR-365),
+`server/tests/mute_solo.rs` (FR-540, FR-541) and the project file round
+trip in `server/tests/groups.rs`.
+
+== More information
+
+Revisit when fixtures may belong to several groups (Q-219) or when device
+chains (ADR-0061) send to group channels.

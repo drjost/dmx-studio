@@ -1,0 +1,19 @@
+[#US-047]
+= US-047: Create an animation from a preset
+Status:: draft
+Traces to:: <<FR-114>>, <<FR-115>>, <<FR-043>>
+
+As a lighting operator, I want to start a new animation from a preset and
+see every change at once, so that I build it in seconds on a phone.
+
+== Acceptance criteria
+
+* Given I create an animation, when the gallery opens, then it offers pulse,
+chase, rainbow, circle, figure eight, pan sweep, palette steps and strobe.
+* Given the preset "Circle" and the group "Movers", when I choose them, then
+the fixtures of "Movers" move on a circle in the preview and on stage.
+* Given an animation open in the editor, when I change its size, speed,
+spread or group, then the preview and the output show the change before I
+save.
+* Given the preset "Strobe", when I set it to more than 3 flashes per second,
+then I see the warning about photosensitive seizures.

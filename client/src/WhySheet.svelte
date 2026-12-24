@@ -1,0 +1,149 @@
+<script lang="ts">
+  // "Why this value?": every source of one channel, the winner, the rule,
+  // the masters and the DMX value, read from the Signal flow report of its
+  // fixture (US-149; ADR-0060). Opens from the source label in every layout.
+  import Panel from "./screens/Panel.svelte";
+  import type { ChannelsReport } from "./protocol/ChannelsReport";
+  import type { ClientMessage } from "./protocol/ClientMessage";
+  import type { FlowReport } from "./protocol/FlowReport";
+  import type { State } from "./protocol/State";
+  import {
+    channelKind,
+    explain,
+    faderValue,
+    isByHand,
+    setByHandMessages,
+    whyWatch,
+    type Fader,
+  } from "./lib/channelsview";
+
+  let {
+    show,
+    universe,
+    fader,
+    flow,
+    report,
+    mode,
+    send,
+    onsignalflow,
+    onclose,
+  }: {
+    show: State;
+    universe: number;
+    fader: Fader;
+    flow: FlowReport | undefined;
+    report: ChannelsReport | undefined;
+    mode: "sheet" | "drawer" | "side";
+    send: (message: ClientMessage) => void;
+    onsignalflow: (fixture: number | undefined) => void;
+    onclose: () => void;
+  } = $props();
+
+  // @req FR-347
+  $effect(() => {
+    send(whyWatch(fader));
+    return () => send({ type: "WatchFlow", query: null });
+  });
+
+  const fixture = $derived(show.fixtures.find((f) => f.id === fader.fixtures[0]));
+  const channel = $derived(
+    flow?.fixtures
+      .find((f) => f.fixture === fader.fixtures[0])
+      ?.channels.find((c) => c.attribute === fader.attribute),
+  );
+  const why = $derived(channel ? explain(channel) : undefined);
+  const output = $derived(report ? faderValue(report.output, fader) : undefined);
+
+  // @req FR-348
+  function setByHand() {
+    for (const m of setByHandMessages(universe, fader, report)) send(m);
+    onclose();
+  }
+</script>
+
+<Panel title="Why this value?" {mode} {onclose}>
+  <dl class="facts">
+    <dt>Fixture</dt>
+    <dd>
+      {fader.fixtures
+        .map((id) => show.fixtures.find((f) => f.id === id)?.name ?? `#${id}`)
+        .join(", ") || "None (free channel)"}
+    </dd>
+    <dt>Function</dt>
+    <dd>{channelKind(fader.attribute).name}</dd>
+    <dt>Address</dt>
+    <dd>U{universe} · {fader.addresses.join("/")}</dd>
+  </dl>
+
+  {#if fixture && !why}
+    <p class="empty">Loading …</p>
+  {:else if why}
+    <h3>Sources</h3>
+    {#if why.sources.length === 0}
+      <p class="empty">Nothing sends to this channel.</p>
+    {:else}
+      <ul class="list sources">
+        {#each why.sources as s, i (i)}
+          <li class={{ wins: s.wins }}>
+            <span class="grow">{s.text}</span>
+            <span class="meta">{s.route}</span>
+            <span class="value">{s.value}</span>
+            {#if s.wins}<span class="tag">wins</span>{/if}
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    <p><strong>Rule:</strong> {why.rule}</p>
+    <p>
+      <strong>Masters:</strong>
+      {why.masters.length > 0 ? why.masters.join(" · ") : "none"}
+    </p>
+    <p><strong>DMX value sent:</strong> {why.dmx}</p>
+  {:else}
+    <p>
+      <strong>Rule:</strong>
+      {isByHand(show, universe, fader) ? "set by hand" : "nothing sends"}
+    </p>
+    {#if output !== undefined}<p><strong>DMX value sent:</strong> {output}</p>{/if}
+  {/if}
+
+  <div class="actions">
+    <button type="button" onclick={() => onsignalflow(fixture?.id)}>Open Signal flow</button>
+    <button type="button" class="primary" onclick={setByHand} disabled={!report}>
+      Set by hand
+    </button>
+  </div>
+</Panel>
+
+<style>
+  .facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px var(--pad);
+    margin: 0 0 var(--gap);
+  }
+  .facts dt {
+    color: var(--muted);
+  }
+  .facts dd {
+    margin: 0;
+  }
+  .sources li {
+    gap: var(--gap);
+  }
+  .sources li.wins {
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .value {
+    font-variant-numeric: tabular-nums;
+  }
+  .tag {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+</style>

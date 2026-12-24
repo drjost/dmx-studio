@@ -1,0 +1,23 @@
+[#US-109]
+= US-109: Move and open items by touch
+Status:: draft
+Traces to:: <<FR-512>>, <<FR-513>>, <<FR-514>>, <<FR-515>>
+
+As a lighting operator on a tablet, I want a long press to do what dragging
+and the right mouse button do with a mouse, so that I can patch without a
+mouse.
+
+== Acceptance criteria
+
+* Given a device operated by touch, when I hold a finger on a fixture for 0.5
+seconds, then moving starts with that fixture, and with all selected
+fixtures if it is selected; lifting the finger earlier is a normal tap.
+* Given fixtures being moved, when I tap the header of the group "Back",
+then every group header is marked as a target before, and the moved
+fixtures are in "Back" after.
+* Given fixtures being moved, when I tap Cancel, then no group changes.
+* Given a device operated by touch, when I look at a fixture or group header
+that opens properties or a menu with the right mouse button, then it shows a
+⋯ button that opens them.
+* Given a group header, which cannot be moved, when I hold a finger on it for
+0.5 seconds, then its menu opens.

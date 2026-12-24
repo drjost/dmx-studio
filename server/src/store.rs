@@ -1,0 +1,724 @@
+//! Saves and restores the projects (architecture: building block `store`,
+//! ADR-0013, ADR-0035).
+//!
+//! The show file is an SQLite database in write-ahead-log mode with
+//! `synchronous=FULL`, so every committed change survives a power cut. It
+//! holds several projects, the active project, the fixture types added to the
+//! library and the settings of the server. A saver thread commits the changes
+//! of the published state to the active project every 500 ms and never delays
+//! the output.
+//!
+//! Each project row holds the project in the project file format, so the
+//! database and the files share one mapping and one upgrade path.
+
+use std::io;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, mpsc};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use rusqlite::{Connection, OptionalExtension, params};
+use tokio::sync::watch;
+
+use crate::engine::{
+    FixtureKey, FixtureType, MuteSolo, Percent, Scene, SceneTiming, SceneValue, Source, State,
+};
+use crate::hotspot::HotspotSettings;
+use crate::library;
+use crate::projects::{self, DEFAULT_SWITCH_FADE, OnClash, Outputs, Project, ProjectError};
+
+/// Time between two commits.
+pub const COMMIT_PERIOD: Duration = Duration::from_millis(500);
+
+/// Version of the show file layout; raised when the tables change.
+/// 1: one show (scenes only); 2: several projects.
+const SCHEMA_VERSION: i64 = 2;
+
+/// Name of the project that a new or older show file starts with.
+const FIRST_PROJECT: &str = "Show";
+
+const ACTIVE: &str = "active";
+const SWITCH_FADE_MS: &str = "switch_fade_ms";
+const HOTSPOT_PASSWORD: &str = "hotspot_password";
+const GRAND_MASTER: &str = "grand_master";
+const MUTE_SOLO: &str = "mute_solo";
+const MASTER_DEVICE: &str = "master_device";
+
+/// What the active project of a show file holds of the show.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Saved {
+    pub scenes: Vec<Scene>,
+}
+
+/// Watches the published state and commits its changes to the show file.
+#[derive(Debug)]
+pub struct Saver {
+    stop: Option<mpsc::Sender<()>>,
+    thread: Option<JoinHandle<()>>,
+}
+
+impl Saver {
+    /// Starts saving every change of `state` to its project in the show file
+    /// at `path`.
+    // @req NFR-006, FR-029
+    pub fn start(path: &Path, mut state: watch::Receiver<Arc<State>>) -> io::Result<Saver> {
+        let mut store = ProjectStore::open(path).map_err(|e| io::Error::other(e.to_string()))?;
+        let (stop, stopped) = mpsc::channel::<()>();
+        let thread = thread::Builder::new().name("store".into()).spawn(move || {
+            let mut written: Option<Arc<State>> = None;
+            loop {
+                let stopping = !matches!(
+                    stopped.recv_timeout(COMMIT_PERIOD),
+                    Err(mpsc::RecvTimeoutError::Timeout)
+                );
+                let current = state.borrow_and_update().clone();
+                if written.as_ref() != Some(&current) {
+                    match store.save_state(&current) {
+                        Ok(()) => written = Some(current),
+                        Err(error) => eprintln!("saving the show failed: {error}"),
+                    }
+                }
+                if stopping {
+                    return;
+                }
+            }
+        })?;
+        Ok(Saver {
+            stop: Some(stop),
+            thread: Some(thread),
+        })
+    }
+}
+
+impl Drop for Saver {
+    /// Commits the last changes and stops saving.
+    fn drop(&mut self) {
+        drop(self.stop.take());
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+/// Reads the active project of the show file at `path`; a missing file is an
+/// empty show.
+pub fn load(path: &Path) -> io::Result<Saved> {
+    if !path.exists() {
+        return Ok(Saved::default());
+    }
+    let to_io = |e: ProjectError| io::Error::other(e.to_string());
+    let store = ProjectStore::open(path).map_err(to_io)?;
+    let project = match store.active() {
+        Some(name) => store.load(&name).map_err(to_io)?,
+        None => Project::default(),
+    };
+    Ok(Saved {
+        scenes: project.scenes,
+    })
+}
+
+fn db(error: rusqlite::Error) -> ProjectError {
+    ProjectError::Io(format!("show file: {error}"))
+}
+
+fn millis(time: SystemTime) -> i64 {
+    time.duration_since(UNIX_EPOCH)
+        .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
+}
+
+fn encode(project: &Project) -> Result<String, ProjectError> {
+    String::from_utf8(projects::to_file(project)?).map_err(|e| ProjectError::Io(e.to_string()))
+}
+
+/// Opens or creates the show file and brings its tables up to date; the show
+/// of a file of layout 1 becomes the first project (R-25).
+// @req FR-029
+fn open(path: &Path) -> Result<Connection, ProjectError> {
+    let mut connection = Connection::open(path).map_err(db)?;
+    connection
+        .execute_batch("PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL;")
+        .map_err(db)?;
+    connection
+        .busy_timeout(Duration::from_secs(5))
+        .map_err(db)?;
+    let version: i64 = connection
+        .query_row("PRAGMA user_version", [], |row| row.get(0))
+        .optional()
+        .map_err(db)?
+        .unwrap_or(0);
+    if version > SCHEMA_VERSION {
+        return Err(ProjectError::Io(format!(
+            "the show file was written by a newer version of dmx-studio (layout {version})"
+        )));
+    }
+    if version == SCHEMA_VERSION {
+        return Ok(connection);
+    }
+    let transaction = connection.transaction().map_err(db)?;
+    let mut first = Project {
+        name: FIRST_PROJECT.into(),
+        ..Project::default()
+    };
+    if version == 1 {
+        let mut statement = transaction
+            .prepare("SELECT name, fade_ms, scene_values FROM scenes ORDER BY position")
+            .map_err(db)?;
+        first.scenes = statement
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, u32>(1)?,
+                    row.get::<_, String>(2)?,
+                ))
+            })
+            .map_err(db)?
+            .map(|row| {
+                let (name, fade_ms, values) = row.map_err(db)?;
+                let values: Vec<SceneValue> = serde_json::from_str(&values)
+                    .map_err(|e| ProjectError::Io(format!("show file: {e}")))?;
+                Ok(Scene {
+                    name,
+                    fade_ms,
+                    values,
+                    colours: Vec::new(),
+                    clips: std::collections::BTreeMap::new(),
+                    timing: SceneTiming::default(),
+                })
+            })
+            .collect::<Result<Vec<_>, ProjectError>>()?;
+        drop(statement);
+        transaction
+            .execute_batch("DROP TABLE scenes;")
+            .map_err(db)?;
+    }
+    transaction
+        .execute_batch(
+            "CREATE TABLE projects (
+                 name TEXT PRIMARY KEY,
+                 data TEXT NOT NULL,
+                 changed_ms INTEGER NOT NULL
+             );
+             CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+             CREATE TABLE library (
+                 position INTEGER NOT NULL,
+                 name TEXT PRIMARY KEY,
+                 data TEXT NOT NULL
+             );
+             PRAGMA user_version = 2;",
+        )
+        .map_err(db)?;
+    transaction
+        .execute(
+            "INSERT INTO projects (name, data, changed_ms) VALUES (?1, ?2, ?3)",
+            params![first.name, encode(&first)?, millis(SystemTime::now())],
+        )
+        .map_err(db)?;
+    transaction
+        .execute(
+            "INSERT INTO settings (key, value) VALUES (?1, ?2)",
+            params![ACTIVE, first.name],
+        )
+        .map_err(db)?;
+    transaction.commit().map_err(db)?;
+    Ok(connection)
+}
+
+/// A project kept by the server.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StoredProject {
+    pub name: String,
+    /// When the project was changed last.
+    pub changed: SystemTime,
+}
+
+/// The projects of the server, the active project, the library and the
+/// settings of the server, kept in the show file (ADR-0035).
+#[derive(Debug)]
+pub struct ProjectStore {
+    path: PathBuf,
+    connection: Connection,
+}
+
+/// The trimmed project name, or an error if it is empty.
+fn project_name(name: &str) -> Result<String, ProjectError> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(ProjectError::NoName);
+    }
+    Ok(name.to_string())
+}
+
+impl ProjectStore {
+    /// Opens or creates the show file at `path`; a new show file starts with
+    /// one active, empty project and an older one with its show as the first
+    /// project.
+    // @req FR-029, FR-161
+    pub fn open(path: &Path) -> Result<ProjectStore, ProjectError> {
+        Ok(ProjectStore {
+            path: path.to_path_buf(),
+            connection: open(path)?,
+        })
+    }
+
+    /// The show file.
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    /// The projects in the order of their names.
+    // @req FR-152
+    pub fn list(&self) -> Vec<StoredProject> {
+        let rows = self
+            .connection
+            .prepare("SELECT name, changed_ms FROM projects ORDER BY name")
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        let changed: i64 = row.get(1)?;
+                        Ok(StoredProject {
+                            name: row.get(0)?,
+                            changed: UNIX_EPOCH
+                                + Duration::from_millis(u64::try_from(changed).unwrap_or(0)),
+                        })
+                    })?
+                    .collect::<Result<Vec<_>, _>>()
+            });
+        rows.unwrap_or_else(|error| {
+            eprintln!("listing the projects failed: {error}");
+            Vec::new()
+        })
+    }
+
+    fn setting(&self, key: &str) -> Option<String> {
+        self.connection
+            .query_row(
+                "SELECT value FROM settings WHERE key = ?1",
+                params![key],
+                |row| row.get(0),
+            )
+            .optional()
+            .ok()
+            .flatten()
+    }
+
+    fn set_setting(&self, key: &str, value: &str) -> Result<(), ProjectError> {
+        self.connection
+            .execute(
+                "INSERT INTO settings (key, value) VALUES (?1, ?2)
+                 ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                params![key, value],
+            )
+            .map_err(db)?;
+        Ok(())
+    }
+
+    fn exists(&self, name: &str) -> Result<bool, ProjectError> {
+        self.connection
+            .query_row(
+                "SELECT 1 FROM projects WHERE name = ?1",
+                params![name],
+                |_| Ok(()),
+            )
+            .optional()
+            .map(|row| row.is_some())
+            .map_err(db)
+    }
+
+    /// Adds `project` or replaces the project of the same name.
+    fn write(&self, project: &Project) -> Result<(), ProjectError> {
+        self.connection
+            .execute(
+                "INSERT INTO projects (name, data, changed_ms) VALUES (?1, ?2, ?3)
+                 ON CONFLICT (name) DO UPDATE SET data = excluded.data,
+                                                  changed_ms = excluded.changed_ms",
+                params![project.name, encode(project)?, millis(SystemTime::now())],
+            )
+            .map_err(db)?;
+        Ok(())
+    }
+
+    /// The name of the active project.
+    pub fn active(&self) -> Option<String> {
+        self.setting(ACTIVE)
+    }
+
+    /// The project `name` with its own fixture types and last state.
+    pub fn load(&self, name: &str) -> Result<Project, ProjectError> {
+        let data = self.data(name)?;
+        let mut project = projects::from_file(data.as_bytes())?;
+        project.name = name.to_string();
+        Ok(project)
+    }
+
+    /// The project `name` without its last levels, for when those cannot be
+    /// read (FR-080).
+    // @req FR-080
+    pub fn load_without_levels(&self, name: &str) -> Result<Project, ProjectError> {
+        let data = self.data(name)?;
+        let mut file: serde_json::Value = serde_json::from_str(&data)
+            .map_err(|e| ProjectError::Io(format!("project {name}: {e}")))?;
+        if let Some(fields) = file.as_object_mut() {
+            fields.insert("levels".into(), serde_json::Value::Array(Vec::new()));
+        }
+        let bytes = serde_json::to_vec(&file).map_err(|e| ProjectError::Io(e.to_string()))?;
+        let mut project = projects::from_file(&bytes)?;
+        project.name = name.to_string();
+        Ok(project)
+    }
+
+    /// The stored project file of the project `name`.
+    fn data(&self, name: &str) -> Result<String, ProjectError> {
+        let data: Option<String> = self
+            .connection
+            .query_row(
+                "SELECT data FROM projects WHERE name = ?1",
+                params![name],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(db)?;
+        data.ok_or_else(|| ProjectError::Unknown { name: name.into() })
+    }
+
+    /// Adds an empty project.
+    // @req FR-161
+    pub fn create(&mut self, name: &str) -> Result<(), ProjectError> {
+        let name = project_name(name)?;
+        if self.exists(&name)? {
+            return Err(ProjectError::NameExists { name });
+        }
+        self.write(&Project {
+            name,
+            ..Project::default()
+        })
+    }
+
+    /// Gives the project `from` the name `to`; the active project stays
+    /// active.
+    // @req FR-161
+    pub fn rename(&mut self, from: &str, to: &str) -> Result<(), ProjectError> {
+        let to = project_name(to)?;
+        let mut project = self.load(from)?;
+        if to == from {
+            return Ok(());
+        }
+        if self.exists(&to)? {
+            return Err(ProjectError::NameExists { name: to });
+        }
+        project.name = to.clone();
+        let transaction = self.connection.transaction().map_err(db)?;
+        transaction
+            .execute(
+                "UPDATE projects SET name = ?1, data = ?2, changed_ms = ?3 WHERE name = ?4",
+                params![to, encode(&project)?, millis(SystemTime::now()), from],
+            )
+            .map_err(db)?;
+        transaction
+            .execute(
+                "UPDATE settings SET value = ?1 WHERE key = ?2 AND value = ?3",
+                params![to, ACTIVE, from],
+            )
+            .map_err(db)?;
+        transaction.commit().map_err(db)
+    }
+
+    /// Deletes a project that is not active.
+    // @req FR-161, FR-162
+    pub fn delete(&mut self, name: &str) -> Result<(), ProjectError> {
+        if self.active().as_deref() == Some(name) {
+            return Err(ProjectError::Active { name: name.into() });
+        }
+        let deleted = self
+            .connection
+            .execute("DELETE FROM projects WHERE name = ?1", params![name])
+            .map_err(db)?;
+        if deleted == 0 {
+            return Err(ProjectError::Unknown { name: name.into() });
+        }
+        Ok(())
+    }
+
+    /// Adds an imported project and returns the name it was stored under.
+    // @req FR-153, FR-154, FR-155
+    pub fn import(
+        &mut self,
+        mut project: Project,
+        outputs: Outputs,
+        on_clash: Option<OnClash>,
+    ) -> Result<String, ProjectError> {
+        let name = project_name(&project.name)?;
+        project.name = match (self.exists(&name)?, on_clash) {
+            (false, _) | (true, Some(OnClash::Replace)) => name,
+            (true, None) => return Err(ProjectError::NameExists { name }),
+            (true, Some(OnClash::Copy)) => {
+                let mut number = 2;
+                loop {
+                    let candidate = format!("{name} ({number})");
+                    if !self.exists(&candidate)? {
+                        break candidate;
+                    }
+                    number += 1;
+                }
+            }
+        };
+        if outputs == Outputs::FromActive {
+            project.outputs = match self.active() {
+                Some(active) => self.load(&active)?.outputs,
+                None => Default::default(),
+            };
+        }
+        self.write(&project)?;
+        Ok(project.name)
+    }
+
+    /// Makes `name` the active project and returns it.
+    // @req FR-160, FR-029
+    pub fn set_active(&mut self, name: &str) -> Result<Project, ProjectError> {
+        let project = self.load(name)?;
+        self.set_setting(ACTIVE, name)?;
+        Ok(project)
+    }
+
+    /// Keeps the state that the engine publishes as the last state of its
+    /// project, or of the active project if the engine names none; a project
+    /// that no longer exists is not created again.
+    // @req NFR-006, FR-029
+    pub fn save_state(&mut self, state: &State) -> Result<(), ProjectError> {
+        // @req FR-204
+        if self.grand_master().0 != state.grand_master {
+            self.set_setting(GRAND_MASTER, &state.grand_master.to_string())?;
+        }
+        // @req FR-540
+        if self.mute_solo() != state.mute_solo {
+            let kept = serde_json::to_string(&state.mute_solo)
+                .map_err(|e| ProjectError::Io(e.to_string()))?;
+            self.set_setting(MUTE_SOLO, &kept)?;
+        }
+        let Some(name) = state.project.clone().or_else(|| self.active()) else {
+            return Ok(());
+        };
+        let data = encode(&Project::from_state(&name, state))?;
+        let stored: Option<String> = self
+            .connection
+            .query_row(
+                "SELECT data FROM projects WHERE name = ?1",
+                params![name],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(db)?;
+        if stored.is_none_or(|stored| stored == data) {
+            return Ok(());
+        }
+        self.connection
+            .execute(
+                "UPDATE projects SET data = ?1, changed_ms = ?2 WHERE name = ?3",
+                params![data, millis(SystemTime::now()), name],
+            )
+            .map_err(db)?;
+        Ok(())
+    }
+
+    /// The own fixture types of the library, with the text that identifies
+    /// each in the table (its key as JSON).
+    fn own_types(&self) -> Vec<(String, FixtureType)> {
+        self.connection
+            .prepare("SELECT name, data FROM library ORDER BY position")
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| {
+                        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+                    })?
+                    .collect::<Result<Vec<_>, _>>()
+            })
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|(id, data)| Some((id, serde_json::from_str(&data).ok()?)))
+            .collect()
+    }
+
+    /// The fixture types of the library of the server: the built-in ones and
+    /// the own ones, which replace built-in ones of their key (ADR-0043).
+    // @req FR-176, FR-177
+    pub fn library(&self) -> Vec<FixtureType> {
+        let mut types = library::builtin();
+        for (_, own) in self.own_types() {
+            match types.iter_mut().find(|t| t.key() == own.key()) {
+                Some(existing) => *existing = own,
+                None => types.push(own),
+            }
+        }
+        types
+    }
+
+    /// Writes `fixture_type` to the library table, replacing the one of its
+    /// key.
+    fn put(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        let id = serde_json::to_string(&fixture_type.key())
+            .map_err(|e| ProjectError::Io(e.to_string()))?;
+        let data =
+            serde_json::to_string(fixture_type).map_err(|e| ProjectError::Io(e.to_string()))?;
+        self.connection
+            .execute(
+                "INSERT INTO library (position, name, data)
+                 VALUES ((SELECT COALESCE(MAX(position), 0) + 1 FROM library), ?1, ?2)
+                 ON CONFLICT (name) DO UPDATE SET data = excluded.data",
+                params![id, data],
+            )
+            .map_err(db)?;
+        Ok(())
+    }
+
+    /// Copies a fixture type of a project to the library.
+    // @req FR-164
+    pub fn add_to_library(&mut self, project: &str, type_name: &str) -> Result<(), ProjectError> {
+        let fixture_type = self
+            .load(project)?
+            .fixture_types
+            .into_iter()
+            .find(|t| t.name == type_name)
+            .ok_or_else(|| ProjectError::Unknown {
+                name: type_name.into(),
+            })?;
+        self.put(&fixture_type)
+    }
+
+    /// Adds a fixture type described in dmx-studio to the library.
+    // @req FR-177, FR-178, FR-179, FR-182
+    pub fn save_fixture_type(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        library::check(fixture_type).map_err(ProjectError::Refused)?;
+        let key = fixture_type.key();
+        if self.library().iter().any(|t| t.key() == key) {
+            return Err(ProjectError::Refused(format!(
+                "the library already has '{}' by '{}'{}; give it another name or version",
+                key.name,
+                key.manufacturer,
+                key.version
+                    .map(|v| format!(" in version '{v}'"))
+                    .unwrap_or_default()
+            )));
+        }
+        self.put(fixture_type)
+    }
+
+    /// Adds an imported fixture type to the library; it replaces a built-in
+    /// or imported type of its key, never one created in dmx-studio (Q-286).
+    // @req FR-021, FR-022, FR-023, FR-024, FR-025
+    pub fn import_fixture_type(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        library::check(fixture_type).map_err(ProjectError::Refused)?;
+        let key = fixture_type.key();
+        let created = self
+            .library()
+            .into_iter()
+            .any(|t| t.key() == key && t.source == Source::Created);
+        if created {
+            return Err(ProjectError::Refused(format!(
+                "the library already has '{}' by '{}', created in dmx-studio; it is kept",
+                key.name, key.manufacturer
+            )));
+        }
+        self.put(fixture_type)
+    }
+
+    /// Stores a corrected fixture type in the library as an own version
+    /// beside the original; replaces an earlier own version of the same
+    /// original (ADR-0043).
+    // @req FR-184
+    pub fn save_own_version(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        library::check(fixture_type).map_err(ProjectError::Refused)?;
+        self.put(&FixtureType {
+            changed: true,
+            ..fixture_type.clone()
+        })
+    }
+
+    /// Removes the own fixture type `key` from the library; refused while a
+    /// fixture of the active project uses it.
+    // @req FR-183
+    pub fn delete_fixture_type(&mut self, key: &FixtureKey) -> Result<(), ProjectError> {
+        let Some((id, _)) = self.own_types().into_iter().find(|(_, t)| t.key() == *key) else {
+            return Err(ProjectError::Refused(format!(
+                "'{}' is not an own fixture type; built-in types cannot be deleted",
+                key.name
+            )));
+        };
+        if let Some(active) = self.active() {
+            let project = self.load(&active)?;
+            let used = project
+                .fixture_types
+                .iter()
+                .any(|t| t.key() == *key && project.fixtures.iter().any(|f| f.type_name == t.name));
+            if used {
+                return Err(ProjectError::Refused(format!(
+                    "fixtures of the project '{active}' use '{}'; remove them first",
+                    key.name
+                )));
+            }
+        }
+        self.connection
+            .execute("DELETE FROM library WHERE name = ?1", params![id])
+            .map_err(db)?;
+        Ok(())
+    }
+
+    /// Time a project switch takes.
+    // @req FR-165
+    pub fn switch_fade(&self) -> Duration {
+        self.setting(SWITCH_FADE_MS)
+            .and_then(|ms| ms.parse().ok())
+            .map_or(DEFAULT_SWITCH_FADE, Duration::from_millis)
+    }
+
+    // @req FR-165
+    pub fn set_switch_fade(&mut self, fade: Duration) -> Result<(), ProjectError> {
+        self.set_setting(SWITCH_FADE_MS, &fade.as_millis().to_string())
+    }
+
+    /// The hotspot settings of the server; the default password until the
+    /// operator changes it.
+    // @req FR-139
+    pub fn hotspot(&self) -> HotspotSettings {
+        let mut settings = HotspotSettings::default();
+        if let Some(password) = self.setting(HOTSPOT_PASSWORD) {
+            let _ = settings.set_password(&password);
+        }
+        settings
+    }
+
+    // @req FR-139
+    pub fn set_hotspot(&mut self, settings: &HotspotSettings) -> Result<(), ProjectError> {
+        self.set_setting(HOTSPOT_PASSWORD, settings.password())
+    }
+
+    /// The mute and solo the server had when it stopped; none if none was
+    /// kept (FR-540).
+    // @req FR-540
+    pub fn mute_solo(&self) -> MuteSolo {
+        self.setting(MUTE_SOLO)
+            .and_then(|value| serde_json::from_str(&value).ok())
+            .unwrap_or_default()
+    }
+
+    /// The device ID of the master device, kept over a restart.
+    // @req FR-079
+    pub fn master_device(&self) -> Option<String> {
+        self.setting(MASTER_DEVICE).filter(|id| !id.is_empty())
+    }
+
+    /// Keeps `device_id` as the device ID of the master device.
+    // @req FR-079
+    pub fn set_master_device(&mut self, device_id: &str) -> Result<(), ProjectError> {
+        self.set_setting(MASTER_DEVICE, device_id)
+    }
+
+    /// The grand master the server had when it stopped; full if none was kept.
+    // @req FR-204
+    pub fn grand_master(&self) -> Percent {
+        let level = self
+            .setting(GRAND_MASTER)
+            .and_then(|value| value.parse::<f32>().ok())
+            .filter(|level| level.is_finite())
+            .map_or(100.0, |level| level.clamp(0.0, 100.0));
+        Percent(level)
+    }
+}

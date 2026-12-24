@@ -1,0 +1,19 @@
+[#US-149]
+= US-149: Learn why a channel has its value
+Status:: draft
+Traces to:: <<FR-347>>, <<FR-348>>
+
+As a lighting operator, I want to tap the source under a fader and see every
+source, the rule and the masters of that channel, so that I can understand
+and fix a surprising value in any layout.
+
+== Acceptance criteria
+
+* Given a par whose intensity gets 80 % from the scene "Look" and 30 % from a
+control through "Front › Intensity", when I choose the source label under the
+fader, on a phone or in the wide layout, then a "Why this value?" sheet shows
+the par, "Intensity", its address, both sources with their values and routes,
+"Look" marked as winning, the rule "highest value", the group master and
+grand master, the resulting DMX value and a link to the Signal flow.
+* Given the sheet is open for a channel at 204, when I choose "Set by hand",
+then the channel is set by hand to 204 and the sheet closes.

@@ -1,0 +1,23 @@
+[#US-084]
+= US-084: Correct a fixture type
+Status:: draft
+Traces to:: <<FR-180>>, <<FR-181>>, <<FR-184>>, <<FR-227>>
+
+As a lighting operator, I want to correct a fixture type that does not match
+the fixture, and keep the correction for later projects if I choose, so that
+the fixtures behave as expected without waiting for a fixed library.
+
+== Acceptance criteria
+
+* Given four fixtures of the type "Lumo Spot 60" in the project, when I swap
+the channels red and green in their mode and save, then all four output red
+and green on the swapped channels and the type is marked as changed.
+* Given a fixture at address 1 and another at address 9, when a correction
+makes their mode 10 channels long, then both fixtures are named and the
+correction is applied only after I confirm.
+* Given a fixture at address 510, when a correction makes its mode longer
+than 3 channels, then the correction is refused, the type stays unchanged and
+the fixture is named.
+* Given a correction saved with "also save to library", when I open the
+library, then it lists the corrected type as my own version next to the
+unchanged original, and other projects are unchanged.
