@@ -2,6 +2,8 @@
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { ChannelsReport } from "../protocol/ChannelsReport";
 import type { FlowReport } from "../protocol/FlowReport";
+import type { NetworkStatus } from "../protocol/NetworkStatus";
+import type { NodeList } from "../protocol/NodeList";
 import type { ServerMessage } from "../protocol/ServerMessage";
 import type { State } from "../protocol/State";
 import type { MasterStatus } from "./master";
@@ -29,6 +31,10 @@ export interface Handlers {
   flow?: (report: FlowReport) => void;
   /** The live values of the universe this device watches (FR-337). */
   channels?: (report: ChannelsReport) => void;
+  /** The node list, on every change (FR-085 to FR-090). */
+  nodes?: (list: NodeList) => void;
+  /** The network settings, on every change (FR-045, FR-046). */
+  network?: (status: NetworkStatus) => void;
 }
 
 /** Time between two attempts to reach the server. */
@@ -81,6 +87,10 @@ export class Connection {
       else if (message.type === "Projects") this.handlers.projects?.(message);
       else if (message.type === "Flow") this.handlers.flow?.(message.report);
       else if (message.type === "Channels") this.handlers.channels?.(message.report);
+      // @req FR-085, FR-087, FR-088, FR-090
+      else if (message.type === "Nodes") this.handlers.nodes?.(message.nodes);
+      // @req FR-045, FR-046
+      else if (message.type === "Network") this.handlers.network?.(message.status);
       // @req FR-073, FR-076
       else if (message.type === "Master") this.handlers.master?.(message);
       else if (

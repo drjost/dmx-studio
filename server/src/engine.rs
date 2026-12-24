@@ -18,7 +18,7 @@ use crate::layouts::{self, Layout, Link, StoredPosition};
 use crate::library;
 use crate::midi::{self, MidiInput, MidiLink};
 use crate::movement::{self, Movement};
-use crate::output::{Output, Route, RouteSetting};
+use crate::output::{ListeningNode, Output, Route, RouteSetting};
 use crate::projects::Project;
 use crate::stageplan::Placement;
 use crate::watchdog::{self, Watchdog};
@@ -4013,6 +4013,16 @@ pub enum Command {
     SetOutputEnabled {
         enabled: bool,
     },
+    /// The nodes of the node list that listen to Art-Net Port-Addresses,
+    /// for the automatic targets (FR-133).
+    SetListeningNodes {
+        nodes: Vec<ListeningNode>,
+    },
+    /// Sends DMX from the network interface with this local address, or
+    /// from every interface with `None` (FR-045).
+    SetOutputAddress {
+        address: Option<std::net::Ipv4Addr>,
+    },
     /// Activates or releases blackout.
     SetBlackout {
         active: bool,
@@ -4885,6 +4895,16 @@ impl Worker {
                 self.output.set_enabled(enabled);
                 Ok(())
             }
+            // @req FR-133
+            Command::SetListeningNodes { nodes } => {
+                self.output.set_listening_nodes(nodes);
+                Ok(())
+            }
+            // @req FR-045
+            Command::SetOutputAddress { address } => self
+                .output
+                .set_local_address(address)
+                .map_err(|e| EngineError(e.to_string())),
             Command::SetBlackout { active } => {
                 self.engine.set_blackout(active);
                 Ok(())

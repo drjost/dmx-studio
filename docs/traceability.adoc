@@ -253,14 +253,33 @@
 |<<FR-044,FR-044>> |Assign a universe to an output |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/output.rs+`
-|<<FR-045,FR-045>> |Change the network settings of the server |draft |<<NEED-016,NEED-016>> |<<US-022,US-022>> |<<ADR-0040,ADR-0040>> |– |–
-|<<FR-046,FR-046>> |Return to working network settings |draft |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-022,US-022>> |<<ADR-0040,ADR-0040>> |– |–
+|<<FR-045,FR-045>> |Change the network settings of the server |approved |<<NEED-016,NEED-016>> |<<US-022,US-022>> |<<ADR-0040,ADR-0040>>, <<ADR-0079,ADR-0079>> |`+client/tests/network.test.ts+` +
+`+server/tests/headless.rs+` +
+`+server/tests/network.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/connection.ts+` +
+`+client/src/lib/network.ts+` +
+`+client/src/screens/SettingsScreen.svelte+` +
+`+client/src/screens/settings/NetworkSettings.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/main.rs+` +
+`+server/src/network.rs+` +
+`+server/src/output.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-046,FR-046>> |Return to working network settings |approved |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-022,US-022>> |<<ADR-0040,ADR-0040>>, <<ADR-0079,ADR-0079>> |`+client/tests/network.test.ts+` +
+`+server/tests/network.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/connection.ts+` +
+`+client/src/lib/network.ts+` +
+`+client/src/screens/SettingsScreen.svelte+` +
+`+client/src/screens/settings/NetworkSettings.svelte+` +
+`+server/src/main.rs+` +
+`+server/src/web.rs+`
 |<<FR-047,FR-047>> |Reject invalid settings |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+server/tests/settings.rs+` |`+server/src/output.rs+`
 |<<FR-048,FR-048>> |Show the settings on every device |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/web.rs+`
-|<<FR-049,FR-049>> |Run without screen, keyboard or mouse |draft |<<NEED-017,NEED-017>> |<<US-023,US-023>> |– |– |–
-|<<FR-050,FR-050>> |Announce the server in the network |draft |<<NEED-017,NEED-017>> |<<US-023,US-023>> |<<ADR-0020,ADR-0020>> |– |–
+|<<FR-049,FR-049>> |Run without screen, keyboard or mouse |implemented |<<NEED-017,NEED-017>> |<<US-023,US-023>> |– |`+server/tests/headless.rs+` |`+client/src/screens/SettingsScreen.svelte+`
+|<<FR-050,FR-050>> |Announce the server in the network |draft |<<NEED-017,NEED-017>> |<<US-023,US-023>> |<<ADR-0020,ADR-0020>>, <<ADR-0079,ADR-0079>> |– |–
 |<<FR-051,FR-051>> |Save a group |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |`+server/tests/groups.rs+` |`+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-052,FR-052>> |Select a group |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` |`+client/src/lib/groups.ts+`
@@ -389,13 +408,51 @@
 `+server/tests/fallback.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/fallback.ts+` +
 `+server/src/engine.rs+`
-|<<FR-085,FR-085>> |Find Art-Net nodes |draft |<<NEED-024,NEED-024>> |<<US-034,US-034>> |<<ADR-0031,ADR-0031>>, <<ADR-0041,ADR-0041>> |– |–
-|<<FR-086,FR-086>> |Add a node by its address |draft |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>> |– |–
-|<<FR-087,FR-087>> |Check that nodes are reachable |draft |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |– |–
-|<<FR-088,FR-088>> |Mark newly found nodes |draft |<<NEED-024,NEED-024>> |<<US-034,US-034>> |<<ADR-0031,ADR-0031>> |– |–
-|<<FR-089,FR-089>> |Route a universe to a listed node |draft |<<NEED-016,NEED-016>>, <<NEED-024,NEED-024>> |<<US-036,US-036>> |– |– |–
-|<<FR-090,FR-090>> |Warn about a universe without a node |draft |<<NEED-024,NEED-024>> |<<US-036,US-036>> |<<ADR-0031,ADR-0031>> |– |–
-|<<FR-091,FR-091>> |Keep the node list with the show |draft |<<NEED-024,NEED-024>> |<<US-037,US-037>> |<<ADR-0031,ADR-0031>> |– |–
+|<<FR-085,FR-085>> |Find Art-Net nodes |approved |<<NEED-024,NEED-024>> |<<US-034,US-034>> |<<ADR-0031,ADR-0031>>, <<ADR-0041,ADR-0041>>, <<ADR-0079,ADR-0079>> |<<TC-115,TC-115>> +
+`+server/tests/discovery.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/connection.ts+` +
+`+client/src/screens/SettingsScreen.svelte+` +
+`+client/src/screens/settings/NodeList.svelte+` +
+`+server/src/discovery.rs+` +
+`+server/src/main.rs+` +
+`+server/src/web.rs+`
+|<<FR-086,FR-086>> |Add a node by its address |implemented |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>> |`+client/tests/nodes.test.ts+` +
+`+server/tests/discovery.rs+` |`+client/src/lib/nodes.ts+` +
+`+client/src/screens/SettingsScreen.svelte+` +
+`+client/src/screens/settings/NodeList.svelte+` +
+`+server/src/discovery.rs+` +
+`+server/src/web.rs+`
+|<<FR-087,FR-087>> |Check that nodes are reachable |approved |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>>, <<ADR-0079,ADR-0079>> |<<TC-115,TC-115>> +
+`+client/tests/nodes.test.ts+` +
+`+server/tests/discovery.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/connection.ts+` +
+`+client/src/lib/nodes.ts+` +
+`+client/src/screens/SettingsScreen.svelte+` +
+`+client/src/screens/settings/NodeList.svelte+` +
+`+server/src/discovery.rs+` +
+`+server/src/web.rs+`
+|<<FR-088,FR-088>> |Mark newly found nodes |implemented |<<NEED-024,NEED-024>> |<<US-034,US-034>> |<<ADR-0031,ADR-0031>> |`+client/tests/nodes.test.ts+` +
+`+server/tests/discovery.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/connection.ts+` +
+`+client/src/lib/nodes.ts+` +
+`+client/src/screens/SettingsScreen.svelte+` +
+`+client/src/screens/settings/NodeList.svelte+` +
+`+server/src/discovery.rs+` +
+`+server/src/web.rs+`
+|<<FR-089,FR-089>> |Route a universe to a listed node |implemented |<<NEED-016,NEED-016>>, <<NEED-024,NEED-024>> |<<US-036,US-036>> |– |`+client/tests/nodes.test.ts+` |`+client/src/Settings.svelte+` +
+`+client/src/lib/nodes.ts+`
+|<<FR-090,FR-090>> |Warn about a universe without a node |implemented |<<NEED-024,NEED-024>> |<<US-036,US-036>> |<<ADR-0031,ADR-0031>> |`+client/tests/nodes.test.ts+` +
+`+client/tests/setup.test.ts+` +
+`+server/tests/discovery.rs+` |`+client/src/App.svelte+` +
+`+client/src/Settings.svelte+` +
+`+client/src/lib/connection.ts+` +
+`+client/src/lib/nodes.ts+` +
+`+client/src/lib/setup.ts+` +
+`+server/src/discovery.rs+` +
+`+server/src/web.rs+`
+|<<FR-091,FR-091>> |Keep the node list with the show |implemented |<<NEED-024,NEED-024>> |<<US-037,US-037>> |<<ADR-0031,ADR-0031>> |`+server/tests/discovery.rs+` |`+server/src/discovery.rs+` +
+`+server/src/main.rs+` +
+`+server/src/store.rs+`
 |<<FR-092,FR-092>> |Keep the screen of the master device on |implemented |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0051,ADR-0051>> |<<TC-055,TC-055>> +
 `+client/tests/master.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/master.ts+`
@@ -463,6 +520,8 @@
 |<<FR-131,FR-131>> |Choose the column count of a layout |obsolete |<<NEED-015,NEED-015>> |<<US-052,US-052>> |<<ADR-0022,ADR-0022>> |– |–
 |<<FR-132,FR-132>> |Find Art-Net nodes |obsolete |<<NEED-016,NEED-016>> |– |– |– |–
 |<<FR-133,FR-133>> |Send to listening nodes automatically |implemented |<<NEED-001,NEED-001>>, <<NEED-016,NEED-016>>, <<NEED-024,NEED-024>> |<<US-053,US-053>> |<<ADR-0041,ADR-0041>> |`+server/tests/art_net_targets.rs+` |`+client/src/lib/settings.ts+` +
+`+server/src/discovery.rs+` +
+`+server/src/engine.rs+` +
 `+server/src/output.rs+`
 |<<FR-134,FR-134>> |Show Art-Net universes unambiguously |implemented |<<NEED-016,NEED-016>> |<<US-054,US-054>> |– |`+client/tests/artnet.test.ts+` |`+client/src/Settings.svelte+` +
 `+client/src/lib/artnet.ts+`
@@ -1351,7 +1410,9 @@
 `+client/src/lib/controlpages.ts+` +
 `+client/src/lib/shell.ts+`
 |<<NFR-013,NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
-|<<NFR-014,NFR-014>> |Time to show a change of a node |draft |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |– |–
+|<<NFR-014,NFR-014>> |Time to show a change of a node |implemented |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |<<TC-115,TC-115>> +
+`+server/tests/discovery.rs+` |`+server/src/discovery.rs+` +
+`+server/src/web.rs+`
 |<<NFR-020,NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-004,US-004>> |<<ADR-0023,ADR-0023>>, <<ADR-0042,ADR-0042>> |<<TC-004,TC-004>> |`+client/src/App.svelte+` +
 `+client/src/Locate.svelte+` +
 `+client/src/Projects.svelte+` +
@@ -1641,4 +1702,7 @@
 |<<Q-312,Q-312>> |Which values does a stopped look return to? |open |<<US-175,US-175>> |– |–
 |<<Q-313,Q-313>> |Where is the Session page opened until Live lists pages as tabs? |open |<<US-106,US-106>>, <<US-173,US-173>> |– |–
 |<<Q-325,Q-325>> |Where is a MIDI controller plugged in: at the server or at a device with the user interface? |answered |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |drjost, 2026-12-24
+|<<Q-330,Q-330>> |When does a universe with automatic or broadcast Art-Net targets get the warning of FR-090? |open |<<US-036,US-036>> |– |–
+|<<Q-331,Q-331>> |How does the server announce `dmx-studio.local` (FR-050) without a new library? |open |<<US-023,US-023>> |– |–
+|<<Q-332,Q-332>> |Which library pings the nodes without administrator rights (ADR-0032)? |open |<<US-035,US-035>> |– |–
 |===

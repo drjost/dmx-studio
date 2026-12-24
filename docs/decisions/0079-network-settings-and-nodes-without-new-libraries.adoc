@@ -1,0 +1,67 @@
+[#ADR-0079]
+= ADR-0079: Network settings and node discovery without new libraries
+:status: proposed
+:date: 2026-12-24
+:decision-makers: night run (implementer), to be confirmed by drjost
+
+Status:: {status}
+Traces to:: <<FR-045>>, <<FR-046>>, <<FR-050>>, <<FR-085>>, <<FR-087>>, <<ADR-0031>>, <<ADR-0032>>
+
+== Context and problem statement
+
+ADR-0031 and ADR-0032 expect a library to list the network interfaces and
+one to ping without administrator rights; FR-050 needs a multicast DNS
+responder on UDP port 5353, which the system responder (Windows DNS client,
+Avahi, mDNSResponder) already holds. The server forbids `unsafe` code and
+no new dependency may be added without the person's approval. How are
+FR-045, FR-046, FR-050, FR-085 and FR-087 built until then?
+
+== Decision drivers
+
+* No new dependency without approval; no `unsafe` code (`Cargo.toml`)
+* Changing network settings must never lock the operator out (FR-046)
+* Tests must never change the network configuration of the computer
+
+== Considered options
+
+* Build now without libraries: poll the limited broadcast address and the
+  networks of the Linux routing table, list the computer's addresses with a
+  connected UDP socket, ping not available, no mDNS responder yet
+* Add `socket2` (shared port 5353, ICMP datagram sockets on Linux and macOS)
+  and an interface library now
+* Start the `ping` program of the system for each node
+
+== Decision outcome
+
+Chosen option: "Build now without libraries", because it needs no approval
+and keeps every accepted decision: ArtPoll goes to 255.255.255.255 and to
+the broadcast address of each network in `/proc/net/route` (Linux); the
+addresses offered for DMX output are 127.0.0.1 and the address of the
+interface towards the default route, found by connecting a UDP socket,
+which sends nothing; `IcmpPinger::new` fails, the server uses `NoPinger`,
+and an Art-Net node counts as reachable while it answers ArtPoll, as
+ADR-0032 foresees where ping is refused. FR-050 stays open (Q-331).
+
+The network settings never touch the configuration of the computer: a new
+web port is opened beside the old one; the old one closes only after a
+device connected through the new one, otherwise the new one closes after
+60 seconds and the previous output address returns (FR-046). Kept settings
+are stored in the show file; a stored web port that cannot be opened at
+start gives way to 8080.
+
+=== Consequences
+
+* Good, because nodes, routing, warnings and safe network settings work
+  without a new dependency.
+* Bad, because nodes that only receive sACN and are added by address stay
+  "unreachable" until an ICMP library is approved (Q-332).
+* Bad, because on Windows and macOS only the network of the default route
+  is polled, and only its address is offered for DMX output.
+* Bad, because `dmx-studio.local` does not answer until FR-050 is built.
+
+=== Confirmation
+
+`server/tests/discovery.rs` and `server/tests/network.rs` run with a fake
+pinger and a fake system on loopback addresses; `server/tests/headless.rs`
+starts the program without terminal input. The ICMP test stays ignored
+until a library is approved.

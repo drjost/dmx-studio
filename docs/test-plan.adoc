@@ -603,3 +603,17 @@ Expected:: With reduced motion the waiting clip is marked by its dashed border
 and text without blinking, and the beat indicator changes at most once per
 beat; the fixtures keep their animation. Without reduced motion the waiting
 clip blinks.
+
+[#TC-115]
+=== TC-115: Find and watch a real Art-Net node
+Traces to:: <<FR-085>>, <<FR-087>>, <<NFR-014>>, <<US-034>>, <<US-035>>
+
+Steps:: Start the server on a Raspberry Pi 4 in a wired network with one
+Art-Net node of another maker and, once it exists, the ESP32 Ethernet node
+(<<Q-043>>). Open the node list on a phone and a laptop. Unplug the network
+cable of one node, wait, and plug it in again. Measure the times with a
+stopwatch.
+Expected:: Both nodes appear with name, address and the universes they
+output within 3 seconds after the server starts. An unplugged node is shown
+as unreachable on both devices within 10 seconds, and as reachable again
+within 10 seconds after it is plugged in.
