@@ -525,6 +525,8 @@ def show(model: Model, ident: str, brief: bool = False) -> str:
 
 
 WORKFLOW = ".sdd/workflow.toml"
+TIERS = ("light", "standard", "strong")  # model tiers, cheapest first (ADR-0081)
+BY_TASK = "by-task"  # the orchestrator picks the tier for each task
 
 
 def open_questions(model: Model) -> dict[str, list[str]]:
@@ -674,12 +676,19 @@ def doneness(model: Model, root: Path, ident: str, generated_files: bool = True)
     return out
 
 
-def load_workflow(root: Path) -> list[dict]:
+def load_config(root: Path) -> dict:
+    """Whole workflow file: phases, model tiers per skill and role, model names per tool."""
     path = root / WORKFLOW
-    if path.exists():
-        import tomllib
+    if not path.exists():
+        return {}
+    import tomllib
 
-        return tomllib.loads(path.read_text(encoding="utf-8")).get("phase", [])
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+def load_workflow(root: Path) -> list[dict]:
+    if (root / WORKFLOW).exists():
+        return load_config(root).get("phase", [])
     order = ["init", "stakeholders", "approve-needs", "requirements", "clarify", "stories", "tests",
              "approve-requirements", "accept-decisions", "implement", "verify"]
     return [{"id": i, "actor": "human" if i.startswith(("approve", "accept")) else "agent",
@@ -695,11 +704,13 @@ def next_steps(model: Model, root: Path) -> list[dict]:
             for ref in it.traces:
                 stories.setdefault(ref, []).append(it.id)
     steps = []
+    tiers = load_config(root).get("skills", {})
     for ph in load_workflow(root):
         todo = work.get(ph.get("id", ""))
         if todo is None:
             continue
         step = {k: ph.get(k, "") for k in ("id", "actor", "skill", "role", "action")}
+        step["tier"] = tiers.get(step["skill"], "")
         step["items"] = todo
         if ph.get("parallel"):
             units: dict[str, list[str]] = {}
@@ -716,7 +727,8 @@ def format_steps(steps: list[dict]) -> str:
         return "no open work detected; next: sdd-risk / sdd-architecture for new stories, sdd-review, sdd-release"
     out = []
     for n, s in enumerate(steps, 1):
-        who = "HUMAN GATE" if s["actor"] == "human" else f"{s['skill']} ({s['role'] or 'agent'})"
+        tier = f", {s['tier']}" if s.get("tier") else ""
+        who = "HUMAN GATE" if s["actor"] == "human" else f"{s['skill']} ({s['role'] or 'agent'}{tier})"
         out.append(f"{n}. {s['id']}: {who} - {s['action']}".rstrip(" -"))
         if "units" in s and len(s["units"]) > 1:
             out += [f"   parallel {k}: {', '.join(v)}" for k, v in s["units"].items()]

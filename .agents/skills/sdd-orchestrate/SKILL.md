@@ -15,7 +15,8 @@ order, skill, role and parallelism are in `.sdd/workflow.toml`.
 2. Take the first step that is not a human gate and does not depend on an
    open gate before it (needs → requirements, requirements → implement).
 3. Run its skill yourself, or delegate it to the sub-agent named by `role`
-   (definitions in `.agents/roles/`). Before `implement`, run
+   (definitions in `.agents/roles/`), on the model for its tier (see
+   *Model per task*). Before `implement`, run
    `python tools/sdd_check.py --ready <ID>`; after it, `--done <ID> --code`.
    Accept a hand-off only when that says *met*; otherwise send the gaps back.
    Give the sub-agent only the phase, the skill and the item IDs; it reads items with `sdd_trace.py show <ID>`.
@@ -26,6 +27,15 @@ order, skill, role and parallelism are in `.sdd/workflow.toml`.
 6. Repeat until only human gates or nothing is left.
 7. Report to the person: what was done (from the hand-off notes), the gates
    waiting for them with the item IDs, and open questions by Q-ID. Stop.
+
+## Model per task
+
+`next` shows a tier per step: `light`, `standard`, `strong` or `by-task`.
+`python tools/sdd_skills.py models` lists the tier of every skill and the
+model names per tool. Pass the model when you delegate; without a name for
+your tool, use its default. Read `references/models.md` before you delegate
+`by-task` work (implement, bugfix) or when a hand-off still has gaps after
+one rework: the next tier takes over.
 
 ## Questions and approvals are recorded
 
@@ -63,6 +73,6 @@ access; `sdd-review` before a merge; `sdd-release` only when asked.
 - `next` lists what is open, not what is allowed: a draft requirement shows
   up under `tests` and `stories`, but never start `implement` for it.
 - Sub-agents do not share your context. Everything they need must be in the
-  task: phase, skill, IDs, branch, and the hand-off format.
+  task: phase, skill, IDs, branch, tier, and the hand-off format.
 - Do not let two sub-agents create IDs at the same time; reserve them first
   (see `references/parallel.md`).

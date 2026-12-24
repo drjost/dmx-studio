@@ -150,6 +150,35 @@ The system shall not write passwords to logs.
         self.assertTrue(any(lvl == "warning" and w == "AGENTS.md" for lvl, w, _ in found))
         self.assertTrue(any(lvl == "error" and "roles" in w for lvl, w, _ in found))
 
+    def test_model_tiers(self):
+        self.write(".agents/skills/a/SKILL.md", "---\nname: a\ndescription: Use for a.\n---\n")
+        self.write(".agents/skills/b/SKILL.md", "---\nname: b\ndescription: Use for b.\n---\n")
+        self.write(".agents/roles/sdd-r.md", "---\nname: sdd-r\ndescription: Use for r.\n---\n")
+        good = """
+            [skills]
+            a = "strong"
+            b = "by-task"
+            [roles]
+            r = "light"
+            [models.any]
+            light = "s"
+            standard = "m"
+            strong = "l"
+            """
+
+        def errors(text):
+            self.write(".sdd/workflow.toml", text)
+            rep = v.Report()
+            v.check_skills(self.root, rep)
+            return " ".join(f"{f.where} {f.message}" for f in rep.items if f.level == "error")
+
+        self.assertEqual(errors(good), "")
+        self.assertIn("no model tier for 'a'", errors(good.replace('a = "strong"', "")))
+        self.assertIn("unknown tier 'huge'", errors(good.replace('a = "strong"', 'a = "huge"')))
+        self.assertIn("'c' does not exist", errors(good.replace("[roles]", 'c = "light"\n            [roles]')))
+        self.assertIn("unknown tier 'by-task' for 'r'", errors(good.replace('r = "light"', 'r = "by-task"')))
+        self.assertIn("no model name for standard", errors(good.replace('standard = "m"', "")))
+
 
 if __name__ == "__main__":
     unittest.main()

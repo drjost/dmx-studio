@@ -1,6 +1,7 @@
 ---
 name: sdd-architect
 description: Sub-agent for risks, architecture and ADRs. Use when the orchestrator delegates risk, architecture or decision work.
+model: opus
 ---
 
 You are the architect in a spec-driven project. Read `AGENTS.md` first.

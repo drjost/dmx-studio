@@ -9,7 +9,8 @@ Checks the *quality* of the specification, where sdd_trace.py checks its
            form and acceptance criteria, open questions blocking approval,
            a person named in 'Approved by' / ADR decision-makers,
            AsciiDoc anchors, and every cross reference pointing to an anchor
-  skills   agent skills against the Agent Skills specification (agentskills.io)
+  skills   agent skills against the Agent Skills specification (agentskills.io),
+           token budgets, a model tier for every skill and role
   render   AsciiDoc build of docs/index.adoc with warnings as errors
            (needs `asciidoctor`; skipped with a notice if it is missing)
 
@@ -223,8 +224,36 @@ def check_budgets(root: Path, rep: Report) -> None:
                       f"description has {len(desc)} characters (budget {BUDGET_DESCRIPTION})")
 
 
+def check_models(root: Path, rep: Report) -> None:
+    """Model tiers in the workflow file (ADR-0081): every skill and role has a known tier."""
+    cfg = tr.load_config(root)
+    if not cfg:
+        return
+    skills = {p.parent.name for d in SKILL_DIRS for p in (root / d).glob("*/SKILL.md")}
+    roles = {p.stem.removeprefix("sdd-") for p in (root / ROLE_DIR).glob("*.md")}
+    for table, names, allowed in (("skills", skills, (*tr.TIERS, tr.BY_TASK)), ("roles", roles, tr.TIERS)):
+        where = f"{tr.WORKFLOW} [{table}]"
+        tiers = cfg.get(table, {})
+        for name in sorted(names - set(tiers)):
+            rep.error(where, f"no model tier for '{name}' (one of: {', '.join(allowed)})")
+        for name, tier in tiers.items():
+            if name not in names:
+                rep.error(where, f"'{name}' does not exist in .agents/{table}/")
+            elif tier not in allowed:
+                rep.error(where, f"unknown tier '{tier}' for '{name}' (one of: {', '.join(allowed)})")
+    for tool, models in cfg.get("models", {}).items():
+        where = f"{tr.WORKFLOW} [models.{tool}]"
+        missing = [t for t in tr.TIERS if not str(models.get(t, "")).strip()]
+        if missing:
+            rep.error(where, f"no model name for {', '.join(missing)}; name all tiers or remove the table")
+        extra = sorted(set(models) - set(tr.TIERS))
+        if extra:
+            rep.error(where, f"unknown tier(s): {', '.join(extra)} (one of: {', '.join(tr.TIERS)})")
+
+
 def check_skills(root: Path, rep: Report) -> None:
     check_budgets(root, rep)
+    check_models(root, rep)
     found = False
     for base in SKILL_DIRS:
         d = root / base
