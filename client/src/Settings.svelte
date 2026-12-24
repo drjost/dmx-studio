@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { State } from "./protocol/State";
   import type { ClientMessage } from "./protocol/ClientMessage";
+  import type { NodeList } from "./protocol/NodeList";
+  import { nodeOutputs, routeToNode, warningText } from "./lib/nodes";
   import { untrack } from "svelte";
   import { describeRoute, universesToShow } from "./lib/settings";
   import {
@@ -13,7 +15,24 @@
   } from "./lib/conflict";
   import { artNetLabel, oneBasedHint } from "./lib/artnet";
 
-  let { show, send }: { show: State; send: (message: ClientMessage) => void } = $props();
+  let {
+    show,
+    send,
+    nodes,
+  }: { show: State; send: (message: ClientMessage) => void; nodes?: NodeList } = $props();
+
+  const outputs = $derived(nodeOutputs(nodes));
+  let chosenOutput = $state("");
+
+  /** Sends the universe of the sheet to the chosen output of a listed node (FR-089). */
+  // @req FR-089
+  function sendToNode() {
+    const output = outputs[Number(chosenOutput)];
+    if (!edit || output === undefined) return;
+    send(routeToNode(edit.universe, output.node, output.portAddress));
+    edit = undefined;
+    chosenOutput = "";
+  }
 
   // The universe sheet (ADR-0040) keeps the input when another device changes the universe.
   let edit: UniverseEdit | undefined = $state();
@@ -58,7 +77,13 @@
       <li>
         <button type="button" onclick={() => open(universe)}>
           <strong>U{universe}</strong>
-          <span class="meta">{describeRoute(routeOf(universe))}</span>
+          <span class="meta">
+            {describeRoute(routeOf(universe))}
+            {#if warningText(nodes, universe)}
+              <!-- @req FR-090 -->
+              <span class="warning" role="status">⚠ {warningText(nodes, universe)}</span>
+            {/if}
+          </span>
           <span class="chevron" aria-hidden="true">›</span>
         </button>
       </li>
@@ -80,6 +105,23 @@
           <button type="button" onclick={() => (edit = useTheirs(edit!))}>Use their values</button>
           <button type="button" onclick={() => (edit = keepMine(edit!))}>Keep mine</button>
         </div>
+      </div>
+    {/if}
+    {#if outputs.length > 0}
+      <!-- @req FR-089 -->
+      <div class="to-node">
+        <label>
+          Output of a listed node
+          <select bind:value={chosenOutput}>
+            <option value="">choose an output</option>
+            {#each outputs as output, i (`${output.node.address}-${output.portAddress}`)}
+              <option value={String(i)}>{output.label}</option>
+            {/each}
+          </select>
+        </label>
+        <button type="button" disabled={chosenOutput === ""} onclick={sendToNode}>
+          Send to this output
+        </button>
       </div>
     {/if}
     <form onsubmit={apply}>
@@ -183,6 +225,21 @@
     text-overflow: ellipsis;
     color: var(--muted);
     font-size: var(--fs-small);
+  }
+  .warning {
+    display: block;
+    color: var(--accent);
+    white-space: normal;
+  }
+  .to-node {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--gap);
+    width: 100%;
+  }
+  .to-node label {
+    flex: 1 1 12rem;
   }
   .chevron {
     color: var(--muted);

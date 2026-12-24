@@ -330,6 +330,34 @@ describe("automatic addresses", () => {
 
     expect(universesWithoutOutput(patch, placed)).toEqual([2]);
   });
+
+  // @req US-132, FR-528, FR-090
+  it("also names a universe whose output has no reachable node", () => {
+    const patch = show([fixture(1, "A", 1, 1, 500)]);
+    patch.universes = [
+      {
+        universe: 1,
+        route: { protocol: "ArtNet", target: "192.168.1.70", port_address: 0 },
+        values: [],
+        set_channels: [],
+      },
+      {
+        universe: 2,
+        route: { protocol: "ArtNetAuto", port_address: 1 },
+        values: [],
+        set_channels: [],
+      },
+    ];
+    const nodes = {
+      nodes: [],
+      warnings: [{ universe: 1, warning: "NoReachableNode" as const }],
+      ping_available: false,
+    };
+
+    const placed = placeQueue(patch, [queued("AX1", 8), queued("AX1", 16)], [1]);
+
+    expect(universesWithoutOutput(patch, placed, nodes)).toEqual([1]);
+  });
 });
 
 describe("groups in the patch", () => {

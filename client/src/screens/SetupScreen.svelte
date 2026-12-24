@@ -63,7 +63,7 @@
   // @req FR-305, FR-528
   function send(placement: Placement) {
     arriving = { placement, known: new Set(ctx.show.fixtures.map((f) => f.id)) };
-    unrouted = universesWithoutOutput(ctx.show, placement);
+    unrouted = universesWithoutOutput(ctx.show, placement, ctx.nodes);
     ctx.send(addMessage(placement));
   }
 
@@ -416,6 +416,7 @@
         show={ctx.show}
         selection={selected}
         select={ctx.select}
+        nodes={ctx.nodes}
         onoutput={() => ctx.open("Settings", "Output")}
       />
     {:else}

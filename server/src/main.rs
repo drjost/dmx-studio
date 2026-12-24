@@ -3,15 +3,16 @@
 
 use std::net::{Ipv4Addr, SocketAddr};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use dmx_studio::autostart::{self, Action};
+use dmx_studio::discovery::{self, Config, IcmpPinger, NoPinger, Pinger};
 use dmx_studio::engine::{self, Command};
+use dmx_studio::network::{DEFAULT_WEB_PORT, NetworkSettings};
 use dmx_studio::projects::Folder;
 use dmx_studio::startup::{self, Start};
 use dmx_studio::store::{ProjectStore, Saver};
-use dmx_studio::web::{Assets, WebServer};
-
-const WEB_PORT: u16 = 8080;
+use dmx_studio::web::{Assets, NetworkOptions, Parts, WebServer};
 
 /// Show file in the working folder, unless `--show` or `DMX_STUDIO_SHOW`
 /// names another.
@@ -56,7 +57,24 @@ fn main() -> std::io::Result<()> {
     }
     let store = ProjectStore::open(&show_file)
         .map_err(|e| std::io::Error::other(format!("show file {}: {e}", show_file.display())))?;
-    let Start { mut engine, output } = startup::restore(&store)?;
+    let Start {
+        mut engine,
+        mut output,
+    } = startup::restore(&store)?;
+    // @req FR-045
+    let mut network = store.network();
+    match network.output_ip() {
+        Ok(address) => {
+            if let Err(error) = output.set_local_address(address) {
+                eprintln!("DMX output interface: {error}; sending from every interface");
+                network.output_address = None;
+            }
+        }
+        Err(error) => {
+            eprintln!("DMX output interface: {error}; sending from every interface");
+            network.output_address = None;
+        }
+    }
     // @req FR-204
     engine.set_grand_master(store.grand_master());
     // @req FR-540
@@ -92,13 +110,40 @@ fn main() -> std::io::Result<()> {
     if !assets.has_index() {
         eprintln!("client files missing: run `npm --prefix client run build` before `cargo build`");
     }
-    let server = WebServer::start_with_projects(
-        SocketAddr::from((Ipv4Addr::UNSPECIFIED, WEB_PORT)),
-        assets,
-        running.handle(),
-        store,
-        folder,
-    )?;
+    let nodes = start_discovery(&show_file, &store, &running);
+    let parts = |network: NetworkSettings, store, folder| Parts {
+        projects: Some((store, folder)),
+        nodes: nodes.as_ref().map(discovery::Discovery::handle),
+        network: Some(NetworkOptions {
+            settings: network,
+            ..NetworkOptions::default()
+        }),
+    };
+    // @req FR-045, FR-046
+    // A kept web port that cannot be used gives way to the default one, so
+    // that the server can always be reached.
+    let addr = SocketAddr::from((Ipv4Addr::UNSPECIFIED, network.web_port));
+    let server =
+        if network.web_port != DEFAULT_WEB_PORT && std::net::TcpListener::bind(addr).is_err() {
+            eprintln!(
+                "web port {} cannot be used; using {DEFAULT_WEB_PORT}",
+                network.web_port
+            );
+            network.web_port = DEFAULT_WEB_PORT;
+            WebServer::start_with(
+                SocketAddr::from((Ipv4Addr::UNSPECIFIED, DEFAULT_WEB_PORT)),
+                assets,
+                running.handle(),
+                parts(network, store, folder),
+            )?
+        } else {
+            WebServer::start_with(
+                addr,
+                assets,
+                running.handle(),
+                parts(network, store, folder),
+            )?
+        };
     println!(
         "user interface: http://localhost:{}",
         server.local_addr().port()
@@ -106,4 +151,70 @@ fn main() -> std::io::Result<()> {
     loop {
         std::thread::park();
     }
+}
+
+/// Starts finding and watching the nodes (ADR-0031) and keeps the nodes to
+/// keep in the show file whenever they change (FR-091).
+// @req FR-085, FR-091
+fn start_discovery(
+    show_file: &Path,
+    store: &ProjectStore,
+    running: &engine::Running,
+) -> Option<discovery::Discovery> {
+    let pinger: Arc<dyn Pinger> = match IcmpPinger::new() {
+        Ok(pinger) => Arc::new(pinger),
+        Err(error) => {
+            eprintln!("node ping: {error}; nodes count as reachable while they answer ArtPoll");
+            Arc::new(NoPinger)
+        }
+    };
+    let mut config = match Config::for_connected_networks() {
+        Ok(config) => config,
+        Err(error) => {
+            eprintln!("finding nodes: {error}");
+            return None;
+        }
+    };
+    let found = match discovery::spawn(
+        config.clone(),
+        pinger.clone(),
+        running.handle(),
+        store.nodes(),
+    ) {
+        Ok(found) => found,
+        Err(error) => {
+            // Another Art-Net program holds the port: nodes are then found
+            // only by their address or if they answer to the sender (R-18).
+            eprintln!("finding nodes on port {}: {error}", config.listen.port());
+            config.listen.set_port(0);
+            match discovery::spawn(config, pinger, running.handle(), store.nodes()) {
+                Ok(found) => found,
+                Err(error) => {
+                    eprintln!("finding nodes: {error}");
+                    return None;
+                }
+            }
+        }
+    };
+    let mut changes = found.handle().nodes();
+    let handle = found.handle();
+    let show_file = show_file.to_path_buf();
+    let mut kept = store.nodes();
+    let _ = std::thread::Builder::new()
+        .name("keep-nodes".into())
+        .spawn(move || {
+            let runtime = tokio::runtime::Builder::new_current_thread().build();
+            let Ok(runtime) = runtime else { return };
+            while runtime.block_on(changes.changed()).is_ok() {
+                let saved = handle.saved();
+                if saved == kept {
+                    continue;
+                }
+                match ProjectStore::open(&show_file).and_then(|mut s| s.set_nodes(&saved)) {
+                    Ok(()) => kept = saved,
+                    Err(error) => eprintln!("keeping the nodes failed: {error}"),
+                }
+            }
+        });
+    Some(found)
 }
