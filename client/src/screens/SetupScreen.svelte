@@ -1,23 +1,34 @@
 <script lang="ts">
-  // Setup (ADR-0063): the patch list by group, the fixture library and the
-  // property panel; groups and the stage plan below until the Setup step of
-  // UI concept 2 replaces them (Q-277). On the phone: the list by group with
-  // search and quick fixes (FR-508, FR-510). By touch: long press moves
-  // fixtures to a group header, ⋯ opens properties and menus (FR-512..515).
-  import Groups from "../Groups.svelte";
-  import Library from "../Library.svelte";
-  import PatchSheet from "../PatchSheet.svelte";
+  // Setup of UI concept 2 (ADR-0063, ADR-0071, US-130 to US-143): the library
+  // tree with a queue of fixtures to add, the patch tree by group with drag
+  // and drop, the address overview and the stage plan as views of the same
+  // patch, and the property panel of the selection. On the phone: the list by
+  // group with search and quick fixes (FR-508, FR-510); by touch: long press
+  // moves fixtures to a group header, ⋯ opens properties and menus
+  // (FR-512..515).
   import StagePlan from "../StagePlan.svelte";
-  import type { FixtureKey } from "../protocol/FixtureKey";
   import type { FixtureState } from "../protocol/FixtureState";
-  import type { FixtureType } from "../protocol/FixtureType";
-  import { planAdd, type AddPlan } from "../lib/addresses";
-  import { typeLabel } from "../lib/fixtures";
   import { fixturesByGroup, locateMessage, quickFixMessages } from "../lib/phonesetup";
-  import { toggle } from "../lib/show";
+  import {
+    addMessage,
+    dequeue,
+    enqueue,
+    newGroupName,
+    placeQueue,
+    placementSummary,
+    queueTotals,
+    universesWithoutOutput,
+    type MoveTarget,
+    type Placement,
+    type Queued,
+  } from "../lib/setup";
   import { groupMoveMessages, movedItems, onLongPress } from "../lib/touch";
   import Panel from "./Panel.svelte";
   import type { ScreenContext } from "./context";
+  import AddressView from "./setup/AddressView.svelte";
+  import LibraryTree from "./setup/LibraryTree.svelte";
+  import PatchTree from "./setup/PatchTree.svelte";
+  import PropertyPanel from "./setup/PropertyPanel.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
 
@@ -25,31 +36,85 @@
   let search = $state("");
   const grouped = $derived(fixturesByGroup(ctx.show, search));
 
-  // Adding a fixture from the library.
-  let name = $state("");
-  let universe = $state(1);
-  let address = $state(1);
-  let error = $state("");
-  let libraryOpen = $state(false);
-  let chosen: { type: FixtureType; mode: string; key: FixtureKey | null } | undefined = $state();
-  const fixtureType = $derived(chosen?.type);
-  // An add that overlaps other fixtures and waits for the operator (FR-002).
-  let pending: { plan: AddPlan; count: number } | undefined = $state();
+  /** The views of the same patch (FR-322, FR-527). */
+  const VIEWS = ["Fixtures", "Addresses", "Stage plan"] as const;
+  let view: (typeof VIEWS)[number] = $state("Fixtures");
 
-  // The property panel of the selection (US-094).
-  let sheetOpen = $state(false);
+  // The queue of fixtures to add and where they will go (FR-302 to FR-311).
+  let queue: Queued[] = $state([]);
+  let libraryOpen = $state(false);
   const selected = $derived(
     ctx.selection.filter((id) => ctx.show.fixtures.some((f) => f.id === id)),
   );
+  const plan = $derived(queue.length > 0 ? placeQueue(ctx.show, queue, selected) : undefined);
+  const totals = $derived(queueTotals(queue));
+  /** The fixtures just sent to the server, to select once they arrive (FR-305). */
+  let arriving: { placement: Placement; known: Set<number> } | undefined = $state();
+  /** Universes without a node that the last added fixtures use (FR-528). */
+  let unrouted: number[] = $state([]);
+
+  // @req FR-305, FR-309
+  function addQueue() {
+    if (!plan || plan.error) return;
+    send(plan);
+    queue = [];
+  }
+
+  // @req FR-305, FR-528
+  function send(placement: Placement) {
+    arriving = { placement, known: new Set(ctx.show.fixtures.map((f) => f.id)) };
+    unrouted = universesWithoutOutput(ctx.show, placement);
+    ctx.send(addMessage(placement));
+  }
+
+  // @req FR-312
+  function addMode(entry: Queued, into: MoveTarget) {
+    const group =
+      into !== null && typeof into === "object" ? newGroupName(ctx.show) : (into ?? null);
+    const placement = placeQueue(ctx.show, [entry], [], group);
+    if (placement.error) {
+      dropError = placement.error;
+      return;
+    }
+    dropError = "";
+    send(placement);
+  }
+  let dropError = $state("");
+
+  // @req FR-305
+  // Selects exactly the added fixtures once the server shows them.
+  $effect(() => {
+    if (!arriving) return;
+    const { placement, known } = arriving;
+    const added = placement.fixtures.flatMap((p) =>
+      ctx.show.fixtures
+        .filter(
+          (f) =>
+            !known.has(f.id) &&
+            f.universe === p.universe &&
+            f.address === p.address &&
+            f.name === p.name,
+        )
+        .map((f) => f.id),
+    );
+    if (added.length === placement.fixtures.length) {
+      arriving = undefined;
+      ctx.select(added);
+    }
+  });
+
+  // The property panel of the selection (US-094, US-140).
+  let sheetOpen = $state(false);
   const sheetKey = $derived(
-    JSON.stringify(
+    JSON.stringify([
       selected.map((id) => {
         const f = ctx.show.fixtures.find((x) => x.id === id);
         return f
           ? [f.id, f.name, f.mode, f.universe, f.address, f.invert_pan, f.invert_tilt, f.swap]
           : [id];
       }),
-    ),
+      ctx.show.groups,
+    ]),
   );
 
   // Quick fix of one fixture on the phone (FR-508).
@@ -64,38 +129,6 @@
   // Fixtures being moved by touch (FR-512, FR-513), and the open group menu (FR-514, FR-515).
   let moving: { ids: number[]; from: string | null } | undefined = $state();
   let menu: string | undefined = $state();
-
-  // @req FR-002, FR-003, FR-176
-  function add(event: SubmitEvent) {
-    event.preventDefault();
-    const mode = fixtureType?.modes.find((m) => m.name === chosen?.mode);
-    if (!fixtureType || !mode) return;
-    error = "";
-    const count = mode.channels.length;
-    const plan = planAdd(
-      ctx.show,
-      { name: name || fixtureType.name, typeName: fixtureType.name, mode: mode.name, count },
-      universe,
-      address,
-    );
-    if (plan.message?.type === "AddFixture" && chosen?.key) {
-      plan.message = { ...plan.message, key: chosen.key };
-    }
-    if (plan.error) {
-      error = plan.error;
-    } else if (plan.overlaps.length > 0) {
-      pending = { plan, count };
-    } else {
-      sendAdd(plan, count);
-    }
-  }
-
-  function sendAdd(plan: AddPlan, count: number) {
-    if (plan.message) ctx.send(plan.message);
-    address += count;
-    name = "";
-    pending = undefined;
-  }
 
   /** Properties of a fixture: quick fix on the phone, property panel on wide screens. */
   // @req FR-508, FR-514
@@ -196,214 +229,220 @@
   {/if}
 {/snippet}
 
-{#if !phone}
-  <ul class="stats" aria-label="Overview">
-    <li>
-      <span class="value">{ctx.show.fixtures.length}</span><span class="key">Fixtures</span>
-    </li>
-    <li>
-      <span class="value">{new Set(ctx.show.fixtures.map((f) => f.universe)).size}</span>
-      <span class="key">Universes</span>
-    </li>
-    <li>
-      <span class="value">{ctx.show.fixture_types.length}</span><span class="key">Types</span>
-    </li>
-  </ul>
-  <section>
-    <h2>Add fixture</h2>
-    <form onsubmit={add}>
-      <!-- @req FR-171, FR-172, FR-174 -->
-      <label class="wide">
-        Type
-        <button type="button" onclick={() => (libraryOpen = true)}>
-          {chosen
-            ? `${typeLabel(chosen.type, [chosen.type])} · ${chosen.mode}`
-            : "Choose from library …"}
-        </button>
-      </label>
-      <label class="wide">
-        Name <input bind:value={name} placeholder={chosen?.type.name || "name"} />
-      </label>
-      <label class="number">
-        Universe <input type="number" min="1" bind:value={universe} required />
-      </label>
-      <label class="number">
-        Address <input type="number" min="1" max="512" bind:value={address} required />
-      </label>
-      <button type="submit" class="primary" disabled={!fixtureType}>Add</button>
-    </form>
-    {#if error}
-      <p class="error" role="alert">{error}</p>
-    {/if}
-    {#if pending}
-      <!-- @req FR-002 -->
-      <div class="callout" role="alertdialog" aria-labelledby="overlap-title">
-        <strong id="overlap-title">Addresses already in use</strong>
-        <p>
-          Universe {universe}, address {address} overlaps {pending.plan.overlaps.join(", ")}. Both
-          would react to the same channels.
-        </p>
-        <div class="actions">
-          <button type="button" onclick={() => (pending = undefined)}>Cancel</button>
-          <button
-            type="button"
-            class="primary"
-            onclick={() => sendAdd(pending!.plan, pending!.count)}
-          >
-            Add anyway
-          </button>
-        </div>
-      </div>
-    {/if}
-  </section>
-{/if}
-
-<div class="workspace">
-  <section class="patch">
-    <div class="heading">
-      <h2>Fixtures</h2>
-      {#if !phone && selected.length > 0}
-        <div class="actions">
-          <span class="hint">{selected.length} selected</span>
-          <button type="button" onclick={() => ctx.select([])}>Clear</button>
-          <button type="button" class="primary" onclick={() => (sheetOpen = true)}>
-            Settings
-          </button>
-        </div>
+{#snippet queueBox()}
+  <!-- @req FR-303, FR-304, FR-305, FR-309 -->
+  <div class="queue" aria-label="To add">
+    <div class="queue-head">
+      <h3>To add</h3>
+      <span class="meta">{totals.fixtures} fixtures · {totals.channels} ch</span>
+      {#if queue.length > 0}
+        <button type="button" onclick={() => (queue = [])}>Clear</button>
       {/if}
     </div>
-    <!-- @req FR-510 -->
-    <input
-      class="search"
-      type="search"
-      placeholder="Search name or type"
-      aria-label="Search fixtures"
-      bind:value={search}
-    />
-    {#if moving}
-      <!-- @req FR-513 -->
-      <div class="callout moving" role="status">
-        <span>
-          Moving {moving.ids.length}
-          {moving.ids.length === 1 ? "fixture" : "fixtures"}: tap a group header.
-        </span>
-        <button type="button" onclick={() => (moving = undefined)}>Cancel</button>
-      </div>
-    {/if}
-    {#if ctx.show.fixtures.length === 0}
-      <p class="empty">No fixtures yet.</p>
-    {:else if grouped.length === 0}
-      <p class="empty">No fixture matches “{search}”.</p>
-    {/if}
-    {#each grouped as g (g.group ?? "")}
-      <div class="group">
-        {#if g.group !== null}
-          {@render header(
-            g.group,
-            g.fixtures.map((f) => f.id),
-          )}
-        {:else}
-          <div class="header"><h3>No group <small>{g.fixtures.length}</small></h3></div>
-        {/if}
-        <ul class="list fixtures">
-          {#each g.fixtures as f (f.id)}
-            <!-- @req US-094, FR-219, FR-512 -->
-            <li
-              class={{ selected: ctx.selection.includes(f.id) }}
-              oncontextmenu={(e) => contextMenu(f, e)}
-              {@attach onLongPress(() => startMove(f, g.group))}
+    {#if queue.length === 0}
+      <p class="hint">Click modes in the library to queue fixtures.</p>
+    {:else}
+      <ol class="list">
+        {#each queue as q, i (i)}
+          <li>
+            <span class="meta">{i + 1}</span>
+            <span class="grow">{q.typeName}</span>
+            <span class="meta">{q.mode}</span>
+            <button
+              type="button"
+              aria-label={`Remove ${q.typeName} ${i + 1} from the queue`}
+              onclick={() => (queue = dequeue(queue, i))}
             >
-              {#if phone}
-                <button type="button" class="open" onclick={() => properties(f)}>
-                  <span class="grow">{f.name}</span>
-                  <span class="meta">{f.type_name} · U{f.universe}.{f.address}</span>
-                </button>
-              {:else}
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={ctx.selection.includes(f.id)}
-                    onchange={() => ctx.select(toggle(ctx.selection, f.id))}
-                  />
-                  <span class="grow">{f.name}</span>
-                  <span class="meta">
-                    {f.type_name} · {f.mode} · U{f.universe}.{f.address}
-                  </span>
-                </label>
-                {#if f.channels.includes("Pan") || f.channels.includes("Tilt")}
-                  <!-- @req FR-037 -->
-                  {#each [["invert_pan", "Invert pan"], ["invert_tilt", "Invert tilt"], ["swap", "Swap"]] as const as [field, label] (field)}
-                    <button
-                      type="button"
-                      class={["switch", { off: !f[field] }]}
-                      aria-pressed={f[field]}
-                      aria-label={`${label} of ${f.name}`}
-                      onclick={() =>
-                        ctx.send({
-                          type: "SetOrientation",
-                          fixture: f.id,
-                          invert_pan: f.invert_pan,
-                          invert_tilt: f.invert_tilt,
-                          swap: f.swap,
-                          [field]: !f[field],
-                        })}
-                    >
-                      {label}
-                    </button>
-                  {/each}
-                {/if}
-                <!-- @req FR-214 -->
-                <button
-                  type="button"
-                  aria-label={`Locate ${f.name}`}
-                  onclick={() => ctx.send(locateMessage(f.id))}
-                >
-                  Locate
-                </button>
-              {/if}
-              <!-- @req FR-514 -->
-              <button
-                type="button"
-                class="dots"
-                aria-label={`Properties of ${f.name}`}
-                onclick={() => properties(f)}
-              >
-                ⋯
-              </button>
-            </li>
-          {/each}
-        </ul>
-      </div>
+              ×
+            </button>
+          </li>
+        {/each}
+      </ol>
+      {#if plan?.error}
+        <p class="error" role="alert">{plan.error}</p>
+      {:else if plan}
+        <p class="hint">Goes to {placementSummary(plan)}.</p>
+      {/if}
+      <button
+        type="button"
+        class="primary add"
+        disabled={!plan || plan.error !== null}
+        onclick={() => {
+          addQueue();
+          libraryOpen = false;
+        }}
+      >
+        Add {queue.length} to patch
+      </button>
+    {/if}
+  </div>
+{/snippet}
+
+{#snippet library()}
+  <LibraryTree
+    show={ctx.show}
+    send={ctx.send}
+    found={ctx.library.found}
+    manufacturers={ctx.library.manufacturers}
+    opened={ctx.library.opened}
+    {queue}
+    onqueue={(entry) => (queue = enqueue(queue, entry))}
+  />
+  {@render queueBox()}
+{/snippet}
+
+<div class="toolbar">
+  <!-- @req FR-322, FR-527 -->
+  <div class="views" role="tablist" aria-label="Views of the patch">
+    {#each VIEWS as v (v)}
+      <button type="button" role="tab" aria-selected={view === v} onclick={() => (view = v)}>
+        {v}
+      </button>
     {/each}
+  </div>
+  <span class="hint">
+    {ctx.show.fixtures.length} fixtures · {new Set(ctx.show.fixtures.map((f) => f.universe)).size}
+    universes
+  </span>
+  <span class="grow"></span>
+  {#if selected.length > 0}
+    <span class="hint">{selected.length} selected</span>
+    <button type="button" onclick={() => ctx.select([])}>Clear</button>
+    <button type="button" class="primary" onclick={() => (sheetOpen = true)}>Properties</button>
+  {/if}
+  {#if phone}
+    <button type="button" onclick={() => (libraryOpen = true)}>
+      Add fixtures{queue.length > 0 ? ` (${queue.length})` : ""}
+    </button>
+  {/if}
+</div>
+
+{#if unrouted.length > 0}
+  <!-- @req FR-528 -->
+  <div class="callout notice" role="status">
+    <span>
+      {unrouted.length === 1 ? "Universe" : "Universes"}
+      {unrouted.join(", ")}
+      {unrouted.length === 1 ? "has" : "have"} no node: the added fixtures get no light there.
+    </span>
+    <button type="button" onclick={() => ctx.open("Settings", "Output")}>Output settings</button>
+    <button type="button" onclick={() => (unrouted = [])}>Dismiss</button>
+  </div>
+{/if}
+{#if dropError}
+  <p class="error" role="alert">{dropError}</p>
+{/if}
+
+<div class={["workspace", { phone }]}>
+  {#if !phone}
+    <aside class="library" aria-label="Library">
+      <h2>Library</h2>
+      {@render library()}
+    </aside>
+  {/if}
+  <section class="patch">
+    {#if view === "Fixtures"}
+      {#if phone}
+        <!-- @req FR-510 -->
+        <input
+          class="search"
+          type="search"
+          placeholder="Search name or type"
+          aria-label="Search fixtures"
+          bind:value={search}
+        />
+        {#if moving}
+          <!-- @req FR-513 -->
+          <div class="callout moving" role="status">
+            <span>
+              Moving {moving.ids.length}
+              {moving.ids.length === 1 ? "fixture" : "fixtures"}: tap a group header.
+            </span>
+            <button type="button" onclick={() => (moving = undefined)}>Cancel</button>
+          </div>
+        {/if}
+        {#if ctx.show.fixtures.length === 0}
+          <p class="empty">No fixtures yet.</p>
+        {:else if grouped.length === 0}
+          <p class="empty">No fixture matches “{search}”.</p>
+        {/if}
+        {#each grouped as g (g.group ?? "")}
+          <div class="group">
+            {#if g.group !== null}
+              {@render header(
+                g.group,
+                g.fixtures.map((f) => f.id),
+              )}
+            {:else}
+              <div class="header"><h3>No group <small>{g.fixtures.length}</small></h3></div>
+            {/if}
+            <ul class="list fixtures">
+              {#each g.fixtures as f (f.id)}
+                <!-- @req US-094, FR-219, FR-512 -->
+                <li
+                  class={{ selected: ctx.selection.includes(f.id) }}
+                  oncontextmenu={(e) => contextMenu(f, e)}
+                  {@attach onLongPress(() => startMove(f, g.group))}
+                >
+                  <button type="button" class="open" onclick={() => properties(f)}>
+                    <span class="grow">{f.name}</span>
+                    <span class="meta">{f.type_name} · U{f.universe}.{f.address}</span>
+                  </button>
+                  <!-- @req FR-514 -->
+                  <button
+                    type="button"
+                    class="dots"
+                    aria-label={`Properties of ${f.name}`}
+                    onclick={() => properties(f)}
+                  >
+                    ⋯
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          </div>
+        {/each}
+      {:else}
+        <PatchTree
+          show={ctx.show}
+          selection={selected}
+          select={ctx.select}
+          send={ctx.send}
+          onmode={addMode}
+        />
+      {/if}
+    {:else if view === "Addresses"}
+      <AddressView
+        show={ctx.show}
+        selection={selected}
+        select={ctx.select}
+        onoutput={() => ctx.open("Settings", "Output")}
+      />
+    {:else}
+      <!-- @req FR-034, FR-035, FR-527 -->
+      <StagePlan show={ctx.show} send={ctx.send} />
+    {/if}
   </section>
 
-  {#if libraryOpen}
-    <Library
-      show={ctx.show}
-      send={ctx.send}
-      found={ctx.library.found}
-      manufacturers={ctx.library.manufacturers}
-      opened={ctx.library.opened}
-      panel={ctx.panels}
-      onchoose={(type, mode, key) => {
-        chosen = { type, mode, key };
-        libraryOpen = false;
-      }}
-      onclose={() => (libraryOpen = false)}
-    />
-  {/if}
   {#if sheetOpen && selected.length > 0}
     {#key sheetKey}
-      <PatchSheet
+      <PropertyPanel
         show={ctx.show}
         selection={selected}
         send={ctx.send}
-        panel={ctx.panels}
+        select={ctx.select}
+        mode={ctx.panels}
         close={() => (sheetOpen = false)}
       />
     {/key}
   {/if}
 </div>
+
+{#if phone && libraryOpen}
+  <Panel title="Add fixtures" mode="sheet" onclose={() => (libraryOpen = false)}>
+    {@render library()}
+  </Panel>
+{/if}
 
 {#if fixing}
   <Panel title={fixingName} mode="sheet" onclose={() => (fixing = undefined)}>
@@ -433,31 +472,81 @@
   </Panel>
 {/if}
 
-{#if !phone}
-  <!-- @req FR-051, FR-052, FR-055, FR-056 -->
-  <Groups show={ctx.show} selection={ctx.selection} send={ctx.send} select={ctx.select} />
-  <!-- @req FR-034, FR-035 -->
-  <StagePlan show={ctx.show} send={ctx.send} />
-{/if}
-
 <style>
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap);
+    margin-bottom: var(--gap);
+  }
+  .toolbar .grow {
+    flex: 1;
+  }
+  .views {
+    display: flex;
+    gap: 2px;
+  }
+  .views [aria-selected="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-bg);
+  }
+  .notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap);
+  }
+  .notice span {
+    flex: 1;
+  }
   .workspace {
     display: flex;
     gap: var(--pad);
     align-items: flex-start;
   }
+  .library {
+    flex: 0 0 280px;
+    position: sticky;
+    top: 0;
+    max-height: calc(100dvh - 140px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .library h2 {
+    margin: 0;
+  }
+  .queue {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    padding: 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .queue-head {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+  }
+  .queue-head h3 {
+    margin: 0;
+    flex: 1;
+  }
+  .queue .list {
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .queue .add {
+    width: 100%;
+  }
   .patch {
     flex: 1;
     min-width: 0;
-  }
-  .heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--pad);
-  }
-  .heading h2 {
-    margin: 0;
   }
   .search {
     width: 100%;
@@ -498,24 +587,12 @@
   .group + .group {
     margin-top: var(--gap);
   }
-  .switch {
-    font-weight: 600;
-    background: var(--ok-bg);
-    border-color: var(--ok-line);
-    color: var(--ok);
-  }
-  .switch.off {
-    background: var(--line-strong);
-    border-color: var(--muted);
-    color: #fff;
-  }
   .wide {
     flex: 1 1 9rem;
   }
   .number input {
     width: 5.5rem;
   }
-  .fixtures label,
   .fixtures .open {
     flex: 1;
     min-width: 0;

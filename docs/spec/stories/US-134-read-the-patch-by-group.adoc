@@ -1,0 +1,18 @@
+[#US-134]
+= US-134: Read the patch by group
+Status:: draft
+Traces to:: <<FR-314>>, <<FR-320>>
+
+As a lighting operator, I want the patch listed by group with address ranges
+and overlap notes, so that I see at a glance what is where and what clashes.
+
+== Acceptance criteria
+
+* Given groups and ungrouped fixtures, when I open Setup, then I see one
+section per group and one "No group", each with its name, number of fixtures
+and address range, and its fixtures by universe and address with name, type,
+channels and range.
+* Given two fixtures at the same start address with the same number of
+channels, when I look at their rows, then each says "Same address as" and the
+other's name; a partial overlap says "Overlaps", the other names and the
+number of shared channels, in another colour.

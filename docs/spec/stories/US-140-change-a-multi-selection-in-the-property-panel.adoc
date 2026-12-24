@@ -1,0 +1,19 @@
+[#US-140]
+= US-140: Change a multi-selection in the property panel
+Status:: draft
+Traces to:: <<FR-327>>, <<FR-328>>, <<FR-329>>
+
+As a lighting operator, I want the property panel to show what my selected
+fixtures share and change only what I touch, so that I can fix several
+fixtures without undoing their differences.
+
+== Acceptance criteria
+
+* Given selected fixtures with different names and the same universe, when the
+panel opens, then the name says "Differs" and the universe shows its value;
+movement settings appear only if every selected fixture has pan and tilt.
+* Given the panel, when I change only the group and apply, then every selected
+fixture moves to that group and keeps its name, mode and address.
+* Given a start address entered but not applied, when it would cover another
+fixture or run past 512, then the panel shows the range and names the other
+fixtures or says it runs past 512.

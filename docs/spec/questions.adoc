@@ -2067,6 +2067,41 @@ Traces to:: <<US-104>>, <<US-108>>
 Asked:: 2026-12-24, night run, UI concept 2 shell
 Recommended:: As in the table of ADR-0063, as interim panels until their areas are built: groups and stage plan in Setup, scenes and scene timing in a Scenes panel and palettes and position pads in a Palettes panel opened from Live, today's fixture selection and faders in Channels, today's animation editor in Animations, settings and projects behind the show-name menu (More on the phone). Signal flow, the Session page and the connection matrix show a marked placeholder.
 
+[#Q-290]
+== Q-290: What is the universe limit of a project for automatic addresses?
+Status:: open
+Traces to:: <<US-132>>, <<ADR-0071>>
+Asked:: 2026-12-24, night run, UI concept 2 Setup
+Recommended:: 64 universes until the project settings offer a limit of their own; automatic addresses never go beyond it, and FR-309 refuses the queue when universes 1 to 64 have no free range (alternatives: 4 as in the time limits, or the protocol limit of 32768)
+
+[#Q-291]
+== Q-291: Where is the colour of a group kept?
+Status:: open
+Traces to:: <<US-137>>, <<ADR-0071>>
+Asked:: 2026-12-24, night run, UI concept 2 Setup
+Recommended:: Every device derives it from the order in which the groups were created, from 12 distinct colours (ADR-0071), so all boards show the same colour without a change to the project file; a stored colour that the operator can change follows when the group data of ADR-0060 is merged (deleting a group shifts the colours of the groups created after it)
+
+[#Q-292]
+== Q-292: Does a name without a number get a number when it is applied to one fixture?
+Status:: open
+Traces to:: <<US-141>>
+Asked:: 2026-12-24, night run, UI concept 2 Setup
+Recommended:: No: numbers from 1 are added only when the name is applied to two or more fixtures; a single fixture takes the name as entered, so renaming one fixture stays plain
+
+[#Q-293]
+== Q-293: Which universes count as "without a node" for the warning after adding fixtures?
+Status:: open
+Traces to:: <<US-132>>
+Asked:: 2026-12-24, night run, UI concept 2 Setup
+Recommended:: Until FR-090 knows which nodes are reachable, a universe that has no output assigned; the Setup screen names it after adding and marks it in the address overview with a link to Settings, Output. When FR-090 is built its warning replaces this.
+
+[#Q-294]
+== Q-294: Is the form to add a fixture at a chosen universe and address kept in Setup?
+Status:: open
+Traces to:: <<US-132>>, <<US-140>>
+Asked:: 2026-12-24, night run, UI concept 2 Setup
+Recommended:: No: fixtures are added with automatic addresses (FR-306, FR-307), and a chosen universe and address are entered in the property panel, which warns before applying (FR-329) and asks to confirm overlaps (FR-002) and refuses ranges past 512 (FR-003). One way to add keeps NFR-040.
+
 [#Q-285]
 == Q-285: How is a fixture file imported whose channels include a function dmx-studio cannot control yet?
 Status:: open

@@ -1663,7 +1663,7 @@ fixtures and name the fixtures that prevent the change.
 
 [#FR-223]
 === FR-223: Give a selection consecutive addresses
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>, <<NEED-001>>
 Priority:: should
@@ -1673,11 +1673,11 @@ a selection of fixtures, the system shall give the fixtures consecutive
 address ranges in the order of selection, the first starting at that address
 and each following one after the gap.
 
-To be replaced by:: FR-529 (address order, Q-244); becomes obsolete when it is implemented (drjost, 2026-12-23)
+Replaced by:: <<FR-529>> (address order, Q-244; drjost, 2026-12-23)
 
 [#FR-224]
 === FR-224: Number the names of a selection
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-038>>
 Priority:: should
@@ -1686,7 +1686,7 @@ When the operator applies a name that ends with a number to a selection of
 fixtures, the system shall name the fixtures in the order of selection with
 that name and numbers counting up by one from that number.
 
-To be replaced by:: FR-530 (address order, Q-244); becomes obsolete when it is implemented (drjost, 2026-12-23)
+Replaced by:: <<FR-530>> (address order, Q-244; drjost, 2026-12-23)
 
 [#FR-100]
 === FR-100: Run a step animation
@@ -2387,7 +2387,8 @@ Q-236 (2026-12-23). All are drafts and wait for the person's approval.
 
 [#FR-300]
 === FR-300: Browse the library as a tree of manufacturer, fixture type and mode
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-032>>, <<NEED-040>>
 Priority:: must
 
@@ -2400,7 +2401,8 @@ Source:: prototype board Setup (library), Q-213
 
 [#FR-301]
 === FR-301: Filter the library tree by the search text
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-032>>
 Priority:: must
 
@@ -2413,7 +2415,8 @@ Source:: prototype board Setup (library search)
 
 [#FR-302]
 === FR-302: Queue a fixture per click on a mode
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>, <<NEED-032>>
 Priority:: must
 
@@ -2426,7 +2429,8 @@ Source:: prototype boards Setup and Tablet (queue "To add")
 
 [#FR-303]
 === FR-303: Show and edit the fixtures to add
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>
 Priority:: must
 
@@ -2439,7 +2443,8 @@ Source:: prototype board Setup (queue)
 
 [#FR-304]
 === FR-304: Show where queued fixtures will go
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>
 Priority:: should
 
@@ -2451,7 +2456,8 @@ Source:: Q-217, Q-218, prototype boards Setup and Tablet ("Goes after …, into 
 
 [#FR-305]
 === FR-305: Add the queued fixtures to the patch
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>, <<NEED-032>>
 Priority:: must
 
@@ -2463,7 +2469,8 @@ Source:: prototype boards Setup and Tablet ("Add to patch")
 
 [#FR-306]
 === FR-306: Give added fixtures addresses after the selection
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>, <<NEED-038>>
 Priority:: must
 
@@ -2479,7 +2486,8 @@ Source:: Q-217 ("at the selection: right after the fixture selected in the patch
 
 [#FR-307]
 === FR-307: Give added fixtures addresses after the highest used address
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>
 Priority:: must
 
@@ -2493,7 +2501,8 @@ Source:: Q-217 ("if nothing is selected, after the highest used address"), proto
 
 [#FR-308]
 === FR-308: Never overlap automatic addresses
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>, <<NEED-001>>
 Priority:: must
 
@@ -2505,7 +2514,8 @@ Source:: prototype board Setup ("automatic addresses without overlaps")
 
 [#FR-309]
 === FR-309: Refuse adding fixtures that find no free addresses
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>, <<NEED-001>>
 Priority:: must
 
@@ -2517,7 +2527,8 @@ Source:: prototype board Setup (placement has no result when every universe is f
 
 [#FR-528]
 === FR-528: Warn when added fixtures go to a universe without a node
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>, <<NEED-024>>
 Priority:: must
 
@@ -2529,7 +2540,8 @@ Source:: Q-243
 
 [#FR-310]
 === FR-310: Put added fixtures into the group of the selection
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-040>>
 Priority:: must
 
@@ -2541,7 +2553,8 @@ Source:: Q-218 ("the group selected in the patch tree; no group if none is selec
 
 [#FR-311]
 === FR-311: Name added fixtures with a running number
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>
 Priority:: should
 
@@ -2554,7 +2567,8 @@ Source:: prototype boards Setup and Tablet (names such as "Flat Pro 18 5"), Q-24
 
 [#FR-529]
 === FR-529: Give a selection consecutive addresses in address order
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-038>>, <<NEED-040>>
 Priority:: should
 
@@ -2571,7 +2585,8 @@ Source:: Q-244
 
 [#FR-530]
 === FR-530: Number the names of a selection in address order
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-038>>, <<NEED-040>>
 Priority:: should
 
@@ -2587,7 +2602,8 @@ Source:: Q-244
 
 [#FR-312]
 === FR-312: Drag a library mode into a group
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>, <<NEED-018>>
 Priority:: should
 
@@ -2601,7 +2617,8 @@ Source:: prototype board Setup ("Click to queue · drag to a group")
 
 [#FR-313]
 === FR-313: Keep a fixture in one group at most
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -2612,7 +2629,8 @@ Source:: Q-219 ("one group only: a fixture is in exactly one group or in none, s
 
 [#FR-314]
 === FR-314: Show the patch as a tree grouped by group
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-040>>
 Priority:: must
 
@@ -2625,7 +2643,8 @@ Source:: Q-214 (patch list as the main view), prototype board Setup (view Fixtur
 
 [#FR-315]
 === FR-315: Select fixtures in the patch tree
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-038>>, <<NEED-018>>
 Priority:: must
 
@@ -2637,7 +2656,8 @@ Source:: prototype boards Setup and Tablet (rows and group headers)
 
 [#FR-316]
 === FR-316: Select a whole group from its header
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-038>>
 Priority:: must
 
@@ -2650,7 +2670,8 @@ Source:: prototype board Setup (group name "Select the whole group")
 
 [#FR-317]
 === FR-317: Move fixtures between groups by drag and drop
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -2663,7 +2684,8 @@ Source:: prototype board Setup (drag rows onto group sections)
 
 [#FR-318]
 === FR-318: Move the selection with a button in a group header
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -2676,7 +2698,8 @@ Source:: prototype board Setup ("Move n here", "Remove n from group")
 
 [#FR-319]
 === FR-319: Make a new group from the selection
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -2689,7 +2712,8 @@ Source:: prototype board Setup ("New group from n", drop area for a new group)
 
 [#FR-531]
 === FR-531: Rename a group in its header
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -2700,7 +2724,8 @@ Source:: Q-245
 
 [#FR-532]
 === FR-532: Delete a group from its header
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -2712,7 +2737,8 @@ Source:: Q-245
 
 [#FR-533]
 === FR-533: One colour per group
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 Priority:: should
 
@@ -2723,7 +2749,8 @@ Source:: Q-245
 
 [#FR-320]
 === FR-320: Show shared and overlapping addresses in the patch tree
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>, <<NEED-001>>
 Priority:: must
 
@@ -2737,7 +2764,8 @@ Source:: prototype board Setup (column Note)
 
 [#FR-321]
 === FR-321: Remove fixtures from the patch
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>, <<NEED-001>>
 Priority:: must
 
@@ -2751,7 +2779,8 @@ Source:: prototype board Setup (property panel button Remove), Q-245
 
 [#FR-534]
 === FR-534: Confirm removing fixtures in use
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>, <<NEED-001>>
 Priority:: must
 
@@ -2763,7 +2792,8 @@ Source:: Q-245 (as FR-056 does for groups)
 
 [#FR-322]
 === FR-322: Switch between the Fixtures and Addresses views
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>
 Priority:: must
 
@@ -2777,7 +2807,8 @@ Source:: Q-214, prototype board Setup (tabs Fixtures and Addresses), Q-242
 
 [#FR-527]
 === FR-527: Stage plan as the third view of Setup
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>
 Priority:: could
 
@@ -2791,7 +2822,8 @@ Source:: Q-242, ADR-0063
 
 [#FR-323]
 === FR-323: Show the 512 addresses of a universe
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>, <<NEED-001>>
 Priority:: must
 
@@ -2806,7 +2838,8 @@ Source:: prototype board Setup (view Addresses)
 
 [#FR-324]
 === FR-324: Choose the universe in the address overview
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>
 Priority:: must
 
@@ -2818,7 +2851,8 @@ Source:: prototype board Setup (universe tabs "Universe n · m used")
 
 [#FR-325]
 === FR-325: Select fixtures from an address cell
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>, <<NEED-038>>
 Priority:: should
 
@@ -2829,7 +2863,8 @@ Source:: prototype board Setup (click a cell)
 
 [#FR-326]
 === FR-326: List the fixtures of a universe with their channels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>, <<NEED-020>>
 Priority:: should
 
@@ -2843,7 +2878,8 @@ Source:: prototype board Setup (list below the address cells)
 
 [#FR-327]
 === FR-327: Show only the settings the selection has in common
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-038>>
 Priority:: should
 
@@ -2857,7 +2893,8 @@ Source:: prototype boards Setup and Tablet (property panel)
 
 [#FR-328]
 === FR-328: Apply only the changed fields of the property panel
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-038>>
 Priority:: should
 
@@ -2871,7 +2908,8 @@ Source:: prototype boards Setup and Tablet ("Fields that say 'Differs' stay as t
 
 [#FR-329]
 === FR-329: Warn about overlaps before addresses are applied
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-038>>, <<NEED-040>>, <<NEED-001>>, <<NEED-002>>
 Priority:: should
 
@@ -2885,7 +2923,8 @@ Source:: prototype boards Setup (warning in the property panel) and Phone, Q-234
 
 [#NFR-040]
 === NFR-040: Steps to add fixtures into a group
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Quality:: interaction capability
 Traces to:: <<NEED-040>>
 
@@ -5742,7 +5781,8 @@ Source:: Q-263 (amends ADR-0042)
 
 [#NFR-058]
 === NFR-058: Time limits with a large patch
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-040>>, <<NEED-001>>
 

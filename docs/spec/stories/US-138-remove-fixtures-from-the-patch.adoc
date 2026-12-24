@@ -1,0 +1,16 @@
+[#US-138]
+= US-138: Remove fixtures from the patch
+Status:: draft
+Traces to:: <<FR-321>>, <<FR-534>>
+
+As a lighting operator, I want to remove fixtures I no longer hang, and be
+warned if a scene or control still uses them, so that I do not break my show
+by accident.
+
+== Acceptance criteria
+
+* Given selected fixtures that nothing uses, when I remove them, then they are
+gone from the patch and from their groups, and nothing is selected.
+* Given a selected fixture that a scene and an animation use, when I remove
+it, then the system names the scene and the animation and removes the fixture
+only after I confirm.

@@ -194,6 +194,34 @@ include::US-123-steady-output-with-group-channels.adoc[leveloffset=+1]
 
 include::US-125-learn-why-a-fixture-file-is-refused.adoc[leveloffset=+1]
 
+include::US-130-browse-the-library-as-a-tree.adoc[leveloffset=+1]
+
+include::US-131-queue-fixtures-by-clicking-modes.adoc[leveloffset=+1]
+
+include::US-132-add-queued-fixtures-with-automatic-addresses.adoc[leveloffset=+1]
+
+include::US-133-add-fixtures-into-a-group.adoc[leveloffset=+1]
+
+include::US-134-read-the-patch-by-group.adoc[leveloffset=+1]
+
+include::US-135-select-in-the-patch-tree.adoc[leveloffset=+1]
+
+include::US-136-move-fixtures-between-groups.adoc[leveloffset=+1]
+
+include::US-137-rename-delete-and-colour-groups.adoc[leveloffset=+1]
+
+include::US-138-remove-fixtures-from-the-patch.adoc[leveloffset=+1]
+
+include::US-139-check-the-addresses-of-a-universe.adoc[leveloffset=+1]
+
+include::US-140-change-a-multi-selection-in-the-property-panel.adoc[leveloffset=+1]
+
+include::US-141-address-and-name-a-selection-in-address-order.adoc[leveloffset=+1]
+
+include::US-142-work-with-500-fixtures-on-a-raspberry-pi.adoc[leveloffset=+1]
+
+include::US-143-place-fixtures-on-the-stage-plan-in-setup.adoc[leveloffset=+1]
+
 include::US-155-run-the-show-from-the-fixed-strip.adoc[leveloffset=+1]
 
 include::US-156-keep-pages-on-one-grid.adoc[leveloffset=+1]

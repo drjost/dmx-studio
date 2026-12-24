@@ -1,0 +1,92 @@
+[#ADR-0071]
+= ADR-0071: Setup patch: automatic addresses planned on the device, added in one step by the server
+:status: proposed
+:date: 2026-12-24
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<ADR-0063>>, <<ADR-0014>>, <<Q-290>>, <<Q-291>>
+
+Concerns the implementation behind FR-304 to FR-313, FR-321, FR-533, FR-534
+and NFR-058 (Setup of UI concept 2) and the address order of FR-529 and
+FR-530, which replace FR-223 and FR-224; it changes none of them.
+
+== Context and problem statement
+
+The Setup screen of UI concept 2 queues fixtures from the library and adds
+them with automatic addresses, names and a group (FR-302 to FR-312). The
+operator sees where the queue will go before adding it (FR-304), and the add
+is all or nothing (FR-309). Today the server adds one fixture per message at
+an address the device chose, and a fixture may be in several groups. Where
+are automatic addresses computed, how is the queue sent, and where is the
+rule "one group per fixture" (FR-313) kept?
+
+== Decision drivers
+
+* FR-304: the range and the group are shown before anything is added, so the
+  device must know them anyway.
+* FR-309: none or all of the queue; several messages could stop half way.
+* FR-305, FR-310: the added fixtures are selected and put into a group; their
+  IDs are only known on the server.
+* FR-313: every device and every way of grouping (phone quick fix, touch move,
+  property panel, older clients) must keep one group per fixture.
+* No new dependency; small changes next to the mixing work of ADR-0060, which
+  rewrites groups and the frame.
+
+== Considered options
+
+* Device plans, server adds the planned fixtures in one message and checks them
+* Server plans and adds: the device sends only the queue and the selection
+* Device sends one AddFixture per queued fixture, then SetGroupFixtures
+
+== Decision outcome
+
+Chosen option: "device plans, server adds in one message", because the device
+must show the plan before adding (FR-304) and the server must refuse the whole
+batch if one range is taken meanwhile (FR-308, FR-309).
+
+* The device computes addresses (FR-306, FR-307), names (FR-311) and the
+  group (FR-310) in `client/src/lib/setup.ts` and sends `AddFixtures` with the
+  planned fixtures and the group name. The server checks every range against
+  the patch and the batch, adds all or none and creates the group if it does
+  not exist; the device then selects the fixtures it planned.
+* The engine keeps one group per fixture: saving a group or setting its
+  fixtures takes them out of every other group (FR-313).
+* `RemoveFixtures` removes fixtures with the confirmation of FR-534 and takes
+  them out of groups, the stage plan, scenes, animations and flash controls.
+* Consecutive addresses and numbered names follow the address order on the
+  server (FR-529, FR-530), so older devices get the same result.
+* Group colours are derived on every device from the order in which the groups
+  were created (Q-291) until the group data of ADR-0060 can carry a colour.
+* A running animation's lags are computed once per frame instead of once per
+  fixture, so 500 fixtures stay far within the frame period (NFR-058).
+
+=== Consequences
+
+* Good, because the plan the operator sees is the plan that is sent, and a
+  conflict with another device refuses the batch instead of overlapping.
+* Good, because one message adds, groups and names a mixed queue.
+* Bad, because the address rules live in the client; another client must
+  repeat them (the server still refuses overlaps).
+* Bad, because a fixture can no longer be in two groups; projects that had
+  such fixtures keep them until a group of theirs is changed.
+
+=== Confirmation
+
+`client/tests/setup.test.ts` (placement, tree, overview, panel) and
+`server/tests/setup_patch.rs` (batch, groups, removal, address order),
+`server/tests/large_patch.rs` (500 fixtures); TC-100 to TC-102.
+
+== Pros and cons of the options
+
+=== Server plans and adds
+
+* Good, because the rules are in one place.
+* Bad, because FR-304 needs the plan before adding: a second round trip per
+  click on a mode, or the rules twice anyway.
+
+=== One AddFixture per fixture
+
+* Good, because no new message.
+* Bad, because FR-309 cannot hold (a later fixture may fail after earlier ones
+  were added) and the group needs the IDs of the new fixtures.

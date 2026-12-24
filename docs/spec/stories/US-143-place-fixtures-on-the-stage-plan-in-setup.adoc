@@ -1,0 +1,13 @@
+[#US-143]
+= US-143: Place fixtures on the stage plan in Setup
+Status:: draft
+Traces to:: <<FR-527>>
+
+As a lighting operator, I want the stage plan as a third view of Setup, so
+that I place fixtures without leaving the patch.
+
+== Acceptance criteria
+
+* Given the Setup screen, when I choose the view Stage plan, then I see the
+stage plan beside Fixtures and Addresses with the same patch, selection and
+property panel.

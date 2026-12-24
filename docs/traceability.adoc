@@ -66,14 +66,12 @@
 `+client/tests/addresses.test.ts+` +
 `+client/tests/patch.test.ts+` +
 `+server/tests/addresses.rs+` +
-`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
-`+client/src/lib/addresses.ts+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/lib/addresses.ts+` +
 `+client/src/lib/patch.ts+` +
-`+client/src/screens/SetupScreen.svelte+` +
+`+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-003,FR-003>> |Reject addresses beyond the universe |implemented |<<NEED-001,NEED-001>> |<<US-002,US-002>> |– |`+client/tests/addresses.test.ts+` +
 `+server/tests/addresses.rs+` |`+client/src/lib/addresses.ts+` +
-`+client/src/screens/SetupScreen.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-004,FR-004>> |Set attributes of selected fixtures |implemented |<<NEED-001,NEED-001>>, <<NEED-014,NEED-014>> |<<US-001,US-001>> |– |`+client/tests/connection.test.ts+` +
 `+client/tests/show.test.ts+` +
@@ -133,36 +131,36 @@
 `+server/src/engine.rs+`
 |<<FR-021,FR-021>> |Import from Open Fixture Library |implemented |<<NEED-005,NEED-005>> |<<US-005,US-005>>, <<US-125,US-125>> |<<ADR-0044,ADR-0044>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
-`+server/tests/fixture_imports.rs+` |`+client/src/Library.svelte+` +
-`+client/src/lib/imports.ts+` +
+`+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
+`+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-022,FR-022>> |Import GDTF |implemented |<<NEED-005,NEED-005>> |<<US-016,US-016>>, <<US-125,US-125>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>>, <<ADR-0070,ADR-0070>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
-`+server/tests/fixture_imports.rs+` |`+client/src/Library.svelte+` +
-`+client/src/lib/imports.ts+` +
+`+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
+`+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-023,FR-023>> |Import from QLC+ |implemented |<<NEED-005,NEED-005>> |<<US-017,US-017>>, <<US-125,US-125>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
-`+server/tests/fixture_imports.rs+` |`+client/src/Library.svelte+` +
-`+client/src/lib/imports.ts+` +
+`+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
+`+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-024,FR-024>> |Import from DMXControl 3 |implemented |<<NEED-005,NEED-005>> |<<US-018,US-018>>, <<US-125,US-125>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
-`+server/tests/fixture_imports.rs+` |`+client/src/Library.svelte+` +
-`+client/src/lib/imports.ts+` +
+`+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
+`+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-025,FR-025>> |Reject unreadable fixture files |implemented |<<NEED-005,NEED-005>> |<<US-005,US-005>>, <<US-125,US-125>> |<<ADR-0069,ADR-0069>>, <<ADR-0070,ADR-0070>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
-`+server/tests/fixture_imports.rs+` |`+client/src/Library.svelte+` +
-`+client/src/lib/imports.ts+` +
+`+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
+`+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
@@ -212,9 +210,8 @@
 |<<FR-037,FR-037>> |Invert or swap pan and tilt |implemented |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |<<TC-060,TC-060>> +
 `+client/tests/patch.test.ts+` +
 `+server/tests/moving_head_files.rs+` +
-`+server/tests/moving_heads.rs+` |`+client/src/PatchSheet.svelte+` +
-`+client/src/lib/patch.ts+` +
-`+client/src/screens/SetupScreen.svelte+` +
+`+server/tests/moving_heads.rs+` |`+client/src/lib/patch.ts+` +
+`+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-038,FR-038>> |Choose gobo, colour wheel and prism positions by name |implemented |<<NEED-014,NEED-014>> |<<US-010,US-010>> |<<ADR-0044,ADR-0044>>, <<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |`+server/tests/moving_head_files.rs+` +
@@ -250,13 +247,9 @@
 `+server/src/web.rs+`
 |<<FR-049,FR-049>> |Run without screen, keyboard or mouse |draft |<<NEED-017,NEED-017>> |<<US-023,US-023>> |– |– |–
 |<<FR-050,FR-050>> |Announce the server in the network |draft |<<NEED-017,NEED-017>> |<<US-023,US-023>> |<<ADR-0020,ADR-0020>> |– |–
-|<<FR-051,FR-051>> |Save a group |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |`+server/tests/groups.rs+` |`+client/src/Groups.svelte+` +
-`+client/src/screens/SetupScreen.svelte+` +
-`+server/src/engine.rs+` +
+|<<FR-051,FR-051>> |Save a group |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |`+server/tests/groups.rs+` |`+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-052,FR-052>> |Select a group |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` |`+client/src/Groups.svelte+` +
-`+client/src/lib/groups.ts+` +
-`+client/src/screens/SetupScreen.svelte+`
+|<<FR-052,FR-052>> |Select a group |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` |`+client/src/lib/groups.ts+`
 |<<FR-053,FR-053>> |Run an animation on a group |implemented |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |<<ADR-0050,ADR-0050>> |`+server/tests/animation_run.rs+` |`+client/src/lib/animations.ts+` +
 `+client/src/screens/AnimationsScreen.svelte+` +
 `+server/src/engine.rs+`
@@ -265,14 +258,10 @@
 `+server/src/engine.rs+`
 |<<FR-055,FR-055>> |Maintain groups |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+server/tests/animation_run.rs+` +
 `+server/tests/groups.rs+` +
-`+server/tests/palettes.rs+` |`+client/src/Groups.svelte+` +
-`+client/src/screens/SetupScreen.svelte+` +
-`+server/src/engine.rs+` +
+`+server/tests/palettes.rs+` |`+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-056,FR-056>> |Confirm deleting a group in use |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` +
-`+server/tests/groups.rs+` |`+client/src/Groups.svelte+` +
-`+client/src/lib/groups.ts+` +
-`+client/src/screens/SetupScreen.svelte+` +
+`+server/tests/groups.rs+` |`+client/src/lib/groups.ts+` +
 `+server/src/engine.rs+`
 |<<FR-057,FR-057>> |Save a colour palette |implemented |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |`+client/tests/palettes.test.ts+` +
 `+server/tests/palettes.rs+` |`+client/src/Palettes.svelte+` +
@@ -566,14 +555,12 @@
 |<<FR-170,FR-170>> |Built-in fixture library |approved |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>>, <<ADR-0046,ADR-0046>> |`+server/tests/fixture_library.rs+` |`+server/src/library.rs+`
 |<<FR-171,FR-171>> |Search the fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
 `+server/tests/fixture_library.rs+` +
-`+server/tests/project_files.rs+` |`+client/src/Library.svelte+` +
-`+client/src/lib/fixtures.ts+` +
-`+client/src/screens/SetupScreen.svelte+` +
+`+server/tests/project_files.rs+` |`+client/src/lib/fixtures.ts+` +
+`+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/library.rs+` +
 `+server/src/web.rs+`
 |<<FR-172,FR-172>> |Browse the fixture library by manufacturer |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+server/tests/fixture_library.rs+` +
-`+server/tests/project_files.rs+` |`+client/src/Library.svelte+` +
-`+client/src/screens/SetupScreen.svelte+` +
+`+server/tests/project_files.rs+` |`+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/library.rs+` +
 `+server/src/web.rs+`
 |<<FR-173,FR-173>> |Tell versions of a fixture apart |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
@@ -581,15 +568,13 @@
 `+server/src/library.rs+`
 |<<FR-174,FR-174>> |Show the modes of a fixture type |implemented |<<NEED-001,NEED-001>>, <<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0044,ADR-0044>>, <<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
 `+server/tests/fixture_library.rs+` +
-`+server/tests/project_files.rs+` |`+client/src/Library.svelte+` +
-`+client/src/lib/fixtures.ts+` +
-`+client/src/screens/SetupScreen.svelte+` +
+`+server/tests/project_files.rs+` |`+client/src/lib/fixtures.ts+` +
+`+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/library.rs+` +
 `+server/src/web.rs+`
-|<<FR-175,FR-175>> |Show the source of a fixture type |implemented |<<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |`+client/tests/fixtures.test.ts+` |`+client/src/Library.svelte+` +
-`+client/src/lib/fixtures.ts+`
-|<<FR-176,FR-176>> |Library updates leave projects unchanged |implemented |<<NEED-032,NEED-032>> |<<US-082,US-082>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |`+server/tests/fixture_library.rs+` |`+client/src/screens/SetupScreen.svelte+` +
-`+server/src/engine.rs+` +
+|<<FR-175,FR-175>> |Show the source of a fixture type |implemented |<<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |`+client/tests/fixtures.test.ts+` |`+client/src/lib/fixtures.ts+` +
+`+client/src/screens/setup/LibraryTree.svelte+`
+|<<FR-176,FR-176>> |Library updates leave projects unchanged |implemented |<<NEED-032,NEED-032>> |<<US-082,US-082>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |`+server/tests/fixture_library.rs+` |`+server/src/engine.rs+` +
 `+server/src/projects.rs+` +
 `+server/src/store.rs+`
 |<<FR-177,FR-177>> |Create a fixture type |approved |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |`+server/tests/fixture_editor.rs+` |`+server/src/store.rs+`
@@ -649,7 +634,8 @@
 |<<FR-213,FR-213>> |Flash with a MIDI button |draft |<<NEED-012,NEED-012>>, <<NEED-036,NEED-036>> |<<US-092,US-092>> |– |– |–
 |<<FR-214,FR-214>> |Locate fixtures |approved |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
 `+server/tests/locate.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
-`+client/src/screens/SetupScreen.svelte+` +
+`+client/src/screens/setup/PatchTree.svelte+` +
+`+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-215,FR-215>> |End locate |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
@@ -668,65 +654,106 @@
 |<<FR-218,FR-218>> |Start without locate |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |`+server/tests/locate.rs+` |`+server/src/engine.rs+`
 |<<FR-219,FR-219>> |Show the shared settings of a selection |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
 `+client/tests/patch.test.ts+` +
-`+server/tests/moving_heads.rs+` |`+client/src/PatchSheet.svelte+` +
-`+client/src/lib/patch.ts+` +
-`+client/src/screens/SetupScreen.svelte+`
+`+server/tests/moving_heads.rs+` |`+client/src/lib/patch.ts+` +
+`+client/src/screens/SetupScreen.svelte+` +
+`+client/src/screens/setup/PropertyPanel.svelte+`
 |<<FR-220,FR-220>> |Change a setting of a selection |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |`+server/tests/fixture_edit.rs+` +
-`+server/tests/moving_heads.rs+` |`+client/src/PatchSheet.svelte+` +
-`+client/src/lib/patch.ts+` +
+`+server/tests/moving_heads.rs+` |`+client/src/lib/patch.ts+` +
 `+server/src/engine.rs+`
 |<<FR-221,FR-221>> |Change the mode only within one fixture type |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
 `+client/tests/patch.test.ts+` +
-`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
-`+client/src/lib/patch.ts+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/lib/patch.ts+` +
+`+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-222,FR-222>> |Change a selection completely or not at all |implemented |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-094,US-094>>, <<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
-`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
-`+client/src/lib/patch.ts+` +
+`+server/tests/fixture_edit.rs+` |`+client/src/lib/patch.ts+` +
+`+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+`
-|<<FR-223,FR-223>> |Give a selection consecutive addresses |implemented |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
-`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
-`+client/src/lib/patch.ts+` +
-`+server/src/engine.rs+`
-|<<FR-224,FR-224>> |Number the names of a selection |implemented |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
-`+server/tests/fixture_edit.rs+` |`+client/src/PatchSheet.svelte+` +
-`+client/src/lib/patch.ts+` +
-`+server/src/engine.rs+`
+|<<FR-223,FR-223>> |Give a selection consecutive addresses |obsolete |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
+|<<FR-224,FR-224>> |Number the names of a selection |obsolete |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
 |<<FR-225,FR-225>> |Save moving-head settings in project files |implemented |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |<<US-009,US-009>>, <<US-010,US-010>> |– |`+server/tests/moving_head_files.rs+` |`+server/src/projects.rs+`
 |<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |implemented |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |`+server/tests/groups.rs+` +
 `+server/tests/palettes.rs+` |`+server/src/engine.rs+`
 |<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |approved |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/fixture_correction.rs+` |`+server/src/engine.rs+`
 |<<FR-228,FR-228>> |Start and stop an animation from a control |draft |<<NEED-004,NEED-004>>, <<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-300,FR-300>> |Browse the library as a tree of manufacturer, fixture type and mode |draft |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-301,FR-301>> |Filter the library tree by the search text |draft |<<NEED-032,NEED-032>> |– |– |– |–
-|<<FR-302,FR-302>> |Queue a fixture per click on a mode |draft |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-303,FR-303>> |Show and edit the fixtures to add |draft |<<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-304,FR-304>> |Show where queued fixtures will go |draft |<<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-305,FR-305>> |Add the queued fixtures to the patch |draft |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-306,FR-306>> |Give added fixtures addresses after the selection |draft |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-307,FR-307>> |Give added fixtures addresses after the highest used address |draft |<<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-308,FR-308>> |Never overlap automatic addresses |draft |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-309,FR-309>> |Refuse adding fixtures that find no free addresses |draft |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-310,FR-310>> |Put added fixtures into the group of the selection |draft |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-311,FR-311>> |Name added fixtures with a running number |draft |<<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-312,FR-312>> |Drag a library mode into a group |draft |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-313,FR-313>> |Keep a fixture in one group at most |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-314,FR-314>> |Show the patch as a tree grouped by group |draft |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-315,FR-315>> |Select fixtures in the patch tree |draft |<<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |– |– |– |–
-|<<FR-316,FR-316>> |Select a whole group from its header |draft |<<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |– |– |– |–
-|<<FR-317,FR-317>> |Move fixtures between groups by drag and drop |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-318,FR-318>> |Move the selection with a button in a group header |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-319,FR-319>> |Make a new group from the selection |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-320,FR-320>> |Show shared and overlapping addresses in the patch tree |draft |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-321,FR-321>> |Remove fixtures from the patch |draft |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-322,FR-322>> |Switch between the Fixtures and Addresses views |draft |<<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-323,FR-323>> |Show the 512 addresses of a universe |draft |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-324,FR-324>> |Choose the universe in the address overview |draft |<<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-325,FR-325>> |Select fixtures from an address cell |draft |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-326,FR-326>> |List the fixtures of a universe with their channels |draft |<<NEED-020,NEED-020>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-327,FR-327>> |Show only the settings the selection has in common |draft |<<NEED-038,NEED-038>> |– |– |– |–
-|<<FR-328,FR-328>> |Apply only the changed fields of the property panel |draft |<<NEED-038,NEED-038>> |– |– |– |–
-|<<FR-329,FR-329>> |Warn about overlaps before addresses are applied |draft |<<NEED-001,NEED-001>>, <<NEED-002,NEED-002>>, <<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |– |– |– |–
+|<<FR-300,FR-300>> |Browse the library as a tree of manufacturer, fixture type and mode |implemented |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |<<US-130,US-130>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/LibraryTree.svelte+`
+|<<FR-301,FR-301>> |Filter the library tree by the search text |implemented |<<NEED-032,NEED-032>> |<<US-130,US-130>> |– |`+client/tests/setup.test.ts+` +
+`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/LibraryTree.svelte+` +
+`+server/src/library.rs+`
+|<<FR-302,FR-302>> |Queue a fixture per click on a mode |implemented |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |<<US-131,US-131>> |– |<<TC-101,TC-101>> +
+`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/LibraryTree.svelte+`
+|<<FR-303,FR-303>> |Show and edit the fixtures to add |implemented |<<NEED-040,NEED-040>> |<<US-131,US-131>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/SetupScreen.svelte+`
+|<<FR-304,FR-304>> |Show where queued fixtures will go |implemented |<<NEED-040,NEED-040>> |<<US-131,US-131>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/SetupScreen.svelte+`
+|<<FR-305,FR-305>> |Add the queued fixtures to the patch |implemented |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |<<US-132,US-132>> |– |<<TC-101,TC-101>> +
+`+client/tests/setup.test.ts+` +
+`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/SetupScreen.svelte+` +
+`+server/src/engine.rs+`
+|<<FR-306,FR-306>> |Give added fixtures addresses after the selection |implemented |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+`
+|<<FR-307,FR-307>> |Give added fixtures addresses after the highest used address |implemented |<<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+`
+|<<FR-308,FR-308>> |Never overlap automatic addresses |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/setup.test.ts+` +
+`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+server/src/engine.rs+`
+|<<FR-309,FR-309>> |Refuse adding fixtures that find no free addresses |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/setup.test.ts+` +
+`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/SetupScreen.svelte+` +
+`+server/src/engine.rs+`
+|<<FR-310,FR-310>> |Put added fixtures into the group of the selection |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-133,US-133>> |– |<<TC-101,TC-101>> +
+`+client/tests/setup.test.ts+` +
+`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+server/src/engine.rs+`
+|<<FR-311,FR-311>> |Name added fixtures with a running number |implemented |<<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+`
+|<<FR-312,FR-312>> |Drag a library mode into a group |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-133,US-133>> |– |<<TC-102,TC-102>> +
+`+client/tests/setup.test.ts+` +
+`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/SetupScreen.svelte+` +
+`+client/src/screens/setup/LibraryTree.svelte+` +
+`+client/src/screens/setup/PatchTree.svelte+` +
+`+server/src/engine.rs+`
+|<<FR-313,FR-313>> |Keep a fixture in one group at most |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` +
+`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+server/src/engine.rs+`
+|<<FR-314,FR-314>> |Show the patch as a tree grouped by group |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-134,US-134>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+`
+|<<FR-315,FR-315>> |Select fixtures in the patch tree |implemented |<<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |<<US-135,US-135>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PatchTree.svelte+`
+|<<FR-316,FR-316>> |Select a whole group from its header |implemented |<<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |<<US-135,US-135>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PatchTree.svelte+`
+|<<FR-317,FR-317>> |Move fixtures between groups by drag and drop |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |<<TC-102,TC-102>> +
+`+client/tests/setup.test.ts+` +
+`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PatchTree.svelte+`
+|<<FR-318,FR-318>> |Move the selection with a button in a group header |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PatchTree.svelte+`
+|<<FR-319,FR-319>> |Make a new group from the selection |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` +
+`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PatchTree.svelte+` +
+`+server/src/engine.rs+`
+|<<FR-320,FR-320>> |Show shared and overlapping addresses in the patch tree |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-134,US-134>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PatchTree.svelte+`
+|<<FR-321,FR-321>> |Remove fixtures from the patch |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-138,US-138>> |– |`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PropertyPanel.svelte+` +
+`+server/src/engine.rs+`
+|<<FR-322,FR-322>> |Switch between the Fixtures and Addresses views |implemented |<<NEED-040,NEED-040>> |<<US-139,US-139>> |– |<<TC-102,TC-102>> |`+client/src/screens/SetupScreen.svelte+`
+|<<FR-323,FR-323>> |Show the 512 addresses of a universe |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-139,US-139>> |– |<<TC-102,TC-102>> +
+`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/AddressView.svelte+`
+|<<FR-324,FR-324>> |Choose the universe in the address overview |implemented |<<NEED-040,NEED-040>> |<<US-139,US-139>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/AddressView.svelte+`
+|<<FR-325,FR-325>> |Select fixtures from an address cell |implemented |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |<<US-139,US-139>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/AddressView.svelte+`
+|<<FR-326,FR-326>> |List the fixtures of a universe with their channels |implemented |<<NEED-020,NEED-020>>, <<NEED-040,NEED-040>> |<<US-139,US-139>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/AddressView.svelte+`
+|<<FR-327,FR-327>> |Show only the settings the selection has in common |implemented |<<NEED-038,NEED-038>> |<<US-140,US-140>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PropertyPanel.svelte+`
+|<<FR-328,FR-328>> |Apply only the changed fields of the property panel |implemented |<<NEED-038,NEED-038>> |<<US-140,US-140>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PropertyPanel.svelte+`
+|<<FR-329,FR-329>> |Warn about overlaps before addresses are applied |implemented |<<NEED-001,NEED-001>>, <<NEED-002,NEED-002>>, <<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |<<US-140,US-140>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PropertyPanel.svelte+`
 |<<FR-330,FR-330>> |Show every channel of a universe as a fader |draft |<<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-331,FR-331>> |Name the fixture that uses a channel |draft |<<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-332,FR-332>> |Show fixtures that share an address |draft |<<NEED-020,NEED-020>> |– |– |– |–
@@ -1056,8 +1083,6 @@
 `+client/src/lib/shell.ts+`
 |<<FR-502,FR-502>> |Side panels as drawers below 1280 pixels |implemented |<<NEED-002,NEED-002>> |<<US-104,US-104>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
-`+client/src/Library.svelte+` +
-`+client/src/PatchSheet.svelte+` +
 `+client/src/app.css+` +
 `+client/src/lib/shell.ts+` +
 `+client/src/screens/Panel.svelte+`
@@ -1100,14 +1125,29 @@
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/shell.ts+` +
 `+client/src/screens/SettingsScreen.svelte+`
-|<<FR-527,FR-527>> |Stage plan as the third view of Setup |draft |<<NEED-040,NEED-040>> |– |<<ADR-0063,ADR-0063>> |– |–
-|<<FR-528,FR-528>> |Warn when added fixtures go to a universe without a node |draft |<<NEED-024,NEED-024>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-529,FR-529>> |Give a selection consecutive addresses in address order |draft |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-530,FR-530>> |Number the names of a selection in address order |draft |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |– |– |– |–
-|<<FR-531,FR-531>> |Rename a group in its header |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-532,FR-532>> |Delete a group from its header |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-533,FR-533>> |One colour per group |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-534,FR-534>> |Confirm removing fixtures in use |draft |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |– |– |– |–
+|<<FR-527,FR-527>> |Stage plan as the third view of Setup |implemented |<<NEED-040,NEED-040>> |<<US-143,US-143>> |<<ADR-0063,ADR-0063>> |<<TC-102,TC-102>> |`+client/src/screens/SetupScreen.svelte+`
+|<<FR-528,FR-528>> |Warn when added fixtures go to a universe without a node |implemented |<<NEED-024,NEED-024>>, <<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/SetupScreen.svelte+` +
+`+client/src/screens/setup/AddressView.svelte+`
+|<<FR-529,FR-529>> |Give a selection consecutive addresses in address order |implemented |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |<<US-141,US-141>> |– |`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` +
+`+server/tests/setup_patch.rs+` |`+client/src/lib/patch.ts+` +
+`+client/src/lib/setup.ts+` +
+`+server/src/engine.rs+`
+|<<FR-530,FR-530>> |Number the names of a selection in address order |implemented |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |<<US-141,US-141>> |– |`+client/tests/patch.test.ts+` +
+`+server/tests/fixture_edit.rs+` +
+`+server/tests/setup_patch.rs+` |`+client/src/lib/patch.ts+` +
+`+client/src/lib/setup.ts+` +
+`+server/src/engine.rs+`
+|<<FR-531,FR-531>> |Rename a group in its header |implemented |<<NEED-018,NEED-018>> |<<US-137,US-137>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PatchTree.svelte+`
+|<<FR-532,FR-532>> |Delete a group from its header |implemented |<<NEED-018,NEED-018>> |<<US-137,US-137>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PatchTree.svelte+`
+|<<FR-533,FR-533>> |One colour per group |implemented |<<NEED-018,NEED-018>> |<<US-137,US-137>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+`
+|<<FR-534,FR-534>> |Confirm removing fixtures in use |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-138,US-138>> |– |`+client/tests/setup.test.ts+` +
+`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PropertyPanel.svelte+` +
+`+server/src/engine.rs+`
 |<<FR-535,FR-535>> |Property panel values count as set by hand |implemented |<<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
 `+server/tests/mixing.rs+` |`+client/src/lib/mixing.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
@@ -1156,10 +1196,13 @@
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-554,FR-554>> |Limits of a column |draft |<<NEED-001,NEED-001>>, <<NEED-052,NEED-052>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
+`+server/tests/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002,NFR-002>> |Reaction time |implemented |<<NEED-001,NEED-001>>, <<NEED-012,NEED-012>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>>, <<ADR-0014,ADR-0014>>, <<ADR-0018,ADR-0018>> |<<TC-002,TC-002>> +
+`+server/tests/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-003,NFR-003>> |Blackout time |approved |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0012,ADR-0012>> |<<TC-082,TC-082>> +
+`+server/tests/large_patch.rs+` +
 `+server/tests/timing.rs+` |–
 |<<NFR-004,NFR-004>> |Same state on all devices |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |<<ADR-0014,ADR-0014>>, <<ADR-0016,ADR-0016>>, <<ADR-0018,ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-005,NFR-005>> |Recovery time |approved |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |– |<<TC-080,TC-080>> +
@@ -1207,7 +1250,7 @@
 `+server/src/web.rs+`
 |<<NFR-031,NFR-031>> |Size of the built-in fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0046,ADR-0046>> |<<TC-046,TC-046>> +
 `+server/tests/fixture_library.rs+` |`+server/src/library.rs+`
-|<<NFR-040,NFR-040>> |Steps to add fixtures into a group |draft |<<NEED-040,NEED-040>> |– |– |– |–
+|<<NFR-040,NFR-040>> |Steps to add fixtures into a group |implemented |<<NEED-040,NEED-040>> |<<US-133,US-133>> |– |<<TC-101,TC-101>> |–
 |<<NFR-042,NFR-042>> |Time for faders to follow the output |draft |<<NEED-020,NEED-020>> |– |– |– |–
 |<<NFR-043,NFR-043>> |Channel functions not by colour alone |draft |<<NEED-020,NEED-020>> |– |– |– |–
 |<<NFR-044,NFR-044>> |Signal flow shows what is sent |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-121,US-121>> |– |<<TC-096,TC-096>> +
@@ -1229,7 +1272,8 @@
 |<<NFR-057,NFR-057>> |Visible size of live controls with a mouse |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-110,US-110>> |<<ADR-0042,ADR-0042>>, <<ADR-0063,ADR-0063>> |<<TC-094,TC-094>> +
 `+client/tests/look.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/Masters.svelte+`
-|<<NFR-058,NFR-058>> |Time limits with a large patch |draft |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |– |– |– |–
+|<<NFR-058,NFR-058>> |Time limits with a large patch |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-142,US-142>> |– |<<TC-100,TC-100>> +
+`+server/tests/large_patch.rs+` |–
 |===
 
 == Questions
@@ -1448,6 +1492,11 @@
 |<<Q-284,Q-284>> |FR-102 says an absolute animation outputs its value; FR-372 says the highest intensity wins. Which applies to intensity? |open |<<ADR-0060,ADR-0060>> |– |–
 |<<Q-285,Q-285>> |How is a fixture file imported whose channels include a function dmx-studio cannot control yet? |open |<<US-125,US-125>> |– |–
 |<<Q-286,Q-286>> |What happens when an imported fixture type has the key of a type already in the library? |open |<<US-125,US-125>> |– |–
+|<<Q-290,Q-290>> |What is the universe limit of a project for automatic addresses? |open |<<US-132,US-132>>, <<ADR-0071,ADR-0071>> |– |–
+|<<Q-291,Q-291>> |Where is the colour of a group kept? |open |<<US-137,US-137>>, <<ADR-0071,ADR-0071>> |– |–
+|<<Q-292,Q-292>> |Does a name without a number get a number when it is applied to one fixture? |open |<<US-141,US-141>> |– |–
+|<<Q-293,Q-293>> |Which universes count as "without a node" for the warning after adding fixtures? |open |<<US-132,US-132>> |– |–
+|<<Q-294,Q-294>> |Is the form to add a fixture at a chosen universe and address kept in Setup? |open |<<US-132,US-132>>, <<US-140,US-140>> |– |–
 |<<Q-300,Q-300>> |Does every device show "Flashing" while a flash button is held on one device? |open |<<US-160,US-160>> |– |–
 |<<Q-301,Q-301>> |Which fixtures does a control drive that has no group or fixture among its targets? |open |<<US-161,US-161>>, <<US-162,US-162>>, <<US-163,US-163>>, <<US-164,US-164>> |– |–
 |<<Q-302,Q-302>> |How does a Level fader scale a group? |open |<<US-161,US-161>> |– |–

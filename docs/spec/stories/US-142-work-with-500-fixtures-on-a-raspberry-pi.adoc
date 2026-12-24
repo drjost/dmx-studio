@@ -1,0 +1,16 @@
+[#US-142]
+= US-142: Work with 500 fixtures on a Raspberry Pi
+Status:: draft
+Traces to:: <<NFR-058>>
+
+As a lighting operator with a large rig on a small server, I want 500 fixtures
+to cost no reaction time or output steadiness, so that a big patch is as safe
+as a small one.
+
+== Acceptance criteria
+
+* Given 500 fixtures patched on a Raspberry Pi 4, when animations run on 4
+universes, then each universe is still sent 40 times per second without gaps
+over 50 ms.
+* Given 500 fixtures, when I move a control, then the changed DMX value is
+sent within 100 ms at the 95th percentile, and blackout within 100 ms.
