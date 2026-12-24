@@ -84,6 +84,7 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
         placements: Vec::new(),
         midi_links: Vec::new(),
         master_timeout_s: Some(30),
+        show_tempo: 120.0,
     }
 }
 

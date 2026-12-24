@@ -303,7 +303,11 @@ async fn a_held_midi_flash_brings_full_intensity_like_an_on_screen_flash_and_end
         channel(s, 1) == Some(255) && channel(s, 2) == Some(255)
     })
     .await;
-    send(&mut laptop, json!({"type": "ReleaseFlash", "target": target})).await;
+    send(
+        &mut laptop,
+        json!({"type": "ReleaseFlash", "target": target}),
+    )
+    .await;
     state_where(&mut laptop, |s| {
         channel(s, 1) == Some(thirty) && channel(s, 2) == Some(thirty)
     })

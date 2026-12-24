@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Animation } from "../src/protocol/Animation";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { Control } from "../src/protocol/Control";
+import type { Link } from "../src/protocol/Link";
 import type { MidiLink } from "../src/protocol/MidiLink";
 import type { State } from "../src/protocol/State";
 import { pressMessages } from "../src/lib/controls";
@@ -130,7 +131,10 @@ describe("assigning a MIDI control (US-013)", () => {
     expect(sent).toEqual([
       {
         type: "SetMidiLink",
-        link: { input: { device: DEVICE, kind: "ControlChange", channel: 3, number: 3 }, link: front },
+        link: {
+          input: { device: DEVICE, kind: "ControlChange", channel: 3, number: 3 },
+          link: front,
+        },
       },
     ]);
   });
@@ -199,7 +203,10 @@ describe("acting on MIDI input (US-013)", () => {
 });
 
 describe("flash with a MIDI button (US-092)", () => {
-  const flash = { type: "Flash", target: { type: "Fixtures", fixtures: [1, 2] } } as const;
+  const flash: Extract<Link, { type: "Flash" }> = {
+    type: "Flash",
+    target: { type: "Fixtures", fixtures: [1, 2] },
+  };
 
   // @req US-092, FR-213
   it("flashes while the button is held and ends the flash when it is let go", () => {
@@ -246,9 +253,8 @@ describe("start and stop an animation from a control (US-014)", () => {
     y: 1,
     w: 1,
     h: 1,
-    link: null,
     targets: [link],
-  } as Control;
+  };
 
   // @req US-014, FR-228
   it("starts a stopped animation when its button is pressed and stops it when it runs", () => {
@@ -315,6 +321,7 @@ describe("reconnecting a MIDI controller (US-013)", () => {
     const midi = access(DEVICE);
     r.attach(midi.a);
     midi.play("port-0", noteOn(41));
+    midi.play("port-0", noteOff(41));
 
     r.update(show({ midi_links: [note(41, { type: "Freeze" })] }), []);
     midi.play("port-0", noteOn(41));

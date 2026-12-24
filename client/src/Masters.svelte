@@ -2,17 +2,12 @@
   // The masters (ADR-0063): grand master, Blackout and Freeze in the top bar
   // of the wide layout (FR-553); with Stop all and Tap in the masters bar of
   // the phone (FR-503) and its strip on the right of a sideways phone
-  // (FR-552); with the speed master in the fixed strip of Live.
+  // (FR-552); with the speed master in the fixed strip of Live (FR-380).
+  // Tap sets the one show tempo (FR-381).
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { State } from "./protocol/State";
-  import { createTapTempo } from "./lib/animations";
-  import {
-    blackoutMessage,
-    freezeMessage,
-    grandMasterMessage,
-    stopAllMessages,
-    tapMessages,
-  } from "./lib/shell";
+  import { blackoutMessage, freezeMessage, grandMasterMessage, stopAllMessages } from "./lib/shell";
+  import { createShowTap, tapTempoMessage, tempoText } from "./lib/tempo";
 
   let {
     show,
@@ -24,7 +19,7 @@
     place: "top" | "bar" | "right" | "strip";
   } = $props();
 
-  const tempo = createTapTempo();
+  const taps = createShowTap();
   const full = $derived(place !== "top");
   const running = $derived(show.animations?.length ?? 0);
 
@@ -38,10 +33,10 @@
     for (const message of stopAllMessages(show)) send(message);
   }
 
-  // @req FR-503
+  // @req FR-503, FR-381
   function tap() {
-    const seconds = tempo.tap(performance.now());
-    if (seconds !== null) for (const message of tapMessages(show, seconds)) send(message);
+    const message = tapTempoMessage(taps.tap(performance.now()), show.show_tempo ?? 120);
+    if (message) send(message);
   }
 
   // @req FR-106
@@ -50,7 +45,7 @@
   }
 </script>
 
-<!-- @req FR-026, FR-028, FR-202, FR-203, FR-503, FR-552, FR-553 -->
+<!-- @req FR-026, FR-028, FR-202, FR-203, FR-503, FR-552, FR-553, FR-380 -->
 <div class={["masters", place]} role="group" aria-label="Masters">
   <label class={["master", { lowered: show.grand_master < 100 }]}>
     <span>GM {Math.round(show.grand_master)} %</span>
@@ -84,8 +79,15 @@
     <button type="button" class="plain" disabled={running === 0} onclick={stopAll}>
       Stop all
     </button>
-    <button type="button" class="plain" onclick={tap} title="Tap the tempo of running animations">
+    <button
+      type="button"
+      class="plain tap"
+      onclick={tap}
+      title="Tap the show tempo"
+      aria-label={`Tap the show tempo, now ${tempoText(show.show_tempo)}`}
+    >
       Tap
+      {#if place === "strip" || place === "right"}<small>{tempoText(show.show_tempo)}</small>{/if}
     </button>
   {/if}
   {#if place === "strip"}
@@ -140,6 +142,15 @@
   }
   .master input {
     width: 88px;
+  }
+  .tap {
+    flex-direction: column;
+    gap: 0;
+  }
+  .tap small {
+    font-size: var(--fs-label);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
   }
   .master.lowered {
     color: var(--accent);

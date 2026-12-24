@@ -39,12 +39,7 @@
 <Settings show={ctx.show} send={ctx.send} />
 <!-- @req FR-031, FR-033 -->
 {#if ctx.midi}
-  <MidiLinks
-    show={ctx.show}
-    send={ctx.send}
-    router={ctx.midi.router}
-    version={ctx.midi.version}
-  />
+  <MidiLinks show={ctx.show} send={ctx.send} router={ctx.midi.router} version={ctx.midi.version} />
 {/if}
 
 <style>

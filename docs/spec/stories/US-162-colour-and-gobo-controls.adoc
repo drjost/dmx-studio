@@ -1,0 +1,22 @@
+[#US-162]
+= US-162: Pick colours and gobos with dedicated controls
+Status:: draft
+Traces to:: <<FR-404>>, <<FR-405>>, <<FR-406>>, <<FR-407>>
+
+As a lighting operator, I want a colour wheel, a colour row, a colour mixer
+and a gobo wheel on my pages, so that I set colour and beam without opening
+the channels.
+
+== Acceptance criteria
+
+* Given a colour picker on group "Pars", when I pick blue at full saturation,
+then red and green are 0 % and blue 100 % on both pars.
+* Given a gobo wheel on the spots, when I look at it, then it shows one button
+per named slot ("Open", "Star"); when I press "Star", then each spot outputs
+the value its fixture description gives "Star".
+* Given a colour row on palette "Brand", when I rename "Gold", then the palette
+changes for every scene and control using it; when the row uses own colours,
+then only the row changes; switching to own colours copies the palette.
+* Given a colour mixer in RGBW on a par with white and one without, when I set
+red 255 and white 51, then the first gets red 100 % and white 20 %, the
+second red 100 % and green and blue 20 % mixed from white.

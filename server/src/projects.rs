@@ -62,6 +62,8 @@ pub struct Project {
     pub midi_links: Vec<MidiLink>,
     /// The master timeout in seconds; `None` while it is off (ADR-0051).
     pub master_timeout_s: Option<u32>,
+    /// The one show tempo in beats per minute (FR-381).
+    pub show_tempo: f32,
 }
 
 impl Default for Project {
@@ -82,6 +84,7 @@ impl Default for Project {
             placements: Vec::new(),
             midi_links: Vec::new(),
             master_timeout_s: Some(DEFAULT_MASTER_TIMEOUT_S),
+            show_tempo: crate::engine::DEFAULT_TEMPO,
         }
     }
 }
@@ -155,6 +158,7 @@ impl Project {
             placements: state.placements.clone(),
             midi_links: state.midi_links.clone(),
             master_timeout_s: state.master_timeout_s,
+            show_tempo: state.show_tempo,
         }
     }
 }
@@ -315,6 +319,14 @@ mod v1 {
         /// without it have 30 seconds (FR-082, ADR-0051 addendum).
         #[serde(default = "default_master_timeout_s")]
         pub master_timeout_s: Option<u32>,
+        /// The show tempo in beats per minute; files without it have 120
+        /// (FR-381).
+        #[serde(default = "default_show_tempo")]
+        pub show_tempo: f32,
+    }
+
+    fn default_show_tempo() -> f32 {
+        crate::engine::DEFAULT_TEMPO
     }
 
     #[allow(clippy::unnecessary_wraps)]
@@ -374,7 +386,20 @@ mod v1 {
     pub struct Layout {
         pub name: String,
         pub columns: u8,
+        /// 6 on the 8 × 6 grid; files of ADR-0022 have none (FR-544).
+        #[serde(default, skip_serializing_if = "is_zero_u8")]
+        pub rows: u8,
         pub pages: Vec<Page>,
+    }
+
+    #[allow(clippy::trivially_copy_pass_by_ref)]
+    fn is_zero_u8(value: &u8) -> bool {
+        *value == 0
+    }
+
+    #[allow(clippy::trivially_copy_pass_by_ref)]
+    fn is_zero_u32(value: &u32) -> bool {
+        *value == 0
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -382,6 +407,8 @@ mod v1 {
     pub struct Page {
         pub name: String,
         pub controls: Vec<Control>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub left_out: Vec<String>,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -393,7 +420,28 @@ mod v1 {
         pub y: u8,
         pub w: u8,
         pub h: u8,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         pub link: Option<crate::layouts::Link>,
+        /// The settings of concept 2 (FR-389 to FR-409); files without
+        /// them have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub targets: Vec<crate::layouts::Link>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub label: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub colour: Option<crate::layouts::ControlColour>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub behaviour: Option<crate::layouts::Behaviour>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub attribute: Option<crate::engine::Attribute>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub mixer: Option<crate::layouts::MixerMode>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub colours: Option<Vec<crate::engine::PaletteColour>>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub presets: Vec<crate::layouts::PositionPreset>,
+        #[serde(default, skip_serializing_if = "is_zero_u32")]
+        pub move_ms: u32,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -547,11 +595,13 @@ fn from_v1_layout(layout: v1::Layout) -> Layout {
     Layout {
         name: layout.name,
         columns: layout.columns,
+        rows: layout.rows,
         pages: layout
             .pages
             .into_iter()
             .map(|p| Page {
                 name: p.name,
+                left_out: p.left_out,
                 controls: p
                     .controls
                     .into_iter()
@@ -563,6 +613,15 @@ fn from_v1_layout(layout: v1::Layout) -> Layout {
                         w: c.w,
                         h: c.h,
                         link: c.link,
+                        targets: c.targets,
+                        label: c.label,
+                        colour: c.colour,
+                        behaviour: c.behaviour,
+                        attribute: c.attribute,
+                        mixer: c.mixer,
+                        colours: c.colours,
+                        presets: c.presets,
+                        move_ms: c.move_ms,
                     })
                     .collect(),
             })
@@ -740,17 +799,20 @@ fn to_v1(project: &Project) -> v1::File {
         levels: project.levels.iter().map(to_v1_value).collect(),
         fallback: project.fallback.clone(),
         master_timeout_s: project.master_timeout_s,
+        show_tempo: project.show_tempo,
         layouts: project
             .layouts
             .iter()
             .map(|l| v1::Layout {
                 name: l.name.clone(),
                 columns: l.columns,
+                rows: l.rows,
                 pages: l
                     .pages
                     .iter()
                     .map(|p| v1::Page {
                         name: p.name.clone(),
+                        left_out: p.left_out.clone(),
                         controls: p
                             .controls
                             .iter()
@@ -762,6 +824,15 @@ fn to_v1(project: &Project) -> v1::File {
                                 w: c.w,
                                 h: c.h,
                                 link: c.link.clone(),
+                                targets: c.targets.clone(),
+                                label: c.label.clone(),
+                                colour: c.colour,
+                                behaviour: c.behaviour,
+                                attribute: c.attribute,
+                                mixer: c.mixer,
+                                colours: c.colours.clone(),
+                                presets: c.presets.clone(),
+                                move_ms: c.move_ms,
                             })
                             .collect(),
                     })
@@ -950,6 +1021,7 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
         levels: file.levels.into_iter().map(from_v1_value).collect(),
         fallback: file.fallback,
         master_timeout_s: file.master_timeout_s,
+        show_tempo: file.show_tempo,
         layouts: file.layouts.into_iter().map(from_v1_layout).collect(),
         midi_links: file.midi_links,
         placements: file

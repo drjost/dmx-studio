@@ -5,7 +5,6 @@
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { State } from "./protocol/State";
   import {
-    createTapTempo,
     cycleFromBpm,
     flashWarning,
     fromPreset,
@@ -27,7 +26,6 @@
   let draft: Animation | undefined = $state();
   let nextId = $state(1);
   let scene = $state("");
-  const tempo = createTapTempo();
 
   const running = $derived(show.animations ?? []);
   const isRunning = $derived(draft !== undefined && running.some((a) => a.name === draft!.name));
@@ -75,15 +73,6 @@
     const bpm = Number((event.target as HTMLInputElement).value);
     if (draft && bpm > 0) {
       draft.cycle = cycleFromBpm(bpm);
-      changed();
-    }
-  }
-
-  // @req FR-105
-  function tap() {
-    const cycle = tempo.tap(performance.now());
-    if (draft && cycle !== null) {
-      draft.cycle = cycle;
       changed();
     }
   }
@@ -249,7 +238,6 @@
             onchange={setBpm}
           />
         </label>
-        <button type="button" onclick={tap}>Tap</button>
         <span class="meta">{speed?.seconds} · {speed?.bpm}</span>
       </div>
       {#if warn}

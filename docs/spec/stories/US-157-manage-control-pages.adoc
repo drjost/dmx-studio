@@ -1,0 +1,23 @@
+[#US-157]
+= US-157: Add, copy, rename, order and delete control pages
+Status:: draft
+Traces to:: <<FR-383>>, <<FR-384>>, <<FR-385>>, <<FR-386>>, <<FR-387>>
+
+As a lighting operator preparing a show, I want to add, copy, rename, order
+and delete pages, so that each part of the show gets its own page.
+
+== Acceptance criteria
+
+* Given a layout with 2 pages, when I add a page, then an empty page "Page 3"
+is added after the last page and shown; if "Page 3" is taken, it is called
+"Page 3 2".
+* Given the page "Show", when I duplicate it, then "Show copy" follows it
+directly with a copy of every control (position, size, label, colour,
+targets, behaviour) and is shown.
+* Given a page, when I rename it to an empty name or the name of another page,
+then it keeps its name and the reason is shown.
+* Given three pages, when I move the first one place to the right, then the
+tabs show it second on every device.
+* Given a page with controls, when I delete it, then I am asked first; an
+empty page is deleted without asking; afterwards the page to its left is
+shown; with only one page there is no delete.

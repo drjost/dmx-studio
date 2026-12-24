@@ -46,7 +46,9 @@ pub struct MidiLink {
 // @req FR-031
 pub fn check(input: &MidiInput) -> Result<(), EngineError> {
     if input.device.trim().is_empty() {
-        return Err(EngineError("a MIDI link needs the name of its controller".into()));
+        return Err(EngineError(
+            "a MIDI link needs the name of its controller".into(),
+        ));
     }
     if !(1..=16).contains(&input.channel) {
         return Err(EngineError(format!(

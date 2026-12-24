@@ -40,19 +40,16 @@ fn members(engine: &Engine, name: &str) -> Vec<FixtureId> {
 /// group `group` and a button "Warm wash" on a scene.
 fn tablet(group: &str) -> Layout {
     let control = |name: &str, kind, x, link| Control {
-        name: String::from(name),
-        kind,
-        x,
-        y: 1,
-        w: 1,
-        h: 1,
         link: Some(link),
+        ..Control::new(name, kind, x, 1, 1, 1)
     };
     Layout {
         name: "Tablet".into(),
         columns: 8,
+        rows: 6,
         pages: vec![Page {
             name: "Show".into(),
+            left_out: Vec::new(),
             controls: vec![
                 control(
                     "Front fader",
@@ -83,10 +80,9 @@ fn linked_groups(layouts: &[Layout]) -> Vec<Option<String>> {
         .iter()
         .flat_map(|l| &l.pages)
         .flat_map(|p| &p.controls)
-        .filter_map(|c| match &c.link {
-            Some(Link::Attribute { group, .. } | Link::Palette { group, .. }) => {
-                Some(group.clone())
-            }
+        .flat_map(|c| c.link.iter().chain(&c.targets))
+        .filter_map(|link| match link {
+            Link::Attribute { group, .. } | Link::Palette { group, .. } => Some(group.clone()),
             _ => None,
         })
         .collect()

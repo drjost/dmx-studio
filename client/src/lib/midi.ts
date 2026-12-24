@@ -183,7 +183,10 @@ export class MidiRouter {
       this.changed();
     };
     access.onstatechange = (e) => {
-      if (!e.port || e.port.type === undefined || e.port.type === "input") listen();
+      if (e.port?.type !== undefined && e.port.type !== "input") return;
+      // A controller that was unplugged holds no button any more.
+      this.held.clear();
+      listen();
     };
     listen();
   }
