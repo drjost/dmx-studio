@@ -22,6 +22,7 @@ import {
   patchTree,
   placeQueue,
   placementSummary,
+  queuePreview,
   queueTotals,
   queuedOf,
   removeQuestion,
@@ -312,6 +313,16 @@ describe("automatic addresses", () => {
     expect(placementSummary(placeQueue(show(), [queued("AX1", 8)], []))).toBe(
       "Universe 1, 1 to 8, into no group",
     );
+  });
+
+  // @req US-131, FR-304, FR-305
+  it("shows the address range of the queue on the button, and auto without a queue", () => {
+    const patch = show([fixture(1, "A", 1, 1, 16)], [{ name: "Front", fixtures: [1] }]);
+
+    expect(queuePreview(placeQueue(patch, [queued("AX1", 8), queued("AX1", 8)], [1]))).toBe(
+      "1.17 – 1.32",
+    );
+    expect(queuePreview(undefined)).toBe("auto");
   });
 
   // @req US-132, FR-528

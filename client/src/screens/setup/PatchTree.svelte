@@ -15,7 +15,7 @@
     type MoveTarget,
     type Queued,
   } from "../../lib/setup";
-  import { movedItems } from "../../lib/touch";
+  import { movedItems, onLongPress } from "../../lib/touch";
 
   let {
     show,
@@ -27,6 +27,9 @@
     onchannels,
     compact = false,
     onproperties,
+    moving = false,
+    onstartmove,
+    ondrop,
   }: {
     show: State;
     selection: number[];
@@ -41,6 +44,11 @@
     /** The tablet rows: tall, two lines, with a ⋯ button for the properties (FR-514, FR-527). */
     compact?: boolean;
     onproperties?: (id: number) => void;
+    /** Fixtures are being moved by touch: a tap on a group header puts them there (FR-513). */
+    moving?: boolean;
+    /** A long press on a row starts moving (FR-512). */
+    onstartmove?: (id: number, from: string | null) => void;
+    ondrop?: (group: string) => void;
   } = $props();
 
   const tree = $derived(patchTree(show, selection));
@@ -174,6 +182,12 @@
             <span class="silent">{dark}</span>
           {/if}
           <span class="actions">
+            {#if moving && group !== null}
+              <!-- @req FR-513 -->
+              <button type="button" class="move put" onclick={() => ondrop?.(group)}>
+                Put here
+              </button>
+            {/if}
             {#if section.selected > 0}
               <span class="selected-label">{section.selected} selected</span>
             {/if}
@@ -320,7 +334,7 @@
             <li class={{ selected: selection.includes(f.id) }}>
               {#if compact}
                 <!-- @req FR-315, FR-512, FR-514 -->
-                <label class="ctap">
+                <label class="ctap" {@attach onLongPress(() => onstartmove?.(f.id, section.group))}>
                   <input
                     type="checkbox"
                     checked={selection.includes(f.id)}
@@ -470,6 +484,9 @@
   .ctap .mono {
     font-size: 13px;
     color: var(--muted);
+  }
+  .put {
+    font-weight: 700;
   }
   .props {
     flex: 0 0 52px;

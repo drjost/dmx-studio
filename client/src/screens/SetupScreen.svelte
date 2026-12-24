@@ -16,6 +16,7 @@
     newGroupName,
     placeQueue,
     placementSummary,
+    queuePreview,
     queueTotals,
     universesWithoutOutput,
     type MoveTarget,
@@ -58,13 +59,7 @@
   );
   const plan = $derived(queue.length > 0 ? placeQueue(ctx.show, queue, selected) : undefined);
   const totals = $derived(queueTotals(queue));
-  /** "1.41 – 1.72" or "auto": where the queue lands. */
-  const preview = $derived.by(() => {
-    const first = plan?.fixtures[0];
-    const last = plan?.fixtures[plan.fixtures.length - 1];
-    if (!plan || plan.error || !first || !last) return "auto";
-    return `${first.universe}.${first.address} – ${last.universe}.${last.address + last.channels - 1}`;
-  });
+  const preview = $derived(queuePreview(plan));
   /** The fixtures just sent to the server, to select once they arrive (FR-305). */
   let arriving: { placement: Placement; known: Set<number> } | undefined = $state();
   /** Universes without a node that the last added fixtures use (FR-528). */
@@ -341,7 +336,9 @@
         </span>
         <span class="spacer"></span>
         <!-- @req FR-435 -->
-        <button type="button" onclick={() => ctx.open("Connections")}>Connections</button>
+        <button type="button" class="link" onclick={() => ctx.open("Connections")}>
+          Connections
+        </button>
         {#if selected.length > 0}
           <!-- @req FR-319 -->
           <button
@@ -395,6 +392,18 @@
       {#if dropError}
         <p class="error" role="alert">{dropError}</p>
       {/if}
+      {#if moving}
+        <!-- @req FR-513 -->
+        <div class="moving banner" role="status">
+          <strong>
+            Move {moving.ids.length}
+            {moving.ids.length === 1 ? "fixture" : "fixtures"}:
+          </strong>
+          <span>tap a group header to put them there.</span>
+          <span class="spacer"></span>
+          <button type="button" onclick={() => (moving = undefined)}>Cancel</button>
+        </div>
+      {/if}
       <div class={["content", { addresses: view === "Addresses" }]}>
         {#if view === "Fixtures"}
           <PatchTree
@@ -406,6 +415,12 @@
             channelsOpen={groupExists ? groupOpen : null}
             onchannels={(g) => (groupOpen = groupOpen === g ? null : g)}
             compact={!side}
+            moving={moving !== undefined}
+            onstartmove={(id, from) => {
+              const f = ctx.show.fixtures.find((x) => x.id === id);
+              if (f) startMove(f, from);
+            }}
+            ondrop={drop}
             onproperties={(id) => {
               if (!ctx.selection.includes(id)) ctx.select([id]);
               sheetOpen = true;
@@ -512,7 +527,9 @@
     </span>
     <span class="grow"></span>
     <!-- @req FR-435 -->
-    <button type="button" onclick={() => ctx.open("Connections")}>Connections</button>
+    <button type="button" class="link" onclick={() => ctx.open("Connections")}>
+      Connections
+    </button>
     {#if selected.length > 0}
       <span class="hint">{selected.length} selected</span>
       <button type="button" onclick={() => ctx.select([])}>Clear</button>
@@ -808,14 +825,14 @@
   .bar {
     flex-shrink: 0;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 8px 10px;
+    gap: 10px;
     min-height: 56px;
     padding: 0 16px;
     border-bottom: 1px solid var(--line);
   }
   .bar button {
+    flex-shrink: 0;
     min-height: 40px;
     font-weight: 400;
     font-size: 13px;
@@ -838,10 +855,29 @@
   .spacer {
     flex: 1;
   }
+  .banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--accent-bg);
+    border-bottom: 1px solid var(--accent-line);
+    font-size: var(--fs);
+  }
   .count {
+    min-width: 0;
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 13px;
     color: var(--muted);
     white-space: nowrap;
+  }
+  .bar .link {
+    padding: 0 8px;
+    border-color: transparent;
+    background: transparent;
+    color: var(--info);
   }
   .seg {
     display: flex;
