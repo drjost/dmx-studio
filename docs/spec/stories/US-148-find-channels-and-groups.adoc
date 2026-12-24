@@ -1,0 +1,22 @@
+[#US-148]
+= US-148: Find channels and groups in the Channels view
+Status:: draft
+Traces to:: <<FR-344>>, <<FR-345>>, <<FR-346>>
+
+As a lighting operator, I want to narrow the Channels view to what I look for
+and to see the group channels beside the fixtures, so that I find a channel
+fast on a small screen.
+
+== Acceptance criteria
+
+* Given the view "Both", when I look at the Channels view, then the group
+strips come before the fixture faders; "Groups" shows only the group strips
+and "Fixtures" only the fixture faders.
+* Given the group "Front" with the group channels Intensity and Red, where
+Intensity is set by hand to 60 % and Red is not, when I look at its strip,
+then it shows a fader per group channel with "60 %" and "not set" and the
+number of fixtures each passes its value to.
+* Given the filter "21-30", when I look at the view, then only the channels 21
+to 30 show; "1, 5, 9" shows these three channels and "45" one channel.
+* Given the filter "spot", when I look at the view, then only the fixtures and
+groups whose name, fixture type or group contains "spot", in any case, show.

@@ -20,6 +20,7 @@
   import Panel from "./screens/Panel.svelte";
   import { SCREENS } from "./screens";
   import type { ScreenContext } from "./screens/context";
+  import type { ChannelsReport } from "./protocol/ChannelsReport";
   import type { FlowReport } from "./protocol/FlowReport";
   import {
     MORE_ITEMS,
@@ -44,6 +45,7 @@
   let status = $state<Status>("connecting");
   let projects: ProjectList | undefined = $state();
   let flowReport: FlowReport | undefined = $state();
+  let channelsReport: ChannelsReport | undefined = $state();
   let selection: number[] = $state([]);
   let width = $state(360);
   let height = $state(640);
@@ -79,6 +81,8 @@
       projects: (p) => (projects = p),
       // @req FR-374
       flow: (r) => (flowReport = r),
+      // @req FR-337
+      channels: (r) => (channelsReport = r),
       // @req FR-073, FR-074, FR-076
       master: (m) => {
         previousMaster = master ?? null;
@@ -145,6 +149,7 @@
           open,
           master: { status: master, previous: previousMaster },
           flow: flowReport,
+          channels: channelsReport,
           connected: status === "connected",
         }
       : undefined,

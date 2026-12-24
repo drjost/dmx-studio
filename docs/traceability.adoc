@@ -633,7 +633,7 @@
 |<<FR-212,FR-212>> |No flash during freeze |implemented |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/flash.rs+` |`+server/src/engine.rs+`
 |<<FR-213,FR-213>> |Flash with a MIDI button |draft |<<NEED-012,NEED-012>>, <<NEED-036,NEED-036>> |<<US-092,US-092>> |– |– |–
 |<<FR-214,FR-214>> |Locate fixtures |approved |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
-`+server/tests/locate.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/tests/locate.rs+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+` +
@@ -754,30 +754,68 @@
 `+client/src/screens/setup/PropertyPanel.svelte+`
 |<<FR-329,FR-329>> |Warn about overlaps before addresses are applied |implemented |<<NEED-001,NEED-001>>, <<NEED-002,NEED-002>>, <<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |<<US-140,US-140>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PropertyPanel.svelte+`
-|<<FR-330,FR-330>> |Show every channel of a universe as a fader |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-331,FR-331>> |Name the fixture that uses a channel |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-332,FR-332>> |Show fixtures that share an address |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-333,FR-333>> |Show the resulting colour of a fixture |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-334,FR-334>> |Show only used channels |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-335,FR-335>> |Show the function of a channel by symbol and colour |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-336,FR-336>> |Show a 16-bit function as one fader |draft |<<NEED-014,NEED-014>>, <<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-337,FR-337>> |Faders follow the output |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-338,FR-338>> |Name the source of a channel value |draft |<<NEED-020,NEED-020>> |– |– |– |–
+|<<FR-330,FR-330>> |Show every channel of a universe as a fader |approved |<<NEED-020,NEED-020>> |<<US-145,US-145>> |<<ADR-0072,ADR-0072>> |<<TC-104,TC-104>> +
+`+client/tests/channelsview.test.ts+` +
+`+server/tests/channels_view.rs+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/src/engine/mixing.rs+`
+|<<FR-331,FR-331>> |Name the fixture that uses a channel |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-332,FR-332>> |Show fixtures that share an address |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-333,FR-333>> |Show the resulting colour of a fixture |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-334,FR-334>> |Show only used channels |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-335,FR-335>> |Show the function of a channel by symbol and colour |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |<<TC-104,TC-104>> +
+`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-336,FR-336>> |Show a 16-bit function as one fader |implemented |<<NEED-014,NEED-014>>, <<NEED-020,NEED-020>> |<<US-145,US-145>> |– |<<TC-104,TC-104>> +
+`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-337,FR-337>> |Faders follow the output |approved |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |<<TC-103,TC-103>> +
+`+client/tests/channelsview.test.ts+` +
+`+client/tests/connection.test.ts+` +
+`+server/tests/channels_view.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/src/engine/mixing.rs+` +
+`+server/src/web.rs+`
+|<<FR-338,FR-338>> |Name the source of a channel value |approved |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |`+client/tests/channelsview.test.ts+` +
+`+server/tests/channels_view.rs+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/src/engine/mixing.rs+`
 |<<FR-339,FR-339>> |Set a channel by hand |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-028,US-028>>, <<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/channels.test.ts+` +
+`+client/tests/channelsview.test.ts+` +
 `+server/tests/channels.rs+` +
 `+server/tests/mixing.rs+` |`+client/src/lib/channels.ts+` +
+`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-341,FR-341>> |Release one channel |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-342,FR-342>> |Release one fixture |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-343,FR-343>> |Release all channels |draft |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-344,FR-344>> |Choose groups, fixtures or both in the Channels view |draft |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-345,FR-345>> |Group strips with group channels |draft |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-346,FR-346>> |Filter the Channels view |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-347,FR-347>> |Explain why a channel has its value |draft |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-348,FR-348>> |Set by hand from the explanation |draft |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-349,FR-349>> |Open the fixture properties from the Channels view |draft |<<NEED-020,NEED-020>>, <<NEED-037,NEED-037>> |– |– |– |–
+|<<FR-341,FR-341>> |Release one channel |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-342,FR-342>> |Release one fixture |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/FixtureProperties.svelte+` +
+`+client/src/lib/channelsview.ts+`
+|<<FR-343,FR-343>> |Release all channels |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-147,US-147>> |– |<<TC-104,TC-104>> +
+`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-344,FR-344>> |Choose groups, fixtures or both in the Channels view |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-148,US-148>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-345,FR-345>> |Group strips with group channels |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-148,US-148>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/GroupStrips.svelte+` +
+`+client/src/lib/channelsview.ts+`
+|<<FR-346,FR-346>> |Filter the Channels view |implemented |<<NEED-020,NEED-020>> |<<US-148,US-148>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-347,FR-347>> |Explain why a channel has its value |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-149,US-149>> |– |<<TC-104,TC-104>> +
+`+client/tests/channelsview.test.ts+` |`+client/src/WhySheet.svelte+` +
+`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-348,FR-348>> |Set by hand from the explanation |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-149,US-149>> |– |<<TC-104,TC-104>> +
+`+client/tests/channelsview.test.ts+` |`+client/src/WhySheet.svelte+` +
+`+client/src/lib/channelsview.ts+`
+|<<FR-349,FR-349>> |Open the fixture properties from the Channels view |implemented |<<NEED-020,NEED-020>>, <<NEED-037,NEED-037>> |<<US-150,US-150>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/FixtureProperties.svelte+` +
+`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-350,FR-350>> |Automatic group channels for shared attributes |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-351,FR-351>> |Keep automatic group channels up to date |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+server/src/engine/mixing.rs+`
@@ -887,6 +925,7 @@
 `+server/src/web.rs+`
 |<<FR-379,FR-379>> |Set a group channel in the Channels view |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
 `+server/tests/mixing.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/GroupStrips.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/SignalFlowScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
@@ -1148,8 +1187,10 @@
 `+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+`
-|<<FR-535,FR-535>> |Property panel values count as set by hand |implemented |<<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
-`+server/tests/mixing.rs+` |`+client/src/lib/mixing.ts+` +
+|<<FR-535,FR-535>> |Property panel values count as set by hand |implemented |<<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/channelsview.test.ts+` +
+`+client/tests/mixing.test.ts+` +
+`+server/tests/mixing.rs+` |`+client/src/FixtureProperties.svelte+` +
+`+client/src/lib/mixing.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-536,FR-536>> |Release hand-set values on a project switch |implemented |<<NEED-020,NEED-020>>, <<NEED-031,NEED-031>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+server/tests/mixing.rs+` |`+server/src/engine.rs+`
@@ -1232,7 +1273,6 @@
 |<<NFR-013,NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<NFR-014,NFR-014>> |Time to show a change of a node |draft |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |– |–
 |<<NFR-020,NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-004,US-004>> |<<ADR-0023,ADR-0023>>, <<ADR-0042,ADR-0042>> |<<TC-004,TC-004>> |`+client/src/App.svelte+` +
-`+client/src/ChannelView.svelte+` +
 `+client/src/Locate.svelte+` +
 `+client/src/Projects.svelte+` +
 `+client/src/Scenes.svelte+` +
@@ -1251,8 +1291,13 @@
 |<<NFR-031,NFR-031>> |Size of the built-in fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0046,ADR-0046>> |<<TC-046,TC-046>> +
 `+server/tests/fixture_library.rs+` |`+server/src/library.rs+`
 |<<NFR-040,NFR-040>> |Steps to add fixtures into a group |implemented |<<NEED-040,NEED-040>> |<<US-133,US-133>> |– |<<TC-101,TC-101>> |–
-|<<NFR-042,NFR-042>> |Time for faders to follow the output |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<NFR-043,NFR-043>> |Channel functions not by colour alone |draft |<<NEED-020,NEED-020>> |– |– |– |–
+|<<NFR-042,NFR-042>> |Time for faders to follow the output |approved |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |<<TC-103,TC-103>> +
+`+server/tests/channels_view.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/src/web.rs+`
+|<<NFR-043,NFR-043>> |Channel functions not by colour alone |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |<<TC-104,TC-104>> +
+`+client/tests/channelsview.test.ts+` |`+client/src/GroupStrips.svelte+` +
+`+client/src/lib/channelsview.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
 |<<NFR-044,NFR-044>> |Signal flow shows what is sent |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-121,US-121>> |– |<<TC-096,TC-096>> +
 `+server/tests/mixing_timing.rs+` +
 `+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
@@ -1497,6 +1542,11 @@
 |<<Q-292,Q-292>> |Does a name without a number get a number when it is applied to one fixture? |open |<<US-141,US-141>> |– |–
 |<<Q-293,Q-293>> |Which universes count as "without a node" for the warning after adding fixtures? |open |<<US-132,US-132>> |– |–
 |<<Q-294,Q-294>> |Is the form to add a fixture at a chosen universe and address kept in Setup? |open |<<US-132,US-132>>, <<US-140,US-140>> |– |–
+|<<Q-295,Q-295>> |How does the Channels view show amber, UV, strobe, speed, gobo rotation and macro channels? |open |<<US-145,US-145>> |– |–
+|<<Q-296,Q-296>> |Which colour does the band of a fixture get, as groups have no colour yet? |open |<<US-145,US-145>> |– |–
+|<<Q-297,Q-297>> |How does a fader of the Channels view set a fixture channel by hand? |open |<<US-145,US-145>>, <<US-147,US-147>> |– |–
+|<<Q-298,Q-298>> |Does "Release all" in the Channels view also release group channels set by hand? |open |<<US-147,US-147>> |– |–
+|<<Q-299,Q-299>> |Which value does "Set by hand" in the "Why this value?" sheet keep, and which value counts as "before the masters" while freeze holds the output? |open |<<US-145,US-145>>, <<US-149,US-149>> |– |–
 |<<Q-300,Q-300>> |Does every device show "Flashing" while a flash button is held on one device? |open |<<US-160,US-160>> |– |–
 |<<Q-301,Q-301>> |Which fixtures does a control drive that has no group or fixture among its targets? |open |<<US-161,US-161>>, <<US-162,US-162>>, <<US-163,US-163>>, <<US-164,US-164>> |– |–
 |<<Q-302,Q-302>> |How does a Level fader scale a group? |open |<<US-161,US-161>> |– |–
