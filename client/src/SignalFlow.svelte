@@ -12,6 +12,7 @@
   import "./screens/board.css";
   import { channelKind } from "./lib/channelsview";
   import { groupColour } from "./lib/groupcolours";
+  import { idleSourceChips } from "./lib/flowidle";
   import {
     fixtureDarkness,
     flowSources,
@@ -86,6 +87,7 @@
 
   interface Row {
     key: string;
+    fixture: number;
     channel: FlowChannel;
     name: string;
   }
@@ -95,6 +97,7 @@
     return shown.fixtures.flatMap((f) =>
       f.channels.map((c) => ({
         key: `${f.fixture}-${c.attribute}`,
+        fixture: f.fixture,
         channel: c,
         name:
           by === "fixture"
@@ -204,24 +207,34 @@
         <div class="cols row">
           <!-- @req FR-374 -->
           <div class="chips">
-            {#each flowSourceChips(c, by === "control" ? source : null) as s, i (i)}
+            <!-- @req FR-700 -->
+            {#each [...flowSourceChips(c, by === "control" ? source : null), ...(by === "fixture" ? idleSourceChips(show, row.fixture, c) : [])] as s, i (i)}
+              {#if s.idle && i === flowSourceChips(c, null).length}<span class="break"></span>{/if}
               <span
-                class="src"
-                style={`border-color: ${s.winner ? s.colour : "var(--b-line)"}; background: ${s.winner ? "var(--b-card)" : "var(--b-panel)"}; opacity: ${s.winner ? 1 : 0.55}`}
-                title={s.winner ? "This value counts" : "Overruled by the mixing rule"}
+                class={["src", { idle: s.idle }]}
+                style={`border-color: ${s.winner ? s.colour : "var(--b-line)"}; background: ${s.winner ? "var(--b-card)" : "var(--b-panel)"}; opacity: ${s.winner ? 1 : s.idle ? 0.4 : 0.55}`}
+                title={s.idle
+                  ? "Could give this channel a value but sends nothing now"
+                  : s.winner
+                    ? "This value counts"
+                    : "Overruled by the mixing rule"}
               >
                 <span class="sq" style={`background: ${s.colour}`}></span>
                 <span class="sname">{s.name}</span>
                 {#if s.via}<span class="via">{s.via}</span>{/if}
-                <span class="bar">
-                  <span style={`width: ${s.level}%; background: ${s.colour}`}></span>
-                </span>
-                <span
-                  class="mono val"
-                  style={`color: ${s.winner ? "var(--b-text)" : "var(--b-muted)"}`}
-                >
-                  {s.level}%
-                </span>
+                {#if s.idle}
+                  <span class="notsending">not sending</span>
+                {:else}
+                  <span class="bar">
+                    <span style={`width: ${s.level}%; background: ${s.colour}`}></span>
+                  </span>
+                  <span
+                    class="mono val"
+                    style={`color: ${s.winner ? "var(--b-text)" : "var(--b-muted)"}`}
+                  >
+                    {s.level}%
+                  </span>
+                {/if}
               </span>
             {/each}
           </div>
@@ -464,6 +477,17 @@
     border-radius: 10px;
     background: var(--b-panel);
     flex-shrink: 0;
+  }
+  .notsending {
+    margin-left: auto;
+    font-size: 10px;
+    font-style: italic;
+    color: var(--b-muted);
+    white-space: nowrap;
+  }
+  .break {
+    flex-basis: 100%;
+    height: 0;
   }
   .chips {
     display: flex;
