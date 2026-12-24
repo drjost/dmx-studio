@@ -33,6 +33,7 @@ use crate::hotspot::HotspotSettings;
 use crate::import;
 use crate::layouts::{Layout, StoredPosition};
 use crate::library::{self, Found, Library};
+use crate::midi::{MidiInput, MidiLink};
 use crate::network::{self, HostSystem, NetworkSettings, NetworkStatus, NetworkTrial, System};
 use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
@@ -260,6 +261,15 @@ pub enum ClientMessage {
     /// Takes a fixture off the stage plan.
     RemovePlacement {
         fixture: FixtureId,
+    },
+    /// Links a button or fader of a MIDI controller to a function, or gives
+    /// a linked one a new function (FR-031).
+    SetMidiLink {
+        link: MidiLink,
+    },
+    /// Removes the link of a button or fader of a MIDI controller.
+    RemoveMidiLink {
+        input: MidiInput,
     },
     /// Moves the on-screen fader of a scene, in percent.
     SetSceneFader {
@@ -713,6 +723,9 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::DeleteLayout { name } => Command::DeleteLayout { name },
             ClientMessage::SetPlacement { placement } => Command::SetPlacement { placement },
             ClientMessage::RemovePlacement { fixture } => Command::RemovePlacement { fixture },
+            // @req FR-031
+            ClientMessage::SetMidiLink { link } => Command::SetMidiLink { link },
+            ClientMessage::RemoveMidiLink { input } => Command::RemoveMidiLink { input },
             ClientMessage::SetSceneFader { name, level } => Command::SetSceneFader {
                 name,
                 level: Percent(level),

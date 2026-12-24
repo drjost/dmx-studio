@@ -10,6 +10,7 @@ import type { GroupHandSet } from "./GroupHandSet";
 import type { HandSet } from "./HandSet";
 import type { HangOutput } from "./HangOutput";
 import type { Layout } from "./Layout";
+import type { MidiLink } from "./MidiLink";
 import type { MuteSolo } from "./MuteSolo";
 import type { Palette } from "./Palette";
 import type { Placement } from "./Placement";
@@ -73,6 +74,11 @@ grand_master: number,
  * The fixtures on the stage plan (FR-034); omitted while there are none.
  */
 placements?: Array<Placement>, 
+/**
+ * The buttons and faders of MIDI controllers linked to functions
+ * (FR-031); omitted while there are none.
+ */
+midi_links?: Array<MidiLink>, 
 /**
  * The running animations that are not stopping (ADR-0048).
  */

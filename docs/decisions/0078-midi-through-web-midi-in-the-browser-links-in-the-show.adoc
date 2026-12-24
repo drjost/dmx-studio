@@ -1,0 +1,98 @@
+[#ADR-0078]
+= ADR-0078: Read MIDI controllers with Web MIDI in the browser and keep the links in the show on the server
+:status: accepted
+:date: 2026-12-24
+:decision-makers: drjost, accepted 2026-12-24 (proposed by agent, night run 2026-12-24)
+
+Status:: {status}
+Traces to:: <<FR-031>>, <<FR-032>>, <<FR-033>>, <<FR-213>>, <<ADR-0015>>, <<ADR-0061>>, <<ADR-0012>>, <<Q-325>>
+
+== Context and problem statement
+
+FR-031 to FR-033 and FR-213 let the operator link the buttons and faders of
+a MIDI controller to functions. ADR-0015 chose the Rust library `midir` to
+read MIDI in the server, but the server has no MIDI library yet, and the
+night run of 2026-12-24 may not add a dependency. ADR-0061 asks that MIDI
+input reaches the engine as normal commands, so that a MIDI launch hits the
+same beat as every other device. Where is MIDI read, and where are the links
+kept?
+
+== Decision drivers
+
+* No new dependency without drjost (AGENTS.md); `midir` would also need ALSA
+  headers on Linux and the Raspberry Pi build.
+* One engine, one clock: MIDI acts through the same commands as the screens
+  (ADR-0012, ADR-0061).
+* A controller that is plugged in again works without a restart (FR-033).
+* A flash from MIDI behaves exactly as a flash from the screen (FR-213),
+  including its end when the device is lost (FR-210).
+
+== Considered options
+
+* Server reads MIDI with `midir` (ADR-0015) and maps the input to commands
+  in the server.
+* The browser reads MIDI with the Web MIDI API, maps the input to the normal
+  commands with the same code as the on-screen controls, and the server
+  keeps the links in the show.
+* The browser reads MIDI and keeps the links in the browser storage.
+
+== Decision outcome
+
+Chosen option: "Web MIDI in the browser, links in the show", because
+
+* it needs no dependency: Web MIDI is part of Chrome, Edge and Firefox;
+* a MIDI button sends what an on-screen control with the same target sends
+  (lib/midi.ts uses the message functions of the control pages), so a flash,
+  a toggle of an animation or a fader act alike and the engine and its
+  beat clock see normal commands;
+* the links are show data (`midi_links` in the state and in the project
+  file, an optional field of format 1, ADR-0047): every device shows the
+  same links, a project switch brings its own links, and a controller is
+  recognised again by its port name, so that it keeps its links when it is
+  plugged in again (FR-033);
+* the browser reports newly connected ports itself (`statechange`), which
+  `midir` cannot (ADR-0015 needed polling every second).
+
+Details:
+
+* A link is the controller's port name, the kind (note or control change),
+  the MIDI channel 1 to 16, the number 0 to 127 and a function, which is any
+  target a control can have (`Link`). One input has at most one function;
+  assigning it again replaces the function.
+* A note or a control change with a value of 64 or more presses a button
+  function, note off or a lower value releases it; a fader function takes
+  the value 0 to 127 as 0 % to 100 %. A scene is recalled by a note and
+  faded by a control change.
+* MIDI is switched on per device ("Use MIDI on this device" in Settings),
+  remembered in the browser storage, because the browser asks for the
+  permission and a phone has no controller.
+
+=== Consequences
+
+* Good, because MIDI needs no own code path in the engine and no dependency.
+* Good, because the flash of a MIDI button ends when its device is lost, as
+  for screen flashes (FR-210).
+* Bad, because a controller must be plugged into a device that runs the user
+  interface in a browser with Web MIDI; Safari on iPhone and iPad has none.
+  Browsers allow Web MIDI only on a secure origin, and `http://localhost`
+  counts as one, so the usual set-up is the controller at the server
+  computer with its browser open (Q-325). Plugging it into a laptop that
+  opens the server over the network needs HTTPS, which the server does not
+  serve today.
+* Bad, because the browser must stay open; with the window closed, MIDI does
+  nothing. A headless server with a controller needs `midir` (ADR-0015) and
+  its own ADR later.
+* Bad, because two browser windows with MIDI switched on, on the same
+  computer, both act on one press.
+* This ADR replaces the MIDI part of ADR-0015 when it is accepted.
+
+=== Confirmation
+
+Client tests mock the MIDI access object (lib/midi.ts); server tests check
+the link commands, their checks and that links are kept with the project
+(server/tests/midi.rs); TC-114 checks a real controller.
+
+== More information
+
+Web MIDI API: https://www.w3.org/TR/webmidi/. Revisit when the server runs
+without a screen (FR-049, FR-050) or when HTTPS is served.

@@ -17,6 +17,7 @@
     type WakeLock,
   } from "./lib/master";
   import Masters from "./Masters.svelte";
+  import { MidiRouter, resumeMidi } from "./lib/midi";
   import Panel from "./screens/Panel.svelte";
   import { SCREENS } from "./screens";
   import type { ScreenContext } from "./screens/context";
@@ -167,6 +168,23 @@
     }
   }
 
+  // MIDI controllers act on every screen (ADR-0078); a device that used MIDI
+  // before opens it again at once (FR-033).
+  let midiVersion = $state(0);
+  const midi = new MidiRouter(send, () => midiVersion++);
+  $effect(() => {
+    if (show) midi.update(show, selection);
+  });
+  try {
+    void resumeMidi(
+      window.localStorage,
+      navigator as Navigator & { requestMIDIAccess?: () => Promise<unknown> },
+      midi,
+    );
+  } catch {
+    // Without storage MIDI starts from Settings.
+  }
+
   // What is shown: a screen of the wide navigation, or on the phone a tab or
   // a view opened from More, drawn in the wide layout (FR-511).
   let wideView: View = $state("Live");
@@ -206,6 +224,7 @@
           nodes,
           network: { status: network, at: networkAt, unreachable: newPortUnreachable },
           connected: status === "connected",
+          midi: { router: midi, version: midiVersion },
         }
       : undefined,
   );
