@@ -185,21 +185,104 @@ fn a_file_without_any_mode_is_refused_and_names_the_missing_modes() {
     assert_refused(&refusal, "no-modes.json", "mode");
 }
 
-// @req US-125, FR-025
+// --- Channels without an attribute (US-211, FR-560) ---
+
+/// The names the file gives the channels of `mode`, as kept by the import.
+fn names(mode: &Mode) -> Vec<String> {
+    mode.details.iter().map(|d| d.name.clone()).collect()
+}
+
+// @req US-211, FR-560, FR-021
 #[test]
-fn a_channel_with_a_function_dmx_studio_cannot_control_is_named_in_the_refusal() {
+fn an_open_fixture_library_strobe_channel_is_imported_as_a_raw_channel_in_its_place() {
     let mut file: Value = serde_json::from_slice(&sample("spot-60.json")).unwrap();
     file["availableChannels"]["Strobe"] = serde_json::json!({
         "capability": { "type": "ShutterStrobe", "shutterEffect": "Strobe" }
     });
-    file["modes"][0]["channels"]
-        .as_array_mut()
-        .unwrap()
-        .push("Strobe".into());
+    let channels = file["modes"][0]["channels"].as_array_mut().unwrap();
+    channels.insert(3, "Strobe".into());
 
-    let refusal = refused("strobe.json", file.to_string().as_bytes());
+    let spot = import::read("strobe.json", file.to_string().as_bytes()).expect("imported");
 
-    assert_refused(&refusal, "strobe.json", "Strobe");
+    let six = mode(&spot, "6-channel");
+    assert_eq!(
+        six.channels,
+        [Pan, Tilt, Intensity, Raw(4), ColorWheel, Gobo, Focus],
+        "the strobe channel keeps its place and every following address"
+    );
+    assert_eq!(names(six)[3], "Strobe");
+}
+
+// @req US-211, FR-560, FR-023
+#[test]
+fn qlc_strobe_and_macro_channels_are_imported_as_raw_channels_named_after_them() {
+    let file = sample_text("par-12.qxf")
+        .replace(
+            " <Mode Name=\"4 Channel\">",
+            " <Channel Name=\"Macro\">\n  <Group Byte=\"0\">Effect</Group>\n  <Capability Min=\"0\" Max=\"255\">Macros</Capability>\n </Channel>\n <Mode Name=\"4 Channel\">",
+        )
+        .replace(
+            "  <Channel Number=\"1\">Green</Channel>\n  <Channel Number=\"2\">Blue</Channel>\n  <Channel Number=\"3\">Master dimmer</Channel>",
+            "  <Channel Number=\"1\">Strobe</Channel>\n  <Channel Number=\"2\">Macro</Channel>\n  <Channel Number=\"3\">Master dimmer</Channel>",
+        );
+
+    let par = import::read("par-12.qxf", file.as_bytes()).expect("imported");
+
+    let four = mode(&par, "4 Channel");
+    assert_eq!(four.channels, [Red, Raw(2), Raw(3), Intensity]);
+    assert_eq!(names(four)[1..3], ["Strobe", "Macro"]);
+    assert_eq!(
+        ranges(four, Raw(2)),
+        [range("Open", 0, 9), range("Strobe slow to fast", 10, 255)],
+        "the named ranges of a raw channel are kept"
+    );
+}
+
+// @req US-211, FR-560, FR-024
+#[test]
+fn a_dmxcontrol_amber_channel_is_imported_as_a_raw_channel_and_no_channel_moves() {
+    let file = sample_text("beam-7.xml").replace(
+        "<dimmer dmxchannel=\"3\"/>",
+        "<amber dmxchannel=\"3\"/>",
+    );
+
+    let beam = import::read("beam-7.xml", file.as_bytes()).expect("imported");
+
+    let only = &beam.modes[0];
+    assert_eq!(
+        only.channels,
+        [Pan, Pan, Tilt, Raw(4), Red, Green, Blue, ColorWheel, Zoom]
+    );
+    assert_eq!(names(only)[3], "Amber");
+}
+
+// @req US-211, FR-560, FR-022
+#[test]
+fn a_gdtf_channel_without_an_attribute_is_imported_as_a_raw_channel() {
+    let description = sample_text("wash-19-description.xml").replace("ColorAdd_G", "ColorAdd_A");
+    let archive = gdtf(&[("description.xml", description.as_bytes())]);
+
+    let wash = import::read("Wash 19.gdtf", &archive).expect("imported");
+
+    let first = &wash.modes[0];
+    let at = first
+        .channels
+        .iter()
+        .position(|a| matches!(a, Raw(_)))
+        .expect("a raw channel");
+    assert_eq!(first.channels[at], Raw(u16::try_from(at + 1).unwrap()));
+    assert_eq!(names(first)[at], "ColorAdd_A");
+    assert!(first.channels.contains(&Red) && first.channels.contains(&Blue));
+}
+
+// @req US-211, FR-560
+#[test]
+fn a_raw_channel_is_written_by_name_in_the_project_file_and_read_back() {
+    let text = serde_json::to_string(&Raw(4)).unwrap();
+    assert_eq!(text, "\"Raw:4\"");
+    assert_eq!(serde_json::from_str::<Attribute>(&text).unwrap(), Raw(4));
+    assert_eq!(serde_json::to_string(&Red).unwrap(), "\"Red\"");
+    assert!(serde_json::from_str::<Attribute>("\"Raw:x\"").is_err());
 }
 
 // --- GDTF (US-016) ---

@@ -222,7 +222,7 @@ within 300 milliseconds.
 
 [#TC-098]
 === TC-098: Import real fixture files of each format
-Traces to:: <<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>, <<US-125>>
+Traces to:: <<FR-021>>, <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>, <<FR-560>>, <<US-125>>, <<US-211>>
 
 Steps:: The automatic tests use sample files written for them. Take two
 published files of each format, among them one moving head and one LED
@@ -232,10 +232,11 @@ library of a DMXControl 3 installation. Import each in the fixture library
 sheet, open the imported type and compare its modes, channel order, fine
 channels and named ranges with the manual of the fixture.
 
-Expected:: Every file is imported with the channels of the manual, or is
-refused with its file name and a reason that names the channel or part
-that dmx-studio cannot import (Q-285). The output does not stop during an
-import.
+Expected:: Every file is imported with the channels of the manual, a
+channel without an attribute in dmx-studio as a raw channel named after its
+function (FR-560, Q-285), or is refused with its file name and a reason
+that names the part that dmx-studio cannot read. The output does not stop
+during an import.
 
 [#TC-046]
 === TC-046: Installed size of the built-in fixture library

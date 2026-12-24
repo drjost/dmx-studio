@@ -8,8 +8,8 @@ import {
   faderMessages,
   faderValue,
   filterBands,
+  fixtureColour,
   groupChannelText,
-  groupColour,
   groupStrips,
   handCount,
   isByHand,
@@ -28,6 +28,7 @@ import {
   type Fader,
 } from "../src/lib/channelsview";
 import { propertyMessage } from "../src/lib/mixing";
+import { GROUP_COLOURS, groupColour } from "../src/lib/setup";
 import type { ChannelsReport } from "../src/protocol/ChannelsReport";
 import type { FixtureState } from "../src/protocol/FixtureState";
 import type { State } from "../src/protocol/State";
@@ -141,15 +142,65 @@ describe("bands of the Channels view", () => {
     expect(par.last).toBe(4);
     expect(par.faders.map((f) => f.addresses)).toEqual([[1], [2], [3], [4]]);
     expect(bandTitle(par)).toBe("Par 1 · RGB Par · 1–4");
-    expect(par.colour).toBe(groupColour(show(), 1));
+    expect(par.colour).toBe(fixtureColour(show(), 1));
   });
 
   // @req US-145, FR-331
   it("colours a band by the fixture's first group and grey without a group", () => {
     const s = show();
-    expect(groupColour(s, 1)).not.toBe(groupColour(s, 2));
-    expect(groupColour(s, 3)).toBe("var(--muted)");
-    expect(groupColour(s, 1)).toMatch(/^#[0-9a-f]{6}$/);
+    expect(fixtureColour(s, 1)).not.toBe(fixtureColour(s, 2));
+    expect(fixtureColour(s, 3)).toBe("var(--muted)");
+    expect(fixtureColour(s, 1)).toMatch(/^#[0-9a-f]{6}$/);
+  });
+
+  // @req US-145, FR-331, FR-533
+  it("gives a group the same colour as in Setup, from 12 colours by creation order (Q-296)", () => {
+    const groups = Array.from({ length: 10 }, (_, i) => ({
+      name: `G${i + 1}`,
+      fixtures: i === 9 ? [1] : [],
+    }));
+    const s = show({ groups: groups as State["groups"] });
+    expect(fixtureColour(s, 1)).toBe(groupColour(s, "G10"));
+    expect(fixtureColour(s, 1)).toBe(GROUP_COLOURS[9]);
+    expect(fixtureColour(show(), 2)).toBe(groupColour(show(), "Spots"));
+  });
+
+  // @req US-211, FR-560
+  it("shows a raw channel as a plain 0 to 255 fader with the name from the file", () => {
+    const base = show();
+    const s = show({
+      fixture_types: [
+        ...base.fixture_types,
+        {
+          manufacturer: "",
+          name: "Strobe par",
+          version: null,
+          modes: [
+            {
+              name: "Standard",
+              channels: ["Intensity", "Raw:2", "Red"],
+              details: [
+                { default: 0, fine_of: null, ranges: [] },
+                { default: 0, fine_of: null, ranges: [], name: "Strobe" },
+                { default: 0, fine_of: null, ranges: [] },
+              ],
+            },
+          ],
+          source: { kind: "Created" },
+          changed: false,
+        },
+      ],
+      fixtures: [fixture(9, "Strobe 1", "Strobe par", 1, ["Intensity", "Raw:2", "Red"], 3)],
+    });
+    const band = fixtureBand(bands(s, 3, true), "Strobe 1");
+    const raw = band.faders[1]!;
+    expect(raw.addresses).toEqual([2]);
+    expect(raw.max).toBe(255);
+    expect(raw.name).toBe("Strobe");
+    expect(channelKind(raw.attribute, raw.name).name).toBe("Strobe");
+    expect(channelKind(raw.attribute, raw.name).light).toBeNull();
+    expect(channelKind("Raw:2").name).toBe("Raw");
+    expect(band.faders[2]!.addresses).toEqual([3]);
   });
 
   // @req US-145, FR-332

@@ -1,8 +1,8 @@
 [#ADR-0071]
 = ADR-0071: Setup patch: automatic addresses planned on the device, added in one step by the server
-:status: proposed
+:status: accepted
 :date: 2026-12-24
-:decision-makers: drjost, proposed by agent
+:decision-makers: drjost (accepted 2026-12-24), proposed by agent
 
 Status:: {status}
 Traces to:: <<ADR-0063>>, <<ADR-0014>>, <<Q-290>>, <<Q-291>>
