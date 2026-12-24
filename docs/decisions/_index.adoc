@@ -125,3 +125,5 @@ include::0080-raw-channels-as-a-numbered-attribute.adoc[leveloffset=+1]
 include::0081-model-tiers-per-skill.adoc[leveloffset=+1]
 
 include::0083-socket2-for-the-multicast-dns-responder.adoc[leveloffset=+1]
+
+include::0090-the-look-of-ui-prototype-2-replaces-the-dense-style.adoc[leveloffset=+1]

@@ -89,3 +89,35 @@ describe("touch replaces the right mouse button", () => {
     );
   });
 });
+
+describe("the look of UI prototype 2 (ADR-0090)", () => {
+  const px = (value: string) => Number(value.replace("px", ""));
+
+  // @req US-110, NFR-056
+  it("bundles Inter and loads no font from the network", () => {
+    expect(css).toMatch(
+      /@font-face \{[^}]*font-family: Inter;[^}]*url\("\.\/fonts\/[^"]+\.woff2"\)/,
+    );
+    expect(css).not.toMatch(/https?:\/\//);
+    expect(token("font")).toMatch(/^Inter,/);
+    expect(token("mono")).toMatch(/ui-monospace/);
+  });
+
+  // @req US-110, NFR-056
+  it("has the blue accent, the roomy sizes and the cards of the boards", () => {
+    expect(token("accent").toLowerCase()).toBe("#4c9aff");
+    expect(token("accent-bg").toLowerCase()).toBe("#1c2b44");
+    expect(token("surface").toLowerCase()).toBe("#12151b");
+    expect(px(token("fs"))).toBe(14);
+    expect(px(token("row-h"))).toBeGreaterThanOrEqual(44);
+    expect(px(token("top-h"))).toBe(60);
+    expect(px(token("radius"))).toBe(8);
+  });
+
+  // @req US-110, NFR-057
+  it("shows the active screen as a filled pill in the top bar", () => {
+    expect(shell).toMatch(
+      /\.nav button\[aria-current="page"\] \{[^}]*background: var\(--accent-bg\)/,
+    );
+  });
+});

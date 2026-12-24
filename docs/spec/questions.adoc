@@ -2494,3 +2494,22 @@ Recommended:: The text is checked at once and sent 500 ms after the last key or 
 Answer:: As built.
 Answered by:: drjost, 2026-12-24
 Applied in:: <<US-198>>
+[#Q-400]
+== Q-400: Does the app adopt the look of UI prototype 2?
+Status:: answered
+Traces to:: <<ADR-0090>>
+Asked:: 2026-12-24, prototype fidelity rework
+Recommended:: Adopt the look of the boards (blue accent, roomier rows, larger type, cards with state lines) with a new ADR that supersedes the style part of ADR-0042 and ADR-0063; keep one app, 44 px touch areas, the contrast rules and the masters in reach.
+Answer:: Adopt the look of the prototype.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<ADR-0090>>
+
+[#Q-401]
+== Q-401: Which font does the app use?
+Status:: answered
+Traces to:: <<ADR-0090>>
+Asked:: 2026-12-24, prototype fidelity rework
+Recommended:: Bundle Inter in the client, because the app may run offline at a venue and the boards use Inter from Google Fonts.
+Answer:: Bundle Inter.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<ADR-0090>>
