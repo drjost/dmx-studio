@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The masters (ADR-0063): grand master, Blackout and Freeze in the top bar
+  // The masters (ADR-0063, look ADR-0090): grand master, Blackout and Freeze in the top bar
   // of the wide layout (FR-553); with Stop all and Tap in the masters bar of
   // the phone (FR-503) and its strip on the right of a sideways phone
   // (FR-552); with the speed master in the fixed strip of Live (FR-380).
@@ -50,7 +50,7 @@
 <!-- @req FR-026, FR-028, FR-202, FR-203, FR-503, FR-552, FR-553, FR-380 -->
 <div class={["masters", place]} role="group" aria-label="Masters">
   <label class={["master", { lowered: show.grand_master < 100 }]}>
-    <span>GM {Math.round(show.grand_master)} %</span>
+    <span class="gm">GM <span class="mono value">{Math.round(show.grand_master)}%</span></span>
     <input
       type="range"
       min="0"
@@ -63,19 +63,19 @@
   </label>
   <button
     type="button"
-    class={["blackout", { on: show.blackout }]}
-    aria-pressed={show.blackout}
-    onclick={() => send(blackoutMessage(show))}
-  >
-    Blackout
-  </button>
-  <button
-    type="button"
     class={["freeze", { on: show.frozen }]}
     aria-pressed={show.frozen}
     onclick={() => send(freezeMessage(show))}
   >
     Freeze
+  </button>
+  <button
+    type="button"
+    class={["blackout", { on: show.blackout }]}
+    aria-pressed={show.blackout}
+    onclick={() => send(blackoutMessage(show))}
+  >
+    Blackout
   </button>
   {#if full}
     <button type="button" class="plain" disabled={running === 0} onclick={stopAll}>
@@ -119,19 +119,30 @@
   .masters button {
     min-height: var(--live-h);
     min-width: var(--live-h);
+    padding: 0 16px;
     font-weight: 600;
   }
-  /* Blackout and Freeze carry the amber accent (ADR-0042). */
-  .blackout,
+  /* Freeze is blue, Blackout red, as in the prototype (ADR-0090). */
   .freeze {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: transparent;
+    border-color: var(--accent-line);
+    color: var(--accent-bright);
+    background: var(--accent-bg);
   }
-  .blackout.on,
+  .blackout {
+    border-color: var(--danger-line);
+    color: var(--danger);
+    background: var(--danger-bg);
+    font-weight: 700;
+  }
   .freeze.on {
     background: var(--accent);
+    border-color: var(--accent);
     color: var(--accent-ink);
+  }
+  .blackout.on {
+    background: #8a2e2e;
+    border-color: var(--danger);
+    color: #fff;
   }
   .master {
     display: flex;
@@ -140,10 +151,30 @@
     gap: 2px;
     font-size: var(--fs-label);
     font-weight: 600;
-    color: var(--label);
+    color: var(--muted);
   }
-  .master input {
-    width: 88px;
+  .master .value {
+    color: var(--warn);
+    font-weight: 600;
+  }
+  /* In the top bar the grand master is one pill: label, slider, value. */
+  .masters.top .master {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: var(--live-h);
+    padding: 0 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--control-line);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: var(--fs-button);
+  }
+  .masters.top .master input {
+    width: 96px;
+    height: 24px;
+    accent-color: var(--warn);
   }
   .tap {
     flex-direction: column;
@@ -155,7 +186,10 @@
     font-variant-numeric: tabular-nums;
   }
   .master.lowered {
-    color: var(--accent);
+    color: var(--warn);
+  }
+  .masters.top .master.lowered {
+    border-color: var(--warn);
   }
 
   /* Phone: a bar above the tabs. */

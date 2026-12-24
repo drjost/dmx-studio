@@ -288,18 +288,36 @@
   <!-- @req FR-011, FR-026, FR-028, FR-501, FR-526, FR-553 -->
   <header class="top">
     <div class="name">
-      <span class="title">dmx-studio</span>
+      <svg
+        class="logo"
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="4"></circle><path
+          d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"
+        ></path>
+      </svg>
       {#if layout === "wide"}
         <!-- @req FR-526 -->
         <div class="showmenu">
           <button
             type="button"
-            class="plain show"
+            class="brand"
             aria-haspopup="menu"
             aria-expanded={showMenu}
+            aria-label={`${show?.project ?? "Show"}, show menu`}
             onclick={() => (showMenu = !showMenu)}
           >
-            {show?.project ?? "Show"} ▾
+            <strong class="title">dmx-studio</strong>
+            <span class={["sub", status]} role="status">
+              <span class="dot" aria-hidden="true"></span>{show?.project ?? "Show"} · {statusText}
+              <span aria-hidden="true">▾</span>
+            </span>
           </button>
           {#if showMenu}
             <div class="dropdown" role="menu">
@@ -309,12 +327,16 @@
             </div>
           {/if}
         </div>
-      {:else if show?.project}
-        <span class="project">{show.project}</span>
+      {:else}
+        <div class="brand">
+          <strong class="title">dmx-studio</strong>
+          <span class={["sub", status]} role="status">
+            <span class="dot" aria-hidden="true"></span>{show?.project
+              ? `${show.project} · `
+              : ""}{statusText}
+          </span>
+        </div>
       {/if}
-      <span class={["status", status]} role="status">
-        <span class="dot" aria-hidden="true"></span>{statusText}
-      </span>
     </div>
     {#if layout === "wide"}
       <!-- @req FR-501, NFR-057 -->
@@ -431,14 +453,14 @@
 </div>
 
 <style>
-  /* Shared tokens and base styles: app.css (ADR-0042).
+  /* Shared tokens and base styles: app.css (ADR-0090).
      @req NFR-020: the 44 px touch areas of every control come from app.css. */
   .shell {
     height: 100vh;
     height: 100dvh;
     display: flex;
     flex-direction: column;
-    --masters-h: calc(var(--live-h) + 9px);
+    --masters-h: calc(var(--live-h) + 16px);
   }
   /* @req FR-503: sheets end above the masters bar and the tabs. */
   .shell.layout-phone.tabs-bottom {
@@ -453,35 +475,53 @@
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--pad);
-    padding: 2px var(--gap) 2px var(--pad);
+    padding: 0 var(--pad);
     background: var(--surface);
     border-bottom: 1px solid var(--line);
   }
+  .layout-phone .top {
+    min-height: 48px;
+    padding: 0 var(--gap) 0 var(--pad);
+  }
   .name {
-    min-width: 0;
+    min-width: 200px;
     display: flex;
     align-items: center;
     gap: 10px;
   }
+  .layout-phone .name {
+    min-width: 0;
+  }
+  .logo {
+    flex-shrink: 0;
+    color: var(--warn);
+  }
+  .brand {
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    line-height: 1.15;
+    text-align: left;
+  }
+  div.brand {
+    display: flex;
+  }
+  button.brand {
+    min-height: var(--live-h);
+  }
   .title {
     font-weight: 700;
-    font-size: 14px;
+    font-size: 15px;
     white-space: nowrap;
-  }
-  .project {
-    font-size: var(--fs-small);
-    color: var(--label);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .showmenu {
     position: relative;
-  }
-  .show {
-    font-weight: 600;
   }
   .dropdown {
     position: absolute;
@@ -502,22 +542,26 @@
     border: 0;
     background: transparent;
   }
-  .status {
+  .sub {
     min-width: 0;
     display: flex;
     align-items: center;
     gap: 5px;
     font-size: var(--fs-small);
-    color: var(--accent);
+    font-weight: 400;
+    color: var(--muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .status.connected {
+  .sub.connected .dot {
     color: var(--ok);
   }
-  .status.outdated {
+  .sub.outdated {
     color: var(--danger);
+  }
+  .sub.connecting .dot {
+    color: var(--warn);
   }
   .dot {
     flex-shrink: 0;
@@ -527,38 +571,57 @@
     background: currentColor;
   }
   .state {
+    margin-left: auto;
     display: flex;
     align-items: center;
-    gap: var(--pad);
+    gap: var(--gap);
   }
+  /* The output state reads as the prototype's status text, but leads to Settings. */
   .output {
-    color: var(--ok);
-    font-weight: 600;
+    min-height: var(--live-h);
+    padding: 0 8px;
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+    font-size: var(--fs-small);
+    font-weight: 400;
+    gap: 6px;
+  }
+  .output::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--ok);
   }
   .output.off {
     color: var(--danger);
   }
+  .output.off::before {
+    background: var(--danger);
+  }
   .running {
     font-size: var(--fs-small);
-    color: var(--label);
+    color: var(--muted);
     white-space: nowrap;
   }
   .notice {
     flex-shrink: 0;
     margin: 0;
-    padding: 5px var(--pad);
+    padding: 8px var(--pad);
     font-size: var(--fs-small);
     font-weight: 600;
   }
   .notice.fallback,
   .notice.countdown {
-    background: #ffb347;
+    background: var(--warn);
     color: #1f1200;
   }
   .notice.preparing,
-  .notice.lost {
-    background: var(--accent-bg);
-    color: var(--accent);
+  .notice.lost,
+  .notice.grandmaster {
+    background: var(--warn-bg);
+    color: var(--warn-text);
   }
   .notice.blackout {
     background: #ff6b6b;
@@ -569,16 +632,12 @@
     color: #fff;
   }
   .notice.freeze {
-    background: #5ea8ff;
-    color: #04101f;
-  }
-  .notice.grandmaster {
     background: var(--accent-bg);
-    color: var(--accent);
+    color: var(--accent-bright);
   }
   .notice.outdated {
-    background: var(--accent);
-    color: var(--accent-ink);
+    background: var(--warn);
+    color: #1f1200;
   }
 
   .body {
@@ -630,19 +689,21 @@
   }
   .nav {
     display: flex;
-    gap: 2px;
+    gap: 4px;
   }
   .nav button {
-    padding: 0 12px;
+    padding: 0 18px;
     background: transparent;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--radius);
     color: var(--muted);
-    font-weight: 600;
+    font-size: var(--fs);
+    font-weight: 500;
   }
   .nav button[aria-current="page"] {
-    color: var(--accent);
-    box-shadow: inset 0 -2px 0 var(--accent);
+    background: var(--accent-bg);
+    color: var(--text);
+    font-weight: 600;
   }
   .phonetabs {
     position: relative;
@@ -678,9 +739,10 @@
   .phonetabs button:hover:not(:disabled),
   .nav button:hover:not(:disabled) {
     color: var(--text);
+    border-color: transparent;
   }
   .phonetabs button[aria-current="page"] {
-    color: var(--accent);
+    color: var(--accent-text);
     box-shadow: inset 0 2px 0 var(--accent);
   }
   .tabs-rail .phonetabs button[aria-current="page"] {

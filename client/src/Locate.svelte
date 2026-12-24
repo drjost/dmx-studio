@@ -41,7 +41,7 @@
     gap: 8px;
     padding: 8px 16px;
     background: #211a0c;
-    border-bottom: 1px solid #f5b544;
+    border-bottom: 1px solid var(--warn);
   }
   ul {
     list-style: none;
