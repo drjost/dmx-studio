@@ -2115,3 +2115,31 @@ Status:: open
 Traces to:: <<US-125>>
 Asked:: 2026-12-24, night run, fixture imports
 Recommended:: the imported type replaces a built-in or earlier imported type of the same manufacturer, name and version, because importing a newer file of the same fixture is the usual reason; it is refused when a type of that key was created in dmx-studio, so the operator's own work is never overwritten; own versions (ADR-0043) have their own key and stay
+
+[#Q-310]
+== Q-310: When can a cell of the session grid hold a script clip?
+Status:: open
+Traces to:: <<US-173>>
+Asked:: 2026-12-24, night run, UI concept 2 Session
+Recommended:: With the expression device of the device chains (FR-460 to FR-489, ADR-0062): until then a cell holds a look, an animation clip or a stop mark, and a script clip is added as a third content of `Cell::Clip` when the evaluator exists, so the project format needs no change now.
+
+[#Q-311]
+== Q-311: Does a scene button stop the look of a column whose cell in the new scene is empty?
+Status:: open
+Traces to:: <<US-178>>
+Asked:: 2026-12-24, night run, UI concept 2 Session
+Recommended:: No: a scene button or crossfader recall (FR-521) fades out the animations of such a column over the new scene's fade time, as FR-108 did, and marks the column stopped, but leaves the values of the old look where they are, as recalls always did; only a stop from the Session page (column stop, stop mark of a row launch, Stop all) returns the values (FR-459). A row launch keeps such a column running (FR-449).
+
+[#Q-312]
+== Q-312: Which values does a stopped look return to?
+Status:: open
+Traces to:: <<US-175>>
+Asked:: 2026-12-24, night run, UI concept 2 Session
+Recommended:: To the values each attribute had before the first clip of the column started since the column last stopped (so a change from clip A to clip B and a stop returns to what was before A), 0 % for an attribute that had no value; an attribute that was changed by hand or by another scene after the clip started keeps that newer value.
+
+[#Q-313]
+== Q-313: Where is the Session page opened until Live lists pages as tabs?
+Status:: open
+Traces to:: <<US-173>>, <<US-106>>
+Asked:: 2026-12-24, night run, UI concept 2 Session
+Recommended:: A "Session" button in the toolbar of Live, beside Scenes and Palettes, shows the Session page in place of the control pages, on the wide layout and on the phone; when the page tabs of the 8 x 6 grid (FR-382, FR-504) list Session pages, the button becomes their tab.
