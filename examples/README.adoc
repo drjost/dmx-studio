@@ -1,0 +1,34 @@
+= Example show: Demo Venue
+
+`demo-venue.dmxstudio.json` is a small venue rig that uses the features of the
+new user interface. It was built through the real server (the ignored test
+`build_the_example_show` in `server/tests/demo_show.rs` rebuilds it) and a test
+checks that it still opens without loss.
+
+== Contents
+
+* 24 fixtures on 2 universes: 8 LED PARs (group "Front PARs"), 6 moving heads
+  (Spot 60 and Beam 7, group "Movers"), 4 wash bars (group "Back bars"), 2
+  dimmers (group "Stage wash", master at 85 %), 2 strobes imported with a raw
+  channel (group "Strobes"), 2 Par 12 without a group; all on the stage plan.
+* Group channels: the automatic ones, an own channel "Warmth" on the PARs and a
+  processed Intensity channel.
+* 5 scenes with fade times (Walk-in, Warm stage, Blue mood, Party, Blackout),
+  split fades on two of them, and a palette "Venue".
+* Session: columns per group plus "Effects", quantised to the bar, 120 BPM,
+  animation clips and stop marks; device chains with a modulation and a macro
+  ("Energy") on "Front PARs" and a movement device on "Movers".
+* Control pages "Main" (group faders, a shaped fader with send amounts, a fan
+  fader, XY pad, colour row, RGBW mixer, position presets, flash and scene
+  buttons) and "Effects" (animation buttons, speed and size knobs, crossfader,
+  palette row, gobo wheel).
+
+== Open it
+
+. Start dmx-studio (an empty data folder is fine) and open the user interface.
+. Projects, import a project file, choose `demo-venue.dmxstudio.json`, then
+  open "Demo Venue".
+. Assign the universes to your outputs in Connections; the file keeps none.
+
+The tap tempo of Live and the Session page are part of the Live screen, not
+control pages.
