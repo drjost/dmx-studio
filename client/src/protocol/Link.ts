@@ -5,4 +5,4 @@ import type { FlashTarget } from "./FlashTarget";
 /**
  * What a control operates (FR-040).
  */
-export type Link = { "type": "Scene", name: string, } | { "type": "Attribute", attribute: Attribute, group?: string, } | { "type": "Palette", palette: string, group?: string, } | { "type": "Animation", name: string, } | { "type": "Blackout" } | { "type": "Freeze" } | { "type": "Flash", target: FlashTarget, } | { "type": "Crossfader", number: number, };
+export type Link = { "type": "Scene", name: string, } | { "type": "Attribute", attribute: Attribute, group?: string, } | { "type": "Palette", palette: string, group?: string, } | { "type": "Animation", name: string, } | { "type": "Blackout" } | { "type": "Freeze" } | { "type": "Flash", target: FlashTarget, } | { "type": "Crossfader", number: number, } | { "type": "Clip", column: string, scene: string, } | { "type": "Row", scene: string, } | { "type": "StopColumn", column: string, } | { "type": "Macro", column: string, name: string, };

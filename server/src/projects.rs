@@ -167,6 +167,9 @@ impl Project {
                     .filter(|c| !c.group)
                     .map(|c| c.name.clone())
                     .collect(),
+                // @req FR-460, FR-546
+                chains: state.session.chains.clone(),
+                presets: state.session.presets.clone(),
             },
         }
     }

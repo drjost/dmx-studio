@@ -22,9 +22,15 @@ use crate::projects::Project;
 use crate::stageplan::Placement;
 use crate::watchdog::{self, Watchdog};
 
+mod chain;
 mod mixing;
 mod session;
 
+pub use crate::movement::Shape as MoveShape;
+pub use chain::{
+    Chain, ChainTarget, Device, DeviceKind, DevicePhase, Effect, MAX_DEVICES, MAX_MACROS,
+    MAX_MAPPINGS, Macro, MacroMapping, Modulation, Param, SavedChain, Speed,
+};
 use mixing::{ChannelMix, GroupSend, Mode as MixMode, Tables};
 pub use mixing::{
     ChannelRoute, ChannelSource, ChannelsReport, FixtureFlow, FlowChannel, FlowMaster,
@@ -388,6 +394,8 @@ pub enum Shape {
     Sawtooth,
     Triangle,
     Square,
+    /// A new random value each step (Q-258).
+    Random,
 }
 
 /// One step of a step animation.
@@ -930,6 +938,13 @@ pub struct Engine {
     order: u64,
     /// The one show tempo of the project (FR-381).
     show_tempo: ShowTempo,
+    /// The cycle and switch of each device of a chain, by column and id.
+    chain_runs: HashMap<(String, u32), chain::DeviceRun>,
+    /// Where the beat of the effects counts from while the Session page has
+    /// no beat count.
+    chain_epoch: Option<Instant>,
+    /// The glides of the smooth effects (FR-481); computed with the frame.
+    glides: std::sync::Mutex<HashMap<chain::GlideKey, chain::Glide>>,
 }
 
 impl Engine {
@@ -3154,6 +3169,7 @@ impl Engine {
             let rate = cycle_rate(&running.animation, percent);
             running.set_rate(rate, now);
         }
+        self.retime_chains(now);
     }
 
     /// The speed master in percent.
@@ -3531,6 +3547,8 @@ impl Engine {
                 }
             }
         }
+        // @req FR-461, FR-477
+        self.apply_chains(fixture, channels, &tables.chains, now);
     }
 }
 
@@ -3955,6 +3973,76 @@ pub enum Command {
     /// Sets the launch quantisation of the Session page (FR-444).
     SetQuantise {
         quantise: Quantise,
+    },
+    /// Adds a device to the chain of a column, at the end or at a place
+    /// (FR-462, FR-548).
+    AddDevice {
+        column: String,
+        device: Device,
+        at: Option<usize>,
+    },
+    /// Changes a device of a chain, keeping its phase (FR-464, FR-473).
+    UpdateDevice {
+        column: String,
+        device: Device,
+    },
+    /// Moves a device of a chain to a place (FR-465).
+    MoveDevice {
+        column: String,
+        id: u32,
+        to: usize,
+    },
+    /// Removes a device with its modulations and macro mappings (FR-466).
+    RemoveDevice {
+        column: String,
+        id: u32,
+    },
+    /// Replaces the chain of a column, for undo and paste (FR-547).
+    SetChain {
+        column: String,
+        chain: Chain,
+    },
+    /// Maps an animation to a parameter of another device, or removes the
+    /// mapping without an amount (FR-483).
+    SetModulation {
+        column: String,
+        source: u32,
+        target: u32,
+        param: Param,
+        amount: Option<f32>,
+    },
+    /// Adds a macro to a column (FR-485).
+    AddMacro {
+        column: String,
+        name: String,
+    },
+    /// Removes a macro of a column.
+    RemoveMacro {
+        column: String,
+        name: String,
+    },
+    /// Maps a macro to a parameter, or removes that mapping (FR-485).
+    MapMacro {
+        column: String,
+        name: String,
+        mapping: MacroMapping,
+        remove: bool,
+    },
+    /// Moves a macro, from 0 to 100 (FR-485, FR-458).
+    SetMacro {
+        column: String,
+        name: String,
+        value: f32,
+    },
+    /// Saves the chain of a column as a preset (FR-546).
+    SavePreset {
+        column: String,
+        name: String,
+    },
+    /// Adds the devices of a preset to the chain of a column (FR-546).
+    AddPreset {
+        column: String,
+        name: String,
     },
     /// Adds a free Session column (FR-441).
     AddColumn {
@@ -4781,6 +4869,48 @@ impl Worker {
             Command::SetQuantise { quantise } => {
                 self.engine.set_quantise(quantise);
                 Ok(())
+            }
+            Command::AddDevice { column, device, at } => self
+                .engine
+                .add_device(&column, device, at, Instant::now())
+                .map(|_| ()),
+            Command::UpdateDevice { column, device } => {
+                self.engine.update_device(&column, device, Instant::now())
+            }
+            Command::MoveDevice { column, id, to } => {
+                self.engine.move_device(&column, id, to, Instant::now())
+            }
+            Command::RemoveDevice { column, id } => {
+                self.engine.remove_device(&column, id, Instant::now())
+            }
+            Command::SetChain { column, chain } => {
+                self.engine.set_chain(&column, chain, Instant::now())
+            }
+            Command::SetModulation {
+                column,
+                source,
+                target,
+                param,
+                amount,
+            } => self
+                .engine
+                .set_modulation(&column, source, target, param, amount),
+            Command::AddMacro { column, name } => self.engine.add_macro(&column, &name).map(|_| ()),
+            Command::RemoveMacro { column, name } => self.engine.remove_macro(&column, &name),
+            Command::MapMacro {
+                column,
+                name,
+                mapping,
+                remove,
+            } => self.engine.map_macro(&column, &name, mapping, remove),
+            Command::SetMacro {
+                column,
+                name,
+                value,
+            } => self.engine.set_macro(&column, &name, value, Instant::now()),
+            Command::SavePreset { column, name } => self.engine.save_preset(&column, &name),
+            Command::AddPreset { column, name } => {
+                self.engine.add_preset(&column, &name, Instant::now())
             }
             Command::AddColumn { name } => self.engine.add_column(&name),
             Command::RenameColumn { from, to } => self.engine.rename_column(&from, &to),

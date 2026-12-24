@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-  beginEdit,
   canPaste,
-  cancelEdit,
   clipboardName,
   copyAnimation,
   createUndo,
@@ -80,39 +78,6 @@ describe("running animations", () => {
       { id: 1, fadeOut: 0.5 },
       { id: 2, fadeOut: 2 },
     ]);
-  });
-});
-
-describe("cancel in the animation editor", () => {
-  // @req US-058, FR-143
-  it("restores the previous settings at once without restarting the pattern", () => {
-    const session = beginEdit(circle, false);
-
-    const result = cancelEdit(session, { ...circle, cycle: 1 });
-
-    expect(result).toEqual({ restore: circle, keepPhase: true, fadeOut: false, remove: false });
-  });
-
-  // @req US-058, FR-143
-  it("fades out an animation that was stopped before editing", () => {
-    const session = beginEdit(chase, false);
-
-    expect(cancelEdit(session, { ...chase, running: true })).toMatchObject({
-      restore: chase,
-      fadeOut: true,
-      remove: false,
-    });
-  });
-
-  // @req US-058, FR-143
-  it("removes a new animation that was never saved", () => {
-    const fresh = anim(9, "Pulse", { running: true });
-
-    expect(cancelEdit(beginEdit(fresh, true), fresh)).toMatchObject({
-      restore: null,
-      fadeOut: true,
-      remove: true,
-    });
   });
 });
 

@@ -2178,3 +2178,38 @@ Status:: open
 Traces to:: <<US-173>>, <<US-106>>
 Asked:: 2026-12-24, night run, UI concept 2 Session
 Recommended:: A "Session" button in the toolbar of Live, beside Scenes and Palettes, shows the Session page in place of the control pages, on the wide layout and on the phone; when the page tabs of the 8 x 6 grid (FR-382, FR-504) list Session pages, the button becomes their tab.
+
+[#Q-315]
+== Q-315: Which picker chooses what a device acts on until the shared target picker exists?
+Status:: open
+Traces to:: <<US-190>>
+Asked:: 2026-12-24, night run, UI concept 2 device chains
+Recommended:: The device panel brings its own "Acts on" picker (the whole column group, a group channel, one fixture, or one channel of a fixture, with channels another device already covers shown greyed, FR-474 to FR-476); when the shared target picker of FR-426 to FR-434 is built, the device panel uses it and its own picker goes away. The stored target (`ChainTarget`) stays the same, so no project changes.
+
+[#Q-316]
+== Q-316: What does "spread" mean for a device that acts on many fixtures?
+Status:: open
+Traces to:: <<US-184>>
+Asked:: 2026-12-24, night run, UI concept 2 device chains
+Recommended:: Spread is the share of one cycle that the fixtures of the device are moved apart, in the order of the group: 0 % moves all together, 100 % spreads them over one whole cycle (each fixture a 1/n cycle later), as the phase spread of today's animations (FR-018).
+
+[#Q-317]
+== Q-317: Which shapes does the device browser offer as animation devices?
+Status:: open
+Traces to:: <<US-184>>
+Asked:: 2026-12-24, night run, UI concept 2 device chains
+Recommended:: Sine, Triangle, Saw, Square, Random (a new value each cycle, FR-462) and "Steps" (a saw quantised to 4 steps, the number of steps can be changed); the movement figures of today's movement editor; and the effects Strobe, Flicker, Noise, Smooth, Limit and Curve. The expression device is shown greyed as "comes later" until ADR-0062 is built.
+
+[#Q-318]
+== Q-318: Where is the result of the chain (FR-488) worked out?
+Status:: open
+Traces to:: <<US-188>>
+Asked:: 2026-12-24, night run, UI concept 2 device chains
+Recommended:: In the browser from the chain and the levels the state already carries, sampled over the last bars with the device phases the server sends (`SessionState.phases`), so the server sends no extra data each frame; the plot is a preview and the light output stays the server's (ADR-0061).
+
+[#Q-319]
+== Q-319: How large is the show for the frame-time test of device chains (NFR-053)?
+Status:: open
+Traces to:: <<US-195>>
+Asked:: 2026-12-24, night run, UI concept 2 device chains
+Recommended:: Four universes with 32 fixtures each and every column at its limits (16 devices, 4 mappings per device, 8 macros) in a debug test build, which must stay under the 25 ms frame; a full 512-channel debug frame alone already takes about 9 ms on the build PC, so the release frame for full universes is checked by the timing test of TC-111 on a release build.

@@ -31,6 +31,10 @@
   import { levelOf, setMessage } from "./lib/show";
   import { selectGroup } from "./lib/groups";
   import { paletteButtons, paletteMessage } from "./lib/palettes";
+  import { chainOf, mapColumnOfLink } from "./lib/chains";
+  import { cellOf, columnsOf, launchable } from "./lib/session";
+  import ChainView from "./ChainView.svelte";
+  import Panel from "./screens/Panel.svelte";
 
   let {
     show,
@@ -208,6 +212,14 @@
         return JSON.stringify([link.type, link.palette, link.group ?? null]);
       case "Crossfader":
         return JSON.stringify([link.type, link.number]);
+      case "Clip":
+        return JSON.stringify([link.type, link.column, link.scene]);
+      case "Row":
+        return JSON.stringify([link.type, link.scene]);
+      case "StopColumn":
+        return JSON.stringify([link.type, link.column]);
+      case "Macro":
+        return JSON.stringify([link.type, link.column, link.name]);
       case "Flash":
         return link.target.type === "Scene"
           ? JSON.stringify([link.type, "Scene", link.target.name])
@@ -224,6 +236,11 @@
     const inGroup = typeof group === "string" ? { group } : {};
     if (type === "Blackout" || type === "Freeze") return { type };
     if (type === "Scene") return { type: "Scene", name: name! };
+    // @req FR-458
+    if (type === "Clip") return { type: "Clip", column: name!, scene: group as string };
+    if (type === "Row") return { type: "Row", scene: name! };
+    if (type === "StopColumn") return { type: "StopColumn", column: name! };
+    if (type === "Macro") return { type: "Macro", column: name!, name: group as string };
     // @req FR-116
     if (type === "Crossfader") return { type: "Crossfader", number: Number(name) };
     if (type === "Attribute") {
@@ -257,6 +274,10 @@
       return link.group === undefined ? link.palette : `${link.palette} · ${link.group}`;
     }
     if (link.type === "Crossfader") return `Crossfader ${link.number}`;
+    if (link.type === "Clip") return `${link.scene} · ${link.column}`;
+    if (link.type === "Row") return `Row ${link.scene}`;
+    if (link.type === "StopColumn") return `Stop ${link.column}`;
+    if (link.type === "Macro") return `${link.name} · ${link.column}`;
     if (link.type === "Flash") {
       const target = link.target;
       return target.type === "Scene"
@@ -306,6 +327,9 @@
     const message = pressMessage(control, show);
     if (message) send(message);
   }
+
+  // The column whose chain Map shows in place (FR-489).
+  let mapping: string | undefined = $state();
 
   // Flash buttons held on this device, by control name (FR-206 to FR-208).
   let held: string[] = $state([]);
@@ -657,6 +681,14 @@
                   {a} of the selection
                 </option>
               {/each}
+              <!-- @req FR-458 -->
+              {#each columnsOf(show) as c (c.name)}
+                {#each chainOf(show, c.name).macros as m (m.name)}
+                  <option value={linkValue({ type: "Macro", column: c.name, name: m.name })}>
+                    Macro {m.name} of {c.name}
+                  </option>
+                {/each}
+              {/each}
               <!-- @req FR-054 -->
               {#each show.groups as g (g.name)}
                 {#each ATTRIBUTES as a (a)}
@@ -668,6 +700,24 @@
             {:else}
               <option value={linkValue({ type: "Blackout" })}>Blackout</option>
               <option value={linkValue({ type: "Freeze" })}>Freeze</option>
+              <!-- @req FR-458 -->
+              {#each show.scenes as s (s.name)}
+                <option value={linkValue({ type: "Row", scene: s.name })}>
+                  Launch row {s.name}
+                </option>
+                {#each columnsOf(show) as c (c.name)}
+                  {#if launchable(cellOf(show, s, c))}
+                    <option value={linkValue({ type: "Clip", column: c.name, scene: s.name })}>
+                      Launch {s.name} in {c.name}
+                    </option>
+                  {/if}
+                {/each}
+              {/each}
+              {#each columnsOf(show) as c (c.name)}
+                <option value={linkValue({ type: "StopColumn", column: c.name })}>
+                  Stop {c.name}
+                </option>
+              {/each}
               <!-- @req FR-059 -->
               {#each show.palettes as pal (pal.name)}
                 <option value={linkValue({ type: "Palette", palette: pal.name })}>
@@ -698,6 +748,12 @@
             {/if}
           </select>
         </label>
+        {#if mapColumnOfLink(selectedControl.link)}
+          <!-- @req FR-489 -->
+          <button type="button" onclick={() => (mapping = mapColumnOfLink(selectedControl.link))}>
+            Map
+          </button>
+        {/if}
       {/if}
       <div class="steppers">
         <span>Move</span>
@@ -777,6 +833,17 @@
       </div>
     </div>
   {/if}
+{/if}
+
+{#if mapping}
+  <!-- @req FR-489 -->
+  <Panel
+    title="Chain of {mapping}"
+    mode={phone ? "sheet" : "drawer"}
+    onclose={() => (mapping = undefined)}
+  >
+    <ChainView {show} {send} column={mapping} compact />
+  </Panel>
 {/if}
 
 <style>

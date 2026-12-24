@@ -2,12 +2,13 @@
 //! column per group plus free columns, one row per scene, one clip per
 //! column, launches quantised on the beat of the show tempo.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::chain::{Chain, DevicePhase, SavedChain};
 use super::{
     Animation, Attribute, Curve, Engine, EngineError, Fade, FixtureId, Group, Percent, Scene,
     Target, Value, check_animation, cycle_rate, free_name,
@@ -100,6 +101,14 @@ pub struct Session {
     /// The columns that belong to no group, in their order (FR-441).
     #[serde(default)]
     pub free_columns: Vec<String>,
+    /// The device chain of each column that has one (FR-460).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[ts(optional, as = "Option<BTreeMap<String, Chain>>")]
+    pub chains: BTreeMap<String, Chain>,
+    /// The saved chains of the device browser (FR-546).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<SavedChain>>")]
+    pub presets: Vec<SavedChain>,
 }
 
 /// What a column waits for (FR-446).
@@ -137,6 +146,18 @@ pub struct SessionState {
     /// Milliseconds since 1970 at which the beat was `beat`.
     pub at_ms: f64,
     pub columns: Vec<ColumnState>,
+    /// The device chain of each column that has one (FR-460).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    #[ts(optional, as = "Option<BTreeMap<String, Chain>>")]
+    pub chains: BTreeMap<String, Chain>,
+    /// The saved chains of the device browser (FR-546).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<SavedChain>>")]
+    pub presets: Vec<SavedChain>,
+    /// Where each device stands in its cycle at `at_ms` (FR-469).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<DevicePhase>>")]
+    pub phases: Vec<DevicePhase>,
 }
 
 impl Default for SessionState {
@@ -146,6 +167,9 @@ impl Default for SessionState {
             beat: 0.0,
             at_ms: 0.0,
             columns: Vec::new(),
+            chains: BTreeMap::new(),
+            presets: Vec::new(),
+            phases: Vec::new(),
         }
     }
 }
@@ -185,6 +209,8 @@ enum Action {
 pub(super) struct ColumnRun {
     playing: Option<String>,
     start: Option<Instant>,
+    /// When the last clip of the column stopped (FR-524).
+    ended: Option<Instant>,
     queued: Option<(Action, Instant)>,
     /// The values the look clips of the column replaced (FR-459).
     restore: HashMap<(FixtureId, Attribute), Option<f32>>,
@@ -359,6 +385,20 @@ impl Engine {
         if beat_one {
             self.show_tempo.beat_one = Some(now);
         }
+        // @req FR-472
+        self.retime_chains(now);
+    }
+
+    /// Whether the beat count of the Session page has a start.
+    pub(super) fn session_counting(&self) -> bool {
+        self.count_from().is_some()
+    }
+
+    /// When the clip of `column` started, or when its last clip stopped.
+    pub(super) fn column_times(&self, column: &str) -> (Option<Instant>, Option<Instant>) {
+        self.columns
+            .get(column)
+            .map_or((None, None), |r| (r.start, r.ended))
     }
 
     /// The show tempo in beats per minute.
@@ -469,6 +509,7 @@ impl Engine {
                 running.column = Some(to.to_string());
             }
         }
+        self.rename_chain(from, to);
     }
 
     /// Stops what plays in `column` and forgets its cells.
@@ -478,6 +519,7 @@ impl Engine {
         for scene in &mut self.scenes {
             scene.clips.remove(column);
         }
+        self.forget_chain(column);
     }
 
     /// Forgets the cells and what runs in the column of a deleted group.
@@ -491,6 +533,7 @@ impl Engine {
                 running.column = None;
             }
         }
+        self.forget_chain(column);
     }
 
     /// Puts `cell` into the cell of `scene` in `column`, or empties it
@@ -700,6 +743,7 @@ impl Engine {
             }
             changed = true;
         }
+        self.sync_chains(now);
         changed
     }
 
@@ -766,6 +810,7 @@ impl Engine {
         }
         run.playing = Some(scene.name);
         run.start = Some(at);
+        run.ended = None;
     }
 
     /// Ends the clip of `column` at `at`: its animations fade out over their
@@ -777,6 +822,9 @@ impl Engine {
             return;
         };
         let playing = run.playing.take();
+        if playing.is_some() {
+            run.ended = Some(at);
+        }
         run.start = None;
         let replaced = std::mem::take(&mut run.restore);
         let orders = std::mem::take(&mut run.orders);
@@ -900,13 +948,16 @@ impl Engine {
                     let run = self.columns.entry(column).or_default();
                     run.playing = Some(scene.name.clone());
                     run.start = Some(now);
+                    run.ended = None;
                     run.restore.clear();
                     run.orders.clear();
                 }
                 Content::Stop | Content::Empty => {
                     self.take_over_column(&column, &[], &scene.name, fade, now);
                     if let Some(run) = self.columns.get_mut(&column) {
-                        run.playing = None;
+                        if run.playing.take().is_some() {
+                            run.ended = Some(now);
+                        }
                         run.start = None;
                         run.restore.clear();
                         run.orders.clear();
@@ -955,6 +1006,9 @@ impl Engine {
             beat: self.beat_at(now),
             at_ms,
             columns,
+            chains: self.session.chains.clone(),
+            presets: self.session.presets.clone(),
+            phases: self.device_phases(now),
         }
     }
 
@@ -969,5 +1023,10 @@ impl Engine {
         self.columns.clear();
         self.pending_row = None;
         self.clock = Clock::default();
+        self.chain_runs.clear();
+        self.chain_epoch = None;
+        if let Ok(mut glides) = self.glides.lock() {
+            glides.clear();
+        }
     }
 }

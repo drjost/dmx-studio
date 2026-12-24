@@ -1859,7 +1859,7 @@ time.
 
 [#FR-114]
 === FR-114: Start from a preset
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
@@ -1868,7 +1868,7 @@ When the operator creates an animation, the system shall offer the presets
 pulse, chase, rainbow, circle, figure eight, pan sweep, palette steps and
 strobe, and create the animation from the chosen preset.
 
-To be replaced by:: FR-546 (presets become saved chains, Q-256); becomes obsolete when it is implemented (drjost, 2026-12-23)
+Replaced by:: <<FR-546>> (presets become saved chains, Q-256; drjost, 2026-12-23)
 
 [#FR-115]
 === FR-115: Preview changes while editing
@@ -2077,7 +2077,7 @@ animation, each over its own fade-out time.
 
 [#FR-143]
 === FR-143: Cancel the editing of an animation
-Status:: approved
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
@@ -2087,7 +2087,7 @@ restore at once the settings the animation had before editing, without
 restarting its pattern, and stop it over its fade-out time if it did not run
 before editing.
 
-To be replaced by:: FR-547 (chains edit live with undo, Q-256); becomes obsolete when device chains are implemented (drjost, 2026-12-23)
+Replaced by:: <<FR-547>> (chains edit live with undo, Q-256; drjost, 2026-12-23)
 
 [#FR-144]
 === FR-144: Offer the running animations when saving a scene
@@ -4808,7 +4808,7 @@ Source:: Q-229 ("start on the beat"), prototype board Session, Q-238
 
 [#FR-457]
 === FR-457: Show the chain of a column
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-004>>
 Priority:: should
@@ -4822,7 +4822,7 @@ Source:: Q-231, Q-233, prototype board Session (device strip)
 
 [#FR-458]
 === FR-458: Launch clips and set macros from other control pages
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-015>>
 Priority:: should
@@ -4907,7 +4907,7 @@ Source:: prototype boards Session and Devices (reduced motion)
 
 [#FR-460]
 === FR-460: One device chain per Session column
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>, <<NEED-018>>
 
@@ -4919,7 +4919,7 @@ Source:: Q-228, Q-231, prototype board Devices
 
 [#FR-461]
 === FR-461: Order of the device chain
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -4933,7 +4933,7 @@ Source:: Q-231, prototype board Devices
 
 [#FR-462]
 === FR-462: Add a device from the device browser
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -4951,7 +4951,7 @@ Source:: Q-228, Q-231, prototype board Devices, Q-256, Q-258
 
 [#FR-546]
 === FR-546: Save a device chain as a preset
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>, <<NEED-004>>
 Priority:: should
@@ -4964,7 +4964,7 @@ Source:: Q-256
 
 [#FR-463]
 === FR-463: Starting settings of a new device
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>
 
@@ -4978,7 +4978,7 @@ Source:: prototype board Devices; Q-258 (pan and tilt), Q-259 (expression absolu
 
 [#FR-464]
 === FR-464: Switch a device off and on
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -4991,7 +4991,7 @@ Source:: prototype board Devices; Q-255 (fade out as FR-113, FR-020)
 
 [#FR-465]
 === FR-465: Move a device in the chain
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5006,7 +5006,7 @@ Source:: Q-229, prototype board Devices, Q-256
 
 [#FR-466]
 === FR-466: Remove a device
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5018,7 +5018,7 @@ Source:: prototype board Devices
 
 [#FR-547]
 === FR-547: Undo a change to a device chain
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>, <<NEED-004>>
 Priority:: should
@@ -5031,7 +5031,7 @@ Source:: Q-256
 
 [#FR-548]
 === FR-548: Copy, paste and duplicate devices
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>, <<NEED-004>>
 Priority:: should
@@ -5044,7 +5044,7 @@ Source:: Q-256
 
 [#FR-467]
 === FR-467: Name what a device does
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -5056,7 +5056,7 @@ Source:: Q-227, prototype board Devices
 
 [#FR-468]
 === FR-468: Show how a device joins the chain
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5068,7 +5068,7 @@ Source:: Q-229, prototype board Devices
 
 [#FR-524]
 === FR-524: Effects run with no clip playing
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 Priority:: should
@@ -5081,7 +5081,7 @@ Source:: Q-240, ADR-0061 (engine)
 
 [#FR-469]
 === FR-469: Live preview of an animation device
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>
 
@@ -5094,7 +5094,7 @@ Source:: Q-227, prototype board Devices
 
 [#FR-470]
 === FR-470: Live preview of a movement device
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-014>>
 
@@ -5106,7 +5106,7 @@ Source:: prototype board Devices
 
 [#FR-471]
 === FR-471: Preview of an effect device
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5119,7 +5119,7 @@ Source:: prototype board Devices
 
 [#FR-472]
 === FR-472: Speed in beats and bars
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>
 
@@ -5134,7 +5134,7 @@ Source:: Q-227, prototype board Devices, Q-237
 
 [#FR-473]
 === FR-473: Parameters of the devices
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -5150,7 +5150,7 @@ Source:: prototype board Devices; Q-255 (fade times under "more"), Q-258 (spread
 
 [#FR-474]
 === FR-474: Choose what a device acts on
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-018>>, <<NEED-020>>
 
@@ -5163,7 +5163,7 @@ Source:: Q-231, prototype board Devices (shared target picker, as in Live's Link
 
 [#FR-550]
 === FR-550: A movement device acts on pan and tilt
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-014>>, <<NEED-052>>
 Priority:: should
@@ -5176,7 +5176,7 @@ Source:: Q-258
 
 [#FR-475]
 === FR-475: A group channel covers its fixtures' channels
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-052>>
 
@@ -5189,7 +5189,7 @@ Source:: prototype board Devices, answer of drjost on the target picker ("grey o
 
 [#FR-476]
 === FR-476: A device that acts on nothing
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5201,7 +5201,7 @@ Source:: Q-229, prototype board Devices
 
 [#FR-477]
 === FR-477: Stack devices on one target
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -5214,7 +5214,7 @@ Source:: Q-229 ("stack on one target"), prototype board Devices
 
 [#FR-478]
 === FR-478: Choose adds or replaces
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -5226,7 +5226,7 @@ Source:: Q-229, prototype board Devices
 
 [#FR-479]
 === FR-479: Strobe effect
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5238,7 +5238,7 @@ Source:: Q-227 (effects as processing), prototype board Devices
 
 [#FR-480]
 === FR-480: Flicker and noise effects
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5251,7 +5251,7 @@ Source:: Q-227, prototype board Devices
 
 [#FR-481]
 === FR-481: Smooth effect
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5265,7 +5265,7 @@ Source:: Q-227, prototype board Devices, Q-251
 
 [#FR-482]
 === FR-482: Limit and curve effects
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5279,7 +5279,7 @@ Source:: Q-227, prototype board Devices, Q-251
 
 [#FR-483]
 === FR-483: Modulate a parameter with an animation
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5296,7 +5296,7 @@ Source:: Q-229 ("modulate an animation"), prototype board Devices, Q-257
 
 [#FR-484]
 === FR-484: Show a modulation on the modulated parameter
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5309,7 +5309,7 @@ Source:: Q-229, prototype board Devices
 
 [#FR-549]
 === FR-549: Refuse a modulation loop
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 Priority:: should
@@ -5322,7 +5322,7 @@ Source:: Q-257
 
 [#FR-485]
 === FR-485: Macros of a column
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5337,7 +5337,7 @@ Source:: Q-229 ("control as macro"), Q-231, prototype board Devices, Q-257
 
 [#FR-486]
 === FR-486: A mapped parameter moves its macro
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5349,7 +5349,7 @@ Source:: prototype board Devices, Q-257 (only with one mapping)
 
 [#FR-487]
 === FR-487: Show which control drives a macro
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-052>>
 
@@ -5360,7 +5360,7 @@ Source:: Q-229 ("control as macro"), prototype boards Devices and Session; the l
 
 [#FR-488]
 === FR-488: Result of the whole chain
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -5373,7 +5373,7 @@ Source:: Q-227 (presentation), prototype board Devices
 
 [#FR-554]
 === FR-554: Limits of a column
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>, <<NEED-001>>
 Priority:: should
@@ -5386,7 +5386,7 @@ Source:: Q-264, ADR-0061
 
 [#FR-489]
 === FR-489: Open a column's chain from where the operator works
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-015>>
 
@@ -5399,7 +5399,7 @@ Source:: Q-228 (Animations screen plus Map in place), prototype board Session ("
 
 [#NFR-053]
 === NFR-053: Steady output with device chains
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-001>>, <<NEED-004>>

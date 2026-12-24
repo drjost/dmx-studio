@@ -8,8 +8,10 @@ use std::time::{Duration, SystemTime};
 
 use common::temp_dir;
 use dmx_studio::engine::{
-    Animation, Attribute, Cell, Curve, Fixture, FixtureId, FixtureType, Layer, Mode, PaletteRef,
-    Pattern, Quantise, Rgb, Scene, SceneTiming, SceneValue, Session, Split, Spread, Step, Target,
+    Animation, Attribute, Cell, Chain, ChainTarget, Curve, Device, DeviceKind, Effect, Fixture,
+    FixtureId, FixtureType, Layer, Macro, MacroMapping, Mode, Modulation, PaletteRef, Param,
+    Pattern, Quantise, Rgb, SavedChain, Scene, SceneTiming, SceneValue, Session, Shape, Speed,
+    Split, Spread, Step, Target,
 };
 use dmx_studio::output::RouteSetting;
 use dmx_studio::projects::{
@@ -184,9 +186,59 @@ fn an_exported_fallback_look_imports_unchanged() {
 fn an_exported_scene_keeps_its_clips_and_timing() {
     let mut project = gala();
     project.show_tempo = 96.0;
+    // @req FR-460, FR-546
+    let chain = Chain {
+        devices: vec![
+            Device {
+                id: 1,
+                modulations: vec![Modulation {
+                    target: 2,
+                    param: Param::Limit,
+                    amount: -30.0,
+                }],
+                ..Device::new(
+                    "Slow saw",
+                    DeviceKind::Animation {
+                        shape: Shape::Sawtooth,
+                        steps: 0,
+                    },
+                )
+            },
+            Device {
+                id: 2,
+                on: false,
+                acts_on: vec![ChainTarget::GroupChannel {
+                    channel: "Intensity".into(),
+                }],
+                limit: 60.0,
+                speed: Speed::Seconds(3.0),
+                ..Device::new(
+                    "Limit",
+                    DeviceKind::Effect {
+                        effect: Effect::Limit,
+                    },
+                )
+            },
+        ],
+        macros: vec![Macro {
+            name: "Energy".into(),
+            value: 40.0,
+            mappings: vec![MacroMapping {
+                device: 2,
+                param: Param::Limit,
+                low: 20.0,
+                high: 80.0,
+            }],
+        }],
+    };
     project.session = Session {
         quantise: Quantise::TwoBars,
         free_columns: vec!["FX".into()],
+        chains: [("Front".to_string(), chain.clone())].into_iter().collect(),
+        presets: vec![SavedChain {
+            name: "Breathing".into(),
+            chain,
+        }],
     };
     let scene = &mut project.scenes[0];
     scene.clips.insert("FX".into(), Cell::Stop);

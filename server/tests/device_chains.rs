@@ -105,7 +105,9 @@ fn every_column_keeps_its_own_device_chain() {
     let state = engine.session_state(start);
     assert_eq!(state.chains["Back"].devices[0].name, "Limit");
     assert!(
-        engine.add_device("Nowhere", limit(30.0), None, start).is_err(),
+        engine
+            .add_device("Nowhere", limit(30.0), None, start)
+            .is_err(),
         "a chain belongs to a column"
     );
 }
@@ -117,9 +119,16 @@ fn each_device_works_on_what_the_devices_to_its_left_produce() {
     let (mut engine, _) = rig(start);
     engine.launch_clip("Front", "Verse", start).unwrap();
     engine
-        .add_device("Front", wave("Up", Shape::Square, Layer::Absolute), None, start)
+        .add_device(
+            "Front",
+            wave("Up", Shape::Square, Layer::Absolute),
+            None,
+            start,
+        )
         .unwrap();
-    engine.add_device("Front", limit(30.0), None, start).unwrap();
+    engine
+        .add_device("Front", limit(30.0), None, start)
+        .unwrap();
 
     let values = samples(&engine, 1, start, secs(1.0), 40);
     assert!(
@@ -180,9 +189,16 @@ fn a_device_switched_off_fades_out_and_keeps_its_settings() {
 fn moving_a_device_does_not_restart_its_pattern() {
     let start = Instant::now();
     let (mut engine, _) = rig(start);
-    engine.add_device("Front", limit(80.0), None, start).unwrap();
+    engine
+        .add_device("Front", limit(80.0), None, start)
+        .unwrap();
     let sine = engine
-        .add_device("Front", wave("Sine", Shape::Sine, Layer::Relative), None, start)
+        .add_device(
+            "Front",
+            wave("Sine", Shape::Sine, Layer::Relative),
+            None,
+            start,
+        )
         .unwrap();
     let later = start + secs(0.3);
     engine.tick(later);
@@ -212,7 +228,9 @@ fn removing_a_device_removes_its_modulations_and_macro_mappings() {
             start,
         )
         .unwrap();
-    let cap = engine.add_device("Front", limit(60.0), None, start).unwrap();
+    let cap = engine
+        .add_device("Front", limit(60.0), None, start)
+        .unwrap();
     engine
         .set_modulation("Front", saw, cap, Param::Limit, Some(30.0))
         .unwrap();
@@ -245,7 +263,12 @@ fn with_no_clip_playing_animations_rest_and_effects_still_apply() {
     let start = Instant::now();
     let (mut engine, _) = rig(start);
     engine
-        .add_device("Front", wave("Square", Shape::Square, Layer::Absolute), None, start)
+        .add_device(
+            "Front",
+            wave("Square", Shape::Square, Layer::Absolute),
+            None,
+            start,
+        )
         .unwrap();
     engine
         .add_device("Front", limit(40.0), Some(0), start)
@@ -351,7 +374,10 @@ fn parameters_outside_their_range_are_refused() {
     };
     let id = engine.add_device("Front", fades, None, start).unwrap();
     let kept = &engine.chain("Front").unwrap().devices[0];
-    assert_eq!((kept.id, kept.fade_in_ms, kept.fade_out_ms), (id, 2000, 500));
+    assert_eq!(
+        (kept.id, kept.fade_in_ms, kept.fade_out_ms),
+        (id, 2000, 500)
+    );
 }
 
 // @req US-190, FR-474, FR-475
@@ -450,7 +476,10 @@ fn a_movement_drives_the_pan_and_tilt_pair_and_takes_no_single_channels() {
     let pan = samples(&engine, 1, start, secs(1.0), 40);
     let tilt = samples(&engine, 2, start, secs(1.0), 40);
     assert!(highest(&pan) - lowest(&pan) > 20.0, "pan moves: {pan:?}");
-    assert!(highest(&tilt) - lowest(&tilt) > 20.0, "tilt moves: {tilt:?}");
+    assert!(
+        highest(&tilt) - lowest(&tilt) > 20.0,
+        "tilt moves: {tilt:?}"
+    );
 }
 
 // @req US-190, FR-476
@@ -493,8 +522,14 @@ fn a_relative_device_changes_the_value_and_an_absolute_one_replaces_it() {
         )
         .unwrap();
     let values = samples(&engine, 1, start, secs(1.0), 40);
-    assert!(highest(&values) <= 51.0, "relative stays at or under 50 %: {values:?}");
-    assert!(lowest(&values) >= 24.0 && lowest(&values) <= 26.0, "dips by half: {values:?}");
+    assert!(
+        highest(&values) <= 51.0,
+        "relative stays at or under 50 %: {values:?}"
+    );
+    assert!(
+        lowest(&values) >= 24.0 && lowest(&values) <= 26.0,
+        "dips by half: {values:?}"
+    );
 }
 
 // @req US-191, FR-479
@@ -556,8 +591,14 @@ fn flicker_only_dips_and_noise_moves_within_its_amount() {
         )
         .unwrap();
     let values = samples(&engine, 1, start, secs(4.0), 400);
-    assert!(highest(&values) > 52.0 && lowest(&values) < 48.0, "noise moves both ways");
-    assert!(highest(&values) <= 70.5 && lowest(&values) >= 29.5, "by at most 20 %");
+    assert!(
+        highest(&values) > 52.0 && lowest(&values) < 48.0,
+        "noise moves both ways"
+    );
+    assert!(
+        highest(&values) <= 70.5 && lowest(&values) >= 29.5,
+        "by at most 20 %"
+    );
 }
 
 // @req US-191, FR-481
@@ -596,7 +637,9 @@ fn smooth_glides_to_a_new_value_over_its_glide_time() {
 fn limit_caps_and_curve_reshapes_by_its_strength() {
     let start = Instant::now();
     let (mut engine, _) = rig(start);
-    let cap = engine.add_device("Front", limit(40.0), None, start).unwrap();
+    let cap = engine
+        .add_device("Front", limit(40.0), None, start)
+        .unwrap();
     assert_near(percent(&engine, start, 1), 40.0, 1.0, "limit");
 
     engine.remove_device("Front", cap, start).unwrap();
@@ -612,7 +655,12 @@ fn limit_caps_and_curve_reshapes_by_its_strength() {
             start,
         )
         .unwrap();
-    assert_near(percent(&engine, start, 1), 25.0, 1.0, "square curve of 50 %");
+    assert_near(
+        percent(&engine, start, 1),
+        25.0,
+        1.0,
+        "square curve of 50 %",
+    );
 }
 
 // @req US-192, FR-483
@@ -634,7 +682,9 @@ fn an_animation_swings_a_parameter_around_its_setting() {
             start,
         )
         .unwrap();
-    let cap = engine.add_device("Front", limit(50.0), None, start).unwrap();
+    let cap = engine
+        .add_device("Front", limit(50.0), None, start)
+        .unwrap();
     engine
         .set_modulation("Front", square, cap, Param::Limit, Some(40.0))
         .unwrap();
@@ -662,7 +712,12 @@ fn a_modulated_speed_never_restarts_the_device() {
         )
         .unwrap();
     let sine = engine
-        .add_device("Front", wave("Sine", Shape::Sine, Layer::Relative), None, start)
+        .add_device(
+            "Front",
+            wave("Sine", Shape::Sine, Layer::Relative),
+            None,
+            start,
+        )
         .unwrap();
     engine
         .set_modulation("Front", lfo, sine, Param::Speed, Some(100.0))
@@ -757,7 +812,9 @@ fn a_column_refuses_more_than_16_devices_4_mappings_and_8_macros() {
 fn a_macro_sets_its_parameters_and_a_single_parameter_moves_its_macro() {
     let start = Instant::now();
     let (mut engine, _) = rig(start);
-    let cap = engine.add_device("Front", limit(100.0), None, start).unwrap();
+    let cap = engine
+        .add_device("Front", limit(100.0), None, start)
+        .unwrap();
     let energy = engine.add_macro("Front", "Energy").unwrap();
     engine
         .map_macro(
@@ -799,7 +856,9 @@ fn a_saved_chain_is_a_preset_that_adds_its_devices_to_another_column() {
             start,
         )
         .unwrap();
-    let cap = engine.add_device("Front", limit(60.0), None, start).unwrap();
+    let cap = engine
+        .add_device("Front", limit(60.0), None, start)
+        .unwrap();
     engine
         .set_modulation("Front", saw, cap, Param::Limit, Some(20.0))
         .unwrap();
@@ -827,10 +886,17 @@ fn setting_a_whole_chain_restores_it_and_keeps_running_phases() {
     let start = Instant::now();
     let (mut engine, _) = rig(start);
     let sine = engine
-        .add_device("Front", wave("Sine", Shape::Sine, Layer::Relative), None, start)
+        .add_device(
+            "Front",
+            wave("Sine", Shape::Sine, Layer::Relative),
+            None,
+            start,
+        )
         .unwrap();
     let before: Chain = engine.chain("Front").unwrap().clone();
-    engine.add_device("Front", limit(30.0), None, start).unwrap();
+    engine
+        .add_device("Front", limit(30.0), None, start)
+        .unwrap();
     let later = start + secs(0.4);
     engine.tick(later);
     let phase = engine.device_phase("Front", sine, later).unwrap();
@@ -839,7 +905,10 @@ fn setting_a_whole_chain_restores_it_and_keeps_running_phases() {
 
     assert_eq!(engine.chain("Front").unwrap(), &before);
     let after = engine.device_phase("Front", sine, later).unwrap();
-    assert!((phase - after).abs() < 1e-6, "undo does not restart the sine");
+    assert!(
+        (phase - after).abs() < 1e-6,
+        "undo does not restart the sine"
+    );
 }
 
 // @req US-186, FR-548
@@ -847,9 +916,16 @@ fn setting_a_whole_chain_restores_it_and_keeps_running_phases() {
 fn a_device_added_at_a_place_lands_next_to_the_original() {
     let start = Instant::now();
     let (mut engine, _) = rig(start);
-    engine.add_device("Front", limit(30.0), None, start).unwrap();
     engine
-        .add_device("Front", wave("Sine", Shape::Sine, Layer::Relative), None, start)
+        .add_device("Front", limit(30.0), None, start)
+        .unwrap();
+    engine
+        .add_device(
+            "Front",
+            wave("Sine", Shape::Sine, Layer::Relative),
+            None,
+            start,
+        )
         .unwrap();
     let copy = Device {
         on: false,
@@ -867,7 +943,12 @@ fn the_state_carries_the_phase_of_each_device_for_the_live_preview() {
     let start = Instant::now();
     let (mut engine, _) = rig(start);
     let sine = engine
-        .add_device("Front", wave("Sine", Shape::Sine, Layer::Relative), None, start)
+        .add_device(
+            "Front",
+            wave("Sine", Shape::Sine, Layer::Relative),
+            None,
+            start,
+        )
         .unwrap();
     let later = start + secs(0.5);
     engine.tick(later);
@@ -895,12 +976,20 @@ fn a_frame_with_full_chains_in_every_column_takes_under_half_a_frame_period() {
             Attribute::Blue,
         ],
     );
-    // 4 universes of 128 pars, one group (column) per universe.
+    // 4 universes of 32 pars, one group (column) per universe: every
+    // fixture is reached by 16 devices. The measurement on a Raspberry Pi 4
+    // with more fixtures is TC-111.
     for universe in 1..=4u16 {
-        let ids: Vec<FixtureId> = (0..128u16)
+        let ids: Vec<FixtureId> = (0..32u16)
             .map(|i| {
                 engine
-                    .add_fixture(&format!("Par {universe}.{i}"), &par, "Standard", universe, 1 + 4 * i)
+                    .add_fixture(
+                        &format!("Par {universe}.{i}"),
+                        &par,
+                        "Standard",
+                        universe,
+                        1 + 4 * i,
+                    )
                     .unwrap()
             })
             .collect();
@@ -930,7 +1019,8 @@ fn a_frame_with_full_chains_in_every_column_takes_under_half_a_frame_period() {
             for m in 1..=4 {
                 let target = ids[(k + m) % 16];
                 if target > *source {
-                    let _ = engine.set_modulation(&column, *source, target, Param::Depth, Some(10.0));
+                    let _ =
+                        engine.set_modulation(&column, *source, target, Param::Depth, Some(10.0));
                 }
             }
         }

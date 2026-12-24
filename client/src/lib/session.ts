@@ -3,6 +3,7 @@
 // server times every launch; this module only shows the State and builds
 // messages, so that it can be tested without the DOM.
 import type { Animation } from "../protocol/Animation";
+import type { Macro } from "../protocol/Macro";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { ColumnState } from "../protocol/ColumnState";
 import type { Quantise } from "../protocol/Quantise";
@@ -231,12 +232,19 @@ export function tempoMessage(bpm: number): ClientMessage | undefined {
 }
 
 /** What the chain strip of a column shows (FR-457): the playing clip, its
- * animations and the fixtures of the column. */
+ * animations, the devices of its chain, the fixtures of the column and its
+ * macros. */
 // @req FR-457
 export function columnChain(
   state: State,
   column: ColumnState,
-): { clip: string | null; animations: string[]; fixtures: string[] } {
+): {
+  clip: string | null;
+  animations: string[];
+  fixtures: string[];
+  devices: string[];
+  macros: Macro[];
+} {
   const scene = state.scenes.find((s) => s.name === column.playing);
   const animations = scene ? cellOf(state, scene, column).animations.map((a) => a.name) : [];
   const ids = column.group
@@ -245,7 +253,14 @@ export function columnChain(
   const fixtures = ids.map(
     (id) => state.fixtures.find((f) => f.id === id)?.name ?? `Fixture ${String(id)}`,
   );
-  return { clip: column.playing, animations, fixtures };
+  const chain = state.session?.chains?.[column.name];
+  return {
+    clip: column.playing,
+    animations,
+    fixtures,
+    devices: chain?.devices.map((d) => d.name) ?? [],
+    macros: chain?.macros ?? [],
+  };
 }
 
 /** The column shown on the phone after a step of `delta`, kept in range (FR-507). */

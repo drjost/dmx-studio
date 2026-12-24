@@ -192,10 +192,18 @@ export function pressMessage(control: Control, show: State): ClientMessage | nul
       return { type: "SetFreeze", active: !show.frozen };
     case "Flash":
       return { type: "PressFlash", target: link.target };
+    // @req FR-458
+    case "Clip":
+      return { type: "Launch", column: link.column, scene: link.scene };
+    case "Row":
+      return { type: "LaunchRow", scene: link.scene };
+    case "StopColumn":
+      return { type: "StopColumn", column: link.column };
     case "Attribute":
     case "Palette":
     case "Animation":
     case "Crossfader":
+    case "Macro":
       return null;
   }
 }
@@ -219,6 +227,10 @@ export function faderMessage(
   const link = control.link;
   if (!link || linkMissing(control, show)) return null;
   if (link.type === "Scene") return { type: "SetSceneFader", name: link.name, level };
+  // @req FR-458
+  if (link.type === "Macro") {
+    return { type: "SetMacro", column: link.column, name: link.name, value: level };
+  }
   // @req FR-116, FR-117
   if (link.type === "Crossfader") {
     return { type: "MoveCrossfader", crossfader: link.number, position: level };

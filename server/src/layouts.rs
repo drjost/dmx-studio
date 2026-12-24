@@ -61,6 +61,24 @@ pub enum Link {
     Crossfader {
         number: u32,
     },
+    /// Launches the clip of `scene` in the Session column `column` (FR-458).
+    Clip {
+        column: String,
+        scene: String,
+    },
+    /// Launches the row of `scene` on the Session page (FR-458).
+    Row {
+        scene: String,
+    },
+    /// Stops the Session column `column` (FR-458).
+    StopColumn {
+        column: String,
+    },
+    /// Moves the macro `name` of the Session column `column` (FR-458).
+    Macro {
+        column: String,
+        name: String,
+    },
 }
 
 /// A control on a page; `x` and `y` count cells from 1.

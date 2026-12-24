@@ -58,34 +58,6 @@ export function stopAll(animations: Animation[]): { id: number; fadeOut: number 
   return animations.filter((a) => a.running).map((a) => ({ id: a.id, fadeOut: a.fadeOut }));
 }
 
-export interface EditSession {
-  before: Animation;
-  isNew: boolean;
-}
-
-// @req FR-143
-export function beginEdit(animation: Animation, isNew: boolean): EditSession {
-  return { before: structuredClone(animation), isNew };
-}
-
-/** What Cancel does: settings to restore at once, and whether the animation fades out or is removed. */
-// @req FR-143
-export function cancelEdit(
-  session: EditSession,
-  edited: Animation,
-): { restore: Animation | null; keepPhase: boolean; fadeOut: boolean; remove: boolean } {
-  if (session.isNew) {
-    return { restore: null, keepPhase: false, fadeOut: edited.running, remove: true };
-  }
-  const { before } = session;
-  return {
-    restore: before,
-    keepPhase: before.running && edited.running,
-    fadeOut: !before.running && edited.running,
-    remove: false,
-  };
-}
-
 /** The running animations a scene does not contain, offered unticked when it is saved. */
 // @req FR-144
 export function offerOnSave(
@@ -285,19 +257,6 @@ export function createTapTempo(): { tap(at: number): number | null } {
   };
 }
 
-/** The presets a new animation starts from. */
-// @req FR-114
-export const PRESETS: readonly string[] = [
-  "Pulse",
-  "Chase",
-  "Rainbow",
-  "Circle",
-  "Figure eight",
-  "Pan sweep",
-  "Palette steps",
-  "Strobe",
-];
-
 type PresetSettings = Pick<Animation, "kind" | "shape" | "steps" | "cycle" | "spread"> & {
   transition?: number;
 };
@@ -333,7 +292,7 @@ const PRESET_SETTINGS: Record<string, PresetSettings> = {
 const DEFAULT_FADE = 0.5;
 
 /** A new, stopped animation from the preset `preset` on the group `group`: relative for intensity and movement, absolute for colour. */
-// @req FR-114, FR-103, FR-113
+// @req FR-103, FR-113
 export function fromPreset(preset: string, group: string, id: number): Animation {
   const settings = PRESET_SETTINGS[preset] ?? PULSE;
   return {

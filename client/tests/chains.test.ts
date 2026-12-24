@@ -21,6 +21,7 @@ import {
   duplicateDevice,
   effectPreview,
   fixtureDots,
+  flashWarning,
   joinLabel,
   kindLabel,
   limitError,
@@ -45,6 +46,12 @@ import {
 } from "../src/lib/chains";
 import { columnChain } from "../src/lib/session";
 import { faderMessage, pressMessage } from "../src/lib/controlpages";
+
+/** The value, or a failed test when it is missing. */
+function must<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("missing value");
+  return value;
+}
 
 function kind(label: string): DeviceKind {
   const item = BROWSER.flatMap((s) => s.items).find((i) => i.label === label);
@@ -134,7 +141,12 @@ function state(chains: Record<string, Chain> = {}, patch: Partial<State> = {}): 
           kind: "Automatic" as const,
           changed: false,
           attribute: a as "Intensity",
-          routes: [1, 2].map((f) => ({ fixture: f, attribute: a as "Intensity", scale: 100, invert: false })),
+          routes: [1, 2].map((f) => ({
+            fixture: f,
+            attribute: a as "Intensity",
+            scale: 100,
+            invert: false,
+          })),
           processing,
         })),
         offered: [],
@@ -182,14 +194,19 @@ describe("Column chains (US-183)", () => {
 
   // @req US-183, FR-467
   it("names each device with its kind and what it acts on, modulates or 'not mapped'", () => {
-    const lfo = sine({ id: 3, name: "Slow saw", acts_on: [], modulations: [{ target: 2, param: "Limit", amount: 30 }] });
+    const lfo = sine({
+      id: 3,
+      name: "Slow saw",
+      acts_on: [],
+      modulations: [{ target: 2, param: "Limit", amount: 30 }],
+    });
     const c = chain([lfo, limit()]);
     const s = state({ Front: c });
     expect(kindLabel(sine())).toBe("animation");
     expect(kindLabel(limit())).toBe("effect");
     expect(kindLabel(device("Circle", kind("Circle")))).toBe("movement");
     expect(describeDevice(limit(), c, s)).toBe("Intensity");
-    expect(describeDevice(lfo, c, s)).toBe("Limit of Limit");
+    expect(describeDevice(lfo, c, s)).toBe("Highest of Limit");
     expect(describeDevice(sine({ acts_on: [] }), c, s)).toBe("not mapped");
     expect(
       describeDevice(sine({ acts_on: [{ type: "Channel", fixture: 2, attribute: "Red" }] }), c, s),
@@ -234,7 +251,7 @@ describe("Column chains (US-183)", () => {
   it("shows the devices and macros of a column in the strip below the Session grid", () => {
     const energy = { name: "Energy", value: 40, mappings: [] };
     const s = state({ Front: chain([sine(), limit()], [energy]) });
-    const shown = columnChain(s, s.session!.columns[0]!);
+    const shown = columnChain(s, must(must(s.session).columns[0]));
     expect(shown.devices).toEqual(["Sine", "Limit"]);
     expect(shown.macros).toEqual([energy]);
   });
@@ -287,7 +304,11 @@ describe("Device browser (US-184)", () => {
     expect(limitError(full, "device")).toMatch(/16 devices/);
     expect(limitError(chain([sine()]), "device")).toBeNull();
     const mapped = sine({
-      modulations: [1, 2, 3, 4].map((t) => ({ target: t + 1, param: "Depth" as const, amount: 10 })),
+      modulations: [1, 2, 3, 4].map((t) => ({
+        target: t + 1,
+        param: "Depth" as const,
+        amount: 10,
+      })),
     });
     expect(limitError(chain([mapped]), "mapping", 1)).toMatch(/4 mappings/);
     const macros = Array.from({ length: 8 }, (_, i) => ({ name: `M${i}`, value: 0, mappings: [] }));
@@ -298,8 +319,17 @@ describe("Device browser (US-184)", () => {
 describe("Editing a chain (US-185, US-186, US-187)", () => {
   // @req US-185, FR-464, FR-465, FR-466
   it("builds the messages to switch, move and remove a device", () => {
-    expect(moveDeviceMessage("Front", 2, 0)).toEqual({ type: "MoveDevice", column: "Front", id: 2, to: 0 });
-    expect(removeDeviceMessage("Front", 2)).toEqual({ type: "RemoveDevice", column: "Front", id: 2 });
+    expect(moveDeviceMessage("Front", 2, 0)).toEqual({
+      type: "MoveDevice",
+      column: "Front",
+      id: 2,
+      to: 0,
+    });
+    expect(removeDeviceMessage("Front", 2)).toEqual({
+      type: "RemoveDevice",
+      column: "Front",
+      id: 2,
+    });
   });
 
   // @req US-186, FR-547
@@ -322,7 +352,7 @@ describe("Editing a chain (US-185, US-186, US-187)", () => {
     expect(pasteSettings(target, from, ["size"]).depth).toBe(80);
     expect(pasteSettings(limit(), from, ["shape"]).kind).toEqual(limit().kind);
     const c = chain([sine(), limit()]);
-    const copy = duplicateDevice(c, 1)!;
+    const copy = must(duplicateDevice(c, 1));
     expect(copy.at).toBe(1);
     expect(copy.device.name).toBe("Sine 2");
     expect(copy.device.on).toBe(false);
@@ -342,19 +372,19 @@ describe("Previews (US-188)", () => {
   // @req US-188, FR-469
   it("draws two cycles of the shape with one dot per fixture at its point of the spread", () => {
     const points = shapePoints(sine({ depth: 100 }), 9);
-    expect(points[0]![0]).toBe(0);
-    expect(points[8]![0]).toBe(2);
-    expect(points[2]![1]).toBeCloseTo(1, 5);
+    expect(must(points[0])[0]).toBe(0);
+    expect(must(points[8])[0]).toBe(2);
+    expect(must(points[2])[1]).toBeCloseTo(1, 5);
     const dots = fixtureDots(sine({ spread: 50 }), 0, 2);
     expect(dots).toHaveLength(2);
-    expect(dots[0]!.x).toBeCloseTo(0, 5);
-    expect(dots[1]!.x).toBeCloseTo(0.75, 5);
+    expect(must(dots[0]).x).toBeCloseTo(0, 5);
+    expect(must(dots[1]).x).toBeCloseTo(0.75, 5);
   });
 
   // @req US-188, FR-470
   it("draws the path of a movement at its size", () => {
     const path = movementPath("Circle", 40, 8);
-    const radius = Math.hypot(path[0]![0] - 50, path[0]![1] - 50);
+    const radius = Math.hypot(must(path[0])[0] - 50, must(path[0])[1] - 50);
     expect(radius).toBeCloseTo(40, 1);
     expect(movementPath("Line", 20, 8).every(([, tilt]) => Math.abs(tilt - 50) < 1e-6)).toBe(true);
   });
@@ -363,10 +393,12 @@ describe("Previews (US-188)", () => {
   it("shows how an effect changes a value", () => {
     const cap = effectPreview(limit({ limit: 40 }));
     expect(cap.type).toBe("transfer");
-    expect(cap.points.at(-1)![1]).toBeCloseTo(40, 5);
+    expect(must(cap.points.at(-1))[1]).toBeCloseTo(40, 5);
     const strobe = effectPreview(device("Strobe", kind("Strobe"), { rate: 2, on_time: 50 }));
     expect(strobe.type).toBe("time");
-    const ons = strobe.points.filter(([, v], i, all) => v > 0 && (i === 0 || all[i - 1]![1] === 0));
+    const ons = strobe.points.filter(
+      ([, v], i, all) => v > 0 && (i === 0 || all[i - 1]?.[1] === 0),
+    );
     expect(ons).toHaveLength(8);
     const smooth = effectPreview(device("Smooth", kind("Smooth"), { glide_ms: 500 }));
     expect(smooth.type).toBe("time");
@@ -400,19 +432,49 @@ describe("Parameters (US-189)", () => {
     expect(cycleSeconds({ Seconds: 3 }, 60)).toBe(3);
   });
 
+  // @req US-189, FR-043
+  it("warns when a strobe or a square flashes more than 3 times per second", () => {
+    expect(flashWarning(device("Strobe", kind("Strobe"), { rate: 2 }), 120)).toBe(true);
+    expect(flashWarning(device("Strobe", kind("Strobe"), { rate: 1 }), 120)).toBe(false);
+    expect(flashWarning(device("Square", kind("Square"), { speed: { Beats: 0.125 } }), 120)).toBe(
+      true,
+    );
+    expect(flashWarning(sine({ speed: { Beats: 0.125 } }), 120)).toBe(false);
+  });
+
   // @req US-189, FR-473
   it("offers the parameters of each kind of device and the fade times under more", () => {
     const names = (d: Device) => parameters(d).map((p) => p.label);
     expect(names(sine())).toEqual(["Speed", "Depth", "Spread", "Fade in", "Fade out"]);
-    expect(names(device("Circle", kind("Circle")))).toEqual(["Speed", "Size", "Spread", "Fade in", "Fade out"]);
-    expect(names(device("Strobe", kind("Strobe")))).toEqual(["Flashes per beat", "On time", "Fade in", "Fade out"]);
+    expect(names(device("Circle", kind("Circle")))).toEqual([
+      "Speed",
+      "Size",
+      "Spread",
+      "Fade in",
+      "Fade out",
+    ]);
+    expect(names(device("Strobe", kind("Strobe")))).toEqual([
+      "Flashes per beat",
+      "On time",
+      "Fade in",
+      "Fade out",
+    ]);
     expect(names(device("Flicker", kind("Flicker")))).toEqual(["Amount", "Fade in", "Fade out"]);
-    expect(names(device("Noise", kind("Noise")))).toEqual(["Amount", "Changes per beat", "Fade in", "Fade out"]);
+    expect(names(device("Noise", kind("Noise")))).toEqual([
+      "Amount",
+      "Changes per beat",
+      "Fade in",
+      "Fade out",
+    ]);
     expect(names(device("Smooth", kind("Smooth")))).toEqual(["Glide", "Fade in", "Fade out"]);
     expect(names(limit())).toEqual(["Highest", "Fade in", "Fade out"]);
     expect(names(device("Curve", kind("Curve")))).toEqual(["Strength", "Fade in", "Fade out"]);
-    expect(parameters(sine()).filter((p) => p.more).map((p) => p.label)).toEqual(["Fade in", "Fade out"]);
-    const strobe = parameters(device("Strobe", kind("Strobe")))[0]!;
+    expect(
+      parameters(sine())
+        .filter((p) => p.more)
+        .map((p) => p.label),
+    ).toEqual(["Fade in", "Fade out"]);
+    const strobe = must(parameters(device("Strobe", kind("Strobe")))[0]);
     expect([strobe.min, strobe.max]).toEqual([1, 8]);
   });
 });
@@ -422,9 +484,9 @@ describe("Acts on (US-190)", () => {
   it("offers the group channels and single channels and greys channels inside a ticked group channel", () => {
     const options = actsOnOptions(state(), "Front", sine());
     expect(options.groupChannels).toEqual(["Intensity", "Red", "Green", "Blue"]);
-    const par2 = options.fixtures.find((f) => f.name === "Par 2")!;
-    expect(par2.channels.find((c) => c.attribute === "Intensity")!.covered).toBe(true);
-    expect(par2.channels.find((c) => c.attribute === "Red")!.covered).toBe(false);
+    const par2 = must(options.fixtures.find((f) => f.name === "Par 2"));
+    expect(must(par2.channels.find((c) => c.attribute === "Intensity")).covered).toBe(true);
+    expect(must(par2.channels.find((c) => c.attribute === "Red")).covered).toBe(false);
     expect(
       normaliseTargets(
         [
@@ -463,7 +525,12 @@ describe("Acts on (US-190)", () => {
 describe("Modulation (US-192)", () => {
   // @req US-192, FR-483, FR-484
   it("shows the source and amount at a modulated parameter", () => {
-    const saw = sine({ id: 3, name: "Slow saw", acts_on: [], modulations: [{ target: 2, param: "Limit", amount: -30 }] });
+    const saw = sine({
+      id: 3,
+      name: "Slow saw",
+      acts_on: [],
+      modulations: [{ target: 2, param: "Limit", amount: -30 }],
+    });
     const c = chain([saw, limit()]);
     expect(modulationsOf(c, 2, "Limit")).toEqual([
       { source: 3, amount: -30, label: "~ Slow saw ± 30 %" },
@@ -485,12 +552,15 @@ describe("Modulation (US-192)", () => {
 describe("Macros (US-193, US-194)", () => {
   // @req US-193, FR-485
   it("lists what a macro sets or 'Not mapped yet'", () => {
-    const c = chain([limit()], [
-      { name: "Energy", value: 50, mappings: [{ device: 2, param: "Limit", low: 20, high: 60 }] },
-      { name: "Empty", value: 0, mappings: [] },
-    ]);
-    expect(macroLabel(c.macros[0]!, c)).toBe("Highest of Limit 20–60");
-    expect(macroLabel(c.macros[1]!, c)).toBe("Not mapped yet");
+    const c = chain(
+      [limit()],
+      [
+        { name: "Energy", value: 50, mappings: [{ device: 2, param: "Limit", low: 20, high: 60 }] },
+        { name: "Empty", value: 0, mappings: [] },
+      ],
+    );
+    expect(macroLabel(must(c.macros[0]), c)).toBe("Highest of Limit 20–60");
+    expect(macroLabel(must(c.macros[1]), c)).toBe("Not mapped yet");
     expect(setMacroMessage("Front", "Energy", 30)).toEqual({
       type: "SetMacro",
       column: "Front",
@@ -510,9 +580,12 @@ describe("Macros (US-193, US-194)", () => {
       h: 4,
       link: { type: "Macro", column: "Front", name: "Energy" },
     };
-    const s = state({}, {
-      layouts: [{ name: "Show", columns: 8, pages: [{ name: "Main", controls: [control] }] }],
-    });
+    const s = state(
+      {},
+      {
+        layouts: [{ name: "Show", columns: 8, pages: [{ name: "Main", controls: [control] }] }],
+      },
+    );
     expect(macroDrivers(s, "Front", "Energy")).toEqual(["Fader Energy on Main"]);
     expect(macroDrivers(s, "Front", "Other")).toEqual([]);
   });
@@ -520,7 +593,15 @@ describe("Macros (US-193, US-194)", () => {
   // @req US-194, FR-458
   it("launches clips and rows, stops columns and moves macros from controls on other pages", () => {
     const s = state();
-    const button = (link: Control["link"]): Control => ({ name: "B", kind: "Button", x: 1, y: 1, w: 1, h: 1, link });
+    const button = (link: Control["link"]): Control => ({
+      name: "B",
+      kind: "Button",
+      x: 1,
+      y: 1,
+      w: 1,
+      h: 1,
+      link,
+    });
     expect(pressMessage(button({ type: "Clip", column: "Front", scene: "Chorus" }), s)).toEqual({
       type: "Launch",
       column: "Front",
@@ -534,7 +615,10 @@ describe("Macros (US-193, US-194)", () => {
       type: "StopColumn",
       column: "Front",
     });
-    const fader: Control = { ...button({ type: "Macro", column: "Front", name: "Energy" }), kind: "Fader" };
+    const fader: Control = {
+      ...button({ type: "Macro", column: "Front", name: "Energy" }),
+      kind: "Fader",
+    };
     expect(faderMessage(fader, s, [], 70)).toEqual({
       type: "SetMacro",
       column: "Front",
