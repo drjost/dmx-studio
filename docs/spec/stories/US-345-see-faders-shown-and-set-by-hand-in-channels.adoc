@@ -1,0 +1,26 @@
+[#US-345]
+= US-345: See how many faders are shown and set by hand in Channels
+Status:: implemented
+Traces to:: <<FR-640>>, <<NEED-020>>
+
+As a lighting operator, I want the Channels view to show the number of faders
+shown beside the number of channels I have set by hand, and a legend for the
+mark of a set-by-hand channel and for the "16" mark of a 16-bit fader, so that
+I can see at a glance what I changed and read a 16-bit fader correctly.
+
+== Acceptance criteria
+
+* Given a universe with 115 faders shown and 2 channels set by hand, when I
+open the Channels view, then the toolbar shows "115 faders shown" and
+"2 set by hand" beside each other.
+* Given 2 channels set by hand in the Channels view, when I release one of
+them, then the toolbar reads "1 set by hand" and that fader loses its
+set-by-hand mark.
+* Given the Channels view is open, when I read its legend, then it explains
+the mark of a channel set by hand and the "16" mark of a 16-bit fader as one
+fader for coarse and fine.
+* Given a universe with no channel set by hand, when I open the Channels view,
+then the toolbar reads "0 set by hand" and the legend still explains both
+marks.
+* Given a channel that is not set by hand, when I open the Channels view, then
+that fader carries no set-by-hand mark and is not counted in "set by hand".

@@ -1,0 +1,5845 @@
+{
+  "format": "dmx-studio-project",
+  "version": 1,
+  "name": "Demo Venue",
+  "fixture_types": [
+    {
+      "manufacturer": "Generic",
+      "name": "LED PAR RGBW",
+      "modes": [
+        {
+          "name": "4ch",
+          "channels": [
+            "Red",
+            "Green",
+            "Blue",
+            "White"
+          ]
+        },
+        {
+          "name": "5ch",
+          "channels": [
+            "Intensity",
+            "Red",
+            "Green",
+            "Blue",
+            "White"
+          ]
+        }
+      ],
+      "source": {
+        "kind": "Builtin",
+        "library": "dmx-studio",
+        "licence": "MIT"
+      }
+    },
+    {
+      "name": "Spot 60",
+      "modes": [
+        {
+          "name": "6-channel",
+          "channels": [
+            "Pan",
+            "Tilt",
+            "Intensity",
+            "ColorWheel",
+            "Gobo",
+            "Focus"
+          ],
+          "details": [
+            {
+              "default": 128
+            },
+            {
+              "default": 128
+            },
+            {},
+            {
+              "ranges": [
+                {
+                  "name": "Open",
+                  "low": 0,
+                  "high": 9
+                },
+                {
+                  "name": "Red",
+                  "low": 10,
+                  "high": 19
+                },
+                {
+                  "name": "Deep Blue",
+                  "low": 20,
+                  "high": 29
+                },
+                {
+                  "name": "Rainbow",
+                  "low": 30,
+                  "high": 255
+                }
+              ]
+            },
+            {
+              "ranges": [
+                {
+                  "name": "Open",
+                  "low": 0,
+                  "high": 7
+                },
+                {
+                  "name": "Dots",
+                  "low": 8,
+                  "high": 15
+                },
+                {
+                  "name": "Star",
+                  "low": 16,
+                  "high": 23
+                },
+                {
+                  "name": "No function",
+                  "low": 24,
+                  "high": 255
+                }
+              ]
+            },
+            {
+              "default": 128
+            }
+          ]
+        },
+        {
+          "name": "9-channel",
+          "channels": [
+            "Pan",
+            "Pan",
+            "Tilt",
+            "Tilt",
+            "Intensity",
+            "ColorWheel",
+            "Gobo",
+            "Focus",
+            "Zoom"
+          ],
+          "details": [
+            {
+              "default": 128
+            },
+            {
+              "fine_of": 0
+            },
+            {
+              "default": 128
+            },
+            {
+              "fine_of": 2
+            },
+            {},
+            {
+              "ranges": [
+                {
+                  "name": "Open",
+                  "low": 0,
+                  "high": 9
+                },
+                {
+                  "name": "Red",
+                  "low": 10,
+                  "high": 19
+                },
+                {
+                  "name": "Deep Blue",
+                  "low": 20,
+                  "high": 29
+                },
+                {
+                  "name": "Rainbow",
+                  "low": 30,
+                  "high": 255
+                }
+              ]
+            },
+            {
+              "ranges": [
+                {
+                  "name": "Open",
+                  "low": 0,
+                  "high": 7
+                },
+                {
+                  "name": "Dots",
+                  "low": 8,
+                  "high": 15
+                },
+                {
+                  "name": "Star",
+                  "low": 16,
+                  "high": 23
+                },
+                {
+                  "name": "No function",
+                  "low": 24,
+                  "high": 255
+                }
+              ]
+            },
+            {
+              "default": 128
+            },
+            {}
+          ]
+        }
+      ],
+      "source": {
+        "kind": "Imported",
+        "file": "spot-60.json"
+      }
+    },
+    {
+      "manufacturer": "Example Lights",
+      "name": "Beam 7",
+      "modes": [
+        {
+          "name": "9 channel",
+          "channels": [
+            "Pan",
+            "Pan",
+            "Tilt",
+            "Intensity",
+            "Red",
+            "Green",
+            "Blue",
+            "ColorWheel",
+            "Zoom"
+          ],
+          "details": [
+            {},
+            {
+              "fine_of": 0
+            },
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+              "ranges": [
+                {
+                  "name": "White",
+                  "low": 0,
+                  "high": 15
+                },
+                {
+                  "name": "Orange",
+                  "low": 16,
+                  "high": 31
+                },
+                {
+                  "name": "Cyan",
+                  "low": 32,
+                  "high": 47
+                }
+              ]
+            },
+            {}
+          ]
+        }
+      ],
+      "source": {
+        "kind": "Imported",
+        "file": "beam-7.xml"
+      }
+    },
+    {
+      "manufacturer": "Generic",
+      "name": "Wash zoom",
+      "modes": [
+        {
+          "name": "6ch",
+          "channels": [
+            "Intensity",
+            "Red",
+            "Green",
+            "Blue",
+            "White",
+            "Zoom"
+          ]
+        }
+      ],
+      "source": {
+        "kind": "Builtin",
+        "library": "dmx-studio",
+        "licence": "MIT"
+      }
+    },
+    {
+      "manufacturer": "Generic",
+      "name": "Dimmer 16 bit",
+      "modes": [
+        {
+          "name": "2ch",
+          "channels": [
+            "Intensity",
+            "Intensity"
+          ],
+          "details": [
+            {},
+            {
+              "fine_of": 0
+            }
+          ]
+        }
+      ],
+      "source": {
+        "kind": "Builtin",
+        "library": "dmx-studio",
+        "licence": "MIT"
+      }
+    },
+    {
+      "name": "Strobe 2",
+      "modes": [
+        {
+          "name": "2 channel",
+          "channels": [
+            "Intensity",
+            "Raw:2"
+          ],
+          "details": [
+            {},
+            {
+              "name": "Strobe rate"
+            }
+          ]
+        }
+      ],
+      "source": {
+        "kind": "Imported",
+        "file": "strobe-2.json"
+      }
+    },
+    {
+      "manufacturer": "Example Lights",
+      "name": "Par 12 & Gobo",
+      "modes": [
+        {
+          "name": "4 Channel",
+          "channels": [
+            "Red",
+            "Green",
+            "Blue",
+            "Intensity"
+          ],
+          "details": [
+            {},
+            {},
+            {},
+            {}
+          ]
+        },
+        {
+          "name": "8 Channel",
+          "channels": [
+            "Intensity",
+            "Red",
+            "Green",
+            "Blue",
+            "Gobo",
+            "Pan",
+            "Pan",
+            "Focus"
+          ],
+          "details": [
+            {},
+            {},
+            {},
+            {},
+            {
+              "ranges": [
+                {
+                  "name": "Open",
+                  "low": 0,
+                  "high": 9
+                },
+                {
+                  "name": "Gobo 1",
+                  "low": 10,
+                  "high": 19
+                },
+                {
+                  "name": "Gobo 2",
+                  "low": 20,
+                  "high": 29
+                },
+                {
+                  "name": "Shake",
+                  "low": 30,
+                  "high": 255
+                }
+              ]
+            },
+            {},
+            {
+              "fine_of": 5
+            },
+            {
+              "default": 128
+            }
+          ]
+        }
+      ],
+      "source": {
+        "kind": "Imported",
+        "file": "par-12.qxf"
+      }
+    }
+  ],
+  "fixtures": [
+    {
+      "id": 1,
+      "name": "PAR 1",
+      "type_name": "LED PAR RGBW",
+      "mode": "5ch",
+      "universe": 1,
+      "address": 1
+    },
+    {
+      "id": 2,
+      "name": "PAR 2",
+      "type_name": "LED PAR RGBW",
+      "mode": "5ch",
+      "universe": 1,
+      "address": 6
+    },
+    {
+      "id": 3,
+      "name": "PAR 3",
+      "type_name": "LED PAR RGBW",
+      "mode": "5ch",
+      "universe": 1,
+      "address": 11
+    },
+    {
+      "id": 4,
+      "name": "PAR 4",
+      "type_name": "LED PAR RGBW",
+      "mode": "5ch",
+      "universe": 1,
+      "address": 16
+    },
+    {
+      "id": 5,
+      "name": "PAR 5",
+      "type_name": "LED PAR RGBW",
+      "mode": "5ch",
+      "universe": 1,
+      "address": 21
+    },
+    {
+      "id": 6,
+      "name": "PAR 6",
+      "type_name": "LED PAR RGBW",
+      "mode": "5ch",
+      "universe": 1,
+      "address": 26
+    },
+    {
+      "id": 7,
+      "name": "PAR 7",
+      "type_name": "LED PAR RGBW",
+      "mode": "5ch",
+      "universe": 1,
+      "address": 31
+    },
+    {
+      "id": 8,
+      "name": "PAR 8",
+      "type_name": "LED PAR RGBW",
+      "mode": "5ch",
+      "universe": 1,
+      "address": 36
+    },
+    {
+      "id": 9,
+      "name": "Spot 1",
+      "type_name": "Spot 60",
+      "mode": "9-channel",
+      "universe": 2,
+      "address": 1
+    },
+    {
+      "id": 10,
+      "name": "Spot 2",
+      "type_name": "Spot 60",
+      "mode": "9-channel",
+      "universe": 2,
+      "address": 10
+    },
+    {
+      "id": 11,
+      "name": "Spot 3",
+      "type_name": "Spot 60",
+      "mode": "9-channel",
+      "universe": 2,
+      "address": 19
+    },
+    {
+      "id": 12,
+      "name": "Beam 1",
+      "type_name": "Beam 7",
+      "mode": "9 channel",
+      "universe": 2,
+      "address": 28
+    },
+    {
+      "id": 13,
+      "name": "Beam 2",
+      "type_name": "Beam 7",
+      "mode": "9 channel",
+      "universe": 2,
+      "address": 37
+    },
+    {
+      "id": 14,
+      "name": "Beam 3",
+      "type_name": "Beam 7",
+      "mode": "9 channel",
+      "universe": 2,
+      "address": 46
+    },
+    {
+      "id": 15,
+      "name": "Bar 1",
+      "type_name": "Wash zoom",
+      "mode": "6ch",
+      "universe": 1,
+      "address": 41
+    },
+    {
+      "id": 16,
+      "name": "Bar 2",
+      "type_name": "Wash zoom",
+      "mode": "6ch",
+      "universe": 1,
+      "address": 47
+    },
+    {
+      "id": 17,
+      "name": "Bar 3",
+      "type_name": "Wash zoom",
+      "mode": "6ch",
+      "universe": 1,
+      "address": 53
+    },
+    {
+      "id": 18,
+      "name": "Bar 4",
+      "type_name": "Wash zoom",
+      "mode": "6ch",
+      "universe": 1,
+      "address": 59
+    },
+    {
+      "id": 19,
+      "name": "Fresnel L",
+      "type_name": "Dimmer 16 bit",
+      "mode": "2ch",
+      "universe": 1,
+      "address": 65
+    },
+    {
+      "id": 20,
+      "name": "Fresnel R",
+      "type_name": "Dimmer 16 bit",
+      "mode": "2ch",
+      "universe": 1,
+      "address": 67
+    },
+    {
+      "id": 21,
+      "name": "Strobe 1",
+      "type_name": "Strobe 2",
+      "mode": "2 channel",
+      "universe": 1,
+      "address": 69
+    },
+    {
+      "id": 22,
+      "name": "Strobe 2",
+      "type_name": "Strobe 2",
+      "mode": "2 channel",
+      "universe": 1,
+      "address": 71
+    },
+    {
+      "id": 23,
+      "name": "Par 12 left",
+      "type_name": "Par 12 & Gobo",
+      "mode": "8 Channel",
+      "universe": 1,
+      "address": 73
+    },
+    {
+      "id": 24,
+      "name": "Par 12 right",
+      "type_name": "Par 12 & Gobo",
+      "mode": "8 Channel",
+      "universe": 1,
+      "address": 81
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Walk-in",
+      "fade_ms": 3000,
+      "values": [
+        {
+          "fixture": 1,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 1,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 2,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 3,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 4,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 5,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 6,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 7,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 8,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Pan",
+          "level": 20.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Pan",
+          "level": 20.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Intensity",
+          "level": 15.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Pan",
+          "level": 35.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Pan",
+          "level": 35.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Intensity",
+          "level": 15.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Pan",
+          "level": 50.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Pan",
+          "level": 50.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Intensity",
+          "level": 15.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Pan",
+          "level": 50.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Pan",
+          "level": 50.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Intensity",
+          "level": 15.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Pan",
+          "level": 65.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Pan",
+          "level": 65.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Intensity",
+          "level": 15.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Pan",
+          "level": 80.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Pan",
+          "level": 80.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Intensity",
+          "level": 15.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Intensity",
+          "level": 30.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Blue",
+          "level": 15.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "White",
+          "level": 35.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Intensity",
+          "level": 30.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Blue",
+          "level": 15.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "White",
+          "level": 35.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Intensity",
+          "level": 30.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Blue",
+          "level": 15.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "White",
+          "level": 35.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Intensity",
+          "level": 30.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Blue",
+          "level": 15.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "White",
+          "level": 35.0
+        },
+        {
+          "fixture": 19,
+          "attribute": "Intensity",
+          "level": 60.0
+        },
+        {
+          "fixture": 19,
+          "attribute": "Intensity",
+          "level": 60.0
+        },
+        {
+          "fixture": 20,
+          "attribute": "Intensity",
+          "level": 60.0
+        },
+        {
+          "fixture": 20,
+          "attribute": "Intensity",
+          "level": 60.0
+        },
+        {
+          "fixture": 21,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 21,
+          "attribute": "Raw:2",
+          "level": 0.0
+        },
+        {
+          "fixture": 22,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 22,
+          "attribute": "Raw:2",
+          "level": 0.0
+        },
+        {
+          "fixture": 23,
+          "attribute": "Intensity",
+          "level": 30.0
+        },
+        {
+          "fixture": 24,
+          "attribute": "Intensity",
+          "level": 30.0
+        }
+      ],
+      "colours": [
+        {
+          "fixture": 1,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 2,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 3,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 4,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 5,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 6,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 7,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 8,
+          "palette": "Venue",
+          "colour": "Warm"
+        }
+      ]
+    },
+    {
+      "name": "Warm stage",
+      "fade_ms": 2000,
+      "values": [
+        {
+          "fixture": 1,
+          "attribute": "Intensity",
+          "level": 88.57001
+        },
+        {
+          "fixture": 1,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "Blue",
+          "level": 10.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "White",
+          "level": 40.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Intensity",
+          "level": 88.57001
+        },
+        {
+          "fixture": 2,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Blue",
+          "level": 10.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "White",
+          "level": 40.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Intensity",
+          "level": 88.57001
+        },
+        {
+          "fixture": 3,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Blue",
+          "level": 10.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "White",
+          "level": 40.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Intensity",
+          "level": 88.57001
+        },
+        {
+          "fixture": 4,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Blue",
+          "level": 10.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "White",
+          "level": 40.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Intensity",
+          "level": 88.57001
+        },
+        {
+          "fixture": 5,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Blue",
+          "level": 10.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "White",
+          "level": 40.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Intensity",
+          "level": 88.57001
+        },
+        {
+          "fixture": 6,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Blue",
+          "level": 10.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "White",
+          "level": 40.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Intensity",
+          "level": 88.57001
+        },
+        {
+          "fixture": 7,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Blue",
+          "level": 10.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "White",
+          "level": 40.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Intensity",
+          "level": 88.57001
+        },
+        {
+          "fixture": 8,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Blue",
+          "level": 10.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "White",
+          "level": 40.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Pan",
+          "level": 30.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Pan",
+          "level": 30.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Intensity",
+          "level": 70.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Pan",
+          "level": 40.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Pan",
+          "level": 40.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Intensity",
+          "level": 70.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Pan",
+          "level": 48.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Pan",
+          "level": 48.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Intensity",
+          "level": 70.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Pan",
+          "level": 52.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Pan",
+          "level": 52.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Intensity",
+          "level": 70.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Pan",
+          "level": 60.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Pan",
+          "level": 60.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Intensity",
+          "level": 70.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Pan",
+          "level": 70.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Pan",
+          "level": 70.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Intensity",
+          "level": 70.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Intensity",
+          "level": 65.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Green",
+          "level": 50.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Blue",
+          "level": 8.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "White",
+          "level": 30.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Intensity",
+          "level": 65.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Green",
+          "level": 50.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Blue",
+          "level": 8.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "White",
+          "level": 30.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Intensity",
+          "level": 65.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Green",
+          "level": 50.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Blue",
+          "level": 8.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "White",
+          "level": 30.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Intensity",
+          "level": 65.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Green",
+          "level": 50.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Blue",
+          "level": 8.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "White",
+          "level": 30.0
+        },
+        {
+          "fixture": 19,
+          "attribute": "Intensity",
+          "level": 90.0
+        },
+        {
+          "fixture": 19,
+          "attribute": "Intensity",
+          "level": 90.0
+        },
+        {
+          "fixture": 20,
+          "attribute": "Intensity",
+          "level": 90.0
+        },
+        {
+          "fixture": 20,
+          "attribute": "Intensity",
+          "level": 90.0
+        },
+        {
+          "fixture": 21,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 21,
+          "attribute": "Raw:2",
+          "level": 0.0
+        },
+        {
+          "fixture": 22,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 22,
+          "attribute": "Raw:2",
+          "level": 0.0
+        },
+        {
+          "fixture": 23,
+          "attribute": "Intensity",
+          "level": 30.0
+        },
+        {
+          "fixture": 24,
+          "attribute": "Intensity",
+          "level": 30.0
+        }
+      ],
+      "colours": [
+        {
+          "fixture": 1,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 2,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 3,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 4,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 5,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 6,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 7,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 8,
+          "palette": "Venue",
+          "colour": "Warm"
+        }
+      ],
+      "clips": {
+        "Stage wash": {
+          "type": "Clip",
+          "length_beats": 8,
+          "animations": [
+            {
+              "name": "Wash pulse",
+              "target": {
+                "Group": "Stage wash"
+              },
+              "pattern": {
+                "type": "Shape",
+                "shape": "Triangle",
+                "attribute": "Intensity"
+              },
+              "size": 40.0,
+              "cycle": {
+                "secs": 4,
+                "nanos": 0
+              },
+              "offset": 0.5,
+              "spread": "Mirrored",
+              "layer": "Relative",
+              "fade_in": {
+                "secs": 1,
+                "nanos": 0
+              },
+              "fade_out": {
+                "secs": 1,
+                "nanos": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Blue mood",
+      "fade_ms": 4000,
+      "values": [
+        {
+          "fixture": 1,
+          "attribute": "Intensity",
+          "level": 73.36
+        },
+        {
+          "fixture": 1,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "Green",
+          "level": 10.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Intensity",
+          "level": 73.36
+        },
+        {
+          "fixture": 2,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Green",
+          "level": 10.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Intensity",
+          "level": 73.36
+        },
+        {
+          "fixture": 3,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Green",
+          "level": 10.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Intensity",
+          "level": 73.36
+        },
+        {
+          "fixture": 4,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Green",
+          "level": 10.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Intensity",
+          "level": 73.36
+        },
+        {
+          "fixture": 5,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Green",
+          "level": 10.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Intensity",
+          "level": 73.36
+        },
+        {
+          "fixture": 6,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Green",
+          "level": 10.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Intensity",
+          "level": 73.36
+        },
+        {
+          "fixture": 7,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Green",
+          "level": 10.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Intensity",
+          "level": 73.36
+        },
+        {
+          "fixture": 8,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Green",
+          "level": 10.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Pan",
+          "level": 30.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Pan",
+          "level": 30.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Intensity",
+          "level": 55.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Pan",
+          "level": 40.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Pan",
+          "level": 40.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Intensity",
+          "level": 55.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Pan",
+          "level": 48.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Pan",
+          "level": 48.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Intensity",
+          "level": 55.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Pan",
+          "level": 52.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Pan",
+          "level": 52.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Intensity",
+          "level": 55.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Pan",
+          "level": 60.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Pan",
+          "level": 60.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Intensity",
+          "level": 55.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Pan",
+          "level": 70.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Pan",
+          "level": 70.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Tilt",
+          "level": 55.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Intensity",
+          "level": 55.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Intensity",
+          "level": 80.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Red",
+          "level": 10.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Green",
+          "level": 20.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Intensity",
+          "level": 80.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Red",
+          "level": 10.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Green",
+          "level": 20.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Intensity",
+          "level": 80.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Red",
+          "level": 10.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Green",
+          "level": 20.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Intensity",
+          "level": 80.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Red",
+          "level": 10.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Green",
+          "level": 20.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 19,
+          "attribute": "Intensity",
+          "level": 20.0
+        },
+        {
+          "fixture": 19,
+          "attribute": "Intensity",
+          "level": 20.0
+        },
+        {
+          "fixture": 20,
+          "attribute": "Intensity",
+          "level": 20.0
+        },
+        {
+          "fixture": 20,
+          "attribute": "Intensity",
+          "level": 20.0
+        },
+        {
+          "fixture": 21,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 21,
+          "attribute": "Raw:2",
+          "level": 0.0
+        },
+        {
+          "fixture": 22,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 22,
+          "attribute": "Raw:2",
+          "level": 0.0
+        },
+        {
+          "fixture": 23,
+          "attribute": "Intensity",
+          "level": 30.0
+        },
+        {
+          "fixture": 24,
+          "attribute": "Intensity",
+          "level": 30.0
+        }
+      ],
+      "colours": [
+        {
+          "fixture": 1,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 2,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 3,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 4,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 5,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 6,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 7,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 8,
+          "palette": "Venue",
+          "colour": "Warm"
+        }
+      ],
+      "clips": {
+        "Back bars": {
+          "type": "Clip",
+          "length_beats": 16,
+          "animations": [
+            {
+              "name": "Bar colour wave",
+              "target": {
+                "Group": "Back bars"
+              },
+              "pattern": {
+                "type": "Steps",
+                "steps": [
+                  {
+                    "Palette": {
+                      "palette": "Venue",
+                      "colour": "Red"
+                    }
+                  },
+                  {
+                    "Palette": {
+                      "palette": "Venue",
+                      "colour": "Magenta"
+                    }
+                  },
+                  {
+                    "Palette": {
+                      "palette": "Venue",
+                      "colour": "Blue"
+                    }
+                  },
+                  {
+                    "Palette": {
+                      "palette": "Venue",
+                      "colour": "Cyan"
+                    }
+                  }
+                ],
+                "transition": 0.6
+              },
+              "size": 100.0,
+              "cycle": {
+                "secs": 8,
+                "nanos": 0
+              },
+              "offset": 0.25,
+              "spread": "CentreOut",
+              "layer": "Absolute",
+              "fade_in": {
+                "secs": 1,
+                "nanos": 0
+              },
+              "fade_out": {
+                "secs": 1,
+                "nanos": 0
+              }
+            }
+          ]
+        }
+      },
+      "timing": {
+        "intensity": {
+          "delay": {
+            "secs": 0,
+            "nanos": 0
+          },
+          "fade": {
+            "secs": 3,
+            "nanos": 0
+          }
+        },
+        "colour": {
+          "delay": {
+            "secs": 1,
+            "nanos": 0
+          },
+          "fade": {
+            "secs": 5,
+            "nanos": 0
+          }
+        },
+        "position": null,
+        "beam": null,
+        "curve": "SCurve",
+        "no_move_in_black": false
+      }
+    },
+    {
+      "name": "Party",
+      "fade_ms": 500,
+      "values": [
+        {
+          "fixture": 1,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Pan",
+          "level": 30.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Pan",
+          "level": 30.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Tilt",
+          "level": 70.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Tilt",
+          "level": 70.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Pan",
+          "level": 40.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Pan",
+          "level": 40.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Tilt",
+          "level": 60.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Tilt",
+          "level": 60.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Pan",
+          "level": 48.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Pan",
+          "level": 48.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Tilt",
+          "level": 80.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Tilt",
+          "level": 80.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Pan",
+          "level": 52.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Pan",
+          "level": 52.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Tilt",
+          "level": 80.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Blue",
+          "level": 30.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Pan",
+          "level": 60.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Pan",
+          "level": 60.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Tilt",
+          "level": 60.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Blue",
+          "level": 30.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Pan",
+          "level": 70.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Pan",
+          "level": 70.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Tilt",
+          "level": 70.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Blue",
+          "level": 30.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Green",
+          "level": 85.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Green",
+          "level": 85.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Green",
+          "level": 85.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Green",
+          "level": 85.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 19,
+          "attribute": "Intensity",
+          "level": 40.0
+        },
+        {
+          "fixture": 19,
+          "attribute": "Intensity",
+          "level": 40.0
+        },
+        {
+          "fixture": 20,
+          "attribute": "Intensity",
+          "level": 40.0
+        },
+        {
+          "fixture": 20,
+          "attribute": "Intensity",
+          "level": 40.0
+        },
+        {
+          "fixture": 21,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 21,
+          "attribute": "Raw:2",
+          "level": 35.0
+        },
+        {
+          "fixture": 22,
+          "attribute": "Intensity",
+          "level": 100.0
+        },
+        {
+          "fixture": 22,
+          "attribute": "Raw:2",
+          "level": 35.0
+        },
+        {
+          "fixture": 23,
+          "attribute": "Intensity",
+          "level": 30.0
+        },
+        {
+          "fixture": 24,
+          "attribute": "Intensity",
+          "level": 30.0
+        }
+      ],
+      "colours": [
+        {
+          "fixture": 1,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 2,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 3,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 4,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 5,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 6,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 7,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 8,
+          "palette": "Venue",
+          "colour": "Warm"
+        }
+      ],
+      "clips": {
+        "Back bars": {
+          "type": "Clip",
+          "length_beats": 16,
+          "animations": [
+            {
+              "name": "Bar colour wave",
+              "target": {
+                "Group": "Back bars"
+              },
+              "pattern": {
+                "type": "Steps",
+                "steps": [
+                  {
+                    "Palette": {
+                      "palette": "Venue",
+                      "colour": "Red"
+                    }
+                  },
+                  {
+                    "Palette": {
+                      "palette": "Venue",
+                      "colour": "Magenta"
+                    }
+                  },
+                  {
+                    "Palette": {
+                      "palette": "Venue",
+                      "colour": "Blue"
+                    }
+                  },
+                  {
+                    "Palette": {
+                      "palette": "Venue",
+                      "colour": "Cyan"
+                    }
+                  }
+                ],
+                "transition": 0.6
+              },
+              "size": 100.0,
+              "cycle": {
+                "secs": 8,
+                "nanos": 0
+              },
+              "offset": 0.25,
+              "spread": "CentreOut",
+              "layer": "Absolute",
+              "fade_in": {
+                "secs": 1,
+                "nanos": 0
+              },
+              "fade_out": {
+                "secs": 1,
+                "nanos": 0
+              }
+            }
+          ]
+        },
+        "Effects": {
+          "type": "Clip",
+          "length_beats": 32,
+          "animations": [
+            {
+              "name": "PAR chase",
+              "target": {
+                "Group": "Front PARs"
+              },
+              "pattern": {
+                "type": "Shape",
+                "shape": "Sine",
+                "attribute": "Intensity"
+              },
+              "size": 60.0,
+              "cycle": {
+                "secs": 2,
+                "nanos": 0
+              },
+              "offset": 0.125,
+              "spread": "Forward",
+              "layer": "Relative",
+              "fade_in": {
+                "secs": 1,
+                "nanos": 0
+              },
+              "fade_out": {
+                "secs": 1,
+                "nanos": 0
+              }
+            },
+            {
+              "name": "Bar colour wave",
+              "target": {
+                "Group": "Back bars"
+              },
+              "pattern": {
+                "type": "Steps",
+                "steps": [
+                  {
+                    "Palette": {
+                      "palette": "Venue",
+                      "colour": "Red"
+                    }
+                  },
+                  {
+                    "Palette": {
+                      "palette": "Venue",
+                      "colour": "Magenta"
+                    }
+                  },
+                  {
+                    "Palette": {
+                      "palette": "Venue",
+                      "colour": "Blue"
+                    }
+                  },
+                  {
+                    "Palette": {
+                      "palette": "Venue",
+                      "colour": "Cyan"
+                    }
+                  }
+                ],
+                "transition": 0.6
+              },
+              "size": 100.0,
+              "cycle": {
+                "secs": 8,
+                "nanos": 0
+              },
+              "offset": 0.25,
+              "spread": "CentreOut",
+              "layer": "Absolute",
+              "fade_in": {
+                "secs": 1,
+                "nanos": 0
+              },
+              "fade_out": {
+                "secs": 1,
+                "nanos": 0
+              }
+            },
+            {
+              "name": "Mover circle",
+              "target": {
+                "Group": "Movers"
+              },
+              "pattern": {
+                "type": "Movement",
+                "shape": "Circle"
+              },
+              "size": 35.0,
+              "cycle": {
+                "secs": 8,
+                "nanos": 0
+              },
+              "offset": 0.1667,
+              "spread": "Mirrored",
+              "layer": "Relative",
+              "fade_in": {
+                "secs": 1,
+                "nanos": 0
+              },
+              "fade_out": {
+                "secs": 1,
+                "nanos": 0
+              }
+            }
+          ]
+        },
+        "Front PARs": {
+          "type": "Clip",
+          "length_beats": 8,
+          "animations": [
+            {
+              "name": "PAR chase",
+              "target": {
+                "Group": "Front PARs"
+              },
+              "pattern": {
+                "type": "Shape",
+                "shape": "Sine",
+                "attribute": "Intensity"
+              },
+              "size": 60.0,
+              "cycle": {
+                "secs": 2,
+                "nanos": 0
+              },
+              "offset": 0.125,
+              "spread": "Forward",
+              "layer": "Relative",
+              "fade_in": {
+                "secs": 1,
+                "nanos": 0
+              },
+              "fade_out": {
+                "secs": 1,
+                "nanos": 0
+              }
+            }
+          ]
+        },
+        "Movers": {
+          "type": "Clip",
+          "length_beats": 16,
+          "animations": [
+            {
+              "name": "Mover circle",
+              "target": {
+                "Group": "Movers"
+              },
+              "pattern": {
+                "type": "Movement",
+                "shape": "Circle"
+              },
+              "size": 35.0,
+              "cycle": {
+                "secs": 8,
+                "nanos": 0
+              },
+              "offset": 0.1667,
+              "spread": "Mirrored",
+              "layer": "Relative",
+              "fade_in": {
+                "secs": 1,
+                "nanos": 0
+              },
+              "fade_out": {
+                "secs": 1,
+                "nanos": 0
+              }
+            }
+          ]
+        }
+      },
+      "timing": {
+        "intensity": null,
+        "colour": null,
+        "position": null,
+        "beam": null,
+        "curve": "Linear",
+        "no_move_in_black": true
+      }
+    },
+    {
+      "name": "Blackout",
+      "fade_ms": 1500,
+      "values": [
+        {
+          "fixture": 1,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Green",
+          "level": 0.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Blue",
+          "level": 70.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Pan",
+          "level": 30.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Pan",
+          "level": 30.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Tilt",
+          "level": 70.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Tilt",
+          "level": 70.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Pan",
+          "level": 40.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Pan",
+          "level": 40.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Tilt",
+          "level": 60.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Tilt",
+          "level": 60.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Pan",
+          "level": 48.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Pan",
+          "level": 48.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Tilt",
+          "level": 80.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Tilt",
+          "level": 80.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Pan",
+          "level": 52.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Pan",
+          "level": 52.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Tilt",
+          "level": 80.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Blue",
+          "level": 30.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Pan",
+          "level": 60.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Pan",
+          "level": 60.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Tilt",
+          "level": 60.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Blue",
+          "level": 30.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Pan",
+          "level": 70.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Pan",
+          "level": 70.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Tilt",
+          "level": 70.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Blue",
+          "level": 30.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Green",
+          "level": 85.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Green",
+          "level": 85.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Green",
+          "level": 85.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Red",
+          "level": 0.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Green",
+          "level": 85.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Blue",
+          "level": 100.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "White",
+          "level": 0.0
+        },
+        {
+          "fixture": 19,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 19,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 20,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 20,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 21,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 21,
+          "attribute": "Raw:2",
+          "level": 0.0
+        },
+        {
+          "fixture": 22,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 22,
+          "attribute": "Raw:2",
+          "level": 0.0
+        },
+        {
+          "fixture": 23,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 24,
+          "attribute": "Intensity",
+          "level": 0.0
+        }
+      ],
+      "colours": [
+        {
+          "fixture": 1,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 2,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 3,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 4,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 5,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 6,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 7,
+          "palette": "Venue",
+          "colour": "Warm"
+        },
+        {
+          "fixture": 8,
+          "palette": "Venue",
+          "colour": "Warm"
+        }
+      ],
+      "clips": {
+        "Back bars": {
+          "type": "Stop"
+        },
+        "Effects": {
+          "type": "Stop"
+        },
+        "Front PARs": {
+          "type": "Stop"
+        },
+        "Movers": {
+          "type": "Stop"
+        },
+        "Stage wash": {
+          "type": "Stop"
+        },
+        "Strobes": {
+          "type": "Stop"
+        }
+      }
+    }
+  ],
+  "outputs": [],
+  "levels": [
+    {
+      "fixture": 1,
+      "attribute": "Intensity",
+      "level": 44.01
+    },
+    {
+      "fixture": 1,
+      "attribute": "Red",
+      "level": 82.0
+    },
+    {
+      "fixture": 1,
+      "attribute": "Green",
+      "level": 40.0
+    },
+    {
+      "fixture": 1,
+      "attribute": "Blue",
+      "level": 0.0
+    },
+    {
+      "fixture": 1,
+      "attribute": "White",
+      "level": 18.0
+    },
+    {
+      "fixture": 2,
+      "attribute": "Intensity",
+      "level": 44.01
+    },
+    {
+      "fixture": 2,
+      "attribute": "Red",
+      "level": 82.0
+    },
+    {
+      "fixture": 2,
+      "attribute": "Green",
+      "level": 40.0
+    },
+    {
+      "fixture": 2,
+      "attribute": "Blue",
+      "level": 0.0
+    },
+    {
+      "fixture": 2,
+      "attribute": "White",
+      "level": 18.0
+    },
+    {
+      "fixture": 3,
+      "attribute": "Intensity",
+      "level": 44.01
+    },
+    {
+      "fixture": 3,
+      "attribute": "Red",
+      "level": 82.0
+    },
+    {
+      "fixture": 3,
+      "attribute": "Green",
+      "level": 40.0
+    },
+    {
+      "fixture": 3,
+      "attribute": "Blue",
+      "level": 0.0
+    },
+    {
+      "fixture": 3,
+      "attribute": "White",
+      "level": 18.0
+    },
+    {
+      "fixture": 4,
+      "attribute": "Intensity",
+      "level": 44.01
+    },
+    {
+      "fixture": 4,
+      "attribute": "Red",
+      "level": 82.0
+    },
+    {
+      "fixture": 4,
+      "attribute": "Green",
+      "level": 40.0
+    },
+    {
+      "fixture": 4,
+      "attribute": "Blue",
+      "level": 0.0
+    },
+    {
+      "fixture": 4,
+      "attribute": "White",
+      "level": 18.0
+    },
+    {
+      "fixture": 5,
+      "attribute": "Intensity",
+      "level": 44.01
+    },
+    {
+      "fixture": 5,
+      "attribute": "Red",
+      "level": 82.0
+    },
+    {
+      "fixture": 5,
+      "attribute": "Green",
+      "level": 40.0
+    },
+    {
+      "fixture": 5,
+      "attribute": "Blue",
+      "level": 0.0
+    },
+    {
+      "fixture": 5,
+      "attribute": "White",
+      "level": 18.0
+    },
+    {
+      "fixture": 6,
+      "attribute": "Intensity",
+      "level": 44.01
+    },
+    {
+      "fixture": 6,
+      "attribute": "Red",
+      "level": 82.0
+    },
+    {
+      "fixture": 6,
+      "attribute": "Green",
+      "level": 40.0
+    },
+    {
+      "fixture": 6,
+      "attribute": "Blue",
+      "level": 0.0
+    },
+    {
+      "fixture": 6,
+      "attribute": "White",
+      "level": 18.0
+    },
+    {
+      "fixture": 7,
+      "attribute": "Intensity",
+      "level": 44.01
+    },
+    {
+      "fixture": 7,
+      "attribute": "Red",
+      "level": 82.0
+    },
+    {
+      "fixture": 7,
+      "attribute": "Green",
+      "level": 40.0
+    },
+    {
+      "fixture": 7,
+      "attribute": "Blue",
+      "level": 0.0
+    },
+    {
+      "fixture": 7,
+      "attribute": "White",
+      "level": 18.0
+    },
+    {
+      "fixture": 8,
+      "attribute": "Intensity",
+      "level": 44.01
+    },
+    {
+      "fixture": 8,
+      "attribute": "Red",
+      "level": 82.0
+    },
+    {
+      "fixture": 8,
+      "attribute": "Green",
+      "level": 40.0
+    },
+    {
+      "fixture": 8,
+      "attribute": "Blue",
+      "level": 0.0
+    },
+    {
+      "fixture": 8,
+      "attribute": "White",
+      "level": 18.0
+    },
+    {
+      "fixture": 9,
+      "attribute": "Intensity",
+      "level": 15.0
+    },
+    {
+      "fixture": 9,
+      "attribute": "Pan",
+      "level": 20.0
+    },
+    {
+      "fixture": 9,
+      "attribute": "Tilt",
+      "level": 40.0
+    },
+    {
+      "fixture": 10,
+      "attribute": "Intensity",
+      "level": 15.0
+    },
+    {
+      "fixture": 10,
+      "attribute": "Pan",
+      "level": 35.0
+    },
+    {
+      "fixture": 10,
+      "attribute": "Tilt",
+      "level": 40.0
+    },
+    {
+      "fixture": 11,
+      "attribute": "Intensity",
+      "level": 15.0
+    },
+    {
+      "fixture": 11,
+      "attribute": "Pan",
+      "level": 50.0
+    },
+    {
+      "fixture": 11,
+      "attribute": "Tilt",
+      "level": 40.0
+    },
+    {
+      "fixture": 12,
+      "attribute": "Intensity",
+      "level": 15.0
+    },
+    {
+      "fixture": 12,
+      "attribute": "Red",
+      "level": 100.0
+    },
+    {
+      "fixture": 12,
+      "attribute": "Blue",
+      "level": 30.0
+    },
+    {
+      "fixture": 12,
+      "attribute": "Pan",
+      "level": 50.0
+    },
+    {
+      "fixture": 12,
+      "attribute": "Tilt",
+      "level": 40.0
+    },
+    {
+      "fixture": 13,
+      "attribute": "Intensity",
+      "level": 15.0
+    },
+    {
+      "fixture": 13,
+      "attribute": "Red",
+      "level": 100.0
+    },
+    {
+      "fixture": 13,
+      "attribute": "Blue",
+      "level": 30.0
+    },
+    {
+      "fixture": 13,
+      "attribute": "Pan",
+      "level": 65.0
+    },
+    {
+      "fixture": 13,
+      "attribute": "Tilt",
+      "level": 40.0
+    },
+    {
+      "fixture": 14,
+      "attribute": "Intensity",
+      "level": 15.0
+    },
+    {
+      "fixture": 14,
+      "attribute": "Red",
+      "level": 100.0
+    },
+    {
+      "fixture": 14,
+      "attribute": "Blue",
+      "level": 30.0
+    },
+    {
+      "fixture": 14,
+      "attribute": "Pan",
+      "level": 80.0
+    },
+    {
+      "fixture": 14,
+      "attribute": "Tilt",
+      "level": 40.0
+    },
+    {
+      "fixture": 15,
+      "attribute": "Intensity",
+      "level": 30.0
+    },
+    {
+      "fixture": 15,
+      "attribute": "Red",
+      "level": 100.0
+    },
+    {
+      "fixture": 15,
+      "attribute": "Green",
+      "level": 55.0
+    },
+    {
+      "fixture": 15,
+      "attribute": "Blue",
+      "level": 15.0
+    },
+    {
+      "fixture": 15,
+      "attribute": "White",
+      "level": 35.0
+    },
+    {
+      "fixture": 16,
+      "attribute": "Intensity",
+      "level": 30.0
+    },
+    {
+      "fixture": 16,
+      "attribute": "Red",
+      "level": 100.0
+    },
+    {
+      "fixture": 16,
+      "attribute": "Green",
+      "level": 55.0
+    },
+    {
+      "fixture": 16,
+      "attribute": "Blue",
+      "level": 15.0
+    },
+    {
+      "fixture": 16,
+      "attribute": "White",
+      "level": 35.0
+    },
+    {
+      "fixture": 17,
+      "attribute": "Intensity",
+      "level": 30.0
+    },
+    {
+      "fixture": 17,
+      "attribute": "Red",
+      "level": 100.0
+    },
+    {
+      "fixture": 17,
+      "attribute": "Green",
+      "level": 55.0
+    },
+    {
+      "fixture": 17,
+      "attribute": "Blue",
+      "level": 15.0
+    },
+    {
+      "fixture": 17,
+      "attribute": "White",
+      "level": 35.0
+    },
+    {
+      "fixture": 18,
+      "attribute": "Intensity",
+      "level": 30.0
+    },
+    {
+      "fixture": 18,
+      "attribute": "Red",
+      "level": 100.0
+    },
+    {
+      "fixture": 18,
+      "attribute": "Green",
+      "level": 55.0
+    },
+    {
+      "fixture": 18,
+      "attribute": "Blue",
+      "level": 15.0
+    },
+    {
+      "fixture": 18,
+      "attribute": "White",
+      "level": 35.0
+    },
+    {
+      "fixture": 19,
+      "attribute": "Intensity",
+      "level": 60.0
+    },
+    {
+      "fixture": 20,
+      "attribute": "Intensity",
+      "level": 60.0
+    },
+    {
+      "fixture": 21,
+      "attribute": "Intensity",
+      "level": 0.0
+    },
+    {
+      "fixture": 21,
+      "attribute": "Raw:2",
+      "level": 0.0
+    },
+    {
+      "fixture": 22,
+      "attribute": "Intensity",
+      "level": 0.0
+    },
+    {
+      "fixture": 22,
+      "attribute": "Raw:2",
+      "level": 0.0
+    },
+    {
+      "fixture": 23,
+      "attribute": "Intensity",
+      "level": 30.0
+    },
+    {
+      "fixture": 24,
+      "attribute": "Intensity",
+      "level": 30.0
+    }
+  ],
+  "layouts": [
+    {
+      "name": "Demo",
+      "columns": 8,
+      "rows": 6,
+      "pages": [
+        {
+          "name": "Main",
+          "controls": [
+            {
+              "name": "Front PARs",
+              "kind": "Fader",
+              "x": 1,
+              "y": 1,
+              "w": 1,
+              "h": 3,
+              "targets": [
+                {
+                  "type": "Group",
+                  "name": "Front PARs"
+                }
+              ],
+              "label": "Front PARs",
+              "colour": "Amber",
+              "behaviour": "Level"
+            },
+            {
+              "name": "Back bars",
+              "kind": "Fader",
+              "x": 2,
+              "y": 1,
+              "w": 1,
+              "h": 3,
+              "targets": [
+                {
+                  "type": "Group",
+                  "name": "Back bars"
+                }
+              ],
+              "label": "Back bars",
+              "colour": "Blue",
+              "behaviour": "Level",
+              "shape": {
+                "low": 0.0,
+                "high": 100.0,
+                "curve": "SCurve",
+                "strength": 50.0,
+                "fan": 0.0
+              }
+            },
+            {
+              "name": "Movers",
+              "kind": "Fader",
+              "x": 3,
+              "y": 1,
+              "w": 1,
+              "h": 3,
+              "targets": [
+                {
+                  "type": "Group",
+                  "name": "Movers"
+                }
+              ],
+              "label": "Movers",
+              "colour": "Purple",
+              "behaviour": "Level"
+            },
+            {
+              "name": "Stage wash",
+              "kind": "Fader",
+              "x": 4,
+              "y": 1,
+              "w": 1,
+              "h": 3,
+              "targets": [
+                {
+                  "type": "Group",
+                  "name": "Stage wash"
+                }
+              ],
+              "label": "Wash",
+              "colour": "Teal",
+              "behaviour": "Level"
+            },
+            {
+              "name": "Wash and PARs",
+              "kind": "Fader",
+              "x": 5,
+              "y": 1,
+              "w": 1,
+              "h": 3,
+              "targets": [
+                {
+                  "type": "Group",
+                  "name": "Stage wash"
+                },
+                {
+                  "type": "Group",
+                  "name": "Front PARs"
+                }
+              ],
+              "label": "Wash + PARs",
+              "colour": "Pink",
+              "behaviour": "Level",
+              "shape": {
+                "low": 10.0,
+                "high": 90.0,
+                "curve": "Square",
+                "strength": 40.0,
+                "fan": 0.0
+              },
+              "sends": [
+                {
+                  "target": "group:Front PARs",
+                  "amount": 50.0
+                }
+              ]
+            },
+            {
+              "name": "White fan",
+              "kind": "Fader",
+              "x": 6,
+              "y": 1,
+              "w": 1,
+              "h": 3,
+              "targets": [
+                {
+                  "type": "Group",
+                  "name": "Front PARs"
+                }
+              ],
+              "label": "White fan",
+              "colour": "Grey",
+              "behaviour": "Attribute",
+              "attribute": "White",
+              "shape": {
+                "low": 0.0,
+                "high": 100.0,
+                "curve": "Linear",
+                "strength": 0.0,
+                "fan": 60.0
+              }
+            },
+            {
+              "name": "Movers XY",
+              "kind": "PositionPad",
+              "x": 7,
+              "y": 1,
+              "w": 2,
+              "h": 3,
+              "targets": [
+                {
+                  "type": "Group",
+                  "name": "Movers"
+                }
+              ],
+              "label": "Movers",
+              "colour": "Purple"
+            },
+            {
+              "name": "Colours",
+              "kind": "ColourRow",
+              "x": 1,
+              "y": 4,
+              "w": 4,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Group",
+                  "name": "Front PARs"
+                },
+                {
+                  "type": "Group",
+                  "name": "Back bars"
+                }
+              ],
+              "label": "Colours",
+              "colours": [
+                {
+                  "name": "Red",
+                  "colour": {
+                    "red": 100.0,
+                    "green": 0.0,
+                    "blue": 0.0
+                  }
+                },
+                {
+                  "name": "Amber",
+                  "colour": {
+                    "red": 100.0,
+                    "green": 60.0,
+                    "blue": 0.0
+                  }
+                },
+                {
+                  "name": "Green",
+                  "colour": {
+                    "red": 0.0,
+                    "green": 100.0,
+                    "blue": 10.0
+                  }
+                },
+                {
+                  "name": "Blue",
+                  "colour": {
+                    "red": 0.0,
+                    "green": 15.0,
+                    "blue": 100.0
+                  }
+                },
+                {
+                  "name": "Magenta",
+                  "colour": {
+                    "red": 100.0,
+                    "green": 0.0,
+                    "blue": 70.0
+                  }
+                },
+                {
+                  "name": "White",
+                  "colour": {
+                    "red": 100.0,
+                    "green": 100.0,
+                    "blue": 100.0
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Zoom",
+              "kind": "Knob",
+              "x": 5,
+              "y": 4,
+              "w": 1,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Group",
+                  "name": "Movers"
+                }
+              ],
+              "label": "Zoom",
+              "behaviour": "Attribute",
+              "attribute": "Zoom"
+            },
+            {
+              "name": "Flash PARs",
+              "kind": "Button",
+              "x": 6,
+              "y": 4,
+              "w": 1,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Flash",
+                  "target": {
+                    "type": "Fixtures",
+                    "fixtures": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8
+                    ]
+                  }
+                }
+              ],
+              "label": "Flash PARs",
+              "colour": "Amber",
+              "behaviour": "Flash"
+            },
+            {
+              "name": "RGBW mixer",
+              "kind": "ColourMixer",
+              "x": 7,
+              "y": 4,
+              "w": 2,
+              "h": 2,
+              "targets": [
+                {
+                  "type": "Group",
+                  "name": "Front PARs"
+                }
+              ],
+              "label": "Mixer",
+              "mixer": "Rgbw"
+            },
+            {
+              "name": "Positions",
+              "kind": "Positions",
+              "x": 1,
+              "y": 5,
+              "w": 4,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Group",
+                  "name": "Movers"
+                }
+              ],
+              "label": "Positions",
+              "presets": [
+                {
+                  "name": "Fan out",
+                  "positions": [
+                    {
+                      "fixture": 9,
+                      "pan": 15.0,
+                      "tilt": 45.0
+                    },
+                    {
+                      "fixture": 10,
+                      "pan": 30.0,
+                      "tilt": 45.0
+                    },
+                    {
+                      "fixture": 11,
+                      "pan": 45.0,
+                      "tilt": 45.0
+                    },
+                    {
+                      "fixture": 12,
+                      "pan": 55.0,
+                      "tilt": 45.0
+                    },
+                    {
+                      "fixture": 13,
+                      "pan": 70.0,
+                      "tilt": 45.0
+                    },
+                    {
+                      "fixture": 14,
+                      "pan": 85.0,
+                      "tilt": 45.0
+                    }
+                  ]
+                },
+                {
+                  "name": "Centre",
+                  "positions": [
+                    {
+                      "fixture": 9,
+                      "pan": 50.0,
+                      "tilt": 50.0
+                    },
+                    {
+                      "fixture": 10,
+                      "pan": 50.0,
+                      "tilt": 50.0
+                    },
+                    {
+                      "fixture": 11,
+                      "pan": 50.0,
+                      "tilt": 50.0
+                    },
+                    {
+                      "fixture": 12,
+                      "pan": 50.0,
+                      "tilt": 50.0
+                    },
+                    {
+                      "fixture": 13,
+                      "pan": 50.0,
+                      "tilt": 50.0
+                    },
+                    {
+                      "fixture": 14,
+                      "pan": 50.0,
+                      "tilt": 50.0
+                    }
+                  ]
+                },
+                {
+                  "name": "Crowd",
+                  "positions": [
+                    {
+                      "fixture": 9,
+                      "pan": 30.0,
+                      "tilt": 75.0
+                    },
+                    {
+                      "fixture": 10,
+                      "pan": 40.0,
+                      "tilt": 75.0
+                    },
+                    {
+                      "fixture": 11,
+                      "pan": 50.0,
+                      "tilt": 75.0
+                    },
+                    {
+                      "fixture": 12,
+                      "pan": 50.0,
+                      "tilt": 75.0
+                    },
+                    {
+                      "fixture": 13,
+                      "pan": 60.0,
+                      "tilt": 75.0
+                    },
+                    {
+                      "fixture": 14,
+                      "pan": 70.0,
+                      "tilt": 75.0
+                    }
+                  ]
+                },
+                {
+                  "name": "Sky",
+                  "positions": [
+                    {
+                      "fixture": 9,
+                      "pan": 20.0,
+                      "tilt": 95.0
+                    },
+                    {
+                      "fixture": 10,
+                      "pan": 35.0,
+                      "tilt": 95.0
+                    },
+                    {
+                      "fixture": 11,
+                      "pan": 50.0,
+                      "tilt": 95.0
+                    },
+                    {
+                      "fixture": 12,
+                      "pan": 50.0,
+                      "tilt": 95.0
+                    },
+                    {
+                      "fixture": 13,
+                      "pan": 65.0,
+                      "tilt": 95.0
+                    },
+                    {
+                      "fixture": 14,
+                      "pan": 80.0,
+                      "tilt": 95.0
+                    }
+                  ]
+                }
+              ],
+              "move_ms": 1500
+            },
+            {
+              "name": "Flash strobes",
+              "kind": "Button",
+              "x": 5,
+              "y": 5,
+              "w": 1,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Flash",
+                  "target": {
+                    "type": "Fixtures",
+                    "fixtures": [
+                      21,
+                      22
+                    ]
+                  }
+                }
+              ],
+              "label": "Strobes",
+              "colour": "Pink",
+              "behaviour": "Flash"
+            },
+            {
+              "name": "Blackout",
+              "kind": "Button",
+              "x": 6,
+              "y": 5,
+              "w": 1,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Blackout"
+                }
+              ],
+              "label": "Blackout",
+              "colour": "Grey"
+            },
+            {
+              "name": "Scene Walk-in",
+              "kind": "Button",
+              "x": 1,
+              "y": 6,
+              "w": 1,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Scene",
+                  "name": "Walk-in"
+                }
+              ],
+              "label": "Walk-in",
+              "colour": "Amber",
+              "behaviour": "Go"
+            },
+            {
+              "name": "Scene Warm stage",
+              "kind": "Button",
+              "x": 2,
+              "y": 6,
+              "w": 1,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Scene",
+                  "name": "Warm stage"
+                }
+              ],
+              "label": "Warm stage",
+              "colour": "Amber",
+              "behaviour": "Go"
+            },
+            {
+              "name": "Scene Blue mood",
+              "kind": "Button",
+              "x": 3,
+              "y": 6,
+              "w": 1,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Scene",
+                  "name": "Blue mood"
+                }
+              ],
+              "label": "Blue mood",
+              "colour": "Blue",
+              "behaviour": "Go"
+            },
+            {
+              "name": "Scene Party",
+              "kind": "Button",
+              "x": 4,
+              "y": 6,
+              "w": 1,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Scene",
+                  "name": "Party"
+                }
+              ],
+              "label": "Party",
+              "colour": "Pink",
+              "behaviour": "Go"
+            },
+            {
+              "name": "Scene Blackout",
+              "kind": "Button",
+              "x": 5,
+              "y": 6,
+              "w": 1,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Scene",
+                  "name": "Blackout"
+                }
+              ],
+              "label": "Blackout",
+              "colour": "Grey",
+              "behaviour": "Go"
+            },
+            {
+              "name": "Next scene",
+              "kind": "Button",
+              "x": 6,
+              "y": 6,
+              "w": 1,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Function",
+                  "function": "NextScene"
+                }
+              ],
+              "label": "Next",
+              "colour": "Teal"
+            },
+            {
+              "name": "Title",
+              "kind": "Label",
+              "x": 7,
+              "y": 6,
+              "w": 2,
+              "h": 1,
+              "label": "Demo Venue"
+            }
+          ]
+        },
+        {
+          "name": "Effects",
+          "controls": [
+            {
+              "name": "PAR chase",
+              "kind": "Button",
+              "x": 1,
+              "y": 1,
+              "w": 2,
+              "h": 2,
+              "targets": [
+                {
+                  "type": "Animation",
+                  "name": "PAR chase",
+                  "animation": {
+                    "name": "PAR chase",
+                    "target": {
+                      "Group": "Front PARs"
+                    },
+                    "pattern": {
+                      "type": "Shape",
+                      "shape": "Sine",
+                      "attribute": "Intensity"
+                    },
+                    "size": 60.0,
+                    "cycle": {
+                      "secs": 2,
+                      "nanos": 0
+                    },
+                    "offset": 0.125,
+                    "spread": "Forward",
+                    "layer": "Relative",
+                    "fade_in": {
+                      "secs": 1,
+                      "nanos": 0
+                    },
+                    "fade_out": {
+                      "secs": 1,
+                      "nanos": 0
+                    }
+                  }
+                }
+              ],
+              "label": "PAR chase",
+              "colour": "Amber",
+              "behaviour": "Toggle"
+            },
+            {
+              "name": "Colour wave",
+              "kind": "Button",
+              "x": 3,
+              "y": 1,
+              "w": 2,
+              "h": 2,
+              "targets": [
+                {
+                  "type": "Animation",
+                  "name": "Bar colour wave",
+                  "animation": {
+                    "name": "Bar colour wave",
+                    "target": {
+                      "Group": "Back bars"
+                    },
+                    "pattern": {
+                      "type": "Steps",
+                      "steps": [
+                        {
+                          "Palette": {
+                            "palette": "Venue",
+                            "colour": "Red"
+                          }
+                        },
+                        {
+                          "Palette": {
+                            "palette": "Venue",
+                            "colour": "Magenta"
+                          }
+                        },
+                        {
+                          "Palette": {
+                            "palette": "Venue",
+                            "colour": "Blue"
+                          }
+                        },
+                        {
+                          "Palette": {
+                            "palette": "Venue",
+                            "colour": "Cyan"
+                          }
+                        }
+                      ],
+                      "transition": 0.6
+                    },
+                    "size": 100.0,
+                    "cycle": {
+                      "secs": 8,
+                      "nanos": 0
+                    },
+                    "offset": 0.25,
+                    "spread": "CentreOut",
+                    "layer": "Absolute",
+                    "fade_in": {
+                      "secs": 1,
+                      "nanos": 0
+                    },
+                    "fade_out": {
+                      "secs": 1,
+                      "nanos": 0
+                    }
+                  }
+                }
+              ],
+              "label": "Colour wave",
+              "colour": "Blue",
+              "behaviour": "Toggle"
+            },
+            {
+              "name": "Mover circle",
+              "kind": "Button",
+              "x": 5,
+              "y": 1,
+              "w": 2,
+              "h": 2,
+              "targets": [
+                {
+                  "type": "Animation",
+                  "name": "Mover circle",
+                  "animation": {
+                    "name": "Mover circle",
+                    "target": {
+                      "Group": "Movers"
+                    },
+                    "pattern": {
+                      "type": "Movement",
+                      "shape": "Circle"
+                    },
+                    "size": 35.0,
+                    "cycle": {
+                      "secs": 8,
+                      "nanos": 0
+                    },
+                    "offset": 0.1667,
+                    "spread": "Mirrored",
+                    "layer": "Relative",
+                    "fade_in": {
+                      "secs": 1,
+                      "nanos": 0
+                    },
+                    "fade_out": {
+                      "secs": 1,
+                      "nanos": 0
+                    }
+                  }
+                }
+              ],
+              "label": "Mover circle",
+              "colour": "Purple",
+              "behaviour": "Toggle"
+            },
+            {
+              "name": "Wash pulse",
+              "kind": "Button",
+              "x": 7,
+              "y": 1,
+              "w": 2,
+              "h": 2,
+              "targets": [
+                {
+                  "type": "Animation",
+                  "name": "Wash pulse",
+                  "animation": {
+                    "name": "Wash pulse",
+                    "target": {
+                      "Group": "Stage wash"
+                    },
+                    "pattern": {
+                      "type": "Shape",
+                      "shape": "Triangle",
+                      "attribute": "Intensity"
+                    },
+                    "size": 40.0,
+                    "cycle": {
+                      "secs": 4,
+                      "nanos": 0
+                    },
+                    "offset": 0.5,
+                    "spread": "Mirrored",
+                    "layer": "Relative",
+                    "fade_in": {
+                      "secs": 1,
+                      "nanos": 0
+                    },
+                    "fade_out": {
+                      "secs": 1,
+                      "nanos": 0
+                    }
+                  }
+                }
+              ],
+              "label": "Wash pulse",
+              "colour": "Teal",
+              "behaviour": "Toggle"
+            },
+            {
+              "name": "Speed",
+              "kind": "Knob",
+              "x": 1,
+              "y": 3,
+              "w": 1,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Animation",
+                  "name": "PAR chase",
+                  "animation": {
+                    "name": "PAR chase",
+                    "target": {
+                      "Group": "Front PARs"
+                    },
+                    "pattern": {
+                      "type": "Shape",
+                      "shape": "Sine",
+                      "attribute": "Intensity"
+                    },
+                    "size": 60.0,
+                    "cycle": {
+                      "secs": 2,
+                      "nanos": 0
+                    },
+                    "offset": 0.125,
+                    "spread": "Forward",
+                    "layer": "Relative",
+                    "fade_in": {
+                      "secs": 1,
+                      "nanos": 0
+                    },
+                    "fade_out": {
+                      "secs": 1,
+                      "nanos": 0
+                    }
+                  }
+                },
+                {
+                  "type": "Animation",
+                  "name": "Bar colour wave",
+                  "animation": {
+                    "name": "Bar colour wave",
+                    "target": {
+                      "Group": "Back bars"
+                    },
+                    "pattern": {
+                      "type": "Steps",
+                      "steps": [
+                        {
+                          "Palette": {
+                            "palette": "Venue",
+                            "colour": "Red"
+                          }
+                        },
+                        {
+                          "Palette": {
+                            "palette": "Venue",
+                            "colour": "Magenta"
+                          }
+                        },
+                        {
+                          "Palette": {
+                            "palette": "Venue",
+                            "colour": "Blue"
+                          }
+                        },
+                        {
+                          "Palette": {
+                            "palette": "Venue",
+                            "colour": "Cyan"
+                          }
+                        }
+                      ],
+                      "transition": 0.6
+                    },
+                    "size": 100.0,
+                    "cycle": {
+                      "secs": 8,
+                      "nanos": 0
+                    },
+                    "offset": 0.25,
+                    "spread": "CentreOut",
+                    "layer": "Absolute",
+                    "fade_in": {
+                      "secs": 1,
+                      "nanos": 0
+                    },
+                    "fade_out": {
+                      "secs": 1,
+                      "nanos": 0
+                    }
+                  }
+                },
+                {
+                  "type": "Animation",
+                  "name": "Mover circle",
+                  "animation": {
+                    "name": "Mover circle",
+                    "target": {
+                      "Group": "Movers"
+                    },
+                    "pattern": {
+                      "type": "Movement",
+                      "shape": "Circle"
+                    },
+                    "size": 35.0,
+                    "cycle": {
+                      "secs": 8,
+                      "nanos": 0
+                    },
+                    "offset": 0.1667,
+                    "spread": "Mirrored",
+                    "layer": "Relative",
+                    "fade_in": {
+                      "secs": 1,
+                      "nanos": 0
+                    },
+                    "fade_out": {
+                      "secs": 1,
+                      "nanos": 0
+                    }
+                  }
+                },
+                {
+                  "type": "Animation",
+                  "name": "Wash pulse",
+                  "animation": {
+                    "name": "Wash pulse",
+                    "target": {
+                      "Group": "Stage wash"
+                    },
+                    "pattern": {
+                      "type": "Shape",
+                      "shape": "Triangle",
+                      "attribute": "Intensity"
+                    },
+                    "size": 40.0,
+                    "cycle": {
+                      "secs": 4,
+                      "nanos": 0
+                    },
+                    "offset": 0.5,
+                    "spread": "Mirrored",
+                    "layer": "Relative",
+                    "fade_in": {
+                      "secs": 1,
+                      "nanos": 0
+                    },
+                    "fade_out": {
+                      "secs": 1,
+                      "nanos": 0
+                    }
+                  }
+                }
+              ],
+              "label": "Speed",
+              "behaviour": "Speed"
+            },
+            {
+              "name": "Size",
+              "kind": "Knob",
+              "x": 2,
+              "y": 3,
+              "w": 1,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Animation",
+                  "name": "PAR chase",
+                  "animation": {
+                    "name": "PAR chase",
+                    "target": {
+                      "Group": "Front PARs"
+                    },
+                    "pattern": {
+                      "type": "Shape",
+                      "shape": "Sine",
+                      "attribute": "Intensity"
+                    },
+                    "size": 60.0,
+                    "cycle": {
+                      "secs": 2,
+                      "nanos": 0
+                    },
+                    "offset": 0.125,
+                    "spread": "Forward",
+                    "layer": "Relative",
+                    "fade_in": {
+                      "secs": 1,
+                      "nanos": 0
+                    },
+                    "fade_out": {
+                      "secs": 1,
+                      "nanos": 0
+                    }
+                  }
+                },
+                {
+                  "type": "Animation",
+                  "name": "Bar colour wave",
+                  "animation": {
+                    "name": "Bar colour wave",
+                    "target": {
+                      "Group": "Back bars"
+                    },
+                    "pattern": {
+                      "type": "Steps",
+                      "steps": [
+                        {
+                          "Palette": {
+                            "palette": "Venue",
+                            "colour": "Red"
+                          }
+                        },
+                        {
+                          "Palette": {
+                            "palette": "Venue",
+                            "colour": "Magenta"
+                          }
+                        },
+                        {
+                          "Palette": {
+                            "palette": "Venue",
+                            "colour": "Blue"
+                          }
+                        },
+                        {
+                          "Palette": {
+                            "palette": "Venue",
+                            "colour": "Cyan"
+                          }
+                        }
+                      ],
+                      "transition": 0.6
+                    },
+                    "size": 100.0,
+                    "cycle": {
+                      "secs": 8,
+                      "nanos": 0
+                    },
+                    "offset": 0.25,
+                    "spread": "CentreOut",
+                    "layer": "Absolute",
+                    "fade_in": {
+                      "secs": 1,
+                      "nanos": 0
+                    },
+                    "fade_out": {
+                      "secs": 1,
+                      "nanos": 0
+                    }
+                  }
+                },
+                {
+                  "type": "Animation",
+                  "name": "Mover circle",
+                  "animation": {
+                    "name": "Mover circle",
+                    "target": {
+                      "Group": "Movers"
+                    },
+                    "pattern": {
+                      "type": "Movement",
+                      "shape": "Circle"
+                    },
+                    "size": 35.0,
+                    "cycle": {
+                      "secs": 8,
+                      "nanos": 0
+                    },
+                    "offset": 0.1667,
+                    "spread": "Mirrored",
+                    "layer": "Relative",
+                    "fade_in": {
+                      "secs": 1,
+                      "nanos": 0
+                    },
+                    "fade_out": {
+                      "secs": 1,
+                      "nanos": 0
+                    }
+                  }
+                },
+                {
+                  "type": "Animation",
+                  "name": "Wash pulse",
+                  "animation": {
+                    "name": "Wash pulse",
+                    "target": {
+                      "Group": "Stage wash"
+                    },
+                    "pattern": {
+                      "type": "Shape",
+                      "shape": "Triangle",
+                      "attribute": "Intensity"
+                    },
+                    "size": 40.0,
+                    "cycle": {
+                      "secs": 4,
+                      "nanos": 0
+                    },
+                    "offset": 0.5,
+                    "spread": "Mirrored",
+                    "layer": "Relative",
+                    "fade_in": {
+                      "secs": 1,
+                      "nanos": 0
+                    },
+                    "fade_out": {
+                      "secs": 1,
+                      "nanos": 0
+                    }
+                  }
+                }
+              ],
+              "label": "Size",
+              "behaviour": "Size"
+            },
+            {
+              "name": "Crossfader",
+              "kind": "Crossfader",
+              "x": 3,
+              "y": 3,
+              "w": 4,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Crossfader",
+                  "number": 1
+                }
+              ],
+              "label": "Scenes"
+            },
+            {
+              "name": "Stop all",
+              "kind": "Button",
+              "x": 7,
+              "y": 3,
+              "w": 1,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Function",
+                  "function": "StopAllAnimations"
+                }
+              ],
+              "label": "Stop all",
+              "colour": "Grey"
+            },
+            {
+              "name": "Next scene",
+              "kind": "Button",
+              "x": 8,
+              "y": 3,
+              "w": 1,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Function",
+                  "function": "NextScene"
+                }
+              ],
+              "label": "Next",
+              "colour": "Teal"
+            },
+            {
+              "name": "Palette",
+              "kind": "ColourRow",
+              "x": 1,
+              "y": 4,
+              "w": 4,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Palette",
+                  "palette": "Venue"
+                },
+                {
+                  "type": "Group",
+                  "name": "Back bars"
+                }
+              ],
+              "label": "Venue palette"
+            },
+            {
+              "name": "Gobos",
+              "kind": "GoboWheel",
+              "x": 5,
+              "y": 4,
+              "w": 4,
+              "h": 1,
+              "targets": [
+                {
+                  "type": "Group",
+                  "name": "Movers"
+                }
+              ],
+              "label": "Gobos"
+            },
+            {
+              "name": "Effects title",
+              "kind": "Label",
+              "x": 1,
+              "y": 6,
+              "w": 8,
+              "h": 1,
+              "label": "Effects"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "placements": [
+    {
+      "fixture": 1,
+      "x": 0.1,
+      "y": 0.88
+    },
+    {
+      "fixture": 2,
+      "x": 0.2,
+      "y": 0.88
+    },
+    {
+      "fixture": 3,
+      "x": 0.3,
+      "y": 0.88
+    },
+    {
+      "fixture": 4,
+      "x": 0.4,
+      "y": 0.88
+    },
+    {
+      "fixture": 5,
+      "x": 0.5,
+      "y": 0.88
+    },
+    {
+      "fixture": 6,
+      "x": 0.6,
+      "y": 0.88
+    },
+    {
+      "fixture": 7,
+      "x": 0.7,
+      "y": 0.88
+    },
+    {
+      "fixture": 8,
+      "x": 0.8,
+      "y": 0.88
+    },
+    {
+      "fixture": 15,
+      "x": 0.15,
+      "y": 0.1
+    },
+    {
+      "fixture": 16,
+      "x": 0.33333334,
+      "y": 0.1
+    },
+    {
+      "fixture": 17,
+      "x": 0.51666665,
+      "y": 0.1
+    },
+    {
+      "fixture": 18,
+      "x": 0.7,
+      "y": 0.1
+    },
+    {
+      "fixture": 9,
+      "x": 0.1,
+      "y": 0.3
+    },
+    {
+      "fixture": 10,
+      "x": 0.24,
+      "y": 0.3
+    },
+    {
+      "fixture": 11,
+      "x": 0.38,
+      "y": 0.3
+    },
+    {
+      "fixture": 12,
+      "x": 0.52,
+      "y": 0.3
+    },
+    {
+      "fixture": 13,
+      "x": 0.66,
+      "y": 0.3
+    },
+    {
+      "fixture": 14,
+      "x": 0.8,
+      "y": 0.3
+    },
+    {
+      "fixture": 19,
+      "x": 0.3,
+      "y": 0.55
+    },
+    {
+      "fixture": 20,
+      "x": 0.7,
+      "y": 0.55
+    },
+    {
+      "fixture": 21,
+      "x": 0.02,
+      "y": 0.2
+    },
+    {
+      "fixture": 22,
+      "x": 0.96,
+      "y": 0.2
+    },
+    {
+      "fixture": 23,
+      "x": 0.05,
+      "y": 0.65
+    },
+    {
+      "fixture": 24,
+      "x": 0.9,
+      "y": 0.65
+    }
+  ],
+  "groups": [
+    {
+      "name": "Front PARs",
+      "fixtures": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "channels": [
+        {
+          "name": "Warmth",
+          "routes": [
+            {
+              "fixture": 1,
+              "attribute": "White",
+              "scale": 80.0,
+              "invert": false
+            },
+            {
+              "fixture": 2,
+              "attribute": "White",
+              "scale": 80.0,
+              "invert": false
+            },
+            {
+              "fixture": 3,
+              "attribute": "White",
+              "scale": 80.0,
+              "invert": false
+            },
+            {
+              "fixture": 4,
+              "attribute": "White",
+              "scale": 80.0,
+              "invert": false
+            },
+            {
+              "fixture": 5,
+              "attribute": "White",
+              "scale": 80.0,
+              "invert": false
+            },
+            {
+              "fixture": 6,
+              "attribute": "White",
+              "scale": 80.0,
+              "invert": false
+            },
+            {
+              "fixture": 7,
+              "attribute": "White",
+              "scale": 80.0,
+              "invert": false
+            },
+            {
+              "fixture": 8,
+              "attribute": "White",
+              "scale": 80.0,
+              "invert": false
+            }
+          ]
+        },
+        {
+          "name": "Intensity",
+          "attribute": "Intensity",
+          "processing": {
+            "limit": 100.0,
+            "curve": "SCurve",
+            "strength": 40.0,
+            "smooth_ms": 150
+          }
+        }
+      ]
+    },
+    {
+      "name": "Movers",
+      "fixtures": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "name": "Back bars",
+      "fixtures": [
+        15,
+        16,
+        17,
+        18
+      ]
+    },
+    {
+      "name": "Stage wash",
+      "fixtures": [
+        19,
+        20
+      ],
+      "master": 85.0
+    },
+    {
+      "name": "Strobes",
+      "fixtures": [
+        21,
+        22
+      ]
+    }
+  ],
+  "palettes": [
+    {
+      "name": "Venue",
+      "colours": [
+        {
+          "name": "Warm",
+          "red": 100.0,
+          "green": 58.0,
+          "blue": 18.0
+        },
+        {
+          "name": "Red",
+          "red": 100.0,
+          "green": 0.0,
+          "blue": 0.0
+        },
+        {
+          "name": "Magenta",
+          "red": 100.0,
+          "green": 0.0,
+          "blue": 70.0
+        },
+        {
+          "name": "Blue",
+          "red": 0.0,
+          "green": 12.0,
+          "blue": 100.0
+        },
+        {
+          "name": "Cyan",
+          "red": 0.0,
+          "green": 85.0,
+          "blue": 100.0
+        },
+        {
+          "name": "Lime",
+          "red": 55.0,
+          "green": 100.0,
+          "blue": 0.0
+        }
+      ]
+    }
+  ],
+  "master_timeout_s": 30,
+  "show_tempo": 120.0,
+  "session": {
+    "quantise": "Bar",
+    "free_columns": [
+      "Effects"
+    ],
+    "chains": {
+      "Front PARs": {
+        "devices": [
+          {
+            "id": 1,
+            "name": "Breathe",
+            "on": true,
+            "kind": {
+              "type": "Animation",
+              "shape": "Sine",
+              "steps": 0
+            },
+            "acts_on": [
+              {
+                "type": "GroupChannel",
+                "channel": "Intensity"
+              }
+            ],
+            "layer": "Relative",
+            "speed": {
+              "Beats": 1.9
+            },
+            "depth": 34.0,
+            "spread": 60.0,
+            "order": "Forward",
+            "amount": 50.0,
+            "rate": 4.0,
+            "on_time": 50.0,
+            "glide_ms": 500,
+            "limit": 100.0,
+            "curve": "SCurve",
+            "strength": 100.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "modulations": []
+          },
+          {
+            "id": 2,
+            "name": "Drift",
+            "on": true,
+            "kind": {
+              "type": "Animation",
+              "shape": "Triangle",
+              "steps": 0
+            },
+            "acts_on": [],
+            "layer": "Relative",
+            "speed": {
+              "Seconds": 12.0
+            },
+            "depth": 100.0,
+            "spread": 0.0,
+            "order": "Forward",
+            "amount": 50.0,
+            "rate": 4.0,
+            "on_time": 50.0,
+            "glide_ms": 500,
+            "limit": 100.0,
+            "curve": "SCurve",
+            "strength": 100.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "modulations": [
+              {
+                "target": 1,
+                "param": "Depth",
+                "amount": 40.0
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "name": "Cap",
+            "on": true,
+            "kind": {
+              "type": "Effect",
+              "effect": "Limit"
+            },
+            "acts_on": [
+              {
+                "type": "GroupChannel",
+                "channel": "Intensity"
+              }
+            ],
+            "layer": "Relative",
+            "speed": {
+              "Beats": 2.0
+            },
+            "depth": 50.0,
+            "spread": 0.0,
+            "order": "Forward",
+            "amount": 50.0,
+            "rate": 4.0,
+            "on_time": 50.0,
+            "glide_ms": 500,
+            "limit": 90.0,
+            "curve": "SCurve",
+            "strength": 100.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "modulations": []
+          }
+        ],
+        "macros": [
+          {
+            "name": "Energy",
+            "value": 40.0,
+            "mappings": [
+              {
+                "device": 1,
+                "param": "Depth",
+                "low": 10.0,
+                "high": 70.0
+              },
+              {
+                "device": 1,
+                "param": "Speed",
+                "low": 0.5,
+                "high": 4.0
+              }
+            ]
+          }
+        ]
+      },
+      "Movers": {
+        "devices": [
+          {
+            "id": 1,
+            "name": "Sweep",
+            "on": true,
+            "kind": {
+              "type": "Movement",
+              "figure": "Circle"
+            },
+            "acts_on": [
+              {
+                "type": "Group"
+              }
+            ],
+            "layer": "Relative",
+            "speed": {
+              "Beats": 8.0
+            },
+            "depth": 35.0,
+            "spread": 40.0,
+            "order": "Forward",
+            "amount": 50.0,
+            "rate": 4.0,
+            "on_time": 50.0,
+            "glide_ms": 500,
+            "limit": 100.0,
+            "curve": "SCurve",
+            "strength": 100.0,
+            "fade_in_ms": 0,
+            "fade_out_ms": 0,
+            "modulations": []
+          }
+        ],
+        "macros": []
+      }
+    }
+  }
+}

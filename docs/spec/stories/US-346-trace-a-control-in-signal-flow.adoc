@@ -1,0 +1,24 @@
+[#US-346]
+= US-346: Read the title, hint, headings and legend of Signal flow
+Status:: implemented
+Traces to:: <<FR-641>>, <<NEED-044>>
+
+As a lighting operator, I want the Signal flow view to name the fixture or
+control it traces, explain how to pick a row and how mute and solo work,
+label its columns and explain its colours, so that I can see why a light has
+its value without guessing.
+
+== Acceptance criteria
+
+* Given a fixture named "Wash 1" in group "Front" at address 101, when I open
+its Signal flow view, then the title names "Wash 1" with group "Front" and
+address 101.
+* Given the Signal flow view of a fixture, when I read the column headings,
+then the rows are headed sources, mix, processing, masters and DMX output.
+* Given the Signal flow view of a control, when I read the column headings,
+then the rows are headed this control, group channel and processing, and
+fixture channel.
+* Given the Signal flow view is open, when I read the hint, then it tells me
+how to pick a stage and what mute and solo do.
+* Given the Signal flow view is open, when I read the legend, then it names
+the colours of scene, control, animation, set by hand and processing.

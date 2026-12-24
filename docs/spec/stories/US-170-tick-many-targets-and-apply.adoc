@@ -1,0 +1,26 @@
+[#US-170]
+= US-170: Tick many targets and apply them
+Status:: draft
+Traces to:: <<FR-429>>, <<FR-430>>, <<FR-431>>, <<FR-432>>, <<FR-433>>, <<FR-434>>
+
+As a lighting operator, I want to tick several targets, see what they already
+include and apply them in one step, so that I build the targets of a control
+without double entries.
+
+== Acceptance criteria
+
+* Given the tab "Fixtures", when I search "spot" and choose "Tick all 2 shown",
+then both spots are ticked (FR-429).
+* Given the tree, when I choose "Open all" and then "Close all", then every
+branch opens and closes (FR-430).
+* Given ticked group "Pars", one fixture and one channel, then the footer shows
+the counts and how many are included by a group; with nothing ticked it says
+"Nothing ticked: the control will operate nothing" (FR-431).
+* Given ticked group "Pars", then its fixtures and their channels show ticked,
+greyed and "included via Pars" and cannot be changed (FR-432).
+* Given I choose Apply, then the targets are the ticked entries no other ticked
+entry includes, send amounts stay, new targets get 100 % and scene, animation
+and function targets stay (FR-433).
+* Given I choose Cancel, the close button or press Escape, then the control
+stays as it was; "Untick all" unticks every entry and changes nothing until
+Apply (FR-434).

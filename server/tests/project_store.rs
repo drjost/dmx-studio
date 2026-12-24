@@ -7,7 +7,9 @@ use std::path::Path;
 use std::time::Duration;
 
 use common::temp_path;
-use dmx_studio::engine::{Attribute, Fixture, FixtureId, FixtureType, Mode, Scene, SceneValue};
+use dmx_studio::engine::{
+    Attribute, Fixture, FixtureId, FixtureType, Mode, Scene, SceneTiming, SceneValue,
+};
 use dmx_studio::output::RouteSetting;
 use dmx_studio::projects::{DEFAULT_SWITCH_FADE, OnClash, Outputs, Project, ProjectError};
 use dmx_studio::store::ProjectStore;
@@ -37,7 +39,9 @@ fn hazer_type() -> FixtureType {
         modes: vec![Mode {
             name: "1 channel".into(),
             channels: vec![Attribute::Intensity],
+            ..Default::default()
         }],
+        ..Default::default()
     }
 }
 
@@ -54,6 +58,9 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
             universe: 1,
             address: 1,
             channels: vec![Attribute::Intensity],
+            invert_pan: false,
+            invert_tilt: false,
+            swap: false,
         }],
         fixture_types: vec![hazer],
         scenes: vec![Scene {
@@ -64,11 +71,21 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
                 attribute: Attribute::Intensity,
                 level: 40.0,
             }],
+            colours: Vec::new(),
+            clips: BTreeMap::new(),
+            timing: SceneTiming::default(),
         }],
         outputs: BTreeMap::from([(1, art_net(output))]),
         levels: Vec::new(),
         fallback: None,
+        groups: Vec::new(),
+        palettes: Vec::new(),
         layouts: Vec::new(),
+        placements: Vec::new(),
+        midi_links: Vec::new(),
+        master_timeout_s: Some(30),
+        show_tempo: 120.0,
+        session: Default::default(),
     }
 }
 

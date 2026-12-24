@@ -1,0 +1,19 @@
+[#US-177]
+= US-177: Look into a column and launch from other pages
+Status:: draft
+Traces to:: <<FR-457>>, <<FR-458>>
+
+As a lighting operator, I want to see what a column does and launch clips,
+rows and column stops from my own control pages, so that the Session page
+and my pages work together.
+
+== Acceptance criteria
+
+* Given the Session page, when I select the head of the column "Front", then
+below the grid I see the chain of Front: the playing clip, its animations
+and the fixtures, with the column's macros and a button that opens the chain
+on the Animations page (FR-457).
+* Given a button on another control page linked to the clip of "Chorus" in
+"Front", to the row "Chorus" or to the stop of "Front", when I press it,
+then that clip launches, that row launches or that column stops as on the
+Session page (FR-458).

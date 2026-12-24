@@ -1,0 +1,16 @@
+[#US-141]
+= US-141: Address and name a selection in address order
+Status:: draft
+Traces to:: <<FR-529>>, <<FR-530>>
+
+As a lighting operator, I want consecutive addresses and numbered names to
+follow the current address order, so that the result matches the rig whatever
+order I clicked.
+
+== Acceptance criteria
+
+* Given four fixtures at 400, 300, 200 and 100 selected in that order, when I
+apply start address 1 with gap 0, then the one at 100 gets 1, the one at 200
+the next range, and so on; an empty gap counts as 0.
+* Given the same fixtures, when I apply the name "Spot", then they are named
+"Spot 1" to "Spot 4" in address order; with "Wash 9" they count on from 9.

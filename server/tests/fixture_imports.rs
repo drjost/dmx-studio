@@ -1,0 +1,634 @@
+// Importing fixture files of Open Fixture Library, GDTF, QLC+ and
+// DMXControl 3 (US-005, US-016, US-017, US-018, US-125; ADR-0069, ADR-0070).
+// The sample files in tests/data/fixtures were written for these tests.
+
+mod common;
+
+use std::io::{Cursor, Read, Write};
+use std::net::{SocketAddr, TcpStream};
+use std::path::Path;
+use std::time::Duration;
+
+use common::{temp_dir, temp_path};
+use dmx_studio::engine::{
+    self, Attribute, Attribute::*, Engine, FixtureType, Mode, Running, Source, ValueRange,
+};
+use dmx_studio::import::{self, Refused};
+use dmx_studio::output::Output;
+use dmx_studio::projects::{Folder, MAX_FILE_BYTES};
+use dmx_studio::store::ProjectStore;
+use dmx_studio::web::{Assets, WebServer};
+use serde_json::Value;
+use zip::write::SimpleFileOptions;
+use zip::{CompressionMethod, ZipWriter};
+
+fn sample(name: &str) -> Vec<u8> {
+    std::fs::read(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/data/fixtures")
+            .join(name),
+    )
+    .expect("sample file")
+}
+
+fn sample_text(name: &str) -> String {
+    String::from_utf8(sample(name)).expect("UTF-8 sample")
+}
+
+fn range(name: &str, low: u16, high: u16) -> ValueRange {
+    ValueRange {
+        name: name.into(),
+        low,
+        high,
+    }
+}
+
+fn mode<'a>(fixture_type: &'a FixtureType, name: &str) -> &'a Mode {
+    fixture_type
+        .modes
+        .iter()
+        .find(|m| m.name == name)
+        .unwrap_or_else(|| panic!("no mode '{name}' in {:?}", fixture_type.modes))
+}
+
+/// Position (from 0) of each fine channel's coarse channel.
+fn fine_of(mode: &Mode) -> Vec<Option<u16>> {
+    mode.details.iter().map(|d| d.fine_of).collect()
+}
+
+fn defaults(mode: &Mode) -> Vec<u8> {
+    mode.details.iter().map(|d| d.default).collect()
+}
+
+fn ranges(mode: &Mode, attribute: Attribute) -> Vec<ValueRange> {
+    let index = mode
+        .channels
+        .iter()
+        .position(|&a| a == attribute)
+        .unwrap_or_else(|| panic!("no {attribute:?} channel"));
+    mode.details[index].ranges.clone()
+}
+
+fn refused(file: &str, bytes: &[u8]) -> Refused {
+    match import::read(file, bytes) {
+        Ok(fixture_type) => panic!("{file} was imported: {fixture_type:?}"),
+        Err(refused) => refused,
+    }
+}
+
+/// Checks that a refusal names the file and gives a reason containing `part`.
+fn assert_refused(refused: &Refused, file: &str, part: &str) {
+    assert_eq!(refused.file, file);
+    assert!(
+        refused.reason.to_lowercase().contains(&part.to_lowercase()),
+        "reason '{}' does not mention '{part}'",
+        refused.reason
+    );
+    let shown = refused.to_string();
+    assert!(
+        shown.contains(file) && shown.contains(&refused.reason),
+        "{shown}"
+    );
+}
+
+/// A GDTF archive with `files` (name, content), deflated as GDTF Share does.
+fn gdtf(files: &[(&str, &[u8])]) -> Vec<u8> {
+    let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+    let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+    for (name, content) in files {
+        writer.start_file(*name, options).expect("entry");
+        writer.write_all(content).expect("content");
+    }
+    writer.finish().expect("archive").into_inner()
+}
+
+fn wash_19() -> Vec<u8> {
+    gdtf(&[
+        ("description.xml", &sample("wash-19-description.xml")),
+        ("thumbnail.png", b"\x89PNG\r\n\x1a\n not a real picture"),
+    ])
+}
+
+// --- Open Fixture Library (US-005) ---
+
+// @req US-005, FR-021
+#[test]
+fn an_open_fixture_library_file_gives_the_fixture_with_both_modes_channels_and_ranges() {
+    let spot = import::read("spot-60.json", &sample("spot-60.json")).expect("imported");
+
+    assert_eq!(spot.name, "Spot 60");
+    assert_eq!(
+        spot.source,
+        Source::Imported {
+            file: "spot-60.json".into()
+        }
+    );
+    assert!(!spot.changed);
+    let names: Vec<&str> = spot.modes.iter().map(|m| m.name.as_str()).collect();
+    assert_eq!(names, ["6-channel", "9-channel"]);
+
+    let small = mode(&spot, "6-channel");
+    assert_eq!(
+        small.channels,
+        [Pan, Tilt, Intensity, ColorWheel, Gobo, Focus]
+    );
+    let full = mode(&spot, "9-channel");
+    assert_eq!(
+        full.channels,
+        [
+            Pan, Pan, Tilt, Tilt, Intensity, ColorWheel, Gobo, Focus, Zoom
+        ]
+    );
+    assert_eq!(
+        fine_of(full),
+        [None, Some(0), None, Some(2), None, None, None, None, None]
+    );
+    // "50%" and the 16-bit 32768 are both the middle of the coarse channel.
+    assert_eq!(defaults(full), [128, 0, 128, 0, 0, 0, 0, 128, 0]);
+    assert_eq!(
+        ranges(full, ColorWheel),
+        [
+            range("Open", 0, 9),
+            range("Red", 10, 19),
+            range("Deep Blue", 20, 29),
+            range("Rainbow", 30, 255),
+        ]
+    );
+    assert_eq!(
+        ranges(small, Gobo),
+        [
+            range("Open", 0, 7),
+            range("Dots", 8, 15),
+            range("Star", 16, 23),
+            range("No function", 24, 255),
+        ]
+    );
+    assert!(ranges(full, Pan).is_empty());
+}
+
+// @req US-005, FR-025
+#[test]
+fn a_file_that_is_not_valid_json_is_refused_with_its_name_and_the_reason() {
+    let refusal = refused("broken.json", b"{ \"name\": \"Spot 60\", \"modes\": [");
+
+    assert_refused(&refusal, "broken.json", "JSON");
+}
+
+// @req US-005, FR-025
+#[test]
+fn a_file_without_any_mode_is_refused_and_names_the_missing_modes() {
+    let mut file: Value = serde_json::from_slice(&sample("spot-60.json")).unwrap();
+    file["modes"] = Value::Array(Vec::new());
+
+    let refusal = refused("no-modes.json", file.to_string().as_bytes());
+
+    assert_refused(&refusal, "no-modes.json", "mode");
+}
+
+// --- Channels without an attribute (US-211, FR-560) ---
+
+/// The names the file gives the channels of `mode`, as kept by the import.
+fn names(mode: &Mode) -> Vec<String> {
+    mode.details.iter().map(|d| d.name.clone()).collect()
+}
+
+// @req US-211, FR-560, FR-021
+#[test]
+fn an_open_fixture_library_strobe_channel_is_imported_as_a_raw_channel_in_its_place() {
+    let mut file: Value = serde_json::from_slice(&sample("spot-60.json")).unwrap();
+    file["availableChannels"]["Strobe"] = serde_json::json!({
+        "capability": { "type": "ShutterStrobe", "shutterEffect": "Strobe" }
+    });
+    let channels = file["modes"][0]["channels"].as_array_mut().unwrap();
+    channels.insert(3, "Strobe".into());
+
+    let spot = import::read("strobe.json", file.to_string().as_bytes()).expect("imported");
+
+    let six = mode(&spot, "6-channel");
+    assert_eq!(
+        six.channels,
+        [Pan, Tilt, Intensity, Raw(4), ColorWheel, Gobo, Focus],
+        "the strobe channel keeps its place and every following address"
+    );
+    assert_eq!(names(six)[3], "Strobe");
+}
+
+// @req US-211, FR-560, FR-023
+#[test]
+fn qlc_strobe_and_macro_channels_are_imported_as_raw_channels_named_after_them() {
+    let file = sample_text("par-12.qxf")
+        .replace("\r\n", "\n")
+        .replace(
+            " <Mode Name=\"4 Channel\">",
+            " <Channel Name=\"Macro\">\n  <Group Byte=\"0\">Effect</Group>\n  <Capability Min=\"0\" Max=\"255\">Macros</Capability>\n </Channel>\n <Mode Name=\"4 Channel\">",
+        )
+        .replace(
+            "  <Channel Number=\"1\">Green</Channel>\n  <Channel Number=\"2\">Blue</Channel>\n  <Channel Number=\"3\">Master dimmer</Channel>",
+            "  <Channel Number=\"1\">Strobe</Channel>\n  <Channel Number=\"2\">Macro</Channel>\n  <Channel Number=\"3\">Master dimmer</Channel>",
+        );
+
+    let par = import::read("par-12.qxf", file.as_bytes()).expect("imported");
+
+    let four = mode(&par, "4 Channel");
+    assert_eq!(four.channels, [Red, Raw(2), Raw(3), Intensity]);
+    assert_eq!(names(four)[1..3], ["Strobe", "Macro"]);
+    assert_eq!(
+        ranges(four, Raw(2)),
+        [range("Open", 0, 9), range("Strobe slow to fast", 10, 255)],
+        "the named ranges of a raw channel are kept"
+    );
+}
+
+// @req US-211, FR-560, FR-024
+#[test]
+fn a_dmxcontrol_amber_channel_is_imported_as_a_raw_channel_and_no_channel_moves() {
+    let file = sample_text("beam-7.xml")
+        .replace("<dimmer dmxchannel=\"3\"/>", "<amber dmxchannel=\"3\"/>");
+
+    let beam = import::read("beam-7.xml", file.as_bytes()).expect("imported");
+
+    let only = &beam.modes[0];
+    assert_eq!(
+        only.channels,
+        [Pan, Pan, Tilt, Raw(4), Red, Green, Blue, ColorWheel, Zoom]
+    );
+    assert_eq!(names(only)[3], "Amber");
+}
+
+// @req US-211, FR-560, FR-022
+#[test]
+fn a_gdtf_channel_without_an_attribute_is_imported_as_a_raw_channel() {
+    let description = sample_text("wash-19-description.xml").replace("ColorAdd_G", "ColorAdd_A");
+    let archive = gdtf(&[("description.xml", description.as_bytes())]);
+
+    let wash = import::read("Wash 19.gdtf", &archive).expect("imported");
+
+    let first = &wash.modes[0];
+    let at = first
+        .channels
+        .iter()
+        .position(|a| matches!(a, Raw(_)))
+        .expect("a raw channel");
+    assert_eq!(first.channels[at], Raw(u16::try_from(at + 1).unwrap()));
+    assert_eq!(names(first)[at], "ColorAdd_A");
+    assert!(first.channels.contains(&Red) && first.channels.contains(&Blue));
+}
+
+// @req US-211, FR-560
+#[test]
+fn a_raw_channel_is_written_by_name_in_the_project_file_and_read_back() {
+    let text = serde_json::to_string(&Raw(4)).unwrap();
+    assert_eq!(text, "\"Raw:4\"");
+    assert_eq!(serde_json::from_str::<Attribute>(&text).unwrap(), Raw(4));
+    assert_eq!(serde_json::to_string(&Red).unwrap(), "\"Red\"");
+    assert!(serde_json::from_str::<Attribute>("\"Raw:x\"").is_err());
+}
+
+// --- GDTF (US-016) ---
+
+// @req US-016, FR-022
+#[test]
+fn a_gdtf_file_gives_the_fixture_with_its_modes_channels_and_ranges() {
+    let wash = import::read("Example Lights@Wash 19.gdtf", &wash_19()).expect("imported");
+
+    assert_eq!(wash.manufacturer, "Example Lights");
+    assert_eq!(wash.name, "Wash 19");
+    assert_eq!(
+        wash.source,
+        Source::Imported {
+            file: "Example Lights@Wash 19.gdtf".into()
+        }
+    );
+    let standard = mode(&wash, "Standard");
+    assert_eq!(
+        standard.channels,
+        [Intensity, Intensity, Red, Green, Blue, ColorWheel, Zoom]
+    );
+    assert_eq!(
+        fine_of(standard),
+        [None, Some(0), None, None, None, None, None]
+    );
+    assert_eq!(defaults(standard), [0, 0, 0, 0, 0, 0, 128]);
+    // The unnamed set from 60 ends the last named one.
+    assert_eq!(
+        ranges(standard, ColorWheel),
+        [
+            range("Open", 0, 19),
+            range("Amber", 20, 39),
+            range("Lavender", 40, 59),
+        ]
+    );
+    assert_eq!(mode(&wash, "Basic").channels, [Red, Green, Blue]);
+}
+
+// @req US-016, FR-022, FR-025
+#[test]
+fn a_gdtf_archive_without_its_description_is_refused_with_its_name_and_the_reason() {
+    let archive = gdtf(&[("thumbnail.png", b"\x89PNG\r\n\x1a\n")]);
+
+    let refusal = refused("empty.gdtf", &archive);
+
+    assert_refused(&refusal, "empty.gdtf", "description.xml");
+}
+
+// @req US-016, FR-025
+#[test]
+fn a_damaged_gdtf_archive_is_refused_with_its_name_and_the_reason() {
+    let mut archive = wash_19();
+    archive.truncate(archive.len() / 2);
+
+    let refusal = refused("cut.gdtf", &archive);
+
+    assert_refused(&refusal, "cut.gdtf", "archive");
+}
+
+// @req US-016, US-125, NFR-011
+#[test]
+fn a_fixture_file_larger_than_50_mb_is_refused_before_it_is_read() {
+    let mut bytes = b"PK\x03\x04".to_vec();
+    bytes.resize(MAX_FILE_BYTES + 1, 0);
+
+    let refusal = refused("huge.gdtf", &bytes);
+
+    assert_refused(&refusal, "huge.gdtf", "50 MB");
+}
+
+// --- QLC+ (US-017) ---
+
+// @req US-017, FR-023
+#[test]
+fn a_qlc_file_gives_the_fixture_with_its_modes_channels_and_ranges() {
+    let par = import::read("par-12.qxf", &sample("par-12.qxf")).expect("imported");
+
+    assert_eq!(par.manufacturer, "Example Lights");
+    assert_eq!(par.name, "Par 12 & Gobo");
+    assert_eq!(
+        mode(&par, "4 Channel").channels,
+        [Red, Green, Blue, Intensity]
+    );
+    let full = mode(&par, "8 Channel");
+    assert_eq!(
+        full.channels,
+        [Intensity, Red, Green, Blue, Gobo, Pan, Pan, Focus]
+    );
+    assert_eq!(
+        fine_of(full),
+        [None, None, None, None, None, None, Some(5), None]
+    );
+    assert_eq!(defaults(full), [0, 0, 0, 0, 0, 0, 0, 128]);
+    assert_eq!(
+        ranges(full, Gobo),
+        [
+            range("Open", 0, 9),
+            range("Gobo 1", 10, 19),
+            range("Gobo 2", 20, 29),
+            range("Shake", 30, 255),
+        ]
+    );
+    // A channel with one capability has no named ranges.
+    assert!(ranges(full, Green).is_empty());
+}
+
+// @req US-017, FR-023, FR-025
+#[test]
+fn a_qlc_mode_that_refers_to_an_undefined_channel_is_refused_with_the_reason() {
+    let file = sample_text("par-12.qxf").replace(
+        "<Channel Number=\"3\">Master dimmer</Channel>",
+        "<Channel Number=\"3\">Haze</Channel>",
+    );
+
+    let refusal = refused("par-12.qxf", file.as_bytes());
+
+    assert_refused(&refusal, "par-12.qxf", "Haze");
+}
+
+// @req US-017, FR-025
+#[test]
+fn an_xml_file_that_is_not_well_formed_is_refused_with_the_reason() {
+    let file = sample_text("par-12.qxf").replace("</Mode>", "");
+
+    let refusal = refused("par-12.qxf", file.as_bytes());
+
+    assert_refused(&refusal, "par-12.qxf", "XML");
+}
+
+// --- DMXControl 3 (US-018) ---
+
+// @req US-018, FR-024
+#[test]
+fn a_dmxcontrol_device_definition_gives_the_fixture_with_its_channels_and_ranges() {
+    let beam = import::read("beam-7.xml", &sample("beam-7.xml")).expect("imported");
+
+    assert_eq!(beam.manufacturer, "Example Lights");
+    assert_eq!(beam.name, "Beam 7");
+    assert_eq!(beam.modes.len(), 1);
+    let only = mode(&beam, "9 channel");
+    assert_eq!(
+        only.channels,
+        [
+            Pan, Pan, Tilt, Intensity, Red, Green, Blue, ColorWheel, Zoom
+        ]
+    );
+    assert_eq!(
+        fine_of(only),
+        [None, Some(0), None, None, None, None, None, None, None]
+    );
+    assert_eq!(
+        ranges(only, ColorWheel),
+        [
+            range("White", 0, 15),
+            range("Orange", 16, 31),
+            range("Cyan", 32, 47),
+        ]
+    );
+}
+
+// @req US-018, FR-024, FR-025
+#[test]
+fn valid_xml_that_is_not_a_device_definition_is_refused_with_its_name_and_the_reason() {
+    let file = b"<?xml version=\"1.0\"?>\n<playlist><song>Intro</song></playlist>";
+
+    let refusal = refused("playlist.xml", file);
+
+    assert_refused(&refusal, "playlist.xml", "device definition");
+}
+
+// @req US-018, FR-024, FR-025
+#[test]
+fn a_device_definition_with_an_undescribed_channel_is_refused_and_names_it() {
+    let file = sample_text("beam-7.xml").replace("<dimmer dmxchannel=\"3\"/>", "");
+
+    let refusal = refused("beam-7.xml", file.as_bytes());
+
+    assert_refused(&refusal, "beam-7.xml", "channel 4");
+}
+
+// --- Any format (US-125) ---
+
+// @req US-125, FR-025
+#[test]
+fn a_file_in_an_unknown_format_is_refused_with_its_name() {
+    let refusal = refused("notes.txt", b"Wash 19: 7 channels, address 1");
+
+    assert_refused(&refusal, "notes.txt", "format");
+}
+
+// @req US-125, FR-025
+#[test]
+fn an_empty_file_is_refused_with_its_name() {
+    let refusal = refused("empty.qxf", b"");
+
+    assert_refused(&refusal, "empty.qxf", "empty");
+}
+
+// --- The library (US-005, US-125) ---
+
+fn store() -> ProjectStore {
+    ProjectStore::open(&temp_path("imports").with_extension("db")).expect("show file opens")
+}
+
+fn in_library<'a>(types: &'a [FixtureType], name: &str) -> Vec<&'a FixtureType> {
+    types.iter().filter(|t| t.name == name).collect()
+}
+
+// @req US-005, FR-021, FR-022, FR-023, FR-024
+#[test]
+fn an_imported_fixture_type_is_added_to_the_library_and_kept() {
+    let path = temp_path("imports-kept").with_extension("db");
+    let spot = import::read("spot-60.json", &sample("spot-60.json")).unwrap();
+    {
+        let mut store = ProjectStore::open(&path).unwrap();
+        store.import_fixture_type(&spot).expect("added");
+    }
+
+    let store = ProjectStore::open(&path).unwrap();
+    let library = store.library();
+    assert_eq!(in_library(&library, "Spot 60"), [&spot]);
+}
+
+// @req US-125, FR-021
+#[test]
+fn importing_a_newer_file_of_an_imported_fixture_replaces_it() {
+    let mut store = store();
+    let spot = import::read("spot-60.json", &sample("spot-60.json")).unwrap();
+    store.import_fixture_type(&spot).unwrap();
+    let mut newer = spot.clone();
+    newer.modes.truncate(1);
+    newer.source = Source::Imported {
+        file: "spot-60-new.json".into(),
+    };
+
+    store.import_fixture_type(&newer).expect("replaced");
+
+    assert_eq!(in_library(&store.library(), "Spot 60"), [&newer]);
+}
+
+// @req US-125, FR-025
+#[test]
+fn an_import_never_replaces_a_fixture_type_created_in_dmx_studio() {
+    let mut store = store();
+    let spot = import::read("spot-60.json", &sample("spot-60.json")).unwrap();
+    let created = FixtureType {
+        source: Source::Created,
+        ..spot.clone()
+    };
+    store.save_fixture_type(&created).unwrap();
+
+    let error = store.import_fixture_type(&spot).unwrap_err();
+
+    assert!(error.to_string().contains("Spot 60"), "{error}");
+    assert_eq!(in_library(&store.library(), "Spot 60"), [&created]);
+}
+
+// --- Over HTTP (ADR-0037) ---
+
+struct Server {
+    web: WebServer,
+    _engine: Running,
+}
+
+fn start() -> Server {
+    let running = engine::spawn(Engine::new(), Output::new().unwrap());
+    let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client");
+    let web = WebServer::start_with_projects(
+        "127.0.0.1:0".parse().unwrap(),
+        Assets::Dir(assets),
+        running.handle(),
+        store(),
+        Folder::new(temp_dir("imports-folder")),
+    )
+    .expect("server starts");
+    Server {
+        web,
+        _engine: running,
+    }
+}
+
+/// Status code and body of a POST of `body` to `path`.
+fn post(addr: SocketAddr, path: &str, origin: Option<&str>, body: &[u8]) -> (u16, String) {
+    let mut stream = TcpStream::connect(addr).expect("connect");
+    stream
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .unwrap();
+    let origin = origin.map_or(String::new(), |o| format!("Origin: {o}\r\n"));
+    write!(
+        stream,
+        "POST {path} HTTP/1.1\r\nHost: {addr}\r\n{origin}Content-Type: application/octet-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        body.len()
+    )
+    .unwrap();
+    let _ = stream.write_all(body);
+    let mut response = Vec::new();
+    let _ = stream.read_to_end(&mut response);
+    let text = String::from_utf8_lossy(&response).to_string();
+    let (head, body) = text.split_once("\r\n\r\n").expect("end of headers");
+    let status = head
+        .split_whitespace()
+        .nth(1)
+        .and_then(|s| s.parse().ok())
+        .expect("status code");
+    (status, body.to_string())
+}
+
+// @req US-005, FR-021, FR-025
+#[test]
+fn a_fixture_file_is_imported_over_http_and_a_refusal_names_the_file() {
+    let server = start();
+    let addr = server.web.local_addr();
+    let origin = format!("http://{addr}");
+
+    let (status, body) = post(
+        addr,
+        "/api/library/files/spot-60.json",
+        Some(&origin),
+        &sample("spot-60.json"),
+    );
+    assert_eq!(status, 201, "{body}");
+    let key: Value = serde_json::from_str(&body).expect("JSON answer");
+    assert_eq!(key["name"], "Spot 60");
+
+    let (status, body) = post(
+        addr,
+        "/api/library/files/my%20broken.json",
+        Some(&origin),
+        b"{",
+    );
+    assert_eq!(status, 422);
+    assert!(body.contains("my broken.json"), "{body}");
+}
+
+// @req NFR-010
+#[test]
+fn a_fixture_file_from_a_foreign_website_is_refused() {
+    let server = start();
+    let addr = server.web.local_addr();
+
+    let (status, _) = post(
+        addr,
+        "/api/library/files/spot-60.json",
+        Some("http://evil.example"),
+        &sample("spot-60.json"),
+    );
+
+    assert_eq!(status, 403);
+}

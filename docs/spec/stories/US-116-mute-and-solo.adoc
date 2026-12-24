@@ -1,0 +1,22 @@
+[#US-116]
+= US-116: Mute and solo groups and fixtures
+Status:: draft
+Traces to:: <<FR-366>>, <<FR-367>>, <<FR-368>>, <<FR-369>>, <<FR-370>>
+
+As a lighting operator, I want to mute or solo groups and fixtures, so that
+I can take lights out or hear one part of the rig without losing my
+programming.
+
+== Acceptance criteria
+
+* Given a lit group, when I mute it, then its fixtures output zero
+intensity and their colour and position stay; when I unmute it, they show
+what their sources give at that moment.
+* Given an RGB fixture without intensity, when I mute it, then its colour
+channels output zero.
+* Given two groups, when I solo one, then the fixtures of the other output
+zero intensity and are marked "not soloed".
+* Given a soloed group that is also muted, when I look at the output, then
+its fixtures are dark.
+* Given a muted fixture, when I look at the Setup tree or Signal flow, then
+it is marked "muted".

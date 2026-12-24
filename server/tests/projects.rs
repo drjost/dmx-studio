@@ -7,7 +7,12 @@ use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use common::temp_dir;
-use dmx_studio::engine::{Attribute, Fixture, FixtureId, FixtureType, Mode, Scene, SceneValue};
+use dmx_studio::engine::{
+    Animation, Attribute, Cell, Chain, ChainTarget, Curve, Device, DeviceKind, Effect, Fixture,
+    FixtureId, FixtureType, Layer, Macro, MacroMapping, Mode, Modulation, PaletteRef, Param,
+    Pattern, Quantise, Rgb, SavedChain, Scene, SceneTiming, SceneValue, Session, Shape, Speed,
+    Split, Spread, Step, Target,
+};
 use dmx_studio::output::RouteSetting;
 use dmx_studio::projects::{
     self, FORMAT, FORMAT_VERSION, FileEntry, Folder, MAX_FILE_BYTES, Newer, Project, ProjectError,
@@ -25,6 +30,7 @@ fn mode(name: &str, channels: &[Attribute]) -> Mode {
     Mode {
         name: name.into(),
         channels: channels.to_vec(),
+        ..Default::default()
     }
 }
 
@@ -34,10 +40,12 @@ fn gala() -> Project {
     let dimmer = FixtureType {
         name: "Generic dimmer".into(),
         modes: vec![mode("1 channel", &[Intensity])],
+        ..Default::default()
     };
     let rgb = FixtureType {
         name: "Stage RGB".into(),
         modes: vec![mode("3 channels", &[Red, Green, Blue])],
+        ..Default::default()
     };
     let fixture = |id, name: &str, t: &FixtureType, address| Fixture {
         id: FixtureId(id),
@@ -47,6 +55,9 @@ fn gala() -> Project {
         universe: 1,
         address,
         channels: t.modes[0].channels.clone(),
+        invert_pan: false,
+        invert_tilt: false,
+        swap: false,
     };
     Project {
         name: "Gala".into(),
@@ -63,6 +74,9 @@ fn gala() -> Project {
                 attribute: Intensity,
                 level: 80.0,
             }],
+            colours: Vec::new(),
+            clips: BTreeMap::new(),
+            timing: SceneTiming::default(),
         }],
         outputs: BTreeMap::from([(
             1,
@@ -77,7 +91,14 @@ fn gala() -> Project {
             level: 50.0,
         }],
         fallback: None,
+        groups: Vec::new(),
+        palettes: Vec::new(),
         layouts: Vec::new(),
+        placements: Vec::new(),
+        midi_links: Vec::new(),
+        master_timeout_s: Some(30),
+        show_tempo: 120.0,
+        session: Default::default(),
     }
 }
 
@@ -159,6 +180,217 @@ fn an_exported_fallback_look_imports_unchanged() {
     let bytes = projects::to_file(&project).expect("export");
 
     assert_eq!(projects::from_file(&bytes).expect("import"), project);
+}
+
+// @req US-044, US-178, FR-442, FR-110, NFR-025
+#[test]
+fn an_exported_scene_keeps_its_clips_and_timing() {
+    let mut project = gala();
+    project.show_tempo = 96.0;
+    // @req FR-460, FR-546
+    let chain = Chain {
+        devices: vec![
+            Device {
+                id: 1,
+                modulations: vec![Modulation {
+                    target: 2,
+                    param: Param::Limit,
+                    amount: -30.0,
+                }],
+                ..Device::new(
+                    "Slow saw",
+                    DeviceKind::Animation {
+                        shape: Shape::Sawtooth,
+                        steps: 0,
+                    },
+                )
+            },
+            Device {
+                id: 2,
+                on: false,
+                acts_on: vec![ChainTarget::GroupChannel {
+                    channel: "Intensity".into(),
+                }],
+                limit: 60.0,
+                speed: Speed::Seconds(3.0),
+                ..Device::new(
+                    "Limit",
+                    DeviceKind::Effect {
+                        effect: Effect::Limit,
+                    },
+                )
+            },
+        ],
+        macros: vec![Macro {
+            name: "Energy".into(),
+            value: 40.0,
+            mappings: vec![MacroMapping {
+                device: 2,
+                param: Param::Limit,
+                low: 20.0,
+                high: 80.0,
+            }],
+        }],
+    };
+    project.session = Session {
+        quantise: Quantise::TwoBars,
+        free_columns: vec!["FX".into()],
+        chains: [("Front".to_string(), chain.clone())].into_iter().collect(),
+        presets: vec![SavedChain {
+            name: "Breathing".into(),
+            chain,
+        }],
+    };
+    let scene = &mut project.scenes[0];
+    scene.clips.insert("FX".into(), Cell::Stop);
+    let animations = vec![Animation {
+        name: "Pulse".into(),
+        target: Target::Group("Front".into()),
+        pattern: Pattern::Steps {
+            steps: vec![
+                Step::Palette(PaletteRef {
+                    palette: "Warm".into(),
+                    colour: "Amber".into(),
+                }),
+                Step::Colour(Rgb {
+                    red: 0.0,
+                    green: 0.0,
+                    blue: 100.0,
+                }),
+            ],
+            transition: 0.5,
+        },
+        size: 80.0,
+        cycle: Duration::from_millis(1500),
+        offset: 0.25,
+        spread: Spread::Mirrored,
+        layer: Layer::Absolute,
+        fade_in: Duration::from_millis(500),
+        fade_out: Duration::from_secs(1),
+    }];
+    scene.clips.insert(
+        "Front".into(),
+        Cell::Clip {
+            length_beats: 8,
+            animations,
+            script: None,
+        },
+    );
+    scene.timing = SceneTiming {
+        colour: Some(Split {
+            delay: Duration::from_secs(1),
+            fade: Duration::from_secs(3),
+        }),
+        curve: Curve::SCurve,
+        no_move_in_black: true,
+        ..SceneTiming::default()
+    };
+
+    let bytes = projects::to_file(&project).expect("export");
+
+    assert_eq!(projects::from_file(&bytes).expect("import"), project);
+}
+
+/// A format 1 file of an older server: two groups, "Verse" with a pulse on
+/// the group "Front" and a chase on a fixture list, "Chorus" with values for
+/// "Front" and no animations, "Out" with nothing.
+fn older_file() -> Vec<u8> {
+    let pulse = json!({
+        "name": "Pulse",
+        "target": { "Group": "Front" },
+        "pattern": { "type": "Shape", "shape": "Sine", "attribute": "Intensity" },
+        "size": 50.0,
+        "cycle": { "secs": 2, "nanos": 0 },
+        "offset": 0.0,
+        "spread": "Forward",
+        "layer": "Relative",
+        "fade_in": { "secs": 0, "nanos": 0 },
+        "fade_out": { "secs": 1, "nanos": 0 }
+    });
+    let mut chase = pulse.clone();
+    chase["name"] = json!("Chase");
+    chase["target"] = json!({ "Fixtures": [2] });
+    let file = json!({
+        "format": FORMAT,
+        "version": 1,
+        "name": "Old",
+        "fixture_types": [],
+        "fixtures": [],
+        "scenes": [
+            { "name": "Verse", "fade_ms": 0, "values": [], "animations": [pulse, chase] },
+            { "name": "Chorus", "fade_ms": 0,
+              "values": [{ "fixture": 1, "attribute": "Intensity", "level": 80.0 }] },
+            { "name": "Out", "fade_ms": 0, "values": [] }
+        ],
+        "outputs": [],
+        "levels": [],
+        "groups": [
+            { "name": "Front", "fixtures": [1] },
+            { "name": "Back", "fixtures": [2] }
+        ]
+    });
+    serde_json::to_vec(&file).unwrap()
+}
+
+// @req US-178, FR-522
+#[test]
+fn scene_animations_of_an_older_file_become_clips_of_their_columns() {
+    let project = projects::from_file(&older_file()).expect("import");
+
+    let verse = &project.scenes[0];
+    let names = |column: &str| -> Vec<String> {
+        verse.clips[column]
+            .animations()
+            .iter()
+            .map(|a| a.name.clone())
+            .collect()
+    };
+    assert_eq!(
+        names("Front"),
+        ["Pulse"],
+        "the pulse goes to the group column"
+    );
+    assert_eq!(
+        names("Animations"),
+        ["Chase"],
+        "the chase goes to a free column"
+    );
+    assert_eq!(project.session.free_columns, ["Animations"]);
+    let Cell::Clip { length_beats, .. } = &verse.clips["Front"] else {
+        panic!("Front holds a clip");
+    };
+    assert_eq!(*length_beats, 4, "a 2 s cycle at 120 BPM lasts 4 beats");
+}
+
+// @req US-178, FR-522
+#[test]
+fn scenes_without_a_columns_animations_get_a_stop_mark_there() {
+    let project = projects::from_file(&older_file()).expect("import");
+
+    let chorus = &project.scenes[1];
+    let out = &project.scenes[2];
+    assert!(
+        !chorus.clips.contains_key("Front"),
+        "Chorus has a look clip in Front, so it needs no stop mark"
+    );
+    assert_eq!(chorus.clips["Animations"], Cell::Stop);
+    assert_eq!(out.clips["Front"], Cell::Stop);
+    assert_eq!(out.clips["Animations"], Cell::Stop);
+    assert!(!out.clips.contains_key("Back"), "no scene used Back");
+}
+
+// @req US-178, FR-522
+#[test]
+fn a_migrated_file_is_written_with_clips_only() {
+    let project = projects::from_file(&older_file()).expect("import");
+
+    let bytes = projects::to_file(&project).expect("export");
+
+    let file: Value = serde_json::from_slice(&bytes).unwrap();
+    for scene in file["scenes"].as_array().unwrap() {
+        assert!(scene.get("animations").is_none(), "{scene}");
+    }
+    assert_eq!(projects::from_file(&bytes).expect("again"), project);
 }
 
 // --- Reading files (US-071, US-072) ---

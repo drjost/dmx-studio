@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { releaseChannelMessage, rows, setChannelMessage } from "../src/lib/channels";
 
 describe("channel messages", () => {
-  // @req US-028, FR-066
+  // @req US-028, FR-339
   it("sets a channel to a value from 0 to 255", () => {
     expect(setChannelMessage(1, 20, 128)).toEqual({
       type: "SetChannel",

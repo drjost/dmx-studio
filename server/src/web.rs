@@ -1,10 +1,12 @@
 //! Delivers the client and exchanges commands and state with devices
 //! (architecture: building block `web`).
 
+use std::collections::HashMap;
 use std::io;
 use std::net::SocketAddr;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, SystemTime};
 
@@ -20,13 +22,23 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
+use crate::discovery::{DiscoveryHandle, NodeId, NodeList};
 use crate::engine::{
-    Attribute, Command, EngineError, EngineHandle, FixtureId, HangOutput, Percent, State,
+    Animation, Attribute, Cell, Chain, ChannelRoute, ChannelsReport, Command, Device, EngineError,
+    EngineHandle, FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery,
+    FlowReport, HangOutput, MacroMapping, MuteTarget, NewFixture, Orientation, PROGRAMMER,
+    PaletteColour, Param, Percent, Processing, Quantise, Rgb, SceneTiming, State,
 };
 use crate::hotspot::HotspotSettings;
-use crate::layouts::Layout;
+use crate::import;
+use crate::layouts::{Layout, StoredPosition};
+use crate::library::{self, Found, Library};
+use crate::mdns::{HostName, check_host_name};
+use crate::midi::{MidiInput, MidiLink};
+use crate::network::{self, HostSystem, NetworkSettings, NetworkStatus, NetworkTrial, System};
 use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
+use crate::stageplan::Placement;
 use crate::store::ProjectStore;
 
 /// The built client, compiled into the program.
@@ -78,11 +90,32 @@ pub enum ClientMessage {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         confirmed: Option<bool>,
+        /// The library type to add, by its full key (ADR-0043); without it
+        /// the type is found by `type_name`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        key: Option<FixtureKey>,
+    },
+    /// Adds fixtures in one step, all or none, into the group `group`, which
+    /// is created if it does not exist (FR-305, FR-312).
+    AddFixtures {
+        fixtures: Vec<NewFixture>,
+        group: Option<String>,
+    },
+    /// Removes fixtures from the patch; fixtures in use only when
+    /// `confirmed` (FR-321, FR-534).
+    RemoveFixtures {
+        fixtures: Vec<FixtureId>,
+        confirmed: bool,
     },
     Set {
         fixtures: Vec<FixtureId>,
         attribute: Attribute,
         level: f32,
+        /// The control that sends it, shown in Signal flow (FR-378).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        source: Option<String>,
     },
     /// Sends a universe to an output, or stops sending it with `null`.
     Assign {
@@ -167,6 +200,54 @@ pub enum ClientMessage {
     SetFreeze {
         active: bool,
     },
+    /// Names the device by the random ID it keeps (ADR-0025); the first
+    /// message after each connect.
+    Hello {
+        device_id: String,
+    },
+    /// Makes this device the master device.
+    TakeMaster,
+    /// Sets the master timeout in seconds, or switches it off with `null`.
+    SetMasterTimeout {
+        timeout_s: Option<u32>,
+    },
+    /// Starts (`true`) or ends (`false`) sending the fallback look for the
+    /// DMX nodes to record.
+    PrepareNodes {
+        active: bool,
+    },
+    /// Asks for the fixture types of the library that contain `text`
+    /// (ADR-0045).
+    SearchLibrary {
+        text: String,
+    },
+    /// Asks for the fixture types of the manufacturer `name`.
+    LibraryManufacturer {
+        name: String,
+    },
+    /// Asks for the whole fixture type `key`.
+    OpenFixtureType {
+        key: FixtureKey,
+    },
+    /// Asks for the manufacturers of the library.
+    ListManufacturers,
+    /// Changes the patch settings of several fixtures in one step; an
+    /// overlap is applied only when `confirmed`.
+    EditFixtures {
+        fixtures: Vec<FixtureId>,
+        edit: FixtureEdit,
+        confirmed: bool,
+    },
+    /// Locates the given fixtures (FR-214).
+    Locate {
+        fixtures: Vec<FixtureId>,
+    },
+    /// Ends locate (FR-215).
+    EndLocate,
+    /// Locates the next fixture by universe and address (FR-216).
+    LocateNext,
+    /// Locates the previous fixture by universe and address (FR-216).
+    LocatePrevious,
     /// Adds a layout of control pages or replaces the one of the same name.
     SetLayout {
         layout: Layout,
@@ -174,10 +255,407 @@ pub enum ClientMessage {
     DeleteLayout {
         name: String,
     },
+    /// Places a fixture on the stage plan, or moves it there.
+    SetPlacement {
+        placement: Placement,
+    },
+    /// Takes a fixture off the stage plan.
+    RemovePlacement {
+        fixture: FixtureId,
+    },
+    /// Links a button or fader of a MIDI controller to a function, or gives
+    /// a linked one a new function (FR-031).
+    SetMidiLink {
+        link: MidiLink,
+    },
+    /// Removes the link of a button or fader of a MIDI controller.
+    RemoveMidiLink {
+        input: MidiInput,
+    },
     /// Moves the on-screen fader of a scene, in percent.
     SetSceneFader {
         name: String,
         level: f32,
+    },
+    /// Saves fixtures in the order of selection as a group.
+    SaveGroup {
+        name: String,
+        fixtures: Vec<FixtureId>,
+    },
+    /// Replaces the fixtures of a group, in this order.
+    SetGroupFixtures {
+        name: String,
+        fixtures: Vec<FixtureId>,
+    },
+    /// Renames a group and every use of it.
+    RenameGroup {
+        from: String,
+        to: String,
+    },
+    /// Saves named colours in their order as a palette.
+    SavePalette {
+        name: String,
+        colours: Vec<PaletteColour>,
+    },
+    /// Renames a palette and every use of it.
+    RenamePalette {
+        from: String,
+        to: String,
+    },
+    /// Adds a colour at the end of a palette.
+    AddPaletteColour {
+        palette: String,
+        colour: PaletteColour,
+    },
+    /// Renames a colour of a palette and every use of it.
+    RenamePaletteColour {
+        palette: String,
+        from: String,
+        to: String,
+    },
+    /// Moves a colour of a palette to a position, counted from 0.
+    MovePaletteColour {
+        palette: String,
+        colour: String,
+        index: u32,
+    },
+    /// Removes a colour from a palette.
+    RemovePaletteColour {
+        palette: String,
+        colour: String,
+    },
+    /// Changes the value of a colour of a palette.
+    SetPaletteColour {
+        palette: String,
+        colour: String,
+        value: Rgb,
+    },
+    /// Deletes a group; one in use only after the device has asked.
+    DeleteGroup {
+        name: String,
+        confirmed: bool,
+    },
+    /// Sets an attribute on the current fixtures of a group, in percent.
+    SetGroup {
+        group: String,
+        attribute: Attribute,
+        level: f32,
+        /// The control that sends it, shown in Signal flow (FR-378).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        source: Option<String>,
+        /// The group channel, if not the one of `attribute` (FR-354).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        channel: Option<String>,
+    },
+    /// Sets the fixtures to a colour of a palette.
+    ApplyPaletteColour {
+        fixtures: Vec<FixtureId>,
+        palette: String,
+        colour: String,
+    },
+    /// Sets the current fixtures of a group to a colour of a palette.
+    ApplyPaletteColourToGroup {
+        group: String,
+        palette: String,
+        colour: String,
+    },
+    /// Sets how pan and tilt of a fixture are mounted (FR-037).
+    SetOrientation {
+        fixture: FixtureId,
+        invert_pan: bool,
+        invert_tilt: bool,
+        swap: bool,
+    },
+    /// Chooses a named gobo, colour wheel or prism position (FR-038).
+    ChooseSlot {
+        fixtures: Vec<FixtureId>,
+        attribute: Attribute,
+        name: String,
+    },
+    /// Sets the grand master, in percent.
+    SetGrandMaster {
+        level: f32,
+    },
+    /// A flash button is pressed on this device.
+    PressFlash {
+        target: FlashTarget,
+    },
+    /// A flash button is released on this device.
+    ReleaseFlash {
+        target: FlashTarget,
+    },
+    /// Starts an animation (FR-016).
+    StartAnimation {
+        animation: Animation,
+    },
+    /// Changes the running animation of the same name (FR-019, FR-115).
+    UpdateAnimation {
+        animation: Animation,
+    },
+    /// Stops an animation (FR-020).
+    StopAnimation {
+        name: String,
+    },
+    /// Sets the speed master, in percent (FR-106).
+    SetSpeedMaster {
+        level: f32,
+    },
+    /// Launches the clip of a scene in a Session column (FR-445).
+    Launch {
+        column: String,
+        scene: String,
+    },
+    /// Launches the row of a scene on the Session page (FR-448).
+    LaunchRow {
+        scene: String,
+    },
+    /// Stops a Session column at the next quantised moment (FR-450).
+    StopColumn {
+        column: String,
+    },
+    /// Stops every clip and animation at once (FR-451).
+    StopAll,
+    /// Sets the launch quantisation of the Session page (FR-444).
+    SetQuantise {
+        quantise: Quantise,
+    },
+    /// Adds a device to the chain of a column, at the end or at a place
+    /// (FR-462, FR-548).
+    AddDevice {
+        column: String,
+        device: Device,
+        #[serde(default)]
+        at: Option<usize>,
+    },
+    /// Changes a device of a chain, keeping its phase (FR-464, FR-473).
+    UpdateDevice {
+        column: String,
+        device: Device,
+    },
+    /// Moves a device of a chain to a place (FR-465).
+    MoveDevice {
+        column: String,
+        id: u32,
+        to: usize,
+    },
+    /// Removes a device with its modulations and macro mappings (FR-466).
+    RemoveDevice {
+        column: String,
+        id: u32,
+    },
+    /// Replaces the chain of a column, for undo and paste (FR-547).
+    SetChain {
+        column: String,
+        chain: Chain,
+    },
+    /// Maps an animation to a parameter of another device, or removes the
+    /// mapping without an amount (FR-483).
+    SetModulation {
+        column: String,
+        source: u32,
+        target: u32,
+        param: Param,
+        amount: Option<f32>,
+    },
+    /// Adds a macro to a column (FR-485).
+    AddMacro {
+        column: String,
+        name: String,
+    },
+    /// Removes a macro of a column.
+    RemoveMacro {
+        column: String,
+        name: String,
+    },
+    /// Maps a macro to a parameter, or removes that mapping (FR-485).
+    MapMacro {
+        column: String,
+        name: String,
+        mapping: MacroMapping,
+        #[serde(default)]
+        remove: bool,
+    },
+    /// Moves a macro, from 0 to 100 (FR-485, FR-458).
+    SetMacro {
+        column: String,
+        name: String,
+        value: f32,
+    },
+    /// Saves the chain of a column as a preset (FR-546).
+    SavePreset {
+        column: String,
+        name: String,
+    },
+    /// Adds the devices of a preset to the chain of a column (FR-546).
+    AddPreset {
+        column: String,
+        name: String,
+    },
+    /// Adds a free Session column (FR-441).
+    AddColumn {
+        name: String,
+    },
+    /// Renames a free Session column.
+    RenameColumn {
+        from: String,
+        to: String,
+    },
+    /// Deletes a free Session column.
+    DeleteColumn {
+        name: String,
+    },
+    /// Sets or empties a cell of the session grid (FR-442, FR-520).
+    SetClip {
+        scene: String,
+        column: String,
+        cell: Option<Cell>,
+    },
+    /// Adds an animation to the clip of a scene in its column (FR-442).
+    AddSceneAnimation {
+        scene: String,
+        animation: Animation,
+    },
+    /// Removes an animation from a scene.
+    RemoveSceneAnimation {
+        scene: String,
+        name: String,
+    },
+    /// Sets split fades, curve and move in black of a scene (FR-110 to FR-112).
+    SetSceneTiming {
+        scene: String,
+        timing: SceneTiming,
+    },
+    /// Switches move in black on or off (FR-112).
+    SetMoveInBlack {
+        on: bool,
+    },
+    /// Picks the next scene of a crossfader, or none (FR-116).
+    SetNextScene {
+        crossfader: u32,
+        scene: Option<String>,
+    },
+    /// Moves a crossfader, in percent of its travel (FR-116, FR-117).
+    MoveCrossfader {
+        crossfader: u32,
+        position: f32,
+    },
+    /// Sets the one show tempo in beats per minute; with `beat_one` the
+    /// moment the message arrives is beat 1 (FR-381).
+    SetShowTempo {
+        bpm: f32,
+        #[serde(default)]
+        beat_one: bool,
+    },
+    /// Moves fixtures to their stored pan and tilt over `fade_ms` (FR-408).
+    MovePositions {
+        positions: Vec<StoredPosition>,
+        fade_ms: u32,
+    },
+    /// Sets an attribute of fixtures by hand (FR-535).
+    SetByHand {
+        fixtures: Vec<FixtureId>,
+        attribute: Attribute,
+        level: f32,
+    },
+    /// Releases every channel of the fixtures that is set by hand.
+    ReleaseByHand {
+        fixtures: Vec<FixtureId>,
+    },
+    /// Sets a group channel by hand in the channel view (FR-379).
+    SetGroupChannelByHand {
+        group: String,
+        channel: String,
+        level: f32,
+    },
+    /// Releases a group channel set by hand (FR-379).
+    ReleaseGroupChannel {
+        group: String,
+        channel: String,
+    },
+    /// Adds a group channel for an attribute of some fixtures (FR-353).
+    AddGroupChannel {
+        group: String,
+        attribute: Attribute,
+    },
+    /// Creates an own group channel (FR-354).
+    CreateGroupChannel {
+        group: String,
+        name: String,
+    },
+    /// Renames an own group channel (FR-354).
+    RenameGroupChannel {
+        group: String,
+        from: String,
+        to: String,
+    },
+    /// Deletes an added or own group channel (FR-355).
+    DeleteGroupChannel {
+        group: String,
+        channel: String,
+    },
+    /// Sets the route of one fixture of a group channel (FR-357 to FR-359).
+    SetChannelRoute {
+        group: String,
+        channel: String,
+        route: ChannelRoute,
+    },
+    /// Returns a group channel to automatic routing (FR-361).
+    ResetGroupChannel {
+        group: String,
+        channel: String,
+    },
+    /// Sets limit, curve and smoothing of a group channel (FR-362 to FR-364).
+    SetProcessing {
+        group: String,
+        channel: String,
+        processing: Processing,
+    },
+    /// Mutes or unmutes a group or a fixture (FR-366).
+    SetMute {
+        target: MuteTarget,
+        on: bool,
+    },
+    /// Solos or ends the solo of a group or a fixture (FR-367).
+    SetSolo {
+        target: MuteTarget,
+        on: bool,
+    },
+    /// Sets the group master of a group (FR-541).
+    SetGroupMaster {
+        group: String,
+        level: f32,
+    },
+    /// Watches fixtures or a control in Signal flow, or stops with `null`;
+    /// the device gets `Flow` up to 10 times per second (ADR-0060).
+    WatchFlow {
+        query: Option<FlowQuery>,
+    },
+    /// Watches the live values of a universe in the Channels view, or stops
+    /// with `null`; the device gets `Channels` up to 10 times per second
+    /// (ADR-0072).
+    WatchChannels {
+        universe: Option<u16>,
+    },
+    /// The device is still there; it sends this every second (FR-210).
+    Ping,
+    /// Adds a node by its IPv4 address (FR-086).
+    AddNode {
+        address: String,
+    },
+    /// Confirms a node found by ArtPoll (FR-088).
+    ConfirmNode {
+        id: NodeId,
+    },
+    /// Tries new network settings; they stay if a device connects through
+    /// the new web port within 60 seconds (FR-045, FR-046).
+    SetNetwork {
+        settings: NetworkSettings,
+    },
+    /// Changes the name the server announces itself under (FR-050).
+    SetHostName {
+        name: String,
     },
 }
 
@@ -193,22 +671,53 @@ impl TryFrom<ClientMessage> for Command {
                 universe,
                 address,
                 confirmed,
-            } => Command::AddFixture {
-                name,
-                type_name,
-                mode,
-                universe,
-                address,
-                confirmed: confirmed.unwrap_or(false),
+                key,
+            } => match key {
+                Some(key) => Command::AddLibraryFixture {
+                    key,
+                    name,
+                    mode,
+                    universe,
+                    address,
+                    confirmed: confirmed.unwrap_or(false),
+                },
+                None => Command::AddFixture {
+                    name,
+                    type_name,
+                    mode,
+                    universe,
+                    address,
+                    confirmed: confirmed.unwrap_or(false),
+                },
+            },
+            ClientMessage::AddFixtures { fixtures, group } => {
+                Command::AddFixtures { fixtures, group }
+            }
+            ClientMessage::RemoveFixtures {
+                fixtures,
+                confirmed,
+            } => Command::RemoveFixtures {
+                fixtures,
+                confirmed,
             },
             ClientMessage::Set {
                 fixtures,
                 attribute,
                 level,
-            } => Command::Set {
-                fixtures,
-                attribute,
-                level: Percent(level),
+                source,
+            } => match source {
+                // @req FR-372, FR-378
+                Some(source) => Command::SetFrom {
+                    source,
+                    fixtures,
+                    attribute,
+                    level: Percent(level),
+                },
+                None => Command::Set {
+                    fixtures,
+                    attribute,
+                    level: Percent(level),
+                },
             },
             ClientMessage::Assign { universe, route } => Command::Assign {
                 universe,
@@ -251,17 +760,325 @@ impl TryFrom<ClientMessage> for Command {
                     "project messages are not engine commands".into(),
                 ));
             }
+            ClientMessage::SearchLibrary { .. }
+            | ClientMessage::LibraryManufacturer { .. }
+            | ClientMessage::OpenFixtureType { .. }
+            | ClientMessage::ListManufacturers => {
+                return Err(EngineError(
+                    "library messages are not engine commands".into(),
+                ));
+            }
             ClientMessage::SetFallback { scene } => Command::SetFallback { scene },
             ClientMessage::SetHangOutput { output } => Command::SetHangOutput { output },
             ClientMessage::SetOutputEnabled { enabled } => Command::SetOutputEnabled { enabled },
             ClientMessage::SetBlackout { active } => Command::SetBlackout { active },
             ClientMessage::SetFreeze { active } => Command::SetFreeze { active },
+            ClientMessage::Hello { .. } | ClientMessage::TakeMaster => {
+                return Err(EngineError(
+                    "master messages are not engine commands".into(),
+                ));
+            }
+            ClientMessage::SetMasterTimeout { timeout_s } => Command::SetMasterTimeout {
+                timeout: timeout_s.map(|s| Duration::from_secs(u64::from(s))),
+            },
+            ClientMessage::PrepareNodes { active } => Command::PrepareNodes { active },
+            ClientMessage::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            } => Command::EditFixtures {
+                fixtures,
+                edit,
+                confirmed,
+            },
+            // @req FR-214, FR-215, FR-216
+            ClientMessage::Locate { fixtures } => Command::Locate { fixtures },
+            ClientMessage::EndLocate => Command::EndLocate,
+            ClientMessage::LocateNext => Command::LocateNext,
+            ClientMessage::LocatePrevious => Command::LocatePrevious,
             ClientMessage::SetLayout { layout } => Command::SetLayout { layout },
             ClientMessage::DeleteLayout { name } => Command::DeleteLayout { name },
+            ClientMessage::SetPlacement { placement } => Command::SetPlacement { placement },
+            ClientMessage::RemovePlacement { fixture } => Command::RemovePlacement { fixture },
+            // @req FR-031
+            ClientMessage::SetMidiLink { link } => Command::SetMidiLink { link },
+            ClientMessage::RemoveMidiLink { input } => Command::RemoveMidiLink { input },
             ClientMessage::SetSceneFader { name, level } => Command::SetSceneFader {
                 name,
                 level: Percent(level),
             },
+            // @req FR-051, FR-055, FR-057, FR-063
+            ClientMessage::SaveGroup { name, fixtures } => Command::SaveGroup { name, fixtures },
+            ClientMessage::SetGroupFixtures { name, fixtures } => {
+                Command::SetGroupFixtures { name, fixtures }
+            }
+            ClientMessage::RenameGroup { from, to } => Command::RenameGroup { from, to },
+            ClientMessage::SavePalette { name, colours } => Command::SavePalette { name, colours },
+            ClientMessage::RenamePalette { from, to } => Command::RenamePalette { from, to },
+            ClientMessage::AddPaletteColour { palette, colour } => {
+                Command::AddPaletteColour { palette, colour }
+            }
+            ClientMessage::RenamePaletteColour { palette, from, to } => {
+                Command::RenamePaletteColour { palette, from, to }
+            }
+            ClientMessage::MovePaletteColour {
+                palette,
+                colour,
+                index,
+            } => Command::MovePaletteColour {
+                palette,
+                colour,
+                index: usize::try_from(index).unwrap_or(usize::MAX),
+            },
+            ClientMessage::RemovePaletteColour { palette, colour } => {
+                Command::RemovePaletteColour { palette, colour }
+            }
+            ClientMessage::SetPaletteColour {
+                palette,
+                colour,
+                value,
+            } => Command::SetPaletteColour {
+                palette,
+                colour,
+                value,
+            },
+            ClientMessage::DeleteGroup { name, confirmed } => {
+                Command::DeleteGroup { name, confirmed }
+            }
+            ClientMessage::SetGroup {
+                group,
+                attribute,
+                level,
+                source,
+                channel,
+            } => match (source, channel) {
+                (None, None) => Command::SetGroup {
+                    group,
+                    attribute,
+                    level: Percent(level),
+                },
+                // @req FR-360, FR-378
+                (source, channel) => Command::SendGroupChannel {
+                    source: source.unwrap_or_else(|| PROGRAMMER.to_string()),
+                    group,
+                    channel: channel.unwrap_or_else(|| format!("{attribute:?}")),
+                    level: Percent(level),
+                },
+            },
+            ClientMessage::SetByHand {
+                fixtures,
+                attribute,
+                level,
+            } => Command::SetByHand {
+                fixtures,
+                attribute,
+                level: Percent(level),
+            },
+            ClientMessage::ReleaseByHand { fixtures } => Command::ReleaseByHand { fixtures },
+            ClientMessage::SetGroupChannelByHand {
+                group,
+                channel,
+                level,
+            } => Command::SetGroupChannelByHand {
+                group,
+                channel,
+                level: Percent(level),
+            },
+            ClientMessage::ReleaseGroupChannel { group, channel } => {
+                Command::ReleaseGroupChannel { group, channel }
+            }
+            ClientMessage::AddGroupChannel { group, attribute } => {
+                Command::AddGroupChannel { group, attribute }
+            }
+            ClientMessage::CreateGroupChannel { group, name } => {
+                Command::CreateGroupChannel { group, name }
+            }
+            ClientMessage::RenameGroupChannel { group, from, to } => {
+                Command::RenameGroupChannel { group, from, to }
+            }
+            ClientMessage::DeleteGroupChannel { group, channel } => {
+                Command::DeleteGroupChannel { group, channel }
+            }
+            ClientMessage::SetChannelRoute {
+                group,
+                channel,
+                route,
+            } => Command::SetChannelRoute {
+                group,
+                channel,
+                route,
+            },
+            ClientMessage::ResetGroupChannel { group, channel } => {
+                Command::ResetGroupChannel { group, channel }
+            }
+            ClientMessage::SetProcessing {
+                group,
+                channel,
+                processing,
+            } => Command::SetProcessing {
+                group,
+                channel,
+                processing,
+            },
+            ClientMessage::SetMute { target, on } => Command::SetMute { target, on },
+            ClientMessage::SetSolo { target, on } => Command::SetSolo { target, on },
+            ClientMessage::SetGroupMaster { group, level } => Command::SetGroupMaster {
+                group,
+                level: Percent(level),
+            },
+            ClientMessage::ApplyPaletteColour {
+                fixtures,
+                palette,
+                colour,
+            } => Command::ApplyPaletteColour {
+                fixtures,
+                palette,
+                colour,
+            },
+            ClientMessage::ApplyPaletteColourToGroup {
+                group,
+                palette,
+                colour,
+            } => Command::ApplyPaletteColourToGroup {
+                group,
+                palette,
+                colour,
+            },
+            // @req FR-037
+            ClientMessage::SetOrientation {
+                fixture,
+                invert_pan,
+                invert_tilt,
+                swap,
+            } => Command::SetOrientation {
+                fixture,
+                orientation: Orientation {
+                    invert_pan,
+                    invert_tilt,
+                    swap,
+                },
+            },
+            // @req FR-038
+            ClientMessage::ChooseSlot {
+                fixtures,
+                attribute,
+                name,
+            } => Command::ChooseSlot {
+                fixtures,
+                attribute,
+                name,
+            },
+            ClientMessage::SetGrandMaster { level } => Command::SetGrandMaster {
+                level: Percent(level),
+            },
+            // The session puts in the device that holds the flash.
+            ClientMessage::PressFlash { target } => Command::PressFlash { holder: 0, target },
+            ClientMessage::ReleaseFlash { target } => Command::ReleaseFlash { holder: 0, target },
+            ClientMessage::StartAnimation { animation } => Command::StartAnimation { animation },
+            ClientMessage::UpdateAnimation { animation } => Command::UpdateAnimation { animation },
+            ClientMessage::StopAnimation { name } => Command::StopAnimation { name },
+            ClientMessage::SetSpeedMaster { level } => Command::SetSpeedMaster { level },
+            ClientMessage::AddSceneAnimation { scene, animation } => {
+                Command::AddSceneAnimation { scene, animation }
+            }
+            ClientMessage::Launch { column, scene } => Command::Launch { column, scene },
+            ClientMessage::LaunchRow { scene } => Command::LaunchRow { scene },
+            ClientMessage::AddDevice { column, device, at } => {
+                Command::AddDevice { column, device, at }
+            }
+            ClientMessage::UpdateDevice { column, device } => {
+                Command::UpdateDevice { column, device }
+            }
+            ClientMessage::MoveDevice { column, id, to } => Command::MoveDevice { column, id, to },
+            ClientMessage::RemoveDevice { column, id } => Command::RemoveDevice { column, id },
+            ClientMessage::SetChain { column, chain } => Command::SetChain { column, chain },
+            ClientMessage::SetModulation {
+                column,
+                source,
+                target,
+                param,
+                amount,
+            } => Command::SetModulation {
+                column,
+                source,
+                target,
+                param,
+                amount,
+            },
+            ClientMessage::AddMacro { column, name } => Command::AddMacro { column, name },
+            ClientMessage::RemoveMacro { column, name } => Command::RemoveMacro { column, name },
+            ClientMessage::MapMacro {
+                column,
+                name,
+                mapping,
+                remove,
+            } => Command::MapMacro {
+                column,
+                name,
+                mapping,
+                remove,
+            },
+            ClientMessage::SetMacro {
+                column,
+                name,
+                value,
+            } => Command::SetMacro {
+                column,
+                name,
+                value,
+            },
+            ClientMessage::SavePreset { column, name } => Command::SavePreset { column, name },
+            ClientMessage::AddPreset { column, name } => Command::AddPreset { column, name },
+            ClientMessage::StopColumn { column } => Command::StopColumn { column },
+            ClientMessage::StopAll => Command::StopAll,
+            ClientMessage::SetQuantise { quantise } => Command::SetQuantise { quantise },
+            ClientMessage::AddColumn { name } => Command::AddColumn { name },
+            ClientMessage::RenameColumn { from, to } => Command::RenameColumn { from, to },
+            ClientMessage::DeleteColumn { name } => Command::DeleteColumn { name },
+            ClientMessage::SetClip {
+                scene,
+                column,
+                cell,
+            } => Command::SetClip {
+                scene,
+                column,
+                cell,
+            },
+            ClientMessage::RemoveSceneAnimation { scene, name } => {
+                Command::RemoveSceneAnimation { scene, name }
+            }
+            ClientMessage::SetSceneTiming { scene, timing } => {
+                Command::SetSceneTiming { scene, timing }
+            }
+            ClientMessage::SetMoveInBlack { on } => Command::SetMoveInBlack { on },
+            ClientMessage::SetNextScene { crossfader, scene } => {
+                Command::SetNextScene { crossfader, scene }
+            }
+            ClientMessage::MoveCrossfader {
+                crossfader,
+                position,
+            } => Command::MoveCrossfader {
+                crossfader,
+                position,
+            },
+            ClientMessage::SetShowTempo { bpm, beat_one } => {
+                Command::SetShowTempo { bpm, beat_one }
+            }
+            ClientMessage::MovePositions { positions, fade_ms } => {
+                Command::MovePositions { positions, fade_ms }
+            }
+            ClientMessage::Ping => {
+                return Err(EngineError("a ping is not an engine command".into()));
+            }
+            ClientMessage::WatchFlow { .. } | ClientMessage::WatchChannels { .. } => {
+                return Err(EngineError("watching is not an engine command".into()));
+            }
+            ClientMessage::AddNode { .. }
+            | ClientMessage::ConfirmNode { .. }
+            | ClientMessage::SetNetwork { .. }
+            | ClientMessage::SetHostName { .. } => {
+                return Err(EngineError("not an engine command".into()));
+            }
         })
     }
 }
@@ -272,7 +1089,7 @@ impl TryFrom<ClientMessage> for Command {
 #[ts(export)]
 pub enum ServerMessage {
     State {
-        state: State,
+        state: Box<State>,
     },
     Error {
         message: String,
@@ -283,9 +1100,56 @@ pub enum ServerMessage {
         active: Option<String>,
         switch_fade_ms: u32,
     },
+    /// The master role as this device sees it, and the time left until the
+    /// fallback look while the master device has no connection.
+    Master {
+        master: bool,
+        fallback_in_ms: Option<u32>,
+    },
+    /// The answer to `SearchLibrary` or `LibraryManufacturer`, for the
+    /// asking device only.
+    LibraryList {
+        found: Found,
+    },
+    /// The answer to `OpenFixtureType`, for the asking device only.
+    OpenedFixtureType {
+        fixture_type: FixtureType,
+    },
+    /// The answer to `ListManufacturers`, for the asking device only.
+    Manufacturers {
+        names: Vec<String>,
+    },
+    /// The Signal flow report of what the device watches (FR-374 to FR-378).
+    Flow {
+        report: FlowReport,
+    },
+    /// The live values of the universe the device watches (FR-330, FR-337,
+    /// FR-338).
+    Channels {
+        report: ChannelsReport,
+    },
+    /// The node list, sent on every change (FR-085 to FR-090).
+    Nodes {
+        nodes: NodeList,
+    },
+    /// The network settings, sent on every change (FR-045, FR-046).
+    Network {
+        status: NetworkStatus,
+    },
 }
 
 impl ClientMessage {
+    /// Whether the message asks the fixture library (ADR-0045).
+    fn is_library_message(&self) -> bool {
+        matches!(
+            self,
+            ClientMessage::SearchLibrary { .. }
+                | ClientMessage::LibraryManufacturer { .. }
+                | ClientMessage::OpenFixtureType { .. }
+                | ClientMessage::ListManufacturers
+        )
+    }
+
     /// Whether the message concerns the projects rather than the show.
     fn is_project_message(&self) -> bool {
         matches!(
@@ -365,6 +1229,49 @@ struct App {
     assets: Assets,
     engine: EngineHandle,
     projects: Option<Arc<Projects>>,
+    /// The fixture library, searched here and never in the engine thread.
+    library: Arc<RwLock<Arc<Library>>>,
+    /// The master device and whether it is connected (ADR-0051).
+    master: Arc<MasterRole>,
+    /// The node list of the discovery (ADR-0031).
+    nodes: Option<DiscoveryHandle>,
+    /// The web port and the output interface (FR-045, FR-046).
+    network: Option<Arc<NetworkControl>>,
+}
+
+impl App {
+    fn library(&self) -> Arc<Library> {
+        self.library
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+}
+
+/// Answers a question to the fixture library, for the asking device only.
+// @req FR-171, FR-172, FR-174, NFR-030
+async fn library_message(app: &App, message: ClientMessage) -> Result<ServerMessage, String> {
+    let library = app.library();
+    tokio::task::spawn_blocking(move || match message {
+        ClientMessage::SearchLibrary { text } => Ok(ServerMessage::LibraryList {
+            found: library.search(&text),
+        }),
+        ClientMessage::LibraryManufacturer { name } => Ok(ServerMessage::LibraryList {
+            found: library.of_manufacturer(&name),
+        }),
+        ClientMessage::ListManufacturers => Ok(ServerMessage::Manufacturers {
+            names: library.manufacturers(),
+        }),
+        ClientMessage::OpenFixtureType { key } => library
+            .open(&key)
+            .map(|t| ServerMessage::OpenedFixtureType {
+                fixture_type: t.clone(),
+            })
+            .ok_or_else(|| format!("the library has no fixture type '{}'", key.name)),
+        _ => Err("not a library message".into()),
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// A running web server; stops when dropped.
@@ -379,12 +1286,67 @@ impl WebServer {
     /// Starts serving the client from `assets` on `addr` (port 0: any free port).
     // @req FR-008
     pub fn start(addr: SocketAddr, assets: Assets, engine: EngineHandle) -> io::Result<Self> {
+        Self::start_with(addr, assets, engine, Parts::default())
+    }
+
+    /// Like [`WebServer::start`], and sends the node list of `nodes` to
+    /// every device and forwards their node commands.
+    // @req FR-085, FR-086, FR-088
+    pub fn start_with_nodes(
+        addr: SocketAddr,
+        assets: Assets,
+        engine: EngineHandle,
+        nodes: DiscoveryHandle,
+    ) -> io::Result<Self> {
+        Self::start_with(
+            addr,
+            assets,
+            engine,
+            Parts {
+                nodes: Some(nodes),
+                ..Parts::default()
+            },
+        )
+    }
+
+    /// Starts serving as [`WebServer::start`] with the optional parts.
+    pub fn start_with(
+        addr: SocketAddr,
+        assets: Assets,
+        engine: EngineHandle,
+        parts: Parts,
+    ) -> io::Result<Self> {
+        let (projects, library, master) = match parts.projects {
+            Some((store, folder)) => {
+                let (list, _) = watch::channel(None);
+                let library = Library::new(store.library());
+                let master = MasterRole::new(store.master_device());
+                let projects = Projects {
+                    store: Mutex::new(store),
+                    folder,
+                    list,
+                };
+                (Some(Arc::new(projects)), library, master)
+            }
+            None => (
+                None,
+                Library::new(library::builtin()),
+                MasterRole::new(None),
+            ),
+        };
+        let network = parts
+            .network
+            .map(|options| Arc::new(NetworkControl::new(options, addr.ip())));
         Self::serve(
             addr,
             App {
                 assets,
                 engine,
-                projects: None,
+                projects,
+                library: Arc::new(RwLock::new(Arc::new(library))),
+                master: Arc::new(master),
+                nodes: parts.nodes,
+                network,
             },
         )
     }
@@ -398,20 +1360,33 @@ impl WebServer {
             .enable_all()
             .build()?;
         let (shutdown, stopped) = oneshot::channel::<()>();
-        let app = Router::new()
+        let supervised = app.clone();
+        let network = app.network.clone();
+        let router = Router::new()
             .route("/ws", get(connect))
             .route("/api/projects/{name}/file", get(download))
             .route("/api/projects/files", post(upload))
+            .route("/api/library/files/{name}", post(import_fixture_file))
             .fallback(get(file))
             .with_state(app);
+        if let Some(network) = &network {
+            let _ = network.router.set(router.clone());
+        }
+        let port = addr.port();
         let thread = thread::Builder::new().name("web".into()).spawn(move || {
             runtime.block_on(async move {
+                tokio::spawn(watch_master(supervised));
                 let listener = tokio::net::TcpListener::from_std(listener).expect("listener");
-                let _ = axum::serve(listener, app)
-                    .with_graceful_shutdown(async {
-                        let _ = stopped.await;
-                    })
-                    .await;
+                let stop = listen(router, listener, port);
+                // Kept while the server runs: dropping it stops the listener.
+                let _stop = match &network {
+                    Some(network) => {
+                        network.listeners().insert(port, stop);
+                        None
+                    }
+                    None => Some(stop),
+                };
+                let _ = stopped.await;
             });
         })?;
         Ok(Self {
@@ -431,18 +1406,13 @@ impl WebServer {
         store: ProjectStore,
         folder: Folder,
     ) -> io::Result<Self> {
-        let (list, _) = watch::channel(None);
-        let projects = Projects {
-            store: Mutex::new(store),
-            folder,
-            list,
-        };
-        Self::serve(
+        Self::start_with(
             addr,
-            App {
-                assets,
-                engine,
-                projects: Some(Arc::new(projects)),
+            assets,
+            engine,
+            Parts {
+                projects: Some((store, folder)),
+                ..Parts::default()
             },
         )
     }
@@ -495,13 +1465,15 @@ fn mime_type(path: &str) -> &'static str {
 
 async fn connect(
     Shared(app): Shared<App>,
+    port: Option<axum::Extension<ListenPort>>,
     headers: HeaderMap,
     upgrade: WebSocketUpgrade,
 ) -> Response {
     if !allowed(&headers) {
         return StatusCode::FORBIDDEN.into_response();
     }
-    upgrade.on_upgrade(move |socket| session(socket, app))
+    let port = port.map(|p| p.0.0);
+    upgrade.on_upgrade(move |socket| session(socket, app, port))
 }
 
 /// The value of a `Content-Disposition` header that saves `project_name` as
@@ -616,6 +1588,77 @@ async fn upload(Shared(app): Shared<App>, headers: HeaderMap, body: Body) -> Res
     }
 }
 
+/// Imports an uploaded fixture file into the library of the server
+/// (ADR-0037, ADR-0069, ADR-0070); answers with the key of the imported
+/// type, or refuses with the file name and the reason. A body over 50 MB is
+/// refused before it is read. The file is read on a blocking worker, never
+/// in the engine (NFR-011).
+// @req FR-021, FR-022, FR-023, FR-024, FR-025, NFR-011, NFR-010
+async fn import_fixture_file(
+    Shared(app): Shared<App>,
+    UrlPath(name): UrlPath<String>,
+    headers: HeaderMap,
+    body: Body,
+) -> Response {
+    if !allowed(&headers) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let Some(projects) = app.projects.clone() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let too_large = || {
+        let reason = format!(
+            "{name}: the file has more than {} MB",
+            MAX_FILE_BYTES / (1024 * 1024)
+        );
+        (StatusCode::PAYLOAD_TOO_LARGE, reason).into_response()
+    };
+    let length = headers
+        .get(header::CONTENT_LENGTH)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.parse::<u64>().ok());
+    if length.is_some_and(|l| l > MAX_FILE_BYTES as u64) {
+        return too_large();
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, MAX_FILE_BYTES).await else {
+        return too_large();
+    };
+    let shared = projects.clone();
+    let result = blocking(move || {
+        let fixture_type =
+            import::read(&name, &bytes).map_err(|r| ProjectError::Refused(r.to_string()))?;
+        let mut store = shared.store();
+        store
+            .import_fixture_type(&fixture_type)
+            .map_err(|error| match error {
+                ProjectError::Refused(reason) => ProjectError::Refused(format!("{name}: {reason}")),
+                other => other,
+            })?;
+        Ok((fixture_type.key(), store.library()))
+    })
+    .await;
+    match result {
+        Ok((key, types)) => {
+            *app.library.write().unwrap_or_else(PoisonError::into_inner) =
+                Arc::new(Library::new(types.clone()));
+            if let Err(error) = app.engine.execute(Command::SetLibrary { types }).await {
+                eprintln!(
+                    "the imported fixture type did not reach the engine: {}",
+                    error.0
+                );
+            }
+            let body = serde_json::to_string(&key).unwrap_or_default();
+            (
+                StatusCode::CREATED,
+                [(header::CONTENT_TYPE, "application/json")],
+                body,
+            )
+                .into_response()
+        }
+        Err(error) => refused(&error),
+    }
+}
+
 /// Carries out a project message; returns the answer for this device only,
 /// and sends the changed project list to every device.
 // @req FR-152, FR-153, FR-154, FR-155, FR-160, FR-161, FR-162, FR-164, FR-165
@@ -674,6 +1717,10 @@ async fn project_message(
             blocking(move || shared.store().create(&name))
                 .await
                 .map_err(|e| e.to_string())?;
+            // @req FR-205
+            command = Some(Command::SetGrandMaster {
+                level: Percent(100.0),
+            });
         }
         ClientMessage::RenameProject { from, to } => {
             let renamed = blocking(move || {
@@ -705,6 +1752,8 @@ async fn project_message(
             })
             .await
             .map_err(|e| e.to_string())?;
+            *app.library.write().unwrap_or_else(PoisonError::into_inner) =
+                Arc::new(Library::new(types.clone()));
             command = Some(Command::SetLibrary { types });
         }
         ClientMessage::SetSwitchFade { fade_ms } => {
@@ -766,20 +1815,185 @@ fn accepted_host(host: &str) -> bool {
     name.parse::<std::net::Ipv4Addr>().is_ok() || name == "localhost" || name.ends_with(".local")
 }
 
+/// How often a device that watches Signal flow gets its report, at most.
+const REPORT_EVERY: Duration = Duration::from_millis(100);
+
+/// How often the server checks whether a device has gone silent.
+const CHECK_EVERY: Duration = Duration::from_millis(250);
+
+/// After how long without a message, not even a ping, a device has lost its
+/// connection (FR-210, Q-196).
+const SILENCE: Duration = Duration::from_secs(5);
+
+/// Gives every connection its own number, so that the engine knows which
+/// device holds a flash.
+static NEXT_DEVICE: AtomicU64 = AtomicU64::new(1);
+
+/// Serves one device; when its connection ends, for whatever reason, the
+/// flashes it holds end with it.
+// @req FR-210
+async fn session(socket: WebSocket, app: App, port: Option<u16>) {
+    // @req FR-046
+    if let Some(port) = port {
+        confirm_network(&app, port).await;
+    }
+    let device = NEXT_DEVICE.fetch_add(1, Ordering::Relaxed);
+    let engine = app.engine.clone();
+    let master = app.master.clone();
+    serve(socket, app, device).await;
+    engine.send(Command::ReleaseFlashes { holder: device });
+    master.leave(device);
+}
+
 /// Sends the state on every change and forwards the device's commands.
 // @req FR-001, FR-004, FR-009, FR-048, FR-065, NFR-004
-async fn session(mut socket: WebSocket, app: App) {
+async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut state = app.engine.state();
-    state.mark_changed();
+    // The state goes out first, before any answer to the device's messages.
+    let current = state.borrow_and_update().as_ref().clone();
+    if send(
+        &mut socket,
+        &ServerMessage::State {
+            state: Box::new(current),
+        },
+    )
+    .await
+    .is_err()
+    {
+        return;
+    }
     let mut lists = app.projects.as_ref().map(|p| p.list.subscribe());
+    // @req FR-085, FR-087, FR-088, FR-090, NFR-014
+    let mut node_lists = app.nodes.as_ref().map(DiscoveryHandle::nodes);
+    if let Some(lists) = node_lists.as_mut() {
+        let nodes = lists.borrow_and_update().as_ref().clone();
+        if send(&mut socket, &ServerMessage::Nodes { nodes })
+            .await
+            .is_err()
+        {
+            return;
+        }
+    }
+    // @req FR-045, FR-046
+    let mut network_changes = app.network.as_ref().map(|n| n.changed.subscribe());
+    if let Some(network) = &app.network {
+        network_changes.as_mut().map(|c| c.borrow_and_update());
+        let status = network.status();
+        if send(&mut socket, &ServerMessage::Network { status })
+            .await
+            .is_err()
+        {
+            return;
+        }
+    }
+    // @req FR-210
+    // The device pings every second. A device that sends nothing, not even a
+    // ping, for `SILENCE` has lost its connection, and its flashes end
+    // (Q-196).
+    let mut checks = tokio::time::interval(CHECK_EVERY);
+    let mut heard = tokio::time::Instant::now();
+    let mut released = false;
+    // What the device watches in Signal flow, and the report it got last
+    // (ADR-0060: at most 10 reports per second).
+    let mut watching: Option<FlowQuery> = None;
+    let mut last_report: Option<FlowReport> = None;
+    let mut reports = tokio::time::interval(REPORT_EVERY);
+    // The universe the device watches in the Channels view, and the report
+    // it got last (ADR-0072).
+    let mut channels_of: Option<u16> = None;
+    let mut last_channels: Option<ChannelsReport> = None;
+    let mut channel_reports = tokio::time::interval(REPORT_EVERY);
+    // @req FR-073, FR-076
+    // The device ID this device named itself with, and the master status it
+    // was sent last.
+    let mut roles = app.master.changed.subscribe();
+    let mut named: Option<String> = None;
+    let mut shown: Option<Shown> = None;
     loop {
         tokio::select! {
+            _ = reports.tick(), if watching.is_some() => {
+                let Some(query) = watching.clone() else { continue };
+                let Ok(report) = app.engine.report(query).await else { return };
+                if last_report.as_ref() != Some(&report) {
+                    last_report = Some(report.clone());
+                    if send(&mut socket, &ServerMessage::Flow { report }).await.is_err() {
+                        return;
+                    }
+                }
+            }
+            // @req FR-337, NFR-042
+            _ = channel_reports.tick(), if channels_of.is_some() => {
+                let Some(universe) = channels_of else { continue };
+                let Ok(report) = app.engine.channels(universe).await else { return };
+                if last_channels.as_ref() != Some(&report) {
+                    last_channels = Some(report.clone());
+                    if send(&mut socket, &ServerMessage::Channels { report }).await.is_err() {
+                        return;
+                    }
+                }
+            }
+            changed = roles.changed() => {
+                if changed.is_err() {
+                    return;
+                }
+                roles.borrow_and_update();
+                if show_master(&mut socket, &app, named.as_deref(), &mut shown).await.is_err() {
+                    return;
+                }
+            }
+            _ = checks.tick() => {
+                if !released && heard.elapsed() >= SILENCE {
+                    released = true;
+                    app.engine.send(Command::ReleaseFlashes { holder: device });
+                }
+            }
             changed = state.changed() => {
                 if changed.is_err() {
                     return;
                 }
                 let current = state.borrow_and_update().as_ref().clone();
-                if send(&mut socket, &ServerMessage::State { state: current }).await.is_err() {
+                if send(&mut socket, &ServerMessage::State {
+                    state: Box::new(current),
+                }).await.is_err() {
+                    return;
+                }
+                // The master timeout or the fallback look may have changed.
+                if show_master(&mut socket, &app, named.as_deref(), &mut shown).await.is_err() {
+                    return;
+                }
+            }
+            changed = async {
+                match node_lists.as_mut() {
+                    Some(list) => list.changed().await,
+                    None => std::future::pending().await,
+                }
+            } => {
+                if changed.is_err() {
+                    node_lists = None;
+                    continue;
+                }
+                let nodes = match node_lists.as_mut() {
+                    Some(list) => list.borrow_and_update().as_ref().clone(),
+                    None => continue,
+                };
+                if send(&mut socket, &ServerMessage::Nodes { nodes }).await.is_err() {
+                    return;
+                }
+            }
+            changed = async {
+                match network_changes.as_mut() {
+                    Some(changes) => changes.changed().await,
+                    None => std::future::pending().await,
+                }
+            } => {
+                if changed.is_err() {
+                    network_changes = None;
+                    continue;
+                }
+                network_changes.as_mut().map(|c| c.borrow_and_update());
+                let Some(network) = &app.network else { continue };
+                let status = network.status();
+                if send(&mut socket, &ServerMessage::Network { status }).await.is_err() {
                     return;
                 }
             }
@@ -802,13 +2016,80 @@ async fn session(mut socket: WebSocket, app: App) {
             }
             incoming = socket.recv() => {
                 let Some(Ok(message)) = incoming else { return };
+                heard = tokio::time::Instant::now();
+                released = false;
+                // @req FR-075
+                app.master.heard(device);
                 let Message::Text(text) = message else { continue };
                 let result = match serde_json::from_str::<ClientMessage>(&text) {
+                    Ok(ClientMessage::Ping) => continue,
+                    // @req FR-374, FR-378
+                    Ok(ClientMessage::WatchFlow { query }) => {
+                        watching = query;
+                        last_report = None;
+                        continue;
+                    }
+                    // @req FR-337
+                    Ok(ClientMessage::WatchChannels { universe }) => {
+                        channels_of = universe;
+                        last_channels = None;
+                        channel_reports.reset_immediately();
+                        continue;
+                    }
+                    // @req FR-072, FR-079
+                    Ok(ClientMessage::Hello { device_id }) => {
+                        match master_message(&app, device, ClientMessage::Hello { device_id }).await {
+                            Ok(id) => {
+                                named = Some(id);
+                                if show_master(&mut socket, &app, named.as_deref(), &mut shown)
+                                    .await
+                                    .is_err()
+                                {
+                                    return;
+                                }
+                                Ok(None)
+                            }
+                            Err(error) => Err(error),
+                        }
+                    }
+                    // @req FR-074
+                    Ok(ClientMessage::TakeMaster) => match &named {
+                        Some(id) => take_master(&app, id).await.map(|()| None),
+                        None => Err("this device has to name itself with Hello first".into()),
+                    },
+                    // @req FR-086, FR-088
+                    Ok(ClientMessage::AddNode { address }) => match &app.nodes {
+                        Some(nodes) => nodes.add(&address).map(|()| None).map_err(|e| e.0),
+                        None => Err("this server has no node list".into()),
+                    },
+                    Ok(ClientMessage::ConfirmNode { id }) => match &app.nodes {
+                        Some(nodes) => nodes.confirm(&id).map(|()| None).map_err(|e| e.0),
+                        None => Err("this server has no node list".into()),
+                    },
+                    // @req FR-045, FR-046
+                    Ok(ClientMessage::SetNetwork { settings }) => {
+                        set_network(&app, settings).await.map(|()| None)
+                    }
+                    // @req FR-050
+                    Ok(ClientMessage::SetHostName { name }) => {
+                        set_host_name(&app, &name).await.map(|()| None)
+                    }
                     Ok(message) if message.is_project_message() => {
                         project_message(&app, message).await
                     }
+                    Ok(message) if message.is_library_message() => {
+                        library_message(&app, message).await.map(Some)
+                    }
                     Ok(message) => match Command::try_from(message) {
-                        Ok(command) => app.engine.execute(command).await.map(|()| None).map_err(|e| e.0),
+                        Ok(mut command) => {
+                            // @req FR-210
+                            if let Command::PressFlash { holder, .. }
+                            | Command::ReleaseFlash { holder, .. } = &mut command
+                            {
+                                *holder = device;
+                            }
+                            app.engine.execute(command).await.map(|()| None).map_err(|e| e.0)
+                        }
                         Err(error) => Err(error.0),
                     },
                     Err(error) => Err(format!("unreadable message: {error}")),
@@ -826,7 +2107,554 @@ async fn session(mut socket: WebSocket, app: App) {
     }
 }
 
+/// The master device and the connections of the named devices, shared by
+/// every session (ADR-0051).
+struct MasterRole {
+    inner: Mutex<MasterState>,
+    /// Counts changes of the role or of the countdown, so that every session
+    /// sends its device its new status.
+    changed: watch::Sender<u64>,
+}
+
+#[derive(Debug, Default)]
+struct MasterState {
+    /// The device ID of the master device.
+    device: Option<String>,
+    /// The named sessions: their device ID and when they were last heard.
+    sessions: HashMap<u64, (String, tokio::time::Instant)>,
+    /// Since when the master device has had no connection, while the master
+    /// timeout runs.
+    lost_since: Option<tokio::time::Instant>,
+    /// Whether the fallback look was activated for the current loss.
+    fired: bool,
+}
+
+/// What a device was told about its master role: whether it is the master
+/// device and when the fallback look is due.
+type Shown = (bool, Option<tokio::time::Instant>);
+
+impl MasterRole {
+    /// The role with the master device kept from before a restart; its
+    /// countdown starts at once (Q-185).
+    // @req FR-079
+    fn new(device: Option<String>) -> Self {
+        let lost_since = device.as_ref().map(|_| tokio::time::Instant::now());
+        Self {
+            inner: Mutex::new(MasterState {
+                device,
+                lost_since,
+                ..MasterState::default()
+            }),
+            changed: watch::channel(0).0,
+        }
+    }
+
+    fn lock(&self) -> MutexGuard<'_, MasterState> {
+        self.inner.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn notify(&self) {
+        self.changed
+            .send_modify(|count| *count = count.wrapping_add(1));
+    }
+
+    /// Notes that the session `session` sent a message.
+    fn heard(&self, session: u64) {
+        if let Some((_, heard)) = self.lock().sessions.get_mut(&session) {
+            *heard = tokio::time::Instant::now();
+        }
+    }
+
+    /// Forgets the session `session` when its connection ends.
+    fn leave(&self, session: u64) {
+        if self.lock().sessions.remove(&session).is_some() {
+            self.notify();
+        }
+    }
+
+    /// Names the session `session` by `device_id`; the first device becomes
+    /// the master device when none is known, kept in `projects`.
+    // @req FR-072, FR-079
+    fn hello(
+        &self,
+        session: u64,
+        device_id: &str,
+        projects: Option<&Projects>,
+    ) -> Result<(), ProjectError> {
+        let mut role = self.lock();
+        role.sessions.insert(
+            session,
+            (device_id.to_string(), tokio::time::Instant::now()),
+        );
+        if role.device.is_none() {
+            if let Some(projects) = projects {
+                projects.store().set_master_device(device_id)?;
+            }
+            role.device = Some(device_id.to_string());
+            role.lost_since = None;
+            role.fired = false;
+        }
+        drop(role);
+        self.notify();
+        Ok(())
+    }
+
+    /// Makes `device_id` the master device, kept in `projects`; a running
+    /// countdown ends and the look stays.
+    // @req FR-074, FR-079
+    fn take(&self, device_id: &str, projects: Option<&Projects>) -> Result<(), ProjectError> {
+        let mut role = self.lock();
+        if let Some(projects) = projects {
+            projects.store().set_master_device(device_id)?;
+        }
+        role.device = Some(device_id.to_string());
+        role.lost_since = None;
+        role.fired = false;
+        drop(role);
+        self.notify();
+        Ok(())
+    }
+}
+
+impl MasterState {
+    /// Whether a session of the master device is open and has been heard
+    /// within `SILENCE`: the app-level ping of FR-210 (ADR-0051 addendum).
+    fn connected(&self) -> bool {
+        let Some(master) = &self.device else {
+            return false;
+        };
+        self.sessions
+            .values()
+            .any(|(id, heard)| id == master && heard.elapsed() < SILENCE)
+    }
+
+    /// What the device `device_id` shows: whether it is the master device,
+    /// and when the fallback look is due while the master device is away.
+    // @req FR-073, FR-076
+    fn shown(&self, device_id: &str, timeout: Option<Duration>) -> Shown {
+        let master = self.device.as_deref() == Some(device_id);
+        let due = match (self.lost_since, timeout) {
+            (Some(lost), Some(timeout)) if !master && !self.fired => Some(lost + timeout),
+            _ => None,
+        };
+        (master, due)
+    }
+}
+
+/// The master timeout that counts: none while it is off or while no
+/// fallback look is chosen (Q-270).
+fn effective_timeout(app: &App) -> Option<Duration> {
+    let state = app.engine.state();
+    let state = state.borrow();
+    state
+        .master_timeout_s
+        .filter(|_| state.fallback.is_some())
+        .map(|s| Duration::from_secs(u64::from(s)))
+}
+
+/// Names the session `session` with the device ID of a `Hello`; gives the
+/// checked device ID back.
+async fn master_message(app: &App, session: u64, message: ClientMessage) -> Result<String, String> {
+    let ClientMessage::Hello { device_id } = message else {
+        return Err("not a master message".into());
+    };
+    let device_id = device_id.trim().to_string();
+    if device_id.is_empty() || device_id.chars().count() > MAX_DEVICE_ID {
+        return Err(format!("a device ID has 1 to {MAX_DEVICE_ID} characters"));
+    }
+    let master = app.master.clone();
+    let projects = app.projects.clone();
+    let id = device_id.clone();
+    blocking(move || master.hello(session, &id, projects.as_deref()))
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(device_id)
+}
+
+/// Makes the device `device_id` the master device.
+async fn take_master(app: &App, device_id: &str) -> Result<(), String> {
+    let master = app.master.clone();
+    let projects = app.projects.clone();
+    let id = device_id.to_string();
+    blocking(move || master.take(&id, projects.as_deref()))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// The longest device ID a device may name itself with.
+const MAX_DEVICE_ID: usize = 100;
+
+/// Sends the named device its master status if it changed since `shown`.
+// @req FR-073, FR-076
+async fn show_master(
+    socket: &mut WebSocket,
+    app: &App,
+    named: Option<&str>,
+    shown: &mut Option<Shown>,
+) -> Result<(), axum::Error> {
+    let Some(device_id) = named else {
+        return Ok(());
+    };
+    let timeout = effective_timeout(app);
+    let now = app.master.lock().shown(device_id, timeout);
+    if *shown == Some(now) {
+        return Ok(());
+    }
+    *shown = Some(now);
+    let (master, due) = now;
+    let fallback_in_ms = due.map(|due| {
+        let left = due.saturating_duration_since(tokio::time::Instant::now());
+        u32::try_from(left.as_millis()).unwrap_or(u32::MAX)
+    });
+    send(
+        socket,
+        &ServerMessage::Master {
+            master,
+            fallback_in_ms,
+        },
+    )
+    .await
+}
+
+/// Watches the connection of the master device: starts the countdown when
+/// it is lost, ends it when it is back and activates the fallback look when
+/// the master timeout runs out (ADR-0051).
+// @req FR-075, FR-076, FR-079
+async fn watch_master(app: App) {
+    let mut checks = tokio::time::interval(CHECK_EVERY);
+    loop {
+        checks.tick().await;
+        let timeout = effective_timeout(&app);
+        let fire = {
+            let mut role = app.master.lock();
+            let mut changed = false;
+            if role.connected() || timeout.is_none() {
+                if role.lost_since.is_some() {
+                    role.lost_since = None;
+                    changed = true;
+                }
+                if role.connected() && role.fired {
+                    role.fired = false;
+                }
+            } else if role.device.is_some() && role.lost_since.is_none() && !role.fired {
+                role.lost_since = Some(tokio::time::Instant::now());
+                changed = true;
+            }
+            let fire = !role.fired
+                && role
+                    .lost_since
+                    .zip(timeout)
+                    .is_some_and(|(lost, timeout)| lost.elapsed() >= timeout);
+            if fire {
+                role.fired = true;
+                changed = true;
+            }
+            drop(role);
+            if changed {
+                app.master.notify();
+            }
+            fire
+        };
+        if fire && let Err(error) = app.engine.execute(Command::ActivateFallback).await {
+            eprintln!("the fallback look could not be activated: {error}");
+        }
+    }
+}
+
 async fn send(socket: &mut WebSocket, message: &ServerMessage) -> Result<(), axum::Error> {
     let text = serde_json::to_string(message).expect("messages serialise");
     socket.send(Message::Text(text.into())).await
+}
+
+/// The parts a server may run with besides the engine.
+#[derive(Default)]
+pub struct Parts {
+    /// The show file and the project folder (ADR-0037).
+    pub projects: Option<(ProjectStore, Folder)>,
+    /// The node list of the discovery (ADR-0031).
+    pub nodes: Option<DiscoveryHandle>,
+    /// Lets devices change the web port and the output interface (FR-045).
+    pub network: Option<NetworkOptions>,
+}
+
+/// How the network settings start and are tried.
+pub struct NetworkOptions {
+    /// The settings the server started with.
+    pub settings: NetworkSettings,
+    /// How long new settings wait for a device on the new web port (FR-046).
+    pub trial: Duration,
+    /// The system asked for the addresses of this computer.
+    pub system: Arc<dyn System>,
+    /// The name the multicast DNS responder answers to, if one runs (FR-050).
+    pub host_name: Option<HostName>,
+}
+
+impl Default for NetworkOptions {
+    fn default() -> Self {
+        Self {
+            settings: NetworkSettings::default(),
+            trial: network::TRIAL,
+            system: Arc::new(HostSystem),
+            host_name: None,
+        }
+    }
+}
+
+/// The web port a connection came through.
+#[derive(Clone, Copy, Debug)]
+struct ListenPort(u16);
+
+/// Serves `router` on `listener` until the returned sender is used or
+/// dropped.
+fn listen(router: Router, listener: tokio::net::TcpListener, port: u16) -> oneshot::Sender<()> {
+    let (stop, stopped) = oneshot::channel::<()>();
+    let router = router.layer(axum::Extension(ListenPort(port)));
+    tokio::spawn(async move {
+        let _ = axum::serve(listener, router)
+            .with_graceful_shutdown(async {
+                let _ = stopped.await;
+            })
+            .await;
+    });
+    stop
+}
+
+/// New settings that wait for a device on the new web port.
+struct Trial {
+    id: u32,
+    previous: NetworkSettings,
+    deadline: tokio::time::Instant,
+}
+
+struct NetworkState {
+    settings: NetworkSettings,
+    trial: Option<Trial>,
+    next_id: u32,
+    reverted: bool,
+}
+
+/// The network settings, the listeners of the web ports and the trial of
+/// new settings (FR-045, FR-046).
+struct NetworkControl {
+    trial_time: Duration,
+    system: Arc<dyn System>,
+    host_name: Option<HostName>,
+    /// The address the web ports listen on.
+    ip: std::net::IpAddr,
+    state: Mutex<NetworkState>,
+    /// Counts the changes; every session sends the status on each one.
+    changed: watch::Sender<u64>,
+    router: std::sync::OnceLock<Router>,
+    listeners: Mutex<HashMap<u16, oneshot::Sender<()>>>,
+}
+
+impl NetworkControl {
+    fn new(options: NetworkOptions, ip: std::net::IpAddr) -> Self {
+        Self {
+            trial_time: options.trial,
+            system: options.system,
+            host_name: options.host_name,
+            ip,
+            state: Mutex::new(NetworkState {
+                settings: options.settings,
+                trial: None,
+                next_id: 1,
+                reverted: false,
+            }),
+            changed: watch::channel(0).0,
+            router: std::sync::OnceLock::new(),
+            listeners: Mutex::new(HashMap::new()),
+        }
+    }
+
+    fn state(&self) -> MutexGuard<'_, NetworkState> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn listeners(&self) -> MutexGuard<'_, HashMap<u16, oneshot::Sender<()>>> {
+        self.listeners
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Stops listening on `port`.
+    fn close(&self, port: u16) {
+        if let Some(stop) = self.listeners().remove(&port) {
+            let _ = stop.send(());
+        }
+    }
+
+    fn notify(&self) {
+        self.changed.send_modify(|count| *count += 1);
+    }
+
+    // @req FR-045, FR-046
+    fn status(&self) -> NetworkStatus {
+        let state = self.state();
+        let now = tokio::time::Instant::now();
+        NetworkStatus {
+            settings: state.settings.clone(),
+            trial: state.trial.as_ref().map(|t| NetworkTrial {
+                id: t.id,
+                previous: t.previous.clone(),
+                revert_in_ms: u32::try_from(t.deadline.saturating_duration_since(now).as_millis())
+                    .unwrap_or(u32::MAX),
+            }),
+            addresses: self
+                .system
+                .local_addresses()
+                .iter()
+                .map(ToString::to_string)
+                .collect(),
+            host_name: self.host_name.as_ref().map(HostName::get),
+            reverted: state.reverted,
+        }
+    }
+}
+
+/// Tries new network settings: listens on the new web port as well, sends
+/// DMX from the new interface and tells every device, which then opens the
+/// new address; without a device on the new port in time, the previous
+/// settings return (FR-046).
+// @req FR-045, FR-046
+async fn set_network(app: &App, settings: NetworkSettings) -> Result<(), String> {
+    let Some(control) = app.network.clone() else {
+        return Err("this server cannot change its network settings".into());
+    };
+    let output_ip = settings.check()?;
+    if let Some(ip) = output_ip
+        && !control.system.local_addresses().contains(&ip)
+    {
+        return Err(format!("{ip} is not an address of this computer"));
+    }
+    let previous = {
+        let state = control.state();
+        if state.trial.is_some() {
+            return Err("other network settings are still being tried".into());
+        }
+        state.settings.clone()
+    };
+    if settings == previous {
+        return Ok(());
+    }
+    let new_port = settings.web_port != previous.web_port;
+    if new_port {
+        let listener = tokio::net::TcpListener::bind((control.ip, settings.web_port))
+            .await
+            .map_err(|e| format!("the web port {} cannot be used: {e}", settings.web_port))?;
+        let router = control
+            .router
+            .get()
+            .cloned()
+            .ok_or("the web server is not ready yet")?;
+        let stop = listen(router, listener, settings.web_port);
+        control.listeners().insert(settings.web_port, stop);
+    }
+    if settings.output_address != previous.output_address
+        && let Err(error) = app
+            .engine
+            .execute(Command::SetOutputAddress { address: output_ip })
+            .await
+    {
+        if new_port {
+            control.close(settings.web_port);
+        }
+        return Err(error.0);
+    }
+    let id = {
+        let mut state = control.state();
+        let id = state.next_id;
+        state.next_id = state.next_id.wrapping_add(1);
+        state.settings = settings;
+        state.reverted = false;
+        state.trial = Some(Trial {
+            id,
+            previous,
+            deadline: tokio::time::Instant::now() + control.trial_time,
+        });
+        id
+    };
+    control.notify();
+    let app = app.clone();
+    tokio::spawn(async move {
+        tokio::time::sleep(control.trial_time).await;
+        revert_network(&app, &control, id).await;
+    });
+    Ok(())
+}
+
+/// Keeps the tried settings once a device connects through their web port.
+// @req FR-046
+async fn confirm_network(app: &App, port: u16) {
+    let Some(control) = &app.network else { return };
+    let kept = {
+        let mut state = control.state();
+        if state.trial.is_none() || state.settings.web_port != port {
+            return;
+        }
+        let trial = state.trial.take().expect("checked above");
+        (trial.previous, state.settings.clone())
+    };
+    let (previous, settings) = kept;
+    if previous.web_port != settings.web_port {
+        control.close(previous.web_port);
+    }
+    if let Some(projects) = app.projects.clone() {
+        let kept = settings.clone();
+        if let Err(error) = blocking(move || projects.store().set_network(&kept)).await {
+            eprintln!("keeping the network settings failed: {error}");
+        }
+    }
+    control.notify();
+}
+
+/// Returns to the previous settings if trial `id` is still waiting.
+// @req FR-046
+async fn revert_network(app: &App, control: &NetworkControl, id: u32) {
+    let (tried, previous) = {
+        let mut state = control.state();
+        if state.trial.as_ref().is_none_or(|t| t.id != id) {
+            return;
+        }
+        let trial = state.trial.take().expect("checked above");
+        let tried = std::mem::replace(&mut state.settings, trial.previous.clone());
+        state.reverted = true;
+        (tried, trial.previous)
+    };
+    if tried.web_port != previous.web_port {
+        control.close(tried.web_port);
+    }
+    if tried.output_address != previous.output_address {
+        let address = previous.output_ip().ok().flatten();
+        if let Err(error) = app
+            .engine
+            .execute(Command::SetOutputAddress { address })
+            .await
+        {
+            eprintln!("returning to the previous output interface failed: {error}");
+        }
+    }
+    control.notify();
+}
+
+/// Announces the server under a new name at once and keeps it in the show
+/// file (FR-050).
+// @req FR-050
+async fn set_host_name(app: &App, name: &str) -> Result<(), String> {
+    let Some(control) = app.network.clone() else {
+        return Err("this server does not announce itself".into());
+    };
+    let Some(host_name) = control.host_name.clone() else {
+        return Err("this server does not announce itself".into());
+    };
+    let name = check_host_name(name)?;
+    host_name.set(&name);
+    if let Some(projects) = app.projects.clone() {
+        let kept = name.clone();
+        if let Err(error) = blocking(move || projects.store().set_host_name(&kept)).await {
+            eprintln!("keeping the host name failed: {error}");
+        }
+    }
+    control.notify();
+    Ok(())
 }

@@ -1,0 +1,22 @@
+[#US-146]
+= US-146: Faders follow the output and name their source
+Status:: draft
+Traces to:: <<FR-337>>, <<FR-338>>, <<NFR-042>>
+
+As a lighting operator, I want the faders to move with what scenes,
+animations and controls do and to say who sets each channel, so that I can
+trust what I see on every device.
+
+== Acceptance criteria
+
+* Given the Channels view of universe 1 is open, when an animation changes
+the intensity of a par, then its fader moves and its value changes with the
+output, without any command from this device.
+* Given the scene "Look" gives a par its intensity, when I look at the fader,
+then "Look" stands under it; a channel set by hand shows "By hand"; a channel
+that no source sends to shows nothing.
+* Given a control through the group channel "Front › Intensity" wins, when I
+look at the fader, then the control's name stands under it.
+* Given 512 channels changed by animations and 5 devices on a local network,
+when the values change, then each device shows the change within 200 ms at the
+95th percentile.

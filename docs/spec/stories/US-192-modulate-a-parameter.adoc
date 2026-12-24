@@ -1,0 +1,12 @@
+[#US-192]
+= US-192: Modulate a parameter with an animation
+Status:: draft
+Traces to:: <<FR-483>>, <<FR-484>>, <<FR-549>>
+
+As a lighting operator, I want an animation to move a parameter of another device, so that I get evolving looks such as a limit that breathes.
+
+== Acceptance criteria
+
+* Given "Slow saw" without target, when I map it to the limit of "Limit" with 40 %, then the limit swings around its setting by up to 40 % of its range; a modulated speed never restarts the device (FR-483).
+* Given that modulation, when I look at the limit, then I see "~ Slow saw ± 40 %", the value it has now in another colour and a control to remove it (FR-484).
+* Given "A" modulates "B", when I map "B" to a parameter of "A", then it is refused and the message names A and B (FR-549).

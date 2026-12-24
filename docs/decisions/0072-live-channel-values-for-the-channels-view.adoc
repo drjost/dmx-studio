@@ -1,0 +1,66 @@
+[#ADR-0072]
+= ADR-0072: Live channel values for the Channels view through a watched universe
+:status: accepted
+:date: 2026-12-24
+:decision-makers: drjost (accepted 2026-12-24), proposed by night run (implementer)
+
+Status:: {status}
+Traces to:: <<FR-330>>, <<FR-337>>, <<FR-338>>, <<NFR-042>>, <<ADR-0060>>
+
+== Context and problem statement
+
+The Channels view shows every channel of a universe with its value before
+the masters, a mark when a master lowers it, and the source that gives it
+its value (FR-330, FR-338), and the faders follow animations (FR-337) within
+200 ms on 5 devices (NFR-042). The state that devices get is only sent after
+a command, carries output values after the masters and no sources. How do
+devices get live values before the masters and the source of each channel?
+
+== Decision drivers
+
+* NFR-042: 200 ms at the 95th percentile, 5 devices, 512 channels.
+* ADR-0060: the mixing keeps every contribution in one place; Signal flow
+  and the "Why this value?" sheet read the same data.
+* The state must not grow with per-frame data that every device gets 40
+  times per second.
+
+== Considered options
+
+* A watched universe: a device sends `WatchChannels` with a universe and
+  gets a `Channels` report with the 512 values before and after the masters
+  and the winning source of each used channel, at most 10 times per second
+  and only when it changed, like the Signal flow report (ADR-0060).
+* Publish the state on every frame with values before the masters and the
+  sources.
+* Watch the Signal flow of every fixture of the universe and compute the
+  values in the browser.
+
+== Decision outcome
+
+Chosen option: "A watched universe", because it follows the watch pattern
+that Signal flow already uses, sends only what an open Channels view needs,
+keeps the state small, and takes values and sources from the same mix as the
+frame (ADR-0060). Computing the values in the browser would repeat render,
+16-bit split and processing of the server; publishing the state per frame
+would send the whole show 40 times per second to every device.
+
+=== Consequences
+
+* Good, because a device without an open Channels view gets nothing more.
+* Good, because a report is at most 100 ms old, which leaves room within
+  the 200 ms of NFR-042 for the network and drawing.
+* Bad, because each watching device costs one more mix per 100 ms on the
+  server; the mix is far below the 25 ms frame period (NFR-044, NFR-045).
+* The "Why this value?" sheet keeps using the Signal flow watch for one
+  fixture, so a device can watch a universe and a fixture at the same time.
+
+=== Confirmation
+
+Server tests in `server/tests/channels_view.rs` check values before and
+after the masters, the sources and the report over the WebSocket; TC-103
+measures NFR-042 on 5 devices.
+
+== More information
+
+The source of a channel is the winning contribution of its fixture channel,
+"By hand" for a DMX channel set by hand (Q-297), or none.

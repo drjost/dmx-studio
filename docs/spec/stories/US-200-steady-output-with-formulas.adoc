@@ -1,0 +1,20 @@
+[#US-200]
+= US-200: Steady output with formulas, and formulas that stay in their box
+Status:: draft
+Traces to:: <<NFR-054>>, <<NFR-055>>, <<FR-499>>
+
+As a lighting operator, I want formulas to be unable to harm the rig or the
+server, and the output to stay steady with formulas on every fixture, so that
+I can try ideas during a show.
+
+== Acceptance criteria
+
+* Given a formula with a word that is not a variable, function or constant,
+when I enter it, then it is refused and nothing outside the formula's inputs
+is reachable (NFR-054).
+* Given hostile text (very long, deeply nested, huge numbers, division by
+zero), when it is entered, then the server neither panics nor stalls (NFR-054,
+FR-499).
+* Given expression devices on every fixture of 4 universes on a Raspberry Pi
+4, when the show runs, then each universe is sent 40 times per second with no
+gap longer than 50 ms (NFR-055).

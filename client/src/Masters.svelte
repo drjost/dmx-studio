@@ -1,0 +1,506 @@
+<script lang="ts">
+  // The masters (ADR-0063, look ADR-0090): grand master, Blackout and Freeze in the top bar
+  // of the wide layout (FR-553); with Stop all and Tap in the masters bar of
+  // the phone (FR-503) and its strip on the right of a sideways phone
+  // (FR-552); with the speed master in the fixed strip of Live (FR-380).
+  // Tap sets the one show tempo (FR-381).
+  import type { ClientMessage } from "./protocol/ClientMessage";
+  import type { State } from "./protocol/State";
+  import { blackoutMessage, freezeMessage, grandMasterMessage, stopAllMessages } from "./lib/shell";
+  import { createShowTap, tapTempoMessage, tempoText } from "./lib/tempo";
+  import { sessionActive, stopAllMessage } from "./lib/session";
+
+  let {
+    show,
+    send,
+    place,
+  }: {
+    show: State;
+    send: (message: ClientMessage) => void;
+    place: "top" | "bar" | "right" | "strip";
+  } = $props();
+
+  const taps = createShowTap();
+  const full = $derived(place !== "top");
+  const running = $derived((show.animations?.length ?? 0) + (sessionActive(show) ? 1 : 0));
+
+  // @req FR-202
+  function setGrandMaster(event: Event) {
+    send(grandMasterMessage(Number((event.target as HTMLInputElement).value)));
+  }
+
+  // @req FR-503, FR-142, FR-451
+  function stopAll() {
+    for (const message of stopAllMessages(show)) send(message);
+    if (sessionActive(show)) send(stopAllMessage());
+  }
+
+  // @req FR-503, FR-381
+  function tap() {
+    const message = tapTempoMessage(taps.tap(performance.now()), show.show_tempo ?? 120);
+    if (message) send(message);
+  }
+
+  // @req FR-106
+  function setSpeed(event: Event) {
+    send({ type: "SetSpeedMaster", level: Number((event.target as HTMLInputElement).value) });
+  }
+</script>
+
+<!-- @req FR-026, FR-028, FR-202, FR-203, FR-503, FR-552, FR-553, FR-380 -->
+{#if place === "strip"}
+  <!-- The fixed strip of Live and Session as on the board: a tall grand master, big Blackout and
+       Freeze, Stop all with its count, and at the bottom Tap and Speed (ADR-0090). -->
+  <div class="masters strip" role="group" aria-label="Masters">
+    <div class={["gmbox", { lowered: show.grand_master < 100 }]}>
+      <span class="cap">Grand master</span>
+      <input
+        class="vf"
+        type="range"
+        min="0"
+        max="100"
+        step="1"
+        value={show.grand_master}
+        aria-label="Grand master"
+        oninput={setGrandMaster}
+      />
+      <span class="mono gmvalue">{Math.round(show.grand_master)}%</span>
+    </div>
+    <button
+      type="button"
+      class={["big blackout", { on: show.blackout }]}
+      aria-pressed={show.blackout}
+      onclick={() => send(blackoutMessage(show))}
+    >
+      Blackout
+    </button>
+    <button
+      type="button"
+      class={["big freeze", { on: show.frozen }]}
+      aria-pressed={show.frozen}
+      onclick={() => send(freezeMessage(show))}
+    >
+      Freeze
+    </button>
+    <button type="button" class="big plain stopall" disabled={running === 0} onclick={stopAll}>
+      Stop all
+      <small class={{ some: running > 0 }}>
+        {running > 0 ? `${running} running` : "none running"}
+      </small>
+    </button>
+    <div class="spacer"></div>
+    <button
+      type="button"
+      class="big plain tapbox"
+      onclick={tap}
+      title="Tap the show tempo"
+      aria-label={`Tap the show tempo, now ${tempoText(show.show_tempo)}`}
+    >
+      <span class="cap">Tap</span>
+      <span class="mono bpm">{Math.round(show.show_tempo ?? 120)}</span>
+      <span class="unit">BPM</span>
+    </button>
+    <label class="speed">
+      Speed
+      <span class="mono">{Math.round(show.speed_master ?? 100)}%</span>
+      <input
+        type="range"
+        min="0"
+        max="200"
+        step="1"
+        value={show.speed_master ?? 100}
+        aria-label="Speed master"
+        oninput={setSpeed}
+      />
+    </label>
+  </div>
+{:else}
+  <div class={["masters", place]} role="group" aria-label="Masters">
+    <label class={["master", { lowered: show.grand_master < 100 }]}>
+      <span class="gm">GM <span class="mono value">{Math.round(show.grand_master)}%</span></span>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        step="1"
+        value={show.grand_master}
+        aria-label="Grand master"
+        oninput={setGrandMaster}
+      />
+    </label>
+    {#if place === "bar"}
+      <!-- The bar of the board Phone: Blackout first, short labels (FR-503). -->
+      <button
+        type="button"
+        class={["blackout", { on: show.blackout }]}
+        aria-pressed={show.blackout}
+        aria-label="Blackout"
+        onclick={() => send(blackoutMessage(show))}
+      >
+        BLACK<br />OUT
+      </button>
+      <button
+        type="button"
+        class={["freeze", { on: show.frozen }]}
+        aria-pressed={show.frozen}
+        aria-label="Freeze"
+        onclick={() => send(freezeMessage(show))}
+      >
+        FRZ
+      </button>
+      <button type="button" class="plain stop" aria-label="Stop all animations" onclick={stopAll}>
+        STOP
+      </button>
+      <button
+        type="button"
+        class="plain tap"
+        onclick={tap}
+        title="Tap the show tempo"
+        aria-label={`Tap the show tempo, now ${tempoText(show.show_tempo)}`}
+      >
+        <span class="taplabel">TAP</span>
+        <span class="mono bpm">{Math.round(show.show_tempo ?? 120)}</span>
+      </button>
+    {:else}
+      <button
+        type="button"
+        class={["freeze", { on: show.frozen }]}
+        aria-pressed={show.frozen}
+        onclick={() => send(freezeMessage(show))}
+      >
+        Freeze
+      </button>
+      <button
+        type="button"
+        class={["blackout", { on: show.blackout }]}
+        aria-pressed={show.blackout}
+        onclick={() => send(blackoutMessage(show))}
+      >
+        Blackout
+      </button>
+      {#if full}
+        <button type="button" class="plain" disabled={running === 0} onclick={stopAll}>
+          Stop all
+        </button>
+        <button
+          type="button"
+          class="plain tap"
+          onclick={tap}
+          title="Tap the show tempo"
+          aria-label={`Tap the show tempo, now ${tempoText(show.show_tempo)}`}
+        >
+          Tap
+          {#if place === "right"}<small>{tempoText(show.show_tempo)}</small>{/if}
+        </button>
+      {/if}
+    {/if}
+  </div>
+{/if}
+
+<style>
+  /* @req NFR-057: masters keep 44 px also with a mouse. */
+  .masters {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    --control-h: var(--live-h);
+  }
+  .masters button {
+    min-height: var(--live-h);
+    min-width: var(--live-h);
+    padding: 0 16px;
+    font-weight: 600;
+  }
+  /* Freeze is blue, Blackout red, as in the prototype (ADR-0090). */
+  .freeze {
+    border-color: var(--accent-line);
+    color: var(--accent-bright);
+    background: var(--accent-bg);
+  }
+  .blackout {
+    border-color: var(--danger-line);
+    color: var(--danger);
+    background: var(--danger-bg);
+    font-weight: 700;
+  }
+  .freeze.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .blackout.on {
+    background: #8a2e2e;
+    border-color: var(--danger);
+    color: #fff;
+  }
+  .master {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .master .gm {
+    white-space: nowrap;
+  }
+  .master .value {
+    color: var(--warn);
+    font-weight: 600;
+  }
+  /* In the top bar the grand master is one pill: label, slider, value. */
+  .masters.top .master {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: var(--live-h);
+    padding: 0 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--control-line);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: var(--fs-button);
+  }
+  .masters.top .master input {
+    width: 96px;
+    height: 24px;
+    accent-color: var(--warn);
+  }
+  .tap {
+    flex-direction: column;
+    gap: 0;
+  }
+  .tap small {
+    font-size: var(--fs-label);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .master.lowered {
+    color: var(--warn);
+  }
+  .masters.top .master.lowered {
+    border-color: var(--warn);
+  }
+
+  /* Phone: a bar above the tabs (board Phone): 48 px buttons, short labels. */
+  .bar {
+    min-width: 0;
+    gap: 6px;
+    padding: 8px 10px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  .bar .master {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 0;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .bar .master .value {
+    font-size: var(--fs-label);
+  }
+  .bar .master input {
+    width: 100%;
+    min-width: 0;
+    height: 26px;
+    margin: 0;
+    accent-color: var(--warn);
+  }
+  .bar button {
+    flex: none;
+    height: 48px;
+    padding: 0;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .bar .blackout {
+    width: 58px;
+    border-width: 2px;
+    border-color: #8a2e2e;
+  }
+  .bar .freeze {
+    width: 50px;
+    border-width: 2px;
+    border-color: var(--accent-line);
+    background: var(--surface-2);
+    color: var(--accent-text);
+  }
+  .bar .freeze.on {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .bar .stop {
+    width: 50px;
+    border-color: var(--line-strong);
+  }
+  .bar .tap {
+    width: 54px;
+    border-color: var(--line-strong);
+    gap: 0;
+  }
+  .bar .taplabel {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .bar .bpm {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--warn);
+  }
+
+  /* Sideways phone and Live: a strip along the edge. */
+  .right {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--gap);
+    background: var(--surface);
+    overflow-y: auto;
+  }
+  .right {
+    width: 96px;
+    border-left: 1px solid var(--line);
+  }
+  .right .master input {
+    width: 100%;
+  }
+
+  /* The strip of Live and Session, from the board: 136 px wide, big targets. */
+  .strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 136px;
+    box-sizing: border-box;
+    padding: 12px 10px;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+  }
+  .strip .cap {
+    font-size: var(--fs-label);
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .gmbox {
+    flex: 1 1 auto;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+  }
+  .gmbox .vf {
+    flex: 1 1 0;
+    min-height: 100px;
+    width: 34px;
+    height: auto;
+    margin: 0;
+    writing-mode: vertical-lr;
+    direction: rtl;
+    cursor: ns-resize;
+    accent-color: var(--text);
+  }
+  .gmvalue {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .gmbox.lowered .vf {
+    accent-color: var(--warn);
+  }
+  .gmbox.lowered .gmvalue {
+    color: var(--warn);
+  }
+  .strip .big {
+    box-sizing: border-box;
+    width: 100%;
+    border-radius: 10px;
+    border-width: 2px;
+    padding: 0 4px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .strip .blackout {
+    min-height: 64px;
+    font-size: 15px;
+  }
+  .strip .freeze {
+    min-height: 56px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .strip .stopall {
+    min-height: 64px;
+    flex-direction: column;
+    gap: 2px;
+    border-width: 1px;
+    font-size: var(--fs-button);
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .stopall small {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .stopall small.some {
+    color: var(--accent-text);
+  }
+  .spacer {
+    flex: 0 0 0;
+  }
+  .strip .tapbox {
+    min-height: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-width: 1px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .tapbox .bpm {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--warn);
+  }
+  .tapbox .unit {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .speed {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .speed .mono {
+    color: var(--text);
+  }
+  .speed input {
+    width: 100%;
+    height: 28px;
+    accent-color: var(--accent-text);
+  }
+</style>

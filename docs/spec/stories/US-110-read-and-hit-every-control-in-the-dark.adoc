@@ -1,0 +1,18 @@
+[#US-110]
+= US-110: Read and hit every control in the dark
+Status:: draft
+Traces to:: <<NFR-056>>, <<NFR-057>>
+
+As a lighting operator in a dark venue, I want light text on dark screens with
+strong contrast and large live controls, so that I can read every value and
+hit Blackout without looking twice.
+
+== Acceptance criteria
+
+* Given any screen, when I compare text, values and control states with their
+background, then each has a contrast ratio of at least 4.5:1, and control
+borders and focus marks at least 3:1.
+* Given a mouse, when I look at the masters, the navigation and the live
+controls, then each is at least 44 by 44 CSS pixels.
+* Given a table or list, when I look at its rows, then each row is at least 32
+CSS pixels high.

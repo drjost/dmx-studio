@@ -1,0 +1,10 @@
+[#US-194]
+= US-194: Drive clips and macros from my control pages
+Status:: draft
+Traces to:: <<FR-458>>
+
+As a lighting operator, I want buttons and faders on my own pages to launch clips and rows, stop columns and move macros, so that I play the show from one page.
+
+== Acceptance criteria
+
+* Given a button linked to the clip of "Chorus" in Front, a button linked to the row "Chorus", a button linked to the stop of Front and a fader linked to the macro "Energy" of Front, when I press or move them, then the clip launches, the row launches, Front stops and Energy moves as on the Session page (FR-458).

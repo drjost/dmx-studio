@@ -2,10 +2,14 @@
 
 mod common;
 
+use std::collections::BTreeMap;
+
 use std::time::{Duration, Instant};
 
 use common::fixture_type;
-use dmx_studio::engine::{Attribute, Engine, Fixture, FixtureId, Percent, Scene, SceneValue};
+use dmx_studio::engine::{
+    Attribute, Engine, Fixture, FixtureId, Percent, Scene, SceneTiming, SceneValue,
+};
 use dmx_studio::projects::Project;
 
 /// "Rehearsal": one fixture of its own type at universe 1, address 1, last
@@ -22,12 +26,18 @@ fn rehearsal() -> Project {
             universe: 1,
             address: 1,
             channels: vec![Attribute::Intensity],
+            invert_pan: false,
+            invert_tilt: false,
+            swap: false,
         }],
         fixture_types: vec![lamp],
         scenes: vec![Scene {
             name: "Warm".into(),
             fade_ms: 0,
             values: Vec::new(),
+            colours: Vec::new(),
+            clips: BTreeMap::new(),
+            timing: SceneTiming::default(),
         }],
         levels: vec![SceneValue {
             fixture: FixtureId(1),

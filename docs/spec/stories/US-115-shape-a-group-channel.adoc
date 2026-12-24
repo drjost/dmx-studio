@@ -1,0 +1,21 @@
+[#US-115]
+= US-115: Limit, curve and smooth a group channel
+Status:: draft
+Traces to:: <<FR-362>>, <<FR-363>>, <<FR-364>>, <<FR-365>>, <<FR-543>>
+
+As a lighting operator, I want to limit, reshape and smooth what a group
+channel passes on, so that every source behaves well on these fixtures
+without changing each source.
+
+== Acceptance criteria
+
+* Given a limit of 75 % on the intensity channel, when a control sends
+100 %, then the fixtures output 75 %.
+* Given a square curve at full strength, when a control sends 50 %, then the
+fixtures output 25 %; 0 % and 100 % stay unchanged.
+* Given smoothing of 2 s, when the value jumps from 0 % to 100 %, then after
+1 s the output is half way and after 2 s it is 100 %.
+* Given a limit and a curve, when a value arrives, then the limit applies
+before the curve and both before the scale of the route.
+* Given the processing of a group channel, when it is shown, then it uses
+the names limit, curve and smooth with their slider values.

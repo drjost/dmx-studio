@@ -1,51 +1,244 @@
 <script lang="ts">
-  // The shell (ADR-0040): top bar with connection, Freeze and Blackout,
-  // notices, four areas as tabs at the bottom or in a rail on the left.
+  // The shell (ADR-0063): the wide layout from 1024 px with the screens in the
+  // top bar, the phone layout below with tabs, masters bar and More. Screens
+  // are registered in `screens/index.ts`; their names live in `lib/shell.ts`.
   import type { State } from "./protocol/State";
-  import type { Attribute } from "./protocol/Attribute";
-  import { Connection, serverUrl, type Status } from "./lib/connection";
-  import Settings from "./Settings.svelte";
-  import ChannelView from "./ChannelView.svelte";
-  import Scenes from "./Scenes.svelte";
-  import ControlPages from "./ControlPages.svelte";
-  import Projects from "./Projects.svelte";
-  import type { ProjectList } from "./lib/connection";
-  import { planAdd, type AddPlan } from "./lib/addresses";
-  import { attributesOf, levelOf, setMessage, toggle } from "./lib/show";
+  import type { FixtureType } from "./protocol/FixtureType";
+  import type { Found } from "./protocol/Found";
+  import { Connection, serverUrl, type ProjectList, type Status } from "./lib/connection";
+  import Locate from "./Locate.svelte";
   import {
-    AREAS,
-    blackoutMessage,
-    freezeMessage,
+    ScreenKeeper,
+    countdownText,
+    deviceId,
+    masterView,
+    randomDeviceId,
+    type MasterStatus,
+    type WakeLock,
+  } from "./lib/master";
+  import Masters from "./Masters.svelte";
+  import PhoneMore from "./phone/PhoneMore.svelte";
+  import { PHONE_SCREENS } from "./phone";
+  import { PHONE_ICONS, phoneHeader, phoneOutputText, phoneSubtitle } from "./lib/phone";
+  import { MidiRouter, resumeMidi } from "./lib/midi";
+  import { SCREENS } from "./screens";
+  import type { ScreenContext } from "./screens/context";
+  import type { ChannelsReport } from "./protocol/ChannelsReport";
+  import type { FlowReport } from "./protocol/FlowReport";
+  import type { NetworkStatus } from "./protocol/NetworkStatus";
+  import type { NodeList } from "./protocol/NodeList";
+  import { followTarget } from "./lib/network";
+  import {
+    OUTPUT_TARGET,
+    PHONE_TABS,
+    SHOW_MENU,
+    WIDE_SCREENS,
+    frame,
+    layoutFor,
+    moreTarget,
     notices,
-    tabPlacement,
-    type Area,
+    outputState,
+    panelMode,
+    runningCount,
+    type MoreItem,
+    type PhoneTab,
+    type View,
   } from "./lib/shell";
 
   let show: State | undefined = $state();
   let error = $state("");
-  let selection: number[] = $state([]);
   let status = $state<Status>("connecting");
   let projects: ProjectList | undefined = $state();
-  let area: Area = $state("Play");
+  let flowReport: FlowReport | undefined = $state();
+  let channelsReport: ChannelsReport | undefined = $state();
+  let selection: number[] = $state([]);
   let width = $state(360);
   let height = $state(640);
 
-  const connection = new Connection(serverUrl(window.location), {
-    state: (s) => (show = s),
-    error: (e) => (error = e),
-    status: (s) => (status = s),
-    projects: (p) => (projects = p),
+  // The fixture library's answers (ADR-0045).
+  let found: Found | undefined = $state();
+  let manufacturers: string[] = $state([]);
+  let opened: FixtureType | undefined = $state();
+
+  // The master role of this device (US-031, ADR-0051).
+  let master: MasterStatus | undefined = $state();
+  let previousMaster: MasterStatus | null = $state(null);
+  // The node list and the network settings of the server (US-034, US-022).
+  let nodes: NodeList | undefined = $state();
+  let network: NetworkStatus | undefined = $state();
+  let networkAt = $state(0);
+  let newPortUnreachable = $state(false);
+  let masterAt = $state(0);
+  let now = $state(Date.now());
+  let visible = $state(document.visibilityState === "visible");
+  const screen = new ScreenKeeper((navigator as Navigator & { wakeLock?: WakeLock }).wakeLock);
+
+  /** The device ID kept in the browser; a new one if storage is refused. */
+  function ownDeviceId(): string {
+    try {
+      return deviceId(window.localStorage, randomDeviceId);
+    } catch {
+      return randomDeviceId();
+    }
+  }
+
+  const connection = new Connection(
+    serverUrl(window.location),
+    {
+      state: (s) => (show = s),
+      error: (e) => (error = e),
+      status: (s) => (status = s),
+      projects: (p) => (projects = p),
+      // @req FR-374
+      flow: (r) => (flowReport = r),
+      // @req FR-337
+      channels: (r) => (channelsReport = r),
+      // @req FR-085, FR-087, FR-088, FR-090
+      nodes: (n) => (nodes = n),
+      // @req FR-045, FR-046
+      network: (n) => {
+        network = n;
+        networkAt = Date.now();
+        void follow(n);
+      },
+      // @req FR-073, FR-074, FR-076
+      master: (m) => {
+        previousMaster = master ?? null;
+        master = m;
+        masterAt = Date.now();
+        now = masterAt;
+      },
+      library: (answer) => {
+        if (answer.type === "LibraryList") found = answer.found;
+        else if (answer.type === "Manufacturers") manufacturers = answer.names;
+        else opened = answer.fixture_type;
+      },
+    },
+    ownDeviceId(),
+  );
+
+  // @req FR-076
+  const countdown = $derived(master ? countdownText(master, now - masterAt) : null);
+  // @req FR-074
+  const lostRole = $derived(master ? masterView(master, previousMaster).notice : null);
+  $effect(() => {
+    if (master?.fallback_in_ms === null || master === undefined) return;
+    const timer = setInterval(() => (now = Date.now()), 250);
+    return () => clearInterval(timer);
   });
+  // @req FR-092
+  $effect(() => {
+    void screen.update(master?.master === true, visible);
+  });
+  const send = (m: Parameters<typeof connection.send>[0]) => connection.send(m);
 
-  let name = $state("");
-  let typeName = $state("");
-  let universe = $state(1);
-  let address = $state(1);
+  const FOLLOWED = "dmx-studio-network-trial";
 
-  const fixtureType = $derived(show?.fixture_types.find((t) => t.name === typeName));
-  const attributes = $derived(show ? attributesOf(show, selection) : []);
-  // @req NFR-012
-  const placement = $derived(tabPlacement(width, height));
+  /**
+   * Opens the user interface under the new address of a change this device
+   * has not followed yet, if the new web port answers (FR-045); otherwise
+   * the Settings screen shows the countdown to the old settings (FR-046).
+   */
+  // @req FR-045, FR-046
+  async function follow(status: NetworkStatus) {
+    let followed: number | null = null;
+    try {
+      const kept = window.sessionStorage.getItem(FOLLOWED);
+      followed = kept === null ? null : Number(kept);
+      if (status.trial) window.sessionStorage.setItem(FOLLOWED, String(status.trial.id));
+    } catch {
+      // Without storage the device follows every change it sees once per page.
+    }
+    const target = followTarget(status, window.location, followed);
+    if (target === null) {
+      if (status.trial === null) newPortUnreachable = false;
+      return;
+    }
+    if (String(status.settings.web_port) === window.location.port) {
+      window.location.reload();
+      return;
+    }
+    try {
+      const timeout = new AbortController();
+      const timer = setTimeout(() => timeout.abort(), 3000);
+      await fetch(target, { mode: "no-cors", cache: "no-store", signal: timeout.signal });
+      clearTimeout(timer);
+      window.location.assign(target);
+    } catch {
+      newPortUnreachable = true;
+    }
+  }
+
+  // MIDI controllers act on every screen (ADR-0078); a device that used MIDI
+  // before opens it again at once (FR-033).
+  let midiVersion = $state(0);
+  const midi = new MidiRouter(send, () => midiVersion++);
+  $effect(() => {
+    if (show) midi.update(show, selection);
+  });
+  try {
+    void resumeMidi(
+      window.localStorage,
+      navigator as Navigator & { requestMIDIAccess?: () => Promise<unknown> },
+      midi,
+    );
+  } catch {
+    // Without storage MIDI starts from Settings.
+  }
+
+  // What is shown: a screen of the wide navigation, or on the phone a tab or
+  // a view opened from More, drawn in the wide layout (FR-511).
+  let wideView: View = $state("Live");
+  let phoneTab = $state<PhoneTab>("Live");
+  let phoneMore: View | undefined = $state();
+  let showMenu = $state(false);
+  let section: string | undefined = $state();
+
+  // @req FR-500, FR-501
+  const layout = $derived(layoutFor(width));
+  const view: View = $derived(
+    layout === "wide" ? wideView : (phoneMore ?? (phoneTab === "More" ? "Live" : phoneTab)),
+  );
+  /** The list of More, a page of its own on the phone (board Phone). */
+  const morePage = $derived(layout === "phone" && phoneTab === "More" && phoneMore === undefined);
+  const phoneHead = $derived(
+    phoneHeader(phoneMore ?? phoneTab, $phoneSubtitle, show?.project, phoneMore !== undefined),
+  );
+  // @req FR-503, FR-552, FR-553, NFR-012
+  const placed = $derived(frame(width, height, view));
+  const forcedWide = $derived(layout === "phone" && phoneMore !== undefined);
+  /** Setup is drawn edge to edge in the wide layout: its panels reach the top bar (board Setup). */
+  const flush = $derived(layout === "wide" && view === "Setup");
+  /** The phone's own screens fill the page themselves (board Phone). */
+  const phoned = $derived(layout === "phone" && !forcedWide);
+  const Screen = $derived(SCREENS[view]);
+
+  const ctx: ScreenContext | undefined = $derived(
+    show
+      ? {
+          show,
+          send,
+          layout: forcedWide ? "wide" : layout,
+          width: forcedWide ? Math.max(width, 1024) : width,
+          height,
+          // @req FR-502
+          panels: panelMode(forcedWide ? Math.max(width, 1024) : width),
+          selection,
+          select: (ids: number[]) => (selection = ids),
+          projects,
+          library: { found, manufacturers, opened },
+          section,
+          open,
+          master: { status: master, previous: previousMaster },
+          flow: flowReport,
+          channels: channelsReport,
+          nodes,
+          network: { status: network, at: networkAt, unreachable: newPortUnreachable },
+          connected: status === "connected",
+          midi: { router: midi, version: midiVersion },
+        }
+      : undefined,
+  );
 
   const statusText = $derived(
     status === "connected"
@@ -55,76 +248,132 @@
         : "Connecting …",
   );
 
-  // An add that overlaps other fixtures and waits for the operator (FR-002).
-  let pending: { plan: AddPlan; count: number } | undefined = $state();
-
-  // @req FR-002, FR-003
-  function add(event: SubmitEvent) {
-    event.preventDefault();
-    const mode = fixtureType?.modes[0];
-    if (!show || !fixtureType || !mode) return;
-    error = "";
-    const count = mode.channels.length;
-    const plan = planAdd(
-      show,
-      { name: name || fixtureType.name, typeName: fixtureType.name, mode: mode.name, count },
-      universe,
-      address,
-    );
-    if (plan.error) {
-      error = plan.error;
-    } else if (plan.overlaps.length > 0) {
-      pending = { plan, count };
+  /** Opens a view in the current layout; on the phone views without a tab open as from More. */
+  function open(next: View, at?: string) {
+    section = at;
+    showMenu = false;
+    if (layout === "wide") {
+      wideView = next;
+    } else if (next === "Live" || next === "Channels" || next === "Setup") {
+      phoneMore = undefined;
+      phoneTab = next;
     } else {
-      sendAdd(plan, count);
+      phoneMore = next;
+      phoneTab = "More";
     }
   }
 
-  function sendAdd(plan: AddPlan, count: number) {
-    if (plan.message) connection.send(plan.message);
-    address += count;
-    name = "";
-    pending = undefined;
+  // @req FR-500
+  function chooseTab(tab: PhoneTab) {
+    phoneMore = undefined;
+    section = undefined;
+    phoneTab = tab;
   }
 
-  function set(attribute: Attribute, event: Event) {
-    const level = Number((event.target as HTMLInputElement).value);
-    connection.send(setMessage(selection, attribute, level));
+  // @req FR-511
+  function chooseMore(item: MoreItem) {
+    phoneMore = moreTarget(item).view;
+    section = undefined;
   }
-
-  const send = (m: Parameters<typeof connection.send>[0]) => connection.send(m);
 </script>
 
 <svelte:window bind:innerWidth={width} bind:innerHeight={height} />
+<svelte:document onvisibilitychange={() => (visible = document.visibilityState === "visible")} />
 
-<div class={["shell", placement]}>
-  <!-- @req FR-026, FR-028, FR-011 -->
+<div
+  class={["shell", `layout-${placed.layout}`, `tabs-${placed.tabs}`, `masters-${placed.masters}`]}
+>
+  <!-- @req FR-011, FR-026, FR-028, FR-501, FR-526, FR-553 -->
   <header class="top">
-    <div class="name">
-      <span class="title">dmx-studio</span>
-      <span class={["status", status]} role="status">
-        <span class="dot" aria-hidden="true"></span>{statusText}
-      </span>
-    </div>
-    {#if show}
-      <div class="safety">
-        <button
-          type="button"
-          class={["freeze", { on: show.frozen }]}
-          aria-pressed={show.frozen}
-          onclick={() => send(freezeMessage(show!))}
-        >
-          Freeze
-        </button>
-        <button
-          type="button"
-          class={["blackout", { on: show.blackout }]}
-          aria-pressed={show.blackout}
-          onclick={() => send(blackoutMessage(show!))}
-        >
-          Blackout
-        </button>
+    {#if layout === "phone"}
+      <!-- @req FR-500, FR-553: the phone header of the board Phone: title, page or show, output state -->
+      <div class="phonehead">
+        <strong>{phoneHead.title}</strong>
+        <span class="phonesub">{phoneHead.subtitle}</span>
+        <span class="grow"></span>
+        {#if show}
+          <button
+            type="button"
+            class={["plain", "output", { off: !show.output_enabled }]}
+            onclick={() => open(OUTPUT_TARGET.view, OUTPUT_TARGET.section)}
+          >
+            {phoneOutputText(show.output_enabled)}
+          </button>
+        {/if}
       </div>
+    {:else}
+      <div class="name">
+        <svg
+          class="logo"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle><path
+            d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"
+          ></path>
+        </svg>
+        {#if layout === "wide"}
+          <!-- @req FR-526 -->
+          <div class="showmenu">
+            <button
+              type="button"
+              class="brand"
+              aria-haspopup="menu"
+              aria-expanded={showMenu}
+              aria-label={`${show?.project ?? "Show"}, show menu`}
+              onclick={() => (showMenu = !showMenu)}
+            >
+              <strong class="title">dmx-studio</strong>
+              <span class={["sub", status]} role="status">
+                <span class="dot" aria-hidden="true"></span>{show?.project ?? "Show"} · {statusText}
+                <span aria-hidden="true">▾</span>
+              </span>
+            </button>
+            {#if showMenu}
+              <div class="dropdown" role="menu">
+                {#each SHOW_MENU as item (item)}
+                  <button type="button" role="menuitem" onclick={() => open(item)}>{item}</button>
+                {/each}
+              </div>
+            {/if}
+          </div>
+        {/if}
+      </div>
+    {/if}
+    {#if layout === "wide"}
+      <!-- @req FR-501, NFR-057 -->
+      <nav class="tabs nav" aria-label="Screens">
+        {#each WIDE_SCREENS as s (s)}
+          <button
+            type="button"
+            aria-current={wideView === s ? "page" : undefined}
+            onclick={() => open(s)}
+          >
+            {s}
+          </button>
+        {/each}
+      </nav>
+      {#if show}
+        <div class="state">
+          <!-- @req FR-526, FR-553 -->
+          <button
+            type="button"
+            class={["plain", "output", { off: !show.output_enabled }]}
+            onclick={() => open(OUTPUT_TARGET.view, OUTPUT_TARGET.section)}
+          >
+            {outputState(show)}
+          </button>
+          <span class="running" title="Running animations">▶ {runningCount(show)}</span>
+          {#if placed.masters === "top"}
+            <Masters {show} {send} place="top" />
+          {/if}
+        </div>
+      {/if}
     {/if}
   </header>
 
@@ -132,6 +381,19 @@
     {#each notices(show) as notice (notice.kind)}
       <p class={["notice", notice.kind]} role="status">{notice.text}</p>
     {/each}
+    <Locate {show} {send} />
+  {/if}
+
+  {#if countdown}
+    <!-- @req FR-076 -->
+    <p class="notice countdown" role="alert">{countdown}</p>
+  {/if}
+  {#if lostRole}
+    <!-- @req FR-074 -->
+    <p class="notice lost" role="status">
+      {lostRole}
+      <button type="button" class="dismiss" onclick={() => (previousMaster = null)}>OK</button>
+    </p>
   {/if}
 
   {#if status === "outdated"}
@@ -141,247 +403,226 @@
   {/if}
 
   <div class="body">
-    <main>
+    <main class={{ forced: forcedWide, flush, phoned }}>
       {#if error}
         <p class="error" role="alert">
           {error}
           <button type="button" class="dismiss" onclick={() => (error = "")}>OK</button>
         </p>
       {/if}
-
-      {#if !show}
+      {#if !ctx}
         <p class="empty">Connecting to the server …</p>
-      {:else if area === "Play"}
-        <ControlPages {show} {selection} {send} {width} {height} />
-      {:else if area === "Programme"}
-        <ul class="stats" aria-label="Overview">
-          <li>
-            <span class="value">{show.fixtures.length}</span><span class="key">Fixtures</span>
-          </li>
-          <li><span class="value">{selection.length}</span><span class="key">Selected</span></li>
-          <li><span class="value">{show.scenes.length}</span><span class="key">Scenes</span></li>
-        </ul>
-        <section>
-          <h2>Select fixtures</h2>
-          {#if show.fixtures.length === 0}
-            <p class="empty">No fixtures yet. Add them under Patch.</p>
-          {:else}
-            <ul class="list fixtures">
-              {#each show.fixtures as f (f.id)}
-                <li class={{ selected: selection.includes(f.id) }}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={selection.includes(f.id)}
-                      onchange={() => (selection = toggle(selection, f.id))}
-                    />
-                    <span class="grow">{f.name}</span>
-                    <span class="meta">{f.type_name} · U{f.universe}.{f.address}</span>
-                  </label>
-                </li>
-              {/each}
-            </ul>
-          {/if}
-        </section>
-
-        {#if attributes.length > 0}
-          <section>
-            <h2>Selected fixtures</h2>
-            <div class="list">
-              {#each attributes as attribute (attribute)}
-                <label class="fader">
-                  <span>{attribute}</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    step="1"
-                    value={levelOf(show, selection, attribute)}
-                    oninput={(e) => set(attribute, e)}
-                  />
-                  <output>{Math.round(levelOf(show, selection, attribute))} %</output>
-                </label>
-              {/each}
-            </div>
-          </section>
-        {/if}
-        <Scenes {show} {selection} {send} />
-      {:else if area === "Patch"}
-        <ul class="stats" aria-label="Overview">
-          <li>
-            <span class="value">{show.fixtures.length}</span><span class="key">Fixtures</span>
-          </li>
-          <li>
-            <span class="value">{new Set(show.fixtures.map((f) => f.universe)).size}</span>
-            <span class="key">Universes</span>
-          </li>
-          <li>
-            <span class="value">{show.fixture_types.length}</span><span class="key">Types</span>
-          </li>
-        </ul>
-        <section>
-          <h2>Add fixture</h2>
-          <form onsubmit={add}>
-            <label class="wide">
-              Type
-              <select bind:value={typeName} required>
-                <option value="" disabled>choose …</option>
-                {#each show.fixture_types as t (t.name)}
-                  <option value={t.name}>{t.name}</option>
-                {/each}
-              </select>
-            </label>
-            <label class="wide">
-              Name <input bind:value={name} placeholder={typeName || "name"} />
-            </label>
-            <label class="number">
-              Universe <input type="number" min="1" bind:value={universe} required />
-            </label>
-            <label class="number">
-              Address <input type="number" min="1" max="512" bind:value={address} required />
-            </label>
-            <button type="submit" class="primary" disabled={!fixtureType}>Add</button>
-          </form>
-          {#if pending}
-            <!-- @req FR-002 -->
-            <div class="callout" role="alertdialog" aria-labelledby="overlap-title">
-              <strong id="overlap-title">Addresses already in use</strong>
-              <p>
-                Universe {universe}, address {address} overlaps {pending.plan.overlaps.join(", ")}.
-                Both would react to the same channels.
-              </p>
-              <div class="actions">
-                <button type="button" onclick={() => (pending = undefined)}>Cancel</button>
-                <button
-                  type="button"
-                  class="primary"
-                  onclick={() => sendAdd(pending!.plan, pending!.count)}
-                >
-                  Add anyway
-                </button>
-              </div>
-            </div>
-          {/if}
-        </section>
-        <section>
-          <h2>Fixtures</h2>
-          {#if show.fixtures.length === 0}
-            <p class="empty">No fixtures yet.</p>
-          {:else}
-            <ul class="list">
-              {#each show.fixtures as f (f.id)}
-                <li>
-                  <span class="grow">{f.name}</span>
-                  <span class="meta">
-                    {f.type_name} · universe {f.universe}, address {f.address}
-                  </span>
-                </li>
-              {/each}
-            </ul>
-          {/if}
-        </section>
       {:else}
-        <ul class="stats" aria-label="Overview">
-          <li>
-            <span class={["value", show.output_enabled ? "on" : "off"]}>
-              {show.output_enabled ? "On" : "Off"}
-            </span>
-            <span class="key">DMX output</span>
-          </li>
-          <li>
-            <span class="value">{show.universes.filter((u) => u.route !== null).length}</span>
-            <span class="key">Universes sent</span>
-          </li>
-          <li>
-            <span class="value">{projects?.projects.length ?? "–"}</span>
-            <span class="key">Projects</span>
-          </li>
-        </ul>
-        <section>
-          <div class="heading">
-            <h2>Output</h2>
-            <!-- @req FR-136 -->
-            <button
-              type="button"
-              class={["switch", { off: !show.output_enabled }]}
-              aria-pressed={show.output_enabled}
-              onclick={() => send({ type: "SetOutputEnabled", enabled: !show!.output_enabled })}
-            >
-              DMX output {show.output_enabled ? "on" : "off"}
-            </button>
-          </div>
-        </section>
-        <Settings {show} {send} />
-        <Projects {show} {projects} {send} />
-        <ChannelView {show} {send} />
+        <!-- @req FR-511: a view opened from More is drawn wide; scroll sideways, zoom with two fingers -->
+        <div class="content">
+          {#if morePage}
+            <!-- @req FR-511, FR-526: More is a page of its own on the phone -->
+            <PhoneMore open={chooseMore} />
+          {:else if layout === "phone" && !forcedWide && PHONE_SCREENS[view]}
+            {const PhoneScreen = $derived(PHONE_SCREENS[view])}
+            <PhoneScreen {ctx} />
+          {:else}
+            <Screen {ctx} />
+          {/if}
+        </div>
       {/if}
     </main>
 
-    <!-- @req NFR-012 -->
-    <nav aria-label="Main">
-      {#each AREAS as a (a)}
-        <button
-          type="button"
-          aria-current={area === a ? "page" : undefined}
-          onclick={() => (area = a)}
-        >
-          <span class="icon" aria-hidden="true">
-            {#if a === "Play"}▮▮▮{:else if a === "Programme"}◆{:else if a === "Patch"}⊞{:else}⚙{/if}
-          </span>
-          {a}
-        </button>
-      {/each}
-    </nav>
+    {#if layout === "phone"}
+      {#if show}
+        <!-- @req FR-503, FR-552 -->
+        <Masters {show} {send} place={placed.masters === "right" ? "right" : "bar"} />
+      {/if}
+      <!-- @req FR-500, FR-552, NFR-012, NFR-057 -->
+      <nav class="tabs phonetabs" aria-label="Main">
+        {#each PHONE_TABS as t (t)}
+          <button
+            type="button"
+            aria-current={phoneTab === t ? "page" : undefined}
+            onclick={() => chooseTab(t)}
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d={PHONE_ICONS[t]}></path>
+            </svg>
+            {t}
+          </button>
+        {/each}
+      </nav>
+    {/if}
   </div>
 </div>
 
 <style>
-  /* Shared tokens and base styles: app.css (ADR-0042).
+  /* Shared tokens and base styles: app.css (ADR-0090).
      @req NFR-020: the 44 px touch areas of every control come from app.css. */
   .shell {
     height: 100vh;
     height: 100dvh;
     display: flex;
     flex-direction: column;
+    --masters-h: calc(var(--live-h) + 16px);
+  }
+  /* Board Phone: tab bar 60 px, masters bar 8 + 48 + 8 px and a line. */
+  .shell.layout-phone {
+    --bar-h: 60px;
+    --masters-h: 65px;
+  }
+  /* @req FR-503: sheets end above the masters bar and the tabs. */
+  /* Drawers and their backdrop start below the top bar (board Tablet). */
+  .shell.layout-wide {
+    --sheet-top: var(--top-h);
+  }
+  .shell.layout-phone.tabs-bottom {
+    --sheet-bottom: calc(var(--masters-h) + var(--bar-h));
+  }
+  .shell.layout-phone.tabs-rail {
+    --sheet-left: var(--rail-w);
+    --sheet-right: 96px;
   }
   .top {
-    height: var(--top-h);
+    min-height: var(--top-h);
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--pad);
-    padding: 0 var(--gap) 0 var(--pad);
+    padding: 0 var(--pad);
     background: var(--surface);
     border-bottom: 1px solid var(--line);
   }
-  .name {
+  .layout-phone .top {
+    height: 52px;
+    min-height: 0;
+    padding: 0 12px;
+    box-sizing: border-box;
+  }
+  .phonehead {
+    flex: 1;
     min-width: 0;
     display: flex;
     align-items: center;
     gap: 10px;
   }
-  .title {
+  .phonehead strong {
+    font-size: 16px;
     font-weight: 700;
-    font-size: 14px;
     white-space: nowrap;
   }
-  .status {
+  .phonesub {
+    min-width: 0;
+    font-size: var(--fs-small);
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .grow {
+    flex: 1;
+  }
+  .phonehead .output {
+    padding: 0;
+    font-size: 11px;
+  }
+  /* @req FR-500: the phone's screens bring their own padding and scrolling (board Phone). */
+  main.phoned {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  main.phoned .content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .name {
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .layout-phone .name {
+    min-width: 0;
+  }
+  .logo {
+    flex-shrink: 0;
+    color: var(--warn);
+  }
+  .brand {
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    line-height: 1.15;
+    text-align: left;
+  }
+  div.brand {
+    display: flex;
+  }
+  button.brand {
+    min-height: var(--live-h);
+  }
+  .title {
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .showmenu {
+    position: relative;
+  }
+  .dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 10rem;
+    padding: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--control-line);
+    border-radius: var(--radius);
+  }
+  .dropdown button {
+    justify-content: flex-start;
+    border: 0;
+    background: transparent;
+  }
+  .sub {
     min-width: 0;
     display: flex;
     align-items: center;
     gap: 5px;
     font-size: var(--fs-small);
-    color: var(--accent);
+    font-weight: 400;
+    color: var(--muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .status.connected {
+  .sub.connected .dot {
     color: var(--ok);
   }
-  .status.outdated {
+  .sub.outdated {
     color: var(--danger);
+  }
+  .sub.connecting .dot {
+    color: var(--warn);
   }
   .dot {
     flex-shrink: 0;
@@ -390,27 +631,73 @@
     border-radius: 50%;
     background: currentColor;
   }
-  .safety {
+  .state {
+    margin-left: auto;
     display: flex;
+    align-items: center;
     gap: var(--gap);
   }
-  /* Freeze and Blackout carry the amber accent (ADR-0042). */
-  .safety button {
-    font-weight: 600;
-    border-color: var(--accent);
-    color: var(--accent);
+  /* The output state reads as the prototype's status text, but leads to Settings. */
+  .output {
+    min-height: var(--live-h);
+    padding: 0 8px;
     background: transparent;
+    border: 0;
+    color: var(--muted);
+    font-size: var(--fs-small);
+    font-weight: 400;
+    gap: 6px;
   }
-  .safety button.on {
-    background: var(--accent);
-    color: var(--accent-ink);
+  .output::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--ok);
+  }
+  .output.off {
+    color: var(--danger);
+  }
+  .output.off::before {
+    background: var(--danger);
+  }
+  .running {
+    font-size: var(--fs-small);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  /* Tablet width: the top bar still holds the masters (board Tablet). */
+  @media (max-width: 1279px) {
+    .layout-wide .name {
+      min-width: 0;
+    }
+    .layout-wide .nav button {
+      padding: 0 12px;
+    }
+    .layout-wide .running {
+      display: none;
+    }
+    .layout-wide .top {
+      gap: 8px;
+    }
   }
   .notice {
     flex-shrink: 0;
     margin: 0;
-    padding: 5px var(--pad);
+    padding: 8px var(--pad);
     font-size: var(--fs-small);
     font-weight: 600;
+  }
+  .notice.fallback,
+  .notice.countdown {
+    background: var(--warn);
+    color: #1f1200;
+  }
+  .notice.preparing,
+  .notice.lost,
+  .notice.grandmaster {
+    background: var(--warn-bg);
+    color: var(--warn-text);
   }
   .notice.blackout {
     background: #ff6b6b;
@@ -421,12 +708,12 @@
     color: #fff;
   }
   .notice.freeze {
-    background: #5ea8ff;
-    color: #04101f;
+    background: var(--accent-bg);
+    color: var(--accent-bright);
   }
   .notice.outdated {
-    background: var(--accent);
-    color: var(--accent-ink);
+    background: var(--warn);
+    color: #1f1200;
   }
 
   .body {
@@ -435,16 +722,83 @@
     display: flex;
     flex-direction: column;
   }
-  .rail .body {
-    flex-direction: row-reverse;
+  /* @req FR-552: sideways phone: rail on the left, masters strip on the right. */
+  .tabs-rail .body {
+    display: grid;
+    grid-template-columns: var(--rail-w) minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .tabs-rail .body > main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .tabs-rail .body > :global(.masters) {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .tabs-rail .body > nav {
+    grid-column: 1;
+    grid-row: 1;
   }
   main {
     flex: 1;
     min-width: 0;
-    overflow-y: auto;
+    min-height: 0;
+    overflow: auto;
     padding: var(--pad);
   }
-  nav {
+  /* @req FR-511: the wide layout on a phone, scrolled sideways and zoomed by the browser. */
+  /* The screens fill the work area: .content is as high as main, and taller screens scroll in main. */
+  .content {
+    box-sizing: border-box;
+    height: 100%;
+  }
+  main.flush {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  main.flush .content {
+    flex: 1;
+    min-height: 0;
+  }
+  main.forced .content {
+    min-width: 1024px;
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+  .masters-bar :global(.masters),
+  .masters-right :global(.masters) {
+    position: relative;
+    z-index: 12;
+  }
+
+  /* @req NFR-057: navigation keeps 44 px also with a mouse. */
+  .tabs button {
+    min-height: var(--live-h);
+    min-width: var(--live-h);
+  }
+  .nav {
+    display: flex;
+    gap: 4px;
+  }
+  .nav button {
+    padding: 0 18px;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-size: var(--fs);
+    font-weight: 500;
+  }
+  .nav button[aria-current="page"] {
+    background: var(--accent-bg);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .phonetabs {
+    position: relative;
+    z-index: 12;
     flex-shrink: 0;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -452,7 +806,7 @@
     background: var(--surface);
     border-top: 1px solid var(--line);
   }
-  .rail nav {
+  .tabs-rail .phonetabs {
     width: var(--rail-w);
     height: auto;
     grid-template-columns: 1fr;
@@ -461,7 +815,7 @@
     border-top: 0;
     border-right: 1px solid var(--line);
   }
-  nav button {
+  .phonetabs button {
     height: 100%;
     flex-direction: column;
     gap: 3px;
@@ -470,101 +824,17 @@
     border: 0;
     border-radius: 0;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
   }
-  nav button:hover:not(:disabled) {
+  .phonetabs button:hover:not(:disabled),
+  .nav button:hover:not(:disabled) {
     color: var(--text);
+    border-color: transparent;
   }
-  nav button[aria-current="page"] {
-    color: var(--accent);
-    box-shadow: inset 0 2px 0 var(--accent);
-  }
-  .rail nav button[aria-current="page"] {
-    box-shadow: inset 2px 0 0 var(--accent);
-  }
-  .icon {
-    font-size: 15px;
-    line-height: 1;
-  }
-
-  .stats .on {
-    color: var(--ok);
-  }
-  .stats .off {
-    color: var(--danger);
-  }
-  .heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--pad);
-  }
-  .heading h2 {
-    margin: 0;
-  }
-  .switch {
-    font-weight: 600;
-    background: var(--ok-bg);
-    border-color: var(--ok-line);
-    color: var(--ok);
-  }
-  .switch.off {
-    background: var(--line-strong);
-    border-color: var(--muted);
-    color: #fff;
-  }
-  .wide {
-    flex: 1 1 9rem;
-  }
-  .number input {
-    width: 5.5rem;
-  }
-  .fixtures label {
-    flex: 1;
-    min-width: 0;
-    min-height: var(--row-h);
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    font-size: var(--fs);
-    font-weight: 400;
-    letter-spacing: normal;
-    text-transform: none;
-    color: var(--text);
-    cursor: pointer;
-  }
-  .fixtures li.selected {
-    background: var(--accent-bg);
-    box-shadow: inset 2px 0 0 var(--accent);
-  }
-  .fader {
-    min-height: var(--row-h);
-    flex-direction: row;
-    align-items: center;
-    gap: var(--pad);
-    padding: 0 10px;
-    border-top: 1px solid var(--line);
-    font-size: var(--fs);
-    font-weight: 400;
-    letter-spacing: normal;
-    text-transform: none;
-    color: var(--text);
-  }
-  .fader:first-child {
-    border-top: 0;
-  }
-  .fader span {
-    width: 5.5rem;
-  }
-  .fader input {
-    flex: 1;
-  }
-  .fader output {
-    width: 3rem;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
+  /* The active tab is amber in the board, like the master values. */
+  .phonetabs button[aria-current="page"] {
+    color: var(--warn);
   }
   .error {
     margin-bottom: var(--pad);

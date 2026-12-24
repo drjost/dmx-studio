@@ -1,0 +1,23 @@
+[#US-164]
+= US-164: Link a control to groups, fixtures and channels
+Status:: draft
+Traces to:: <<FR-410>>, <<FR-411>>, <<FR-412>>, <<FR-413>>
+
+As a lighting operator, I want to link a control to any mix of groups, group
+channels, fixtures and single DMX channels and choose only attributes they have, so
+that one control drives exactly the channels I mean.
+
+== Acceptance criteria
+
+* Given the target picker, when I open it, then it lists every group with its
+group channels, every fixture and the channels of each fixture; a search for "pan" finds the pan
+channels with their fixtures; I can choose several entries, and fixtures and
+channels a chosen group or fixture covers are greyed.
+* Given a fader on group "Pars" and fixture "Spot 1", when I choose its
+attribute, then only attributes at least one of them has are offered, each
+like "2 of 3 fixtures".
+* Given an Attribute fader on zoom over group "Spots" and fixture "Par 1",
+when I move it, then zoom is set on each spot at the full resolution of its
+channel, "Par 1" keeps all its channels and is named as left alone.
+* Given a fader on the group channel "Warmth" of group "Pars", when I move it,
+then it sends its position to that group channel under its own name.

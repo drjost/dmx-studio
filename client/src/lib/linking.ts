@@ -1,0 +1,546 @@
+// Linking controls to fixtures and channels (FR-414 to FR-425, FR-435 to
+// FR-439, ADR-0074): the shaping of a fader or knob, the send amount of each
+// target, what a control reaches per fixture, and the connection matrix.
+// Free of the DOM.
+import type { Attribute } from "../protocol/Attribute";
+import type { Control } from "../protocol/Control";
+import type { FixtureState } from "../protocol/FixtureState";
+import type { Layout } from "../protocol/Layout";
+import type { Link } from "../protocol/Link";
+import type { ResponseCurve } from "../protocol/ResponseCurve";
+import type { State } from "../protocol/State";
+import { behaviourOf, fixturesOf, levelOf, mixerChannels } from "./controls";
+import { targetsOf } from "./pages";
+import { linkKey } from "./targetpicker";
+
+/** Range, invert, curve and fan of a control, with their defaults (FR-416 to FR-419). */
+export interface Shape {
+  low: number;
+  high: number;
+  invert: boolean;
+  curve: ResponseCurve;
+  strength: number;
+  fan: number;
+}
+
+export const DEFAULT_SHAPE: Shape = {
+  low: 0,
+  high: 100,
+  invert: false,
+  curve: "Linear",
+  strength: 0,
+  fan: 0,
+};
+
+/** The shaping of a control; what is missing has its default. */
+export function shapeOf(control: Control): Shape {
+  return { ...DEFAULT_SHAPE, ...control.shape };
+}
+
+const clamp = (v: number, low = 0, high = 100) => Math.min(high, Math.max(low, v));
+
+/** A position x from 0 to 1 bent by the curve to the extent of its strength (FR-418, FR-363). */
+export function curved(x: number, curve: ResponseCurve, strength: number): number {
+  const s = clamp(strength) / 100;
+  const f =
+    curve === "SCurve"
+      ? 3 * x * x - 2 * x * x * x
+      : curve === "Square"
+        ? x * x
+        : curve === "Root"
+          ? Math.sqrt(x)
+          : x;
+  return (1 - s) * x + s * f;
+}
+
+/**
+ * The value a control gives its `index`-th of `count` fixtures at `level`
+ * (0 to 100): curve, invert, range, fan, limit to 0 to 100 % (FR-416 to
+ * FR-419). The send amount is applied by the caller (FR-424).
+ */
+// @req FR-416, FR-417, FR-418, FR-419
+export function shapedLevel(control: Control, level: number, index: number, count: number): number {
+  const shape = shapeOf(control);
+  let x = curved(clamp(level) / 100, shape.curve, shape.strength);
+  if (shape.invert) x = 1 - x;
+  let value = shape.low + x * (shape.high - shape.low);
+  if (count > 1) value += shape.fan * (index / (count - 1) - 0.5);
+  return Math.round(clamp(value) * 1e6) / 1e6;
+}
+
+/** Changes the shaping; the lower value never goes above the upper one (FR-416). */
+// @req FR-416
+export function setShape(control: Control, change: Partial<Shape>): Control {
+  const next = { ...shapeOf(control), ...change };
+  next.low = clamp(next.low);
+  next.high = clamp(next.high);
+  if (change.low !== undefined && next.low > next.high) next.low = next.high;
+  else if (change.high !== undefined && next.high < next.low) next.high = next.low;
+  next.strength = clamp(next.strength);
+  next.fan = clamp(next.fan, -100, 100);
+  const plain = JSON.stringify(next) === JSON.stringify(DEFAULT_SHAPE);
+  const { shape: _old, ...rest } = control;
+  void _old;
+  return plain ? rest : { ...rest, shape: next };
+}
+
+/** The send amount of a target in percent; 100 where none is set (FR-424). */
+// @req FR-424
+export function sendOf(control: Control, link: Link): number {
+  const key = linkKey(link);
+  return control.sends?.find((s) => s.target === key)?.amount ?? 100;
+}
+
+/** Sets the send amount of a target; 100 % removes the entry (FR-424, FR-425). */
+// @req FR-424, FR-425
+export function setSend(control: Control, link: Link, amount: number): Control {
+  const key = linkKey(link);
+  const others = (control.sends ?? []).filter((s) => s.target !== key);
+  const value = clamp(Math.round(amount * 10) / 10);
+  const sends = value >= 100 ? others : [...others, { target: key, amount: value }];
+  const { sends: _old, ...rest } = control;
+  void _old;
+  return sends.length > 0 ? { ...rest, sends } : rest;
+}
+
+/** The control with the send amounts of the targets in `links` only (FR-433). */
+// @req FR-433
+export function keepSendsFor(control: Control, links: Link[]): Control {
+  const keys = new Set(links.map(linkKey));
+  const sends = (control.sends ?? []).filter((s) => keys.has(s.target));
+  const { sends: _old, ...rest } = control;
+  void _old;
+  return sends.length > 0 ? { ...rest, sends } : rest;
+}
+
+/**
+ * The send amount a fixture gets: that of its own target, else that of the
+ * first group target it is a member of (FR-424).
+ */
+// @req FR-424
+export function fixtureSend(control: Control, show: State, fixture: number): number {
+  const targets = targetsOf(control);
+  const own = targets.find((t) => t.type === "Fixture" && t.fixture === fixture);
+  if (own) return sendOf(control, own);
+  for (const t of targets) {
+    if (
+      t.type === "Group" &&
+      show.groups.find((g) => g.name === t.name)?.fixtures.includes(fixture)
+    ) {
+      return sendOf(control, t);
+    }
+  }
+  return 100;
+}
+
+// ---- What a control reaches ----
+
+/** The attributes the kind (and behaviour) of a control drives on fixtures. */
+export function drivenAttributes(control: Control): Attribute[] {
+  switch (control.kind) {
+    case "PositionPad":
+    case "Positions":
+      return ["Pan", "Tilt"];
+    case "ColourPicker":
+    case "ColourRow":
+      return ["Red", "Green", "Blue"];
+    case "ColourMixer":
+      return mixerChannels(control.mixer ?? "Rgb").filter(
+        (c): c is "Red" | "Green" | "Blue" | "White" =>
+          c === "Red" || c === "Green" || c === "Blue" || c === "White",
+      );
+    case "GoboWheel":
+      return ["Gobo"];
+    case "Fader":
+    case "Knob": {
+      const b = behaviourOf(control);
+      if (b === "Attribute") return control.attribute ? [control.attribute] : [];
+      return b === "Level" ? ["Intensity"] : [];
+    }
+    case "Button":
+      return behaviourOf(control) === "Flash" ? ["Intensity"] : [];
+    default:
+      return [];
+  }
+}
+
+/** The attribute a control kind fixes, shown in place of a choice (FR-415); none where it is chosen. */
+// @req FR-415
+export function fixedAttribute(control: Control): string | null {
+  switch (control.kind) {
+    case "PositionPad":
+    case "Positions":
+      return "Pan and tilt";
+    case "ColourPicker":
+    case "ColourRow":
+    case "ColourMixer":
+      return "Colour channels";
+    case "GoboWheel":
+      return "Gobo";
+    case "Fader":
+      return behaviourOf(control) === "Level" ? "Intensity" : null;
+    default:
+      return null;
+  }
+}
+
+/** One channel a control drives. */
+export interface ReachChannel {
+  universe: number;
+  address: number;
+  function: string;
+}
+
+/** A fixture a control reaches and the channels it drives there. */
+export interface Reach {
+  fixture: FixtureState;
+  channels: ReachChannel[];
+  /** The word of a matrix cell: Dim, Colour, RGBW, P/T, Zoom, … */
+  word: string;
+  /** Whether a group channel routes the fixture. */
+  routed?: boolean;
+  /** Set when a raw channel or a group channel, not an attribute, reaches the fixture. */
+  via?: "raw" | "group channel";
+  /** Why no channel is driven, if so. */
+  note?: string;
+}
+
+function channelsOf(f: FixtureState, attributes: Attribute[]): ReachChannel[] {
+  return f.channels.flatMap((a, i) =>
+    attributes.includes(a) ? [{ universe: f.universe, address: f.address + i, function: a }] : [],
+  );
+}
+
+function wordOf(attributes: Attribute[]): string {
+  const has = (a: Attribute) => attributes.includes(a);
+  if (attributes.length === 1 && has("Intensity")) return "Dim";
+  if (has("Red") && has("Green") && has("Blue")) return has("White") ? "RGBW" : "Colour";
+  if (has("Pan") && has("Tilt") && attributes.length === 2) return "P/T";
+  return attributes.join("+");
+}
+
+const ownerOf = (show: State, universe: number, channel: number) =>
+  show.fixtures.find(
+    (f) =>
+      f.universe === universe && channel >= f.address && channel < f.address + f.channels.length,
+  );
+
+/**
+ * What a control reaches, per fixture in the order of its targets (FR-414,
+ * FR-436, FR-437, FR-439). A fixture a target names but that has no channel
+ * for the control has no channels and a note.
+ */
+// @req FR-414, FR-422, FR-423, FR-436
+export function reaches(control: Control, show: State, selection: number[]): Reach[] {
+  const out: Reach[] = [];
+  const entry = (f: FixtureState): Reach => {
+    let r = out.find((x) => x.fixture.id === f.id);
+    if (!r) {
+      r = { fixture: f, channels: [], word: "" };
+      out.push(r);
+    }
+    return r;
+  };
+  const add = (r: Reach, channels: ReachChannel[], word: string) => {
+    for (const c of channels) {
+      if (!r.channels.some((x) => x.address === c.address && x.universe === c.universe)) {
+        r.channels.push(c);
+      }
+    }
+    if (channels.length > 0 && !r.word.split(" + ").includes(word)) {
+      r.word = r.word === "" ? word : `${r.word} + ${word}`;
+    }
+  };
+  const attributes = drivenAttributes(control);
+  const targets = targetsOf(control);
+  if (attributes.length > 0) {
+    for (const id of fixturesOf(control, show, selection)) {
+      const f = show.fixtures.find((x) => x.id === id);
+      if (!f) continue;
+      const r = entry(f);
+      add(r, channelsOf(f, attributes), wordOf(attributes));
+    }
+  }
+  for (const t of targets) {
+    if (t.type === "Channel") {
+      const f = ownerOf(show, t.universe, t.channel);
+      if (!f) continue;
+      const function_ = f.channels[t.channel - f.address] ?? "Channel";
+      const r = entry(f);
+      if (r.word === "") r.via = "raw";
+      add(r, [{ universe: t.universe, address: t.channel, function: function_ }], function_);
+    } else if (t.type === "GroupChannel") {
+      const members = show.groups.find((g) => g.name === t.group)?.fixtures ?? [];
+      const state = show.group_channels
+        ?.find((g) => g.group === t.group)
+        ?.channels.find((c) => c.name === t.channel);
+      for (const id of members) {
+        const f = show.fixtures.find((x) => x.id === id);
+        if (!f) continue;
+        const r = entry(f);
+        const route = state?.routes.find((x) => x.fixture === id);
+        if (route?.attribute) {
+          r.routed = true;
+          if (r.word === "") r.via = "group channel";
+          add(r, channelsOf(f, [route.attribute]), route.attribute);
+        } else if (r.routed === undefined) r.routed = false;
+      }
+    } else if (t.type === "Animation" && t.animation) {
+      const target = t.animation.target;
+      const ids =
+        "Group" in target
+          ? (show.groups.find((g) => g.name === target.Group)?.fixtures ?? [])
+          : target.Fixtures;
+      const pattern = t.animation.pattern;
+      for (const id of ids) {
+        const f = show.fixtures.find((x) => x.id === id);
+        if (!f) continue;
+        const attribute = pattern.type === "Shape" ? [pattern.attribute] : [];
+        add(entry(f), channelsOf(f, attribute), "Anim");
+        const r = entry(f);
+        if (r.word === "") r.word = "Anim";
+      }
+    }
+  }
+  for (const r of out) {
+    if (r.channels.length === 0) {
+      r.note =
+        r.routed === false
+          ? "not routed: left alone"
+          : drivenAttributes(control).length > 0 || targets.some((t) => t.type === "Group")
+            ? "not on this fixture"
+            : "no matching channel – left alone";
+    }
+  }
+  return out;
+}
+
+/** A row of the table of the Link panel (FR-414). */
+export interface LinkRow {
+  fixture: number;
+  name: string;
+  channels: (ReachChannel & { out: number; unit: "%" | "DMX" })[];
+  routed?: boolean;
+  note?: string;
+}
+
+/** The table of the Link panel: per fixture the channels with function and output at `level` (FR-414). */
+// @req FR-414, FR-424
+export function linkRows(
+  control: Control,
+  show: State,
+  selection: number[],
+  level: number,
+): LinkRow[] {
+  const ids = fixturesOf(control, show, selection);
+  const all = reaches(control, show, selection);
+  const raw = new Set(
+    targetsOf(control).flatMap((t) => (t.type === "Channel" ? [`${t.universe}.${t.channel}`] : [])),
+  );
+  return all.map((r) => {
+    const index = Math.max(0, ids.indexOf(r.fixture.id));
+    const value = shapedLevel(control, level, index, Math.max(1, ids.length));
+    const send = fixtureSend(control, show, r.fixture.id) / 100;
+    return {
+      fixture: r.fixture.id,
+      name: r.fixture.name,
+      channels: r.channels.map((c) =>
+        raw.has(`${c.universe}.${c.address}`)
+          ? { ...c, out: Math.round(((value * send) / 100) * 255), unit: "DMX" as const }
+          : { ...c, out: Math.round(value * send * 100) / 100, unit: "%" as const },
+      ),
+      ...(r.routed !== undefined ? { routed: r.routed } : {}),
+      ...(r.note ? { note: r.note } : {}),
+    };
+  });
+}
+
+/** The position to show the table at: what devices see, 0 where nothing is known (Q-309). */
+export function currentLevel(control: Control, show: State, selection: number[]): number {
+  return levelOf(control, show, selection) ?? 0;
+}
+
+// ---- The connection matrix ----
+
+export interface MatrixRow {
+  page: string;
+  pageIndex: number;
+  index: number;
+  name: string;
+  kind: string;
+  control: Control;
+  reaches: Reach[];
+}
+
+export interface Matrix {
+  rows: MatrixRow[];
+  fixtures: FixtureState[];
+}
+
+/** One row per control (labels excluded) of one page or all, one column per fixture (FR-435, Q-308). */
+// @req FR-435
+export function matrixRows(layout: Layout, show: State, page: number | "all"): Matrix {
+  const rows: MatrixRow[] = [];
+  layout.pages.forEach((p, pageIndex) => {
+    if (page !== "all" && page !== pageIndex) return;
+    p.controls.forEach((control, index) => {
+      if (control.kind === "Label") return;
+      rows.push({
+        page: p.name,
+        pageIndex,
+        index,
+        name: control.label ?? control.name,
+        kind: control.kind,
+        control,
+        reaches: reaches(control, show, []),
+      });
+    });
+  });
+  const fixtures = [...show.fixtures].sort(
+    (a, b) => a.universe - b.universe || a.address - b.address,
+  );
+  return { rows, fixtures };
+}
+
+/** The kinds of connection the matrix colours its chips by (board Connections). */
+export type ChipKind =
+  "Intensity" | "Colour" | "Position" | "Beam" | "Animation" | "Group channel" | "Raw";
+
+/** The colours of the chip kinds; the legend of the matrix shows them in this order. */
+export const CHIP_COLOURS: Record<ChipKind, string> = {
+  Intensity: "#e8a33d",
+  Colour: "#e86a8a",
+  Position: "#8ab8ff",
+  Beam: "#b57cf0",
+  Animation: "#3fb8af",
+  "Group channel": "#7fd8a8",
+  Raw: "#e0c341",
+};
+
+const COLOUR_WORDS = ["Colour", "RGBW", "Red", "Green", "Blue", "White", "Amber", "UV", "Hue"];
+
+/** The kind of a chip from the way the fixture is reached and its word (FR-436). */
+// @req FR-436
+export function chipKind(via: Reach["via"], word: string): ChipKind {
+  if (via === "raw") return "Raw";
+  if (via === "group channel") return "Group channel";
+  const first = word.split(" + ")[0] ?? "";
+  if (first === "Anim") return "Animation";
+  if (first === "Dim" || first === "Intensity") return "Intensity";
+  if (first === "P/T" || first === "Pan" || first === "Tilt" || first === "Pan+Tilt") {
+    return "Position";
+  }
+  if (COLOUR_WORDS.includes(first) || first.startsWith("Red+")) return "Colour";
+  return "Beam";
+}
+
+export interface MatrixCell {
+  kind: "text" | "dash" | "empty";
+  text: string;
+  /** What the chip of a text cell stands for, for its colour. */
+  chip?: ChipKind;
+}
+
+/** What a control drives on a fixture: its word, a dash, or nothing (FR-436). */
+// @req FR-436
+export function matrixCell(row: MatrixRow, fixture: number): MatrixCell {
+  const r = row.reaches.find((x) => x.fixture.id === fixture);
+  if (!r) return { kind: "empty", text: "" };
+  if (r.channels.length === 0 && r.word === "") return { kind: "dash", text: "–" };
+  return { kind: "text", text: r.word, chip: chipKind(r.via, r.word) };
+}
+
+export interface DetailChannel {
+  universe: number;
+  address: number;
+  function: string;
+}
+
+export interface FixtureDetail {
+  control: string;
+  kind: string;
+  page: string;
+  channels: DetailChannel[];
+  note?: string;
+}
+
+const NONE = "no matching channel – left alone";
+
+/** Every control that reaches the fixture with the channels it drives (FR-437). */
+// @req FR-437
+export function fixtureDetail(matrix: Matrix, fixture: number): FixtureDetail[] {
+  return matrix.rows.flatMap((row) => {
+    const r = row.reaches.find((x) => x.fixture.id === fixture);
+    if (!r) return [];
+    const base = { control: row.name, kind: row.kind, page: row.page };
+    return [
+      r.channels.length > 0
+        ? { ...base, channels: r.channels.map(plain) }
+        : { ...base, channels: [], note: NONE },
+    ];
+  });
+}
+
+function plain(c: ReachChannel): DetailChannel {
+  return { universe: c.universe, address: c.address, function: c.function };
+}
+
+export interface Conflict {
+  function: string;
+  address: string;
+  controls: string[];
+  rule: string;
+}
+
+/** The channels of the fixture that more than one control drives, with the mixing rule (FR-438). */
+// @req FR-438
+export function conflicts(matrix: Matrix, fixture: number): Conflict[] {
+  const byChannel = new Map<string, { channel: ReachChannel; controls: string[] }>();
+  for (const row of matrix.rows) {
+    const r = row.reaches.find((x) => x.fixture.id === fixture);
+    for (const c of r?.channels ?? []) {
+      const key = `${c.universe}.${c.address}`;
+      const found = byChannel.get(key) ?? { channel: c, controls: [] };
+      if (!found.controls.includes(row.name)) found.controls.push(row.name);
+      byChannel.set(key, found);
+    }
+  }
+  return [...byChannel.entries()]
+    .filter(([, v]) => v.controls.length > 1)
+    .map(([address, v]) => ({
+      function: v.channel.function,
+      address,
+      controls: v.controls,
+      rule:
+        v.channel.function === "Intensity"
+          ? "The highest value wins (FR-372)."
+          : "The value that changed last wins (FR-373).",
+    }));
+}
+
+export interface ControlFixture {
+  fixture: string;
+  address: string;
+  channels: DetailChannel[];
+  note?: string;
+}
+
+/** The address range of a fixture, e.g. "1.10–14". */
+export function addressRange(f: FixtureState): string {
+  const last = f.address + Math.max(0, f.channels.length - 1);
+  return f.channels.length > 1
+    ? `${f.universe}.${f.address}–${last}`
+    : `${f.universe}.${f.address}`;
+}
+
+/** Every fixture a control reaches with the channels it drives there (FR-439). */
+// @req FR-439
+export function controlDetail(row: MatrixRow, _matrix: Matrix): ControlFixture[] {
+  void _matrix;
+  return row.reaches.map((r) => ({
+    fixture: r.fixture.name,
+    address: addressRange(r.fixture),
+    channels: r.channels.map(plain),
+    ...(r.channels.length === 0 ? { note: NONE } : {}),
+  }));
+}

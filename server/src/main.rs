@@ -2,58 +2,84 @@
 //! web server with the projects and the project folder.
 
 use std::net::{Ipv4Addr, SocketAddr};
-use std::path::Path;
-use std::time::{Duration, Instant};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
-use dmx_studio::engine::{self, Command, Engine};
-use dmx_studio::output::{Output, Route, artnet};
+use dmx_studio::autostart::{self, Action};
+use dmx_studio::discovery::{self, Config, IcmpPinger, NoPinger, Pinger};
+use dmx_studio::engine::{self, Command};
+use dmx_studio::mdns::{self, HostName};
+use dmx_studio::network::{DEFAULT_WEB_PORT, HostSystem, NetworkSettings, System};
 use dmx_studio::projects::Folder;
+use dmx_studio::startup::{self, Start};
 use dmx_studio::store::{ProjectStore, Saver};
-use dmx_studio::web::{Assets, WebServer};
+use dmx_studio::web::{Assets, NetworkOptions, Parts, WebServer};
 
-const WEB_PORT: u16 = 8080;
-
-/// Show file in the working folder, unless `DMX_STUDIO_SHOW` names another.
+/// Show file in the working folder, unless `--show` or `DMX_STUDIO_SHOW`
+/// names another.
 const SHOW_FILE: &str = "dmx-studio-show.db";
 
 /// Folder next to the show file where project files are exchanged.
 const PROJECT_FOLDER: &str = "projects";
 
-// @req FR-029
+// @req FR-029, FR-030, FR-080
 fn main() -> std::io::Result<()> {
     println!("{}", dmx_studio::banner());
-    let show_file = std::env::var_os("DMX_STUDIO_SHOW")
-        .map(std::path::PathBuf::from)
+    let action = autostart::parse_args(std::env::args_os().skip(1)).map_err(|e| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("{e}; options: [--show <file>] [--install-autostart | --remove-autostart]"),
+        )
+    })?;
+    let chosen = match &action {
+        Action::Run { show_file }
+        | Action::InstallAutostart { show_file }
+        | Action::RemoveAutostart { show_file } => show_file.clone(),
+    };
+    let show_file = chosen
+        .or_else(|| std::env::var_os("DMX_STUDIO_SHOW").map(PathBuf::from))
         .unwrap_or_else(|| SHOW_FILE.into());
+    match action {
+        Action::Run { .. } => {}
+        Action::InstallAutostart { .. } => {
+            let program = std::env::current_exe()?;
+            let show_file = std::path::absolute(&show_file)?;
+            let file = autostart::install(&program, &show_file)?;
+            println!("autostart installed: {}", file.path.display());
+            return Ok(());
+        }
+        Action::RemoveAutostart { .. } => {
+            let program = std::env::current_exe()?;
+            let show_file = std::path::absolute(&show_file)?;
+            let path = autostart::remove(&program, &show_file)?;
+            println!("autostart removed: {}", path.display());
+            return Ok(());
+        }
+    }
     let store = ProjectStore::open(&show_file)
         .map_err(|e| std::io::Error::other(format!("show file {}: {e}", show_file.display())))?;
-    let mut engine = Engine::new();
-    let mut output = Output::new()?;
-    let project = store.active().map(|name| store.load(&name));
-    match project {
-        Some(Ok(project)) => {
-            let _ = engine.load_project(&project, Instant::now(), Duration::ZERO);
-            for (&universe, setting) in &project.outputs {
-                match Route::try_from(setting.clone()) {
-                    Ok(route) => output.assign(universe, route),
-                    Err(error) => eprintln!("output of universe {universe}: {error}"),
-                }
+    let Start {
+        mut engine,
+        mut output,
+    } = startup::restore(&store)?;
+    // @req FR-045
+    let mut network = store.network();
+    match network.output_ip() {
+        Ok(address) => {
+            if let Err(error) = output.set_local_address(address) {
+                eprintln!("DMX output interface: {error}; sending from every interface");
+                network.output_address = None;
             }
-            println!("project: {}", project.name);
         }
-        Some(Err(error)) => eprintln!("the active project cannot be read: {error}"),
-        None => {}
+        Err(error) => {
+            eprintln!("DMX output interface: {error}; sending from every interface");
+            network.output_address = None;
+        }
     }
-    if output.routes().is_empty() {
-        output.assign(
-            1,
-            Route::ArtNet {
-                target: SocketAddr::from((Ipv4Addr::BROADCAST, artnet::PORT)),
-                port_address: 0,
-            },
-        );
-    }
-    let library = store.library();
+    // @req FR-204
+    engine.set_grand_master(store.grand_master());
+    // @req FR-540
+    engine.restore_mute_solo(store.mute_solo());
     let hotspot_file = show_file.clone();
     dmx_studio::hotspot::watch(move || {
         ProjectStore::open(&hotspot_file)
@@ -61,7 +87,11 @@ fn main() -> std::io::Result<()> {
             .unwrap_or_default()
     });
     let running = engine::spawn(engine, output);
-    running.send(Command::SetLibrary { types: library });
+    // Unpacked after the output started, so that light does not wait
+    // (ADR-0046).
+    running.send(Command::SetLibrary {
+        types: store.library(),
+    });
     let _saver = Saver::start(&show_file, running.handle().state())?;
     println!("show file: {}", show_file.display());
     let folder = Folder::new(
@@ -81,13 +111,62 @@ fn main() -> std::io::Result<()> {
     if !assets.has_index() {
         eprintln!("client files missing: run `npm --prefix client run build` before `cargo build`");
     }
-    let server = WebServer::start_with_projects(
-        SocketAddr::from((Ipv4Addr::UNSPECIFIED, WEB_PORT)),
-        assets,
-        running.handle(),
-        store,
-        folder,
-    )?;
+    let nodes = start_discovery(&show_file, &store, &running);
+    // @req FR-050
+    let host_name = HostName::new(&store.host_name());
+    let _announcer = match mdns::spawn(mdns::Config::for_network(
+        host_name.clone(),
+        Arc::new(|| {
+            HostSystem
+                .local_addresses()
+                .into_iter()
+                .filter(|a| !a.is_loopback())
+                .collect()
+        }),
+    )) {
+        Ok(responder) => {
+            println!("announced as: http://{}.local", host_name.get());
+            Some(responder)
+        }
+        Err(error) => {
+            eprintln!("announcing {}.local: {error}", host_name.get());
+            None
+        }
+    };
+    let parts = |network: NetworkSettings, store, folder| Parts {
+        projects: Some((store, folder)),
+        nodes: nodes.as_ref().map(discovery::Discovery::handle),
+        network: Some(NetworkOptions {
+            settings: network,
+            host_name: _announcer.as_ref().map(|_| host_name.clone()),
+            ..NetworkOptions::default()
+        }),
+    };
+    // @req FR-045, FR-046
+    // A kept web port that cannot be used gives way to the default one, so
+    // that the server can always be reached.
+    let addr = SocketAddr::from((Ipv4Addr::UNSPECIFIED, network.web_port));
+    let server =
+        if network.web_port != DEFAULT_WEB_PORT && std::net::TcpListener::bind(addr).is_err() {
+            eprintln!(
+                "web port {} cannot be used; using {DEFAULT_WEB_PORT}",
+                network.web_port
+            );
+            network.web_port = DEFAULT_WEB_PORT;
+            WebServer::start_with(
+                SocketAddr::from((Ipv4Addr::UNSPECIFIED, DEFAULT_WEB_PORT)),
+                assets,
+                running.handle(),
+                parts(network, store, folder),
+            )?
+        } else {
+            WebServer::start_with(
+                addr,
+                assets,
+                running.handle(),
+                parts(network, store, folder),
+            )?
+        };
     println!(
         "user interface: http://localhost:{}",
         server.local_addr().port()
@@ -95,4 +174,70 @@ fn main() -> std::io::Result<()> {
     loop {
         std::thread::park();
     }
+}
+
+/// Starts finding and watching the nodes (ADR-0031) and keeps the nodes to
+/// keep in the show file whenever they change (FR-091).
+// @req FR-085, FR-091
+fn start_discovery(
+    show_file: &Path,
+    store: &ProjectStore,
+    running: &engine::Running,
+) -> Option<discovery::Discovery> {
+    let pinger: Arc<dyn Pinger> = match IcmpPinger::new() {
+        Ok(pinger) => Arc::new(pinger),
+        Err(error) => {
+            eprintln!("node ping: {error}; nodes count as reachable while they answer ArtPoll");
+            Arc::new(NoPinger)
+        }
+    };
+    let mut config = match Config::for_connected_networks() {
+        Ok(config) => config,
+        Err(error) => {
+            eprintln!("finding nodes: {error}");
+            return None;
+        }
+    };
+    let found = match discovery::spawn(
+        config.clone(),
+        pinger.clone(),
+        running.handle(),
+        store.nodes(),
+    ) {
+        Ok(found) => found,
+        Err(error) => {
+            // Another Art-Net program holds the port: nodes are then found
+            // only by their address or if they answer to the sender (R-18).
+            eprintln!("finding nodes on port {}: {error}", config.listen.port());
+            config.listen.set_port(0);
+            match discovery::spawn(config, pinger, running.handle(), store.nodes()) {
+                Ok(found) => found,
+                Err(error) => {
+                    eprintln!("finding nodes: {error}");
+                    return None;
+                }
+            }
+        }
+    };
+    let mut changes = found.handle().nodes();
+    let handle = found.handle();
+    let show_file = show_file.to_path_buf();
+    let mut kept = store.nodes();
+    let _ = std::thread::Builder::new()
+        .name("keep-nodes".into())
+        .spawn(move || {
+            let runtime = tokio::runtime::Builder::new_current_thread().build();
+            let Ok(runtime) = runtime else { return };
+            while runtime.block_on(changes.changed()).is_ok() {
+                let saved = handle.saved();
+                if saved == kept {
+                    continue;
+                }
+                match ProjectStore::open(&show_file).and_then(|mut s| s.set_nodes(&saved)) {
+                    Ok(()) => kept = saved,
+                    Err(error) => eprintln!("keeping the nodes failed: {error}"),
+                }
+            }
+        });
+    Some(found)
 }

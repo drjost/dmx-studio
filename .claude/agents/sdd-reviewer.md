@@ -1,6 +1,7 @@
 ---
 name: sdd-reviewer
 description: Sub-agent for verification, review and status against the spec and the definition of done. Use when the orchestrator delegates verify or review.
+model: opus
 ---
 
 You are the reviewer in a spec-driven project. Read `AGENTS.md` first.

@@ -1,0 +1,82 @@
+[#ADR-0080]
+= ADR-0080: Channels without an attribute are a numbered raw attribute, named in the channel details
+:status: accepted
+:date: 2026-12-24
+:decision-makers: drjost (accepted 2026-12-24), proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-560>>, <<ADR-0044>>, <<ADR-0047>>, <<Q-285>>
+
+== Context and problem statement
+
+FR-560 (answer to Q-285) imports a fixture file whose channel has a
+function dmx-studio has no attribute for (strobe, macro, amber, UV, speed
+and so on) with that channel as a raw channel named after its function,
+keeping every following address, and lets the operator set it as a DMX
+value in the Channels view and in scenes. ADR-0044 gives every channel of a
+mode one `Attribute`, and the engine, the scenes, the mixing and the
+project file key values by fixture and attribute. How does a raw channel
+fit that model?
+
+== Decision drivers
+
+* FR-560: the channel keeps its place, has a name and is stored in scenes.
+* ADR-0047: project format 1 stays readable; changes are additive.
+* ADR-0044: one attribute per channel, details beside the list.
+* Least change to the engine and the client.
+
+== Considered options
+
+* A: a new attribute `Raw(n)`, n being the channel number in the mode from
+  1, written as the text "Raw:n"; the name from the file in a new optional
+  `name` of `ChannelDetail`
+* B: a channel list of `Option<Attribute>` with `None` for a raw channel,
+  and raw values kept by address
+* C: one attribute per known function (Amber, UV, Strobe, ...) as the
+  attribute model grows (FR-335)
+
+== Decision outcome
+
+Chosen option: "A", because every place that keys values by fixture and
+attribute (scenes, fades, the mix, the Channels view, the project file)
+takes a raw channel without change: `Raw(n)` is unique within a mode, and a
+fine channel of a raw channel carries the same `Raw(n)` with `fine_of`, as
+ADR-0044 asks of any fine channel.
+
+* `Attribute` is written as text: a named attribute by its name as before
+  ("Red"), a raw channel as "Raw:" and its number ("Raw:4"). Existing files
+  and messages do not change; the TypeScript type adds `` `Raw:${number}` ``.
+* `ChannelDetail.name` holds the name the file gives the channel; it is
+  left out of files and messages when empty, so project format 1 only gains
+  an optional field (ADR-0047).
+* A raw channel is stepped: a scene fade switches it at once instead of
+  running through macro or strobe values. It belongs to the beam type for
+  split fades and is neither intensity nor colour, so masters do not scale
+  it.
+* The Channels view shows a raw channel as a plain fader with its name; the
+  fader sets the DMX channel by hand (FR-339, Q-297). Saving a scene stores
+  the value of a raw channel set by hand there as the level of `Raw(n)`, so
+  the scene outputs the same DMX value when recalled.
+* The import keeps refusing unreadable files (FR-025); only an unknown
+  function no longer refuses a file.
+
+=== Consequences
+
+* Good, because many real fixture files import and keep their addresses.
+* Good, because option C stays open: when an attribute such as Amber is
+  added, new imports use it instead of `Raw(n)`.
+* Bad, because a raw channel has no meaning for palettes, animations and
+  group channels; they ignore it.
+* Bad, because changing the mode of a fixture loses the scene values of its
+  raw channels, which are numbered per mode.
+
+=== Confirmation
+
+`server/tests/fixture_imports.rs` and `server/tests/raw_channels.rs`
+(import of each format, addresses, scenes, the text form);
+`client/tests/channelsview.test.ts` (fader with its name).
+
+== More information
+
+Addendum to ADR-0044: a channel may have the attribute `Raw(n)`, and its
+detail may carry a `name`; everything else in ADR-0044 stays.

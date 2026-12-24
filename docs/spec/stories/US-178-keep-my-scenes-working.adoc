@@ -1,0 +1,24 @@
+[#US-178]
+= US-178: Keep my scenes working with the Session page
+Status:: draft
+Traces to:: <<FR-521>>, <<FR-522>>, <<FR-524>>, <<FR-525>>
+
+As a lighting operator with existing shows, I want my scenes, scene buttons
+and crossfaders to work as before while they become rows of clips, so that
+nothing of my show is lost.
+
+== Acceptance criteria
+
+* Given a scene button for "Chorus" while "Verse" runs, when I press it,
+then the clips of Chorus fade in and what only Verse holds fades out over
+the fade time of Chorus, as before (FR-521).
+* Given a project file whose scene "Verse" holds a pulse on the group
+"Front" and whose scene "Chorus" holds none, when the project loads, then
+Verse has an animation clip with the pulse in the column Front and Chorus a
+stop mark there, so that recalling Chorus still fades the pulse out (FR-522).
+* Given a column with a switched-on limit effect and no clip playing, when
+the output runs, then its animations change nothing and the limit still
+applies (FR-524).
+* Given the Live screen, when I open the Scenes panel, then the scenes of the
+project are listed there for editing, and no navigation item for scenes
+exists (FR-525).

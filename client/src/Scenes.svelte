@@ -17,6 +17,8 @@
     setHangOutputMessage,
   } from "./lib/fallback";
   import type { HangOutput } from "./protocol/HangOutput";
+  import SceneTiming from "./SceneTiming.svelte";
+  import { sceneAnimations } from "./lib/session";
 
   let {
     show,
@@ -27,6 +29,8 @@
   let name = $state("");
   let fadeSeconds = $state(2);
   let problem = $state("");
+  // The scene whose timing is open.
+  let timing = $state("");
 
   const choice = $derived(fallbackChoice(show.scenes));
 
@@ -91,12 +95,31 @@
             <span class="grow">{scene.name}</span>
             <span class="meta">{scene.fade_ms / 1000} s</span>
           </button>
+          <!-- @req FR-442, FR-110, FR-111, FR-112 -->
+          <button onclick={() => (timing = timing === scene.name ? "" : scene.name)}>
+            Timing{sceneAnimations(scene).length > 0
+              ? ` · ${sceneAnimations(scene).length} anim.`
+              : ""}
+          </button>
           <button onclick={() => rename(scene.name)}>Rename</button>
           <button class="danger" onclick={() => remove(scene.name)}>Delete</button>
+          {#if timing === scene.name}
+            <SceneTiming {scene} {send} close={() => (timing = "")} />
+          {/if}
         </li>
       {/each}
     </ul>
   {/if}
+
+  <!-- @req FR-112 -->
+  <label class="check">
+    <input
+      type="checkbox"
+      checked={show.move_in_black ?? true}
+      onchange={(e) => send({ type: "SetMoveInBlack", on: (e.target as HTMLInputElement).checked })}
+    />
+    Move in black: dark fixtures take colour, position and beam before they light up
+  </label>
 
   <h3>When control fails</h3>
   <div class="toolbar">
@@ -146,6 +169,14 @@
   }
   .recall:hover:not(:disabled) .grow {
     color: var(--accent);
+  }
+  .scenes li {
+    flex-wrap: wrap;
+  }
+  .check {
+    flex-direction: row;
+    align-items: center;
+    margin-top: var(--gap);
   }
   .scenes li > button:not(.recall) {
     min-height: 24px;

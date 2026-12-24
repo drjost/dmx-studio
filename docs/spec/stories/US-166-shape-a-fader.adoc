@@ -1,0 +1,20 @@
+[#US-166]
+= US-166: Shape what a fader or knob sends
+Status:: draft
+Traces to:: <<FR-416>>, <<FR-417>>, <<FR-418>>, <<FR-419>>
+
+As a lighting operator, I want to limit, invert, shape and fan out a fader, so
+that one fader suits fixtures of different brightness and spreads over a row of
+fixtures.
+
+== Acceptance criteria
+
+* Given a fader with the range 20 to 80 %, when I move it to the bottom, the
+middle and the top, then the output is 20, 50 and 80 %; the lower value cannot
+be set above the upper one (FR-416).
+* Given the same fader inverted, when I move it to the bottom, then the output
+is 80 % (FR-417).
+* Given the curve square at strength 100 %, when I move the fader to 50 %, then
+the output is 25 %; at strength 0 % it is 50 % (FR-418).
+* Given a fader on three fixtures with fan 40 % at 50 %, then they get 30, 50
+and 70 %; at 90 % the last one is limited to 100 % (FR-419).

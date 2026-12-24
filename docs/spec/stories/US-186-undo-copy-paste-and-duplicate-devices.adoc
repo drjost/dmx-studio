@@ -1,0 +1,11 @@
+[#US-186]
+= US-186: Undo, copy, paste and duplicate devices
+Status:: draft
+Traces to:: <<FR-547>>, <<FR-548>>
+
+As a lighting operator, I want to undo a change to a chain and reuse devices, so that I try things live without fear of losing a look.
+
+== Acceptance criteria
+
+* Given I removed a device, when I choose Undo in the confirmation message or press Ctrl+Z, then the chain is back as before the change (FR-547).
+* Given I copied "Slow sine", when I paste its speed and depth onto another sine, then that sine takes them without restarting; when I duplicate "Slow sine", then a switched-off copy "Slow sine 2" appears next to it (FR-548).

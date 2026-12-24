@@ -1,5 +1,6 @@
 /*
- * Shared look of the client (ADR-0042): dense, dark, amber accent.
+ * Shared look of the client (ADR-0090): the roomier look of UI prototype 2,
+ * dark, blue accent, Inter. Supersedes the style part of ADR-0042 and ADR-0063.
  * Every component uses these tokens instead of its own sizes and colours.
  *
  * @req NFR-020
@@ -8,53 +9,80 @@
  * area of at least 44 by 44 CSS pixels: buttons through a centred ::after
  * hit area, fields through a transparent border around the visible box.
  */
+/* Inter (SIL Open Font License, see fonts/LICENSE.txt), bundled so the app works offline. */
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   color-scheme: dark;
 
-  --bg: #0e0f12;
-  --surface: #15171b;
-  --surface-2: #1b1e23;
-  --line: #23262d;
-  --line-strong: #3a3f48;
-  --text: #e8eaed;
-  --muted: #9ba1ab;
-  --label: #c9cdd3;
+  --bg: #0e1014;
+  --surface: #12151b;
+  --surface-2: #161a20;
+  --surface-3: #1b2028;
+  --line: #262c35;
+  --line-soft: #1e232b;
+  --line-strong: #333b47;
+  /* Borders of controls and fields: at least 3:1 on every background (NFR-056). */
+  --control-line: #6b717c;
+  --text: #e6e9ee;
+  --muted: #a0a8b4;
+  --label: #c4cad3;
+  --faint: #7f8896;
 
-  --accent: #f5b544;
-  --accent-ink: #1a1200;
-  --accent-bg: #211a0c;
-  --ok: #7ee2a8;
-  --ok-line: #4ade80;
-  --ok-bg: #1f3a2a;
-  --danger: #ff9a9a;
-  --danger-line: #b23a3e;
-  --danger-bg: #3a1515;
-  --info: #9cc8ff;
+  /* The accent is blue (ADR-0090); amber marks master values and warnings. */
+  --accent: #4c9aff;
+  --accent-ink: #0b1220;
+  --accent-bg: #1c2b44;
+  --accent-line: #2b4a7a;
+  --accent-text: #8ab8ff;
+  --accent-bright: #b8d4ff;
+  --warn: #f5a524;
+  --warn-bg: #3a2a10;
+  --warn-text: #f5c26b;
+  --ok: #3fcf8e;
+  --ok-line: #2f9e6b;
+  --ok-bg: #12301f;
+  --danger: #ff8a80;
+  --danger-line: #c8484d;
+  --danger-bg: #2a1515;
+  --info: #8ab8ff;
   --info-line: #3b6fb0;
 
   --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --fs: 13px;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  --fs: 14px;
+  --fs-button: 13px;
   --fs-small: 12px;
-  --fs-label: 11px;
+  --fs-label: 12px;
 
-  --control-h: 28px;
-  --row-h: 32px;
-  --cell-h: 40px;
-  --top-h: 44px;
+  --control-h: 40px;
+  --row-h: 44px;
+  --cell-h: 44px;
+  --top-h: 60px;
+  /* Masters, navigation and live controls: 44 px also with a mouse (NFR-057). */
+  --live-h: 44px;
   --rail-w: 60px;
   --bar-h: 52px;
-  --gap: 6px;
-  --pad: 12px;
-  --radius: 6px;
+  --gap: 8px;
+  --pad: 16px;
+  --radius: 8px;
   --touch: 44px;
 }
 
 @media (pointer: coarse) {
   :root {
-    --control-h: 36px;
-    --row-h: 44px;
+    --control-h: 44px;
+    --row-h: 48px;
     --cell-h: 48px;
-    --gap: 8px;
   }
 }
 
@@ -69,7 +97,16 @@ body {
 }
 
 a {
-  color: var(--accent);
+  color: var(--info);
+}
+
+a:hover {
+  color: var(--accent-bright);
+}
+
+/* Numbers, addresses and values */
+.mono {
+  font-family: var(--mono);
 }
 
 p {
@@ -83,19 +120,19 @@ select {
   color: inherit;
 }
 
-/* Section headings are small uppercase labels. */
-h2,
-h3 {
+/* Section headings: a clear title, then small muted sub-headings. */
+h2 {
   margin: 0 0 var(--gap);
-  font-size: var(--fs-label);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
 }
 
 h3 {
-  margin-top: var(--pad);
+  margin: var(--pad) 0 var(--gap);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--muted);
 }
 
 small {
@@ -117,15 +154,15 @@ a.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 0 10px;
+  gap: 6px;
+  padding: 0 14px;
   background: var(--surface-2);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius);
   color: var(--text);
-  font-size: var(--fs);
-  font-weight: 500;
-  line-height: 1;
+  font-size: var(--fs-button);
+  font-weight: 600;
+  line-height: 1.25;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
@@ -134,6 +171,11 @@ a.button {
 button:hover:not(:disabled),
 a.button:hover {
   border-color: var(--muted);
+}
+
+/* The ⋯ button that opens properties or a menu: only while operated by touch (FR-514). */
+.dots {
+  display: none;
 }
 
 button:disabled {
@@ -146,11 +188,12 @@ form button[type="submit"] {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 button.danger {
   border-color: var(--danger-line);
+  background: var(--danger-bg);
   color: var(--danger);
 }
 
@@ -160,11 +203,16 @@ select {
   box-sizing: border-box;
   height: var(--control-h);
   min-width: 0;
-  padding: 0 8px;
+  padding: 0 12px;
   background: var(--bg);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius);
   font-size: var(--fs);
+}
+
+input::placeholder {
+  color: var(--faint);
+  font-style: italic;
 }
 
 input:hover,
@@ -202,18 +250,44 @@ input[type="color"] {
 label {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
   font-size: var(--fs-label);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--muted);
+}
+
+/* A label around a checkbox or radio reads as a sentence, beside its box. */
+label:has(> input[type="checkbox"], > input[type="radio"]) {
+  flex-direction: row;
+  align-items: center;
+  font-size: var(--fs);
+  font-weight: 400;
+  color: var(--text);
+}
+
+/* The button of a file field looks like the other buttons. */
+input[type="file"] {
+  height: auto;
+  min-height: var(--control-h);
+  padding: 4px 8px;
+  color: var(--label);
+  font-size: var(--fs-small);
+}
+
+input[type="file"]::file-selector-button {
+  min-height: 32px;
+  margin-right: var(--gap);
+  padding: 0 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
 }
 
 label > input,
 label > select {
-  text-transform: none;
-  letter-spacing: normal;
   font-weight: 400;
   color: var(--text);
 }
@@ -257,7 +331,7 @@ main section {
   justify-content: space-between;
   gap: var(--pad);
   margin: 0 0 var(--pad);
-  padding: 6px 10px;
+  padding: 10px 14px;
   background: var(--danger-bg);
   border: 1px solid var(--danger-line);
   border-radius: var(--radius);
@@ -279,8 +353,8 @@ main section {
   display: flex;
   align-items: center;
   gap: var(--gap);
-  padding: 2px 10px;
-  border-top: 1px solid var(--line);
+  padding: 2px 12px;
+  border-top: 1px solid var(--line-soft);
 }
 
 .list > li:first-child {
@@ -316,10 +390,10 @@ main section {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 10px;
 }
 
 .stats .value {
@@ -332,24 +406,22 @@ main section {
 .stats .key {
   font-size: var(--fs-label);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
 /* Bottom sheets and docked panels */
 .backdrop {
   position: fixed;
-  inset: 0;
+  inset: var(--sheet-top, 0) var(--sheet-right, 0) var(--sheet-bottom, 0) var(--sheet-left, 0);
   background: rgba(0, 0, 0, 0.62);
   z-index: 10;
 }
 
 .sheet {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: var(--sheet-left, 0);
+  right: var(--sheet-right, 0);
+  bottom: var(--sheet-bottom, 0);
   margin: 0 auto;
   max-width: 480px;
   max-height: 85vh;
@@ -359,14 +431,51 @@ main section {
   background: var(--surface);
   border: 1px solid var(--line);
   border-bottom: 0;
-  border-radius: 10px 10px 0 0;
+  border-radius: 12px 12px 0 0;
   z-index: 11;
+}
+
+/* @req FR-502: below 1280 px side panels open as drawers over the workspace … */
+.sheet.drawer {
+  top: var(--sheet-top, 0);
+  left: auto;
+  right: 0;
+  bottom: 0;
+  width: min(380px, 90vw);
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  box-shadow: -12px 0 30px rgba(0, 0, 0, 0.4);
+}
+
+.sheet.drawer.left {
+  left: 0;
+  right: auto;
+  border-left: 0;
+  border-right: 1px solid var(--line);
+  box-shadow: 12px 0 30px rgba(0, 0, 0, 0.4);
+}
+
+/* … and from 1280 px they stand beside the workspace. */
+.sheet.side {
+  position: sticky;
+  top: 0;
+  flex: 0 0 380px;
+  align-self: flex-start;
+  max-width: none;
+  max-height: calc(100dvh - 120px);
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  z-index: auto;
 }
 
 .callout {
   margin: var(--pad) 0;
-  padding: 8px 10px;
-  border: 1px solid var(--accent);
+  padding: 10px 14px;
+  border: 1px solid var(--accent-line);
   border-radius: var(--radius);
   background: var(--accent-bg);
 }
@@ -402,7 +511,7 @@ main section {
     height: var(--touch);
     border: 4px solid transparent;
     background-clip: padding-box;
-    box-shadow: inset 0 0 0 1px var(--line-strong);
+    box-shadow: inset 0 0 0 1px var(--control-line);
     padding: 0 10px;
   }
 
@@ -425,4 +534,53 @@ main section {
     width: 20px;
     height: 20px;
   }
+
+  .dots {
+    display: inline-flex;
+  }
+}
+
+/* A docked panel beside the workspace, full height (Setup: properties, group channels). */
+.dock {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-sizing: border-box;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+}
+
+.dock-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dock-head h2 {
+  margin: 0;
+}
+
+.dock-head .sub {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+.dock-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
+}
+
+.dock-foot {
+  display: flex;
+  gap: var(--gap);
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
 }

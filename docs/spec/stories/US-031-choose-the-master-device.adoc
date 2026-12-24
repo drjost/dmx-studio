@@ -1,6 +1,6 @@
 [#US-031]
 = US-031: Choose the master device
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-072>>, <<FR-073>>, <<FR-074>>, <<FR-079>>, <<FR-092>>
 
 As a lighting operator, I want one device to be the master device and to

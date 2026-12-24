@@ -1,0 +1,17 @@
+[#US-130]
+= US-130: Browse the library as a tree
+Status:: draft
+Traces to:: <<FR-300>>, <<FR-301>>
+
+As a lighting operator setting up a rig, I want to open the library by
+manufacturer, fixture type and mode and narrow it by typing, so that I find
+the mode I need without scrolling a flat list.
+
+== Acceptance criteria
+
+* Given the Setup screen, when I open a manufacturer and then one of its
+fixture types, then I see the modes of that type, each with its number of
+channels, and I can close both levels again.
+* Given the library search, when I type "astera ax", then only manufacturers
+and fixture types whose manufacturer and name together contain the text, in
+any case, are shown, each opened down to its modes.

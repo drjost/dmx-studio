@@ -1,0 +1,17 @@
+[#US-168]
+= US-168: Send different amounts to the targets of a control
+Status:: draft
+Traces to:: <<FR-424>>, <<FR-425>>
+
+As a lighting operator, I want each target of a control to get its own share
+of the control's value, so that one fader brings the front light up fully and
+the back light only to 40 %.
+
+== Acceptance criteria
+
+* Given a fader on the groups "Front" at 100 % and "Back" at 40 %, when I move
+it to 50 %, then "Front" gets 50 % and "Back" 20 % (FR-424).
+* Given a fixture that is a target on its own at 70 % and also in the group
+"Front" at 100 %, then it takes 70 % (FR-424).
+* Given the Link panel, then each target shows its send amount, I can change
+it, and every amount below 100 % is marked (FR-425).

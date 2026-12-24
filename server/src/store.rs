@@ -20,9 +20,14 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use rusqlite::{Connection, OptionalExtension, params};
 use tokio::sync::watch;
 
-use crate::engine::{FixtureType, Scene, SceneValue, State};
+use crate::discovery::SavedNodes;
+use crate::engine::{
+    FixtureKey, FixtureType, MuteSolo, Percent, Scene, SceneTiming, SceneValue, Source, State,
+};
 use crate::hotspot::HotspotSettings;
 use crate::library;
+use crate::mdns::{DEFAULT_HOST_NAME, check_host_name};
+use crate::network::NetworkSettings;
 use crate::projects::{self, DEFAULT_SWITCH_FADE, OnClash, Outputs, Project, ProjectError};
 
 /// Time between two commits.
@@ -38,6 +43,12 @@ const FIRST_PROJECT: &str = "Show";
 const ACTIVE: &str = "active";
 const SWITCH_FADE_MS: &str = "switch_fade_ms";
 const HOTSPOT_PASSWORD: &str = "hotspot_password";
+const GRAND_MASTER: &str = "grand_master";
+const MUTE_SOLO: &str = "mute_solo";
+const MASTER_DEVICE: &str = "master_device";
+const NODES: &str = "nodes";
+const NETWORK: &str = "network";
+const HOST_NAME: &str = "host_name";
 
 /// What the active project of a show file holds of the show.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -175,6 +186,9 @@ fn open(path: &Path) -> Result<Connection, ProjectError> {
                     name,
                     fade_ms,
                     values,
+                    colours: Vec::new(),
+                    clips: std::collections::BTreeMap::new(),
+                    timing: SceneTiming::default(),
                 })
             })
             .collect::<Result<Vec<_>, ProjectError>>()?;
@@ -336,6 +350,30 @@ impl ProjectStore {
 
     /// The project `name` with its own fixture types and last state.
     pub fn load(&self, name: &str) -> Result<Project, ProjectError> {
+        let data = self.data(name)?;
+        let mut project = projects::from_file(data.as_bytes())?;
+        project.name = name.to_string();
+        Ok(project)
+    }
+
+    /// The project `name` without its last levels, for when those cannot be
+    /// read (FR-080).
+    // @req FR-080
+    pub fn load_without_levels(&self, name: &str) -> Result<Project, ProjectError> {
+        let data = self.data(name)?;
+        let mut file: serde_json::Value = serde_json::from_str(&data)
+            .map_err(|e| ProjectError::Io(format!("project {name}: {e}")))?;
+        if let Some(fields) = file.as_object_mut() {
+            fields.insert("levels".into(), serde_json::Value::Array(Vec::new()));
+        }
+        let bytes = serde_json::to_vec(&file).map_err(|e| ProjectError::Io(e.to_string()))?;
+        let mut project = projects::from_file(&bytes)?;
+        project.name = name.to_string();
+        Ok(project)
+    }
+
+    /// The stored project file of the project `name`.
+    fn data(&self, name: &str) -> Result<String, ProjectError> {
         let data: Option<String> = self
             .connection
             .query_row(
@@ -345,10 +383,7 @@ impl ProjectStore {
             )
             .optional()
             .map_err(db)?;
-        let data = data.ok_or_else(|| ProjectError::Unknown { name: name.into() })?;
-        let mut project = projects::from_file(data.as_bytes())?;
-        project.name = name.to_string();
-        Ok(project)
+        data.ok_or_else(|| ProjectError::Unknown { name: name.into() })
     }
 
     /// Adds an empty project.
@@ -455,6 +490,16 @@ impl ProjectStore {
     /// that no longer exists is not created again.
     // @req NFR-006, FR-029
     pub fn save_state(&mut self, state: &State) -> Result<(), ProjectError> {
+        // @req FR-204
+        if self.grand_master().0 != state.grand_master {
+            self.set_setting(GRAND_MASTER, &state.grand_master.to_string())?;
+        }
+        // @req FR-540
+        if self.mute_solo() != state.mute_solo {
+            let kept = serde_json::to_string(&state.mute_solo)
+                .map_err(|e| ProjectError::Io(e.to_string()))?;
+            self.set_setting(MUTE_SOLO, &kept)?;
+        }
         let Some(name) = state.project.clone().or_else(|| self.active()) else {
             return Ok(());
         };
@@ -480,29 +525,54 @@ impl ProjectStore {
         Ok(())
     }
 
-    /// The fixture types of the library of the server: the built-in ones and
-    /// those added from projects, which replace built-in ones of their name.
-    pub fn library(&self) -> Vec<FixtureType> {
-        let mut types = library::builtin();
-        let added = self
-            .connection
-            .prepare("SELECT data FROM library ORDER BY position")
+    /// The own fixture types of the library, with the text that identifies
+    /// each in the table (its key as JSON).
+    fn own_types(&self) -> Vec<(String, FixtureType)> {
+        self.connection
+            .prepare("SELECT name, data FROM library ORDER BY position")
             .and_then(|mut statement| {
                 statement
-                    .query_map([], |row| row.get::<_, String>(0))?
+                    .query_map([], |row| {
+                        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+                    })?
                     .collect::<Result<Vec<_>, _>>()
             })
-            .unwrap_or_default();
-        for data in added {
-            let Ok(added) = serde_json::from_str::<FixtureType>(&data) else {
-                continue;
-            };
-            match types.iter_mut().find(|t| t.name == added.name) {
-                Some(existing) => *existing = added,
-                None => types.push(added),
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|(id, data)| Some((id, serde_json::from_str(&data).ok()?)))
+            .collect()
+    }
+
+    /// The fixture types of the library of the server: the built-in ones and
+    /// the own ones, which replace built-in ones of their key (ADR-0043).
+    // @req FR-176, FR-177
+    pub fn library(&self) -> Vec<FixtureType> {
+        let mut types = library::builtin();
+        for (_, own) in self.own_types() {
+            match types.iter_mut().find(|t| t.key() == own.key()) {
+                Some(existing) => *existing = own,
+                None => types.push(own),
             }
         }
         types
+    }
+
+    /// Writes `fixture_type` to the library table, replacing the one of its
+    /// key.
+    fn put(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        let id = serde_json::to_string(&fixture_type.key())
+            .map_err(|e| ProjectError::Io(e.to_string()))?;
+        let data =
+            serde_json::to_string(fixture_type).map_err(|e| ProjectError::Io(e.to_string()))?;
+        self.connection
+            .execute(
+                "INSERT INTO library (position, name, data)
+                 VALUES ((SELECT COALESCE(MAX(position), 0) + 1 FROM library), ?1, ?2)
+                 ON CONFLICT (name) DO UPDATE SET data = excluded.data",
+                params![id, data],
+            )
+            .map_err(db)?;
+        Ok(())
     }
 
     /// Copies a fixture type of a project to the library.
@@ -516,15 +586,83 @@ impl ProjectStore {
             .ok_or_else(|| ProjectError::Unknown {
                 name: type_name.into(),
             })?;
-        let data =
-            serde_json::to_string(&fixture_type).map_err(|e| ProjectError::Io(e.to_string()))?;
+        self.put(&fixture_type)
+    }
+
+    /// Adds a fixture type described in dmx-studio to the library.
+    // @req FR-177, FR-178, FR-179, FR-182
+    pub fn save_fixture_type(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        library::check(fixture_type).map_err(ProjectError::Refused)?;
+        let key = fixture_type.key();
+        if self.library().iter().any(|t| t.key() == key) {
+            return Err(ProjectError::Refused(format!(
+                "the library already has '{}' by '{}'{}; give it another name or version",
+                key.name,
+                key.manufacturer,
+                key.version
+                    .map(|v| format!(" in version '{v}'"))
+                    .unwrap_or_default()
+            )));
+        }
+        self.put(fixture_type)
+    }
+
+    /// Adds an imported fixture type to the library; it replaces a built-in
+    /// or imported type of its key, never one created in dmx-studio (Q-286).
+    // @req FR-021, FR-022, FR-023, FR-024, FR-025
+    pub fn import_fixture_type(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        library::check(fixture_type).map_err(ProjectError::Refused)?;
+        let key = fixture_type.key();
+        let created = self
+            .library()
+            .into_iter()
+            .any(|t| t.key() == key && t.source == Source::Created);
+        if created {
+            return Err(ProjectError::Refused(format!(
+                "the library already has '{}' by '{}', created in dmx-studio; it is kept",
+                key.name, key.manufacturer
+            )));
+        }
+        self.put(fixture_type)
+    }
+
+    /// Stores a corrected fixture type in the library as an own version
+    /// beside the original; replaces an earlier own version of the same
+    /// original (ADR-0043).
+    // @req FR-184
+    pub fn save_own_version(&mut self, fixture_type: &FixtureType) -> Result<(), ProjectError> {
+        library::check(fixture_type).map_err(ProjectError::Refused)?;
+        self.put(&FixtureType {
+            changed: true,
+            ..fixture_type.clone()
+        })
+    }
+
+    /// Removes the own fixture type `key` from the library; refused while a
+    /// fixture of the active project uses it.
+    // @req FR-183
+    pub fn delete_fixture_type(&mut self, key: &FixtureKey) -> Result<(), ProjectError> {
+        let Some((id, _)) = self.own_types().into_iter().find(|(_, t)| t.key() == *key) else {
+            return Err(ProjectError::Refused(format!(
+                "'{}' is not an own fixture type; built-in types cannot be deleted",
+                key.name
+            )));
+        };
+        if let Some(active) = self.active() {
+            let project = self.load(&active)?;
+            let used = project
+                .fixture_types
+                .iter()
+                .any(|t| t.key() == *key && project.fixtures.iter().any(|f| f.type_name == t.name));
+            if used {
+                return Err(ProjectError::Refused(format!(
+                    "fixtures of the project '{active}' use '{}'; remove them first",
+                    key.name
+                )));
+            }
+        }
         self.connection
-            .execute(
-                "INSERT INTO library (position, name, data)
-                 VALUES ((SELECT COALESCE(MAX(position), 0) + 1 FROM library), ?1, ?2)
-                 ON CONFLICT (name) DO UPDATE SET data = excluded.data",
-                params![fixture_type.name, data],
-            )
+            .execute("DELETE FROM library WHERE name = ?1", params![id])
             .map_err(db)?;
         Ok(())
     }
@@ -556,5 +694,78 @@ impl ProjectStore {
     // @req FR-139
     pub fn set_hotspot(&mut self, settings: &HotspotSettings) -> Result<(), ProjectError> {
         self.set_setting(HOTSPOT_PASSWORD, settings.password())
+    }
+
+    /// The mute and solo the server had when it stopped; none if none was
+    /// kept (FR-540).
+    // @req FR-540
+    pub fn mute_solo(&self) -> MuteSolo {
+        self.setting(MUTE_SOLO)
+            .and_then(|value| serde_json::from_str(&value).ok())
+            .unwrap_or_default()
+    }
+
+    /// The device ID of the master device, kept over a restart.
+    // @req FR-079
+    pub fn master_device(&self) -> Option<String> {
+        self.setting(MASTER_DEVICE).filter(|id| !id.is_empty())
+    }
+
+    /// Keeps `device_id` as the device ID of the master device.
+    // @req FR-079
+    pub fn set_master_device(&mut self, device_id: &str) -> Result<(), ProjectError> {
+        self.set_setting(MASTER_DEVICE, device_id)
+    }
+
+    /// The nodes added by address and the confirmed nodes (FR-091).
+    // @req FR-091
+    pub fn nodes(&self) -> SavedNodes {
+        self.setting(NODES)
+            .and_then(|value| serde_json::from_str(&value).ok())
+            .unwrap_or_default()
+    }
+
+    // @req FR-091
+    pub fn set_nodes(&mut self, nodes: &SavedNodes) -> Result<(), ProjectError> {
+        let value = serde_json::to_string(nodes).map_err(|e| ProjectError::Io(e.to_string()))?;
+        self.set_setting(NODES, &value)
+    }
+
+    /// The network settings that were kept; the defaults if none were.
+    // @req FR-045
+    pub fn network(&self) -> NetworkSettings {
+        self.setting(NETWORK)
+            .and_then(|value| serde_json::from_str(&value).ok())
+            .unwrap_or_default()
+    }
+
+    // @req FR-045
+    pub fn set_network(&mut self, settings: &NetworkSettings) -> Result<(), ProjectError> {
+        let value = serde_json::to_string(settings).map_err(|e| ProjectError::Io(e.to_string()))?;
+        self.set_setting(NETWORK, &value)
+    }
+
+    /// The host name the server announces itself under (FR-050).
+    // @req FR-050
+    pub fn host_name(&self) -> String {
+        self.setting(HOST_NAME)
+            .and_then(|name| check_host_name(&name).ok())
+            .unwrap_or_else(|| DEFAULT_HOST_NAME.to_string())
+    }
+
+    // @req FR-050
+    pub fn set_host_name(&mut self, name: &str) -> Result<(), ProjectError> {
+        self.set_setting(HOST_NAME, name)
+    }
+
+    /// The grand master the server had when it stopped; full if none was kept.
+    // @req FR-204
+    pub fn grand_master(&self) -> Percent {
+        let level = self
+            .setting(GRAND_MASTER)
+            .and_then(|value| value.parse::<f32>().ok())
+            .filter(|level| level.is_finite())
+            .map_or(100.0, |level| level.clamp(0.0, 100.0));
+        Percent(level)
     }
 }

@@ -1,0 +1,17 @@
+[#US-137]
+= US-137: Rename, delete and colour groups
+Status:: draft
+Traces to:: <<FR-531>>, <<FR-532>>, <<FR-533>>
+
+As a lighting operator, I want to rename and delete groups where I see them
+and recognise each group by its colour, so that I keep the patch tidy.
+
+== Acceptance criteria
+
+* Given a group header, when I rename the group, then every screen shows and
+uses the new name.
+* Given a group used by a control, when I delete it from its header, then I
+confirm first, and its fixtures are listed under "No group".
+* Given a new group, when it is created, then it gets a colour no other group
+has while colours last, and its header, rows and address cells show that
+colour.

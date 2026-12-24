@@ -1,0 +1,26 @@
+[#US-176]
+= US-176: See what plays and when the next beat comes
+Status:: draft
+Traces to:: <<FR-452>>, <<FR-453>>, <<FR-454>>, <<FR-455>>, <<NFR-051>>
+
+As a lighting operator, I want to see which clips play, how far they are,
+how long they are and where the beat is, so that I launch the next clip at
+the right time.
+
+== Acceptance criteria
+
+* Given an animation clip of 2 bars that plays, when I look at it, then it
+shows its position within the 2 bars, starting again at each repeat, and a
+playing look shows as fully running (FR-452).
+* Given clips of 8 beats, 3 beats and a look, when I look at them, then they
+show "Animation · 2 bars", "Animation · 3 beats" and "Look · holds"
+(FR-453).
+* Given a row whose clips all play and another whose clips wait, when I look
+at the row heads, then they say "playing", "waiting" or how many clips the
+row holds; each column head says whether it plays, waits to stop or is
+stopped (FR-454).
+* Given the Session page, when the music runs, then I see the current bar and
+beat of 4, with the first beat of the bar marked apart (FR-455).
+* Given a device that asks for reduced motion, when clips wait and the beat
+runs, then nothing blinks or animates and the beat indicator changes at most
+once per beat, while the output keeps running (NFR-051).

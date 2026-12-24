@@ -1,0 +1,847 @@
+{
+"comment": "Shared by server/tests/expression.rs and client/tests/expression.test.ts (ADR-0062). Variables not named default to t=0, beat=0, i=0, n=1, value=0. expected null means the formula gives no number. A result matches when |a-b| <= 1e-9 * max(1, |b|).",
+"valid": [
+{
+"formula": "0",
+"vars": {},
+"expected": 0.0
+},
+{
+"formula": "1",
+"vars": {},
+"expected": 1.0
+},
+{
+"formula": "0.5",
+"vars": {},
+"expected": 0.5
+},
+{
+"formula": ".25",
+"vars": {},
+"expected": 0.25
+},
+{
+"formula": "3.",
+"vars": {},
+"expected": 3.0
+},
+{
+"formula": "1+2*3",
+"vars": {},
+"expected": 7.0
+},
+{
+"formula": "(1+2)*3",
+"vars": {},
+"expected": 9.0
+},
+{
+"formula": "10-4-3",
+"vars": {},
+"expected": 3.0
+},
+{
+"formula": "2*3%4",
+"vars": {},
+"expected": 2.0
+},
+{
+"formula": "7%4",
+"vars": {},
+"expected": 3.0
+},
+{
+"formula": "7.5%2",
+"vars": {},
+"expected": 1.5
+},
+{
+"formula": "8/4/2",
+"vars": {},
+"expected": 1.0
+},
+{
+"formula": "2^3",
+"vars": {},
+"expected": 8.0
+},
+{
+"formula": "2^3^2",
+"vars": {},
+"expected": 512.0
+},
+{
+"formula": "-2^2",
+"vars": {},
+"expected": -4.0
+},
+{
+"formula": "2^-1",
+"vars": {},
+"expected": 0.5
+},
+{
+"formula": "(-2)^2",
+"vars": {},
+"expected": 4.0
+},
+{
+"formula": "--3",
+"vars": {},
+"expected": 3.0
+},
+{
+"formula": "+-+3",
+"vars": {},
+"expected": -3.0
+},
+{
+"formula": "-(1+2)",
+"vars": {},
+"expected": -3.0
+},
+{
+"formula": "2*-3",
+"vars": {},
+"expected": -6.0
+},
+{
+"formula": "1/4",
+"vars": {},
+"expected": 0.25
+},
+{
+"formula": "PI",
+"vars": {},
+"expected": 3.141592653589793
+},
+{
+"formula": "TAU",
+"vars": {},
+"expected": 6.283185307179586
+},
+{
+"formula": "TAU/PI",
+"vars": {},
+"expected": 2.0
+},
+{
+"formula": "t",
+"vars": {
+"t": 1.5
+},
+"expected": 1.5
+},
+{
+"formula": "beat",
+"vars": {
+"beat": 2.25
+},
+"expected": 2.25
+},
+{
+"formula": "i",
+"vars": {
+"i": 3
+},
+"expected": 3.0
+},
+{
+"formula": "n",
+"vars": {
+"n": 8
+},
+"expected": 8.0
+},
+{
+"formula": "value",
+"vars": {
+"value": 0.75
+},
+"expected": 0.75
+},
+{
+"formula": "i/n",
+"vars": {
+"i": 2,
+"n": 8
+},
+"expected": 0.25
+},
+{
+"formula": "t*2+beat",
+"vars": {
+"t": 1.5,
+"beat": 3
+},
+"expected": 6.0
+},
+{
+"formula": "sin(0)",
+"vars": {},
+"expected": 0.0
+},
+{
+"formula": "sin(PI/2)",
+"vars": {},
+"expected": 1.0
+},
+{
+"formula": "cos(0)",
+"vars": {},
+"expected": 1.0
+},
+{
+"formula": "cos(PI)",
+"vars": {},
+"expected": -1.0
+},
+{
+"formula": "sin(t*TAU)",
+"vars": {
+"t": 0.125
+},
+"expected": 0.7071067811865476
+},
+{
+"formula": "abs(-3)",
+"vars": {},
+"expected": 3.0
+},
+{
+"formula": "abs(2)",
+"vars": {},
+"expected": 2.0
+},
+{
+"formula": "min(3,2)",
+"vars": {},
+"expected": 2.0
+},
+{
+"formula": "max(3,2)",
+"vars": {},
+"expected": 3.0
+},
+{
+"formula": "min(-1,1)",
+"vars": {},
+"expected": -1.0
+},
+{
+"formula": "floor(2.7)",
+"vars": {},
+"expected": 2.0
+},
+{
+"formula": "floor(-2.1)",
+"vars": {},
+"expected": -3.0
+},
+{
+"formula": "sqrt(16)",
+"vars": {},
+"expected": 4.0
+},
+{
+"formula": "sqrt(2)",
+"vars": {},
+"expected": 1.4142135623730951
+},
+{
+"formula": "pow(2,10)",
+"vars": {},
+"expected": 1024.0
+},
+{
+"formula": "pow(9,0.5)",
+"vars": {},
+"expected": 3.0
+},
+{
+"formula": "pow(0,0)",
+"vars": {},
+"expected": 1.0
+},
+{
+"formula": "clamp(5,0,1)",
+"vars": {},
+"expected": 1.0
+},
+{
+"formula": "clamp(-5,0,1)",
+"vars": {},
+"expected": 0.0
+},
+{
+"formula": "clamp(0.3,0,1)",
+"vars": {},
+"expected": 0.3
+},
+{
+"formula": "0.5 + 0.5*sin(beat/4*TAU + i/n*TAU)",
+"vars": {
+"beat": 1.0,
+"i": 1,
+"n": 4
+},
+"expected": 0.5000000000000001
+},
+{
+"formula": "0.5 + 0.5*sin(beat/4*TAU + i/n*TAU)",
+"vars": {
+"beat": 0.0,
+"i": 0,
+"n": 1
+},
+"expected": 0.5
+},
+{
+"formula": "value*0.5",
+"vars": {
+"value": 0.8
+},
+"expected": 0.4
+},
+{
+"formula": "1-value",
+"vars": {
+"value": 0.25
+},
+"expected": 0.75
+},
+{
+"formula": "  1 +\t2 \n",
+"vars": {},
+"expected": 3.0
+},
+{
+"formula": "((((((1))))))",
+"vars": {},
+"expected": 1.0
+},
+{
+"formula": "sin(sin(sin(1)))",
+"vars": {},
+"expected": 0.6784304773607402
+},
+{
+"formula": "max(min(t,1),0)",
+"vars": {
+"t": 3
+},
+"expected": 1.0
+},
+{
+"formula": "clamp(t,0,1)",
+"vars": {
+"t": 0.4
+},
+"expected": 0.4
+},
+{
+"formula": "floor(t)%2",
+"vars": {
+"t": 5.5
+},
+"expected": 1.0
+},
+{
+"formula": "t%1",
+"vars": {
+"t": 2.75
+},
+"expected": 0.75
+},
+{
+"formula": "abs(sin(t))",
+"vars": {
+"t": -1
+},
+"expected": 0.8414709848078965
+},
+{
+"formula": "2^0.5",
+"vars": {},
+"expected": 1.4142135623730951
+},
+{
+"formula": "0.1+0.2",
+"vars": {},
+"expected": 0.30000000000000004
+},
+{
+"formula": "1000000*1000000",
+"vars": {},
+"expected": 1000000000000.0
+},
+{
+"formula": "1/3",
+"vars": {},
+"expected": 0.3333333333333333
+},
+{
+"formula": "-7%4",
+"vars": {},
+"expected": -3.0
+},
+{
+"formula": "-7.5%2",
+"vars": {},
+"expected": -1.5
+},
+{
+"formula": "1/0",
+"vars": {},
+"expected": null
+},
+{
+"formula": "-1/0",
+"vars": {},
+"expected": null
+},
+{
+"formula": "0/0",
+"vars": {},
+"expected": null
+},
+{
+"formula": "sqrt(-1)",
+"vars": {},
+"expected": null
+},
+{
+"formula": "pow(-8,1/3)",
+"vars": {},
+"expected": null
+},
+{
+"formula": "pow(2,10000)",
+"vars": {},
+"expected": null
+},
+{
+"formula": "1%0",
+"vars": {},
+"expected": null
+},
+{
+"formula": "noise(1/0)",
+"vars": {},
+"expected": null
+},
+{
+"formula": "min(0/0,1)",
+"vars": {},
+"expected": null
+},
+{
+"formula": "max(1,0/0)",
+"vars": {},
+"expected": null
+},
+{
+"formula": "clamp(0/0,0,1)",
+"vars": {},
+"expected": null
+},
+{
+"formula": "pow(1/0,1)",
+"vars": {},
+"expected": null
+},
+{
+"formula": "pow(1,1/0)",
+"vars": {},
+"expected": null
+},
+{
+"formula": "sin(1/0)",
+"vars": {},
+"expected": null
+},
+{
+"formula": "9^9^9^9",
+"vars": {},
+"expected": null
+},
+{
+"formula": "10^400",
+"vars": {},
+"expected": null
+},
+{
+"formula": "noise(0)",
+"vars": {},
+"expected": 0.7795742359012365
+},
+{
+"formula": "noise(0.5)",
+"vars": {},
+"expected": 0.7795742359012365
+},
+{
+"formula": "noise(0.99)",
+"vars": {},
+"expected": 0.7795742359012365
+},
+{
+"formula": "noise(1)",
+"vars": {},
+"expected": 0.522789171198383
+},
+{
+"formula": "noise(1.5)",
+"vars": {},
+"expected": 0.522789171198383
+},
+{
+"formula": "noise(2)",
+"vars": {},
+"expected": 0.44640092528425157
+},
+{
+"formula": "noise(-1)",
+"vars": {},
+"expected": 0.0821655394975096
+},
+{
+"formula": "noise(-0.5)",
+"vars": {},
+"expected": 0.0821655394975096
+},
+{
+"formula": "noise(-2.5)",
+"vars": {},
+"expected": 0.48523067333735526
+},
+{
+"formula": "noise(100)",
+"vars": {},
+"expected": 0.19580011465586722
+},
+{
+"formula": "noise(12345.678)",
+"vars": {},
+"expected": 0.0633891737088561
+},
+{
+"formula": "noise(4294967296)",
+"vars": {},
+"expected": 0.06529819569550455
+},
+{
+"formula": "noise(4294967297.5)",
+"vars": {},
+"expected": 0.0821655394975096
+},
+{
+"formula": "noise(-4294967296)",
+"vars": {},
+"expected": 0.02301893290132284
+},
+{
+"formula": "noise(1000000000000000.0)",
+"vars": {},
+"expected": 0.7791773520875722
+},
+{
+"formula": "noise(pow(10,300))",
+"vars": {},
+"expected": 0.9695615281816572
+},
+{
+"formula": "noise(-pow(10,300))",
+"vars": {},
+"expected": 0.41918658511713147
+},
+{
+"formula": "noise(t)",
+"vars": {
+"t": 3.9
+},
+"expected": 0.9038203202653676
+},
+{
+"formula": "noise(i)*2",
+"vars": {
+"i": 7
+},
+"expected": 0.6452440209686756
+},
+{
+"formula": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+"vars": {},
+"expected": 1e+250
+},
+{
+"formula": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"vars": {},
+"expected": 0.0
+},
+{
+"formula": "---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------1",
+"vars": {},
+"expected": -1.0
+},
+{
+"formula": "--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------1",
+"vars": {},
+"expected": 1.0
+},
+{
+"formula": "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++1",
+"vars": {},
+"expected": 1.0
+},
+{
+"formula": "2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^2^1",
+"vars": {},
+"expected": null
+},
+{
+"formula": "1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1",
+"vars": {},
+"expected": 128.0
+},
+{
+"formula": "1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1",
+"vars": {},
+"expected": 1.0
+},
+{
+"formula": "((((((((((((((((((((((((((((((((1))))))))))))))))))))))))))))))))",
+"vars": {},
+"expected": 1.0
+},
+{
+"formula": "sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(0))))))))))))))))))))))))))))))))",
+"vars": {},
+"expected": 0.0
+},
+{
+"formula": "sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(1)))))))))))))))))))))))))))))))",
+"vars": {},
+"expected": 0.29042751265924327
+}
+],
+"invalid": [
+{
+"formula": "",
+"error": "The formula is empty."
+},
+{
+"formula": "   ",
+"error": "The formula is empty."
+},
+{
+"formula": "foo",
+"error": "\"foo\" is not known here."
+},
+{
+"formula": "1 +",
+"error": "The formula ends too early."
+},
+{
+"formula": "1 2",
+"error": "\"2\" is not expected here."
+},
+{
+"formula": "(1",
+"error": "A closing bracket is missing."
+},
+{
+"formula": "1)",
+"error": "\")\" is not expected here."
+},
+{
+"formula": "()",
+"error": "\")\" is not expected here."
+},
+{
+"formula": "1 # 2",
+"error": "The sign \"#\" is not allowed here."
+},
+{
+"formula": "# + y",
+"error": "The sign \"#\" is not allowed here."
+},
+{
+"formula": "1 + # + y",
+"error": "The sign \"#\" is not allowed here."
+},
+{
+"formula": "sin",
+"error": "\"sin\" needs brackets with its values."
+},
+{
+"formula": "sin()",
+"error": "\")\" is not expected here."
+},
+{
+"formula": "sin(1,2)",
+"error": "\"sin\" needs 1 value."
+},
+{
+"formula": "clamp(1,2)",
+"error": "\"clamp\" needs 3 values."
+},
+{
+"formula": "clamp(1,2,3,4)",
+"error": "\"clamp\" needs 3 values."
+},
+{
+"formula": "min(1)",
+"error": "\"min\" needs 2 values."
+},
+{
+"formula": "pow(2)",
+"error": "\"pow\" needs 2 values."
+},
+{
+"formula": "noise(1,2)",
+"error": "\"noise\" needs 1 value."
+},
+{
+"formula": "t(1)",
+"error": "\"t\" is not a function."
+},
+{
+"formula": "PI(2)",
+"error": "\"PI\" is not a function."
+},
+{
+"formula": "foo(1)",
+"error": "\"foo\" is not known here."
+},
+{
+"formula": "1,2",
+"error": "\",\" is not expected here."
+},
+{
+"formula": "sin(1,",
+"error": "The formula ends too early."
+},
+{
+"formula": "*1",
+"error": "\"*\" is not expected here."
+},
+{
+"formula": "1 +* 2",
+"error": "\"*\" is not expected here."
+},
+{
+"formula": "2 = 3",
+"error": "The sign \"=\" is not allowed here."
+},
+{
+"formula": "sin(x) + y",
+"error": "\"x\" is not known here."
+},
+{
+"formula": "y + # ",
+"error": "\"y\" is not known here."
+},
+{
+"formula": "1.2.3",
+"error": "\".3\" is not expected here."
+},
+{
+"formula": ".",
+"error": "\".\" is not a number."
+},
+{
+"formula": "1e5",
+"error": "\"e5\" is not expected here."
+},
+{
+"formula": "Sin(1)",
+"error": "\"Sin\" is not known here."
+},
+{
+"formula": "pi",
+"error": "\"pi\" is not known here."
+},
+{
+"formula": "T",
+"error": "\"T\" is not known here."
+},
+{
+"formula": "x = 1",
+"error": "\"x\" is not known here."
+},
+{
+"formula": "t ? 1 : 0",
+"error": "The sign \"?\" is not allowed here."
+},
+{
+"formula": "if(1)",
+"error": "\"if\" is not known here."
+},
+{
+"formula": "1 < 2",
+"error": "The sign \"<\" is not allowed here."
+},
+{
+"formula": "\"a\"",
+"error": "The sign \"\"\" is not allowed here."
+},
+{
+"formula": "sin(1)(2)",
+"error": "\"(\" is not expected here."
+},
+{
+"formula": "(1)(2)",
+"error": "\"(\" is not expected here."
+},
+{
+"formula": "1 +\n+",
+"error": "The formula ends too early."
+},
+{
+"formula": "é",
+"error": "The sign \"é\" is not allowed here."
+},
+{
+"formula": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+"error": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\" is not known here."
+},
+{
+"formula": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"error": "The formula is longer than 256 characters."
+},
+{
+"formula": "1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1",
+"error": "The formula is longer than 256 characters."
+},
+{
+"formula": "(((((((((((((((((((((((((((((((((1)))))))))))))))))))))))))))))))))",
+"error": "The brackets are nested deeper than 32 levels."
+},
+{
+"formula": "sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(sin(0)))))))))))))))))))))))))))))))))",
+"error": "The brackets are nested deeper than 32 levels."
+},
+{
+"formula": "((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((",
+"error": "The brackets are nested deeper than 32 levels."
+},
+{
+"formula": "((((((((((((((((((((((((((((((((",
+"error": "The formula ends too early."
+},
+{
+"formula": "))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))",
+"error": "\")\" is not expected here."
+},
+{
+"formula": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+"error": "The formula is longer than 256 characters."
+},
+{
+"formula": "🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹🎹",
+"error": "The sign \"🎹\" is not allowed here."
+}
+]
+}

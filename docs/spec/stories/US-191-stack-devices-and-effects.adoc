@@ -1,0 +1,15 @@
+[#US-191]
+= US-191: Stack animations and effects on one target
+Status:: draft
+Traces to:: <<FR-477>>, <<FR-478>>, <<FR-479>>, <<FR-480>>, <<FR-481>>, <<FR-482>>, <<FR-524>>
+
+As a lighting operator, I want to stack animations and effects on the same channel, so that I can combine a wave with a strobe, a limit or a smooth glide.
+
+== Acceptance criteria
+
+* Given a relative sine and then an absolute square on Intensity, when both run, then the square replaces what the sine made; with "Adds" chosen it changes it instead (FR-477, FR-478).
+* Given a strobe at 2 flashes per beat and 50 % on time at 120 BPM, then the light is on for 125 ms of every 250 ms (FR-479).
+* Given flicker at 40 %, then the light dips at random by at most 40 %; given noise at 20 % with 4 changes per beat, then it moves up and down by at most 20 % (FR-480).
+* Given smooth with 1 s glide, when the value jumps from 0 to 100 %, then it arrives after 1 s (FR-481).
+* Given limit at 40 %, then the output never exceeds 40 %; given curve square at 100 %, then 50 % becomes 25 % (FR-482).
+* Given no clip plays in Front, then its animations change nothing and its limit still applies (FR-524).

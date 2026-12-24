@@ -1,0 +1,95 @@
+[#ADR-0077]
+= ADR-0077: How the expression device compiles, caches and evaluates formulas, and where a refused text lives
+:status: accepted
+:date: 2026-12-24
+:decision-makers: drjost (accepted 2026-12-24), proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-442>>, <<FR-490>>, <<FR-491>>, <<FR-492>>, <<FR-493>>, <<FR-494>>, <<FR-495>>, <<FR-496>>, <<FR-498>>, <<FR-499>>, <<FR-551>>, <<NFR-054>>, <<NFR-055>>, <<ADR-0062>>, <<ADR-0061>>
+Affects existing items:: <<ADR-0062>> (details of its decision, one refinement)
+
+== Context and problem statement
+
+<<ADR-0062>> chose an own small language, evaluated once in Rust and once in
+TypeScript, and left open how the engine holds compiled formulas, what
+exactly each function does at its edges so that both sides agree, where a
+refused text is kept (FR-551) and how a script clip of the Session grid
+(FR-442) runs a formula. These are choices between real options.
+
+== Considered options
+
+* (1) Compile in the engine into a cache keyed by the formula text, look it up
+  once per device and frame; a refused text is accepted and stored in the
+  device beside the last valid formula; a script clip runs as a device that
+  the engine builds from the playing cell.
+* (2) Store a compiled program inside each device (not serialisable, must be
+  rebuilt on every path that creates or loads a chain).
+* (3) Reject a refused text on the server and keep it only in the client
+  (as ADR-0062 words it), so that a saved project never holds it.
+
+== Decision outcome
+
+Chosen option: "(1)".
+
+* The engine keeps `text -> Option<Arc<Formula>>` in a small cache (cleared at
+  512 entries). A frame looks up the running formula of each device once, not
+  once per fixture; a text is compiled once however many paths load it
+  (project load, paste, undo, preset). No path has to remember to compile.
+* The device holds `formula` (the text) and `last_valid`. The server sets
+  `last_valid` to `formula` when it compiles. When it does not, the device
+  keeps the `last_valid` it had before (or the one sent, for a new device or a
+  loaded chain). A new device with no valid formula at all is refused with the
+  message. So the server accepts and stores a refused text (refining
+  ADR-0062, which said the server rejects it) because FR-551 requires the text
+  to be saved; the running formula is always the last valid one.
+* Both evaluators agree at the edges because the language defines them:
+  `min`, `max`, `clamp` and `pow` give "no number" if any input is not a number
+  (and `pow` also if an input is infinite); `clamp(x, lo, hi)` is
+  `min(max(x, lo), hi)` and never panics when lo > hi; `%` is the remainder
+  with the sign of the dividend; `noise(x)` hashes `floor(x)` (limited to
+  plus or minus 2^53) with 32-bit integer steps (fixed constants, the same in
+  `server/src/expression.rs` and `client/src/lib/expression.ts`) to 0 up to
+  but not including 1, and gives "no number" for a non-finite argument. Only
+  space, tab and line breaks are blanks. The length counts characters, not
+  bytes. An unknown word is named before the sign after it is read, so the
+  first problem from the left is reported.
+* A result that is not finite passes the value from the left (FR-496,
+  FR-499), in absolute and in relative mode alike; a finite one is limited to
+  0 to 1, then replaces the value (absolute) or changes it by the result
+  minus 0.5 (relative).
+* `t` and `beat` count from the launch of the clip of the column; `beat` is
+  `t` times the show tempo, not the speed master. A device acts only while a
+  clip of its column plays, like an animation device.
+* A script clip is the cell content `script: { formula, last_valid, attribute,
+  layer }`. While its cell plays, the engine builds an expression device
+  named "Script" for it, acting on that attribute of the fixtures of the
+  column, and puts it before the devices of the chain, so that the chain
+  works on its result. Stopping the column ends it with the clip.
+* The formula text field of the client sends the text 500 ms after the last
+  key and when it loses focus, so that one edit is one step of Undo; the
+  message under the field is shown at once from the client evaluator.
+
+=== Consequences
+
+* Good, because formulas compile once, frames only look up, and evaluation
+  allocates nothing (about 82,000 evaluations per second are a small share of
+  the frame budget; the tests assert one second's worth in under 500 ms in a
+  debug build).
+* Good, because the projects of this version keep working: `Cell::Clip` gains
+  an optional `script`, and the new device kind is new data.
+* Bad, because the cache is a lock per device and frame, as the glides of the
+  smooth effect already are.
+* Bad, because a project saved with a refused text loads that text; an older
+  client that does not know the kind cannot show it.
+
+=== Confirmation
+
+* `tests/data/expression-cases.json` is run by `server/tests/expression.rs`
+  and `client/tests/expression.test.ts`.
+* `server/tests/expression_device.rs` covers the engine paths; the review
+  checks that `server/Cargo.toml` and `client/package.json` gain no
+  dependency.
+
+== More information
+
+* Source: ADR-0062, Q-259, Q-260, Q-310, Q-320 to Q-324.

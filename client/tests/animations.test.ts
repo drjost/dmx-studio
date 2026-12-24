@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-  beginEdit,
   canPaste,
-  cancelEdit,
   clipboardName,
   copyAnimation,
   createUndo,
@@ -11,7 +9,6 @@ import {
   pasteSettings,
   runningSummary,
   stopAll,
-  tapDisplay,
   type Animation,
   type ClipStore,
 } from "../src/lib/animations";
@@ -83,39 +80,6 @@ describe("running animations", () => {
   });
 });
 
-describe("cancel in the animation editor", () => {
-  // @req US-058, FR-143
-  it("restores the previous settings at once without restarting the pattern", () => {
-    const session = beginEdit(circle, false);
-
-    const result = cancelEdit(session, { ...circle, cycle: 1 });
-
-    expect(result).toEqual({ restore: circle, keepPhase: true, fadeOut: false, remove: false });
-  });
-
-  // @req US-058, FR-143
-  it("fades out an animation that was stopped before editing", () => {
-    const session = beginEdit(chase, false);
-
-    expect(cancelEdit(session, { ...chase, running: true })).toMatchObject({
-      restore: chase,
-      fadeOut: true,
-      remove: false,
-    });
-  });
-
-  // @req US-058, FR-143
-  it("removes a new animation that was never saved", () => {
-    const fresh = anim(9, "Pulse", { running: true });
-
-    expect(cancelEdit(beginEdit(fresh, true), fresh)).toMatchObject({
-      restore: null,
-      fadeOut: true,
-      remove: true,
-    });
-  });
-});
-
 describe("running animations when a scene is saved", () => {
   const running = [pulse, { ...chase, running: true }];
 
@@ -130,24 +94,6 @@ describe("running animations when a scene is saved", () => {
   // @req US-059, FR-144
   it("does not offer an animation the scene already contains", () => {
     expect(offerOnSave(["Circle"], [circle, pulse])).toEqual([{ name: "Pulse", ticked: false }]);
-  });
-});
-
-describe("tap control", () => {
-  // @req US-060, FR-145
-  it("shows the cycle time of its animation and flashes at the start of a cycle", () => {
-    expect(tapDisplay(circle, 0.02)).toEqual({ text: "4 s", flash: true });
-    expect(tapDisplay(circle, 0.5)).toEqual({ text: "4 s", flash: false });
-  });
-
-  // @req US-060, FR-145
-  it("shows the new tempo after tapping", () => {
-    expect(tapDisplay({ ...circle, cycle: 0.5 }, 0)).toEqual({ text: "0.5 s", flash: true });
-  });
-
-  // @req US-060, FR-145
-  it("does not flash for an animation that does not run", () => {
-    expect(tapDisplay(chase, 0)).toEqual({ text: "1.6 s", flash: false });
   });
 });
 
@@ -236,6 +182,14 @@ describe("undo", () => {
     undo.record([pulse, chase], 1000);
 
     expect(undo.undo(8999)).toEqual([pulse, chase]);
+  });
+
+  // @req US-062, FR-149
+  it("remembers animations that the view hands over as reactive proxies", () => {
+    const undo = createUndo(8000);
+    undo.record([new Proxy(pulse, {})], 1000);
+
+    expect(undo.undo(2000)).toEqual([pulse]);
   });
 
   // @req US-062, FR-149

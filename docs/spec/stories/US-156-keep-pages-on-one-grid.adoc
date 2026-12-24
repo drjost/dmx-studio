@@ -1,0 +1,21 @@
+[#US-156]
+= US-156: Keep control pages on one grid on every screen
+Status:: draft
+Traces to:: <<FR-382>>, <<FR-544>>
+
+As a lighting operator, I want every control page on the same 8 × 6 grid,
+and my old pages converted to it, so that a page looks the same on every
+wide screen and I lose no control without knowing.
+
+== Acceptance criteria
+
+* Given a page on the wide layout, when I place controls, then they lie on 8
+columns and 6 rows, each on whole cells, and no cell holds two controls.
+* Given a control that would leave the 8 × 6 grid or cover another control,
+when the layout is saved, then it is refused and the layout stays as it was.
+* Given a page of 12 columns and 8 rows, when it is loaded, then each control
+keeps its place if it fits there, else takes the first free place row by row
+in its order, and its one link becomes its first target.
+* Given controls that fit nowhere on the converted page, when I edit the page,
+then their names are listed as "Did not fit the 8 × 6 grid" until I dismiss
+the list.

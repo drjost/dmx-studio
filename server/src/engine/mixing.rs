@@ -1,0 +1,1709 @@
+//! Group channels, the sources of each fixture channel and the one mix rule
+//! (ADR-0060), with the report that the Signal flow view shows.
+
+use std::collections::{BTreeMap, HashMap};
+use std::time::{Duration, Instant};
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use super::{
+    Attribute, Engine, EngineError, Fixture, FixtureId, Group, Percent, Target, is_default, lights,
+};
+
+/// Name of the source of changes that no control names: the property panel
+/// for several fixtures, palettes and older clients (Q-280).
+pub const PROGRAMMER: &str = "Programmer";
+
+/// The response curve of a processing step (FR-363, Q-251).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum ResponseCurve {
+    #[default]
+    Linear,
+    SCurve,
+    Square,
+    Root,
+}
+
+/// Limit, curve and smoothing of a group channel, applied in this order
+/// (FR-362 to FR-365, FR-543).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Processing {
+    /// Highest value passed on, in percent; 100 is no limit.
+    pub limit: f32,
+    pub curve: ResponseCurve,
+    /// How far the curve reshapes the value, in percent.
+    pub strength: f32,
+    /// Glide time to a new value in milliseconds; 0 is off.
+    pub smooth_ms: u32,
+}
+
+impl Default for Processing {
+    fn default() -> Self {
+        Processing {
+            limit: 100.0,
+            curve: ResponseCurve::Linear,
+            strength: 100.0,
+            smooth_ms: 0,
+        }
+    }
+}
+
+impl Processing {
+    /// `level` after the limit and the curve, in percent.
+    // @req FR-362, FR-363, FR-365
+    pub fn shape(&self, level: f32) -> f32 {
+        let limited = level.min(self.limit).clamp(0.0, 100.0);
+        if self.curve == ResponseCurve::Linear || self.strength <= 0.0 {
+            return limited;
+        }
+        let x = limited / 100.0;
+        let f = match self.curve {
+            ResponseCurve::Linear => x,
+            ResponseCurve::SCurve => 3.0 * x * x - 2.0 * x * x * x,
+            ResponseCurve::Square => x * x,
+            ResponseCurve::Root => x.sqrt(),
+        };
+        let s = self.strength.clamp(0.0, 100.0) / 100.0;
+        ((1.0 - s) * x + s * f) * 100.0
+    }
+
+    fn check(&self) -> Result<(), EngineError> {
+        let percent = |v: f32| (0.0..=100.0).contains(&v);
+        if !percent(self.limit) || !percent(self.strength) {
+            return Err(EngineError(
+                "limit and strength must be between 0 and 100 %".into(),
+            ));
+        }
+        if self.smooth_ms > 60_000 {
+            return Err(EngineError("smoothing must be at most 60 s".into()));
+        }
+        Ok(())
+    }
+}
+
+/// Where a group channel passes its value on one fixture (FR-357 to FR-359).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ChannelRoute {
+    pub fixture: FixtureId,
+    /// The channel of the fixture it drives; `None` is not routed.
+    pub attribute: Option<Attribute>,
+    /// Scale in percent.
+    pub scale: f32,
+    pub invert: bool,
+}
+
+impl ChannelRoute {
+    /// `level` as this route passes it to the fixture channel.
+    // @req FR-358, FR-359
+    pub(super) fn pass(&self, level: f32) -> f32 {
+        let scaled = level * self.scale.clamp(0.0, 100.0) / 100.0;
+        if self.invert { 100.0 - scaled } else { scaled }
+    }
+}
+
+/// A stored group channel: an own channel, an added one, or an automatic one
+/// whose routing or processing was changed (ADR-0060).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct GroupChannel {
+    pub name: String,
+    /// The attribute of an automatic or added channel; none for an own one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub attribute: Option<Attribute>,
+    /// Whether the operator added it for an attribute of some fixtures.
+    #[serde(default, skip_serializing_if = "is_default")]
+    #[ts(optional, as = "Option<bool>")]
+    pub added: bool,
+    /// The routing per fixture, if changed; fixtures not listed keep the
+    /// automatic route.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub routes: Option<Vec<ChannelRoute>>,
+    #[serde(default, skip_serializing_if = "is_default")]
+    #[ts(optional, as = "Option<Processing>")]
+    pub processing: Processing,
+}
+
+/// The kind of a group channel (FR-356).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum GroupChannelKind {
+    Automatic,
+    Added,
+    Own,
+}
+
+/// A group channel as devices show it, with a route for every fixture of
+/// the group.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct GroupChannelState {
+    pub name: String,
+    pub kind: GroupChannelKind,
+    /// Whether the routing differs from the automatic one.
+    pub changed: bool,
+    pub attribute: Option<Attribute>,
+    pub routes: Vec<ChannelRoute>,
+    pub processing: Processing,
+}
+
+/// An attribute that only some fixtures of a group have (FR-352).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct OfferedAttribute {
+    pub attribute: Attribute,
+    pub fixtures: usize,
+    pub of: usize,
+}
+
+/// The group channels of one group, as devices show them.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct GroupChannels {
+    pub group: String,
+    pub channels: Vec<GroupChannelState>,
+    pub offered: Vec<OfferedAttribute>,
+}
+
+/// A group or a fixture that is muted or soloed.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(tag = "kind")]
+#[ts(export)]
+pub enum MuteTarget {
+    Group { name: String },
+    Fixture { id: FixtureId },
+}
+
+/// The groups and fixtures that are muted or soloed (FR-366, FR-367).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct MuteSolo {
+    pub muted: Vec<MuteTarget>,
+    pub soloed: Vec<MuteTarget>,
+}
+
+/// A fixture channel set by hand (FR-371).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct HandSet {
+    pub fixture: FixtureId,
+    pub attribute: Attribute,
+}
+
+/// A group channel set by hand in the channel view (FR-379).
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct GroupHandSet {
+    pub group: String,
+    pub channel: String,
+    pub level: f32,
+}
+
+/// The rule that decided the value of a fixture channel (FR-375).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub enum MixRule {
+    ByHand,
+    Highest,
+    Latest,
+    OneSource,
+    Nothing,
+}
+
+/// What kind of source gives a value (FR-374).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub enum SourceKind {
+    ByHand,
+    Scene,
+    Fader,
+    Control,
+    Animation,
+    /// Changes that no control names (Q-280).
+    Programmer,
+}
+
+/// One source of a fixture channel in the report.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct FlowSource {
+    pub kind: SourceKind,
+    pub name: String,
+    /// The group and group channel it comes through, if any.
+    pub group: Option<String>,
+    pub channel: Option<String>,
+    /// The value sent, in percent.
+    pub sent: f32,
+    /// The value after processing and route, in percent.
+    pub level: f32,
+    /// Whether this value counts; the others are overruled.
+    pub counts: bool,
+}
+
+/// The processing of the group channel that the counting value passes.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct FlowProcessing {
+    pub group: String,
+    pub channel: String,
+    pub processing: Processing,
+}
+
+/// A master that changes the output of a channel (FR-376).
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(tag = "kind")]
+#[ts(export)]
+pub enum FlowMaster {
+    Muted,
+    NotSoloed,
+    Solo,
+    GroupMaster { group: String, percent: f32 },
+    GrandMaster { percent: f32 },
+    Blackout,
+    Flash,
+    Locate,
+    Frozen,
+}
+
+/// The report of one fixture channel (FR-374 to FR-377).
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct FlowChannel {
+    pub attribute: Attribute,
+    pub rule: MixRule,
+    pub sources: Vec<FlowSource>,
+    pub processing: Option<FlowProcessing>,
+    /// Relative animations that change the mixed value.
+    pub modifiers: Vec<String>,
+    pub masters: Vec<FlowMaster>,
+    /// The mixed value in percent, before the masters.
+    pub level: Option<f32>,
+    pub universe: u16,
+    /// The DMX addresses, coarse first.
+    pub addresses: Vec<u16>,
+    /// The values sent on these addresses.
+    pub dmx: Vec<u8>,
+}
+
+/// The report of one fixture.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct FixtureFlow {
+    pub fixture: FixtureId,
+    pub name: String,
+    pub channels: Vec<FlowChannel>,
+}
+
+/// What a device watches in the Signal flow view.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum FlowQuery {
+    /// These fixtures, with every channel (FR-374).
+    Fixtures { fixtures: Vec<FixtureId> },
+    /// The fixture channels a control or an animation reaches (FR-378).
+    Source { name: String },
+}
+
+/// The answer to a [`FlowQuery`].
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct FlowReport {
+    pub query: FlowQuery,
+    pub fixtures: Vec<FixtureFlow>,
+}
+
+/// The live values of one universe for the Channels view (ADR-0072).
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct ChannelsReport {
+    pub universe: u16,
+    /// The 512 values before the masters (FR-330).
+    pub before: Vec<u8>,
+    /// The 512 values sent, after the masters.
+    pub output: Vec<u8>,
+    /// The source that gives each used channel its value (FR-338).
+    pub sources: Vec<ChannelSource>,
+}
+
+/// The source that gives one DMX channel its value (FR-338).
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct ChannelSource {
+    /// The DMX address, 1 to 512.
+    pub address: u16,
+    pub kind: SourceKind,
+    pub name: String,
+    /// The group whose channel set by hand gives the value (FR-379).
+    pub group: Option<String>,
+}
+
+/// A value sent to a group channel, by hand or by a control, with its glide
+/// (FR-364, FR-379).
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct GroupSend {
+    pub(super) source: String,
+    pub(super) by_hand: bool,
+    pub(super) group: String,
+    pub(super) channel: String,
+    pub(super) level: f32,
+    pub(super) order: u64,
+    /// The output when the value changed, after processing.
+    pub(super) from: f32,
+    pub(super) start: Instant,
+}
+
+/// Which values the mix uses: those of the frame at a time, or the values
+/// set, without fades, glides and animations.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Mode {
+    Frame,
+    Programmed,
+}
+
+/// A group channel that a value passes.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Via<'a> {
+    group: &'a str,
+    channel: &'a str,
+    processing: Processing,
+}
+
+/// One source's value for one fixture channel.
+#[derive(Clone, Debug)]
+pub(super) struct Contribution<'a> {
+    kind: SourceKind,
+    name: &'a str,
+    via: Option<Via<'a>>,
+    sent: f32,
+    level: f32,
+    order: u64,
+    /// Set by hand through a group channel (FR-379).
+    hand: bool,
+}
+
+/// Every contribution of one fixture channel and the result of the mix.
+#[derive(Clone, Debug)]
+pub(super) struct ChannelMix<'a> {
+    pub(super) attribute: Attribute,
+    sources: Vec<Contribution<'a>>,
+    winner: Option<usize>,
+    rule: MixRule,
+    /// The mixed value and the order of its last change.
+    pub(super) level: Option<(f32, u64)>,
+    by_hand: bool,
+    modifiers: Vec<&'a str>,
+}
+
+impl<'a> ChannelMix<'a> {
+    fn new(attribute: Attribute) -> Self {
+        ChannelMix {
+            attribute,
+            sources: Vec::new(),
+            winner: None,
+            rule: MixRule::Nothing,
+            level: None,
+            by_hand: false,
+            modifiers: Vec::new(),
+        }
+    }
+
+    /// Applies the mix rule (Q-225): set by hand wins, then the highest
+    /// intensity, then the latest change.
+    // @req FR-339, FR-371, FR-372, FR-373, FR-379
+    fn decide(&mut self) {
+        let direct = self
+            .sources
+            .iter()
+            .position(|c| c.kind == SourceKind::ByHand && !c.hand);
+        let through_group = self
+            .sources
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| c.hand)
+            .max_by_key(|(_, c)| c.order)
+            .map(|(i, _)| i);
+        self.winner = if let Some(hand) = direct.or(through_group) {
+            self.by_hand = true;
+            Some(hand)
+        } else if self.attribute == Attribute::Intensity {
+            self.sources
+                .iter()
+                .enumerate()
+                .max_by(|(_, a), (_, b)| a.level.total_cmp(&b.level).then(a.order.cmp(&b.order)))
+                .map(|(i, _)| i)
+        } else {
+            self.sources
+                .iter()
+                .enumerate()
+                .max_by_key(|(_, c)| c.order)
+                .map(|(i, _)| i)
+        };
+        self.level = self
+            .winner
+            .map(|w| (self.sources[w].level, self.sources[w].order));
+        self.name_rule();
+    }
+
+    fn name_rule(&mut self) {
+        self.rule = if self.by_hand {
+            MixRule::ByHand
+        } else {
+            match self.sources.len() {
+                0 => MixRule::Nothing,
+                1 => MixRule::OneSource,
+                _ if self.attribute == Attribute::Intensity => MixRule::Highest,
+                _ => MixRule::Latest,
+            }
+        };
+    }
+
+    /// Adds an absolute animation that blends towards `target` by `weight`:
+    /// for intensity it counts where it is higher, otherwise where it
+    /// started after the value underneath changed (ADR-0060, ADR-0048).
+    pub(super) fn animate(&mut self, name: &'a str, order: u64, target: f32, weight: f32) {
+        let base = self.level;
+        let level = base.map_or(0.0, |b| b.0);
+        let blended = level + weight * (target - level);
+        self.sources.push(Contribution {
+            kind: SourceKind::Animation,
+            name,
+            via: None,
+            sent: target,
+            level: blended,
+            order,
+            hand: false,
+        });
+        if !self.by_hand {
+            let wins = match base {
+                None => true,
+                Some((under, _)) if self.attribute == Attribute::Intensity => blended > under,
+                Some((_, under)) => under <= order,
+            };
+            if wins {
+                self.winner = Some(self.sources.len() - 1);
+                self.level = Some((blended, base.map_or(order, |b| b.1.max(order))));
+            }
+        }
+        self.name_rule();
+    }
+
+    /// Lets a relative animation or a movement change the mixed value;
+    /// a channel set by hand keeps its value (FR-371).
+    pub(super) fn modify(&mut self, name: &'a str, change: impl FnOnce(f32) -> f32) {
+        if self.by_hand {
+            return;
+        }
+        if let Some((level, order)) = self.level {
+            self.level = Some((change(level), order));
+            self.modifiers.push(name);
+        }
+    }
+
+    /// Lets a device of a column chain change the value that arrives from
+    /// its left, or give one where none arrives; a channel set by hand
+    /// keeps its value (ADR-0061, FR-371).
+    pub(super) fn chain(&mut self, name: &'a str, change: impl FnOnce(Option<f32>) -> Option<f32>) {
+        if self.by_hand {
+            return;
+        }
+        let Some(level) = change(self.level.map(|l| l.0)) else {
+            return;
+        };
+        let level = level.clamp(0.0, 100.0);
+        match self.level {
+            Some((_, order)) => {
+                self.level = Some((level, order));
+                self.modifiers.push(name);
+            }
+            None => {
+                self.sources.push(Contribution {
+                    kind: SourceKind::Animation,
+                    name,
+                    via: None,
+                    sent: level,
+                    level,
+                    order: 0,
+                    hand: false,
+                });
+                self.winner = Some(self.sources.len() - 1);
+                self.level = Some((level, 0));
+                self.name_rule();
+            }
+        }
+    }
+
+    /// Whether the channel is set by hand.
+    pub(super) fn by_hand(&self) -> bool {
+        self.by_hand
+    }
+}
+
+/// Group channels of every group, as the routing of one frame uses them.
+pub(super) type Routing<'a> = HashMap<&'a str, Vec<GroupChannelState>>;
+
+/// Where each fixture of a running animation sits in its spread, and the
+/// lag of each position, computed once per frame.
+pub(super) struct AnimationPlan {
+    pub(super) position: HashMap<FixtureId, usize>,
+    pub(super) lags: Vec<f32>,
+}
+
+/// The tables one frame or report needs.
+pub(super) struct Tables<'a> {
+    pub(super) routing: Routing<'a>,
+    table: HashMap<(FixtureId, Attribute), Vec<Contribution<'a>>>,
+    /// One plan per running animation, in their order.
+    pub(super) plans: Vec<AnimationPlan>,
+    /// The column chains of the frame (ADR-0061).
+    pub(super) chains: Vec<super::chain::ColumnPlan<'a>>,
+}
+
+/// The attribute name that is the name of an automatic or added channel.
+fn attribute_name(attribute: Attribute) -> String {
+    format!("{attribute:?}")
+}
+
+impl Engine {
+    /// The fixtures by id.
+    fn fixture_index(&self) -> HashMap<FixtureId, &Fixture> {
+        self.fixtures.iter().map(|f| (f.id, f)).collect()
+    }
+
+    /// The fixtures of `group` that exist, in its order.
+    fn members<'a>(&'a self, group: &'a Group) -> Vec<&'a Fixture> {
+        Self::members_in(group, &self.fixture_index())
+    }
+
+    fn members_in<'a>(group: &Group, index: &HashMap<FixtureId, &'a Fixture>) -> Vec<&'a Fixture> {
+        group
+            .fixtures
+            .iter()
+            .filter_map(|id| index.get(id).copied())
+            .collect()
+    }
+
+    /// The attributes of `members` in the order they first appear, each
+    /// with the number of fixtures that have it.
+    fn attribute_counts(members: &[&Fixture]) -> Vec<(Attribute, usize)> {
+        let mut counts: Vec<(Attribute, usize)> = Vec::new();
+        for fixture in members {
+            let mut seen: Vec<Attribute> = Vec::new();
+            for &attribute in &fixture.channels {
+                if seen.contains(&attribute) {
+                    continue;
+                }
+                seen.push(attribute);
+                match counts.iter_mut().find(|(a, _)| *a == attribute) {
+                    Some((_, count)) => *count += 1,
+                    None => counts.push((attribute, 1)),
+                }
+            }
+        }
+        counts
+    }
+
+    /// The group channels of `group` with a route for each of its fixtures.
+    // @req FR-350, FR-351, FR-353, FR-354, FR-356
+    pub(super) fn channels_of(&self, group: &Group) -> Vec<GroupChannelState> {
+        Self::channels_in(group, &self.members(group))
+    }
+
+    fn channels_in(group: &Group, members: &[&Fixture]) -> Vec<GroupChannelState> {
+        let total = members.len();
+        let stored = |name: &str| group.channels.iter().find(|c| c.name == name);
+        let state = |name: String, kind, attribute: Option<Attribute>| {
+            let entry = stored(&name);
+            let routes = members
+                .iter()
+                .map(|f| {
+                    entry
+                        .and_then(|e| e.routes.as_ref())
+                        .and_then(|r| r.iter().find(|r| r.fixture == f.id))
+                        .copied()
+                        .unwrap_or(ChannelRoute {
+                            fixture: f.id,
+                            attribute: attribute.filter(|a| f.channels.contains(a)),
+                            scale: 100.0,
+                            invert: false,
+                        })
+                })
+                .collect();
+            GroupChannelState {
+                changed: kind != GroupChannelKind::Own && entry.is_some_and(|e| e.routes.is_some()),
+                processing: entry.map(|e| e.processing).unwrap_or_default(),
+                name,
+                kind,
+                attribute,
+                routes,
+            }
+        };
+        let mut channels = Vec::new();
+        for (attribute, count) in Self::attribute_counts(members) {
+            let name = attribute_name(attribute);
+            let kind = if count == total {
+                GroupChannelKind::Automatic
+            } else if stored(&name).is_some_and(|e| e.added) {
+                GroupChannelKind::Added
+            } else {
+                continue;
+            };
+            channels.push(state(name, kind, Some(attribute)));
+        }
+        for own in group.channels.iter().filter(|c| c.attribute.is_none()) {
+            channels.push(state(own.name.clone(), GroupChannelKind::Own, None));
+        }
+        channels
+    }
+
+    /// The group channels of the group `name`.
+    pub fn group_channels(&self, name: &str) -> Result<Vec<GroupChannelState>, EngineError> {
+        Ok(self.channels_of(&self.groups[self.group_index(name)?]))
+    }
+
+    /// The attributes that only some fixtures of the group `name` have and
+    /// that are not yet group channels, with their count (FR-352).
+    // @req FR-352
+    pub fn offered_attributes(&self, name: &str) -> Result<Vec<OfferedAttribute>, EngineError> {
+        let group = &self.groups[self.group_index(name)?];
+        let members = self.members(group);
+        let total = members.len();
+        let channels = Self::channels_in(group, &members);
+        Ok(Self::attribute_counts(&members)
+            .into_iter()
+            .filter(|&(a, count)| count < total && !channels.iter().any(|c| c.attribute == Some(a)))
+            .map(|(attribute, fixtures)| OfferedAttribute {
+                attribute,
+                fixtures,
+                of: total,
+            })
+            .collect())
+    }
+
+    /// The group channels of every group, for devices.
+    pub fn all_group_channels(&self) -> Vec<GroupChannels> {
+        self.groups
+            .iter()
+            .map(|g| GroupChannels {
+                group: g.name.clone(),
+                channels: self.channels_of(g),
+                offered: self.offered_attributes(&g.name).unwrap_or_default(),
+            })
+            .collect()
+    }
+
+    fn channel_state(&self, group: &str, channel: &str) -> Result<GroupChannelState, EngineError> {
+        self.group_channels(group)?
+            .into_iter()
+            .find(|c| c.name == channel)
+            .ok_or_else(|| {
+                EngineError(format!(
+                    "the group '{group}' has no group channel '{channel}'"
+                ))
+            })
+    }
+
+    /// The stored entry of a group channel, created if needed.
+    fn stored_channel(&mut self, group: &str, state: &GroupChannelState) -> &mut GroupChannel {
+        let index = self.group_index(group).expect("checked group");
+        let channels = &mut self.groups[index].channels;
+        let position = match channels.iter().position(|c| c.name == state.name) {
+            Some(position) => position,
+            None => {
+                channels.push(GroupChannel {
+                    name: state.name.clone(),
+                    attribute: state.attribute,
+                    added: false,
+                    routes: None,
+                    processing: Processing::default(),
+                });
+                channels.len() - 1
+            }
+        };
+        &mut channels[position]
+    }
+
+    /// Adds a group channel for `attribute`, which only some fixtures of the
+    /// group have; it drives that attribute on each of them.
+    // @req FR-353
+    pub fn add_group_channel(
+        &mut self,
+        group: &str,
+        attribute: Attribute,
+    ) -> Result<(), EngineError> {
+        if !self
+            .offered_attributes(group)?
+            .iter()
+            .any(|o| o.attribute == attribute)
+        {
+            return Err(EngineError(format!(
+                "{attribute:?} is not an attribute of only some fixtures of '{group}'"
+            )));
+        }
+        let state = GroupChannelState {
+            name: attribute_name(attribute),
+            kind: GroupChannelKind::Added,
+            changed: false,
+            attribute: Some(attribute),
+            routes: Vec::new(),
+            processing: Processing::default(),
+        };
+        self.stored_channel(group, &state).added = true;
+        Ok(())
+    }
+
+    /// Creates an own group channel called `name` that drives nothing until
+    /// it is routed, and returns its name.
+    // @req FR-354
+    pub fn create_group_channel(&mut self, group: &str, name: &str) -> Result<String, EngineError> {
+        let name = self.free_channel_name(group, name)?;
+        let index = self.group_index(group)?;
+        self.groups[index].channels.push(GroupChannel {
+            name: name.clone(),
+            attribute: None,
+            added: false,
+            routes: Some(Vec::new()),
+            processing: Processing::default(),
+        });
+        Ok(name)
+    }
+
+    fn free_channel_name(&self, group: &str, name: &str) -> Result<String, EngineError> {
+        let name = name.trim();
+        if name.is_empty() {
+            return Err(EngineError("a group channel needs a name".into()));
+        }
+        let taken = self.group_channels(group)?.iter().any(|c| c.name == name)
+            || self.groups[self.group_index(group)?]
+                .channels
+                .iter()
+                .any(|c| c.name == name);
+        if taken {
+            return Err(EngineError(format!(
+                "the group '{group}' already has a channel '{name}'"
+            )));
+        }
+        Ok(name.to_string())
+    }
+
+    /// Gives the own group channel `from` the name `to`.
+    // @req FR-354
+    pub fn rename_group_channel(
+        &mut self,
+        group: &str,
+        from: &str,
+        to: &str,
+    ) -> Result<(), EngineError> {
+        let state = self.channel_state(group, from)?;
+        if state.kind != GroupChannelKind::Own {
+            return Err(EngineError(
+                "only an own group channel can be renamed".into(),
+            ));
+        }
+        let to = self.free_channel_name(group, to)?;
+        for send in self
+            .sends
+            .iter_mut()
+            .filter(|s| s.group == group && s.channel == from)
+        {
+            send.channel = to.clone();
+        }
+        self.stored_channel(group, &state).name = to;
+        Ok(())
+    }
+
+    /// Deletes an added or own group channel with its routing and processing;
+    /// an automatic one cannot be deleted.
+    // @req FR-355
+    pub fn delete_group_channel(&mut self, group: &str, channel: &str) -> Result<(), EngineError> {
+        let state = self.channel_state(group, channel)?;
+        if state.kind == GroupChannelKind::Automatic {
+            return Err(EngineError(format!(
+                "'{channel}' is an automatic group channel and cannot be deleted"
+            )));
+        }
+        let index = self.group_index(group)?;
+        self.groups[index].channels.retain(|c| c.name != channel);
+        self.sends
+            .retain(|s| !(s.group == group && s.channel == channel));
+        Ok(())
+    }
+
+    /// Sets the route of one fixture of a group channel: the channel it
+    /// drives, its scale and whether it is inverted.
+    // @req FR-357, FR-358, FR-359
+    pub fn set_channel_route(
+        &mut self,
+        group: &str,
+        channel: &str,
+        route: ChannelRoute,
+    ) -> Result<(), EngineError> {
+        let state = self.channel_state(group, channel)?;
+        let fixture = self
+            .fixtures
+            .iter()
+            .find(|f| f.id == route.fixture)
+            .filter(|_| state.routes.iter().any(|r| r.fixture == route.fixture))
+            .ok_or_else(|| {
+                EngineError(format!(
+                    "fixture {} is not in the group '{group}'",
+                    route.fixture.0
+                ))
+            })?;
+        if route
+            .attribute
+            .is_some_and(|a| !fixture.channels.contains(&a))
+        {
+            return Err(EngineError(format!(
+                "'{}' has no such channel",
+                fixture.name
+            )));
+        }
+        if !(0.0..=100.0).contains(&route.scale) {
+            return Err(EngineError("the scale must be between 0 and 100 %".into()));
+        }
+        let mut routes = state.routes.clone();
+        for r in &mut routes {
+            if r.fixture == route.fixture {
+                *r = route;
+            }
+        }
+        self.stored_channel(group, &state).routes = Some(routes);
+        Ok(())
+    }
+
+    /// Returns an automatic or added group channel to automatic routing.
+    // @req FR-361
+    pub fn reset_group_channel(&mut self, group: &str, channel: &str) -> Result<(), EngineError> {
+        let state = self.channel_state(group, channel)?;
+        if state.kind == GroupChannelKind::Own {
+            return Err(EngineError(
+                "an own group channel has no automatic routing".into(),
+            ));
+        }
+        let entry = self.stored_channel(group, &state);
+        entry.routes = None;
+        let empty = !entry.added && entry.processing == Processing::default();
+        if empty {
+            let index = self.group_index(group)?;
+            self.groups[index].channels.retain(|c| c.name != channel);
+        }
+        Ok(())
+    }
+
+    /// Sets limit, curve and smoothing of a group channel.
+    // @req FR-362, FR-363, FR-364, FR-543
+    pub fn set_processing(
+        &mut self,
+        group: &str,
+        channel: &str,
+        processing: Processing,
+    ) -> Result<(), EngineError> {
+        processing.check()?;
+        let state = self.channel_state(group, channel)?;
+        self.stored_channel(group, &state).processing = processing;
+        Ok(())
+    }
+
+    /// Sends `level` from the control `source` to a group channel at `now`.
+    // @req FR-360, FR-364
+    pub fn send_group_channel(
+        &mut self,
+        source: &str,
+        group: &str,
+        channel: &str,
+        level: Percent,
+        now: Instant,
+    ) -> Result<(), EngineError> {
+        self.send(source, false, group, channel, level, now)
+    }
+
+    /// Sets a group channel by hand from the channel view (FR-379).
+    // @req FR-379
+    pub fn set_group_channel_by_hand(
+        &mut self,
+        group: &str,
+        channel: &str,
+        level: Percent,
+        now: Instant,
+    ) -> Result<(), EngineError> {
+        self.send("", true, group, channel, level, now)
+    }
+
+    /// Releases a group channel set by hand.
+    // @req FR-379
+    pub fn release_group_channel(&mut self, group: &str, channel: &str) -> Result<(), EngineError> {
+        self.group_index(group)?;
+        self.sends
+            .retain(|s| !(s.by_hand && s.group == group && s.channel == channel));
+        Ok(())
+    }
+
+    /// The group channels set by hand.
+    pub fn group_channels_by_hand(&self) -> Vec<GroupHandSet> {
+        self.sends
+            .iter()
+            .filter(|s| s.by_hand)
+            .map(|s| GroupHandSet {
+                group: s.group.clone(),
+                channel: s.channel.clone(),
+                level: s.level,
+            })
+            .collect()
+    }
+
+    fn send(
+        &mut self,
+        source: &str,
+        by_hand: bool,
+        group: &str,
+        channel: &str,
+        level: Percent,
+        now: Instant,
+    ) -> Result<(), EngineError> {
+        let index = self.group_index(group)?;
+        let known = self
+            .channels_of(&self.groups[index])
+            .iter()
+            .any(|c| c.name == channel)
+            || self.implicit_attribute(channel).is_some();
+        if !known {
+            return Err(EngineError(format!(
+                "the group '{group}' has no group channel '{channel}'"
+            )));
+        }
+        let processing = self.processing_of(group, channel);
+        self.order += 1;
+        let order = self.order;
+        let level = level.0.clamp(0.0, 100.0);
+        let position = self.sends.iter().position(|s| {
+            s.by_hand == by_hand && s.source == source && s.group == group && s.channel == channel
+        });
+        match position {
+            Some(position) => {
+                let from = glide(&self.sends[position], processing, now);
+                let send = &mut self.sends[position];
+                send.from = from;
+                send.start = now;
+                send.level = level;
+                send.order = order;
+            }
+            None => self.sends.push(GroupSend {
+                source: source.to_string(),
+                by_hand,
+                group: group.to_string(),
+                channel: channel.to_string(),
+                level,
+                order,
+                from: 0.0,
+                start: now,
+            }),
+        }
+        Ok(())
+    }
+
+    /// The attribute a channel name stands for when the group has no channel
+    /// of that name, so that a control still reaches the fixtures that have
+    /// it (FR-054).
+    fn implicit_attribute(&self, channel: &str) -> Option<Attribute> {
+        ALL_ATTRIBUTES
+            .iter()
+            .copied()
+            .find(|&a| attribute_name(a) == channel)
+    }
+
+    fn processing_of(&self, group: &str, channel: &str) -> Processing {
+        self.groups
+            .iter()
+            .find(|g| g.name == group)
+            .and_then(|g| g.channels.iter().find(|c| c.name == channel))
+            .map(|c| c.processing)
+            .unwrap_or_default()
+    }
+
+    /// Sets a value by hand on every given fixture that has `attribute`; it
+    /// wins until it is released (FR-535, FR-371).
+    // @req FR-535, FR-371
+    pub fn set_by_hand(&mut self, fixtures: &[FixtureId], attribute: Attribute, level: Percent) {
+        self.order += 1;
+        for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
+            if fixture.channels.contains(&attribute) {
+                self.hand.insert(
+                    (fixture.id, attribute),
+                    (level.0.clamp(0.0, 100.0), self.order),
+                );
+            }
+        }
+    }
+
+    /// Releases every channel of the given fixtures that is set by hand.
+    // @req FR-339
+    pub fn release_by_hand(&mut self, fixtures: &[FixtureId]) {
+        self.hand.retain(|(f, _), _| !fixtures.contains(f));
+    }
+
+    /// The fixture channels set by hand, by fixture and attribute.
+    pub fn by_hand(&self) -> Vec<(FixtureId, Attribute)> {
+        let mut set: Vec<(FixtureId, Attribute)> = self.hand.keys().copied().collect();
+        set.sort();
+        set
+    }
+
+    /// Sends `level` from the control `source` to `attribute` of the given
+    /// fixtures; it mixes with the other sources (FR-372, FR-373).
+    // @req FR-372, FR-373
+    pub fn set_from(
+        &mut self,
+        source: &str,
+        fixtures: &[FixtureId],
+        attribute: Attribute,
+        level: Percent,
+    ) {
+        self.order += 1;
+        let order = self.order;
+        let values = self.controls.entry(source.to_string()).or_default();
+        for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
+            if fixture.channels.contains(&attribute) {
+                values.insert(
+                    (fixture.id, attribute),
+                    super::Value {
+                        level: Percent(level.0.clamp(0.0, 100.0)),
+                        order,
+                    },
+                );
+            }
+        }
+    }
+
+    /// Mutes or unmutes a group or a fixture (FR-366).
+    // @req FR-366, FR-369
+    pub fn set_mute(&mut self, target: MuteTarget, on: bool) {
+        toggle(&mut self.mute_solo.muted, target, on);
+    }
+
+    /// Solos or ends the solo of a group or a fixture (FR-367).
+    // @req FR-367, FR-369
+    pub fn set_solo(&mut self, target: MuteTarget, on: bool) {
+        toggle(&mut self.mute_solo.soloed, target, on);
+    }
+
+    /// The groups and fixtures that are muted or soloed.
+    pub fn mute_solo(&self) -> MuteSolo {
+        self.mute_solo.clone()
+    }
+
+    /// Restores mute and solo, after a restart (FR-540).
+    // @req FR-540
+    pub fn restore_mute_solo(&mut self, kept: MuteSolo) {
+        self.mute_solo = kept;
+    }
+
+    /// Sets the group master of the group `name`, from 0 to 100 % (FR-541).
+    // @req FR-541
+    pub fn set_group_master(&mut self, name: &str, level: Percent) -> Result<(), EngineError> {
+        let index = self.group_index(name)?;
+        self.groups[index].master = level.0.clamp(0.0, 100.0);
+        Ok(())
+    }
+
+    /// Renames a group in sends and in mute and solo.
+    pub(super) fn rename_group_uses(&mut self, from: &str, to: &str) {
+        for send in self.sends.iter_mut().filter(|s| s.group == from) {
+            send.group = to.to_string();
+        }
+        for target in self
+            .mute_solo
+            .muted
+            .iter_mut()
+            .chain(self.mute_solo.soloed.iter_mut())
+        {
+            if let MuteTarget::Group { name } = target
+                && name == from
+            {
+                *name = to.to_string();
+            }
+        }
+    }
+
+    /// Forgets the sends and the mute and solo of a deleted group.
+    pub(super) fn forget_group_uses(&mut self, name: &str) {
+        self.sends.retain(|s| s.group != name);
+        let other = |t: &MuteTarget| !matches!(t, MuteTarget::Group { name: n } if n == name);
+        self.mute_solo.muted.retain(other);
+        self.mute_solo.soloed.retain(other);
+    }
+
+    /// Whether `fixture` is muted, and whether solo leaves it dark (FR-366
+    /// to FR-368).
+    fn darkness(&self, fixture: FixtureId) -> (bool, bool, bool) {
+        let hits = |list: &[MuteTarget]| {
+            list.iter().any(|t| match t {
+                MuteTarget::Fixture { id } => *id == fixture,
+                MuteTarget::Group { name } => self
+                    .groups
+                    .iter()
+                    .any(|g| &g.name == name && g.fixtures.contains(&fixture)),
+            })
+        };
+        let muted = hits(&self.mute_solo.muted);
+        let soloed = hits(&self.mute_solo.soloed);
+        let not_soloed = !self.mute_solo.soloed.is_empty() && !soloed;
+        (muted, not_soloed, soloed)
+    }
+
+    /// The share of light each fixture keeps after mute, solo, its group
+    /// master and the grand master (ADR-0060, masters).
+    // @req FR-366, FR-367, FR-368, FR-541, FR-200
+    pub(super) fn master_factor(&self, fixture: FixtureId) -> f32 {
+        let (muted, not_soloed, _) = self.darkness(fixture);
+        if muted || not_soloed {
+            return 0.0;
+        }
+        let groups: f32 = self
+            .groups
+            .iter()
+            .filter(|g| g.fixtures.contains(&fixture))
+            .map(|g| g.master / 100.0)
+            .product();
+        groups * self.grand_master.0 / 100.0
+    }
+
+    /// The group channels of every group for one frame.
+    pub(super) fn routing(&self) -> Routing<'_> {
+        let index = self.fixture_index();
+        self.groups
+            .iter()
+            .map(|g| {
+                let members = Self::members_in(g, &index);
+                (g.name.as_str(), Self::channels_in(g, &members))
+            })
+            .collect()
+    }
+
+    /// Passes an absolute animation value on `attribute` of a group through
+    /// the group channel of that attribute: limit, curve and the route of
+    /// `fixture` (FR-360). `None` if the fixture is not routed.
+    pub(super) fn route_animation(
+        routing: &Routing<'_>,
+        target: &Target,
+        fixture: FixtureId,
+        attribute: Attribute,
+        level: f32,
+    ) -> Option<(Attribute, f32)> {
+        let Target::Group(group) = target else {
+            return Some((attribute, level));
+        };
+        let Some(channel) = routing
+            .get(group.as_str())
+            .and_then(|channels| channels.iter().find(|c| c.attribute == Some(attribute)))
+        else {
+            return Some((attribute, level));
+        };
+        let route = channel.routes.iter().find(|r| r.fixture == fixture)?;
+        let to = route.attribute?;
+        Some((to, route.pass(channel.processing.shape(level))))
+    }
+
+    /// The contributions of every source but the scenes, by fixture channel,
+    /// at `now`.
+    fn contributions<'a>(
+        &'a self,
+        routing: &Routing<'a>,
+        mode: Mode,
+        now: Instant,
+    ) -> HashMap<(FixtureId, Attribute), Vec<Contribution<'a>>> {
+        let mut table: HashMap<(FixtureId, Attribute), Vec<Contribution<'a>>> = HashMap::new();
+        let mut add = |key, contribution| table.entry(key).or_default().push(contribution);
+        for (&key, &(level, order)) in &self.hand {
+            add(
+                key,
+                Contribution {
+                    kind: SourceKind::ByHand,
+                    name: "",
+                    via: None,
+                    sent: level,
+                    level,
+                    order,
+                    hand: false,
+                },
+            );
+        }
+        // @req FR-130, FR-372
+        for scene in &self.scenes {
+            let Some(fader) = self.scene_faders.get(&scene.name) else {
+                continue;
+            };
+            for stored in &scene.values {
+                let level = if stored.attribute == Attribute::Intensity {
+                    stored.level * fader.level.0 / 100.0
+                } else {
+                    stored.level
+                };
+                add(
+                    (stored.fixture, stored.attribute),
+                    Contribution {
+                        kind: SourceKind::Fader,
+                        name: &scene.name,
+                        via: None,
+                        sent: level,
+                        level,
+                        order: fader.order,
+                        hand: false,
+                    },
+                );
+            }
+        }
+        for (source, values) in &self.controls {
+            for (&key, value) in values {
+                add(
+                    key,
+                    Contribution {
+                        kind: SourceKind::Control,
+                        name: source,
+                        via: None,
+                        sent: value.level.0,
+                        level: value.level.0,
+                        order: value.order,
+                        hand: false,
+                    },
+                );
+            }
+        }
+        // @req FR-360, FR-365
+        for send in &self.sends {
+            let channels = routing.get(send.group.as_str());
+            let channel = channels.and_then(|c| c.iter().find(|c| c.name == send.channel));
+            let processing = channel.map(|c| c.processing).unwrap_or_default();
+            let level = match mode {
+                Mode::Frame => glide(send, processing, now),
+                Mode::Programmed => processing.shape(send.level),
+            };
+            let routes: Vec<ChannelRoute> = match channel {
+                Some(channel) => channel.routes.clone(),
+                None => {
+                    let Some(attribute) = self.implicit_attribute(&send.channel) else {
+                        continue;
+                    };
+                    let Some(group) = self.groups.iter().find(|g| g.name == send.group) else {
+                        continue;
+                    };
+                    self.members(group)
+                        .iter()
+                        .filter(|f| f.channels.contains(&attribute))
+                        .map(|f| ChannelRoute {
+                            fixture: f.id,
+                            attribute: Some(attribute),
+                            scale: 100.0,
+                            invert: false,
+                        })
+                        .collect()
+                }
+            };
+            let via = Via {
+                group: &send.group,
+                channel: &send.channel,
+                processing,
+            };
+            for route in routes {
+                let Some(attribute) = route.attribute else {
+                    continue;
+                };
+                add(
+                    (route.fixture, attribute),
+                    Contribution {
+                        kind: if send.by_hand {
+                            SourceKind::ByHand
+                        } else {
+                            SourceKind::Control
+                        },
+                        name: &send.source,
+                        via: Some(via),
+                        sent: send.level,
+                        level: route.pass(level),
+                        order: send.order,
+                        hand: send.by_hand,
+                    },
+                );
+            }
+        }
+        table
+    }
+
+    /// The contributions of the sources to every channel of `fixture`, mixed
+    /// by the rule (ADR-0060, steps 1 to 3). Animations follow in
+    /// `animate`.
+    // @req FR-371, FR-372, FR-373
+    fn mix_sources<'a>(
+        &'a self,
+        fixture: &Fixture,
+        table: &mut HashMap<(FixtureId, Attribute), Vec<Contribution<'a>>>,
+        mode: Mode,
+        now: Instant,
+    ) -> Vec<ChannelMix<'a>> {
+        let mut channels: Vec<ChannelMix<'a>> = Vec::new();
+        for &attribute in &fixture.channels {
+            if channels.iter().any(|c| c.attribute == attribute) {
+                continue;
+            }
+            let key = (fixture.id, attribute);
+            let mut mix = ChannelMix::new(attribute);
+            if let Some(value) = self.values.get(&key) {
+                let level = match mode {
+                    Mode::Frame => self.current(key, now),
+                    Mode::Programmed => value.level.0,
+                };
+                let origin = self.origins.get(&key);
+                mix.sources.push(Contribution {
+                    kind: if origin.is_some() {
+                        SourceKind::Scene
+                    } else {
+                        SourceKind::Programmer
+                    },
+                    name: origin.map_or(PROGRAMMER, String::as_str),
+                    via: None,
+                    sent: level,
+                    level,
+                    order: value.order,
+                    hand: false,
+                });
+            }
+            if let Some(more) = table.remove(&key) {
+                mix.sources.extend(more);
+            }
+            mix.decide();
+            channels.push(mix);
+        }
+        channels
+    }
+
+    /// The mixed channels of `fixture` at `now`, with the animations: the one
+    /// function behind the frame and the report (ADR-0060).
+    pub(super) fn mix_fixture<'a>(
+        &'a self,
+        fixture: &'a Fixture,
+        tables: &mut Tables<'a>,
+        mode: Mode,
+        now: Instant,
+    ) -> Vec<ChannelMix<'a>> {
+        let mut channels = self.mix_sources(fixture, &mut tables.table, mode, now);
+        if mode == Mode::Frame {
+            self.animate(fixture, &mut channels, tables, now);
+        }
+        channels
+    }
+
+    /// The tables one frame needs.
+    pub(super) fn prepare(&self, mode: Mode, now: Instant) -> Tables<'_> {
+        let routing = self.routing();
+        let table = self.contributions(&routing, mode, now);
+        let plans = self
+            .animations
+            .iter()
+            .map(|running| {
+                let animation = &running.animation;
+                let fixtures = self.target_fixtures(&animation.target);
+                AnimationPlan {
+                    position: fixtures
+                        .iter()
+                        .enumerate()
+                        .map(|(i, &f)| (f, i))
+                        .rev()
+                        .collect(),
+                    lags: crate::animation::lags(
+                        animation.spread,
+                        fixtures.len(),
+                        animation.offset,
+                        running.seed,
+                    ),
+                }
+            })
+            .collect();
+        let chains = if mode == Mode::Frame {
+            self.chain_plans(now, Some(&routing))
+        } else {
+            Vec::new()
+        };
+        Tables {
+            routing,
+            table,
+            plans,
+            chains,
+        }
+    }
+
+    /// The levels set on every fixture, without fades and animations.
+    pub fn programmed_levels(&self) -> BTreeMap<FixtureId, BTreeMap<Attribute, f32>> {
+        let now = Instant::now();
+        let mut tables = self.prepare(Mode::Programmed, now);
+        self.fixtures
+            .iter()
+            .map(|f| {
+                let levels = self
+                    .mix_sources(f, &mut tables.table, Mode::Programmed, now)
+                    .into_iter()
+                    .filter_map(|c| c.level.map(|l| (c.attribute, l.0)))
+                    .collect();
+                (f.id, levels)
+            })
+            .collect()
+    }
+
+    /// The report of the fixture channels that `query` asks for at `now`
+    /// (FR-374 to FR-378); its DMX values are those of the frame.
+    // @req FR-374, FR-375, FR-376, FR-377, FR-378, NFR-044
+    pub fn flow(&self, query: &FlowQuery, now: Instant) -> FlowReport {
+        let frame = self.frame_at(now);
+        let mut tables = self.prepare(Mode::Frame, now);
+        let mut fixtures = Vec::new();
+        for fixture in &self.fixtures {
+            let wanted = match query {
+                FlowQuery::Fixtures { fixtures } => fixtures.contains(&fixture.id),
+                FlowQuery::Source { .. } => true,
+            };
+            if !wanted {
+                continue;
+            }
+            let mixed = self.mix_fixture(fixture, &mut tables, Mode::Frame, now);
+            let data = frame.universe(fixture.universe);
+            let channels: Vec<FlowChannel> = mixed
+                .into_iter()
+                .filter(|mix| match query {
+                    FlowQuery::Fixtures { .. } => true,
+                    FlowQuery::Source { name } => mix.sources.iter().any(|s| {
+                        s.name == name
+                            && matches!(
+                                s.kind,
+                                SourceKind::Control | SourceKind::Animation | SourceKind::Fader
+                            )
+                    }),
+                })
+                .map(|mix| self.report_channel(fixture, mix, &data))
+                .collect();
+            if !channels.is_empty() {
+                fixtures.push(FixtureFlow {
+                    fixture: fixture.id,
+                    name: fixture.name.clone(),
+                    channels,
+                });
+            }
+        }
+        FlowReport {
+            query: query.clone(),
+            fixtures,
+        }
+    }
+
+    /// The values of `universe` before and after the masters at `now` and
+    /// the source of each used channel (FR-330, FR-337, FR-338; ADR-0072).
+    // @req FR-330, FR-337, FR-338
+    pub fn channels(&self, universe: u16, now: Instant) -> ChannelsReport {
+        let before = self.mixed_frame(now).universe(universe).to_vec();
+        let output = self.frame_at(now).universe(universe).to_vec();
+        let mut tables = self.prepare(Mode::Frame, now);
+        let mut found: BTreeMap<u16, ChannelSource> = BTreeMap::new();
+        for fixture in self.fixtures.iter().filter(|f| f.universe == universe) {
+            for mix in self.mix_fixture(fixture, &mut tables, Mode::Frame, now) {
+                let Some(winner) = mix.winner.map(|w| &mix.sources[w]) else {
+                    continue;
+                };
+                for (offset, _) in fixture
+                    .channels
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, a)| **a == mix.attribute)
+                {
+                    let address = fixture.address + offset as u16;
+                    found.entry(address).or_insert_with(|| ChannelSource {
+                        address,
+                        kind: winner.kind,
+                        name: winner.name.to_string(),
+                        group: if winner.hand {
+                            winner.via.map(|v| v.group.to_string())
+                        } else {
+                            None
+                        },
+                    });
+                }
+            }
+        }
+        // A DMX channel set by hand wins over every source (FR-339).
+        for &(u, address) in self.overrides.keys() {
+            if u == universe {
+                found.insert(
+                    address,
+                    ChannelSource {
+                        address,
+                        kind: SourceKind::ByHand,
+                        name: String::new(),
+                        group: None,
+                    },
+                );
+            }
+        }
+        ChannelsReport {
+            universe,
+            before,
+            output,
+            sources: found.into_values().collect(),
+        }
+    }
+
+    fn report_channel(&self, fixture: &Fixture, mix: ChannelMix<'_>, data: &[u8]) -> FlowChannel {
+        let addresses: Vec<u16> = fixture
+            .channels
+            .iter()
+            .enumerate()
+            .filter(|(_, a)| **a == mix.attribute)
+            .map(|(offset, _)| fixture.address + offset as u16)
+            .collect();
+        let dmx = addresses
+            .iter()
+            .map(|&a| data[usize::from(a) - 1])
+            .collect();
+        let mut rule = mix.rule;
+        let mut winner = mix.winner;
+        let mut sources: Vec<FlowSource> = mix
+            .sources
+            .iter()
+            .map(|c| FlowSource {
+                kind: c.kind,
+                name: c.name.to_string(),
+                group: c.via.map(|v| v.group.to_string()),
+                channel: c.via.map(|v| v.channel.to_string()),
+                sent: c.sent,
+                level: c.level,
+                counts: false,
+            })
+            .collect();
+        // A raw channel set by hand in the channel view counts as set by
+        // hand on its fixture channel (FR-339).
+        let hand = addresses
+            .first()
+            .and_then(|&a| self.overrides.get(&(fixture.universe, a)));
+        if let Some(set) = hand {
+            let level = f32::from(set.value) / 255.0 * 100.0;
+            sources.insert(
+                0,
+                FlowSource {
+                    kind: SourceKind::ByHand,
+                    name: String::new(),
+                    group: None,
+                    channel: None,
+                    sent: level,
+                    level,
+                    counts: false,
+                },
+            );
+            rule = MixRule::ByHand;
+            winner = Some(0);
+        }
+        if let Some(w) = winner {
+            sources[w].counts = true;
+        }
+        let processing = match (hand, mix.winner) {
+            (None, Some(w)) => mix.sources[w].via.map(|v| FlowProcessing {
+                group: v.group.to_string(),
+                channel: v.channel.to_string(),
+                processing: v.processing,
+            }),
+            _ => None,
+        };
+        FlowChannel {
+            attribute: mix.attribute,
+            rule,
+            sources,
+            processing,
+            modifiers: mix.modifiers.iter().map(|m| m.to_string()).collect(),
+            masters: self.masters_of(fixture, mix.attribute),
+            level: mix.level.map(|l| l.0),
+            universe: fixture.universe,
+            addresses,
+            dmx,
+        }
+    }
+
+    /// The masters that change `attribute` of `fixture` (FR-376).
+    fn masters_of(&self, fixture: &Fixture, attribute: Attribute) -> Vec<FlowMaster> {
+        let mut masters = Vec::new();
+        if lights(fixture, attribute) {
+            let (muted, not_soloed, soloed) = self.darkness(fixture.id);
+            if muted {
+                masters.push(FlowMaster::Muted);
+            }
+            if not_soloed {
+                masters.push(FlowMaster::NotSoloed);
+            }
+            if soloed {
+                masters.push(FlowMaster::Solo);
+            }
+            for group in self
+                .groups
+                .iter()
+                .filter(|g| g.fixtures.contains(&fixture.id))
+            {
+                masters.push(FlowMaster::GroupMaster {
+                    group: group.name.clone(),
+                    percent: group.master,
+                });
+            }
+            masters.push(FlowMaster::GrandMaster {
+                percent: self.grand_master.0,
+            });
+            if self.blackout {
+                masters.push(FlowMaster::Blackout);
+            }
+        }
+        if self.flash_holds(fixture.id, attribute) {
+            masters.push(FlowMaster::Flash);
+        }
+        if self.located.contains(&fixture.id) {
+            masters.push(FlowMaster::Locate);
+        }
+        if self.frozen.is_some() {
+            masters.push(FlowMaster::Frozen);
+        }
+        masters
+    }
+}
+
+/// The output of a send at `now`: its processed value, gliding from the
+/// output at its last change over the smoothing time (FR-364).
+// @req FR-364
+fn glide(send: &GroupSend, processing: Processing, now: Instant) -> f32 {
+    let target = processing.shape(send.level);
+    let time = Duration::from_millis(u64::from(processing.smooth_ms));
+    let elapsed = now.saturating_duration_since(send.start);
+    if time.is_zero() || elapsed >= time {
+        return target;
+    }
+    let progress = elapsed.as_secs_f32() / time.as_secs_f32();
+    send.from + (target - send.from) * progress
+}
+
+fn toggle(list: &mut Vec<MuteTarget>, target: MuteTarget, on: bool) {
+    list.retain(|t| *t != target);
+    if on {
+        list.push(target);
+    }
+}
+
+/// Every attribute, for names of implicit group channels.
+const ALL_ATTRIBUTES: [Attribute; 13] = [
+    Attribute::Intensity,
+    Attribute::Red,
+    Attribute::Green,
+    Attribute::Blue,
+    Attribute::White,
+    Attribute::Zoom,
+    Attribute::Focus,
+    Attribute::Iris,
+    Attribute::Gobo,
+    Attribute::Pan,
+    Attribute::Tilt,
+    Attribute::ColorWheel,
+    Attribute::Prism,
+];

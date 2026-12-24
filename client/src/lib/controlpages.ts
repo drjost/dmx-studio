@@ -1,4 +1,5 @@
-// Control pages: editing on the grid, links and the layout of a device (US-014, ADR-0022).
+// Control pages: the grid, links and the layout of a device (US-014, ADR-0064).
+// The edit mode of concept 2 is in pages.ts, operating the controls in controls.ts.
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
 import type { ControlKind } from "../protocol/ControlKind";
@@ -6,16 +7,29 @@ import type { Layout } from "../protocol/Layout";
 import type { Link } from "../protocol/Link";
 import type { State } from "../protocol/State";
 
-/** Rows of every page (ADR-0022). */
-export const ROWS = 8;
+/** Rows and columns of every page (FR-382, ADR-0064). */
+export const ROWS = 6;
+export const COLUMNS = 8;
 
-/** Size of a new control in cells (ADR-0022). */
+/** Size of a new control in cells (FR-391). */
 export const DEFAULT_SIZE: Record<ControlKind, { w: number; h: number }> = {
   Button: { w: 1, h: 1 },
-  Fader: { w: 1, h: 4 },
+  Fader: { w: 1, h: 3 },
   ColourPicker: { w: 2, h: 2 },
   PositionPad: { w: 2, h: 2 },
+  Knob: { w: 1, h: 1 },
+  Crossfader: { w: 3, h: 1 },
+  GoboWheel: { w: 3, h: 1 },
+  Label: { w: 2, h: 1 },
+  ColourMixer: { w: 3, h: 2 },
+  Positions: { w: 4, h: 1 },
+  ColourRow: { w: 3, h: 1 },
 };
+
+/** The first target of a control, or its one link of ADR-0022. */
+export function firstLink(control: Control): Link | null {
+  return control.targets?.[0] ?? control.link ?? null;
+}
 
 /** A layout after an edit; with `error`, the layout is the one before it. */
 export interface Change {
@@ -31,6 +45,13 @@ const NAMES: Record<ControlKind, string> = {
   Fader: "Fader",
   ColourPicker: "Colour",
   PositionPad: "Position",
+  Knob: "Knob",
+  Crossfader: "Crossfader",
+  GoboWheel: "Gobo wheel",
+  Label: "Label",
+  ColourMixer: "Mixer",
+  Positions: "Positions",
+  ColourRow: "Colour row",
 };
 
 const STORAGE_KEY = "dmx-studio.layout";
@@ -40,13 +61,15 @@ function overlaps(a: Control, b: Control): boolean {
 }
 
 /** Why `control` cannot stand on the page among `others`, or null. */
+// @req FR-382
 function problem(layout: Layout, control: Control, others: Control[]): string | null {
+  void layout;
   const inside =
     control.x >= 1 &&
     control.y >= 1 &&
     control.w >= 1 &&
     control.h >= 1 &&
-    control.x + control.w - 1 <= layout.columns &&
+    control.x + control.w - 1 <= COLUMNS &&
     control.y + control.h - 1 <= ROWS;
   if (!inside) return `"${control.name}" would leave the page`;
   const hit = others.find((other) => overlaps(control, other));
@@ -90,7 +113,6 @@ export function addControl(
     x,
     y,
     ...DEFAULT_SIZE[kind],
-    link: null,
   };
   const error = problem(layout, control, target.controls);
   if (error) return { layout, error };
@@ -141,7 +163,7 @@ export function linkControl(
 ): Change {
   const control = layout.pages[page]?.controls[index];
   if (!control) return { layout, error: "There is no such control." };
-  return replace(layout, page, index, { ...control, link });
+  return replace(layout, page, index, { ...control, link: undefined, targets: link ? [link] : [] });
 }
 
 /** The cells of a page that no control covers; edit mode offers "add" there. */
@@ -150,8 +172,8 @@ export function emptyCells(layout: Layout, page: number): { x: number; y: number
   const controls = layout.pages[page]?.controls ?? [];
   const cells: { x: number; y: number }[] = [];
   for (let y = 1; y <= ROWS; y++) {
-    for (let x = 1; x <= layout.columns; x++) {
-      const cell = { name: "", kind: "Button" as const, x, y, w: 1, h: 1, link: null };
+    for (let x = 1; x <= COLUMNS; x++) {
+      const cell = { name: "", kind: "Button" as const, x, y, w: 1, h: 1 };
       if (!controls.some((c) => overlaps(cell, c))) cells.push({ x, y });
     }
   }
@@ -165,17 +187,23 @@ export function editMessage(editing: boolean, change: Change): ClientMessage | n
   return { type: "SetLayout", layout: change.layout };
 }
 
-/** Whether the control is linked to a scene that no longer exists. */
-// @req FR-040
+/** Whether the control is linked to a scene that no longer exists, also through a flash. */
+// @req FR-040, FR-206
 export function linkMissing(control: Control, show: State): boolean {
-  const link = control.link;
-  return link?.type === "Scene" && !show.scenes.some((s) => s.name === link.name);
+  const link = firstLink(control);
+  const scene =
+    link?.type === "Scene"
+      ? link.name
+      : link?.type === "Flash" && link.target.type === "Scene"
+        ? link.target.name
+        : null;
+  return scene !== null && !show.scenes.some((s) => s.name === scene);
 }
 
 /** The message a press on a button sends; none if its target is missing. */
-// @req FR-040
+// @req FR-040, FR-206, FR-207
 export function pressMessage(control: Control, show: State): ClientMessage | null {
-  const link = control.link;
+  const link = firstLink(control);
   if (!link || linkMissing(control, show)) return null;
   switch (link.type) {
     case "Scene":
@@ -184,9 +212,19 @@ export function pressMessage(control: Control, show: State): ClientMessage | nul
       return { type: "SetBlackout", active: !show.blackout };
     case "Freeze":
       return { type: "SetFreeze", active: !show.frozen };
-    case "Attribute":
+    case "Flash":
+      return { type: "PressFlash", target: link.target };
+    default:
       return null;
   }
+}
+
+/** The message the release of a button sends: the end of its flash; none for other buttons. */
+// @req FR-208
+export function releaseMessage(control: Control, show: State): ClientMessage | null {
+  void show;
+  const link = firstLink(control);
+  return link?.type === "Flash" ? { type: "ReleaseFlash", target: link.target } : null;
 }
 
 /** The message a fader at `level` percent sends; none if its target is missing. */
@@ -197,27 +235,94 @@ export function faderMessage(
   selection: number[],
   level: number,
 ): ClientMessage | null {
-  const link = control.link;
+  const link = firstLink(control);
   if (!link || linkMissing(control, show)) return null;
   if (link.type === "Scene") return { type: "SetSceneFader", name: link.name, level };
+  // @req FR-116, FR-117
+  if (link.type === "Crossfader") {
+    return { type: "MoveCrossfader", crossfader: link.number, position: level };
+  }
+  // The control names itself, so that Signal flow shows it as a source
+  // and the mix treats it as one (FR-372, FR-378).
+  // @req FR-054, FR-360, FR-378
+  if (link.type === "Attribute" && link.group !== undefined) {
+    const group = link.group;
+    return { type: "SetGroup", group, attribute: link.attribute, level, source: control.name };
+  }
   if (link.type === "Attribute" && selection.length > 0) {
-    return { type: "Set", fixtures: selection, attribute: link.attribute, level };
+    return {
+      type: "Set",
+      fixtures: selection,
+      attribute: link.attribute,
+      level,
+      source: control.name,
+    };
   }
   return null;
 }
 
-/** The pages shown at once: two neighbouring 4-column pages on a phone held sideways. */
-// @req NFR-012
+/** The pages shown at once: one page at a time, also on a phone held sideways (FR-552). */
+// @req NFR-012, FR-552
 export function visiblePages(
   layout: Layout,
   page: number,
   width: number,
   height: number,
 ): number[] {
-  const count = layout.pages.length;
-  if (width <= height || layout.columns !== 4 || count < 2) return [page];
-  const first = Math.min(page, count - 2);
-  return [first, first + 1];
+  void layout;
+  void width;
+  void height;
+  return [page];
+}
+
+/** Columns of a control page in the phone layout. */
+const PHONE_COLUMNS = 4;
+/** Every control is at least this many cells high on the phone (FR-504). */
+const PHONE_MIN_HEIGHT = 2;
+
+/**
+ * The controls of a page placed for the phone: 4 columns, in the page order of
+ * the wide layout (row by row, left to right), each at least 2 cells high and
+ * at most 4 wide, each in the first free place after the one before.
+ */
+// @req FR-504
+export function phoneGrid(
+  controls: Control[],
+  minHeight: (control: Control) => number = () => PHONE_MIN_HEIGHT,
+): Control[] {
+  const ordered = [...controls].sort((a, b) => a.y - b.y || a.x - b.x);
+  const taken = new Set<string>();
+  const free = (x: number, y: number, w: number, h: number) => {
+    for (let dy = 0; dy < h; dy++) {
+      for (let dx = 0; dx < w; dx++) if (taken.has(`${x + dx}:${y + dy}`)) return false;
+    }
+    return true;
+  };
+  let cursor = 0;
+  return ordered.map((control) => {
+    const w = Math.min(Math.max(control.w, 1), PHONE_COLUMNS);
+    const h = Math.max(control.h, minHeight(control), PHONE_MIN_HEIGHT);
+    let slot = cursor;
+    for (;;) {
+      const x = (slot % PHONE_COLUMNS) + 1;
+      const y = Math.floor(slot / PHONE_COLUMNS) + 1;
+      if (x + w - 1 <= PHONE_COLUMNS && free(x, y, w, h)) break;
+      slot += 1;
+    }
+    const x = (slot % PHONE_COLUMNS) + 1;
+    const y = Math.floor(slot / PHONE_COLUMNS) + 1;
+    for (let dy = 0; dy < h; dy++) {
+      for (let dx = 0; dx < w; dx++) taken.add(`${x + dx}:${y + dy}`);
+    }
+    cursor = slot + w;
+    return { ...control, x, y, w, h };
+  });
+}
+
+/** One tab per page of the layout, in page order. */
+// @req FR-505
+export function pageTabs(layout: Layout): { index: number; name: string }[] {
+  return layout.pages.map((p, index) => ({ index, name: p.name }));
 }
 
 /** Remembers on this device which layout it shows. */

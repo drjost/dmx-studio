@@ -1,6 +1,8 @@
 // Helpers shared by the integration tests.
 #![allow(dead_code)]
 
+pub mod anim;
+
 use std::net::{SocketAddr, UdpSocket};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -15,7 +17,9 @@ pub fn fixture_type(name: &str, channels: &[Attribute]) -> FixtureType {
         modes: vec![Mode {
             name: "Standard".to_string(),
             channels: channels.to_vec(),
+            ..Default::default()
         }],
+        ..Default::default()
     }
 }
 

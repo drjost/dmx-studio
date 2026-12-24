@@ -1,0 +1,22 @@
+[#US-165]
+= US-165: See which channels a control reaches
+Status:: draft
+Traces to:: <<FR-414>>, <<FR-415>>, <<FR-422>>, <<FR-423>>
+
+As a lighting operator, I want the Link panel to show for every fixture which
+channels my control drives and with what value, so that I know before the
+show what a fader does.
+
+== Acceptance criteria
+
+* Given a fader on attribute zoom linked to the group "Spots" and the fixture
+"Par 1", when I open its Link panel, then it lists one row per fixture with the
+address, function and current output of the zoom channel, and "not on this
+fixture" for "Par 1" (FR-414).
+* Given an XY pad, a colour picker, a gobo wheel and a fader set to level, when
+I open the Link panel of each, then it shows pan and tilt, colour channels,
+gobo and intensity in place of an attribute choice (FR-415).
+* Given a fader linked to the group channel "Warmth" of "Pars" whose routing sends
+"Par 1" to red and does not route "Par 2", when I open the Link panel, then it
+says the attribute is set by the routing, shows red on "Par 1" and names "Par 2"
+as not routed and left alone (FR-422, FR-423).

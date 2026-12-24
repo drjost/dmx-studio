@@ -53,6 +53,40 @@ describe("Connection", () => {
     expect(errors).toEqual(["no"]);
   });
 
+  // @req US-121, FR-374
+  it("passes Signal flow reports to the page", () => {
+    const reports: unknown[] = [];
+    new Connection("ws://x/ws", {
+      state: () => {},
+      error: () => {},
+      status: () => {},
+      flow: (r) => reports.push(r),
+    });
+
+    FakeSocket.last.onmessage?.({
+      data: '{"type":"Flow","report":{"query":{"Source":{"name":"A"}},"fixtures":[]}}',
+    });
+
+    expect(reports).toEqual([{ query: { Source: { name: "A" } }, fixtures: [] }]);
+  });
+
+  // @req US-146, FR-337
+  it("passes the live values of a watched universe to the page", () => {
+    const reports: unknown[] = [];
+    new Connection("ws://x/ws", {
+      state: () => {},
+      error: () => {},
+      status: () => {},
+      channels: (r) => reports.push(r),
+    });
+
+    FakeSocket.last.onmessage?.({
+      data: '{"type":"Channels","report":{"universe":1,"before":[],"output":[],"sources":[]}}',
+    });
+
+    expect(reports).toEqual([{ universe: 1, before: [], output: [], sources: [] }]);
+  });
+
   // @req FR-001
   it("sends messages as JSON", () => {
     const connection = new Connection("ws://x/ws", {
@@ -124,6 +158,64 @@ describe("connection status", () => {
     vi.advanceTimersByTime(1000);
 
     expect(FakeSocket.last).not.toBe(second);
+    vi.useRealTimers();
+  });
+});
+
+describe("master device", () => {
+  // @req US-031, FR-072, FR-079
+  it("names the device by its device ID after every connect", () => {
+    vi.useFakeTimers();
+    new Connection("ws://x/ws", { state: () => {}, error: () => {}, status: () => {} }, "3f2a9c");
+    const first = FakeSocket.last;
+    first.onopen?.();
+    first.close();
+    vi.advanceTimersByTime(1000);
+    const second = FakeSocket.last;
+    second.onopen?.();
+
+    const hello = '{"type":"Hello","device_id":"3f2a9c"}';
+    expect(first.sent[0]).toBe(hello);
+    expect(second.sent[0]).toBe(hello);
+    vi.useRealTimers();
+  });
+
+  // @req US-031, FR-073, FR-076
+  it("passes the master status to the page", () => {
+    const statuses: unknown[] = [];
+    new Connection("ws://x/ws", {
+      state: () => {},
+      error: () => {},
+      status: () => {},
+      master: (s) => statuses.push(s),
+    });
+
+    FakeSocket.last.onmessage?.({
+      data: '{"type":"Master","master":false,"fallback_in_ms":25000}',
+    });
+
+    expect(statuses).toEqual([{ type: "Master", master: false, fallback_in_ms: 25000 }]);
+  });
+});
+
+describe("ping", () => {
+  // @req US-091, FR-210
+  it("pings the server every second while connected and stops when the connection is lost", () => {
+    vi.useFakeTimers();
+    new Connection("ws://x/ws", { state: () => {}, error: () => {}, status: () => {} });
+    const socket = FakeSocket.last;
+    vi.advanceTimersByTime(3000);
+    expect(socket.sent).toEqual([]);
+
+    socket.onopen?.();
+    vi.advanceTimersByTime(3000);
+    expect(socket.sent).toEqual(Array(3).fill('{"type":"Ping"}'));
+
+    socket.close();
+    vi.advanceTimersByTime(500);
+    socket.sent = [];
+    vi.advanceTimersByTime(3000);
+    expect(socket.sent).toEqual([]);
     vi.useRealTimers();
   });
 });
