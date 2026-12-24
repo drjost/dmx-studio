@@ -1,0 +1,14 @@
+[#US-171]
+= US-171: Operate the target picker by keyboard
+Status:: draft
+Traces to:: <<NFR-049>>
+
+As an operator who works without a mouse, I want to do everything in the
+target picker with the keyboard, so that I can use it with a screen reader.
+
+== Acceptance criteria
+
+* Given the picker is open, then it is a modal dialog holding a tree with
+multiple selection (NFR-049).
+* Given focus in the tree, when I press the arrow keys, Space, Enter and
+Escape, then I move, open or close a branch, tick, apply and cancel (NFR-049).

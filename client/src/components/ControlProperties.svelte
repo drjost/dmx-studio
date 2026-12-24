@@ -44,6 +44,17 @@
     updateControl,
     type Edit,
   } from "../lib/pages";
+  import {
+    currentLevel,
+    fixedAttribute,
+    keepSendsFor,
+    linkRows,
+    sendOf,
+    setSend,
+    setShape,
+    shapeOf,
+    type Shape,
+  } from "../lib/linking";
   import { cssColour, rgbOf } from "../lib/palettes";
   import TargetPicker from "./TargetPicker.svelte";
 
@@ -86,13 +97,34 @@
     if (next) onedit(updateControl(layout, page, index, next));
   }
 
-  /** The picker sets the groups, fixtures and channels; other targets stay. */
-  // @req FR-410
+  /** The picker sets the groups, fixtures and channels; other targets stay, send amounts stay with their targets (FR-433). */
+  // @req FR-410, FR-433
   function applyPicked(links: Link[]) {
     const others = targets.filter((t) => !PICKED.includes(t.type));
-    onedit(updateControl(layout, page, index, { link: undefined, targets: [...others, ...links] }));
+    const all = [...others, ...links];
+    const kept = keepSendsFor(control, all);
+    onedit(
+      updateControl(layout, page, index, {
+        link: undefined,
+        targets: all,
+        sends: kept.sends,
+      }),
+    );
     picking = false;
   }
+
+  /** Writes the shaping and send amounts of a changed control (ADR-0074). */
+  function reshape(next: Control) {
+    onedit(updateControl(layout, page, index, { shape: next.shape, sends: next.sends }));
+  }
+
+  const shape = $derived(shapeOf(control));
+  const shapeable = $derived(control.kind === "Fader" || control.kind === "Knob");
+  const fixed = $derived(fixedAttribute(control));
+  const fixtureCount = $derived(linkRows(control, show, selection, 0).length);
+  const rows = $derived(linkRows(control, show, selection, currentLevel(control, show, selection)));
+  const amountOf = (t: Link) => (PICKED.includes(t.type) ? sendOf(control, t) : 100);
+  const num = (e: Event) => Number((e.target as HTMLInputElement).value);
 
   // @req FR-406
   function row(edit: RowEdit) {
@@ -164,6 +196,11 @@
       </label>
     {/if}
 
+    {#if fixed && !(behaviour === "Attribute" && (control.kind === "Fader" || control.kind === "Knob"))}
+      <!-- @req FR-415 -->
+      <span class="fixed">Attribute: <strong>{fixed}</strong></span>
+    {/if}
+
     {#if control.kind === "ColourMixer"}
       <!-- @req FR-407 -->
       <label>
@@ -194,13 +231,28 @@
     </p>
   {/if}
 
-  <!-- @req FR-392, FR-393, FR-410 -->
+  <!-- @req FR-392, FR-393, FR-410, FR-424, FR-425 -->
   {#if control.kind !== "Label"}
     <div class="targets">
       <span class="caption">Targets</span>
       {#each targets as t, i (i)}
         <span class="target">
           {targetName(t, show)}
+          {#if PICKED.includes(t.type)}
+            <label class={["send", { reduced: amountOf(t) < 100 }]}>
+              <span class="visually-hidden">Send amount of {targetName(t, show)}</span>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="5"
+                value={amountOf(t)}
+                aria-label={`Send amount of ${targetName(t, show)}`}
+                onchange={(e) => reshape(setSend(control, t, num(e)))}
+              />
+              %
+            </label>
+          {/if}
           <button
             type="button"
             class="plain"
@@ -213,8 +265,114 @@
       {:else}
         <small>None yet: drop an item from the drawer on the control.</small>
       {/each}
-      <button type="button" onclick={() => (picking = true)}>Fixtures &amp; channels …</button>
+      <button type="button" onclick={() => (picking = true)}>
+        Choose groups, fixtures, channels…
+      </button>
     </div>
+  {/if}
+
+  {#if shapeable}
+    <!-- @req FR-416, FR-417, FR-418, FR-419 -->
+    <div class="shaping" role="group" aria-label="Shape">
+      <span class="caption">Shape</span>
+      <label>
+        From %
+        <input
+          type="number"
+          min="0"
+          max="100"
+          value={shape.low}
+          onchange={(e) => reshape(setShape(control, { low: num(e) }))}
+        />
+      </label>
+      <label>
+        To %
+        <input
+          type="number"
+          min="0"
+          max="100"
+          value={shape.high}
+          onchange={(e) => reshape(setShape(control, { high: num(e) }))}
+        />
+      </label>
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={shape.invert}
+          onchange={(e) =>
+            reshape(setShape(control, { invert: (e.target as HTMLInputElement).checked }))}
+        />
+        Invert
+      </label>
+      <label>
+        Curve
+        <select
+          value={shape.curve}
+          onchange={(e) =>
+            reshape(
+              setShape(control, {
+                curve: (e.target as HTMLSelectElement).value as Shape["curve"],
+              }),
+            )}
+        >
+          <option value="Linear">Linear</option>
+          <option value="SCurve">S-curve</option>
+          <option value="Square">Square (soft start)</option>
+          <option value="Root">Root (fast start)</option>
+        </select>
+      </label>
+      {#if shape.curve !== "Linear"}
+        <label>
+          Strength %
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={shape.strength}
+            onchange={(e) => reshape(setShape(control, { strength: num(e) }))}
+          />
+        </label>
+      {/if}
+      {#if fixtureCount >= 2}
+        <label>
+          Fan across the fixtures %
+          <input
+            type="range"
+            min="-100"
+            max="100"
+            value={shape.fan}
+            onchange={(e) => reshape(setShape(control, { fan: num(e) }))}
+          />
+          <output>{shape.fan}</output>
+        </label>
+      {/if}
+    </div>
+  {/if}
+
+  {#if rows.length > 0}
+    <!-- @req FR-414, FR-422, FR-423 -->
+    <table class="reach" aria-label="Channels this control drives">
+      <thead><tr><th>Fixture</th><th>Channel</th><th>Function</th><th>Out</th></tr></thead>
+      <tbody>
+        {#each rows as r (r.fixture)}
+          {#if r.channels.length === 0}
+            <tr class="alone">
+              <td>{r.name}</td>
+              <td colspan="3">{r.note}</td>
+            </tr>
+          {:else}
+            {#each r.channels as c (c.address)}
+              <tr>
+                <td>{r.name}</td>
+                <td>{c.universe}.{c.address}</td>
+                <td>{c.function}</td>
+                <td>{c.out}{c.unit === "%" ? " %" : ""}</td>
+              </tr>
+            {/each}
+          {/if}
+        {/each}
+      </tbody>
+    </table>
   {/if}
 
   <!-- @req FR-396 -->
@@ -515,6 +673,39 @@
     flex-direction: row;
     align-items: center;
     gap: 6px;
+  }
+  .fixed {
+    font-size: var(--fs-small);
+  }
+  .shaping {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap);
+  }
+  .shaping input[type="number"],
+  .send input {
+    width: 4.5rem;
+  }
+  .send {
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    font-size: var(--fs-small);
+  }
+  .send.reduced {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  tr.alone td {
+    color: var(--muted);
   }
   .note {
     margin: 0;

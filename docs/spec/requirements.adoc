@@ -4258,7 +4258,8 @@ Source:: Q-224, prototype board Live (Link panel, "… has no … channel and is
 
 [#FR-414]
 === FR-414: Show the channels a control reaches per fixture
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-048>>
 Priority:: should
 
@@ -4272,7 +4273,8 @@ Source:: Q-224, prototype board Live (Link panel table Fixture · Channel · Fun
 
 [#FR-415]
 === FR-415: Show the attribute a control kind fixes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -4285,7 +4287,8 @@ Source:: prototype board Live (Link panel, "Attribute: …")
 
 [#FR-416]
 === FR-416: Limit a control to a range
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -4305,7 +4308,8 @@ Source:: Q-224 ("range/invert/fan per connection"), prototype board Live (Link p
 
 [#FR-417]
 === FR-417: Invert a control
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -4317,7 +4321,8 @@ Source:: Q-224, prototype board Live (Link panel "Invert")
 
 [#FR-418]
 === FR-418: Shape a control with a curve
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -4333,7 +4338,8 @@ Source:: prototype board Live (Link panel "Curve"); Q-251
 
 [#FR-419]
 === FR-419: Fan a value across the fixtures
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-018>>
 Priority:: should
 
@@ -4351,7 +4357,8 @@ Source:: Q-224, prototype board Live (Link panel "Fan across the fixtures")
 
 [#FR-420]
 === FR-420: Drive a raw channel from a control
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-001>>
 Priority:: must
 
@@ -4364,7 +4371,8 @@ Source:: Q-224 ("raw channel"), prototype board Live (page Ambient: Haze, Haze f
 
 [#FR-421]
 === FR-421: Flash a raw channel from a button
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-036>>
 Priority:: should
 
@@ -4375,7 +4383,8 @@ Source:: prototype board Live (page Ambient: Fog burst, button · raw · flash)
 
 [#FR-422]
 === FR-422: Drive a group channel from a control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-015>>
 Priority:: must
 
@@ -4388,7 +4397,8 @@ Source:: Q-226, prototype board Live (page Ambient: Front warm), Setup (group ch
 
 [#FR-423]
 === FR-423: Leave members without a route alone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 Priority:: should
 
@@ -4400,7 +4410,8 @@ Source:: prototype board Live (Link panel, "… not routed: left alone")
 
 [#FR-424]
 === FR-424: Scale a target by its send amount
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-018>>
 Priority:: should
 
@@ -4415,7 +4426,8 @@ Source:: Q-226 (sends with amounts in the Link panel), prototype board Live (pag
 
 [#FR-425]
 === FR-425: Show the send amount of each target
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-048>>
 Priority:: should
 
@@ -4427,7 +4439,8 @@ Source:: Q-226, prototype board Live (target chips with "send … %")
 
 [#FR-426]
 === FR-426: Open the target picker with the current targets
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-018>>
 Priority:: must
 
@@ -4440,7 +4453,8 @@ Source:: request of drjost (linking: "an overlay / modal window with a treeview 
 
 [#FR-427]
 === FR-427: Show targets as a tree
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-020>>
 Priority:: must
 
@@ -4454,7 +4468,8 @@ Source:: prototype board Live (target picker, tab Tree)
 
 [#FR-428]
 === FR-428: Search the target picker
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-020>>
 Priority:: must
 
@@ -4467,7 +4482,8 @@ Source:: prototype board Live (target picker search, e.g. "dimmer", "front 2", "
 
 [#FR-429]
 === FR-429: List targets of one type and tick all shown
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-038>>
 Priority:: should
 
@@ -4481,7 +4497,8 @@ Source:: prototype board Live (target picker tabs Groups, Group channels, Fixtur
 
 [#FR-430]
 === FR-430: Open or close all branches of the tree
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 Priority:: could
 
@@ -4493,7 +4510,8 @@ Source:: prototype board Live (target picker "Open all" / "Close all")
 
 [#FR-431]
 === FR-431: Tick several targets and see a summary
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-038>>
 Priority:: must
 
@@ -4506,7 +4524,8 @@ Source:: prototype board Live (target picker tick boxes and footer)
 
 [#FR-432]
 === FR-432: Show entries a ticked entry already includes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 Priority:: must
 
@@ -4520,7 +4539,8 @@ Source:: request of drjost ("grey out channels inside a ticked group"), prototyp
 
 [#FR-433]
 === FR-433: Apply the targets chosen in the picker
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-018>>
 Priority:: must
 
@@ -4535,7 +4555,8 @@ Source:: prototype board Live (target picker "Apply")
 
 [#FR-434]
 === FR-434: Leave the target picker without changes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 Priority:: must
 
@@ -4548,7 +4569,8 @@ Source:: prototype board Live (target picker Cancel, ×, Escape, "Untick all")
 
 [#FR-435]
 === FR-435: Show the connection matrix
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-048>>, <<NEED-015>>
 Priority:: should
 
@@ -4561,7 +4583,8 @@ Source:: Q-224 ("a connection matrix"), prototype board Connections
 
 [#FR-436]
 === FR-436: Name in each cell what a control drives
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-048>>
 Priority:: should
 
@@ -4575,7 +4598,8 @@ Source:: prototype board Connections (cells Dim, Colour, RGBW, P/T, Pan, Zoom, G
 
 [#FR-437]
 === FR-437: Show everything that affects a fixture
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-048>>, <<NEED-020>>
 Priority:: should
 
@@ -4588,7 +4612,8 @@ Source:: prototype board Connections (column header "What affects …")
 
 [#FR-438]
 === FR-438: Warn about a channel driven by several controls
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-048>>
 Priority:: should
 
@@ -4601,7 +4626,8 @@ Source:: Q-225 (mixing rule), prototype board Connections (warning in the fixtur
 
 [#FR-439]
 === FR-439: Show everything a control drives
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-048>>
 Priority:: should
 
@@ -4614,7 +4640,8 @@ Source:: prototype board Connections (row header)
 
 [#NFR-048]
 === NFR-048: Time to search the target picker
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-015>>, <<NEED-018>>
 
@@ -4626,7 +4653,8 @@ Source:: request of drjost (the list "is hardly usable with many entries"), prot
 
 [#NFR-049]
 === NFR-049: Operate the target picker by keyboard
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Quality:: interaction capability
 Traces to:: <<NEED-015>>, <<NEED-002>>
 
