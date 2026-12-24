@@ -498,7 +498,8 @@ that universe with the new settings from the next frame on.
 
 [#FR-045]
 === FR-045: Change the network settings of the server
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-016>>
 Priority:: must
 
@@ -508,7 +509,8 @@ user interface under its new address on every connected device.
 
 [#FR-046]
 === FR-046: Return to working network settings
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-016>>, <<NEED-017>>
 Priority:: must
 
@@ -552,7 +554,8 @@ connected device.
 
 [#FR-049]
 === FR-049: Run without screen, keyboard or mouse
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-017>>
 Priority:: must
 
