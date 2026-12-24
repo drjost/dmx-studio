@@ -11,6 +11,7 @@ unsafe_code = "forbid"
 [dependencies]
 axum = { version = "0.8.9", features = ["ws"] }
 flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }
+quick-xml = "0.43.0"
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 rust-embed = { version = "8.14.0", features = ["mime-guess"] }
 sacn = "0.12.0"
@@ -18,6 +19,7 @@ serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 tokio = { version = "1.55.0", features = ["rt-multi-thread", "net", "sync", "macros", "time"] }
 ts-rs = "12.0.1"
+zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2"] }
 
 [dev-dependencies]
 futures-util = "0.3.34"

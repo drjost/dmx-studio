@@ -169,3 +169,5 @@ include::US-108-reach-every-screen-on-a-phone.adoc[leveloffset=+1]
 include::US-109-move-and-open-items-by-touch.adoc[leveloffset=+1]
 
 include::US-110-read-and-hit-every-control-in-the-dark.adoc[leveloffset=+1]
+
+include::US-125-learn-why-a-fixture-file-is-refused.adoc[leveloffset=+1]

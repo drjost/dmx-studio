@@ -7,6 +7,7 @@
   import type { Found } from "./protocol/Found";
   import type { State } from "./protocol/State";
   import { modeChoices, noMatchText, sourceText, typeLabel } from "./lib/fixtures";
+  import { FIXTURE_FILE_TYPES, importFixtureFile } from "./lib/imports";
 
   let {
     show,
@@ -37,6 +38,8 @@
   /** The type shown in detail, and whether it is one of the project. */
   let chosen: { type: FixtureType; own: boolean } | undefined = $state();
   let waiting = $state(false);
+  /** The outcome of the last import of a fixture file. */
+  let imported: { ok: boolean; message: string } | undefined = $state();
 
   $effect(() => {
     send({ type: "ListManufacturers" });
@@ -67,6 +70,21 @@
   function open(key: FixtureKey) {
     waiting = true;
     send({ type: "OpenFixtureType", key });
+  }
+
+  // @req FR-021, FR-022, FR-023, FR-024, FR-025
+  async function importFile(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    const result = await importFixtureFile(file, (url, init) => fetch(url, init));
+    imported = { ok: result.imported, message: result.message };
+    input.value = "";
+    if (result.imported) {
+      send({ type: "ListManufacturers" });
+      if (text.trim() !== "") search();
+      else browse();
+    }
   }
 
   function choose(mode: string) {
@@ -144,6 +162,17 @@
         </select>
       </label>
     </form>
+
+    <!-- @req FR-021, FR-022, FR-023, FR-024, FR-025 -->
+    <div class="toolbar">
+      <label class="wide">
+        Import a fixture file (Open Fixture Library, GDTF, QLC+, DMXControl 3)
+        <input type="file" accept={FIXTURE_FILE_TYPES} onchange={importFile} />
+      </label>
+    </div>
+    {#if imported}
+      <p class={imported.ok ? "hint" : "problem"} role="status">{imported.message}</p>
+    {/if}
 
     {#if !asking && show.fixture_types.length > 0}
       <h3>In this project</h3>
