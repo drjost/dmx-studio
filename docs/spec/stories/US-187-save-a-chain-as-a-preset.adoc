@@ -1,0 +1,10 @@
+[#US-187]
+= US-187: Save a chain as a preset
+Status:: draft
+Traces to:: <<FR-546>>
+
+As a lighting operator, I want to save a chain under a name and add it to another column, so that a look I built once is ready for the next song.
+
+== Acceptance criteria
+
+* Given the chain of Front, when I save it as the preset "Pulse", then "Pulse" is listed in the Presets section of the device browser; when I click it with Back selected, then its devices are added to the chain of Back (FR-546).

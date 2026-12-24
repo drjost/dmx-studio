@@ -1,0 +1,13 @@
+[#US-190]
+= US-190: Choose what a device acts on
+Status:: draft
+Traces to:: <<FR-474>>, <<FR-475>>, <<FR-476>>, <<FR-550>>
+
+As a lighting operator, I want to choose the group channels or single channels a device acts on, so that it changes exactly what I want.
+
+== Acceptance criteria
+
+* Given a sine on Front, when I choose "Acts on", tick the red channel of Par 2 and Apply, then the sine acts only on that channel (FR-474).
+* Given the group channel Intensity is ticked, when I look at the fixtures, then their intensity channels are greyed and marked as included through the group channel and are not stored as targets (FR-475).
+* Given a sine acts on nothing, then it says it only modulates; given an effect acts on nothing, then it says it acts on nothing (FR-476).
+* Given a circle, when I choose "Acts on", then I can tick the group and its fixtures but no single channels, and the circle drives their pan and tilt (FR-550).

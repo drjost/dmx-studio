@@ -1,0 +1,12 @@
+[#US-184]
+= US-184: Add devices from the device browser
+Status:: draft
+Traces to:: <<FR-462>>, <<FR-463>>, <<FR-554>>
+
+As a lighting operator, I want to add animations, movements and effects to a column with one click, so that I build a look quickly and the device starts with sensible settings.
+
+== Acceptance criteria
+
+* Given the chain of Front, when I click "Sine" in the device browser, then a sine is added at the right end of the chain; the browser offers sine, saw, triangle, square, steps and random, circle, figure eight and line, strobe, flicker, noise, smooth, limit and curve, expression and in a section Presets the saved chains (FR-462).
+* Given Front has the group channels Intensity and Red, when I add a sine, then it acts on the group channel Intensity, adds to the value (relative), runs at 2 beats per cycle with a depth of 50 % and no spread; when I add a circle to a column of moving heads, then it acts on their pan and tilt pair (FR-463).
+* Given a column with 16 devices, when I add one more, then it is refused with the message that a column holds at most 16 devices; a fifth mapping of one device and a ninth macro are refused in the same way (FR-554).

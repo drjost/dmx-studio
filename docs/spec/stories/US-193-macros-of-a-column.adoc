@@ -1,0 +1,13 @@
+[#US-193]
+= US-193: Set many parameters with a macro
+Status:: draft
+Traces to:: <<FR-485>>, <<FR-486>>, <<FR-487>>, <<FR-457>>
+
+As a lighting operator, I want macros that set several parameters of a column at once, so that one fader shapes a whole look.
+
+== Acceptance criteria
+
+* Given macro "Energy" mapped to the limit of "Limit" from 20 to 60 %, when I move Energy to 50 %, then the limit is 40 %; a macro without mapping says "Not mapped yet" (FR-485).
+* Given Energy has only that mapping, when I set the limit to 60 %, then Energy moves to 100 % (FR-486).
+* Given the fader "Energy" on the page "Main" is linked to the macro, then the macro shows "Fader Energy on Main" (FR-487).
+* Given the Session page, when I select the head of Front, then the strip below the grid shows its devices and its macros as controls I can move (FR-457).

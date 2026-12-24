@@ -1,0 +1,10 @@
+[#US-195]
+= US-195: Steady output with full device chains
+Status:: draft
+Traces to:: <<NFR-053>>
+
+As a lighting operator, I want the output to stay steady with full device chains, so that complex looks never make the lights stutter.
+
+== Acceptance criteria
+
+* Given every column runs 16 switched-on devices with 4 mappings each and 8 macros on 4 universes on a Raspberry Pi 4, when the show runs, then each universe is sent 40 times per second with no gap longer than 50 ms (NFR-053).
