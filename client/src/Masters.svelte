@@ -153,6 +153,9 @@
     font-weight: 600;
     color: var(--muted);
   }
+  .master .gm {
+    white-space: nowrap;
+  }
   .master .value {
     color: var(--warn);
     font-weight: 600;

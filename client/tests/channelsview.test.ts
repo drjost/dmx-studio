@@ -484,8 +484,8 @@ describe("filter and group strips", () => {
     const strips = groupStrips(s, 1, parseFilter(""));
     expect(strips.map((g) => g.group)).toEqual(["Front", "Spots"]);
     expect(strips[0]?.channels).toEqual([
-      { name: "Intensity", level: 60, passes: 1 },
-      { name: "Red", level: null, passes: 0 },
+      { name: "Intensity", attribute: "Intensity", level: 60, passes: 1 },
+      { name: "Red", attribute: "Red", level: null, passes: 0 },
     ]);
     expect(groupChannelText(60)).toBe("60 %");
     expect(groupChannelText(null)).toBe("not set");

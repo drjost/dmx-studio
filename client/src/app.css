@@ -412,7 +412,7 @@ main section {
 /* Bottom sheets and docked panels */
 .backdrop {
   position: fixed;
-  inset: 0 var(--sheet-right, 0) var(--sheet-bottom, 0) var(--sheet-left, 0);
+  inset: var(--sheet-top, 0) var(--sheet-right, 0) var(--sheet-bottom, 0) var(--sheet-left, 0);
   background: rgba(0, 0, 0, 0.62);
   z-index: 10;
 }
@@ -437,16 +437,25 @@ main section {
 
 /* @req FR-502: below 1280 px side panels open as drawers over the workspace … */
 .sheet.drawer {
-  top: 0;
+  top: var(--sheet-top, 0);
   left: auto;
   right: 0;
   bottom: 0;
-  width: min(400px, 90vw);
+  width: min(380px, 90vw);
   max-width: none;
   max-height: none;
   border-radius: 0;
   border: 0;
   border-left: 1px solid var(--line);
+  box-shadow: -12px 0 30px rgba(0, 0, 0, 0.4);
+}
+
+.sheet.drawer.left {
+  left: 0;
+  right: auto;
+  border-left: 0;
+  border-right: 1px solid var(--line);
+  box-shadow: 12px 0 30px rgba(0, 0, 0, 0.4);
 }
 
 /* … and from 1280 px they stand beside the workspace. */
@@ -529,4 +538,49 @@ main section {
   .dots {
     display: inline-flex;
   }
+}
+
+/* A docked panel beside the workspace, full height (Setup: properties, group channels). */
+.dock {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-sizing: border-box;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+}
+
+.dock-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dock-head h2 {
+  margin: 0;
+}
+
+.dock-head .sub {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+.dock-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
+}
+
+.dock-foot {
+  display: flex;
+  gap: var(--gap);
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
 }
