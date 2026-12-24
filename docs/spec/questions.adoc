@@ -2150,3 +2150,10 @@ Status:: open
 Traces to:: <<US-149>>, <<US-145>>
 Asked:: 2026-12-24, night run, UI concept 2 Channels view
 Recommended:: "Set by hand" keeps the value before the masters, the one the fader shows, so that the grand master, mute and blackout still act on it as before. The value before the masters is always the live mix; while freeze holds a lower output the fader shows the mark that a master lowers it.
+
+[#Q-325]
+== Q-325: Where is a MIDI controller plugged in: at the server or at a device with the user interface?
+Status:: open
+Traces to:: <<FR-031>>, <<FR-033>>, <<US-013>>, <<ADR-0078>>
+Asked:: 2026-12-24, night run, MIDI
+Recommended:: At a device that shows the user interface in Chrome, Edge or Firefox, read with Web MIDI (ADR-0078); the usual set-up is the server computer itself with its browser open, which matches "connected to the server" in FR-031 and US-013 and is the only place a browser allows Web MIDI over plain HTTP (localhost). The links are kept in the show on the server, so every device shows them and a controller keeps them when it is plugged in again. Reading MIDI in the server without a browser needs the library `midir` (ADR-0015), a new dependency, and comes with the headless server (FR-049, FR-050) under its own ADR.

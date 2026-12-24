@@ -339,7 +339,8 @@ removes it. On Linux the service runs as the user who installed it (Q-193).
 
 [#FR-031]
 === FR-031: Assign a MIDI control
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-012>>
 Priority:: must
 
@@ -349,7 +350,8 @@ button or fader to the function.
 
 [#FR-032]
 === FR-032: Act on MIDI input
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-012>>
 Priority:: must
 
@@ -358,7 +360,8 @@ shall carry out the linked function with the received value.
 
 [#FR-033]
 === FR-033: Reconnect a MIDI controller
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-012>>
 Priority:: must
 
@@ -445,7 +448,8 @@ or attribute, the system shall operate that target through the control.
 
 [#FR-228]
 === FR-228: Start and stop an animation from a control
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-004>>
 Priority:: should
 
@@ -1547,7 +1551,8 @@ channel also while a flash button is held.
 
 [#FR-213]
 === FR-213: Flash with a MIDI button
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-036>>, <<NEED-012>>
 Priority:: could
 
