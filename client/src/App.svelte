@@ -9,6 +9,10 @@
   import Scenes from "./Scenes.svelte";
   import Animations from "./Animations.svelte";
   import Groups from "./Groups.svelte";
+  import GroupMixer from "./GroupMixer.svelte";
+  import SignalFlow from "./SignalFlow.svelte";
+  import type { FlowReport } from "./protocol/FlowReport";
+  import { propertyMessage } from "./lib/mixing";
   import Palettes from "./Palettes.svelte";
   import ControlPages from "./ControlPages.svelte";
   import Projects from "./Projects.svelte";
@@ -23,7 +27,7 @@
   import PositionPad from "./PositionPad.svelte";
   import type { ProjectList } from "./lib/connection";
   import { planAdd, type AddPlan } from "./lib/addresses";
-  import { attributesOf, levelOf, setMessage, toggle } from "./lib/show";
+  import { attributesOf, levelOf, toggle } from "./lib/show";
   import {
     AREAS,
     blackoutMessage,
@@ -42,6 +46,7 @@
   let patchSheetOpen = $state(false);
   let status = $state<Status>("connecting");
   let projects: ProjectList | undefined = $state();
+  let flowReport: FlowReport | undefined = $state();
   let area: Area = $state("Play");
   let width = $state(360);
   let height = $state(640);
@@ -51,6 +56,7 @@
     error: (e) => (error = e),
     status: (s) => (status = s),
     projects: (p) => (projects = p),
+    flow: (r) => (flowReport = r),
     library: (answer) => {
       if (answer.type === "LibraryList") found = answer.found;
       else if (answer.type === "Manufacturers") manufacturers = answer.names;
@@ -135,7 +141,8 @@
 
   function set(attribute: Attribute, event: Event) {
     const level = Number((event.target as HTMLInputElement).value);
-    connection.send(setMessage(selection, attribute, level));
+    // @req FR-535
+    connection.send(propertyMessage(selection, attribute, level));
   }
 
   const send = (m: Parameters<typeof connection.send>[0]) => connection.send(m);
@@ -260,6 +267,16 @@
               <button type="button" onclick={() => send({ type: "Locate", fixtures: selection })}>
                 Locate
               </button>
+              <!-- @req FR-339, FR-535 -->
+              {#if (show.by_hand ?? []).some((h) => selection.includes(h.fixture))}
+                <button
+                  type="button"
+                  title="Release the values set by hand on the selected fixtures"
+                  onclick={() => send({ type: "ReleaseByHand", fixtures: selection })}
+                >
+                  Release by hand
+                </button>
+              {/if}
             </div>
             <div class="list">
               {#each attributes as attribute (attribute)}
@@ -281,6 +298,10 @@
         {/if}
         <!-- @req FR-051, FR-052, FR-055, FR-056 -->
         <Groups {show} {selection} {send} select={(ids) => (selection = ids)} />
+        <!-- @req FR-356, FR-366, FR-367, FR-370, FR-379, FR-541 -->
+        <GroupMixer {show} {send} />
+        <!-- @req FR-374, FR-375, FR-376, FR-377, FR-378 -->
+        <SignalFlow {show} {send} report={flowReport} connected={status === "connected"} />
         <!-- @req FR-057, FR-058, FR-063 -->
         <Palettes {show} {selection} {send} />
         <!-- @req FR-036, FR-038 -->

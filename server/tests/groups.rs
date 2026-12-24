@@ -147,23 +147,14 @@ fn every_device_sees_a_saved_group_in_the_state() {
     }
     running.stop();
 
-    assert_eq!(
-        seen.groups,
-        vec![Group {
-            name: "Front".into(),
-            fixtures: vec![ids[2], ids[0]],
-        }]
-    );
+    assert_eq!(seen.groups, vec![Group::new("Front", vec![ids[2], ids[0]])]);
 }
 
 // @req FR-051
 #[test]
 fn groups_are_kept_in_the_project_file_and_loaded_with_the_project() {
     let (engine, ids) = rig();
-    let front = Group {
-        name: "Front".into(),
-        fixtures: vec![ids[2], ids[0], ids[1]],
-    };
+    let front = Group::new("Front", vec![ids[2], ids[0], ids[1]]);
     let project = Project {
         name: "Gala".into(),
         fixture_types: vec![fixture_type("Dimmer", &[Attribute::Intensity])],
@@ -186,10 +177,7 @@ fn groups_are_kept_in_the_project_file_and_loaded_with_the_project() {
 #[test]
 fn a_project_keeps_the_groups_of_the_state() {
     let state = State {
-        groups: vec![Group {
-            name: "Front".into(),
-            fixtures: vec![FixtureId(3), FixtureId(1)],
-        }],
+        groups: vec![Group::new("Front", vec![FixtureId(3), FixtureId(1)])],
         ..State::default()
     };
 

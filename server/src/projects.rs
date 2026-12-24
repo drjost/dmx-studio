@@ -281,6 +281,12 @@ mod v1 {
     pub struct Group {
         pub name: String,
         pub fixtures: Vec<u32>,
+        /// Group channels (FR-353 to FR-365); files without them have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub channels: Vec<crate::engine::GroupChannel>,
+        /// Group master in percent (FR-541); files without it have 100.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub master: Option<f32>,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -730,6 +736,8 @@ fn to_v1(project: &Project) -> v1::File {
             .map(|g| v1::Group {
                 name: g.name.clone(),
                 fixtures: g.fixtures.iter().map(|f| f.0).collect(),
+                channels: g.channels.clone(),
+                master: (g.master < 100.0).then_some(g.master),
             })
             .collect(),
         palettes: project
@@ -832,8 +840,9 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
             .groups
             .into_iter()
             .map(|g| Group {
-                name: g.name,
-                fixtures: g.fixtures.into_iter().map(FixtureId).collect(),
+                channels: g.channels,
+                master: g.master.map_or(100.0, |m| m.clamp(0.0, 100.0)),
+                ..Group::new(&g.name, g.fixtures.into_iter().map(FixtureId).collect())
             })
             .collect(),
         palettes: file

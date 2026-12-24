@@ -330,3 +330,29 @@ Steps:: On a phone create an animation from the preset "Pulse" on the group
 while watching the preview and the fixtures on stage.
 Expected:: Each change shows in the preview and on stage within one second,
 before the animation is saved; the pattern does not restart.
+
+[#TC-095]
+=== TC-095: Steady output with group channels on a Raspberry Pi 4
+Traces to:: <<NFR-045>>, <<US-123>>
+
+Steps:: On a Raspberry Pi 4 patch 4 universes of RGBW pars with intensity,
+one group per universe. Give every group channel a limit of 90 %, an S-curve
+at 50 % and smoothing of 0.5 s; move a control on each group channel and run
+an absolute and a relative animation on every group. Open Signal flow for one
+fixture on a phone. Record the Art-Net packets with Wireshark for 60 s.
+Expected:: Each universe is sent 40 times per second with no gap longer than
+50 ms; the Signal flow view updates while the output runs.
+
+[#TC-096]
+=== TC-096: Signal flow and mute and solo on a phone
+Traces to:: <<FR-370>>, <<FR-374>>, <<FR-375>>, <<FR-376>>, <<FR-377>>, <<FR-378>>, <<NFR-044>>, <<US-116>>, <<US-121>>, <<US-122>>
+
+Steps:: Patch two pars in the group "Front" and a moving head with 16-bit pan,
+connected through an Art-Net node. Recall a scene at 80 % and move a control
+linked to "Front" to 30 %. On a phone open Signal flow, pick a par, then
+"By control" and pick the control; mute "Front"; solo the moving head.
+Expected:: The intensity of the par lists the scene and the control with
+their levels, "highest value", the scene as counting and the control as
+overruled, the group master and grand master in percent, and the DMX value
+the node receives. "By control" lists both pars with their addresses. Muted
+and not soloed fixtures are marked in the list and give no light.

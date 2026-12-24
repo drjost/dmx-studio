@@ -80,11 +80,7 @@ fn a_channel_set_by_hand_is_not_changed_by_a_relative_animation() {
 
     for step in 0..8 {
         let at = now + Duration::from_millis(125 * step);
-        assert_eq!(
-            engine.frame_at(at).universe(1)[0],
-            dmx(60.0),
-            "step {step}"
-        );
+        assert_eq!(engine.frame_at(at).universe(1)[0], dmx(60.0), "step {step}");
     }
 }
 

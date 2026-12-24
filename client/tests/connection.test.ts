@@ -53,6 +53,23 @@ describe("Connection", () => {
     expect(errors).toEqual(["no"]);
   });
 
+  // @req US-121, FR-374
+  it("passes Signal flow reports to the page", () => {
+    const reports: unknown[] = [];
+    new Connection("ws://x/ws", {
+      state: () => {},
+      error: () => {},
+      status: () => {},
+      flow: (r) => reports.push(r),
+    });
+
+    FakeSocket.last.onmessage?.({
+      data: '{"type":"Flow","report":{"query":{"Source":{"name":"A"}},"fixtures":[]}}',
+    });
+
+    expect(reports).toEqual([{ query: { Source: { name: "A" } }, fixtures: [] }]);
+  });
+
   // @req FR-001
   it("sends messages as JSON", () => {
     const connection = new Connection("ws://x/ws", {

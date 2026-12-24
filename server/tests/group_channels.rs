@@ -7,8 +7,8 @@ use std::time::{Duration, Instant};
 
 use common::{anim, fixture_type};
 use dmx_studio::engine::{
-    Attribute, ChannelDetail, ChannelRoute, Engine, FixtureId, FixtureType, GroupChannelKind,
-    Mode, OfferedAttribute, Percent, Processing, ResponseCurve, Shape, Target,
+    Attribute, ChannelDetail, ChannelRoute, Engine, FixtureId, FixtureType, GroupChannelKind, Mode,
+    OfferedAttribute, Percent, Processing, ResponseCurve, Shape, Target,
 };
 
 /// Two pars with intensity, red, green and blue at addresses 1 and 5 and two
@@ -370,9 +370,12 @@ fn returning_to_automatic_discards_the_changed_routing() {
     let channels = engine.group_channels("Front").unwrap();
     let intensity = channels.iter().find(|c| c.name == "Intensity").unwrap();
     assert!(!intensity.changed);
-    assert!(intensity.routes.iter().all(|r| r.attribute == Some(Attribute::Intensity)
-        && r.scale == 100.0
-        && !r.invert));
+    assert!(
+        intensity
+            .routes
+            .iter()
+            .all(|r| r.attribute == Some(Attribute::Intensity) && r.scale == 100.0 && !r.invert)
+    );
     assert_eq!(output(&engine, now, 1), dmx(60.0));
     assert_eq!(output(&engine, now, 2), 0);
 }
@@ -493,7 +496,11 @@ fn limit_then_curve_apply_before_the_scale_of_the_route() {
         .send_group_channel("Fader", "Front", "Intensity", Percent(100.0), now)
         .unwrap();
 
-    assert_eq!(output(&engine, now, 1), dmx(25.0), "limit 50 %, then squared");
+    assert_eq!(
+        output(&engine, now, 1),
+        dmx(25.0),
+        "limit 50 %, then squared"
+    );
     assert_eq!(output(&engine, now, 5), dmx(12.5), "then scaled");
 }
 
@@ -508,9 +515,7 @@ fn group_channels_show_limit_curve_and_smooth_as_one_processing() {
         smooth_ms: 500,
     };
 
-    engine
-        .set_processing("Front", "Red", processing)
-        .unwrap();
+    engine.set_processing("Front", "Red", processing).unwrap();
 
     let channels = engine.group_channels("Front").unwrap();
     let red = channels.iter().find(|c| c.name == "Red").unwrap();

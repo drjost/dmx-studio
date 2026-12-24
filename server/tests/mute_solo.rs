@@ -21,7 +21,10 @@ use dmx_studio::store::{ProjectStore, Saver};
 fn rig() -> (Engine, Vec<FixtureId>) {
     let mut engine = Engine::new();
     let par = fixture_type("Par", &[Attribute::Intensity, Attribute::Red]);
-    let batten = fixture_type("Batten", &[Attribute::Red, Attribute::Green, Attribute::Blue]);
+    let batten = fixture_type(
+        "Batten",
+        &[Attribute::Red, Attribute::Green, Attribute::Blue],
+    );
     let mut ids: Vec<FixtureId> = (0..4u16)
         .map(|i| {
             engine
@@ -221,7 +224,11 @@ fn mute_and_solo_are_kept_over_a_restart() {
     let (mut restarted, _) = rig();
     restarted.restore_mute_solo(kept);
     assert_eq!(output(&restarted, 5), 0, "Back muted after the restart");
-    assert_eq!(output(&restarted, 3), 0, "Par 2 not soloed after the restart");
+    assert_eq!(
+        output(&restarted, 3),
+        0,
+        "Par 2 not soloed after the restart"
+    );
 }
 
 // @req US-117, FR-540
@@ -271,7 +278,15 @@ fn the_group_master_scales_the_intensity_of_its_group_after_the_mix() {
     assert_eq!(output(&engine, 6), dmx(30.0), "red of Par 3 unchanged");
     assert_eq!(output(&engine, 9), dmx(40.0), "red of the batten halved");
     assert_eq!(output(&engine, 1), dmx(80.0), "Front unchanged");
-    assert_eq!(engine.groups().iter().find(|g| g.name == "Back").unwrap().master, 50.0);
+    assert_eq!(
+        engine
+            .groups()
+            .iter()
+            .find(|g| g.name == "Back")
+            .unwrap()
+            .master,
+        50.0
+    );
     assert!(engine.set_group_master("Nowhere", Percent(50.0)).is_err());
 }
 

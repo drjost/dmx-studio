@@ -20,7 +20,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use rusqlite::{Connection, OptionalExtension, params};
 use tokio::sync::watch;
 
-use crate::engine::{FixtureKey, FixtureType, Percent, Scene, SceneTiming, SceneValue, State};
+use crate::engine::{
+    FixtureKey, FixtureType, MuteSolo, Percent, Scene, SceneTiming, SceneValue, State,
+};
 use crate::hotspot::HotspotSettings;
 use crate::library;
 use crate::projects::{self, DEFAULT_SWITCH_FADE, OnClash, Outputs, Project, ProjectError};
@@ -39,6 +41,7 @@ const ACTIVE: &str = "active";
 const SWITCH_FADE_MS: &str = "switch_fade_ms";
 const HOTSPOT_PASSWORD: &str = "hotspot_password";
 const GRAND_MASTER: &str = "grand_master";
+const MUTE_SOLO: &str = "mute_solo";
 
 /// What the active project of a show file holds of the show.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -484,6 +487,12 @@ impl ProjectStore {
         if self.grand_master().0 != state.grand_master {
             self.set_setting(GRAND_MASTER, &state.grand_master.to_string())?;
         }
+        // @req FR-540
+        if self.mute_solo() != state.mute_solo {
+            let kept = serde_json::to_string(&state.mute_solo)
+                .map_err(|e| ProjectError::Io(e.to_string()))?;
+            self.set_setting(MUTE_SOLO, &kept)?;
+        }
         let Some(name) = state.project.clone().or_else(|| self.active()) else {
             return Ok(());
         };
@@ -659,6 +668,15 @@ impl ProjectStore {
     // @req FR-139
     pub fn set_hotspot(&mut self, settings: &HotspotSettings) -> Result<(), ProjectError> {
         self.set_setting(HOTSPOT_PASSWORD, settings.password())
+    }
+
+    /// The mute and solo the server had when it stopped; none if none was
+    /// kept (FR-540).
+    // @req FR-540
+    pub fn mute_solo(&self) -> MuteSolo {
+        self.setting(MUTE_SOLO)
+            .and_then(|value| serde_json::from_str(&value).ok())
+            .unwrap_or_default()
     }
 
     /// The grand master the server had when it stopped; full if none was kept.

@@ -45,19 +45,16 @@ fn rig() -> (Engine, Vec<FixtureId>) {
     ];
     engine.save_group("Front", &ids[..2]).unwrap();
     engine.set(&ids[..2], Attribute::Intensity, Percent(80.0));
-    engine.save_scene("Look", &ids[..2], Duration::ZERO).unwrap();
+    engine
+        .save_scene("Look", &ids[..2], Duration::ZERO)
+        .unwrap();
     engine.set(&ids[..2], Attribute::Intensity, Percent(0.0));
     engine.recall_scene("Look", Instant::now()).unwrap();
     (engine, ids)
 }
 
 fn fixture_flow(engine: &Engine, id: FixtureId) -> FixtureFlow {
-    let report = engine.flow(
-        &FlowQuery::Fixtures {
-            fixtures: vec![id],
-        },
-        Instant::now(),
-    );
+    let report = engine.flow(&FlowQuery::Fixtures { fixtures: vec![id] }, Instant::now());
     report.fixtures.into_iter().next().expect("the fixture")
 }
 
@@ -73,7 +70,13 @@ fn channel(flow: &FixtureFlow, attribute: Attribute) -> &FlowChannel {
 fn the_intensity_of_a_fixture_lists_its_sources_and_the_highest_counts() {
     let (mut engine, ids) = rig();
     engine
-        .send_group_channel("Master", "Front", "Intensity", Percent(30.0), Instant::now())
+        .send_group_channel(
+            "Master",
+            "Front",
+            "Intensity",
+            Percent(30.0),
+            Instant::now(),
+        )
         .unwrap();
 
     let flow = fixture_flow(&engine, ids[0]);
@@ -142,14 +145,19 @@ fn processing_and_masters_are_shown_with_their_percentages() {
     let (mut engine, ids) = rig();
     let now = Instant::now();
     let limit = Processing {
-        limit: 50.0,
+        limit: 90.0,
         ..Processing::default()
     };
     engine.set_processing("Front", "Intensity", limit).unwrap();
     engine
         .send_group_channel("Master", "Front", "Intensity", Percent(100.0), now)
         .unwrap();
-    engine.set_mute(MuteTarget::Group { name: "Front".into() }, true);
+    engine.set_mute(
+        MuteTarget::Group {
+            name: "Front".into(),
+        },
+        true,
+    );
     engine.set_group_master("Front", Percent(70.0)).unwrap();
     engine.set_grand_master(Percent(90.0));
     engine.set_blackout(true);
@@ -161,15 +169,24 @@ fn processing_and_masters_are_shown_with_their_percentages() {
     assert_eq!(processing.group, "Front");
     assert_eq!(processing.channel, "Intensity");
     assert_eq!(processing.processing, limit);
-    let control = intensity.sources.iter().find(|s| s.name == "Master").unwrap();
+    let control = intensity
+        .sources
+        .iter()
+        .find(|s| s.name == "Master")
+        .unwrap();
     assert_eq!(control.sent, 100.0);
-    assert_eq!(control.level, 50.0);
+    assert_eq!(control.level, 90.0);
+    assert!(control.counts, "higher than the scene");
     assert!(intensity.masters.contains(&FlowMaster::Muted));
     assert!(intensity.masters.contains(&FlowMaster::GroupMaster {
         group: "Front".into(),
         percent: 70.0,
     }));
-    assert!(intensity.masters.contains(&FlowMaster::GrandMaster { percent: 90.0 }));
+    assert!(
+        intensity
+            .masters
+            .contains(&FlowMaster::GrandMaster { percent: 90.0 })
+    );
     assert!(intensity.masters.contains(&FlowMaster::Blackout));
     assert_eq!(intensity.dmx, vec![0]);
 }
@@ -246,14 +263,23 @@ fn a_control_lists_every_fixture_channel_it_reaches_and_who_overrules_it() {
     engine.set_scene_fader("Look", Percent(0.0)).unwrap();
     engine.recall_scene("Look", now).unwrap();
 
-    let report = engine.flow(&FlowQuery::Source { name: "Master".into() }, now);
+    let report = engine.flow(
+        &FlowQuery::Source {
+            name: "Master".into(),
+        },
+        now,
+    );
 
     assert_eq!(report.fixtures.len(), 2);
     for fixture in &report.fixtures {
         assert_eq!(fixture.channels.len(), 1);
         let intensity = &fixture.channels[0];
         assert_eq!(intensity.attribute, Attribute::Intensity);
-        let control = intensity.sources.iter().find(|s| s.name == "Master").unwrap();
+        let control = intensity
+            .sources
+            .iter()
+            .find(|s| s.name == "Master")
+            .unwrap();
         assert_eq!(control.channel.as_deref(), Some("Intensity"));
         assert!(!control.counts);
         let winner = intensity.sources.iter().find(|s| s.counts).unwrap();
@@ -261,7 +287,12 @@ fn a_control_lists_every_fixture_channel_it_reaches_and_who_overrules_it() {
     }
     assert!(
         engine
-            .flow(&FlowQuery::Source { name: "Nobody".into() }, now)
+            .flow(
+                &FlowQuery::Source {
+                    name: "Nobody".into()
+                },
+                now
+            )
             .fixtures
             .is_empty(),
         "reaches no fixture channel"
@@ -307,7 +338,9 @@ async fn a_device_watching_a_fixture_gets_its_report_and_updates() {
         .await
         .unwrap();
     let flow = next_of(&mut socket, "Flow").await;
-    let channels = flow["report"]["fixtures"][0]["channels"].as_array().unwrap();
+    let channels = flow["report"]["fixtures"][0]["channels"]
+        .as_array()
+        .unwrap();
     let intensity = channels
         .iter()
         .find(|c| c["attribute"] == "Intensity")

@@ -61,7 +61,7 @@ function show(mute_solo: State["mute_solo"] = { muted: [], soloed: [] }): State 
                 h: 4,
                 link: { type: "Attribute", attribute: "Intensity", group: "Front" },
               },
-              { name: "Label", kind: "Button", x: 2, y: 1, w: 1, h: 1 },
+              { name: "Label", kind: "Button", x: 2, y: 1, w: 1, h: 1, link: null },
             ],
           },
         ],
@@ -103,7 +103,10 @@ describe("mute, solo and group master", () => {
 
   // @req US-116, FR-366, FR-367
   it("tells whether a group or a fixture is muted or soloed", () => {
-    const state = show({ muted: [{ kind: "Group", name: "Back" }], soloed: [{ kind: "Fixture", id: 1 }] });
+    const state = show({
+      muted: [{ kind: "Group", name: "Back" }],
+      soloed: [{ kind: "Fixture", id: 1 }],
+    });
 
     expect(isMuted(state, { kind: "Group", name: "Back" })).toBe(true);
     expect(isMuted(state, { kind: "Group", name: "Front" })).toBe(false);

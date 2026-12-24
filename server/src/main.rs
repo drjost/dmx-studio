@@ -59,6 +59,8 @@ fn main() -> std::io::Result<()> {
     let Start { mut engine, output } = startup::restore(&store)?;
     // @req FR-204
     engine.set_grand_master(store.grand_master());
+    // @req FR-540
+    engine.restore_mute_solo(store.mute_solo());
     let hotspot_file = show_file.clone();
     dmx_studio::hotspot::watch(move || {
         ProjectStore::open(&hotspot_file)
