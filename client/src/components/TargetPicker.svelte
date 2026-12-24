@@ -113,17 +113,25 @@
 <div class="backdrop" role="presentation" onclick={() => leave("Cancel")}></div>
 <div class="picker" role="dialog" aria-modal="true" aria-label={title}>
   <header>
-    <strong>{title}</strong>
-    <button type="button" class="plain" onclick={() => leave("Close")} aria-label="Close">✕</button>
+    <div class="titles">
+      <strong>{title}</strong>
+      <span class="sub">Tick as many as you like. A ticked group already covers its fixtures.</span>
+    </div>
+    <button type="button" class="plain" onclick={() => leave("Close")} aria-label="Close">×</button>
   </header>
-  <!-- svelte-ignore a11y_autofocus -->
-  <input
-    type="search"
-    placeholder="Search name, type, function or address"
-    aria-label="Search targets"
-    bind:value={query}
-    autofocus
-  />
+  <div class="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path>
+    </svg>
+    <!-- svelte-ignore a11y_autofocus -->
+    <input
+      type="search"
+      placeholder="Search groups, fixtures, channels, e.g. “dimmer”, “front 2”, “pan”"
+      aria-label="Search targets"
+      bind:value={query}
+      autofocus
+    />
+  </div>
   <div class="tabs" role="tablist" aria-label="Show targets as">
     {#each PICKER_TABS as t (t)}
       <button
@@ -133,20 +141,23 @@
         class={{ on: tab === t }}
         onclick={() => (tab = t)}
       >
-        {t}{t === "Tree" ? "" : ` ${counts[t]}`}
+        {t}{#if t !== "Tree"}<span class="count">{counts[t]}</span>{/if}
       </button>
     {/each}
-  </div>
-  <div class="tools">
+    <span class="spacer"></span>
     {#if tab === "Tree"}
-      <button type="button" onclick={() => (opened = openAll(tree))}>Open all</button>
-      <button type="button" onclick={() => (opened = new Set())}>Close all</button>
+      <button
+        type="button"
+        class="tool"
+        onclick={() => (opened = opened.size >= openAll(tree).size ? new Set() : openAll(tree))}
+      >
+        {opened.size >= openAll(tree).size ? "Close all" : "Open all"}
+      </button>
     {:else}
-      <button type="button" onclick={() => (picked = tickAll(picked, flat, show))}>
+      <button type="button" class="tool" onclick={() => (picked = tickAll(picked, flat, show))}>
         Tick all {flat.length} shown
       </button>
     {/if}
-    <button type="button" onclick={() => leave("Untick all")}>Untick all</button>
   </div>
 
   {#if tab === "Tree"}
@@ -224,113 +235,211 @@
     </ul>
   {/if}
   <footer>
-    <span>{summary.text}</span>
+    <div class="summary">
+      <span class="text">{summary.text}</span>
+    </div>
+    <button type="button" class="quiet" onclick={() => leave("Untick all")}>Untick all</button>
     <button type="button" onclick={() => leave("Cancel")}>Cancel</button>
     <button type="button" class="primary" onclick={() => leave("Apply")}> Apply </button>
   </footer>
 </div>
 
 <style>
-  .tabs,
-  .tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .tabs button.on {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .entry {
-    display: flex;
-    align-items: center;
-    min-height: var(--row-h);
-  }
-  .entry:focus-visible {
-    outline: 2px solid var(--accent);
-  }
-  .twisty {
-    width: 24px;
-    min-width: 24px;
-    padding: 0;
-  }
+  /* Board Live: the picker dialog of 760 × 700 (ADR-0090). */
   .backdrop {
     position: fixed;
     inset: 0;
-    background: rgb(0 0 0 / 55%);
+    background: rgb(6 8 11 / 72%);
     z-index: 40;
   }
   .picker {
     position: fixed;
     z-index: 41;
-    inset: 8vh auto auto 50%;
-    transform: translateX(-50%);
-    width: min(480px, calc(100vw - 2 * var(--pad)));
-    max-height: 84vh;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(760px, calc(100vw - 2 * var(--pad)));
+    height: min(700px, calc(100vh - 2 * var(--pad)));
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: var(--gap);
-    padding: var(--pad);
+    gap: 10px;
+    padding: 14px 16px;
     background: var(--surface);
     border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 50%);
   }
   header,
   footer {
     display: flex;
     align-items: center;
-    gap: var(--gap);
+    gap: 10px;
   }
-  header strong,
-  footer span {
+  header .titles {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
-  footer span {
-    color: var(--muted);
+  header strong {
+    font-size: 16px;
+  }
+  .sub {
     font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  header .plain {
+    width: 36px;
+    min-height: 36px;
+    padding: 0;
+    font-size: 20px;
+    color: var(--muted);
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 10px;
+    border: 1px solid var(--accent-line);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--muted);
+  }
+  .search input {
+    flex: 1;
+    min-height: 38px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: var(--fs);
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .tabs button {
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    border-color: var(--line-strong);
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .tabs button.on {
+    background: var(--accent-bg);
+    color: var(--text);
+  }
+  .tabs .count {
+    margin-left: 4px;
+    color: var(--faint);
+  }
+  .tabs .tool {
+    padding: 0 10px;
+    color: var(--text);
+  }
+  .spacer {
+    flex: 1;
   }
   .tree {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 4px 0;
     overflow-y: auto;
     flex: 1;
+    min-height: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
   }
   .section {
-    padding: 8px 0 2px;
-    font-size: var(--fs-label);
-    font-weight: 600;
+    padding: 8px 10px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    color: var(--faint);
+  }
+  .entry {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    padding-right: 10px;
+  }
+  .entry:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .twisty {
+    width: 26px;
+    min-width: 26px;
+    height: 26px;
+    min-height: 26px;
+    padding: 0;
+    border: 0;
+    background: transparent;
     color: var(--muted);
   }
   .entry label {
     flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
-    gap: var(--gap);
-    min-height: var(--row-h);
+    gap: 8px;
+    min-height: 38px;
     cursor: pointer;
   }
+  .entry label input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+  }
   .entry.covered label {
-    color: var(--muted);
-    opacity: 0.6;
+    color: var(--faint);
     cursor: default;
   }
   .name {
-    flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-size: var(--fs);
+    font-weight: 600;
   }
-  small {
+  .entry small {
+    margin-left: auto;
     color: var(--muted);
-    font-size: var(--fs-label);
-    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    font-family: var(--mono);
+    white-space: nowrap;
   }
   .none {
     color: var(--muted);
-    padding: var(--pad) 0;
+    padding: 24px;
+    text-align: center;
+    font-size: 13px;
+  }
+  footer .summary {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  footer .text {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  footer .quiet {
+    background: transparent;
+    border-color: var(--line-strong);
+    color: var(--muted);
+  }
+  footer button {
+    min-height: 42px;
   }
 </style>

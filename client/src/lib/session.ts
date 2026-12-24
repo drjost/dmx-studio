@@ -321,3 +321,70 @@ export function scriptCell(
 export function setClipMessage(scene: string, column: string, cell: Cell | null): ClientMessage {
   return { type: "SetClip", scene, column, cell };
 }
+
+/** The name a clip cell shows: its first animation, "Script", or the scene of a look (board Session). */
+// @req FR-442, FR-453
+export function clipName(cell: GridCell, scene: string): string {
+  if (cell.kind === "animation") return cell.animations[0]?.name ?? scene;
+  if (cell.kind === "script") return "Script";
+  return scene;
+}
+
+/** The kind and length under the name of a clip: "animation · 4 bars", "look · holds" (FR-453). */
+// @req FR-453
+export function clipSub(cell: GridCell): string {
+  const text = lengthLabel(cell);
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/** The outline of the icon of a clip kind (a 24 × 24 path). */
+export const CLIP_ICON: Record<CellKind, string> = {
+  animation: "M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 3.5-5 5-3",
+  look: "M4 5h16v14H4zM4 12h16",
+  script: "M9 4c-3 0-3 3-3 5s-1 3-3 3c2 0 3 1 3 3s0 5 3 5M15 4c3 0 3 3 3 5s1 3 3 3c-2 0-3 1-3 3s0 5-3 5",
+  stop: "M5 5h14v14H5z",
+  empty: "M5 12h14",
+};
+
+/** The number of devices in the chain of a column, "2 devices" (board Session). */
+// @req FR-457, FR-460
+export function deviceCount(state: State, column: ColumnState): string {
+  const n = state.session?.chains?.[column.name]?.devices.length ?? 0;
+  return `${String(n)} ${n === 1 ? "device" : "devices"}`;
+}
+
+/** What the Stop button of a column says: Stop, stopping… or stopped (FR-450, FR-454). */
+// @req FR-450, FR-454
+export function stopText(column: ColumnState): string {
+  const state = columnState(column);
+  return state === "playing" ? "Stop" : state === "stopped" ? "stopped" : "stopping…";
+}
+
+/** The sentence under a launch button: "playing", "waiting…" or the number of clips (FR-454). */
+export function rowSub(state: State, scene: Scene): string {
+  const text = rowState(state, scene);
+  return text === "waiting" ? "waiting…" : text;
+}
+
+/** The icon outline and the colour of a device card of the chain strip (board Session). */
+// @req FR-457, FR-467
+export function deviceLook(kind: "animation" | "movement" | "effect" | "script"): {
+  icon: string;
+  colour: string;
+} {
+  switch (kind) {
+    case "animation":
+      return { icon: CLIP_ICON.animation, colour: "#3fb8af" };
+    case "movement":
+      return { icon: "M12 12c-3-4-8-4-8 0s5 4 8 0 8-4 8 0-5 4-8 0z", colour: "#b57cf0" };
+    case "effect":
+      return { icon: "M13 2L4 14h7l-1 8 9-12h-7z", colour: "#ff7a90" };
+    case "script":
+      return { icon: CLIP_ICON.script, colour: "#e0c341" };
+  }
+}
+
+/** The colour of a clip kind on the grid (board Session). */
+export function clipColour(kind: CellKind): string {
+  return kind === "animation" ? "#3fb8af" : kind === "script" ? "#e0c341" : "#e8a33d";
+}

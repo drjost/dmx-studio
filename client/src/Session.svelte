@@ -14,8 +14,14 @@
     beatNow,
     cellOf,
     clipState,
+    CLIP_ICON,
+    clipColour,
+    clipName,
+    clipSub,
     columnChain,
     columnState,
+    deviceCount,
+    deviceLook,
     columnsOf,
     launchMessage,
     launchRowMessage,
@@ -28,15 +34,26 @@
     scriptCell,
     setClipMessage,
     rowState,
+    rowSub,
     sessionOf,
     tempoOf,
     stepColumn,
     stopColumnMessage,
+    stopText,
     swipeStep,
     tempoMessage,
     waitText,
   } from "./lib/session";
-  import { formulaPlot, setMacroMessage, STARTING_FORMULA } from "./lib/chains";
+  import {
+    chainOf,
+    describe,
+    formulaPlot,
+    joinLabel,
+    kindLabel,
+    setMacroMessage,
+    STARTING_FORMULA,
+  } from "./lib/chains";
+  import { groupColour } from "./lib/groupcolours";
   import { formulaError } from "./lib/expression";
   import type { Attribute } from "./protocol/Attribute";
   import type { Layer } from "./protocol/Layer";
@@ -84,9 +101,14 @@
   // @req FR-455
   const position = $derived(barAndBeat(beatNow(session, bpm, now)));
 
-  let selected: string | undefined = $state();
+  // The chain strip shows one column; the first one until another is chosen.
+  let chosen: string | undefined = $state();
+  const selected = $derived(
+    columns.find((c) => c.name === chosen)?.name ?? columns[0]?.name,
+  );
   const chainColumn = $derived(columns.find((c) => c.name === selected));
   const chain = $derived(chainColumn ? columnChain(show, chainColumn) : undefined);
+  const devices = $derived(chainColumn ? chainOf(show, chainColumn.name) : undefined);
 
   let shown = $state(0);
   const index = $derived(stepColumn(shown, columns.length, 0));
@@ -213,36 +235,38 @@
 {/snippet}
 
 <section class={["session", { phone }]} aria-label="Session">
-  <div class="head">
-    <!-- @req FR-455, NFR-051 -->
-    <div class="beat" aria-label="Bar {position.bar}, beat {position.beat}">
-      <span class="count">{position.bar}.{position.beat}</span>
-      {#each { length: BEATS_PER_BAR } as _, i (i)}
-        <span class={["dot", { on: position.beat === i + 1, first: i === 0 }]}></span>
-      {/each}
-    </div>
-    <label class="field">
-      <span>BPM</span>
-      <input
-        type="number"
-        min="40"
-        max="240"
-        step="1"
-        value={Math.round(bpm)}
-        aria-label="Tempo in beats per minute"
-        onchange={setTempo}
-      />
-    </label>
-    <!-- @req FR-444 -->
-    <label class="field">
-      <span>Launch</span>
-      <select value={session.quantise} aria-label="Launch quantisation" onchange={setQuantise}>
-        {#each QUANTISE_OPTIONS as option (option.value)}
-          <option value={option.value}>{option.label}</option>
+  {#if phone}
+    <div class="head">
+      <!-- @req FR-455, NFR-051 -->
+      <div class="beat" aria-label="Bar {position.bar}, beat {position.beat}">
+        <span class="count">{position.bar}.{position.beat}</span>
+        {#each { length: BEATS_PER_BAR } as _, i (i)}
+          <span class={["dot", { on: position.beat === i + 1, first: i === 0 }]}></span>
         {/each}
-      </select>
-    </label>
-  </div>
+      </div>
+      <label class="field">
+        <span>BPM</span>
+        <input
+          type="number"
+          min="40"
+          max="240"
+          step="1"
+          value={Math.round(bpm)}
+          aria-label="Tempo in beats per minute"
+          onchange={setTempo}
+        />
+      </label>
+      <!-- @req FR-444 -->
+      <label class="field">
+        <span>Launch</span>
+        <select value={session.quantise} aria-label="Launch quantisation" onchange={setQuantise}>
+          {#each QUANTISE_OPTIONS as option (option.value)}
+            <option value={option.value}>{option.label}</option>
+          {/each}
+        </select>
+      </label>
+    </div>
+  {/if}
 
   {#if columns.length === 0 || scenes.length === 0}
     <p class="hint">
@@ -305,116 +329,109 @@
       </div>
     {/if}
   {:else}
-    <!-- @req FR-440, FR-441, FR-454 -->
-    <div class="grid-wrap">
-      <table class="grid">
-        <thead>
-          <tr>
-            <th scope="col" class="corner">Scenes</th>
-            {#each columns as column (column.name)}
-              <th scope="col">
-                <!-- @req FR-457 -->
-                <button
-                  type="button"
-                  class={["column-head", { selected: selected === column.name }]}
-                  aria-pressed={selected === column.name}
-                  onclick={() => (selected = selected === column.name ? undefined : column.name)}
-                >
-                  <span class="name">{column.name}</span>
-                  <small>{column.group ? "" : "free · "}{columnState(column)}</small>
-                </button>
-              </th>
-            {/each}
-          </tr>
-        </thead>
-        <tbody>
-          {#each scenes as scene (scene.name)}
-            <tr>
-              <th scope="row">
-                <!-- @req FR-448 -->
-                <button
-                  type="button"
-                  class="row-launch"
-                  onclick={() => send(launchRowMessage(scene.name))}
-                >
-                  <span class="name">▶ {scene.name}</span>
-                  <small>{rowState(show, scene)}</small>
-                </button>
-              </th>
-              {#each columns as column (column.name)}
-                <td>{@render clip(column, scene)}</td>
-              {/each}
-            </tr>
-          {/each}
-          <tr>
-            <th scope="row" class="corner"></th>
-            {#each columns as column (column.name)}
-              <td>
-                <!-- @req FR-450 -->
-                <button
-                  type="button"
-                  class="stop-column"
-                  disabled={column.playing === null && column.queued === null}
-                  aria-label="Stop {column.name}"
-                  onclick={() => send(stopColumnMessage(column.name))}
-                >
-                  ■
-                </button>
-              </td>
-            {/each}
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    {#if chainColumn && chain}
-      <!-- @req FR-457 -->
-      <div class="chain" aria-label="Chain of {chainColumn.name}">
-        <span class="device clip-slot">
-          <small>Clip</small>
-          {chain.clip ?? "nothing plays"}
-        </span>
-        {#each chain.animations as name (name)}
-          <span class="arrow" aria-hidden="true">→</span>
-          <span class="device"><small>Animation</small>{name}</span>
+    <div class="scroll">
+      <!-- @req FR-440, FR-441, FR-454 -->
+      <div class="sgrid" style:--columns={columns.length}>
+        <span></span>
+        {#each columns as column (column.name)}
+          <!-- @req FR-457 -->
+          <div class={["colhead", { selected: selected === column.name }]}>
+            <span class="mark" style:background={groupColour(show, column.group ? column.name : null)}
+            ></span>
+            <button
+              type="button"
+              class="plain"
+              title="Show this column’s device chain below"
+              aria-pressed={selected === column.name}
+              onclick={() => (chosen = column.name)}
+            >
+              {column.name}
+            </button>
+            <small>{column.group ? "" : "free · "}{deviceCount(show, column)}</small>
+          </div>
         {/each}
-        {#each chain.devices as name, i (i)}
-          <span class="arrow" aria-hidden="true">→</span>
-          <span class="device"><small>Device</small>{name}</span>
-        {/each}
-        <span class="arrow" aria-hidden="true">→</span>
-        <span class="device">
-          <small>Fixtures</small>
-          {chain.fixtures.length > 0 ? chain.fixtures.join(", ") : "what its devices act on"}
-        </span>
-        <div class="macros">
-          <small>Macros</small>
-          {#each chain.macros as macro (macro.name)}
-            <label class="macro">
-              <span>{macro.name}</span>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={macro.value}
-                oninput={(e) =>
-                  send(
-                    setMacroMessage(
-                      chainColumn.name,
-                      macro.name,
-                      Number((e.target as HTMLInputElement).value),
-                    ),
-                  )}
-              />
-            </label>
-          {:else}
-            <span>none yet</span>
+
+        {#each scenes as scene (scene.name)}
+          {const rowText = $derived(rowSub(show, scene))}
+          <!-- @req FR-448 -->
+          <button
+            type="button"
+            class={["rowhead", { playing: rowText === "playing", waiting: rowText === "waiting…" }]}
+            title="Launch all clips of this scene"
+            onclick={() => send(launchRowMessage(scene.name))}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7 4l13 8-13 8z"></path>
+            </svg>
+            <span class="text">
+              <span class="name">{scene.name}</span>
+              <small>{rowText}</small>
+            </span>
+          </button>
+          {#each columns as column (column.name)}
+            {const cell = $derived(cellOf(show, scene, column))}
+            {const state = $derived(clipState(column, scene.name))}
+            {#if launchable(cell)}
+              <!-- @req FR-442, FR-445, FR-446, FR-452, FR-453, FR-523 -->
+              <button
+                type="button"
+                class={["clip", state, { still: reduced }]}
+                style:--kind={clipColour(cell.kind)}
+                title={title(column, scene)}
+                aria-label={title(column, scene)}
+                aria-pressed={state === "playing"}
+                onclick={() => launch(column, scene)}
+              >
+                <span class="top">
+                  <span class="state" aria-hidden="true">{state === "stopped" ? "▷" : "▶"}</span>
+                  <span class="name">{clipName(cell, scene.name)}</span>
+                </span>
+                <span class="line">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--kind)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d={CLIP_ICON[cell.kind]}></path>
+                  </svg>
+                  {state === "waiting"
+                    ? (waitText(column, scene.name) ?? clipSub(cell))
+                    : clipSub(cell)}
+                </span>
+                <span class="bar" aria-hidden="true">
+                  <span
+                    class="fill"
+                    style:width={`${Math.round(progress(session, bpm, column, scene.name, cell, now) * 100)}%`}
+                  ></span>
+                </span>
+              </button>
+            {:else if cell.kind === "stop"}
+              <!-- @req FR-520 -->
+              <span class="cell stop" title="Stops {column.name} when the row is launched">
+                ■ Stop
+              </span>
+            {:else}
+              <!-- @req FR-449 -->
+              <span class="cell empty" title="Keeps {column.name} running when the row is launched">
+                empty · keeps running
+              </span>
+            {/if}
           {/each}
-        </div>
-        <button type="button" onclick={() => openChain(chainColumn.name)}>
-          Open in Animations
-        </button>
+        {/each}
+
+        <span class="stoplabel">Stop column</span>
+        {#each columns as column (column.name)}
+          <!-- @req FR-450 -->
+          <button
+            type="button"
+            class="stop-column"
+            disabled={column.playing === null && column.queued === null}
+            aria-label="Stop {column.name}"
+            onclick={() => send(stopColumnMessage(column.name))}
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+            </svg>
+            {stopText(column)}
+          </button>
+        {/each}
       </div>
-    {/if}
     <!-- @req FR-442, FR-494, FR-497 -->
     <details class="script">
       <summary>Script clip</summary>
@@ -476,12 +493,99 @@
         </div>
       </div>
     </details>
+    </div>
+    {#if chainColumn && chain && devices}
+      <!-- @req FR-457 -->
+      <section class="chain" aria-label="Chain of {chainColumn.name}">
+        <div class="chain-head">
+          <span
+            class="mark"
+            style:background={groupColour(show, chainColumn.group ? chainColumn.name : null)}
+          ></span>
+          <strong>{chainColumn.name} · chain</strong>
+          <span class="sub">left to right: what plays → animations → effects → fixtures</span>
+          <span class="spacer"></span>
+          <button type="button" class="link" onclick={() => openChain(chainColumn.name)}>
+            Open in Animations
+          </button>
+        </div>
+        <div class="chain-body">
+          <div class="devices">
+            <div class={["device", { first: chain.clip !== null }]}>
+              <span class="dtitle">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <path d={CLIP_ICON.look}></path>
+                </svg>
+                <strong>{chain.clip ?? "nothing plays"}</strong>
+              </span>
+              <small>clip</small>
+              <span class="text">
+                {chain.clip === null ? "launch a clip above" : `from scene ${chain.clip}`}
+              </span>
+            </div>
+            {#each chain.animations as name (name)}
+              <span class="arrow" aria-hidden="true">→</span>
+              <div class="device">
+                <span class="dtitle"><strong>{name}</strong></span>
+                <small>animation</small>
+              </div>
+            {/each}
+            {#each devices.devices as device, i (device.id)}
+              {const look = $derived(deviceLook(kindLabel(device)))}
+              <span class="arrow" aria-hidden="true">→</span>
+              <div class={["device", { off: !device.on }]}>
+                <span class="dtitle">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={look.colour} stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d={look.icon}></path>
+                  </svg>
+                  <strong>{device.name}</strong>
+                </span>
+                <small>{kindLabel(device)} · {joinLabel(devices, i)}</small>
+                <span class="text">{describe(device, devices, show)}</span>
+              </div>
+            {/each}
+            <span class="arrow" aria-hidden="true">
+              → {chain.fixtures.length > 0 ? "fixtures" : "what its devices act on"}
+            </span>
+          </div>
+          <div class="macros" aria-label="Macros">
+            <small class="caps">MACROS · {chainColumn.name}</small>
+            {#each chain.macros as macro (macro.name)}
+              <label class="macro">
+                <span>{macro.name}</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={macro.value}
+                  oninput={(e) =>
+                    send(
+                      setMacroMessage(
+                        chainColumn.name,
+                        macro.name,
+                        Number((e.target as HTMLInputElement).value),
+                      ),
+                    )}
+                />
+                <span class="mono">{macro.value}</span>
+              </label>
+            {:else}
+              <span class="sub">none yet</span>
+            {/each}
+          </div>
+        </div>
+      </section>
+    {/if}
+
   {/if}
 </section>
 
 <style>
   .script {
     margin-top: 12px;
+  }
+  .sub {
+    color: var(--muted);
   }
   .script-form {
     display: flex;
@@ -526,6 +630,335 @@
     gap: var(--gap);
     min-width: 0;
   }
+  .session:not(.phone) {
+    margin: 0;
+    height: 100%;
+    min-height: 0;
+    flex: 1;
+    gap: 0;
+  }
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 12px;
+  }
+  .sgrid {
+    display: grid;
+    grid-template-columns: 130px repeat(var(--columns), minmax(0, 1fr));
+    gap: 6px;
+  }
+  .colhead {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 48px;
+    padding: 0 6px 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    min-width: 0;
+  }
+  .colhead.selected {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+  .colhead .mark {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex: none;
+  }
+  .colhead button {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-start;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .colhead small {
+    white-space: nowrap;
+  }
+  .rowhead {
+    box-sizing: border-box;
+    height: 72px;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border-color: var(--line-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    text-align: left;
+    white-space: normal;
+  }
+  .rowhead svg {
+    flex: none;
+    color: var(--muted);
+  }
+  .rowhead .text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .rowhead .name {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .rowhead.playing {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+  .rowhead.playing svg {
+    color: var(--ok);
+  }
+  .rowhead.waiting {
+    border-color: var(--warn-text);
+  }
+  .rowhead.waiting svg {
+    color: var(--warn-text);
+  }
+  .sgrid .clip {
+    position: relative;
+    box-sizing: border-box;
+    height: 72px;
+    width: auto;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 0;
+    padding: 6px 8px 10px;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .sgrid .clip.playing {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+  .sgrid .clip.waiting {
+    border: 2px solid var(--warn-text);
+    animation: none;
+  }
+  .sgrid .clip .top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .sgrid .clip .state {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    background: var(--line);
+    color: var(--muted);
+    font-size: 10px;
+  }
+  .sgrid .clip.playing .state {
+    background: var(--ok);
+    color: #0b1210;
+  }
+  .sgrid .clip.waiting .state {
+    background: var(--warn-text);
+    color: #0b1210;
+    animation: wait 1s steps(2) infinite;
+  }
+  .sgrid .clip.waiting.still .state {
+    animation: none;
+  }
+  .sgrid .clip .name {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sgrid .clip .line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-label);
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sgrid .clip .bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    border-radius: 0;
+    background: transparent;
+  }
+  .sgrid .clip .fill {
+    background: var(--kind);
+  }
+  .sgrid .cell {
+    height: 72px;
+  }
+  .stoplabel {
+    align-self: center;
+    padding-left: 4px;
+    font-size: var(--fs-label);
+    color: var(--muted);
+  }
+  .sgrid .stop-column {
+    height: 40px;
+    background: var(--surface-2);
+    border-color: var(--line-strong);
+    color: var(--text);
+    font-size: var(--fs-small);
+    font-weight: 700;
+  }
+  .sgrid .stop-column:disabled {
+    color: var(--faint);
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sgrid .clip.waiting .state {
+      animation: none;
+    }
+  }
+  .chain {
+    flex: none;
+    margin: 0;
+    height: 200px;
+    box-sizing: border-box;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+  }
+  .chain-head {
+    flex: none;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .chain-head .mark {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+  .chain-head .sub {
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  .spacer {
+    flex: 1;
+  }
+  .link {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--info);
+    text-decoration: underline;
+  }
+  .chain-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 12px;
+    padding: 0 12px 12px;
+  }
+  .devices {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .device {
+    flex: none;
+    width: 170px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface-2);
+  }
+  .device.first {
+    border-color: var(--ok);
+  }
+  .device.off {
+    opacity: 0.5;
+  }
+  .device .dtitle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .device strong {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .device .text {
+    font-size: var(--fs-small);
+    line-height: 1.35;
+  }
+  .arrow {
+    flex: none;
+    align-self: center;
+    font-size: var(--fs-label);
+    color: var(--faint);
+    white-space: nowrap;
+  }
+  .macros {
+    flex: none;
+    width: 300px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface-2);
+    overflow: auto;
+  }
+  .caps {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .macro {
+    display: grid;
+    grid-template-columns: 70px 1fr 36px;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+  .macro .mono {
+    font-size: var(--fs-label);
+    color: var(--muted);
+    text-align: right;
+  }
   .head {
     display: flex;
     flex-wrap: wrap;
@@ -569,33 +1002,6 @@
   }
   .hint {
     color: var(--muted);
-  }
-  .grid-wrap {
-    overflow-x: auto;
-  }
-  .grid {
-    border-collapse: separate;
-    border-spacing: var(--gap);
-  }
-  .grid th,
-  .grid td {
-    padding: 0;
-    vertical-align: top;
-  }
-  .grid button,
-  .cell {
-    box-sizing: border-box;
-    width: 132px;
-    min-height: var(--live-h);
-  }
-  .column-head,
-  .row-launch {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-  }
-  .column-head.selected {
-    border-color: var(--accent);
   }
   .name {
     font-weight: 600;
@@ -656,13 +1062,15 @@
     background: var(--ok-line);
   }
   .cell {
+    box-sizing: border-box;
+    min-height: var(--live-h);
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px dashed var(--line-strong);
-    border-radius: var(--radius);
-    font-size: var(--fs-label);
-    color: var(--muted);
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    font-size: var(--fs-small);
+    color: var(--faint);
   }
   .cell.stop {
     color: var(--danger);
@@ -671,43 +1079,17 @@
   .stop-column {
     color: var(--danger);
   }
-  .chain {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--gap);
-    padding: var(--gap);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    background: var(--surface);
-  }
-  .device,
-  .macros {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 4px 8px;
-    border: 1px solid var(--control-line);
-    border-radius: var(--radius);
-  }
-  .clip-slot {
-    border-color: var(--ok-line);
-  }
-  .macro {
-    display: flex;
-    align-items: center;
-    gap: var(--gap);
-    font-size: var(--fs-small);
-  }
-  .arrow {
-    color: var(--muted);
-  }
 
   /* Phone: scene rows across the width, one column at a time (FR-506, FR-507). */
   .rows {
     display: flex;
     flex-direction: column;
     gap: var(--gap);
+  }
+  .row-launch {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
   }
   .phone .row-launch {
     width: 100%;

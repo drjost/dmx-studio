@@ -306,11 +306,11 @@ describe("the connection matrix", () => {
         m.rows.filter((r) => r.name === name),
         0,
       );
-    expect(matrixCell(row("Go 1"), 3)).toEqual({ kind: "text", text: "Zoom" });
+    expect(matrixCell(row("Go 1"), 3)).toEqual({ kind: "text", text: "Zoom", chip: "Beam" });
     expect(matrixCell(row("Go 1"), 1)).toEqual({ kind: "dash", text: "–" });
     expect(matrixCell(row("Go 1"), 2)).toEqual({ kind: "empty", text: "" });
-    expect(matrixCell(row("Fader 1"), 3)).toEqual({ kind: "text", text: "Dim" });
-    expect(matrixCell(row("Haze fan"), 1)).toEqual({ kind: "text", text: "Red" });
+    expect(matrixCell(row("Fader 1"), 3)).toEqual({ kind: "text", text: "Dim", chip: "Intensity" });
+    expect(matrixCell(row("Haze fan"), 1)).toEqual({ kind: "text", text: "Red", chip: "Raw" });
   });
 
   // @req US-172, FR-437

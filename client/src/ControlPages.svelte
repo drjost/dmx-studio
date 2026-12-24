@@ -3,6 +3,7 @@
   // on the phone (FR-504). Edit mode starts only by holding the lock
   // (FR-545); then a drawer offers control kinds and project items to drag
   // onto the page (FR-388), and controls move and resize by dragging.
+  import type { Snippet } from "svelte";
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { Control } from "./protocol/Control";
   import type { Layout } from "./protocol/Layout";
@@ -34,6 +35,7 @@
     type DrawerTab,
     type Edit,
   } from "./lib/pages";
+  import { chipLook } from "./lib/livecard";
   import ControlProperties from "./components/ControlProperties.svelte";
   import LiveControl from "./components/LiveControl.svelte";
 
@@ -42,12 +44,27 @@
     selection,
     send,
     phone = false,
+    session = $bindable(false),
+    barExtra,
+    sessionBar,
+    sessionBody,
+    onconnections,
   }: {
     show: State;
     selection: number[];
     send: (message: ClientMessage) => void;
     /** The phone layout: controls in 4 columns in page order (FR-504). */
     phone?: boolean;
+    /** Whether the Session page is shown: it is the last tab of the page bar (FR-440). */
+    session?: boolean;
+    /** Buttons of the bar beside Connections (Scenes, Palettes). */
+    barExtra?: Snippet;
+    /** What the bar shows on the right while the Session page is shown. */
+    sessionBar?: Snippet;
+    /** The Session page, shown instead of the control pages. */
+    sessionBody?: Snippet;
+    /** Opens the connection matrix (FR-435). */
+    onconnections?: () => void;
   } = $props();
 
   const HOLD_MS = 600;
@@ -112,20 +129,37 @@
     selected = edit.selected;
   }
 
-  // @req FR-545: edit mode starts only by holding the lock.
+  // @req FR-545: edit mode starts only by holding the Edit page button.
   let holdTimer: ReturnType<typeof setTimeout> | undefined;
+  let holdHint = $state(false);
   function holdStart() {
+    if (holdTimer) return;
     holdTimer = setTimeout(() => {
       editing = true;
+      holdHint = false;
       holdTimer = undefined;
     }, HOLD_MS);
   }
-  function holdEnd() {
-    if (holdTimer) clearTimeout(holdTimer);
+  /** A release before the time is up tells the operator to hold the button. */
+  function holdEnd(released = false) {
+    if (holdTimer) {
+      clearTimeout(holdTimer);
+      if (released) {
+        holdHint = true;
+        setTimeout(() => (holdHint = false), 3000);
+      }
+    }
     holdTimer = undefined;
+  }
+  function holdKey(event: KeyboardEvent, down: boolean) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    if (down && !event.repeat) holdStart();
+    if (!down) holdEnd(true);
   }
   function stopEditing() {
     editing = false;
+    holdHint = false;
     selected = undefined;
     armed = undefined;
     confirmDelete = false;
@@ -258,434 +292,483 @@
   }
 </script>
 
-{#if show.layouts.length === 0}
-  <section class="empty">
-    <h2>Control pages</h2>
-    <p>
-      No layout yet. A layout holds pages of buttons, faders and pickers on a grid of 8 × 6 cells.
-    </p>
-    <button type="button" class="primary" onclick={createLayout}>Create a layout</button>
-  </section>
-{:else if layout}
+<div class="cp">
   <div class="bar">
-    <label class="picker">
-      <span class="visually-hidden">Layout</span>
-      <select value={layout.name} onchange={(e) => choose((e.target as HTMLSelectElement).value)}>
-        {#each show.layouts as l (l.name)}
-          <option value={l.name}>{l.name}</option>
+    <!-- @req FR-505, FR-386, FR-440 -->
+    <div class="tabs" role="tablist" aria-label="Pages">
+      {#if layout}
+        {#each pageTabs(layout) as { index: i, name } (name)}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!session && i === current}
+            onclick={() => {
+              session = false;
+              page = i;
+              selected = undefined;
+              confirmDelete = false;
+            }}
+          >
+            {name}
+          </button>
         {/each}
-      </select>
-    </label>
-    <!-- @req FR-505, FR-386 -->
-    <div class="tabs" role="tablist">
-      {#each pageTabs(layout) as { index: i, name } (name)}
+      {/if}
+      <!-- @req FR-440 -->
+      <button
+        type="button"
+        role="tab"
+        class="session-tab"
+        aria-selected={session}
+        title="Session page: launch clips per group"
+        onclick={() => {
+          stopEditing();
+          session = true;
+        }}
+      >
+        Session
+      </button>
+      {#if editing && layout && !session}
+        <!-- @req FR-383 -->
         <button
           type="button"
-          role="tab"
-          aria-selected={i === current}
-          onclick={() => {
-            page = i;
-            selected = undefined;
-            confirmDelete = false;
-          }}
+          class="add"
+          onclick={() => apply(addPage(layout!))}
+          aria-label="Add a page"
+          title="Add page"
         >
-          {name}
-        </button>
-      {/each}
-      {#if editing}
-        <!-- @req FR-383 -->
-        <button type="button" onclick={() => apply(addPage(layout!))} aria-label="Add a page">
           +
         </button>
       {/if}
     </div>
-    {#if !editing}
-      <!-- @req FR-545, FR-041 -->
-      <button
-        type="button"
-        class="lock"
-        aria-label="Hold to edit this page"
-        title="Hold to edit"
-        onpointerdown={holdStart}
-        onpointerup={holdEnd}
-        onpointerleave={holdEnd}
-        oncontextmenu={(e) => e.preventDefault()}
-      >
-        🔒
-      </button>
+    <span class="spacer"></span>
+    {#if session}
+      {@render sessionBar?.()}
+    {:else}
+      {#if editing}
+        <!-- @req FR-545 -->
+        <span class="hint" role="status">
+          Drag from the drawer onto an empty cell to add a control, or onto a control to add a
+          target. Drag controls to move them.
+        </span>
+      {:else if holdHint}
+        <span class="hint" role="status">Hold the button to edit this page.</span>
+      {/if}
+      {@render barExtra?.()}
+      <!-- @req FR-435 -->
+      <button type="button" onclick={() => onconnections?.()}>Connections</button>
+      {#if layout}
+        {#if editing}
+          <!-- @req FR-545 -->
+          <button type="button" class="edit on" aria-pressed="true" onclick={stopEditing}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 20h4L19 9l-4-4L4 16z"></path>
+            </svg>
+            Done
+          </button>
+        {:else}
+          <!-- @req FR-545, FR-041 -->
+          <button
+            type="button"
+            class="edit"
+            aria-label="Hold to edit this page"
+            title="Hold to edit"
+            onpointerdown={holdStart}
+            onpointerup={() => holdEnd(true)}
+            onpointerleave={() => holdEnd()}
+            onkeydown={(e) => holdKey(e, true)}
+            onkeyup={(e) => holdKey(e, false)}
+            oncontextmenu={(e) => e.preventDefault()}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 20h4L19 9l-4-4L4 16z"></path>
+            </svg>
+            Edit page
+          </button>
+        {/if}
+      {/if}
     {/if}
   </div>
 
-  {#if editing}
-    <!-- @req FR-545 -->
-    <div class="editbar" role="status">
-      <span>Edit mode · page “{shownPage?.name}” · changes are saved at once</span>
-      <button type="button" onclick={stopEditing}>Done</button>
-    </div>
-    <div class="page-tools">
-      <!-- @req FR-385 -->
-      <input
-        type="text"
-        value={shownPage?.name}
-        aria-label="Page name"
-        onchange={(e) => apply(renamePage(layout!, current, (e.target as HTMLInputElement).value))}
-      />
-      <!-- @req FR-386 -->
-      <button
-        type="button"
-        aria-label="Move page left"
-        disabled={current === 0}
-        onclick={() => apply(movePage(layout!, current, -1))}
-      >
-        ←
-      </button>
-      <button
-        type="button"
-        aria-label="Move page right"
-        disabled={current >= layout.pages.length - 1}
-        onclick={() => apply(movePage(layout!, current, 1))}
-      >
-        →
-      </button>
-      <!-- @req FR-384 -->
-      <button type="button" onclick={() => apply(duplicatePage(layout!, current))}>
-        Duplicate page
-      </button>
-      <!-- @req FR-387 -->
-      {#if canDeletePage(layout)}
-        <button type="button" class="danger" onclick={askDelete}>Delete page</button>
-      {/if}
-      <span class="spacer"></span>
-      <button type="button" onclick={createLayout}>New layout</button>
-      <button
-        type="button"
-        onclick={() => {
-          send({ type: "DeleteLayout", name: layout!.name });
-          stopEditing();
-        }}
-      >
-        Delete layout
-      </button>
-    </div>
-    {#if confirmDelete}
-      <!-- @req FR-387 -->
-      <div class="confirm" role="alertdialog" aria-label="Delete page">
-        <span>
-          Delete page “{shownPage?.name}” with {shownPage?.controls.length} control{shownPage
-            ?.controls.length === 1
-            ? ""
-            : "s"}?
-        </span>
-        <button
-          type="button"
-          class="danger"
-          onclick={() => {
-            confirmDelete = false;
-            apply(deletePage(layout!, current));
-          }}
-        >
-          Delete
-        </button>
-        <button type="button" onclick={() => (confirmDelete = false)}>Cancel</button>
-      </div>
-    {/if}
-    {#if leftOut}
-      <!-- @req FR-544 -->
-      <p class="notice" role="status">
-        {leftOut}
-        <button type="button" class="plain" onclick={() => apply(dismissLeftOut(layout!, current))}>
-          Dismiss
-        </button>
+  {#if session}
+    <div class="area">{@render sessionBody?.()}</div>
+  {:else if show.layouts.length === 0}
+    <section class="empty">
+      <h2>Control pages</h2>
+      <p>
+        No layout yet. A layout holds pages of buttons, faders and pickers on a grid of 8 × 6 cells.
       </p>
-    {/if}
-  {/if}
-
-  {#if error}
-    <p class="error" role="alert">{error}</p>
-  {/if}
-
-  <div class={["workspace", { editing }]}>
-    {#if editing}
-      <!-- @req FR-388 -->
-      <aside class="drawer" aria-label="Drawer">
-        <div class="drawer-tabs" role="tablist">
-          {#each DRAWER_TABS as t (t)}
-            <button type="button" role="tab" aria-selected={tab === t} onclick={() => (tab = t)}>
-              {t}
-            </button>
-          {/each}
-        </div>
-        <ul class="items">
-          {#each drawerItems(show, tab) as { name, item } (name)}
-            <li>
-              <button
-                type="button"
-                class={["item", { armed: armed === item }]}
-                aria-pressed={armed === item}
-                title="Drag onto the page, or tap and then tap a cell"
-                onpointerdown={(e) => begin(e, { type: "item", item, name })}
-                onkeydown={(e) => armKey(e, item)}
-              >
-                {name}
-                {#if item.type === "Kind"}
-                  <small>{kindInfo(item.kind).w} × {kindInfo(item.kind).h}</small>
-                {/if}
-              </button>
-            </li>
-          {:else}
-            <li class="none">No {tab.toLowerCase()} in this project yet.</li>
-          {/each}
-        </ul>
-        {#if armed}
-          <p class="hint">Tap a cell to place it, or a control to add it as a target.</p>
+      <button type="button" class="primary" onclick={createLayout}>Create a layout</button>
+    </section>
+  {:else if layout}
+    <div class="area">
+      <div class="center">
+        {#if error}
+          <p class="error" role="alert">{error}</p>
         {/if}
-      </aside>
-    {/if}
-
-    <div class="page-area">
-      <!-- @req FR-382, FR-504 -->
-      <div
-        bind:this={grid}
-        class={["grid", { compact }]}
-        style:grid-template-columns={`repeat(${compact ? 4 : COLUMNS}, minmax(0, 1fr))`}
-        style:grid-template-rows={`repeat(${rows}, minmax(var(--cell-h), 1fr))`}
-      >
-        {#if editing && shownPage}
-          {#each freeCells(shownPage) as cell (`${cell.x}:${cell.y}`)}
+        {#if editing && leftOut}
+          <!-- @req FR-544 -->
+          <p class="notice" role="status">
+            {leftOut}
             <button
               type="button"
-              class={["cell", { hover: hover?.x === cell.x && hover?.y === cell.y }]}
-              style:grid-column={`${cell.x} / span 1`}
-              style:grid-row={`${cell.y} / span 1`}
-              aria-label={`Empty cell, column ${cell.x}, row ${cell.y}`}
-              onclick={() => {
-                if (!dropArmed(cell.x, cell.y)) selected = undefined;
-              }}
-            ></button>
-          {/each}
+              class="plain"
+              onclick={() => apply(dismissLeftOut(layout!, current))}
+            >
+              Dismiss
+            </button>
+          </p>
         {/if}
-        {#each placed as control, i (control.name)}
+
+        <div class={["stage", { editing }]}>
+          <!-- @req FR-382, FR-504 -->
           <div
-            class={["control", { selected: editing && selected === i }]}
-            style:grid-column={`${control.x} / span ${control.w}`}
-            style:grid-row={`${control.y} / span ${control.h}`}
+            bind:this={grid}
+            class={["grid", { compact }]}
+            style:grid-template-columns={`repeat(${compact ? 4 : COLUMNS}, minmax(0, 1fr))`}
+            style:grid-template-rows={`repeat(${rows}, minmax(var(--cell-h), 1fr))`}
           >
-            {#if editing}
-              <!-- @req FR-389, FR-394 -->
-              <button
-                type="button"
-                class="pick"
-                style:--kind={colourOf(control)}
-                aria-label={`${labelOf(control, show)}: select; drag or arrow keys move, shift and arrow keys resize`}
-                onpointerdown={(e) => {
-                  if (!armed) grabControl(e, i, control);
-                }}
-                onclick={() => {
-                  if (!dropArmed(control.x, control.y)) selected = i;
-                }}
-                onkeydown={(e) => keyControl(e, i, control)}
-              >
-                <strong>{labelOf(control, show)}</strong>
-                <small>{kindInfo(control.kind).name} · {control.w} × {control.h}</small>
-              </button>
-              <!-- @req FR-395 -->
-              <span
-                class="resize"
-                role="presentation"
-                title="Drag to resize"
-                onpointerdown={(e) => {
-                  e.stopPropagation();
-                  selected = i;
-                  begin(e, { type: "resize", index: i });
-                }}
-              ></span>
-            {:else}
-              <LiveControl {control} {show} {selection} {send} />
+            {#if editing && shownPage}
+              {#each freeCells(shownPage) as cell (`${cell.x}:${cell.y}`)}
+                <button
+                  type="button"
+                  class={["cell", { hover: hover?.x === cell.x && hover?.y === cell.y }]}
+                  style:grid-column={`${cell.x} / span 1`}
+                  style:grid-row={`${cell.y} / span 1`}
+                  aria-label={`Empty cell, column ${cell.x}, row ${cell.y}`}
+                  onclick={() => {
+                    if (!dropArmed(cell.x, cell.y)) selected = undefined;
+                  }}
+                ></button>
+              {/each}
             {/if}
+            {#each placed as control, i (control.name)}
+              <div
+                class={["control", { selected: editing && selected === i }]}
+                style:grid-column={`${control.x} / span ${control.w}`}
+                style:grid-row={`${control.y} / span ${control.h}`}
+              >
+                {#if editing}
+                  <!-- @req FR-389, FR-394 -->
+                  <div class="preview" inert aria-hidden="true">
+                    <LiveControl {control} {show} {selection} {send} />
+                  </div>
+                  <button
+                    type="button"
+                    class="pick"
+                    style:--kind={colourOf(control)}
+                    aria-label={`${labelOf(control, show)}: select; drag or arrow keys move, shift and arrow keys resize`}
+                    onpointerdown={(e) => {
+                      if (!armed) grabControl(e, i, control);
+                    }}
+                    onclick={() => {
+                      if (!dropArmed(control.x, control.y)) selected = i;
+                    }}
+                    onkeydown={(e) => keyControl(e, i, control)}
+                  >
+                    <span class="visually-hidden">
+                      {labelOf(control, show)} · {kindInfo(control.kind).name} · {control.w} × {control.h}
+                    </span>
+                  </button>
+                  <!-- @req FR-395 -->
+                  <span
+                    class="resize"
+                    role="presentation"
+                    title="Drag to resize"
+                    onpointerdown={(e) => {
+                      e.stopPropagation();
+                      selected = i;
+                      begin(e, { type: "resize", index: i });
+                    }}
+                  ></span>
+                {:else}
+                  <LiveControl {control} {show} {selection} {send} />
+                {/if}
+              </div>
+            {/each}
           </div>
-        {/each}
+        </div>
+
+        {#if editing}
+          <!-- @req FR-388 -->
+          <aside class="drawer" aria-label="Drawer">
+            <div class="drawer-tabs" role="tablist" aria-label="Drawer">
+              {#each DRAWER_TABS as t (t)}
+                <button type="button" role="tab" aria-selected={tab === t} onclick={() => (tab = t)}>
+                  {t}
+                </button>
+              {/each}
+            </div>
+            <ul class="items">
+              {#each drawerItems(show, tab) as { name, item } (name)}
+                {const look = $derived(chipLook(tab, item.type === "Kind" ? kindInfo(item.kind) : undefined))}
+                <li>
+                  <button
+                    type="button"
+                    class={["item", { armed: armed === item }]}
+                    aria-pressed={armed === item}
+                    title="Drag onto the page, or tap and then tap a cell"
+                    onpointerdown={(e) => begin(e, { type: "item", item, name })}
+                    onkeydown={(e) => armKey(e, item)}
+                  >
+                    <span class="mark" style:background={look.colour}></span>
+                    {name}
+                    <small>{look.hint}</small>
+                  </button>
+                </li>
+              {:else}
+                <li class="none">No {tab.toLowerCase()} in this project yet.</li>
+              {/each}
+            </ul>
+            {#if armed}
+              <p class="hint-line">Tap a cell to place it, or a control to add it as a target.</p>
+            {/if}
+          </aside>
+        {/if}
       </div>
 
-      {#if editing && selected !== undefined && shownPage?.controls[selected]}
-        <ControlProperties
-          {layout}
-          page={current}
-          index={selected}
-          {show}
-          {selection}
-          {send}
-          onedit={apply}
-          onclose={() => (selected = undefined)}
-        />
+      {#if editing}
+        {#if selected !== undefined && shownPage?.controls[selected]}
+          <ControlProperties
+            {layout}
+            page={current}
+            index={selected}
+            {show}
+            {selection}
+            {send}
+            onedit={apply}
+            onclose={() => (selected = undefined)}
+            onmatrix={onconnections}
+          />
+        {:else}
+          <aside class="side" aria-label="Page">
+            <div class="side-head">
+              <h2>Page</h2>
+              <span class="sub">
+                {shownPage?.controls.length} controls · select a control to link it
+              </span>
+            </div>
+            <div class="side-body">
+              <!-- @req FR-385 -->
+              <label class="field">
+                Name
+                <input
+                  type="text"
+                  value={shownPage?.name}
+                  aria-label="Page name"
+                  onchange={(e) =>
+                    apply(renamePage(layout!, current, (e.target as HTMLInputElement).value))}
+                />
+              </label>
+              <!-- @req FR-386 -->
+              <div class="field">
+                <span>Order</span>
+                <div class="two">
+                  <button
+                    type="button"
+                    aria-label="Move page left"
+                    disabled={current === 0}
+                    onclick={() => apply(movePage(layout!, current, -1))}
+                  >
+                    ← Move left
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Move page right"
+                    disabled={current >= layout.pages.length - 1}
+                    onclick={() => apply(movePage(layout!, current, 1))}
+                  >
+                    Move right →
+                  </button>
+                </div>
+              </div>
+              <div class="field">
+                <span>Standard controls</span>
+                <span class="help">
+                  Drawer › Controls: fader, button, colour picker, colour mixer, XY pad, positions,
+                  knob, crossfader, gobo wheel, label. Drop one on the page, then give it targets
+                  here.
+                </span>
+              </div>
+              <div class="field">
+                <span>Layout</span>
+                <div class="two">
+                  <button type="button" onclick={createLayout}>New layout</button>
+                  <button
+                    type="button"
+                    onclick={() => {
+                      send({ type: "DeleteLayout", name: layout!.name });
+                      stopEditing();
+                    }}
+                  >
+                    Delete layout
+                  </button>
+                </div>
+              </div>
+              {#if confirmDelete}
+                <!-- @req FR-387 -->
+                <div class="confirm" role="alertdialog" aria-label="Delete page">
+                  <span>
+                    Delete page “{shownPage?.name}” with {shownPage?.controls.length} control{shownPage
+                      ?.controls.length === 1
+                      ? ""
+                      : "s"}? This cannot be undone.
+                  </span>
+                  <div class="two">
+                    <button
+                      type="button"
+                      class="solid-danger"
+                      onclick={() => {
+                        confirmDelete = false;
+                        apply(deletePage(layout!, current));
+                      }}
+                    >
+                      Delete page
+                    </button>
+                    <button type="button" onclick={() => (confirmDelete = false)}>Cancel</button>
+                  </div>
+                </div>
+              {/if}
+            </div>
+            <div class="side-foot">
+              <!-- @req FR-384 -->
+              <button type="button" onclick={() => apply(duplicatePage(layout!, current))}>
+                Duplicate page
+              </button>
+              <!-- @req FR-387 -->
+              <button
+                type="button"
+                class="danger"
+                disabled={!canDeletePage(layout)}
+                onclick={askDelete}
+              >
+                Delete page
+              </button>
+            </div>
+          </aside>
+        {/if}
       {/if}
     </div>
-  </div>
-
-  {#if drag?.type === "item" && ghost}
-    <div class="ghost" style:left={`${ghost.x}px`} style:top={`${ghost.y}px`}>{drag.name}</div>
   {/if}
+</div>
+
+{#if drag?.type === "item" && ghost}
+  <div class="ghost" style:left={`${ghost.x}px`} style:top={`${ghost.y}px`}>{drag.name}</div>
 {/if}
 
 <style>
-  /* Shared tokens and base styles: app.css (ADR-0042). */
+  /* Shared tokens and base styles: app.css (ADR-0090). Board: Live (UI prototype 2). */
+  .cp {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .empty {
+    padding: var(--pad);
+  }
   .empty p {
     color: var(--muted);
   }
   .bar {
+    flex: none;
+    min-height: 56px;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
-    gap: var(--gap);
-    margin: 0 0 10px;
-    padding-bottom: var(--gap);
+    gap: 8px;
+    padding: 8px 12px;
     border-bottom: 1px solid var(--line);
   }
-  .picker select {
-    max-width: 9rem;
-  }
   .tabs {
-    flex: 1;
     min-width: 0;
     display: flex;
-    gap: 2px;
-    padding-block: 4px;
+    gap: 6px;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
   }
-  .tabs button,
-  .drawer-tabs button {
-    background: transparent;
-    border-color: transparent;
+  .tabs button {
+    height: 40px;
+    padding: 0 16px;
+    background: var(--surface-2);
+    border-color: var(--line-strong);
     color: var(--muted);
-  }
-  .tabs button[aria-selected="true"],
-  .drawer-tabs button[aria-selected="true"] {
-    background: var(--accent-bg);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .lock {
-    min-width: var(--live-h);
-    min-height: var(--live-h);
-    padding: 0;
-    user-select: none;
-    -webkit-user-select: none;
-    touch-action: none;
-  }
-  .editbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--gap);
-    margin: 0 0 10px;
-    padding: 4px var(--pad);
-    background: var(--accent);
-    color: var(--accent-ink);
+    font-size: 14px;
     font-weight: 600;
-    font-size: var(--fs-small);
-    border-radius: var(--radius);
   }
-  .editbar button {
-    background: var(--accent-ink);
-    color: var(--accent);
-    border-color: var(--accent-ink);
+  .tabs button[aria-selected="true"] {
+    background: var(--accent-bg);
+    color: var(--text);
   }
-  .page-tools,
-  .confirm {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--gap);
-    margin-bottom: 10px;
+  .tabs .add {
+    width: 40px;
+    padding: 0;
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--accent-line);
+    color: var(--accent-text);
+    font-size: 20px;
   }
   .spacer {
     flex: 1;
   }
-  .confirm {
-    padding: 6px var(--pad);
-    border: 1px solid var(--danger-line);
-    border-radius: var(--radius);
-    background: var(--danger-bg);
-  }
-  .notice {
-    margin: 0 0 10px;
-    color: var(--info);
+  .hint {
+    min-width: 0;
+    max-width: 38rem;
+    margin-right: 6px;
     font-size: var(--fs-small);
+    color: var(--muted);
+    line-height: 1.3;
   }
-  .error {
-    margin-bottom: 10px;
+  .edit.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
   }
-  .workspace {
-    display: flex;
-    gap: var(--pad);
-    align-items: flex-start;
-  }
-  .drawer {
-    width: 180px;
-    flex: none;
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap);
-    padding: var(--gap);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-  }
-  .drawer-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
-  }
-  .drawer-tabs button {
-    padding: 0 6px;
-    font-size: var(--fs-small);
-  }
-  .items {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    max-height: 60vh;
-    overflow-y: auto;
-  }
-  .item {
-    width: 100%;
-    justify-content: space-between;
-    touch-action: none;
+  .edit {
     user-select: none;
     -webkit-user-select: none;
-    cursor: grab;
+    touch-action: none;
   }
-  .item.armed {
-    border-color: var(--accent);
-    color: var(--accent);
+  .area {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: auto;
   }
-  .item small,
-  .none,
-  .hint {
-    color: var(--muted);
-    font-size: var(--fs-label);
-  }
-  .hint {
-    margin: 0;
-  }
-  .page-area {
+  .center {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--pad);
+  }
+  .stage {
+    flex: 1;
+    min-height: 0;
+    padding: 12px;
+    box-sizing: border-box;
+    overflow: auto;
+  }
+  .notice,
+  .error {
+    margin: 8px 12px 0;
+    font-size: var(--fs-small);
+  }
+  .notice {
+    color: var(--info);
   }
   .grid {
+    height: 100%;
     display: grid;
-    gap: 4px;
+    gap: 8px;
   }
   .cell {
     height: 100%;
     min-height: var(--cell-h);
-    border: 1px dashed var(--line-strong);
+    padding: 0;
+    border: 2px dashed var(--line);
+    border-radius: 10px;
     background: transparent;
   }
   .cell.hover {
@@ -695,46 +778,217 @@
   .control {
     position: relative;
     min-width: 0;
+    min-height: 0;
     display: flex;
+    border-radius: 10px;
   }
   .control > :global(*) {
     flex: 1;
     min-width: 0;
   }
+  .preview {
+    pointer-events: none;
+    display: flex;
+  }
+  .preview > :global(*) {
+    flex: 1;
+    min-width: 0;
+  }
   .pick {
+    position: absolute;
+    inset: 0;
+    width: 100%;
     height: 100%;
-    flex-direction: column;
-    gap: 2px;
-    padding: 4px;
-    background: var(--surface);
-    border: 1px solid var(--control-line);
-    border-top: 3px solid var(--kind);
-    font-weight: 600;
-    white-space: normal;
-    overflow: hidden;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
     touch-action: none;
     cursor: move;
   }
-  .control.selected .pick {
-    border-color: var(--accent);
-    background: var(--accent-bg);
+  .control.selected {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
   }
-  .pick small {
-    font-size: var(--fs-label);
-    font-weight: 400;
-    color: var(--muted);
+  .control:not(:hover, .selected) .resize {
+    display: none;
   }
   .resize {
     position: absolute;
     right: 0;
     bottom: 0;
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     flex: none;
     cursor: nwse-resize;
     touch-action: none;
     background: linear-gradient(135deg, transparent 50%, var(--accent) 50%);
-    border-bottom-right-radius: var(--radius);
+    border-bottom-right-radius: 10px;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .drawer {
+    flex: none;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    max-height: 160px;
+  }
+  .drawer-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 8px 12px 0;
+    overflow-x: auto;
+  }
+  .drawer-tabs button {
+    height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: var(--fs-button);
+  }
+  .drawer-tabs button[aria-selected="true"] {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .items {
+    list-style: none;
+    margin: 0;
+    padding: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 8px;
+    background: var(--surface-2);
+    overflow: auto;
+    min-height: 64px;
+  }
+  .item {
+    height: 40px;
+    gap: 8px;
+    padding: 0 14px;
+    background: var(--bg);
+    border-color: var(--line-strong);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
+  .item .mark {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex: none;
+  }
+  .item.armed {
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+  .item small,
+  .none {
+    font-size: var(--fs-label);
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .hint-line {
+    margin: 0;
+    padding: 0 12px 8px;
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  .side {
+    flex: none;
+    width: 360px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .side-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .side-head h2 {
+    margin: 0;
+  }
+  .sub {
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  .side-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .field input {
+    font-size: var(--fs);
+    font-weight: 400;
+  }
+  .help {
+    font-weight: 400;
+    line-height: 1.45;
+  }
+  .two {
+    display: flex;
+    gap: 6px;
+  }
+  .two > button {
+    flex: 1;
+  }
+  .confirm {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--danger-line);
+    background: var(--danger-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--danger);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .solid-danger {
+    background: #d63b3b;
+    border-color: #d63b3b;
+    color: #fff;
+    font-weight: 700;
+  }
+  .side-foot {
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    gap: 8px;
+  }
+  .side-foot button {
+    flex: 1;
+    min-height: 44px;
+  }
+  .side-foot .danger {
+    background: transparent;
   }
   .ghost {
     position: fixed;
@@ -744,25 +998,24 @@
     border: 1px solid var(--accent);
     border-radius: var(--radius);
     background: var(--accent-bg);
-    color: var(--accent);
+    color: var(--accent-text);
     font-size: var(--fs-small);
     pointer-events: none;
   }
   @media (max-width: 1023px) {
-    .workspace.editing {
+    .area {
       flex-direction: column;
-      align-items: stretch;
     }
-    .drawer {
+    .side {
       width: auto;
+      border-left: 0;
+      border-top: 1px solid var(--line);
     }
-    .items {
-      flex-direction: row;
+    .hint {
+      display: none;
+    }
+    .bar {
       flex-wrap: wrap;
-      max-height: 30vh;
-    }
-    .items li {
-      flex: 1 1 8rem;
     }
   }
 </style>
