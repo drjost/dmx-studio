@@ -1173,7 +1173,7 @@
 `+server/src/engine.rs+` +
 `+server/src/engine/session.rs+` +
 `+server/src/projects.rs+`
-|<<FR-442,FR-442>> |Clips in the cells of the session grid |approved |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-173,US-173>>, <<US-199,US-199>> |<<ADR-0061,ADR-0061>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
+|<<FR-442,FR-442>> |Clips in the cells of the session grid |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-173,US-173>>, <<US-199,US-199>> |<<ADR-0061,ADR-0061>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
 `+client/tests/expressiondevice.test.ts+` +
 `+client/tests/session.test.ts+` +
 `+server/tests/expression_device.rs+` +
@@ -1341,19 +1341,19 @@
 `+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+client/src/screens/AnimationsScreen.svelte+`
-|<<FR-490,FR-490>> |Add an expression device to a device chain |approved |<<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
+|<<FR-490,FR-490>> |Add an expression device to a device chain |implemented |<<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
 `+client/tests/expressiondevice.test.ts+` +
 `+server/tests/expression_device.rs+` |`+client/src/ChainView.svelte+` +
 `+server/src/engine/chain.rs+`
-|<<FR-491,FR-491>> |Variables of a formula |approved |<<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
+|<<FR-491,FR-491>> |Variables of a formula |implemented |<<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
 `+server/tests/expression.rs+` +
 `+server/tests/expression_device.rs+` |`+server/src/engine/chain.rs+` +
 `+server/src/expression.rs+`
-|<<FR-492,FR-492>> |Functions and constants of a formula |approved |<<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
+|<<FR-492,FR-492>> |Functions and constants of a formula |implemented |<<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
 `+server/tests/expression.rs+` |`+server/src/expression.rs+`
-|<<FR-493,FR-493>> |Operators of a formula |approved |<<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
+|<<FR-493,FR-493>> |Operators of a formula |implemented |<<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
 `+server/tests/expression.rs+` |`+server/src/expression.rs+`
-|<<FR-494,FR-494>> |Refuse an invalid formula with a plain message |approved |<<NEED-054,NEED-054>> |<<US-197,US-197>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
+|<<FR-494,FR-494>> |Refuse an invalid formula with a plain message |implemented |<<NEED-054,NEED-054>> |<<US-197,US-197>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
 `+client/tests/expression.test.ts+` +
 `+client/tests/expressiondevice.test.ts+` +
 `+server/tests/expression.rs+` +
@@ -1362,23 +1362,23 @@
 `+client/src/lib/chains.ts+` +
 `+client/src/lib/session.ts+` +
 `+server/src/expression.rs+`
-|<<FR-495,FR-495>> |Keep the last valid formula while the text is invalid |approved |<<NEED-001,NEED-001>>, <<NEED-054,NEED-054>> |<<US-197,US-197>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
+|<<FR-495,FR-495>> |Keep the last valid formula while the text is invalid |implemented |<<NEED-001,NEED-001>>, <<NEED-054,NEED-054>> |<<US-197,US-197>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
 `+client/tests/expressiondevice.test.ts+` +
 `+server/tests/expression_device.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
-|<<FR-496,FR-496>> |Limit the result of a formula |approved |<<NEED-054,NEED-054>> |<<US-197,US-197>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
+|<<FR-496,FR-496>> |Limit the result of a formula |implemented |<<NEED-054,NEED-054>> |<<US-197,US-197>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
 `+server/tests/expression.rs+` +
 `+server/tests/expression_device.rs+` |`+server/src/engine/chain.rs+` +
 `+server/src/expression.rs+`
-|<<FR-497,FR-497>> |Show a live plot of a formula |approved |<<NEED-054,NEED-054>> |<<US-198,US-198>> |– |<<TC-113,TC-113>> +
+|<<FR-497,FR-497>> |Show a live plot of a formula |implemented |<<NEED-054,NEED-054>> |<<US-198,US-198>> |– |<<TC-113,TC-113>> +
 `+client/tests/expressiondevice.test.ts+` |`+client/src/ChainView.svelte+` +
 `+client/src/Session.svelte+` +
 `+client/src/lib/chains.ts+`
-|<<FR-498,FR-498>> |Relative and absolute expression devices |approved |<<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
+|<<FR-498,FR-498>> |Relative and absolute expression devices |implemented |<<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
 `+client/tests/expressiondevice.test.ts+` +
 `+server/tests/expression_device.rs+` |`+server/src/engine/chain.rs+`
-|<<FR-499,FR-499>> |Keep the output running when a formula fails |approved |<<NEED-001,NEED-001>>, <<NEED-054,NEED-054>> |<<US-197,US-197>>, <<US-200,US-200>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
+|<<FR-499,FR-499>> |Keep the output running when a formula fails |implemented |<<NEED-001,NEED-001>>, <<NEED-054,NEED-054>> |<<US-197,US-197>>, <<US-200,US-200>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
 `+server/tests/expression.rs+` +
 `+server/tests/expression_device.rs+` |`+server/src/engine/chain.rs+` +
 `+server/src/expression.rs+`
@@ -1522,7 +1522,7 @@
 `+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
-|<<FR-551,FR-551>> |Keep a refused formula text in the project |approved |<<NEED-054,NEED-054>> |<<US-197,US-197>>, <<US-199,US-199>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expressiondevice.test.ts+` +
+|<<FR-551,FR-551>> |Keep a refused formula text in the project |implemented |<<NEED-054,NEED-054>> |<<US-197,US-197>>, <<US-199,US-199>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expressiondevice.test.ts+` +
 `+server/tests/expression_device.rs+` |`+client/src/lib/chains.ts+` +
 `+client/src/lib/session.ts+` +
 `+server/src/engine/chain.rs+`
@@ -1628,9 +1628,9 @@
 `+client/src/lib/session.ts+`
 |<<NFR-053,NFR-053>> |Steady output with device chains |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-195,US-195>> |<<ADR-0061,ADR-0061>> |<<TC-111,TC-111>> +
 `+server/tests/timing.rs+` |`+server/src/engine/chain.rs+`
-|<<NFR-054,NFR-054>> |Formulas cannot reach outside their inputs |approved |<<NEED-054,NEED-054>> |<<US-200,US-200>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
+|<<NFR-054,NFR-054>> |Formulas cannot reach outside their inputs |implemented |<<NEED-054,NEED-054>> |<<US-200,US-200>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
 `+server/tests/expression.rs+` |`+server/src/expression.rs+`
-|<<NFR-055,NFR-055>> |Steady output with formulas |approved |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |<<US-200,US-200>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
+|<<NFR-055,NFR-055>> |Steady output with formulas |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |<<US-200,US-200>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
 `+client/tests/expression.test.ts+` +
 `+server/tests/expression.rs+` +
 `+server/tests/expression_device.rs+` |–
@@ -1888,11 +1888,11 @@
 |<<Q-317,Q-317>> |Which shapes does the device browser offer as animation devices? |answered |<<US-184,US-184>> |<<FR-461,FR-461>>, <<FR-464,FR-464>> |drjost, 2026-12-24
 |<<Q-318,Q-318>> |Where is the result of the chain (FR-488) worked out? |answered |<<US-188,US-188>> |<<FR-488,FR-488>> |drjost, 2026-12-24
 |<<Q-319,Q-319>> |How large is the show for the frame-time test of device chains (NFR-053)? |answered |<<US-195,US-195>> |<<NFR-053,NFR-053>> |drjost, 2026-12-24
-|<<Q-320,Q-320>> |Which attribute does a script clip drive, and absolute or relative? |open |<<US-199,US-199>> |– |–
-|<<Q-321,Q-321>> |Does the server accept a formula text it refuses? |open |<<US-197,US-197>>, <<ADR-0077,ADR-0077>> |– |–
-|<<Q-322,Q-322>> |What does a relative expression device do where the formula gives no number? |open |<<US-197,US-197>> |– |–
-|<<Q-323,Q-323>> |Where does a script clip stand in the chain of its column? |open |<<US-199,US-199>> |– |–
-|<<Q-324,Q-324>> |When is a typed formula sent, and what does the plot assume for `value`? |open |<<US-198,US-198>> |– |–
+|<<Q-320,Q-320>> |Which attribute does a script clip drive, and absolute or relative? |answered |<<US-199,US-199>> |<<US-199,US-199>> |drjost, 2026-12-24
+|<<Q-321,Q-321>> |Does the server accept a formula text it refuses? |answered |<<US-197,US-197>>, <<ADR-0077,ADR-0077>> |<<US-197,US-197>>, <<ADR-0077,ADR-0077>> |drjost, 2026-12-24
+|<<Q-322,Q-322>> |What does a relative expression device do where the formula gives no number? |answered |<<US-197,US-197>> |<<US-197,US-197>> |drjost, 2026-12-24
+|<<Q-323,Q-323>> |Where does a script clip stand in the chain of its column? |answered |<<US-199,US-199>> |<<US-199,US-199>> |drjost, 2026-12-24
+|<<Q-324,Q-324>> |When is a typed formula sent, and what does the plot assume for `value`? |answered |<<US-198,US-198>> |<<US-198,US-198>> |drjost, 2026-12-24
 |<<Q-325,Q-325>> |Where is a MIDI controller plugged in: at the server or at a device with the user interface? |answered |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |drjost, 2026-12-24
 |<<Q-330,Q-330>> |When does a universe with automatic or broadcast Art-Net targets get the warning of FR-090? |answered |<<US-036,US-036>> |<<FR-090,FR-090>> |drjost, 2026-12-24
 |<<Q-331,Q-331>> |How does the server announce `dmx-studio.local` (FR-050) without a new library? |answered |<<US-023,US-023>> |<<FR-050,FR-050>>, <<ADR-0083,ADR-0083>> |drjost, 2026-12-24
