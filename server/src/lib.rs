@@ -8,6 +8,7 @@ pub mod hotspot;
 pub mod import;
 pub mod layouts;
 pub mod library;
+pub mod mdns;
 pub mod midi;
 pub mod movement;
 pub mod network;

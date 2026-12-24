@@ -253,7 +253,7 @@
 |<<FR-044,FR-044>> |Assign a universe to an output |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+client/tests/settings.test.ts+` +
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/output.rs+`
-|<<FR-045,FR-045>> |Change the network settings of the server |approved |<<NEED-016,NEED-016>> |<<US-022,US-022>> |<<ADR-0040,ADR-0040>>, <<ADR-0079,ADR-0079>> |`+client/tests/network.test.ts+` +
+|<<FR-045,FR-045>> |Change the network settings of the server |implemented |<<NEED-016,NEED-016>> |<<US-022,US-022>> |<<ADR-0040,ADR-0040>>, <<ADR-0079,ADR-0079>> |`+client/tests/network.test.ts+` +
 `+server/tests/headless.rs+` +
 `+server/tests/network.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
@@ -266,7 +266,7 @@
 `+server/src/output.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-046,FR-046>> |Return to working network settings |approved |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-022,US-022>> |<<ADR-0040,ADR-0040>>, <<ADR-0079,ADR-0079>> |`+client/tests/network.test.ts+` +
+|<<FR-046,FR-046>> |Return to working network settings |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-022,US-022>> |<<ADR-0040,ADR-0040>>, <<ADR-0079,ADR-0079>> |`+client/tests/network.test.ts+` +
 `+server/tests/network.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
 `+client/src/lib/network.ts+` +
@@ -279,7 +279,14 @@
 `+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/web.rs+`
 |<<FR-049,FR-049>> |Run without screen, keyboard or mouse |implemented |<<NEED-017,NEED-017>> |<<US-023,US-023>> |– |`+server/tests/headless.rs+` |`+client/src/screens/SettingsScreen.svelte+`
-|<<FR-050,FR-050>> |Announce the server in the network |draft |<<NEED-017,NEED-017>> |<<US-023,US-023>> |<<ADR-0020,ADR-0020>>, <<ADR-0079,ADR-0079>> |– |–
+|<<FR-050,FR-050>> |Announce the server in the network |implemented |<<NEED-017,NEED-017>> |<<US-023,US-023>> |<<ADR-0020,ADR-0020>>, <<ADR-0079,ADR-0079>>, <<ADR-0083,ADR-0083>> |`+client/tests/network.test.ts+` +
+`+server/tests/mdns.rs+` +
+`+server/tests/network.rs+` |`+client/src/lib/network.ts+` +
+`+client/src/screens/settings/NetworkSettings.svelte+` +
+`+server/src/main.rs+` +
+`+server/src/mdns.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
 |<<FR-051,FR-051>> |Save a group |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |`+server/tests/groups.rs+` |`+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-052,FR-052>> |Select a group |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` |`+client/src/lib/groups.ts+`
@@ -408,7 +415,7 @@
 `+server/tests/fallback.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/fallback.ts+` +
 `+server/src/engine.rs+`
-|<<FR-085,FR-085>> |Find Art-Net nodes |approved |<<NEED-024,NEED-024>> |<<US-034,US-034>> |<<ADR-0031,ADR-0031>>, <<ADR-0041,ADR-0041>>, <<ADR-0079,ADR-0079>> |<<TC-115,TC-115>> +
+|<<FR-085,FR-085>> |Find Art-Net nodes |implemented |<<NEED-024,NEED-024>> |<<US-034,US-034>> |<<ADR-0031,ADR-0031>>, <<ADR-0041,ADR-0041>>, <<ADR-0079,ADR-0079>> |<<TC-115,TC-115>> +
 `+server/tests/discovery.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
@@ -422,7 +429,7 @@
 `+client/src/screens/settings/NodeList.svelte+` +
 `+server/src/discovery.rs+` +
 `+server/src/web.rs+`
-|<<FR-087,FR-087>> |Check that nodes are reachable |approved |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>>, <<ADR-0079,ADR-0079>> |<<TC-115,TC-115>> +
+|<<FR-087,FR-087>> |Check that nodes are reachable |implemented |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>>, <<ADR-0079,ADR-0079>> |<<TC-115,TC-115>> +
 `+client/tests/nodes.test.ts+` +
 `+server/tests/discovery.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
@@ -1108,32 +1115,69 @@
 |<<FR-412,FR-412>> |Map an attribute to each fixture's own channels |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-164,US-164>> |– |`+client/tests/controls.test.ts+` |`+client/src/lib/controls.ts+`
 |<<FR-413,FR-413>> |Leave fixtures without the attribute alone |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-164,US-164>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/controls.ts+`
-|<<FR-414,FR-414>> |Show the channels a control reaches per fixture |draft |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |– |– |– |–
-|<<FR-415,FR-415>> |Show the attribute a control kind fixes |draft |<<NEED-015,NEED-015>> |– |– |– |–
-|<<FR-416,FR-416>> |Limit a control to a range |draft |<<NEED-015,NEED-015>> |– |– |– |–
-|<<FR-417,FR-417>> |Invert a control |draft |<<NEED-015,NEED-015>> |– |– |– |–
-|<<FR-418,FR-418>> |Shape a control with a curve |draft |<<NEED-015,NEED-015>> |– |– |– |–
-|<<FR-419,FR-419>> |Fan a value across the fixtures |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-420,FR-420>> |Drive a raw channel from a control |draft |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-421,FR-421>> |Flash a raw channel from a button |draft |<<NEED-020,NEED-020>>, <<NEED-036,NEED-036>> |– |– |– |–
-|<<FR-422,FR-422>> |Drive a group channel from a control |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-423,FR-423>> |Leave members without a route alone |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-424,FR-424>> |Scale a target by its send amount |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |– |<<ADR-0060,ADR-0060>> |– |–
-|<<FR-425,FR-425>> |Show the send amount of each target |draft |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |– |– |– |–
-|<<FR-426,FR-426>> |Open the target picker with the current targets |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-427,FR-427>> |Show targets as a tree |draft |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-428,FR-428>> |Search the target picker |draft |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-429,FR-429>> |List targets of one type and tick all shown |draft |<<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |– |– |– |–
-|<<FR-430,FR-430>> |Open or close all branches of the tree |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-431,FR-431>> |Tick several targets and see a summary |draft |<<NEED-015,NEED-015>>, <<NEED-038,NEED-038>> |– |– |– |–
-|<<FR-432,FR-432>> |Show entries a ticked entry already includes |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-433,FR-433>> |Apply the targets chosen in the picker |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-434,FR-434>> |Leave the target picker without changes |draft |<<NEED-015,NEED-015>> |– |– |– |–
-|<<FR-435,FR-435>> |Show the connection matrix |draft |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |– |– |– |–
-|<<FR-436,FR-436>> |Name in each cell what a control drives |draft |<<NEED-048,NEED-048>> |– |– |– |–
-|<<FR-437,FR-437>> |Show everything that affects a fixture |draft |<<NEED-020,NEED-020>>, <<NEED-048,NEED-048>> |– |– |– |–
-|<<FR-438,FR-438>> |Warn about a channel driven by several controls |draft |<<NEED-048,NEED-048>> |– |– |– |–
-|<<FR-439,FR-439>> |Show everything a control drives |draft |<<NEED-048,NEED-048>> |– |– |– |–
+|<<FR-414,FR-414>> |Show the channels a control reaches per fixture |implemented |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-165,US-165>> |– |<<TC-107,TC-107>> +
+`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/linking.ts+`
+|<<FR-415,FR-415>> |Show the attribute a control kind fixes |implemented |<<NEED-015,NEED-015>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/linking.ts+`
+|<<FR-416,FR-416>> |Limit a control to a range |approved |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+`+client/tests/linking.test.ts+` +
+`+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/linking.ts+`
+|<<FR-417,FR-417>> |Invert a control |approved |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+`+client/tests/linking.test.ts+` +
+`+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/linking.ts+`
+|<<FR-418,FR-418>> |Shape a control with a curve |approved |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+`+client/tests/linking.test.ts+` +
+`+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/linking.ts+`
+|<<FR-419,FR-419>> |Fan a value across the fixtures |approved |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+`+client/tests/linking.test.ts+` +
+`+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/linking.ts+`
+|<<FR-420,FR-420>> |Drive a raw channel from a control |approved |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-167,US-167>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+`+client/tests/linking.test.ts+` |`+client/src/lib/controls.ts+`
+|<<FR-421,FR-421>> |Flash a raw channel from a button |implemented |<<NEED-020,NEED-020>>, <<NEED-036,NEED-036>> |<<US-167,US-167>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/controls.ts+`
+|<<FR-422,FR-422>> |Drive a group channel from a control |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/linking.ts+`
+|<<FR-423,FR-423>> |Leave members without a route alone |implemented |<<NEED-018,NEED-018>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/linking.ts+`
+|<<FR-424,FR-424>> |Scale a target by its send amount |approved |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-168,US-168>> |<<ADR-0060,ADR-0060>>, <<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+`+client/tests/linking.test.ts+` +
+`+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/linking.ts+`
+|<<FR-425,FR-425>> |Show the send amount of each target |implemented |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-168,US-168>> |– |<<TC-107,TC-107>> +
+`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/linking.ts+`
+|<<FR-426,FR-426>> |Open the target picker with the current targets |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-169,US-169>> |– |<<TC-107,TC-107>> +
+`+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
+|<<FR-427,FR-427>> |Show targets as a tree |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-169,US-169>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
+|<<FR-428,FR-428>> |Search the target picker |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-169,US-169>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
+|<<FR-429,FR-429>> |List targets of one type and tick all shown |implemented |<<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |<<US-170,US-170>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
+|<<FR-430,FR-430>> |Open or close all branches of the tree |implemented |<<NEED-018,NEED-018>> |<<US-170,US-170>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
+|<<FR-431,FR-431>> |Tick several targets and see a summary |implemented |<<NEED-015,NEED-015>>, <<NEED-038,NEED-038>> |<<US-170,US-170>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
+|<<FR-432,FR-432>> |Show entries a ticked entry already includes |implemented |<<NEED-018,NEED-018>> |<<US-170,US-170>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
+|<<FR-433,FR-433>> |Apply the targets chosen in the picker |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-170,US-170>> |– |<<TC-107,TC-107>> +
+`+client/tests/linking.test.ts+` +
+`+client/tests/targetpicker-tree.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/components/TargetPicker.svelte+` +
+`+client/src/lib/linking.ts+` +
+`+client/src/lib/targetpicker.ts+`
+|<<FR-434,FR-434>> |Leave the target picker without changes |implemented |<<NEED-015,NEED-015>> |<<US-170,US-170>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/components/TargetPicker.svelte+` +
+`+client/src/lib/targetpicker.ts+`
+|<<FR-435,FR-435>> |Show the connection matrix |implemented |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
+`+client/src/screens/ConnectionsScreen.svelte+` +
+`+client/src/screens/LiveScreen.svelte+` +
+`+client/src/screens/SetupScreen.svelte+`
+|<<FR-436,FR-436>> |Name in each cell what a control drives |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
+`+client/src/screens/ConnectionsScreen.svelte+`
+|<<FR-437,FR-437>> |Show everything that affects a fixture |implemented |<<NEED-020,NEED-020>>, <<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
+`+client/src/screens/ConnectionsScreen.svelte+`
+|<<FR-438,FR-438>> |Warn about a channel driven by several controls |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
+`+client/src/screens/ConnectionsScreen.svelte+`
+|<<FR-439,FR-439>> |Show everything a control drives |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
+`+client/src/screens/ConnectionsScreen.svelte+`
 |<<FR-440,FR-440>> |Session page among the control pages |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-441,FR-441>> |Columns and rows of the session grid |implemented |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-050,NEED-050>> |<<US-174,US-174>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
@@ -1455,8 +1499,8 @@
 |<<NFR-045,NFR-045>> |Steady output with group channels |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-123,US-123>> |– |<<TC-095,TC-095>> +
 `+server/tests/mixing_timing.rs+` +
 `+server/tests/timing.rs+` |–
-|<<NFR-048,NFR-048>> |Time to search the target picker |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |– |– |– |–
-|<<NFR-049,NFR-049>> |Operate the target picker by keyboard |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |– |– |– |–
+|<<NFR-048,NFR-048>> |Time to search the target picker |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-169,US-169>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
+|<<NFR-049,NFR-049>> |Operate the target picker by keyboard |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-171,US-171>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
 |<<NFR-050,NFR-050>> |Start a waiting clip on time |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |– |<<TC-109,TC-109>> +
 `+server/tests/session.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/session.rs+`
@@ -1694,7 +1738,7 @@
 |<<Q-290,Q-290>> |What is the universe limit of a project for automatic addresses? |answered |<<US-132,US-132>>, <<ADR-0071,ADR-0071>> |<<US-132,US-132>>, <<ADR-0071,ADR-0071>> |drjost, 2026-12-24
 |<<Q-291,Q-291>> |Where is the colour of a group kept? |answered |<<US-137,US-137>>, <<ADR-0071,ADR-0071>> |<<US-137,US-137>>, <<US-145,US-145>>, <<ADR-0071,ADR-0071>> |drjost, 2026-12-24
 |<<Q-292,Q-292>> |Does a name without a number get a number when it is applied to one fixture? |answered |<<US-141,US-141>> |<<US-141,US-141>> |drjost, 2026-12-24
-|<<Q-293,Q-293>> |Which universes count as "without a node" for the warning after adding fixtures? |answered |<<US-132,US-132>> |<<US-132,US-132>> |drjost, 2026-12-24
+|<<Q-293,Q-293>> |Which universes count as "without a node" for the warning after adding fixtures? |answered |<<US-132,US-132>> |<<FR-090,FR-090>>, <<FR-528,FR-528>>, <<US-132,US-132>> |drjost, 2026-12-24
 |<<Q-294,Q-294>> |Is the form to add a fixture at a chosen universe and address kept in Setup? |answered |<<US-132,US-132>>, <<US-140,US-140>> |<<US-132,US-132>>, <<US-140,US-140>> |drjost, 2026-12-24
 |<<Q-295,Q-295>> |How does the Channels view show amber, UV, strobe, speed, gobo rotation and macro channels? |answered |<<US-145,US-145>> |<<US-145,US-145>> |drjost, 2026-12-24
 |<<Q-296,Q-296>> |Which colour does the band of a fixture get, as groups have no colour yet? |answered |<<US-145,US-145>> |<<US-145,US-145>>, <<ADR-0071,ADR-0071>> |drjost, 2026-12-24
@@ -1706,12 +1750,17 @@
 |<<Q-302,Q-302>> |How does a Level fader scale a group? |answered |<<US-161,US-161>> |<<FR-401,FR-401>>, <<US-161,US-161>> |drjost, 2026-12-24
 |<<Q-303,Q-303>> |What happens to knob and mixer parts whose attribute the fixture model does not have yet? |answered |<<US-161,US-161>>, <<US-162,US-162>> |<<US-161,US-161>>, <<US-162,US-162>> |drjost, 2026-12-24
 |<<Q-304,Q-304>> |Where do the controls of a converted page go when they do not keep their place? |answered |<<US-156,US-156>> |<<FR-544,FR-544>>, <<US-156,US-156>> |drjost, 2026-12-24
+|<<Q-305,Q-305>> |Where are the send amounts of the targets of a control stored? |open |<<US-168,US-168>>, <<ADR-0074,ADR-0074>> |– |–
+|<<Q-306,Q-306>> |Does a fan apply to a Level fader on a group? |open |<<US-166,US-166>>, <<ADR-0074,ADR-0074>> |– |–
+|<<Q-307,Q-307>> |What is "Everything" in the target picker when no group "All" exists? |open |<<US-169,US-169>>, <<US-170,US-170>> |– |–
+|<<Q-308,Q-308>> |Which controls does the connection matrix list? |open |<<US-172,US-172>> |– |–
+|<<Q-309,Q-309>> |Which output does the Link panel show before the control has been moved? |open |<<US-165,US-165>> |– |–
 |<<Q-310,Q-310>> |When can a cell of the session grid hold a script clip? |answered |<<US-173,US-173>> |<<US-173,US-173>> |drjost, 2026-12-24
 |<<Q-311,Q-311>> |Does a scene button stop the look of a column whose cell in the new scene is empty? |answered |<<US-178,US-178>> |<<US-178,US-178>> |drjost, 2026-12-24
 |<<Q-312,Q-312>> |Which values does a stopped look return to? |answered |<<US-175,US-175>> |<<US-175,US-175>> |drjost, 2026-12-24
 |<<Q-313,Q-313>> |Where is the Session page opened until Live lists pages as tabs? |answered |<<US-106,US-106>>, <<US-173,US-173>> |<<US-106,US-106>>, <<US-173,US-173>> |drjost, 2026-12-24
 |<<Q-325,Q-325>> |Where is a MIDI controller plugged in: at the server or at a device with the user interface? |answered |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |drjost, 2026-12-24
-|<<Q-330,Q-330>> |When does a universe with automatic or broadcast Art-Net targets get the warning of FR-090? |open |<<US-036,US-036>> |– |–
-|<<Q-331,Q-331>> |How does the server announce `dmx-studio.local` (FR-050) without a new library? |open |<<US-023,US-023>> |– |–
-|<<Q-332,Q-332>> |Which library pings the nodes without administrator rights (ADR-0032)? |open |<<US-035,US-035>> |– |–
+|<<Q-330,Q-330>> |When does a universe with automatic or broadcast Art-Net targets get the warning of FR-090? |answered |<<US-036,US-036>> |<<FR-090,FR-090>> |drjost, 2026-12-24
+|<<Q-331,Q-331>> |How does the server announce `dmx-studio.local` (FR-050) without a new library? |answered |<<US-023,US-023>> |<<FR-050,FR-050>>, <<ADR-0083,ADR-0083>> |drjost, 2026-12-24
+|<<Q-332,Q-332>> |Which library pings the nodes without administrator rights (ADR-0032)? |answered |<<US-035,US-035>> |<<FR-087,FR-087>> |drjost, 2026-12-24
 |===

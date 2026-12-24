@@ -1,0 +1,24 @@
+[#US-172]
+= US-172: See the connection matrix of controls and fixtures
+Status:: draft
+Traces to:: <<FR-435>>, <<FR-436>>, <<FR-437>>, <<FR-438>>, <<FR-439>>
+
+As a lighting operator, I want one table of all controls against all
+fixtures, so that I find missing links and conflicts before the show.
+
+== Acceptance criteria
+
+* Given the Connections screen, when I open it, then it shows a row per control with name, kind
+and page and a column per fixture with address range, for one page or all
+pages (FR-435).
+* Given a fader on zoom for "Spot 1" and "Par 1", when the matrix is shown, then the cell of "Spot 1"
+says "Zoom", that of "Par 1" shows a dash and cells of other fixtures are empty
+(FR-436).
+* Given the matrix, when I choose a fixture, then it lists every control reaching it with kind,
+page and the address and function of each channel, or "no matching channel -
+left alone" (FR-437).
+* Given two controls drive the same channel of the fixture, when I choose that fixture, then a warning
+names the channel, its address, both controls and the mixing rule that decides
+(FR-438).
+* Given the matrix, when I choose a control, then it lists every fixture it reaches with the
+channels it drives there (FR-439).

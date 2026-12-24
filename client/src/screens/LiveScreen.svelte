@@ -32,6 +32,8 @@
       <button type="button" aria-pressed={session} onclick={() => (session = !session)}>
         Session
       </button>
+      <!-- @req FR-435 -->
+      <button type="button" onclick={() => ctx.open("Connections")}>Connections</button>
       {#each PANELS as p (p)}
         <button
           type="button"

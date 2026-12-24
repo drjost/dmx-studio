@@ -11,6 +11,11 @@ export type NetworkStatus = { settings: NetworkSettings, trial: NetworkTrial | n
  */
 addresses: Array<string>, 
 /**
+ * The name the server announces itself under as `<name>.local`;
+ * `null` where it does not announce itself (FR-050).
+ */
+host_name: string | null, 
+/**
  * Set after the previous settings returned because no device
  * connected through the new web port (FR-046).
  */

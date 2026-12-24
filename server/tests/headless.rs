@@ -56,6 +56,11 @@ async fn the_server_starts_and_is_configured_from_a_browser_without_screen_keybo
             output_address: Some("127.0.0.1".into()),
         })
         .unwrap();
+    // A name of its own, so that the test never answers for a real server.
+    ProjectStore::open(&show_file)
+        .unwrap()
+        .set_host_name(&format!("dmx-studio-test-{}", std::process::id()))
+        .unwrap();
     let client = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client");
     let _server = Running(
         Command::new(env!("CARGO_BIN_EXE_dmx-studio"))
