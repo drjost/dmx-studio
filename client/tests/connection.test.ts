@@ -70,6 +70,23 @@ describe("Connection", () => {
     expect(reports).toEqual([{ query: { Source: { name: "A" } }, fixtures: [] }]);
   });
 
+  // @req US-146, FR-337
+  it("passes the live values of a watched universe to the page", () => {
+    const reports: unknown[] = [];
+    new Connection("ws://x/ws", {
+      state: () => {},
+      error: () => {},
+      status: () => {},
+      channels: (r) => reports.push(r),
+    });
+
+    FakeSocket.last.onmessage?.({
+      data: '{"type":"Channels","report":{"universe":1,"before":[],"output":[],"sources":[]}}',
+    });
+
+    expect(reports).toEqual([{ universe: 1, before: [], output: [], sources: [] }]);
+  });
+
   // @req FR-001
   it("sends messages as JSON", () => {
     const connection = new Connection("ws://x/ws", {

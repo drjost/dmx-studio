@@ -1,0 +1,19 @@
+[#US-150]
+= US-150: Open the properties of a fixture from the Channels view
+Status:: draft
+Traces to:: <<FR-349>>
+
+As a lighting operator, I want to open a fixture's properties from its band,
+so that I can set it by hand, find it on stage or release it without leaving
+the Channels view.
+
+== Acceptance criteria
+
+* Given an RGB par with intensity at address 1, when I click or right-click
+its band, then a property panel shows its fixture type, "U1 · 1–4", a link to
+change the patch in Setup, faders for intensity and colour, "Release this
+fixture" and "Locate".
+* Given the property panel is open, when I move its intensity fader to 40 %,
+then the intensity of the par is set by hand to 40 %.
+* Given the property panel is open, when I choose "Locate", then the par is
+located; when I choose the patch link, then Setup opens.

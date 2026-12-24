@@ -1,5 +1,6 @@
 // What every screen of the shell gets (ADR-0063). One object, so that a new
 // screen needs no change in the shell.
+import type { ChannelsReport } from "../protocol/ChannelsReport";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { FixtureType } from "../protocol/FixtureType";
 import type { FlowReport } from "../protocol/FlowReport";
@@ -32,6 +33,8 @@ export interface ScreenContext {
   master: { status: MasterStatus | undefined; previous: MasterStatus | null };
   /** The last Signal flow report for what this device watches (ADR-0060). */
   flow: FlowReport | undefined;
+  /** The last live values of the universe this device watches (ADR-0072). */
+  channels: ChannelsReport | undefined;
   /** Whether the connection to the server is up. */
   connected: boolean;
 }

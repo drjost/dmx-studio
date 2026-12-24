@@ -26,10 +26,10 @@ mod mixing;
 
 use mixing::{ChannelMix, GroupSend, Mode as MixMode, Tables};
 pub use mixing::{
-    ChannelRoute, FixtureFlow, FlowChannel, FlowMaster, FlowProcessing, FlowQuery, FlowReport,
-    FlowSource, GroupChannel, GroupChannelKind, GroupChannelState, GroupChannels, GroupHandSet,
-    HandSet, MixRule, MuteSolo, MuteTarget, OfferedAttribute, PROGRAMMER, Processing,
-    ResponseCurve, SourceKind,
+    ChannelRoute, ChannelSource, ChannelsReport, FixtureFlow, FlowChannel, FlowMaster,
+    FlowProcessing, FlowQuery, FlowReport, FlowSource, GroupChannel, GroupChannelKind,
+    GroupChannelState, GroupChannels, GroupHandSet, HandSet, MixRule, MuteSolo, MuteTarget,
+    OfferedAttribute, PROGRAMMER, Processing, ResponseCurve, SourceKind,
 };
 
 /// Number of channels in one DMX universe.
@@ -2806,6 +2806,21 @@ impl Engine {
     // @req FR-004, FR-013, FR-130, FR-036, FR-037, FR-200, FR-206
     // @req FR-339, FR-371, FR-372, FR-373, FR-537, FR-538, FR-539
     fn live_frame(&self, now: Instant) -> Frame {
+        let mut frame = self.mixed_frame(now);
+        // Mute, solo, group masters and the grand master act after the
+        // flashes (FR-537).
+        self.dim(&mut frame, |fixture| self.master_factor(fixture));
+        if let Some(transition) = &self.transition {
+            self.blend(&mut frame, transition, now);
+        }
+        // @req FR-538
+        self.light_located(&mut frame);
+        frame
+    }
+
+    /// The values at `now` before the masters: the mix, the animations, the
+    /// channels set by hand and the flashes (FR-330, ADR-0072).
+    fn mixed_frame(&self, now: Instant) -> Frame {
         let mut frame = Frame::default();
         let mut tables = self.prepare(MixMode::Frame, now);
         for fixture in &self.fixtures {
@@ -2859,14 +2874,6 @@ impl Engine {
                 }
             }
         }
-        // Mute, solo, group masters and the grand master act after the
-        // flashes (FR-537).
-        self.dim(&mut frame, |fixture| self.master_factor(fixture));
-        if let Some(transition) = &self.transition {
-            self.blend(&mut frame, transition, now);
-        }
-        // @req FR-538
-        self.light_located(&mut frame);
         frame
     }
 
@@ -4187,6 +4194,8 @@ enum Message {
     Command(Command, Option<oneshot::Sender<Result<(), EngineError>>>),
     /// Asks for the Signal flow report of a query (ADR-0060).
     Report(FlowQuery, oneshot::Sender<FlowReport>),
+    /// Asks for the live values of a universe (ADR-0072).
+    Channels(u16, oneshot::Sender<ChannelsReport>),
     Stop,
 }
 
@@ -4201,6 +4210,7 @@ impl std::fmt::Debug for Message {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Message::Command(c, _) => write!(f, "Command({c:?})"),
+            Message::Channels(u, _) => write!(f, "Channels({u})"),
             Message::Report(q, _) => write!(f, "Report({q:?})"),
             Message::Stop => f.write_str("Stop"),
         }
@@ -4229,6 +4239,17 @@ impl EngineHandle {
         let (reply, result) = oneshot::channel();
         self.messages
             .send(Message::Report(query, reply))
+            .map_err(|_| EngineError("the engine has stopped".into()))?;
+        result
+            .await
+            .map_err(|_| EngineError("the engine has stopped".into()))
+    }
+
+    /// The live values of `universe` for the Channels view (ADR-0072).
+    pub async fn channels(&self, universe: u16) -> Result<ChannelsReport, EngineError> {
+        let (reply, result) = oneshot::channel();
+        self.messages
+            .send(Message::Channels(universe, reply))
             .map_err(|_| EngineError("the engine has stopped".into()))?;
         result
             .await
@@ -4357,6 +4378,9 @@ impl Worker {
                     }
                     Ok(Message::Report(query, reply)) => {
                         let _ = reply.send(self.engine.flow(&query, Instant::now()));
+                    }
+                    Ok(Message::Channels(universe, reply)) => {
+                        let _ = reply.send(self.engine.channels(universe, Instant::now()));
                     }
                     Ok(Message::Stop) | Err(mpsc::TryRecvError::Disconnected) => return,
                     Err(mpsc::TryRecvError::Empty) => break,

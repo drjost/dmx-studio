@@ -500,3 +500,30 @@ their levels, "highest value", the scene as counting and the control as
 overruled, the group master and grand master in percent, and the DMX value
 the node receives. "By control" lists both pars with their addresses. Muted
 and not soloed fixtures are marked in the list and give no light.
+
+[#TC-103]
+=== TC-103: Faders follow animations on 5 devices
+Traces to:: <<NFR-042>>, <<FR-337>>, <<US-146>>
+
+Steps:: Patch 512 channels of RGB pars in universe 1 behind an Art-Net node
+and run a colour and an intensity animation on all of them. Open the Channels
+view of universe 1 with "Used only" off on 5 devices (two phones, a tablet, two
+laptops) on the same local network. Film the devices and the stage together
+at 120 frames per second for 30 s.
+Expected:: On every device each changed value shows within 200 ms of the
+change on stage in at least 95 % of the measured changes.
+
+[#TC-104]
+=== TC-104: Channels view and "Why this value?" on a phone
+Traces to:: <<FR-330>>, <<FR-335>>, <<FR-336>>, <<FR-343>>, <<FR-347>>, <<FR-348>>, <<NFR-043>>, <<US-145>>, <<US-147>>, <<US-149>>
+
+Steps:: Patch an RGB par in the group "Front" and a moving head with 16-bit
+pan. Recall a scene at 80 %, set the grand master to 50 % and on a phone open
+Channels. Tap the source label under the par's intensity, then "Set by hand";
+move the pan fader; choose "Release all".
+Expected:: Every fader shows its function as a word and a symbol or light
+colour; the intensity shows 204 and 80 % with a mark that a master lowers it;
+the sheet lists the scene as winning, the rule, the grand master and the DMX
+value; after "Set by hand" the channel shows "By hand"; pan is one fader with
+both addresses; after "Release all" the count shows 0 and the channels follow
+the scene again.

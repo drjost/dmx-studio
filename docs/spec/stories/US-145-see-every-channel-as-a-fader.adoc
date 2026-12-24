@@ -1,0 +1,37 @@
+[#US-145]
+= US-145: See every channel of a universe as a fader
+Status:: draft
+Traces to:: <<FR-330>>, <<FR-331>>, <<FR-332>>, <<FR-333>>, <<FR-334>>, <<FR-335>>, <<FR-336>>, <<NFR-043>>
+
+As a lighting operator, I want to see every channel of a universe as a
+labelled fader under the fixture that uses it, so that I can check and fix
+the rig at a glance.
+
+== Acceptance criteria
+
+* Given a par at address 1 with intensity, red, green and blue set to 255,
+128, 0 and 0, when I open the Channels view of its universe, then I see four
+vertical faders with the addresses 1 to 4, the values 255, 128, 0, 0 and their
+percentages 100 %, 50 %, 0 %, 0 %.
+* Given the grand master at 50 %, when the par's intensity is 255 before the
+masters, then its fader shows 255 and 100 % and a mark that a master lowers
+the output.
+* Given the par is in the group "Front", when I look at its faders, then they
+stand under one band in the colour of "Front" that names the par, its fixture
+type and "1–4".
+* Given two fixtures that both start at address 20, when I look at the
+universe, then their channels appear once, under one band that names both
+and marks the channels as shared.
+* Given the par's red at 255, green at 0, blue at 0 and intensity at 50 %,
+when I look at its band, then a swatch shows a half-bright red.
+* Given "Used only" is on, when I look at a universe with fixtures at 1–4 and
+10–12, then I see only these seven faders; when I switch it off, then I see
+all 512 channels, with 5–9 and 13–512 in blocks marked "Free".
+* Given a channel of the function red, when I look at its fader, then it shows
+the word "Red" and a large red symbol whose brightness follows the value; a
+pan channel shows "Pan" and its own symbol.
+* Given a moving head with 16-bit pan on 10 and 11, when I look at its faders,
+then pan is one fader labelled "10/11" with a value from 0 to 65535, and
+moving it to 32768 sets 10 to 128 and 11 to 0.
+* Given a channel set by hand, when I look at its fader, then it is marked by
+a "By hand" label as well as by its colour.
