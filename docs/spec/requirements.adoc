@@ -448,7 +448,7 @@ or attribute, the system shall operate that target through the control.
 
 [#FR-228]
 === FR-228: Start and stop an animation from a control
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-004>>
 Priority:: should

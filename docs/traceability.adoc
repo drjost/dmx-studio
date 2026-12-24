@@ -691,7 +691,7 @@
 |<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |implemented |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |`+server/tests/groups.rs+` +
 `+server/tests/palettes.rs+` |`+server/src/engine.rs+`
 |<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |approved |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/fixture_correction.rs+` |`+server/src/engine.rs+`
-|<<FR-228,FR-228>> |Start and stop an animation from a control |approved |<<NEED-004,NEED-004>>, <<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0061,ADR-0061>> |<<TC-114,TC-114>> +
+|<<FR-228,FR-228>> |Start and stop an animation from a control |implemented |<<NEED-004,NEED-004>>, <<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0061,ADR-0061>> |<<TC-114,TC-114>> +
 `+client/tests/midi.test.ts+` |`+client/src/lib/midi.ts+`
 |<<FR-300,FR-300>> |Browse the library as a tree of manufacturer, fixture type and mode |implemented |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |<<US-130,US-130>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+`
@@ -1569,5 +1569,5 @@
 |<<Q-302,Q-302>> |How does a Level fader scale a group? |open |<<US-161,US-161>> |– |–
 |<<Q-303,Q-303>> |What happens to knob and mixer parts whose attribute the fixture model does not have yet? |open |<<US-161,US-161>>, <<US-162,US-162>> |– |–
 |<<Q-304,Q-304>> |Where do the controls of a converted page go when they do not keep their place? |open |<<US-156,US-156>> |– |–
-|<<Q-325,Q-325>> |Where is a MIDI controller plugged in: at the server or at a device with the user interface? |open |<<FR-031,FR-031>>, <<FR-033,FR-033>>, <<US-013,US-013>>, <<ADR-0078,ADR-0078>> |– |–
+|<<Q-325,Q-325>> |Where is a MIDI controller plugged in: at the server or at a device with the user interface? |open |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |– |–
 |===
