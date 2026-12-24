@@ -3,10 +3,10 @@ import {
   applyTargets,
   buildTree,
   coveredBy,
+  exitPicker,
   expandedFor,
   filterTree,
   flatEntries,
-  keepSendsFor,
   linkKey,
   navigate,
   openAll,
@@ -14,7 +14,7 @@ import {
   tickAll,
   visibleRows,
 } from "../src/lib/targetpicker";
-import { setSend } from "../src/lib/linking";
+import { keepSendsFor, setSend } from "../src/lib/linking";
 import type { Link } from "../src/protocol/Link";
 import type { State } from "../src/protocol/State";
 import { at, fixture, show } from "./fixtures/show";
@@ -25,10 +25,7 @@ const par1: Link = { type: "Fixture", fixture: 1 };
 
 function withExtras(): State {
   return show({
-    fixtures: [
-      ...show().fixtures,
-      fixture(5, "Haze", ["Intensity", "Intensity"], 40),
-    ],
+    fixtures: [...show().fixtures, fixture(5, "Haze", ["Intensity", "Intensity"], 40)],
     groups: [...show().groups, { name: "All", fixtures: [1, 2, 3, 4] }],
   });
 }
@@ -70,9 +67,9 @@ describe("the target picker tree", () => {
     ]);
     expect(filterTree(buildTree(show()), "zzz")).toEqual([]);
     expect(filterTree(buildTree(show()), "Spot").length).toBeGreaterThan(0);
-    expect(filterTree(buildTree(show()), "1.13").flatMap((s) => s.nodes.map((n) => n.label))).toEqual(
-      ["Spots"],
-    );
+    expect(
+      filterTree(buildTree(show()), "1.13").flatMap((s) => s.nodes.map((n) => n.label)),
+    ).toEqual(["Spots"]);
     expect(filterTree(buildTree(show()), "gobo").length).toBe(1);
   });
 
@@ -153,7 +150,9 @@ describe("ticking in the target picker", () => {
         }
         return undefined;
       };
-      return find(sections.flatMap((x) => x.nodes)) as ReturnType<typeof buildTree>[number]["nodes"][number];
+      return find(sections.flatMap((x) => x.nodes)) as ReturnType<
+        typeof buildTree
+      >[number]["nodes"][number];
     };
     expect(coveredBy(entries("fixture:1").link, [pars], s)).toBe("Pars");
     expect(coveredBy(entries("channel:1.2").link, [par1], s)).toBe("Par 1");
@@ -165,17 +164,20 @@ describe("ticking in the target picker", () => {
   // @req US-170, FR-433
   it("applies only the ticked entries no other ticked entry includes", () => {
     const s = show();
-    expect(applyTargets([par1, pars, spots, { type: "Channel", universe: 1, channel: 2 }], s)).toEqual([
-      pars,
-      spots,
-    ]);
+    expect(
+      applyTargets([par1, pars, spots, { type: "Channel", universe: 1, channel: 2 }], s),
+    ).toEqual([pars, spots]);
     expect(applyTargets([], s)).toEqual([]);
   });
 
   // @req US-170, FR-433
   it("keeps the send amount of a target that stays and drops the others", () => {
     const c = setSend(
-      setSend({ name: "C", kind: "Fader", x: 1, y: 1, w: 1, h: 1, targets: [pars, par1] }, pars, 40),
+      setSend(
+        { name: "C", kind: "Fader", x: 1, y: 1, w: 1, h: 1, targets: [pars, par1] },
+        pars,
+        40,
+      ),
       par1,
       70,
     );
@@ -198,7 +200,9 @@ describe("the keyboard in the picker tree", () => {
     expect(navigate(rows(), new Set([first]), first, "ArrowLeft")).toEqual({ close: first });
     expect(navigate(rows(), open, first, " ")).toEqual({ tick: first });
     expect(navigate(rows(), open, first, "ArrowUp")).toEqual({ focus: first });
-    expect(navigate(rows(), open, first, "End")).toEqual({ focus: at(rows(), rows().length - 1).path });
+    expect(navigate(rows(), open, first, "End")).toEqual({
+      focus: at(rows(), rows().length - 1).path,
+    });
     expect(navigate(rows(), open, first, "Home")).toEqual({ focus: first });
   });
 
@@ -211,5 +215,34 @@ describe("the keyboard in the picker tree", () => {
       focus: at(withKids, 1).path,
     });
     expect(navigate(withKids, opened, at(withKids, 1).path, "ArrowLeft")).toEqual({ focus: first });
+  });
+});
+
+describe("leaving the target picker", () => {
+  // @req US-170, FR-434
+  it("changes nothing on Cancel, the close button or Escape", () => {
+    for (const how of ["Cancel", "Close", "Escape"] as const) {
+      expect(exitPicker([pars, par1], how, show())).toEqual({
+        picked: [pars, par1],
+        done: true,
+        targets: null,
+      });
+    }
+  });
+
+  // @req US-170, FR-434
+  it("unticks everything on Untick all but changes the control only on Apply", () => {
+    const unticked = exitPicker([pars, par1], "Untick all", show());
+    expect(unticked).toEqual({ picked: [], done: false, targets: null });
+    expect(exitPicker(unticked.picked, "Apply", show())).toEqual({
+      picked: [],
+      done: true,
+      targets: [],
+    });
+  });
+
+  // @req US-170, FR-433
+  it("applies the ticked entries nothing else includes", () => {
+    expect(exitPicker([pars, par1], "Apply", show()).targets).toEqual([pars]);
   });
 });

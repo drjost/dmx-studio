@@ -171,10 +171,17 @@ describe("the Link panel table", () => {
 
   // @req US-165, FR-414
   it("lists the channels per fixture with address, function and output", () => {
-    const c = control("Fader", [{ type: "Group", name: "Spots" }, { type: "Fixture", fixture: 1 }], {
-      behaviour: "Attribute",
-      attribute: "Zoom",
-    });
+    const c = control(
+      "Fader",
+      [
+        { type: "Group", name: "Spots" },
+        { type: "Fixture", fixture: 1 },
+      ],
+      {
+        behaviour: "Attribute",
+        attribute: "Zoom",
+      },
+    );
     const rows = linkRows(c, show(), [], 60);
     expect(rows.map((r) => r.name)).toEqual(["Spot 1", "Spot 2", "Par 1"]);
     expect(at(rows, 0).channels).toEqual([
@@ -230,10 +237,10 @@ describe("the Link panel table", () => {
 
 describe("the connection matrix", () => {
   const l = layout();
-  const c = l.pages[0]!.controls;
+  const c = at(l.pages, 0).controls;
   const withTargets = (): typeof l => {
     const next = structuredClone(l);
-    const controls = next.pages[0]!.controls;
+    const controls = at(next.pages, 0).controls;
     controls[0] = {
       ...at(controls, 0),
       kind: "Fader",
@@ -294,7 +301,11 @@ describe("the connection matrix", () => {
   // @req US-172, FR-436
   it("names in each cell what a control drives, a dash without channel, empty otherwise", () => {
     const m = matrixRows(withTargets(), show(), "all");
-    const row = (name: string) => m.rows.find((r) => r.name === name)!;
+    const row = (name: string) =>
+      at(
+        m.rows.filter((r) => r.name === name),
+        0,
+      );
     expect(matrixCell(row("Go 1"), 3)).toEqual({ kind: "text", text: "Zoom" });
     expect(matrixCell(row("Go 1"), 1)).toEqual({ kind: "dash", text: "–" });
     expect(matrixCell(row("Go 1"), 2)).toEqual({ kind: "empty", text: "" });
@@ -333,8 +344,9 @@ describe("the connection matrix", () => {
     ]);
     expect(conflicts(m, 4)).toEqual([]);
     const two = structuredClone(withTargets());
-    two.pages[0]!.controls[2]!.behaviour = "Attribute";
-    two.pages[0]!.controls[2]!.attribute = "Zoom";
+    const dim2 = at(at(two.pages, 0).controls, 2);
+    dim2.behaviour = "Attribute";
+    dim2.attribute = "Zoom";
     const zoom = conflicts(matrixRows(two, show(), "all"), 3);
     expect(zoom.find((w) => w.function === "Zoom")?.rule).toBe(
       "The value that changed last wins (FR-373).",

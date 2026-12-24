@@ -7,6 +7,8 @@ import type { Link } from "./Link";
 import type { MixerMode } from "./MixerMode";
 import type { PaletteColour } from "./PaletteColour";
 import type { PositionPreset } from "./PositionPreset";
+import type { Shaping } from "./Shaping";
+import type { TargetSend } from "./TargetSend";
 
 /**
  * A control on a page; `x` and `y` count cells from 1. `name` identifies
@@ -33,4 +35,12 @@ colours?: Array<PaletteColour>, presets?: Array<PositionPreset>,
 /**
  * The move time of a positions control in milliseconds.
  */
-move_ms?: number, };
+move_ms?: number, 
+/**
+ * Range, invert, curve and fan of a fader or knob (FR-416 to FR-419).
+ */
+shape?: Shaping, 
+/**
+ * The send amounts of the targets; a target without one sends 100 %.
+ */
+sends?: Array<TargetSend>, };

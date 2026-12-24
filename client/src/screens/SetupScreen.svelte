@@ -305,6 +305,8 @@
     universes
   </span>
   <span class="grow"></span>
+  <!-- @req FR-435 -->
+  <button type="button" onclick={() => ctx.open("Connections")}>Connections</button>
   {#if selected.length > 0}
     <span class="hint">{selected.length} selected</span>
     <button type="button" onclick={() => ctx.select([])}>Clear</button>
