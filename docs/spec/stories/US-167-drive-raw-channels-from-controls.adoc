@@ -1,0 +1,14 @@
+[#US-167]
+= US-167: Drive and flash a raw DMX channel from a control
+Status:: draft
+Traces to:: <<FR-420>>, <<FR-421>>
+
+As a lighting operator, I want a fader or button on a single DMX channel of a
+fixture, so that I can run a haze fan or a fog burst without an attribute.
+
+== Acceptance criteria
+
+* Given a fader linked to channel 1.40 with the range 0 to 50 %, when I move it
+to the top, then channel 1.40 outputs 128 (FR-420).
+* Given a button set to flash and linked to channel 1.41, when I hold it, then
+the channel outputs 255, and when I release it the channel is released (FR-421).

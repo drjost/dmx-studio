@@ -2314,6 +2314,41 @@ Answer:: As recommended: a Session button in the Live toolbar until page tabs ex
 Answered by:: drjost, 2026-12-24
 Applied in:: <<US-173>>, <<US-106>>
 
+[#Q-305]
+== Q-305: Where are the send amounts of the targets of a control stored?
+Status:: open
+Traces to:: <<US-168>>, <<ADR-0074>>
+Asked:: 2026-12-24, night run, UI concept 2 Linking
+Recommended:: In the control as a list keyed by the picker's target key, so that the targets stay plain links and old project files need no change (ADR-0074); a target without an entry sends 100 %.
+
+[#Q-306]
+== Q-306: Does a fan apply to a Level fader on a group?
+Status:: open
+Traces to:: <<US-166>>, <<ADR-0074>>
+Asked:: 2026-12-24, night run, UI concept 2 Linking
+Recommended:: No: a Level fader scales a group through its group master (Q-302), which is one value, so the fan applies to fixtures and to group members reached by an Attribute fader or knob, and not to the group master.
+
+[#Q-307]
+== Q-307: What is "Everything" in the target picker when no group "All" exists?
+Status:: open
+Traces to:: <<US-169>>, <<US-170>>
+Asked:: 2026-12-24, night run, UI concept 2 Linking
+Recommended:: The tree shows the section "Everything" only if the project has a group named "All"; the picker adds no implicit group. Fixtures in no group are listed under "Not in a group".
+
+[#Q-308]
+== Q-308: Which controls does the connection matrix list?
+Status:: open
+Traces to:: <<US-172>>
+Asked:: 2026-12-24, night run, UI concept 2 Linking
+Recommended:: Every control except labels; controls without fixture, group or channel targets (scene, animation and function buttons) have an empty row, and controls that work on the selection (Q-301) too, because they reach no fixture by themselves.
+
+[#Q-309]
+== Q-309: Which output does the Link panel show before the control has been moved?
+Status:: open
+Traces to:: <<US-165>>
+Asked:: 2026-12-24, night run, UI concept 2 Linking
+Recommended:: The value at the control's current position as devices see it (the level of its first fixture), 0 % where nothing is known; the table shows it after range, invert, curve, fan and send amount.
+
 [#Q-330]
 == Q-330: When does a universe with automatic or broadcast Art-Net targets get the warning of FR-090?
 Status:: open

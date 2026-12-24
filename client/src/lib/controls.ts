@@ -13,6 +13,7 @@ import type { PaletteColour } from "../protocol/PaletteColour";
 import type { PositionPreset } from "../protocol/PositionPreset";
 import type { Rgb } from "../protocol/Rgb";
 import type { State } from "../protocol/State";
+import { fixtureSend, sendOf, shapedLevel } from "./linking";
 import { slotNames } from "./show";
 import { targetsOf } from "./pages";
 
@@ -140,7 +141,10 @@ export function pressMessages(control: Control, show: State, selection: number[]
       if (t.type === "Scene")
         messages.push({ type: "PressFlash", target: { type: "Scene", name: t.name } });
       else if (t.type === "Flash") messages.push({ type: "PressFlash", target: t.target });
-      else if (t.type === "Animation" && !runningAnimation(show, t.name)) {
+      else if (t.type === "Channel") {
+        // @req FR-421
+        messages.push({ type: "SetChannel", universe: t.universe, channel: t.channel, value: 255 });
+      } else if (t.type === "Animation" && !runningAnimation(show, t.name)) {
         const start = startMessage(t);
         if (start) messages.push(start);
       }
@@ -192,6 +196,9 @@ export function releaseMessages(
   if (behaviourOf(control) !== "Flash") return [];
   return pressMessages(control, show, selection).flatMap((m): ClientMessage[] => {
     if (m.type === "PressFlash") return [{ type: "ReleaseFlash", target: m.target }];
+    if (m.type === "SetChannel") {
+      return [{ type: "ReleaseChannel", universe: m.universe, channel: m.channel }];
+    }
     if (m.type === "StartAnimation") return [{ type: "StopAnimation", name: m.animation.name }];
     return [];
   });
@@ -270,12 +277,14 @@ export function levelMessages(
     return messages;
   }
   const source = control.name;
+  // Range, invert and curve for a single value; fan and send amount per target (ADR-0074).
+  const shaped = (send = 100) => Math.round(shapedLevel(control, level, 0, 1) * send * 1e4) / 1e6;
   for (const t of targets) {
     if (t.type === "Scene" && behaviour === "Level") {
       messages.push({ type: "SetSceneFader", name: t.name, level });
     } else if (t.type === "Group" && behaviour === "Level") {
-      // Level scales a group through its group master (FR-541, Q-302).
-      messages.push({ type: "SetGroupMaster", group: t.name, level });
+      // Level scales a group through its group master (FR-541, Q-302); no fan (Q-306).
+      messages.push({ type: "SetGroupMaster", group: t.name, level: shaped(sendOf(control, t)) });
     } else if (t.type === "GroupChannel") {
       const attribute =
         show.group_channels
@@ -285,7 +294,7 @@ export function levelMessages(
         type: "SetGroup",
         group: t.group,
         attribute,
-        level,
+        level: shaped(sendOf(control, t)),
         source,
         channel: t.channel,
       });
@@ -293,9 +302,21 @@ export function levelMessages(
       messages.push({ type: "MoveCrossfader", crossfader: t.number, position: level });
     } else if (t.type === "Attribute" && !hasNewFixtureTargets(control)) {
       if (t.group !== undefined) {
-        messages.push({ type: "SetGroup", group: t.group, attribute: t.attribute, level, source });
+        messages.push({
+          type: "SetGroup",
+          group: t.group,
+          attribute: t.attribute,
+          level: shaped(),
+          source,
+        });
       } else if (selection.length > 0) {
-        messages.push({ type: "Set", fixtures: selection, attribute: t.attribute, level, source });
+        messages.push({
+          type: "Set",
+          fixtures: selection,
+          attribute: t.attribute,
+          level: shaped(),
+          source,
+        });
       }
     }
   }
@@ -309,13 +330,34 @@ export function levelMessages(
   if (fixtures.length > 0) {
     const attribute: Attribute =
       behaviour === "Attribute" ? (control.attribute ?? "Intensity") : "Intensity";
-    messages.push({ type: "Set", fixtures, attribute, level, source });
+    // Fan across the fixtures, each with the send amount of its own target (FR-419, FR-424).
+    const levels = fixtures.map(
+      (id, i) =>
+        Math.round(
+          shapedLevel(control, level, i, fixtures.length) * fixtureSend(control, show, id) * 1e4,
+        ) / 1e6,
+    );
+    const done: number[] = [];
+    levels.forEach((l, i) => {
+      if (done.includes(i)) return;
+      const same = levels.flatMap((m, j) => (m === l ? [j] : []));
+      done.push(...same);
+      messages.push({
+        type: "Set",
+        fixtures: same.flatMap((j) => fixtures[j] ?? []),
+        attribute,
+        level: l,
+        source,
+      });
+    });
   }
   for (const c of channelTargets(control)) {
+    // @req FR-420
+    const send = sendOf(control, { type: "Channel", ...c });
     messages.push({
       type: "SetChannel",
       ...c,
-      value: Math.round((Math.min(100, level) / 100) * 255),
+      value: Math.round((shaped(send) / 100) * 255),
     });
   }
   return messages;
