@@ -562,6 +562,23 @@ value; after "Set by hand" the channel shows "By hand"; pan is one fader with
 both addresses; after "Release all" the count shows 0 and the channels follow
 the scene again.
 
+[#TC-114]
+=== TC-114: Operate with a real MIDI controller
+Traces to:: <<FR-031>>, <<FR-032>>, <<FR-033>>, <<FR-213>>, <<FR-228>>, <<US-013>>, <<US-092>>
+
+Steps:: Patch two pars in the group "Front" and start the server. On the
+server computer open http://localhost:8080 in Chrome or Edge and plug in a
+USB MIDI controller with buttons and faders (for example a Korg
+nanoKONTROL2). In Settings choose "Use MIDI on this device" and allow MIDI.
+Assign "Blackout" to a button, "Front intensity" to a fader, "Flash Front"
+to a second button and a running animation to a third button. Press and move
+them; unplug the controller and plug it in again; press the blackout button.
+Expected:: The links appear in the list on every connected device; the
+blackout button switches blackout on and off; the fader at its upper end
+gives the pars 100 % and at its lower end 0 %; the pars flash at full while
+the flash button is held and return when it is let go; the animation button
+stops the running animation and starts it again; after plugging in again the
+buttons work without a restart of the server or a reload of the page.
 [#TC-109]
 === TC-109: A waiting clip starts on the beat
 Traces to:: <<NFR-050>>, <<FR-445>>, <<US-173>>

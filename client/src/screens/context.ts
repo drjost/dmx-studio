@@ -8,6 +8,7 @@ import type { Found } from "../protocol/Found";
 import type { State } from "../protocol/State";
 import type { ProjectList } from "../lib/connection";
 import type { MasterStatus } from "../lib/master";
+import type { MidiRouter } from "../lib/midi";
 import type { View } from "../lib/shell";
 
 export interface ScreenContext {
@@ -37,4 +38,6 @@ export interface ScreenContext {
   channels: ChannelsReport | undefined;
   /** Whether the connection to the server is up. */
   connected: boolean;
+  /** The MIDI controllers of this device (ADR-0078); `version` changes with their news. */
+  midi?: { router: MidiRouter; version: number };
 }

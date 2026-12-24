@@ -184,9 +184,23 @@
 |<<FR-030,FR-030>> |Start with the computer |implemented |<<NEED-011,NEED-011>> |<<US-019,US-019>> |– |<<TC-081,TC-081>> +
 `+server/tests/autostart.rs+` |`+server/src/autostart.rs+` +
 `+server/src/main.rs+`
-|<<FR-031,FR-031>> |Assign a MIDI control |draft |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>> |– |–
-|<<FR-032,FR-032>> |Act on MIDI input |draft |<<NEED-012,NEED-012>> |<<US-013,US-013>> |– |– |–
-|<<FR-033,FR-033>> |Reconnect a MIDI controller |draft |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>> |– |–
+|<<FR-031,FR-031>> |Assign a MIDI control |implemented |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>>, <<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
+`+client/tests/midi.test.ts+` +
+`+server/tests/midi.rs+` |`+client/src/MidiLinks.svelte+` +
+`+client/src/lib/midi.ts+` +
+`+client/src/screens/SettingsScreen.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/midi.rs+` +
+`+server/src/web.rs+`
+|<<FR-032,FR-032>> |Act on MIDI input |implemented |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
+`+client/tests/midi.test.ts+` +
+`+server/tests/midi.rs+` |`+client/src/lib/midi.ts+`
+|<<FR-033,FR-033>> |Reconnect a MIDI controller |implemented |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>>, <<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
+`+client/tests/midi.test.ts+` +
+`+server/tests/midi.rs+` |`+client/src/MidiLinks.svelte+` +
+`+client/src/lib/midi.ts+` +
+`+client/src/screens/SettingsScreen.svelte+` +
+`+server/src/engine.rs+`
 |<<FR-034,FR-034>> |Preview the show |approved |<<NEED-013,NEED-013>> |<<US-020,US-020>> |<<ADR-0023,ADR-0023>> |<<TC-083,TC-083>> +
 `+client/tests/stageplan-place.test.ts+` +
 `+client/tests/stageplan.test.ts+` +
@@ -632,7 +646,9 @@
 `+server/src/web.rs+`
 |<<FR-211,FR-211>> |No flash during blackout |implemented |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/flash.rs+` |`+server/src/engine.rs+`
 |<<FR-212,FR-212>> |No flash during freeze |implemented |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/flash.rs+` |`+server/src/engine.rs+`
-|<<FR-213,FR-213>> |Flash with a MIDI button |draft |<<NEED-012,NEED-012>>, <<NEED-036,NEED-036>> |<<US-092,US-092>> |– |– |–
+|<<FR-213,FR-213>> |Flash with a MIDI button |implemented |<<NEED-012,NEED-012>>, <<NEED-036,NEED-036>> |<<US-092,US-092>> |<<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
+`+client/tests/midi.test.ts+` +
+`+server/tests/midi.rs+` |`+client/src/lib/midi.ts+`
 |<<FR-214,FR-214>> |Locate fixtures |approved |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
 `+server/tests/locate.rs+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
@@ -676,7 +692,8 @@
 |<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |implemented |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |`+server/tests/groups.rs+` +
 `+server/tests/palettes.rs+` |`+server/src/engine.rs+`
 |<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |approved |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/fixture_correction.rs+` |`+server/src/engine.rs+`
-|<<FR-228,FR-228>> |Start and stop an animation from a control |draft |<<NEED-004,NEED-004>>, <<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0061,ADR-0061>> |– |–
+|<<FR-228,FR-228>> |Start and stop an animation from a control |implemented |<<NEED-004,NEED-004>>, <<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0061,ADR-0061>> |<<TC-114,TC-114>> +
+`+client/tests/midi.test.ts+` |`+client/src/lib/midi.ts+`
 |<<FR-300,FR-300>> |Browse the library as a tree of manufacturer, fixture type and mode |implemented |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |<<US-130,US-130>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+`
 |<<FR-301,FR-301>> |Filter the library tree by the search text |implemented |<<NEED-032,NEED-032>> |<<US-130,US-130>> |– |`+client/tests/setup.test.ts+` +
@@ -1623,4 +1640,5 @@
 |<<Q-311,Q-311>> |Does a scene button stop the look of a column whose cell in the new scene is empty? |open |<<US-178,US-178>> |– |–
 |<<Q-312,Q-312>> |Which values does a stopped look return to? |open |<<US-175,US-175>> |– |–
 |<<Q-313,Q-313>> |Where is the Session page opened until Live lists pages as tabs? |open |<<US-106,US-106>>, <<US-173,US-173>> |– |–
+|<<Q-325,Q-325>> |Where is a MIDI controller plugged in: at the server or at a device with the user interface? |answered |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |drjost, 2026-12-24
 |===
