@@ -502,7 +502,8 @@ that universe with the new settings from the next frame on.
 
 [#FR-045]
 === FR-045: Change the network settings of the server
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-016>>
 Priority:: must
 
@@ -512,7 +513,8 @@ user interface under its new address on every connected device.
 
 [#FR-046]
 === FR-046: Return to working network settings
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-016>>, <<NEED-017>>
 Priority:: must
 
@@ -556,7 +558,8 @@ connected device.
 
 [#FR-049]
 === FR-049: Run without screen, keyboard or mouse
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-017>>
 Priority:: must
 
@@ -942,7 +945,8 @@ that no fallback look is chosen.
 
 [#FR-085]
 === FR-085: Find Art-Net nodes
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>
 Priority:: must
 
@@ -952,7 +956,8 @@ its name, network address and the Art-Net port-addresses it outputs.
 
 [#FR-086]
 === FR-086: Add a node by its address
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>
 Priority:: must
 
@@ -961,7 +966,8 @@ that node to the node list, also if it does not answer ArtPoll.
 
 [#FR-087]
 === FR-087: Check that nodes are reachable
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>
 Priority:: must
 
@@ -971,7 +977,8 @@ unreachable after 3 pings in a row without an answer.
 
 [#FR-088]
 === FR-088: Mark newly found nodes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>
 Priority:: must
 
@@ -980,7 +987,8 @@ show it as new on every connected device until the operator confirms it.
 
 [#FR-089]
 === FR-089: Route a universe to a listed node
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>, <<NEED-016>>
 Priority:: must
 
@@ -990,7 +998,8 @@ port-address of that output.
 
 [#FR-090]
 === FR-090: Warn about a universe without a node
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>
 Priority:: must
 
@@ -1001,7 +1010,8 @@ device.
 
 [#FR-091]
 === FR-091: Keep the node list with the show
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-024>>
 Priority:: must
 
@@ -2303,7 +2313,8 @@ fallback look within 1 second.
 
 [#NFR-014]
 === NFR-014: Time to show a change of a node
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-024>>
 

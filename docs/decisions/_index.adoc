@@ -116,4 +116,6 @@ include::0074-link-shaping-and-send-amounts-in-the-control.adoc[leveloffset=+1]
 
 include::0078-midi-through-web-midi-in-the-browser-links-in-the-show.adoc[leveloffset=+1]
 
+include::0079-network-settings-and-nodes-without-new-libraries.adoc[leveloffset=+1]
+
 include::0081-model-tiers-per-skill.adoc[leveloffset=+1]

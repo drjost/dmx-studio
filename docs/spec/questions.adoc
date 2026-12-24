@@ -2273,3 +2273,24 @@ Status:: open
 Traces to:: <<FR-414>>
 Asked:: 2026-12-24, night run, UI concept 2 Linking
 Recommended:: The value at the control's current position as devices see it (the level of its first fixture), 0 % where nothing is known; the table shows it after range, invert, curve, fan and send amount.
+
+[#Q-330]
+== Q-330: When does a universe with automatic or broadcast Art-Net targets get the warning of FR-090?
+Status:: open
+Traces to:: <<US-036>>
+Asked:: 2026-12-24, night run, network nodes
+Recommended:: When no reachable node outputs its Art-Net universe (Port-Address); a typed address gets the warning when no listed node at it is reachable, or when the Art-Net nodes at it do not output the Port-Address (a node added by its address does not say what it outputs, so it never gets the second warning); an sACN universe gets the first warning only for a unicast target, never for multicast. So universe 1 with the broadcast default shows the warning until a node answers, which is what FR-528 asks for.
+
+[#Q-331]
+== Q-331: How does the server announce `dmx-studio.local` (FR-050) without a new library?
+Status:: open
+Traces to:: <<US-023>>
+Asked:: 2026-12-24, night run, network nodes
+Recommended:: Approve `socket2` (MIT/Apache-2.0, already in Cargo.lock) as a direct dependency with an ADR: it shares UDP port 5353 with the system responder (Windows DNS client, Avahi, mDNSResponder), which the standard library cannot; then a small responder of our own answers A queries for the configured host name. Without it FR-050 stays open; the user interface is found by the address the server prints, or by the Raspberry Pi's own `raspberrypi.local`.
+
+[#Q-332]
+== Q-332: Which library pings the nodes without administrator rights (ADR-0032)?
+Status:: open
+Traces to:: <<US-035>>
+Asked:: 2026-12-24, night run, network nodes
+Recommended:: `socket2` for ICMP datagram sockets on Linux and macOS (the same approval as Q-331) and the ICMP helper API of Windows through `windows-sys` (already in Cargo.lock); both need `unsafe` only inside those crates. Until then the server uses no ping: Art-Net nodes count as reachable while they answer ArtPoll and the node list says that ping is not available (ADR-0079).

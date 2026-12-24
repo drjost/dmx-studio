@@ -1,6 +1,7 @@
 // The Setup screen of UI concept 2 (US-130 to US-141, ADR-0071): the library
 // tree and the queue of fixtures to add, automatic addresses, the patch tree
 // by group, the address overview and the property panel of a selection.
+import type { NodeList } from "../protocol/NodeList";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { FixtureEdit } from "../protocol/FixtureEdit";
 import type { FixtureKey } from "../protocol/FixtureKey";
@@ -421,15 +422,19 @@ export function placementSummary(placement: Placement): string {
 }
 
 /**
- * The universes the placed fixtures use that send to no output; until node
- * reachability (FR-090) is known, a universe without an assigned output
- * counts as one without a node (Q-293).
+ * The universes the placed fixtures use that have no node: without an
+ * assigned output, or with the warning of FR-090 from the node list (Q-293).
  */
-// @req FR-528
-export function universesWithoutOutput(show: State, placement: Placement): number[] {
+// @req FR-528, FR-090
+export function universesWithoutOutput(
+  show: State,
+  placement: Placement,
+  nodes?: NodeList,
+): number[] {
   const routed = new Set(show.universes.filter((u) => u.route !== null).map((u) => u.universe));
+  const warned = new Set((nodes?.warnings ?? []).map((w) => w.universe));
   return [...new Set(placement.fixtures.map((f) => f.universe))]
-    .filter((u) => !routed.has(u))
+    .filter((u) => !routed.has(u) || warned.has(u))
     .sort((a, b) => a - b);
 }
 
