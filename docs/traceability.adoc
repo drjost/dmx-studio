@@ -47,6 +47,7 @@
 |<<NEED-052,NEED-052>> |Build varied animations from a few simple parts |<<STK-001,STK-001>> |<<FR-460,FR-460>>, <<FR-461,FR-461>>, <<FR-462,FR-462>>, <<FR-464,FR-464>>, <<FR-465,FR-465>>, <<FR-466,FR-466>>, <<FR-467,FR-467>>, <<FR-468,FR-468>>, <<FR-471,FR-471>>, <<FR-473,FR-473>>, <<FR-475,FR-475>>, <<FR-476,FR-476>>, <<FR-477,FR-477>>, <<FR-478,FR-478>>, <<FR-479,FR-479>>, <<FR-480,FR-480>>, <<FR-481,FR-481>>, <<FR-482,FR-482>>, <<FR-483,FR-483>>, <<FR-484,FR-484>>, <<FR-485,FR-485>>, <<FR-486,FR-486>>, <<FR-487,FR-487>>, <<FR-488,FR-488>>, <<FR-524,FR-524>>, <<FR-543,FR-543>>, <<FR-546,FR-546>>, <<FR-547,FR-547>>, <<FR-548,FR-548>>, <<FR-549,FR-549>>, <<FR-550,FR-550>>, <<FR-554,FR-554>>, <<NFR-051,NFR-051>>
 |<<NEED-054,NEED-054>> |Make own patterns with a formula |<<STK-001,STK-001>> |<<FR-490,FR-490>>, <<FR-491,FR-491>>, <<FR-492,FR-492>>, <<FR-493,FR-493>>, <<FR-494,FR-494>>, <<FR-495,FR-495>>, <<FR-496,FR-496>>, <<FR-497,FR-497>>, <<FR-498,FR-498>>, <<FR-499,FR-499>>, <<FR-551,FR-551>>, <<NFR-054,NFR-054>>, <<NFR-055,NFR-055>>
 |<<NEED-056,NEED-056>> |Use the screen in a dark venue |<<STK-001,STK-001>> |<<NFR-056,NFR-056>>, <<NFR-057,NFR-057>>
+|<<NEED-057,NEED-057>> |Use every function of common fixtures |<<STK-001,STK-001>> |–
 |===
 
 == Requirements
@@ -124,6 +125,7 @@
 `+server/tests/animation_run.rs+` |`+server/src/engine.rs+`
 |<<FR-021,FR-021>> |Import from Open Fixture Library |implemented |<<NEED-005,NEED-005>> |<<US-005,US-005>>, <<US-125,US-125>>, <<US-211,US-211>> |<<ADR-0044,ADR-0044>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
+`+server/tests/fixture_corpus.rs+` +
 `+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
@@ -138,6 +140,7 @@
 `+server/src/web.rs+`
 |<<FR-023,FR-023>> |Import from QLC+ |implemented |<<NEED-005,NEED-005>> |<<US-017,US-017>>, <<US-125,US-125>>, <<US-211,US-211>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
+`+server/tests/fixture_corpus.rs+` +
 `+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
@@ -1689,6 +1692,7 @@
 |<<FR-560,FR-560>> |Import channels without an attribute as raw channels |implemented |<<NEED-005,NEED-005>> |<<US-211,US-211>> |<<ADR-0080,ADR-0080>> |<<TC-098,TC-098>> +
 `+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
+`+server/tests/fixture_corpus.rs+` +
 `+server/tests/fixture_imports.rs+` +
 `+server/tests/raw_channels.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
@@ -2064,4 +2068,8 @@
 |<<Q-421,Q-421>> |Where does the group mixer (mute, solo and master per group) stand now that no board shows it? |answered |<<ADR-0093,ADR-0093>> |<<ADR-0093,ADR-0093>> |drjost, 2026-12-24
 |<<Q-430,Q-430>> |Approve the draft requirement FR-660 for the header of the phone layout? |answered |<<FR-660,FR-660>> |<<FR-660,FR-660>> |drjost, 2026-12-24
 |<<Q-431,Q-431>> |Where do the functions that no board shows on the phone stand? |answered |<<FR-660,FR-660>> |<<FR-660,FR-660>> |drjost, 2026-12-24
+|<<Q-451,Q-451>> |Which channel functions of common fixtures should become attributes? |open |<<NEED-057,NEED-057>> |– |–
+|<<Q-452,Q-452>> |Should an imported shutter channel start open? |open |<<NEED-057,NEED-057>> |– |–
+|<<Q-453,Q-453>> |Should fixtures with pixels (matrix fixtures) be imported? |open |<<NEED-057,NEED-057>> |– |–
+|<<Q-454,Q-454>> |Should the built-in library be built with the server's importers? |open |<<ADR-0046,ADR-0046>> |– |–
 |===
