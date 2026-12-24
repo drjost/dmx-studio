@@ -282,4 +282,30 @@ include::US-177-column-chain-and-launch-from-pages.adoc[leveloffset=+1]
 
 include::US-178-keep-my-scenes-working.adoc[leveloffset=+1]
 
+include::US-183-pick-a-column-and-see-its-chain.adoc[leveloffset=+1]
+
+include::US-184-add-devices-from-the-browser.adoc[leveloffset=+1]
+
+include::US-185-switch-move-and-remove-devices.adoc[leveloffset=+1]
+
+include::US-186-undo-copy-paste-and-duplicate-devices.adoc[leveloffset=+1]
+
+include::US-187-save-a-chain-as-a-preset.adoc[leveloffset=+1]
+
+include::US-188-see-what-a-device-does.adoc[leveloffset=+1]
+
+include::US-189-set-speed-and-parameters.adoc[leveloffset=+1]
+
+include::US-190-choose-what-a-device-acts-on.adoc[leveloffset=+1]
+
+include::US-191-stack-devices-and-effects.adoc[leveloffset=+1]
+
+include::US-192-modulate-a-parameter.adoc[leveloffset=+1]
+
+include::US-193-macros-of-a-column.adoc[leveloffset=+1]
+
+include::US-194-drive-session-and-macros-from-pages.adoc[leveloffset=+1]
+
+include::US-195-steady-output-with-full-chains.adoc[leveloffset=+1]
+
 include::US-211-import-a-fixture-with-channels-without-an-attribute.adoc[leveloffset=+1]

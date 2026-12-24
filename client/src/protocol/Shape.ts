@@ -3,4 +3,4 @@
 /**
  * The form of a shape animation.
  */
-export type Shape = "Sine" | "Sawtooth" | "Triangle" | "Square";
+export type Shape = "Sine" | "Sawtooth" | "Triangle" | "Square" | "Random";

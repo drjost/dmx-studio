@@ -1,0 +1,11 @@
+[#US-189]
+= US-189: Set speed and parameters of devices
+Status:: draft
+Traces to:: <<FR-472>>, <<FR-473>>
+
+As a lighting operator, I want to set the speed of a device in beats and its other parameters, so that the look follows the music.
+
+== Acceptance criteria
+
+* Given a sine at 2 beats and a show tempo of 120 BPM, when I tap the tempo to 60 BPM, then one cycle still takes 2 beats, now 2 s, and the sine does not restart; a speed in seconds stays as it is (FR-472).
+* Given each kind of device, when I open it, then I see its parameters: speed, depth or size and spread with order for animations and movements; flashes per beat and on time for strobe; amount for flicker; amount and changes per beat for noise; glide time for smooth; highest value for limit; shape and strength for curve; and fade-in and fade-out under "more" (FR-473).

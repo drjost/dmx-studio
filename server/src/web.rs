@@ -24,10 +24,10 @@ use ts_rs::TS;
 
 use crate::discovery::{DiscoveryHandle, NodeId, NodeList};
 use crate::engine::{
-    Animation, Attribute, Cell, ChannelRoute, ChannelsReport, Command, EngineError, EngineHandle,
-    FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery, FlowReport,
-    HangOutput, MuteTarget, NewFixture, Orientation, PROGRAMMER, PaletteColour, Percent,
-    Processing, Quantise, Rgb, SceneTiming, State,
+    Animation, Attribute, Cell, Chain, ChannelRoute, ChannelsReport, Command, Device, EngineError,
+    EngineHandle, FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery,
+    FlowReport, HangOutput, MacroMapping, MuteTarget, NewFixture, Orientation, PROGRAMMER,
+    PaletteColour, Param, Percent, Processing, Quantise, Rgb, SceneTiming, State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
@@ -420,6 +420,78 @@ pub enum ClientMessage {
     /// Sets the launch quantisation of the Session page (FR-444).
     SetQuantise {
         quantise: Quantise,
+    },
+    /// Adds a device to the chain of a column, at the end or at a place
+    /// (FR-462, FR-548).
+    AddDevice {
+        column: String,
+        device: Device,
+        #[serde(default)]
+        at: Option<usize>,
+    },
+    /// Changes a device of a chain, keeping its phase (FR-464, FR-473).
+    UpdateDevice {
+        column: String,
+        device: Device,
+    },
+    /// Moves a device of a chain to a place (FR-465).
+    MoveDevice {
+        column: String,
+        id: u32,
+        to: usize,
+    },
+    /// Removes a device with its modulations and macro mappings (FR-466).
+    RemoveDevice {
+        column: String,
+        id: u32,
+    },
+    /// Replaces the chain of a column, for undo and paste (FR-547).
+    SetChain {
+        column: String,
+        chain: Chain,
+    },
+    /// Maps an animation to a parameter of another device, or removes the
+    /// mapping without an amount (FR-483).
+    SetModulation {
+        column: String,
+        source: u32,
+        target: u32,
+        param: Param,
+        amount: Option<f32>,
+    },
+    /// Adds a macro to a column (FR-485).
+    AddMacro {
+        column: String,
+        name: String,
+    },
+    /// Removes a macro of a column.
+    RemoveMacro {
+        column: String,
+        name: String,
+    },
+    /// Maps a macro to a parameter, or removes that mapping (FR-485).
+    MapMacro {
+        column: String,
+        name: String,
+        mapping: MacroMapping,
+        #[serde(default)]
+        remove: bool,
+    },
+    /// Moves a macro, from 0 to 100 (FR-485, FR-458).
+    SetMacro {
+        column: String,
+        name: String,
+        value: f32,
+    },
+    /// Saves the chain of a column as a preset (FR-546).
+    SavePreset {
+        column: String,
+        name: String,
+    },
+    /// Adds the devices of a preset to the chain of a column (FR-546).
+    AddPreset {
+        column: String,
+        name: String,
     },
     /// Adds a free Session column (FR-441).
     AddColumn {
@@ -911,6 +983,52 @@ impl TryFrom<ClientMessage> for Command {
             }
             ClientMessage::Launch { column, scene } => Command::Launch { column, scene },
             ClientMessage::LaunchRow { scene } => Command::LaunchRow { scene },
+            ClientMessage::AddDevice { column, device, at } => {
+                Command::AddDevice { column, device, at }
+            }
+            ClientMessage::UpdateDevice { column, device } => {
+                Command::UpdateDevice { column, device }
+            }
+            ClientMessage::MoveDevice { column, id, to } => Command::MoveDevice { column, id, to },
+            ClientMessage::RemoveDevice { column, id } => Command::RemoveDevice { column, id },
+            ClientMessage::SetChain { column, chain } => Command::SetChain { column, chain },
+            ClientMessage::SetModulation {
+                column,
+                source,
+                target,
+                param,
+                amount,
+            } => Command::SetModulation {
+                column,
+                source,
+                target,
+                param,
+                amount,
+            },
+            ClientMessage::AddMacro { column, name } => Command::AddMacro { column, name },
+            ClientMessage::RemoveMacro { column, name } => Command::RemoveMacro { column, name },
+            ClientMessage::MapMacro {
+                column,
+                name,
+                mapping,
+                remove,
+            } => Command::MapMacro {
+                column,
+                name,
+                mapping,
+                remove,
+            },
+            ClientMessage::SetMacro {
+                column,
+                name,
+                value,
+            } => Command::SetMacro {
+                column,
+                name,
+                value,
+            },
+            ClientMessage::SavePreset { column, name } => Command::SavePreset { column, name },
+            ClientMessage::AddPreset { column, name } => Command::AddPreset { column, name },
             ClientMessage::StopColumn { column } => Command::StopColumn { column },
             ClientMessage::StopAll => Command::StopAll,
             ClientMessage::SetQuantise { quantise } => Command::SetQuantise { quantise },

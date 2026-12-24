@@ -33,6 +33,7 @@
     tempoMessage,
     waitText,
   } from "./lib/session";
+  import { setMacroMessage } from "./lib/chains";
 
   let {
     show,
@@ -318,12 +319,39 @@
           <span class="arrow" aria-hidden="true">→</span>
           <span class="device"><small>Animation</small>{name}</span>
         {/each}
+        {#each chain.devices as name, i (i)}
+          <span class="arrow" aria-hidden="true">→</span>
+          <span class="device"><small>Device</small>{name}</span>
+        {/each}
         <span class="arrow" aria-hidden="true">→</span>
         <span class="device">
           <small>Fixtures</small>
           {chain.fixtures.length > 0 ? chain.fixtures.join(", ") : "what its devices act on"}
         </span>
-        <span class="macros"><small>Macros</small>none yet</span>
+        <div class="macros">
+          <small>Macros</small>
+          {#each chain.macros as macro (macro.name)}
+            <label class="macro">
+              <span>{macro.name}</span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={macro.value}
+                oninput={(e) =>
+                  send(
+                    setMacroMessage(
+                      chainColumn.name,
+                      macro.name,
+                      Number((e.target as HTMLInputElement).value),
+                    ),
+                  )}
+              />
+            </label>
+          {:else}
+            <span>none yet</span>
+          {/each}
+        </div>
         <button type="button" onclick={() => openChain(chainColumn.name)}>
           Open in Animations
         </button>
@@ -505,6 +533,12 @@
   }
   .clip-slot {
     border-color: var(--ok-line);
+  }
+  .macro {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    font-size: var(--fs-small);
   }
   .arrow {
     color: var(--muted);

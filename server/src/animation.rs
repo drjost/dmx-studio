@@ -20,6 +20,17 @@ pub fn shape_value(shape: Shape, phase: f32) -> f32 {
                 0.0
             }
         }
+        // Four held random levels per cycle; device chains take a new value
+        // each cycle from their own seed (Q-258).
+        // @req FR-462
+        Shape::Random => {
+            let step = (p * 4.0).floor() as u32;
+            let mut x = u64::from(step).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ 0x5DEE_CE66;
+            x ^= x >> 31;
+            x = x.wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            x ^= x >> 27;
+            (x >> 40) as f32 / (1u64 << 24) as f32
+        }
     }
 }
 

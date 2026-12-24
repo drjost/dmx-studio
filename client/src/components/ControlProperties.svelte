@@ -57,6 +57,10 @@
   } from "../lib/linking";
   import { cssColour, rgbOf } from "../lib/palettes";
   import TargetPicker from "./TargetPicker.svelte";
+  import { chainOf, mapColumnOfLink } from "../lib/chains";
+  import { cellOf, columnsOf, launchable } from "../lib/session";
+  import ChainView from "../ChainView.svelte";
+  import Panel from "../screens/Panel.svelte";
 
   let {
     layout,
@@ -133,6 +137,51 @@
     change(result.control);
   }
   let newColour = $state("");
+
+  /** Session targets a control can take: launches and stops for buttons, macros for faders (FR-458). */
+  // @req FR-458
+  const sessionTargets = $derived.by((): { label: string; link: Link }[] => {
+    const columns = columnsOf(show);
+    if (control.kind === "Button") {
+      return [
+        ...show.scenes.flatMap((scene) => [
+          { label: `Launch row ${scene.name}`, link: { type: "Row", scene: scene.name } as Link },
+          ...columns
+            .filter((c) => launchable(cellOf(show, scene, c)))
+            .map((c) => ({
+              label: `Launch ${scene.name} in ${c.name}`,
+              link: { type: "Clip", column: c.name, scene: scene.name } as Link,
+            })),
+        ]),
+        ...columns.map((c) => ({
+          label: `Stop ${c.name}`,
+          link: { type: "StopColumn", column: c.name } as Link,
+        })),
+      ];
+    }
+    if (control.kind === "Fader" || control.kind === "Knob") {
+      return columns.flatMap((c) =>
+        chainOf(show, c.name).macros.map((m) => ({
+          label: `Macro ${m.name} of ${c.name}`,
+          link: { type: "Macro", column: c.name, name: m.name } as Link,
+        })),
+      );
+    }
+    return [];
+  });
+
+  function addSessionTarget(at: string) {
+    const link = sessionTargets[Number(at)]?.link;
+    if (link)
+      onedit(updateControl(layout, page, index, { link: undefined, targets: [...targets, link] }));
+  }
+
+  /** The Session column whose chain "Map" shows (FR-489). */
+  // @req FR-489
+  const mapColumn = $derived(
+    targets.map(mapColumnOfLink).find((c): c is string => c !== undefined),
+  );
+  let mapping = $state(false);
 </script>
 
 <div class="dock" role="region" aria-label="Selected control">
@@ -268,6 +317,26 @@
       <button type="button" onclick={() => (picking = true)}>
         Choose groups, fixtures, channels…
       </button>
+      {#if sessionTargets.length > 0}
+        <!-- @req FR-458 -->
+        <select
+          aria-label="Add a Session target"
+          value=""
+          onchange={(e) => {
+            addSessionTarget((e.target as HTMLSelectElement).value);
+            (e.target as HTMLSelectElement).value = "";
+          }}
+        >
+          <option value="" disabled>Session …</option>
+          {#each sessionTargets as t, i (i)}
+            <option value={String(i)}>{t.label}</option>
+          {/each}
+        </select>
+      {/if}
+      {#if mapColumn}
+        <!-- @req FR-489 -->
+        <button type="button" onclick={() => (mapping = true)}>Map</button>
+      {/if}
     </div>
   {/if}
 
@@ -581,6 +650,13 @@
     </button>
   </div>
 </div>
+
+{#if mapping && mapColumn}
+  <!-- @req FR-489 -->
+  <Panel title="Chain of {mapColumn}" mode="drawer" onclose={() => (mapping = false)}>
+    <ChainView {show} {send} column={mapColumn} compact />
+  </Panel>
+{/if}
 
 {#if picking}
   <TargetPicker

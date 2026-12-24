@@ -1,11 +1,16 @@
 <script lang="ts">
-  // Animations: today's animation editor until the device chain of a Session
-  // column replaces it (ADR-0061, Q-277).
-  import Animations from "../Animations.svelte";
+  // Animations: the device chain of one Session column (ADR-0061, FR-460).
+  // The Session page opens a column here with "Open in Animations" (FR-489).
+  import ChainView from "../ChainView.svelte";
   import type { ScreenContext } from "./context";
 
   let { ctx }: { ctx: ScreenContext } = $props();
+
+  let column: string | undefined = $state();
+  $effect(() => {
+    if (ctx.section) column = ctx.section;
+  });
 </script>
 
-<!-- @req FR-016, FR-017, FR-019, FR-020, FR-043, FR-053, FR-106, FR-114, FR-115 -->
-<Animations show={ctx.show} selection={ctx.selection} send={ctx.send} />
+<!-- @req FR-460, FR-489 -->
+<ChainView show={ctx.show} send={ctx.send} bind:column />

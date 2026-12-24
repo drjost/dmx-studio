@@ -1,0 +1,12 @@
+[#US-185]
+= US-185: Switch, move and remove devices
+Status:: draft
+Traces to:: <<FR-464>>, <<FR-465>>, <<FR-466>>
+
+As a lighting operator, I want to switch devices off, move them and remove them while the show runs, so that I can change a look live without jumps.
+
+== Acceptance criteria
+
+* Given a limit of 20 % on Front at 50 % with a fade-out of 1 s, when I switch it off, then Front rises to 50 % over 1 s, the device keeps its settings and is shown dimmed with "off" before it (FR-464).
+* Given an absolute sine followed by a limit, when I move the limit one place to the left, then the sine replaces the limited value at once and the sine does not restart (FR-465).
+* Given "Slow saw" modulates the limit of "Limit" and a macro sets the depth of "Slow saw", when I remove "Slow saw", then the modulation and the macro mapping disappear as well (FR-466).

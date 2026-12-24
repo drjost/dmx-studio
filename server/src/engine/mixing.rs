@@ -99,7 +99,7 @@ pub struct ChannelRoute {
 impl ChannelRoute {
     /// `level` as this route passes it to the fixture channel.
     // @req FR-358, FR-359
-    fn pass(&self, level: f32) -> f32 {
+    pub(super) fn pass(&self, level: f32) -> f32 {
         let scaled = level * self.scale.clamp(0.0, 100.0) / 100.0;
         if self.invert { 100.0 - scaled } else { scaled }
     }
@@ -504,6 +504,39 @@ impl<'a> ChannelMix<'a> {
         }
     }
 
+    /// Lets a device of a column chain change the value that arrives from
+    /// its left, or give one where none arrives; a channel set by hand
+    /// keeps its value (ADR-0061, FR-371).
+    pub(super) fn chain(&mut self, name: &'a str, change: impl FnOnce(Option<f32>) -> Option<f32>) {
+        if self.by_hand {
+            return;
+        }
+        let Some(level) = change(self.level.map(|l| l.0)) else {
+            return;
+        };
+        let level = level.clamp(0.0, 100.0);
+        match self.level {
+            Some((_, order)) => {
+                self.level = Some((level, order));
+                self.modifiers.push(name);
+            }
+            None => {
+                self.sources.push(Contribution {
+                    kind: SourceKind::Animation,
+                    name,
+                    via: None,
+                    sent: level,
+                    level,
+                    order: 0,
+                    hand: false,
+                });
+                self.winner = Some(self.sources.len() - 1);
+                self.level = Some((level, 0));
+                self.name_rule();
+            }
+        }
+    }
+
     /// Whether the channel is set by hand.
     pub(super) fn by_hand(&self) -> bool {
         self.by_hand
@@ -526,6 +559,8 @@ pub(super) struct Tables<'a> {
     table: HashMap<(FixtureId, Attribute), Vec<Contribution<'a>>>,
     /// One plan per running animation, in their order.
     pub(super) plans: Vec<AnimationPlan>,
+    /// The column chains of the frame (ADR-0061).
+    pub(super) chains: Vec<super::chain::ColumnPlan<'a>>,
 }
 
 /// The attribute name that is the name of an automatic or added channel.
@@ -1387,10 +1422,16 @@ impl Engine {
                 }
             })
             .collect();
+        let chains = if mode == Mode::Frame {
+            self.chain_plans(now, Some(&routing))
+        } else {
+            Vec::new()
+        };
         Tables {
             routing,
             table,
             plans,
+            chains,
         }
     }
 

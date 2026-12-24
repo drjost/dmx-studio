@@ -1,0 +1,14 @@
+[#US-183]
+= US-183: Pick a column and see its device chain
+Status:: draft
+Traces to:: <<FR-460>>, <<FR-461>>, <<FR-467>>, <<FR-468>>, <<FR-489>>
+
+As a lighting operator, I want to open the device chain of one Session column and read at a glance what each device does, so that I understand what drives the fixtures of that column.
+
+== Acceptance criteria
+
+* Given the columns "Front" and "Back", when I pick "Back" in the column list of the Animations screen, then I see the chain of Back only (FR-460).
+* Given "Verse" plays in Front and Front has the devices "Slow sine" and "Limit", when I look at the chain, then I see from left to right the clip "Verse" with a note that it comes from the Session page, "Slow sine", "Limit" and the output to the group channels and fixtures of Front, and the limit acts on what the sine produces (FR-461).
+* Given a device, when I look at it, then I see its name, its kind and the attributes it acts on, the parameters it modulates or "not mapped" (FR-467).
+* Given a relative animation, an absolute one, an absolute one with nothing before it, an effect, a modulator, a device without target and a device switched off, when I look between each device and its left neighbour, then I read "adds", "replaces", "sets", "processes", "modulates", "acts on nothing" and "off" (FR-468).
+* Given the Session page, when I choose "Open in Animations" for Front, then the Animations screen shows the chain of Front; given a group channel or a Live control linked to a macro, when I choose Map, then the chain of its column opens in place without leaving the page (FR-489).

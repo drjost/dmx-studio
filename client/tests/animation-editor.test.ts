@@ -3,7 +3,6 @@ import {
   cycleFromBpm,
   flashWarning,
   fromPreset,
-  PRESETS,
   speedText,
   type Animation,
 } from "../src/lib/animations";
@@ -67,34 +66,6 @@ describe("speed", () => {
 });
 
 describe("presets", () => {
-  // @req US-047, FR-114
-  it("offers pulse, chase, rainbow, circle, figure eight, pan sweep, palette steps and strobe", () => {
-    expect([...PRESETS]).toEqual([
-      "Pulse",
-      "Chase",
-      "Rainbow",
-      "Circle",
-      "Figure eight",
-      "Pan sweep",
-      "Palette steps",
-      "Strobe",
-    ]);
-  });
-
-  // @req US-047, FR-114
-  it("creates a stopped animation from the chosen preset on the chosen group", () => {
-    const circle = fromPreset("Circle", "Movers", 7);
-
-    expect(circle).toMatchObject({
-      id: 7,
-      name: "Circle",
-      group: "Movers",
-      kind: "move",
-      shape: "circle",
-      running: false,
-    });
-  });
-
   // @req US-041, FR-103
   it("makes intensity and movement animations relative and colour animations absolute", () => {
     const modes = Object.fromEntries(

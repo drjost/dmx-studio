@@ -138,6 +138,14 @@ export function targetName(link: Link, show?: State): string {
       return FUNCTIONS.find((f) => f.function === link.function)?.name ?? link.function;
     case "Crossfader":
       return `Crossfader ${link.number}`;
+    case "Clip":
+      return `${link.scene} · ${link.column}`;
+    case "Row":
+      return `Row ${link.scene}`;
+    case "StopColumn":
+      return `Stop ${link.column}`;
+    case "Macro":
+      return `${link.name} · ${link.column}`;
     case "Flash":
       return link.target.type === "Scene"
         ? `Flash ${link.target.name}`
@@ -181,6 +189,10 @@ const TARGET_COLOURS: Record<Link["type"], string> = {
   Crossfader: COLOURS.Amber,
   Channel: "#E0C341",
   GroupChannel: "#7FD8A8",
+  Clip: COLOURS.Amber,
+  Row: COLOURS.Amber,
+  StopColumn: "#A0A8B4",
+  Macro: COLOURS.Purple,
 };
 
 /** The colour a control shows: the one chosen, else that of the type of its first target (FR-396). */

@@ -179,6 +179,16 @@ export function pressMessages(control: Control, show: State, selection: number[]
       case "Freeze":
         messages.push({ type: "SetFreeze", active: !show.frozen });
         break;
+      // @req FR-458
+      case "Clip":
+        if (!stopping) messages.push({ type: "Launch", column: t.column, scene: t.scene });
+        break;
+      case "Row":
+        if (!stopping) messages.push({ type: "LaunchRow", scene: t.scene });
+        break;
+      case "StopColumn":
+        messages.push({ type: "StopColumn", column: t.column });
+        break;
       default:
         break;
     }
@@ -300,6 +310,9 @@ export function levelMessages(
       });
     } else if (t.type === "Crossfader") {
       messages.push({ type: "MoveCrossfader", crossfader: t.number, position: level });
+    } else if (t.type === "Macro") {
+      // @req FR-458
+      messages.push({ type: "SetMacro", column: t.column, name: t.name, value: level });
     } else if (t.type === "Attribute" && !hasNewFixtureTargets(control)) {
       if (t.group !== undefined) {
         messages.push({

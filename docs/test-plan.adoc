@@ -605,6 +605,33 @@ and text without blinking, and the beat indicator changes at most once per
 beat; the fixtures keep their animation. Without reduced motion the waiting
 clip blinks.
 
+[#TC-111]
+=== TC-111: Steady output with full device chains on a Raspberry Pi 4
+Traces to:: <<NFR-053>>, <<US-195>>
+
+Steps:: On a Raspberry Pi 4 patch 4 universes of RGBW pars, one group per
+universe, behind an Art-Net node. In every column build a chain of 16
+switched-on devices (12 animations with spread, 4 effects), give every device
+4 modulations and the column 8 macros mapped to parameters, and launch a clip
+in every column. Move a macro from a phone and record the Art-Net packets with
+Wireshark for 60 s.
+Expected:: Each universe is sent 40 times per second with no gap longer than
+50 ms; a refused seventeenth device names the limit.
+
+[#TC-112]
+=== TC-112: Build and play a device chain on the Animations screen
+Traces to:: <<FR-460>>, <<FR-462>>, <<FR-464>>, <<FR-469>>, <<FR-474>>, <<FR-483>>, <<FR-485>>, <<FR-488>>, <<FR-489>>, <<US-183>>, <<US-188>>, <<US-192>>, <<US-193>>
+
+Steps:: On a laptop with two par groups "Front" and "Back" on an Art-Net
+node, open Session, select the head of Front and choose "Open in Animations".
+Add a sine and a limit, switch the limit off and on, move it left and right,
+tick single channels in "Acts on", add a saw without target and map it to the
+limit, add a macro and link a fader on a control page to it. Launch and stop
+a clip of Front while watching the stage.
+Expected:: Each change shows on stage within one second without a jump or a
+restart of the sine; the previews and the chain result follow the stage; the
+macro shows the fader that drives it; with no clip playing only the limit acts.
+
 [#TC-107]
 === TC-107: Link a fader to groups and a raw channel and check the table
 Traces to:: <<FR-414>>, <<FR-416>>, <<FR-417>>, <<FR-418>>, <<FR-419>>, <<FR-420>>, <<FR-424>>, <<FR-425>>, <<FR-426>>, <<FR-433>>, <<US-165>>, <<US-166>>, <<US-167>>, <<US-168>>, <<US-169>>, <<US-170>>

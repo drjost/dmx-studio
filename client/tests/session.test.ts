@@ -285,12 +285,16 @@ describe("Chain of a column (US-177)", () => {
       clip: "Verse",
       animations: ["Wave"],
       fixtures: [],
+      devices: [],
+      macros: [],
     });
     const look = column("Front", { playing: "Chorus" });
     expect(columnChain(state([look]), look)).toEqual({
       clip: "Chorus",
       animations: [],
       fixtures: ["Front 1"],
+      devices: [],
+      macros: [],
     });
   });
 });

@@ -1,0 +1,13 @@
+[#US-188]
+= US-188: See what a device and the whole chain do
+Status:: draft
+Traces to:: <<FR-469>>, <<FR-470>>, <<FR-471>>, <<FR-488>>
+
+As a lighting operator, I want to see the shape, path or effect of a device and the result of the whole chain, so that I know what will happen on stage before I look up.
+
+== Acceptance criteria
+
+* Given a sine with a spread over 4 fixtures, when I look at it, then I see two cycles of its shape with one dot per fixture where that fixture is now (FR-469).
+* Given a circle at 40 %, when I look at it, then I see the path at that size with one dot per fixture (FR-470).
+* Given a limit, a curve, a strobe, a flicker, a noise and a smooth, when I look at them, then I see the output against the input beside the unchanged line, the flashes of one bar, the random dips or changes and a jump with its smoothed answer (FR-471).
+* Given a chain on Front, when I pick Intensity, then I see what the chain sends over the last 2 bars, one line per fixture with bar lines, and the value of each fixture now (FR-488).
