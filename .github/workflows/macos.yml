@@ -1,0 +1,39 @@
+name: macOS
+
+# The server tests on macOS (NFR-007, ADR-0021 amendment of 2026-12-24).
+# Not part of every pull request: hosted macOS runners are often not
+# available, and a missing runner must not mark a pull request or main red.
+# Runs nightly and when started by hand.
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: Server on macOS (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Build the client
+        run: npm --prefix client ci --no-fund --no-audit && npm --prefix client run build
+      # The real-time tests of NFR-001 and NFR-002 are #[ignore]d here as in CI.
+      - name: Test the server
+        run: cargo test --manifest-path server/Cargo.toml --locked
+      - name: Start the server and fetch the start page
+        run: |
+          cargo build --manifest-path server/Cargo.toml --locked
+          .github/scripts/smoke-server.sh server/target/debug/dmx-studio

@@ -142,9 +142,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      # macOS back since the repository is public (ADR-0021, second amendment).
+      # No macOS in CI: runners waited up to 15 minutes (ADR-0021 amendment).
       matrix:
-        os: [windows-latest, ubuntu-24.04-arm, macos-latest]
+        os: [windows-latest, ubuntu-24.04-arm]
     defaults:
       run:
         shell: bash
