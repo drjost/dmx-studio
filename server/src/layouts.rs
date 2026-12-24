@@ -1,27 +1,103 @@
-//! Control pages: layouts of pages with controls on a grid of cells (ADR-0022).
+//! Control pages: layouts of pages with controls on a fixed grid of 8 × 6
+//! cells (ADR-0064, successor of ADR-0022).
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::engine::{Attribute, EngineError, FlashTarget};
+use crate::engine::{Animation, Attribute, EngineError, FixtureId, FlashTarget, PaletteColour};
 
-/// Rows of every page; a phone page has 4 × 8 cells (ADR-0022).
-pub const ROWS: u8 = 8;
+/// Columns of every page on the wide layout (FR-382).
+pub const COLUMNS: u8 = 8;
 
-/// The column counts a layout can have (FR-131).
-pub const COLUMNS: [u8; 3] = [4, 8, 12];
+/// Rows of every page on the wide layout (FR-382).
+pub const ROWS: u8 = 6;
 
-/// What a control looks like and how it is operated.
+/// What a control looks like and how it is operated (FR-391).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub enum ControlKind {
     Button,
     Fader,
     ColourPicker,
+    /// The XY pad (FR-403).
     PositionPad,
+    Knob,
+    Crossfader,
+    GoboWheel,
+    /// Shows its text only and operates nothing (FR-396).
+    Label,
+    ColourMixer,
+    Positions,
+    /// The colours of a palette or its own colours as buttons (FR-406).
+    ColourRow,
 }
 
-/// What a control operates (FR-040).
+/// How a control acts on all of its targets (FR-393, FR-399, FR-401).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum Behaviour {
+    Go,
+    Toggle,
+    Flash,
+    Level,
+    Attribute,
+    Speed,
+    Size,
+}
+
+/// The six colours a control can be given (FR-396).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum ControlColour {
+    Amber,
+    Blue,
+    Teal,
+    Pink,
+    Purple,
+    Grey,
+}
+
+/// The colour channels a colour mixer shows (FR-407).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum MixerMode {
+    Rgb,
+    Rgbw,
+    Rgba,
+    Rgbaw,
+    RgbawUv,
+}
+
+/// A function a control can run (FR-390).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum Function {
+    /// Recalls the scene after the current one in the order of the scenes.
+    NextScene,
+    /// Returns every channel set by hand to the value the fixtures give it.
+    ReleaseAllChannels,
+    /// Stops every running animation.
+    StopAllAnimations,
+}
+
+/// Pan and tilt of one fixture in percent, stored in a position preset.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct StoredPosition {
+    pub fixture: FixtureId,
+    pub pan: f32,
+    pub tilt: f32,
+}
+
+/// A named position per fixture of a positions control (FR-408, FR-409).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PositionPreset {
+    pub name: String,
+    pub positions: Vec<StoredPosition>,
+}
+
+/// What a control operates (FR-040, FR-390, FR-410).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "type")]
 #[ts(export)]
@@ -46,9 +122,13 @@ pub enum Link {
         #[ts(optional)]
         group: Option<String>,
     },
-    /// Starts and stops the animation `name`.
+    /// Starts and stops the animation `name`; `animation` is its definition,
+    /// kept so that a control can start it when it does not run.
     Animation {
         name: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        animation: Option<Animation>,
     },
     Blackout,
     Freeze,
@@ -61,9 +141,31 @@ pub enum Link {
     Crossfader {
         number: u32,
     },
+    /// The current fixtures of a group (FR-410).
+    Group {
+        name: String,
+    },
+    /// One fixture (FR-410).
+    Fixture {
+        fixture: FixtureId,
+    },
+    /// One DMX channel, universe from 1, channel 1 to 512 (FR-410).
+    Channel {
+        universe: u16,
+        channel: u16,
+    },
+    /// A function (FR-390).
+    Function {
+        function: Function,
+    },
 }
 
-/// A control on a page; `x` and `y` count cells from 1.
+fn is_zero(value: &u32) -> bool {
+    *value == 0
+}
+
+/// A control on a page; `x` and `y` count cells from 1. `name` identifies
+/// the control in its layout; `label` is what it shows (FR-396).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Control {
@@ -73,7 +175,66 @@ pub struct Control {
     pub y: u8,
     pub w: u8,
     pub h: u8,
+    /// The one target of a control of ADR-0022; moved into `targets` when
+    /// the layout is loaded (FR-544).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
     pub link: Option<Link>,
+    /// What the control operates, all with the same behaviour (FR-393).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<Link>>")]
+    pub targets: Vec<Link>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub colour: Option<ControlColour>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub behaviour: Option<Behaviour>,
+    /// The attribute of a fader or knob with the behaviour Attribute.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub attribute: Option<Attribute>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub mixer: Option<MixerMode>,
+    /// The own colours of a colour row; without them it shows its palette.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub colours: Option<Vec<PaletteColour>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<PositionPreset>>")]
+    pub presets: Vec<PositionPreset>,
+    /// The move time of a positions control in milliseconds.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    #[ts(optional, as = "Option<u32>")]
+    pub move_ms: u32,
+}
+
+impl Control {
+    /// A control without targets or settings.
+    pub fn new(name: &str, kind: ControlKind, x: u8, y: u8, w: u8, h: u8) -> Control {
+        Control {
+            name: name.into(),
+            kind,
+            x,
+            y,
+            w,
+            h,
+            link: None,
+            targets: Vec::new(),
+            label: None,
+            colour: None,
+            behaviour: None,
+            attribute: None,
+            mixer: None,
+            colours: None,
+            presets: Vec::new(),
+            move_ms: 0,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
@@ -81,39 +242,111 @@ pub struct Control {
 pub struct Page {
     pub name: String,
     pub controls: Vec<Control>,
+    /// The controls that did not fit when the page was converted to the
+    /// 8 × 6 grid (FR-544), by label.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub left_out: Vec<String>,
 }
 
-/// A named set of control pages.
+/// A named set of control pages. `rows` is 6 for a layout on the 8 × 6 grid;
+/// a layout with another number (0 in files of ADR-0022) is converted when it
+/// is loaded (FR-544).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Layout {
     pub name: String,
     pub columns: u8,
+    #[serde(default)]
+    pub rows: u8,
     pub pages: Vec<Page>,
 }
 
-/// Checks that the layout has a name, 4, 8 or 12 columns, and that every
+/// Brings a layout to the 8 × 6 grid: a layout of the column choice
+/// of ADR-0022 has its controls placed in their order, row by row by their
+/// top-left cell, each where it stands if it fits there, else on the first
+/// free place where it fits; every control that fits nowhere is named in
+/// `left_out` of its page. The one link of every control becomes its first
+/// target.
+// @req FR-544, FR-382
+pub fn convert(layout: &mut Layout) {
+    for page in &mut layout.pages {
+        for control in &mut page.controls {
+            let link = control.link.take();
+            if let Some(link) = link
+                && control.targets.is_empty()
+            {
+                control.targets.push(link);
+            }
+        }
+    }
+    if layout.columns == COLUMNS && layout.rows == ROWS {
+        return;
+    }
+    layout.columns = COLUMNS;
+    layout.rows = ROWS;
+    for page in &mut layout.pages {
+        let mut ordered = std::mem::take(&mut page.controls);
+        ordered.sort_by_key(|c| (c.y, c.x));
+        for mut control in ordered {
+            control.w = control.w.clamp(1, COLUMNS);
+            control.h = control.h.clamp(1, ROWS);
+            let fits = |c: &Control, placed: &[Control]| {
+                inside(c) && !placed.iter().any(|p| overlap(c, p))
+            };
+            if !fits(&control, &page.controls) {
+                let spot = (1..=ROWS)
+                    .flat_map(|y| (1..=COLUMNS).map(move |x| (x, y)))
+                    .find(|&(x, y)| {
+                        let moved = Control {
+                            x,
+                            y,
+                            ..control.clone()
+                        };
+                        fits(&moved, &page.controls)
+                    });
+                match spot {
+                    Some((x, y)) => {
+                        control.x = x;
+                        control.y = y;
+                    }
+                    None => {
+                        page.left_out
+                            .push(control.label.clone().unwrap_or(control.name.clone()));
+                        continue;
+                    }
+                }
+            }
+            page.controls.push(control);
+        }
+    }
+}
+
+fn inside(control: &Control) -> bool {
+    control.x >= 1
+        && control.y >= 1
+        && control.w >= 1
+        && control.h >= 1
+        && u16::from(control.x) + u16::from(control.w) - 1 <= u16::from(COLUMNS)
+        && u16::from(control.y) + u16::from(control.h) - 1 <= u16::from(ROWS)
+}
+
+/// Checks that the layout has a name, lies on the 8 × 6 grid, and that every
 /// control lies inside its page and overlaps no other control.
-// @req FR-039, FR-131
+// @req FR-039, FR-382
 pub fn check(layout: &Layout) -> Result<(), EngineError> {
     if layout.name.trim().is_empty() {
         return Err(EngineError("a layout needs a name".into()));
     }
-    if !COLUMNS.contains(&layout.columns) {
+    if layout.columns != COLUMNS || layout.rows != ROWS {
         return Err(EngineError(format!(
-            "layout '{}' has {} columns; choose 4, 8 or 12",
-            layout.name, layout.columns
+            "layout '{}' has {} × {} cells; every page has 8 × 6",
+            layout.name, layout.columns, layout.rows
         )));
     }
     for page in &layout.pages {
         for control in &page.controls {
-            let inside = control.x >= 1
-                && control.y >= 1
-                && control.w >= 1
-                && control.h >= 1
-                && u16::from(control.x) + u16::from(control.w) - 1 <= u16::from(layout.columns)
-                && u16::from(control.y) + u16::from(control.h) - 1 <= u16::from(ROWS);
-            if !inside {
+            if !inside(control) {
                 return Err(EngineError(format!(
                     "control '{}' lies outside page '{}'",
                     control.name, page.name

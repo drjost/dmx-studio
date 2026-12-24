@@ -29,7 +29,7 @@ use crate::engine::{
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
-use crate::layouts::Layout;
+use crate::layouts::{Layout, StoredPosition};
 use crate::library::{self, Found, Library};
 use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
@@ -393,6 +393,18 @@ pub enum ClientMessage {
         crossfader: u32,
         position: f32,
     },
+    /// Sets the one show tempo in beats per minute; with `beat_one` the
+    /// moment the message arrives is beat 1 (FR-381).
+    SetShowTempo {
+        bpm: f32,
+        #[serde(default)]
+        beat_one: bool,
+    },
+    /// Moves fixtures to their stored pan and tilt over `fade_ms` (FR-408).
+    MovePositions {
+        positions: Vec<StoredPosition>,
+        fade_ms: u32,
+    },
     /// The device is still there; it sends this every second (FR-210).
     Ping,
 }
@@ -641,6 +653,12 @@ impl TryFrom<ClientMessage> for Command {
                 crossfader,
                 position,
             },
+            ClientMessage::SetShowTempo { bpm, beat_one } => {
+                Command::SetShowTempo { bpm, beat_one }
+            }
+            ClientMessage::MovePositions { positions, fade_ms } => {
+                Command::MovePositions { positions, fade_ms }
+            }
             ClientMessage::Ping => {
                 return Err(EngineError("a ping is not an engine command".into()));
             }

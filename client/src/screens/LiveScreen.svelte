@@ -22,7 +22,7 @@
 
 <div class={["live", { wide }]}>
   {#if wide}
-    <!-- @req FR-553 -->
+    <!-- @req FR-553, FR-380: the fixed strip beside every page, also in edit mode. -->
     <Masters show={ctx.show} send={ctx.send} place="strip" />
   {/if}
   <div class="pages">
@@ -39,14 +39,7 @@
     </div>
     <div class="row">
       <div class="grow">
-        <ControlPages
-          show={ctx.show}
-          selection={ctx.selection}
-          send={ctx.send}
-          width={ctx.width}
-          height={ctx.height}
-          phone={!wide}
-        />
+        <ControlPages show={ctx.show} selection={ctx.selection} send={ctx.send} phone={!wide} />
       </div>
       {#if panel}
         <Panel title={panel} mode={ctx.panels} onclose={() => (panel = undefined)}>

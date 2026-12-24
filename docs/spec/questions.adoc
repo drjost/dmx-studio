@@ -2045,3 +2045,38 @@ Status:: open
 Traces to:: <<US-125>>
 Asked:: 2026-12-24, night run, fixture imports
 Recommended:: the imported type replaces a built-in or earlier imported type of the same manufacturer, name and version, because importing a newer file of the same fixture is the usual reason; it is refused when a type of that key was created in dmx-studio, so the operator's own work is never overwritten; own versions (ADR-0043) have their own key and stay
+
+[#Q-300]
+== Q-300: How does a control link to group channels before they exist?
+Status:: open
+Traces to:: <<US-164>>
+Asked:: 2026-12-24, night run, UI concept 2 Live
+Recommended:: FR-410 names group channels as targets, but group channels come with the mixing area (ADR-0060) and do not exist yet. Until then the target picker offers groups, fixtures and single DMX channels; group channels are added to the picker and to the targets when the mixing area brings them.
+
+[#Q-301]
+== Q-301: Which fixtures does a control drive that has no group or fixture among its targets?
+Status:: open
+Traces to:: <<US-161>>, <<US-162>>, <<US-163>>, <<US-164>>
+Asked:: 2026-12-24, night run, UI concept 2 Live
+Recommended:: The fixtures selected in Channels, as the controls of ADR-0022 did with a link without a group; as soon as a group or fixture is a target, only the targets count. An unlinked colour picker, XY pad, mixer or gobo wheel is therefore useful at once with the selection.
+
+[#Q-302]
+== Q-302: What does a Level fader do to a group before there is a group master?
+Status:: open
+Traces to:: <<US-161>>
+Asked:: 2026-12-24, night run, UI concept 2 Live
+Recommended:: FR-401 says Level scales the intensity of its groups. Until the group master of the mixing area (Q-249) exists, Level sets the intensity of the group's fixtures to the fader position (as FR-054 does); scenes are scaled with the scene fader (FR-130). When the group master exists, Level on a group drives it.
+
+[#Q-303]
+== Q-303: What happens to knob and mixer parts whose attribute the fixture model does not have yet?
+Status:: open
+Traces to:: <<US-161>>, <<US-162>>
+Asked:: 2026-12-24, night run, UI concept 2 Live
+Recommended:: The attribute model has no gobo rotation, prism rotation, hue, amber or UV yet (it grows with FR-335). A knob offers only the attributes its fixtures have (FR-411), so these do not appear; the colour mixer mixes amber from red and green (amber ≈ 255, 191, 0) on every fixture, as FR-407 asks for fixtures without amber, and its UV part sends nothing. Once the attributes exist, they are offered and set directly.
+
+[#Q-304]
+== Q-304: Where do the controls of a converted page go when they do not keep their place?
+Status:: open
+Traces to:: <<US-156>>
+Asked:: 2026-12-24, night run, UI concept 2 Live
+Recommended:: FR-544 places the controls "in their order, row by row by their top-left cell". Each control keeps its place if it lies whole on free cells of the 8 × 6 grid; otherwise it takes the first free place where it fits, searched row by row from the top left; a control wider than 8 or higher than 6 cells is first cut to 8 × 6; a control that fits nowhere is named. So pages of 8 columns change only in rows 7 and 8, and nothing moves that need not.

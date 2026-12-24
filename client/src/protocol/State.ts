@@ -83,4 +83,12 @@ move_in_black?: boolean,
 /**
  * The crossfaders that have a next scene (FR-116).
  */
-crossfaders?: Array<CrossfaderState>, };
+crossfaders?: Array<CrossfaderState>, 
+/**
+ * The one show tempo in beats per minute (FR-381).
+ */
+show_tempo?: number, 
+/**
+ * The scene recalled last (FR-400).
+ */
+current_scene?: string, };

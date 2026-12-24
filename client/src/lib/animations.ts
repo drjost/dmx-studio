@@ -97,17 +97,6 @@ export function offerOnSave(
     .map((a) => ({ name: a.name, ticked: false }));
 }
 
-/** How long a tap control lights up at the start of each cycle, in seconds. */
-const FLASH_SECONDS = 0.15;
-
-/** What a tap control shows for its animation at `phase` (0 to 1) of the cycle. */
-// @req FR-145
-export function tapDisplay(animation: Animation, phase: number): { text: string; flash: boolean } {
-  const text = `${Number(animation.cycle.toFixed(2))} s`;
-  const flash = animation.running && phase * animation.cycle < FLASH_SECONDS;
-  return { text, flash };
-}
-
 /** The key of the clipboard in the storage of this device. */
 const CLIPBOARD = "dmx-studio.animation-clipboard";
 
@@ -260,29 +249,6 @@ export function speedText(cycle: number): { seconds: string; bpm: string } {
 // @req FR-104
 export function cycleFromBpm(bpm: number): number {
   return bpm > 0 ? 60 / bpm : 0;
-}
-
-/** A pause between two taps after which counting starts again, in milliseconds. */
-const TAP_RESET_MS = 2000;
-/** How many of the last intervals the tap tempo averages. */
-const TAP_INTERVALS = 4;
-
-/** A tap-tempo control: each tap at `at` milliseconds gives the new cycle time in seconds, or `null` after a first tap. */
-// @req FR-105
-export function createTapTempo(): { tap(at: number): number | null } {
-  let taps: number[] = [];
-  return {
-    tap(at) {
-      const last = taps[taps.length - 1];
-      if (last !== undefined && at - last > TAP_RESET_MS) taps = [];
-      taps.push(at);
-      taps = taps.slice(-(TAP_INTERVALS + 1));
-      if (taps.length < 2) return null;
-      const first = taps[0] ?? at;
-      const latest = taps[taps.length - 1] ?? at;
-      return (latest - first) / (taps.length - 1) / 1000;
-    },
-  };
 }
 
 /** The presets a new animation starts from. */

@@ -171,3 +171,23 @@ include::US-109-move-and-open-items-by-touch.adoc[leveloffset=+1]
 include::US-110-read-and-hit-every-control-in-the-dark.adoc[leveloffset=+1]
 
 include::US-125-learn-why-a-fixture-file-is-refused.adoc[leveloffset=+1]
+
+include::US-155-run-the-show-from-the-fixed-strip.adoc[leveloffset=+1]
+
+include::US-156-keep-pages-on-one-grid.adoc[leveloffset=+1]
+
+include::US-157-manage-control-pages.adoc[leveloffset=+1]
+
+include::US-158-edit-a-page-by-dragging.adoc[leveloffset=+1]
+
+include::US-159-style-copy-and-delete-controls.adoc[leveloffset=+1]
+
+include::US-160-operate-several-targets-with-a-button.adoc[leveloffset=+1]
+
+include::US-161-faders-and-knobs.adoc[leveloffset=+1]
+
+include::US-162-colour-and-gobo-controls.adoc[leveloffset=+1]
+
+include::US-163-aim-and-recall-positions.adoc[leveloffset=+1]
+
+include::US-164-link-controls-to-fixtures-and-channels.adoc[leveloffset=+1]
