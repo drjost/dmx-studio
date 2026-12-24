@@ -180,7 +180,7 @@
   }
   .lamp.chosen .beam,
   .waiting button.chosen {
-    outline: 2px solid #f5b544;
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   .actions {

@@ -1,0 +1,64 @@
+[#ADR-0090]
+= ADR-0090: The look of UI prototype 2 replaces the dense style
+:status: accepted
+:date: 2026-12-24
+:decision-makers: drjost (decided 2026-12-24 in the orchestrator session)
+
+Status:: {status}
+Traces to:: <<ADR-0042>>, <<ADR-0063>>, <<NFR-020>>, <<NFR-056>>, <<NFR-057>>, <<Q-400>>, <<Q-401>>
+
+== Context and problem statement
+
+The client was built to the requirement texts and kept the dense style of
+<<ADR-0042>> and <<ADR-0063>>: amber accent, 32 px rows, 13 px text, lists
+instead of cards. Compared with the boards of UI prototype 2 it looks and
+feels different, and the person finds the prototype "much clearer and thought
+through". Which look does the client have, and which font?
+
+== Decision drivers
+
+* The prototype is the reference design of the whole concept (Q-210).
+* The app may run offline at a venue, so it cannot load fonts from the net.
+* Touch areas (<<NFR-020>>) and contrast (<<NFR-056>>, <<NFR-057>>) stay.
+
+== Considered options
+
+* Adopt the look of the prototype boards: roomier, blue accent
+* Keep the dense style and match only layout and content
+* Adopt the look, load Inter from Google Fonts as the boards do
+* Adopt the look and bundle Inter in the client
+
+== Decision outcome
+
+Chosen options: "adopt the look of the prototype" (Q-400) and "bundle Inter"
+(Q-401), both decided by drjost on 2026-12-24.
+
+* The style part of <<ADR-0042>> and <<ADR-0063>> (amber accent, 32 px rows,
+  13 px text, list instead of cards) is superseded. The tokens of
+  `client/src/app.css` follow the boards: page `#0E1014`, surfaces `#12151B`
+  and `#161A20`, text `#E6E9EE`, muted `#A0A8B4`, accent blue `#4C9AFF`
+  (selected: `#1C2B44` with `#8AB8FF`), amber `#F5A524` only for master values
+  and the logo, green `#3FCF8E` for output on, Blackout red, 14 px text, 44 px
+  rows, 40 px fields and buttons, radius 8 px, 60 px top bar, panels and
+  groups as cards with state lines.
+* Kept from the old decisions: one app whose width chooses the layout
+  (<<ADR-0063>>), touch areas of 44 by 44 px (<<NFR-020>>), the contrast rules
+  (<<NFR-056>>, <<NFR-057>>) and the masters always in reach. Where a colour
+  of a board does not meet 3:1 as a control border, the token keeps the
+  lighter border of the contrast rule.
+* The font is Inter (SIL Open Font License 1.1), shipped as a variable woff2
+  file in `client/src/fonts/` with its licence and loaded by `@font-face` from
+  the client itself; no request to a font service is made. Numbers, addresses
+  and values use a system monospace stack (`ui-monospace`, Cascadia Mono,
+  Consolas) instead of JetBrains Mono; bundling it later needs the same licence
+  handling.
+
+=== Consequences
+
+* Good: the app looks and behaves like the boards the person approved; works
+  offline.
+* Good: one set of tokens, so every screen changes together.
+* Bad: the client grows by about 48 KB for the font.
+* Bad: all screens need a visual pass against their boards (areas of the
+  fidelity rework).
+* Not a new dependency: the font file is an asset, not a package.
