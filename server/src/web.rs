@@ -24,8 +24,8 @@ use ts_rs::TS;
 
 use crate::engine::{
     Animation, Attribute, Command, EngineError, EngineHandle, FixtureEdit, FixtureId, FixtureKey,
-    FixtureType, FlashTarget, HangOutput, Orientation, PaletteColour, Percent, Rgb, SceneTiming,
-    State,
+    FixtureType, FlashTarget, HangOutput, NewFixture, Orientation, PaletteColour, Percent, Rgb,
+    SceneTiming, State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::layouts::Layout;
@@ -89,6 +89,18 @@ pub enum ClientMessage {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         key: Option<FixtureKey>,
+    },
+    /// Adds fixtures in one step, all or none, into the group `group`, which
+    /// is created if it does not exist (FR-305, FR-312).
+    AddFixtures {
+        fixtures: Vec<NewFixture>,
+        group: Option<String>,
+    },
+    /// Removes fixtures from the patch; fixtures in use only when
+    /// `confirmed` (FR-321, FR-534).
+    RemoveFixtures {
+        fixtures: Vec<FixtureId>,
+        confirmed: bool,
     },
     Set {
         fixtures: Vec<FixtureId>,
@@ -426,6 +438,16 @@ impl TryFrom<ClientMessage> for Command {
                     address,
                     confirmed: confirmed.unwrap_or(false),
                 },
+            },
+            ClientMessage::AddFixtures { fixtures, group } => {
+                Command::AddFixtures { fixtures, group }
+            }
+            ClientMessage::RemoveFixtures {
+                fixtures,
+                confirmed,
+            } => Command::RemoveFixtures {
+                fixtures,
+                confirmed,
             },
             ClientMessage::Set {
                 fixtures,

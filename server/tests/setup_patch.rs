@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use common::fixture_type;
 use dmx_studio::engine::{
     self, AddressRun, Animation, Attribute, Command, Engine, FixtureEdit, FixtureId, FixtureKey,
-    FixtureType, Layer, NewFixture, Pattern, Shape, Spread, Target,
+    FixtureType, Layer, NewFixture, Pattern, Percent, Shape, Spread, Target,
 };
 use dmx_studio::library::Library;
 use dmx_studio::output::Output;
@@ -189,7 +189,11 @@ fn every_device_sees_fixtures_added_by_one_message_with_their_group() {
 
     let ids: Vec<FixtureId> = seen.fixtures.iter().map(|f| f.fixture.id).collect();
     assert_eq!(ids.len(), 2, "both added");
-    let front = seen.groups.iter().find(|g| g.name == "Front").expect("group");
+    let front = seen
+        .groups
+        .iter()
+        .find(|g| g.name == "Front")
+        .expect("group");
     assert_eq!(front.fixtures, ids);
 }
 
@@ -226,7 +230,9 @@ fn putting_a_fixture_into_a_group_removes_it_from_the_group_it_was_in() {
     engine.save_group("Front", &ids).unwrap();
     engine.save_group("Back", &[ids[0]]).unwrap();
 
-    engine.set_group_fixtures("Back", &[ids[0], ids[1]]).unwrap();
+    engine
+        .set_group_fixtures("Back", &[ids[0], ids[1]])
+        .unwrap();
 
     assert_eq!(members(&engine, "Front"), Vec::<FixtureId>::new());
     assert_eq!(members(&engine, "Back"), ids);
@@ -271,7 +277,7 @@ fn chase(name: &str, fixtures: &[FixtureId]) -> Animation {
         cycle: Duration::from_secs(4),
         offset: 0.0,
         spread: Spread::Forward,
-        layer: Layer::default(),
+        layer: Layer::Absolute,
         fade_in: Duration::ZERO,
         fade_out: Duration::ZERO,
     }
@@ -288,6 +294,7 @@ fn removing_fixtures_in_use_names_the_scenes_and_animations_and_waits_for_confir
             None,
         )
         .unwrap();
+    engine.set(&ids, Attribute::Intensity, Percent(50.0));
     engine.save_scene("Warm", &ids, Duration::ZERO).unwrap();
     engine
         .start_animation(chase("Wave", &ids), Instant::now())

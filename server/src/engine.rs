@@ -529,13 +529,29 @@ pub struct AddressRun {
     pub gap: u16,
 }
 
+/// A fixture to add together with others in one step (FR-305).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct NewFixture {
+    pub name: String,
+    pub type_name: String,
+    pub mode: String,
+    pub universe: u16,
+    pub address: u16,
+    /// The library type to add, by its full key (ADR-0043); without it the
+    /// type is found by `type_name`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub key: Option<FixtureKey>,
+}
+
 /// The patch settings to change on a selection of fixtures; `None` leaves a
 /// setting as it is.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct FixtureEdit {
-    /// The name; a name ending with a number is numbered up in the order of
-    /// selection.
+    /// The name; on several fixtures it is numbered up in the order of
+    /// their addresses (FR-530).
     pub name: Option<String>,
     pub mode: Option<String>,
     pub universe: Option<u16>,
@@ -569,11 +585,11 @@ pub enum EditRefusal {
     Invalid(String),
 }
 
-/// `name` for the fixture at `index` in the order of selection: a name that
-/// ends with a number counts up from it, keeping its width; any other name
-/// stays as it is.
-// @req FR-224
-fn numbered(name: &str, index: usize) -> String {
+/// `name` for the fixture at `index` in the address order of `count`
+/// fixtures: a name that ends with a number counts up from it, keeping its
+/// width; on several fixtures any other name gets a number from 1.
+// @req FR-530
+fn numbered(name: &str, index: usize, count: usize) -> String {
     let prefix = name.trim_end_matches(|c: char| c.is_ascii_digit());
     let digits = &name[prefix.len()..];
     match digits.parse::<u64>() {
@@ -581,7 +597,9 @@ fn numbered(name: &str, index: usize) -> String {
             let number = first.saturating_add(index as u64);
             format!("{prefix}{number:0width$}", width = digits.len())
         }
-        _ => name.to_string(),
+        Ok(_) => name.to_string(),
+        Err(_) if count > 1 => format!("{} {}", name.trim_end(), index + 1),
+        Err(_) => name.to_string(),
     }
 }
 
@@ -964,10 +982,185 @@ impl Engine {
         Ok(())
     }
 
-    /// The selected fixtures, in the order of selection, as `edit` would
-    /// leave them; an address beyond channel 512 is kept for the caller to
-    /// refuse.
-    // @req FR-220, FR-221, FR-223, FR-224
+    /// Adds the `fixtures` in this order, all of them or none, with types
+    /// from `fixture_types`; puts them into the group `group`, which is
+    /// created if it does not exist. Returns their IDs.
+    // @req FR-305, FR-308, FR-309, FR-310, FR-312, FR-319
+    pub fn add_fixtures(
+        &mut self,
+        fixtures: &[NewFixture],
+        fixture_types: &[FixtureType],
+        group: Option<&str>,
+    ) -> Result<Vec<FixtureId>, EngineError> {
+        let mut planned: Vec<(FixtureType, &NewFixture, usize)> = Vec::new();
+        for new in fixtures {
+            let fixture_type = fixture_types
+                .iter()
+                .find(|t| match &new.key {
+                    Some(key) => t.key() == *key,
+                    None => t.name == new.type_name,
+                })
+                .ok_or_else(|| {
+                    EngineError(format!(
+                        "'{}' does not fit: unknown fixture type '{}'",
+                        new.name, new.type_name
+                    ))
+                })?;
+            let count = fixture_type
+                .modes
+                .iter()
+                .find(|m| m.name == new.mode)
+                .map(|m| m.channels.len().max(1))
+                .ok_or_else(|| {
+                    EngineError(format!(
+                        "'{}' does not fit: fixture type '{}' has no mode '{}'",
+                        new.name, fixture_type.name, new.mode
+                    ))
+                })?;
+            let first = usize::from(new.address);
+            let last = first + count - 1;
+            if new.universe == 0 || new.address == 0 || last > CHANNELS {
+                return Err(EngineError(format!(
+                    "'{}' does not fit: universe {} address {} to {last} is outside the universe",
+                    new.name, new.universe, new.address
+                )));
+            }
+            let taken = self.overlapping(new.universe, new.address, count);
+            let batch = planned.iter().any(|(_, other, n)| {
+                let start = usize::from(other.address);
+                other.universe == new.universe && start <= last && first < start + n
+            });
+            if !taken.is_empty() || batch {
+                return Err(EngineError(format!(
+                    "'{}' does not fit: universe {} address {} to {last} is in use",
+                    new.name, new.universe, new.address
+                )));
+            }
+            planned.push((fixture_type.clone(), new, count));
+        }
+        if group.is_some_and(|g| g.trim().is_empty()) {
+            return Err(EngineError("a group needs a name".into()));
+        }
+        let mut ids = Vec::with_capacity(planned.len());
+        for (fixture_type, new, _) in planned {
+            let id = self.add_fixture(
+                &new.name,
+                &fixture_type,
+                &new.mode,
+                new.universe,
+                new.address,
+            )?;
+            ids.push(id);
+        }
+        if let Some(name) = group {
+            let name = name.trim();
+            match self.groups.iter_mut().find(|g| g.name == name) {
+                Some(existing) => existing.fixtures.extend(&ids),
+                None => self.groups.push(Group {
+                    name: name.to_string(),
+                    fixtures: ids.clone(),
+                }),
+            }
+        }
+        Ok(ids)
+    }
+
+    /// What uses the `fixtures`: scenes, animations and controls, by name.
+    // @req FR-534
+    pub fn fixture_users(&self, fixtures: &[FixtureId]) -> Vec<String> {
+        let uses = |list: &[FixtureId]| list.iter().any(|id| fixtures.contains(id));
+        let targets = |a: &Animation| matches!(&a.target, Target::Fixtures(list) if uses(list));
+        let mut users = Vec::new();
+        for scene in &self.scenes {
+            if scene.values.iter().any(|v| fixtures.contains(&v.fixture))
+                || scene.colours.iter().any(|c| fixtures.contains(&c.fixture))
+                || scene.animations.iter().any(targets)
+            {
+                users.push(format!("scene '{}'", scene.name));
+            }
+        }
+        for running in &self.animations {
+            if targets(&running.animation) {
+                users.push(format!("animation '{}'", running.animation.name));
+            }
+        }
+        for control in self
+            .layouts
+            .iter()
+            .flat_map(|l| &l.pages)
+            .flat_map(|p| &p.controls)
+        {
+            if let Some(Link::Flash {
+                target: FlashTarget::Fixtures { fixtures: list },
+            }) = &control.link
+                && uses(list)
+            {
+                users.push(format!("control '{}'", control.name));
+            }
+        }
+        users
+    }
+
+    /// Removes the `fixtures` from the patch, their groups, the stage plan,
+    /// scenes, animations and controls. Fixtures that something uses are
+    /// removed only when `confirmed`; otherwise the error names the users.
+    // @req FR-321, FR-534
+    pub fn remove_fixtures(
+        &mut self,
+        fixtures: &[FixtureId],
+        confirmed: bool,
+    ) -> Result<(), EngineError> {
+        if let Some(id) = fixtures
+            .iter()
+            .find(|id| !self.fixtures.iter().any(|f| f.id == **id))
+        {
+            return Err(EngineError(format!("there is no fixture {}", id.0)));
+        }
+        let users = self.fixture_users(fixtures);
+        if !users.is_empty() && !confirmed {
+            return Err(EngineError(format!(
+                "the fixtures are used by {}; confirm to remove them",
+                users.join(", ")
+            )));
+        }
+        let gone = |id: &FixtureId| fixtures.contains(id);
+        self.fixtures.retain(|f| !gone(&f.id));
+        self.leave_groups(fixtures);
+        self.placements.retain(|p| !gone(&p.fixture));
+        self.values.retain(|(id, _), _| !gone(id));
+        self.fades.retain(|(id, _), _| !gone(id));
+        self.details.retain(|id, _| !gone(id));
+        self.showing.retain(|id, _| !gone(id));
+        self.located.retain(|id| !gone(id));
+        for scene in &mut self.scenes {
+            scene.values.retain(|v| !gone(&v.fixture));
+            scene.colours.retain(|c| !gone(&c.fixture));
+        }
+        for target in self.animation_targets_mut() {
+            if let Target::Fixtures(list) = target {
+                list.retain(|id| !gone(id));
+            }
+        }
+        for link in self.links_mut() {
+            if let Link::Flash {
+                target: FlashTarget::Fixtures { fixtures: list },
+            } = link
+            {
+                list.retain(|id| !gone(id));
+            }
+        }
+        for flash in &mut self.flashes {
+            if let FlashTarget::Fixtures { fixtures: list } = &mut flash.target {
+                list.retain(|id| !gone(id));
+            }
+        }
+        Ok(())
+    }
+
+    /// The selected fixtures, in the order of their addresses, as `edit`
+    /// would leave them; an address beyond channel 512 is kept for the caller
+    /// to refuse.
+    // @req FR-220, FR-221, FR-529, FR-530
     fn plan_edit(
         &self,
         fixtures: &[FixtureId],
@@ -989,6 +1182,8 @@ impl Engine {
                 .ok_or_else(|| EditRefusal::Invalid(format!("unknown fixture {}", id.0)))?;
             planned.push(fixture.clone());
         }
+        // @req FR-529, FR-530
+        planned.sort_by_key(|f| (f.universe, f.address));
         if let Some(mode) = &edit.mode {
             if planned.iter().any(|f| f.type_name != planned[0].type_name) {
                 return Err(EditRefusal::DifferentTypes);
@@ -1027,8 +1222,9 @@ impl Engine {
             }
         }
         if let Some(name) = &edit.name {
+            let count = planned.len();
             for (i, f) in planned.iter_mut().enumerate() {
-                f.name = numbered(name, i);
+                f.name = numbered(name, i, count);
             }
         }
         // @req FR-037
@@ -1383,8 +1579,18 @@ impl Engine {
     pub fn save_group(&mut self, name: &str, fixtures: &[FixtureId]) -> Result<(), EngineError> {
         let name = self.free_group_name(name, None)?;
         let fixtures = self.known_fixtures(fixtures)?;
+        self.leave_groups(&fixtures);
         self.groups.push(Group { name, fixtures });
         Ok(())
+    }
+
+    /// Takes the `fixtures` out of every group, so that a group they are put
+    /// into is their only one.
+    // @req FR-313
+    fn leave_groups(&mut self, fixtures: &[FixtureId]) {
+        for group in &mut self.groups {
+            group.fixtures.retain(|id| !fixtures.contains(id));
+        }
     }
 
     /// The groups of the show.
@@ -1425,7 +1631,10 @@ impl Engine {
         fixtures: &[FixtureId],
     ) -> Result<(), EngineError> {
         let index = self.group_index(name)?;
-        self.groups[index].fixtures = self.known_fixtures(fixtures)?;
+        let fixtures = self.known_fixtures(fixtures)?;
+        // @req FR-313
+        self.leave_groups(&fixtures);
+        self.groups[index].fixtures = fixtures;
         Ok(())
     }
 
@@ -2536,6 +2745,7 @@ impl Engine {
         let mut frame = Frame::default();
         let mut orders: HashMap<(u16, u16), u64> = HashMap::new();
         let faders = self.fader_values();
+        let plans = self.animation_plans();
         for fixture in &self.fixtures {
             let mut levels: HashMap<Attribute, (f32, u64)> = HashMap::new();
             for &attribute in &fixture.channels {
@@ -2552,7 +2762,7 @@ impl Engine {
                     }
                 }
             }
-            self.animate(fixture, &mut levels, now);
+            self.animate(fixture, &mut levels, &plans, now);
             let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
             let data = frame
                 .universes
@@ -3144,6 +3354,30 @@ impl Engine {
     /// The fixtures an animation runs on: its list, or the current fixtures
     /// of its group in the order of the group.
     // @req FR-053
+    /// The lag of each target fixture of each running animation, in the
+    /// order of the animations, computed once per frame (NFR-058).
+    // @req NFR-058
+    fn animation_plans(&self) -> Vec<AnimationPlan> {
+        self.animations
+            .iter()
+            .map(|running| {
+                let animation = &running.animation;
+                let fixtures = self.target_fixtures(&animation.target);
+                let lags = anim::lags(
+                    animation.spread,
+                    fixtures.len(),
+                    animation.offset,
+                    running.seed,
+                );
+                let mut plan = HashMap::with_capacity(fixtures.len());
+                for (&id, lag) in fixtures.iter().zip(lags) {
+                    plan.entry(id).or_insert(lag);
+                }
+                plan
+            })
+            .collect()
+    }
+
     fn target_fixtures<'a>(&'a self, target: &'a Target) -> &'a [FixtureId] {
         match target {
             Target::Fixtures(fixtures) => fixtures,
@@ -3180,12 +3414,12 @@ impl Engine {
         &self,
         fixture: &Fixture,
         levels: &mut HashMap<Attribute, (f32, u64)>,
+        plans: &[AnimationPlan],
         now: Instant,
     ) {
-        for running in &self.animations {
+        for (running, plan) in self.animations.iter().zip(plans) {
             let animation = &running.animation;
-            let fixtures = self.target_fixtures(&animation.target);
-            let Some(index) = fixtures.iter().position(|&id| id == fixture.id) else {
+            let Some(&lag) = plan.get(&fixture.id) else {
                 continue;
             };
             let weight = running.level.at(now).clamp(0.0, 1.0);
@@ -3193,12 +3427,6 @@ impl Engine {
                 continue;
             }
             let size = running.size.at(now).clamp(0.0, 100.0) / 100.0;
-            let lag = anim::lags(
-                animation.spread,
-                fixtures.len(),
-                animation.offset,
-                running.seed,
-            )[index];
             let phase = (running.phase_at(now) - f64::from(lag)).rem_euclid(1.0) as f32;
             let absolute = animation.layer == Layer::Absolute;
             // Blends towards `target`; an absolute animation yields to a
@@ -3433,6 +3661,16 @@ pub enum Command {
         mode: String,
         universe: u16,
         address: u16,
+        confirmed: bool,
+    },
+    /// Adds fixtures in one step, all or none, into a group (FR-305).
+    AddFixtures {
+        fixtures: Vec<NewFixture>,
+        group: Option<String>,
+    },
+    /// Removes fixtures; those in use only when `confirmed` (FR-321).
+    RemoveFixtures {
+        fixtures: Vec<FixtureId>,
         confirmed: bool,
     },
     /// Adds a fixture of the library type `key`, as `AddFixture`.
@@ -3826,6 +4064,9 @@ impl EngineHandle {
     }
 }
 
+/// The lag of each target fixture of a running animation, by fixture.
+type AnimationPlan = HashMap<FixtureId, f32>;
+
 /// An engine running on its own thread, sending 40 frames per second.
 #[derive(Debug)]
 pub struct Running {
@@ -4009,6 +4250,24 @@ impl Worker {
                     .ok_or_else(|| EngineError(format!("unknown fixture type '{type_name}'")))?;
                 self.add(&fixture_type, &name, &mode, universe, address, confirmed)
             }
+            // @req FR-305, FR-310, FR-312
+            Command::AddFixtures { fixtures, group } => {
+                let types: Vec<FixtureType> = self
+                    .engine
+                    .fixture_types()
+                    .iter()
+                    .chain(&self.library)
+                    .cloned()
+                    .collect();
+                self.engine
+                    .add_fixtures(&fixtures, &types, group.as_deref())
+                    .map(|_| ())
+            }
+            // @req FR-321, FR-534
+            Command::RemoveFixtures {
+                fixtures,
+                confirmed,
+            } => self.engine.remove_fixtures(&fixtures, confirmed),
             // @req FR-176
             Command::AddLibraryFixture {
                 key,
@@ -4028,7 +4287,7 @@ impl Worker {
                     .ok_or_else(|| EngineError(format!("unknown fixture type '{}'", key.name)))?;
                 self.add(&fixture_type, &name, &mode, universe, address, confirmed)
             }
-            // @req FR-220, FR-222, FR-223, FR-224
+            // @req FR-220, FR-222, FR-529, FR-530
             Command::EditFixtures {
                 fixtures,
                 edit,

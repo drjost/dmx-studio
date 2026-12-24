@@ -83,6 +83,7 @@ fn routed(universes: u16, target: std::net::SocketAddr) -> Output {
 
 // @req US-142, NFR-058
 #[test]
+#[ignore = "real-time test: needs an idle CPU; CI runs it with --ignored"]
 fn a_frame_of_500_fixtures_with_an_animation_takes_far_less_than_one_frame_period() {
     let (mut engine, ids) = rig();
     engine.start_animation(wave(&ids), Instant::now()).unwrap();
@@ -104,6 +105,7 @@ fn a_frame_of_500_fixtures_with_an_animation_takes_far_less_than_one_frame_perio
 
 // @req US-142, NFR-058
 #[test]
+#[ignore = "real-time test: needs an idle CPU; CI runs it with --ignored"]
 fn the_state_of_500_fixtures_is_ready_for_the_devices_within_10_ms() {
     let (engine, _) = rig();
     let running = engine::spawn(engine, Output::new().unwrap());
@@ -197,7 +199,11 @@ fn with_500_fixtures_a_change_and_blackout_are_sent_within_100_ms() {
     let mut latencies = Vec::new();
     for sample in 0..40u64 {
         // A cycle of four: set full, blackout, release blackout, set zero.
-        let expected = if sample % 4 < 1 || sample % 4 == 2 { 255 } else { 0 };
+        let expected = if sample % 4 < 1 || sample % 4 == 2 {
+            255
+        } else {
+            0
+        };
         let sent = Instant::now();
         match sample % 4 {
             0 | 3 => running.send(Command::Set {
@@ -205,9 +211,7 @@ fn with_500_fixtures_a_change_and_blackout_are_sent_within_100_ms() {
                 attribute: Attribute::Intensity,
                 level: Percent(if expected == 255 { 100.0 } else { 0.0 }),
             }),
-            phase => running.send(Command::SetBlackout {
-                active: phase == 1,
-            }),
+            phase => running.send(Command::SetBlackout { active: phase == 1 }),
         }
         loop {
             let (_, data) = receive_art_dmx(&socket).expect("output keeps running");

@@ -95,14 +95,22 @@ const found: Found = {
   types: [
     {
       key: key("Astera", "AX1"),
-      source: "Builtin",
+      source: { kind: "Created" },
       modes: [
         { name: "4ch", channels: 4 },
         { name: "8ch", channels: 8 },
       ],
     },
-    { key: key("Robe", "Spiider"), source: "Builtin", modes: [{ name: "Mode 1", channels: 30 }] },
-    { key: key("Astera", "Titan Tube"), source: "Builtin", modes: [{ name: "16ch", channels: 16 }] },
+    {
+      key: key("Robe", "Spiider"),
+      source: { kind: "Created" },
+      modes: [{ name: "Mode 1", channels: 30 }],
+    },
+    {
+      key: key("Astera", "Titan Tube"),
+      source: { kind: "Created" },
+      modes: [{ name: "16ch", channels: 16 }],
+    },
   ],
 };
 
@@ -142,15 +150,19 @@ describe("library tree", () => {
       name: "Strip",
       version: null,
       changed: false,
-      source: "Builtin" as const,
-      modes: [{ name: "3ch", channels: ["Red" as const, "Green" as const, "Blue" as const], details: [] }],
+      source: { kind: "Created" as const },
+      modes: [
+        { name: "3ch", channels: ["Red" as const, "Green" as const, "Blue" as const], details: [] },
+      ],
     };
     const tree = libraryTree(libraryEntries(undefined, [own]), "");
 
     expect(tree).toEqual([
       {
         name: "Own",
-        types: [{ key: null, manufacturer: "Own", name: "Strip", modes: [{ name: "3ch", channels: 3 }] }],
+        types: [
+          { key: null, manufacturer: "Own", name: "Strip", modes: [{ name: "3ch", channels: 3 }] },
+        ],
       },
     ]);
   });
@@ -251,7 +263,11 @@ describe("automatic addresses", () => {
       fixture(2, "AX1 2", 1, 9, 8, { type_name: "AX1" }),
     ]);
 
-    const placed = placeQueue(patch, [queued("AX1", 8), queued("Spiider", 30), queued("AX1", 8)], []);
+    const placed = placeQueue(
+      patch,
+      [queued("AX1", 8), queued("Spiider", 30), queued("AX1", 8)],
+      [],
+    );
 
     expect(placed.fixtures.map((f) => f.name)).toEqual(["AX1 3", "Spiider 1", "AX1 4"]);
   });
@@ -334,10 +350,13 @@ describe("groups in the patch", () => {
 
   // @req US-136, FR-319
   it("names a new group with the lowest free number", () => {
-    const patch = show([], [
-      { name: "Group 1", fixtures: [] },
-      { name: "Group 3", fixtures: [] },
-    ]);
+    const patch = show(
+      [],
+      [
+        { name: "Group 1", fixtures: [] },
+        { name: "Group 3", fixtures: [] },
+      ],
+    );
 
     expect(newGroupName(patch)).toBe("Group 2");
     expect(newGroupName(show())).toBe("Group 1");
@@ -545,8 +564,9 @@ describe("address overview", () => {
   it("selects exactly the fixtures that use a clicked address", () => {
     const cells = addressCells(patch(), 1, []);
 
-    expect(cellSelection(cells[3]!)).toEqual([1, 2]);
-    expect(cellSelection(cells[0]!)).toEqual([1]);
+    const [first, , , fourth] = cells;
+    expect(first && cellSelection(first)).toEqual([1]);
+    expect(fourth && cellSelection(fourth)).toEqual([1, 2]);
   });
 
   // @req US-139, FR-324
@@ -563,7 +583,8 @@ describe("address overview", () => {
     const list = universeFixtures(patch(), 2);
 
     expect(list.map((f) => [f.fixture.name, f.range])).toEqual([["C", "2.10 – 2.11"]]);
-    expect(channelList(patch().fixtures[2]!)).toEqual([
+    const c = patch().fixtures.find((f) => f.name === "C");
+    expect(c && channelList(c)).toEqual([
       { address: 10, function: "Intensity" },
       { address: 11, function: "Red" },
     ]);
@@ -577,7 +598,11 @@ describe("property panel", () => {
   // @req US-140, FR-327
   it("shows shared values and marks differing ones, with movement only if all have pan and tilt", () => {
     const patch = show(
-      [head(1, "Spot 1", 1), head(2, "Spot 2", 3, { invert_pan: true }), fixture(3, "Dim", 1, 9, 1)],
+      [
+        head(1, "Spot 1", 1),
+        head(2, "Spot 2", 3, { invert_pan: true }),
+        fixture(3, "Dim", 1, 9, 1),
+      ],
       [{ name: "Front", fixtures: [1, 2] }],
     );
 
@@ -592,7 +617,10 @@ describe("property panel", () => {
 
   // @req US-140, FR-328
   it("applies only the fields the operator changed", () => {
-    const patch = show([head(1, "Spot 1", 1), head(2, "Spot 2", 3)], [{ name: "Front", fixtures: [1] }]);
+    const patch = show(
+      [head(1, "Spot 1", 1), head(2, "Spot 2", 3)],
+      [{ name: "Front", fixtures: [1] }],
+    );
     const initial = panelSettings(patch, [1, 2]);
 
     const changes = panelChanges(initial, { group: "Front" });
@@ -622,7 +650,11 @@ describe("property panel", () => {
 
   // @req US-140, FR-329
   it("warns about the range, fixtures outside the selection and the end of the universe", () => {
-    const patch = show([fixture(1, "A", 1, 1, 8), fixture(2, "B", 1, 9, 8), fixture(3, "C", 1, 20, 8)]);
+    const patch = show([
+      fixture(1, "A", 1, 1, 8),
+      fixture(2, "B", 1, 9, 8),
+      fixture(3, "C", 1, 20, 8),
+    ]);
 
     expect(addressWarning(patch, [1, 2], 1, 10, 0)).toEqual({
       range: "1.10 – 1.25",
