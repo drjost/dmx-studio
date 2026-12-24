@@ -2513,3 +2513,24 @@ Recommended:: Bundle Inter in the client, because the app may run offline at a v
 Answer:: Bundle Inter.
 Answered by:: drjost, 2026-12-24
 Applied in:: <<ADR-0090>>
+
+[#Q-420]
+== Q-420: Approve the draft requirements for the legend, count and headings on the Channels and Signal flow boards?
+Status:: answered
+Traces to:: <<FR-640>>, <<FR-641>>
+Asked:: 2026-12-24, prototype fidelity rework (area C)
+Recommended:: Approve FR-640 and FR-641. They only show text and colours that the boards show (count of faders shown, legend, title, hint, column headings) and change no behaviour. The screens already show them; if the requirements are not approved, they come out again.
+Answer:: Approve FR-640 and FR-641.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<FR-640>>, <<FR-641>>
+
+[#Q-421]
+== Q-421: Where does the group mixer (mute, solo and master per group) stand now that no board shows it?
+Status:: answered
+Traces to:: <<ADR-0093>>
+Asked:: 2026-12-24, prototype fidelity rework (area C)
+Recommended:: A button "Group mixer" in the toolbar of the Channels view that opens the mixer in a side panel (drawer below 1280 px). The board Channels has no place for it, the board Flow has mute and solo per fixture only, and the masters rail has the grand master only. Alternative: put mute and solo of groups into the list of Signal flow and the group master into the group blocks of Channels.
+Answer:: A "Group mixer" button in the Channels toolbar, as recommended.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<ADR-0093>>
+

@@ -1,0 +1,69 @@
+[#ADR-0093]
+= ADR-0093: Channels, Signal flow and Animations are laid out as their boards
+:status: accepted
+:date: 2026-12-24
+:decision-makers: drjost (accepted 2026-12-24)
+
+Status:: {status}
+Traces to:: <<ADR-0090>>, <<ADR-0060>>, <<ADR-0061>>, <<ADR-0072>>, Q-421
+
+== Context and problem statement
+
+The screens Channels, Signal flow and Animations followed the requirement
+texts, but not the layout of the boards Channels, Flow and Devices of UI
+prototype 2: a toolbar with segmented controls, blocks per group and per
+fixture with strips of faders, a property panel beside the faders, a list of
+fixtures with mute and solo beside rows of sources, mix rule, processing,
+masters and output, and a chain of device cards between a browser and a macro
+panel. After <<ADR-0090>> adopted the look of the boards, how are the three
+screens built?
+
+== Decision drivers
+
+* The boards are the reference design (<<Q-210>>, <<ADR-0090>>).
+* FR-483 and FR-485 say that parameters are mapped with the shared
+  picker; the first version used lists to choose from.
+* The screens fill the whole workspace; the shell stays as it is.
+
+== Considered options
+
+* Keep the stacked layouts and only restyle them
+* Lay out each screen as its board, with the shared tokens of `app.css`
+* Draw the boards with a separate style sheet that does not use the tokens
+
+== Decision outcome
+
+Chosen option: "lay out each screen as its board, with the shared tokens",
+because it gives the screens of the boards and keeps one set of tokens.
+
+* `client/src/screens/board.css` names the tokens used by the three screens
+  (`--b-*` stand for the tokens of `app.css`) and takes the padding off the
+  shell's `main` while one of them shows, so that the side panels meet the edge.
+* Channels: one block per fixture (and per group) with a strip per channel;
+  the property panel stands beside the faders from 1280 px and is a drawer or
+  sheet below (FR-502); the group mixer, which no board shows, opens from a
+  toolbar button (<<Q-421>>).
+* Signal flow: a list of fixtures or controls beside rows of source chips, mix
+  rule, processing chips, master chips and DMX output.
+* Animations: every device is a card in the chain; "Map to parameters" and a
+  macro's "Map parameters" open a parameter picker as the board shows
+  (`ParamPicker.svelte`), replacing the selects of the first version
+  (FR-483, FR-485). The map mode of the board (a banner and "Map here"
+  on each parameter) is never reached in the board and is not built.
+
+=== Consequences
+
+* Good, because the screens look and work like the boards.
+* Good, because the mapping uses a picker with search, as the requirements say.
+* Bad, because the cards of a long chain need sideways scrolling.
+
+=== Confirmation
+
+Side-by-side screenshots against the boards at 1440 by 900 (kept in the
+compare folder of the rework) and the vitest tests in
+`client/tests/boardlooks.test.ts`.
+
+== More information
+
+The legend, counts and headings the boards show are the draft requirements
+<<FR-640>> and <<FR-641>> (<<Q-420>>).

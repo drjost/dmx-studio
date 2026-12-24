@@ -1,12 +1,16 @@
 <script lang="ts">
-  // The property panel of one fixture opened from its band in the Channels
-  // view: type, address, a link to the patch in Setup, intensity, colour and
-  // position set by hand, "Release this fixture" and "Locate" (US-150).
+  // The property panel of one fixture, opened from its block in the Channels
+  // view (prototype board Channels): type, address, a link to the patch in
+  // Setup, intensity, colour and position set by hand, "Release this
+  // fixture" and "Locate" (US-150). Beside the workspace from 1280 px, else
+  // a drawer or a sheet (FR-502).
   import Panel from "./screens/Panel.svelte";
+  import "./screens/board.css";
   import type { Attribute } from "./protocol/Attribute";
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { State } from "./protocol/State";
-  import { channelKind, properties, releaseFixtureMessages } from "./lib/channelsview";
+  import { releaseFixtureMessages } from "./lib/channelsview";
+  import { SWATCHES, addressRange } from "./lib/channelsboard";
   import { propertyMessage } from "./lib/mixing";
   import { locateMessage } from "./lib/phonesetup";
   import { levelOf } from "./lib/show";
@@ -28,88 +32,334 @@
   } = $props();
 
   const fixture = $derived(show.fixtures.find((f) => f.id === id));
-  const info = $derived(properties(show, id));
+  const has = (a: Attribute) => fixture?.channels.includes(a) ?? false;
   const handSet = $derived(releaseFixtureMessages(show, id).length > 0);
+  const intensity = $derived(Math.round(levelOf(show, [id], "Intensity")));
+  const pan = $derived(levelOf(show, [id], "Pan"));
+  const tilt = $derived(levelOf(show, [id], "Tilt"));
 
   // @req FR-349, FR-535
-  function set(attribute: Attribute, event: Event) {
-    send(propertyMessage([id], attribute, Number((event.target as HTMLInputElement).value)));
+  function set(attribute: Attribute, level: number) {
+    send(propertyMessage([id], attribute, level));
+  }
+
+  // @req FR-349
+  function swatch(rgb: [number, number, number]) {
+    set("Red", (rgb[0] / 255) * 100);
+    set("Green", (rgb[1] / 255) * 100);
+    set("Blue", (rgb[2] / 255) * 100);
+  }
+
+  let dragging = false;
+  // @req FR-349
+  function aim(event: PointerEvent) {
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const x = Math.min(Math.max((event.clientX - box.left) / box.width, 0), 1);
+    const y = Math.min(Math.max((event.clientY - box.top) / box.height, 0), 1);
+    set("Pan", x * 100);
+    set("Tilt", (1 - y) * 100);
+  }
+  function down(event: PointerEvent) {
+    dragging = true;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    aim(event);
+  }
+  function move(event: PointerEvent) {
+    if (dragging) aim(event);
+  }
+  function key(event: KeyboardEvent) {
+    const step = event.shiftKey ? 10 : 1;
+    const by: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, step],
+      ArrowDown: [0, -step],
+    };
+    const d = by[event.key];
+    if (!d) return;
+    event.preventDefault();
+    set("Pan", Math.min(100, Math.max(0, pan + d[0])));
+    set("Tilt", Math.min(100, Math.max(0, tilt + d[1])));
   }
 </script>
 
-<Panel title={fixture?.name ?? "Fixture"} {mode} {onclose}>
-  {#if info}
-    <!-- @req FR-349 -->
-    <p class="meta">{info.type} · {info.address}</p>
-    <p><button type="button" class="link" onclick={onsetup}>Change the patch in Setup</button></p>
-    <div class="list">
-      {#each info.attributes as attribute (attribute)}
-        <label class="fader">
-          <span>{channelKind(attribute).name}</span>
+{#snippet content()}
+  {#if fixture}
+    <div class="grid">
+      <div class="kv">
+        <span class="k">Type</span><span class="v">
+          {fixture.type_name} · {fixture.channels.length} ch
+        </span>
+      </div>
+      <div class="kv">
+        <span class="k">Address</span>
+        <span class="v mono">
+          {addressRange(
+            fixture.universe,
+            fixture.address,
+            fixture.address + fixture.channels.length - 1,
+          )}
+        </span>
+      </div>
+    </div>
+    <p class="patch">
+      <button type="button" class="link" onclick={onsetup}>Change patch in Setup</button>
+    </p>
+    <div class="quick">
+      <span class="k">Quick attributes</span>
+      {#if has("Intensity")}
+        <label class="field">
+          Intensity <span class="mono amber">{intensity}%</span>
           <input
             type="range"
             min="0"
             max="100"
             step="1"
-            value={levelOf(show, [id], attribute)}
-            oninput={(e) => set(attribute, e)}
+            value={intensity}
+            oninput={(e) => set("Intensity", Number((e.target as HTMLInputElement).value))}
           />
-          <output>{Math.round(levelOf(show, [id], attribute))} %</output>
         </label>
-      {/each}
-    </div>
-    <div class="actions">
-      <!-- @req FR-214 -->
-      <button type="button" onclick={() => send(locateMessage(id))}>Locate</button>
-      <!-- @req FR-342 -->
-      <button
-        type="button"
-        disabled={!handSet}
-        onclick={() => {
-          for (const m of releaseFixtureMessages(show, id)) send(m);
-        }}
-      >
-        Release this fixture
-      </button>
+      {/if}
+      {#if has("Red") && has("Green") && has("Blue")}
+        <div class="field">
+          <span>Colour</span>
+          <div class="swatches">
+            {#each SWATCHES as s (s.name)}
+              <button
+                type="button"
+                aria-label={s.name}
+                title={s.name}
+                style={`background: ${s.hex}`}
+                onclick={() => swatch(s.rgb)}
+              ></button>
+            {/each}
+          </div>
+        </div>
+      {/if}
+      {#if has("Pan") && has("Tilt")}
+        <div class="field">
+          <span>Position</span>
+          <div
+            class="pad"
+            role="slider"
+            tabindex="0"
+            aria-label="Position"
+            aria-valuetext={`Pan ${Math.round(pan)} %, tilt ${Math.round(tilt)} %`}
+            aria-valuenow={Math.round(pan)}
+            onpointerdown={down}
+            onpointermove={move}
+            onpointerup={() => (dragging = false)}
+            onkeydown={key}
+          >
+            <span class="vline"></span><span class="hline"></span>
+            <span class="dot" style={`left: ${pan}%; top: ${100 - tilt}%`}></span>
+          </div>
+        </div>
+      {/if}
     </div>
   {:else}
     <p class="empty">This fixture no longer exists.</p>
   {/if}
-</Panel>
+{/snippet}
+
+{#snippet actions()}
+  <!-- @req FR-342 -->
+  <button
+    type="button"
+    class="bbtn rel"
+    disabled={!handSet}
+    onclick={() => {
+      for (const m of releaseFixtureMessages(show, id)) send(m);
+    }}
+  >
+    Release this fixture
+  </button>
+  <!-- @req FR-214 -->
+  <button type="button" class="bbtn" onclick={() => send(locateMessage(id))}>Locate</button>
+{/snippet}
+
+{#if mode === "side"}
+  <aside class="board-root props" aria-label="Properties">
+    <div class="head">
+      <div class="titles">
+        <h2>Properties</h2>
+        <span class="sub">{fixture?.name ?? ""}</span>
+      </div>
+      <button type="button" class="x" aria-label="Close properties" onclick={onclose}>×</button>
+    </div>
+    <div class="body">{@render content()}</div>
+    <div class="foot">{@render actions()}</div>
+  </aside>
+{:else}
+  <Panel title={fixture?.name ?? "Fixture"} {mode} {onclose}>
+    <div class="board-root sheetbody">
+      <div class="body">{@render content()}</div>
+      <div class="foot">{@render actions()}</div>
+    </div>
+  </Panel>
+{/if}
 
 <style>
-  .meta {
-    color: var(--muted);
+  .props {
+    width: 340px;
+    flex: none;
+    border-left: 1px solid var(--b-line);
+    background: var(--b-panel);
+    flex-direction: column;
+  }
+  .sheetbody {
+    flex-direction: column;
+    background: transparent;
+  }
+  .head {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--b-line);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+  .titles h2 {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .sub {
+    font-size: 12px;
+    color: var(--b-muted);
+  }
+  .x {
+    min-height: 0;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--b-muted);
+    font-size: 18px;
+  }
+  .body {
+    flex: 1;
+    overflow: auto;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .kv {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .k {
+    font-size: 12px;
+    color: var(--b-muted);
+    font-weight: 600;
+  }
+  .v {
+    font-size: 13px;
+  }
+  .patch {
+    margin: 0;
   }
   .link {
-    background: transparent;
-    border: 0;
+    min-height: 0;
     padding: 0;
-    color: var(--accent);
+    border: 0;
+    background: transparent;
+    color: var(--b-link);
+    font-size: 13px;
+    font-weight: 400;
     text-decoration: underline;
   }
-  .fader {
+  .quick {
     display: flex;
-    min-height: var(--row-h);
-    flex-direction: row;
-    align-items: center;
-    gap: var(--pad);
-    padding: 0 10px;
-    border-top: 1px solid var(--line);
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--b-line);
   }
-  .fader:first-child {
-    border-top: 0;
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
   }
-  .fader span {
-    width: 5.5rem;
+  .amber {
+    color: var(--b-amber);
   }
-  .fader input {
+  .field input[type="range"] {
+    accent-color: var(--b-amber);
+    height: 28px;
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .swatches button {
+    min-height: 0;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--b-line-2);
+    padding: 0;
+  }
+  .pad {
+    height: 150px;
+    border-radius: 10px;
+    border: 1px solid var(--b-line-2);
+    background: var(--b-bg);
+    position: relative;
+    touch-action: none;
+  }
+  .vline {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--b-line);
+  }
+  .hline {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--b-line);
+  }
+  .dot {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border-radius: 8px;
+    background: var(--b-amber);
+  }
+  .foot {
+    padding: 12px 16px;
+    border-top: 1px solid var(--b-line);
+    display: flex;
+    gap: 8px;
+  }
+  .foot .bbtn {
+    height: 44px;
+    font-size: 14px;
+  }
+  .foot .rel {
     flex: 1;
   }
-  .fader output {
-    width: 3rem;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
+  .empty {
+    color: var(--b-muted);
   }
 </style>

@@ -5951,3 +5951,30 @@ the system shall meet the time limits of NFR-001, NFR-002, NFR-003, NFR-042,
 NFR-048 and NFR-050.
 
 Source:: Q-264
+
+[#FR-640]
+=== FR-640: Legend and count of faders in the Channels view
+Status:: approved
+Traces to:: <<NEED-020>>
+Approved by:: drjost, 2026-12-24
+
+While the operator views the Channels view, the system shall show the number
+of faders shown beside the number of channels set by hand, and a legend that
+explains the mark of a channel set by hand and the "16" mark of a 16-bit fader.
+
+Source:: prototype board Channels (toolbar: "115 faders shown . 2 set by hand", legend "set by hand" and "16-bit: one fader for coarse and fine"); Q-420
+
+[#FR-641]
+=== FR-641: Title, hint and legend of the Signal flow view
+Status:: approved
+Traces to:: <<NEED-044>>, <<NEED-020>>
+Approved by:: drjost, 2026-12-24
+
+While the operator views the Signal flow view, the system shall show the name
+of the fixture or control it traces as a title with its group and address, a
+short hint on how to pick and on mute and solo, column headings over the rows
+(sources, mix, processing, masters, DMX output; by control: this control,
+group channel and processing, fixture channel) and a legend of the colours of
+scene, control, animation, set by hand and processing.
+
+Source:: prototype board Flow (title, hint, column headings, legend); Q-420
