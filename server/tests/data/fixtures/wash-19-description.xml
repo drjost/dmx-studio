@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<GDTF DataVersion="1.2">
+  <FixtureType Name="Wash 19" ShortName="W19" LongName="Wash 19 RGB zoom" Manufacturer="Example Lights" Description="Sample for the dmx-studio tests" FixtureTypeID="2D1C2A9E-6F1B-4E5C-9C61-3E0F1A6B7C11" Thumbnail="" RefFT="">
+    <AttributeDefinitions>
+      <ActivationGroups/>
+      <FeatureGroups>
+        <FeatureGroup Name="Dimmer" Pretty="Dimmer"><Feature Name="Dimmer"/></FeatureGroup>
+        <FeatureGroup Name="Color" Pretty="Color"><Feature Name="RGB"/><Feature Name="Color"/></FeatureGroup>
+        <FeatureGroup Name="Beam" Pretty="Beam"><Feature Name="Beam"/></FeatureGroup>
+      </FeatureGroups>
+      <Attributes>
+        <Attribute Name="Dimmer" Pretty="Dim" Feature="Dimmer.Dimmer" PhysicalUnit="LuminousIntensity"/>
+        <Attribute Name="ColorAdd_R" Pretty="R" Feature="Color.RGB" PhysicalUnit="ColorComponent"/>
+        <Attribute Name="ColorAdd_G" Pretty="G" Feature="Color.RGB" PhysicalUnit="ColorComponent"/>
+        <Attribute Name="ColorAdd_B" Pretty="B" Feature="Color.RGB" PhysicalUnit="ColorComponent"/>
+        <Attribute Name="Color1" Pretty="C1" Feature="Color.Color" PhysicalUnit="None"/>
+        <Attribute Name="Zoom" Pretty="Zoom" Feature="Beam.Beam" PhysicalUnit="Angle"/>
+      </Attributes>
+    </AttributeDefinitions>
+    <Wheels>
+      <Wheel Name="Color Wheel 1">
+        <Slot Name="Open" Color="0.312700,0.329000,100.000000"/>
+        <Slot Name="Amber" Color="0.550000,0.420000,60.000000"/>
+        <Slot Name="Lavender" Color="0.270000,0.230000,40.000000"/>
+      </Wheel>
+    </Wheels>
+    <PhysicalDescriptions/>
+    <Models>
+      <Model Name="Base" Length="0.300000" Width="0.300000" Height="0.200000" PrimitiveType="Cube"/>
+    </Models>
+    <Geometries>
+      <Geometry Name="Base" Model="Base" Position="{1,0,0,0}{0,1,0,0}{0,0,1,0}{0,0,0,1}">
+        <Beam Name="Beam" Model="Base" Position="{1,0,0,0}{0,1,0,0}{0,0,1,0}{0,0,0,1}" LampType="LED" PowerConsumption="190" LuminousFlux="6000" BeamAngle="25" FieldAngle="30" BeamRadius="0.05" BeamType="Wash"/>
+      </Geometry>
+    </Geometries>
+    <DMXModes>
+      <DMXMode Name="Standard" Geometry="Base">
+        <DMXChannels>
+          <DMXChannel DMXBreak="1" Offset="1,2" InitialFunction="Base_Dimmer.Dimmer.Dimmer 1" Highlight="65535/2" Geometry="Base">
+            <LogicalChannel Attribute="Dimmer" Snap="No" Master="None" MibFade="0.000000" DMXChangeTimeLimit="0.000000">
+              <ChannelFunction Name="Dimmer 1" Attribute="Dimmer" OriginalAttribute="" DMXFrom="0/2" Default="0/2" PhysicalFrom="0.000000" PhysicalTo="1.000000" RealFade="0.000000" RealAcceleration="0.000000"/>
+            </LogicalChannel>
+          </DMXChannel>
+          <DMXChannel DMXBreak="1" Offset="3" Highlight="255/1" Geometry="Beam">
+            <LogicalChannel Attribute="ColorAdd_R" Snap="No" Master="Grand" MibFade="0.000000" DMXChangeTimeLimit="0.000000">
+              <ChannelFunction Name="Red" Attribute="ColorAdd_R" DMXFrom="0/1" Default="0/1" PhysicalFrom="0.000000" PhysicalTo="1.000000"/>
+            </LogicalChannel>
+          </DMXChannel>
+          <DMXChannel DMXBreak="1" Offset="4" Highlight="255/1" Geometry="Beam">
+            <LogicalChannel Attribute="ColorAdd_G" Snap="No" Master="Grand" MibFade="0.000000" DMXChangeTimeLimit="0.000000">
+              <ChannelFunction Name="Green" Attribute="ColorAdd_G" DMXFrom="0/1" Default="0/1" PhysicalFrom="0.000000" PhysicalTo="1.000000"/>
+            </LogicalChannel>
+          </DMXChannel>
+          <DMXChannel DMXBreak="1" Offset="5" Highlight="255/1" Geometry="Beam">
+            <LogicalChannel Attribute="ColorAdd_B" Snap="No" Master="Grand" MibFade="0.000000" DMXChangeTimeLimit="0.000000">
+              <ChannelFunction Name="Blue" Attribute="ColorAdd_B" DMXFrom="0/1" Default="0/1" PhysicalFrom="0.000000" PhysicalTo="1.000000"/>
+            </LogicalChannel>
+          </DMXChannel>
+          <DMXChannel DMXBreak="1" Offset="6" Highlight="None" Geometry="Beam">
+            <LogicalChannel Attribute="Color1" Snap="Yes" Master="None" MibFade="0.000000" DMXChangeTimeLimit="0.000000">
+              <ChannelFunction Name="Color1" Attribute="Color1" DMXFrom="0/1" Default="0/1" Wheel="Color Wheel 1" PhysicalFrom="0.000000" PhysicalTo="1.000000">
+                <ChannelSet Name="Open" DMXFrom="0/1" WheelSlotIndex="1"/>
+                <ChannelSet Name="Amber" DMXFrom="20/1" WheelSlotIndex="2"/>
+                <ChannelSet Name="Lavender" DMXFrom="40/1" WheelSlotIndex="3"/>
+                <ChannelSet Name="" DMXFrom="60/1" WheelSlotIndex="0"/>
+              </ChannelFunction>
+            </LogicalChannel>
+          </DMXChannel>
+          <DMXChannel DMXBreak="1" Offset="7" Highlight="None" Geometry="Beam">
+            <LogicalChannel Attribute="Zoom" Snap="No" Master="None" MibFade="0.000000" DMXChangeTimeLimit="0.000000">
+              <ChannelFunction Name="Zoom" Attribute="Zoom" DMXFrom="0/1" Default="128/1" PhysicalFrom="10.000000" PhysicalTo="40.000000"/>
+            </LogicalChannel>
+          </DMXChannel>
+        </DMXChannels>
+        <Relations/>
+        <FTMacros/>
+      </DMXMode>
+      <DMXMode Name="Basic" Geometry="Base">
+        <DMXChannels>
+          <DMXChannel DMXBreak="1" Offset="1" Highlight="255/1" Geometry="Beam">
+            <LogicalChannel Attribute="ColorAdd_R">
+              <ChannelFunction Name="Red" Attribute="ColorAdd_R" DMXFrom="0/1" Default="0/1"/>
+            </LogicalChannel>
+          </DMXChannel>
+          <DMXChannel DMXBreak="1" Offset="2" Highlight="255/1" Geometry="Beam">
+            <LogicalChannel Attribute="ColorAdd_G">
+              <ChannelFunction Name="Green" Attribute="ColorAdd_G" DMXFrom="0/1" Default="0/1"/>
+            </LogicalChannel>
+          </DMXChannel>
+          <DMXChannel DMXBreak="1" Offset="3" Highlight="255/1" Geometry="Beam">
+            <LogicalChannel Attribute="ColorAdd_B">
+              <ChannelFunction Name="Blue" Attribute="ColorAdd_B" DMXFrom="0/1" Default="0/1"/>
+            </LogicalChannel>
+          </DMXChannel>
+        </DMXChannels>
+        <Relations/>
+        <FTMacros/>
+      </DMXMode>
+    </DMXModes>
+    <Revisions>
+      <Revision Date="2026-12-24T00:00:00" Text="sample for the dmx-studio tests" UserID="0"/>
+    </Revisions>
+  </FixtureType>
+</GDTF>

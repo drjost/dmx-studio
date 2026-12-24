@@ -1,0 +1,50 @@
+[#ADR-0069]
+= ADR-0069: Read the XML fixture formats with quick-xml
+:status: accepted
+:date: 2026-12-24
+:decision-makers: drjost (dependency approved 2026-12-23), proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-022>>, <<FR-023>>, <<FR-024>>, <<FR-025>>, <<NFR-011>>, <<ADR-0015>>
+
+== Context and problem statement
+
+GDTF (the `description.xml` inside the archive), QLC+ (.qxf) and
+DMXControl 3 (DDF) describe fixtures in XML. The server has no XML reader;
+ADR-0015 named `roxmltree` for it. Which XML library reads these files?
+
+== Decision drivers
+
+* Licence without copyleft (CI dependency review refuses GPL and AGPL)
+* Few further dependencies; no network or file access from a parser
+* Files from strangers: no external entities, bounded memory (NFR-011)
+
+== Considered options
+
+* `quick-xml` (MIT): a pull parser, its only dependency `memchr`
+* `roxmltree` (MIT or Apache-2.0): a read-only tree, no dependencies
+* Own XML reader
+
+== Decision outcome
+
+Chosen option: "`quick-xml`", because drjost approved this dependency for
+the imports on 2026-12-23 and it is the most used XML reader for Rust. It
+is used without optional features. The importers build a small tree of
+elements, attributes and text from its events, limited in depth and number
+of elements, and never resolve external entities or DTDs. This amends
+ADR-0015, which named `roxmltree` for the same purpose; `roxmltree` is not
+added.
+
+=== Consequences
+
+* Good, because a pull parser reads files of any size with a bounded tree:
+  the importer stops at the limits instead of building a huge document.
+* Good, because one more crate (`memchr`) only, which the server already
+  uses through other libraries.
+* Bad, because `quick-xml` changes its API more often than `roxmltree`;
+  its use stays in one module (`server/src/import.rs`).
+
+=== Confirmation
+
+The import tests read sample QLC+, DDF and GDTF files and a damaged file;
+the CI licence check and Dependabot watch the crate.

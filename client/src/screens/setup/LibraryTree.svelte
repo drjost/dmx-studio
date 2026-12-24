@@ -7,6 +7,7 @@
   import type { Found } from "../../protocol/Found";
   import type { State } from "../../protocol/State";
   import { modeChoices, sourceText } from "../../lib/fixtures";
+  import { FIXTURE_FILE_TYPES, importFixtureFile } from "../../lib/imports";
   import {
     libraryEntries,
     libraryTree,
@@ -43,9 +44,34 @@
   /** The fixture type whose channel functions are shown (FR-174). */
   let info: string | undefined = $state();
 
+  /** The outcome of the last import of a fixture file. */
+  let imported: { ok: boolean; message: string } | undefined = $state();
+
   $effect(() => {
     send({ type: "ListManufacturers" });
   });
+
+  // @req FR-021, FR-022, FR-023, FR-024, FR-025
+  async function importFile(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    const result = await importFixtureFile(file, (url, init) => fetch(url, init));
+    imported = { ok: result.imported, message: result.message };
+    input.value = "";
+    if (result.imported) {
+      send({ type: "ListManufacturers" });
+      // Opened manufacturers are asked again, so that the new type shows.
+      byManufacturer = new Map();
+      for (const name of open) {
+        if (manufacturers.includes(name)) {
+          asked.add(name);
+          send({ type: "LibraryManufacturer", name });
+        }
+      }
+      search();
+    }
+  }
 
   // @req FR-172
   // An answer for the manufacturer last opened fills its branch.
@@ -218,6 +244,14 @@
   {#if searching && found?.more}
     <p class="hint">More fixture types match; type more of the name.</p>
   {/if}
+  <!-- @req FR-021, FR-022, FR-023, FR-024, FR-025 -->
+  <label class="import">
+    Import a fixture file (Open Fixture Library, GDTF, QLC+, DMXControl 3)
+    <input type="file" accept={FIXTURE_FILE_TYPES} onchange={importFile} />
+  </label>
+  {#if imported}
+    <p class={imported.ok ? "hint" : "problem"} role="status">{imported.message}</p>
+  {/if}
 </div>
 
 <style>
@@ -295,5 +329,8 @@
   }
   .details p {
     justify-content: flex-start;
+  }
+  .import input {
+    max-width: 100%;
   }
 </style>

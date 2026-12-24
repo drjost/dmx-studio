@@ -170,6 +170,8 @@ include::US-109-move-and-open-items-by-touch.adoc[leveloffset=+1]
 
 include::US-110-read-and-hit-every-control-in-the-dark.adoc[leveloffset=+1]
 
+include::US-125-learn-why-a-fixture-file-is-refused.adoc[leveloffset=+1]
+
 include::US-130-browse-the-library-as-a-tree.adoc[leveloffset=+1]
 
 include::US-131-queue-fixtures-by-clicking-modes.adoc[leveloffset=+1]

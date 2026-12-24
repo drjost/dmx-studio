@@ -1,0 +1,83 @@
+{
+  "$schema": "https://raw.githubusercontent.com/OpenLightingProject/open-fixture-library/master/schemas/fixture.json",
+  "name": "Spot 60",
+  "shortName": "S60",
+  "categories": ["Moving Head"],
+  "meta": {
+    "authors": ["dmx-studio tests"],
+    "createDate": "2026-12-24",
+    "lastModifyDate": "2026-12-24"
+  },
+  "physical": {
+    "dimensions": [240, 330, 180],
+    "weight": 4.2,
+    "power": 90,
+    "DMXconnector": "3-pin"
+  },
+  "wheels": {
+    "Color Wheel": {
+      "slots": [
+        { "type": "Open" },
+        { "type": "Color", "name": "Red", "colors": ["#ff0000"] },
+        { "type": "Color", "name": "Deep Blue", "colors": ["#0000c0"] }
+      ]
+    },
+    "Gobo Wheel": {
+      "slots": [
+        { "type": "Open" },
+        { "type": "Gobo", "name": "Dots" },
+        { "type": "Gobo", "name": "Star" }
+      ]
+    }
+  },
+  "availableChannels": {
+    "Pan": {
+      "fineChannelAliases": ["Pan fine"],
+      "defaultValue": "50%",
+      "capability": { "type": "Pan", "angleStart": "0deg", "angleEnd": "540deg" }
+    },
+    "Tilt": {
+      "fineChannelAliases": ["Tilt fine"],
+      "defaultValue": 32768,
+      "capability": { "type": "Tilt", "angleStart": "0deg", "angleEnd": "270deg" }
+    },
+    "Dimmer": {
+      "capability": { "type": "Intensity" }
+    },
+    "Color Wheel": {
+      "capabilities": [
+        { "dmxRange": [0, 9], "type": "WheelSlot", "slotNumber": 1 },
+        { "dmxRange": [10, 19], "type": "WheelSlot", "slotNumber": 2 },
+        { "dmxRange": [20, 29], "type": "WheelSlot", "slotNumber": 3 },
+        { "dmxRange": [30, 255], "type": "WheelRotation", "speedStart": "slow CW", "speedEnd": "fast CW", "comment": "Rainbow" }
+      ]
+    },
+    "Gobo Wheel": {
+      "capabilities": [
+        { "dmxRange": [0, 7], "type": "WheelSlot", "slotNumber": 1, "comment": "Open" },
+        { "dmxRange": [8, 15], "type": "WheelSlot", "slotNumber": 2 },
+        { "dmxRange": [16, 23], "type": "WheelSlot", "slotNumber": 3 },
+        { "dmxRange": [24, 255], "type": "NoFunction" }
+      ]
+    },
+    "Focus": {
+      "defaultValue": 128,
+      "capability": { "type": "Focus", "distanceStart": "near", "distanceEnd": "far" }
+    },
+    "Zoom": {
+      "capability": { "type": "Zoom", "angleStart": "10deg", "angleEnd": "30deg" }
+    }
+  },
+  "modes": [
+    {
+      "name": "6-channel",
+      "shortName": "6ch",
+      "channels": ["Pan", "Tilt", "Dimmer", "Color Wheel", "Gobo Wheel", "Focus"]
+    },
+    {
+      "name": "9-channel",
+      "shortName": "9ch",
+      "channels": ["Pan", "Pan fine", "Tilt", "Tilt fine", "Dimmer", "Color Wheel", "Gobo Wheel", "Focus", "Zoom"]
+    }
+  ]
+}
