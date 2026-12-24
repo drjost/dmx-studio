@@ -1,0 +1,23 @@
+[#US-103]
+= US-103: Use the app on a phone
+Status:: draft
+Traces to:: <<FR-500>>, <<FR-503>>, <<FR-552>>, <<NFR-012>>
+
+As a lighting operator with only a phone in my hand, I want tabs for Live,
+Channels and Setup and the masters always in reach, so that I can run and
+fix the show from the phone, held upright or sideways.
+
+== Acceptance criteria
+
+* Given a screen 390 CSS pixels wide, when the app opens, then it shows the
+phone layout with the tabs Live, Channels, Setup and More at the bottom.
+* Given a tablet held upright, 820 pixels wide, when the app opens, then it
+shows the same phone layout.
+* Given the phone layout, when I switch to any tab or open a sheet, then the
+masters bar with grand master, Blackout, Freeze, Stop all and Tap stays
+visible above the tabs.
+* Given two running animations, when I tap Stop all in the masters bar, then
+both animations stop.
+* Given the phone held sideways (844 by 390), when the app shows a page, then
+the tabs are in a rail on the left, the masters bar is a strip on the right
+and one page is shown at a time.

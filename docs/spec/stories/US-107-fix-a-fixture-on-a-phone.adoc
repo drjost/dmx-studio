@@ -1,0 +1,22 @@
+[#US-107]
+= US-107: Fix a fixture on a phone
+Status:: draft
+Traces to:: <<FR-508>>, <<FR-510>>
+
+As a lighting operator walking the stage with a phone, I want to find a
+fixture by name and correct its name, address or group, so that small
+mistakes in the patch are fixed where I see the light.
+
+== Acceptance criteria
+
+* Given fixtures in the groups "Front" and "Back" and one fixture in no
+group, when the Setup tab opens, then the fixtures are listed under "Front"
+and "Back" and the fixture in no group is listed last.
+* Given the search text "par", when I type it, then only fixtures whose name
+or fixture type contains "par" (any case) are listed.
+* Given a fixture opened in the Setup tab, when I change its name, universe
+and start address and apply, then the fixture is changed.
+* Given a fixture opened in the Setup tab, when I choose the group "Back",
+then it is listed under "Back" and no longer under its old group.
+* Given a fixture opened in the Setup tab, when I tap Locate, then that
+fixture is located.

@@ -2279,7 +2279,7 @@ Traces to:: <<NEED-002>>
 The system shall provide all functions in portrait and in landscape
 orientation on screens from 360 by 640 CSS pixels.
 
-To be refined by:: FR-552: the two pages side by side on a sideways phone give way to the left rail and masters strip (Q-262); the rest stays (drjost, 2026-12-23)
+Refined by:: FR-552: the two pages side by side on a sideways phone give way to the left rail and masters strip (Q-262); the rest stays (drjost, 2026-12-23)
 
 [#NFR-013]
 === NFR-013: Time to the fallback look after a hang
@@ -5449,7 +5449,8 @@ Source:: Q-232, values from NFR-001 (Q-013, Q-014)
 
 [#FR-500]
 === FR-500: Phone layout below 1024 pixels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
 
 While the screen is less than 1024 CSS pixels wide, the system shall show
@@ -5461,7 +5462,8 @@ Source:: Q-234, Q-235, Q-212, prototype board Phone
 
 [#FR-501]
 === FR-501: Wide layout from 1024 pixels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
 
 While the screen is 1024 CSS pixels wide or wider, the system shall show the
@@ -5471,7 +5473,8 @@ Source:: Q-235, ADR-0023, prototype board Tablet
 
 [#FR-502]
 === FR-502: Side panels as drawers below 1280 pixels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
 
 While the wide layout is shown on a screen less than 1280 CSS pixels wide,
@@ -5483,7 +5486,8 @@ Source:: Q-235, prototype board Tablet
 
 [#FR-503]
 === FR-503: Masters bar on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-006>>, <<NEED-035>>, <<NEED-002>>
 
 While the phone layout is shown, the system shall keep a masters bar with
@@ -5494,7 +5498,8 @@ Source:: Q-236, prototype board Phone, Q-262
 
 [#FR-552]
 === FR-552: Phone held sideways
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -5506,7 +5511,8 @@ Source:: Q-262
 
 [#FR-553]
 === FR-553: Masters on every screen of the wide layout
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-006>>, <<NEED-035>>, <<NEED-002>>
 Priority:: should
 
@@ -5518,7 +5524,8 @@ Source:: Q-262, ADR-0063
 
 [#FR-504]
 === FR-504: Control pages in four columns on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-002>>
 
 When the phone layout shows a control page, the system shall place the
@@ -5529,7 +5536,8 @@ Source:: Q-236, prototype board Phone, Q-252
 
 [#FR-505]
 === FR-505: Choose a page on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-002>>
 
 While the phone layout shows the Live tab, the system shall offer one page
@@ -5563,7 +5571,8 @@ Source:: Q-236, prototype board Phone
 
 [#FR-508]
 === FR-508: Quick fixes to a fixture on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-001>>, <<NEED-018>>, <<NEED-037>>, <<NEED-002>>
 
 When the operator opens a fixture in the Setup tab of the phone layout, the
@@ -5574,7 +5583,8 @@ Source:: Q-234, prototype board Phone
 
 [#FR-510]
 === FR-510: Fixture list by group on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-002>>
 
 While the phone layout shows the Setup tab, the system shall list the
@@ -5586,7 +5596,8 @@ Source:: Q-234, prototype board Phone
 
 [#FR-511]
 === FR-511: Reach every screen from More on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>, <<NEED-016>>
 
 When the operator opens More in the phone layout, the system shall offer
@@ -5598,7 +5609,8 @@ Source:: Q-234, NFR-008, prototype board Phone
 
 [#FR-526]
 === FR-526: Projects and Settings from the show name
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-016>>, <<NEED-031>>
 Priority:: should
 
@@ -5611,7 +5623,8 @@ Source:: Q-241, ADR-0063
 
 [#FR-512]
 === FR-512: Long press starts moving
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>, <<NEED-015>>
 
 While a device is operated by touch, when the operator holds a finger on an
@@ -5623,7 +5636,8 @@ Source:: Q-235, prototype board Tablet, Q-261
 
 [#FR-513]
 === FR-513: Move fixtures to a group by touch
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-038>>, <<NEED-002>>
 
 While fixtures are being moved by touch, the system shall mark every group
@@ -5635,7 +5649,8 @@ Source:: Q-235, prototype board Tablet
 
 [#FR-514]
 === FR-514: Properties button instead of the right mouse button
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
 
 While a device is operated by touch, the system shall show a ⋯ button on
@@ -5646,7 +5661,8 @@ Source:: Q-235, prototype board Tablet ("⋯ for properties"), Q-261
 
 [#FR-515]
 === FR-515: Long press instead of the right mouse button
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
 
 While a device is operated by touch, when the operator holds a finger for
@@ -5658,7 +5674,8 @@ Source:: Q-235, Q-261
 
 [#NFR-056]
 === NFR-056: Dark screens with high contrast
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Quality:: interaction capability
 Traces to:: <<NEED-056>>, <<NEED-002>>
 
@@ -5671,7 +5688,8 @@ Source:: Q-216, Q-212, ADR-0042, prototype boards Live and Phone, Q-263
 
 [#NFR-057]
 === NFR-057: Visible size of live controls with a mouse
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-23
 Quality:: interaction capability
 Traces to:: <<NEED-056>>, <<NEED-002>>
 

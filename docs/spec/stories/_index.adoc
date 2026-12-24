@@ -154,6 +154,22 @@ include::US-094-change-several-fixtures-in-one-step.adoc[leveloffset=+1]
 
 include::US-095-patch-a-row-of-fixtures-in-one-step.adoc[leveloffset=+1]
 
+include::US-103-use-the-app-on-a-phone.adoc[leveloffset=+1]
+
+include::US-104-use-the-app-on-a-tablet-or-desktop.adoc[leveloffset=+1]
+
+include::US-105-play-control-pages-on-a-phone.adoc[leveloffset=+1]
+
+include::US-106-launch-session-scenes-on-a-phone.adoc[leveloffset=+1]
+
+include::US-107-fix-a-fixture-on-a-phone.adoc[leveloffset=+1]
+
+include::US-108-reach-every-screen-on-a-phone.adoc[leveloffset=+1]
+
+include::US-109-move-and-open-items-by-touch.adoc[leveloffset=+1]
+
+include::US-110-read-and-hit-every-control-in-the-dark.adoc[leveloffset=+1]
+
 include::US-113-group-channels-of-a-group.adoc[leveloffset=+1]
 
 include::US-114-route-a-group-channel.adoc[leveloffset=+1]
