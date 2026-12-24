@@ -2006,87 +2006,123 @@ Applied in:: <<NFR-040>>, <<NFR-048>>, <<NFR-050>>, <<NFR-053>>, <<NFR-058>>, <<
 
 [#Q-280]
 == Q-280: Where do changes go that no control names, such as the property panel for several fixtures, palettes and gobo choices?
-Status:: open
+Status:: answered
 Traces to:: <<ADR-0060>>
 Asked:: 2026-12-24, night run, implementation of ADR-0060
 Recommended:: they join the scene source of each channel (one source in which the latest change wins, Q-246) and Signal flow shows them as "Programmer"; Live controls name themselves and count as their own sources
+Answer:: As built: such changes join the scene source of each channel, shown as "Programmer".
+Answered by:: drjost, 2026-12-24
+Applied in:: <<ADR-0060>>
 
 [#Q-281]
 == Q-281: Does the smoothing of a group channel also apply to an animation that runs on the group?
-Status:: open
+Status:: answered
 Traces to:: <<ADR-0060>>
 Asked:: 2026-12-24, night run, implementation of ADR-0060
 Recommended:: no: an absolute animation on a group passes the limit, the curve and the route of its group channel, but not the smoothing, because a running animation is not a change (ADR-0060); smoothing glides values sent by controls and by hand
+Answer:: As built: group-channel smoothing does not apply to animations.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<ADR-0060>>
 
 [#Q-282]
 == Q-282: Is the group master stored in the project file or reset on start like the masters bar?
-Status:: open
+Status:: answered
 Traces to:: <<ADR-0067>>
 Asked:: 2026-12-24, night run, implementation of ADR-0060
 Recommended:: stored with the group in the project file (ADR-0067), so that a show opens with the group levels it was left with; the grand master stays a server setting (FR-204)
+Answer:: As built: the group master is stored with the group in the project file.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<ADR-0067>>
 
 [#Q-283]
 == Q-283: Does a held flash light a channel that is set by hand?
-Status:: open
+Status:: answered
 Traces to:: <<ADR-0060>>
 Asked:: 2026-12-24, night run, implementation of ADR-0060
 Recommended:: yes: as in the order of ADR-0060, a held flash replaces the result on its channels, also a value set by hand; mute and solo still keep the fixture dark (FR-537)
+Answer:: As built: a held flash also lights a channel set by hand; mute and solo still keep the fixture dark.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<ADR-0060>>, <<FR-537>>
 
 [#Q-284]
 == Q-284: FR-102 says an absolute animation outputs its value; FR-372 says the highest intensity wins. Which applies to intensity?
-Status:: open
+Status:: answered
 Traces to:: <<ADR-0060>>
 Asked:: 2026-12-24, night run, implementation of ADR-0060
 Recommended:: FR-372, as ADR-0060 states ("an absolute intensity animation below a scene shows only where it is higher"); an absolute animation replaces other attributes when it started after their last change; reword FR-102 accordingly
+Answer:: As built: FR-372 applies (highest intensity wins for absolute intensity animations); FR-102 is refined by FR-372.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<ADR-0060>>, <<FR-102>>, <<FR-372>>
 
 [#Q-270]
 == Q-270: What happens when the master device is lost and no fallback look is chosen?
-Status:: open
+Status:: answered
 Traces to:: <<ADR-0051>>
 Asked:: 2026-12-24, night run, master device implementation
 Recommended:: nothing changes and no countdown is shown, because FR-075 needs a fallback look to change to and FR-081 refuses the node preparation without one; a countdown that ends in no change would mislead (alternative: fade to zero on every channel as FR-080 does at a start without a restorable state)
+Answer:: As recommended: nothing changes and no countdown is shown.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<ADR-0051>>, <<FR-075>>, <<FR-081>>
 
 [#Q-275]
 == Q-275: What does Tap in the masters bar do before there is one show tempo?
-Status:: open
+Status:: answered
 Traces to:: <<US-103>>
 Asked:: 2026-12-24, night run, UI concept 2 shell
 Recommended:: Until one show tempo (FR-381) exists, Tap measures the time between taps and sets it as the cycle time of every running animation; with no running animation it does nothing. The show tempo replaces this when FR-381 is implemented.
+Answer:: As built: until the show tempo (FR-381) exists, Tap sets the cycle time of every running animation.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-103>>
 
 [#Q-276]
 == Q-276: When a fixture is put into a group on the phone or by touch, does it leave its other groups?
-Status:: open
+Status:: answered
 Traces to:: <<US-107>>, <<US-109>>
 Asked:: 2026-12-24, night run, UI concept 2 shell
 Recommended:: Yes for the quick fix: choosing a group makes the fixture a member of that group only, as the prototype lists each fixture under one group header. Moving by touch takes the fixtures out of the group under whose header they were picked up and puts them into the target group; other memberships stay.
+Answer:: As built: the phone quick fix makes the fixture a member of the chosen group only; a touch move takes it out of the source group only.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-107>>, <<US-109>>
 
 [#Q-277]
 == Q-277: Where do today's screens go that the prototype gives no board yet?
-Status:: open
+Status:: answered
 Traces to:: <<US-104>>, <<US-108>>
 Asked:: 2026-12-24, night run, UI concept 2 shell
 Recommended:: As in the table of ADR-0063, as interim panels until their areas are built: groups and stage plan in Setup, scenes and scene timing in a Scenes panel and palettes and position pads in a Palettes panel opened from Live, today's fixture selection and faders in Channels, today's animation editor in Animations, settings and projects behind the show-name menu (More on the phone). Signal flow, the Session page and the connection matrix show a marked placeholder.
+Answer:: As built: today's screens sit as interim panels as in the table of ADR-0063.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-104>>, <<US-108>>, <<ADR-0063>>
 
 [#Q-290]
 == Q-290: What is the universe limit of a project for automatic addresses?
-Status:: open
+Status:: answered
 Traces to:: <<US-132>>, <<ADR-0071>>
 Asked:: 2026-12-24, night run, UI concept 2 Setup
 Recommended:: 64 universes until the project settings offer a limit of their own; automatic addresses never go beyond it, and FR-309 refuses the queue when universes 1 to 64 have no free range (alternatives: 4 as in the time limits, or the protocol limit of 32768)
+Answer:: As recommended: up to 64 universes.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<ADR-0071>>, <<US-132>>
 
 [#Q-291]
 == Q-291: Where is the colour of a group kept?
-Status:: open
+Status:: answered
 Traces to:: <<US-137>>, <<ADR-0071>>
 Asked:: 2026-12-24, night run, UI concept 2 Setup
 Recommended:: Every device derives it from the order in which the groups were created, from 12 distinct colours (ADR-0071), so all boards show the same colour without a change to the project file; a stored colour that the operator can change follows when the group data of ADR-0060 is merged (deleting a group shifts the colours of the groups created after it)
+Answer:: As recommended: the group colour comes from the creation order of the groups, 12 colours.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<ADR-0071>>, <<US-137>>, <<US-145>>
 
 [#Q-292]
 == Q-292: Does a name without a number get a number when it is applied to one fixture?
-Status:: open
+Status:: answered
 Traces to:: <<US-141>>
 Asked:: 2026-12-24, night run, UI concept 2 Setup
 Recommended:: No: numbers from 1 are added only when the name is applied to two or more fixtures; a single fixture takes the name as entered, so renaming one fixture stays plain
+Answer:: As recommended: a single renamed fixture gets no number.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-141>>
 
 [#Q-293]
 == Q-293: Which universes count as "without a node" for the warning after adding fixtures?
@@ -2094,65 +2130,89 @@ Status:: answered
 Traces to:: <<US-132>>
 Asked:: 2026-12-24, night run, UI concept 2 Setup
 Recommended:: Until FR-090 knows which nodes are reachable, a universe that has no output assigned; the Setup screen names it after adding and marks it in the address overview with a link to Settings, Output. When FR-090 is built its warning replaces this.
-Answer:: As recommended; FR-090 is now built and its warning also marks a universe after adding fixtures.
+Answer:: As recommended: a universe with no output assigned, until FR-090 is built; FR-090 is now built and its warning also marks a universe after adding fixtures.
 Answered by:: drjost, 2026-12-24
-Applied in:: <<FR-528>>, <<FR-090>>
+Applied in:: <<US-132>>, <<FR-528>>, <<FR-090>>
 
 [#Q-294]
 == Q-294: Is the form to add a fixture at a chosen universe and address kept in Setup?
-Status:: open
+Status:: answered
 Traces to:: <<US-132>>, <<US-140>>
 Asked:: 2026-12-24, night run, UI concept 2 Setup
 Recommended:: No: fixtures are added with automatic addresses (FR-306, FR-307), and a chosen universe and address are entered in the property panel, which warns before applying (FR-329) and asks to confirm overlaps (FR-002) and refuses ranges past 512 (FR-003). One way to add keeps NFR-040.
+Answer:: As recommended: no form to add at a chosen address; the address is set in the property panel.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-132>>, <<US-140>>
 
 [#Q-285]
 == Q-285: How is a fixture file imported whose channels include a function dmx-studio cannot control yet?
-Status:: open
+Status:: answered
 Traces to:: <<US-125>>
 Asked:: 2026-12-24, night run, fixture imports
 Recommended:: refuse the file and name the first such channel (for example a strobe or macro channel), because leaving the channel out would shift every following address and a fixture type must give each channel an attribute (ADR-0044); the built-in library build leaves such fixtures out for the same reason; the mapping tables grow with the attribute model (FR-335), after which more files import (alternative: a generic attribute that is only set by hand, which changes the engine model and needs its own ADR)
+Answer:: Not as recommended: import such a channel as a raw channel named after its function, keeping all following addresses; it is set as a DMX value in the Channels view and in scenes (FR-560).
+Answered by:: drjost, 2026-12-24
+Applied in:: <<FR-560>>, <<US-125>>, <<US-211>>, <<ADR-0080>>
 
 [#Q-286]
 == Q-286: What happens when an imported fixture type has the key of a type already in the library?
-Status:: open
+Status:: answered
 Traces to:: <<US-125>>
 Asked:: 2026-12-24, night run, fixture imports
 Recommended:: the imported type replaces a built-in or earlier imported type of the same manufacturer, name and version, because importing a newer file of the same fixture is the usual reason; it is refused when a type of that key was created in dmx-studio, so the operator's own work is never overwritten; own versions (ADR-0043) have their own key and stay
+Answer:: As recommended: the imported type replaces a built-in or earlier imported type of the same key and is refused when a type of that key was created in dmx-studio.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-125>>
 
 [#Q-295]
 == Q-295: How does the Channels view show amber, UV, strobe, speed, gobo rotation and macro channels?
-Status:: open
+Status:: answered
 Traces to:: <<US-145>>
 Asked:: 2026-12-24, night run, UI concept 2 Channels view
 Recommended:: The attribute model knows intensity, red, green, blue, white, zoom, focus, iris, gobo, pan, tilt, colour wheel and prism only (Q-285), so today every channel has one of these functions and gets its symbol or light colour. The symbol table of the Channels view already holds amber, UV, strobe, speed, gobo rotation and macro, so they show as soon as the attribute model grows (its own requirement and ADR); until then such fixture files are refused (Q-285).
+Answer:: As recommended: the symbols show once the attribute model has those attributes.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-145>>
 
 [#Q-296]
 == Q-296: Which colour does the band of a fixture get, as groups have no colour yet?
-Status:: open
+Status:: answered
 Traces to:: <<US-145>>
 Asked:: 2026-12-24, night run, UI concept 2 Channels view
 Recommended:: The colour of a group comes from a fixed palette of eight colours by the group's place in the group list, the same on every device; a fixture in several groups takes the colour of its first group, a fixture in no group a neutral grey. A colour chosen per group can replace this later.
+Answer:: Accepted, but unified: the band colours of the Channels view use the same group colours as Setup (Q-291: 12 colours by creation order), so a group looks the same everywhere; grey without a group.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-145>>, <<ADR-0071>>
 
 [#Q-297]
 == Q-297: How does a fader of the Channels view set a fixture channel by hand?
-Status:: open
+Status:: answered
 Traces to:: <<US-145>>, <<US-147>>
 Asked:: 2026-12-24, night run, UI concept 2 Channels view
 Recommended:: As a DMX channel set by hand (the channel override of FR-339), not as an attribute level: the fader shows and sets exact DMX values (0 to 255, 0 to 65535 for a 16-bit function), it works on free channels and on fixtures that share an address, and the mixing already counts it as set by hand (Signal flow rule "set by hand"). The property panel sets attribute levels by hand (FR-535); "Release this fixture" and "Release all" release both kinds.
+Answer:: As recommended: a Channels fader sets the DMX channel by hand (FR-339), not an attribute level.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-145>>, <<US-147>>, <<ADR-0072>>
 
 [#Q-298]
 == Q-298: Does "Release all" in the Channels view also release group channels set by hand?
-Status:: open
+Status:: answered
 Traces to:: <<US-147>>
 Asked:: 2026-12-24, night run, UI concept 2 Channels view
 Recommended:: Yes. The group strips are part of the Channels view and their faders set by hand too (FR-379); after "Release all" nothing in the Channels view is set by hand, and the count of channels set by hand counts DMX channels, fixture channels and group channels set by hand.
+Answer:: As recommended: "Release all" also releases group channels set by hand.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-147>>
 
 [#Q-299]
 == Q-299: Which value does "Set by hand" in the "Why this value?" sheet keep, and which value counts as "before the masters" while freeze holds the output?
-Status:: open
+Status:: answered
 Traces to:: <<US-149>>, <<US-145>>
 Asked:: 2026-12-24, night run, UI concept 2 Channels view
 Recommended:: "Set by hand" keeps the value before the masters, the one the fader shows, so that the grand master, mute and blackout still act on it as before. The value before the masters is always the live mix; while freeze holds a lower output the fader shows the mark that a master lowers it.
+Answer:: As recommended: "Set by hand" keeps the value before the masters.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-149>>, <<US-145>>
 
 [#Q-325]
 == Q-325: Where is a MIDI controller plugged in: at the server or at a device with the user interface?
@@ -2216,31 +2276,43 @@ Applied in:: <<FR-544>>, <<US-156>>
 
 [#Q-310]
 == Q-310: When can a cell of the session grid hold a script clip?
-Status:: open
+Status:: answered
 Traces to:: <<US-173>>
 Asked:: 2026-12-24, night run, UI concept 2 Session
 Recommended:: With the expression device of the device chains (FR-460 to FR-489, ADR-0062): until then a cell holds a look, an animation clip or a stop mark, and a script clip is added as a third content of `Cell::Clip` when the evaluator exists, so the project format needs no change now.
+Answer:: As recommended: script clips wait for the expression device.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-173>>
 
 [#Q-311]
 == Q-311: Does a scene button stop the look of a column whose cell in the new scene is empty?
-Status:: open
+Status:: answered
 Traces to:: <<US-178>>
 Asked:: 2026-12-24, night run, UI concept 2 Session
 Recommended:: No: a scene button or crossfader recall (FR-521) fades out the animations of such a column over the new scene's fade time, as FR-108 did, and marks the column stopped, but leaves the values of the old look where they are, as recalls always did; only a stop from the Session page (column stop, stop mark of a row launch, Stop all) returns the values (FR-459). A row launch keeps such a column running (FR-449).
+Answer:: As recommended: a scene button leaves the values of a column with an empty cell; only Session stops return them.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-178>>
 
 [#Q-312]
 == Q-312: Which values does a stopped look return to?
-Status:: open
+Status:: answered
 Traces to:: <<US-175>>
 Asked:: 2026-12-24, night run, UI concept 2 Session
 Recommended:: To the values each attribute had before the first clip of the column started since the column last stopped (so a change from clip A to clip B and a stop returns to what was before A), 0 % for an attribute that had no value; an attribute that was changed by hand or by another scene after the clip started keeps that newer value.
+Answer:: As recommended: a stopped column returns to the values before its first clip, 0 % if none.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-175>>
 
 [#Q-313]
 == Q-313: Where is the Session page opened until Live lists pages as tabs?
-Status:: open
+Status:: answered
 Traces to:: <<US-173>>, <<US-106>>
 Asked:: 2026-12-24, night run, UI concept 2 Session
 Recommended:: A "Session" button in the toolbar of Live, beside Scenes and Palettes, shows the Session page in place of the control pages, on the wide layout and on the phone; when the page tabs of the 8 x 6 grid (FR-382, FR-504) list Session pages, the button becomes their tab.
+Answer:: As recommended: a Session button in the Live toolbar until page tabs exist.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-173>>, <<US-106>>
 
 [#Q-330]
 == Q-330: When does a universe with automatic or broadcast Art-Net targets get the warning of FR-090?

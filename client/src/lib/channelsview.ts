@@ -8,7 +8,10 @@ import type { ClientMessage } from "../protocol/ClientMessage";
 import type { FixtureState } from "../protocol/FixtureState";
 import type { FlowChannel } from "../protocol/FlowChannel";
 import type { State } from "../protocol/State";
+import { fixtureColour } from "./groupcolours";
 import { addressLabel, masterLabel, ruleLabel } from "./mixing";
+
+export { fixtureColour };
 
 const CHANNELS = 512;
 
@@ -47,8 +50,14 @@ const KINDS: Record<string, ChannelKind> = {
 
 /** The word, symbol and light colour of a function; `null` is a free channel. */
 // @req FR-335, NFR-043
-export function channelKind(attribute: Attribute | string | null): ChannelKind {
+export function channelKind(
+  attribute: Attribute | string | null,
+  name: string | null = null,
+): ChannelKind {
   if (attribute === null) return { name: "Free", symbol: "·", light: null };
+  // A raw channel is a plain fader with the name from the fixture file (FR-560).
+  // @req FR-560
+  if (attribute.startsWith("Raw:")) return { name: name ?? "Raw", symbol: "•", light: null };
   return KINDS[attribute] ?? { name: attribute, symbol: "•", light: null };
 }
 
@@ -57,6 +66,8 @@ export interface Fader {
   /** DMX addresses, coarse first. */
   addresses: number[];
   attribute: Attribute | null;
+  /** The name the fixture file gives a raw channel (FR-560), else `null`. */
+  name?: string | null;
   max: 255 | 65535;
   /** The fixtures that use the channel; more than one where they share it. */
   fixtures: number[];
@@ -74,25 +85,6 @@ export type Band =
     }
   | { kind: "free"; first: number; last: number; faders: Fader[] };
 
-// Eight colours for groups, by their place in the group list (Q-296).
-const GROUP_COLOURS = [
-  "#4f8cff",
-  "#f2994a",
-  "#27ae60",
-  "#bb6bd9",
-  "#eb5757",
-  "#2ec4b6",
-  "#f2c94c",
-  "#9b8cff",
-];
-
-/** The colour of the fixture's first group; grey without a group (Q-296). */
-// @req FR-331
-export function groupColour(show: State, fixture: number): string {
-  const index = show.groups.findIndex((g) => g.fixtures.includes(fixture));
-  return index < 0 ? "var(--muted)" : (GROUP_COLOURS[index % GROUP_COLOURS.length] ?? "#4f8cff");
-}
-
 /** The faders of a fixture: a fine channel joins its coarse channel (FR-336). */
 // @req FR-336
 function fadersOf(show: State, fixture: FixtureState, ids: number[]): Fader[] {
@@ -105,7 +97,9 @@ function fadersOf(show: State, fixture: FixtureState, ids: number[]): Fader[] {
     const fine = fixture.channels.findIndex((_, o) => fineOf(o) === offset);
     const addresses = [fixture.address + offset];
     if (fine >= 0) addresses.push(fixture.address + fine);
-    faders.push({ addresses, attribute, max: fine >= 0 ? 65535 : 255, fixtures: ids });
+    // @req FR-560
+    const name = details[offset]?.name || null;
+    faders.push({ addresses, attribute, name, max: fine >= 0 ? 65535 : 255, fixtures: ids });
   });
   return faders;
 }
@@ -135,7 +129,7 @@ export function bands(show: State, universe: number, usedOnly: boolean): Band[] 
       shared: false,
       first: f.address,
       last: f.address + f.channels.length - 1,
-      colour: groupColour(show, f.id),
+      colour: fixtureColour(show, f.id),
       faders: [],
     });
   }

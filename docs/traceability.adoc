@@ -11,7 +11,7 @@
 |<<NEED-002,NEED-002>> |Operate from the devices at hand |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-008,FR-008>>, <<FR-009,FR-009>>, <<FR-010,FR-010>>, <<FR-011,FR-011>>, <<FR-329,FR-329>>, <<FR-347,FR-347>>, <<FR-348,FR-348>>, <<FR-500,FR-500>>, <<FR-501,FR-501>>, <<FR-502,FR-502>>, <<FR-503,FR-503>>, <<FR-504,FR-504>>, <<FR-505,FR-505>>, <<FR-506,FR-506>>, <<FR-507,FR-507>>, <<FR-508,FR-508>>, <<FR-510,FR-510>>, <<FR-511,FR-511>>, <<FR-512,FR-512>>, <<FR-513,FR-513>>, <<FR-514,FR-514>>, <<FR-515,FR-515>>, <<FR-552,FR-552>>, <<FR-553,FR-553>>, <<NFR-004,NFR-004>>, <<NFR-007,NFR-007>>, <<NFR-008,NFR-008>>, <<NFR-009,NFR-009>>, <<NFR-010,NFR-010>>, <<NFR-012,NFR-012>>, <<NFR-020,NFR-020>>, <<NFR-049,NFR-049>>, <<NFR-056,NFR-056>>, <<NFR-057,NFR-057>>
 |<<NEED-003,NEED-003>> |Recall prepared looks |<<STK-001,STK-001>> |<<FR-005,FR-005>>, <<FR-012,FR-012>>, <<FR-013,FR-013>>, <<FR-014,FR-014>>, <<FR-015,FR-015>>, <<FR-060,FR-060>>, <<FR-061,FR-061>>, <<FR-107,FR-107>>, <<FR-108,FR-108>>, <<FR-109,FR-109>>, <<FR-110,FR-110>>, <<FR-111,FR-111>>, <<FR-112,FR-112>>, <<FR-116,FR-116>>, <<FR-117,FR-117>>, <<FR-130,FR-130>>, <<FR-144,FR-144>>, <<FR-390,FR-390>>, <<FR-399,FR-399>>, <<FR-401,FR-401>>, <<FR-441,FR-441>>, <<FR-442,FR-442>>, <<FR-448,FR-448>>, <<FR-506,FR-506>>, <<FR-521,FR-521>>, <<FR-522,FR-522>>, <<FR-525,FR-525>>, <<NFR-006,NFR-006>>
 |<<NEED-004,NEED-004>> |Lights that move and change by themselves |<<STK-001,STK-001>> |<<FR-005,FR-005>>, <<FR-016,FR-016>>, <<FR-017,FR-017>>, <<FR-018,FR-018>>, <<FR-019,FR-019>>, <<FR-020,FR-020>>, <<FR-043,FR-043>>, <<FR-053,FR-053>>, <<FR-100,FR-100>>, <<FR-101,FR-101>>, <<FR-102,FR-102>>, <<FR-103,FR-103>>, <<FR-104,FR-104>>, <<FR-105,FR-105>>, <<FR-106,FR-106>>, <<FR-107,FR-107>>, <<FR-108,FR-108>>, <<FR-109,FR-109>>, <<FR-113,FR-113>>, <<FR-114,FR-114>>, <<FR-115,FR-115>>, <<FR-118,FR-118>>, <<FR-119,FR-119>>, <<FR-141,FR-141>>, <<FR-142,FR-142>>, <<FR-143,FR-143>>, <<FR-144,FR-144>>, <<FR-145,FR-145>>, <<FR-146,FR-146>>, <<FR-147,FR-147>>, <<FR-148,FR-148>>, <<FR-149,FR-149>>, <<FR-228,FR-228>>, <<FR-380,FR-380>>, <<FR-381,FR-381>>, <<FR-390,FR-390>>, <<FR-399,FR-399>>, <<FR-401,FR-401>>, <<FR-402,FR-402>>, <<FR-442,FR-442>>, <<FR-444,FR-444>>, <<FR-445,FR-445>>, <<FR-450,FR-450>>, <<FR-451,FR-451>>, <<FR-455,FR-455>>, <<FR-457,FR-457>>, <<FR-459,FR-459>>, <<FR-460,FR-460>>, <<FR-461,FR-461>>, <<FR-462,FR-462>>, <<FR-463,FR-463>>, <<FR-464,FR-464>>, <<FR-467,FR-467>>, <<FR-469,FR-469>>, <<FR-470,FR-470>>, <<FR-472,FR-472>>, <<FR-473,FR-473>>, <<FR-474,FR-474>>, <<FR-477,FR-477>>, <<FR-478,FR-478>>, <<FR-488,FR-488>>, <<FR-489,FR-489>>, <<FR-490,FR-490>>, <<FR-498,FR-498>>, <<FR-506,FR-506>>, <<FR-507,FR-507>>, <<FR-524,FR-524>>, <<FR-546,FR-546>>, <<FR-547,FR-547>>, <<FR-548,FR-548>>, <<NFR-001,NFR-001>>, <<NFR-050,NFR-050>>, <<NFR-053,NFR-053>>, <<NFR-055,NFR-055>>
-|<<NEED-005,NEED-005>> |Use fixtures without describing them by hand |<<STK-001,STK-001>> |<<FR-021,FR-021>>, <<FR-022,FR-022>>, <<FR-023,FR-023>>, <<FR-024,FR-024>>, <<FR-025,FR-025>>, <<FR-064,FR-064>>, <<NFR-011,NFR-011>>
+|<<NEED-005,NEED-005>> |Use fixtures without describing them by hand |<<STK-001,STK-001>> |<<FR-021,FR-021>>, <<FR-022,FR-022>>, <<FR-023,FR-023>>, <<FR-024,FR-024>>, <<FR-025,FR-025>>, <<FR-064,FR-064>>, <<FR-560,FR-560>>, <<NFR-011,NFR-011>>
 |<<NEED-006,NEED-006>> |Darken or freeze the rig at once |<<STK-001,STK-001>> |<<FR-026,FR-026>>, <<FR-027,FR-027>>, <<FR-028,FR-028>>, <<FR-141,FR-141>>, <<FR-142,FR-142>>, <<FR-211,FR-211>>, <<FR-212,FR-212>>, <<FR-376,FR-376>>, <<FR-380,FR-380>>, <<FR-451,FR-451>>, <<FR-503,FR-503>>, <<FR-539,FR-539>>, <<FR-553,FR-553>>, <<NFR-003,NFR-003>>, <<NFR-010,NFR-010>>
 |<<NEED-007,NEED-007>> |Take a show to the next venue |<<STK-001,STK-001>> |–
 |<<NEED-008,NEED-008>> |Follow the running order of the event |<<STK-001,STK-001>> |–
@@ -129,7 +129,7 @@
 `+server/tests/animation_run.rs+` |`+client/src/Animations.svelte+` +
 `+client/src/screens/AnimationsScreen.svelte+` +
 `+server/src/engine.rs+`
-|<<FR-021,FR-021>> |Import from Open Fixture Library |implemented |<<NEED-005,NEED-005>> |<<US-005,US-005>>, <<US-125,US-125>> |<<ADR-0044,ADR-0044>> |<<TC-098,TC-098>> +
+|<<FR-021,FR-021>> |Import from Open Fixture Library |implemented |<<NEED-005,NEED-005>> |<<US-005,US-005>>, <<US-125,US-125>>, <<US-211,US-211>> |<<ADR-0044,ADR-0044>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
 `+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
@@ -143,14 +143,14 @@
 `+server/src/import.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-023,FR-023>> |Import from QLC+ |implemented |<<NEED-005,NEED-005>> |<<US-017,US-017>>, <<US-125,US-125>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>> |<<TC-098,TC-098>> +
+|<<FR-023,FR-023>> |Import from QLC+ |implemented |<<NEED-005,NEED-005>> |<<US-017,US-017>>, <<US-125,US-125>>, <<US-211,US-211>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
 `+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-024,FR-024>> |Import from DMXControl 3 |implemented |<<NEED-005,NEED-005>> |<<US-018,US-018>>, <<US-125,US-125>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>> |<<TC-098,TC-098>> +
+|<<FR-024,FR-024>> |Import from DMXControl 3 |implemented |<<NEED-005,NEED-005>> |<<US-018,US-018>>, <<US-125,US-125>>, <<US-211,US-211>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
 `+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
@@ -838,12 +838,13 @@
 `+client/src/screens/setup/PropertyPanel.svelte+`
 |<<FR-329,FR-329>> |Warn about overlaps before addresses are applied |implemented |<<NEED-001,NEED-001>>, <<NEED-002,NEED-002>>, <<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |<<US-140,US-140>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PropertyPanel.svelte+`
-|<<FR-330,FR-330>> |Show every channel of a universe as a fader |approved |<<NEED-020,NEED-020>> |<<US-145,US-145>> |<<ADR-0072,ADR-0072>> |<<TC-104,TC-104>> +
+|<<FR-330,FR-330>> |Show every channel of a universe as a fader |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |<<ADR-0072,ADR-0072>> |<<TC-104,TC-104>> +
 `+client/tests/channelsview.test.ts+` +
 `+server/tests/channels_view.rs+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-331,FR-331>> |Name the fixture that uses a channel |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/lib/groupcolours.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-332,FR-332>> |Show fixtures that share an address |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
@@ -857,7 +858,7 @@
 |<<FR-336,FR-336>> |Show a 16-bit function as one fader |implemented |<<NEED-014,NEED-014>>, <<NEED-020,NEED-020>> |<<US-145,US-145>> |– |<<TC-104,TC-104>> +
 `+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
-|<<FR-337,FR-337>> |Faders follow the output |approved |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |<<TC-103,TC-103>> +
+|<<FR-337,FR-337>> |Faders follow the output |implemented |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |<<TC-103,TC-103>> +
 `+client/tests/channelsview.test.ts+` +
 `+client/tests/connection.test.ts+` +
 `+server/tests/channels_view.rs+` |`+client/src/App.svelte+` +
@@ -865,14 +866,15 @@
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/web.rs+`
-|<<FR-338,FR-338>> |Name the source of a channel value |approved |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |`+client/tests/channelsview.test.ts+` +
+|<<FR-338,FR-338>> |Name the source of a channel value |implemented |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |`+client/tests/channelsview.test.ts+` +
 `+server/tests/channels_view.rs+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-339,FR-339>> |Set a channel by hand |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-028,US-028>>, <<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/channels.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
 `+server/tests/channels.rs+` +
-`+server/tests/mixing.rs+` |`+client/src/lib/channels.ts+` +
+`+server/tests/mixing.rs+` +
+`+server/tests/raw_channels.rs+` |`+client/src/lib/channels.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine.rs+` +
@@ -1328,7 +1330,8 @@
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-532,FR-532>> |Delete a group from its header |implemented |<<NEED-018,NEED-018>> |<<US-137,US-137>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+`
-|<<FR-533,FR-533>> |One colour per group |implemented |<<NEED-018,NEED-018>> |<<US-137,US-137>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+`
+|<<FR-533,FR-533>> |One colour per group |implemented |<<NEED-018,NEED-018>> |<<US-137,US-137>> |– |`+client/tests/channelsview.test.ts+` +
+`+client/tests/setup.test.ts+` |`+client/src/lib/groupcolours.ts+`
 |<<FR-534,FR-534>> |Confirm removing fixtures in use |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-138,US-138>> |– |`+client/tests/setup.test.ts+` +
 `+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PropertyPanel.svelte+` +
@@ -1382,6 +1385,12 @@
 `+client/src/lib/shell.ts+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-554,FR-554>> |Limits of a column |draft |<<NEED-001,NEED-001>>, <<NEED-052,NEED-052>> |– |<<ADR-0061,ADR-0061>> |– |–
+|<<FR-560,FR-560>> |Import channels without an attribute as raw channels |approved |<<NEED-005,NEED-005>> |<<US-211,US-211>> |<<ADR-0080,ADR-0080>> |<<TC-098,TC-098>> +
+`+client/tests/channelsview.test.ts+` +
+`+server/tests/fixture_imports.rs+` +
+`+server/tests/raw_channels.rs+` |`+client/src/lib/channelsview.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/import.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
@@ -1439,7 +1448,7 @@
 |<<NFR-031,NFR-031>> |Size of the built-in fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0046,ADR-0046>> |<<TC-046,TC-046>> +
 `+server/tests/fixture_library.rs+` |`+server/src/library.rs+`
 |<<NFR-040,NFR-040>> |Steps to add fixtures into a group |implemented |<<NEED-040,NEED-040>> |<<US-133,US-133>> |– |<<TC-101,TC-101>> |–
-|<<NFR-042,NFR-042>> |Time for faders to follow the output |approved |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |<<TC-103,TC-103>> +
+|<<NFR-042,NFR-042>> |Time for faders to follow the output |implemented |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |<<TC-103,TC-103>> +
 `+server/tests/channels_view.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/web.rs+`
 |<<NFR-043,NFR-043>> |Channel functions not by colour alone |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |<<TC-104,TC-104>> +
@@ -1678,36 +1687,36 @@
 |<<Q-262,Q-262>> |How does a phone held sideways look, and which masters do wide screens other than Live show? |answered |<<FR-500,FR-500>>, <<FR-503,FR-503>>, <<ADR-0063,ADR-0063>> |<<FR-503,FR-503>>, <<FR-552,FR-552>>, <<FR-553,FR-553>>, <<ADR-0063,ADR-0063>>, <<ADR-0064,ADR-0064>> |drjost, 2026-12-23
 |<<Q-263,Q-263>> |Which contrast and visible sizes count as dark and high contrast? |answered |<<NEED-056,NEED-056>>, <<NFR-056,NFR-056>> |<<NFR-056,NFR-056>>, <<NFR-057,NFR-057>>, <<ADR-0063,ADR-0063>> |drjost, 2026-12-23
 |<<Q-264,Q-264>> |Are the numbers proposed by agents for steps, times and sizes right? |answered |<<NFR-040,NFR-040>>, <<NFR-048,NFR-048>>, <<NFR-050,NFR-050>>, <<NFR-053,NFR-053>> |<<FR-554,FR-554>>, <<NFR-040,NFR-040>>, <<NFR-048,NFR-048>>, <<NFR-050,NFR-050>>, <<NFR-053,NFR-053>>, <<NFR-058,NFR-058>>, <<ADR-0061,ADR-0061>> |drjost, 2026-12-23
-|<<Q-270,Q-270>> |What happens when the master device is lost and no fallback look is chosen? |open |<<ADR-0051,ADR-0051>> |– |–
-|<<Q-275,Q-275>> |What does Tap in the masters bar do before there is one show tempo? |open |<<US-103,US-103>> |– |–
-|<<Q-276,Q-276>> |When a fixture is put into a group on the phone or by touch, does it leave its other groups? |open |<<US-107,US-107>>, <<US-109,US-109>> |– |–
-|<<Q-277,Q-277>> |Where do today's screens go that the prototype gives no board yet? |open |<<US-104,US-104>>, <<US-108,US-108>> |– |–
-|<<Q-280,Q-280>> |Where do changes go that no control names, such as the property panel for several fixtures, palettes and gobo choices? |open |<<ADR-0060,ADR-0060>> |– |–
-|<<Q-281,Q-281>> |Does the smoothing of a group channel also apply to an animation that runs on the group? |open |<<ADR-0060,ADR-0060>> |– |–
-|<<Q-282,Q-282>> |Is the group master stored in the project file or reset on start like the masters bar? |open |<<ADR-0067,ADR-0067>> |– |–
-|<<Q-283,Q-283>> |Does a held flash light a channel that is set by hand? |open |<<ADR-0060,ADR-0060>> |– |–
-|<<Q-284,Q-284>> |FR-102 says an absolute animation outputs its value; FR-372 says the highest intensity wins. Which applies to intensity? |open |<<ADR-0060,ADR-0060>> |– |–
-|<<Q-285,Q-285>> |How is a fixture file imported whose channels include a function dmx-studio cannot control yet? |open |<<US-125,US-125>> |– |–
-|<<Q-286,Q-286>> |What happens when an imported fixture type has the key of a type already in the library? |open |<<US-125,US-125>> |– |–
-|<<Q-290,Q-290>> |What is the universe limit of a project for automatic addresses? |open |<<US-132,US-132>>, <<ADR-0071,ADR-0071>> |– |–
-|<<Q-291,Q-291>> |Where is the colour of a group kept? |open |<<US-137,US-137>>, <<ADR-0071,ADR-0071>> |– |–
-|<<Q-292,Q-292>> |Does a name without a number get a number when it is applied to one fixture? |open |<<US-141,US-141>> |– |–
-|<<Q-293,Q-293>> |Which universes count as "without a node" for the warning after adding fixtures? |answered |<<US-132,US-132>> |<<FR-090,FR-090>>, <<FR-528,FR-528>> |drjost, 2026-12-24
-|<<Q-294,Q-294>> |Is the form to add a fixture at a chosen universe and address kept in Setup? |open |<<US-132,US-132>>, <<US-140,US-140>> |– |–
-|<<Q-295,Q-295>> |How does the Channels view show amber, UV, strobe, speed, gobo rotation and macro channels? |open |<<US-145,US-145>> |– |–
-|<<Q-296,Q-296>> |Which colour does the band of a fixture get, as groups have no colour yet? |open |<<US-145,US-145>> |– |–
-|<<Q-297,Q-297>> |How does a fader of the Channels view set a fixture channel by hand? |open |<<US-145,US-145>>, <<US-147,US-147>> |– |–
-|<<Q-298,Q-298>> |Does "Release all" in the Channels view also release group channels set by hand? |open |<<US-147,US-147>> |– |–
-|<<Q-299,Q-299>> |Which value does "Set by hand" in the "Why this value?" sheet keep, and which value counts as "before the masters" while freeze holds the output? |open |<<US-145,US-145>>, <<US-149,US-149>> |– |–
+|<<Q-270,Q-270>> |What happens when the master device is lost and no fallback look is chosen? |answered |<<ADR-0051,ADR-0051>> |<<FR-075,FR-075>>, <<FR-081,FR-081>>, <<ADR-0051,ADR-0051>> |drjost, 2026-12-24
+|<<Q-275,Q-275>> |What does Tap in the masters bar do before there is one show tempo? |answered |<<US-103,US-103>> |<<US-103,US-103>> |drjost, 2026-12-24
+|<<Q-276,Q-276>> |When a fixture is put into a group on the phone or by touch, does it leave its other groups? |answered |<<US-107,US-107>>, <<US-109,US-109>> |<<US-107,US-107>>, <<US-109,US-109>> |drjost, 2026-12-24
+|<<Q-277,Q-277>> |Where do today's screens go that the prototype gives no board yet? |answered |<<US-104,US-104>>, <<US-108,US-108>> |<<US-104,US-104>>, <<US-108,US-108>>, <<ADR-0063,ADR-0063>> |drjost, 2026-12-24
+|<<Q-280,Q-280>> |Where do changes go that no control names, such as the property panel for several fixtures, palettes and gobo choices? |answered |<<ADR-0060,ADR-0060>> |<<ADR-0060,ADR-0060>> |drjost, 2026-12-24
+|<<Q-281,Q-281>> |Does the smoothing of a group channel also apply to an animation that runs on the group? |answered |<<ADR-0060,ADR-0060>> |<<ADR-0060,ADR-0060>> |drjost, 2026-12-24
+|<<Q-282,Q-282>> |Is the group master stored in the project file or reset on start like the masters bar? |answered |<<ADR-0067,ADR-0067>> |<<ADR-0067,ADR-0067>> |drjost, 2026-12-24
+|<<Q-283,Q-283>> |Does a held flash light a channel that is set by hand? |answered |<<ADR-0060,ADR-0060>> |<<FR-537,FR-537>>, <<ADR-0060,ADR-0060>> |drjost, 2026-12-24
+|<<Q-284,Q-284>> |FR-102 says an absolute animation outputs its value; FR-372 says the highest intensity wins. Which applies to intensity? |answered |<<ADR-0060,ADR-0060>> |<<FR-102,FR-102>>, <<FR-372,FR-372>>, <<ADR-0060,ADR-0060>> |drjost, 2026-12-24
+|<<Q-285,Q-285>> |How is a fixture file imported whose channels include a function dmx-studio cannot control yet? |answered |<<US-125,US-125>> |<<FR-560,FR-560>>, <<US-125,US-125>>, <<US-211,US-211>>, <<ADR-0080,ADR-0080>> |drjost, 2026-12-24
+|<<Q-286,Q-286>> |What happens when an imported fixture type has the key of a type already in the library? |answered |<<US-125,US-125>> |<<US-125,US-125>> |drjost, 2026-12-24
+|<<Q-290,Q-290>> |What is the universe limit of a project for automatic addresses? |answered |<<US-132,US-132>>, <<ADR-0071,ADR-0071>> |<<US-132,US-132>>, <<ADR-0071,ADR-0071>> |drjost, 2026-12-24
+|<<Q-291,Q-291>> |Where is the colour of a group kept? |answered |<<US-137,US-137>>, <<ADR-0071,ADR-0071>> |<<US-137,US-137>>, <<US-145,US-145>>, <<ADR-0071,ADR-0071>> |drjost, 2026-12-24
+|<<Q-292,Q-292>> |Does a name without a number get a number when it is applied to one fixture? |answered |<<US-141,US-141>> |<<US-141,US-141>> |drjost, 2026-12-24
+|<<Q-293,Q-293>> |Which universes count as "without a node" for the warning after adding fixtures? |answered |<<US-132,US-132>> |<<FR-090,FR-090>>, <<FR-528,FR-528>>, <<US-132,US-132>> |drjost, 2026-12-24
+|<<Q-294,Q-294>> |Is the form to add a fixture at a chosen universe and address kept in Setup? |answered |<<US-132,US-132>>, <<US-140,US-140>> |<<US-132,US-132>>, <<US-140,US-140>> |drjost, 2026-12-24
+|<<Q-295,Q-295>> |How does the Channels view show amber, UV, strobe, speed, gobo rotation and macro channels? |answered |<<US-145,US-145>> |<<US-145,US-145>> |drjost, 2026-12-24
+|<<Q-296,Q-296>> |Which colour does the band of a fixture get, as groups have no colour yet? |answered |<<US-145,US-145>> |<<US-145,US-145>>, <<ADR-0071,ADR-0071>> |drjost, 2026-12-24
+|<<Q-297,Q-297>> |How does a fader of the Channels view set a fixture channel by hand? |answered |<<US-145,US-145>>, <<US-147,US-147>> |<<US-145,US-145>>, <<US-147,US-147>>, <<ADR-0072,ADR-0072>> |drjost, 2026-12-24
+|<<Q-298,Q-298>> |Does "Release all" in the Channels view also release group channels set by hand? |answered |<<US-147,US-147>> |<<US-147,US-147>> |drjost, 2026-12-24
+|<<Q-299,Q-299>> |Which value does "Set by hand" in the "Why this value?" sheet keep, and which value counts as "before the masters" while freeze holds the output? |answered |<<US-145,US-145>>, <<US-149,US-149>> |<<US-145,US-145>>, <<US-149,US-149>> |drjost, 2026-12-24
 |<<Q-300,Q-300>> |Does every device show "Flashing" while a flash button is held on one device? |answered |<<US-160,US-160>> |<<FR-400,FR-400>>, <<US-160,US-160>> |drjost, 2026-12-24
 |<<Q-301,Q-301>> |Which fixtures does a control drive that has no group or fixture among its targets? |answered |<<US-161,US-161>>, <<US-162,US-162>>, <<US-163,US-163>>, <<US-164,US-164>> |<<US-161,US-161>>, <<US-162,US-162>>, <<US-163,US-163>>, <<US-164,US-164>> |drjost, 2026-12-24
 |<<Q-302,Q-302>> |How does a Level fader scale a group? |answered |<<US-161,US-161>> |<<FR-401,FR-401>>, <<US-161,US-161>> |drjost, 2026-12-24
 |<<Q-303,Q-303>> |What happens to knob and mixer parts whose attribute the fixture model does not have yet? |answered |<<US-161,US-161>>, <<US-162,US-162>> |<<US-161,US-161>>, <<US-162,US-162>> |drjost, 2026-12-24
 |<<Q-304,Q-304>> |Where do the controls of a converted page go when they do not keep their place? |answered |<<US-156,US-156>> |<<FR-544,FR-544>>, <<US-156,US-156>> |drjost, 2026-12-24
-|<<Q-310,Q-310>> |When can a cell of the session grid hold a script clip? |open |<<US-173,US-173>> |– |–
-|<<Q-311,Q-311>> |Does a scene button stop the look of a column whose cell in the new scene is empty? |open |<<US-178,US-178>> |– |–
-|<<Q-312,Q-312>> |Which values does a stopped look return to? |open |<<US-175,US-175>> |– |–
-|<<Q-313,Q-313>> |Where is the Session page opened until Live lists pages as tabs? |open |<<US-106,US-106>>, <<US-173,US-173>> |– |–
+|<<Q-310,Q-310>> |When can a cell of the session grid hold a script clip? |answered |<<US-173,US-173>> |<<US-173,US-173>> |drjost, 2026-12-24
+|<<Q-311,Q-311>> |Does a scene button stop the look of a column whose cell in the new scene is empty? |answered |<<US-178,US-178>> |<<US-178,US-178>> |drjost, 2026-12-24
+|<<Q-312,Q-312>> |Which values does a stopped look return to? |answered |<<US-175,US-175>> |<<US-175,US-175>> |drjost, 2026-12-24
+|<<Q-313,Q-313>> |Where is the Session page opened until Live lists pages as tabs? |answered |<<US-106,US-106>>, <<US-173,US-173>> |<<US-106,US-106>>, <<US-173,US-173>> |drjost, 2026-12-24
 |<<Q-325,Q-325>> |Where is a MIDI controller plugged in: at the server or at a device with the user interface? |answered |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |<<US-013,US-013>>, <<ADR-0078,ADR-0078>> |drjost, 2026-12-24
 |<<Q-330,Q-330>> |When does a universe with automatic or broadcast Art-Net targets get the warning of FR-090? |answered |<<US-036,US-036>> |<<FR-090,FR-090>> |drjost, 2026-12-24
 |<<Q-331,Q-331>> |How does the server announce `dmx-studio.local` (FR-050) without a new library? |answered |<<US-023,US-023>> |<<FR-050,FR-050>>, <<ADR-0083,ADR-0083>> |drjost, 2026-12-24
