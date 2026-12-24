@@ -16,10 +16,13 @@ export function groupUsers(group: string, layouts: Layout[], animations: Animati
   const controls = layouts
     .flatMap((l) => l.pages)
     .flatMap((p) => p.controls)
-    .filter((c) => {
-      const link = c.link;
-      return (link?.type === "Attribute" || link?.type === "Palette") && link.group === group;
-    })
+    .filter((c) =>
+      [...(c.link ? [c.link] : []), ...(c.targets ?? [])].some(
+        (link) =>
+          ((link.type === "Attribute" || link.type === "Palette") && link.group === group) ||
+          (link.type === "Group" && link.name === group),
+      ),
+    )
     .map((c) => c.name);
   const running = animations.filter((a) => a.group === group).map((a) => a.name);
   return [...controls, ...running];

@@ -2151,6 +2151,56 @@ Traces to:: <<US-149>>, <<US-145>>
 Asked:: 2026-12-24, night run, UI concept 2 Channels view
 Recommended:: "Set by hand" keeps the value before the masters, the one the fader shows, so that the grand master, mute and blackout still act on it as before. The value before the masters is always the live mix; while freeze holds a lower output the fader shows the mark that a master lowers it.
 
+[#Q-300]
+== Q-300: Does every device show "Flashing" while a flash button is held on one device?
+Status:: answered
+Traces to:: <<US-160>>
+Asked:: 2026-12-24, night run, UI concept 2 Live
+Recommended:: FR-400 asks for the state "on every device". Running and Active come from the state every device gets (running animations, current scene), but the server does not publish which flash buttons are held. Until it does, the holding device shows "Flashing" and the others see the flash itself on stage and in Signal flow; publishing held flashes is a small later change to the state.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<FR-400>>, <<US-160>>
+
+[#Q-301]
+== Q-301: Which fixtures does a control drive that has no group or fixture among its targets?
+Status:: answered
+Traces to:: <<US-161>>, <<US-162>>, <<US-163>>, <<US-164>>
+Asked:: 2026-12-24, night run, UI concept 2 Live
+Recommended:: The fixtures selected in Channels, as the controls of ADR-0022 did with a link without a group; as soon as a group or fixture is a target, only the targets count. An unlinked colour picker, XY pad, mixer or gobo wheel is therefore useful at once with the selection.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-161>>, <<US-162>>, <<US-163>>, <<US-164>>
+
+[#Q-302]
+== Q-302: How does a Level fader scale a group?
+Status:: answered
+Traces to:: <<US-161>>
+Asked:: 2026-12-24, night run, UI concept 2 Live
+Recommended:: FR-401 says Level scales the intensity of its groups. A Level fader drives the group master of each group target (FR-541), which scales everything that reaches the group's fixtures after the mix; single fixture targets get their intensity set as a named source, and scenes are scaled with the scene fader (FR-130).
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<FR-401>>, <<US-161>>
+
+[#Q-303]
+== Q-303: What happens to knob and mixer parts whose attribute the fixture model does not have yet?
+Status:: answered
+Traces to:: <<US-161>>, <<US-162>>
+Asked:: 2026-12-24, night run, UI concept 2 Live
+Recommended:: The attribute model has no gobo rotation, prism rotation, hue, amber or UV yet (it grows with FR-335). A knob offers only the attributes its fixtures have (FR-411), so these do not appear; the colour mixer mixes amber from red and green (amber ≈ 255, 191, 0) on every fixture, as FR-407 asks for fixtures without amber, and its UV part sends nothing. Once the attributes exist, they are offered and set directly.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<US-161>>, <<US-162>>
+
+[#Q-304]
+== Q-304: Where do the controls of a converted page go when they do not keep their place?
+Status:: answered
+Traces to:: <<US-156>>
+Asked:: 2026-12-24, night run, UI concept 2 Live
+Recommended:: FR-544 places the controls "in their order, row by row by their top-left cell". Each control keeps its place if it lies whole on free cells of the 8 × 6 grid; otherwise it takes the first free place where it fits, searched row by row from the top left; a control wider than 8 or higher than 6 cells is first cut to 8 × 6; a control that fits nowhere is named. So pages of 8 columns change only in rows 7 and 8, and nothing moves that need not.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-24
+Applied in:: <<FR-544>>, <<US-156>>
+
 [#Q-310]
 == Q-310: When can a cell of the session grid hold a script clip?
 Status:: open
