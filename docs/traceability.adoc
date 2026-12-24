@@ -1694,9 +1694,9 @@
 `+client/src/lib/channelsview.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
-|<<FR-640,FR-640>> |Legend and count of faders in the Channels view |approved |<<NEED-020,NEED-020>> |– |– |`+client/tests/boardlooks.test.ts+` |`+client/src/screens/ChannelsScreen.svelte+`
-|<<FR-641,FR-641>> |Title, hint and legend of the Signal flow view |approved |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |`+client/tests/boardlooks.test.ts+` |–
-|<<FR-660,FR-660>> |Header of the phone layout |approved |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |– |– |`+client/tests/phone.test.ts+` |`+client/src/lib/phone.ts+`
+|<<FR-640,FR-640>> |Legend and count of faders in the Channels view |approved |<<NEED-020,NEED-020>> |<<US-345,US-345>> |– |`+client/tests/boardlooks.test.ts+` |`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-641,FR-641>> |Title, hint and legend of the Signal flow view |approved |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-346,US-346>> |– |`+client/tests/boardlooks.test.ts+` |–
+|<<FR-660,FR-660>> |Header of the phone layout |approved |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-347,US-347>> |– |`+client/tests/phone.test.ts+` |`+client/src/lib/phone.ts+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`

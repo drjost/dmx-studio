@@ -1,0 +1,21 @@
+[#US-347]
+= US-347: Read where I am and the output state in the phone header
+Status:: draft
+Traces to:: <<FR-660>>, <<NEED-002>>
+
+As a lighting operator with only a phone in my hand, I want the header to show
+the tab I am on, the page or show beside it and whether output is on, so that
+I always know where I am and whether my changes reach the lights.
+
+== Acceptance criteria
+
+* Given the phone layout on the Live tab with the Live page "Band" open, when
+I look at the header, then the title reads "Live", "Band" stands beside it and
+the output state is at the right.
+* Given the phone layout on the Channels tab in the show "Club Night", when I
+look at the header, then the title reads "Channels", "Club Night" stands beside
+it and the output state is at the right.
+* Given output is off, when I look at the header on any tab, then the output
+state at the right shows that output is off.
+* Given I open the Addresses view from More, when I look at the header, then
+the title reads "More" and "Addresses" stands beside it.
