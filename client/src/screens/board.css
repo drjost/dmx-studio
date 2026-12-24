@@ -1,0 +1,118 @@
+/*
+ * The look of the UI prototype 2 boards Channels, Flow and Devices
+ * (ADR-0093). Screen-local names (--b-*) for the shared tokens of app.css
+ * (ADR-0090), and the few values of the boards that have no shared token.
+ * The three screens fill the whole workspace, so the padding of the shell's
+ * <main> is taken away while one of them shows.
+ */
+body main:has(> .content > .board-root) {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+}
+body .content:has(> .board-root) {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.board-root {
+  --b-bg: var(--bg);
+  --b-panel: var(--surface);
+  --b-card: var(--surface-2);
+  --b-line: var(--line);
+  --b-line-2: var(--line-strong);
+  --b-line-3: var(--line-soft);
+  --b-text: var(--text);
+  --b-muted: var(--muted);
+  --b-faint: var(--faint);
+  --b-dim: #5e6673;
+  --b-blue: var(--accent);
+  --b-sel: var(--accent-bg);
+  --b-link: var(--accent-text);
+  --b-amber: var(--warn);
+  --b-amber-text: var(--warn-text);
+  --b-green: var(--ok);
+  --b-teal: #3fb8af;
+  --b-red-text: var(--danger);
+  --b-seg: #2a3340;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  box-sizing: border-box;
+  background: var(--b-bg);
+  color: var(--b-text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: normal;
+}
+.board-root button {
+  font-family: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.board-root a {
+  color: var(--b-link);
+}
+.board-root .mono {
+  font-family: var(--mono);
+}
+.board-root h1,
+.board-root h2,
+.board-root h3 {
+  margin: 0;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--b-text);
+}
+.board-root .bbtn {
+  min-height: 0;
+  padding: 0 14px;
+  border: 1px solid var(--b-line-2);
+  border-radius: 8px;
+  background: var(--b-card);
+  color: var(--b-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.board-root .bbtn:hover:not(:disabled) {
+  border-color: var(--b-muted);
+}
+.board-root .seg {
+  display: flex;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--b-card);
+  border: 1px solid var(--b-line);
+}
+.board-root .seg button {
+  min-height: 0;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--b-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.board-root .seg button[aria-pressed="true"],
+.board-root .seg button[aria-selected="true"] {
+  background: var(--b-seg);
+  color: var(--b-text);
+}
+.board-root label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+}
+.board-root section {
+  margin-bottom: 0;
+}
+.board-root.board-root {
+  margin-bottom: 0;
+}
