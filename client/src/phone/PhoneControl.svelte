@@ -1,0 +1,320 @@
+<script lang="ts">
+  // One control card of a page on the phone (board Phone, FR-504): a card with
+  // a state line for buttons, a vertical fader with its value, a palette of
+  // swatches and a position pad. Other kinds sit in a card as on the wide layout.
+  import LiveControl from "../components/LiveControl.svelte";
+  import type { ClientMessage } from "../protocol/ClientMessage";
+  import type { Control } from "../protocol/Control";
+  import type { State } from "../protocol/State";
+  import {
+    behaviourOf,
+    levelMessages,
+    levelOf,
+    pressMessages,
+    releaseMessages,
+    rowColours,
+    rowPressMessages,
+    travelOf,
+    xyMessages,
+  } from "../lib/controls";
+  import { linkMissing } from "../lib/controlpages";
+  import { colourOf, labelOf, targetsOf } from "../lib/pages";
+  import { buttonOn, buttonSub, padText } from "../lib/phone";
+  import { cssColour } from "../lib/palettes";
+
+  let {
+    control,
+    show,
+    selection,
+    send,
+  }: {
+    control: Control;
+    show: State;
+    selection: number[];
+    send: (message: ClientMessage) => void;
+  } = $props();
+
+  const label = $derived(labelOf(control, show));
+  const colour = $derived(colourOf(control));
+  const targets = $derived(targetsOf(control));
+  const missing = $derived(linkMissing(control, show));
+  const isPalette = $derived(
+    control.kind === "ColourRow" || (control.kind === "Button" && targets[0]?.type === "Palette"),
+  );
+  const isCrossfader = $derived(
+    control.kind === "Crossfader" ||
+      (control.kind === "Fader" && targets[0]?.type === "Crossfader"),
+  );
+  const kind = $derived(
+    isPalette
+      ? "palette"
+      : isCrossfader
+        ? "other"
+        : control.kind === "Button"
+          ? "button"
+          : control.kind === "Fader"
+            ? "fader"
+            : control.kind === "PositionPad"
+              ? "pad"
+              : "other",
+  );
+
+  function sendAll(messages: ClientMessage[]) {
+    for (const m of messages) send(m);
+  }
+
+  // Buttons: a tap goes, a Flash button holds while it is pressed (FR-399, FR-400).
+  let held = $state(false);
+  const behaviour = $derived(behaviourOf(control));
+  const on = $derived(buttonOn(control, show, held));
+  function press() {
+    if (behaviour !== "Flash") sendAll(pressMessages(control, show, selection));
+  }
+  function hold(event: PointerEvent) {
+    if (behaviour !== "Flash" || held) return;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    held = true;
+    sendAll(pressMessages(control, show, selection));
+  }
+  function letGo() {
+    if (!held) return;
+    held = false;
+    sendAll(releaseMessages(control, show, selection));
+  }
+
+  // Faders (FR-401).
+  let moved: number | undefined = $state();
+  const level = $derived(levelOf(control, show, selection) ?? moved ?? 0);
+  function fade(event: Event) {
+    const value = Number((event.target as HTMLInputElement).value);
+    moved = value;
+    sendAll(levelMessages(control, show, selection, value));
+  }
+
+  // The pad (FR-403): pan to the right, tilt up.
+  let point: { x: number; y: number } | undefined = $state();
+  function pad(event: PointerEvent) {
+    if (event.type === "pointerdown") {
+      (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    } else if (event.buttons === 0) return;
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
+    const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
+    point = { x, y };
+    sendAll(xyMessages(control, show, selection, Math.round(x * 100), Math.round((1 - y) * 100)));
+  }
+
+  // The palette (FR-406): the swatch pressed last on this device carries a ring.
+  let chosen: string | undefined = $state();
+  function swatch(name: string) {
+    chosen = name;
+    sendAll(rowPressMessages(control, show, selection, name));
+  }
+</script>
+
+<div class={["card", kind, { on: kind === "button" && on }]} style:--kind={colour}>
+  {#if kind === "fader"}
+    <!-- @req FR-401, FR-504 -->
+    <span class="cap">{label}</span>
+    <input
+      class="vf"
+      type="range"
+      min="0"
+      max={travelOf(control)}
+      step="1"
+      value={level}
+      disabled={missing || targets.length === 0}
+      aria-label={label}
+      style:accent-color={colour}
+      oninput={fade}
+    />
+    <span class="mono value" style:color={colour}>
+      {missing ? "missing" : targets.length === 0 ? "not linked" : `${Math.round(level)}%`}
+    </span>
+  {:else if kind === "button"}
+    <!-- @req FR-393, FR-399, FR-400, FR-504 -->
+    <button
+      type="button"
+      class="press"
+      aria-pressed={on}
+      aria-disabled={missing || targets.length === 0}
+      onclick={press}
+      onpointerdown={hold}
+      onpointerup={letGo}
+      onpointercancel={letGo}
+      onlostpointercapture={letGo}
+    >
+      <span class="dot" style:background={on ? colour : "var(--line-strong)"}></span>
+      <span class="name">{label}</span>
+      <span class="state">{missing ? "scene missing" : buttonSub(control, show, held)}</span>
+    </button>
+  {:else if kind === "palette"}
+    <!-- @req FR-406, FR-504 -->
+    <div class="inner" role="group" aria-label={label}>
+      <span class="cap left">{label}</span>
+      <div class="swatches">
+        {#each rowColours(control, show) as c (c.name)}
+          <button
+            type="button"
+            class="swatch"
+            aria-label={c.name}
+            aria-pressed={chosen === c.name}
+            style:background={cssColour(c.colour)}
+            onclick={() => swatch(c.name)}
+          ></button>
+        {:else}
+          <small>no colours</small>
+        {/each}
+      </div>
+    </div>
+  {:else if kind === "pad"}
+    <!-- @req FR-403, FR-504 -->
+    {const text = $derived(padText((point?.x ?? 0.5) * 100, (1 - (point?.y ?? 0.5)) * 100))}
+    <div class="inner">
+      <span class="cap left">{label} · {text}</span>
+      <div
+        class="area"
+        role="slider"
+        tabindex="0"
+        aria-label={label}
+        aria-valuenow={Math.round((point?.x ?? 0.5) * 100)}
+        aria-valuetext={text}
+        onpointerdown={pad}
+        onpointermove={pad}
+      >
+        <span
+          class="knob"
+          style:left={`${(point?.x ?? 0.5) * 100}%`}
+          style:top={`${(point?.y ?? 0.5) * 100}%`}
+        ></span>
+      </div>
+    </div>
+  {:else}
+    <LiveControl {control} {show} {selection} {send} />
+  {/if}
+</div>
+
+<style>
+  .card {
+    height: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .card.on {
+    border-color: var(--kind);
+    background: color-mix(in srgb, var(--kind) 14%, var(--surface));
+  }
+  .card.fader {
+    align-items: center;
+    gap: 4px;
+    padding: 8px 4px;
+  }
+  .cap {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.2;
+  }
+  .cap.left {
+    text-align: left;
+  }
+  .vf {
+    flex: 1;
+    min-height: 0;
+    width: 44px;
+    margin: 0;
+    padding: 0;
+    writing-mode: vertical-lr;
+    direction: rtl;
+    cursor: ns-resize;
+  }
+  .value {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .press {
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 10px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    text-align: left;
+    white-space: normal;
+    touch-action: manipulation;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+  }
+  .name {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .state {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .inner {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+  }
+  .swatches {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .swatch {
+    min-height: 44px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 8px;
+  }
+  .swatch[aria-pressed="true"] {
+    border-color: #fff;
+  }
+  .area {
+    position: relative;
+    flex: 1;
+    min-height: 44px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(var(--line-soft) 1px, transparent 1px) 0 0 / 25% 25%,
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px) 0 0 / 25% 25%,
+      var(--bg);
+    touch-action: none;
+  }
+  .knob {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border-radius: 11px;
+    background: var(--kind);
+    border: 2px solid var(--bg);
+    pointer-events: none;
+  }
+  .card.other {
+    border: 0;
+    background: transparent;
+  }
+</style>

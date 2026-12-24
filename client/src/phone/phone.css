@@ -1,0 +1,26 @@
+/*
+ * Fields of the phone layout (board Phone): 44 px tall, visible. The touch
+ * rule of app.css (a 4 px transparent border around a 36 px box) is replaced
+ * by a plain border, which keeps the 44 px touch area and the contrast of
+ * control borders (NFR-020, NFR-056).
+ */
+input.pfield.pfield,
+select.pfield.pfield {
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+  background-clip: border-box;
+  box-shadow: none;
+  font-size: 14px;
+}
+
+input.pfield.pfield:focus-visible,
+select.pfield.pfield:focus-visible {
+  outline-offset: 1px;
+}
+
+input.pfield.pfield::placeholder {
+  font-style: normal;
+}

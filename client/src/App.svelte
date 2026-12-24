@@ -17,8 +17,10 @@
     type WakeLock,
   } from "./lib/master";
   import Masters from "./Masters.svelte";
+  import PhoneMore from "./phone/PhoneMore.svelte";
+  import { PHONE_SCREENS } from "./phone";
+  import { PHONE_ICONS, phoneHeader, phoneSubtitle } from "./lib/phone";
   import { MidiRouter, resumeMidi } from "./lib/midi";
-  import Panel from "./screens/Panel.svelte";
   import { SCREENS } from "./screens";
   import type { ScreenContext } from "./screens/context";
   import type { ChannelsReport } from "./protocol/ChannelsReport";
@@ -27,7 +29,6 @@
   import type { NodeList } from "./protocol/NodeList";
   import { followTarget } from "./lib/network";
   import {
-    MORE_ITEMS,
     OUTPUT_TARGET,
     PHONE_TABS,
     SHOW_MENU,
@@ -188,20 +189,28 @@
   // What is shown: a screen of the wide navigation, or on the phone a tab or
   // a view opened from More, drawn in the wide layout (FR-511).
   let wideView: View = $state("Live");
-  let phoneTab: Exclude<PhoneTab, "More"> = $state("Live");
+  let phoneTab = $state<PhoneTab>("Live");
   let phoneMore: View | undefined = $state();
-  let moreOpen = $state(false);
   let showMenu = $state(false);
   let section: string | undefined = $state();
 
   // @req FR-500, FR-501
   const layout = $derived(layoutFor(width));
-  const view: View = $derived(layout === "wide" ? wideView : (phoneMore ?? phoneTab));
+  const view: View = $derived(
+    layout === "wide" ? wideView : (phoneMore ?? (phoneTab === "More" ? "Live" : phoneTab)),
+  );
+  /** The list of More, a page of its own on the phone (board Phone). */
+  const morePage = $derived(layout === "phone" && phoneTab === "More" && phoneMore === undefined);
+  const phoneHead = $derived(
+    phoneHeader(phoneMore ?? phoneTab, $phoneSubtitle, show?.project, phoneMore !== undefined),
+  );
   // @req FR-503, FR-552, FR-553, NFR-012
   const placed = $derived(frame(width, height, view));
   const forcedWide = $derived(layout === "phone" && phoneMore !== undefined);
   /** Setup is drawn edge to edge in the wide layout: its panels reach the top bar (board Setup). */
   const flush = $derived(layout === "wide" && view === "Setup");
+  /** The phone's own screens fill the page themselves (board Phone). */
+  const phoned = $derived(layout === "phone" && !forcedWide);
   const Screen = $derived(SCREENS[view]);
 
   const ctx: ScreenContext | undefined = $derived(
@@ -243,7 +252,6 @@
   function open(next: View, at?: string) {
     section = at;
     showMenu = false;
-    moreOpen = false;
     if (layout === "wide") {
       wideView = next;
     } else if (next === "Live" || next === "Channels" || next === "Setup") {
@@ -251,16 +259,12 @@
       phoneTab = next;
     } else {
       phoneMore = next;
+      phoneTab = "More";
     }
   }
 
   // @req FR-500
   function chooseTab(tab: PhoneTab) {
-    if (tab === "More") {
-      moreOpen = true;
-      return;
-    }
-    moreOpen = false;
     phoneMore = undefined;
     section = undefined;
     phoneTab = tab;
@@ -270,15 +274,7 @@
   function chooseMore(item: MoreItem) {
     phoneMore = moreTarget(item).view;
     section = undefined;
-    moreOpen = false;
   }
-
-  const TAB_ICONS: Record<PhoneTab, string> = {
-    Live: "▮▮▮",
-    Channels: "☰",
-    Setup: "⊞",
-    More: "⋯",
-  };
 </script>
 
 <svelte:window bind:innerWidth={width} bind:innerHeight={height} />
@@ -289,57 +285,66 @@
 >
   <!-- @req FR-011, FR-026, FR-028, FR-501, FR-526, FR-553 -->
   <header class="top">
-    <div class="name">
-      <svg
-        class="logo"
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="4"></circle><path
-          d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"
-        ></path>
-      </svg>
-      {#if layout === "wide"}
-        <!-- @req FR-526 -->
-        <div class="showmenu">
+    {#if layout === "phone"}
+      <!-- @req FR-500, FR-553: the phone header of the board Phone: title, page or show, output state -->
+      <div class="phonehead">
+        <strong>{phoneHead.title}</strong>
+        <span class="phonesub">{phoneHead.subtitle}</span>
+        <span class="grow"></span>
+        {#if show}
           <button
             type="button"
-            class="brand"
-            aria-haspopup="menu"
-            aria-expanded={showMenu}
-            aria-label={`${show?.project ?? "Show"}, show menu`}
-            onclick={() => (showMenu = !showMenu)}
+            class={["plain", "output", { off: !show.output_enabled }]}
+            onclick={() => open(OUTPUT_TARGET.view, OUTPUT_TARGET.section)}
           >
-            <strong class="title">dmx-studio</strong>
-            <span class={["sub", status]} role="status">
-              <span class="dot" aria-hidden="true"></span>{show?.project ?? "Show"} · {statusText}
-              <span aria-hidden="true">▾</span>
-            </span>
+            {show.output_enabled ? "Output on" : "Output off"}
           </button>
-          {#if showMenu}
-            <div class="dropdown" role="menu">
-              {#each SHOW_MENU as item (item)}
-                <button type="button" role="menuitem" onclick={() => open(item)}>{item}</button>
-              {/each}
-            </div>
-          {/if}
-        </div>
-      {:else}
-        <div class="brand">
-          <strong class="title">dmx-studio</strong>
-          <span class={["sub", status]} role="status">
-            <span class="dot" aria-hidden="true"></span>{show?.project
-              ? `${show.project} · `
-              : ""}{statusText}
-          </span>
-        </div>
-      {/if}
-    </div>
+        {/if}
+      </div>
+    {:else}
+      <div class="name">
+        <svg
+          class="logo"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle><path
+            d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"
+          ></path>
+        </svg>
+        {#if layout === "wide"}
+          <!-- @req FR-526 -->
+          <div class="showmenu">
+            <button
+              type="button"
+              class="brand"
+              aria-haspopup="menu"
+              aria-expanded={showMenu}
+              aria-label={`${show?.project ?? "Show"}, show menu`}
+              onclick={() => (showMenu = !showMenu)}
+            >
+              <strong class="title">dmx-studio</strong>
+              <span class={["sub", status]} role="status">
+                <span class="dot" aria-hidden="true"></span>{show?.project ?? "Show"} · {statusText}
+                <span aria-hidden="true">▾</span>
+              </span>
+            </button>
+            {#if showMenu}
+              <div class="dropdown" role="menu">
+                {#each SHOW_MENU as item (item)}
+                  <button type="button" role="menuitem" onclick={() => open(item)}>{item}</button>
+                {/each}
+              </div>
+            {/if}
+          </div>
+        {/if}
+      </div>
+    {/if}
     {#if layout === "wide"}
       <!-- @req FR-501, NFR-057 -->
       <nav class="tabs nav" aria-label="Screens">
@@ -398,7 +403,7 @@
   {/if}
 
   <div class="body">
-    <main class={{ forced: forcedWide, flush }}>
+    <main class={{ forced: forcedWide, flush, phoned }}>
       {#if error}
         <p class="error" role="alert">
           {error}
@@ -410,7 +415,15 @@
       {:else}
         <!-- @req FR-511: a view opened from More is drawn wide; scroll sideways, zoom with two fingers -->
         <div class="content">
-          <Screen {ctx} />
+          {#if morePage}
+            <!-- @req FR-511, FR-526: More is a page of its own on the phone -->
+            <PhoneMore open={chooseMore} />
+          {:else if layout === "phone" && !forcedWide && PHONE_SCREENS[view]}
+            {const PhoneScreen = $derived(PHONE_SCREENS[view])}
+            <PhoneScreen {ctx} />
+          {:else}
+            <Screen {ctx} />
+          {/if}
         </div>
       {/if}
     </main>
@@ -425,33 +438,28 @@
         {#each PHONE_TABS as t (t)}
           <button
             type="button"
-            aria-current={(
-              t === "More" ? phoneMore !== undefined || moreOpen : !phoneMore && phoneTab === t
-            )
-              ? "page"
-              : undefined}
+            aria-current={phoneTab === t ? "page" : undefined}
             onclick={() => chooseTab(t)}
           >
-            <span class="icon" aria-hidden="true">{TAB_ICONS[t]}</span>
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d={PHONE_ICONS[t]}></path>
+            </svg>
             {t}
           </button>
         {/each}
       </nav>
     {/if}
   </div>
-
-  {#if moreOpen}
-    <!-- @req FR-511, FR-526 -->
-    <Panel title="More" mode="sheet" onclose={() => (moreOpen = false)}>
-      <ul class="list more">
-        {#each MORE_ITEMS as item (item)}
-          <li>
-            <button type="button" class="plain" onclick={() => chooseMore(item)}>{item}</button>
-          </li>
-        {/each}
-      </ul>
-    </Panel>
-  {/if}
 </div>
 
 <style>
@@ -463,6 +471,11 @@
     display: flex;
     flex-direction: column;
     --masters-h: calc(var(--live-h) + 16px);
+  }
+  /* Board Phone: tab bar 60 px, masters bar 8 + 48 + 8 px and a line. */
+  .shell.layout-phone {
+    --bar-h: 60px;
+    --masters-h: 65px;
   }
   /* @req FR-503: sheets end above the masters bar and the tabs. */
   /* Drawers and their backdrop start below the top bar (board Tablet). */
@@ -487,8 +500,50 @@
     border-bottom: 1px solid var(--line);
   }
   .layout-phone .top {
-    min-height: 48px;
-    padding: 0 var(--gap) 0 var(--pad);
+    height: 52px;
+    min-height: 0;
+    padding: 0 12px;
+    box-sizing: border-box;
+  }
+  .phonehead {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .phonehead strong {
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .phonesub {
+    min-width: 0;
+    font-size: var(--fs-small);
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .grow {
+    flex: 1;
+  }
+  .phonehead .output {
+    padding: 0;
+    font-size: 11px;
+  }
+  /* @req FR-500: the phone's screens bring their own padding and scrolling (board Phone). */
+  main.phoned {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  main.phoned .content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
   }
   .name {
     min-width: 200px;
@@ -769,7 +824,7 @@
     border: 0;
     border-radius: 0;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
   }
   .phonetabs button:hover:not(:disabled),
@@ -777,23 +832,9 @@
     color: var(--text);
     border-color: transparent;
   }
+  /* The active tab is amber in the board, like the master values. */
   .phonetabs button[aria-current="page"] {
-    color: var(--accent-text);
-    box-shadow: inset 0 2px 0 var(--accent);
-  }
-  .tabs-rail .phonetabs button[aria-current="page"] {
-    box-shadow: inset 2px 0 0 var(--accent);
-  }
-  .icon {
-    font-size: 15px;
-    line-height: 1;
-  }
-  .more button {
-    width: 100%;
-    justify-content: flex-start;
-    min-height: var(--live-h);
-    border: 0;
-    background: transparent;
+    color: var(--warn);
   }
   .error {
     margin-bottom: var(--pad);

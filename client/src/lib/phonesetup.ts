@@ -50,7 +50,12 @@ export interface QuickFix {
 
 /** The messages that apply a quick fix to fixture `id`; none for settings left as they are. */
 // @req FR-508
-export function quickFixMessages(show: State, id: number, fix: QuickFix): ClientMessage[] {
+export function quickFixMessages(
+  show: State,
+  id: number,
+  fix: QuickFix,
+  confirmed = false,
+): ClientMessage[] {
   const f = show.fixtures.find((x) => x.id === id);
   if (!f) return [];
   const messages: ClientMessage[] = [];
@@ -68,7 +73,7 @@ export function quickFixMessages(show: State, id: number, fix: QuickFix): Client
         universe: changedUniverse ? fix.universe : null,
         addresses: changedAddress ? { start: fix.address, gap: 0 } : null,
       },
-      confirmed: false,
+      confirmed,
     });
   }
   for (const g of show.groups) {
