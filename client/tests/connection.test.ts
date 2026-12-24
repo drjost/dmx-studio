@@ -128,6 +128,42 @@ describe("connection status", () => {
   });
 });
 
+describe("master device", () => {
+  // @req US-031, FR-072, FR-079
+  it("names the device by its device ID after every connect", () => {
+    vi.useFakeTimers();
+    new Connection("ws://x/ws", { state: () => {}, error: () => {}, status: () => {} }, "3f2a9c");
+    const first = FakeSocket.last;
+    first.onopen?.();
+    first.close();
+    vi.advanceTimersByTime(1000);
+    const second = FakeSocket.last;
+    second.onopen?.();
+
+    const hello = '{"type":"Hello","device_id":"3f2a9c"}';
+    expect(first.sent[0]).toBe(hello);
+    expect(second.sent[0]).toBe(hello);
+    vi.useRealTimers();
+  });
+
+  // @req US-031, FR-073, FR-076
+  it("passes the master status to the page", () => {
+    const statuses: unknown[] = [];
+    new Connection("ws://x/ws", {
+      state: () => {},
+      error: () => {},
+      status: () => {},
+      master: (s) => statuses.push(s),
+    });
+
+    FakeSocket.last.onmessage?.({
+      data: '{"type":"Master","master":false,"fallback_in_ms":25000}',
+    });
+
+    expect(statuses).toEqual([{ type: "Master", master: false, fallback_in_ms: 25000 }]);
+  });
+});
+
 describe("ping", () => {
   // @req US-091, FR-210
   it("pings the server every second while connected and stops when the connection is lost", () => {

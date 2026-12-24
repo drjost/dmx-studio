@@ -167,7 +167,8 @@ sequenceDiagram
 ----
 
 Loss of the master device (<<US-032>>): `web` notices that the connection
-of the master device is closed or silent for 3 missed pings, shows the
+of the master device is closed or has sent nothing, not even the app-level
+ping, for 5 seconds (<<ADR-0051>> addendum), shows the
 countdown on the other devices and, when the master timeout runs out, sends
 the command "activate fallback look" to the engine. The engine fades to the
 fallback look and keeps it until the operator changes a value or recalls a

@@ -1,6 +1,6 @@
 [#US-032]
 = US-032: Fallback look when the master device is lost
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-075>>, <<FR-076>>, <<FR-077>>, <<FR-078>>, <<FR-082>>
 
 As a lighting operator, I want the lights to change to the fallback look

@@ -93,6 +93,7 @@ fn gala(fallback: Option<&str>) -> Project {
         fallback: fallback.map(str::to_string),
         layouts: Vec::new(),
         placements: Vec::new(),
+        master_timeout_s: Some(30),
         groups: Vec::new(),
         palettes: Vec::new(),
     }
@@ -229,6 +230,7 @@ fn full_rig(target: SocketAddr) -> Project {
         fallback: None,
         layouts: Vec::new(),
         placements: Vec::new(),
+        master_timeout_s: Some(30),
         groups: Vec::new(),
         palettes: Vec::new(),
     }
