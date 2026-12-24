@@ -345,6 +345,14 @@ describe("Editing a chain (US-185, US-186, US-187)", () => {
     expect(history.undo()).toBeUndefined();
   });
 
+  // @req US-186, FR-547
+  it("notes a chain that the view hands over as a reactive proxy", () => {
+    const history = new ChainHistory();
+    const before = chain([sine()]);
+    history.record("Front", new Proxy(before, {}), "Added Sine");
+    expect(history.undo()).toEqual({ type: "SetChain", column: "Front", chain: before });
+  });
+
   // @req US-186, FR-548
   it("pastes chosen settings onto a device and duplicates a device as a switched-off copy", () => {
     const from = sine({ speed: { Beats: 4 }, depth: 80, spread: 30 });

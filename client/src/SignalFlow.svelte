@@ -229,6 +229,7 @@
   .channels > li {
     flex-direction: column;
     align-items: stretch;
+    padding-block: 6px;
   }
   .row {
     display: flex;

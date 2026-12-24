@@ -129,7 +129,7 @@ a.button {
   color: var(--text);
   font-size: var(--fs);
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.25;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
@@ -217,6 +217,38 @@ label {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* A label around a checkbox or radio reads as a sentence, beside its box. */
+label:has(> input[type="checkbox"], > input[type="radio"]) {
+  flex-direction: row;
+  align-items: center;
+  font-size: var(--fs);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text);
+}
+
+/* The button of a file field looks like the other buttons. */
+input[type="file"] {
+  height: auto;
+  min-height: var(--control-h);
+  padding: 4px 8px;
+  color: var(--label);
+  font-size: var(--fs-small);
+}
+
+input[type="file"]::file-selector-button {
+  min-height: 32px;
+  margin-right: var(--gap);
+  padding: 0 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
 }
 
 label > input,

@@ -150,7 +150,8 @@
               channel = null;
             }}
           >
-            {channelCount(group.name)} channels
+            {channelCount(group.name)}
+            {channelCount(group.name) === 1 ? "channel" : "channels"}
           </button>
           <!-- @req FR-489 -->
           {#if mapColumnOfGroupChannel(show, group.name)}
@@ -364,7 +365,12 @@
 <style>
   /* Shared tokens and base styles: app.css (ADR-0042). */
   .mixer li {
+    flex-wrap: wrap;
     gap: var(--gap);
+  }
+  .mixer li .grow {
+    flex: 1 1 7rem;
+    min-width: 5rem;
   }
   .mixer li.dark .grow {
     color: var(--muted);
@@ -393,11 +399,21 @@
   }
   .master {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: var(--gap);
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
   }
   .master input {
     width: 6rem;
+  }
+  .master output {
+    min-width: 3.5em;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-small);
+    color: var(--muted);
   }
   .panel {
     margin-top: var(--gap);
