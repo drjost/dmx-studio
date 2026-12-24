@@ -140,151 +140,244 @@
   const differs = (s: Shared<unknown>) => (s.same ? "" : "Differs");
 </script>
 
-<!-- @req US-094, US-095, FR-219, FR-221, FR-327 -->
-<Panel
-  title={`${selection.length} fixture${selection.length === 1 ? "" : "s"} selected`}
-  mode={panelMode}
-  onclose={close}
->
+{#snippet form()}
   <form class="panel" onsubmit={apply}>
-    <label class="wide">
-      Name
-      <input bind:value={name} placeholder={differs(initial.name)} />
-    </label>
-    {#if selection.length > 1}
-      <p class="hint">Names are numbered in address order (Spot → Spot 1, Spot 2 …).</p>
-    {/if}
-    <label class="wide">
-      Fixture type
-      <input value={value(initial.typeName) ?? "Differs"} readonly />
-    </label>
-    <label class="wide">
-      Mode
-      {#if initial.modeLocked}
-        <input value={value(initial.mode) ?? "Differs"} disabled />
-      {:else}
-        <select bind:value={mode}>
-          {#if !initial.mode.same}
-            <option value="" disabled>Differs</option>
+    <div class="dock-body fields">
+      <label>
+        {selection.length > 1 ? "Names (numbered in order)" : "Name"}
+        <input
+          bind:value={name}
+          placeholder={selection.length > 1 && !initial.name.same
+            ? `Differs · type a name to number them 1…${selection.length}`
+            : differs(initial.name)}
+        />
+      </label>
+      <div class="field">
+        <span class="label">Fixture type</span>
+        <span>{value(initial.typeName) ?? "Differs"}</span>
+      </div>
+      <label>
+        Mode
+        {#if initial.modeLocked}
+          <select disabled aria-label="Mode">
+            <option>{value(initial.mode) ?? "Differs"}</option>
+          </select>
+          <span class="plain">Only within one fixture type</span>
+        {:else}
+          <select bind:value={mode}>
+            {#if !initial.mode.same}
+              <option value="" disabled>Differs – unchanged</option>
+            {/if}
+            {#each modes as md (md.name)}
+              <option value={md.name}>{md.name} ({md.channels.length} ch)</option>
+            {/each}
+          </select>
+        {/if}
+      </label>
+      <div class="pair">
+        <label>
+          Universe
+          <input
+            class="mono"
+            type="number"
+            min="1"
+            bind:value={universe}
+            placeholder={differs(initial.universe)}
+          />
+        </label>
+        <label class="wider">
+          {selection.length > 1 ? "Start address" : "Address"}
+          <input
+            class="mono"
+            type="number"
+            min="1"
+            max="512"
+            bind:value={address}
+            placeholder={differs(initial.address)}
+          />
+        </label>
+      </div>
+      {#if selection.length > 1}
+        <span class="hint">
+          Fields that say “Differs” stay as they are. A value you enter is set for all {selection.length};
+          a start address gives consecutive addresses.
+        </span>
+        <label>
+          Gap between fixtures
+          <input class="mono" type="number" min="0" bind:value={gap} placeholder="0" />
+        </label>
+      {/if}
+      <label>
+        Group
+        <select bind:value={group}>
+          {#if !initial.group.same}
+            <option value="" disabled>Differs – unchanged</option>
           {/if}
-          {#each modes as md (md.name)}
-            <option value={md.name}>{md.name} ({md.channels.length} ch)</option>
+          <option value={NONE}>No group</option>
+          {#each show.groups as g (g.name)}
+            <option value={g.name}>{g.name}</option>
           {/each}
         </select>
-      {/if}
-    </label>
-    <label class="number">
-      Universe
-      <input type="number" min="1" bind:value={universe} placeholder={differs(initial.universe)} />
-    </label>
-    <label class="number">
-      Start address
-      <input
-        type="number"
-        min="1"
-        max="512"
-        bind:value={address}
-        placeholder={differs(initial.address)}
-      />
-    </label>
-    {#if selection.length > 1}
-      <label class="number">
-        Gap
-        <input type="number" min="0" bind:value={gap} placeholder="0" />
       </label>
-    {/if}
-    {#if warning}
-      <!-- @req FR-329 -->
-      <p class={["hint", "warn", { bad: warning.others.length > 0 || warning.beyond }]}>
-        Uses {warning.range}{#if warning.others.length > 0}; overlaps {warning.others.join(
-            ", ",
-          )}{/if}{#if warning.beyond}; runs past channel 512{/if}.
-      </p>
-    {/if}
-    <label class="wide">
-      Group
-      <select bind:value={group}>
-        {#if !initial.group.same}
-          <option value="" disabled>Differs</option>
-        {/if}
-        <option value={NONE}>No group</option>
-        {#each show.groups as g (g.name)}
-          <option value={g.name}>{g.name}</option>
-        {/each}
-      </select>
-    </label>
-    {#if m}
-      <!-- @req FR-219, FR-037, FR-327 -->
-      <div class="actions orientation">
-        <button
-          type="button"
-          class={["switch", { off: invertPan !== true }]}
-          aria-pressed={invertPan === null ? "mixed" : invertPan}
-          onclick={() => (invertPan = invertPan !== true)}
-        >
-          Invert pan{invertPan === null ? " (Differs)" : ""}
-        </button>
-        <button
-          type="button"
-          class={["switch", { off: invertTilt !== true }]}
-          aria-pressed={invertTilt === null ? "mixed" : invertTilt}
-          onclick={() => (invertTilt = invertTilt !== true)}
-        >
-          Invert tilt{invertTilt === null ? " (Differs)" : ""}
-        </button>
-        <button
-          type="button"
-          class={["switch", { off: swap !== true }]}
-          aria-pressed={swap === null ? "mixed" : swap}
-          onclick={() => (swap = swap !== true)}
-        >
-          Swap pan and tilt{swap === null ? " (Differs)" : ""}
-        </button>
-      </div>
-    {/if}
-    <p class="hint">Fields that say "Differs" stay as they are; only fields you change apply.</p>
-    <div class="actions">
+      {#if m}
+        <!-- @req FR-219, FR-037, FR-327 -->
+        <div class="movement">
+          <span class="label">Movement</span>
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={invertPan === true}
+              indeterminate={invertPan === null}
+              onchange={() => (invertPan = invertPan !== true)}
+            />
+            Invert pan{invertPan === null ? " (Differs)" : ""}
+          </label>
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={invertTilt === true}
+              indeterminate={invertTilt === null}
+              onchange={() => (invertTilt = invertTilt !== true)}
+            />
+            Invert tilt{invertTilt === null ? " (Differs)" : ""}
+          </label>
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={swap === true}
+              indeterminate={swap === null}
+              onchange={() => (swap = swap !== true)}
+            />
+            Swap pan and tilt{swap === null ? " (Differs)" : ""}
+          </label>
+        </div>
+      {/if}
+      {#if warning}
+        <!-- @req FR-329 -->
+        <div class={["warn", { bad: warning.others.length > 0 || warning.beyond }]} role="status">
+          Uses {warning.range}{#if warning.others.length > 0}; also used by {warning.others.join(
+              ", ",
+            )}. You will be asked to confirm{/if}{#if warning.beyond}; runs past channel 512{/if}.
+        </div>
+      {/if}
+      {#if problem}
+        <p class="problem" role="alert">{problem}</p>
+      {/if}
+      {#if pending}
+        <!-- @req FR-002 -->
+        <div class="callout" role="alertdialog" aria-labelledby="edit-overlap-title">
+          <strong id="edit-overlap-title">Addresses already in use</strong>
+          <p>
+            The change overlaps {pending.overlaps.join(", ")}. They would react to the same
+            channels.
+          </p>
+          <div class="actions">
+            <button type="button" onclick={() => (pending = undefined)}>Cancel</button>
+            <button type="button" class="primary" onclick={confirmPending}>Change anyway</button>
+          </div>
+        </div>
+      {/if}
+    </div>
+    <div class="dock-foot">
+      <button type="submit" class="primary apply">Apply to {selection.length}</button>
       <button type="button" class="danger" onclick={remove}>Remove</button>
-      <!-- @req FR-214 -->
-      <button type="button" onclick={() => send({ type: "Locate", fixtures: selection })}>
-        Locate
-      </button>
-      <button type="submit" class="primary">Apply</button>
     </div>
   </form>
-  {#if problem}
-    <p class="problem" role="alert">{problem}</p>
-  {/if}
-  {#if pending}
-    <!-- @req FR-002 -->
-    <div class="callout" role="alertdialog" aria-labelledby="edit-overlap-title">
-      <strong id="edit-overlap-title">Addresses already in use</strong>
-      <p>
-        The change overlaps {pending.overlaps.join(", ")}. They would react to the same channels.
-      </p>
-      <div class="actions">
-        <button type="button" onclick={() => (pending = undefined)}>Cancel</button>
-        <button type="button" class="primary" onclick={confirmPending}>Change anyway</button>
-      </div>
+{/snippet}
+
+<!-- @req US-094, US-095, FR-219, FR-221, FR-327 -->
+{#if panelMode === "side"}
+  <aside class="dock props" aria-label="Properties">
+    <div class="dock-head">
+      <h2>Properties</h2>
+      <span class="sub">
+        {selection.length === 1
+          ? (value(initial.name) ?? "1 fixture")
+          : `${selection.length} fixtures · shared settings only`}
+      </span>
     </div>
-  {/if}
-</Panel>
+    {@render form()}
+  </aside>
+{:else}
+  <Panel
+    title={`${selection.length} fixture${selection.length === 1 ? "" : "s"} selected`}
+    mode={panelMode}
+    onclose={close}
+  >
+    {@render form()}
+  </Panel>
+{/if}
 
 <style>
+  .props {
+    width: 340px;
+  }
   .panel {
+    flex: 1;
+    min-height: 0;
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--gap);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
   }
-  .wide {
-    flex: 1 1 100%;
+  .fields {
+    gap: 14px;
   }
-  .number {
-    flex: 1 1 5.5rem;
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
-  .hint,
-  .actions {
-    width: 100%;
+  .label {
+    font-size: var(--fs-label);
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .plain {
+    font-weight: 400;
+  }
+  .pair {
+    display: flex;
+    gap: 10px;
+  }
+  .pair label {
+    flex: 1;
+    min-width: 0;
+  }
+  .pair .wider {
+    flex: 1.4;
+  }
+  .hint {
+    margin-top: -6px;
+  }
+  .movement {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .check {
+    min-height: 36px;
+    gap: 10px;
+  }
+  .check input {
+    width: 18px;
+    height: 18px;
+  }
+  .warn {
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-line);
+    color: var(--accent-bright);
+    font-size: var(--fs-small);
+    line-height: 1.45;
+  }
+  .warn.bad {
+    background: var(--warn-bg);
+    border-color: #5a4318;
+    color: var(--warn-text);
   }
   .actions {
     display: flex;
@@ -292,24 +385,11 @@
     gap: var(--gap);
     justify-content: flex-end;
   }
-  .warn {
-    color: var(--info);
+  .apply {
+    flex: 1;
+    min-height: 44px;
   }
-  .warn.bad {
-    color: var(--danger);
-  }
-  .switch {
-    font-weight: 600;
-    background: var(--ok-bg);
-    border-color: var(--ok-line);
-    color: var(--ok);
-  }
-  .switch.off {
-    background: var(--line-strong);
-    border-color: var(--muted);
-    color: #fff;
-  }
-  .problem {
-    margin-top: var(--pad);
+  .dock-foot .danger {
+    min-height: 44px;
   }
 </style>

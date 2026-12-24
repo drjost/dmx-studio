@@ -4,7 +4,7 @@
   // rename and delete groups, and see overlaps at a glance.
   import type { ClientMessage } from "../../protocol/ClientMessage";
   import type { State } from "../../protocol/State";
-  import { locateMessage } from "../../lib/phonesetup";
+  import { groupDarkness, isMuted, isSoloed, muteMessage, soloMessage } from "../../lib/mixing";
   import {
     deleteGroupMessages,
     moveMessages,
@@ -23,6 +23,10 @@
     select,
     send,
     onmode,
+    channelsOpen = null,
+    onchannels,
+    compact = false,
+    onproperties,
   }: {
     show: State;
     selection: number[];
@@ -30,11 +34,31 @@
     send: (message: ClientMessage) => void;
     /** A library mode dropped on a group, on "No group" or on the new-group area. */
     onmode: (entry: Queued, into: MoveTarget) => void;
+    /** The group whose group channels are open beside the patch. */
+    channelsOpen?: string | null;
+    /** Opens the group channels of a group (FR-356). */
+    onchannels?: (group: string) => void;
+    /** The tablet rows: tall, two lines, with a ⋯ button for the properties (FR-514, FR-527). */
+    compact?: boolean;
+    onproperties?: (id: number) => void;
   } = $props();
 
   const tree = $derived(patchTree(show, selection));
   let renaming: { group: string; name: string } | undefined = $state();
   let over: string | undefined = $state();
+  /** Groups folded in, and the group whose menu is open. */
+  let folded = $state(new Set<string>());
+  let menu: string | undefined = $state();
+
+  function fold(key: string) {
+    const next = new Set(folded);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    folded = next;
+  }
+
+  const channelCount = (group: string) =>
+    show.group_channels?.find((g) => g.group === group)?.channels.length ?? 0;
 
   const FIXTURES = "application/x-dmx-fixtures";
   const MODE = "application/x-dmx-mode";
@@ -92,20 +116,26 @@
 </script>
 
 <div class="tree" aria-label="Patch by group">
+  <div class={["cols", { hidden: compact }]} aria-hidden="true">
+    <span></span><span>Name</span><span>Type</span><span>Mode</span><span>Address</span>
+    <span>Note</span>
+  </div>
   {#each tree as section (section.group ?? "")}
     {const key = $derived(section.group ?? "")}
     {const ids = $derived(section.fixtures.map((f) => f.fixture.id))}
     {const away = $derived(outside(ids))}
+    {const group = $derived(section.group)}
+    {const open = $derived(!folded.has(key))}
+    {const dark = $derived(group === null ? null : groupDarkness(show, group))}
     <section
-      class={["group", { over: over === key }]}
+      class={["group", { over: over === key, compact }]}
       style:--group={section.colour}
       aria-label={section.group ?? "No group"}
       ondragover={(e) => dragOver(e, key)}
       ondragleave={() => (over = undefined)}
       ondrop={(e) => drop(e, section.group)}
     >
-      <div class="header">
-        <span class="dot" aria-hidden="true"></span>
+      <div class={["header", { over: over === key }]}>
         {#if renaming && renaming.group === section.group}
           <form class="rename" onsubmit={rename}>
             <!-- svelte-ignore a11y_autofocus -->
@@ -114,6 +144,16 @@
             <button type="button" onclick={() => (renaming = undefined)}>Cancel</button>
           </form>
         {:else}
+          <button
+            type="button"
+            class="fold"
+            aria-expanded={open}
+            aria-label={`Open or close ${section.group ?? "No group"}`}
+            onclick={() => fold(key)}
+          >
+            {open ? "▾" : "▸"}
+          </button>
+          <span class="dot" aria-hidden="true"></span>
           <!-- @req FR-316 -->
           <button
             type="button"
@@ -124,90 +164,210 @@
             {section.group ?? "No group"}
           </button>
           <span class="meta">
-            {[
-              `${ids.length} ${ids.length === 1 ? "fixture" : "fixtures"}`,
-              section.selected > 0 ? `${section.selected} selected` : "",
-              section.range,
-            ]
-              .filter((part) => part !== "")
-              .join(" · ")}
+            {ids.length}
+            {ids.length === 1 ? "fixture" : "fixtures"} · {section.range === ""
+              ? "empty"
+              : section.range}
           </span>
+          {#if dark}
+            <!-- @req FR-370 -->
+            <span class="silent">{dark}</span>
+          {/if}
           <span class="actions">
+            {#if section.selected > 0}
+              <span class="selected-label">{section.selected} selected</span>
+            {/if}
+            {#if group !== null}
+              <!-- @req FR-366, FR-367 -->
+              <button
+                type="button"
+                class={["ms", { on: isMuted(show, { kind: "Group", name: group }) }]}
+                aria-pressed={isMuted(show, { kind: "Group", name: group })}
+                aria-label={`Mute group ${group}`}
+                title="Mute: the group gives no light (programming stays)"
+                onclick={() =>
+                  send(
+                    muteMessage(
+                      { kind: "Group", name: group },
+                      !isMuted(show, { kind: "Group", name: group }),
+                    ),
+                  )}
+              >
+                M
+              </button>
+              <button
+                type="button"
+                class={["ms", "solo", { on: isSoloed(show, { kind: "Group", name: group }) }]}
+                aria-pressed={isSoloed(show, { kind: "Group", name: group })}
+                aria-label={`Solo group ${group}`}
+                title="Solo: only soloed groups give light"
+                onclick={() =>
+                  send(
+                    soloMessage(
+                      { kind: "Group", name: group },
+                      !isSoloed(show, { kind: "Group", name: group }),
+                    ),
+                  )}
+              >
+                S
+              </button>
+              {#if onchannels}
+                <!-- @req FR-356 -->
+                <button
+                  type="button"
+                  class={["channels", { on: channelsOpen === group }]}
+                  aria-pressed={channelsOpen === group}
+                  title="Group channels and their routing"
+                  onclick={() => onchannels(group)}
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 4v16M12 4v16M18 4v16"></path>
+                    <rect x="4" y="13" width="4" height="3" rx="1"></rect>
+                    <rect x="10" y="7" width="4" height="3" rx="1"></rect>
+                    <rect x="16" y="11" width="4" height="3" rx="1"></rect>
+                  </svg>
+                  {channelCount(group)}
+                  {channelCount(group) === 1 ? "channel" : "channels"}
+                </button>
+              {/if}
+            {/if}
             {#if away.length > 0}
               <!-- @req FR-318 -->
               {#if section.group !== null}
-                <button type="button" onclick={() => move(away, section.group)}>
-                  Move {away.length} here
+                <button type="button" class="move" onclick={() => move(away, section.group)}>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 5v14M5 12l7 7 7-7"></path>
+                  </svg>
+                  Move {away.length}
+                  {section.selected > 0 ? "more " : ""}here
                 </button>
               {:else if away.some((id) => show.groups.some((g) => g.fixtures.includes(id)))}
-                <button type="button" onclick={() => move(away, null)}>
+                <button type="button" class="move" onclick={() => move(away, null)}>
                   Remove {away.length} from group
                 </button>
               {/if}
             {/if}
-            {#if section.group !== null}
-              {const group = $derived(section.group)}
+            {#if group !== null}
+              <!-- @req FR-531, FR-532 -->
               <button
                 type="button"
-                aria-label={`Rename ${group}`}
-                onclick={() => (renaming = { group, name: group })}
+                class="more"
+                aria-label={`Menu of ${group}`}
+                aria-expanded={menu === group}
+                onclick={() => (menu = menu === group ? undefined : group)}
               >
-                Rename
+                ⋯
               </button>
-              <button
-                type="button"
-                class="danger"
-                aria-label={`Delete ${group}`}
-                onclick={() => remove(group)}
-              >
-                Delete
-              </button>
+              {#if menu === group}
+                <span class="menu" role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    aria-label={`Rename ${group}`}
+                    onclick={() => {
+                      renaming = { group, name: group };
+                      menu = undefined;
+                    }}
+                  >
+                    Rename
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="danger"
+                    aria-label={`Delete ${group}`}
+                    onclick={() => {
+                      menu = undefined;
+                      remove(group);
+                    }}
+                  >
+                    Delete
+                  </button>
+                </span>
+              {/if}
             {/if}
           </span>
         {/if}
       </div>
       {#if section.fixtures.length === 0}
         <p class="hint drop">
-          {section.group === null ? "Every fixture is in a group." : "Drop fixtures or modes here."}
+          {over === key
+            ? "Drop to put here"
+            : section.group === null
+              ? "Drag fixtures here to take them out of their group"
+              : "Drag fixtures here"}
         </p>
-      {:else}
+      {:else if open}
         <ul class="rows">
           {#each section.fixtures as row (row.fixture.id)}
             {const f = $derived(row.fixture)}
             <li class={{ selected: selection.includes(f.id) }}>
-              <!-- @req FR-315, FR-317 -->
-              <button
-                type="button"
-                class="row"
-                draggable="true"
-                aria-pressed={selection.includes(f.id)}
-                ondragstart={(e) => dragFixture(e, f.id)}
-                onclick={() => select(toggleFixture(selection, f.id))}
-              >
-                <span class="fixture-name">{f.name}</span>
-                <span class="meta type">{f.type_name}</span>
-                <span class="meta">{f.channels.length} ch</span>
-                <span class="meta range">{row.range}</span>
-                {#if row.note}
-                  <!-- @req FR-320 -->
-                  <span class={["note", row.note.kind]}>
-                    {#if row.note.kind === "same"}
-                      Same address as {row.note.others.join(", ")}
-                    {:else}
-                      Overlaps {row.note.others.join(", ")} · {row.note.shared} ch
-                    {/if}
+              {#if compact}
+                <!-- @req FR-315, FR-512, FR-514 -->
+                <label class="ctap">
+                  <input
+                    type="checkbox"
+                    checked={selection.includes(f.id)}
+                    aria-label={`Select ${f.name}`}
+                    onchange={() => select(toggleFixture(selection, f.id))}
+                  />
+                  <span class="stack">
+                    <span class="fixture-name">{f.name}</span>
+                    <span class="type">{f.type_name} · {f.channels.length} ch</span>
                   </span>
-                {/if}
-              </button>
-              <!-- @req FR-214 -->
-              <button
-                type="button"
-                class="locate"
-                aria-label={`Locate ${f.name}`}
-                onclick={() => send(locateMessage(f.id))}
-              >
-                Locate
-              </button>
+                  <span class="mono">{row.range}</span>
+                </label>
+                <button
+                  type="button"
+                  class="props"
+                  aria-label={`Properties of ${f.name}`}
+                  onclick={() => onproperties?.(f.id)}
+                >
+                  ⋯
+                </button>
+              {:else}
+                <!-- @req FR-315, FR-317 -->
+                <label class="row" draggable="true" ondragstart={(e) => dragFixture(e, f.id)}>
+                  <input
+                    type="checkbox"
+                    checked={selection.includes(f.id)}
+                    aria-label={`Select ${f.name}`}
+                    onchange={() => select(toggleFixture(selection, f.id))}
+                  />
+                  <span class="fixture-name">{f.name}</span>
+                  <span class="type">{f.type_name}</span>
+                  <span class="mono">{f.channels.length} ch</span>
+                  <span class="mono">{row.range}</span>
+                  {#if row.note}
+                    <!-- @req FR-320 -->
+                    <span class={["note", row.note.kind]}>
+                      {#if row.note.kind === "same"}
+                        Same address as {row.note.others.join(", ")}
+                      {:else}
+                        Overlaps {row.note.others.join(", ")} · {row.note.shared} ch
+                      {/if}
+                    </span>
+                  {:else}
+                    <span></span>
+                  {/if}
+                </label>
+              {/if}
             </li>
           {/each}
         </ul>
@@ -223,12 +383,18 @@
     ondragleave={() => (over = undefined)}
     ondrop={(e) => drop(e, { new: true })}
   >
-    <span class="hint">Drop here for a new group</span>
-    {#if selection.length > 0}
-      <button type="button" onclick={() => move(selection, { new: true })}>
-        New group from {selection.length}
-      </button>
-    {/if}
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <path d="M12 5v14M5 12h14"></path>
+    </svg>
+    <span>Drop fixtures or library modes here for a new group</span>
   </div>
 </div>
 
@@ -236,49 +402,212 @@
   .tree {
     display: flex;
     flex-direction: column;
-    gap: var(--gap);
+    gap: 8px;
+  }
+  .cols,
+  .row {
+    display: grid;
+    grid-template-columns:
+      44px minmax(0, 1.6fr) minmax(0, 1.4fr) minmax(0, 0.9fr) minmax(0, 1fr)
+      minmax(0, 1.6fr);
+    align-items: center;
+    padding: 0 8px;
+  }
+  .cols {
+    height: 32px;
+    color: var(--muted);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .cols.hidden {
+    display: none;
+  }
+  .group.compact {
+    border-radius: 12px;
+  }
+  .compact .header {
+    height: 52px;
+    padding: 0 14px;
+  }
+  .rows li {
+    display: flex;
+  }
+  .ctap {
+    flex: 1;
+    min-width: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    height: 52px;
+    padding: 0 14px;
+    font-size: var(--fs);
+    font-weight: 400;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .ctap input {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+  }
+  .stack {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stack .fixture-name {
+    font-size: 15px;
+  }
+  .stack .type {
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  .ctap .mono {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .props {
+    flex: 0 0 52px;
+    height: 52px;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--line-soft);
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 18px;
   }
   .group {
     margin: 0;
+    overflow: visible;
     background: var(--surface);
     border: 1px solid var(--line);
-    border-left: 3px solid var(--group);
-    border-radius: var(--radius);
+    border-radius: 10px;
   }
-  .group.over,
+  .group.over {
+    border: 2px solid var(--accent);
+  }
   .new.over {
-    outline: 2px dashed var(--accent);
-    outline-offset: -2px;
+    border-color: var(--accent);
   }
   .header {
+    position: relative;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--gap);
-    min-height: var(--row-h);
-    padding: 2px 8px;
-    border-bottom: 1px solid var(--line);
+    gap: 8px;
+    height: 48px;
+    padding: 0 8px;
+    background: var(--surface-2);
+    border-radius: 10px 10px 0 0;
+  }
+  .header.over {
+    background: var(--accent-bg);
+  }
+  .fold {
+    width: 32px;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
   }
   .dot {
     width: 10px;
     height: 10px;
-    border-radius: 50%;
+    border-radius: 3px;
     background: var(--group);
   }
   .name {
-    font-weight: 600;
+    min-height: 32px;
+    padding: 6px 4px;
+    font-weight: 700;
+    font-size: var(--fs);
     background: transparent;
     border: 0;
     color: var(--text);
-    padding: 0 4px;
   }
   .name:hover {
     text-decoration: underline;
   }
+  .silent {
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .selected-label {
+    font-size: var(--fs-small);
+    color: var(--accent-text);
+    margin-right: 4px;
+  }
   .actions {
     display: flex;
-    gap: var(--gap);
+    align-items: center;
+    gap: 8px;
     margin-left: auto;
+  }
+  .actions button {
+    min-height: 36px;
+    font-size: var(--fs-button);
+  }
+  .ms {
+    width: 36px;
+    padding: 0;
+    color: var(--muted);
+    font-weight: 800;
+  }
+  .ms.on {
+    background: var(--warn);
+    border-color: var(--warn);
+    color: #1a1200;
+  }
+  .ms.solo.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .channels {
+    padding: 0 10px;
+  }
+  .channels.on,
+  .more[aria-expanded="true"] {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+  }
+  .move {
+    padding: 0 12px;
+    background: var(--accent-bg);
+    border-color: var(--accent-line);
+    color: var(--accent-bright);
+  }
+  .more {
+    width: 36px;
+    padding: 0;
+  }
+  .menu {
+    position: absolute;
+    top: 46px;
+    right: 8px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--control-line);
+    border-radius: var(--radius);
+  }
+  .menu button {
+    justify-content: flex-start;
+    border: 0;
+    background: transparent;
   }
   .rename {
     display: flex;
@@ -294,7 +623,13 @@
     white-space: nowrap;
   }
   .drop {
-    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    margin: 0;
+    border-top: 1px dashed var(--line-strong);
+    font-size: 13px;
   }
   .rows {
     list-style: none;
@@ -302,65 +637,71 @@
     padding: 0;
   }
   .rows li {
-    display: flex;
-    align-items: center;
-    border-top: 1px solid var(--line);
-  }
-  .rows li:first-child {
-    border-top: 0;
+    border-top: 1px solid var(--line-soft);
   }
   .rows li.selected {
     background: var(--accent-bg);
-    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .rows li:hover:not(.selected) {
+    background: var(--surface-3);
+  }
+  .rows li:last-child {
+    border-radius: 0 0 10px 10px;
   }
   .row {
     flex: 1;
-    font-weight: 400;
+    flex-direction: row;
+    height: var(--row-h);
     min-width: 0;
-    display: grid;
-    grid-template-columns: minmax(8em, 2fr) minmax(6em, 2fr) 3.5em 7.5em minmax(0, 3fr);
-    align-items: center;
-    gap: 8px;
-    min-height: var(--row-h);
-    padding: 0 8px;
-    text-align: left;
-    background: transparent;
-    border: 0;
+    gap: 0;
+    font-size: var(--fs);
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--text);
-    cursor: grab;
+    cursor: pointer;
+  }
+  .row input {
+    justify-self: center;
+    width: 18px;
+    height: 18px;
+  }
+  .fixture-name {
+    font-weight: 600;
+  }
+  .type {
+    color: var(--label);
   }
   .fixture-name,
-  .type {
+  .type,
+  .note {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .range {
-    font-variant-numeric: tabular-nums;
+  .row .mono {
+    font-size: 13px;
+    color: var(--label);
   }
   .note {
     font-size: var(--fs-small);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    color: var(--muted);
   }
   .note.same {
-    color: var(--info);
+    color: var(--accent-text);
   }
   .note.overlap {
-    color: var(--danger);
-  }
-  .locate {
-    margin-right: 6px;
+    color: var(--warn-text);
   }
   .new {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--gap);
-    min-height: var(--row-h);
-    padding: 4px 10px;
-    border: 1px dashed var(--line-strong);
-    border-radius: var(--radius);
+    justify-content: center;
+    gap: 8px;
+    height: 52px;
+    border: 2px dashed var(--line-strong);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 13px;
   }
 </style>

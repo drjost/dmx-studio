@@ -200,6 +200,8 @@
   // @req FR-503, FR-552, FR-553, NFR-012
   const placed = $derived(frame(width, height, view));
   const forcedWide = $derived(layout === "phone" && phoneMore !== undefined);
+  /** Setup is drawn edge to edge in the wide layout: its panels reach the top bar (board Setup). */
+  const flush = $derived(layout === "wide" && view === "Setup");
   const Screen = $derived(SCREENS[view]);
 
   const ctx: ScreenContext | undefined = $derived(
@@ -396,7 +398,7 @@
   {/if}
 
   <div class="body">
-    <main class={{ forced: forcedWide }}>
+    <main class={{ forced: forcedWide, flush }}>
       {#if error}
         <p class="error" role="alert">
           {error}
@@ -463,6 +465,10 @@
     --masters-h: calc(var(--live-h) + 16px);
   }
   /* @req FR-503: sheets end above the masters bar and the tabs. */
+  /* Drawers and their backdrop start below the top bar (board Tablet). */
+  .shell.layout-wide {
+    --sheet-top: var(--top-h);
+  }
   .shell.layout-phone.tabs-bottom {
     --sheet-bottom: calc(var(--masters-h) + var(--bar-h));
   }
@@ -605,6 +611,21 @@
     color: var(--muted);
     white-space: nowrap;
   }
+  /* Tablet width: the top bar still holds the masters (board Tablet). */
+  @media (max-width: 1279px) {
+    .layout-wide .name {
+      min-width: 0;
+    }
+    .layout-wide .nav button {
+      padding: 0 12px;
+    }
+    .layout-wide .running {
+      display: none;
+    }
+    .layout-wide .top {
+      gap: 8px;
+    }
+  }
   .notice {
     flex-shrink: 0;
     margin: 0;
@@ -672,6 +693,16 @@
     padding: var(--pad);
   }
   /* @req FR-511: the wide layout on a phone, scrolled sideways and zoomed by the browser. */
+  main.flush {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  main.flush .content {
+    flex: 1;
+    min-height: 0;
+  }
   main.forced .content {
     min-width: 1024px;
     touch-action: pan-x pan-y pinch-zoom;

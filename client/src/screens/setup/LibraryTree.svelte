@@ -24,6 +24,7 @@
     opened,
     queue,
     onqueue,
+    titled = true,
   }: {
     show: State;
     send: (message: ClientMessage) => void;
@@ -32,6 +33,8 @@
     opened: FixtureType | undefined;
     queue: Queued[];
     onqueue: (entry: Queued) => void;
+    /** Whether the heading "Library" stands above the search (not in a drawer). */
+    titled?: boolean;
   } = $props();
 
   let text = $state("");
@@ -149,117 +152,197 @@
 </script>
 
 <div class="library">
-  <input
-    type="search"
-    placeholder="Search manufacturer and name"
-    aria-label="Search the library"
-    bind:value={text}
-    oninput={search}
-  />
-  <p class="hint">Click a mode to queue a fixture · drag it onto a group</p>
-  {#if searching && found && tree.length === 0}
-    <p class="empty">No fixture type matches.</p>
-  {/if}
-  <ul class="tree" aria-label="Fixture library">
-    {#each tree as m (m.name)}
-      <li>
-        <button
-          type="button"
-          class="branch"
-          aria-expanded={isOpen(m.name)}
-          onclick={() => toggleManufacturer(m.name)}
-        >
-          <span class="chevron" aria-hidden="true">{isOpen(m.name) ? "▾" : "▸"}</span>
-          <span class="grow">{m.name}</span>
-          {#if m.types.length > 0}<span class="meta">{m.types.length}</span>{/if}
-        </button>
-        {#if isOpen(m.name)}
-          <ul>
-            {#each m.types as t (typeId(t))}
-              <li>
-                <div class="type">
-                  <button
-                    type="button"
-                    class="branch"
-                    aria-expanded={isOpen(typeId(t))}
-                    onclick={() => toggle(typeId(t))}
-                  >
-                    <span class="chevron" aria-hidden="true">{isOpen(typeId(t)) ? "▾" : "▸"}</span>
-                    <span class="grow">{t.name}</span>
-                    {#if t.key === null}<span class="meta">project</span>{/if}
-                  </button>
-                  <button
-                    type="button"
-                    class="info"
-                    aria-label={`Channels of ${t.name}`}
-                    aria-pressed={info === typeId(t)}
-                    onclick={() => showInfo(t)}
-                  >
-                    i
-                  </button>
-                </div>
-                {#if isOpen(typeId(t))}
-                  <ul>
-                    {#each t.modes as mode (mode.name)}
-                      {const entry = $derived(entryOf(t, mode))}
-                      {const count = $derived(queuedOf(queue, t.key, t.name, mode.name))}
-                      <li>
-                        <!-- @req FR-302, FR-312 -->
-                        <button
-                          type="button"
-                          class="mode"
-                          draggable="true"
-                          ondragstart={(e) => dragMode(e, entry)}
-                          onclick={() => onqueue(entry)}
-                        >
-                          <span class="grow">{mode.name}</span>
-                          <span class="meta">{mode.channels} ch</span>
-                          {#if count > 0}<span class="count">{count}</span>{/if}
-                        </button>
-                      </li>
-                    {/each}
-                  </ul>
-                {/if}
-                {#if info === typeId(t)}
-                  <div class="details">
-                    {#if infoType}
-                      <p class="hint">{sourceText(infoType)}</p>
-                      {#each modeChoices(infoType) as choice (choice.name)}
-                        <p class="hint">
-                          <strong>{choice.name}</strong>: {choice.functions.join(", ")}
-                        </p>
-                      {/each}
-                    {:else}
-                      <p class="hint">Loading …</p>
-                    {/if}
+  <div class="head">
+    {#if titled}
+      <div class="title">
+        <h2>Library</h2>
+        <span class="hint">Click to queue · drag to a group</span>
+      </div>
+    {/if}
+    <label class="search">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path>
+      </svg>
+      <input
+        type="search"
+        placeholder="Search manufacturer or fixture"
+        aria-label="Search the library"
+        bind:value={text}
+        oninput={search}
+      />
+    </label>
+  </div>
+  <div class="scroll">
+    {#if searching && found && tree.length === 0}
+      <p class="empty">No fixture type matches.</p>
+    {/if}
+    <ul class="tree" aria-label="Fixture library">
+      {#each tree as m (m.name)}
+        <li>
+          <button
+            type="button"
+            class="branch"
+            aria-expanded={isOpen(m.name)}
+            onclick={() => toggleManufacturer(m.name)}
+          >
+            <span class="chevron" aria-hidden="true">{isOpen(m.name) ? "▾" : "▸"}</span>
+            <span class="grow">{m.name}</span>
+            {#if m.types.length > 0}<span class="meta">{m.types.length}</span>{/if}
+          </button>
+          {#if isOpen(m.name)}
+            <ul>
+              {#each m.types as t (typeId(t))}
+                <li>
+                  <div class="type">
+                    <button
+                      type="button"
+                      class="branch"
+                      aria-expanded={isOpen(typeId(t))}
+                      onclick={() => toggle(typeId(t))}
+                    >
+                      <span class="chevron" aria-hidden="true">
+                        {isOpen(typeId(t)) ? "▾" : "▸"}
+                      </span>
+                      <span class="grow">{t.name}</span>
+                      {#if t.key === null}<span class="meta">project</span>{/if}
+                    </button>
+                    <button
+                      type="button"
+                      class="info"
+                      aria-label={`Channels of ${t.name}`}
+                      aria-pressed={info === typeId(t)}
+                      onclick={() => showInfo(t)}
+                    >
+                      i
+                    </button>
                   </div>
-                {/if}
-              </li>
-            {/each}
-          </ul>
-        {/if}
-      </li>
-    {/each}
-  </ul>
-  {#if searching && found?.more}
-    <p class="hint">More fixture types match; type more of the name.</p>
-  {/if}
-  <!-- @req FR-021, FR-022, FR-023, FR-024, FR-025 -->
-  <label class="import">
-    Import a fixture file (Open Fixture Library, GDTF, QLC+, DMXControl 3)
-    <input type="file" accept={FIXTURE_FILE_TYPES} onchange={importFile} />
-  </label>
-  {#if imported}
-    <p class={imported.ok ? "hint" : "problem"} role="status">{imported.message}</p>
-  {/if}
+                  {#if isOpen(typeId(t))}
+                    <ul>
+                      {#each t.modes as mode (mode.name)}
+                        {const entry = $derived(entryOf(t, mode))}
+                        {const count = $derived(queuedOf(queue, t.key, t.name, mode.name))}
+                        <li>
+                          <!-- @req FR-302, FR-312 -->
+                          <button
+                            type="button"
+                            class="mode"
+                            draggable="true"
+                            ondragstart={(e) => dragMode(e, entry)}
+                            onclick={() => onqueue(entry)}
+                          >
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2.5"
+                              aria-hidden="true"
+                            >
+                              <path d="M12 5v14M5 12h14"></path>
+                            </svg>
+                            <span class="grow">{mode.name}</span>
+                            <span class="meta mono">{mode.channels} ch</span>
+                            {#if count > 0}<span class="count">{count}</span>{/if}
+                          </button>
+                        </li>
+                      {/each}
+                    </ul>
+                  {/if}
+                  {#if info === typeId(t)}
+                    <div class="details">
+                      {#if infoType}
+                        <p class="hint">{sourceText(infoType)}</p>
+                        {#each modeChoices(infoType) as choice (choice.name)}
+                          <p class="hint">
+                            <strong>{choice.name}</strong>: {choice.functions.join(", ")}
+                          </p>
+                        {/each}
+                      {:else}
+                        <p class="hint">Loading …</p>
+                      {/if}
+                    </div>
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+    {#if searching && found?.more}
+      <p class="hint">More fixture types match; type more of the name.</p>
+    {/if}
+    <!-- @req FR-021, FR-022, FR-023, FR-024, FR-025 -->
+    <label class="import">
+      Import a fixture file (Open Fixture Library, GDTF, QLC+, DMXControl 3)
+      <input type="file" accept={FIXTURE_FILE_TYPES} onchange={importFile} />
+    </label>
+    {#if imported}
+      <p class={imported.ok ? "hint" : "problem"} role="status">{imported.message}</p>
+    {/if}
+  </div>
 </div>
 
 <style>
   .library {
     display: flex;
     flex-direction: column;
-    gap: var(--gap);
     min-width: 0;
+    min-height: 0;
+    flex: 1;
+  }
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 14px 10px;
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap);
+  }
+  .title h2 {
+    margin: 0;
+  }
+  .search {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border: 1px solid var(--control-line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--muted);
+  }
+  .search input {
+    flex: 1;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    outline: 0;
+  }
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 8px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
   }
   .tree,
   .tree ul {
@@ -267,29 +350,61 @@
     margin: 0;
     padding: 0;
   }
-  .tree ul {
-    padding-left: 14px;
+  .tree ul ul {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px 0 6px 52px;
   }
-  .branch,
-  .mode {
+  .branch {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     width: 100%;
-    min-height: var(--row-h);
+    min-height: 40px;
     justify-content: flex-start;
     text-align: left;
     background: transparent;
     border: 0;
+    border-radius: 6px;
     color: var(--text);
-    padding: 0 6px;
+    padding: 0 8px;
+    font-size: var(--fs);
+    font-weight: 600;
   }
-  .branch:hover,
-  .mode:hover {
-    background: var(--surface-2);
+  .tree ul .branch {
+    min-height: 38px;
+    padding-left: 30px;
+    font-weight: 400;
+  }
+  .tree ul .type .branch {
+    padding-left: 30px;
+  }
+  .branch:hover {
+    background: var(--surface-3);
   }
   .mode {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    justify-content: flex-start;
+    text-align: left;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 0 10px;
+    font-size: 13px;
+    font-weight: 400;
     cursor: grab;
+  }
+  .mode svg {
+    color: var(--accent-text);
+  }
+  .mode:hover {
+    background: var(--surface-3);
   }
   .grow {
     flex: 1;
@@ -301,20 +416,25 @@
   .meta {
     color: var(--muted);
     font-size: var(--fs-small);
+    font-weight: 400;
   }
   .chevron {
-    width: 1em;
+    width: 14px;
     color: var(--muted);
   }
   .count {
-    min-width: 1.6em;
-    padding: 0 4px;
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--accent-ink);
+    min-width: 22px;
+    height: 22px;
+    box-sizing: border-box;
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: var(--accent-bg);
+    color: var(--accent-text);
     font-weight: 700;
     font-size: var(--fs-small);
-    text-align: center;
   }
   .type {
     display: flex;
@@ -323,9 +443,13 @@
   .info {
     flex: 0 0 auto;
     min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    border-radius: 14px;
+    color: var(--muted);
   }
   .details {
-    padding: 4px 6px 6px 20px;
+    padding: 4px 6px 6px 30px;
   }
   .details p {
     justify-content: flex-start;
