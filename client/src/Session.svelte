@@ -103,9 +103,7 @@
 
   // The chain strip shows one column; the first one until another is chosen.
   let chosen: string | undefined = $state();
-  const selected = $derived(
-    columns.find((c) => c.name === chosen)?.name ?? columns[0]?.name,
-  );
+  const selected = $derived(columns.find((c) => c.name === chosen)?.name ?? columns[0]?.name);
   const chainColumn = $derived(columns.find((c) => c.name === selected));
   const chain = $derived(chainColumn ? columnChain(show, chainColumn) : undefined);
   const devices = $derived(chainColumn ? chainOf(show, chainColumn.name) : undefined);
@@ -336,7 +334,9 @@
         {#each columns as column (column.name)}
           <!-- @req FR-457 -->
           <div class={["colhead", { selected: selected === column.name }]}>
-            <span class="mark" style:background={groupColour(show, column.group ? column.name : null)}
+            <span
+              class="mark"
+              style:background={groupColour(show, column.group ? column.name : null)}
             ></span>
             <button
               type="button"
@@ -387,7 +387,16 @@
                   <span class="name">{clipName(cell, scene.name)}</span>
                 </span>
                 <span class="line">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--kind)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="var(--kind)"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
                     <path d={CLIP_ICON[cell.kind]}></path>
                   </svg>
                   {state === "waiting"
@@ -432,67 +441,71 @@
           </button>
         {/each}
       </div>
-    <!-- @req FR-442, FR-494, FR-497 -->
-    <details class="script">
-      <summary>Script clip</summary>
-      <div class="script-form">
-        <label>
-          <span>Scene</span>
-          <select bind:value={scriptScene}>
-            {#each scenes as scene (scene.name)}
-              <option value={scene.name}>{scene.name}</option>
+      <!-- @req FR-442, FR-494, FR-497 -->
+      <details class="script">
+        <summary>Script clip</summary>
+        <div class="script-form">
+          <label>
+            <span>Scene</span>
+            <select bind:value={scriptScene}>
+              {#each scenes as scene (scene.name)}
+                <option value={scene.name}>{scene.name}</option>
+              {/each}
+            </select>
+          </label>
+          <label>
+            <span>Column</span>
+            <select bind:value={scriptColumn}>
+              {#each columns as column (column.name)}
+                <option value={column.name}>{column.name}</option>
+              {/each}
+            </select>
+          </label>
+          <label>
+            <span>Drives</span>
+            <select bind:value={scriptAttribute}>
+              {#each SCRIPT_ATTRIBUTES as attribute (attribute)}
+                <option value={attribute}>{attribute}</option>
+              {/each}
+            </select>
+          </label>
+          <label>
+            <span>Mode</span>
+            <select bind:value={scriptLayer}>
+              <option value="Absolute">Replaces</option>
+              <option value="Relative">Adds</option>
+            </select>
+          </label>
+          <label class="formula">
+            <span>Formula</span>
+            <input
+              type="text"
+              spellcheck="false"
+              autocomplete="off"
+              maxlength="256"
+              bind:value={scriptText}
+              aria-invalid={scriptMessage !== ""}
+              aria-describedby="script-message"
+            />
+          </label>
+          <p id="script-message" class={["message", { error: scriptMessage !== "" }]}>
+            {scriptMessage || "Variables t, beat, i, n, value; t and beat count from the launch."}
+          </p>
+          <svg
+            viewBox="0 0 240 60"
+            role="img"
+            aria-label="Formula over 2 bars, one line per fixture"
+          >
+            {#each scriptPlot.lines as points, i (i)}
+              <polyline points={plotLine(points)} class="plot" />
             {/each}
-          </select>
-        </label>
-        <label>
-          <span>Column</span>
-          <select bind:value={scriptColumn}>
-            {#each columns as column (column.name)}
-              <option value={column.name}>{column.name}</option>
-            {/each}
-          </select>
-        </label>
-        <label>
-          <span>Drives</span>
-          <select bind:value={scriptAttribute}>
-            {#each SCRIPT_ATTRIBUTES as attribute (attribute)}
-              <option value={attribute}>{attribute}</option>
-            {/each}
-          </select>
-        </label>
-        <label>
-          <span>Mode</span>
-          <select bind:value={scriptLayer}>
-            <option value="Absolute">Replaces</option>
-            <option value="Relative">Adds</option>
-          </select>
-        </label>
-        <label class="formula">
-          <span>Formula</span>
-          <input
-            type="text"
-            spellcheck="false"
-            autocomplete="off"
-            maxlength="256"
-            bind:value={scriptText}
-            aria-invalid={scriptMessage !== ""}
-            aria-describedby="script-message"
-          />
-        </label>
-        <p id="script-message" class={["message", { error: scriptMessage !== "" }]}>
-          {scriptMessage || "Variables t, beat, i, n, value; t and beat count from the launch."}
-        </p>
-        <svg viewBox="0 0 240 60" role="img" aria-label="Formula over 2 bars, one line per fixture">
-          {#each scriptPlot.lines as points, i (i)}
-            <polyline points={plotLine(points)} class="plot" />
-          {/each}
-        </svg>
-        <div class="buttons">
-          <button type="button" onclick={applyScript}>Set script clip</button>
-          <button type="button" disabled={!scriptBefore} onclick={removeScript}>Remove</button>
+          </svg>
+          <div class="buttons">
+            <button type="button" onclick={applyScript}>Set script clip</button>
+            <button type="button" disabled={!scriptBefore} onclick={removeScript}>Remove</button>
+          </div>
         </div>
-      </div>
-    </details>
+      </details>
     </div>
     {#if chainColumn && chain && devices}
       <!-- @req FR-457 -->
@@ -513,7 +526,16 @@
           <div class="devices">
             <div class={["device", { first: chain.clip !== null }]}>
               <span class="dtitle">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e8a33d" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#e8a33d"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
                   <path d={CLIP_ICON.look}></path>
                 </svg>
                 <strong>{chain.clip ?? "nothing plays"}</strong>
@@ -535,7 +557,16 @@
               <span class="arrow" aria-hidden="true">→</span>
               <div class={["device", { off: !device.on }]}>
                 <span class="dtitle">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={look.colour} stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke={look.colour}
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
                     <path d={look.icon}></path>
                   </svg>
                   <strong>{device.name}</strong>
@@ -576,7 +607,6 @@
         </div>
       </section>
     {/if}
-
   {/if}
 </section>
 

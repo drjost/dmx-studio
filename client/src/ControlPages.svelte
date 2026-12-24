@@ -360,7 +360,15 @@
         {#if editing}
           <!-- @req FR-545 -->
           <button type="button" class="edit on" aria-pressed="true" onclick={stopEditing}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
               <path d="M4 20h4L19 9l-4-4L4 16z"></path>
             </svg>
             Done
@@ -379,7 +387,15 @@
             onkeyup={(e) => holdKey(e, false)}
             oncontextmenu={(e) => e.preventDefault()}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
               <path d="M4 20h4L19 9l-4-4L4 16z"></path>
             </svg>
             Edit page
@@ -493,14 +509,21 @@
           <aside class="drawer" aria-label="Drawer">
             <div class="drawer-tabs" role="tablist" aria-label="Drawer">
               {#each DRAWER_TABS as t (t)}
-                <button type="button" role="tab" aria-selected={tab === t} onclick={() => (tab = t)}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t}
+                  onclick={() => (tab = t)}
+                >
                   {t}
                 </button>
               {/each}
             </div>
             <ul class="items">
               {#each drawerItems(show, tab) as { name, item } (name)}
-                {const look = $derived(chipLook(tab, item.type === "Kind" ? kindInfo(item.kind) : undefined))}
+                {const look = $derived(
+                  chipLook(tab, item.type === "Kind" ? kindInfo(item.kind) : undefined),
+                )}
                 <li>
                   <button
                     type="button"

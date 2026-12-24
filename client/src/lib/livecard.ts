@@ -32,7 +32,7 @@ export function dial(level: number, travel = 100): { arc: string; x: number; y: 
   const value = Math.max(0, Math.min(100, (level / travel) * 100));
   const angle = ((225 - value * 2.7) * Math.PI) / 180;
   return {
-    arc: `${(value / 100 * 89.5).toFixed(1)} 200`,
+    arc: `${((value / 100) * 89.5).toFixed(1)} 200`,
     x: Number((24 + Math.cos(angle) * 13).toFixed(1)),
     y: Number((24 - Math.sin(angle) * 13).toFixed(1)),
   };
@@ -75,7 +75,10 @@ export function chipLook(
 ): { colour: string; hint: string } {
   switch (tab) {
     case "Controls":
-      return { colour: "var(--text)", hint: size ? `${String(size.w)}×${String(size.h)}` : "empty" };
+      return {
+        colour: "var(--text)",
+        hint: size ? `${String(size.w)}×${String(size.h)}` : "empty",
+      };
     case "Scenes":
       return { colour: COLOURS.Amber, hint: "→ button" };
     case "Animations":

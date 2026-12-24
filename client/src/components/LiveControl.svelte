@@ -270,7 +270,11 @@
         oninput={fade}
       />
       <output class="value mono">
-        {missing ? "Scene missing" : targets.length === 0 ? "Not linked" : valueText(control, level)}
+        {missing
+          ? "Scene missing"
+          : targets.length === 0
+            ? "Not linked"
+            : valueText(control, level)}
       </output>
       <span class="sub">{sub}</span>
     </label>
@@ -439,7 +443,15 @@
             aria-pressed={active === i}
             onclick={() => recall(i)}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
               <circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2"></circle>
               <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
             </svg>
@@ -465,7 +477,11 @@
   }
   .live.lit {
     border: 2px solid var(--kind);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--kind) 20%, transparent), var(--surface-2) 70%);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--kind) 20%, transparent),
+      var(--surface-2) 70%
+    );
   }
   .live > :not(.strip) {
     flex: 1;

@@ -341,7 +341,8 @@ export function clipSub(cell: GridCell): string {
 export const CLIP_ICON: Record<CellKind, string> = {
   animation: "M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 3.5-5 5-3",
   look: "M4 5h16v14H4zM4 12h16",
-  script: "M9 4c-3 0-3 3-3 5s-1 3-3 3c2 0 3 1 3 3s0 5 3 5M15 4c3 0 3 3 3 5s1 3 3 3c-2 0-3 1-3 3s0 5-3 5",
+  script:
+    "M9 4c-3 0-3 3-3 5s-1 3-3 3c2 0 3 1 3 3s0 5 3 5M15 4c3 0 3 3 3 5s1 3 3 3c-2 0-3 1-3 3s0 5-3 5",
   stop: "M5 5h14v14H5z",
   empty: "M5 12h14",
 };

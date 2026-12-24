@@ -48,7 +48,9 @@
   const chip = (kind: ChipKind | undefined) => (kind ? CHIP_COLOURS[kind] : "var(--muted)");
   /** The colour of the mark of a card in the details: the kind of the connection (on one fixture, else the first). */
   const markOf = (r: MatrixRow, on?: number) => {
-    const reach = r.reaches.find((x) => x.fixture.id === on && x.word !== "") ?? r.reaches.find((x) => x.word !== "");
+    const reach =
+      r.reaches.find((x) => x.fixture.id === on && x.word !== "") ??
+      r.reaches.find((x) => x.word !== "");
     return reach ? chip(chipKind(reach.via, reach.word)) : "var(--line-strong)";
   };
 </script>
@@ -62,7 +64,9 @@
         {const owner = $derived(matrix.rows.find((r) => r.name === d.control && r.page === d.page))}
         <li class="card">
           <div class="head">
-            <span class="mark" style:background={owner ? markOf(owner, chosenFixture.id) : "var(--line-strong)"}
+            <span
+              class="mark"
+              style:background={owner ? markOf(owner, chosenFixture.id) : "var(--line-strong)"}
             ></span>
             <strong>{d.control}</strong>
             <small class="side">{d.kind} · {d.page}</small>
@@ -202,10 +206,7 @@
                   {const cell = $derived(matrixCell(r, f.id))}
                   <td class={{ on: fixture === f.id }} title={cell.text}>
                     {#if cell.kind === "text"}
-                      <span
-                        class="chip"
-                        style:--chip={chip(cell.chip)}>{cell.text}</span
-                      >
+                      <span class="chip" style:--chip={chip(cell.chip)}>{cell.text}</span>
                     {:else if cell.kind === "dash"}
                       <span class="dash">–</span>
                     {:else}

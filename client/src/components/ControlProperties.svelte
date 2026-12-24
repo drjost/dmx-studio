@@ -190,9 +190,7 @@
   );
   let mapping = $state(false);
   /** The targets that are not groups, fixtures or channels: "What it operates" (FR-393). */
-  const operated = $derived(
-    targets.flatMap((t, i) => (PICKED.includes(t.type) ? [] : [{ t, i }])),
-  );
+  const operated = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [] : [{ t, i }])));
   const picked = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [{ t, i }] : [])));
   /** Controls that show the box of fixtures and channels. */
   const reaching = $derived(control.kind !== "Label" && control.kind !== "Crossfader");
@@ -211,7 +209,6 @@
     control.kind === "ColourRow" || (control.kind === "Button" && targets[0]?.type === "Palette"),
   );
 </script>
-
 
 <aside class="side" aria-label="Link">
   <div class="side-head" role="region" aria-label="Selected control">
@@ -832,11 +829,7 @@
       Duplicate
     </button>
     <!-- @req FR-398 -->
-    <button
-      type="button"
-      class="danger"
-      onclick={() => onedit(deleteControl(layout, page, index))}
-    >
+    <button type="button" class="danger" onclick={() => onedit(deleteControl(layout, page, index))}>
       Delete
     </button>
   </div>

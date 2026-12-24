@@ -404,13 +404,7 @@ export function matrixRows(layout: Layout, show: State, page: number | "all"): M
 
 /** The kinds of connection the matrix colours its chips by (board Connections). */
 export type ChipKind =
-  | "Intensity"
-  | "Colour"
-  | "Position"
-  | "Beam"
-  | "Animation"
-  | "Group channel"
-  | "Raw";
+  "Intensity" | "Colour" | "Position" | "Beam" | "Animation" | "Group channel" | "Raw";
 
 /** The colours of the chip kinds; the legend of the matrix shows them in this order. */
 export const CHIP_COLOURS: Record<ChipKind, string> = {
