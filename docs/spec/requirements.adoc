@@ -5978,3 +5978,15 @@ group channel and processing, fixture channel) and a legend of the colours of
 scene, control, animation, set by hand and processing.
 
 Source:: prototype board Flow (title, hint, column headings, legend); Q-420
+
+[#FR-660]
+=== FR-660: Header of the phone layout
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-020>>
+
+While the phone layout is shown, the system shall show in the header the name
+of the tab as the title, the name of the Live page (on Live) or of the show
+(on the other tabs) beside it, and the output state at the right; for a view
+opened from More the title is "More" and the name of the view stands beside it.
+
+Source:: prototype board Phone (header: "Live Band", "Channels Club Night", "Output on"); Q-430

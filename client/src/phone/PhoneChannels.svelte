@@ -174,7 +174,7 @@
           <!-- @req FR-341 -->
           <button
             type="button"
-            class="hand"
+            class="handbtn"
             title="Set by hand – release"
             aria-label={`Release ${kind.name} ${fader.addresses.join("/")}`}
             onclick={() => sendAll(releaseMessages(universe, fader))}
@@ -335,7 +335,7 @@
   .val.hand {
     color: var(--warn-text);
   }
-  .hand,
+  .handbtn,
   .whybtn {
     width: 44px;
     min-width: 0;
@@ -344,7 +344,7 @@
     padding: 0;
     border-radius: 8px;
   }
-  .hand {
+  .handbtn {
     border-color: #8a6418;
     background: #2a2010;
     color: var(--warn-text);

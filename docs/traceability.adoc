@@ -8,7 +8,7 @@
 |===
 |Need |Title |Stakeholders |Requirements
 |<<NEED-001,NEED-001>> |Control lights and fixtures |<<STK-001,STK-001>> |<<FR-001,FR-001>>, <<FR-002,FR-002>>, <<FR-003,FR-003>>, <<FR-004,FR-004>>, <<FR-005,FR-005>>, <<FR-006,FR-006>>, <<FR-007,FR-007>>, <<FR-064,FR-064>>, <<FR-133,FR-133>>, <<FR-174,FR-174>>, <<FR-181,FR-181>>, <<FR-217,FR-217>>, <<FR-222,FR-222>>, <<FR-223,FR-223>>, <<FR-227,FR-227>>, <<FR-308,FR-308>>, <<FR-309,FR-309>>, <<FR-320,FR-320>>, <<FR-321,FR-321>>, <<FR-323,FR-323>>, <<FR-329,FR-329>>, <<FR-339,FR-339>>, <<FR-343,FR-343>>, <<FR-360,FR-360>>, <<FR-371,FR-371>>, <<FR-372,FR-372>>, <<FR-373,FR-373>>, <<FR-404,FR-404>>, <<FR-407,FR-407>>, <<FR-412,FR-412>>, <<FR-413,FR-413>>, <<FR-420,FR-420>>, <<FR-495,FR-495>>, <<FR-499,FR-499>>, <<FR-508,FR-508>>, <<FR-534,FR-534>>, <<FR-554,FR-554>>, <<NFR-001,NFR-001>>, <<NFR-002,NFR-002>>, <<NFR-045,NFR-045>>, <<NFR-053,NFR-053>>, <<NFR-055,NFR-055>>, <<NFR-058,NFR-058>>
-|<<NEED-002,NEED-002>> |Operate from the devices at hand |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-008,FR-008>>, <<FR-009,FR-009>>, <<FR-010,FR-010>>, <<FR-011,FR-011>>, <<FR-329,FR-329>>, <<FR-347,FR-347>>, <<FR-348,FR-348>>, <<FR-500,FR-500>>, <<FR-501,FR-501>>, <<FR-502,FR-502>>, <<FR-503,FR-503>>, <<FR-504,FR-504>>, <<FR-505,FR-505>>, <<FR-506,FR-506>>, <<FR-507,FR-507>>, <<FR-508,FR-508>>, <<FR-510,FR-510>>, <<FR-511,FR-511>>, <<FR-512,FR-512>>, <<FR-513,FR-513>>, <<FR-514,FR-514>>, <<FR-515,FR-515>>, <<FR-552,FR-552>>, <<FR-553,FR-553>>, <<NFR-004,NFR-004>>, <<NFR-007,NFR-007>>, <<NFR-008,NFR-008>>, <<NFR-009,NFR-009>>, <<NFR-010,NFR-010>>, <<NFR-012,NFR-012>>, <<NFR-020,NFR-020>>, <<NFR-049,NFR-049>>, <<NFR-056,NFR-056>>, <<NFR-057,NFR-057>>
+|<<NEED-002,NEED-002>> |Operate from the devices at hand |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-008,FR-008>>, <<FR-009,FR-009>>, <<FR-010,FR-010>>, <<FR-011,FR-011>>, <<FR-329,FR-329>>, <<FR-347,FR-347>>, <<FR-348,FR-348>>, <<FR-500,FR-500>>, <<FR-501,FR-501>>, <<FR-502,FR-502>>, <<FR-503,FR-503>>, <<FR-504,FR-504>>, <<FR-505,FR-505>>, <<FR-506,FR-506>>, <<FR-507,FR-507>>, <<FR-508,FR-508>>, <<FR-510,FR-510>>, <<FR-511,FR-511>>, <<FR-512,FR-512>>, <<FR-513,FR-513>>, <<FR-514,FR-514>>, <<FR-515,FR-515>>, <<FR-552,FR-552>>, <<FR-553,FR-553>>, <<FR-660,FR-660>>, <<NFR-004,NFR-004>>, <<NFR-007,NFR-007>>, <<NFR-008,NFR-008>>, <<NFR-009,NFR-009>>, <<NFR-010,NFR-010>>, <<NFR-012,NFR-012>>, <<NFR-020,NFR-020>>, <<NFR-049,NFR-049>>, <<NFR-056,NFR-056>>, <<NFR-057,NFR-057>>
 |<<NEED-003,NEED-003>> |Recall prepared looks |<<STK-001,STK-001>> |<<FR-005,FR-005>>, <<FR-012,FR-012>>, <<FR-013,FR-013>>, <<FR-014,FR-014>>, <<FR-015,FR-015>>, <<FR-060,FR-060>>, <<FR-061,FR-061>>, <<FR-107,FR-107>>, <<FR-108,FR-108>>, <<FR-109,FR-109>>, <<FR-110,FR-110>>, <<FR-111,FR-111>>, <<FR-112,FR-112>>, <<FR-116,FR-116>>, <<FR-117,FR-117>>, <<FR-130,FR-130>>, <<FR-144,FR-144>>, <<FR-390,FR-390>>, <<FR-399,FR-399>>, <<FR-401,FR-401>>, <<FR-441,FR-441>>, <<FR-442,FR-442>>, <<FR-448,FR-448>>, <<FR-506,FR-506>>, <<FR-521,FR-521>>, <<FR-522,FR-522>>, <<FR-525,FR-525>>, <<NFR-006,NFR-006>>
 |<<NEED-004,NEED-004>> |Lights that move and change by themselves |<<STK-001,STK-001>> |<<FR-005,FR-005>>, <<FR-016,FR-016>>, <<FR-017,FR-017>>, <<FR-018,FR-018>>, <<FR-019,FR-019>>, <<FR-020,FR-020>>, <<FR-043,FR-043>>, <<FR-053,FR-053>>, <<FR-100,FR-100>>, <<FR-101,FR-101>>, <<FR-102,FR-102>>, <<FR-103,FR-103>>, <<FR-104,FR-104>>, <<FR-105,FR-105>>, <<FR-106,FR-106>>, <<FR-107,FR-107>>, <<FR-108,FR-108>>, <<FR-109,FR-109>>, <<FR-113,FR-113>>, <<FR-114,FR-114>>, <<FR-115,FR-115>>, <<FR-118,FR-118>>, <<FR-119,FR-119>>, <<FR-141,FR-141>>, <<FR-142,FR-142>>, <<FR-143,FR-143>>, <<FR-144,FR-144>>, <<FR-145,FR-145>>, <<FR-146,FR-146>>, <<FR-147,FR-147>>, <<FR-148,FR-148>>, <<FR-149,FR-149>>, <<FR-228,FR-228>>, <<FR-380,FR-380>>, <<FR-381,FR-381>>, <<FR-390,FR-390>>, <<FR-399,FR-399>>, <<FR-401,FR-401>>, <<FR-402,FR-402>>, <<FR-442,FR-442>>, <<FR-444,FR-444>>, <<FR-445,FR-445>>, <<FR-450,FR-450>>, <<FR-451,FR-451>>, <<FR-455,FR-455>>, <<FR-457,FR-457>>, <<FR-459,FR-459>>, <<FR-460,FR-460>>, <<FR-461,FR-461>>, <<FR-462,FR-462>>, <<FR-463,FR-463>>, <<FR-464,FR-464>>, <<FR-467,FR-467>>, <<FR-469,FR-469>>, <<FR-470,FR-470>>, <<FR-472,FR-472>>, <<FR-473,FR-473>>, <<FR-474,FR-474>>, <<FR-477,FR-477>>, <<FR-478,FR-478>>, <<FR-488,FR-488>>, <<FR-489,FR-489>>, <<FR-490,FR-490>>, <<FR-498,FR-498>>, <<FR-506,FR-506>>, <<FR-507,FR-507>>, <<FR-524,FR-524>>, <<FR-546,FR-546>>, <<FR-547,FR-547>>, <<FR-548,FR-548>>, <<NFR-001,NFR-001>>, <<NFR-050,NFR-050>>, <<NFR-053,NFR-053>>, <<NFR-055,NFR-055>>
 |<<NEED-005,NEED-005>> |Use fixtures without describing them by hand |<<STK-001,STK-001>> |<<FR-021,FR-021>>, <<FR-022,FR-022>>, <<FR-023,FR-023>>, <<FR-024,FR-024>>, <<FR-025,FR-025>>, <<FR-064,FR-064>>, <<FR-560,FR-560>>, <<NFR-011,NFR-011>>
@@ -26,7 +26,7 @@
 |<<NEED-017,NEED-017>> |Run the server without a screen |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-046,FR-046>>, <<FR-049,FR-049>>, <<FR-050,FR-050>>, <<FR-138,FR-138>>, <<FR-139,FR-139>>
 |<<NEED-018,NEED-018>> |Work with groups of fixtures |<<STK-001,STK-001>> |<<FR-051,FR-051>>, <<FR-052,FR-052>>, <<FR-053,FR-053>>, <<FR-054,FR-054>>, <<FR-055,FR-055>>, <<FR-056,FR-056>>, <<FR-226,FR-226>>, <<FR-310,FR-310>>, <<FR-312,FR-312>>, <<FR-313,FR-313>>, <<FR-314,FR-314>>, <<FR-315,FR-315>>, <<FR-316,FR-316>>, <<FR-317,FR-317>>, <<FR-318,FR-318>>, <<FR-319,FR-319>>, <<FR-344,FR-344>>, <<FR-345,FR-345>>, <<FR-350,FR-350>>, <<FR-351,FR-351>>, <<FR-352,FR-352>>, <<FR-353,FR-353>>, <<FR-354,FR-354>>, <<FR-355,FR-355>>, <<FR-356,FR-356>>, <<FR-357,FR-357>>, <<FR-358,FR-358>>, <<FR-359,FR-359>>, <<FR-360,FR-360>>, <<FR-361,FR-361>>, <<FR-362,FR-362>>, <<FR-363,FR-363>>, <<FR-364,FR-364>>, <<FR-365,FR-365>>, <<FR-366,FR-366>>, <<FR-367,FR-367>>, <<FR-372,FR-372>>, <<FR-373,FR-373>>, <<FR-379,FR-379>>, <<FR-390,FR-390>>, <<FR-401,FR-401>>, <<FR-410,FR-410>>, <<FR-411,FR-411>>, <<FR-412,FR-412>>, <<FR-413,FR-413>>, <<FR-419,FR-419>>, <<FR-422,FR-422>>, <<FR-423,FR-423>>, <<FR-424,FR-424>>, <<FR-426,FR-426>>, <<FR-427,FR-427>>, <<FR-428,FR-428>>, <<FR-429,FR-429>>, <<FR-430,FR-430>>, <<FR-432,FR-432>>, <<FR-433,FR-433>>, <<FR-441,FR-441>>, <<FR-460,FR-460>>, <<FR-474,FR-474>>, <<FR-475,FR-475>>, <<FR-508,FR-508>>, <<FR-510,FR-510>>, <<FR-513,FR-513>>, <<FR-531,FR-531>>, <<FR-532,FR-532>>, <<FR-533,FR-533>>, <<FR-541,FR-541>>, <<FR-543,FR-543>>, <<NFR-045,NFR-045>>, <<NFR-048,NFR-048>>
 |<<NEED-019,NEED-019>> |Define colour palettes |<<STK-001,STK-001>> |<<FR-057,FR-057>>, <<FR-058,FR-058>>, <<FR-059,FR-059>>, <<FR-060,FR-060>>, <<FR-061,FR-061>>, <<FR-062,FR-062>>, <<FR-063,FR-063>>, <<FR-101,FR-101>>, <<FR-119,FR-119>>, <<FR-226,FR-226>>, <<FR-390,FR-390>>, <<FR-406,FR-406>>
-|<<NEED-020,NEED-020>> |Check and set single channels |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-065,FR-065>>, <<FR-066,FR-066>>, <<FR-067,FR-067>>, <<FR-326,FR-326>>, <<FR-330,FR-330>>, <<FR-331,FR-331>>, <<FR-332,FR-332>>, <<FR-333,FR-333>>, <<FR-334,FR-334>>, <<FR-335,FR-335>>, <<FR-336,FR-336>>, <<FR-337,FR-337>>, <<FR-338,FR-338>>, <<FR-339,FR-339>>, <<FR-341,FR-341>>, <<FR-342,FR-342>>, <<FR-343,FR-343>>, <<FR-344,FR-344>>, <<FR-345,FR-345>>, <<FR-346,FR-346>>, <<FR-347,FR-347>>, <<FR-348,FR-348>>, <<FR-349,FR-349>>, <<FR-371,FR-371>>, <<FR-374,FR-374>>, <<FR-377,FR-377>>, <<FR-379,FR-379>>, <<FR-410,FR-410>>, <<FR-420,FR-420>>, <<FR-421,FR-421>>, <<FR-427,FR-427>>, <<FR-428,FR-428>>, <<FR-437,FR-437>>, <<FR-474,FR-474>>, <<FR-535,FR-535>>, <<FR-536,FR-536>>, <<FR-640,FR-640>>, <<FR-641,FR-641>>, <<NFR-042,NFR-042>>, <<NFR-043,NFR-043>>, <<NFR-044,NFR-044>>
+|<<NEED-020,NEED-020>> |Check and set single channels |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-065,FR-065>>, <<FR-066,FR-066>>, <<FR-067,FR-067>>, <<FR-326,FR-326>>, <<FR-330,FR-330>>, <<FR-331,FR-331>>, <<FR-332,FR-332>>, <<FR-333,FR-333>>, <<FR-334,FR-334>>, <<FR-335,FR-335>>, <<FR-336,FR-336>>, <<FR-337,FR-337>>, <<FR-338,FR-338>>, <<FR-339,FR-339>>, <<FR-341,FR-341>>, <<FR-342,FR-342>>, <<FR-343,FR-343>>, <<FR-344,FR-344>>, <<FR-345,FR-345>>, <<FR-346,FR-346>>, <<FR-347,FR-347>>, <<FR-348,FR-348>>, <<FR-349,FR-349>>, <<FR-371,FR-371>>, <<FR-374,FR-374>>, <<FR-377,FR-377>>, <<FR-379,FR-379>>, <<FR-410,FR-410>>, <<FR-420,FR-420>>, <<FR-421,FR-421>>, <<FR-427,FR-427>>, <<FR-428,FR-428>>, <<FR-437,FR-437>>, <<FR-474,FR-474>>, <<FR-535,FR-535>>, <<FR-536,FR-536>>, <<FR-640,FR-640>>, <<FR-641,FR-641>>, <<FR-660,FR-660>>, <<NFR-042,NFR-042>>, <<NFR-043,NFR-043>>, <<NFR-044,NFR-044>>
 |<<NEED-021,NEED-021>> |Let other software use the lights |<<STK-003,STK-003>> |–
 |<<NEED-022,NEED-022>> |Connect a device without typing the address |<<STK-001,STK-001>> |–
 |<<NEED-023,NEED-023>> |Keep people able to see when control fails |<<STK-001,STK-001>> |<<FR-069,FR-069>>, <<FR-070,FR-070>>, <<FR-071,FR-071>>, <<FR-072,FR-072>>, <<FR-073,FR-073>>, <<FR-074,FR-074>>, <<FR-075,FR-075>>, <<FR-076,FR-076>>, <<FR-077,FR-077>>, <<FR-078,FR-078>>, <<FR-079,FR-079>>, <<FR-080,FR-080>>, <<FR-081,FR-081>>, <<FR-082,FR-082>>, <<FR-083,FR-083>>, <<FR-084,FR-084>>, <<FR-092,FR-092>>, <<FR-093,FR-093>>, <<NFR-005,NFR-005>>, <<NFR-013,NFR-013>>
@@ -709,6 +709,7 @@
 `+server/src/web.rs+`
 |<<FR-215,FR-215>> |End locate |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
 `+server/tests/locate.rs+` |`+client/src/Locate.svelte+` +
+`+client/src/phone/PhoneSetup.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-216,FR-216>> |Step through the fixtures while locating |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
@@ -724,6 +725,7 @@
 |<<FR-219,FR-219>> |Show the shared settings of a selection |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
 `+client/tests/patch.test.ts+` +
 `+server/tests/moving_heads.rs+` |`+client/src/lib/patch.ts+` +
+`+client/src/phone/PhoneSetup.svelte+` +
 `+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/PropertyPanel.svelte+`
 |<<FR-220,FR-220>> |Change a setting of a selection |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |`+server/tests/fixture_edit.rs+` +
@@ -828,32 +830,41 @@
 |<<FR-330,FR-330>> |Show every channel of a universe as a fader |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |<<ADR-0072,ADR-0072>> |<<TC-104,TC-104>> +
 `+client/tests/channelsview.test.ts+` +
 `+server/tests/channels_view.rs+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-331,FR-331>> |Name the fixture that uses a channel |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+|<<FR-331,FR-331>> |Name the fixture that uses a channel |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |`+client/tests/channelsview.test.ts+` +
+`+client/tests/phone.test.ts+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/lib/groupcolours.ts+` +
+`+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-332,FR-332>> |Show fixtures that share an address |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-333,FR-333>> |Show the resulting colour of a fixture |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-334,FR-334>> |Show only used channels |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-335,FR-335>> |Show the function of a channel by symbol and colour |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |<<TC-104,TC-104>> +
 `+client/tests/boardlooks.test.ts+` +
-`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsboard.ts+` +
+`+client/tests/channelsview.test.ts+` +
+`+client/tests/phone.test.ts+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
+`+client/src/lib/phone.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-336,FR-336>> |Show a 16-bit function as one fader |implemented |<<NEED-014,NEED-014>>, <<NEED-020,NEED-020>> |<<US-145,US-145>> |– |<<TC-104,TC-104>> +
 `+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
+`+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-337,FR-337>> |Faders follow the output |implemented |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |<<TC-103,TC-103>> +
 `+client/tests/channelsview.test.ts+` +
 `+client/tests/connection.test.ts+` +
 `+server/tests/channels_view.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/channelsview.ts+` +
+`+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/web.rs+`
@@ -861,6 +872,7 @@
 `+client/tests/channelsview.test.ts+` +
 `+server/tests/channels_view.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
+`+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-339,FR-339>> |Set a channel by hand |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-028,US-028>>, <<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/channels.test.ts+` +
@@ -869,16 +881,19 @@
 `+server/tests/mixing.rs+` +
 `+server/tests/raw_channels.rs+` |`+client/src/lib/channels.ts+` +
 `+client/src/lib/channelsview.ts+` +
+`+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-341,FR-341>> |Release one channel |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-342,FR-342>> |Release one fixture |implemented |<<NEED-020,NEED-020>> |<<US-147,US-147>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/lib/channelsview.ts+`
 |<<FR-343,FR-343>> |Release all channels |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-147,US-147>> |– |<<TC-104,TC-104>> +
 `+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-344,FR-344>> |Choose groups, fixtures or both in the Channels view |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-148,US-148>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
@@ -886,14 +901,19 @@
 `+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-346,FR-346>> |Filter the Channels view |implemented |<<NEED-020,NEED-020>> |<<US-148,US-148>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
+`+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-347,FR-347>> |Explain why a channel has its value |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-149,US-149>> |– |<<TC-104,TC-104>> +
-`+client/tests/channelsview.test.ts+` |`+client/src/WhySheet.svelte+` +
+`+client/tests/channelsview.test.ts+` +
+`+client/tests/phone.test.ts+` |`+client/src/WhySheet.svelte+` +
 `+client/src/lib/channelsview.ts+` +
+`+client/src/lib/phone.ts+` +
+`+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-348,FR-348>> |Set by hand from the explanation |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-149,US-149>> |– |<<TC-104,TC-104>> +
 `+client/tests/channelsview.test.ts+` |`+client/src/WhySheet.svelte+` +
-`+client/src/lib/channelsview.ts+`
+`+client/src/lib/channelsview.ts+` +
+`+client/src/phone/PhoneChannels.svelte+`
 |<<FR-349,FR-349>> |Open the fixture properties from the Channels view |implemented |<<NEED-020,NEED-020>>, <<NEED-037,NEED-037>> |<<US-150,US-150>> |– |`+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/lib/channelsboard.ts+` +
@@ -1000,9 +1020,11 @@
 |<<FR-375,FR-375>> |Signal flow: the rule and the source that counts |implemented |<<NEED-044,NEED-044>> |<<US-121,US-121>> |<<ADR-0060,ADR-0060>> |<<TC-096,TC-096>> +
 `+client/tests/boardlooks.test.ts+` +
 `+client/tests/mixing.test.ts+` +
+`+client/tests/phone.test.ts+` +
 `+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/lib/flowboard.ts+` +
 `+client/src/lib/mixing.ts+` +
+`+client/src/lib/phone.ts+` +
 `+client/src/screens/SignalFlowScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-376,FR-376>> |Signal flow: processing and masters |implemented |<<NEED-006,NEED-006>>, <<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-121,US-121>> |– |<<TC-096,TC-096>> +
@@ -1051,6 +1073,7 @@
 `+server/tests/layouts.rs+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/controlpages.ts+` +
 `+client/src/lib/pages.ts+` +
+`+client/src/phone/PhoneLive.svelte+` +
 `+server/src/layouts.rs+`
 |<<FR-383,FR-383>> |Add a control page |implemented |<<NEED-015,NEED-015>> |<<US-157,US-157>> |– |`+client/tests/pages.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/pages.ts+`
@@ -1080,7 +1103,8 @@
 `+client/src/lib/pages.ts+`
 |<<FR-393,FR-393>> |Operate several targets with one behaviour |implemented |<<NEED-015,NEED-015>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+`
+`+client/src/lib/controls.ts+` +
+`+client/src/phone/PhoneControl.svelte+`
 |<<FR-394,FR-394>> |Move a control by dragging |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |<<ADR-0064,ADR-0064>> |<<TC-105,TC-105>> +
 `+client/tests/pages.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/pages.ts+`
@@ -1100,27 +1124,32 @@
 `+client/src/lib/pages.ts+`
 |<<FR-399,FR-399>> |Behaviours of a button |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+`
+`+client/src/lib/controls.ts+` +
+`+client/src/phone/PhoneControl.svelte+`
 |<<FR-400,FR-400>> |Show the state of a button |implemented |<<NEED-015,NEED-015>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` +
 `+server/tests/layouts.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
+`+client/src/phone/PhoneControl.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-401,FR-401>> |Behaviours of a fader |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+`
+`+client/src/lib/controls.ts+` +
+`+client/src/phone/PhoneControl.svelte+`
 |<<FR-402,FR-402>> |Behaviours of a knob |implemented |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+`
 |<<FR-403,FR-403>> |Aim fixtures with an XY pad control |implemented |<<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-163,US-163>> |– |<<TC-106,TC-106>> +
 `+client/tests/controls.test.ts+` |`+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+`
+`+client/src/lib/controls.ts+` +
+`+client/src/phone/PhoneControl.svelte+`
 |<<FR-404,FR-404>> |Set a colour with a colour picker control |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>> |<<US-162,US-162>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+`
 |<<FR-405,FR-405>> |Choose a wheel slot with a gobo wheel control |implemented |<<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-162,US-162>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+`
 |<<FR-406,FR-406>> |Edit the colours of a colour row control |implemented |<<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-162,US-162>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+`
+`+client/src/lib/controls.ts+` +
+`+client/src/phone/PhoneControl.svelte+`
 |<<FR-407,FR-407>> |Mix colour channels with a colour mixer control |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>> |<<US-162,US-162>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+`
@@ -1204,6 +1233,7 @@
 |<<FR-439,FR-439>> |Show everything a control drives |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
 `+client/src/screens/ConnectionsScreen.svelte+`
 |<<FR-440,FR-440>> |Session page among the control pages |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+`+client/src/phone/PhoneLive.svelte+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-441,FR-441>> |Columns and rows of the session grid |implemented |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-050,NEED-050>> |<<US-174,US-174>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
 `+server/tests/session.rs+` |`+client/src/Session.svelte+` +
@@ -1221,6 +1251,7 @@
 `+client/src/Scenes.svelte+` +
 `+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
+`+client/src/phone/PhoneSession.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/chain.rs+` +
 `+server/src/engine/session.rs+`
@@ -1228,17 +1259,20 @@
 |<<FR-444,FR-444>> |Choose the launch quantisation |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |– |`+client/tests/session.test.ts+` +
 `+server/tests/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
+`+client/src/phone/PhoneSession.svelte+` +
 `+server/src/engine/session.rs+` +
 `+server/src/projects.rs+`
 |<<FR-445,FR-445>> |Launch a clip on the beat |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |<<TC-109,TC-109>> +
 `+client/tests/session.test.ts+` +
 `+server/tests/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
+`+client/src/phone/PhoneSession.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/session.rs+`
 |<<FR-446,FR-446>> |Mark waiting clips |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |– |<<TC-110,TC-110>> +
 `+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
+`+client/src/phone/PhoneSession.svelte+` +
 `+server/src/engine/session.rs+`
 |<<FR-447,FR-447>> |A later launch replaces a waiting one |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |– |`+client/tests/session.test.ts+` +
 `+server/tests/session.rs+` |`+server/src/engine/session.rs+`
@@ -1259,9 +1293,11 @@
 `+server/src/engine/session.rs+`
 |<<FR-452,FR-452>> |Show the progress of playing clips |implemented |<<NEED-050,NEED-050>> |<<US-176,US-176>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
+`+client/src/phone/PhoneSession.svelte+` +
 `+server/src/engine/session.rs+`
 |<<FR-453,FR-453>> |Show the length of a clip |implemented |<<NEED-050,NEED-050>> |<<US-176,US-176>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
-`+client/src/lib/session.ts+`
+`+client/src/lib/session.ts+` +
+`+client/src/phone/PhoneSession.svelte+`
 |<<FR-454,FR-454>> |Show the state of rows and columns |implemented |<<NEED-050,NEED-050>> |<<US-176,US-176>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
 `+server/src/engine/session.rs+`
@@ -1269,6 +1305,7 @@
 `+client/tests/session.test.ts+` +
 `+server/tests/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
+`+client/src/phone/PhoneSession.svelte+` +
 `+server/src/engine/session.rs+`
 |<<FR-457,FR-457>> |Show the chain of a column |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-177,US-177>>, <<US-193,US-193>> |– |`+client/tests/chains.test.ts+` +
 `+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
@@ -1430,7 +1467,9 @@
 `+server/tests/expression_device.rs+` |`+server/src/engine/chain.rs+` +
 `+server/src/expression.rs+`
 |<<FR-500,FR-500>> |Phone layout below 1024 pixels |implemented |<<NEED-002,NEED-002>> |<<US-103,US-103>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
+`+client/tests/phone.test.ts+` +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/lib/phone.ts+` +
 `+client/src/lib/shell.ts+`
 |<<FR-501,FR-501>> |Wide layout from 1024 pixels |implemented |<<NEED-002,NEED-002>> |<<US-104,US-104>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
@@ -1441,36 +1480,53 @@
 `+client/src/lib/shell.ts+` +
 `+client/src/screens/Panel.svelte+`
 |<<FR-503,FR-503>> |Masters bar on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>>, <<NEED-035,NEED-035>> |<<US-103,US-103>>, <<US-155,US-155>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
+`+client/tests/phone.test.ts+` +
 `+client/tests/shell.test.ts+` +
 `+client/tests/tempo.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/Masters.svelte+` +
-`+client/src/lib/shell.ts+`
-|<<FR-504,FR-504>> |Control pages in four columns on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-105,US-105>> |<<ADR-0064,ADR-0064>> |`+client/tests/controlpages.test.ts+` |`+client/src/ControlPages.svelte+` +
-`+client/src/lib/controlpages.ts+`
+`+client/src/lib/shell.ts+` +
+`+client/src/phone/PhoneSheet.svelte+`
+|<<FR-504,FR-504>> |Control pages in four columns on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-105,US-105>> |<<ADR-0064,ADR-0064>> |`+client/tests/controlpages.test.ts+` +
+`+client/tests/phone.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/controlpages.ts+` +
+`+client/src/lib/phone.ts+` +
+`+client/src/phone/PhoneControl.svelte+` +
+`+client/src/phone/PhoneLive.svelte+`
 |<<FR-505,FR-505>> |Choose a page on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-105,US-105>> |– |`+client/tests/controlpages.test.ts+` |`+client/src/ControlPages.svelte+` +
-`+client/src/lib/controlpages.ts+`
+`+client/src/lib/controlpages.ts+` +
+`+client/src/phone/PhoneLive.svelte+`
 |<<FR-506,FR-506>> |Scene rows as launch buttons on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-106,US-106>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
+`+client/src/phone/PhoneSession.svelte+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-507,FR-507>> |One Session column at a time on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>> |<<US-106,US-106>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
+`+client/src/phone/PhoneSession.svelte+` +
 `+client/src/screens/LiveScreen.svelte+`
-|<<FR-508,FR-508>> |Quick fixes to a fixture on the phone |implemented |<<NEED-001,NEED-001>>, <<NEED-002,NEED-002>>, <<NEED-018,NEED-018>>, <<NEED-037,NEED-037>> |<<US-107,US-107>> |– |`+client/tests/phonesetup.test.ts+` |`+client/src/lib/phonesetup.ts+` +
+|<<FR-508,FR-508>> |Quick fixes to a fixture on the phone |implemented |<<NEED-001,NEED-001>>, <<NEED-002,NEED-002>>, <<NEED-018,NEED-018>>, <<NEED-037,NEED-037>> |<<US-107,US-107>> |– |`+client/tests/phone.test.ts+` +
+`+client/tests/phonesetup.test.ts+` |`+client/src/lib/phone.ts+` +
+`+client/src/lib/phonesetup.ts+` +
+`+client/src/phone/PhoneSetup.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-510,FR-510>> |Fixture list by group on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-018,NEED-018>> |<<US-107,US-107>> |– |`+client/tests/phonesetup.test.ts+` |`+client/src/lib/phonesetup.ts+` +
+`+client/src/phone/PhoneSetup.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-511,FR-511>> |Reach every screen from More on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-108,US-108>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
+`+client/tests/phone.test.ts+` +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/shell.ts+`
 |<<FR-512,FR-512>> |Long press starts moving |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-109,US-109>> |– |<<TC-093,TC-093>> +
 `+client/tests/touch.test.ts+` |`+client/src/lib/touch.ts+` +
+`+client/src/phone/PhoneSetup.svelte+` +
 `+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-513,FR-513>> |Move fixtures to a group by touch |implemented |<<NEED-002,NEED-002>>, <<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |<<US-109,US-109>> |– |<<TC-093,TC-093>> +
 `+client/tests/touch.test.ts+` |`+client/src/lib/touch.ts+` +
+`+client/src/phone/PhoneSetup.svelte+` +
 `+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-514,FR-514>> |Properties button instead of the right mouse button |implemented |<<NEED-002,NEED-002>> |<<US-109,US-109>> |– |<<TC-093,TC-093>> +
-`+client/tests/look.test.ts+` |`+client/src/screens/SetupScreen.svelte+` +
+`+client/tests/look.test.ts+` |`+client/src/phone/PhoneSetup.svelte+` +
+`+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-515,FR-515>> |Long press instead of the right mouse button |implemented |<<NEED-002,NEED-002>> |<<US-109,US-109>> |– |<<TC-093,TC-093>> +
 `+client/tests/touch.test.ts+` |`+client/src/lib/touch.ts+` +
@@ -1487,11 +1543,13 @@
 `+server/src/projects.rs+`
 |<<FR-523,FR-523>> |Launch a playing clip again |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
 `+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+client/src/phone/PhoneSession.svelte+` +
 `+server/src/engine/session.rs+`
 |<<FR-524,FR-524>> |Effects run with no clip playing |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-178,US-178>>, <<US-191,US-191>> |<<ADR-0061,ADR-0061>> |`+server/tests/device_chains.rs+` |`+server/src/engine/chain.rs+`
 |<<FR-525,FR-525>> |Edit scenes in a Scenes panel opened from Live |implemented |<<NEED-003,NEED-003>> |<<US-178,US-178>> |<<ADR-0063,ADR-0063>> |`+client/tests/session.test.ts+` |`+client/src/lib/session.ts+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-526,FR-526>> |Projects and Settings from the show name |implemented |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-104,US-104>>, <<US-108,US-108>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
+`+client/tests/phone.test.ts+` +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/shell.ts+` +
 `+client/src/screens/SettingsScreen.svelte+`
@@ -1584,6 +1642,7 @@
 `+client/src/lib/controlpages.ts+` +
 `+client/src/lib/shell.ts+`
 |<<FR-553,FR-553>> |Masters on every screen of the wide layout |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>>, <<NEED-035,NEED-035>> |<<US-104,US-104>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
+`+client/tests/phone.test.ts+` +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/Masters.svelte+` +
 `+client/src/lib/shell.ts+` +
@@ -1602,6 +1661,7 @@
 `+server/src/import.rs+`
 |<<FR-640,FR-640>> |Legend and count of faders in the Channels view |approved |<<NEED-020,NEED-020>> |– |– |`+client/tests/boardlooks.test.ts+` |`+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-641,FR-641>> |Title, hint and legend of the Signal flow view |approved |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |`+client/tests/boardlooks.test.ts+` |–
+|<<FR-660,FR-660>> |Header of the phone layout |draft |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |– |– |– |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
@@ -1640,11 +1700,13 @@
 |<<NFR-014,NFR-014>> |Time to show a change of a node |implemented |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |<<TC-115,TC-115>> +
 `+server/tests/discovery.rs+` |`+server/src/discovery.rs+` +
 `+server/src/web.rs+`
-|<<NFR-020,NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-004,US-004>> |<<ADR-0023,ADR-0023>>, <<ADR-0042,ADR-0042>>, <<ADR-0090,ADR-0090>> |<<TC-004,TC-004>> |`+client/src/App.svelte+` +
+|<<NFR-020,NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-004,US-004>> |<<ADR-0023,ADR-0023>>, <<ADR-0042,ADR-0042>>, <<ADR-0090,ADR-0090>> |<<TC-004,TC-004>> +
+`+client/tests/phone.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/Locate.svelte+` +
 `+client/src/Projects.svelte+` +
 `+client/src/Scenes.svelte+` +
-`+client/src/app.css+`
+`+client/src/app.css+` +
+`+client/src/lib/phone.ts+`
 |<<NFR-025,NFR-025>> |Complete project transfer |implemented |<<NEED-030,NEED-030>> |<<US-070,US-070>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/projects.rs+` |`+server/src/projects.rs+`
 |<<NFR-026,NFR-026>> |Keep uploads inside the project folder |implemented |<<NEED-030,NEED-030>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/project_files.rs+` +
 `+server/tests/projects.rs+` |`+server/src/projects.rs+` +
@@ -1660,7 +1722,8 @@
 `+server/tests/fixture_library.rs+` |`+server/src/library.rs+`
 |<<NFR-040,NFR-040>> |Steps to add fixtures into a group |implemented |<<NEED-040,NEED-040>> |<<US-133,US-133>> |– |<<TC-101,TC-101>> |–
 |<<NFR-042,NFR-042>> |Time for faders to follow the output |implemented |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |<<TC-103,TC-103>> +
-`+server/tests/channels_view.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
+`+server/tests/channels_view.rs+` |`+client/src/phone/PhoneChannels.svelte+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/web.rs+`
 |<<NFR-043,NFR-043>> |Channel functions not by colour alone |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |<<TC-104,TC-104>> +
 `+client/tests/boardlooks.test.ts+` +
@@ -1684,7 +1747,8 @@
 `+server/src/engine/session.rs+`
 |<<NFR-051,NFR-051>> |Show motion only when the device allows it |implemented |<<NEED-050,NEED-050>>, <<NEED-052,NEED-052>> |<<US-176,US-176>> |– |<<TC-110,TC-110>> +
 `+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
-`+client/src/lib/session.ts+`
+`+client/src/lib/session.ts+` +
+`+client/src/phone/PhoneSession.svelte+`
 |<<NFR-053,NFR-053>> |Steady output with device chains |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-195,US-195>> |<<ADR-0061,ADR-0061>> |<<TC-111,TC-111>> +
 `+server/tests/timing.rs+` |`+server/src/engine/chain.rs+`
 |<<NFR-054,NFR-054>> |Formulas cannot reach outside their inputs |implemented |<<NEED-054,NEED-054>> |<<US-200,US-200>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
@@ -1960,4 +2024,6 @@
 |<<Q-401,Q-401>> |Which font does the app use? |answered |<<ADR-0090,ADR-0090>> |<<ADR-0090,ADR-0090>> |drjost, 2026-12-24
 |<<Q-420,Q-420>> |Approve the draft requirements for the legend, count and headings on the Channels and Signal flow boards? |answered |<<FR-640,FR-640>>, <<FR-641,FR-641>> |<<FR-640,FR-640>>, <<FR-641,FR-641>> |drjost, 2026-12-24
 |<<Q-421,Q-421>> |Where does the group mixer (mute, solo and master per group) stand now that no board shows it? |answered |<<ADR-0093,ADR-0093>> |<<ADR-0093,ADR-0093>> |drjost, 2026-12-24
+|<<Q-430,Q-430>> |Approve the draft requirement FR-660 for the header of the phone layout? |open |<<FR-660,FR-660>> |– |–
+|<<Q-431,Q-431>> |Where do the functions that no board shows on the phone stand? |open |<<FR-660,FR-660>> |– |–
 |===
