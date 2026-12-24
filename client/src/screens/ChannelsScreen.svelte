@@ -19,6 +19,7 @@
     faderValue,
     filterBands,
     groupStrips,
+    fadersShownCount,
     handCount,
     isByHand,
     parseFilter,
@@ -116,8 +117,11 @@
   );
   const handSet = $derived(handCount(ctx.show));
   const fadersShown = $derived(
-    (view === "Groups" ? 0 : drawn.reduce((n, b) => n + b.faders.length, 0)) +
-      (view === "Fixtures" ? 0 : strips.reduce((n, g) => n + g.channels.length, 0)),
+    fadersShownCount(
+      view,
+      drawn.reduce((n, b) => n + b.faders.length, 0),
+      strips.reduce((n, g) => n + g.channels.length, 0),
+    ),
   );
 
   // The property panel of the board is open from the start for the first fixture.
@@ -208,7 +212,7 @@
           </button>
         {/if}
       </label>
-      <!-- @req FR-343 -->
+      <!-- @req FR-343, FR-640 -->
       <span class="count" aria-live="polite">
         {fadersShown} faders shown · {handSet} set by hand
       </span>

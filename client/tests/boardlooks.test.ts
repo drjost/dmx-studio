@@ -12,7 +12,7 @@ import {
   stripWidth,
   SWATCHES,
 } from "../src/lib/channelsboard";
-import type { Fader } from "../src/lib/channelsview";
+import { fadersShownCount, type Fader } from "../src/lib/channelsview";
 import {
   flowChain,
   flowMasters,
@@ -155,7 +155,7 @@ describe("Signal flow rows (prototype board Flow)", () => {
     });
   });
 
-  // @req FR-374, FR-378
+  // @req FR-374, FR-378, FR-641
   it("words the subtitle by fixture and by control", () => {
     const show = {
       fixtures: [{ id: 3, address: 21 }],
@@ -301,5 +301,14 @@ describe("Animations cards (prototype board Devices)", () => {
     expect(offered.flatMap((d) => d.params.map((p) => p.label))).not.toContain("Fade in");
     // A macro may set the parameters of every device.
     expect(pickDevices(chain, null).map((d) => d.name)).toEqual(["Pulse", "Slow saw", "Cap"]);
+  });
+});
+
+describe("Channels toolbar count (prototype board Channels)", () => {
+  // @req FR-640
+  it("counts the faders the Both/Groups/Fixtures switch shows", () => {
+    expect(fadersShownCount("Both", 90, 25)).toBe(115);
+    expect(fadersShownCount("Fixtures", 90, 25)).toBe(90);
+    expect(fadersShownCount("Groups", 90, 25)).toBe(25);
   });
 });

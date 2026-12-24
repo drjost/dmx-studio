@@ -1600,8 +1600,8 @@
 `+client/src/lib/channelsview.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
-|<<FR-640,FR-640>> |Legend and count of faders in the Channels view |draft |<<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-641,FR-641>> |Title, hint and legend of the Signal flow view |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |– |–
+|<<FR-640,FR-640>> |Legend and count of faders in the Channels view |approved |<<NEED-020,NEED-020>> |– |– |`+client/tests/boardlooks.test.ts+` |`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-641,FR-641>> |Title, hint and legend of the Signal flow view |approved |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |`+client/tests/boardlooks.test.ts+` |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
@@ -1958,6 +1958,6 @@
 |<<Q-332,Q-332>> |Which library pings the nodes without administrator rights (ADR-0032)? |answered |<<US-035,US-035>> |<<FR-087,FR-087>> |drjost, 2026-12-24
 |<<Q-400,Q-400>> |Does the app adopt the look of UI prototype 2? |answered |<<ADR-0090,ADR-0090>> |<<ADR-0090,ADR-0090>> |drjost, 2026-12-24
 |<<Q-401,Q-401>> |Which font does the app use? |answered |<<ADR-0090,ADR-0090>> |<<ADR-0090,ADR-0090>> |drjost, 2026-12-24
-|<<Q-420,Q-420>> |Approve the draft requirements for the legend, count and headings on the Channels and Signal flow boards? |open |<<FR-640,FR-640>>, <<FR-641,FR-641>> |– |–
-|<<Q-421,Q-421>> |Where does the group mixer (mute, solo and master per group) stand now that no board shows it? |open |<<ADR-0093,ADR-0093>> |– |–
+|<<Q-420,Q-420>> |Approve the draft requirements for the legend, count and headings on the Channels and Signal flow boards? |answered |<<FR-640,FR-640>>, <<FR-641,FR-641>> |<<FR-640,FR-640>>, <<FR-641,FR-641>> |drjost, 2026-12-24
+|<<Q-421,Q-421>> |Where does the group mixer (mute, solo and master per group) stand now that no board shows it? |answered |<<ADR-0093,ADR-0093>> |<<ADR-0093,ADR-0093>> |drjost, 2026-12-24
 |===

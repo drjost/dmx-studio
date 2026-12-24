@@ -446,3 +446,12 @@ export function properties(
     attributes: PROPERTIES.filter((a) => f.channels.includes(a)),
   };
 }
+
+/** How many faders the Channels view shows for its Both/Groups/Fixtures switch (FR-640). */
+export function fadersShownCount(
+  view: "Both" | "Groups" | "Fixtures",
+  fixtureFaders: number,
+  groupChannels: number,
+): number {
+  return (view === "Groups" ? 0 : fixtureFaders) + (view === "Fixtures" ? 0 : groupChannels);
+}

@@ -5954,8 +5954,9 @@ Source:: Q-264
 
 [#FR-640]
 === FR-640: Legend and count of faders in the Channels view
-Status:: draft
+Status:: approved
 Traces to:: <<NEED-020>>
+Approved by:: drjost, 2026-12-24
 
 While the operator views the Channels view, the system shall show the number
 of faders shown beside the number of channels set by hand, and a legend that
@@ -5965,8 +5966,9 @@ Source:: prototype board Channels (toolbar: "115 faders shown . 2 set by hand", 
 
 [#FR-641]
 === FR-641: Title, hint and legend of the Signal flow view
-Status:: draft
+Status:: approved
 Traces to:: <<NEED-044>>, <<NEED-020>>
+Approved by:: drjost, 2026-12-24
 
 While the operator views the Signal flow view, the system shall show the name
 of the fixture or control it traces as a title with its group and address, a
