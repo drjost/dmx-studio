@@ -1,19 +1,19 @@
 <script lang="ts">
-  // Channels (UI concept 2, US-145 to US-150): every channel of a universe
-  // as a vertical fader under the band of its fixture, with its function,
-  // its value before the masters, its source and "Why this value?"; group
-  // strips and the group mixer before the fixtures (ADR-0060, ADR-0063,
-  // ADR-0072).
+  // Channels (UI concept 2, US-145 to US-150; prototype board Channels):
+  // every channel of a universe as a vertical fader under the block of its
+  // fixture, with its function, its value before the masters, its source and
+  // "Why this value?"; the group channels as blocks before the fixtures; the
+  // property panel of the chosen fixture beside the faders (ADR-0060,
+  // ADR-0063, ADR-0072, ADR-0093).
   import FixtureProperties from "../FixtureProperties.svelte";
   import GroupMixer from "../GroupMixer.svelte";
-  import GroupStrips from "../GroupStrips.svelte";
   import WhySheet from "../WhySheet.svelte";
+  import Panel from "./Panel.svelte";
+  import "./board.css";
   import type { Attribute } from "../protocol/Attribute";
   import type { ClientMessage } from "../protocol/ClientMessage";
   import {
-    bandTitle,
     bands,
-    channelKind,
     channelsWatchMessage,
     faderMessages,
     faderValue,
@@ -21,16 +21,25 @@
     groupStrips,
     handCount,
     isByHand,
-    lowered,
     parseFilter,
     percent,
     releaseAllMessages,
     releaseMessages,
-    sourceText,
     swatch,
     type Fader,
   } from "../lib/channelsview";
-  import { propertyMessage } from "../lib/mixing";
+  import {
+    addressText,
+    channelLook,
+    channelPaint,
+    channelSource,
+    faderFraction,
+    faderLabel,
+    SOURCE_COLOURS,
+    stripWidth,
+  } from "../lib/channelsboard";
+  import { groupColour } from "../lib/groupcolours";
+  import { groupChannelFaderMessage, propertyMessage } from "../lib/mixing";
   import { attributesOf, levelOf } from "../lib/show";
   import type { ScreenContext } from "./context";
 
@@ -49,9 +58,11 @@
 
   let filterText = $state("");
   let usedOnly = $state(true);
-  let view: "Both" | "Groups" | "Fixtures" = $state("Both");
+  let view = $state<"Both" | "Groups" | "Fixtures">("Both");
   let why: Fader | undefined = $state();
-  let opened: number | undefined = $state();
+  /** The fixture whose properties are open; `null` closed, `undefined` not chosen yet. */
+  let opened: number | null | undefined = $state();
+  let mixer = $state(false);
 
   // @req FR-337, NFR-042
   $effect(() => {
@@ -70,21 +81,49 @@
   const filter = $derived(parseFilter(filterText));
   const shown = $derived(filterBands(ctx.show, bands(ctx.show, universe, usedOnly), filter));
   const strips = $derived(groupStrips(ctx.show, universe, filter));
-  // Each band with its swatch and each fader with its value, function and
-  // whether it is set by hand.
+  /** The blocks of the board; a run of free channels is cut at 16 channels. */
   const drawn = $derived(
-    shown.map((band) => ({
-      band,
-      colour: swatch(band, values),
-      faders: band.faders.map((fader) => ({
-        fader,
-        value: faderValue(values, fader),
-        kind: channelKind(fader.attribute, fader.name ?? null),
-        hand: isByHand(ctx.show, universe, fader),
-      })),
-    })),
+    shown.flatMap((band) => {
+      const make = (faders: Fader[], first: number, last: number) => ({
+        band,
+        first,
+        last,
+        colour: swatch(band, values),
+        faders: faders.map((fader) => ({
+          fader,
+          value: faderValue(values, fader),
+          fraction: faderFraction(values, fader),
+          look: channelLook(fader.attribute, fader.name ?? null),
+          hand: isByHand(ctx.show, universe, fader),
+        })),
+      });
+      if (band.kind !== "free" || band.faders.length <= 16) {
+        return [make(band.faders, band.first, band.last)];
+      }
+      const parts = [];
+      for (let i = 0; i < band.faders.length; i += 16) {
+        const part = band.faders.slice(i, i + 16);
+        parts.push(
+          make(
+            part,
+            part[0]?.addresses[0] ?? band.first,
+            part[part.length - 1]?.addresses[0] ?? band.last,
+          ),
+        );
+      }
+      return parts;
+    }),
   );
   const handSet = $derived(handCount(ctx.show));
+  const fadersShown = $derived(
+    (view === "Groups" ? 0 : drawn.reduce((n, b) => n + b.faders.length, 0)) +
+      (view === "Fixtures" ? 0 : strips.reduce((n, g) => n + g.channels.length, 0)),
+  );
+
+  // The property panel of the board is open from the start for the first fixture.
+  const firstFixture = $derived(shown.find((b) => b.kind === "fixtures")?.fixtures[0]?.id ?? null);
+  const current = $derived(opened === undefined ? firstFixture : opened);
+  const side = $derived(ctx.panels === "side");
 
   function sendAll(messages: ClientMessage[]) {
     for (const m of messages) ctx.send(m);
@@ -95,12 +134,10 @@
     sendAll(faderMessages(universe, fader, Number((event.target as HTMLInputElement).value)));
   }
 
-  /** The light colour with a brightness that follows the value (FR-335). */
-  function glow(fader: Fader): string | undefined {
-    const light = channelKind(fader.attribute).light;
-    if (!light) return undefined;
-    const share = Math.max(0.15, faderValue(values, fader) / fader.max);
-    return `color: ${light}; opacity: ${share.toFixed(2)}`;
+  // @req FR-345, FR-379
+  function moveGroup(group: string, channel: string, event: Event) {
+    const level = Math.round(Number((event.target as HTMLInputElement).value) / 2.55);
+    ctx.send(groupChannelFaderMessage(group, channel, level));
   }
 
   // Interim (Q-277): several fixtures selected in Setup set at once.
@@ -112,166 +149,356 @@
   }
 </script>
 
-<section class="channels">
-  <div class="bar">
-    <label class="universe">
-      Universe
-      <select
-        value={universe}
-        onchange={(e) => (chosen = Number((e.target as HTMLSelectElement).value))}
-      >
+<div class="board-root channels">
+  <div class="body">
+    <div class="tbar">
+      <div role="tablist" aria-label="Universe" class="unis">
         {#each universes.length > 0 ? universes : [1] as u (u)}
-          <option value={u}>{u}</option>
-        {/each}
-      </select>
-    </label>
-    <!-- @req FR-346 -->
-    <label class="filter">
-      <span class="visually-hidden">Filter</span>
-      <input
-        type="search"
-        placeholder="Filter: name, type, group or 21-30"
-        bind:value={filterText}
-      />
-    </label>
-    <!-- @req FR-334 -->
-    <button
-      type="button"
-      class={["switch", { off: !usedOnly }]}
-      aria-pressed={usedOnly}
-      onclick={() => (usedOnly = !usedOnly)}
-    >
-      Used only
-    </button>
-    <!-- @req FR-344 -->
-    <div class="toolbar" role="tablist" aria-label="Show">
-      {#each ["Both", "Groups", "Fixtures"] as const as v (v)}
-        <button role="tab" aria-selected={view === v} onclick={() => (view = v)}>{v}</button>
-      {/each}
-    </div>
-    <!-- @req FR-343 -->
-    <span class="count" aria-live="polite">{handSet} set by hand</span>
-    <button
-      type="button"
-      disabled={handSet === 0}
-      onclick={() => sendAll(releaseAllMessages(ctx.show))}
-    >
-      Release all
-    </button>
-  </div>
-
-  {#if view !== "Fixtures"}
-    <GroupStrips {strips} send={ctx.send} />
-    <!-- @req FR-350, FR-537, FR-541 -->
-    <GroupMixer show={ctx.show} send={ctx.send} />
-  {/if}
-
-  {#if view !== "Groups"}
-    {#if shown.length === 0}
-      <p class="empty">
-        {filter.kind === "none"
-          ? "No fixtures in this universe. Add them under Setup or switch off 'Used only'."
-          : "No channel matches the filter."}
-      </p>
-    {/if}
-    <div class="bands">
-      {#each drawn as { band, colour, faders } (`${band.kind}-${band.first}`)}
-        <div class={["band", band.kind]} role="group" aria-label={bandTitle(band)}>
-          {#if band.kind === "fixtures"}
-            <!-- @req FR-331, FR-332, FR-349 -->
-            <button
-              type="button"
-              class="title"
-              style={`border-color: ${band.colour}`}
-              title="Fixture properties"
-              onclick={() => (opened = band.fixtures[0]?.id)}
-              oncontextmenu={(e) => {
-                e.preventDefault();
-                opened = band.fixtures[0]?.id;
-              }}
-            >
-              <span class="grow">{bandTitle(band)}</span>
-              <!-- @req FR-333 -->
-              {#if colour}
-                <span class="swatch" style={`background: ${colour}`} aria-hidden="true"></span>
-              {/if}
-            </button>
-          {:else}
-            <div class="title free">{bandTitle(band)}</div>
-          {/if}
-          <div class="faders">
-            {#each faders as { fader, value, kind, hand } (fader.addresses.join("/"))}
-              <div class={["fader", { hand, shared: band.kind === "fixtures" && band.shared }]}>
-                <!-- @req FR-335, NFR-043 -->
-                <span class="symbol" style={glow(fader)} aria-hidden="true">{kind.symbol}</span>
-                <span class="name">{kind.name}</span>
-                <!-- @req FR-330, FR-336, FR-337 -->
-                <input
-                  type="range"
-                  min="0"
-                  max={fader.max}
-                  step="1"
-                  aria-label={`${kind.name} ${fader.addresses.join("/")}`}
-                  {value}
-                  oninput={(e) => move(fader, e)}
-                />
-                <output class="value">{value}</output>
-                <span class="percent">{percent(value, fader.max)} %</span>
-                {#if lowered(report, fader)}
-                  <span class="lowered" title="A master lowers the output">▼ master</span>
-                {/if}
-                <span class="address">{fader.addresses.join("/")}</span>
-                {#if hand}
-                  <!-- @req FR-341, NFR-043 -->
-                  <button
-                    type="button"
-                    class="release"
-                    aria-label={`Release ${fader.addresses.join("/")}`}
-                    onclick={() => sendAll(releaseMessages(universe, fader))}
-                  >
-                    By hand ×
-                  </button>
-                {/if}
-                <!-- @req FR-338, FR-347 -->
-                <button
-                  type="button"
-                  class="source"
-                  title="Why this value?"
-                  onclick={() => (why = fader)}
-                >
-                  {sourceText(report, fader) || "–"}
-                </button>
-              </div>
-            {/each}
-          </div>
-        </div>
-      {/each}
-    </div>
-  {/if}
-
-  {#if attributes.length > 0}
-    <details class="selected">
-      <summary>Selected fixtures ({ctx.selection.length})</summary>
-      <div class="list">
-        {#each attributes as attribute (attribute)}
-          <label class="row">
-            <span>{attribute}</span>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              step="1"
-              value={levelOf(ctx.show, ctx.selection, attribute)}
-              oninput={(e) => setSelected(attribute, e)}
-            />
-            <output>{Math.round(levelOf(ctx.show, ctx.selection, attribute))} %</output>
-          </label>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={universe === u}
+            onclick={() => (chosen = u)}
+          >
+            Universe {u}
+          </button>
         {/each}
       </div>
-      <button type="button" onclick={() => ctx.select([])}>Clear selection</button>
-    </details>
-  {/if}
-</section>
+      <!-- @req FR-334 -->
+      <div class="seg" role="group" aria-label="Show channels">
+        <button type="button" aria-pressed={usedOnly} onclick={() => (usedOnly = true)}>
+          Used only
+        </button>
+        <button type="button" aria-pressed={!usedOnly} onclick={() => (usedOnly = false)}>
+          All 512
+        </button>
+      </div>
+      <!-- @req FR-344 -->
+      <div class="seg" role="group" aria-label="Show">
+        {#each ["Both", "Groups", "Fixtures"] as const as v (v)}
+          <button type="button" aria-pressed={view === v} onclick={() => (view = v)}>{v}</button>
+        {/each}
+      </div>
+      <!-- @req FR-346 -->
+      <label class="filter">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#a0a8b4"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path>
+        </svg>
+        <input
+          aria-label="Filter fixtures"
+          placeholder="Name, type, group or channels 1-24"
+          bind:value={filterText}
+        />
+        {#if filterText}
+          <button
+            type="button"
+            class="clear"
+            aria-label="Clear filter"
+            onclick={() => (filterText = "")}
+          >
+            ×
+          </button>
+        {/if}
+      </label>
+      <!-- @req FR-343 -->
+      <span class="count" aria-live="polite">
+        {fadersShown} faders shown · {handSet} set by hand
+      </span>
+      <div class="grow"></div>
+      <span class="legend"><span class="hdot"></span>set by hand</span>
+      <span class="legend">
+        <span class="mono chip16">16</span>16-bit: one fader for coarse and fine
+      </span>
+      <button type="button" class="bbtn small" onclick={() => (mixer = true)}>Group mixer</button>
+      <button
+        type="button"
+        class="bbtn small"
+        disabled={handSet === 0}
+        onclick={() => sendAll(releaseAllMessages(ctx.show))}
+      >
+        Release all
+      </button>
+    </div>
+
+    <div class="work">
+      <section class="blocks" aria-label="Faders">
+        {#if shown.length === 0 && (view !== "Both" ? view === "Fixtures" : strips.length === 0)}
+          <div class="nomatch">
+            {filter.kind === "none"
+              ? "No fixtures in this universe. Add them under Setup or switch to 'All 512'."
+              : `Nothing matches “${filterText.trim()}”.`}
+          </div>
+        {/if}
+        <div class="row">
+          {#if view !== "Fixtures"}
+            {#each strips as strip (strip.group)}
+              {const colour = $derived(groupColour(ctx.show, strip.group))}
+              <section class="block group" aria-label={`Group ${strip.group}`}>
+                <div class="head" style={`border-bottom-color: ${colour}`}>
+                  <span class="name">Group {strip.group}</span>
+                  <span class="sub teal">group channels · {strip.fixtures} fixtures</span>
+                </div>
+                <div class="chans">
+                  <!-- @req FR-345 -->
+                  {#each strip.channels as c (c.name)}
+                    {const look = $derived(channelLook(c.attribute, c.name))}
+                    {const set = $derived(c.level !== null)}
+                    {const fraction = $derived((c.level ?? 0) / 100)}
+                    {const paint = $derived(channelPaint(look, fraction))}
+                    <div class="chan" style={`width: 58px; background: ${paint.tint}`}>
+                      <div
+                        class="disc"
+                        style={`background: ${paint.disc}; box-shadow: ${paint.glow}`}
+                      >
+                        {#if look.icon}
+                          <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke={paint.iconColour}
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d={look.icon}></path>
+                          </svg>
+                        {/if}
+                      </div>
+                      <span
+                        class="label"
+                        style={`color: ${look.light ? look.colour : "#c4cad3"}; font-weight: ${look.light ? 700 : 500}`}
+                      >
+                        {look.label}
+                      </span>
+                      <div class="fwrap">
+                        <input
+                          class="fader"
+                          type="range"
+                          min="0"
+                          max="255"
+                          step="1"
+                          aria-label={`${strip.group} › ${c.name}`}
+                          style={`accent-color: ${look.colour}`}
+                          value={Math.round((c.level ?? 0) * 2.55)}
+                          oninput={(e) => moveGroup(strip.group, c.name, e)}
+                        />
+                      </div>
+                      <span class="mono val" style={`color: ${set ? look.colour : "#a0a8b4"}`}>
+                        {set ? Math.round((c.level ?? 0) * 2.55) : "–"}
+                      </span>
+                      <span class="mono pct">
+                        {set ? `${Math.round(c.level ?? 0)}%` : "not set"}
+                      </span>
+                      <span class="src" style="color: #3fb8af; font-weight: 600">
+                        {set ? `To ${strip.fixtures} fixtures` : ""}
+                      </span>
+                      {#if set}
+                        <!-- @req FR-379, NFR-043 -->
+                        <button
+                          type="button"
+                          class="release"
+                          aria-label={`Release ${strip.group} › ${c.name}`}
+                          title="Release: follow scenes and animations again"
+                          onclick={() =>
+                            ctx.send(groupChannelFaderMessage(strip.group, c.name, null))}
+                        >
+                          {@render releaseIcon()}
+                        </button>
+                      {:else}
+                        <span class="spacer"></span>
+                      {/if}
+                      <span class="mono addr">
+                        <span class="adot" style={`background: ${set ? "#3fb8af" : "transparent"}`}
+                        ></span>group
+                      </span>
+                    </div>
+                  {:else}
+                    <p class="nogroup">No group channels.</p>
+                  {/each}
+                </div>
+              </section>
+            {/each}
+          {/if}
+
+          {#if view !== "Groups"}
+            {#each drawn as block, i (`${block.band.kind}-${block.first}-${i}`)}
+              {const band = $derived(block.band)}
+              {const isSel = $derived(
+                band.kind === "fixtures" && band.fixtures.some((f) => f.id === current),
+              )}
+              <section
+                class={["block", { sel: isSel }]}
+                aria-label={band.kind === "fixtures"
+                  ? band.fixtures.map((f) => f.name).join(" + ")
+                  : `Free ${block.first}`}
+              >
+                {#if band.kind === "fixtures"}
+                  <!-- @req FR-331, FR-332, FR-349 -->
+                  <button
+                    type="button"
+                    class="head"
+                    style={`border-bottom-color: ${band.colour}`}
+                    title="Click or right-click for properties"
+                    onclick={() => (opened = band.fixtures[0]?.id ?? null)}
+                    oncontextmenu={(e) => {
+                      e.preventDefault();
+                      opened = band.fixtures[0]?.id ?? null;
+                    }}
+                  >
+                    <span class="line">
+                      <!-- @req FR-333 -->
+                      {#if block.colour}
+                        <span
+                          class="mix"
+                          style={`background: ${block.colour}`}
+                          title="Resulting colour"
+                        ></span>
+                      {/if}
+                      <span class="name">{band.fixtures.map((f) => f.name).join(" + ")}</span>
+                    </span>
+                    <span class="sub">
+                      {[
+                        ...new Set(band.fixtures.map((f) => f.type_name.replace(/^\S+ /, ""))),
+                      ].join(", ")} · {band.first}–{band.last}{band.shared ? " · shared" : ""}
+                    </span>
+                  </button>
+                {:else}
+                  <div class="head free">
+                    <span class="line"><span class="name">Free</span></span>
+                    <span class="sub">
+                      {block.first === block.last ? block.first : `${block.first}–${block.last}`}
+                    </span>
+                  </div>
+                {/if}
+                <div class="chans">
+                  {#each block.faders as { fader, value, fraction, look, hand } (fader.addresses.join("/"))}
+                    {const paint = $derived(channelPaint(look, fraction))}
+                    {const source = $derived(channelSource(report, fader, hand))}
+                    <div
+                      class="chan"
+                      style={`width: ${stripWidth(fader)}px; background: ${paint.tint}`}
+                    >
+                      <div
+                        class="disc"
+                        style={`background: ${paint.disc}; box-shadow: ${paint.glow}`}
+                      >
+                        <!-- @req FR-335, NFR-043 -->
+                        {#if look.icon}
+                          <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke={paint.iconColour}
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d={look.icon}></path>
+                          </svg>
+                        {/if}
+                      </div>
+                      <span
+                        class="label"
+                        style={`color: ${look.light ? look.colour : "#c4cad3"}; font-weight: ${look.light ? 700 : 500}`}
+                      >
+                        {faderLabel(look, fader)}
+                      </span>
+                      <!-- @req FR-330, FR-336, FR-337 -->
+                      <div class="fwrap">
+                        <input
+                          class="fader"
+                          type="range"
+                          min="0"
+                          max={fader.max}
+                          step="1"
+                          aria-label={`Channel ${addressText(fader)} ${look.label}`}
+                          style={`accent-color: ${look.colour}`}
+                          {value}
+                          oninput={(e) => move(fader, e)}
+                        />
+                      </div>
+                      <output class="mono val" style={`color: ${value ? look.colour : "#a0a8b4"}`}>
+                        {value}
+                      </output>
+                      <span class="mono pct">{percent(value, fader.max)}%</span>
+                      <!-- @req FR-338, FR-347 -->
+                      <button
+                        type="button"
+                        class="src link"
+                        title="Why this value?"
+                        style={`color: ${SOURCE_COLOURS[source.kind]}; font-weight: ${source.kind === "hand" ? 700 : 500}`}
+                        onclick={() => (why = fader)}
+                      >
+                        {source.text}
+                      </button>
+                      {#if hand}
+                        <!-- @req FR-341, NFR-043 -->
+                        <button
+                          type="button"
+                          class="release"
+                          aria-label={`Release channel ${fader.addresses.join("/")}`}
+                          title="Release: follow scenes and animations again"
+                          onclick={() => sendAll(releaseMessages(universe, fader))}
+                        >
+                          {@render releaseIcon()}
+                        </button>
+                      {:else}
+                        <span class="spacer"></span>
+                      {/if}
+                      <span class="mono addr">
+                        <span class="adot" style={`background: ${hand ? "#f5a524" : "transparent"}`}
+                        ></span>{addressText(fader)}
+                      </span>
+                    </div>
+                  {/each}
+                </div>
+              </section>
+            {/each}
+          {/if}
+        </div>
+      </section>
+
+      {#if current !== null && current !== undefined && side}
+        <FixtureProperties
+          show={ctx.show}
+          id={current}
+          mode="side"
+          send={ctx.send}
+          onsetup={() => ctx.open("Setup")}
+          onclose={() => (opened = null)}
+        />
+      {/if}
+    </div>
+  </div>
+</div>
+
+{#snippet releaseIcon()}
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"></path>
+  </svg>
+{/snippet}
 
 {#if why}
   <WhySheet
@@ -290,168 +517,374 @@
   />
 {/if}
 
-{#if opened !== undefined}
+{#if !side && current !== null && current !== undefined && opened !== undefined}
   <FixtureProperties
     show={ctx.show}
-    id={opened}
+    id={current}
     mode={ctx.panels}
     send={ctx.send}
     onsetup={() => {
-      opened = undefined;
+      opened = null;
       ctx.open("Setup");
     }}
-    onclose={() => (opened = undefined)}
+    onclose={() => (opened = null)}
   />
 {/if}
 
+{#if mixer}
+  <Panel title="Group mixer" mode={side ? "drawer" : ctx.panels} onclose={() => (mixer = false)}>
+    <!-- @req FR-350, FR-537, FR-541 -->
+    <GroupMixer show={ctx.show} send={ctx.send} />
+    {#if attributes.length > 0}
+      <h3>Selected fixtures ({ctx.selection.length})</h3>
+      <div class="list">
+        {#each attributes as attribute (attribute)}
+          <label class="selrow">
+            <span>{attribute}</span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={levelOf(ctx.show, ctx.selection, attribute)}
+              oninput={(e) => setSelected(attribute, e)}
+            />
+            <output>{Math.round(levelOf(ctx.show, ctx.selection, attribute))} %</output>
+          </label>
+        {/each}
+      </div>
+      <button type="button" onclick={() => ctx.select([])}>Clear selection</button>
+    {/if}
+  </Panel>
+{/if}
+
 <style>
-  .bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--gap);
-    margin-bottom: var(--pad);
+  .channels {
+    flex-direction: column;
+    min-height: 0;
   }
-  .universe {
+  .body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .tbar {
+    min-height: 56px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--b-line);
+    box-sizing: border-box;
+  }
+  .unis {
+    display: flex;
+    gap: 6px;
+  }
+  .unis button {
+    min-height: 0;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid var(--b-line-2);
+    background: var(--b-card);
+    color: var(--b-muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .unis button[aria-selected="true"] {
+    background: var(--b-sel);
+    color: var(--b-text);
+  }
+  .filter {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 6px;
-  }
-  .filter {
-    flex: 1 1 12rem;
-  }
-  .filter input {
-    width: 100%;
+    gap: 8px;
+    height: 40px;
+    width: 240px;
+    padding: 0 10px;
+    border: 1px solid var(--b-line-2);
+    border-radius: 8px;
+    background: var(--b-bg);
     box-sizing: border-box;
   }
-  .count {
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .bands {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--pad);
-  }
-  .band {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+  .filter input {
+    flex: 1;
     min-width: 0;
-    max-width: 100%;
-  }
-  .title {
-    display: flex;
-    width: 100%;
-    justify-content: space-between;
-    gap: var(--gap);
-    padding: 4px 8px;
-    background: transparent;
     border: 0;
-    border-bottom: 3px solid var(--line-strong);
-    border-radius: var(--radius) var(--radius) 0 0;
-    font-weight: 600;
-    text-align: left;
+    outline: 0;
+    background: transparent;
+    color: var(--b-text);
+    font-size: 13px;
+    padding: 0;
   }
-  .title.free {
-    color: var(--muted);
+  .clear {
+    min-height: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--b-muted);
+    font-size: 16px;
+  }
+  .count {
+    font-size: 13px;
+    color: var(--b-muted);
+  }
+  .grow {
+    flex: 1;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--b-muted);
+  }
+  .hdot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--b-amber);
+  }
+  .chip16 {
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--b-line-2);
+    color: #c4cad3;
+  }
+  .small {
+    height: 40px;
     font-weight: 400;
   }
-  .swatch {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    border: 1px solid var(--control-line);
-  }
-  .faders {
+  .work {
+    flex: 1;
+    min-height: 0;
     display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
-    padding: var(--gap);
   }
-  .fader {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    width: 4.25rem;
-    padding: 2px 0;
-    border-radius: 4px;
-    font-size: var(--fs-label);
+  .blocks {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: auto;
+    padding: 14px 16px;
+    box-sizing: border-box;
   }
-  .fader.hand {
-    background: var(--accent-bg);
-    box-shadow: inset 0 -3px 0 var(--accent);
-  }
-  .fader.shared {
-    outline: 1px dashed var(--control-line);
-  }
-  .symbol {
-    font-size: 26px;
-    line-height: 1;
-    color: var(--label);
-  }
-  .name {
-    font-weight: 600;
-    text-align: center;
-  }
-  .fader input {
-    writing-mode: vertical-lr;
-    direction: rtl;
-    height: 140px;
-    width: var(--touch);
-  }
-  .value {
-    font-variant-numeric: tabular-nums;
-    font-size: var(--fs);
-  }
-  .percent,
-  .address {
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .lowered {
-    color: var(--info);
-  }
-  .release {
-    min-height: var(--control-h);
-    padding: 0 4px;
-    font-size: var(--fs-label);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .source {
-    min-height: var(--control-h);
-    max-width: 100%;
-    padding: 0 4px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    background: transparent;
-    border-color: var(--line-strong);
-    font-size: var(--fs-label);
-  }
-  .selected {
-    margin-top: var(--pad);
+  .nomatch {
+    padding: 40px;
+    color: var(--b-muted);
+    font-size: 14px;
   }
   .row {
     display: flex;
-    min-height: var(--row-h);
+    gap: 8px;
+    height: 100%;
+    min-height: 560px;
+    align-items: stretch;
+  }
+  .block {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    border: 1px solid var(--b-line);
+    border-radius: 10px;
+    background: var(--b-panel);
+    overflow: hidden;
+  }
+  .block.sel {
+    border-color: var(--b-blue);
+  }
+  .block.group {
+    border-color: #2c5a55;
+  }
+  .head {
+    height: 52px;
+    padding: 0 10px;
+    border: 0;
+    border-bottom: 3px solid var(--b-line);
+    border-radius: 0;
+    background: var(--b-card);
+    color: var(--b-text);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+    flex-shrink: 0;
+  }
+  .block.sel .head {
+    background: var(--b-sel);
+  }
+  .block.group .head {
+    background: #122220;
+  }
+  .head.free {
+    background: var(--b-panel);
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .mix {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    border-radius: 7px;
+    border: 1px solid var(--b-line-2);
+  }
+  .name {
+    font-weight: 700;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sub {
+    font-size: 11px;
+    color: var(--b-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .sub.teal {
+    color: #3fb8af;
+  }
+  .chans {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .nogroup {
+    margin: 12px;
+    color: var(--b-muted);
+    font-size: 12px;
+  }
+  .chan {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0 8px;
+    border-left: 1px solid var(--b-line-3);
+    box-sizing: border-box;
+    flex-shrink: 0;
+  }
+  .chan:first-child {
+    border-left: 0;
+  }
+  .disc {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .label {
+    height: 30px;
+    font-size: 11px;
+    line-height: 1.3;
+    text-align: center;
+    padding: 0 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .fwrap {
+    flex: 1;
+    min-height: 140px;
+    max-height: 360px;
+    display: flex;
+    justify-content: center;
+  }
+  .fader {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    width: 30px;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    cursor: ns-resize;
+  }
+  .val {
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 17px;
+  }
+  .pct {
+    font-size: 11px;
+    color: var(--b-muted);
+  }
+  .src {
+    height: 28px;
+    font-size: 11px;
+    line-height: 1.25;
+    text-align: center;
+    padding: 0 3px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+  .src.link {
+    min-height: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 4px;
+    display: block;
+    width: 100%;
+    white-space: normal;
+  }
+  .release {
+    min-height: 0;
+    width: 46px;
+    height: 34px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid #5a4318;
+    background: #2a2010;
+    color: #f5c26b;
+    flex-shrink: 0;
+  }
+  .spacer {
+    height: 34px;
+    flex-shrink: 0;
+  }
+  .addr {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--b-muted);
+  }
+  .adot {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+  }
+  .selrow {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: var(--pad);
-    padding: 0 10px;
+    min-height: var(--row-h);
   }
-  .row span {
+  .selrow span {
     width: 5.5rem;
   }
-  .row input {
+  .selrow input {
     flex: 1;
-  }
-  @media (pointer: coarse) {
-    .source,
-    .release {
-      min-height: var(--touch);
-    }
   }
 </style>

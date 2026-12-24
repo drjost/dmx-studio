@@ -344,7 +344,14 @@ export function filterBands(show: State, list: Band[], filter: Filter): Band[] {
 /** A group strip: one fader per group channel (FR-345). */
 export interface Strip {
   group: string;
-  channels: { name: string; level: number | null; passes: number }[];
+  /** How many fixtures the group has. */
+  fixtures: number;
+  channels: {
+    name: string;
+    attribute: Attribute | null;
+    level: number | null;
+    passes: number;
+  }[];
 }
 
 /** The strips of the groups with fixtures in `universe`. */
@@ -357,8 +364,10 @@ export function groupStrips(show: State, universe: number, filter: Filter): Stri
     .filter((g) => filter.kind !== "text" || g.name.toLowerCase().includes(filter.text))
     .map((g) => ({
       group: g.name,
+      fixtures: g.fixtures.length,
       channels: (show.group_channels?.find((c) => c.group === g.name)?.channels ?? []).map((c) => ({
         name: c.name,
+        attribute: c.attribute,
         level:
           show.group_hand?.find((h) => h.group === g.name && h.channel === c.name)?.level ?? null,
         passes: c.routes.filter((r) => r.attribute !== null).length,

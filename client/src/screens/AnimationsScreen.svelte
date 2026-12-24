@@ -13,4 +13,4 @@
 </script>
 
 <!-- @req FR-460, FR-489 -->
-<ChainView show={ctx.show} send={ctx.send} bind:column />
+<ChainView show={ctx.show} send={ctx.send} bind:column onflow={() => ctx.open("Signal flow")} />
