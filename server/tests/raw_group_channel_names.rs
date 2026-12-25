@@ -224,3 +224,24 @@ fn links_and_stored_settings_under_the_former_name_keep_working() {
         "first par scaled to 50 %"
     );
 }
+
+// @req FR-714, FR-701
+#[test]
+fn a_raw_channel_named_like_an_attribute_channel_gets_its_channel_number() {
+    let mut engine = Engine::new();
+    let wash = typed(
+        "Shutter wash",
+        &[
+            (Intensity, ""),
+            (Shutter, ""),
+            (Raw(3), "Shutter"),
+            (Amber, ""),
+        ],
+    );
+    let ids = patch(&mut engine, &[(&wash, 1), (&wash, 5)]);
+    engine.save_group("Front", &ids).unwrap();
+
+    assert_eq!(label_of(&engine, "Front", Shutter), "Shutter");
+    assert_eq!(label_of(&engine, "Front", Raw(3)), "Shutter (3)");
+    assert_eq!(label_of(&engine, "Front", Amber), "Amber");
+}

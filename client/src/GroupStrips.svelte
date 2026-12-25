@@ -22,6 +22,7 @@
             <!-- @req FR-714 -->
             <span class="name">{c.label ?? c.name}</span>
             <input
+              class="fader-vertical"
               type="range"
               min="0"
               max="100"

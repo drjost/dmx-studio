@@ -23,9 +23,9 @@ export interface ChannelKind {
   light: string | null;
 }
 
-// @req FR-335, NFR-043
-// Amber, UV, strobe, speed, gobo rotation and macro are not attributes yet;
-// they show as soon as the attribute model knows them (Q-295).
+// @req FR-335, NFR-043, FR-701, FR-702, FR-703, FR-704, FR-705, FR-706, FR-707, FR-708, FR-709
+// Strobe, speed and macro are not attributes; they show as soon as the
+// attribute model knows them (Q-295).
 const KINDS: Record<string, ChannelKind> = {
   Intensity: { name: "Intensity", symbol: "☀", light: "#f5f5f5" },
   Red: { name: "Red", symbol: "●", light: "#ff3b30" },
@@ -34,6 +34,13 @@ const KINDS: Record<string, ChannelKind> = {
   White: { name: "White", symbol: "●", light: "#ffffff" },
   Amber: { name: "Amber", symbol: "●", light: "#ffb000" },
   UV: { name: "UV", symbol: "●", light: "#8e44ff" },
+  Lime: { name: "Lime", symbol: "●", light: "#b5f22e" },
+  Cyan: { name: "Cyan", symbol: "◐", light: "#00c8f0" },
+  Magenta: { name: "Magenta", symbol: "◐", light: "#f02ad2" },
+  Yellow: { name: "Yellow", symbol: "◐", light: "#ffe11a" },
+  ColorTemperature: { name: "Colour temperature", symbol: "K", light: null },
+  Shutter: { name: "Shutter", symbol: "ϟ", light: null },
+  Frost: { name: "Frost", symbol: "❄", light: null },
   Pan: { name: "Pan", symbol: "↔", light: null },
   Tilt: { name: "Tilt", symbol: "↕", light: null },
   Strobe: { name: "Strobe", symbol: "ϟ", light: null },
@@ -42,6 +49,7 @@ const KINDS: Record<string, ChannelKind> = {
   Gobo: { name: "Gobo", symbol: "✱", light: null },
   GoboRotation: { name: "Gobo rotation", symbol: "⟳", light: null },
   Prism: { name: "Prism", symbol: "◭", light: null },
+  PrismRotation: { name: "Prism rotation", symbol: "⟲", light: null },
   Focus: { name: "Focus", symbol: "◎", light: null },
   Zoom: { name: "Zoom", symbol: "⤢", light: null },
   Iris: { name: "Iris", symbol: "◉", light: null },

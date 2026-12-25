@@ -19,7 +19,7 @@ export interface ChannelLook {
   label: string;
 }
 
-// @req FR-335, NFR-043
+// @req FR-335, NFR-043, FR-701, FR-702, FR-703, FR-704, FR-705, FR-706, FR-707, FR-708, FR-709
 const LOOKS: Record<string, ChannelLook> = {
   Intensity: { colour: "#ffe7a3", icon: SUN, light: true, label: "Dimmer" },
   Red: { colour: "#ff453a", icon: null, light: true, label: "Red" },
@@ -28,6 +28,28 @@ const LOOKS: Record<string, ChannelLook> = {
   White: { colour: "#f2f2f7", icon: null, light: true, label: "White" },
   Amber: { colour: "#ff9f0a", icon: null, light: true, label: "Amber" },
   UV: { colour: "#bf5af2", icon: null, light: true, label: "UV" },
+  Lime: { colour: "#b5f22e", icon: null, light: true, label: "Lime" },
+  Cyan: { colour: "#40c8e0", icon: null, light: true, label: "Cyan" },
+  Magenta: { colour: "#e45ad2", icon: null, light: true, label: "Magenta" },
+  Yellow: { colour: "#ffd60a", icon: null, light: true, label: "Yellow" },
+  ColorTemperature: {
+    colour: "#ffc78a",
+    icon: "M10 4a2 2 0 1 1 4 0v10a4 4 0 1 1-4 0zM12 9v7",
+    light: false,
+    label: "Colour temperature",
+  },
+  Shutter: {
+    colour: "#f5f5f5",
+    icon: "M13 2L4 14h7l-1 8 9-12h-7z",
+    light: false,
+    label: "Shutter",
+  },
+  Frost: {
+    colour: "#c4cad3",
+    icon: "M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7",
+    light: false,
+    label: "Frost",
+  },
   Pan: {
     colour: "#8ab8ff",
     icon: "M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4",
@@ -66,6 +88,12 @@ const LOOKS: Record<string, ChannelLook> = {
     label: "Gobo rotation",
   },
   Prism: { colour: "#c4cad3", icon: "M12 3l9 16H3z", light: false, label: "Prism" },
+  PrismRotation: {
+    colour: "#c4cad3",
+    icon: "M20 12a8 8 0 1 1-3-6.2M20 4v5h-5M12 8l4 7H8z",
+    light: false,
+    label: "Prism rotation",
+  },
   Focus: {
     colour: "#c4cad3",
     icon: "M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
