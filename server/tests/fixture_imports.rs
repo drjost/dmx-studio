@@ -754,3 +754,210 @@ fn a_fixture_file_from_a_foreign_website_is_refused() {
 
     assert_eq!(status, 403);
 }
+
+// --- Fixtures with pixels as flat channels (US-368, FR-711) ---
+
+/// An Open Fixture Library file with `matrix`, red, green, blue and a
+/// 16-bit dimmer as template channels, a master dimmer and `modes`.
+fn pixel_file(matrix: Value, modes: Value) -> Vec<u8> {
+    let colour = |color: &str| serde_json::json!({ "capability": { "type": "ColorIntensity", "color": color } });
+    serde_json::json!({
+        "name": "Pixel Bar",
+        "categories": ["Pixel Bar"],
+        "matrix": matrix,
+        "availableChannels": {
+            "Master": { "capability": { "type": "Intensity" } }
+        },
+        "templateChannels": {
+            "Red $pixelKey": colour("Red"),
+            "Green $pixelKey": colour("Green"),
+            "Blue $pixelKey": colour("Blue"),
+            "Dimmer $pixelKey": {
+                "fineChannelAliases": ["Dimmer $pixelKey fine"],
+                "capability": { "type": "Intensity" }
+            }
+        },
+        "modes": modes
+    })
+    .to_string()
+    .into_bytes()
+}
+
+fn rgb_insert(repeat_for: Value, order: &str) -> Value {
+    serde_json::json!({
+        "insert": "matrixChannels",
+        "repeatFor": repeat_for,
+        "channelOrder": order,
+        "templateChannels": ["Red $pixelKey", "Green $pixelKey", "Blue $pixelKey"]
+    })
+}
+
+fn raws(from: u16, to: u16) -> Vec<Attribute> {
+    (from..=to).map(Raw).collect()
+}
+
+// @req US-368, FR-711, FR-560
+#[test]
+fn a_pixel_bar_repeated_per_pixel_imports_with_the_first_pixel_and_further_pixels_raw() {
+    let file = pixel_file(
+        serde_json::json!({ "pixelCount": [10, 1, 1] }),
+        serde_json::json!([{
+            "name": "31-channel",
+            "channels": ["Master", rgb_insert("eachPixelABC".into(), "perPixel")]
+        }]),
+    );
+
+    let bar = import::read("bar.json", &file).expect("imported");
+
+    let mode = mode(&bar, "31-channel");
+    let mut expected = vec![Intensity, Red, Green, Blue];
+    expected.extend(raws(5, 31));
+    assert_eq!(mode.channels, expected);
+    let names = names(mode);
+    assert_eq!(names[4..7], ["Red 2", "Green 2", "Blue 2"]);
+    assert_eq!(
+        names[28..31],
+        ["Red 10", "Green 10", "Blue 10"],
+        "pixel 10 comes after pixel 9"
+    );
+    assert_eq!(names[25], "Red 9");
+}
+
+// @req US-368, FR-711, FR-560
+#[test]
+fn a_pixel_bar_repeated_per_channel_keeps_that_order() {
+    let file = pixel_file(
+        serde_json::json!({ "pixelCount": [10, 1, 1] }),
+        serde_json::json!([{
+            "name": "30-channel",
+            "channels": [rgb_insert("eachPixelABC".into(), "perChannel")]
+        }]),
+    );
+
+    let bar = import::read("bar.json", &file).expect("imported");
+
+    let mode = mode(&bar, "30-channel");
+    let mut expected = vec![Red];
+    expected.extend(raws(2, 10));
+    expected.push(Green);
+    expected.extend(raws(12, 20));
+    expected.push(Blue);
+    expected.extend(raws(22, 30));
+    assert_eq!(mode.channels, expected);
+    let names = names(mode);
+    assert_eq!(names[1..3], ["Red 2", "Red 3"]);
+    assert_eq!(names[9], "Red 10");
+    assert_eq!(names[11], "Green 2");
+    assert_eq!(names[29], "Blue 10");
+}
+
+// @req US-368, FR-711, FR-560
+#[test]
+fn pixel_groups_are_repeated_in_the_order_of_the_file_and_pixels_by_position() {
+    let file = pixel_file(
+        serde_json::json!({
+            "pixelKeys": [[["O1", "I1", "I2", "O2"]]],
+            "pixelGroups": { "Outer": ["O1", "O2"], "Inner": ["I1", "I2"] }
+        }),
+        serde_json::json!([{
+            "name": "groups",
+            "channels": [
+                {
+                    "insert": "matrixChannels",
+                    "repeatFor": "eachPixelGroup",
+                    "channelOrder": "perPixel",
+                    "templateChannels": ["Dimmer $pixelKey"]
+                },
+                rgb_insert("eachPixelXYZ".into(), "perPixel")
+            ]
+        }]),
+    );
+
+    let bar = import::read("rings.json", &file).expect("imported");
+
+    let mode = mode(&bar, "groups");
+    let mut expected = vec![Intensity, Raw(2), Red, Green, Blue];
+    expected.extend(raws(6, 14));
+    assert_eq!(mode.channels, expected);
+    let names = names(mode);
+    assert_eq!(names[1], "Dimmer Inner", "the group named first in the file comes first");
+    assert_eq!(
+        names[5..14],
+        ["Red I1", "Green I1", "Blue I1", "Red I2", "Green I2", "Blue I2", "Red O2", "Green O2", "Blue O2"],
+        "pixels follow their position from left to right"
+    );
+}
+
+// @req US-368, FR-711, FR-560
+#[test]
+fn a_two_dimensional_matrix_names_pixels_by_position_and_keeps_fine_channels_with_their_pixel() {
+    let file = pixel_file(
+        serde_json::json!({ "pixelCount": [2, 2, 1] }),
+        serde_json::json!([{
+            "name": "8-channel",
+            "channels": [{
+                "insert": "matrixChannels",
+                "repeatFor": "eachPixelXYZ",
+                "channelOrder": "perPixel",
+                "templateChannels": ["Dimmer $pixelKey", "Dimmer $pixelKey fine"]
+            }]
+        }]),
+    );
+
+    let matrix = import::read("matrix.json", &file).expect("imported");
+
+    let mode = mode(&matrix, "8-channel");
+    assert_eq!(
+        mode.channels,
+        [Intensity, Intensity, Raw(3), Raw(3), Raw(5), Raw(5), Raw(7), Raw(7)]
+    );
+    assert_eq!(
+        fine_of(mode),
+        [None, Some(0), None, Some(2), None, Some(4), None, Some(6)]
+    );
+    assert_eq!(
+        names(mode)[2..],
+        [
+            "Dimmer (2, 1)",
+            "Dimmer (2, 1) fine",
+            "Dimmer (1, 2)",
+            "Dimmer (1, 2) fine",
+            "Dimmer (2, 2)",
+            "Dimmer (2, 2) fine"
+        ]
+    );
+}
+
+// @req US-368, FR-711
+#[test]
+fn a_mode_may_name_resolved_pixel_channels_directly() {
+    let file = pixel_file(
+        serde_json::json!({ "pixelCount": [4, 1, 1] }),
+        serde_json::json!([{
+            "name": "direct",
+            "channels": ["Red 1", "Green 1", "Blue 1", "Red 2", "Red 4"]
+        }]),
+    );
+
+    let bar = import::read("direct.json", &file).expect("imported");
+
+    let mode = mode(&bar, "direct");
+    assert_eq!(mode.channels, [Red, Green, Blue, Raw(4), Raw(5)]);
+    assert_eq!(names(mode)[3..], ["Red 2", "Red 4"]);
+}
+
+// @req US-368, FR-711, FR-025
+#[test]
+fn a_mode_entry_that_is_neither_a_channel_nor_a_matrix_insert_is_refused() {
+    let file = pixel_file(
+        serde_json::json!({ "pixelCount": [4, 1, 1] }),
+        serde_json::json!([{
+            "name": "odd",
+            "channels": ["Master", { "insert": "somethingElse" }]
+        }]),
+    );
+
+    let refused = refused("odd.json", &file);
+
+    assert_refused(&refused, "odd.json", "channel 2 of the mode 'odd' is neither");
+}
