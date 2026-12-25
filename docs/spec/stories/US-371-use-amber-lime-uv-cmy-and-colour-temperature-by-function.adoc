@@ -1,0 +1,27 @@
+[#US-371]
+= US-371: Use amber, lime, UV, CMY and colour temperature channels by function
+Status:: implemented
+Traces to:: <<FR-702>>, <<FR-703>>, <<FR-704>>, <<FR-705>>, <<FR-706>>
+
+As a lighting operator, I want the amber, lime, UV, cyan, magenta, yellow and
+colour temperature channels of my imported fixtures to be real attributes,
+so that controls, group channels, scenes and palettes set them by function on
+every fixture that has them.
+
+== Acceptance criteria
+
+* Given an Open Fixture Library file with ColorIntensity channels for Amber,
+Lime, UV, Cyan, Magenta and Yellow and a ColorTemperature channel, when I
+import it, then the channels have the attributes Amber, Lime, UV, Cyan,
+Magenta, Yellow and Colour temperature.
+* Given a QLC+ file with channels of the presets IntensityAmber,
+IntensityLime, IntensityUV, IntensityCyan and ColorCTOMixer, and a channel in
+the group Intensity with the colour Magenta, when I import it, then these
+channels have the attributes Amber, Lime, UV, Cyan, Colour temperature and
+Magenta, and a fine amber channel joins its amber channel.
+* Given an Open Fixture Library file with a ColorIntensity channel for
+Indigo, when I import it, then that channel stays a raw channel named after
+its function in the file.
+* Given a patched fixture with an Amber channel, when I open its universe in
+the Channels view, then the fader is labelled "Amber" in the colour of amber
+light.
