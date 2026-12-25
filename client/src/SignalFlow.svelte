@@ -13,6 +13,8 @@
   import { channelKind } from "./lib/channelsview";
   import { groupColour } from "./lib/groupcolours";
   import { idleSourceChips } from "./lib/flowidle";
+  import { channelSourceName } from "./lib/channelvalue";
+  import { pageNames } from "./lib/placements";
   import {
     fixtureDarkness,
     flowSources,
@@ -163,7 +165,10 @@
                 class="sq"
                 style={`background: ${kindColour(s.kind === "animation" ? "Animation" : "Control")}`}
               ></span>
-              <span class="nm">{s.name}</span>
+              <!-- @req FR-720 -->
+              <span class="nm" title={pageNames(show.layouts, s.name).join(", ")}>
+                {[s.name, ...pageNames(show.layouts, s.name)].join(" · ")}
+              </span>
               <span class="side">{s.kind}</span>
             </button>
           </div>
@@ -208,7 +213,7 @@
           <!-- @req FR-374 -->
           <div class="chips">
             <!-- @req FR-700 -->
-            {#each [...flowSourceChips(c, by === "control" ? source : null), ...(by === "fixture" ? idleSourceChips(show, row.fixture, c) : [])] as s, i (i)}
+            {#each [...flowSourceChips( c, by === "control" ? source : null, (s) => [channelSourceName(show, c, s), ...pageNames(show.layouts, s.name)].join(" · ") ), ...(by === "fixture" ? idleSourceChips(show, row.fixture, c) : [])] as s, i (i)}
               {#if s.idle && i === flowSourceChips(c, null).length}<span class="break"></span>{/if}
               <span
                 class={["src", { idle: s.idle }]}

@@ -1,0 +1,21 @@
+[#US-412]
+= US-412: Place linked copies of a control
+Status:: implemented
+Traces to:: <<FR-717>>, <<FR-718>>, <<FR-719>>, <<FR-720>>
+
+As a lighting operator, I want the same control on several Live pages, so that
+I can reach it from wherever I am without keeping copies in step by hand.
+
+== Acceptance criteria
+
+* Given edit mode and a fader on a page, when I choose Linked copy and pick a
+page of any Live layout, then the same fader stands on the first free place of
+that page and both show a link symbol with 2.
+* Given a fader with two placements, when I change its label, colour, targets or
+behaviour on one, then the other shows the same, and moving one moves both.
+* Given a fader with two placements, when I delete one, then only that one is
+gone and the other keeps working.
+* Given a fader with two placements, when I open the connection matrix or
+Signal flow, then it appears once and names both pages.
+* Given a page without a free place for the control, when I pick it, then
+nothing is placed and I am told why.

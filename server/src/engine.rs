@@ -25,6 +25,7 @@ use crate::stageplan::Placement;
 use crate::watchdog::{self, Watchdog};
 
 mod chain;
+mod channel_value;
 mod mixing;
 mod session;
 
@@ -33,6 +34,8 @@ pub use chain::{
     Chain, ChainTarget, Device, DeviceKind, DevicePhase, Effect, MAX_DEVICES, MAX_MACROS,
     MAX_MAPPINGS, Macro, MacroMapping, Modulation, Param, STARTING_FORMULA, SavedChain, Speed,
 };
+pub use channel_value::ChannelValue;
+use channel_value::ValueChannel;
 use mixing::{ChannelMix, GroupSend, Mode as MixMode, Tables};
 pub use mixing::{
     ChannelRoute, ChannelSource, ChannelsReport, FixtureFlow, FlowChannel, FlowMaster,
@@ -1083,6 +1086,8 @@ pub struct Engine {
     sends: Vec<GroupSend>,
     /// The last position of each fader and knob, by control name (FR-401, FR-009).
     control_levels: BTreeMap<String, f32>,
+    /// The values of the faders with the behaviour Channel value (FR-721).
+    channel_values: BTreeMap<ValueChannel, f32>,
     /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
     mute_solo: MuteSolo,
     /// Raw channels set by hand in the channel view (FR-339).
@@ -2082,6 +2087,7 @@ impl Engine {
             }
         }
         self.rename_group_uses(from, &to);
+        self.rename_value_group(from, &to);
         // @req FR-441
         self.rename_column_data(from, &to);
         self.groups[index].name = to;
@@ -2132,6 +2138,7 @@ impl Engine {
         }
         self.groups.remove(index);
         self.forget_group_uses(name);
+        self.forget_value_group(name, None);
         // @req FR-441
         self.forget_column(name);
         Ok(())
@@ -3149,6 +3156,7 @@ impl Engine {
         self.controls.clear();
         self.sends.clear();
         self.control_levels.clear();
+        self.channel_values.clear();
         // @req FR-536
         self.hand.clear();
         self.overrides.clear();
@@ -4478,6 +4486,12 @@ pub enum Command {
         control: String,
         level: f32,
     },
+    /// Sets the value that the faders with the behaviour Channel value of a
+    /// channel share (FR-721).
+    SetChannelValue {
+        target: Link,
+        level: f32,
+    },
     /// Starts a flash held on the device `holder`.
     PressFlash {
         holder: u64,
@@ -4861,6 +4875,10 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<ControlLevel>>")]
     pub control_levels: Vec<ControlLevel>,
+    /// The channel values of the faders with that behaviour (FR-722).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<ChannelValue>>")]
+    pub channel_values: Vec<ChannelValue>,
     /// The Session page: quantisation, beat and columns (ADR-0061).
     #[ts(optional, as = "Option<SessionState>")]
     pub session: SessionState,
@@ -5452,6 +5470,11 @@ impl Worker {
                 self.engine.set_control_level(&control, level);
                 Ok(())
             }
+            // @req FR-721
+            Command::SetChannelValue { target, level } => {
+                self.engine
+                    .set_channel_value(&target, level, Instant::now())
+            }
             Command::PressFlash { holder, target } => self.engine.press_flash(holder, target),
             Command::ReleaseFlash { holder, target } => {
                 self.engine.release_flash(holder, &target);
@@ -5701,6 +5724,7 @@ impl Worker {
                 .collect(),
             group_hand: self.engine.group_channels_by_hand(),
             control_levels: self.engine.control_levels(),
+            channel_values: self.engine.channel_values(Instant::now()),
             session: self.engine.session_state(Instant::now()),
         }
     }

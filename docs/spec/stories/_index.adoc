@@ -334,6 +334,10 @@ include::US-371-use-amber-lime-uv-cmy-and-colour-temperature-by-function.adoc[le
 
 include::US-372-colour-controls-mix-amber-lime-uv-and-cmy.adoc[leveloffset=+1]
 
+include::US-412-place-linked-copies-of-a-control.adoc[leveloffset=+1]
+
+include::US-413-set-one-channel-from-several-faders.adoc[leveloffset=+1]
+
 include::US-500-build-an-effect-definition.adoc[leveloffset=+1]
 
 include::US-501-connect-step-settings-to-lanes-or-values.adoc[leveloffset=+1]
