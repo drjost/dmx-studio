@@ -358,7 +358,13 @@ export function placeQueue(
     used.push(fixture);
     placed.push({ name: "", typeName: q.typeName, key: q.key, mode: q.mode, ...fixture });
   }
-  // @req FR-311
+  nameAdded(show, placed);
+  return { fixtures: placed, group, error: null };
+}
+
+/** Names placed fixtures "<type> <n>", running on per type in address order (FR-311). */
+// @req FR-311
+function nameAdded(show: State, placed: Placed[]) {
   const counts = new Map<string, number>();
   for (const f of show.fixtures) counts.set(f.type_name, (counts.get(f.type_name) ?? 0) + 1);
   for (const p of [...placed].sort((a, b) => a.universe - b.universe || a.address - b.address)) {
@@ -366,7 +372,91 @@ export function placeQueue(
     counts.set(p.typeName, n);
     p.name = `${p.typeName} ${n}`;
   }
-  return { fixtures: placed, group, error: null };
+}
+
+/** A copy of the patched fixture `of`, placed as an added fixture. */
+export interface Copied extends Placed {
+  of: number;
+}
+
+/** Where the copies of fixtures go, or why they cannot be added. */
+export interface Duplication extends Placement {
+  fixtures: Copied[];
+}
+
+/**
+ * Copies of the fixtures `ids`, in patch order: each in the first free range
+ * after its original (FR-306, FR-308), named as an added fixture (FR-311);
+ * none when one does not fit (FR-309).
+ */
+// @req FR-712, FR-306, FR-308, FR-309, FR-311
+export function placeDuplicates(
+  show: State,
+  ids: number[],
+  limit: number = UNIVERSE_LIMIT,
+): Duplication {
+  const used = rangesOf(show);
+  const originals = show.fixtures
+    .filter((f) => ids.includes(f.id))
+    .sort((a, b) => a.universe - b.universe || a.address - b.address);
+  const placed: Copied[] = [];
+  for (const f of originals) {
+    const channels = f.channels.length;
+    const end = lastOf({ address: f.address, channels });
+    const spot = afterSelection(used, { universe: f.universe, end }, channels, limit);
+    if (!spot) {
+      return {
+        fixtures: [],
+        group: null,
+        error: `No free addresses for a copy of ${f.name} (${f.mode}, ${channels} channels) up to universe ${limit}; nothing was duplicated.`,
+      };
+    }
+    const range = { ...spot, channels };
+    used.push(range);
+    placed.push({ name: "", typeName: f.type_name, key: null, mode: f.mode, of: f.id, ...range });
+  }
+  nameAdded(show, placed);
+  return { fixtures: placed, group: null, error: null };
+}
+
+/** The message that adds the copies in one step. */
+// @req FR-712
+export function duplicateMessage(duplication: Duplication): ClientMessage {
+  return {
+    type: "DuplicateFixtures",
+    fixtures: duplication.fixtures.map((f) => ({
+      of: f.of,
+      name: f.name,
+      universe: f.universe,
+      address: f.address,
+    })),
+  };
+}
+
+/** Input types that take no typed text: Ctrl+D duplicates while they have the focus. */
+const NOT_TEXT = new Set(["checkbox", "radio", "button", "submit", "reset", "range", "color"]);
+
+/** Whether `target` takes typed text: a text input, a text area, a select or an editable element. */
+function isTextField(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  if (target instanceof HTMLInputElement) return !NOT_TEXT.has(target.type);
+  if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
+  return target.closest('[contenteditable]:not([contenteditable="false"])') !== null;
+}
+
+/** Whether a key press is the duplicate shortcut: Ctrl+D, Cmd+D on macOS, with fixtures selected. */
+// @req FR-713
+export function duplicateShortcut(
+  event: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey"> & {
+    target: EventTarget | null;
+  },
+  selected: number,
+  mac: boolean,
+): boolean {
+  if (selected === 0 || event.key.toLowerCase() !== "d") return false;
+  if (event.shiftKey || event.altKey) return false;
+  const modifier = mac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
+  return modifier && !isTextField(event.target);
 }
 
 /** The message that adds the placed fixtures in one step. */
@@ -384,6 +474,26 @@ export function addMessage(placement: Placement): ClientMessage {
       ...(f.key ? { key: f.key } : {}),
     })),
   };
+}
+
+/**
+ * The IDs of the placed fixtures once the server shows them: new fixtures
+ * (not in `known`) at their places with their names; null until all arrived.
+ */
+// @req FR-305, FR-712
+export function arrived(show: State, placement: Placement, known: Set<number>): number[] | null {
+  const added = placement.fixtures.flatMap((p) =>
+    show.fixtures
+      .filter(
+        (f) =>
+          !known.has(f.id) &&
+          f.universe === p.universe &&
+          f.address === p.address &&
+          f.name === p.name,
+      )
+      .map((f) => f.id),
+  );
+  return added.length === placement.fixtures.length ? added : null;
 }
 
 /** "Universe 1, 17 to 32, into group Front": where the queue goes. */
