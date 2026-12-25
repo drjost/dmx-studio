@@ -961,7 +961,9 @@
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-357,FR-357>> |Choose the channel a group channel drives on each fixture |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+|<<FR-357,FR-357>> |Choose the channel a group channel drives on each fixture |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+client/tests/rawroutenames.test.ts+` +
+`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/lib/channelnames.ts+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-358,FR-358>> |Scale a route |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/group_channels.rs+` +
@@ -1212,6 +1214,7 @@
 `+client/src/lib/controls.ts+`
 |<<FR-410,FR-410>> |Link a control to groups, group channels, fixtures and channels |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-164,US-164>> |– |`+client/tests/controls.test.ts+` +
 `+client/tests/rawgroupnames.test.ts+` +
+`+client/tests/rawroutenames.test.ts+` +
 `+client/tests/targetpicker.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/targetpicker.ts+`
@@ -1265,6 +1268,7 @@
 |<<FR-426,FR-426>> |Open the target picker with the current targets |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-169,US-169>> |– |<<TC-107,TC-107>> +
 `+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
 |<<FR-427,FR-427>> |Show targets as a tree |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-169,US-169>> |– |`+client/tests/rawgroupnames.test.ts+` +
+`+client/tests/rawroutenames.test.ts+` +
 `+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
 |<<FR-428,FR-428>> |Search the target picker |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-169,US-169>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
 |<<FR-429,FR-429>> |List targets of one type and tick all shown |implemented |<<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |<<US-170,US-170>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
@@ -1285,9 +1289,11 @@
 `+client/src/screens/LiveScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-436,FR-436>> |Name in each cell what a control drives |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` +
-`+client/tests/livecard.test.ts+` |`+client/src/lib/linking.ts+` +
+`+client/tests/livecard.test.ts+` +
+`+client/tests/rawroutenames.test.ts+` |`+client/src/lib/linking.ts+` +
 `+client/src/screens/ConnectionsScreen.svelte+`
-|<<FR-437,FR-437>> |Show everything that affects a fixture |implemented |<<NEED-020,NEED-020>>, <<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
+|<<FR-437,FR-437>> |Show everything that affects a fixture |implemented |<<NEED-020,NEED-020>>, <<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` +
+`+client/tests/rawroutenames.test.ts+` |`+client/src/lib/linking.ts+` +
 `+client/src/screens/ConnectionsScreen.svelte+`
 |<<FR-438,FR-438>> |Warn about a channel driven by several controls |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
 `+client/src/screens/ConnectionsScreen.svelte+`
@@ -1421,7 +1427,8 @@
 `+server/src/engine/chain.rs+`
 |<<FR-467,FR-467>> |Name what a device does |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> |– |`+client/tests/boardlooks.test.ts+` +
 `+client/tests/chains.test.ts+` +
-`+client/tests/livecard.test.ts+` |`+client/src/ChainView.svelte+` +
+`+client/tests/livecard.test.ts+` +
+`+client/tests/rawroutenames.test.ts+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+client/src/lib/session.ts+`
 |<<FR-468,FR-468>> |Show how a device joins the chain |implemented |<<NEED-052,NEED-052>> |<<US-183,US-183>> |– |`+client/tests/chains.test.ts+` |`+client/src/ChainView.svelte+` +
@@ -1450,6 +1457,7 @@
 `+server/src/engine/chain.rs+`
 |<<FR-474,FR-474>> |Choose what a device acts on |implemented |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-190,US-190>> |– |<<TC-112,TC-112>> +
 `+client/tests/chains.test.ts+` +
+`+client/tests/rawroutenames.test.ts+` +
 `+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+`
 |<<FR-475,FR-475>> |A group channel covers its fixtures' channels |implemented |<<NEED-018,NEED-018>>, <<NEED-052,NEED-052>> |<<US-190,US-190>> |– |`+client/tests/chains.test.ts+` +
@@ -1806,11 +1814,17 @@
 |<<FR-713,FR-713>> |Duplicate fixtures with Ctrl+D |implemented |<<NEED-040,NEED-040>> |– |– |`+client/tests/duplicate.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-714,FR-714>> |Name group channels of raw channels after the fixture definition |implemented |<<NEED-018,NEED-018>> |– |– |`+client/tests/rawgroupnames.test.ts+` +
-`+server/tests/raw_group_channel_names.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/tests/rawroutenames.test.ts+` +
+`+server/tests/raw_group_channel_names.rs+` |`+client/src/ChainView.svelte+` +
+`+client/src/GroupMixer.svelte+` +
 `+client/src/GroupStrips.svelte+` +
+`+client/src/lib/chains.ts+` +
+`+client/src/lib/channelnames.ts+` +
 `+client/src/lib/channelsview.ts+` +
+`+client/src/lib/linking.ts+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/lib/pages.ts+` +
+`+client/src/lib/targetpicker.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
