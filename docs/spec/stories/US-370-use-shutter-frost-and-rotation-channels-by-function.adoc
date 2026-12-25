@@ -1,6 +1,6 @@
 [#US-370]
 = US-370: Use shutter, frost and rotation channels of imported fixtures by function
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-701>>, <<FR-707>>, <<FR-708>>, <<FR-709>>
 
 As a lighting operator, I want the shutter, strobe, frost, gobo rotation and

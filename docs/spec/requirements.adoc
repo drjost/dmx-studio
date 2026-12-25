@@ -6009,7 +6009,7 @@ Source:: Q-450
 
 [#FR-701]
 === FR-701: Attribute Shutter for shutter and strobe channels
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
@@ -6020,7 +6020,7 @@ Source:: Q-451
 
 [#FR-702]
 === FR-702: Attribute Amber
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
@@ -6031,7 +6031,7 @@ Source:: Q-451
 
 [#FR-703]
 === FR-703: Attribute Lime
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
@@ -6042,7 +6042,7 @@ Source:: Q-451
 
 [#FR-704]
 === FR-704: Attribute UV
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
@@ -6053,7 +6053,7 @@ Source:: Q-451
 
 [#FR-705]
 === FR-705: Attributes Cyan, Magenta and Yellow for colour mixing
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
@@ -6064,7 +6064,7 @@ Source:: Q-451
 
 [#FR-706]
 === FR-706: Attribute Colour temperature
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
@@ -6075,7 +6075,7 @@ Source:: Q-451
 
 [#FR-707]
 === FR-707: Attribute Frost
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
@@ -6086,7 +6086,7 @@ Source:: Q-451
 
 [#FR-708]
 === FR-708: Attribute Gobo rotation
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
@@ -6097,7 +6097,7 @@ Source:: Q-451
 
 [#FR-709]
 === FR-709: Attribute Prism rotation
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
@@ -6108,7 +6108,7 @@ Source:: Q-451
 
 [#FR-710]
 === FR-710: Colour controls mix amber, lime, UV and CMY
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should

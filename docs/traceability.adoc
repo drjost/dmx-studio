@@ -1726,27 +1726,58 @@
 |<<FR-660,FR-660>> |Header of the phone layout |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-347,US-347>> |– |`+client/tests/phone.test.ts+` |`+client/src/lib/phone.ts+`
 |<<FR-700,FR-700>> |Signal flow of a fixture: sources that are not sending |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |`+client/tests/flowidle.test.ts+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/lib/flowidle.ts+`
-|<<FR-701,FR-701>> |Attribute Shutter for shutter and strobe channels |approved |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
+|<<FR-701,FR-701>> |Attribute Shutter for shutter and strobe channels |implemented |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
 `+server/tests/fixture_attributes.rs+` +
-`+server/tests/fixture_imports.rs+` |–
-|<<FR-702,FR-702>> |Attribute Amber |approved |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |–
-|<<FR-703,FR-703>> |Attribute Lime |approved |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |–
-|<<FR-704,FR-704>> |Attribute UV |approved |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |–
-|<<FR-705,FR-705>> |Attributes Cyan, Magenta and Yellow for colour mixing |approved |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |–
-|<<FR-706,FR-706>> |Attribute Colour temperature |approved |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |–
-|<<FR-707,FR-707>> |Attribute Frost |approved |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |–
-|<<FR-708,FR-708>> |Attribute Gobo rotation |approved |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |–
-|<<FR-709,FR-709>> |Attribute Prism rotation |approved |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |–
-|<<FR-710,FR-710>> |Colour controls mix amber, lime, UV and CMY |approved |<<NEED-057,NEED-057>> |<<US-372,US-372>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |–
+`+server/tests/fixture_imports.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/import.rs+`
+|<<FR-702,FR-702>> |Attribute Amber |implemented |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
+`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/import.rs+`
+|<<FR-703,FR-703>> |Attribute Lime |implemented |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
+`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/import.rs+`
+|<<FR-704,FR-704>> |Attribute UV |implemented |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
+`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/import.rs+`
+|<<FR-705,FR-705>> |Attributes Cyan, Magenta and Yellow for colour mixing |implemented |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
+`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/import.rs+`
+|<<FR-706,FR-706>> |Attribute Colour temperature |implemented |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
+`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/import.rs+`
+|<<FR-707,FR-707>> |Attribute Frost |implemented |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
+`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/import.rs+`
+|<<FR-708,FR-708>> |Attribute Gobo rotation |implemented |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
+`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
+`+client/src/lib/controls.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/import.rs+`
+|<<FR-709,FR-709>> |Attribute Prism rotation |implemented |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
+`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/channelsview.ts+` +
+`+client/src/lib/controls.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/import.rs+`
+|<<FR-710,FR-710>> |Colour controls mix amber, lime, UV and CMY |implemented |<<NEED-057,NEED-057>> |<<US-372,US-372>> |– |`+client/tests/attributes.test.ts+` +
+`+server/tests/fixture_attributes.rs+` |`+client/src/lib/controls.ts+` +
+`+client/src/lib/linking.ts+` +
+`+server/src/engine.rs+`
 |<<FR-711,FR-711>> |Import fixtures with pixels as flat channels |draft |<<NEED-057,NEED-057>> |– |– |– |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/large_patch.rs+` +

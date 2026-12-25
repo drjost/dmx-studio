@@ -306,6 +306,33 @@ fn qlc_channels_get_the_new_attributes_by_preset_group_and_colour() {
     assert_eq!(shutter, ["Closed", "Open", "Strobe slow to fast"]);
 }
 
+// @req US-370, FR-701
+#[test]
+fn qlc_iris_and_framing_blades_in_the_group_shutter_stay_raw_channels() {
+    let file = r#"<?xml version="1.0" encoding="UTF-8"?>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Manufacturer>Test</Manufacturer>
+ <Model>Profile 4</Model>
+ <Channel Name="Strobe"><Group Byte="0">Shutter</Group></Channel>
+ <Channel Name="Iris"><Group Byte="0">Shutter</Group></Channel>
+ <Channel Name="Blade A"><Group Byte="0">Shutter</Group></Channel>
+ <Channel Name="Framing rotation"><Group Byte="0">Shutter</Group></Channel>
+ <Mode Name="4 channel">
+  <Channel Number="0">Strobe</Channel>
+  <Channel Number="1">Iris</Channel>
+  <Channel Number="2">Blade A</Channel>
+  <Channel Number="3">Framing rotation</Channel>
+ </Mode>
+</FixtureDefinition>
+"#;
+
+    let fixture = import::read("profile-4.qxf", file.as_bytes()).expect("imported");
+
+    let mode = only_mode(&fixture);
+    assert_eq!(mode.channels, [Shutter, Raw(2), Raw(3), Raw(4)]);
+    assert_eq!(names(mode)[1..], ["Iris", "Blade A", "Framing rotation"]);
+}
+
 // --- GDTF and DMXControl 3 ---
 
 fn gdtf_channel(offset: u16, attribute: &str) -> String {

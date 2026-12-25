@@ -1,6 +1,6 @@
 [#US-372]
 = US-372: Colour controls mix amber, lime, UV and CMY
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-710>>
 
 As a lighting operator, I want colour pickers, colour rows and colour mixers

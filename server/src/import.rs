@@ -1060,8 +1060,17 @@ fn qlc_function(channel: &Element) -> (Option<Attribute>, bool) {
         "Gobo" => Some(Attribute::Gobo),
         "Prism" if rotation => Some(Attribute::PrismRotation),
         "Prism" => Some(Attribute::Prism),
+        "Beam" | "Effect" | "Shutter" if frost => Some(Attribute::Frost),
+        // QLC+ files also put the iris and framing blades in the group
+        // Shutter; they stay raw channels.
+        "Shutter"
+            if ["iris", "blade", "fram", "rot"]
+                .iter()
+                .any(|w| lower.contains(w)) =>
+        {
+            None
+        }
         "Shutter" => Some(Attribute::Shutter),
-        "Beam" | "Effect" if frost => Some(Attribute::Frost),
         "Speed" | "Effect" if rotation && lower.contains("gobo") => Some(Attribute::GoboRotation),
         "Speed" | "Effect" if rotation && lower.contains("prism") => Some(Attribute::PrismRotation),
         "Pan" => Some(Attribute::Pan),

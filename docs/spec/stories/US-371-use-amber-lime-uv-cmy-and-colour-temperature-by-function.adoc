@@ -1,6 +1,6 @@
 [#US-371]
 = US-371: Use amber, lime, UV, CMY and colour temperature channels by function
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-702>>, <<FR-703>>, <<FR-704>>, <<FR-705>>, <<FR-706>>
 
 As a lighting operator, I want the amber, lime, UV, cyan, magenta, yellow and
