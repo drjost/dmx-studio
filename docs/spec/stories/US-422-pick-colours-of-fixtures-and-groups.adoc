@@ -1,7 +1,7 @@
 // One story per file: docs/spec/stories/US-NNN-short-title.adoc
 [#US-422]
 = US-422: Pick colours of fixtures and groups
-Status:: approved
+Status:: implemented
 Traces to:: <<FR-724>>, <<FR-725>>, <<FR-726>>
 
 As a lighting operator, I want to pick a colour where I see it, so that I set

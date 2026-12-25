@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickColourMessages, pickerHex, bands } from "../src/lib/channelsview";
+import { pickColourMessages, pickerHex, bands, type Band } from "../src/lib/channelsview";
 import { channelSourceName } from "../src/lib/channelvalue";
 import { pickerMessages } from "../src/lib/controls";
 import { idleSourceChips } from "../src/lib/flowidle";
@@ -78,11 +78,11 @@ describe("the swatch of a fixture in the Channels view", () => {
 
   // @req US-422, FR-724
   it("opens the picker on the colour of the channels, white where they are dark", () => {
-    const band = bands(show(), 1, true)[0]!;
+    const [band] = bands(show(), 1, true);
     const values = new Array<number>(512).fill(0);
-    expect(pickerHex(band, values)).toBe("#ffffff");
+    expect(pickerHex(band as Band, values)).toBe("#ffffff");
     values[1] = 255;
-    expect(pickerHex(band, values)).toBe("#ff0000");
+    expect(pickerHex(band as Band, values)).toBe("#ff0000");
   });
 });
 
@@ -108,7 +108,9 @@ describe("the group channel Colour", () => {
     const values = new Array<number>(512).fill(0);
     values[3] = 255;
     values[7] = 255;
-    const hand = withColour({ universes: [{ universe: 1, route: null, values, set_channels: [4, 8] }] });
+    const hand = withColour({
+      universes: [{ universe: 1, route: null, values, set_channels: [4, 8] }],
+    });
     expect(groupColourOf(hand, "Pars")).toEqual({ red: 0, green: 0, blue: 100 });
   });
 
@@ -148,6 +150,7 @@ describe("the colour picker as a remote of a group colour", () => {
   // @req US-422, FR-726
   it("follows the colour of the group", () => {
     const state = withColour({
+      universes: [],
       fixtures: [
         fixture(1, "Par 1", ["Intensity", "Red", "Green", "Blue"], 1, { Green: 100 }),
         fixture(2, "Par 2", ["Intensity", "Red", "Green", "Blue"], 5, { Green: 100 }),
@@ -173,7 +176,7 @@ describe("the colour picker as a remote of a group colour", () => {
   it("reaches the red, green and blue channels of the group", () => {
     const got = reaches(picker, withColour(), [3]);
     expect(got.map((r) => r.fixture.id)).toEqual([2, 1]);
-    expect(got[1]!.channels.map((c) => c.function)).toEqual(["Red", "Green", "Blue"]);
+    expect(got[1]?.channels.map((c) => c.function)).toEqual(["Red", "Green", "Blue"]);
   });
 
   // @req US-422, FR-726

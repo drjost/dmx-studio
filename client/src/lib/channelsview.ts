@@ -7,9 +7,11 @@ import type { ChannelsReport } from "../protocol/ChannelsReport";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { FixtureState } from "../protocol/FixtureState";
 import type { FlowChannel } from "../protocol/FlowChannel";
+import type { Rgb } from "../protocol/Rgb";
 import type { State } from "../protocol/State";
 import { fixtureColour } from "./groupcolours";
 import { addressLabel, masterLabel, ruleLabel } from "./mixing";
+import { cssColour } from "./palettes";
 
 export { fixtureColour };
 
@@ -233,6 +235,51 @@ export function swatch(band: Band, values: number[]): string | null {
   const scale = dimmer ? faderValue(values, dimmer) / dimmer.max : 1;
   const c = (f: Fader) => Math.round((faderValue(values, f) / f.max) * 255 * scale);
   return `rgb(${c(r)}, ${c(g)}, ${c(b)})`;
+}
+
+/** The colour a picker on the swatch opens with: the channel values without intensity. */
+// @req FR-724
+export function pickerHex(band: Band, values: number[]): string {
+  if (band.kind !== "fixtures") return "#ffffff";
+  const of = (attribute: Attribute) => {
+    const fader = band.faders.find((f) => f.attribute === attribute);
+    return fader ? (faderValue(values, fader) / fader.max) * 100 : 0;
+  };
+  const colour = { red: of("Red"), green: of("Green"), blue: of("Blue") };
+  // A picker that opens on black hides every hue.
+  const dark = colour.red + colour.green + colour.blue === 0;
+  return dark ? "#ffffff" : cssColour(colour);
+}
+
+/**
+ * The messages a colour picked on the swatch of the fixtures `ids` sends: it
+ * sets their red, green and blue channels by hand, as moving those faders
+ * would, and those of the other selected fixtures if one of `ids` is selected.
+ * Other colour channels stay (Q-458).
+ */
+// @req FR-724, FR-371
+export function pickColourMessages(
+  show: State,
+  ids: number[],
+  selection: number[],
+  colour: Rgb,
+): ClientMessage[] {
+  const all = ids.some((id) => selection.includes(id)) ? [...ids, ...selection] : ids;
+  const parts: Partial<Record<Attribute, number>> = {
+    Red: colour.red,
+    Green: colour.green,
+    Blue: colour.blue,
+  };
+  return show.fixtures
+    .filter((f) => all.includes(f.id))
+    .flatMap((f) =>
+      fadersOf(show, f, [f.id]).flatMap((fader) => {
+        const level = fader.attribute === null ? undefined : parts[fader.attribute];
+        return level === undefined
+          ? []
+          : faderMessages(f.universe, fader, (level / 100) * fader.max);
+      }),
+    );
 }
 
 /** The words under a fader: the source of its value, or nothing. */

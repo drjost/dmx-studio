@@ -9,6 +9,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Pick colours where you see them: the colour swatch of a fixture in the Channels view sets its red, green and blue by hand, and those of the other selected fixtures; groups of RGB fixtures have a group channel Colour in the group strip and the group mixer; a colour picker control linked to it is a two-way remote of the group colour. White, amber, lime and UV stay as they are (US-422: FR-724, FR-725, FR-726; Q-458).
 * A control can be placed on several Live pages with "Linked copy": the placements share targets, behaviour, processing, label, colour and level, keep their own position and size, carry a link mark with their number and count as one source in the mix, Signal flow and the connection matrix (US-412: FR-717, FR-718, FR-719, FR-720; Q-457).
 
 * Fader behaviour "Channel value": a fader linked to one group channel or DMX channel sets one plain value of that channel that all such faders show on every device, with a mark while another source wins; Signal flow shows them as one input "Channel value" (US-413: FR-721, FR-722, FR-723; Q-457).

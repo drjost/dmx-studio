@@ -6292,7 +6292,7 @@ Source:: Q-457
 
 [#FR-724]
 === FR-724: Pick the colour of fixtures on their swatch in the Channels view
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-020>>, <<NEED-001>>
 Priority:: should
@@ -6307,7 +6307,7 @@ Source:: Q-458
 
 [#FR-725]
 === FR-725: Automatic group channel Colour
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-018>>
 Priority:: should
@@ -6323,7 +6323,7 @@ Source:: Q-458
 
 [#FR-726]
 === FR-726: Colour picker control as a remote of a group colour
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-015>>, <<NEED-018>>
 Priority:: should
