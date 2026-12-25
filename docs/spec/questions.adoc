@@ -2592,3 +2592,13 @@ Status:: open
 Traces to:: <<ADR-0046>>
 Asked:: 2026-12-24, local library build
 Recommended:: `tools/build_library.py` (ADR-0046) maps fewer functions than the importers (no pan, tilt, colour wheel or prism) and leaves out every fixture with one unknown channel: from the current sources it keeps 58 of 2449 fixtures. The ignored test `server/tests/fixture_corpus.rs` builds the library through the real importers (FR-021, FR-023, FR-560) and keeps 2199. Recommended: build the release library that way (a small `cargo run --example` or the test itself with pinned tags) and retire the Python mapping, recorded in a new ADR that supersedes the build part of ADR-0046.
+
+[#Q-455]
+== Q-455: How should duplicating a fixture in Setup behave?
+Status:: answered
+Traces to:: <<NEED-040>>
+Asked:: 2026-12-25, request from drjost to duplicate a fixture in Setup
+Recommended:: The copy gets the same type, mode and settings, the next free address after the original (FR-306), the type name with the next running number (FR-311), joins the original's groups, is in no scene or palette until they are recorded again, and is selected; several selected fixtures are duplicated in one step; "Duplicate" in the menu of a fixture row and of a selection in the patch list.
+Answer:: As recommended (same groups, scenes and palettes unchanged, fixture menu), and also the shortcut Ctrl+D.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-712>>, <<FR-713>>
