@@ -30,6 +30,7 @@
     moving = false,
     onstartmove,
     ondrop,
+    onduplicate,
   }: {
     show: State;
     selection: number[];
@@ -49,6 +50,8 @@
     /** A long press on a row starts moving (FR-512). */
     onstartmove?: (id: number, from: string | null) => void;
     ondrop?: (group: string) => void;
+    /** Duplicate in the menu of a fixture row: the row, or the selection it belongs to (FR-712). */
+    onduplicate?: (ids: number[]) => void;
   } = $props();
 
   const tree = $derived(patchTree(show, selection));
@@ -57,6 +60,12 @@
   /** Groups folded in, and the group whose menu is open. */
   let folded = $state(new Set<string>());
   let menu: string | undefined = $state();
+  /** The fixture row whose menu is open. */
+  let rowMenu: number | undefined = $state();
+
+  /** What Duplicate in the menu of a row copies: the selection if the row is in it, else the row. */
+  // @req FR-712
+  const duplicated = (id: number) => (selection.includes(id) ? selection : [id]);
 
   function fold(key: string) {
     const next = new Set(folded);
@@ -381,6 +390,34 @@
                     <span></span>
                   {/if}
                 </label>
+                {#if onduplicate}
+                  <!-- @req FR-712 -->
+                  <button
+                    type="button"
+                    class="more row-more"
+                    aria-label={`Menu of ${f.name}`}
+                    aria-expanded={rowMenu === f.id}
+                    onclick={() => (rowMenu = rowMenu === f.id ? undefined : f.id)}
+                  >
+                    ⋯
+                  </button>
+                  {#if rowMenu === f.id}
+                    {const copies = $derived(duplicated(f.id))}
+                    <span class="menu" role="menu" aria-label={`Menu of ${f.name}`}>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        title="Ctrl+D"
+                        onclick={() => {
+                          rowMenu = undefined;
+                          onduplicate(copies);
+                        }}
+                      >
+                        {copies.length > 1 ? `Duplicate ${copies.length} selected` : "Duplicate"}
+                      </button>
+                    </span>
+                  {/if}
+                {/if}
               {/if}
             </li>
           {/each}
@@ -428,6 +465,7 @@
     padding: 0 8px;
   }
   .cols {
+    padding-right: 44px;
     height: 32px;
     color: var(--muted);
     font-size: var(--fs-small);
@@ -666,7 +704,16 @@
     padding: 0;
   }
   .rows li {
+    position: relative;
     border-top: 1px solid var(--line-soft);
+  }
+  .row-more {
+    align-self: center;
+    flex: 0 0 36px;
+    min-height: 32px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
   }
   .rows li.selected {
     background: var(--accent-bg);
