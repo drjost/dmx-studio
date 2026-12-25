@@ -567,7 +567,8 @@ control.
 
 [#NEED-057]
 === NEED-057: Use every function of common fixtures
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: suggested by agent, 2026-12-24, from importing the public fixture libraries (Open Fixture Library, QLC+) through the importers; questions Q-451, Q-452, Q-453

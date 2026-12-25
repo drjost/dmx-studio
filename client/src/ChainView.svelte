@@ -856,6 +856,7 @@
                       step="1"
                       aria-label={control.label}
                       style:accent-color={colour}
+                      style:--fader-fill={colour}
                       value={Math.max(0, BEAT_STEPS.indexOf(device.speed.Beats))}
                       onchange={(e) => setControl(device, control, e)}
                     />
@@ -867,6 +868,7 @@
                       step={control.step}
                       aria-label={control.label}
                       style:accent-color={colour}
+                      style:--fader-fill={colour}
                       {value}
                       onchange={(e) => setControl(device, control, e)}
                     />
@@ -1660,6 +1662,7 @@
   .param input[type="range"] {
     margin: 0;
     height: 20px;
+    --fader-knob-across: 20px;
     padding: 0;
   }
   .mline {
@@ -1947,7 +1950,9 @@
   .macro input[type="range"] {
     margin: 0;
     accent-color: var(--b-amber);
+    --fader-fill: var(--b-amber);
     height: 20px;
+    --fader-knob-across: 20px;
     padding: 0;
   }
   .drive {

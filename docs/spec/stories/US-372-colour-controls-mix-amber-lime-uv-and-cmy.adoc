@@ -1,0 +1,27 @@
+[#US-372]
+= US-372: Colour controls mix amber, lime, UV and CMY
+Status:: implemented
+Traces to:: <<FR-710>>
+
+As a lighting operator, I want colour pickers, colour rows and colour mixers
+to also set the amber, lime, UV and cyan, magenta and yellow channels of my
+fixtures, so that a spot with CMY or a wash with amber and UV shows the
+chosen colour instead of staying white or ignoring part of its LEDs.
+
+== Acceptance criteria
+
+* Given a colour picker that drives a fixture with only cyan, magenta and
+yellow, when I pick pure red, then cyan is 0 % and magenta and yellow are
+100 %, and white gives 0 % on all three.
+* Given a colour picker that drives a fixture with red, green, blue and
+amber, when I pick an amber colour (hue 45°), then red, green and blue show
+that colour and amber is full; when I pick pure blue, amber is 0 %.
+* Given a fixture with red, green, blue and UV, when I pick violet (hue
+270°), then UV is full; when I pick green, UV is 0 %.
+* Given a colour mixer in the mode RGBA that drives a fixture with an amber
+channel, when I move amber to 255, then the amber channel is 100 % and red
+and green get no amber mixed in; a fixture without amber still gets amber
+mixed from red and green.
+* Given a colour row on a shared palette that drives a fixture with cyan,
+magenta and yellow, when I touch a colour, then the fixture's cyan, magenta
+and yellow show that colour.

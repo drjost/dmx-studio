@@ -21,6 +21,7 @@
           <div class={["fader", { hand: c.level !== null }]}>
             <span class="name">{c.name}</span>
             <input
+              class="fader-vertical"
               type="range"
               min="0"
               max="100"

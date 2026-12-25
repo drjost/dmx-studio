@@ -167,6 +167,7 @@
           {value}
           aria-label={`${band.fixtures[0]?.name ?? "Channel"} ${kind.name}`}
           style:accent-color={hand ? "var(--warn-text)" : fn}
+          style:--fader-fill={hand ? "var(--warn-text)" : fn}
           oninput={(e) => move(universe, fader, e)}
         />
         <span class={["mono", "val", { hand }]}>{value}</span>
