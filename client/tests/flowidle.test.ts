@@ -271,7 +271,7 @@ describe("channels connected to a control or an animation", () => {
       ] as unknown as State["animations"],
     });
     const fixtures = flows();
-    fixtures[0]!.channels[1] = channel({ modifiers: ["Wave"] });
+    fixtures[0]?.channels.splice(1, 1, channel({ modifiers: ["Wave"] }));
     const rows = controlRows(s, fixtures, "Wave");
     expect(rows.map((r) => [r.fixture, r.idle])).toEqual([
       [1, false],

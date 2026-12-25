@@ -9,6 +9,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Signal flow keeps every connected input of a channel in one stable order (set by hand, scenes, controls, group channels, animations, Session clips and devices, then by name) and greys the ones that send nothing in their place; the view By control lists every channel the control or animation is connected to, in patch and channel order, also the ones it sends nothing to (US-420, US-421: FR-715, FR-716; Q-456; replaces FR-700).
 * Open Fixture Library fixtures with pixels (LED bars, matrix fixtures) are imported instead of refused: matrix channel inserts and template channels are resolved for every pixel and pixel group (per pixel or per channel, by name, position or group order, also 2D and 3D pixel counts), every pixel channel gets its own address, the channels of the first pixel keep their attributes and those of further pixels become raw channels named such as "Red 3" or "Dimmer (2, 1)", with fine channels kept with their pixel (US-368: FR-711; Q-453).
 * Group channels of raw channels are named after the channel name in the fixture definition, such as "Strobe", instead of "Raw(5)"; names that differ between fixtures are joined by " / ", and the channel number follows in brackets where another group channel of the group has that name. Offered channels use the same name. The stored name stays the key, so links, routes and settings made under "Raw(n)" keep working (FR-714, refines FR-350).
 

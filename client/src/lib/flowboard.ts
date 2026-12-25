@@ -113,8 +113,10 @@ export interface SourceChip {
   colour: string;
   level: number;
   winner: boolean;
-  /** A source that sends nothing at the moment (FR-700). */
+  /** An input that sends nothing at the moment (FR-715). */
   idle?: boolean;
+  /** An input that changes the value without giving one. */
+  noValue?: boolean;
 }
 
 /**
