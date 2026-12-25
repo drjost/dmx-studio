@@ -2555,6 +2555,16 @@ Answer:: As the board: the four phone tabs as drawn, the rest through More; the 
 Answered by:: drjost, 2026-12-24
 Applied in:: <<FR-660>>
 
+[#Q-450]
+== Q-450: Should Signal flow list sources that are not sending?
+Status:: answered
+Traces to:: <<FR-700>>
+Asked:: 2026-12-24, night run
+Recommended:: List every source that could reach the channel, idle ones greyed, marked "not sending", below the active ones.
+Answer:: As recommended (greyed, below).
+Answered by:: drjost, 2026-12-24
+Applied in:: <<FR-700>>
+
 [#Q-451]
 == Q-451: Which channel functions of common fixtures should become attributes?
 Status:: open

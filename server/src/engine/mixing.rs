@@ -1208,6 +1208,21 @@ impl Engine {
         Some((to, route.pass(channel.processing.shape(level))))
     }
 
+    /// The fixture and attribute of the channel `channel` of `universe`, if a fixture has it.
+    pub(super) fn fixture_channel(
+        &self,
+        universe: u16,
+        channel: u16,
+    ) -> Option<(FixtureId, Attribute)> {
+        self.fixtures.iter().find_map(|f| {
+            let offset = usize::from(channel.checked_sub(f.address)?);
+            (f.universe == universe)
+                .then(|| f.channels.get(offset))
+                .flatten()
+                .map(|&a| (f.id, a))
+        })
+    }
+
     /// The contributions of every source but the scenes, by fixture channel,
     /// at `now`.
     fn contributions<'a>(
@@ -1272,6 +1287,26 @@ impl Engine {
                     },
                 );
             }
+        }
+        // A raw channel that a control drives is a control source on the
+        // fixture channel that lies there; a value set by hand wins (FR-420, FR-371).
+        for ((universe, channel, source), o) in &self.channel_controls {
+            let Some((fixture, attribute)) = self.fixture_channel(*universe, *channel) else {
+                continue;
+            };
+            let level = f32::from(o.value) / 255.0 * 100.0;
+            add(
+                (fixture, attribute),
+                Contribution {
+                    kind: SourceKind::Control,
+                    name: source,
+                    via: None,
+                    sent: level,
+                    level,
+                    order: o.order,
+                    hand: false,
+                },
+            );
         }
         // @req FR-360, FR-365
         for send in &self.sends {
@@ -1528,6 +1563,31 @@ impl Engine {
                         },
                     });
                 }
+            }
+        }
+        // A DMX channel that a control drives names the control (FR-420).
+        for (u, address) in self
+            .channel_controls
+            .keys()
+            .map(|(u, c, _)| (*u, *c))
+            .collect::<std::collections::BTreeSet<_>>()
+        {
+            if u != universe {
+                continue;
+            }
+            if self.fixture_channel(u, address).is_some() {
+                continue;
+            }
+            if let Some((name, _)) = self.control_on_channel(u, address) {
+                found.insert(
+                    address,
+                    ChannelSource {
+                        address,
+                        kind: SourceKind::Control,
+                        name: name.to_string(),
+                        group: None,
+                    },
+                );
             }
         }
         // A DMX channel set by hand wins over every source (FR-339).

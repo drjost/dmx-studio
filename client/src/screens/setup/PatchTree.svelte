@@ -442,8 +442,8 @@
     border-radius: 12px;
   }
   .compact .header {
-    height: 52px;
-    padding: 0 14px;
+    min-height: 52px;
+    padding: 6px 14px;
   }
   .rows li {
     display: flex;
@@ -516,9 +516,10 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 48px;
-    padding: 0 8px;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    min-height: 48px;
+    padding: 6px 8px;
     background: var(--surface-2);
     border-radius: 10px 10px 0 0;
   }
@@ -540,6 +541,12 @@
     background: var(--group);
   }
   .name {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     min-height: 32px;
     padding: 6px 4px;
     font-weight: 700;
@@ -566,8 +573,10 @@
   }
   .actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    justify-content: flex-end;
+    gap: 6px 8px;
     margin-left: auto;
   }
   .actions button {
@@ -610,7 +619,7 @@
   }
   .menu {
     position: absolute;
-    top: 46px;
+    top: calc(100% - 2px);
     right: 8px;
     z-index: 5;
     display: flex;
@@ -638,6 +647,9 @@
     color: var(--muted);
     font-size: var(--fs-small);
     white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .drop {
     display: flex;

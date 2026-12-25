@@ -965,10 +965,15 @@ pub struct Engine {
     controls: BTreeMap<String, HashMap<(FixtureId, Attribute), Value>>,
     /// Values sent to group channels by controls or by hand (FR-360).
     sends: Vec<GroupSend>,
+    /// The last position of each fader and knob, by control name (FR-401, FR-009).
+    control_levels: BTreeMap<String, f32>,
     /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
     mute_solo: MuteSolo,
     /// Raw channels set by hand in the channel view (FR-339).
     overrides: BTreeMap<(u16, u16), Override>,
+    /// Raw channels that named controls drive (FR-420, FR-421), by universe,
+    /// channel and control; a value set by hand wins over them (FR-371).
+    channel_controls: BTreeMap<(u16, u16, String), Override>,
     fades: HashMap<(FixtureId, Attribute), Fade>,
     scenes: Vec<Scene>,
     /// On-screen faders linked to scenes, by scene name; only those above zero.
@@ -1599,6 +1604,24 @@ impl Engine {
             .map(|&l| Percent(l))
     }
 
+    /// Remembers the position `level` of the fader or knob `control`.
+    // @req FR-401, FR-009
+    pub fn set_control_level(&mut self, control: &str, level: f32) {
+        self.control_levels
+            .insert(control.to_string(), level.clamp(0.0, 200.0));
+    }
+
+    /// The last position of each fader and knob.
+    pub fn control_levels(&self) -> Vec<ControlLevel> {
+        self.control_levels
+            .iter()
+            .map(|(control, &level)| ControlLevel {
+                control: control.clone(),
+                level,
+            })
+            .collect()
+    }
+
     /// Sets a channel (universe from 1, channel 1 to 512) by hand: it keeps
     /// the value until it is released (FR-339).
     // @req FR-339
@@ -1615,6 +1638,50 @@ impl Engine {
         self.overrides
             .insert((universe, channel), Override { value, order });
         Ok(())
+    }
+
+    /// Sends `value` to a channel from the control `source`: it is a control
+    /// source on the channel, not a value set by hand (FR-420, FR-421).
+    // @req FR-420, FR-421, FR-371
+    pub fn set_channel_from(
+        &mut self,
+        source: &str,
+        universe: u16,
+        channel: u16,
+        value: u8,
+    ) -> Result<(), EngineError> {
+        check_channel(universe, channel)?;
+        self.order += 1;
+        self.end_fallback();
+        let order = self.order;
+        self.channel_controls.insert(
+            (universe, channel, source.to_string()),
+            Override { value, order },
+        );
+        Ok(())
+    }
+
+    /// Ends what the control `source` sends to a channel.
+    // @req FR-421
+    pub fn release_channel_from(
+        &mut self,
+        source: &str,
+        universe: u16,
+        channel: u16,
+    ) -> Result<(), EngineError> {
+        check_channel(universe, channel)?;
+        self.channel_controls
+            .remove(&(universe, channel, source.to_string()));
+        Ok(())
+    }
+
+    /// The control whose latest value a raw channel has, and that value.
+    fn control_on_channel(&self, universe: u16, channel: u16) -> Option<(&str, u8)> {
+        self.channel_controls
+            .range((universe, channel, String::new())..)
+            .take_while(|((u, c, _), _)| *u == universe && *c == channel)
+            .max_by_key(|(_, o)| o.order)
+            .map(|((_, _, source), o)| (source.as_str(), o.value))
     }
 
     /// Returns a channel to the value that the fixtures give it.
@@ -2905,9 +2972,11 @@ impl Engine {
         self.origins.clear();
         self.controls.clear();
         self.sends.clear();
+        self.control_levels.clear();
         // @req FR-536
         self.hand.clear();
         self.overrides.clear();
+        self.channel_controls.clear();
         // @req FR-540
         self.mute_solo = MuteSolo::default();
         self.fades.clear();
@@ -3163,6 +3232,21 @@ impl Engine {
                     // @req FR-178
                     None => details.get(offset).map_or(0, |d| d.default),
                 };
+            }
+        }
+        // Channels that controls drive; a value set by hand wins (FR-420, FR-371).
+        let driven: std::collections::BTreeSet<(u16, u16)> = self
+            .channel_controls
+            .keys()
+            .map(|(u, c, _)| (*u, *c))
+            .collect();
+        for (universe, channel) in driven {
+            if self.fixture_channel(universe, channel).is_some() {
+                continue;
+            }
+            if let Some((_, value)) = self.control_on_channel(universe, channel) {
+                let data = frame.universes.entry(universe).or_insert([0; CHANNELS]);
+                data[usize::from(channel) - 1] = value;
             }
         }
         // A channel set by hand keeps its value until it is released (FR-339).
@@ -4007,10 +4091,14 @@ pub enum Command {
         universe: u16,
         channel: u16,
         value: u8,
+        /// The control that sends it; none for a value set by hand (FR-339, FR-420).
+        source: Option<String>,
     },
     ReleaseChannel {
         universe: u16,
         channel: u16,
+        /// The control that ends its value; none for a value set by hand.
+        source: Option<String>,
     },
     /// Sends a universe to a route, or stops sending it with `None`.
     Assign {
@@ -4204,6 +4292,11 @@ pub enum Command {
     },
     SetGrandMaster {
         level: Percent,
+    },
+    /// Remembers the position of a fader or knob for every device (FR-401, FR-009).
+    SetControlLevel {
+        control: String,
+        level: f32,
     },
     /// Starts a flash held on the device `holder`.
     PressFlash {
@@ -4584,9 +4677,21 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<GroupHandSet>>")]
     pub group_hand: Vec<GroupHandSet>,
+    /// The last position of each fader and knob, by control name (FR-401, FR-009).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<ControlLevel>>")]
+    pub control_levels: Vec<ControlLevel>,
     /// The Session page: quantisation, beat and columns (ADR-0061).
     #[ts(optional, as = "Option<SessionState>")]
     pub session: SessionState,
+}
+
+/// The position of a fader or knob, as devices show it (FR-401, FR-009).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ControlLevel {
+    pub control: String,
+    pub level: f32,
 }
 
 /// A crossfader and its next scene, as devices show it.
@@ -4914,10 +5019,28 @@ impl Worker {
                 universe,
                 channel,
                 value,
+                source: None,
             } => self.engine.set_channel(universe, channel, value),
-            Command::ReleaseChannel { universe, channel } => {
-                self.engine.release_channel(universe, channel)
-            }
+            // @req FR-420
+            Command::SetChannel {
+                universe,
+                channel,
+                value,
+                source: Some(source),
+            } => self
+                .engine
+                .set_channel_from(&source, universe, channel, value),
+            Command::ReleaseChannel {
+                universe,
+                channel,
+                source: None,
+            } => self.engine.release_channel(universe, channel),
+            // @req FR-421
+            Command::ReleaseChannel {
+                universe,
+                channel,
+                source: Some(source),
+            } => self.engine.release_channel_from(&source, universe, channel),
             Command::Assign { universe, route } => {
                 if universe == 0 {
                     return Err(EngineError("universes are counted from 1".into()));
@@ -5138,6 +5261,11 @@ impl Worker {
             Command::SetSceneFader { name, level } => self.engine.set_scene_fader(&name, level),
             Command::SetGrandMaster { level } => {
                 self.engine.set_grand_master(level);
+                Ok(())
+            }
+            // @req FR-401, FR-009
+            Command::SetControlLevel { control, level } => {
+                self.engine.set_control_level(&control, level);
                 Ok(())
             }
             Command::PressFlash { holder, target } => self.engine.press_flash(holder, target),
@@ -5388,6 +5516,7 @@ impl Worker {
                 .map(|(fixture, attribute)| HandSet { fixture, attribute })
                 .collect(),
             group_hand: self.engine.group_channels_by_hand(),
+            control_levels: self.engine.control_levels(),
             session: self.engine.session_state(Instant::now()),
         }
     }

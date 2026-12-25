@@ -88,11 +88,11 @@ describe("raw channels", () => {
       high: 50,
     });
     expect(levelMessages(c, show(), [], 100)).toEqual([
-      { type: "SetChannel", universe: 1, channel: 40, value: 128 },
+      { type: "SetChannel", universe: 1, channel: 40, value: 128, source: "C" },
     ]);
     const half = setSend(c, { type: "Channel", universe: 1, channel: 40 }, 50);
     expect(levelMessages(half, show(), [], 100)).toEqual([
-      { type: "SetChannel", universe: 1, channel: 40, value: 64 },
+      { type: "SetChannel", universe: 1, channel: 40, value: 64, source: "C" },
     ]);
   });
 
@@ -102,10 +102,10 @@ describe("raw channels", () => {
       behaviour: "Flash",
     });
     expect(pressMessages(b, show(), [])).toEqual([
-      { type: "SetChannel", universe: 1, channel: 41, value: 255 },
+      { type: "SetChannel", universe: 1, channel: 41, value: 255, source: "C" },
     ]);
     expect(releaseMessages(b, show(), [])).toEqual([
-      { type: "ReleaseChannel", universe: 1, channel: 41 },
+      { type: "ReleaseChannel", universe: 1, channel: 41, source: "C" },
     ]);
   });
 });

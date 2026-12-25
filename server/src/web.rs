@@ -126,10 +126,18 @@ pub enum ClientMessage {
         universe: u16,
         channel: u16,
         value: u8,
+        /// The control that sends it; without it the value is set by hand (FR-339, FR-420).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        source: Option<String>,
     },
     ReleaseChannel {
         universe: u16,
         channel: u16,
+        /// The control that ends its value; without it the release is by hand.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        source: Option<String>,
     },
     /// Saves the current values of `fixtures` as a scene; replaces a scene of the same name.
     SaveScene {
@@ -376,6 +384,11 @@ pub enum ClientMessage {
     },
     /// Sets the grand master, in percent.
     SetGrandMaster {
+        level: f32,
+    },
+    /// Remembers the position of a fader or knob, so that every device shows it (FR-401, FR-009).
+    SetControlLevel {
+        control: String,
         level: f32,
     },
     /// A flash button is pressed on this device.
@@ -727,14 +740,22 @@ impl TryFrom<ClientMessage> for Command {
                 universe,
                 channel,
                 value,
+                source,
             } => Command::SetChannel {
                 universe,
                 channel,
                 value,
+                source,
             },
-            ClientMessage::ReleaseChannel { universe, channel } => {
-                Command::ReleaseChannel { universe, channel }
-            }
+            ClientMessage::ReleaseChannel {
+                universe,
+                channel,
+                source,
+            } => Command::ReleaseChannel {
+                universe,
+                channel,
+                source,
+            },
             ClientMessage::SaveScene {
                 name,
                 fixtures,
@@ -971,6 +992,9 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetGrandMaster { level } => Command::SetGrandMaster {
                 level: Percent(level),
             },
+            ClientMessage::SetControlLevel { control, level } => {
+                Command::SetControlLevel { control, level }
+            }
             // The session puts in the device that holds the flash.
             ClientMessage::PressFlash { target } => Command::PressFlash { holder: 0, target },
             ClientMessage::ReleaseFlash { target } => Command::ReleaseFlash { holder: 0, target },
