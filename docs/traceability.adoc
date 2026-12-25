@@ -1909,7 +1909,7 @@
 `+client/src/Scenes.svelte+` +
 `+client/src/app.css+` +
 `+client/src/lib/phone.ts+`
-|<<NFR-025,NFR-025>> |Complete project transfer |implemented |<<NEED-030,NEED-030>> |<<US-070,US-070>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>>, <<ADR-0113,ADR-0113>> |`+server/tests/projects.rs+` |`+server/src/projects.rs+`
+|<<NFR-025,NFR-025>> |Complete project transfer |implemented |<<NEED-030,NEED-030>> |<<US-070,US-070>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/projects.rs+` |`+server/src/projects.rs+`
 |<<NFR-026,NFR-026>> |Keep uploads inside the project folder |implemented |<<NEED-030,NEED-030>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/project_files.rs+` +
 `+server/tests/projects.rs+` |`+server/src/projects.rs+` +
 `+server/src/web.rs+`

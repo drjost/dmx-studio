@@ -5,7 +5,7 @@
 :decision-makers: drjost, proposed by agent
 
 Status:: {status}
-Traces to:: <<ADR-0110>>, <<ADR-0035>>, <<ADR-0047>>, <<FR-821>>, <<NFR-072>>, NFR-025 (round trip)
+Traces to:: <<ADR-0110>>, <<ADR-0035>>, <<ADR-0047>>, <<FR-821>>, <<NFR-072>>
 
 == Context and problem statement
 
@@ -15,7 +15,7 @@ the library must not change a running show by surprise.
 
 == Decision drivers
 
-* FR-150, NFR-025: a project file is complete and round-trips.
+* FR-150: a project file is complete and round-trips.
 * NFR-072, R-41: damaged definitions are refused one by one.
 * ADR-0047: new show data extends project format 1 until the first release.
 
@@ -41,5 +41,5 @@ skipped (NFR-072).
 
 === Confirmation
 
-Round-trip test of NFR-025 with definitions; load test with damaged
+Round-trip test of the project file with definitions; load test with damaged
 definitions (`@req NFR-072`).
