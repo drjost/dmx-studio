@@ -17,6 +17,10 @@ fn no_own_group_channel_takes_the_name_of_the_colour() {
     engine.save_group("Mixed", &[b]).unwrap();
     assert!(engine.create_group_channel("Colour", "Colour").is_err());
     assert!(engine.create_group_channel("Colour", "Warm").is_ok());
-    assert!(engine.rename_group_channel("Colour", "Warm", "Colour").is_err());
+    assert!(
+        engine
+            .rename_group_channel("Colour", "Warm", "Colour")
+            .is_err()
+    );
     assert!(engine.create_group_channel("Mixed", "Colour").is_ok());
 }
