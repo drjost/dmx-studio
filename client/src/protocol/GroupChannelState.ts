@@ -8,7 +8,17 @@ import type { Processing } from "./Processing";
  * A group channel as devices show it, with a route for every fixture of
  * the group.
  */
-export type GroupChannelState = { name: string, kind: GroupChannelKind, 
+export type GroupChannelState = { 
+/**
+ * The name that links, routes and stored settings use; for a raw
+ * channel it stays "Raw(n)" (FR-714).
+ */
+name: string, 
+/**
+ * The name shown where it differs from `name`: that of a raw channel
+ * in the fixture definition (FR-714).
+ */
+label?: string, kind: GroupChannelKind, 
 /**
  * Whether the routing differs from the automatic one.
  */
