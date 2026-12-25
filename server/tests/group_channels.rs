@@ -118,6 +118,7 @@ fn attributes_of_only_some_fixtures_are_offered_with_their_count() {
         engine.offered_attributes("Front").unwrap(),
         vec![OfferedAttribute {
             attribute: Attribute::White,
+            label: None,
             fixtures: 2,
             of: 4,
         }]

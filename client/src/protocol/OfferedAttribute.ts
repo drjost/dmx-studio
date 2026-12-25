@@ -4,4 +4,9 @@ import type { Attribute } from "./Attribute";
 /**
  * An attribute that only some fixtures of a group have (FR-352).
  */
-export type OfferedAttribute = { attribute: Attribute, fixtures: number, of: number, };
+export type OfferedAttribute = { attribute: Attribute, 
+/**
+ * The name it gets as a group channel where it differs from the
+ * attribute: that of a raw channel in the fixture definition (FR-714).
+ */
+label?: string, fixtures: number, of: number, };

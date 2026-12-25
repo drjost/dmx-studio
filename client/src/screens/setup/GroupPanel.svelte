@@ -9,7 +9,12 @@
   import type { GroupChannelState } from "../../protocol/GroupChannelState";
   import type { Processing } from "../../protocol/Processing";
   import type { State } from "../../protocol/State";
-  import { channelKindLabel, processingLabel, routedLabel } from "../../lib/mixing";
+  import {
+    channelKindLabel,
+    groupChannelLabel,
+    processingLabel,
+    routedLabel,
+  } from "../../lib/mixing";
   import { groupColour } from "../../lib/setup";
   import type { View } from "../../lib/shell";
   import Panel from "../Panel.svelte";
@@ -81,7 +86,7 @@
       ? ""
       : current.kind === "Own"
         ? "An own group channel drives nothing until you choose a channel per fixture, e.g. “Warm” → White on some fixtures and Amber on others."
-        : `Set automatically to each fixture’s ${current.attribute ?? current.name} channel. Change a row to route it elsewhere, scale it down, invert it, or choose “not routed” to leave that fixture out.`,
+        : `Set automatically to each fixture’s ${current.label ?? current.attribute ?? current.name} channel. Change a row to route it elsewhere, scale it down, invert it, or choose “not routed” to leave that fixture out.`,
   );
 </script>
 
@@ -96,7 +101,8 @@
           class={["channel", { on: current?.name === c.name }]}
           onclick={() => (picked = c.name)}
         >
-          <span class="cname">{c.name}</span>
+          <!-- @req FR-714 -->
+          <span class="cname">{groupChannelLabel(c)}</span>
           <span class={["badge", channelKindLabel(c)]}>{channelKindLabel(c)}</span>
           <span class={["mono", "routed", { partial: c.routes.some((r) => r.attribute === null) }]}>
             {routedLabel(c)}
@@ -134,7 +140,7 @@
                 onclick={() =>
                   send({ type: "AddGroupChannel", group, attribute: offered.attribute })}
               >
-                + {offered.attribute}
+                + {offered.label ?? offered.attribute}
                 <span class="muted">{offered.fixtures} of {offered.of}</span>
               </button>
             {/each}
@@ -144,9 +150,9 @@
     </div>
 
     {#if current}
-      <div class="routing" aria-label={`Routing of ${current.name}`}>
+      <div class="routing" aria-label={`Routing of ${groupChannelLabel(current)}`}>
         <div class="rhead">
-          <span class="label">Routing of</span><strong>{current.name}</strong>
+          <span class="label">Routing of</span><strong>{groupChannelLabel(current)}</strong>
         </div>
         <!-- @req FR-357, FR-358, FR-359 -->
         <table>
@@ -265,7 +271,7 @@
           </div>
           <span class="note">
             {processingLabel(current.processing) !== ""
-              ? `Every control that sends to ${current.name}: ${processingLabel(current.processing)}. Applied before the fixtures get the value.`
+              ? `Every control that sends to ${groupChannelLabel(current)}: ${processingLabel(current.processing)}. Applied before the fixtures get the value.`
               : "Applied to everything that sends to this group channel, before the fixtures get the value."}
           </span>
         </div>
