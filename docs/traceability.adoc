@@ -1790,7 +1790,7 @@
 `+client/src/lib/placements.ts+`
 |<<FR-718,FR-718>> |Placements of a linked control share it |implemented |<<NEED-015,NEED-015>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/placements.ts+`
-|<<FR-719,FR-719>> |Delete a placement of a linked control |implemented |<<NEED-015,NEED-015>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` |–
+|<<FR-719,FR-719>> |Delete a placement of a linked control |implemented |<<NEED-015,NEED-015>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` |`+client/src/lib/pages.ts+`
 |<<FR-720,FR-720>> |A linked control counts once |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/lib/flowidle.ts+` +
 `+client/src/lib/placements.ts+`
