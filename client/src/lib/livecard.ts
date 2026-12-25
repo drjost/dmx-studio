@@ -102,6 +102,7 @@ export const BEHAVIOUR_HELP: Record<Behaviour, string> = {
   Attribute: "Sets one attribute of the group, e.g. red, white or zoom.",
   Speed: "Sets the speed of the animations, 0–200 %.",
   Size: "Sets how strong the animations are.",
+  ChannelValue: "Shows and sets the value of its one channel, like every such fader of it.",
 };
 
 /** What a kind of target is, in words, under its name in the Link panel (FR-393). */

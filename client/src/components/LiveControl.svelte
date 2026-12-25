@@ -30,6 +30,7 @@
   import { cssColour } from "../lib/palettes";
   import { dial, MIXER_LOOK, mixerColour, subText, valueText, wheelColour } from "../lib/livecard";
   import { colourOf, labelOf, targetsOf } from "../lib/pages";
+  import { channelMark } from "../lib/channelvalue";
   import { linkMissing } from "../lib/controlpages";
 
   let {
@@ -114,6 +115,15 @@
       moved = undefined;
   });
   const knob = $derived(dial(level, travelOf(control)));
+  // @req FR-722: the output of the channel while another source wins.
+  const mark = $derived(channelMark(control, show));
+  // Where the value of the knob (22 px along the travel) would stand at the mark.
+  const at = $derived(`calc(11px + (100% - 22px) * ${(mark ?? 0) / 100})`);
+  const markLine = $derived(
+    mark === undefined
+      ? undefined
+      : `linear-gradient(to top, transparent calc(${at} - 1px), var(--text) 0 calc(${at} + 2px), transparent 0)`,
+  );
   function fade(event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
     moved = value;
@@ -281,6 +291,7 @@
         value={level}
         disabled={missing || targets.length === 0}
         oninput={fade}
+        style:background-image={markLine}
       />
       <output class="value mono">
         {missing
@@ -288,6 +299,7 @@
           : targets.length === 0
             ? "Not linked"
             : valueText(control, level)}
+        {#if mark !== undefined}<span class="sub">out {Math.round(mark)} %</span>{/if}
       </output>
       <span class="sub">{sub}</span>
     </label>

@@ -25,6 +25,7 @@ use crate::stageplan::Placement;
 use crate::watchdog::{self, Watchdog};
 
 mod chain;
+mod channel_value;
 mod mixing;
 mod session;
 
@@ -33,6 +34,8 @@ pub use chain::{
     Chain, ChainTarget, Device, DeviceKind, DevicePhase, Effect, MAX_DEVICES, MAX_MACROS,
     MAX_MAPPINGS, Macro, MacroMapping, Modulation, Param, STARTING_FORMULA, SavedChain, Speed,
 };
+pub use channel_value::ChannelValue;
+use channel_value::ValueChannel;
 use mixing::{ChannelMix, GroupSend, Mode as MixMode, Tables};
 pub use mixing::{
     ChannelRoute, ChannelSource, ChannelsReport, FixtureFlow, FlowChannel, FlowMaster,
@@ -1083,6 +1086,8 @@ pub struct Engine {
     sends: Vec<GroupSend>,
     /// The last position of each fader and knob, by control name (FR-401, FR-009).
     control_levels: BTreeMap<String, f32>,
+    /// The values of the faders with the behaviour Channel value (FR-721).
+    channel_values: BTreeMap<ValueChannel, f32>,
     /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
     mute_solo: MuteSolo,
     /// Raw channels set by hand in the channel view (FR-339).
@@ -2082,6 +2087,7 @@ impl Engine {
             }
         }
         self.rename_group_uses(from, &to);
+        self.rename_value_group(from, &to);
         // @req FR-441
         self.rename_column_data(from, &to);
         self.groups[index].name = to;
@@ -2132,6 +2138,7 @@ impl Engine {
         }
         self.groups.remove(index);
         self.forget_group_uses(name);
+        self.forget_value_group(name, None);
         // @req FR-441
         self.forget_column(name);
         Ok(())
@@ -2695,8 +2702,8 @@ impl Engine {
     /// gobo and prism, with pan and tilt at their centre; this wins over
     /// every other source (Q-188). "No gobo" is the range named "open" of the
     /// gobo channel, otherwise DMX 0 (Q-190); the colour wheel and the prism
-    /// follow the same rule.
-    // @req FR-214
+    /// follow the same rule. Each shutter channel is opened (FR-727).
+    // @req FR-214, FR-727
     fn light_located(&self, frame: &mut Frame) {
         for fixture in self
             .fixtures
@@ -2733,6 +2740,12 @@ impl Engine {
             for (offset, out) in render(fixture, details, &levels).into_iter().enumerate() {
                 if let Some((value, _)) = out {
                     data[usize::from(fixture.address) - 1 + offset] = value;
+                }
+            }
+            // @req FR-727
+            for (offset, &attribute) in fixture.channels.iter().enumerate() {
+                if attribute == Attribute::Shutter {
+                    data[usize::from(fixture.address) - 1 + offset] = open_shutter(details, offset);
                 }
             }
         }
@@ -3149,6 +3162,7 @@ impl Engine {
         self.controls.clear();
         self.sends.clear();
         self.control_levels.clear();
+        self.channel_values.clear();
         // @req FR-536
         self.hand.clear();
         self.overrides.clear();
@@ -4165,6 +4179,39 @@ fn render(
         .collect()
 }
 
+/// Whether a range name says that the shutter is open, such as "Open",
+/// "Shutter open" or "Open (LED on)".
+// @req FR-727
+pub(crate) fn names_open_shutter(name: &str) -> bool {
+    let name = name.split(" (").next().unwrap_or_default().trim();
+    ["open", "shutter open", "open shutter", "shutteropen"]
+        .iter()
+        .any(|open| name.eq_ignore_ascii_case(open))
+}
+
+/// The DMX value that opens the shutter channel at `offset`: the start of
+/// its first range named open, otherwise its starting value. The fine part
+/// of such a range start is 0.
+// @req FR-727
+fn open_shutter(details: &[ChannelDetail], offset: usize) -> u8 {
+    let Some(detail) = details.get(offset) else {
+        return 0;
+    };
+    let coarse = detail
+        .fine_of
+        .and_then(|coarse| details.get(usize::from(coarse)));
+    let open = coarse
+        .unwrap_or(detail)
+        .ranges
+        .iter()
+        .find(|r| names_open_shutter(&r.name));
+    match open {
+        Some(_) if coarse.is_some() => 0,
+        Some(range) => u8::try_from(range.low).unwrap_or(u8::MAX),
+        None => detail.default,
+    }
+}
+
 /// The level that outputs the middle of the first range of a coarse
 /// `attribute` channel of `fixture` that `matches` (ADR-0044).
 fn range_level(
@@ -4476,6 +4523,12 @@ pub enum Command {
     /// Remembers the position of a fader or knob for every device (FR-401, FR-009).
     SetControlLevel {
         control: String,
+        level: f32,
+    },
+    /// Sets the value that the faders with the behaviour Channel value of a
+    /// channel share (FR-721).
+    SetChannelValue {
+        target: Link,
         level: f32,
     },
     /// Starts a flash held on the device `holder`.
@@ -4861,6 +4914,10 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<ControlLevel>>")]
     pub control_levels: Vec<ControlLevel>,
+    /// The channel values of the faders with that behaviour (FR-722).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<ChannelValue>>")]
+    pub channel_values: Vec<ChannelValue>,
     /// The Session page: quantisation, beat and columns (ADR-0061).
     #[ts(optional, as = "Option<SessionState>")]
     pub session: SessionState,
@@ -5452,6 +5509,11 @@ impl Worker {
                 self.engine.set_control_level(&control, level);
                 Ok(())
             }
+            // @req FR-721
+            Command::SetChannelValue { target, level } => {
+                self.engine
+                    .set_channel_value(&target, level, Instant::now())
+            }
             Command::PressFlash { holder, target } => self.engine.press_flash(holder, target),
             Command::ReleaseFlash { holder, target } => {
                 self.engine.release_flash(holder, &target);
@@ -5701,6 +5763,7 @@ impl Worker {
                 .collect(),
             group_hand: self.engine.group_channels_by_hand(),
             control_levels: self.engine.control_levels(),
+            channel_values: self.engine.channel_values(Instant::now()),
             session: self.engine.session_state(Instant::now()),
         }
     }

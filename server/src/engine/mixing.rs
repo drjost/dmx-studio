@@ -398,6 +398,10 @@ pub(super) struct Contribution<'a> {
     hand: bool,
 }
 
+/// The name of a counting source, the group channel it comes through and
+/// whether it was set by hand.
+pub(super) type Counting<'a> = (&'a str, Option<(&'a str, &'a str)>, bool);
+
 /// Every contribution of one fixture channel and the result of the mix.
 #[derive(Clone, Debug)]
 pub(super) struct ChannelMix<'a> {
@@ -422,6 +426,15 @@ impl<'a> ChannelMix<'a> {
             by_hand: false,
             modifiers: Vec::new(),
         }
+    }
+
+    /// The name of the source that counts, the group channel it comes
+    /// through and whether it was set by hand.
+    pub(super) fn counting(&self) -> Option<Counting<'_>> {
+        let source = &self.sources[self.winner?];
+        let via = source.via.map(|v| (v.group, v.channel));
+        let hand = source.kind == SourceKind::ByHand;
+        Some((source.name, via, hand))
     }
 
     /// Applies the mix rule (Q-225): set by hand wins, then the highest
@@ -901,6 +914,7 @@ impl Engine {
         {
             send.channel = to.clone();
         }
+        self.rename_value_channel(group, from, &to);
         self.stored_channel(group, &state).name = to;
         Ok(())
     }
@@ -919,6 +933,7 @@ impl Engine {
         self.groups[index].channels.retain(|c| c.name != channel);
         self.sends
             .retain(|s| !(s.group == group && s.channel == channel));
+        self.forget_value_group(group, Some(channel));
         Ok(())
     }
 

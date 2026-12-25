@@ -1,0 +1,25 @@
+[#US-500]
+= US-500: Build an effect definition from inputs, steps and outputs
+Status:: draft
+Traces to:: <<FR-800>>, <<FR-801>>, <<FR-802>>, <<FR-803>>, <<FR-804>>, <<FR-809>>, <<FR-836>>
+
+As a lighting operator, I want to build an effect as a row of steps between
+the inputs I declare and the outputs I name, so that I can read at a glance
+what the effect does and use it later on any lights.
+
+== Acceptance criteria
+
+* Given no effects, when I create a definition, then it has one DMX 8 input
+Value, no steps and the output Value, and its output follows the input
+unchanged.
+* Given a definition, when I add an input Speed of type Number 0 to 4 and a
+Clock step that reads Speed and adds Phase, then the lanes area shows the
+rows Value, Speed and Phase, with Phase starting at the Clock step.
+* Given a Shape step that writes Pan and Tilt, when the definition runs, then
+the step after it sees new Pan and Tilt and the unchanged Value.
+* Given two outputs, when I rename the second to the name of the first, then
+the name is refused with a message that names the first output.
+* Given an input named Speed, when I add a second input named Speed, then the
+name is refused.
+* Given the Input block, when I add the built-in input Tempo, then it shows
+the show tempo in beats per minute.

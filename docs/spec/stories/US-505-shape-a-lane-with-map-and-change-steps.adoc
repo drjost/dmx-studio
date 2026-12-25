@@ -1,0 +1,21 @@
+[#US-505]
+= US-505: Shape a lane with Map and the change steps
+Status:: draft
+Traces to:: <<FR-827>>, <<FR-828>>
+
+As a lighting operator, I want to draw the response of a lane as a curve and
+use simple steps to scale, mix and smooth lanes, so that a dimmer chase has
+exactly the feel I want.
+
+== Acceptance criteria
+
+* Given a Map step with points (0, 0) and (1, 1), when I drag a point to
+(0.5, 0.8), then an input of 0.5 gives 0.8 and the curve stays monotone.
+* Given Map with the preset Invert, when the input is 0.2, then the output is
+0.8.
+* Given Range with Low 30 % and High 10 %, when the input is 0, then the
+output is 30 %.
+* Given Smooth with an up time of 1 s, when the input jumps from 0 to 1, then
+the output reaches 1 after 1 s.
+* Given Math Multiply of 0.5 and 0.5, then the result is 0.25.
+* Given Snap with 4 levels, when the input is 0.4, then the output is 1/3.

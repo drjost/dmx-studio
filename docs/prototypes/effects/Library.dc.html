@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Step library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+a{color:#8ab8ff}a:hover{color:#b8d4ff}
+.cd{box-sizing:border-box;padding:11px 13px;border:1px solid #262c35;border-radius:10px;background:#12151b;display:flex;flex-direction:column;gap:6px}
+.st{height:20px;padding:0 6px;border-radius:5px;background:#161a20;border:1px solid #333b47;display:inline-flex;align-items:center;font-size:11px;color:#c4cad3;white-space:nowrap}
+.fx{font:500 12px ui-monospace,Consolas,monospace}
+</style>
+</helmet>
+<div style="width:1440px;height:1500px;box-sizing:border-box;padding:40px 60px;display:flex;flex-direction:column;gap:16px;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:14px">
+<div style="display:flex;align-items:flex-end;gap:20px">
+<div style="flex:1">
+<h1 style="margin:0;font-size:26px;font-weight:700">Step library</h1>
+<p style="margin:6px 0 0;font-size:14px;color:#a0a8b4">All 23 steps are in the first set: colour changes, movements, chases, dimmer effects and hits. A setting marked <span style="color:#8ab8ff">←</span> can also come from a lane.</p>
+</div>
+<span style="height:22px;padding:0 8px;border-radius:11px;background:#12301f;border:1px solid #2f9e6b;color:#3fcf8e;display:inline-flex;align-items:center;font-size:12px">first set · {{nBasic}} steps</span>
+</div>
+
+<div style="display:grid;grid-template-columns:300px 300px 300px minmax(0,1fr);gap:16px;align-items:start">
+<sc-for list="{{cols}}" as="col" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{col.groups}}" as="grp" hint-placeholder-count="1">
+<div style="display:flex;align-items:center;gap:8px;margin-top:{{grp.mt}}"><span style="width:10px;height:10px;border-radius:3px;background:{{grp.col}}"></span><b style="font-size:13px;letter-spacing:.04em;text-transform:uppercase">{{grp.name}}</b><span style="font-size:12px;color:#7f8896">{{grp.hint}}</span></div>
+<sc-for list="{{grp.items}}" as="s" hint-placeholder-count="4">
+<div class="cd" style="border-left:3px solid {{grp.col}};opacity:{{s.op}}">
+<div style="display:flex;align-items:center;gap:8px"><b style="font-size:14px;flex:1">{{s.name}}</b><span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:{{s.bc}}">{{s.badge}}</span></div>
+<div style="font-size:12px;line-height:1.45;color:#a0a8b4">{{s.what}}</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{s.set}}" as="x" hint-placeholder-count="3"><span class="st">{{x.n}}<sc-if value="{{x.lane}}" hint-placeholder-val="{{false}}"><span style="color:#8ab8ff;margin-left:3px">←</span></sc-if></span></sc-for></div>
+<div style="font-size:12px;color:#3fcf8e">{{s.writes}}</div>
+</div>
+</sc-for>
+</sc-for>
+</div>
+</sc-for>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:#f5a524"></span><b style="font-size:13px;letter-spacing:.04em;text-transform:uppercase">Script</b><span style="font-size:12px;color:#7f8896">when no step fits</span></div>
+<div class="cd" style="border:1px solid #f5a524;padding:0;overflow:hidden">
+<div style="display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;background:#3a2a10"><b style="flex:1">5 · Script</b><span style="font-size:11px;color:#f5c26b">one formula per lane</span></div>
+<div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+<div style="font-size:12px;color:#a0a8b4">Reads <span style="color:#8ab8ff">phase, size</span> · found in the formulas, so their lanes get a port</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;align-items:center"><span style="font-size:12px;color:#3fcf8e;font-weight:600">+ Pan</span><span class="fx" style="padding:6px 8px;border:1px solid #333b47;border-radius:6px;background:#0e1014">0.5 + size * 0.25 * cos(phase * 2 * pi)</span></div>
+<div style="display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;align-items:center"><span style="font-size:12px;color:#3fcf8e;font-weight:600">+ Tilt</span><span class="fx" style="padding:6px 8px;border:1px solid #333b47;border-radius:6px;background:#0e1014">0.4 + size * 0.2 * sin(phase * 4 * pi)</span></div>
+<div style="display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;align-items:center"><span style="font-size:12px;color:#3fcf8e;font-weight:600">Dimmer</span><span class="fx" style="padding:6px 8px;border:1px solid #f5a524;border-radius:6px;background:#0e1014">value * (0.6 + 0.4 * nois(beat * 4 + i))</span></div>
+<div style="margin-left:94px;font-size:11px;color:#f5c26b">"nois" is not a known word; the last valid formula keeps running.</div>
+<div style="display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;align-items:center"><span style="font-size:12px;color:#a0a8b4">+ Lane</span><span style="font-size:12px;color:#7f8896">add a formula for another lane</span></div>
+</div>
+<div style="font-size:12px;color:#7f8896">Live, fixture 1: Pan 0.62 · Tilt 0.35 · Dimmer 0.81</div>
+</div>
+</div>
+<div class="cd">
+<b style="font-size:13px">The language (ADR-0077, as for today's expression device)</b>
+<div style="display:grid;grid-template-columns:96px minmax(0,1fr);row-gap:6px;font-size:12px;line-height:1.45;color:#c4cad3">
+<span style="color:#7f8896">Signs</span><span class="fx">+ − * / % ^ ( )</span>
+<span style="color:#7f8896">Compare</span><span><span class="fx">&lt; &gt; &lt;= &gt;= == !=</span> give 1 or 0 <span style="color:#f5c26b">(new)</span></span>
+<span style="color:#7f8896">Choose</span><span><span class="fx">if(condition, a, b)</span>: a when the condition is not 0 <span style="color:#f5c26b">(new)</span></span>
+<span style="color:#7f8896">Functions</span><span class="fx">sin cos abs min max floor sqrt pow clamp noise</span>
+<span style="color:#7f8896">Variables</span><span><span class="fx">t beat i n value</span>, plus <b>every lane at this step by name</b> <span style="color:#f5c26b">(new)</span></span>
+<span style="color:#7f8896">Constant</span><span><span class="fx">pi</span> <span style="color:#f5c26b">(new)</span></span>
+<span style="color:#7f8896">Result</span><span>0–1 is mapped onto the lane's range (DMX 8 or 16); a Number lane takes it as it is. A result that is not a number passes the lane unchanged.</span>
+<span style="color:#7f8896">Limits</span><span>256 characters per formula, no loops, no memory between frames; one formula per lane it writes.</span>
+</div>
+</div>
+<div class="cd">
+<b style="font-size:13px">Building a basic effect</b>
+<div style="font-size:12px;line-height:1.6;color:#c4cad3">
+<b style="color:#e6e9ee">Colour chase</b> Clock → Spread → Colour list<br>
+<b style="color:#e6e9ee">Rainbow</b> Clock → Spread → Hue<br>
+<b style="color:#e6e9ee">Circle or ballyhoo</b> Clock → Spread → Shape<br>
+<b style="color:#e6e9ee">Dimmer chase</b> Clock → Spread → Wave → Range<br>
+<b style="color:#e6e9ee">Odd/even flip</b> Clock → Wave (square) → Pattern → Math (multiply)<br>
+<b style="color:#e6e9ee">Flicker</b> Random → Smooth → Range<br>
+<b style="color:#e6e9ee">Hit on a button</b> Envelope (Trigger ← button) → Range<br>
+<b style="color:#e6e9ee">Flash on every beat</b> Script: <span class="fx">if(beat % 1 &lt; 0.1, 1, 0)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = (s) => s.split(',').map((x) => x.trim()).map((x) => ({ n: x.replace('<', ''), lane: x.endsWith('<') }));
+    const S = (name, basic, what, set, writes) => ({ name, what, writes, set: st(set), badge: '', bc: '#3fcf8e', op: '1', basic: true });
+    const make = [
+      S('Clock', 1, 'A phase from 0 to 1 that repeats: the heartbeat of most effects.', 'Cycle<, Clock<, Direction, Offset<', '+ Phase · Number 0–1'),
+      S('Wave', 1, 'Turns a phase into a shape: sine, triangle, ramp up or down, square, pulse.', 'Phase<, Shape, Duty<', '+ Wave · Number 0–1'),
+      S('Steps', 1, 'Steps through a list of values, like a small sequencer.', 'Phase<, Values, Glide<', '+ Steps · DMX 8'),
+      S('Random', 1, 'A new random value per beat or per cycle, different per fixture.', 'Rate<, Smooth<, Per fixture', '+ Random · Number 0–1'),
+      S('Colour list', 1, 'Colours over the phase, cut or faded.', 'Phase<, Colours, Blend, Mix<', '+ Colour · R G B'),
+      S('Hue', 1, 'Rainbow: turns a number into a colour around the colour wheel.', 'Hue<, Saturation<, Brightness<', '+ Colour · R G B'),
+      S('Shape', 1, 'A movement figure: circle, eight, line, square, triangle.', 'Phase<, Figure, Size<, Centre<, Rotation<', '+ Pan, + Tilt · DMX 16'),
+      S('Value', 0, 'A fixed value as a new lane, e.g. a gobo while the effect runs.', 'Value', '+ Value · DMX 8')
+    ];
+    const change = [
+      S('Map', 1, 'Input on X, output on Y: draw any curve with points; presets for ease, S-curve, steps.', 'In<, Curve, Between points', 'changes In, or + new lane'),
+      S('Range', 1, 'Maps 0–1 between Low and High; swap them to invert.', 'In<, Low<, High<', 'changes In, or + new lane'),
+      S('Curve', 1, 'Bends the response: ease in, ease out, S-curve, exponential.', 'In<, Curve, Strength<', 'changes In'),
+      S('Math', 1, 'Add, subtract, multiply, min, max or average of two lanes.', 'A<, B<, Operation', 'changes A, or + new lane'),
+      S('Smooth', 1, 'Glides changes over time, so jumps become fades.', 'In<, Up time<, Down time<', 'changes In'),
+      S('Blend', 0, 'Crossfades between two lanes, e.g. two colours.', 'A<, B<, Amount<', '+ new lane'),
+      S('Limit', 0, 'Keeps a lane between a lowest and a highest value.', 'In<, Lowest<, Highest<', 'changes In'),
+      S('Snap', 0, 'Rounds to a number of levels, e.g. 4 steps.', 'In<, Levels<', 'changes In')
+    ];
+    const dist = [
+      S('Spread', 1, 'Gives each fixture its own phase offset.', 'Phase<, Order, Along, Amount<, Wings<', 'Phase per fixture'),
+      S('Pattern', 1, 'Picks fixtures: odd or even, every n-th, halves, blocks.', 'Pattern, Size<, Invert', '+ Mask · Switch per fixture')
+    ];
+    const time = [
+      S('Hold', 1, 'Keeps a value until a trigger or the next beat or bar.', 'In<, When<', 'changes In'),
+      S('Delay', 0, 'Delays a lane by beats or seconds; with Spread it echoes.', 'In<, Time<', 'changes In'),
+      S('Trigger', 0, 'A Switch on each beat or bar, or when a lane passes a level.', 'Source<, Every, Level<', '+ Trigger · Switch'),
+      S('Envelope', 0, 'A hit that rises and falls when a Switch fires, e.g. a button.', 'Trigger<, Attack<, Hold<, Release<', '+ Envelope · Number')
+    ];
+    const G = (name, col, hint, items, mt) => ({ name, col, hint, items, mt: mt || '0' });
+    const all = make.concat(change, dist, time);
+    return {
+      cols: [
+        { groups: [G('Make', '#3fcf8e', 'adds a lane', make)] },
+        { groups: [G('Change', '#8ab8ff', 'works on a lane', change)] },
+        { groups: [G('Distribute', '#c792ea', 'per fixture', dist), G('Time', '#5fd4c4', 'over time', time, '10px')] }
+      ],
+      nBasic: all.length + 1
+    };
+  }
+}
+</script>
+</body>
+</html>
