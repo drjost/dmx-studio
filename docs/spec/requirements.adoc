@@ -6192,7 +6192,8 @@ Source:: Q-456; refines FR-378
 
 [#FR-717]
 === FR-717: Place a linked copy of a control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -6206,7 +6207,8 @@ Source:: Q-457
 
 [#FR-718]
 === FR-718: Placements of a linked control share it
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -6219,7 +6221,8 @@ Source:: Q-457
 
 [#FR-719]
 === FR-719: Delete a placement of a linked control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -6232,7 +6235,8 @@ Source:: Q-457
 
 [#FR-720]
 === FR-720: A linked control counts once
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 
@@ -6244,7 +6248,8 @@ Source:: Q-457
 
 [#FR-721]
 === FR-721: Fader behaviour Channel value
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-015>>, <<NEED-018>>, <<NEED-020>>
 Priority:: should
 
@@ -6259,7 +6264,8 @@ Source:: Q-457
 
 [#FR-722]
 === FR-722: Channel value faders follow the channel value
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-015>>, <<NEED-020>>
 Priority:: should
 
@@ -6272,7 +6278,8 @@ Source:: Q-457
 
 [#FR-723]
 === FR-723: Channel value faders in the Signal flow and the connection matrix
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 
@@ -6379,7 +6386,7 @@ definitions, each made of one Input block of named lanes, an ordered list of
 up to 16 steps, and one Output block, shown left to right in that order
 with one horizontal row per lane below the steps.
 
-Source:: drjost, 2026-12-25 (chat: Ableton device view as example), Q-488
+Source:: drjost, 2026-12-25 (chat: Ableton device view as example), Q-488; prototype docs/prototypes/effects/Editor.dc.html
 
 [#FR-801]
 === FR-801: Declare the inputs of a definition
@@ -6442,7 +6449,7 @@ offer a fixed value, every lane that exists at that step, and a new input,
 and apply the choice while keeping the fixed value, so that switching back
 to the fixed value restores it.
 
-Source:: Q-484; canvas artboard "Chosen: lanes + starred ideas"
+Source:: Q-484; canvas artboard "Chosen: lanes + starred ideas"; prototype docs/prototypes/effects/Editor.dc.html
 
 [#FR-806]
 === FR-806: Convert a lane to the range of a setting
@@ -6467,7 +6474,7 @@ While the operator drags the port of a lane in the lanes area, the system
 shall highlight every setting able to read the lane at its place and, on
 drop on one of them, connect that setting to the lane as FR-805 does.
 
-Source:: drjost, 2026-12-25 (chat: "maybe drag n drop?")
+Source:: drjost, 2026-12-25 (chat: "maybe drag n drop?"); prototype docs/prototypes/effects/Editor.dc.html
 
 [#FR-808]
 === FR-808: Remove a lane that is in use
@@ -6495,7 +6502,7 @@ gives it a name, the system shall make the lane an output of the definition
 under that name, and refuse a name that another output of the
 definition has with a message that names the other output.
 
-Source:: drjost, 2026-12-25 (chat: "the final output block selects which internal channels are published and under what name", "renaming output channel names")
+Source:: drjost, 2026-12-25 (chat: "the final output block selects which internal channels are published and under what name", "renaming output channel names"); prototype docs/prototypes/effects/Editor.dc.html
 
 [#FR-810]
 === FR-810: Bypass a step
@@ -6506,7 +6513,7 @@ Priority:: should
 While a step is bypassed, the system shall pass every lane unchanged past it
 and treat lanes it adds as their fixed starting value.
 
-Source:: canvas idea "bypass per step" (starred), Q-488
+Source:: canvas idea "bypass per step" (starred), Q-488; prototype docs/prototypes/effects/Editor.dc.html
 
 [#FR-811]
 === FR-811: Collapse the lanes area
@@ -6518,7 +6525,7 @@ When the operator collapses the lanes area, the system shall show instead one
 line per step with the lanes it reads and writes, and the warnings of
 FR-808, and keep the choice per definition.
 
-Source:: drjost, 2026-12-25 (chat: "make the lanes view below collapsible")
+Source:: drjost, 2026-12-25 (chat: "make the lanes view below collapsible"); prototype docs/prototypes/effects/Editor.dc.html
 
 [#FR-812]
 === FR-812: Test a definition while editing
@@ -6531,7 +6538,7 @@ for each input, run the definition on a preview of six fixtures in stage
 order, and show the live value of every lane for the first of them, without
 sending anything to the lights.
 
-Source:: canvas ideas "live values" and "preview" (starred), Q-488
+Source:: canvas ideas "live values" and "preview" (starred), Q-488; prototype docs/prototypes/effects/Editor.dc.html
 
 [#FR-813]
 === FR-813: Show where a definition is used
@@ -6543,7 +6550,7 @@ When the operator opens a definition, the system shall list its instances
 with the group each acts across and what each input is connected to, and
 open an instance on selection.
 
-Source:: canvas idea "where used" (starred), Q-488
+Source:: canvas idea "where used" (starred), Q-488; prototype docs/prototypes/effects/Editor.dc.html
 
 [#FR-814]
 === FR-814: Make an instance of a definition
@@ -6669,7 +6676,7 @@ While the screen is phone-sized, the system shall show effects as instance
 cards with start, stop and the inputs connected to fixed values, without the
 definition editor.
 
-Source:: Q-497
+Source:: Q-497; prototype docs/prototypes/effects/README.adoc (no phone artboard; instance cards)
 
 [#FR-824]
 === FR-824: Make controls from an instance
@@ -6681,7 +6688,7 @@ When the operator chooses Make controls on an instance, the system shall add
 a Live page with a start and stop button and one fader per input of the
 instance, each linked to that input.
 
-Source:: Q-499
+Source:: Q-499; prototype docs/prototypes/effects/Editor.dc.html (instance strip)
 
 [#FR-825]
 === FR-825: MIDI learn for test sliders
@@ -6711,7 +6718,7 @@ colour from hue, saturation and brightness), Shape (circle, eight, line,
 square or triangle, writing pan and tilt) and Value (a fixed value as a new
 lane).
 
-Source:: Q-489; canvas artboard "Step library", group Make
+Source:: Q-489; canvas artboard "Step library", group Make; prototype docs/prototypes/effects/Library.dc.html
 
 [#FR-827]
 === FR-827: Map step with a curve editor
@@ -6725,7 +6732,7 @@ remove points with a smooth, linear or stepped line between them, offers
 presets (straight, invert, ease in, ease out, S-curve, steps), and writes
 the input lane or a new lane.
 
-Source:: Q-490, Q-499; canvas artboard "Map step"
+Source:: Q-490, Q-499; canvas artboard "Map step"; prototype docs/prototypes/effects/Map.dc.html
 
 [#FR-828]
 === FR-828: Steps that change a lane
@@ -6740,7 +6747,7 @@ of two lanes), Smooth (glide with an up and a down time), Blend (crossfade
 of two lanes), Limit (keep between a lowest and a highest value) and Snap
 (round to a number of levels).
 
-Source:: Q-489, Q-490 (Range and Curve stay as shortcuts of Map)
+Source:: Q-489, Q-490 (Range and Curve stay as shortcuts of Map); prototype docs/prototypes/effects/Library.dc.html
 
 [#FR-829]
 === FR-829: Pattern step
@@ -6819,7 +6826,7 @@ The system shall show on the header of every Map, Curve, Range and Wave step
 a small drawing of its response from input 0 to 1, updated as the settings
 change.
 
-Source:: Q-499
+Source:: Q-499; prototype docs/prototypes/effects/Map.dc.html and Editor.dc.html
 
 [#FR-835]
 === FR-835: Show and stop the running instances
@@ -6830,7 +6837,7 @@ Priority:: should
 The system shall list the running instances with their group and a stop
 button each, and stop them all with one Stop all effects button.
 
-Source:: takes the place of FR-141 and FR-142 (Q-500)
+Source:: takes the place of FR-141 and FR-142 (Q-500); prototype docs/prototypes/effects/Editor.dc.html (instance strip)
 
 [#FR-836]
 === FR-836: Built-in inputs added by hand
@@ -6843,7 +6850,7 @@ offer Tempo (the show tempo in beats per minute), Fixture (index and count
 of the fixture in the instance's group) and Value before the effect (FR-816),
 and fill it from the show for every instance.
 
-Source:: Q-485 (internal channels are added by hand, only where needed)
+Source:: Q-485 (internal channels are added by hand, only where needed); prototype docs/prototypes/effects/Editor.dc.html
 
 [#NFR-070]
 === NFR-070: Steady output with running effects

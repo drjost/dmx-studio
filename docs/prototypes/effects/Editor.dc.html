@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Effect definition editor: ballyhoo with colour</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+a{color:#8ab8ff}a:hover{color:#b8d4ff}
+.g{display:grid;grid-template-columns:210px 200px 200px 220px 220px 210px;column-gap:12px}
+.hdc{position:relative;height:184px;box-sizing:border-box;padding:10px 12px;border:1px solid #333b47;border-bottom:none;border-radius:10px 10px 0 0;background:#161a20;display:flex;flex-direction:column;gap:5px}
+.t{display:flex;align-items:center;gap:6px;height:24px;font-weight:700;font-size:14px;white-space:nowrap}
+.kv{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;font-size:12px;color:#a0a8b4}
+.v{height:22px;padding:0 7px;border-radius:6px;background:#0e1014;border:1px solid #333b47;display:inline-flex;align-items:center;gap:4px;color:#e6e9ee;font-size:12px;white-space:nowrap}
+.pk{height:22px;padding:0 7px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;font:500 12px Inter,sans-serif;white-space:nowrap;cursor:pointer;background:#0e1014;border:1px solid #333b47;color:#e6e9ee}
+.pk.lane{background:#1c2b44;border-color:#4c9aff}
+.pk.unset{border-color:#f5a524;color:#f5c26b}
+.mn{position:absolute;right:0;top:30px;z-index:30;width:196px;box-sizing:border-box;padding:6px;border:1px solid #333b47;border-radius:10px;background:#1b2028;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:2px}
+.mi{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border:none;border-radius:6px;background:none;color:#e6e9ee;font:500 12px Inter,sans-serif;text-align:left;cursor:pointer}
+.mi.cur{background:#1c2b44}
+.mh{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7f8896;padding:4px 8px 2px}
+.pw{height:22px;padding:0 7px;border-radius:11px;border:1px solid #2f9e6b;background:#12301f;color:#3fcf8e;font:700 10px Inter,sans-serif;cursor:pointer}
+.pw.off{border-color:#333b47;background:#161a20;color:#7f8896}
+.wb{height:20px;padding:0 6px;border-radius:10px;background:#3a2a10;border:1px solid #f5a524;color:#f5c26b;font-size:11px;font-weight:700;display:inline-flex;align-items:center}
+.sb{height:30px;padding:0 12px;border:1px dashed #333b47;border-radius:7px;background:none;color:#a0a8b4;font:600 12px Inter,sans-serif;cursor:pointer}
+.cl{position:relative;box-sizing:border-box;border-left:1px solid #333b47;border-right:1px solid #333b47;background:#161a20}
+.pt{position:absolute;top:calc(50% - 6px);width:12px;height:12px;border-radius:6px;box-sizing:border-box;z-index:2}
+.cp{position:absolute;top:7px;height:22px;padding:0 7px;border-radius:6px;display:flex;align-items:center;font-size:12px;font-weight:600;white-space:nowrap;z-index:1}
+.dg{height:22px;padding:0 7px;border-radius:6px;border:1px solid;background:#0e1014;display:inline-flex;align-items:center;font-size:12px;font-weight:600;white-space:nowrap;cursor:grab}
+.x{width:18px;height:18px;padding:0;border:none;border-radius:9px;background:#262c35;color:#a0a8b4;font-size:10px;cursor:pointer;flex:none}
+.pn{box-sizing:border-box;padding:14px 16px;border:1px solid #262c35;border-radius:12px;background:#12151b;display:flex;flex-direction:column;gap:8px}
+.lb{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#a0a8b4}
+input[type=range]{accent-color:#4c9aff;width:72px;margin:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1160px;box-sizing:border-box;padding:40px 60px;display:flex;flex-direction:column;gap:14px;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:14px">
+
+<div style="display:flex;align-items:flex-end;gap:10px">
+<div style="flex:1">
+<h1 style="margin:0;font-size:26px;font-weight:700">Ballyhoo with colour · effect definition</h1>
+<p style="margin:6px 0 0;font-size:14px;color:#a0a8b4">Change a setting's channel with its ▾ menu, or drag its port chip on the lanes to another lane. A lane nobody uses folds away. Output names can be renamed in place.</p>
+</div>
+<button type="button" class="sb" onClick="{{reset}}">Reset demo</button>
+<button type="button" class="sb" onClick="{{toggleLanes}}" aria-expanded="{{lanesOpen}}" style="border-style:solid;color:#e6e9ee">{{lanesBtn}}</button>
+<button type="button" class="sb">Save steps as snippet</button>
+<button type="button" class="sb">+ Add step</button>
+</div>
+
+<div>
+<div class="g">
+<div class="hdc" style="border-color:#2b4a7a">
+<div class="t">Input</div>
+<div class="kv"><span class="v" style="border-style:dashed;color:#a0a8b4">+ Channel</span><span class="v" style="border-style:dashed;color:#a0a8b4">+ Built-in</span></div>
+<div class="kv" style="line-height:1.4">The test sliders move the preview below, without an instance.</div>
+</div>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+<div class="hdc" style="opacity:{{s.op}}">
+<div class="t"><span style="color:#5e6673;font-size:12px;cursor:grab">⋮⋮</span>{{s.title}}<span style="flex:1"></span><sc-if value="{{s.warn}}" hint-placeholder-val="{{false}}"><span class="wb">⚠ {{s.warn}}</span></sc-if><button type="button" class="pw {{s.pw}}" onClick="{{s.tog}}" aria-label="Bypass {{s.title}}">{{s.pt}}</button></div>
+<sc-for list="{{s.rows}}" as="w" hint-placeholder-count="4">
+<div class="kv">{{w.label}}
+<sc-if value="{{w.isStatic}}" hint-placeholder-val="{{true}}"><span class="v">{{w.text}}</span></sc-if>
+<sc-if value="{{w.isSwatch}}" hint-placeholder-val="{{false}}"><span class="v"><span style="width:12px;height:12px;border-radius:3px;background:#ff3b30"></span><span style="width:12px;height:12px;border-radius:3px;background:#ff9f0a"></span><span style="width:12px;height:12px;border-radius:3px;background:#0a84ff"></span>+</span></sc-if>
+<sc-if value="{{w.isSrc}}" hint-placeholder-val="{{false}}"><button type="button" class="pk {{w.cls}}" onClick="{{w.toggle}}" aria-expanded="{{w.open}}" aria-label="Source of {{w.label}}: {{w.text}}">{{w.text}} ▾</button></sc-if>
+<sc-if value="{{w.open}}" hint-placeholder-val="{{false}}">
+<div class="mn" role="menu">
+<div class="mh">Channels here</div>
+<sc-for list="{{w.opts}}" as="o" hint-placeholder-count="4"><button type="button" role="menuitem" class="mi {{o.cls}}" onClick="{{o.pick}}"><span style="width:10px;height:3px;border-radius:2px;background:{{o.col}}"></span><span style="flex:1">{{o.label}}</span><span style="font-size:10px;color:#7f8896">{{o.type}}</span></button></sc-for>
+<div class="mh">Or</div>
+<button type="button" role="menuitem" class="mi {{w.fixCls}}" onClick="{{w.pickFixed}}">Value: {{w.fixed}}</button>
+<button type="button" role="menuitem" class="mi" onClick="{{w.promote}}">+ New input “{{w.newName}}”</button>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+<div class="hdc" style="border-color:#f5a524">
+<div class="t">Output</div>
+<div class="kv" style="line-height:1.4">Publishes {{pubText}}</div>
+<div class="kv" style="line-height:1.4">The names match fixture channels, so a new instance offers to connect them.</div>
+</div>
+</div>
+
+<sc-if value="{{lanesClosed}}" hint-placeholder-val="{{false}}">
+<div class="g">
+<sc-for list="{{sums}}" as="u" hint-placeholder-count="6">
+<div style="box-sizing:border-box;padding:8px 12px 10px;border:1px solid {{u.bc}};border-top:1px dashed #262c35;border-radius:0 0 10px 10px;background:#161a20;display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:1.4;opacity:{{u.op}}">
+<span><span style="color:#7f8896">{{u.k1}}</span> <span style="color:#8ab8ff">{{u.v1}}</span></span>
+<span><span style="color:#7f8896">{{u.k2}}</span> <span style="color:{{u.c2}}">{{u.v2}}</span></span>
+<sc-if value="{{u.warn}}" hint-placeholder-val="{{false}}"><span style="color:#f5c26b">⚠ {{u.warn}}</span></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{lanesOpen}}" hint-placeholder-val="{{true}}">
+<sc-for list="{{lanes}}" as="r" hint-placeholder-count="9">
+<div class="g">
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="6">
+<div class="cl" onDragOver="{{c.over}}" onDrop="{{c.drop}}" style="height:{{r.h}};border-bottom:{{c.bb}};border-radius:{{c.rad}};border-color:{{c.bc}};opacity:{{c.op}}">
+<sc-if value="{{c.L}}" hint-placeholder-val="{{true}}"><div style="position:absolute;top:50%;left:-13px;right:50%;height:{{c.hL}};margin-top:{{c.mL}};background:{{c.col}};opacity:{{c.lo}}"></div></sc-if>
+<sc-if value="{{c.R}}" hint-placeholder-val="{{true}}"><div style="position:absolute;top:50%;left:50%;right:0;height:{{c.hR}};margin-top:{{c.mR}};background:{{c.col}};opacity:{{c.lo}}"></div></sc-if>
+<sc-if value="{{c.dL}}" hint-placeholder-val="{{false}}"><div class="pt" style="left:-7px;background:#0e1014;border:2px solid {{c.col}}"></div></sc-if>
+<sc-if value="{{c.dR}}" hint-placeholder-val="{{false}}"><div class="pt" style="right:-7px;background:{{c.col}}"></div></sc-if>
+<sc-if value="{{c.isIn}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:10px;top:6px;right:16px;bottom:6px;display:flex;align-items:center;gap:6px;z-index:1;background:#161a20"><span style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:15px"><b style="font-size:13px">{{c.name}}</b><span style="font-size:11px;color:#7f8896">{{c.type}}</span></span><sc-if value="{{c.slider}}" hint-placeholder-val="{{false}}"><input type="range" min="0" max="255" value="{{c.sv}}" onChange="{{c.set}}" aria-label="Test value for {{c.name}}"></sc-if><sc-if value="{{c.canRemove}}" hint-placeholder-val="{{false}}"><button type="button" class="x" onClick="{{c.remove}}" aria-label="Remove {{c.name}}">✕</button></sc-if></div></sc-if>
+<sc-if value="{{c.fold}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:10px;top:1px;font-size:11px;color:#5e6673;z-index:1;background:#161a20;padding-right:6px">{{c.fold}}</div></sc-if>
+<sc-if value="{{c.chip}}" hint-placeholder-val="{{false}}"><div class="cp" style="left:{{c.cl}};right:{{c.cr}};background:{{c.cbg}};color:{{c.cfg}};border:1px solid {{c.cbd}}">{{c.chip}}</div></sc-if>
+<sc-if value="{{c.hasChips}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:14px;top:7px;display:flex;gap:4px;z-index:3"><sc-for list="{{c.chips}}" as="h" hint-placeholder-count="1"><span class="dg" draggable="true" onDragStart="{{h.start}}" onDragEnd="{{h.end}}" title="Drag to another lane to change the channel" style="color:{{c.col}};border-color:{{c.col}}">{{h.label}}</span></sc-for></div></sc-if>
+<sc-if value="{{c.isPub}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:16px;right:12px;top:13px;display:flex;align-items:center;gap:4px;z-index:3"><input type="text" value="{{c.pubName}}" onChange="{{c.rename}}" aria-label="Published name of {{c.lane}}" style="flex:1;min-width:0;height:24px;box-sizing:border-box;padding:0 6px;border:1px solid {{c.pubBorder}};border-radius:6px;background:#3a2a10;color:#f5c26b;font:600 12px Inter,sans-serif"><button type="button" class="x" onClick="{{c.unpub}}" aria-label="Stop publishing {{c.lane}}">✕</button></div></sc-if>
+<sc-if value="{{c.dupNote}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:16px;bottom:1px;font-size:10px;color:#ff8a80;z-index:3">name used twice</div></sc-if>
+<sc-if value="{{c.canPub}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{c.publish}}" style="position:absolute;left:16px;top:13px;height:24px;padding:0 8px;border:1px dashed #333b47;border-radius:6px;background:#161a20;color:#a0a8b4;font:600 11px Inter,sans-serif;cursor:pointer;z-index:3">Publish</button></sc-if>
+<sc-if value="{{c.dropOk}}" hint-placeholder-val="{{false}}"><div style="position:absolute;inset:3px;border:1px dashed #4c9aff;border-radius:6px;background:rgba(76,154,255,0.1);pointer-events:none;z-index:4"></div></sc-if>
+<sc-if value="{{c.val}}" hint-placeholder-val="{{false}}"><div style="position:absolute;right:14px;bottom:4px;display:flex;align-items:center;gap:4px;font:500 10px ui-monospace,Consolas,monospace;color:#7f8896;z-index:1"><sc-if value="{{c.sw}}" hint-placeholder-val="{{false}}"><span style="width:10px;height:10px;border-radius:2px;background:{{c.sw}}"></span></sc-if>{{c.val}}</div></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</sc-if>
+</div>
+
+<div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;font-size:12px;color:#a0a8b4">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:26px;height:2px;background:#8ab8ff"></span>DMX</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:26px;height:2px;background:#c792ea"></span>Number</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:26px;height:2px;background:#5fd4c4"></span>Time</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:26px;height:4px;background:#a0a8b4"></span>per fixture</span>
+<span>○ input of a step · ● output · grey number: live value of fixture 1 · ⋮⋮ drag to reorder · on/off: bypass · <span style="color:#f5c26b">⚠</span> a setting is unset · another type is mapped by range</span>
+</div>
+
+<div style="display:flex;gap:16px;align-items:stretch">
+<div class="pn" style="width:440px">
+<div class="lb">Test preview · 6 movers, in stage order</div>
+<div style="position:relative;height:150px;border-radius:8px;background:#0e1014;border:1px solid #262c35;overflow:hidden">
+<div style="position:absolute;left:12px;right:12px;top:14px;height:3px;background:#262c35"></div>
+<span style="position:absolute;left:12px;bottom:6px;font-size:10px;color:#5e6673">stage left</span><span style="position:absolute;right:12px;bottom:6px;font-size:10px;color:#5e6673">stage right</span>
+<sc-for list="{{movers}}" as="m" hint-placeholder-count="6"><div style="position:absolute;width:16px;height:16px;border-radius:8px;left:{{m.x}};top:{{m.y}};background:{{m.c}};box-shadow:0 0 14px {{m.c}}"></div></sc-for>
+</div>
+<div style="font-size:12px;color:#7f8896">Driven by the test sliders and the sources you pick. Fixtures are spread in their stage order.</div>
+</div>
+<div class="pn" style="width:400px">
+<div class="lb">+ Add step</div>
+<div style="height:30px;box-sizing:border-box;padding:0 10px;border:1px solid #333b47;border-radius:7px;display:flex;align-items:center;font-size:12px;color:#7f8896">Search steps</div>
+<div style="display:grid;grid-template-columns:84px minmax(0,1fr);row-gap:6px;font-size:12px;color:#c4cad3">
+<b style="color:#a0a8b4">Make</b><span>Clock, Wave, Steps, Random, Colour list, Hue, Shape, Value</span>
+<b style="color:#a0a8b4">Change</b><span>Map, Range, Curve, Math, Smooth, Blend, Limit, Snap</span>
+<b style="color:#a0a8b4">Distribute</b><span>Spread, Pattern</span>
+<b style="color:#a0a8b4">Time</b><span>Hold, Delay, Trigger, Envelope</span>
+<b style="color:#a0a8b4">Script</b><span>Script (formulas)</span>
+<b style="color:#a0a8b4">Snippets</b><span>Chase, Rainbow, Circle (saved by you)</span>
+</div>
+</div>
+<div class="pn" style="flex:1">
+<div class="lb">Where used · edits apply to all at once</div>
+<div style="font-size:12px;line-height:1.5;color:#c4cad3"><b style="color:#e6e9ee">Ballyhoo · Left</b> <sc-if value="{{instWarn}}" hint-placeholder-val="{{false}}"><span class="wb">⚠ {{instWarn}}</span></sc-if><br>{{inst1}}<br><span style="color:#f5c26b">{{pubShort}} → Movers left</span></div>
+<div style="font-size:12px;line-height:1.5;color:#c4cad3"><b style="color:#e6e9ee">Ballyhoo · Right</b> <sc-if value="{{instWarn}}" hint-placeholder-val="{{false}}"><span class="wb">⚠ {{instWarn}}</span></sc-if><br>{{inst2}}<br><span style="color:#f5c26b">{{pubShort}} → Movers right</span></div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = Object.assign(this.fresh(), { t: 1.2 }); }
+  fresh() {
+    return { inputs: ['Speed', 'Size'], vals: { Speed: 150, Size: 180 },
+      src: { cycle: 'Speed', clock: 'Tempo', amount: '=', index: 'Fixture', size: 'Size', sph: 'Phase', cph: 'Phase' },
+      off: {}, lanes: true, open: null, drag: null, pub: { Pan: 'Pan', Tilt: 'Tilt', Colour: 'Red, Green, Blue' } };
+  }
+  componentDidMount() {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const loop = (ts) => { this.setState({ t: ts / 1000 }); this.raf = requestAnimationFrame(loop); };
+    const go = () => { cancelAnimationFrame(this.raf); if (!mq.matches) this.raf = requestAnimationFrame(loop); };
+    this.mq = mq; this.onMq = go; mq.addEventListener('change', go); go();
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); if (this.mq) this.mq.removeEventListener('change', this.onMq); }
+  mix(a, b, f) { const pa = [1, 3, 5].map((j) => parseInt(a.substr(j, 2), 16)), pb = [1, 3, 5].map((j) => parseInt(b.substr(j, 2), 16)); return pa.map((v, j) => Math.round(v + (pb[j] - v) * f)); }
+  renderVals() {
+    const S = this.state, n = 6, off = S.off, src = S.src;
+    const D = '#8ab8ff', D16 = '#6f9cf0', P = '#c792ea', T = '#5fd4c4';
+    const SET = {
+      cycle: { step: 1, label: 'Cycle', fixed: '4 beats' }, clock: { step: 1, label: 'Clock', fixed: 'free' },
+      amount: { step: 2, label: 'Amount', fixed: '50 %' }, index: { step: 2, label: 'Index', fixed: 'all the same' },
+      size: { step: 3, label: 'Size', fixed: '60 %' }, sph: { step: 3, label: 'Phase', fixed: '0.25' },
+      cph: { step: 4, label: 'Phase', fixed: '0.25' } };
+    const META = { Tempo: ['Time', T], Fixture: ['Number', P], Phase: ['Number', P], Pan: ['DMX 16', D16], Tilt: ['DMX 16', D16] };
+    S.inputs.forEach((x) => { META[x] = ['DMX 8', D]; });
+    const avail = (k) => S.inputs.concat(['Tempo', 'Fixture'], k >= 2 ? ['Phase'] : [], k >= 4 ? ['Pan', 'Tilt'] : []);
+    const setSrc = (key, v) => this.setState((st) => ({ src: Object.assign({}, st.src, { [key]: v }), open: null }));
+    const promote = (key) => () => this.setState((st) => {
+      let nm = SET[key].label, k = 2; while (st.inputs.indexOf(nm) >= 0) { nm = SET[key].label + ' ' + k; k++; }
+      return { inputs: st.inputs.concat([nm]), vals: Object.assign({}, st.vals, { [nm]: 128 }), src: Object.assign({}, st.src, { [key]: nm }), open: null };
+    });
+    const remove = (nm) => () => this.setState((st) => {
+      const s2 = Object.assign({}, st.src); Object.keys(s2).forEach((k) => { if (s2[k] === nm) s2[k] = '!'; });
+      return { inputs: st.inputs.filter((x) => x !== nm), src: s2, open: null };
+    });
+    const srcRow = (key) => {
+      const m = src[key], st = SET[key], isLane = m !== '=' && m !== '!', open = S.open === key;
+      return { label: st.label, isSrc: true, isStatic: false, isSwatch: false, open,
+        text: isLane ? '← ' + m : m === '!' ? '<unset>' : st.fixed, cls: isLane ? 'lane' : m === '!' ? 'unset' : '',
+        toggle: () => this.setState({ open: open ? null : key }), fixed: st.fixed, fixCls: m === '=' ? 'cur' : '',
+        newName: st.label, pickFixed: () => setSrc(key, '='), promote: promote(key),
+        opts: avail(st.step).map((ln) => ({ label: ln, type: META[ln][0], col: META[ln][1], cls: ln === m ? 'cur' : '', pick: () => setSrc(key, ln) })) };
+    };
+    const stat = (label, text) => ({ label, text, isStatic: true, isSwatch: false, isSrc: false, open: false });
+    const swatch = (label) => ({ label, isStatic: false, isSwatch: true, isSrc: false, open: false });
+    const unsetIn = (k) => Object.keys(SET).filter((x) => SET[x].step === k && src[x] === '!').map((x) => SET[x].label);
+    const stepHdr = (k, title, rows) => { const u = unsetIn(k); return { title, rows, warn: u.length ? String(u.length) : '', op: off[k] ? '0.55' : '1', pw: off[k] ? 'off' : '', pt: off[k] ? 'off' : 'on',
+      tog: () => this.setState((st) => ({ off: Object.assign({}, st.off, { [k]: !st.off[k] }) })) }; };
+    const steps = [
+      stepHdr(1, '1 · Clock', [srcRow('cycle'), srcRow('clock')]),
+      stepHdr(2, '2 · Spread', [stat('Order', 'Mirrored'), stat('Along', 'Stage, left → right'), srcRow('amount'), srcRow('index')]),
+      stepHdr(3, '3 · Shape', [stat('Figure', 'Circle'), srcRow('size'), stat('Centre', 'pan 50 · tilt 40 %'), srcRow('sph')]),
+      stepHdr(4, '4 · Colour list', [swatch('Colours'), stat('Blend', 'Fade'), stat('Mix', '100 %'), srcRow('cph')])
+    ];
+    // live values
+    const tempo = (S.t * 2) % 1;
+    const inVal = (nm) => (S.vals[nm] !== undefined ? S.vals[nm] / 255 : 0);
+    const lv0 = (nm, i) => (nm === 'Tempo' ? tempo : nm === 'Fixture' ? i / (n - 1) : inVal(nm));
+    const isLane = (m) => m !== '=' && m !== '!';
+    const beats = isLane(src.cycle) ? 16 * Math.pow(1 / 64, lv0(src.cycle, 0)) : 4;
+    const base = off[1] ? 0 : (src.clock === 'Tempo' || !isLane(src.clock) ? S.t / (beats * 0.5) : lv0(src.clock, 0));
+    const amt = (i) => (isLane(src.amount) ? lv0(src.amount, i) : 0.5);
+    const idx = (i) => (src.index === 'Fixture' ? Math.min(i, n - 1 - i) / (n / 2) : isLane(src.index) ? lv0(src.index, i) : 0);
+    const P_ = (i) => { const x = base - (off[2] ? 0 : idx(i) * amt(i)); return x - Math.floor(x); };
+    const lv = (nm, i) => (nm === 'Phase' ? P_(i) : lv0(nm, i));
+    const pos = (i) => { const s = off[3] ? 0 : isLane(src.size) ? lv(src.size, i) : 0.6, ph = isLane(src.sph) ? lv(src.sph, i) : 0.25, a = 2 * Math.PI * ph; return [Math.cos(a) * s, Math.sin(a) * s]; };
+    const pan = (i) => 0.5 + pos(i)[0] * 0.25, tilt = (i) => 0.4 + pos(i)[1] * 0.2;
+    const cols = ['#ff3b30', '#ff9f0a', '#0a84ff'];
+    const colAt = (i) => { if (off[4]) return [0, 0, 0]; const m = src.cph, p = !isLane(m) ? 0.25 : m === 'Pan' ? pan(i) : m === 'Tilt' ? tilt(i) : lv(m, i), x = (p % 1) * 3, k = Math.floor(x) % 3; return this.mix(cols[k], cols[(k + 1) % 3], x - Math.floor(x)); };
+    const hex = (c) => 'rgb(' + c.join(',') + ')';
+    // lanes
+    const readers = (ln, k) => Object.keys(SET).filter((x) => SET[x].step === k && src[x] === ln).map((x) => SET[x].label);
+    const used = (ln) => Object.keys(src).some((x) => src[x] === ln);
+    const mid = (ln, k) => { const r = Object.keys(SET).filter((x) => SET[x].step === k && src[x] === ln); return r.length ? ['read', r] : 'pass'; };
+    const L = [];
+    S.inputs.forEach((nm) => L.push({ n: nm, t: 'DMX 8 · test', col: D, slider: true, rem: true, used: used(nm), c: ['in', mid(nm, 1), mid(nm, 2), mid(nm, 3), mid(nm, 4), ['out']] }));
+    L.push({ n: 'Tempo', t: 'Time · built in', col: T, rem: true, used: used('Tempo'), c: ['in', mid('Tempo', 1), mid('Tempo', 2), mid('Tempo', 3), mid('Tempo', 4), 'end'] });
+    L.push({ n: 'Fixture', t: 'Number · stage order', col: P, rem: true, used: used('Fixture'), c: ['in', mid('Fixture', 1), mid('Fixture', 2), mid('Fixture', 3), mid('Fixture', 4), 'end'] });
+    const b0 = base - Math.floor(base);
+    const sp = readers('Phase', 2);
+    L.push({ n: 'Phase', col: P, used: true, thick: 2.5, c: ['none', ['new', '+ Phase · 0–1', b0], ['mod', 'per fixture' + (sp.length ? ' · ' + sp.join(', ') : ''), P_(0)], mid('Phase', 3), mid('Phase', 4), ['out']] });
+    L.push({ n: 'Pan', col: D16, used: true, thick: 0, c: ['none', 'none', 'none', ['new', '+ Pan · DMX 16', Math.round(pan(0) * 65535)], mid('Pan', 4), ['out']] });
+    L.push({ n: 'Tilt', col: D16, used: true, thick: 0, c: ['none', 'none', 'none', ['new', '+ Tilt · DMX 16', Math.round(tilt(0) * 65535)], mid('Tilt', 4), ['out']] });
+    const rgb1 = colAt(0);
+    L.push({ n: 'Colour', col: D, used: true, thick: 0, sw: hex(rgb1), c: ['none', 'none', 'none', 'none', ['new', '+ Colour ▸ R G B · DMX 8', rgb1.join(' ')], ['out']] });
+    const allNames = Object.keys(S.pub).reduce((a, k) => a.concat(String(S.pub[k]).split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)), []);
+    const dupSet = new Set(allNames.filter((x, i) => allNames.indexOf(x) !== i));
+    const setPub = (ln, v) => this.setState((st) => { const p2 = Object.assign({}, st.pub); if (v === null) delete p2[ln]; else p2[ln] = v; return { pub: p2 }; });
+    const lanes = L.map((ln, ri) => {
+      const last = ri === L.length - 1, fold = !ln.used;
+      const cells = ln.c.map((spec, ci) => {
+        const k = Array.isArray(spec) ? spec[0] : spec, lab = Array.isArray(spec) ? spec[1] : '', v = Array.isArray(spec) ? spec[2] : undefined;
+        const thL = ln.thick !== undefined && ci > ln.thick, thR = ln.thick !== undefined && ci + 0.5 > ln.thick;
+        const c = { L: false, R: false, dL: false, dR: false, isIn: false, slider: false, canRemove: false, name: '', type: '', chip: '', fold: '', val: '', sw: '', col: ln.col, lo: fold ? '0.35' : '1',
+          hL: thL ? '4px' : '2px', mL: thL ? '-2px' : '-1px', hR: thR ? '4px' : '2px', mR: thR ? '-2px' : '-1px',
+          bb: last ? '1px solid #333b47' : 'none', rad: last ? '0 0 10px 10px' : '0', bc: ci === 5 ? '#f5a524' : ci === 0 ? '#2b4a7a' : '#333b47',
+          op: ci >= 1 && ci <= 4 && off[ci] ? '0.4' : '1', cl: 'auto', cr: 'auto', cbg: 'none', cfg: '#e6e9ee', cbd: 'transparent' };
+        c.dropOk = false; c.over = () => {}; c.drop = () => {};
+        if (S.drag && SET[S.drag].step === ci && avail(ci).indexOf(ln.n) >= 0 && src[S.drag] !== ln.n) {
+          const key = S.drag; c.dropOk = true;
+          c.over = (e) => { e.preventDefault(); };
+          c.drop = (e) => { e.preventDefault(); this.setState((st) => ({ src: Object.assign({}, st.src, { [key]: ln.n }), drag: null })); };
+        }
+        if (fold) {
+          if (k !== 'none') { c.L = ci > 0; c.R = ci < 5; }
+          if (ci === 0) c.fold = ln.n + ' · nothing uses it, folded';
+          return c;
+        }
+        if (k === 'in') {
+          c.R = true; c.dR = true; c.isIn = true; c.name = ln.n; c.type = ln.t; c.canRemove = !!ln.slider; c.remove = remove(ln.n);
+          if (ln.slider) { c.slider = true; c.sv = S.vals[ln.n]; c.set = (e) => { const val = Number(e.target.value); this.setState((st) => ({ vals: Object.assign({}, st.vals, { [ln.n]: val }) })); }; }
+        }
+        if (k === 'pass') { c.L = true; c.R = true; }
+        if (k === 'read') {
+          c.L = true; c.R = true; c.dL = true; c.hasChips = true;
+          c.chips = lab.map((key) => ({ label: '→ ' + SET[key].label,
+            start: (e) => { e.dataTransfer.setData('text/plain', key); e.dataTransfer.effectAllowed = 'move'; this.setState({ drag: key, open: null }); },
+            end: () => this.setState({ drag: null }) }));
+        }
+        if (k === 'mod') { c.L = true; c.R = true; c.dL = true; c.dR = true; c.chip = lab; c.cl = '14px'; c.cbg = '#12301f'; c.cfg = '#3fcf8e'; c.cbd = '#2f9e6b'; }
+        if (k === 'new') { c.R = true; c.dR = true; c.chip = lab; c.cr = '14px'; c.cbg = '#12301f'; c.cfg = '#3fcf8e'; c.cbd = '#2f9e6b'; }
+        if ((k === 'new' || k === 'mod') && v !== undefined) {
+          c.val = 'F1 ' + (typeof v === 'number' ? (v < 2 ? v.toFixed(2) : String(v)) : v);
+          if (ln.sw) c.sw = ln.sw;
+        }
+        if (k === 'out') {
+          c.L = true; c.dL = true; c.lane = ln.n;
+          if (S.pub[ln.n] !== undefined) {
+            const nm = S.pub[ln.n], dup = String(nm).split(',').some((x) => dupSet.has(x.trim().toLowerCase()));
+            c.isPub = true; c.pubName = nm; c.pubBorder = dup ? '#ff8a80' : '#f5a524'; c.dupNote = dup;
+            c.rename = (e) => setPub(ln.n, e.target.value); c.unpub = () => setPub(ln.n, null);
+          } else { c.canPub = true; c.publish = () => setPub(ln.n, ln.n); }
+        }
+        if (k === 'end') { c.L = true; c.chip = 'built in'; c.cl = '16px'; c.cfg = '#5e6673'; }
+        return c;
+      });
+      return { cells, h: fold ? '20px' : '50px' };
+    });
+    // summaries, instances
+    const G = '#3fcf8e';
+    const rd = (k) => Array.from(new Set(Object.keys(SET).filter((x) => SET[x].step === k && isLane(src[x])).map((x) => src[x]))).join(', ') || 'nothing';
+    const wtxt = (k) => unsetIn(k).map((x) => x + ' unset').join(', ');
+    const sums = [
+      { k1: 'in', v1: S.inputs.concat(['Tempo', 'Fixture']).join(', '), k2: 'test', v2: 'sliders on', c2: '#a0a8b4', bc: '#2b4a7a', op: '1', warn: '' },
+      { k1: 'reads', v1: rd(1), k2: 'adds', v2: 'Phase', c2: G, bc: '#333b47', op: off[1] ? '0.5' : '1', warn: wtxt(1) },
+      { k1: 'reads', v1: rd(2), k2: 'changes', v2: 'Phase per fixture', c2: G, bc: '#333b47', op: off[2] ? '0.5' : '1', warn: wtxt(2) },
+      { k1: 'reads', v1: rd(3), k2: 'adds', v2: 'Pan, Tilt', c2: G, bc: '#333b47', op: off[3] ? '0.5' : '1', warn: wtxt(3) },
+      { k1: 'reads', v1: rd(4), k2: 'adds', v2: 'Colour (R G B)', c2: G, bc: '#333b47', op: off[4] ? '0.5' : '1', warn: wtxt(4) },
+      { k1: 'publishes', v1: '', k2: '', v2: L.filter((x) => S.pub[x.n] !== undefined).map((x) => S.pub[x.n]).join(', ') || 'nothing', c2: '#f5c26b', bc: '#f5a524', op: '1', warn: '' }
+    ];
+    const allW = [1, 2, 3, 4].map(wtxt).filter(Boolean).join(', ');
+    const conn = (which) => S.inputs.map((nm) => nm + ' ← ' + (nm === 'Speed' ? 'Fader FX speed' : nm === 'Size' ? (which ? 'Pulse · Front › Intensity' : '180') : 'default 128')).join(' · ') || 'no inputs';
+    const movers = Array.from({ length: n }, (_, i) => { const q = pos(i), c = off[4] ? [200, 200, 200] : colAt(i); return { x: (24 + i * 66 + q[0] * 22).toFixed(1) + 'px', y: (66 + q[1] * 44).toFixed(1) + 'px', c: hex(c) }; });
+    const pubNames = L.filter((x) => S.pub[x.n] !== undefined).map((x) => S.pub[x.n] || '(no name)');
+    return { steps, lanes, sums, movers, instWarn: allW, pubText: pubNames.join(', ') || 'nothing yet', pubShort: pubNames.join(', ') || 'nothing', inst1: conn(0), inst2: conn(1),
+      lanesOpen: S.lanes, lanesClosed: !S.lanes, lanesBtn: S.lanes ? 'Collapse lanes' : 'Show lanes',
+      toggleLanes: () => this.setState({ lanes: !this.state.lanes, open: null }),
+      reset: () => this.setState(this.fresh()) };
+  }
+}
+</script>
+</body>
+</html>
