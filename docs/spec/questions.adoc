@@ -2605,3 +2605,33 @@ Recommended:: `tools/build_library.py` (ADR-0046) maps fewer functions than the 
 Answer:: As recommended: build the release library through the server's importers from pinned tags and retire the Python mapping.
 Answered by:: drjost, 2026-12-25
 Applied in:: <<ADR-0094>>
+
+[#Q-456]
+== Q-456: Should Signal flow show every connected input, and in which order?
+Status:: answered
+Traces to:: <<NEED-044>>
+Asked:: 2026-12-25, drjost in chat
+Recommended:: Keep FR-700 (idle inputs greyed, below the sending ones) and add the group channel itself as an input.
+Answer:: Show every connected input, also in the view By control; keep the order stable, greyed entries stay in their place in the list.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-715>>, <<FR-716>>
+
+[#Q-457]
+== Q-457: How should a fader be copied to several Live views?
+Status:: answered
+Traces to:: <<NEED-015>>
+Asked:: 2026-12-25, drjost in chat
+Recommended:: Two features: (A) linked copies of a control that share everything except position and size and count as one source; (B) a fader behaviour Channel value that is a two-way remote of one group channel or fixture channel, setting a plain value (not by hand).
+Answer:: Both A and B; A shares everything except position and size; B sets a plain value; B for group channels and fixture channels.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-717>>, <<FR-718>>, <<FR-719>>, <<FR-720>>, <<FR-721>>, <<FR-722>>, <<FR-723>>
+
+[#Q-458]
+== Q-458: Where should a colour picker set red, green and blue in one go?
+Status:: answered
+Traces to:: <<NEED-020>>, <<NEED-018>>
+Asked:: 2026-12-25, drjost in chat
+Recommended:: On the colour swatch of a fixture in the Channels view and as an automatic group channel Colour; mix white and amber as the colour controls do.
+Answer:: Channels view swatch, group channel Colour and the colour picker control as a two-way remote of that group colour; set red, green and blue only.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-724>>, <<FR-725>>, <<FR-726>>

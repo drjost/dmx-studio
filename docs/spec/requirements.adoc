@@ -6009,7 +6009,8 @@ Source:: Q-450
 
 [#FR-701]
 === FR-701: Attribute Shutter for shutter and strobe channels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
 
@@ -6019,7 +6020,8 @@ Source:: Q-451
 
 [#FR-702]
 === FR-702: Attribute Amber
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
 
@@ -6029,7 +6031,8 @@ Source:: Q-451
 
 [#FR-703]
 === FR-703: Attribute Lime
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
 
@@ -6039,7 +6042,8 @@ Source:: Q-451
 
 [#FR-704]
 === FR-704: Attribute UV
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
 
@@ -6049,7 +6053,8 @@ Source:: Q-451
 
 [#FR-705]
 === FR-705: Attributes Cyan, Magenta and Yellow for colour mixing
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
 
@@ -6059,7 +6064,8 @@ Source:: Q-451
 
 [#FR-706]
 === FR-706: Attribute Colour temperature
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
 
@@ -6069,7 +6075,8 @@ Source:: Q-451
 
 [#FR-707]
 === FR-707: Attribute Frost
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
 
@@ -6079,7 +6086,8 @@ Source:: Q-451
 
 [#FR-708]
 === FR-708: Attribute Gobo rotation
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
 
@@ -6089,7 +6097,8 @@ Source:: Q-451
 
 [#FR-709]
 === FR-709: Attribute Prism rotation
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
 
@@ -6099,7 +6108,8 @@ Source:: Q-451
 
 [#FR-710]
 === FR-710: Colour controls mix amber, lime, UV and CMY
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should
 
@@ -6117,3 +6127,170 @@ Priority:: should
 When the operator imports an Open Fixture Library fixture whose mode repeats channels per pixel (matrix and template channels), the system shall import every pixel channel as its own channel at its address, named with its function and pixel (such as "Red 3"), the channels of the first pixel with their attributes and the channels of the further pixels as raw channels (FR-560), instead of refusing the fixture.
 
 Source:: Q-453
+
+[#FR-715]
+=== FR-715: Signal flow of a fixture: every connected input in a stable order
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-020>>
+Priority:: should
+
+When the operator picks a fixture in the Signal flow view, the system shall
+list for each of its channels every input connected to it -- set by hand,
+scenes that contain the channel, controls linked to it directly or through a
+group or group channel, the group channels routed to it, animations, and
+Session clips and devices that act on it -- in an order that does not change
+when an input starts or stops sending (by kind in this order, then by name),
+with each input that sends nothing at the moment greyed and marked "not
+sending" in its place.
+
+Source:: Q-456; replaces FR-700 when implemented
+
+[#FR-716]
+=== FR-716: Signal flow of a control: every connected channel
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-048>>
+Priority:: should
+
+When the operator picks a control or an animation in the Signal flow view,
+the system shall list every fixture channel it is connected to, in patch
+order and then in channel order, also those it sends nothing to at the moment,
+each of these greyed and marked "not sending" in its place.
+
+Source:: Q-456; refines FR-378
+
+[#FR-717]
+=== FR-717: Place a linked copy of a control
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: should
+
+When the operator chooses Linked copy for a control in edit mode and picks a
+page of any Live layout, the system shall place the same control on that page
+at the first free place where it fits (as in FR-397), with a position and size
+of its own, and mark every placement of a control that has more than one with
+a link symbol and its number of placements.
+
+Source:: Q-457
+
+[#FR-718]
+=== FR-718: Placements of a linked control share it
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: should
+
+While a control has two or more placements, the system shall apply a change of
+its targets, behaviour, processing, label or colour made at one placement to
+all its placements, and move every placement when the operator moves one of
+them, so that all placements show the same level.
+
+Source:: Q-457
+
+[#FR-719]
+=== FR-719: Delete a placement of a linked control
+Status:: draft
+Traces to:: <<NEED-015>>
+Priority:: should
+
+When the operator deletes a placement of a control that has two or more
+placements, the system shall remove only that placement and keep the control
+with its other placements; deleting its last placement deletes the control
+(FR-398).
+
+Source:: Q-457
+
+[#FR-720]
+=== FR-720: A linked control counts once
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-048>>
+Priority:: should
+
+The system shall treat a control with two or more placements as one source in
+the mix (FR-371 to FR-373), in the Signal flow view and in the connection
+matrix, and name there the pages of its placements.
+
+Source:: Q-457
+
+[#FR-721]
+=== FR-721: Fader behaviour Channel value
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-018>>, <<NEED-020>>
+Priority:: should
+
+When the operator moves a fader with the behaviour Channel value, linked to
+one group channel or to one fixture channel (raw channels included), the
+system shall set the channel value of that channel to the fader position:
+one plain value per channel that every fader with this behaviour on that
+channel shares, that is not set by hand (FR-371) and that competes with the
+other sources of the channel by FR-372 and FR-373.
+
+Source:: Q-457
+
+[#FR-722]
+=== FR-722: Channel value faders follow the channel value
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-020>>
+Priority:: should
+
+When the channel value of a channel (FR-721) changes, the system shall move
+every fader with the behaviour Channel value linked to that channel to the new
+value on every device within the time of NFR-042, and show on these faders a
+mark at the output value of the channel while another source wins.
+
+Source:: Q-457
+
+[#FR-723]
+=== FR-723: Channel value faders in the Signal flow and the connection matrix
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-048>>
+Priority:: should
+
+The system shall show the faders with the behaviour Channel value of a
+channel in the Signal flow view as one input "Channel value" that names these
+faders, and leave them out of the warning about a channel driven by two or more
+controls (FR-438).
+
+Source:: Q-457
+
+[#FR-724]
+=== FR-724: Pick the colour of fixtures on their swatch in the Channels view
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-001>>
+Priority:: should
+
+When the operator clicks the colour swatch of a fixture in the Channels view
+(FR-333) and picks a colour, the system shall set the red, green and blue
+channels of that fixture, and of every other selected fixture if the fixture
+is selected, to the picked colour as values set by hand (FR-371), and leave
+its other colour channels unchanged.
+
+Source:: Q-458
+
+[#FR-725]
+=== FR-725: Automatic group channel Colour
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: should
+
+The system shall give every group whose fixtures all have red, green and
+blue channels an automatic group channel Colour, shown as a swatch of the
+group's current colour in the group strip and the group mixer, and when the
+operator picks a colour on it, set the red, green and blue group channels of
+the group to the picked colour as moving these three group channels there
+would, leaving the other colour channels unchanged.
+
+Source:: Q-458
+
+[#FR-726]
+=== FR-726: Colour picker control as a remote of a group colour
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-018>>
+Priority:: should
+
+When the operator links a colour picker control (FR-404) to the group channel
+Colour of a group (FR-725) and picks a colour, the system shall set the red,
+green and blue group channels of that group as channel values (FR-721),
+leaving the other colour channels unchanged, and show the group's current
+colour on the control and move its mark when that colour changes elsewhere
+(FR-722).
+
+Source:: Q-458

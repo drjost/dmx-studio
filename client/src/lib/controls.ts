@@ -449,10 +449,22 @@ const ATTRIBUTE_ORDER: Attribute[] = [
   "Gobo",
   "ColorWheel",
   "Prism",
+  "Shutter",
+  "Amber",
+  "Lime",
+  "UV",
+  "Cyan",
+  "Magenta",
+  "Yellow",
+  "ColorTemperature",
+  "Frost",
+  "GoboRotation",
+  "PrismRotation",
 ];
 
-/** The attributes a knob offers (FR-402); gobo rotation, prism rotation and hue wait for the attribute model (Q-303). */
-const KNOB_ATTRIBUTES: Attribute[] = ["Zoom", "Focus", "Iris"];
+/** The attributes a knob offers (FR-402); hue waits for the attribute model (Q-303). */
+// @req FR-402, FR-708, FR-709
+const KNOB_ATTRIBUTES: Attribute[] = ["Zoom", "Focus", "Iris", "GoboRotation", "PrismRotation"];
 
 /**
  * The attributes the fader or knob can drive: only those at least one of its
@@ -535,6 +547,68 @@ export function hueToRgb(hue: number, saturation: number): Rgb {
   return { red: pct(r), green: pct(g), blue: pct(b) };
 }
 
+/** The colour channels a colour control sets beside red, green, blue and white (FR-710). */
+export type ColourExtra = "Amber" | "Lime" | "UV" | "Cyan" | "Magenta" | "Yellow";
+
+const EXTRAS: ColourExtra[] = ["Amber", "Lime", "UV", "Cyan", "Magenta", "Yellow"];
+
+/** How much of a light colour at the hue `centre` the hue `hue` holds: 1 there, 0 from `width` degrees away. */
+function hueWeight(hue: number, centre: number, width: number): number {
+  const d = (((hue - centre) % 360) + 360) % 360;
+  return Math.max(0, 1 - Math.min(d, 360 - d) / width);
+}
+
+/**
+ * The levels (percent) of amber, lime, UV, cyan, magenta and yellow that
+ * show `colour` (FR-710), the same formula as `colour_extras` in the server:
+ * - cyan, magenta and yellow filter out red, green and blue: cyan is
+ *   100 - red, magenta 100 - green, yellow 100 - blue (subtractive);
+ * - amber (hue 45°), lime (hue 75°) and UV (violet, hue 270°) are the chroma
+ *   (max - min of red, green, blue) times a weight that is 1 at their hue and
+ *   0 from 30° away, so a white or a colour of another hue gives them nothing.
+ */
+// @req FR-710
+export function colourExtras(colour: Rgb): Record<ColourExtra, number> {
+  const [r, g, b] = [colour.red, colour.green, colour.blue].map((v) =>
+    Math.min(100, Math.max(0, v)),
+  ) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const chroma = max - Math.min(r, g, b);
+  let hue = 0;
+  if (chroma > 0) {
+    if (max === r) hue = (60 * ((((g - b) / chroma) % 6) + 6)) % 360;
+    else if (max === g) hue = 60 * ((b - r) / chroma + 2);
+    else hue = 60 * ((r - g) / chroma + 4);
+  }
+  const round = (v: number) => Math.round(v * 10) / 10;
+  const part = (centre: number) => round(chroma * hueWeight(hue, centre, 30));
+  return {
+    Amber: part(45),
+    Lime: part(75),
+    UV: part(270),
+    Cyan: round(100 - r),
+    Magenta: round(100 - g),
+    Yellow: round(100 - b),
+  };
+}
+
+/** One message per extra colour channel for the fixtures that have it (FR-710). */
+// @req FR-710
+function extraMessages(
+  show: State,
+  fixtures: number[],
+  levels: Partial<Record<ColourExtra, number>>,
+): ClientMessage[] {
+  const states = fixtureStates(show, fixtures);
+  return EXTRAS.flatMap((attribute): ClientMessage[] => {
+    const level = levels[attribute];
+    const ids = states.filter((f) => f.channels.includes(attribute)).map((f) => f.id);
+    return level === undefined || ids.length === 0
+      ? []
+      : [{ type: "Set", fixtures: ids, attribute, level }];
+  });
+}
+
 function rgbMessages(fixtures: number[], colour: Rgb): ClientMessage[] {
   if (fixtures.length === 0) return [];
   return [
@@ -544,8 +618,14 @@ function rgbMessages(fixtures: number[], colour: Rgb): ClientMessage[] {
   ];
 }
 
+/** Red, green and blue on every fixture and the extra colour channels where a fixture has them (FR-710). */
+// @req FR-710
+function colourMessages(show: State, fixtures: number[], colour: Rgb): ClientMessage[] {
+  return [...rgbMessages(fixtures, colour), ...extraMessages(show, fixtures, colourExtras(colour))];
+}
+
 /** Hue and saturation of the picked point on every fixture of the colour picker, as red, green and blue (FR-404). */
-// @req FR-404
+// @req FR-404, FR-710
 export function pickerMessages(
   control: Control,
   show: State,
@@ -553,7 +633,7 @@ export function pickerMessages(
   hue: number,
   saturation: number,
 ): ClientMessage[] {
-  return rgbMessages(fixturesOf(control, show, selection), hueToRgb(hue, saturation));
+  return colourMessages(show, fixturesOf(control, show, selection), hueToRgb(hue, saturation));
 }
 
 /** The named slots of the gobo wheels of the control's fixtures (FR-405). */
@@ -593,7 +673,7 @@ export function rowColours(control: Control, show: State): PaletteColour[] {
 }
 
 /** The messages a touch on a colour of the row sends. */
-// @req FR-406, FR-059
+// @req FR-406, FR-059, FR-710
 export function rowPressMessages(
   control: Control,
   show: State,
@@ -603,7 +683,7 @@ export function rowPressMessages(
   const fixtures = fixturesOf(control, show, selection);
   if (control.colours) {
     const own = control.colours.find((c) => c.name === colour);
-    return own ? rgbMessages(fixtures, own.colour) : [];
+    return own ? colourMessages(show, fixtures, own.colour) : [];
   }
   const palette = paletteOf(control);
   if (palette === undefined) return [];
@@ -711,10 +791,12 @@ const AMBER_GREEN = 0.75;
  * The messages of a colour mixer at `values` (0 to 255 per part) for every
  * fixture of its targets: each channel the fixture has is set; white and
  * amber are mixed from red, green and blue on fixtures without such a
- * channel (FR-407). The attribute model has no amber or UV channel yet
- * (Q-303), so amber is always mixed and UV is not sent.
+ * channel (FR-407). A fixture with an amber or UV channel gets the amber or
+ * UV part on it, if the mode has that part (Q-303); lime, cyan, magenta and
+ * yellow follow the mixed colour (red, green and blue with white and amber
+ * mixed in) as `colourExtras` derives them (FR-710).
  */
-// @req FR-407
+// @req FR-407, FR-710
 export function mixerMessages(
   control: Control,
   show: State,
@@ -723,32 +805,51 @@ export function mixerMessages(
 ): ClientMessage[] {
   const pct = (v: number | undefined) =>
     Math.round((Math.min(255, Math.max(0, v ?? 0)) / 255) * 1000) / 10;
-  const fixtures = fixtureStates(show, fixturesOf(control, show, selection));
-  const withWhite = fixtures.filter((f) => f.channels.includes("White")).map((f) => f.id);
-  const withoutWhite = fixtures.filter((f) => !f.channels.includes("White")).map((f) => f.id);
+  const parts = mixerChannels(control.mixer ?? "Rgb");
   const r = pct(values.Red);
   const g = pct(values.Green);
   const b = pct(values.Blue);
   const w = pct(values.White);
   const a = pct(values.Amber);
   const cap = (v: number) => Math.min(100, Math.round(v * 10) / 10);
-  const messages: ClientMessage[] = [];
-  if (withWhite.length > 0) {
-    messages.push(
-      ...rgbMessages(withWhite, { red: cap(r + a), green: cap(g + a * AMBER_GREEN), blue: b }),
-    );
-    messages.push({ type: "Set", fixtures: withWhite, attribute: "White", level: w });
+  const mixed: Rgb = {
+    red: cap(r + a + w),
+    green: cap(g + a * AMBER_GREEN + w),
+    blue: cap(b + w),
+  };
+  const derived = colourExtras(mixed);
+  // The levels of each fixture; fixtures with the same levels share messages.
+  const groups: { ids: number[]; levels: [Attribute, number][] }[] = [];
+  for (const f of fixtureStates(show, fixturesOf(control, show, selection))) {
+    const has = (attribute: Attribute) => f.channels.includes(attribute);
+    const white = has("White");
+    const amber = has("Amber") && parts.includes("Amber");
+    const ownA = amber ? 0 : a;
+    const ownW = white ? 0 : w;
+    const levels: [Attribute, number][] = [
+      ["Red", cap(r + ownA + ownW)],
+      ["Green", cap(g + ownA * AMBER_GREEN + ownW)],
+      ["Blue", cap(b + ownW)],
+    ];
+    if (white) levels.push(["White", w]);
+    if (amber) levels.push(["Amber", a]);
+    if (has("UV") && parts.includes("UV")) levels.push(["UV", pct(values.UV)]);
+    for (const extra of ["Lime", "Cyan", "Magenta", "Yellow"] as const) {
+      if (has(extra)) levels.push([extra, derived[extra]]);
+    }
+    const key = JSON.stringify(levels);
+    const group = groups.find((x) => JSON.stringify(x.levels) === key);
+    if (group) group.ids.push(f.id);
+    else groups.push({ ids: [f.id], levels });
   }
-  if (withoutWhite.length > 0) {
-    messages.push(
-      ...rgbMessages(withoutWhite, {
-        red: cap(r + a + w),
-        green: cap(g + a * AMBER_GREEN + w),
-        blue: cap(b + w),
-      }),
-    );
-  }
-  return messages;
+  return groups.flatMap(({ ids, levels }) =>
+    levels.map(([attribute, level]): ClientMessage => ({
+      type: "Set",
+      fixtures: ids,
+      attribute,
+      level,
+    })),
+  );
 }
 
 // ---- Positions (FR-408, FR-409) ----

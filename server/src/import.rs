@@ -223,8 +223,16 @@ fn number(text: &str, what: &str) -> Result<u64, String> {
 
 // --- Open Fixture Library (FR-021) ---
 
+// @req FR-701, FR-702, FR-703, FR-704, FR-705, FR-706, FR-707, FR-708, FR-709
 fn ofl_attribute(capability: &Value, channel: &str) -> Option<Attribute> {
     let text = |key: &str| capability.get(key).and_then(Value::as_str).unwrap_or("");
+    let wheel = || {
+        match text("wheel") {
+            "" => channel,
+            wheel => wheel,
+        }
+        .to_lowercase()
+    };
     match text("type") {
         "Intensity" => Some(Attribute::Intensity),
         "ColorIntensity" => match text("color") {
@@ -232,8 +240,21 @@ fn ofl_attribute(capability: &Value, channel: &str) -> Option<Attribute> {
             "Green" => Some(Attribute::Green),
             "Blue" => Some(Attribute::Blue),
             "White" => Some(Attribute::White),
+            "Amber" => Some(Attribute::Amber),
+            "Lime" => Some(Attribute::Lime),
+            "UV" => Some(Attribute::UV),
+            "Cyan" => Some(Attribute::Cyan),
+            "Magenta" => Some(Attribute::Magenta),
+            "Yellow" => Some(Attribute::Yellow),
             _ => None,
         },
+        "ShutterStrobe" => Some(Attribute::Shutter),
+        "ColorTemperature" => Some(Attribute::ColorTemperature),
+        "Frost" => Some(Attribute::Frost),
+        "PrismRotation" => Some(Attribute::PrismRotation),
+        "WheelSlotRotation" | "WheelRotation" if wheel().contains("gobo") => {
+            Some(Attribute::GoboRotation)
+        }
         "Pan" => Some(Attribute::Pan),
         "Tilt" => Some(Attribute::Tilt),
         "Zoom" => Some(Attribute::Zoom),
@@ -241,11 +262,7 @@ fn ofl_attribute(capability: &Value, channel: &str) -> Option<Attribute> {
         "Iris" => Some(Attribute::Iris),
         "Prism" => Some(Attribute::Prism),
         "WheelSlot" => {
-            let wheel = match text("wheel") {
-                "" => channel,
-                wheel => wheel,
-            }
-            .to_lowercase();
+            let wheel = wheel();
             if wheel.contains("gobo") {
                 Some(Attribute::Gobo)
             } else if wheel.contains("colo") {
@@ -332,7 +349,16 @@ fn ofl_channel(name: &str, channel: &Value, wheels: &Value) -> Channel {
         Some(list) => list.iter().collect(),
         None => channel.get("capability").into_iter().collect(),
     };
-    let attribute = capabilities.iter().find_map(|c| ofl_attribute(c, name));
+    // The first function the channel has; a gobo wheel that can also spin
+    // stays a gobo wheel (FR-708).
+    let found: Vec<Attribute> = capabilities
+        .iter()
+        .filter_map(|c| ofl_attribute(c, name))
+        .collect();
+    let attribute = match found.first() {
+        Some(Attribute::GoboRotation) if found.contains(&Attribute::Gobo) => Some(Attribute::Gobo),
+        first => first.copied(),
+    };
     let ranges = if capabilities.len() > 1 {
         capabilities
             .iter()
@@ -1026,10 +1052,18 @@ fn gdtf_description(bytes: &[u8], limit: usize) -> Result<String, String> {
     Ok(text_of(&content).into_owned())
 }
 
+// @req FR-701, FR-702, FR-703, FR-704, FR-705, FR-706, FR-707, FR-708, FR-709
 fn gdtf_attribute(name: &str) -> Option<Attribute> {
     let numbered = |prefix: &str| {
         name.strip_prefix(prefix)
             .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+    };
+    // "Gobo1PosRotate": the prefix, a number and one of `suffixes`.
+    let numbered_with = |prefix: &str, suffixes: &[&str]| {
+        name.strip_prefix(prefix).is_some_and(|rest| {
+            let suffix = rest.trim_start_matches(|c: char| c.is_ascii_digit());
+            suffix.len() < rest.len() && suffixes.contains(&suffix)
+        })
     };
     match name {
         "Dimmer" => Some(Attribute::Intensity),
@@ -1039,6 +1073,13 @@ fn gdtf_attribute(name: &str) -> Option<Attribute> {
         "ColorAdd_G" | "ColorRGB_Green" => Some(Attribute::Green),
         "ColorAdd_B" | "ColorRGB_Blue" => Some(Attribute::Blue),
         "ColorAdd_W" => Some(Attribute::White),
+        "ColorAdd_RY" => Some(Attribute::Amber),
+        "ColorAdd_GY" => Some(Attribute::Lime),
+        "ColorAdd_UV" => Some(Attribute::UV),
+        "ColorSub_C" => Some(Attribute::Cyan),
+        "ColorSub_M" => Some(Attribute::Magenta),
+        "ColorSub_Y" => Some(Attribute::Yellow),
+        "CTO" | "CTC" | "CTB" => Some(Attribute::ColorTemperature),
         "Zoom" => Some(Attribute::Zoom),
         "Iris" => Some(Attribute::Iris),
         "Focus" => Some(Attribute::Focus),
@@ -1046,6 +1087,12 @@ fn gdtf_attribute(name: &str) -> Option<Attribute> {
         _ if numbered("Gobo") => Some(Attribute::Gobo),
         _ if numbered("Color") => Some(Attribute::ColorWheel),
         _ if numbered("Prism") => Some(Attribute::Prism),
+        _ if numbered_with("Shutter", &["", "Strobe"]) => Some(Attribute::Shutter),
+        _ if numbered("Frost") => Some(Attribute::Frost),
+        _ if numbered_with("Gobo", &["Pos", "PosRotate", "WheelSpin", "WheelIndex"]) => {
+            Some(Attribute::GoboRotation)
+        }
+        _ if numbered_with("Prism", &["Pos", "PosRotate"]) => Some(Attribute::PrismRotation),
         _ => None,
     }
 }
@@ -1243,11 +1290,60 @@ fn qlc_preset(preset: &str) -> Option<(Attribute, bool)> {
         "BeamFocusFine" => (Focus, true),
         "ShutterIrisMinToMax" | "ShutterIrisMaxToMin" => (Iris, false),
         "ShutterIrisFine" => (Iris, true),
+        "ShutterStrobeSlowFast" | "ShutterStrobeFastSlow" => (Shutter, false),
+        "IntensityAmber" => (Amber, false),
+        "IntensityAmberFine" => (Amber, true),
+        "IntensityLime" => (Lime, false),
+        "IntensityLimeFine" => (Lime, true),
+        "IntensityUV" => (UV, false),
+        "IntensityUVFine" => (UV, true),
+        "IntensityCyan" => (Cyan, false),
+        "IntensityCyanFine" => (Cyan, true),
+        "IntensityMagenta" => (Magenta, false),
+        "IntensityMagentaFine" => (Magenta, true),
+        "IntensityYellow" => (Yellow, false),
+        "IntensityYellowFine" => (Yellow, true),
+        "ColorCTOMixer" | "ColorCTBMixer" | "ColorCTCMixer" => (ColorTemperature, false),
+        "GoboIndex" => (GoboRotation, false),
+        "GoboIndexFine" => (GoboRotation, true),
+        "PrismRotationSlowFast" | "PrismRotationFastSlow" => (PrismRotation, false),
         _ => return None,
     })
 }
 
+/// What the name of a QLC+ channel says beyond its group: colour
+/// temperature, frost, or the rotation of a gobo or prism. "Rotating gobo"
+/// and "rotation gobos" name a wheel of rotating gobos, not a rotation.
+// @req FR-706, FR-707, FR-708, FR-709
+fn qlc_named(name: &str) -> (bool, bool, bool) {
+    let mut name = name.to_lowercase();
+    for wheel in [
+        "rotating gobos",
+        "rotating gobo",
+        "rotation gobos",
+        "rotation gobo",
+        "rotating prism",
+        "(rotating)",
+    ] {
+        name = name.replace(wheel, " ");
+    }
+    let temperature = [
+        "cto",
+        "ctb",
+        "ctc",
+        "temperature",
+        "color temp",
+        "colour temp",
+    ]
+    .iter()
+    .any(|w| name.contains(w));
+    let frost = name.contains("frost") || name.contains("diffus");
+    let rotation = ["rot", "index", "spin"].iter().any(|w| name.contains(w));
+    (temperature, frost, rotation)
+}
+
 /// Attribute (if known) and whether the channel is a fine part.
+// @req FR-023, FR-701, FR-702, FR-703, FR-704, FR-705, FR-706, FR-707, FR-708, FR-709
 fn qlc_function(channel: &Element) -> (Option<Attribute>, bool) {
     if let Some(found) = channel.attribute("Preset").and_then(qlc_preset) {
         return (Some(found.0), found.1);
@@ -1256,18 +1352,44 @@ fn qlc_function(channel: &Element) -> (Option<Attribute>, bool) {
         return (None, false);
     };
     let fine = group.attribute("Byte") == Some("1");
+    let name = channel.attribute("Name").unwrap_or("");
+    let (temperature, frost, rotation) = qlc_named(name);
+    let lower = name.to_lowercase();
     let attribute = match group.text.trim() {
         "Intensity" => match channel.child_text("Colour") {
+            "" | "Generic" if temperature => Some(Attribute::ColorTemperature),
             "" | "Generic" => Some(Attribute::Intensity),
             "Red" => Some(Attribute::Red),
             "Green" => Some(Attribute::Green),
             "Blue" => Some(Attribute::Blue),
             "White" => Some(Attribute::White),
+            "Amber" => Some(Attribute::Amber),
+            "Lime" => Some(Attribute::Lime),
+            "UV" => Some(Attribute::UV),
+            "Cyan" => Some(Attribute::Cyan),
+            "Magenta" => Some(Attribute::Magenta),
+            "Yellow" => Some(Attribute::Yellow),
             _ => None,
         },
+        "Colour" if temperature => Some(Attribute::ColorTemperature),
         "Colour" => Some(Attribute::ColorWheel),
+        "Gobo" if rotation => Some(Attribute::GoboRotation),
         "Gobo" => Some(Attribute::Gobo),
+        "Prism" if rotation => Some(Attribute::PrismRotation),
         "Prism" => Some(Attribute::Prism),
+        "Beam" | "Effect" | "Shutter" if frost => Some(Attribute::Frost),
+        // QLC+ files also put the iris and framing blades in the group
+        // Shutter; they stay raw channels.
+        "Shutter"
+            if ["iris", "blade", "fram", "rot"]
+                .iter()
+                .any(|w| lower.contains(w)) =>
+        {
+            None
+        }
+        "Shutter" => Some(Attribute::Shutter),
+        "Speed" | "Effect" if rotation && lower.contains("gobo") => Some(Attribute::GoboRotation),
+        "Speed" | "Effect" if rotation && lower.contains("prism") => Some(Attribute::PrismRotation),
         "Pan" => Some(Attribute::Pan),
         "Tilt" => Some(Attribute::Tilt),
         _ => None,
@@ -1382,6 +1504,7 @@ fn qlc(root: &Element) -> Result<Draft, String> {
 
 // --- DMXControl 3 (FR-024) ---
 
+// @req FR-701, FR-702, FR-703, FR-704, FR-705, FR-706, FR-707, FR-708, FR-709
 fn ddf_attribute(element: &str) -> Option<Attribute> {
     Some(match element {
         "dimmer" => Attribute::Intensity,
@@ -1397,6 +1520,17 @@ fn ddf_attribute(element: &str) -> Option<Attribute> {
         "gobowheel" => Attribute::Gobo,
         "colorwheel" => Attribute::ColorWheel,
         "prism" => Attribute::Prism,
+        "shutter" | "strobe" => Attribute::Shutter,
+        "amber" => Attribute::Amber,
+        "lime" => Attribute::Lime,
+        "uv" => Attribute::UV,
+        "cyan" => Attribute::Cyan,
+        "magenta" => Attribute::Magenta,
+        "yellow" => Attribute::Yellow,
+        "colortemperature" | "cto" | "ctb" => Attribute::ColorTemperature,
+        "frost" => Attribute::Frost,
+        "goborotation" | "goboindex" => Attribute::GoboRotation,
+        "prismrotation" | "prismindex" => Attribute::PrismRotation,
         _ => return None,
     })
 }

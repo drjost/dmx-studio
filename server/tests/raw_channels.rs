@@ -69,13 +69,13 @@ fn a_raw_channel_set_by_hand_is_stored_in_a_scene_and_recalled() {
 #[test]
 fn an_imported_raw_channel_is_patched_and_output_like_any_channel() {
     let file = r#"{
-        "name": "Strobe Bar",
+        "name": "Macro Bar",
         "availableChannels": {
             "Dimmer": { "capability": { "type": "Intensity" } },
-            "Strobe": { "capability": { "type": "ShutterStrobe", "shutterEffect": "Strobe" } },
+            "Macro": { "capability": { "type": "Effect", "effectName": "Macro" } },
             "Red": { "capability": { "type": "ColorIntensity", "color": "Red" } }
         },
-        "modes": [ { "name": "3ch", "channels": ["Dimmer", "Strobe", "Red"] } ]
+        "modes": [ { "name": "3ch", "channels": ["Dimmer", "Macro", "Red"] } ]
     }"#;
     let bar = import::read("bar.json", file.as_bytes()).expect("imported");
     let mut engine = Engine::new();

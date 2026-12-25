@@ -4,4 +4,4 @@
  * A controllable property of a fixture. Written by name ("Red"); a raw
  * channel as "Raw:" and its channel number ("Raw:4", ADR-0080).
  */
-export type Attribute = "Intensity" | "Red" | "Green" | "Blue" | "White" | "Zoom" | "Focus" | "Iris" | "Gobo" | "Pan" | "Tilt" | "ColorWheel" | "Prism" | `Raw:${number}`;
+export type Attribute = "Intensity" | "Red" | "Green" | "Blue" | "White" | "Zoom" | "Focus" | "Iris" | "Gobo" | "Pan" | "Tilt" | "ColorWheel" | "Prism" | "Shutter" | "Amber" | "Lime" | "UV" | "Cyan" | "Magenta" | "Yellow" | "ColorTemperature" | "Frost" | "GoboRotation" | "PrismRotation" | `Raw:${number}`;
