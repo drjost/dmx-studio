@@ -3,18 +3,22 @@
 Status:: draft
 Traces to:: <<FR-560>>, <<FR-021>>, <<FR-023>>, <<FR-024>>
 
-As a lighting operator, I want fixture files with strobe, macro, amber or
+As a lighting operator, I want fixture files with macro, fan or
 other channels that dmx-studio cannot control yet to import anyway, so that
 I can patch my real fixtures and still set those channels by hand.
 
 == Acceptance criteria
 
-* Given an Open Fixture Library file whose mode has a strobe channel
+Strobe and amber channels, the examples of the first version, have
+attributes since FR-701 and FR-702 (drjost, 2026-12-25).
+
+
+* Given an Open Fixture Library file whose mode has a macro channel
 between its intensity and its red channel, when I import it, then the
-library holds the fixture, the strobe channel is a raw channel named
-"Strobe" and red keeps its address after it.
-* Given a QLC+ file with a macro channel and a DMXControl 3 file with an
-amber channel, when I import them, then each fixture is in the library with
+library holds the fixture, the macro channel is a raw channel named
+"Macro" and red keeps its address after it.
+* Given a QLC+ file with a macro channel and a DMXControl 3 file with a
+fan channel, when I import them, then each fixture is in the library with
 that channel as a raw channel named after its function in the file, and no
 channel moves.
 * Given a patched fixture with a raw channel, when I open its universe in

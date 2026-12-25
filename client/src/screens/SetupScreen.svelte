@@ -11,9 +11,13 @@
   import { fixturesByGroup, locateMessage, quickFixMessages } from "../lib/phonesetup";
   import {
     addMessage,
+    arrived,
     dequeue,
+    duplicateMessage,
+    duplicateShortcut,
     enqueue,
     newGroupName,
+    placeDuplicates,
     placeQueue,
     placementSummary,
     queuePreview,
@@ -73,10 +77,31 @@
   }
 
   // @req FR-305, FR-528
-  function send(placement: Placement) {
+  function send(placement: Placement, message = addMessage(placement)) {
     arriving = { placement, known: new Set(ctx.show.fixtures.map((f) => f.id)) };
     unrouted = universesWithoutOutput(ctx.show, placement, ctx.nodes);
-    ctx.send(addMessage(placement));
+    ctx.send(message);
+  }
+
+  /** Adds copies of the fixtures `ids` and selects them once they arrive. */
+  // @req FR-712
+  function duplicate(ids: number[]) {
+    const copies = placeDuplicates(ctx.show, ids);
+    if (copies.error) {
+      dropError = copies.error;
+      return;
+    }
+    dropError = "";
+    send(copies, duplicateMessage(copies));
+  }
+
+  const mac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
+
+  // @req FR-713
+  function onkey(event: KeyboardEvent) {
+    if (!duplicateShortcut(event, selected.length, mac)) return;
+    event.preventDefault();
+    duplicate(selected);
   }
 
   // @req FR-312
@@ -97,19 +122,8 @@
   // Selects exactly the added fixtures once the server shows them.
   $effect(() => {
     if (!arriving) return;
-    const { placement, known } = arriving;
-    const added = placement.fixtures.flatMap((p) =>
-      ctx.show.fixtures
-        .filter(
-          (f) =>
-            !known.has(f.id) &&
-            f.universe === p.universe &&
-            f.address === p.address &&
-            f.name === p.name,
-        )
-        .map((f) => f.id),
-    );
-    if (added.length === placement.fixtures.length) {
+    const added = arrived(ctx.show, arriving.placement, arriving.known);
+    if (added) {
       arriving = undefined;
       ctx.select(added);
     }
@@ -188,6 +202,8 @@
     properties(f);
   }
 </script>
+
+<svelte:window onkeydown={onkey} />
 
 {#snippet header(group: string, ids: number[])}
   <!-- @req FR-513, FR-514, FR-515 -->
@@ -365,6 +381,15 @@
           Locate
         </button>
         {#if !side}
+          <!-- The rows of the tablet have no menu: Duplicate of the selection is here (FR-712). -->
+          <button
+            type="button"
+            disabled={selected.length === 0}
+            title="Duplicate the selected fixtures (Ctrl+D)"
+            onclick={() => duplicate(selected)}
+          >
+            Duplicate
+          </button>
           <button
             type="button"
             class={["toggle", { on: sheetOpen }]}
@@ -425,6 +450,7 @@
               if (!ctx.selection.includes(id)) ctx.select([id]);
               sheetOpen = true;
             }}
+            onduplicate={duplicate}
           />
         {:else if view === "Addresses"}
           <AddressView
@@ -825,10 +851,11 @@
   .bar {
     flex-shrink: 0;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 6px 10px;
     min-height: 56px;
-    padding: 0 16px;
+    padding: 6px 16px;
     border-bottom: 1px solid var(--line);
   }
   .bar button {

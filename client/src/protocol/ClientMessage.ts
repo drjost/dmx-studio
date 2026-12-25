@@ -5,6 +5,7 @@ import type { Cell } from "./Cell";
 import type { Chain } from "./Chain";
 import type { ChannelRoute } from "./ChannelRoute";
 import type { Device } from "./Device";
+import type { FixtureCopy } from "./FixtureCopy";
 import type { FixtureEdit } from "./FixtureEdit";
 import type { FixtureId } from "./FixtureId";
 import type { FixtureKey } from "./FixtureKey";
@@ -43,7 +44,7 @@ confirmed?: boolean,
  * The library type to add, by its full key (ADR-0043); without it
  * the type is found by `type_name`.
  */
-key?: FixtureKey, } | { "type": "AddFixtures", fixtures: Array<NewFixture>, group: string | null, } | { "type": "RemoveFixtures", fixtures: Array<FixtureId>, confirmed: boolean, } | { "type": "Set", fixtures: Array<FixtureId>, attribute: Attribute, level: number, 
+key?: FixtureKey, } | { "type": "AddFixtures", fixtures: Array<NewFixture>, group: string | null, } | { "type": "DuplicateFixtures", fixtures: Array<FixtureCopy>, } | { "type": "RemoveFixtures", fixtures: Array<FixtureId>, confirmed: boolean, } | { "type": "Set", fixtures: Array<FixtureId>, attribute: Attribute, level: number, 
 /**
  * The control that sends it, shown in Signal flow (FR-378).
  */
