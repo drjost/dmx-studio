@@ -127,7 +127,7 @@
     <!-- @req FR-401, FR-504 -->
     <span class="cap">{label}</span>
     <input
-      class="vf"
+      class="vf fader-vertical"
       type="range"
       min="0"
       max={travelOf(control)}
@@ -136,6 +136,7 @@
       disabled={missing || targets.length === 0}
       aria-label={label}
       style:accent-color={colour}
+      style:--fader-fill={colour}
       oninput={fade}
     />
     <span class="mono value" style:color={colour}>
