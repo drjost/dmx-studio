@@ -333,3 +333,7 @@ include::US-370-use-shutter-frost-and-rotation-channels-by-function.adoc[levelof
 include::US-371-use-amber-lime-uv-cmy-and-colour-temperature-by-function.adoc[leveloffset=+1]
 
 include::US-372-colour-controls-mix-amber-lime-uv-and-cmy.adoc[leveloffset=+1]
+
+include::US-412-place-linked-copies-of-a-control.adoc[leveloffset=+1]
+
+include::US-413-set-one-channel-from-several-faders.adoc[leveloffset=+1]

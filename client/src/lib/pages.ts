@@ -314,6 +314,7 @@ export function duplicatePage(layout: Layout, index: number): Edit {
   const taken = layout.pages.flatMap((p) => p.controls.map((c) => c.name));
   const controls = page.controls.map((c) => {
     const copy: Control = plain(c);
+    delete copy.linked;
     copy.name = uniqueName(c.name, taken);
     taken.push(copy.name);
     return copy;
@@ -604,6 +605,7 @@ export function duplicateControl(layout: Layout, index: number, at: number): Edi
           layout.pages.flatMap((p) => p.controls.map((c) => c.name)),
         ),
       };
+      delete copy.linked;
       const controls = [...page.controls, copy];
       return {
         layout: withPage(layout, index, { ...page, controls }),
@@ -617,7 +619,7 @@ export function duplicateControl(layout: Layout, index: number, at: number): Edi
 }
 
 /** Removes a control at once and frees its cells; its targets stay as they are (FR-398). */
-// @req FR-398
+// @req FR-398, FR-719
 export function deleteControl(layout: Layout, index: number, at: number): Edit {
   const page = layout.pages[index];
   if (!page?.controls[at]) return refuse(layout, "There is no such control.");
