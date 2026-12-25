@@ -127,7 +127,7 @@
 |<<FR-019,FR-019>> |Adjust a running animation |implemented |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |`+server/tests/animation_run.rs+` |`+server/src/engine.rs+`
 |<<FR-020,FR-020>> |Stop an animation |implemented |<<NEED-004,NEED-004>> |<<US-011,US-011>>, <<US-046,US-046>> |<<ADR-0012,ADR-0012>>, <<ADR-0048,ADR-0048>> |`+server/tests/animation_fades.rs+` +
 `+server/tests/animation_run.rs+` |`+server/src/engine.rs+`
-|<<FR-021,FR-021>> |Import from Open Fixture Library |implemented |<<NEED-005,NEED-005>> |<<US-005,US-005>>, <<US-125,US-125>>, <<US-211,US-211>> |<<ADR-0044,ADR-0044>>, <<ADR-0094,ADR-0094>> |<<TC-098,TC-098>> +
+|<<FR-021,FR-021>> |Import from Open Fixture Library |implemented |<<NEED-005,NEED-005>> |<<US-005,US-005>>, <<US-125,US-125>>, <<US-211,US-211>>, <<US-368,US-368>> |<<ADR-0044,ADR-0044>>, <<ADR-0094,ADR-0094>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
 `+server/tests/fixture_corpus.rs+` +
 `+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
@@ -1723,7 +1723,7 @@
 `+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
-|<<FR-560,FR-560>> |Import channels without an attribute as raw channels |implemented |<<NEED-005,NEED-005>> |<<US-211,US-211>> |<<ADR-0080,ADR-0080>>, <<ADR-0094,ADR-0094>> |<<TC-098,TC-098>> +
+|<<FR-560,FR-560>> |Import channels without an attribute as raw channels |implemented |<<NEED-005,NEED-005>> |<<US-211,US-211>>, <<US-368,US-368>> |<<ADR-0080,ADR-0080>>, <<ADR-0094,ADR-0094>> |<<TC-098,TC-098>> +
 `+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
 `+server/tests/fixture_corpus.rs+` +
@@ -1793,7 +1793,7 @@
 `+server/tests/fixture_attributes.rs+` |`+client/src/lib/controls.ts+` +
 `+client/src/lib/linking.ts+` +
 `+server/src/engine.rs+`
-|<<FR-711,FR-711>> |Import fixtures with pixels as flat channels |draft |<<NEED-057,NEED-057>> |– |– |– |–
+|<<FR-711,FR-711>> |Import fixtures with pixels as flat channels |implemented |<<NEED-057,NEED-057>> |<<US-368,US-368>> |– |`+server/tests/fixture_imports.rs+` |`+server/src/import.rs+`
 |<<FR-712,FR-712>> |Duplicate fixtures in Setup |implemented |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |– |– |`+client/tests/duplicate.test.ts+` +
 `+server/tests/duplicate_fixtures.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/phone/PhoneSetup.svelte+` +

@@ -402,6 +402,313 @@ fn title(key: &str) -> String {
         .join(" ")
 }
 
+// --- Pixels of Open Fixture Library fixtures (FR-711) ---
+
+/// The most pixels a matrix may have; more than a universe can address.
+const MAX_PIXELS: u64 = 4096;
+
+/// The keys of a JSON object in the order of the file; `serde_json`
+/// keeps them sorted.
+struct KeysInOrder(Vec<String>);
+
+impl<'de> serde::Deserialize<'de> for KeysInOrder {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Keys;
+        impl<'de> serde::de::Visitor<'de> for Keys {
+            type Value = KeysInOrder;
+            fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                f.write_str("an object")
+            }
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                mut map: A,
+            ) -> Result<KeysInOrder, A::Error> {
+                let mut keys = Vec::new();
+                while let Some(key) = map.next_key::<String>()? {
+                    map.next_value::<serde::de::IgnoredAny>()?;
+                    keys.push(key);
+                }
+                Ok(KeysInOrder(keys))
+            }
+        }
+        deserializer.deserialize_map(Keys)
+    }
+}
+
+/// The pixels of a fixture's `matrix`.
+struct Matrix {
+    /// Pixel keys with their position (x, y, z from 1), sorted as
+    /// "eachPixelABC" sorts them.
+    pixels: Vec<(String, [u64; 3])>,
+    /// Pixel group keys in the order of the file.
+    groups: Vec<String>,
+}
+
+/// Compares "Pixel 2" before "Pixel 10": runs of digits by their number.
+fn natural_order(a: &str, b: &str) -> std::cmp::Ordering {
+    fn runs(text: &str) -> Vec<(bool, String)> {
+        let mut out: Vec<(bool, String)> = Vec::new();
+        for c in text.chars() {
+            let digit = c.is_ascii_digit();
+            match out.last_mut() {
+                Some((d, run)) if *d == digit => run.push(c),
+                _ => out.push((digit, c.to_string())),
+            }
+        }
+        out
+    }
+    let (ra, rb) = (runs(a), runs(b));
+    for ((da, ta), (db, tb)) in ra.iter().zip(&rb) {
+        let order = if *da && *db {
+            let (na, nb) = (ta.trim_start_matches('0'), tb.trim_start_matches('0'));
+            na.len().cmp(&nb.len()).then_with(|| na.cmp(nb))
+        } else {
+            ta.to_lowercase().cmp(&tb.to_lowercase())
+        };
+        if order.is_ne() {
+            return order;
+        }
+    }
+    ra.len().cmp(&rb.len()).then_with(|| a.cmp(b))
+}
+
+// @req FR-711
+impl Matrix {
+    fn read(matrix: &Value, text: &str) -> Result<Matrix, String> {
+        let mut pixels = Vec::new();
+        if let Some(count) = matrix.get("pixelCount").and_then(Value::as_array) {
+            let size: Vec<u64> = (0..3)
+                .map(|i| count.get(i).and_then(Value::as_u64).unwrap_or(1).max(1))
+                .collect();
+            if size
+                .iter()
+                .try_fold(1u64, |all, n| all.checked_mul(*n))
+                .is_none_or(|n| n > MAX_PIXELS)
+            {
+                return Err(format!("the matrix has more than {MAX_PIXELS} pixels"));
+            }
+            let axes: Vec<usize> = (0..3).filter(|&i| size[i] > 1).collect();
+            for z in 1..=size[2] {
+                for y in 1..=size[1] {
+                    for x in 1..=size[0] {
+                        let position = [x, y, z];
+                        // The default keys of the Open Fixture Library.
+                        let key = match axes.as_slice() {
+                            [] => "1".to_string(),
+                            [axis] => position[*axis].to_string(),
+                            [first, last] => format!("({}, {})", position[*first], position[*last]),
+                            _ => format!("({x}, {y}, {z})"),
+                        };
+                        pixels.push((key, position));
+                    }
+                }
+            }
+        } else if let Some(keys) = matrix.get("pixelKeys").and_then(Value::as_array) {
+            for (z, plane) in keys.iter().enumerate() {
+                for (y, row) in plane.as_array().into_iter().flatten().enumerate() {
+                    for (x, key) in row.as_array().into_iter().flatten().enumerate() {
+                        if let Some(key) = key.as_str() {
+                            let position =
+                                [x, y, z].map(|i| u64::try_from(i).unwrap_or(u64::MAX - 1) + 1);
+                            pixels.push((key.to_string(), position));
+                        }
+                    }
+                }
+            }
+            if u64::try_from(pixels.len()).unwrap_or(u64::MAX) > MAX_PIXELS {
+                return Err(format!("the matrix has more than {MAX_PIXELS} pixels"));
+            }
+        } else {
+            return Err("the matrix gives neither 'pixelCount' nor 'pixelKeys'".into());
+        }
+        pixels.sort_by(|a, b| natural_order(&a.0, &b.0));
+        #[derive(serde::Deserialize)]
+        struct File {
+            matrix: Option<MatrixGroups>,
+        }
+        #[derive(serde::Deserialize)]
+        struct MatrixGroups {
+            #[serde(rename = "pixelGroups")]
+            pixel_groups: Option<KeysInOrder>,
+        }
+        let groups = match serde_json::from_str::<File>(text) {
+            Ok(File {
+                matrix:
+                    Some(MatrixGroups {
+                        pixel_groups: Some(KeysInOrder(keys)),
+                    }),
+            }) => keys,
+            _ => matrix
+                .get("pixelGroups")
+                .and_then(Value::as_object)
+                .map(|groups| groups.keys().cloned().collect())
+                .unwrap_or_default(),
+        };
+        Ok(Matrix { pixels, groups })
+    }
+
+    /// The pixel or pixel group keys of a `repeatFor`, in its order.
+    fn repeat_for(&self, repeat_for: &Value) -> Option<Vec<String>> {
+        if let Some(keys) = repeat_for.as_array() {
+            return keys
+                .iter()
+                .map(|k| k.as_str().map(str::to_string))
+                .collect();
+        }
+        let keyword = repeat_for.as_str()?;
+        if keyword == "eachPixelGroup" {
+            return Some(self.groups.clone());
+        }
+        if keyword == "eachPixelABC" {
+            return Some(self.pixels.iter().map(|(k, _)| k.clone()).collect());
+        }
+        // "eachPixelXYZ": X changes fastest, then Y, then Z.
+        let axes: Vec<usize> = keyword
+            .strip_prefix("eachPixel")?
+            .chars()
+            .map(|c| match c {
+                'X' => Some(0),
+                'Y' => Some(1),
+                'Z' => Some(2),
+                _ => None,
+            })
+            .collect::<Option<_>>()?;
+        let [first, second, third] = axes.as_slice() else {
+            return None;
+        };
+        let mut pixels = self.pixels.clone();
+        pixels.sort_by_key(|(_, p)| (p[*third], p[*second], p[*first]));
+        Some(pixels.into_iter().map(|(k, _)| k).collect())
+    }
+}
+
+/// A template channel resolved for one pixel: `$pixelKey` replaced in
+/// every key and text.
+fn resolve_pixel(value: &Value, pixel: &str) -> Value {
+    match value {
+        Value::String(text) => Value::String(text.replace("$pixelKey", pixel)),
+        Value::Array(list) => Value::Array(list.iter().map(|v| resolve_pixel(v, pixel)).collect()),
+        Value::Object(map) => Value::Object(
+            map.iter()
+                .map(|(k, v)| (k.replace("$pixelKey", pixel), resolve_pixel(v, pixel)))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
+/// The available channels with the template channels resolved for every
+/// pixel and pixel group (an available channel overrides a resolved one),
+/// and each resolved channel name, fine alias and switching channel with
+/// its template channel and pixel.
+// @req FR-711
+fn ofl_pixel_channels(
+    data: &Value,
+    available: &serde_json::Map<String, Value>,
+    matrix: Option<&Matrix>,
+) -> (
+    serde_json::Map<String, Value>,
+    HashMap<String, (String, String)>,
+) {
+    let mut all = serde_json::Map::new();
+    let mut pixel_of = HashMap::new();
+    let templates = data.get("templateChannels").and_then(Value::as_object);
+    if let (Some(templates), Some(matrix)) = (templates, matrix) {
+        let keys = matrix.pixels.iter().map(|(k, _)| k).chain(&matrix.groups);
+        for pixel in keys {
+            for (template, channel) in templates {
+                let key = template.replace("$pixelKey", pixel);
+                let resolved = resolve_pixel(channel, pixel);
+                let aliases = resolved
+                    .get("fineChannelAliases")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten();
+                let switching = resolved
+                    .get("capabilities")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|c| c.get("switchChannels")?.as_object())
+                    .flat_map(|s| s.keys());
+                for name in aliases
+                    .filter_map(Value::as_str)
+                    .chain(switching.map(String::as_str))
+                {
+                    pixel_of.insert(name.to_string(), (template.clone(), pixel.clone()));
+                }
+                pixel_of.insert(key.clone(), (template.clone(), pixel.clone()));
+                all.insert(key, resolved);
+            }
+        }
+    }
+    for (key, channel) in available {
+        all.insert(key.clone(), channel.clone());
+    }
+    (all, pixel_of)
+}
+
+/// The channel names of a mode with its matrix channel inserts resolved;
+/// `None` is an empty channel.
+// @req FR-711
+fn ofl_mode_channels(
+    mode: &Value,
+    mode_name: &str,
+    matrix: Option<&Matrix>,
+) -> Result<Vec<Option<String>>, String> {
+    let mut out = Vec::new();
+    for (index, entry) in mode
+        .get("channels")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .enumerate()
+    {
+        if entry.is_null() {
+            out.push(None);
+            continue;
+        }
+        if let Some(key) = entry.as_str() {
+            out.push(Some(key.to_string()));
+            continue;
+        }
+        if entry.get("insert").and_then(Value::as_str) != Some("matrixChannels") {
+            return Err(format!(
+                "channel {} of the mode '{mode_name}' is neither a channel name nor a matrix channel insert",
+                index + 1
+            ));
+        }
+        let Some(matrix) = matrix else {
+            return Err(format!(
+                "the mode '{mode_name}' repeats channels per pixel, but the file has no 'matrix'"
+            ));
+        };
+        let pixels = entry
+            .get("repeatFor")
+            .and_then(|r| matrix.repeat_for(r))
+            .ok_or_else(|| format!("the mode '{mode_name}' repeats channels for unknown pixels"))?;
+        let templates: Vec<Option<&str>> = entry
+            .get("templateChannels")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .map(Value::as_str)
+            .collect();
+        let resolve =
+            |template: Option<&str>, pixel: &str| template.map(|t| t.replace("$pixelKey", pixel));
+        if entry.get("channelOrder").and_then(Value::as_str) == Some("perChannel") {
+            for template in &templates {
+                out.extend(pixels.iter().map(|p| resolve(*template, p)));
+            }
+        } else {
+            for pixel in &pixels {
+                out.extend(templates.iter().map(|t| resolve(*t, pixel)));
+            }
+        }
+    }
+    Ok(out)
+}
+
 fn ofl(text: &str) -> Result<Draft, String> {
     let data: Value =
         serde_json::from_str(text).map_err(|e| format!("the file is not valid JSON ({e})"))?;
@@ -429,6 +736,12 @@ fn ofl(text: &str) -> Result<Draft, String> {
             .unwrap_or_default(),
     };
     let wheels = data.get("wheels").cloned().unwrap_or(Value::Null);
+    let matrix = match data.get("matrix") {
+        Some(matrix) => Some(Matrix::read(matrix, text)?),
+        None => None,
+    };
+    let (available, pixel_of) = ofl_pixel_channels(&data, available, matrix.as_ref());
+    let available = &available;
     // Channel name to (channel, name of the coarse channel of a fine alias).
     let mut channels: HashMap<String, (Channel, Option<String>)> = HashMap::new();
     for (key, channel) in available {
@@ -505,14 +818,11 @@ fn ofl(text: &str) -> Result<Draft, String> {
         let mut list: Vec<Channel> = Vec::new();
         let mut names: Vec<String> = Vec::new();
         let mut coarse_names: Vec<Option<String>> = Vec::new();
-        for (index, entry) in mode
-            .get("channels")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .enumerate()
-        {
-            if entry.is_null() {
+        // Template channel to the pixel whose channels keep their
+        // attributes: the first one the mode repeats it for (FR-711).
+        let mut first_pixel: HashMap<&str, &str> = HashMap::new();
+        for entry in ofl_mode_channels(mode, &mode_name, matrix.as_ref())? {
+            let Some(key) = entry else {
                 // An empty channel: the fixture ignores it, but it takes an
                 // address, so it is a raw channel in its place (FR-560).
                 list.push(Channel {
@@ -522,21 +832,28 @@ fn ofl(text: &str) -> Result<Draft, String> {
                 names.push(String::new());
                 coarse_names.push(None);
                 continue;
-            }
-            let Some(key) = entry.as_str() else {
-                return Err(format!(
-                    "channel {} of the mode '{mode_name}' is a matrix channel (pixels), which dmx-studio does not import",
-                    index + 1
-                ));
             };
+            let key = key.as_str();
             let Some((channel, coarse_name)) = channels.get(key) else {
                 return Err(format!(
                     "the mode '{mode_name}' refers to the channel '{key}', which the file does not define"
                 ));
             };
+            // The channels of further pixels are raw channels under their
+            // resolved names, such as "Red 3" (FR-711, FR-560).
+            let further_pixel = pixel_of.get(key).is_some_and(|(template, pixel)| {
+                first_pixel
+                    .entry(template.as_str())
+                    .or_insert(pixel.as_str())
+                    != pixel
+            });
             list.push(Channel {
                 name: channel.name.clone(),
-                attribute: channel.attribute,
+                attribute: if further_pixel {
+                    None
+                } else {
+                    channel.attribute
+                },
                 fine_of: None,
                 default: channel.default,
                 ranges: channel.ranges.clone(),

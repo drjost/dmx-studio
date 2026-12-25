@@ -326,6 +326,8 @@ include::US-346-trace-a-control-in-signal-flow.adoc[leveloffset=+1]
 
 include::US-347-read-the-phone-header.adoc[leveloffset=+1]
 
+include::US-368-import-a-pixel-bar-as-flat-channels.adoc[leveloffset=+1]
+
 include::US-370-use-shutter-frost-and-rotation-channels-by-function.adoc[leveloffset=+1]
 
 include::US-371-use-amber-lime-uv-cmy-and-colour-temperature-by-function.adoc[leveloffset=+1]
