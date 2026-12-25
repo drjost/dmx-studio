@@ -2645,3 +2645,217 @@ Recommended:: On the colour swatch of a fixture in the Channels view and as an a
 Answer:: Channels view swatch, group channel Colour and the colour picker control as a two-way remote of that group colour; set red, green and blue only.
 Answered by:: drjost, 2026-12-25
 Applied in:: <<FR-724>>, <<FR-725>>, <<FR-726>>
+
+[#Q-480]
+== Q-480: In which units does an effect compute?
+Status:: answered
+Traces to:: <<NEED-070>>
+Asked:: 2026-12-25, agent in chat (effects design)
+Recommended:: In DMX units of each lane; a lane of another resolution is scaled.
+Answer:: DMX units inside; other resolutions are scaled.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-801>>, <<FR-806>>
+
+[#Q-481]
+== Q-481: Which types can a lane of an effect have?
+Status:: answered
+Traces to:: <<NEED-070>>
+Asked:: 2026-12-25, agent in chat (effects design)
+Recommended:: DMX 8 and DMX 16 only.
+Answer:: All four kinds: DMX (8 or 16 bit), Number, Time and Switch; a lane of another type is converted automatically by the range the setting declares.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-801>>, <<FR-806>>
+
+[#Q-482]
+== Q-482: How does an effect give each fixture its own value?
+Status:: answered
+Traces to:: <<NEED-070>>, <<NEED-004>>
+Asked:: 2026-12-25, agent in chat (effects design)
+Recommended:: A Spread step turns a lane into one value per fixture.
+Answer:: A Spread step.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-830>>
+
+[#Q-483]
+== Q-483: May a step write several lanes?
+Status:: answered
+Traces to:: <<NEED-070>>
+Asked:: 2026-12-25, agent in chat (effects design)
+Recommended:: Yes, for example Shape writes pan and tilt.
+Answer:: Yes.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-803>>
+
+[#Q-484]
+== Q-484: Can a setting of a step come from a lane?
+Status:: answered
+Traces to:: <<NEED-070>>
+Asked:: 2026-12-25, agent in chat (effects design)
+Recommended:: Yes, every setting is a fixed value or a lane.
+Answer:: Yes, any setting; a setting can be switched between a fixed value and a lane at any time.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-805>>, <<FR-807>>
+
+[#Q-485]
+== Q-485: What does a new effect definition contain?
+Status:: answered
+Traces to:: <<NEED-070>>
+Asked:: 2026-12-25, agent in chat (effects design)
+Recommended:: A set of built-in inputs (tempo, palette and so on).
+Answer:: It starts with one input that passes through to the output unchanged; inputs pass through by default; built-in inputs are added by hand only when needed.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-802>>, <<FR-803>>
+
+[#Q-486]
+== Q-486: What happens when the operator removes a lane that is in use?
+Status:: answered
+Traces to:: <<NEED-070>>
+Asked:: 2026-12-25, drjost in chat
+Recommended:: List every use and ask before removing.
+Answer:: Warn and list every use in the chain; on removal the uses become <unset>.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-808>>
+
+[#Q-487]
+== Q-487: Can the output of an effect feed another effect?
+Status:: answered
+Traces to:: <<NEED-070>>, <<NEED-052>>
+Asked:: 2026-12-25, drjost in chat
+Recommended:: Yes, an output of one instance can be the input of another; loops are refused.
+Answer:: Yes, outputs may be inputs to another effect.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-817>>
+
+[#Q-488]
+== Q-488: How is the effect editor laid out?
+Status:: answered
+Traces to:: <<NEED-070>>
+Asked:: 2026-12-25, agent in chat (layouts A Lanes, B Matrix, C Phone)
+Recommended:: A, Lanes: steps left to right, one horizontal lane per channel below them, ports where a step reads or writes a lane.
+Answer:: Lanes, with all starred ideas; the lanes area can be collapsed; ports can be dragged and dropped; output names can be renamed.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-807>>, <<FR-809>>, <<FR-811>>, <<FR-812>>, <<FR-813>>, <<ADR-0110>>
+
+[#Q-489]
+== Q-489: Which steps does the first set contain?
+Status:: answered
+Traces to:: <<NEED-070>>, <<NEED-004>>
+Asked:: 2026-12-25, agent in chat (step library)
+Recommended:: The basic steps now and Blend, Limit, Snap, Value, Delay, Trigger and Envelope later.
+Answer:: All 23 steps now, Envelope included; a Script step with one formula per lane; the formula language gets comparisons and if.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-826>>, <<FR-827>>, <<FR-828>>, <<FR-829>>, <<FR-830>>, <<FR-831>>, <<FR-832>>, <<FR-833>>, <<ADR-0111>>
+
+[#Q-490]
+== Q-490: How does the operator draw a response curve?
+Status:: answered
+Traces to:: <<NEED-070>>
+Asked:: 2026-12-25, drjost in chat ("add a map modifier")
+Recommended:: A Map step with an XY curve editor; Range and Curve stay as shortcuts.
+Answer:: A Map step: XY plane, input on X, output on Y, curve editor with points; keep Range and Curve as shortcuts.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-827>>
+
+[#Q-491]
+== Q-491: Is an effect an input of a channel or a modifier after the mix?
+Status:: answered
+Traces to:: <<NEED-070>>
+Asked:: 2026-12-25, agent in chat (multiple choice)
+Recommended:: An input, unless the definition reads the built-in input "value before the effect"; then it is applied after the mix as a modifier.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-815>>, <<FR-816>>
+
+[#Q-492]
+== Q-492: How does an instance start and stop?
+Status:: answered
+Traces to:: <<NEED-070>>, <<NEED-050>>
+Asked:: 2026-12-25, agent in chat (multiple choice)
+Recommended:: Like a clip: from a Live button, a scene or a Session cell, on the beat, with fades.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-818>>, <<FR-819>>
+
+[#Q-493]
+== Q-493: Which fixtures does an instance act on?
+Status:: answered
+Traces to:: <<NEED-070>>, <<NEED-018>>
+Asked:: 2026-12-25, agent in chat (multiple choice)
+Recommended:: One group per instance ("acts across"); every output targets that group.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-814>>
+
+[#Q-494]
+== Q-494: Where are effect definitions kept?
+Status:: answered
+Traces to:: <<NEED-070>>, <<NEED-007>>
+Asked:: 2026-12-25, agent in chat (multiple choice)
+Recommended:: In the show file.
+Answer:: In the show file and in a library shared by all shows.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-821>>
+
+[#Q-495]
+== Q-495: What does the speed master do to effects?
+Status:: answered
+Traces to:: <<NEED-070>>, <<NEED-009>>
+Asked:: 2026-12-25, agent in chat (multiple choice)
+Recommended:: It scales the built-in input Tempo and every Clock step.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-820>>
+
+[#Q-496]
+== Q-496: What happens to device chains and today's animations?
+Status:: answered
+Traces to:: <<NEED-070>>, <<NEED-052>>
+Asked:: 2026-12-25, agent in chat (multiple choice)
+Recommended:: Keep both and convert them to effect definitions on load.
+Answer:: "We will discard the old system"; no conversion of show files, because it was not shipped ("This will not happen as it was not shipped").
+Answered by:: drjost, 2026-12-25
+Applied in:: <<ADR-0110>>
+
+[#Q-497]
+== Q-497: What does the phone show of effects?
+Status:: answered
+Traces to:: <<NEED-070>>, <<NEED-002>>
+Asked:: 2026-12-25, agent in chat (multiple choice)
+Recommended:: Instance cards only; definitions are edited on a tablet or computer.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-823>>
+
+[#Q-498]
+== Q-498: Which limits apply to effects?
+Status:: answered
+Traces to:: <<NEED-070>>, <<NEED-004>>
+Asked:: 2026-12-25, agent in chat (multiple choice)
+Recommended:: 16 steps and 24 lanes per definition, 32 running instances; check with a benchmark on a Raspberry Pi 4.
+Answer:: As recommended, benchmark later.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-822>>, <<NFR-070>>
+
+[#Q-499]
+== Q-499: Which extras belong to the first version?
+Status:: answered
+Traces to:: <<NEED-070>>
+Asked:: 2026-12-25, agent in chat (multiple choice)
+Recommended:: Controls from an instance, curve thumbnails, curve presets and MIDI learn for the test sliders.
+Answer:: All four.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-824>>, <<FR-825>>, <<FR-827>>, <<FR-834>>
+
+[#Q-500]
+== Q-500: Which implemented items does the new effect model make obsolete?
+Status:: open
+Traces to:: <<NEED-070>>, <<ADR-0110>>
+Asked:: 2026-12-25, agent (spec drafts for ADR-0110)
+Recommended:: Set to obsolete, once ADR-0110 is accepted: the device chain items FR-460 to FR-489, FR-524, FR-546 to FR-550, FR-554 and NFR-053; the expression device items FR-490 to FR-499, FR-551, NFR-054 and NFR-055, replaced by the Script step (FR-832, ADR-0111); the scene animation items FR-108 and FR-109, replaced by FR-819; today's animations FR-016 to FR-020, FR-053, FR-100 to FR-104, FR-113, FR-141 and FR-142, replaced by effect instances (FR-814, FR-818, FR-835) and the steps of FR-826 to FR-832; FR-442 reworded so that a clip holds an instance. Keep FR-106 (extended by FR-820). Keep the Session page, clips, launch quantise and tempo (an instance takes the place of a clip's animation). The device chains are implemented and in the code (server/src/engine/chain.rs, client/src/ChainView.svelte), but not released; removing that code is its own change after the new requirements are approved.
+
+[#Q-501]
+== Q-501: What does a setting do while its lane is <unset>?
+Status:: open
+Traces to:: <<FR-808>>
+Asked:: 2026-12-25, agent (spec drafts for ADR-0110)
+Recommended:: The setting uses its fixed value, and the step, the collapsed summary and every instance show a warning until a source is picked; an output whose lane is removed publishes nothing.

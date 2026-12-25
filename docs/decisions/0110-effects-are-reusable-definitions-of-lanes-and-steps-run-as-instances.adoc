@@ -1,0 +1,59 @@
+[#ADR-0110]
+= ADR-0110: Effects are reusable definitions of lanes and steps, run as instances that feed channel sources
+:status: proposed
+:date: 2026-12-25
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<NEED-070>>, <<FR-800>>, <<FR-803>>, <<FR-814>>, <<FR-815>>, <<FR-816>>, <<FR-817>>, <<FR-818>>, <<NFR-070>>, <<ADR-0060>>, <<ADR-0061>>, <<ADR-0030>>, <<ADR-0048>>, <<ADR-0049>>, Q-480 to Q-499
+Affects existing items:: <<ADR-0061>> (device chains superseded; Session grid, clips, launch quantise and tempo kept), <<ADR-0030>>, <<ADR-0048>>, <<ADR-0049>>; candidates to become obsolete are listed in Q-500
+
+== Context and problem statement
+
+Device chains (ADR-0061) and named animations (ADR-0030, ADR-0048) bind an
+effect to one column or group and mix it in their own way. The operator
+wants to build a colour change or movement once, compactly, and reuse it on
+any lights with any controls, as one more input of a channel (NEED-070).
+
+== Decision drivers
+
+* No change to the mix rule of ADR-0060; an effect is a source like the others.
+* Easy colour and movement design; readable at a glance (Q-488).
+* NFR-001 and NFR-070: 40 fps on a Raspberry Pi 4.
+
+== Considered options
+
+. *Do nothing*: keep device chains and animations.
+. *Node graph* with free wiring (rejected before in ADR-0060).
+. *Definitions of lanes and steps* (Ableton device view): Input block, ordered
+  steps that read any lane, write declared lanes and pass the rest, Output
+  block; instances connect inputs and outputs.
+
+== Decision outcome
+
+Chosen option 3, because it reuses one effect anywhere, keeps the order of
+work visible left to right, and plugs into ADR-0060 as a source. An instance
+acts across one group; each output is a source of the channels it targets.
+A definition that reads "Value before the effect" runs after the mix as a
+modifier (Q-491). Instances start like clips (Q-492). Definitions live in
+the show file and in a shared library (Q-494). Device chains and today's
+animations are dropped without conversion of show files, because they were
+never released (Q-496).
+
+=== Consequences
+
+* Good, because the mix logic, Signal flow and Session grid stay as they are.
+* Good, because one definition serves many groups and controls.
+* Bad, because implemented code (device chains, expression device, animation
+  layers) must be removed and its requirements set to obsolete (Q-500).
+
+=== Confirmation
+
+Tests with `@req FR-800` to `FR-836`; the benchmark of NFR-070 on a
+Raspberry Pi 4 before the limits of FR-822 are approved.
+
+== More information
+
+Design canvas "Effects as inputs, concept" (artboards Lanes, Editor, Step
+library, Map step). On acceptance ADR-0061 becomes partly superseded, and
+ADR-0030, ADR-0048 and ADR-0049 superseded.

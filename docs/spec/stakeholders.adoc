@@ -581,3 +581,16 @@ fixtures give the expected light.
 
 Starting values of channels, also of a shutter that the file starts closed,
 come from the fixture file unchanged (Q-452).
+
+[#NEED-070]
+=== NEED-070: Design an effect once and use it on any lights
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: drjost, 2026-12-25 (chat: "effects should behave as an input to a channel or multiple channels", "the definition of an effect should be input and output agnostic", "easily design effects for colour changes and movements", "compact and easy to understand"); questions Q-480 to Q-499; design canvas "Effects as inputs, concept"
+
+The lighting operator wants to build a colour change or a movement once, in
+a compact form they can read at a glance, and then use it many times on
+different fixtures, steered by different controls, so that a new venue or a
+new look needs no new effect, and an effect behaves like any other input of
+a channel.
