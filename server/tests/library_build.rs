@@ -67,10 +67,7 @@ fn the_build_keeps_one_type_per_manufacturer_and_name_with_its_source_and_licenc
         )]
     );
     assert_eq!(types[0].modes[0].details[1].fine_of, Some(0));
-    assert_eq!(
-        channels(&types[1]),
-        vec![("1ch", &[Attribute::Blue][..])]
-    );
+    assert_eq!(channels(&types[1]), vec![("1ch", &[Attribute::Blue][..])]);
     assert!(types.iter().all(|t| !t.changed && t.version.is_none()));
 }
 
