@@ -151,7 +151,10 @@ fn an_offered_raw_channel_has_the_same_name_and_keeps_it_when_added() {
 
     engine.add_group_channel("Front", Raw(2)).unwrap();
     let channels = engine.group_channels("Front").unwrap();
-    let added = channels.iter().find(|c| c.attribute == Some(Raw(2))).unwrap();
+    let added = channels
+        .iter()
+        .find(|c| c.attribute == Some(Raw(2)))
+        .unwrap();
     assert_eq!(added.kind, GroupChannelKind::Added);
     assert_eq!(added.label.as_deref(), Some("Strobe"));
 }
@@ -190,7 +193,10 @@ fn links_and_stored_settings_under_the_former_name_keep_working() {
         .load_project(&read, Instant::now(), Duration::ZERO)
         .unwrap();
     let channels = engine.group_channels("Front").unwrap();
-    let strobe = channels.iter().find(|c| c.attribute == Some(Raw(2))).unwrap();
+    let strobe = channels
+        .iter()
+        .find(|c| c.attribute == Some(Raw(2)))
+        .unwrap();
     assert_eq!(strobe.name, "Raw(2)", "the stored name stays the key");
     assert_eq!(strobe.label.as_deref(), Some("Strobe"));
     assert!(strobe.changed, "the stored route is kept");
@@ -212,5 +218,9 @@ fn links_and_stored_settings_under_the_former_name_keep_working() {
         .unwrap();
     let universe = engine.frame_at(now).universe(1);
     assert_eq!(universe[4], 255, "strobe of the second par at full");
-    assert_eq!(universe[1], Percent(50.0).to_dmx(), "first par scaled to 50 %");
+    assert_eq!(
+        universe[1],
+        Percent(50.0).to_dmx(),
+        "first par scaled to 50 %"
+    );
 }
