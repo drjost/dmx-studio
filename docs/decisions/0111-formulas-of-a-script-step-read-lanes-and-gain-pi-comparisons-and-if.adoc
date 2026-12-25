@@ -1,8 +1,8 @@
 [#ADR-0111]
 = ADR-0111: Formulas of a Script step read lanes by name and gain pi, comparisons and if
-:status: proposed
+:status: accepted
 :date: 2026-12-25
-:decision-makers: drjost, proposed by agent
+:decision-makers: drjost (accepted 2026-12-25), proposed by agent
 
 Status:: {status}
 Traces to:: <<FR-832>>, <<FR-833>>, <<NEED-054>>, <<ADR-0077>>, <<ADR-0110>>, Q-489
@@ -41,3 +41,7 @@ if are parsed; only the chosen one counts.
 
 Unit tests in server/src/expression.rs and client/src/lib/expression.ts
 with `@req FR-833`.
+
+== More information
+
+Accepted by drjost, 2026-12-25, together with ADR-0110.

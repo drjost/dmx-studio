@@ -1,8 +1,8 @@
 [#ADR-0110]
 = ADR-0110: Effects are reusable definitions of lanes and steps, run as instances that feed channel sources
-:status: proposed
+:status: accepted
 :date: 2026-12-25
-:decision-makers: drjost, proposed by agent
+:decision-makers: drjost (accepted 2026-12-25), proposed by agent
 
 Status:: {status}
 Traces to:: <<NEED-070>>, <<FR-800>>, <<FR-803>>, <<FR-814>>, <<FR-815>>, <<FR-816>>, <<FR-817>>, <<FR-818>>, <<NFR-070>>, <<ADR-0060>>, <<ADR-0061>>, <<ADR-0030>>, <<ADR-0048>>, <<ADR-0049>>, Q-480 to Q-499
@@ -45,7 +45,10 @@ never released (Q-496).
 * Good, because the mix logic, Signal flow and Session grid stay as they are.
 * Good, because one definition serves many groups and controls.
 * Bad, because implemented code (device chains, expression device, animation
-  layers) must be removed and its requirements set to obsolete (Q-500).
+  layers) must be removed and its requirements set to obsolete (Q-500,
+  answered: all three groups). The requirements become obsolete in the same
+  change that removes their code and its `@req` markers, so spec and code
+  stay in step; FR-442, FR-715 and FR-716 are reworded then.
 
 === Confirmation
 
@@ -55,5 +58,8 @@ Raspberry Pi 4 before the limits of FR-822 are approved.
 == More information
 
 Design canvas "Effects as inputs, concept" (artboards Lanes, Editor, Step
-library, Map step). On acceptance ADR-0061 becomes partly superseded, and
-ADR-0030, ADR-0048 and ADR-0049 superseded.
+library, Map step). ADR-0061 is partly superseded (device chains), and
+ADR-0030, ADR-0048 and ADR-0049 superseded (done 2026-12-25).
+
+Accepted by drjost, 2026-12-25, together with the answers to Q-500 and Q-501
+and the approval of NEED-070.

@@ -6477,10 +6477,12 @@ Priority:: should
 
 When the operator removes a lane that a setting, a later step or the Output
 block reads, the system shall list every such use and, on confirmation,
-remove the lane, mark each use as <unset> and show a warning on the step,
-on the collapsed lanes summary and on every instance of the definition.
+remove the lane, mark each use as <unset>, let each <unset> setting use its
+fixed value and each <unset> output publish nothing, and show a warning on
+the step, on the collapsed lanes summary and on every instance of the
+definition until a source is picked.
 
-Source:: Q-486; open: Q-501 (what an <unset> setting outputs)
+Source:: Q-486, Q-501
 
 [#FR-809]
 === FR-809: Choose and name the outputs
@@ -6703,7 +6705,8 @@ The system shall offer the steps Clock (a repeating phase 0 to 1 from Cycle,
 Clock, Direction and Offset), Wave (sine, triangle, ramp up, ramp down,
 square or pulse of a phase), Steps (a list of values over a phase, with
 Glide), Random (a new value per beat or cycle, per fixture), Colour list
-(colours over a phase, cut or faded, writing red, green and blue), Hue (a
+(colours or palette colours, with the current colour of each palette colour,
+over a phase, cut or faded, writing red, green and blue), Hue (a
 colour from hue, saturation and brightness), Shape (circle, eight, line,
 square or triangle, writing pan and tilt) and Value (a fixed value as a new
 lane).
@@ -6786,8 +6789,9 @@ Priority:: should
 
 The system shall offer a Script step that holds one formula for each lane it
 writes, evaluates each formula per fixture and frame by ADR-0077 as amended
-by ADR-0111, maps a result from 0 to 1 onto the lane's range, and keeps the
-last valid formula running while the text is invalid.
+by ADR-0111, maps a result from 0 to 1 onto the lane's range, refuses an
+invalid formula with a plain message, keeps the last valid formula running
+while the text is invalid, and keeps the refused text in the project.
 
 Source:: Q-489
 
@@ -6852,3 +6856,27 @@ fixtures of 4 universes on a Raspberry Pi 4, the system shall send each
 universe 40 times per second with no gap longer than 50 ms.
 
 Source:: Q-498, values from NFR-001
+
+[#NFR-071]
+=== NFR-071: Formulas of a Script step cannot reach outside their inputs
+Status:: draft
+Quality:: security
+Traces to:: <<NEED-054>>, <<NEED-070>>
+
+The system shall evaluate a formula of a Script step with access only to
+the variables, functions and constants of FR-833 and ADR-0077, so that a
+formula cannot read or write files, use the network, start programs or
+change other parts of the system.
+
+Source:: takes the place of NFR-054 (Q-500)
+
+[#FR-837]
+=== FR-837: Clips in the cells of the session grid hold instances
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-070>>, <<NEED-003>>
+Priority:: should
+
+The system shall let each cell of the session grid hold either nothing or one
+clip, where a clip is an effect instance (FR-814) or a look of static values.
+
+Source:: Q-230, Q-492, Q-500; takes the place of FR-442

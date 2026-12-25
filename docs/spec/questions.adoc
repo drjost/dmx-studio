@@ -2848,14 +2848,20 @@ Applied in:: <<FR-824>>, <<FR-825>>, <<FR-827>>, <<FR-834>>
 
 [#Q-500]
 == Q-500: Which implemented items does the new effect model make obsolete?
-Status:: open
+Status:: answered
 Traces to:: <<NEED-070>>, <<ADR-0110>>
 Asked:: 2026-12-25, agent (spec drafts for ADR-0110)
 Recommended:: Set to obsolete, once ADR-0110 is accepted: the device chain items FR-460 to FR-489, FR-524, FR-546 to FR-550, FR-554 and NFR-053; the expression device items FR-490 to FR-499, FR-551, NFR-054 and NFR-055, replaced by the Script step (FR-832, ADR-0111); the scene animation items FR-108 and FR-109, replaced by FR-819; today's animations FR-016 to FR-020, FR-053, FR-100 to FR-104, FR-113, FR-141 and FR-142, replaced by effect instances (FR-814, FR-818, FR-835) and the steps of FR-826 to FR-832; FR-442 reworded so that a clip holds an instance. Keep FR-106 (extended by FR-820). Drafts of today to reword in place, not obsolete: FR-715 (input kinds animations and Session clips and devices become Effect instances, see FR-815) and FR-716 (pick an effect instance instead of an animation). Not affected: FR-701 to FR-714, FR-717 to FR-727. Keep the Session page, clips, launch quantise and tempo (an instance takes the place of a clip's animation). The device chains are implemented and in the code (server/src/engine/chain.rs, client/src/ChainView.svelte), but not released; removing that code is its own change after the new requirements are approved.
+Answer:: All three groups become obsolete (device chains, expression device, today's animations with scene animations); FR-442 becomes obsolete, replaced by FR-837; FR-715 and FR-716 are reworded after their branch is merged.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<ADR-0110>>, <<FR-837>>, <<NFR-071>>, <<FR-826>>, <<FR-832>>; the items become obsolete together with the removal of their code (branch docs/effects-obsolete)
 
 [#Q-501]
 == Q-501: What does a setting do while its lane is <unset>?
-Status:: open
+Status:: answered
 Traces to:: <<FR-808>>
 Asked:: 2026-12-25, agent (spec drafts for ADR-0110)
 Recommended:: The setting uses its fixed value, and the step, the collapsed summary and every instance show a warning until a source is picked; an output whose lane is removed publishes nothing.
+Answer:: As recommended: the fixed value, with a warning.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-808>>
