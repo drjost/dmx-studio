@@ -6006,3 +6006,113 @@ directly or through a group or group channel, and Session clips and devices that
 act on it -- each greyed, marked "not sending" and below the sources that send.
 
 Source:: Q-450
+
+[#FR-701]
+=== FR-701: Attribute Shutter for shutter and strobe channels
+Status:: draft
+Traces to:: <<NEED-057>>
+Priority:: should
+
+When the system imports a fixture file with a channel whose function in the file is shutter or strobe (Open Fixture Library ShutterStrobe, QLC+ group Shutter), with its named value ranges such as open, closed and strobe speeds, the system shall give the channel the attribute Shutter instead of making it a raw channel, so that controls, group channels, scenes and palettes set it by function on every fixture that has it.
+
+Source:: Q-451
+
+[#FR-702]
+=== FR-702: Attribute Amber
+Status:: draft
+Traces to:: <<NEED-057>>
+Priority:: should
+
+When the system imports a fixture file with a channel whose function in the file is the intensity of amber light, the system shall give the channel the attribute Amber instead of making it a raw channel, so that controls, group channels, scenes and palettes set it by function on every fixture that has it.
+
+Source:: Q-451
+
+[#FR-703]
+=== FR-703: Attribute Lime
+Status:: draft
+Traces to:: <<NEED-057>>
+Priority:: should
+
+When the system imports a fixture file with a channel whose function in the file is the intensity of lime light, the system shall give the channel the attribute Lime instead of making it a raw channel, so that controls, group channels, scenes and palettes set it by function on every fixture that has it.
+
+Source:: Q-451
+
+[#FR-704]
+=== FR-704: Attribute UV
+Status:: draft
+Traces to:: <<NEED-057>>
+Priority:: should
+
+When the system imports a fixture file with a channel whose function in the file is the intensity of ultraviolet light, the system shall give the channel the attribute UV instead of making it a raw channel, so that controls, group channels, scenes and palettes set it by function on every fixture that has it.
+
+Source:: Q-451
+
+[#FR-705]
+=== FR-705: Attributes Cyan, Magenta and Yellow for colour mixing
+Status:: draft
+Traces to:: <<NEED-057>>
+Priority:: should
+
+When the system imports a fixture file with a channel whose function in the file is subtractive colour mixing with a cyan, magenta or yellow flag, the system shall give the channel the attribute Cyan, Magenta or Yellow instead of making it a raw channel, so that controls, group channels, scenes and palettes set it by function on every fixture that has it.
+
+Source:: Q-451
+
+[#FR-706]
+=== FR-706: Attribute Colour temperature
+Status:: draft
+Traces to:: <<NEED-057>>
+Priority:: should
+
+When the system imports a fixture file with a channel whose function in the file is colour temperature or colour temperature correction (CTO, CTB), the system shall give the channel the attribute Colour temperature instead of making it a raw channel, so that controls, group channels, scenes and palettes set it by function on every fixture that has it.
+
+Source:: Q-451
+
+[#FR-707]
+=== FR-707: Attribute Frost
+Status:: draft
+Traces to:: <<NEED-057>>
+Priority:: should
+
+When the system imports a fixture file with a channel whose function in the file is a frost or diffusion filter, the system shall give the channel the attribute Frost instead of making it a raw channel, so that controls, group channels, scenes and palettes set it by function on every fixture that has it.
+
+Source:: Q-451
+
+[#FR-708]
+=== FR-708: Attribute Gobo rotation
+Status:: draft
+Traces to:: <<NEED-057>>
+Priority:: should
+
+When the system imports a fixture file with a channel whose function in the file is the rotation of a gobo or of the gobo wheel, with its named value ranges such as index, rotation direction and speed, the system shall give the channel the attribute Gobo rotation instead of making it a raw channel, so that controls, group channels, scenes and palettes set it by function on every fixture that has it.
+
+Source:: Q-451
+
+[#FR-709]
+=== FR-709: Attribute Prism rotation
+Status:: draft
+Traces to:: <<NEED-057>>
+Priority:: should
+
+When the system imports a fixture file with a channel whose function in the file is the rotation of a prism, with its named value ranges such as rotation direction and speed, the system shall give the channel the attribute Prism rotation instead of making it a raw channel, so that controls, group channels, scenes and palettes set it by function on every fixture that has it.
+
+Source:: Q-451
+
+[#FR-710]
+=== FR-710: Colour controls mix amber, lime, UV and CMY
+Status:: draft
+Traces to:: <<NEED-057>>
+Priority:: should
+
+While a colour control (FR-404, FR-406, FR-407) drives a fixture that has channels with the attribute Amber, Lime, UV, Cyan, Magenta or Yellow, the system shall set those channels as well, so that the fixture shows the chosen colour as closely as its channels allow.
+
+Source:: Q-451
+
+[#FR-711]
+=== FR-711: Import fixtures with pixels as flat channels
+Status:: draft
+Traces to:: <<NEED-057>>
+Priority:: should
+
+When the operator imports an Open Fixture Library fixture whose mode repeats channels per pixel (matrix and template channels), the system shall import every pixel channel as its own channel at its address, named with its function and pixel (such as "Red 3"), the channels of the first pixel with their attributes and the channels of the further pixels as raw channels (FR-560), instead of refusing the fixture.
+
+Source:: Q-453
