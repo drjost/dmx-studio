@@ -143,7 +143,14 @@ pub enum GroupChannelKind {
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
 #[ts(export)]
 pub struct GroupChannelState {
+    /// The name that links, routes and stored settings use; for a raw
+    /// channel it stays "Raw(n)" (FR-714).
     pub name: String,
+    /// The name shown where it differs from `name`: that of a raw channel
+    /// in the fixture definition (FR-714).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub label: Option<String>,
     pub kind: GroupChannelKind,
     /// Whether the routing differs from the automatic one.
     pub changed: bool,
@@ -153,10 +160,15 @@ pub struct GroupChannelState {
 }
 
 /// An attribute that only some fixtures of a group have (FR-352).
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, TS)]
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
 #[ts(export)]
 pub struct OfferedAttribute {
     pub attribute: Attribute,
+    /// The name it gets as a group channel where it differs from the
+    /// attribute: that of a raw channel in the fixture definition (FR-714).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub label: Option<String>,
     pub fixtures: usize,
     pub of: usize,
 }
@@ -623,7 +635,79 @@ impl Engine {
     /// The group channels of `group` with a route for each of its fixtures.
     // @req FR-350, FR-351, FR-353, FR-354, FR-356
     pub(super) fn channels_of(&self, group: &Group) -> Vec<GroupChannelState> {
-        Self::channels_in(group, &self.members(group))
+        let members = self.members(group);
+        let mut channels = Self::channels_in(group, &members);
+        self.label_channels(&members, &mut channels, &mut []);
+        channels
+    }
+
+    /// The names that the fixture definitions of `members` give the raw
+    /// channel `attribute`, each once, joined by " / "; `None` for other
+    /// channels or where no definition names it (FR-714).
+    fn raw_name(&self, members: &[&Fixture], attribute: Attribute) -> Option<String> {
+        let Attribute::Raw(number) = attribute else {
+            return None;
+        };
+        let position = usize::from(number).checked_sub(1)?;
+        let mut names: Vec<&str> = Vec::new();
+        for fixture in members.iter().filter(|f| f.channels.contains(&attribute)) {
+            let name = self
+                .details
+                .get(&fixture.id)
+                .and_then(|d| d.get(position))
+                .map_or("", |d| d.name.trim());
+            if !name.is_empty() && !names.contains(&name) {
+                names.push(name);
+            }
+        }
+        (!names.is_empty()).then(|| names.join(" / "))
+    }
+
+    /// Gives the group channels and offered attributes of raw channels the
+    /// name from the fixture definition, followed by the channel number
+    /// where another group channel of the group has that name (FR-714).
+    // @req FR-714
+    fn label_channels(
+        &self,
+        members: &[&Fixture],
+        channels: &mut [GroupChannelState],
+        offered: &mut [OfferedAttribute],
+    ) {
+        for channel in channels.iter_mut() {
+            channel.label = channel.attribute.and_then(|a| self.raw_name(members, a));
+        }
+        for attribute in offered.iter_mut() {
+            attribute.label = self.raw_name(members, attribute.attribute);
+        }
+        let shown: Vec<String> = channels
+            .iter()
+            .map(|c| c.label.clone().unwrap_or_else(|| c.name.clone()))
+            .chain(offered.iter().map(|o| {
+                o.label
+                    .clone()
+                    .unwrap_or_else(|| attribute_name(o.attribute))
+            }))
+            .collect();
+        let taken = |own: usize, name: &str| {
+            shown
+                .iter()
+                .enumerate()
+                .any(|(i, other)| i != own && other == name)
+        };
+        let numbered = |label: &mut Option<String>, attribute: Option<Attribute>, own: usize| {
+            if let (Some(name), Some(Attribute::Raw(number))) = (label.as_mut(), attribute)
+                && taken(own, name)
+            {
+                *name = format!("{name} ({number})");
+            }
+        };
+        let count = channels.len();
+        for (i, channel) in channels.iter_mut().enumerate() {
+            numbered(&mut channel.label, channel.attribute, i);
+        }
+        for (i, attribute) in offered.iter_mut().enumerate() {
+            numbered(&mut attribute.label, Some(attribute.attribute), count + i);
+        }
     }
 
     fn channels_in(group: &Group, members: &[&Fixture]) -> Vec<GroupChannelState> {
@@ -647,6 +731,7 @@ impl Engine {
                 })
                 .collect();
             GroupChannelState {
+                label: None,
                 changed: kind != GroupChannelKind::Own && entry.is_some_and(|e| e.routes.is_some()),
                 processing: entry.map(|e| e.processing).unwrap_or_default(),
                 name,
@@ -685,16 +770,19 @@ impl Engine {
         let group = &self.groups[self.group_index(name)?];
         let members = self.members(group);
         let total = members.len();
-        let channels = Self::channels_in(group, &members);
-        Ok(Self::attribute_counts(&members)
+        let mut channels = Self::channels_in(group, &members);
+        let mut offered: Vec<OfferedAttribute> = Self::attribute_counts(&members)
             .into_iter()
             .filter(|&(a, count)| count < total && !channels.iter().any(|c| c.attribute == Some(a)))
             .map(|(attribute, fixtures)| OfferedAttribute {
                 attribute,
+                label: None,
                 fixtures,
                 of: total,
             })
-            .collect())
+            .collect();
+        self.label_channels(&members, &mut channels, &mut offered);
+        Ok(offered)
     }
 
     /// The group channels of every group, for devices.
@@ -759,6 +847,7 @@ impl Engine {
         }
         let state = GroupChannelState {
             name: attribute_name(attribute),
+            label: None,
             kind: GroupChannelKind::Added,
             changed: false,
             attribute: Some(attribute),

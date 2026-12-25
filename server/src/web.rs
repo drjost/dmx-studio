@@ -25,9 +25,9 @@ use ts_rs::TS;
 use crate::discovery::{DiscoveryHandle, NodeId, NodeList};
 use crate::engine::{
     Animation, Attribute, Cell, Chain, ChannelRoute, ChannelsReport, Command, Device, EngineError,
-    EngineHandle, FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery,
-    FlowReport, HangOutput, MacroMapping, MuteTarget, NewFixture, Orientation, PROGRAMMER,
-    PaletteColour, Param, Percent, Processing, Quantise, Rgb, SceneTiming, State,
+    EngineHandle, FixtureCopy, FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget,
+    FlowQuery, FlowReport, HangOutput, MacroMapping, MuteTarget, NewFixture, Orientation,
+    PROGRAMMER, PaletteColour, Param, Percent, Processing, Quantise, Rgb, SceneTiming, State,
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
@@ -101,6 +101,11 @@ pub enum ClientMessage {
     AddFixtures {
         fixtures: Vec<NewFixture>,
         group: Option<String>,
+    },
+    /// Adds copies of patched fixtures in one step, all or none, each with
+    /// the type, mode, settings and groups of its original (FR-712).
+    DuplicateFixtures {
+        fixtures: Vec<FixtureCopy>,
     },
     /// Removes fixtures from the patch; fixtures in use only when
     /// `confirmed` (FR-321, FR-534).
@@ -710,6 +715,9 @@ impl TryFrom<ClientMessage> for Command {
             },
             ClientMessage::AddFixtures { fixtures, group } => {
                 Command::AddFixtures { fixtures, group }
+            }
+            ClientMessage::DuplicateFixtures { fixtures } => {
+                Command::DuplicateFixtures { fixtures }
             }
             ClientMessage::RemoveFixtures {
                 fixtures,

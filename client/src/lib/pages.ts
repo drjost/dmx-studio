@@ -11,6 +11,7 @@ import type { Layout } from "../protocol/Layout";
 import type { Link } from "../protocol/Link";
 import type { Page } from "../protocol/Page";
 import type { State } from "../protocol/State";
+import { groupChannelLabel } from "./mixing";
 import { sceneAnimations } from "./session";
 
 /** Columns and rows of every page on the wide layout (FR-382). */
@@ -133,7 +134,8 @@ export function targetName(link: Link, show?: State): string {
     case "Channel":
       return `${link.universe}.${link.channel}`;
     case "GroupChannel":
-      return `${link.group} · ${link.channel}`;
+      // @req FR-714
+      return `${link.group} · ${show ? groupChannelLabel(show, link.group, link.channel) : link.channel}`;
     case "Function":
       return FUNCTIONS.find((f) => f.function === link.function)?.name ?? link.function;
     case "Crossfader":

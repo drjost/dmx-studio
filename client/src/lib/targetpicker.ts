@@ -47,7 +47,7 @@ export function pickerEntries(show: State): PickerEntry[] {
       (c): PickerEntry => ({
         key: `groupchannel:${g.name}/${c.name}`,
         link: { type: "GroupChannel", group: g.name, channel: c.name },
-        label: `${g.name} · ${c.name}`,
+        label: `${g.name} · ${c.label ?? c.name}`,
         detail: "group channel",
         depth: 1,
         section: "Groups",
@@ -239,7 +239,7 @@ export function buildTree(show: State): TreeSection[] {
             `groupchannel:${g.name}/${c.name}`,
             { type: "GroupChannel", group: g.name, channel: c.name },
             "groupchannel",
-            `${g.name} · ${c.name}`,
+            `${g.name} · ${c.label ?? c.name}`,
             "group channel",
             c.attribute ?? "",
           ),

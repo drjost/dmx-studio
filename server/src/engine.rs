@@ -783,6 +783,17 @@ pub struct NewFixture {
     pub key: Option<FixtureKey>,
 }
 
+/// A copy of the patched fixture `of`, to add at `universe` and `address`
+/// under `name` (FR-712).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct FixtureCopy {
+    pub of: FixtureId,
+    pub name: String,
+    pub universe: u16,
+    pub address: u16,
+}
+
 /// The patch settings to change on a selection of fixtures; `None` leaves a
 /// setting as it is.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -1375,6 +1386,66 @@ impl Engine {
             match self.groups.iter_mut().find(|g| g.name == name) {
                 Some(existing) => existing.fixtures.extend(&ids),
                 None => self.groups.push(Group::new(name, ids.clone())),
+            }
+        }
+        Ok(ids)
+    }
+
+    /// Adds the `copies` in this order, all of them or none, each of the type
+    /// and mode of its original, with its settings (pan and tilt mounting,
+    /// channel details) and in its groups after their fixtures; scenes,
+    /// palettes and the stage plan are left as they are. Returns their IDs.
+    // @req FR-712, FR-308, FR-309
+    pub fn duplicate_fixtures(
+        &mut self,
+        copies: &[FixtureCopy],
+    ) -> Result<Vec<FixtureId>, EngineError> {
+        let mut originals = Vec::with_capacity(copies.len());
+        let mut news = Vec::with_capacity(copies.len());
+        for copy in copies {
+            let original = self
+                .fixtures
+                .iter()
+                .find(|f| f.id == copy.of)
+                .cloned()
+                .ok_or_else(|| {
+                    EngineError(format!(
+                        "'{}' does not fit: fixture {} to copy is not in the patch",
+                        copy.name, copy.of.0
+                    ))
+                })?;
+            let key = self
+                .fixture_types
+                .iter()
+                .find(|t| t.name == original.type_name)
+                .map(FixtureType::key);
+            news.push(NewFixture {
+                name: copy.name.clone(),
+                type_name: original.type_name.clone(),
+                mode: original.mode.clone(),
+                universe: copy.universe,
+                address: copy.address,
+                key,
+            });
+            originals.push(original);
+        }
+        let types = self.fixture_types.clone();
+        let ids = self.add_fixtures(&news, &types, None)?;
+        for (original, id) in originals.iter().zip(&ids) {
+            if let Some(made) = self.fixtures.iter_mut().find(|f| f.id == *id) {
+                made.channels = original.channels.clone();
+                made.invert_pan = original.invert_pan;
+                made.invert_tilt = original.invert_tilt;
+                made.swap = original.swap;
+            }
+            match self.details.get(&original.id).cloned() {
+                Some(details) => self.details.insert(*id, details),
+                None => self.details.remove(id),
+            };
+            for group in &mut self.groups {
+                if group.fixtures.contains(&original.id) {
+                    group.fixtures.push(*id);
+                }
             }
         }
         Ok(ids)
@@ -4186,6 +4257,10 @@ pub enum Command {
         fixtures: Vec<NewFixture>,
         group: Option<String>,
     },
+    /// Adds copies of patched fixtures in one step, all or none (FR-712).
+    DuplicateFixtures {
+        fixtures: Vec<FixtureCopy>,
+    },
     /// Removes fixtures; those in use only when `confirmed` (FR-321).
     RemoveFixtures {
         fixtures: Vec<FixtureId>,
@@ -5102,6 +5177,10 @@ impl Worker {
                 self.engine
                     .add_fixtures(&fixtures, &types, group.as_deref())
                     .map(|_| ())
+            }
+            // @req FR-712
+            Command::DuplicateFixtures { fixtures } => {
+                self.engine.duplicate_fixtures(&fixtures).map(|_| ())
             }
             // @req FR-321, FR-534
             Command::RemoveFixtures {
