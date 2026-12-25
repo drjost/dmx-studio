@@ -221,13 +221,6 @@ fn number(text: &str, what: &str) -> Result<u64, String> {
         .map_err(|_| format!("{what} '{text}' is not a whole number"))
 }
 
-/// The nearest earlier channel of `attribute` that is not itself fine.
-fn coarse_before(channels: &[Channel], attribute: Option<Attribute>) -> Option<usize> {
-    channels
-        .iter()
-        .rposition(|c| c.fine_of.is_none() && c.attribute.is_some() && c.attribute == attribute)
-}
-
 // --- Open Fixture Library (FR-021) ---
 
 fn ofl_attribute(capability: &Value, channel: &str) -> Option<Attribute> {
@@ -438,6 +431,38 @@ fn ofl(text: &str) -> Result<Draft, String> {
         }
         channels.insert(key.clone(), (described, None));
     }
+    // A switching channel takes the function of another channel depending
+    // on the value of a third; it has no single attribute and is imported
+    // as a raw channel under its own name (FR-560).
+    for channel in available.values() {
+        for capability in channel
+            .get("capabilities")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            for (key, target) in capability
+                .get("switchChannels")
+                .and_then(Value::as_object)
+                .into_iter()
+                .flatten()
+            {
+                if channels.contains_key(key) {
+                    continue;
+                }
+                let default = target
+                    .as_str()
+                    .and_then(|t| channels.get(t))
+                    .map_or(0, |(c, _)| c.default);
+                let channel = Channel {
+                    name: key.clone(),
+                    default,
+                    ..Channel::default()
+                };
+                channels.insert(key.clone(), (channel, None));
+            }
+        }
+    }
     let mut modes = Vec::new();
     for mode in data
         .get("modes")
@@ -453,6 +478,7 @@ fn ofl(text: &str) -> Result<Draft, String> {
             .to_string();
         let mut list: Vec<Channel> = Vec::new();
         let mut names: Vec<String> = Vec::new();
+        let mut coarse_names: Vec<Option<String>> = Vec::new();
         for (index, entry) in mode
             .get("channels")
             .and_then(Value::as_array)
@@ -460,9 +486,20 @@ fn ofl(text: &str) -> Result<Draft, String> {
             .flatten()
             .enumerate()
         {
+            if entry.is_null() {
+                // An empty channel: the fixture ignores it, but it takes an
+                // address, so it is a raw channel in its place (FR-560).
+                list.push(Channel {
+                    name: "(no function)".into(),
+                    ..Channel::default()
+                });
+                names.push(String::new());
+                coarse_names.push(None);
+                continue;
+            }
             let Some(key) = entry.as_str() else {
                 return Err(format!(
-                    "channel {} of the mode '{mode_name}' is empty or a matrix channel, which dmx-studio does not import",
+                    "channel {} of the mode '{mode_name}' is a matrix channel (pixels), which dmx-studio does not import",
                     index + 1
                 ));
             };
@@ -471,24 +508,27 @@ fn ofl(text: &str) -> Result<Draft, String> {
                     "the mode '{mode_name}' refers to the channel '{key}', which the file does not define"
                 ));
             };
-            let fine_of = match coarse_name {
-                Some(coarse_name) => Some(names.iter().position(|n| n == coarse_name).ok_or_else(
-                    || {
-                        format!(
-                            "the fine channel '{key}' of the mode '{mode_name}' comes without its coarse channel '{coarse_name}'"
-                        )
-                    },
-                )?),
-                None => None,
-            };
             list.push(Channel {
                 name: channel.name.clone(),
                 attribute: channel.attribute,
-                fine_of,
+                fine_of: None,
                 default: channel.default,
                 ranges: channel.ranges.clone(),
             });
             names.push(key.to_string());
+            coarse_names.push(coarse_name.clone());
+        }
+        // A fine channel belongs to its coarse channel before or after it
+        // (a raw coarse channel shares its raw channel with it); without its
+        // coarse channel in the mode it is a raw channel of its own (FR-560).
+        for index in 0..list.len() {
+            let Some(coarse_name) = &coarse_names[index] else {
+                continue;
+            };
+            match names.iter().position(|n| n == coarse_name) {
+                Some(coarse) => list[index].fine_of = Some(coarse),
+                None => list[index].attribute = None,
+            }
         }
         modes.push((mode_name, list));
     }
@@ -884,6 +924,8 @@ fn qlc_preset(preset: &str) -> Option<(Attribute, bool)> {
         "BeamZoomFine" => (Zoom, true),
         "BeamFocusNearFar" | "BeamFocusFarNear" => (Focus, false),
         "BeamFocusFine" => (Focus, true),
+        "ShutterIrisMinToMax" | "ShutterIrisMaxToMin" => (Iris, false),
+        "ShutterIrisFine" => (Iris, true),
         _ => return None,
     })
 }
@@ -972,33 +1014,45 @@ fn qlc(root: &Element) -> Result<Draft, String> {
         }
         numbered.sort_by_key(|(position, _)| *position);
         let mut list: Vec<Channel> = Vec::new();
+        let mut fine_flags = Vec::new();
         for (_, name) in numbered {
             let Some((channel, fine)) = defined.get(name) else {
                 return Err(format!(
                     "the mode '{mode_name}' refers to the channel '{name}', which the file does not define"
                 ));
             };
-            let fine_of = if *fine && channel.attribute.is_some() {
-                Some(coarse_before(&list, channel.attribute).ok_or_else(|| {
-                    format!(
-                        "the fine channel '{name}' of the mode '{mode_name}' comes without its coarse channel"
-                    )
-                })?)
-            } else {
-                None
-            };
-            let fine = fine_of.is_some();
+            fine_flags.push(*fine && channel.attribute.is_some());
             list.push(Channel {
                 name: channel.name.clone(),
                 attribute: channel.attribute,
-                fine_of,
-                default: if fine { 0 } else { channel.default },
-                ranges: if fine {
-                    Vec::new()
-                } else {
-                    channel.ranges.clone()
-                },
+                fine_of: None,
+                default: channel.default,
+                ranges: channel.ranges.clone(),
             });
+        }
+        // A fine channel belongs to the nearest coarse channel of its
+        // attribute before it, or else to the first one after it: some
+        // files list the fine part first (FR-023).
+        for index in 0..list.len() {
+            if !fine_flags[index] {
+                continue;
+            }
+            let attribute = list[index].attribute;
+            let is_coarse = |i: usize| !fine_flags[i] && list[i].attribute == attribute;
+            let coarse = (0..index)
+                .rev()
+                .find(|&i| is_coarse(i))
+                .or_else(|| (index + 1..list.len()).find(|&i| is_coarse(i)));
+            // A fine channel whose coarse channel the mode lacks, or which
+            // stays raw, is a raw channel of its own (FR-560).
+            let Some(coarse) = coarse else {
+                list[index].attribute = None;
+                continue;
+            };
+            let channel = &mut list[index];
+            channel.fine_of = Some(coarse);
+            channel.default = 0;
+            channel.ranges = Vec::new();
         }
         modes.push((mode_name, list));
     }

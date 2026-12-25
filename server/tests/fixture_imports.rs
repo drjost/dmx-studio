@@ -239,6 +239,128 @@ fn qlc_strobe_and_macro_channels_are_imported_as_raw_channels_named_after_them()
     );
 }
 
+// @req US-211, FR-560, FR-021
+#[test]
+fn an_open_fixture_library_switching_channel_is_imported_as_a_raw_channel_under_its_name() {
+    // Found with public fixture files: the mode names a channel that only
+    // the "switchChannels" of another channel's capabilities define.
+    let mut file: Value = serde_json::from_slice(&sample("spot-60.json")).unwrap();
+    file["availableChannels"]["Program Mode"] = serde_json::json!({
+        "capabilities": [
+            { "dmxRange": [0, 127], "type": "Maintenance", "comment": "Colours",
+              "switchChannels": { "Program": "Colour Programs" } },
+            { "dmxRange": [128, 255], "type": "Maintenance", "comment": "Sound",
+              "switchChannels": { "Program": "Sound Programs" } }
+        ]
+    });
+    file["availableChannels"]["Colour Programs"] = serde_json::json!({ "defaultValue": 7, "capability": { "type": "Effect", "effectName": "Colours" } });
+    file["availableChannels"]["Sound Programs"] =
+        serde_json::json!({ "capability": { "type": "Effect", "effectName": "Sound" } });
+    let channels = file["modes"][0]["channels"].as_array_mut().unwrap();
+    channels.push("Program Mode".into());
+    channels.push("Program".into());
+
+    let spot = import::read("switching.json", file.to_string().as_bytes()).expect("imported");
+
+    let six = mode(&spot, "6-channel");
+    let count = six.channels.len();
+    assert_eq!(six.channels[count - 1], Raw(u16::try_from(count).unwrap()));
+    assert_eq!(names(six)[count - 1], "Program");
+    assert_eq!(
+        defaults(six)[count - 1],
+        7,
+        "the default of the first switched channel"
+    );
+}
+
+// @req US-017, FR-023
+#[test]
+fn a_qlc_fine_channel_listed_before_its_coarse_channel_is_imported() {
+    // Found with public fixture files: "Dimmer fine" comes first in a mode.
+    let file = sample_text("par-12.qxf")
+        .replace("\r\n", "\n")
+        .replace(
+            " <Mode Name=\"4 Channel\">",
+            " <Channel Name=\"Dimmer fine\" Preset=\"IntensityMasterDimmerFine\"/>\n <Mode Name=\"2 Channel\">\n  <Channel Number=\"0\">Dimmer fine</Channel>\n  <Channel Number=\"1\">Master dimmer</Channel>\n </Mode>\n <Mode Name=\"4 Channel\">",
+        );
+
+    let par = import::read("par-12.qxf", file.as_bytes()).expect("imported");
+
+    let two = mode(&par, "2 Channel");
+    assert_eq!(two.channels, [Intensity, Intensity]);
+    assert_eq!(fine_of(two), [Some(1), None]);
+}
+
+// @req US-211, FR-560, FR-021
+#[test]
+fn an_open_fixture_library_fine_channel_without_its_coarse_channel_is_a_raw_channel() {
+    // Found with public fixture files: a mode lists "Pan fine" but not "Pan".
+    let mut file: Value = serde_json::from_slice(&sample("spot-60.json")).unwrap();
+    let alias = file["availableChannels"]["Pan"]["fineChannelAliases"][0]
+        .as_str()
+        .map(str::to_string);
+    let alias = alias.unwrap_or_else(|| {
+        file["availableChannels"]["Pan"]["fineChannelAliases"] = serde_json::json!(["Pan fine"]);
+        "Pan fine".to_string()
+    });
+    file["modes"][0]["channels"][0] = alias.clone().into();
+
+    let spot = import::read("fine.json", file.to_string().as_bytes()).expect("imported");
+
+    let six = mode(&spot, "6-channel");
+    assert_eq!(six.channels[0], Raw(1));
+    assert_eq!(names(six)[0], alias);
+    assert_eq!(fine_of(six)[0], None);
+}
+
+// @req US-211, FR-560, FR-021
+#[test]
+fn an_open_fixture_library_empty_channel_is_a_raw_channel_in_its_place() {
+    let mut file: Value = serde_json::from_slice(&sample("spot-60.json")).unwrap();
+    file["modes"][0]["channels"]
+        .as_array_mut()
+        .unwrap()
+        .insert(2, Value::Null);
+
+    let spot = import::read("empty.json", file.to_string().as_bytes()).expect("imported");
+
+    let six = mode(&spot, "6-channel");
+    assert_eq!(six.channels[..4], [Pan, Tilt, Raw(3), Intensity]);
+    assert_eq!(names(six)[2], "(no function)");
+}
+
+// @req US-211, FR-560, FR-023
+#[test]
+fn a_qlc_fine_channel_without_its_coarse_channel_is_a_raw_channel() {
+    let file = sample_text("par-12.qxf")
+        .replace("\r\n", "\n")
+        .replace(
+            " <Mode Name=\"4 Channel\">",
+            " <Channel Name=\"Dimmer fine\" Preset=\"IntensityMasterDimmerFine\"/>\n <Mode Name=\"Fine only\">\n  <Channel Number=\"0\">Red</Channel>\n  <Channel Number=\"1\">Dimmer fine</Channel>\n </Mode>\n <Mode Name=\"4 Channel\">",
+        );
+
+    let par = import::read("par-12.qxf", file.as_bytes()).expect("imported");
+
+    let fine_only = mode(&par, "Fine only");
+    assert_eq!(fine_only.channels, [Red, Raw(2)]);
+    assert_eq!(names(fine_only)[1], "Dimmer fine");
+}
+
+// @req US-017, FR-023
+#[test]
+fn a_qlc_iris_preset_is_imported_as_iris() {
+    let file = sample_text("par-12.qxf")
+        .replace("\r\n", "\n")
+        .replace(
+            " <Mode Name=\"4 Channel\">",
+            " <Channel Name=\"Iris\" Preset=\"ShutterIrisMaxToMin\"/>\n <Mode Name=\"Iris\">\n  <Channel Number=\"0\">Master dimmer</Channel>\n  <Channel Number=\"1\">Iris</Channel>\n </Mode>\n <Mode Name=\"4 Channel\">",
+        );
+
+    let par = import::read("par-12.qxf", file.as_bytes()).expect("imported");
+
+    assert_eq!(mode(&par, "Iris").channels, [Intensity, Iris]);
+}
+
 // @req US-211, FR-560, FR-024
 #[test]
 fn a_dmxcontrol_amber_channel_is_imported_as_a_raw_channel_and_no_channel_moves() {
