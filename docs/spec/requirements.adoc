@@ -3262,6 +3262,7 @@ Source:: prototype board Channels
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
+Refined by:: FR-714
 
 The system shall give every group one automatic group channel for each
 attribute (such as intensity, red, green, blue, white, pan, tilt or zoom)
@@ -6006,3 +6007,21 @@ directly or through a group or group channel, and Session clips and devices that
 act on it -- each greyed, marked "not sending" and below the sources that send.
 
 Source:: Q-450
+
+[#FR-714]
+=== FR-714: Name group channels of raw channels after the fixture definition
+Status:: approved
+Approved by:: drjost, 2026-12-25
+Traces to:: <<NEED-018>>, <<FR-350>>
+Priority:: should
+
+The system shall name an automatic or added group channel of a channel
+without an attribute (FR-560) after that channel's name in the fixture
+definition, such as "Strobe", where all fixtures of the group that have it give
+it the same name, otherwise with their names joined by " / ", followed by its
+channel number in brackets only where that name is already taken by another
+group channel of the group, list such a channel among the offered attributes
+(FR-352) under the same name, and keep links, routes and stored settings that
+were made under its former name.
+
+Source:: drjost, 2026-12-25 (chat: "take the channel name from the fixture definition, not Raw and a number")
