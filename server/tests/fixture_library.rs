@@ -61,7 +61,7 @@ fn builtin_from(types: &[FixtureType], source: &str) -> Vec<FixtureType> {
 
 // @req US-080, FR-170
 #[test]
-#[ignore = "needs the full built-in library; run at release after tools/build_library.py (TC-045)"]
+#[ignore = "needs the full built-in library; run at release after the example build_library (TC-045)"]
 fn the_built_in_library_holds_the_fixture_types_of_open_fixture_library_and_qlc() {
     let types = library::builtin();
 

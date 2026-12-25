@@ -1,0 +1,20 @@
+[#US-383]
+= US-383: See a located fixture whose shutter starts closed
+Status:: draft
+Traces to:: <<FR-727>>
+
+As a lighting operator setting up in a new venue, I want locate to open the
+shutter of a fixture, so that I see its light although the fixture file starts
+the shutter closed.
+
+== Acceptance criteria
+
+* Given a fixture whose Shutter channel starts closed and names a range
+"Open", when I locate it, then the channel outputs the start of that range.
+* Given an imported fixture whose file marks a range as open (QLC+ preset
+ShutterOpen or Open Fixture Library shutter effect Open) under another text,
+when I locate it, then the channel outputs the start of that range.
+* Given a fixture whose Shutter channel names no open range, when I locate it,
+then the channel outputs the starting value of the file.
+* Given the shutter of a located fixture was set before, when I end locate,
+then it outputs that value again.

@@ -32,6 +32,19 @@ from; set `DMX_STUDIO_SHOW` to the path of another file (ADR-0026).
 For work on the client, `npm --prefix client run dev` serves it with live
 reload on port 5173 and forwards the connection to a running server.
 
+=== Built-in fixture library
+
+The server program embeds `server/library/builtin.json.gz` (ADR-0046); a
+normal build needs no network. For a release, check out Open Fixture
+Library and QLC+ at the tags named in `server/library/sources.json`, build
+the library with the server's importers and commit it (ADR-0094):
+
+[source,bash]
+----
+cargo run --release --manifest-path server/Cargo.toml --example build_library -- \
+    --ofl <checkout> --qlc <checkout>
+----
+
 == The process
 
 [source]

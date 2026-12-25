@@ -1,0 +1,19 @@
+[#US-507]
+= US-507: Hold, delay and trigger lanes over time
+Status:: draft
+Traces to:: <<FR-831>>
+
+As a lighting operator, I want steps that hold, delay and trigger values and
+a hit that rises and falls on a button, so that effects follow the beat and
+my hands.
+
+== Acceptance criteria
+
+* Given Envelope with Attack 0.1 s, Hold 0.2 s and Release 0.5 s, when its
+Trigger turns on, then the lane rises to 1 in 0.1 s, stays 0.2 s and falls to
+0 in 0.5 s.
+* Given Trigger Every beat, then the Switch is on once per beat of the show
+tempo.
+* Given Hold When next bar, when the input changes mid-bar, then the output
+changes at the start of the next bar.
+* Given Delay 1 beat, then the output equals the input one beat earlier.

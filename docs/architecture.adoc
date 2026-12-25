@@ -98,6 +98,8 @@ flowchart TB
   web <--> projects[projects]
   projects --> store
   projects -.->|load project| engine
+  effects[effects] -->|sources, modifiers| engine
+  store --> effects
 ----
 
 [cols="1,4,3",options="header"]
@@ -108,8 +110,9 @@ flowchart TB
 |discovery |Sends ArtPoll to every connected IPv4 network, receives ArtPollReply on UDP 6454, pings every listed node, keeps the node list with new and confirmed nodes, and warns about universes whose route has no matching node (<<ADR-0031>>, <<ADR-0032>>) |<<FR-085>> to <<FR-088>>, <<FR-090>>, <<NFR-014>>
 |watchdog |Watches the engine heartbeat; on a hang sends the fallback look, or the last frame or zero (<<FR-083>>), with its own socket until the heartbeat returns (<<ADR-0024>>) |<<FR-070>>, <<FR-071>>, <<FR-083>>, <<NFR-013>>
 |web |Delivers the client, checks the origin (also for the project file endpoints and the fixture file import, <<ADR-0037>>), exchanges commands and state; keeps the master role by device ID and runs the master timeout (<<ADR-0025>>); tells each device its role in its own `Master` message (<<ADR-0051>>) and answers library searches to the asking device (<<ADR-0045>>); sends a watched Signal flow report and the live values and sources of a watched universe for the Channels view up to 10 times per second, only when they changed (<<ADR-0060>>, <<ADR-0072>>) |<<FR-008>>, <<FR-009>>, <<FR-072>> to <<FR-076>>, <<FR-078>>, <<FR-079>>, <<NFR-004>>, <<NFR-010>>
+|effects |Effect definitions compiled to step plans and run as instances in the engine thread: per frame, instances in dependency order, each step over typed lanes per fixture; outputs handed to the mix as sources, definitions that read the value before the effect run after the mix as modifiers (<<ADR-0110>>, <<ADR-0112>>); definitions saved with the project and in a shared library (<<ADR-0113>>) |<<FR-800>> to <<FR-838>>, <<NFR-070>> to <<NFR-072>>
 |midi |Finds controllers, turns their input into commands |<<FR-031>> to <<FR-033>>
-|library |Fixture descriptions and one importer per format (Open Fixture Library JSON, GDTF through `zip`, QLC+ and DDF through `quick-xml`, <<ADR-0069>>, <<ADR-0070>>), recognised by the content, with size limits; the built-in library unpacked at start, own versions beside the originals, and search by text and manufacturer for `web` (<<ADR-0043>> to <<ADR-0046>>) |<<FR-021>> to <<FR-025>>, <<FR-064>>, <<NFR-011>>, <<FR-170>> to <<FR-184>>, <<NFR-030>>, <<NFR-031>>
+|library |Fixture descriptions and one importer per format (Open Fixture Library JSON, GDTF through `zip`, QLC+ and DDF through `quick-xml`, <<ADR-0069>>, <<ADR-0070>>), recognised by the content, with size limits; the built-in library built at release by the same importers (`library_build`, <<ADR-0094>>) and unpacked at start, own versions beside the originals, and search by text and manufacturer for `web` (<<ADR-0043>> to <<ADR-0046>>) |<<FR-021>> to <<FR-025>>, <<FR-064>>, <<NFR-011>>, <<FR-170>> to <<FR-184>>, <<NFR-030>>, <<NFR-031>>
 |projects |Lists the projects and the project folder, exports a project to a file, imports, upgrades and checks files, keeps uploads inside the folder, creates, renames and deletes projects, and switches the active project; runs on a blocking worker, never in the engine (<<ADR-0035>> to <<ADR-0037>>) |<<FR-150>> to <<FR-165>>, <<NFR-025>> to <<NFR-028>>
 |store |Saves and restores several projects (show, own fixture types, scenes, layouts, last state, fallback look, master timeout, added and confirmed nodes), the active project, the library, the master device and the hotspot password |<<FR-029>>, <<FR-079>>, <<FR-082>>, <<FR-091>>, <<NFR-005>>, <<NFR-006>>, <<FR-139>>
 |main |Starts the blocks; sets up automatic start; 2 minutes after start opens the fallback hotspot through NetworkManager (`nmcli`) if there is no network (module `hotspot`) |<<FR-030>>, <<FR-138>>, <<NFR-007>>
@@ -233,6 +236,22 @@ Start after an interruption (<<US-019>>): `store` loads the active project and i
 `engine` activates the saved sources, `output` starts, then `web` and `midi`
 open. Light therefore does not wait for devices.
 
+An effect instance in a frame (<<US-509>>, <<US-510>>):
+
+[source,mermaid]
+----
+sequenceDiagram
+  participant E as engine
+  participant F as effects
+  E->>F: frame t, tempo, inputs (controls, group channels)
+  F->>F: instances in dependency order, steps over lanes per fixture
+  F-->>E: outputs as sources of their channels
+  E->>E: mix (ADR-0060)
+  E->>F: mixed values for modifier instances
+  F-->>E: results replace the mixed values
+  E->>E: flash, masters, freeze, blackout, output
+----
+
 == Deployment view
 
 One program file contains the server and the client files. It runs on
@@ -294,6 +313,9 @@ thread) and <<ADR-0017>> (trusted network).
 |<<NFR-026>> |An upload names its file `../../etc/x.json`: the file lands inside the project folder |automatic test
 |<<NFR-027>> |A 50 MB project file is imported while 4 universes run: 40 frames per second, no gap over 50 ms |measurement with the NFR-001 set-up
 |<<NFR-028>> |A foreign web page in the operator's browser posts a project file: refused, nothing changes |automatic test
+|<<NFR-070>> |32 effect instances of 16 steps and 24 lanes on 4 universes on a Raspberry Pi 4: 40 frames per second, no gap over 50 ms |benchmark before FR-822 is approved
+|<<NFR-071>> |A Script formula names a file, a program or an unknown function: refused, nothing outside the formula is reached |automatic test
+|<<NFR-072>> |A project file or library entry holds an effect definition with 1000 steps or a lane loop: that definition is refused with a message, the rest loads, the output keeps running |automatic test with damaged files
 |<<NFR-014>> |A listed node is unplugged during an event: every device shows it as unreachable within 10 s, and as reachable within 10 s after it is plugged in again |automatic test with a simulated node
 |===
 
@@ -308,7 +330,7 @@ thread) and <<ADR-0017>> (trusted network).
 |R-03 |A damaged or malicious fixture file exhausts memory and stops the show |medium |high |<<NFR-011>>, <<FR-025>>, fixture files with errors as test data |drjost
 |R-04 |The server or its computer fails during a show |medium |high |<<FR-029>>, <<FR-030>>, <<NFR-005>>, <<NFR-006>> |drjost
 |R-05 |The output stutters because the computer is busy |medium |high |<<NFR-001>>, <<ADR-0012>>; measure early with US-001 |drjost
-|R-06 |Flashing animations trigger seizures in photosensitive people |low |high |<<FR-043>>; the operator warns the audience (<<Q-016>>) |drjost
+|R-06 |Flashing animations or effects trigger seizures in photosensitive people |low |high |<<FR-043>>, for effects <<FR-838>>; the operator warns the audience (<<Q-016>>) |drjost
 |R-07 |Someone controls hoists, flames or similar devices with dmx-studio; DMX has no error detection for such uses |low |high |Out of scope; warning in the documentation |drjost
 |R-08 |MIDI does not work on Windows or macOS when the server starts without a login |medium |medium |Try it out before US-013; if confirmed, change <<FR-030>> |drjost
 |R-09 |Fixture files from other applications deviate from their description, above all DDF |high |medium |<<FR-025>>, real files of each format as test data |drjost
@@ -330,6 +352,11 @@ thread) and <<ADR-0017>> (trusted network).
 |R-26 |An export silently leaves out a part of the show, or an upgrade step loses data from an old file |medium |medium |<<NFR-025>> round-trip test filling every field; one sample file per released format version (<<ADR-0036>>) |drjost
 |R-27 |It is unclear whether fallback look, master timeout and nodes belong to the project or the server, so an import brings the wrong safety settings |medium |medium |Answered by <<Q-110>>: they belong to the project and travel with <<FR-150>>; master device, switch fade time and network settings stay with the server |drjost
 |R-16 |The fallback look ends an intended blackout, for example during a dark moment of a play, when the master device is lost |low |medium |Decision <<Q-038>>; countdown on the other devices (<<FR-076>>); timeout off for such shows |drjost
+|R-40 |Effect instances cost too much time per frame on a Raspberry Pi 4 (32 instances × 16 steps × every fixture), and the output stutters |medium |high |<<NFR-070>> benchmark, limits of <<FR-822>>, step plans compiled once per change (<<ADR-0112>>) |drjost
+|R-41 |A damaged or malicious effect definition in a project file or the shared library (huge lists, deep nesting, loops) exhausts memory or time |medium |high |<<NFR-072>>; limits of <<FR-822>> checked on load; parsing on the projects worker (<<ADR-0037>>) |drjost
+|R-42 |A Script formula is made to run long or reach outside the engine |low |high |<<NFR-071>>; length and depth limits of <<ADR-0077>> kept by <<ADR-0111>> |drjost
+|R-43 |Removing device chains, the expression device and today's animations (Q-500) breaks the demo show and tests that rely on them, or leaves the operator without animations between the two changes |medium |medium |Effects code first, removal as its own later change with the obsolete marking (branch docs/effects-obsolete); demo show rebuilt with effects |drjost
+|R-44 |A modifier instance after the mix overrides freeze or blackout |low |high |Order of <<ADR-0060>> (modifiers before flash, masters, freeze and blackout); test with <<FR-816>> under blackout |drjost
 |R-28 |On a universe sent as sACN, receivers keep the silent stream of the hung engine for 2.5 s; with the watchdog's stream at the same priority they merge both or switch between them, so the fallback look flickers or comes late |medium |high |<<FR-093>>: the watchdog sends one priority level higher; a test reads the priority of its packets |drjost
 |===
 
@@ -353,6 +380,10 @@ thread) and <<ADR-0017>> (trusted network).
 |Active project |The project whose show the server outputs and every device shows
 |Project file |A project as one versioned JSON file, for another server or as a copy
 |Project folder |The folder `projects` next to the database, where project files are dropped and uploads are kept
+|Effect definition |A reusable effect: an Input block of named lanes, ordered steps and an Output block of published lanes (<<ADR-0110>>)
+|Lane |A named, typed channel inside an effect definition (DMX 8, DMX 16, Number, Time, Switch)
+|Step |One part of an effect definition that reads lanes and writes the lanes it declares
+|Effect instance |A definition connected to inputs, one group and channels, started like a clip
 |Layout |A named set of control pages
 |Art-Net, sACN |Two protocols that carry DMX over a network
 |GDTF, OFL, DDF, .qxf |Fixture file formats: General Device Type Format, Open Fixture Library, DMXControl 3, QLC+

@@ -1,0 +1,24 @@
+[#US-509]
+= US-509: Use an effect on a group as an input of its channels
+Status:: draft
+Traces to:: <<FR-814>>, <<FR-815>>, <<FR-816>>, <<FR-817>>
+
+As a lighting operator, I want to make an instance of an effect, connect its
+inputs to faders and its outputs to a group, so that the same effect runs on
+different lights and mixes like every other input.
+
+== Acceptance criteria
+
+* Given a definition with input Size and outputs Pan and Tilt, when I make an
+instance on the group Movers, connect Size to a fader and the outputs to pan
+and tilt, then moving the fader changes the size of the movement of every
+mover.
+* Given the instance runs and a scene sets the movers' dimmer, then Signal
+flow lists the instance as an Effect instances input of pan and tilt, and the
+dimmer stays with the scene.
+* Given a definition that reads Value before the effect, when its instance
+runs on dimmers that a fader sets to 50 %, then the instance receives 50 %
+and its result replaces the mixed value.
+* Given instance A feeds instance B, when I connect an output of B to an
+input of A, then the connection is refused with a message that names A and
+B.

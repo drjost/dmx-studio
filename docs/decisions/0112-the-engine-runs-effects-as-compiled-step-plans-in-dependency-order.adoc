@@ -1,0 +1,46 @@
+[#ADR-0112]
+= ADR-0112: The engine runs effects as step plans compiled on change, instances in dependency order each frame
+:status: proposed
+:date: 2026-12-25
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<ADR-0110>>, <<ADR-0012>>, <<ADR-0060>>, <<FR-803>>, <<FR-815>>, <<FR-816>>, <<FR-817>>, <<NFR-070>>
+
+== Context and problem statement
+
+Effect definitions (ADR-0110) must run for up to 32 instances, 16 steps
+and 24 lanes over every fixture of a group, 40 times per second on a
+Raspberry Pi 4 (NFR-070), inside the engine thread that does no waiting
+(ADR-0012). How are definitions represented and evaluated per frame?
+
+== Decision drivers
+
+* NFR-070, R-40: frame time on a Raspberry Pi 4.
+* FR-817: outputs of one instance feed another in the same frame.
+* An edit must not stall the output.
+
+== Considered options
+
+. *Do nothing / interpret the definition* as stored, looking up lanes by name each frame.
+. *Compile a step plan* when a definition or connection changes: lanes become slot indexes in one flat `f32` buffer per fixture (DMX units, Q-480), each step a function with fixed slot numbers; instances sorted once by their connections.
+. *One thread per instance.*
+
+== Decision outcome
+
+Chosen option 2, because names are resolved once, a frame touches only
+flat buffers, and sorting instances by connection makes FR-817 a single
+pass. Plans are compiled outside the engine thread and swapped in whole;
+a loop is found while sorting and refused (FR-817). Source instances run
+before the mix, modifier instances after it (FR-816).
+
+=== Consequences
+
+* Good, because per-frame work has no allocation and no name lookup.
+* Bad, because every edit recompiles the plan; editing a running instance
+  swaps plans between frames, and phases must carry over (FR-019 behaviour).
+
+=== Confirmation
+
+Benchmark of NFR-070 on a Raspberry Pi 4; unit tests of the sort and the
+loop refusal (`@req FR-817`).
