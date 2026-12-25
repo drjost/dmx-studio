@@ -717,7 +717,8 @@
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-215,FR-215>> |End locate |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
-`+server/tests/locate.rs+` |`+client/src/Locate.svelte+` +
+`+server/tests/locate.rs+` +
+`+server/tests/locate_shutter.rs+` |`+client/src/Locate.svelte+` +
 `+client/src/phone/PhoneSetup.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
@@ -1804,7 +1805,7 @@
 |<<FR-724,FR-724>> |Pick the colour of fixtures on their swatch in the Channels view |draft |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-725,FR-725>> |Automatic group channel Colour |draft |<<NEED-018,NEED-018>> |– |– |– |–
 |<<FR-726,FR-726>> |Colour picker control as a remote of a group colour |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-727,FR-727>> |Open the shutter of located fixtures |draft |<<NEED-037,NEED-037>>, <<NEED-057,NEED-057>> |– |– |– |–
+|<<FR-727,FR-727>> |Open the shutter of located fixtures |approved |<<NEED-037,NEED-037>>, <<NEED-057,NEED-057>> |<<US-383,US-383>> |– |`+server/tests/locate_shutter.rs+` |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
