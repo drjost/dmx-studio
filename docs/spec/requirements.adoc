@@ -6293,3 +6293,18 @@ colour on the control and move its mark when that colour changes elsewhere
 (FR-722).
 
 Source:: Q-458
+
+[#FR-727]
+=== FR-727: Open the shutter of located fixtures
+Status:: draft
+Traces to:: <<NEED-037>>, <<NEED-057>>
+Priority:: should
+
+While the operator locates fixtures (FR-214), the system shall output on each
+of their channels with the attribute Shutter (FR-701) the start of the first
+range the fixture type names open (such as "Open", "Shutter open", the QLC+
+preset ShutterOpen or the Open Fixture Library shutter effect Open), or, where
+the fixture type names no such range, the starting value the file gives, and
+output the value of the other sources again when locate ends (FR-215).
+
+Source:: drjost, 2026-12-25 (chat), after FR-701: a shutter the file starts closed (Q-452) left located fixtures dark; refines the "open shutter" of FR-214
