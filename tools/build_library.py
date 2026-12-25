@@ -139,13 +139,21 @@ def seed() -> list[dict]:
 
 # --- Open Fixture Library (JSON) ---
 
-OFL_COLOURS = {"Red": "Red", "Green": "Green", "Blue": "Blue", "White": "White"}
+# Kept in step with ofl_attribute in server/src/import.rs where it is simple
+# (FR-701 to FR-707, FR-709); gobo rotation needs the wheel and is left out.
+OFL_COLOURS = {
+    c: c for c in ("Red", "Green", "Blue", "White", "Amber", "Lime", "UV", "Cyan", "Magenta", "Yellow")
+}
 OFL_TYPES = {
     "Intensity": "Intensity",
     "Zoom": "Zoom",
     "Focus": "Focus",
     "Iris": "Iris",
     "WheelSlot": "Gobo",
+    "ShutterStrobe": "Shutter",
+    "ColorTemperature": "ColorTemperature",
+    "Frost": "Frost",
+    "PrismRotation": "PrismRotation",
 }
 
 

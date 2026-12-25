@@ -374,8 +374,8 @@ fn a_qlc_iris_preset_is_imported_as_iris() {
 fn a_dmxcontrol_fan_channel_is_imported_as_a_raw_channel_and_no_channel_moves() {
     // An amber channel has the attribute Amber since FR-702; a fan channel
     // still has no attribute.
-    let file = sample_text("beam-7.xml")
-        .replace("<dimmer dmxchannel=\"3\"/>", "<fan dmxchannel=\"3\"/>");
+    let file =
+        sample_text("beam-7.xml").replace("<dimmer dmxchannel=\"3\"/>", "<fan dmxchannel=\"3\"/>");
 
     let beam = import::read("beam-7.xml", file.as_bytes()).expect("imported");
 

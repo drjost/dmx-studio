@@ -80,7 +80,11 @@ fn an_open_fixture_library_shutter_strobe_channel_gets_the_attribute_shutter() {
         mode.details[1].default, 0,
         "the default of the file is kept, even when it closes the shutter (Q-452)"
     );
-    assert_eq!(names(mode)[1], "", "a channel with an attribute has no raw name");
+    assert_eq!(
+        names(mode)[1],
+        "",
+        "a channel with an attribute has no raw name"
+    );
 }
 
 // @req US-371, FR-702, FR-703, FR-704, FR-705, FR-706
@@ -166,7 +170,14 @@ fn open_fixture_library_frost_gobo_rotation_and_prism_rotation_get_their_attribu
     let mode = only_mode(&fixture);
     assert_eq!(
         mode.channels,
-        [Gobo, GoboRotation, Prism, PrismRotation, Frost, GoboRotation],
+        [
+            Gobo,
+            GoboRotation,
+            Prism,
+            PrismRotation,
+            Frost,
+            GoboRotation
+        ],
         "every channel keeps its place"
     );
     let index: Vec<&str> = mode.details[1]
@@ -281,7 +292,11 @@ fn qlc_channels_get_the_new_attributes_by_preset_group_and_colour() {
         ]
     );
     let fine: Vec<Option<u16>> = mode.details.iter().map(|d| d.fine_of).collect();
-    assert_eq!(fine[3], Some(2), "the fine amber channel joins the amber channel");
+    assert_eq!(
+        fine[3],
+        Some(2),
+        "the fine amber channel joins the amber channel"
+    );
     assert_eq!(names(mode)[15], "Macro");
     let shutter: Vec<&str> = mode.details[0]
         .ranges
@@ -413,7 +428,11 @@ fn the_new_attributes_are_written_by_name_and_read_back() {
             format!("\"{text}\"")
         );
     }
-    assert_eq!("Raw:4".parse::<Attribute>(), Ok(Raw(4)), "raw channels still read");
+    assert_eq!(
+        "Raw:4".parse::<Attribute>(),
+        Ok(Raw(4)),
+        "raw channels still read"
+    );
     assert!(
         Shutter.is_stepped(),
         "a shutter jumps, so that a fade never runs through strobe speeds"
@@ -426,13 +445,21 @@ fn a_shutter_of_two_fixture_types_is_set_by_hand_and_as_a_group_channel() {
     let mut engine = Engine::new();
     let spot = fixture_type("Spot", &[Intensity, Shutter, Pan, Tilt]);
     let wash = fixture_type("Wash", &[Shutter, Intensity, Red, Green, Blue]);
-    let a = engine.add_fixture("Spot 1", &spot, "Standard", 1, 1).unwrap();
-    let b = engine.add_fixture("Wash 1", &wash, "Standard", 1, 11).unwrap();
+    let a = engine
+        .add_fixture("Spot 1", &spot, "Standard", 1, 1)
+        .unwrap();
+    let b = engine
+        .add_fixture("Wash 1", &wash, "Standard", 1, 11)
+        .unwrap();
 
     engine.set(&[a, b], Shutter, Percent(100.0));
 
     let data = engine.frame_at(Instant::now()).universe(1);
-    assert_eq!((data[1], data[10]), (255, 255), "each fixture on its own shutter channel");
+    assert_eq!(
+        (data[1], data[10]),
+        (255, 255),
+        "each fixture on its own shutter channel"
+    );
 
     engine.save_group("Rig", &[a, b]).unwrap();
     let channels = engine.group_channels("Rig").unwrap();
@@ -494,9 +521,15 @@ fn a_palette_colour_sets_cyan_magenta_and_yellow_of_a_fixture_without_rgb() {
             level(e, id, Yellow),
         ]
     };
-    assert_eq!(cmy(&engine), [0.0, 100.0, 100.0], "red filters out green and blue");
+    assert_eq!(
+        cmy(&engine),
+        [0.0, 100.0, 100.0],
+        "red filters out green and blue"
+    );
 
-    engine.apply_palette_colour(&[fixture], "P", "White").unwrap();
+    engine
+        .apply_palette_colour(&[fixture], "P", "White")
+        .unwrap();
     assert_eq!(cmy(&engine), [0.0, 0.0, 0.0], "white opens all flags");
 }
 
@@ -506,18 +539,34 @@ fn a_palette_colour_sets_amber_and_uv_from_its_hue() {
     let (mut engine, id) = palette_rig(&[Red, Green, Blue, Amber, UV]);
     let fixture = id;
 
-    engine.apply_palette_colour(&[fixture], "P", "Amber").unwrap();
-    assert_eq!(level(&engine, id, Amber), 100.0, "amber is full at the hue of amber");
+    engine
+        .apply_palette_colour(&[fixture], "P", "Amber")
+        .unwrap();
+    assert_eq!(
+        level(&engine, id, Amber),
+        100.0,
+        "amber is full at the hue of amber"
+    );
     assert_eq!(level(&engine, id, Red), 100.0);
-    assert_eq!(level(&engine, id, Green), 75.0, "red, green and blue show the colour");
+    assert_eq!(
+        level(&engine, id, Green),
+        75.0,
+        "red, green and blue show the colour"
+    );
     assert_eq!(level(&engine, id, UV), 0.0);
 
-    engine.apply_palette_colour(&[fixture], "P", "Blue").unwrap();
+    engine
+        .apply_palette_colour(&[fixture], "P", "Blue")
+        .unwrap();
     assert_eq!(level(&engine, id, Amber), 0.0, "no amber in blue");
 
-    engine.apply_palette_colour(&[fixture], "P", "Violet").unwrap();
+    engine
+        .apply_palette_colour(&[fixture], "P", "Violet")
+        .unwrap();
     assert_eq!(level(&engine, id, UV), 100.0, "UV is full for violet");
 
-    engine.apply_palette_colour(&[fixture], "P", "Green").unwrap();
+    engine
+        .apply_palette_colour(&[fixture], "P", "Green")
+        .unwrap();
     assert_eq!(level(&engine, id, UV), 0.0, "no UV in green");
 }

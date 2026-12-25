@@ -9,6 +9,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Imported fixtures get the attributes Shutter, Amber, Lime, UV, Cyan, Magenta, Yellow, Colour temperature, Frost, Gobo rotation and Prism rotation instead of raw channels, from Open Fixture Library, QLC+, GDTF and DMXControl 3 files; the Channels view, the channel board, faders and knobs know them, and colour pickers, colour rows, colour mixers and palettes also set amber, lime and UV from the hue of the colour and cyan, magenta and yellow subtractively (US-370, US-371, US-372: FR-701 to FR-710; NEED-057). Shows saved before keep their raw channels; a fixture type imported again gets the new attributes.
+
 * Signal flow of a fixture also lists, below the sources that send, every source that could give the channel a value but sends nothing at the moment, greyed and marked "not sending": scenes that hold the channel, controls linked to it directly or through a group or group channel, and Session clips and devices that act on it (FR-700; Q-450 answered; refines FR-374).
 
 * Legend and count of faders in Channels, title, hint, column headings and legend of Signal flow, and the header of the phone layout (US-345, US-346, US-347: FR-640, FR-641, FR-660) are implemented; the texts are built by helpers that tests cover.
