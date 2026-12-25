@@ -1840,9 +1840,10 @@
 `+client/src/lib/flowidle.ts+` +
 `+client/src/lib/linking.ts+` +
 `+client/src/lib/mixing.ts+`
-|<<FR-724,FR-724>> |Pick the colour of fixtures on their swatch in the Channels view |draft |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |– |– |– |–
-|<<FR-725,FR-725>> |Automatic group channel Colour |draft |<<NEED-018,NEED-018>> |– |– |– |–
-|<<FR-726,FR-726>> |Colour picker control as a remote of a group colour |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |– |– |– |–
+|<<FR-724,FR-724>> |Pick the colour of fixtures on their swatch in the Channels view |approved |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-422,US-422>> |– |`+client/tests/colourpickers.test.ts+` |–
+|<<FR-725,FR-725>> |Automatic group channel Colour |approved |<<NEED-018,NEED-018>> |<<US-422,US-422>> |– |`+client/tests/colourpickers.test.ts+` +
+`+server/tests/group_colour.rs+` |–
+|<<FR-726,FR-726>> |Colour picker control as a remote of a group colour |approved |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-422,US-422>> |– |`+client/tests/colourpickers.test.ts+` |–
 |<<FR-727,FR-727>> |Open the shutter of located fixtures |draft |<<NEED-037,NEED-037>>, <<NEED-057,NEED-057>> |– |– |– |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/large_patch.rs+` +

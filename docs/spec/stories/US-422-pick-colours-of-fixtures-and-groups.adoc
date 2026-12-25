@@ -1,0 +1,24 @@
+// One story per file: docs/spec/stories/US-NNN-short-title.adoc
+[#US-422]
+= US-422: Pick colours of fixtures and groups
+Status:: approved
+Traces to:: <<FR-724>>, <<FR-725>>, <<FR-726>>
+
+As a lighting operator, I want to pick a colour where I see it, so that I set
+red, green and blue in one go.
+
+== Acceptance criteria
+
+* Given a fixture with red, green and blue, when I click its swatch in the
+Channels view and pick a colour, then its red, green and blue channels, and
+those of the other selected fixtures if it is selected, are set by hand to that
+colour, and white, amber, lime and UV stay as they are.
+* Given a group whose fixtures all have red, green and blue, when I pick a
+colour on its group channel Colour, then its red, green and blue group channels
+are set as moving them would.
+* Given a group with a fixture without blue, when I look at its group strip,
+then there is no channel Colour.
+* Given a colour picker linked to the Colour of a group, when I pick a colour,
+then the red, green and blue group channels get channel values.
+* Given such a picker, when the colour of the group changes elsewhere, then the
+picker shows the new colour and its mark moves there.
