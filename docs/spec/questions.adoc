@@ -2567,31 +2567,44 @@ Applied in:: <<FR-700>>
 
 [#Q-451]
 == Q-451: Which channel functions of common fixtures should become attributes?
-Status:: open
+Status:: answered
 Traces to:: <<NEED-057>>
 Asked:: 2026-12-24, import of the public fixture libraries (Open Fixture Library 2026-12-24, QLC+ 2026-12-23) through the real importers
 Recommended:: Of 2199 fixture types, 2128 keep at least one raw channel (FR-560). Make these functions attributes, so that controls, group channels, scenes and palettes can use them by function: shutter/strobe (about 850 types), amber (about 250), UV (about 180), cyan, magenta and yellow for colour mixing in spots (about 120), lime and indigo, colour temperature/CTO (about 95), frost (about 100), and gobo and prism rotation (about 70). Pan/tilt speed, effect and program speed, macros, programs, reset and other maintenance functions stay raw channels. The colour controls (FR-404, FR-406, FR-407) then mix amber, lime, UV and CMY where a fixture has them. Each new attribute gets its own requirement.
+Answer:: All five groups as recommended: shutter/strobe; amber, lime and UV; cyan, magenta and yellow and colour temperature; frost; gobo and prism rotation.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-701>>, <<FR-702>>, <<FR-703>>, <<FR-704>>, <<FR-705>>, <<FR-706>>, <<FR-707>>, <<FR-708>>, <<FR-709>>, <<FR-710>>
 
 [#Q-452]
 == Q-452: Should an imported shutter channel start open?
-Status:: open
+Status:: answered
 Traces to:: <<NEED-057>>
 Asked:: 2026-12-24, import of the public fixture libraries
 Recommended:: 537 of 2199 fixture types have a shutter or strobe channel whose starting value lies in a range the file itself calls closed ("Shutter closed", "Blackout"); these fixtures give no light after they are patched until the operator opens the shutter by hand in the Channels view. Recommended: on import, the starting value of a shutter or strobe channel is the start of its first range named open ("Open", "Shutter open", QLC+ preset ShutterOpen, Open Fixture Library shutterEffect "Open"), where the file has such a range; otherwise the value the file gives.
+Answer:: Keep the starting value the file gives; the operator opens the shutter.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<NEED-057>>
 
 [#Q-453]
 == Q-453: Should fixtures with pixels (matrix fixtures) be imported?
-Status:: open
+Status:: answered
 Traces to:: <<NEED-057>>
 Asked:: 2026-12-24, import of the public fixture libraries
 Recommended:: 118 of 654 Open Fixture Library fixtures are refused because their modes repeat channels per pixel ("matrix" and "templateChannels"); QLC+ files describe pixels as heads and import. Recommended first step: import every pixel channel as its own channel, named with its pixel ("Red 3"), the first pixel's channels with their attributes and the further pixels as raw channels, so that addresses are right and the fixture can be patched. Pixel effects across the cells are a later need.
+Answer:: As recommended: import flat, every pixel channel its own channel, the first pixel with attributes, the further pixels raw.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-711>>
 
 [#Q-454]
 == Q-454: Should the built-in library be built with the server's importers?
-Status:: open
+Status:: answered
 Traces to:: <<ADR-0046>>
 Asked:: 2026-12-24, local library build
 Recommended:: `tools/build_library.py` (ADR-0046) maps fewer functions than the importers (no pan, tilt, colour wheel or prism) and leaves out every fixture with one unknown channel: from the current sources it keeps 58 of 2449 fixtures. The ignored test `server/tests/fixture_corpus.rs` builds the library through the real importers (FR-021, FR-023, FR-560) and keeps 2199. Recommended: build the release library that way (a small `cargo run --example` or the test itself with pinned tags) and retire the Python mapping, recorded in a new ADR that supersedes the build part of ADR-0046.
+
+Answer:: As recommended: build the release library through the server's importers from pinned tags and retire the Python mapping.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<ADR-0094>>
 
 [#Q-455]
 == Q-455: How should duplicating a fixture in Setup behave?
@@ -2602,3 +2615,33 @@ Recommended:: The copy gets the same type, mode and settings, the next free addr
 Answer:: As recommended (same groups, scenes and palettes unchanged, fixture menu), and also the shortcut Ctrl+D.
 Answered by:: drjost, 2026-12-25
 Applied in:: <<FR-712>>, <<FR-713>>
+
+[#Q-456]
+== Q-456: Should Signal flow show every connected input, and in which order?
+Status:: answered
+Traces to:: <<NEED-044>>
+Asked:: 2026-12-25, drjost in chat
+Recommended:: Keep FR-700 (idle inputs greyed, below the sending ones) and add the group channel itself as an input.
+Answer:: Show every connected input, also in the view By control; keep the order stable, greyed entries stay in their place in the list.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-715>>, <<FR-716>>
+
+[#Q-457]
+== Q-457: How should a fader be copied to several Live views?
+Status:: answered
+Traces to:: <<NEED-015>>
+Asked:: 2026-12-25, drjost in chat
+Recommended:: Two features: (A) linked copies of a control that share everything except position and size and count as one source; (B) a fader behaviour Channel value that is a two-way remote of one group channel or fixture channel, setting a plain value (not by hand).
+Answer:: Both A and B; A shares everything except position and size; B sets a plain value; B for group channels and fixture channels.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-717>>, <<FR-718>>, <<FR-719>>, <<FR-720>>, <<FR-721>>, <<FR-722>>, <<FR-723>>
+
+[#Q-458]
+== Q-458: Where should a colour picker set red, green and blue in one go?
+Status:: answered
+Traces to:: <<NEED-020>>, <<NEED-018>>
+Asked:: 2026-12-25, drjost in chat
+Recommended:: On the colour swatch of a fixture in the Channels view and as an automatic group channel Colour; mix white and amber as the colour controls do.
+Answer:: Channels view swatch, group channel Colour and the colour picker control as a two-way remote of that group colour; set red, green and blue only.
+Answered by:: drjost, 2026-12-25
+Applied in:: <<FR-724>>, <<FR-725>>, <<FR-726>>

@@ -1,0 +1,62 @@
+[#ADR-0094]
+= ADR-0094: Build the built-in fixture library with the server's importers
+:status: accepted
+:date: 2026-12-25
+:decision-makers: drjost (answer to Q-454; proposed by agent)
+
+Status:: {status}
+Traces to:: <<FR-170>>, <<FR-175>>, <<FR-021>>, <<FR-023>>, <<FR-560>>, <<NFR-031>>, <<ADR-0046>>
+
+== Context and problem statement
+
+ADR-0046 builds `server/library/builtin.json.gz` with `tools/build_library.py`,
+a second mapping of Open Fixture Library and QLC+ next to the server's
+importers. It maps fewer functions (no pan, tilt, colour wheel or prism) and
+leaves out every fixture with one unknown channel: from the sources of
+2026-12-24 it keeps 58 of 2449 fixtures. The importers (FR-021, FR-023,
+FR-560) keep 2199 of them. Which code should turn the sources into the
+built-in library?
+
+== Decision drivers
+
+* One mapping of fixture files, so a fixture looks the same whether it comes
+  from the built-in library or from an import by the operator
+* Every common fixture in the library (NEED-057)
+* At most 50 MB for the program file (NFR-031)
+
+== Considered options
+
+* Build the library through the server's importers
+* Extend the mapping in `tools/build_library.py`
+
+== Decision outcome
+
+Chosen option: "Build the library through the server's importers", because
+then there is only one mapping, and every improvement of an importer reaches
+the built-in library at the next release.
+
+* A small Rust program in the server crate (a `cargo run --example`, or the
+  ignored test `server/tests/fixture_corpus.rs` made into one) reads the
+  sources at the tags named in a checked-in list, runs `import::read` on
+  each file, fills the manufacturer from the source where the file has none,
+  keeps one type per manufacturer and name (Open Fixture Library first),
+  records source and licence per type (FR-175) and writes
+  `server/library/builtin.json.gz` together with a report of the files it
+  refused and why.
+* `tools/build_library.py` is retired.
+* Embedding and loading stay as in ADR-0046.
+
+=== Consequences
+
+* Good, because the library grows from 58 to about 2200 fixture types, about
+  1 MB compressed.
+* Good, because a new attribute (FR-701 to FR-709) or the import of fixtures
+  with pixels (FR-711) reaches the built-in library without a second change.
+* Bad, because building the library needs the Rust toolchain, not only
+  Python; release builds have it anyway.
+
+=== Confirmation
+
+The CI check of ADR-0046 (size, match with the pinned source list) runs the
+new program; a test builds a small library from a few checked-in sample
+files and compares it with the expected types.

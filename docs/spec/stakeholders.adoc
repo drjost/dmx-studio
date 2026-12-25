@@ -570,10 +570,13 @@ control.
 Status:: draft
 Traces to:: <<STK-001>>
 Priority:: should
-Source:: suggested by agent, 2026-12-24, from importing the public fixture libraries (Open Fixture Library, QLC+) through the importers; open questions Q-451, Q-452, Q-453
+Source:: suggested by agent, 2026-12-24, from importing the public fixture libraries (Open Fixture Library, QLC+) through the importers; questions Q-451, Q-452, Q-453
 
 The lighting operator needs the common functions of their fixtures, such as
 shutter, strobe, amber, UV and colour mixing in spots, and fixtures with
 several cells, to work by function as soon as the fixtures are patched, so
 that they do not have to find and set raw channel values before the
 fixtures give the expected light.
+
+Starting values of channels, also of a shutter that the file starts closed,
+come from the fixture file unchanged (Q-452).
