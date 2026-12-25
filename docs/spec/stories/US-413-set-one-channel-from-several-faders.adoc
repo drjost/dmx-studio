@@ -1,0 +1,19 @@
+[#US-413]
+= US-413: Set one channel value from several faders
+Status:: approved
+Traces to:: <<FR-721>>, <<FR-722>>, <<FR-723>>
+
+As a lighting operator, I want faders that are remotes of one channel, so that
+every one of them shows and sets the same value.
+
+== Acceptance criteria
+
+* Given a fader with the behaviour Channel value on a group channel or a
+fixture channel, when I move it, then the channel gets the value as a plain
+value that is not set by hand and mixes by the usual rules.
+* Given two such faders on one channel, when I move one, then the other follows
+on every device.
+* Given another source wins the channel, when I look at such a fader, then a
+mark shows the output value of the channel.
+* Given such faders, when I open Signal flow, then they appear as one input
+"Channel value" that names them, and the matrix does not warn about them.
