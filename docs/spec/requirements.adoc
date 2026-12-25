@@ -6880,3 +6880,29 @@ The system shall let each cell of the session grid hold either nothing or one
 clip, where a clip is an effect instance (FR-814) or a look of static values.
 
 Source:: Q-230, Q-492, Q-500; takes the place of FR-442
+
+[#FR-838]
+=== FR-838: Warn about flashing effects
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-070>>
+Priority:: should
+
+When an effect instance or the test preview of a definition changes an
+intensity or colour output more than 3 times per second between low and
+high, the system shall show a warning about photosensitive people next to
+the instance or the preview.
+
+Source:: risk R-06; takes the place of FR-043 for effects (Q-500)
+
+[#NFR-072]
+=== NFR-072: Damaged effect definitions are refused one by one
+Status:: draft
+Quality:: reliability
+Traces to:: <<NEED-070>>, <<NEED-030>>
+
+When a project file or the shared library holds an effect definition that
+breaks the limits of FR-822 or contains a loop, the system shall refuse
+that definition with a message that names it, load the rest within the
+time of NFR-027, and keep the output at 40 frames per second.
+
+Source:: risk R-41, ADR-0113

@@ -1,0 +1,45 @@
+[#ADR-0113]
+= ADR-0113: Effect definitions are copied into the project file and kept in a shared library table
+:status: proposed
+:date: 2026-12-25
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<ADR-0110>>, <<ADR-0035>>, <<ADR-0047>>, <<FR-821>>, <<NFR-072>>, NFR-025 (round trip)
+
+== Context and problem statement
+
+Definitions live in the show and in a library shared by all shows (Q-494).
+A project file must carry everything of a show (FR-150), and a change in
+the library must not change a running show by surprise.
+
+== Decision drivers
+
+* FR-150, NFR-025: a project file is complete and round-trips.
+* NFR-072, R-41: damaged definitions are refused one by one.
+* ADR-0047: new show data extends project format 1 until the first release.
+
+== Considered options
+
+. *Do nothing*: definitions only in the project.
+. *Linked*: projects refer to library entries by ID.
+. *Copied*: the project holds its own copies in an optional field
+  `effects` of format 1; the library is a table in the database; copying
+  in either direction is an explicit action.
+
+== Decision outcome
+
+Chosen option 3, because a project file then stands alone, and a library
+edit changes no show until the operator copies it. Each definition is
+checked against FR-822 on load and import; a refused one is named and
+skipped (NFR-072).
+
+=== Consequences
+
+* Good, because export and import stay one file (ADR-0035).
+* Bad, because a fix in the library must be copied into each show by hand.
+
+=== Confirmation
+
+Round-trip test of NFR-025 with definitions; load test with damaged
+definitions (`@req NFR-072`).
