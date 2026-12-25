@@ -126,10 +126,30 @@ export function routedLabel(channel: GroupChannelState): string {
   return `${routed} of ${channel.routes.length}`;
 }
 
-/** An attribute of only some fixtures, as offered to add. */
-// @req FR-352
+/** An attribute of only some fixtures, as offered to add, by the name it gets (FR-714). */
+// @req FR-352, FR-714
 export function offeredLabel(offered: OfferedAttribute): string {
-  return `${offered.attribute} · ${offered.fixtures} of ${offered.of}`;
+  return `${offered.label ?? offered.attribute} · ${offered.fixtures} of ${offered.of}`;
+}
+
+/**
+ * The name a group channel is shown by: for a raw channel the name from the
+ * fixture definition; links keep using `name` (FR-714). Also by group and
+ * name, falling back to the name for a channel the show does not know.
+ */
+// @req FR-714
+export function groupChannelLabel(channel: GroupChannelState): string;
+export function groupChannelLabel(show: State, group: string, name: string): string;
+export function groupChannelLabel(
+  from: GroupChannelState | State,
+  group?: string,
+  name?: string,
+): string {
+  if ("kind" in from) return from.label ?? from.name;
+  const channel = from.group_channels
+    ?.find((g) => g.group === group)
+    ?.channels.find((c) => c.name === name);
+  return channel ? (channel.label ?? channel.name) : (name ?? "");
 }
 
 const curveNames: Record<Processing["curve"], string> = {

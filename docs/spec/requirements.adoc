@@ -6010,7 +6010,7 @@ Source:: Q-450
 
 [#FR-714]
 === FR-714: Name group channels of raw channels after the fixture definition
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-018>>, <<FR-350>>
 Priority:: should

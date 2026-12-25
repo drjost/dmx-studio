@@ -255,7 +255,8 @@
                 <div class="chans">
                   <!-- @req FR-345 -->
                   {#each strip.channels as c (c.name)}
-                    {const look = $derived(channelLook(c.attribute, c.name))}
+                    <!-- @req FR-714 -->
+                    {const look = $derived(channelLook(c.attribute, c.label ?? c.name))}
                     {const set = $derived(c.level !== null)}
                     {const fraction = $derived((c.level ?? 0) / 100)}
                     {const paint = $derived(channelPaint(look, fraction))}
@@ -293,7 +294,7 @@
                           min="0"
                           max="255"
                           step="1"
-                          aria-label={`${strip.group} › ${c.name}`}
+                          aria-label={`${strip.group} › ${c.label ?? c.name}`}
                           style={`accent-color: ${look.colour}`}
                           value={Math.round((c.level ?? 0) * 2.55)}
                           oninput={(e) => moveGroup(strip.group, c.name, e)}
@@ -313,7 +314,7 @@
                         <button
                           type="button"
                           class="release"
-                          aria-label={`Release ${strip.group} › ${c.name}`}
+                          aria-label={`Release ${strip.group} › ${c.label ?? c.name}`}
                           title="Release: follow scenes and animations again"
                           onclick={() =>
                             ctx.send(groupChannelFaderMessage(strip.group, c.name, null))}

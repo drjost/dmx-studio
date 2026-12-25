@@ -19,13 +19,14 @@
       <div class="faders">
         {#each strip.channels as c (c.name)}
           <div class={["fader", { hand: c.level !== null }]}>
-            <span class="name">{c.name}</span>
+            <!-- @req FR-714 -->
+            <span class="name">{c.label ?? c.name}</span>
             <input
               type="range"
               min="0"
               max="100"
               step="1"
-              aria-label={`${strip.group} › ${c.name}`}
+              aria-label={`${strip.group} › ${c.label ?? c.name}`}
               value={c.level ?? 0}
               oninput={(e) =>
                 send(
@@ -43,7 +44,7 @@
               <button
                 type="button"
                 class="release"
-                aria-label={`Release ${strip.group} › ${c.name}`}
+                aria-label={`Release ${strip.group} › ${c.label ?? c.name}`}
                 onclick={() => send(groupChannelFaderMessage(strip.group, c.name, null))}
               >
                 By hand ×

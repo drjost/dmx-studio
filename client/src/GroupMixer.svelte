@@ -19,6 +19,7 @@
     isSoloed,
     muteMessage,
     offeredLabel,
+    groupChannelLabel,
     processingLabel,
     routedLabel,
     soloMessage,
@@ -174,7 +175,8 @@
         {#each channels.channels as c (c.name)}
           <li class={{ picked: channel === c.name }}>
             <button class="pick" onclick={() => (channel = channel === c.name ? null : c.name)}>
-              <span class="grow">{c.name}</span>
+              <!-- @req FR-714 -->
+              <span class="grow">{groupChannelLabel(c)}</span>
               <span class="meta">{channelKindLabel(c)} · {routedLabel(c)}</span>
             </button>
           </li>
@@ -203,7 +205,7 @@
       </form>
 
       {#if current}
-        <h3>{current.name}</h3>
+        <h3>{groupChannelLabel(current)}</h3>
         <!-- @req FR-379 -->
         <label class="fader">
           <span>Set by hand</span>

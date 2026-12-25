@@ -348,6 +348,8 @@ export interface Strip {
   fixtures: number;
   channels: {
     name: string;
+    /** The name shown where it differs from `name` (FR-714). */
+    label?: string;
     attribute: Attribute | null;
     level: number | null;
     passes: number;
@@ -355,7 +357,7 @@ export interface Strip {
 }
 
 /** The strips of the groups with fixtures in `universe`. */
-// @req FR-344, FR-345, FR-346
+// @req FR-344, FR-345, FR-346, FR-714
 export function groupStrips(show: State, universe: number, filter: Filter): Strip[] {
   if (filter.kind === "addresses") return [];
   const here = new Set(show.fixtures.filter((f) => f.universe === universe).map((f) => f.id));
@@ -367,6 +369,8 @@ export function groupStrips(show: State, universe: number, filter: Filter): Stri
       fixtures: g.fixtures.length,
       channels: (show.group_channels?.find((c) => c.group === g.name)?.channels ?? []).map((c) => ({
         name: c.name,
+        // The name from the fixture definition for a raw channel (FR-714).
+        ...(c.label === undefined ? {} : { label: c.label }),
         attribute: c.attribute,
         level:
           show.group_hand?.find((h) => h.group === g.name && h.channel === c.name)?.level ?? null,
