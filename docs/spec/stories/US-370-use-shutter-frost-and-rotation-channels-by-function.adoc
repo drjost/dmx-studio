@@ -1,0 +1,33 @@
+[#US-370]
+= US-370: Use shutter, frost and rotation channels of imported fixtures by function
+Status:: draft
+Traces to:: <<FR-701>>, <<FR-707>>, <<FR-708>>, <<FR-709>>
+
+As a lighting operator, I want the shutter, strobe, frost, gobo rotation and
+prism rotation channels of my imported fixtures to be real attributes, so
+that I can open shutters, strobe and turn gobos and prisms on every fixture
+that has them with one control, group channel, scene or palette instead of
+finding raw channel values per fixture.
+
+== Acceptance criteria
+
+* Given an Open Fixture Library file with a channel whose capabilities are
+of the type ShutterStrobe (closed, open, strobe slow to fast), when I import
+it, then the channel has the attribute Shutter, keeps the named ranges
+"Closed", "Open" and the strobe range and keeps the default value of the
+file.
+* Given a QLC+ file with a channel in the group Shutter, a channel "Frost" in
+the group Beam, a channel "Gobo rotation" in the group Gobo and a channel
+"Prism rotation" in the group Prism, when I import it, then these channels
+have the attributes Shutter, Frost, Gobo rotation and Prism rotation, and
+the gobo wheel and prism channels of the same file keep Gobo and Prism.
+* Given an Open Fixture Library file with a Frost channel, a channel of the
+type WheelSlotRotation on its gobo wheel and a PrismRotation channel, when I
+import it, then the channels have the attributes Frost, Gobo rotation and
+Prism rotation, and no channel moves.
+* Given two patched imported fixtures of different types that both have a
+Shutter channel, when I set Shutter on both by hand, then each outputs the
+value on its own shutter channel and the automatic group channel "Shutter"
+of a group of both exists.
+* Given a show saved before these attributes existed, when I open it, then
+it loads unchanged, its raw channels stay raw channels.

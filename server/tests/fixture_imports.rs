@@ -194,33 +194,37 @@ fn names(mode: &Mode) -> Vec<String> {
 
 // @req US-211, FR-560, FR-021
 #[test]
-fn an_open_fixture_library_strobe_channel_is_imported_as_a_raw_channel_in_its_place() {
+fn an_open_fixture_library_macro_channel_is_imported_as_a_raw_channel_in_its_place() {
+    // A strobe channel has the attribute Shutter since FR-701; a macro
+    // channel still has no attribute.
     let mut file: Value = serde_json::from_slice(&sample("spot-60.json")).unwrap();
-    file["availableChannels"]["Strobe"] = serde_json::json!({
-        "capability": { "type": "ShutterStrobe", "shutterEffect": "Strobe" }
+    file["availableChannels"]["Macro"] = serde_json::json!({
+        "capability": { "type": "Effect", "effectName": "Macro" }
     });
     let channels = file["modes"][0]["channels"].as_array_mut().unwrap();
-    channels.insert(3, "Strobe".into());
+    channels.insert(3, "Macro".into());
 
-    let spot = import::read("strobe.json", file.to_string().as_bytes()).expect("imported");
+    let spot = import::read("macro.json", file.to_string().as_bytes()).expect("imported");
 
     let six = mode(&spot, "6-channel");
     assert_eq!(
         six.channels,
         [Pan, Tilt, Intensity, Raw(4), ColorWheel, Gobo, Focus],
-        "the strobe channel keeps its place and every following address"
+        "the macro channel keeps its place and every following address"
     );
-    assert_eq!(names(six)[3], "Strobe");
+    assert_eq!(names(six)[3], "Macro");
 }
 
-// @req US-211, FR-560, FR-023
+// @req US-211, FR-560, FR-023, FR-701
 #[test]
-fn qlc_strobe_and_macro_channels_are_imported_as_raw_channels_named_after_them() {
+fn qlc_strobe_and_macro_channels_are_imported_named_after_them_and_macro_stays_raw() {
+    // The strobe channel (group Shutter) has the attribute Shutter since
+    // FR-701; the macro channel stays a raw channel with its ranges.
     let file = sample_text("par-12.qxf")
         .replace("\r\n", "\n")
         .replace(
             " <Mode Name=\"4 Channel\">",
-            " <Channel Name=\"Macro\">\n  <Group Byte=\"0\">Effect</Group>\n  <Capability Min=\"0\" Max=\"255\">Macros</Capability>\n </Channel>\n <Mode Name=\"4 Channel\">",
+            " <Channel Name=\"Macro\">\n  <Group Byte=\"0\">Effect</Group>\n  <Capability Min=\"0\" Max=\"9\">No macro</Capability>\n  <Capability Min=\"10\" Max=\"255\">Macros</Capability>\n </Channel>\n <Mode Name=\"4 Channel\">",
         )
         .replace(
             "  <Channel Number=\"1\">Green</Channel>\n  <Channel Number=\"2\">Blue</Channel>\n  <Channel Number=\"3\">Master dimmer</Channel>",
@@ -230,11 +234,15 @@ fn qlc_strobe_and_macro_channels_are_imported_as_raw_channels_named_after_them()
     let par = import::read("par-12.qxf", file.as_bytes()).expect("imported");
 
     let four = mode(&par, "4 Channel");
-    assert_eq!(four.channels, [Red, Raw(2), Raw(3), Intensity]);
-    assert_eq!(names(four)[1..3], ["Strobe", "Macro"]);
+    assert_eq!(four.channels, [Red, Shutter, Raw(3), Intensity]);
+    assert_eq!(names(four)[2], "Macro");
     assert_eq!(
-        ranges(four, Raw(2)),
-        [range("Open", 0, 9), range("Strobe slow to fast", 10, 255)],
+        ranges(four, Shutter),
+        [range("Open", 0, 9), range("Strobe slow to fast", 10, 255)]
+    );
+    assert_eq!(
+        ranges(four, Raw(3)),
+        [range("No macro", 0, 9), range("Macros", 10, 255)],
         "the named ranges of a raw channel are kept"
     );
 }
@@ -363,9 +371,11 @@ fn a_qlc_iris_preset_is_imported_as_iris() {
 
 // @req US-211, FR-560, FR-024
 #[test]
-fn a_dmxcontrol_amber_channel_is_imported_as_a_raw_channel_and_no_channel_moves() {
+fn a_dmxcontrol_fan_channel_is_imported_as_a_raw_channel_and_no_channel_moves() {
+    // An amber channel has the attribute Amber since FR-702; a fan channel
+    // still has no attribute.
     let file = sample_text("beam-7.xml")
-        .replace("<dimmer dmxchannel=\"3\"/>", "<amber dmxchannel=\"3\"/>");
+        .replace("<dimmer dmxchannel=\"3\"/>", "<fan dmxchannel=\"3\"/>");
 
     let beam = import::read("beam-7.xml", file.as_bytes()).expect("imported");
 
@@ -374,7 +384,7 @@ fn a_dmxcontrol_amber_channel_is_imported_as_a_raw_channel_and_no_channel_moves(
         only.channels,
         [Pan, Pan, Tilt, Raw(4), Red, Green, Blue, ColorWheel, Zoom]
     );
-    assert_eq!(names(only)[3], "Amber");
+    assert_eq!(names(only)[3], "Fan");
 }
 
 // @req US-211, FR-560, FR-022
