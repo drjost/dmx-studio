@@ -6564,11 +6564,13 @@ Traces to:: <<NEED-070>>, <<NEED-044>>
 Priority:: should
 
 While an instance runs, the system shall add each connected output as a
-source of every channel it targets and mix it with the channel's other
-sources by the fixed rule of ADR-0060, and show it in Signal flow
-under the instance name.
+source of every channel it targets, mix it with the channel's other sources,
+the channel value of FR-721 included, by the fixed rule of ADR-0060, and list
+it in Signal flow (FR-715) under the instance name as the input kind Effect
+instances, in the place of the kinds animations and Session clips and
+devices.
 
-Source:: drjost, 2026-12-25 (chat: integrating effects into the current design without changing the mix logic), Q-491
+Source:: drjost, 2026-12-25 (chat: integrating effects into the current design without changing the mix logic), Q-491; fits FR-715, FR-716 and FR-721 (orchestrator note, 2026-12-25)
 
 [#FR-816]
 === FR-816: A definition that reads the value before it acts after the mix
