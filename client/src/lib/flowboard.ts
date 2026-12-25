@@ -113,6 +113,8 @@ export interface SourceChip {
   colour: string;
   level: number;
   winner: boolean;
+  /** A source that sends nothing at the moment (FR-700). */
+  idle?: boolean;
 }
 
 /**
