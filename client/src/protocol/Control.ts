@@ -43,4 +43,9 @@ shape?: Shaping,
 /**
  * The send amounts of the targets; a target without one sends 100 %.
  */
-sends?: Array<TargetSend>, };
+sends?: Array<TargetSend>, 
+/**
+ * One placement of a control: the linked controls with the same name,
+ * in this or another layout, are the same control (FR-717, FR-718).
+ */
+linked?: boolean, };

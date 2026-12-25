@@ -78,10 +78,10 @@ describe("live control cards (UI prototype 2, board Live)", () => {
     expect(chipLook("Controls").hint).toBe("empty");
   });
 
-  // @req FR-399, FR-401, FR-402
+  // @req FR-399, FR-401, FR-402, FR-721
   it("explains every behaviour in one line", () => {
     for (const text of Object.values(BEHAVIOUR_HELP)) expect(text.length).toBeGreaterThan(10);
-    expect(Object.keys(BEHAVIOUR_HELP)).toHaveLength(7);
+    expect(Object.keys(BEHAVIOUR_HELP)).toHaveLength(8);
   });
 
   // @req FR-393

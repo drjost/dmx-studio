@@ -312,6 +312,7 @@ export function duplicatePage(layout: Layout, index: number): Edit {
   const taken = layout.pages.flatMap((p) => p.controls.map((c) => c.name));
   const controls = page.controls.map((c) => {
     const copy: Control = plain(c);
+    delete copy.linked;
     copy.name = uniqueName(c.name, taken);
     taken.push(copy.name);
     return copy;
@@ -602,6 +603,7 @@ export function duplicateControl(layout: Layout, index: number, at: number): Edi
           layout.pages.flatMap((p) => p.controls.map((c) => c.name)),
         ),
       };
+      delete copy.linked;
       const controls = [...page.controls, copy];
       return {
         layout: withPage(layout, index, { ...page, controls }),

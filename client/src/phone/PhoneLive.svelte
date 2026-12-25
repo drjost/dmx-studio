@@ -7,6 +7,8 @@
   import { chooseLayout, chosenLayout, pageTabs, phoneGrid } from "../lib/controlpages";
   import { cardMinHeight, phoneSubtitle } from "../lib/phone";
   import PhoneControl from "./PhoneControl.svelte";
+  import PlacementMark from "../components/PlacementMark.svelte";
+  import { placementCount } from "../lib/placements";
   import PhoneSession from "./PhoneSession.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
@@ -84,13 +86,14 @@
     {:else}
       <!-- @req FR-382, FR-504 -->
       <div class="grid">
-        {#each placed as control (control.name)}
+        {#each placed as control (`${control.name}:${control.x}:${control.y}`)}
           <div
             class="cell"
             style:grid-column={`${control.x} / span ${control.w}`}
             style:grid-row={`${control.y} / span ${control.h}`}
           >
             <PhoneControl {control} show={ctx.show} selection={ctx.selection} send={ctx.send} />
+            <PlacementMark count={placementCount(ctx.show.layouts, control)} />
           </div>
         {/each}
       </div>
@@ -150,6 +153,7 @@
     gap: 8px;
   }
   .cell {
+    position: relative;
     min-width: 0;
     min-height: 0;
   }

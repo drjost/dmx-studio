@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  channelMark,
-  channelSourceName,
-} from "../src/lib/channelvalue";
+import { channelMark, channelSourceName } from "../src/lib/channelvalue";
 import { behaviourOf, behavioursOf, levelMessages, levelOf } from "../src/lib/controls";
 import { idleSourceChips } from "../src/lib/flowidle";
 import { flowSourceChips } from "../src/lib/flowboard";
@@ -85,13 +82,11 @@ describe("the fader behaviour Channel value", () => {
   it("is one input in Signal flow that names the faders, without a warning", () => {
     const state = withFaders(fader("A"), fader("B", { x: 2, label: "Red rear" }));
     expect(flowSources(state).map((s) => s.name)).toEqual(["Channel value"]);
-    const chips = flowSourceChips(channel(), null, (s) =>
-      channelSourceName(state, channel(), s),
-    );
+    const chips = flowSourceChips(channel(), null, (s) => channelSourceName(state, channel(), s));
     expect(chips.map((c) => c.name)).toEqual(["Channel value (A, Red rear)"]);
     const idle = idleSourceChips(state, 1, channel({ sources: [], level: null }));
     expect(idle.map((c) => c.name)).toEqual(["Channel value (A, Red rear)"]);
-    const matrix = matrixRows(state.layouts[0]!, state, "all");
+    const matrix = matrixRows(state.layouts[0] ?? layout(), state, "all");
     expect(conflicts(matrix, 1)).toEqual([]);
   });
 });

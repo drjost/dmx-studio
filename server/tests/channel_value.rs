@@ -45,7 +45,7 @@ async fn started() -> (Socket, WebServer, engine::Running) {
     let mut engine = Engine::new();
     let par = fixture_type("Par", &[Attribute::Intensity, Attribute::Red]);
     let a = engine.add_fixture("A", &par, "Standard", 1, 1).unwrap();
-    engine.add_group("Front", &[a]).unwrap();
+    engine.save_group("Front", &[a]).unwrap();
     let running = engine::spawn(engine, Output::new().unwrap());
     let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client");
     let server = WebServer::start(
@@ -71,8 +71,15 @@ async fn a_fixture_channel_value_is_shared_plain_and_reported() {
     let red = json!({"type": "Channel", "universe": 1, "channel": 2});
     let state = send(&mut socket, set(&red, 40.0)).await;
     assert_eq!(state["universes"][0]["values"][1], 102);
-    assert_eq!(state["universes"][0]["set_channels"], json!([]), "not by hand");
-    assert_eq!(state["channel_values"], json!([{"target": red, "level": 40.0}]));
+    assert_eq!(
+        state["universes"][0]["set_channels"],
+        json!([]),
+        "not by hand"
+    );
+    assert_eq!(
+        state["channel_values"],
+        json!([{"target": red, "level": 40.0}])
+    );
 
     // Another source changes later and wins: the mark is at the output value.
     let state = send(
@@ -145,4 +152,28 @@ async fn placements_of_a_linked_control_are_kept_in_the_layout() {
 
     drop(server);
     running.stop();
+}
+
+// @req FR-717
+#[test]
+fn a_project_file_keeps_linked_placements_and_older_files_load() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../examples/demo-venue.dmxstudio.json");
+    let mut file: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    let older = serde_json::to_vec(&file).unwrap();
+    assert!(dmx_studio::projects::from_file(&older).is_ok());
+
+    let control = file
+        .pointer_mut("/layouts/0/pages/0/controls/0")
+        .expect("a control");
+    control["linked"] = json!(true);
+    let bytes = serde_json::to_vec(&file).unwrap();
+    let project = dmx_studio::projects::from_file(&bytes).unwrap();
+    assert!(project.layouts[0].pages[0].controls[0].linked);
+    let saved: Value =
+        serde_json::from_slice(&dmx_studio::projects::to_file(&project).unwrap()).unwrap();
+    assert_eq!(
+        saved.pointer("/layouts/0/pages/0/controls/0/linked"),
+        Some(&json!(true))
+    );
 }

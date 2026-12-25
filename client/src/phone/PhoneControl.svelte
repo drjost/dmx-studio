@@ -19,6 +19,7 @@
     travelOf,
     xyMessages,
   } from "../lib/controls";
+  import { channelMark } from "../lib/channelvalue";
   import { linkMissing } from "../lib/controlpages";
   import { colourOf, labelOf, targetsOf } from "../lib/pages";
   import { buttonOn, buttonSub, padText } from "../lib/phone";
@@ -94,6 +95,13 @@
     if (moved !== undefined && kept !== undefined && Math.abs(kept - moved) < 0.5)
       moved = undefined;
   });
+  // @req FR-722: the output of the channel while another source wins.
+  const mark = $derived(channelMark(control, show));
+  const markLine = $derived(
+    mark === undefined
+      ? undefined
+      : `linear-gradient(to top, transparent calc(${mark}% - 2px), var(--text) calc(${mark}% - 2px) calc(${mark}% + 1px), transparent calc(${mark}% + 1px))`,
+  );
   function fade(event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
     moved = value;
@@ -136,10 +144,12 @@
       disabled={missing || targets.length === 0}
       aria-label={label}
       style:accent-color={colour}
+      style:background-image={markLine}
       oninput={fade}
     />
     <span class="mono value" style:color={colour}>
       {missing ? "missing" : targets.length === 0 ? "not linked" : `${Math.round(level)}%`}
+      {#if mark !== undefined}<small>out {Math.round(mark)}%</small>{/if}
     </span>
   {:else if kind === "button"}
     <!-- @req FR-393, FR-399, FR-400, FR-504 -->

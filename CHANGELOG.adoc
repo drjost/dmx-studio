@@ -9,6 +9,10 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* A control can be placed on several Live pages with "Linked copy": the placements share targets, behaviour, processing, label, colour and level, keep their own position and size, carry a link mark with their number and count as one source in the mix, Signal flow and the connection matrix (US-412: FR-717, FR-718, FR-719, FR-720; Q-457).
+
+* Fader behaviour "Channel value": a fader linked to one group channel or DMX channel sets one plain value of that channel that all such faders show on every device, with a mark while another source wins; Signal flow shows them as one input "Channel value" (US-413: FR-721, FR-722, FR-723; Q-457).
+
 * Signal flow of a fixture also lists, below the sources that send, every source that could give the channel a value but sends nothing at the moment, greyed and marked "not sending": scenes that hold the channel, controls linked to it directly or through a group or group channel, and Session clips and devices that act on it (FR-700; Q-450 answered; refines FR-374).
 
 * Legend and count of faders in Channels, title, hint, column headings and legend of Signal flow, and the header of the phone layout (US-345, US-346, US-347: FR-640, FR-641, FR-660) are implemented; the texts are built by helpers that tests cover.
