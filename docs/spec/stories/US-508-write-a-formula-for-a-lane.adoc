@@ -1,0 +1,21 @@
+[#US-508]
+= US-508: Write a formula for a lane when no step fits
+Status:: draft
+Traces to:: <<FR-832>>, <<FR-833>>, <<NFR-071>>
+
+As a lighting operator, I want a Script step with one formula per lane that
+reads the other lanes and can decide, so that unusual patterns need no new
+program version.
+
+== Acceptance criteria
+
+* Given a Script step writing Dimmer with if(beat % 1 < 0.1, 1, 0), when it
+runs, then Dimmer is full for the first tenth of each beat and 0 otherwise.
+* Given the lanes phase and size, when the formula for Pan is
+0.5 + size * 0.25 * cos(phase * 2 * pi), then it is accepted and Pan follows
+it.
+* Given I type an unknown word, then a plain message names it, the last valid
+formula keeps running and the refused text is still there after a reload.
+* Given a formula that tries to name a file or a function outside the
+language, then it is refused.
+* Given 3 > 2 == 1, then the result is 1.
