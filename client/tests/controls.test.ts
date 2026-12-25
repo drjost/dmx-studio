@@ -11,6 +11,9 @@ import {
   hueToRgb,
   leftAlone,
   levelMessages,
+  levelOf,
+  positionMessage,
+  rememberedLevel,
   mixerChannels,
   mixerMessages,
   pickerMessages,
@@ -143,7 +146,7 @@ describe("faders and knobs", () => {
       { type: "SetSceneFader", name: "Intro", level: 50 },
       { type: "SetGroupMaster", group: "Pars", level: 50 },
       { type: "Set", fixtures: [3], attribute: "Intensity", level: 50, source: "C" },
-      { type: "SetChannel", universe: 2, channel: 17, value: 128 },
+      { type: "SetChannel", universe: 2, channel: 17, value: 128, source: "C" },
     ]);
   });
 
@@ -365,5 +368,57 @@ describe("positions", () => {
     expect(presetsOf(deletePreset(added, 0)).map((p) => p.name)).toEqual(["Position 2"]);
     expect(presetsOf(deletePreset(positions, 0))).toHaveLength(1);
     expect(setMoveTime(positions, 1.5).move_ms).toBe(1500);
+  });
+});
+
+describe("the position of a fader", () => {
+  const scene = control("Fader", [{ type: "Scene", name: "Chorus" }], {
+    name: "Chorus fader",
+    behaviour: "Level",
+  });
+
+  // @req FR-401, FR-009
+  it("is shown from the position the server kept, also for faders that no fixture reveals", () => {
+    const state = show({ control_levels: [{ control: "Chorus fader", level: 64 }] });
+    expect(levelOf(scene, show(), [])).toBeUndefined();
+    expect(levelOf(scene, state, [])).toBe(64);
+    expect(rememberedLevel(scene, state)).toBe(64);
+    const channel = control("Fader", [{ type: "GroupChannel", group: "Pars", channel: "Red" }], {
+      name: "Red fader",
+    });
+    expect(
+      levelOf(channel, show({ control_levels: [{ control: "Red fader", level: 30 }] }), []),
+    ).toBe(30);
+  });
+
+  // @req FR-401, FR-009
+  it("is sent as a message that names the control", () => {
+    expect(positionMessage(scene, 64)).toEqual({
+      type: "SetControlLevel",
+      control: "Chorus fader",
+      level: 64,
+    });
+  });
+});
+
+describe("a control on a raw channel", () => {
+  // @req FR-420, FR-421, FR-371
+  it("sends as a control named after it, not as a value set by hand", () => {
+    const fader = control("Fader", [{ type: "Channel", universe: 1, channel: 5 }], {
+      name: "Dim",
+    });
+    expect(levelMessages(fader, show(), [], 100)).toEqual([
+      { type: "SetChannel", universe: 1, channel: 5, value: 255, source: "Dim" },
+    ]);
+    const flash = control("Button", [{ type: "Channel", universe: 1, channel: 5 }], {
+      name: "Fog",
+      behaviour: "Flash",
+    });
+    expect(pressMessages(flash, show(), [])).toEqual([
+      { type: "SetChannel", universe: 1, channel: 5, value: 255, source: "Fog" },
+    ]);
+    expect(releaseMessages(flash, show(), [])).toEqual([
+      { type: "ReleaseChannel", universe: 1, channel: 5, source: "Fog" },
+    ]);
   });
 });

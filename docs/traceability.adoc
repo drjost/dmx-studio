@@ -91,7 +91,11 @@
 `+server/tests/device.rs+` +
 `+server/tests/web.rs+` |`+client/src/lib/connection.ts+` +
 `+server/src/web.rs+`
-|<<FR-009,FR-009>> |Show the same state on every device |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |<<ADR-0014,ADR-0014>>, <<ADR-0016,ADR-0016>>, <<ADR-0018,ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
+|<<FR-009,FR-009>> |Show the same state on every device |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |<<ADR-0014,ADR-0014>>, <<ADR-0016,ADR-0016>>, <<ADR-0018,ADR-0018>> |`+client/tests/controls.test.ts+` +
+`+server/tests/control_levels.rs+` +
+`+server/tests/devices.rs+` |`+client/src/lib/controls.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/web.rs+`
 |<<FR-010,FR-010>> |Keep the lights running without devices |implemented |<<NEED-002,NEED-002>>, <<NEED-011,NEED-011>> |<<US-004,US-004>> |<<ADR-0012,ADR-0012>> |`+server/tests/devices.rs+` |`+server/src/engine.rs+`
 |<<FR-011,FR-011>> |Show a lost connection |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |– |`+client/tests/connection.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+`
@@ -880,6 +884,7 @@
 |<<FR-339,FR-339>> |Set a channel by hand |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-028,US-028>>, <<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/channels.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
 `+server/tests/channels.rs+` +
+`+server/tests/control_channels.rs+` +
 `+server/tests/mixing.rs+` +
 `+server/tests/raw_channels.rs+` |`+client/src/lib/channels.ts+` +
 `+client/src/lib/channelsview.ts+` +
@@ -954,6 +959,7 @@
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-360,FR-360>> |Pass a group channel value to the fixtures |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-114,US-114>> |<<ADR-0060,ADR-0060>> |`+client/tests/groups.test.ts+` +
+`+server/tests/control_channels.rs+` +
 `+server/tests/group_channels.rs+` |`+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+` +
@@ -998,7 +1004,10 @@
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+`
-|<<FR-371,FR-371>> |A value set by hand wins |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+server/tests/channels.rs+` +
+|<<FR-371,FR-371>> |A value set by hand wins |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/controls.test.ts+` +
+`+server/tests/channels.rs+` +
+`+server/tests/control_channels.rs+` +
+`+server/tests/control_levels.rs+` +
 `+server/tests/mixing.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-372,FR-372>> |Highest intensity wins |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-007,US-007>>, <<US-120,US-120>> |<<ADR-0060,ADR-0060>> |`+server/tests/animation_layers.rs+` +
@@ -1142,11 +1151,13 @@
 `+client/src/phone/PhoneControl.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-401,FR-401>> |Behaviours of a fader |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` +
-`+client/tests/livecard.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/tests/livecard.test.ts+` +
+`+server/tests/control_levels.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/livecard.ts+` +
-`+client/src/phone/PhoneControl.svelte+`
+`+client/src/phone/PhoneControl.svelte+` +
+`+server/src/engine.rs+`
 |<<FR-402,FR-402>> |Behaviours of a knob |implemented |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` +
 `+client/tests/livecard.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
@@ -1210,8 +1221,15 @@
 `+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
 |<<FR-420,FR-420>> |Drive a raw channel from a control |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-167,US-167>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
-`+client/tests/linking.test.ts+` |`+client/src/lib/controls.ts+`
-|<<FR-421,FR-421>> |Flash a raw channel from a button |implemented |<<NEED-020,NEED-020>>, <<NEED-036,NEED-036>> |<<US-167,US-167>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/controls.ts+`
+`+client/tests/controls.test.ts+` +
+`+client/tests/linking.test.ts+` +
+`+server/tests/control_channels.rs+` +
+`+server/tests/control_levels.rs+` |`+client/src/lib/controls.ts+` +
+`+server/src/engine.rs+`
+|<<FR-421,FR-421>> |Flash a raw channel from a button |implemented |<<NEED-020,NEED-020>>, <<NEED-036,NEED-036>> |<<US-167,US-167>> |– |`+client/tests/controls.test.ts+` +
+`+client/tests/linking.test.ts+` +
+`+server/tests/control_channels.rs+` |`+client/src/lib/controls.ts+` +
+`+server/src/engine.rs+`
 |<<FR-422,FR-422>> |Drive a group channel from a control |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
 |<<FR-423,FR-423>> |Leave members without a route alone |implemented |<<NEED-018,NEED-018>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +

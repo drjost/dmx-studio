@@ -143,7 +143,13 @@ export function pressMessages(control: Control, show: State, selection: number[]
       else if (t.type === "Flash") messages.push({ type: "PressFlash", target: t.target });
       else if (t.type === "Channel") {
         // @req FR-421
-        messages.push({ type: "SetChannel", universe: t.universe, channel: t.channel, value: 255 });
+        messages.push({
+          type: "SetChannel",
+          universe: t.universe,
+          channel: t.channel,
+          value: 255,
+          source: control.name,
+        });
       } else if (t.type === "Animation" && !runningAnimation(show, t.name)) {
         const start = startMessage(t);
         if (start) messages.push(start);
@@ -207,7 +213,9 @@ export function releaseMessages(
   return pressMessages(control, show, selection).flatMap((m): ClientMessage[] => {
     if (m.type === "PressFlash") return [{ type: "ReleaseFlash", target: m.target }];
     if (m.type === "SetChannel") {
-      return [{ type: "ReleaseChannel", universe: m.universe, channel: m.channel }];
+      return [
+        { type: "ReleaseChannel", universe: m.universe, channel: m.channel, source: m.source },
+      ];
     }
     if (m.type === "StartAnimation") return [{ type: "StopAnimation", name: m.animation.name }];
     return [];
@@ -371,6 +379,8 @@ export function levelMessages(
       type: "SetChannel",
       ...c,
       value: Math.round((shaped(send) / 100) * 255),
+      // A control is a source named after it, not a value by hand (FR-420, FR-371).
+      source,
     });
   }
   return messages;
@@ -380,8 +390,33 @@ function hasNewFixtureTargets(control: Control): boolean {
   return targetsOf(control).some((t) => t.type === "Group" || t.type === "Fixture");
 }
 
-/** The position a fader or knob shows, from what devices see. */
+/** The message that makes the server keep the position of a fader or knob for every device (FR-401, FR-009). */
+// @req FR-401, FR-009
+export function positionMessage(control: Control, level: number): ClientMessage {
+  return { type: "SetControlLevel", control: control.name, level };
+}
+
+/** The last position of a fader or knob that any device moved, if the server has it. */
+// @req FR-401, FR-009
+export function rememberedLevel(control: Control, show: State): number | undefined {
+  return show.control_levels?.find((c) => c.control === control.name)?.level;
+}
+
+/**
+ * The position a fader or knob shows, from what devices see: derived from
+ * the fixtures it drives where that is possible, else the position the
+ * server kept (FR-401, FR-009).
+ */
 export function levelOf(control: Control, show: State, selection: number[]): number | undefined {
+  return derivedLevel(control, show, selection) ?? rememberedLevel(control, show);
+}
+
+/** The position that follows from the fixtures or animations a control drives, if it has one. */
+export function derivedLevel(
+  control: Control,
+  show: State,
+  selection: number[],
+): number | undefined {
   const behaviour = behaviourOf(control);
   if (behaviour === "Speed" || behaviour === "Size") {
     const t = animationTargets(control)[0];

@@ -10,7 +10,9 @@
     goboMessage,
     goboSlots,
     levelMessages,
-    levelOf,
+    positionMessage,
+    derivedLevel,
+    rememberedLevel,
     mixerChannels,
     mixerMessages,
     pickerMessages,
@@ -103,11 +105,19 @@
 
   // Faders and knobs (FR-401, FR-402): the position moved here, else what devices see.
   let moved: number | undefined = $state();
-  const level = $derived(levelOf(control, show, selection) ?? moved ?? 0);
+  // What the fixtures show, else the position moved here until the server reports it, else the
+  // position the server kept for every device (FR-401, FR-009).
+  const kept = $derived(rememberedLevel(control, show));
+  const level = $derived(derivedLevel(control, show, selection) ?? moved ?? kept ?? 0);
+  $effect(() => {
+    if (moved !== undefined && kept !== undefined && Math.abs(kept - moved) < 0.5)
+      moved = undefined;
+  });
   const knob = $derived(dial(level, travelOf(control)));
   function fade(event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
     moved = value;
+    send(positionMessage(control, value));
     sendAll(levelMessages(control, show, selection, value));
   }
   const crossNumber = $derived.by(() => {
@@ -117,11 +127,13 @@
   function crossfade(event: Event) {
     const position = Number((event.target as HTMLInputElement).value);
     moved = position;
+    send(positionMessage(control, position));
     send({ type: "MoveCrossfader", crossfader: crossNumber, position });
   }
   function pickNext(event: Event) {
     const value = (event.target as HTMLSelectElement).value;
     moved = 0;
+    send(positionMessage(control, 0));
     send({ type: "SetNextScene", crossfader: crossNumber, scene: value === "" ? null : value });
   }
   const next = $derived(show.crossfaders?.find((c) => c.number === crossNumber)?.next ?? "");
@@ -251,7 +263,7 @@
         min="0"
         max="100"
         step="1"
-        value={moved ?? 0}
+        value={moved ?? kept ?? 0}
         oninput={crossfade}
         aria-label={`Crossfade from ${crossCurrent} to ${next}`}
       />

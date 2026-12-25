@@ -9,7 +9,9 @@
   import {
     behaviourOf,
     levelMessages,
-    levelOf,
+    positionMessage,
+    derivedLevel,
+    rememberedLevel,
     pressMessages,
     releaseMessages,
     rowColours,
@@ -84,10 +86,18 @@
 
   // Faders (FR-401).
   let moved: number | undefined = $state();
-  const level = $derived(levelOf(control, show, selection) ?? moved ?? 0);
+  // What the fixtures show, else the position moved here until the server reports it, else the
+  // position the server kept for every device (FR-401, FR-009).
+  const kept = $derived(rememberedLevel(control, show));
+  const level = $derived(derivedLevel(control, show, selection) ?? moved ?? kept ?? 0);
+  $effect(() => {
+    if (moved !== undefined && kept !== undefined && Math.abs(kept - moved) < 0.5)
+      moved = undefined;
+  });
   function fade(event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
     moved = value;
+    send(positionMessage(control, value));
     sendAll(levelMessages(control, show, selection, value));
   }
 
