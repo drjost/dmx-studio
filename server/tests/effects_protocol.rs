@@ -88,7 +88,10 @@ async fn devices_edit_definitions_and_instances() {
         json!({"type": "RenameEffectDefinition", "from": "Level", "to": "Full"}),
     )
     .await;
-    assert_eq!(state["state"]["effects"]["instances"][0]["definition"], "Full");
+    assert_eq!(
+        state["state"]["effects"]["instances"][0]["definition"],
+        "Full"
+    );
     assert_eq!(state["state"]["universes"][0]["values"][1], 255);
     let state = send(&mut socket, json!({"type": "StopEffect", "name": "Glow"})).await;
     assert!(state["state"]["running_effects"].is_null());
@@ -113,7 +116,13 @@ async fn devices_edit_definitions_and_instances() {
         json!({"type": "DeleteEffectDefinition", "name": "Two", "confirmed": false}),
     )
     .await;
-    assert_eq!(state["state"]["effects"]["definitions"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        state["state"]["effects"]["definitions"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
     drop(server);
     running.stop();
 }

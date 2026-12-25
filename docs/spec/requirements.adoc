@@ -6406,7 +6406,7 @@ Source:: Q-480, Q-481
 
 [#FR-802]
 === FR-802: A new definition passes its one input through
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6433,7 +6433,7 @@ Source:: Q-483, Q-485
 
 [#FR-804]
 === FR-804: A step can add a lane
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6460,7 +6460,7 @@ Source:: Q-484; canvas artboard "Chosen: lanes + starred ideas"; prototype docs/
 
 [#FR-806]
 === FR-806: Convert a lane to the range of a setting
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6516,7 +6516,7 @@ Source:: drjost, 2026-12-25 (chat: "the final output block selects which interna
 
 [#FR-810]
 === FR-810: Bypass a step
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6670,7 +6670,7 @@ Source:: Q-494
 
 [#FR-822]
 === FR-822: Limits of definitions and instances
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6718,7 +6718,7 @@ Source:: Q-499
 
 [#FR-826]
 === FR-826: Steps that make a lane
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-004>>
 Priority:: should
@@ -6751,7 +6751,7 @@ Source:: Q-490, Q-499; canvas artboard "Map step"; prototype docs/prototypes/eff
 
 [#FR-828]
 === FR-828: Steps that change a lane
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6806,7 +6806,7 @@ Source:: Q-489
 
 [#FR-832]
 === FR-832: Script step with one formula per lane
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-054>>
 Priority:: should
@@ -6885,7 +6885,7 @@ Source:: Q-498, values from NFR-001
 
 [#NFR-071]
 === NFR-071: Formulas of a Script step cannot reach outside their inputs
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Quality:: security
 Traces to:: <<NEED-054>>, <<NEED-070>>

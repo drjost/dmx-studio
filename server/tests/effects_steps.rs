@@ -65,7 +65,12 @@ fn clock_rises_to_one_in_its_cycle_at_the_show_tempo() {
 fn wave_gives_each_shape_of_a_phase() {
     let wave = |shape: f32, phase: f32| {
         let step = read(
-            step(1, StepKind::Wave, &[("shape", shape), ("duty", 0.25)], &[add("W")]),
+            step(
+                1,
+                StepKind::Wave,
+                &[("shape", shape), ("duty", 0.25)],
+                &[add("W")],
+            ),
             "phase",
             "In",
         );
@@ -84,15 +89,14 @@ fn wave_gives_each_shape_of_a_phase() {
 // @req FR-826
 #[test]
 fn steps_walks_a_list_and_glides() {
-    let mut list = read(
-        step(1, StepKind::Steps, &[], &[add("S")]),
-        "phase",
-        "In",
-    );
+    let mut list = read(step(1, StepKind::Steps, &[], &[add("S")]), "phase", "In");
     list.values = vec![0.0, 1.0];
     near(at(&one(list.clone(), &["S"]), 0.25, 0.0)[0], 0.0);
     near(at(&one(list.clone(), &["S"]), 0.75, 0.0)[0], 255.0);
-    list.settings.insert("glide".into(), dmx_studio::effects::EffectSetting::fixed(1.0));
+    list.settings.insert(
+        "glide".into(),
+        dmx_studio::effects::EffectSetting::fixed(1.0),
+    );
     near(at(&one(list, &["S"]), 0.25, 0.0)[0], 127.5);
 }
 
@@ -102,7 +106,11 @@ fn random_keeps_a_value_for_a_beat_and_differs_per_fixture() {
     let definition = one(step(1, StepKind::Random, &[], &[add("R")]), &["R"]);
     let mut runner = Runner::new(&definition, 4, &[]).unwrap();
     runner.tempo(60.0);
-    let all = |r: &Runner| (0..4).map(|i| r.output(i, "R").unwrap()).collect::<Vec<_>>();
+    let all = |r: &Runner| {
+        (0..4)
+            .map(|i| r.output(i, "R").unwrap())
+            .collect::<Vec<_>>()
+    };
     runner.step(0.1);
     let first = all(&runner);
     runner.step(0.5);
@@ -199,16 +207,28 @@ fn changed(kind: StepKind, settings: &[(&str, f32)], value: f32) -> f32 {
 // @req FR-828
 #[test]
 fn range_curve_limit_and_snap_change_a_lane() {
-    near(changed(StepKind::Range, &[("low", 0.3), ("high", 0.1)], 0.0), 0.3);
-    near(changed(StepKind::Range, &[("low", 0.3), ("high", 0.1)], 1.0), 0.1);
+    near(
+        changed(StepKind::Range, &[("low", 0.3), ("high", 0.1)], 0.0),
+        0.3,
+    );
+    near(
+        changed(StepKind::Range, &[("low", 0.3), ("high", 0.1)], 1.0),
+        0.1,
+    );
     let curve = |kind: f32, x| changed(StepKind::Curve, &[("curve", kind), ("strength", 1.0)], x);
     near(curve(0.0, 0.5), 0.0625);
     near(curve(1.0, 0.5), 0.9375);
     near(curve(2.0, 0.5), 0.5);
     near(curve(3.0, 0.0), 0.0);
     near(curve(3.0, 1.0), 1.0);
-    near(changed(StepKind::Limit, &[("lowest", 0.2), ("highest", 0.6)], 0.9), 0.6);
-    near(changed(StepKind::Limit, &[("lowest", 0.2), ("highest", 0.6)], 0.0), 0.2);
+    near(
+        changed(StepKind::Limit, &[("lowest", 0.2), ("highest", 0.6)], 0.9),
+        0.6,
+    );
+    near(
+        changed(StepKind::Limit, &[("lowest", 0.2), ("highest", 0.6)], 0.0),
+        0.2,
+    );
     near(changed(StepKind::Snap, &[("levels", 4.0)], 0.4), 1.0 / 3.0);
 }
 
@@ -217,7 +237,12 @@ fn range_curve_limit_and_snap_change_a_lane() {
 fn math_and_blend_mix_two_lanes() {
     let math = |operation: f32| {
         let step = read(
-            step(1, StepKind::Math, &[("b", 0.5), ("operation", operation)], &[add("M")]),
+            step(
+                1,
+                StepKind::Math,
+                &[("b", 0.5), ("operation", operation)],
+                &[add("M")],
+            ),
             "a",
             "In",
         );
@@ -230,7 +255,12 @@ fn math_and_blend_mix_two_lanes() {
     near(math(4.0), 0.5);
     near(math(5.0), 0.5);
     let blend = read(
-        step(1, StepKind::Blend, &[("b", 1.0), ("amount", 0.25)], &[add("M")]),
+        step(
+            1,
+            StepKind::Blend,
+            &[("b", 1.0), ("amount", 0.25)],
+            &[add("M")],
+        ),
         "a",
         "In",
     );
@@ -241,7 +271,12 @@ fn math_and_blend_mix_two_lanes() {
 #[test]
 fn smooth_glides_with_the_up_and_the_down_time() {
     let smooth = read(
-        step(1, StepKind::Smooth, &[("up", 1.0), ("down", 2.0)], &[change("In")]),
+        step(
+            1,
+            StepKind::Smooth,
+            &[("up", 1.0), ("down", 2.0)],
+            &[change("In")],
+        ),
         "in",
         "In",
     );

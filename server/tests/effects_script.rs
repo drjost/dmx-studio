@@ -54,7 +54,12 @@ fn a_formula_cannot_name_anything_outside_the_language() {
         let error = compile_script(text, &lanes()).expect_err(text);
         assert!(!error.0.is_empty());
     }
-    assert!(compile_script("nois(beat)", &lanes()).unwrap_err().0.contains("nois"));
+    assert!(
+        compile_script("nois(beat)", &lanes())
+            .unwrap_err()
+            .0
+            .contains("nois")
+    );
     // The expression device keeps its own words.
     assert!(compile("1 < 2").is_err());
     assert!(compile("pi").is_err());
@@ -103,7 +108,9 @@ fn a_script_step_maps_its_result_onto_the_lane_and_passes_a_lane_on_no_number() 
 fn a_refused_formula_keeps_the_last_valid_one_running_and_its_text() {
     let mut engine = Engine::new();
     engine.set_effect_definition(flash("0.5")).unwrap();
-    engine.set_effect_definition(flash("0.5 * nois(1)")).unwrap();
+    engine
+        .set_effect_definition(flash("0.5 * nois(1)"))
+        .unwrap();
     let kept = engine.effects().definitions[0].clone();
     let stored = kept.steps[0].writes[0].formula.clone().unwrap();
     assert_eq!(stored.text, "0.5 * nois(1)");
@@ -113,6 +120,8 @@ fn a_refused_formula_keeps_the_last_valid_one_running_and_its_text() {
     runner.step(0.025);
     assert_eq!(runner.output(0, "Dimmer"), Some(0.5));
     engine.set_effect_definition(flash("1")).unwrap();
-    let fixed = engine.effects().definitions[0].steps[0].writes[0].formula.clone();
+    let fixed = engine.effects().definitions[0].steps[0].writes[0]
+        .formula
+        .clone();
     assert_eq!(fixed.unwrap().error, None);
 }

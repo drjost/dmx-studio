@@ -111,7 +111,7 @@ fn rig() -> Engine {
 
 // @req NFR-070
 #[test]
-#[ignore = "real-time test: needs an idle CPU; CI runs it with --ignored"]
+#[ignore = "real-time test: cargo test --release --test effects_timing -- --ignored, on an idle CPU"]
 fn a_frame_of_32_instances_takes_less_than_half_a_frame_period() {
     let engine = rig();
     let start = Instant::now();
@@ -128,7 +128,7 @@ fn a_frame_of_32_instances_takes_less_than_half_a_frame_period() {
 
 // @req NFR-070
 #[test]
-#[ignore = "real-time test: needs an idle CPU; CI runs it with --ignored"]
+#[ignore = "real-time test: cargo test --release --test effects_timing -- --ignored, on an idle CPU"]
 fn with_32_instances_four_universes_are_sent_40_times_per_second_without_gaps() {
     let (socket, target) = node();
     let mut output = Output::new().unwrap();
@@ -148,7 +148,10 @@ fn with_32_instances_four_universes_are_sent_40_times_per_second_without_gaps() 
         let start = Instant::now();
         while start.elapsed() < MEASURE + Duration::from_millis(500) {
             if let Some((port_address, _)) = receive_art_dmx(&socket) {
-                arrivals.entry(port_address).or_default().push(Instant::now());
+                arrivals
+                    .entry(port_address)
+                    .or_default()
+                    .push(Instant::now());
             }
         }
         arrivals

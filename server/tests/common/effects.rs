@@ -16,7 +16,12 @@ pub fn input(name: &str, kind: LaneType, default: f32) -> EffectInput {
 }
 
 /// A step with fixed settings; `settings` are (name, value).
-pub fn step(id: u32, kind: StepKind, settings: &[(&str, f32)], writes: &[EffectWrite]) -> EffectStep {
+pub fn step(
+    id: u32,
+    kind: StepKind,
+    settings: &[(&str, f32)],
+    writes: &[EffectWrite],
+) -> EffectStep {
     EffectStep {
         id,
         kind,
@@ -33,10 +38,7 @@ pub fn step(id: u32, kind: StepKind, settings: &[(&str, f32)], writes: &[EffectW
 
 /// Lets `setting` of `step` read `lane`.
 pub fn read(mut step: EffectStep, setting: &str, lane: &str) -> EffectStep {
-    step.settings
-        .entry(setting.into())
-        .or_default()
-        .lane = Some(lane.into());
+    step.settings.entry(setting.into()).or_default().lane = Some(lane.into());
     step
 }
 

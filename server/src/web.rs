@@ -23,6 +23,7 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::discovery::{DiscoveryHandle, NodeId, NodeList};
+use crate::effects::{EffectDefinition, EffectInstance};
 use crate::engine::{
     Animation, Attribute, Cell, Chain, ChannelRoute, ChannelsReport, Command, Device, EngineError,
     EngineHandle, FixtureCopy, FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget,
@@ -451,6 +452,48 @@ pub enum ClientMessage {
         device: Device,
         #[serde(default)]
         at: Option<usize>,
+    },
+    /// Creates an effect definition that passes its input through (FR-802).
+    NewEffectDefinition {
+        name: String,
+    },
+    /// Creates the definition, or replaces the one of the same name.
+    SetEffectDefinition {
+        definition: EffectDefinition,
+    },
+    CopyEffectDefinition {
+        from: String,
+        to: String,
+    },
+    RenameEffectDefinition {
+        from: String,
+        to: String,
+    },
+    /// Deletes a definition; one with instances only when confirmed.
+    DeleteEffectDefinition {
+        name: String,
+        #[serde(default)]
+        confirmed: bool,
+    },
+    /// Removes a lane; a used one only when confirmed (FR-808).
+    RemoveEffectLane {
+        definition: String,
+        lane: String,
+        #[serde(default)]
+        confirmed: bool,
+    },
+    /// Creates the instance, or changes the one of the same name (FR-814).
+    SetEffectInstance {
+        instance: EffectInstance,
+    },
+    RemoveEffectInstance {
+        name: String,
+    },
+    StartEffect {
+        name: String,
+    },
+    StopEffect {
+        name: String,
     },
     /// Changes a device of a chain, keeping its phase (FR-464, FR-473).
     UpdateDevice {
@@ -1026,6 +1069,34 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::AddDevice { column, device, at } => {
                 Command::AddDevice { column, device, at }
             }
+            ClientMessage::NewEffectDefinition { name } => Command::NewEffectDefinition { name },
+            ClientMessage::SetEffectDefinition { definition } => {
+                Command::SetEffectDefinition { definition }
+            }
+            ClientMessage::CopyEffectDefinition { from, to } => {
+                Command::CopyEffectDefinition { from, to }
+            }
+            ClientMessage::RenameEffectDefinition { from, to } => {
+                Command::RenameEffectDefinition { from, to }
+            }
+            ClientMessage::DeleteEffectDefinition { name, confirmed } => {
+                Command::DeleteEffectDefinition { name, confirmed }
+            }
+            ClientMessage::RemoveEffectLane {
+                definition,
+                lane,
+                confirmed,
+            } => Command::RemoveEffectLane {
+                definition,
+                lane,
+                confirmed,
+            },
+            ClientMessage::SetEffectInstance { instance } => {
+                Command::SetEffectInstance { instance }
+            }
+            ClientMessage::RemoveEffectInstance { name } => Command::RemoveEffectInstance { name },
+            ClientMessage::StartEffect { name } => Command::StartEffect { name },
+            ClientMessage::StopEffect { name } => Command::StopEffect { name },
             ClientMessage::UpdateDevice { column, device } => {
                 Command::UpdateDevice { column, device }
             }

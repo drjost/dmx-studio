@@ -61,7 +61,10 @@ fn a_project_file_keeps_the_definitions_and_instances() {
         .load_project(&read, Instant::now(), Duration::ZERO)
         .unwrap();
     assert_eq!(other.effects(), engine.effects());
-    assert!(other.running_effects().is_empty(), "nothing runs after a load");
+    assert!(
+        other.running_effects().is_empty(),
+        "nothing runs after a load"
+    );
 }
 
 // @req FR-822

@@ -31,7 +31,9 @@ fn a_new_definition_passes_its_dmx_8_input_through() {
 #[test]
 fn inputs_have_distinct_names_and_a_type() {
     let mut definition = EffectDefinition::new("A");
-    definition.inputs.push(input("Speed", number(0.0, 4.0), 1.0));
+    definition
+        .inputs
+        .push(input("Speed", number(0.0, 4.0), 1.0));
     definition.inputs.push(input(
         "Hold",
         LaneType::Time {
@@ -235,7 +237,9 @@ fn a_17th_step_and_a_25th_lane_are_refused_with_the_limit() {
             .map(|i| input(&format!("I{i}"), LaneType::Dmx8, 0.0))
             .collect()
     };
-    definition("L", inputs(24), Vec::new(), &[]).check().unwrap();
+    definition("L", inputs(24), Vec::new(), &[])
+        .check()
+        .unwrap();
     let message = definition("L", inputs(23), steps(2), &[])
         .check()
         .unwrap_err()

@@ -3,6 +3,7 @@
 pub mod animation;
 pub mod autostart;
 pub mod discovery;
+pub mod effects;
 pub mod engine;
 pub mod expression;
 pub mod hotspot;

@@ -9,9 +9,7 @@ use common::fixture_type;
 use dmx_studio::effects::{
     EffectConnection, EffectDefinition, EffectInstance, EffectTarget, LaneType, StepKind,
 };
-use dmx_studio::engine::{
-    Attribute, Engine, FixtureId, FlowQuery, MixRule, Percent, SourceKind,
-};
+use dmx_studio::engine::{Attribute, Engine, FixtureId, FlowQuery, MixRule, Percent, SourceKind};
 use dmx_studio::layouts::Link;
 
 /// Two fixtures with intensity and red at addresses 1 and 3, in "Front".
@@ -337,4 +335,22 @@ fn definitions_are_copied_renamed_and_deleted_and_lanes_removed_after_confirmati
     assert!(message.contains("output Value"), "{message}");
     engine.remove_effect_lane("Flash", "Value", true).unwrap();
     assert!(engine.effects().definitions[0].has_unset());
+}
+
+// @req FR-814
+#[test]
+fn an_instance_loses_the_connections_of_inputs_and_outputs_that_are_gone() {
+    let (mut engine, _) = rig();
+    engine.set_effect_definition(level()).unwrap();
+    let on = connect(
+        instance("A", "Level", Attribute::Red),
+        EffectConnection::Fixed { value: 1.0 },
+    );
+    engine.set_effect_instance(on).unwrap();
+    engine
+        .set_effect_definition(definition("Level", Vec::new(), Vec::new(), &[]))
+        .unwrap();
+    let kept = engine.effects().instances[0].clone();
+    assert!(kept.inputs.is_empty() && kept.outputs.is_empty());
+    engine.set_effect_instance(kept).unwrap();
 }
