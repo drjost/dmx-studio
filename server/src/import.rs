@@ -17,7 +17,9 @@ use quick_xml::events::Event;
 use quick_xml::events::attributes::Attribute as XmlAttribute;
 use serde_json::Value;
 
-use crate::engine::{Attribute, ChannelDetail, FixtureType, Mode, Source, ValueRange};
+use crate::engine::{
+    Attribute, ChannelDetail, FixtureType, Mode, Source, ValueRange, names_open_shutter,
+};
 use crate::library;
 use crate::projects::MAX_FILE_BYTES;
 
@@ -289,10 +291,27 @@ fn words(camel: &str) -> String {
     out
 }
 
+/// The name of a range that the file marks as an open shutter: its text,
+/// marked "Open" where the text does not say so, so that locate finds it.
+// @req FR-727
+fn open_range_name(text: &str) -> String {
+    if names_open_shutter(text) {
+        text.to_string()
+    } else if text.is_empty() {
+        "Open".to_string()
+    } else {
+        format!("Open ({text})")
+    }
+}
+
 /// The name of a range of an OFL capability: its comment, the name of its
 /// wheel slot, or its type in words.
 fn ofl_range_name(capability: &Value, channel: &str, wheels: &Value) -> String {
-    if let Some(comment) = capability.get("comment").and_then(Value::as_str) {
+    let comment = capability.get("comment").and_then(Value::as_str);
+    if capability.get("shutterEffect").and_then(Value::as_str) == Some("Open") {
+        return open_range_name(comment.unwrap_or(""));
+    }
+    if let Some(comment) = comment {
         return comment.to_string();
     }
     let kind = capability.get("type").and_then(Value::as_str).unwrap_or("");
@@ -1415,8 +1434,14 @@ fn qlc(root: &Element) -> Result<Draft, String> {
         let mut ranges = Vec::new();
         if capabilities.len() > 1 {
             for capability in capabilities {
+                let text = capability.text.trim();
+                let name = if capability.attribute("Preset") == Some("ShutterOpen") {
+                    open_range_name(text)
+                } else {
+                    text.to_string()
+                };
                 ranges.push(ValueRange {
-                    name: capability.text.trim().to_string(),
+                    name,
                     low: qlc_byte(capability.attribute("Min").unwrap_or("0"), "the value")?,
                     high: qlc_byte(capability.attribute("Max").unwrap_or("255"), "the value")?,
                 });
