@@ -2,6 +2,7 @@
 // control to (FR-410). Reused by the linking screens (FR-414 to FR-439).
 import type { Link } from "../protocol/Link";
 import type { State } from "../protocol/State";
+import { channelName } from "./channelnames";
 
 export interface PickerEntry {
   /** Unique key of the entry in the tree. */
@@ -71,7 +72,8 @@ export function pickerEntries(show: State): PickerEntry[] {
       entries.push({
         key: `channel:${f.universe}.${channel}`,
         link: { type: "Channel", universe: f.universe, channel },
-        label: `${f.name} · ${attribute}`,
+        // @req FR-714
+        label: `${f.name} · ${channelName(show, f.id, attribute)}`,
         detail: `${f.universe}.${channel}`,
         depth: 1,
         section: "Fixtures",
@@ -183,7 +185,7 @@ function node(
   };
 }
 
-function fixtureNode(f: State["fixtures"][number]): TreeNode {
+function fixtureNode(show: State, f: State["fixtures"][number]): TreeNode {
   const last = f.address + Math.max(0, f.channels.length - 1);
   const range =
     f.channels.length > 1 ? `${f.universe}.${f.address}–${last}` : `${f.universe}.${f.address}`;
@@ -194,16 +196,18 @@ function fixtureNode(f: State["fixtures"][number]): TreeNode {
     f.name,
     `${f.type_name} · ${range}`,
     `${f.mode}`,
-    f.channels.map((attribute, i) =>
-      node(
+    f.channels.map((attribute, i) => {
+      // @req FR-714
+      const name = channelName(show, f.id, attribute);
+      return node(
         `channel:${f.universe}.${f.address + i}`,
         { type: "Channel", universe: f.universe, channel: f.address + i },
         "channel",
-        `${f.name} · ${attribute}`,
-        `${f.universe}.${f.address + i} · ${attribute}`,
+        `${f.name} · ${name}`,
+        `${f.universe}.${f.address + i} · ${name}`,
         `${f.type_name} channel`,
-      ),
-    ),
+      );
+    }),
   );
 }
 
@@ -220,7 +224,7 @@ export function buildTree(show: State): TreeSection[] {
     if (!f) return undefined;
     let n = fixtureNodes.get(id);
     if (!n) {
-      n = fixtureNode(f);
+      n = fixtureNode(show, f);
       fixtureNodes.set(id, n);
     }
     return n;
