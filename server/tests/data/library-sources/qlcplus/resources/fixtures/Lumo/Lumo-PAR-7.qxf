@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Manufacturer>Lumo Lights</Manufacturer>
+ <Model>par 7</Model>
+ <Channel Name="Blue" Preset="IntensityBlue"/>
+ <Mode Name="1ch">
+  <Channel Number="0">Blue</Channel>
+ </Mode>
+</FixtureDefinition>

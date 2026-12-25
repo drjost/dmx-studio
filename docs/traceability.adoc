@@ -130,7 +130,6 @@
 `+server/tests/animation_run.rs+` |`+server/src/engine.rs+`
 |<<FR-021,FR-021>> |Import from Open Fixture Library |implemented |<<NEED-005,NEED-005>> |<<US-005,US-005>>, <<US-125,US-125>>, <<US-211,US-211>>, <<US-368,US-368>> |<<ADR-0044,ADR-0044>>, <<ADR-0094,ADR-0094>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
-`+server/tests/fixture_corpus.rs+` +
 `+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
@@ -145,7 +144,6 @@
 `+server/src/web.rs+`
 |<<FR-023,FR-023>> |Import from QLC+ |implemented |<<NEED-005,NEED-005>> |<<US-017,US-017>>, <<US-125,US-125>>, <<US-211,US-211>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>>, <<ADR-0094,ADR-0094>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
-`+server/tests/fixture_corpus.rs+` +
 `+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
@@ -630,7 +628,9 @@
 `+client/src/lib/projects.ts+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-170,FR-170>> |Built-in fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |`+server/tests/fixture_library.rs+` |`+server/src/library.rs+`
+|<<FR-170,FR-170>> |Built-in fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |`+server/tests/fixture_library.rs+` +
+`+server/tests/library_build.rs+` |`+server/src/library.rs+` +
+`+server/src/library_build.rs+`
 |<<FR-171,FR-171>> |Search the fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
 `+server/tests/fixture_library.rs+` +
 `+server/tests/project_files.rs+` |`+client/src/lib/fixtures.ts+` +
@@ -650,8 +650,10 @@
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/library.rs+` +
 `+server/src/web.rs+`
-|<<FR-175,FR-175>> |Show the source of a fixture type |implemented |<<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |`+client/tests/fixtures.test.ts+` |`+client/src/lib/fixtures.ts+` +
-`+client/src/screens/setup/LibraryTree.svelte+`
+|<<FR-175,FR-175>> |Show the source of a fixture type |implemented |<<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |`+client/tests/fixtures.test.ts+` +
+`+server/tests/library_build.rs+` |`+client/src/lib/fixtures.ts+` +
+`+client/src/screens/setup/LibraryTree.svelte+` +
+`+server/src/library_build.rs+`
 |<<FR-176,FR-176>> |Library updates leave projects unchanged |implemented |<<NEED-032,NEED-032>> |<<US-082,US-082>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |`+server/tests/fixture_library.rs+` |`+server/src/engine.rs+` +
 `+server/src/projects.rs+` +
 `+server/src/store.rs+`
@@ -1731,7 +1733,6 @@
 |<<FR-560,FR-560>> |Import channels without an attribute as raw channels |implemented |<<NEED-005,NEED-005>> |<<US-211,US-211>>, <<US-368,US-368>> |<<ADR-0080,ADR-0080>>, <<ADR-0094,ADR-0094>> |<<TC-098,TC-098>> +
 `+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
-`+server/tests/fixture_corpus.rs+` +
 `+server/tests/fixture_imports.rs+` +
 `+server/tests/raw_channels.rs+` +
 `+server/tests/raw_group_channel_names.rs+` |`+client/src/lib/channelsboard.ts+` +
@@ -1943,7 +1944,8 @@
 `+server/src/library.rs+` +
 `+server/src/web.rs+`
 |<<NFR-031,NFR-031>> |Size of the built-in fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |<<TC-046,TC-046>> +
-`+server/tests/fixture_library.rs+` |`+server/src/library.rs+`
+`+server/tests/fixture_library.rs+` |`+server/src/library.rs+` +
+`+server/src/library_build.rs+`
 |<<NFR-040,NFR-040>> |Steps to add fixtures into a group |implemented |<<NEED-040,NEED-040>> |<<US-133,US-133>> |– |<<TC-101,TC-101>> |–
 |<<NFR-042,NFR-042>> |Time for faders to follow the output |implemented |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |<<TC-103,TC-103>> +
 `+server/tests/channels_view.rs+` |`+client/src/phone/PhoneChannels.svelte+` +
