@@ -1738,7 +1738,7 @@
 |<<FR-641,FR-641>> |Title, hint and legend of the Signal flow view |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-346,US-346>> |– |`+client/tests/boardlooks.test.ts+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/lib/flowboard.ts+`
 |<<FR-660,FR-660>> |Header of the phone layout |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-347,US-347>> |– |`+client/tests/phone.test.ts+` |`+client/src/lib/phone.ts+`
-|<<FR-700,FR-700>> |Signal flow of a fixture: sources that are not sending |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |`+client/tests/flowidle.test.ts+` |`+client/src/SignalFlow.svelte+` +
+|<<FR-700,FR-700>> |Signal flow of a fixture: sources that are not sending |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |– |`+client/src/SignalFlow.svelte+` +
 `+client/src/lib/flowidle.ts+`
 |<<FR-701,FR-701>> |Attribute Shutter for shutter and strobe channels |implemented |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
 `+server/tests/fixture_attributes.rs+` +
@@ -1811,8 +1811,8 @@
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-715,FR-715>> |Signal flow of a fixture: every connected input in a stable order |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |– |–
-|<<FR-716,FR-716>> |Signal flow of a control: every connected channel |draft |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |– |– |– |–
+|<<FR-715,FR-715>> |Signal flow of a fixture: every connected input in a stable order |approved |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-420,US-420>> |– |`+client/tests/flowidle.test.ts+` |–
+|<<FR-716,FR-716>> |Signal flow of a control: every connected channel |approved |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-421,US-421>> |– |`+client/tests/flowidle.test.ts+` |–
 |<<FR-717,FR-717>> |Place a linked copy of a control |draft |<<NEED-015,NEED-015>> |– |– |– |–
 |<<FR-718,FR-718>> |Placements of a linked control share it |draft |<<NEED-015,NEED-015>> |– |– |– |–
 |<<FR-719,FR-719>> |Delete a placement of a linked control |draft |<<NEED-015,NEED-015>> |– |– |– |–

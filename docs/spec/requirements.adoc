@@ -6162,7 +6162,8 @@ Source:: Q-455
 
 [#FR-715]
 === FR-715: Signal flow of a fixture: every connected input in a stable order
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
 
@@ -6179,7 +6180,8 @@ Source:: Q-456; replaces FR-700 when implemented
 
 [#FR-716]
 === FR-716: Signal flow of a control: every connected channel
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 

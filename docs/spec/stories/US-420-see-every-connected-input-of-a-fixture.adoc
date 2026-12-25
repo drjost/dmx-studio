@@ -1,0 +1,14 @@
+// One story per file: docs/spec/stories/US-NNN-short-title.adoc
+[#US-420]
+= US-420: See every connected input of a fixture
+Status:: draft
+Traces to:: <<FR-715>>
+
+As an operator, I want the Signal flow view to keep every input connected to a channel in its place, so that I can find the one I need while others start and stop.
+
+== Acceptance criteria
+
+* Given a fixture with a scene, a control and a group channel on a channel, when nothing sends, then all of them are listed greyed and marked "not sending".
+* Given that list, when the scene is recalled, then the scene is no longer greyed and no entry changes its place.
+* Given several inputs, when the fixture is picked, then they are ordered set by hand, scenes, controls, group channels, animations, Session clips and devices, and by name within a kind.
+* Given an input that sends but is not found among the connected ones, when the report arrives, then it is listed within its kind.
