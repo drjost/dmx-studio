@@ -6192,7 +6192,8 @@ Source:: Q-456; refines FR-378
 
 [#FR-717]
 === FR-717: Place a linked copy of a control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -6206,7 +6207,8 @@ Source:: Q-457
 
 [#FR-718]
 === FR-718: Placements of a linked control share it
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -6219,7 +6221,8 @@ Source:: Q-457
 
 [#FR-719]
 === FR-719: Delete a placement of a linked control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-015>>
 Priority:: should
 
@@ -6232,7 +6235,8 @@ Source:: Q-457
 
 [#FR-720]
 === FR-720: A linked control counts once
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 
@@ -6244,7 +6248,8 @@ Source:: Q-457
 
 [#FR-721]
 === FR-721: Fader behaviour Channel value
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-015>>, <<NEED-018>>, <<NEED-020>>
 Priority:: should
 
@@ -6259,7 +6264,8 @@ Source:: Q-457
 
 [#FR-722]
 === FR-722: Channel value faders follow the channel value
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-015>>, <<NEED-020>>
 Priority:: should
 
@@ -6272,7 +6278,8 @@ Source:: Q-457
 
 [#FR-723]
 === FR-723: Channel value faders in the Signal flow and the connection matrix
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 

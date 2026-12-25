@@ -468,6 +468,9 @@ mod v1 {
         pub shape: Option<crate::layouts::Shaping>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub sends: Vec<crate::layouts::TargetSend>,
+        /// A placement of a linked control (FR-717); false in older files.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        pub linked: bool,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -657,6 +660,7 @@ fn from_v1_layout(layout: v1::Layout) -> Layout {
                         move_ms: c.move_ms,
                         shape: c.shape,
                         sends: c.sends,
+                        linked: c.linked,
                     })
                     .collect(),
             })
@@ -874,6 +878,7 @@ fn to_v1(project: &Project) -> v1::File {
                                 move_ms: c.move_ms,
                                 shape: c.shape.clone(),
                                 sends: c.sends.clone(),
+                                linked: c.linked,
                             })
                             .collect(),
                     })

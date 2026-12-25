@@ -36,6 +36,9 @@
     type Edit,
   } from "./lib/pages";
   import { chipLook } from "./lib/livecard";
+  import { linkedCopy, placementCount, shareEdit } from "./lib/placements";
+  import { rememberedLevel } from "./lib/controls";
+  import PlacementMark from "./components/PlacementMark.svelte";
   import ControlProperties from "./components/ControlProperties.svelte";
   import LiveControl from "./components/LiveControl.svelte";
 
@@ -124,9 +127,25 @@
     error = edit.error ?? "";
     const message = editMessage(editing, { layout: edit.layout, error: edit.error });
     if (!message) return;
-    send(message);
+    // @req FR-718: a change at one placement goes to all of them.
+    for (const changed of shareEdit(show.layouts, edit.layout)) {
+      send({ type: "SetLayout", layout: changed });
+    }
     if (edit.page !== undefined) page = edit.page;
     selected = edit.selected;
+  }
+
+  // @req FR-717
+  function placeCopy(to: string, toPage: number) {
+    const control = shownPage?.controls[selected ?? -1];
+    if (!layout || !control || selected === undefined || !editing) return;
+    const result = linkedCopy(show.layouts, layout.name, current, selected, to, toPage);
+    error = result.error ?? "";
+    for (const changed of result.layouts) send({ type: "SetLayout", layout: changed });
+    const level = rememberedLevel(control, show);
+    if (!result.error && result.name !== control.name && level !== undefined) {
+      send({ type: "SetControlLevel", control: result.name, level });
+    }
   }
 
   // @req FR-545: edit mode starts only by holding the Edit page button.
@@ -457,7 +476,7 @@
                 ></button>
               {/each}
             {/if}
-            {#each placed as control, i (control.name)}
+            {#each placed as control, i (`${control.name}:${control.x}:${control.y}`)}
               <div
                 class={["control", { selected: editing && selected === i }]}
                 style:grid-column={`${control.x} / span ${control.w}`}
@@ -499,6 +518,7 @@
                 {:else}
                   <LiveControl {control} {show} {selection} {send} />
                 {/if}
+                <PlacementMark count={placementCount(show.layouts, control)} />
               </div>
             {/each}
           </div>
@@ -559,6 +579,7 @@
             {selection}
             {send}
             onedit={apply}
+            oncopy={placeCopy}
             onclose={() => (selected = undefined)}
             onmatrix={onconnections}
           />

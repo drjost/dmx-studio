@@ -3,4 +3,4 @@
 /**
  * How a control acts on all of its targets (FR-393, FR-399, FR-401).
  */
-export type Behaviour = "Go" | "Toggle" | "Flash" | "Level" | "Attribute" | "Speed" | "Size";
+export type Behaviour = "Go" | "Toggle" | "Flash" | "Level" | "Attribute" | "Speed" | "Size" | "ChannelValue";

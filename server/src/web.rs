@@ -31,7 +31,7 @@ use crate::engine::{
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
-use crate::layouts::{Layout, StoredPosition};
+use crate::layouts::{Layout, Link, StoredPosition};
 use crate::library::{self, Found, Library};
 use crate::mdns::{HostName, check_host_name};
 use crate::midi::{MidiInput, MidiLink};
@@ -394,6 +394,11 @@ pub enum ClientMessage {
     /// Remembers the position of a fader or knob, so that every device shows it (FR-401, FR-009).
     SetControlLevel {
         control: String,
+        level: f32,
+    },
+    /// Moves a fader with the behaviour Channel value (FR-721).
+    SetChannelValue {
+        target: Link,
         level: f32,
     },
     /// A flash button is pressed on this device.
@@ -1002,6 +1007,9 @@ impl TryFrom<ClientMessage> for Command {
             },
             ClientMessage::SetControlLevel { control, level } => {
                 Command::SetControlLevel { control, level }
+            }
+            ClientMessage::SetChannelValue { target, level } => {
+                Command::SetChannelValue { target, level }
             }
             // The session puts in the device that holds the flash.
             ClientMessage::PressFlash { target } => Command::PressFlash { holder: 0, target },

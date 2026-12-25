@@ -5,6 +5,8 @@ import type { Attribute } from "../protocol/Attribute";
 import type { ChainTarget } from "../protocol/ChainTarget";
 import type { FlowChannel } from "../protocol/FlowChannel";
 import type { State } from "../protocol/State";
+import { CHANNEL_VALUE, channelFaders, channelInputName, isChannelFader } from "./channelvalue";
+import { pageNames } from "./placements";
 import { SOURCE_COLOURS, type SourceChip } from "./flowboard";
 import { reaches } from "./linking";
 
@@ -61,14 +63,26 @@ export function idleSourceChips(show: State, fixture: number, channel: FlowChann
   }
   const fixtureState = show.fixtures.find((f) => f.id === fixture);
   for (const control of show.layouts.flatMap((l) => l.pages).flatMap((p) => p.controls)) {
-    if (sending.has(control.name) || !fixtureState) continue;
+    if (sending.has(control.name) || isChannelFader(control) || !fixtureState) continue;
     const reach = reaches(control, show, []).find((r) => r.fixture.id === fixture);
     if (!reach?.channels.some((c) => c.function === attribute)) continue;
     const link = (control.targets ?? []).find(
       (t) => t.type === "GroupChannel" && routed(show, t.group, t.channel, fixture) === attribute,
     );
     const via = link?.type === "GroupChannel" ? `→ ${link.group} · ${link.channel}` : "";
-    add(idle(control.name, via, SOURCE_COLOURS.control));
+    // @req FR-720
+    const pages = pageNames(show.layouts, control.name);
+    const name = pages.length > 0 ? `${control.name} · ${pages.join(", ")}` : control.name;
+    add(idle(name, via, SOURCE_COLOURS.control));
+  }
+  // @req FR-723: one input for the channel value faders that reach the channel.
+  if (fixtureState && !sending.has(CHANNEL_VALUE)) {
+    const faders = channelFaders(show).filter((c) =>
+      reaches(c, show, [])
+        .find((r) => r.fixture.id === fixture)
+        ?.channels.some((x) => x.function === attribute),
+    );
+    if (faders.length > 0) add(idle(channelInputName(faders), "", SOURCE_COLOURS.control));
   }
   const groupsOf = show.groups.filter((g) => g.fixtures.includes(fixture)).map((g) => g.name);
   const columns = show.session?.columns ?? [];

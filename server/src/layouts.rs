@@ -45,6 +45,8 @@ pub enum Behaviour {
     Attribute,
     Speed,
     Size,
+    /// A fader that is a remote of one group channel or DMX channel (FR-721).
+    ChannelValue,
 }
 
 /// The six colours a control can be given (FR-396).
@@ -276,6 +278,11 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<TargetSend>>")]
     pub sends: Vec<TargetSend>,
+    /// One placement of a control: the linked controls with the same name,
+    /// in this or another layout, are the same control (FR-717, FR-718).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub linked: bool,
 }
 
 impl Control {
@@ -300,6 +307,7 @@ impl Control {
             move_ms: 0,
             shape: None,
             sends: Vec::new(),
+            linked: false,
         }
     }
 }

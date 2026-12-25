@@ -13,6 +13,7 @@ import type { PaletteColour } from "../protocol/PaletteColour";
 import type { PositionPreset } from "../protocol/PositionPreset";
 import type { Rgb } from "../protocol/Rgb";
 import type { State } from "../protocol/State";
+import { channelLink, channelValue } from "./channelvalue";
 import { fixtureSend, sendOf, shapedLevel } from "./linking";
 import { slotNames } from "./show";
 import { targetsOf } from "./pages";
@@ -20,6 +21,10 @@ import { targetsOf } from "./pages";
 /** The behaviour of a control: the one set, else the one its kind and first target suggest. */
 // @req FR-393, FR-399, FR-401
 export function behaviourOf(control: Control): Behaviour {
+  // @req FR-721: Channel value needs a fader linked to one channel.
+  if (control.behaviour === "ChannelValue") {
+    return control.kind === "Fader" && channelLink(control) ? "ChannelValue" : "Level";
+  }
   if (control.behaviour) return control.behaviour;
   const targets = targetsOf(control);
   if (control.kind === "Button") {
@@ -37,7 +42,10 @@ export function behaviourOf(control: Control): Behaviour {
 /** The behaviours a kind offers (FR-399, FR-401, FR-402). */
 export function behavioursOf(control: Control): Behaviour[] {
   if (control.kind === "Button") return ["Go", "Toggle", "Flash"];
-  if (control.kind === "Fader") return ["Level", "Attribute", "Speed", "Size"];
+  if (control.kind === "Fader") {
+    const faders: Behaviour[] = ["Level", "Attribute", "Speed", "Size"];
+    return channelLink(control) ? [...faders, "ChannelValue"] : faders;
+  }
   if (control.kind === "Knob") return ["Attribute", "Speed", "Size"];
   return [];
 }
@@ -274,6 +282,11 @@ export function levelMessages(
   const behaviour = behaviourOf(control);
   const targets = targetsOf(control);
   const messages: ClientMessage[] = [];
+  // The plain position, without shaping (FR-721).
+  if (behaviour === "ChannelValue") {
+    const target = channelLink(control);
+    return target ? [{ type: "SetChannelValue", target, level }] : [];
+  }
   if (behaviour === "Speed" || behaviour === "Size") {
     for (const t of animationTargets(control)) {
       const running = runningAnimation(show, t.name);
@@ -399,6 +412,8 @@ export function positionMessage(control: Control, level: number): ClientMessage 
 /** The last position of a fader or knob that any device moved, if the server has it. */
 // @req FR-401, FR-009
 export function rememberedLevel(control: Control, show: State): number | undefined {
+  // The faders of a channel share its value, not their own positions (FR-722).
+  if (behaviourOf(control) === "ChannelValue") return undefined;
   return show.control_levels?.find((c) => c.control === control.name)?.level;
 }
 
@@ -418,6 +433,7 @@ export function derivedLevel(
   selection: number[],
 ): number | undefined {
   const behaviour = behaviourOf(control);
+  if (behaviour === "ChannelValue") return channelValue(control, show)?.level;
   if (behaviour === "Speed" || behaviour === "Size") {
     const t = animationTargets(control)[0];
     const running = t && runningAnimation(show, t.name);

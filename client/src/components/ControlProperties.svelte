@@ -74,6 +74,7 @@
     selection,
     send,
     onedit,
+    oncopy,
     onclose,
     onmatrix,
   }: {
@@ -84,6 +85,8 @@
     selection: number[];
     send: (message: ClientMessage) => void;
     onedit: (edit: Edit) => void;
+    /** Places a linked copy on a page of a layout (FR-717). */
+    oncopy: (layout: string, page: number) => void;
     onclose: () => void;
     /** Opens the connection matrix (FR-435). */
     onmatrix?: () => void;
@@ -130,7 +133,10 @@
   }
 
   const shape = $derived(shapeOf(control));
-  const shapeable = $derived(control.kind === "Fader" || control.kind === "Knob");
+  // A channel value is the plain position: no shaping and no send amount (FR-721).
+  const shapeable = $derived(
+    (control.kind === "Fader" || control.kind === "Knob") && behaviour !== "ChannelValue",
+  );
   const fixed = $derived(fixedAttribute(control));
   const fixtureCount = $derived(linkRows(control, show, selection, 0).length);
   const rows = $derived(linkRows(control, show, selection, currentLevel(control, show, selection)));
@@ -314,23 +320,25 @@
             <span class="chip">
               <span class="mark small" style:background={targetColour(t)}></span>
               {targetName(t, show)}
-              <label
-                class={["send", { reduced: amountOf(t) < 100 }]}
-                title="Send: how much of this control reaches this target"
-              >
-                send
-                <input
-                  type="number"
-                  class="mono"
-                  min="0"
-                  max="100"
-                  step="5"
-                  value={amountOf(t)}
-                  aria-label={`Send amount of ${targetName(t, show)}`}
-                  onchange={(e) => reshape(setSend(control, t, num(e)))}
-                />
-                %
-              </label>
+              {#if behaviour !== "ChannelValue"}
+                <label
+                  class={["send", { reduced: amountOf(t) < 100 }]}
+                  title="Send: how much of this control reaches this target"
+                >
+                  send
+                  <input
+                    type="number"
+                    class="mono"
+                    min="0"
+                    max="100"
+                    step="5"
+                    value={amountOf(t)}
+                    aria-label={`Send amount of ${targetName(t, show)}`}
+                    onchange={(e) => reshape(setSend(control, t, num(e)))}
+                  />
+                  %
+                </label>
+              {/if}
               <button
                 type="button"
                 class="plain x"
@@ -526,7 +534,7 @@
                 title={BEHAVIOUR_HELP[b]}
                 onclick={() => onedit(updateControl(layout, page, index, { behaviour: b }))}
               >
-                {b}
+                {b === "ChannelValue" ? "Channel value" : b}
               </button>
             {/each}
           </div>
@@ -825,6 +833,29 @@
 
   <div class="side-foot">
     <!-- @req FR-397 -->
+    <!-- @req FR-717 -->
+    <select
+      aria-label="Linked copy"
+      title="Place the same control on another page"
+      value=""
+      onchange={(e) => {
+        const select = e.target as HTMLSelectElement;
+        if (select.value !== "") {
+          const [l, p] = JSON.parse(select.value) as [string, number];
+          oncopy(l, p);
+        }
+        select.value = "";
+      }}
+    >
+      <option value="">Linked copy …</option>
+      {#each show.layouts as l (l.name)}
+        {#each l.pages as p, i (p.name)}
+          <option value={JSON.stringify([l.name, i])}>
+            {show.layouts.length > 1 ? `${l.name} › ${p.name}` : p.name}
+          </option>
+        {/each}
+      {/each}
+    </select>
     <button type="button" onclick={() => onedit(duplicateControl(layout, page, index))}>
       Duplicate
     </button>
