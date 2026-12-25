@@ -1,0 +1,33 @@
+[#US-368]
+= US-368: Import a pixel bar or matrix fixture as flat channels
+Status:: implemented
+Traces to:: <<FR-711>>, <<FR-560>>, <<FR-021>>
+
+As a lighting operator, I want Open Fixture Library files of LED bars and
+matrix fixtures, which repeat their channels per pixel, to import instead of
+being refused, so that I can patch these fixtures, control them through the
+first pixel and set every further pixel by hand.
+
+== Acceptance criteria
+
+* Given an Open Fixture Library file of a bar with ten pixels whose mode
+repeats red, green and blue per pixel ("perPixel"), when I import it, then
+every pixel channel has its own address in the file's order, the first
+pixel's channels are Red, Green and Blue and the channels of pixels 2 to 10
+are raw channels named "Red 2", "Green 2" up to "Blue 10".
+* Given the same bar with a mode that repeats each colour over all pixels
+("perChannel"), when I import it, then the channels follow that order, with
+"Red 1", "Green 1" and "Blue 1" keeping their attributes and all others raw.
+* Given a mode that repeats a dimmer for the pixel groups "Outer" and
+"Inner" of the file and then red, green and blue for each pixel, when I
+import it, then the dimmer of the group named first in the file has its
+attribute, the other group's dimmer is a raw channel named "Dimmer Inner",
+and the first pixel keeps its colours.
+* Given a 2 by 2 matrix given by its pixel count with a 16-bit dimmer per
+pixel, when I import it, then the pixels follow in rows ("eachPixelXYZ"),
+the further pixels' channels are named such as "Dimmer (2, 1)" and
+"Dimmer (2, 1) fine", and every fine channel belongs to the coarse channel
+of its own pixel.
+* Given a mode with a channel entry that is neither a channel name nor a
+matrix channel insert, when I import it, then the file is still refused with
+its file name and the reason (FR-025).
