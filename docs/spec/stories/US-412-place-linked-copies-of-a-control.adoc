@@ -1,6 +1,6 @@
 [#US-412]
 = US-412: Place linked copies of a control
-Status:: approved
+Status:: implemented
 Traces to:: <<FR-717>>, <<FR-718>>, <<FR-719>>, <<FR-720>>
 
 As a lighting operator, I want the same control on several Live pages, so that

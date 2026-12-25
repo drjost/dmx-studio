@@ -617,7 +617,7 @@ export function duplicateControl(layout: Layout, index: number, at: number): Edi
 }
 
 /** Removes a control at once and frees its cells; its targets stay as they are (FR-398). */
-// @req FR-398
+// @req FR-398, FR-719
 export function deleteControl(layout: Layout, index: number, at: number): Edit {
   const page = layout.pages[index];
   if (!page?.controls[at]) return refuse(layout, "There is no such control.");

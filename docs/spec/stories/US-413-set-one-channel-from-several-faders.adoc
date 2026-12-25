@@ -1,6 +1,6 @@
 [#US-413]
 = US-413: Set one channel value from several faders
-Status:: approved
+Status:: implemented
 Traces to:: <<FR-721>>, <<FR-722>>, <<FR-723>>
 
 As a lighting operator, I want faders that are remotes of one channel, so that
