@@ -5,6 +5,7 @@
   import { groupColour } from "../lib/groupcolours";
   import { checkAddress, fixtureCount } from "../lib/phone";
   import { fixturesByGroup, locateMessage, quickFixMessages } from "../lib/phonesetup";
+  import { arrived, duplicateMessage, placeDuplicates, type Placement } from "../lib/setup";
   import { groupMoveMessages, movedItems, onLongPress } from "../lib/touch";
   import type { FixtureState } from "../protocol/FixtureState";
   import type { ScreenContext } from "../screens/context";
@@ -41,6 +42,7 @@
       group,
     };
     asked = false;
+    duplicateError = "";
   }
 
   // @req FR-508
@@ -68,6 +70,34 @@
     if (!fixing) return;
     ctx.send(locating ? { type: "EndLocate" } : locateMessage(fixing.id));
   }
+
+  /** The copies just sent, to select once they arrive, and why a copy did not fit. */
+  let arriving: { placement: Placement; known: Set<number> } | undefined = $state();
+  let duplicateError = $state("");
+
+  // @req FR-712
+  function duplicate() {
+    if (!fixing) return;
+    const copies = placeDuplicates(ctx.show, [fixing.id]);
+    if (copies.error) {
+      duplicateError = copies.error;
+      return;
+    }
+    duplicateError = "";
+    arriving = { placement: copies, known: new Set(ctx.show.fixtures.map((f) => f.id)) };
+    ctx.send(duplicateMessage(copies));
+    fixing = undefined;
+  }
+
+  // @req FR-712
+  $effect(() => {
+    if (!arriving) return;
+    const added = arrived(ctx.show, arriving.placement, arriving.known);
+    if (added) {
+      arriving = undefined;
+      ctx.select(added);
+    }
+  });
 
   // Fixtures being moved by touch (FR-512, FR-513).
   let moving: { ids: number[]; from: string | null } | undefined = $state();
@@ -194,6 +224,9 @@
         </select>
       </label>
       <span class="info">{fixed.type_name} · mode and channels on a larger screen</span>
+      {#if duplicateError}
+        <span class="warn bad" role="alert">{duplicateError}</span>
+      {/if}
       <div class="actions">
         <button
           type="button"
@@ -203,6 +236,8 @@
         >
           {locating ? "Locating… tap to stop" : "Locate"}
         </button>
+        <!-- @req FR-712 -->
+        <button type="button" onclick={duplicate}>Duplicate</button>
         <button type="submit" class="primary" disabled={check.kind === "bad"}>Save</button>
       </div>
     </form>

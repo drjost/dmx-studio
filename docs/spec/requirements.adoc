@@ -6128,6 +6128,37 @@ When the operator imports an Open Fixture Library fixture whose mode repeats cha
 
 Source:: Q-453
 
+[#FR-712]
+=== FR-712: Duplicate fixtures in Setup
+Status:: implemented
+Approved by:: drjost, 2026-12-25
+Traces to:: <<NEED-040>>, <<NEED-038>>
+Priority:: should
+
+When the operator chooses Duplicate in the menu of a fixture row or of the
+selection in the patch list in Setup, the system shall add for each chosen
+fixture, in patch order, a fixture of the same type and mode with the same
+settings, as a member of the same groups, at the first free address range
+after the original as for added fixtures (FR-306, FR-308, FR-309), named as an
+added fixture (FR-311), leave scenes and palettes unchanged, and select
+exactly the copies.
+
+Source:: Q-455
+
+[#FR-713]
+=== FR-713: Duplicate fixtures with Ctrl+D
+Status:: implemented
+Approved by:: drjost, 2026-12-25
+Traces to:: <<NEED-040>>
+Priority:: should
+
+While fixtures are selected in the patch list in Setup and no text field has
+the focus, when the operator presses Ctrl+D (Cmd+D on macOS), the system shall
+duplicate the selected fixtures as in FR-712 instead of the browser's own
+action for that key.
+
+Source:: Q-455
+
 [#FR-715]
 === FR-715: Signal flow of a fixture: every connected input in a stable order
 Status:: draft
@@ -6312,3 +6343,18 @@ group channel of the group, list such a channel among the offered attributes
 were made under its former name.
 
 Source:: drjost, 2026-12-25 (chat: "take the channel name from the fixture definition, not Raw and a number")
+
+[#FR-727]
+=== FR-727: Open the shutter of located fixtures
+Status:: draft
+Traces to:: <<NEED-037>>, <<NEED-057>>
+Priority:: should
+
+While the operator locates fixtures (FR-214), the system shall output on each
+of their channels with the attribute Shutter (FR-701) the start of the first
+range the fixture type names open (such as "Open", "Shutter open", the QLC+
+preset ShutterOpen or the Open Fixture Library shutter effect Open), or, where
+the fixture type names no such range, the starting value the file gives, and
+output the value of the other sources again when locate ends (FR-215).
+
+Source:: drjost, 2026-12-25 (chat), after FR-701: a shutter the file starts closed (Q-452) left located fixtures dark; refines the "open shutter" of FR-214
