@@ -5,6 +5,7 @@
 :decision-makers: drjost, proposed by agent
 
 Status:: {status}
+Partly superseded by:: <<ADR-0110>> (device chains, modulation and macros; Session grid, clips, launch quantise and tempo stay), accepted by drjost, 2026-12-25
 Traces to:: <<FR-381>>, <<FR-440>>, <<FR-441>>, <<FR-442>>, <<FR-443>>, <<FR-445>>, <<FR-448>>, <<FR-449>>, <<FR-460>>, <<FR-461>>, <<FR-477>>, <<FR-483>>, <<FR-485>>, <<FR-520>>, <<FR-521>>, <<FR-522>>, <<FR-523>>, <<FR-524>>, <<FR-546>>, <<FR-547>>, <<FR-549>>, <<FR-550>>, <<FR-554>>, <<NFR-053>>, <<FR-228>>, <<ADR-0012>>, <<ADR-0018>>, <<ADR-0030>>, <<ADR-0047>>, <<ADR-0048>>, <<ADR-0049>>, <<ADR-0050>>
 Affects existing items:: <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-053>>, <<FR-100>>, <<FR-102>>, <<FR-104>>, <<FR-105>>, <<FR-106>>, <<FR-107>>, <<FR-108>>, <<FR-109>>, <<FR-113>>, <<FR-141>>, <<FR-142>>, <<NFR-001>>, <<NFR-008>> (implemented or approved; they change only through new or reworded requirements after this ADR is accepted)
 

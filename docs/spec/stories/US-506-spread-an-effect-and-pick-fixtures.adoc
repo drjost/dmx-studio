@@ -1,0 +1,18 @@
+[#US-506]
+= US-506: Spread an effect over the fixtures and pick some of them
+Status:: draft
+Traces to:: <<FR-829>>, <<FR-830>>
+
+As a lighting operator, I want each fixture to get its own phase and to pick
+fixtures by pattern, so that chases, waves and odd/even flips run across the
+rig.
+
+== Acceptance criteria
+
+* Given six fixtures in a group and Spread with Amount 100 % along stage left
+to right, when Phase is 0, then the fixtures get phases 0, 1/6 to 5/6 in
+stage order.
+* Given Order Mirrored, then the outer two fixtures get the same phase.
+* Given two wings, then fixtures 1 and 4 get the same phase.
+* Given Pattern Odd on six fixtures, then the Mask is on for fixtures 1, 3
+and 5; with Invert for 2, 4 and 6.

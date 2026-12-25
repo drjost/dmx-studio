@@ -1,0 +1,21 @@
+[#US-501]
+= US-501: Switch a step setting between a fixed value and a lane
+Status:: draft
+Traces to:: <<FR-805>>, <<FR-806>>, <<FR-807>>
+
+As a lighting operator, I want each setting of a step to be a fixed value or
+come from a lane, chosen from a list or by dragging, so that I can steer any
+setting from a fader later without rebuilding the effect.
+
+== Acceptance criteria
+
+* Given the setting Size of a Shape step with the fixed value 40 %, when I
+pick the lane Size in its source picker, then the setting follows the lane;
+when I pick Value: fixed again, it shows 40 % again.
+* Given a step at position 2, when I open a source picker, then it offers
+only the lanes that exist at position 2, a fixed value and New input.
+* Given a DMX 8 lane at 255 connected to a setting with the range 0 to 4,
+when the definition runs, then the setting gets 4; at 128 it gets about 2.
+* Given I drag the port of the lane Phase, when I hover over the steps, then
+only settings that can read Phase at their place are highlighted, and
+dropping on one connects it.
