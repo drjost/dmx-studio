@@ -9,6 +9,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Duplicate fixtures in Setup: "Duplicate" in the menu of a fixture row (the row, or the selection it belongs to), in the selection bar and in the quick fix sheet on the phone, or Ctrl+D (Cmd+D on macOS) while fixtures are selected and no text field has the focus, adds for each fixture, in patch order, a copy of the same type and mode with the same pan and tilt mounting and channel details, in the same groups, at the first free address range after the original and named as an added fixture; scenes, palettes and the stage plan stay as they are, and exactly the copies are selected. If one copy does not fit, none is added and the message names its original (FR-712, FR-713; Q-455 answered).
+
 * Signal flow of a fixture also lists, below the sources that send, every source that could give the channel a value but sends nothing at the moment, greyed and marked "not sending": scenes that hold the channel, controls linked to it directly or through a group or group channel, and Session clips and devices that act on it (FR-700; Q-450 answered; refines FR-374).
 
 * Legend and count of faders in Channels, title, hint, column headings and legend of Signal flow, and the header of the phone layout (US-345, US-346, US-347: FR-640, FR-641, FR-660) are implemented; the texts are built by helpers that tests cover.

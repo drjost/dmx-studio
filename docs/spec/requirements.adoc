@@ -6009,7 +6009,7 @@ Source:: Q-450
 
 [#FR-712]
 === FR-712: Duplicate fixtures in Setup
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-040>>, <<NEED-038>>
 Priority:: should
@@ -6026,7 +6026,7 @@ Source:: Q-455
 
 [#FR-713]
 === FR-713: Duplicate fixtures with Ctrl+D
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-040>>
 Priority:: should

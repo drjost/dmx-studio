@@ -153,7 +153,7 @@ describe("the duplicate shortcut", () => {
     const box = document.createElement("input");
     box.type = "checkbox";
     const editable = document.createElement("div");
-    editable.contentEditable = "true";
+    editable.setAttribute("contenteditable", "true");
 
     expect(duplicateShortcut(key({ ctrlKey: true, target: text }), 1, false)).toBe(false);
     expect(duplicateShortcut(key({ ctrlKey: true, target: area }), 1, false)).toBe(false);
