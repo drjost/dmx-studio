@@ -6354,7 +6354,8 @@ Source:: drjost, 2026-12-25 (chat: "take the channel name from the fixture defin
 
 [#FR-727]
 === FR-727: Open the shutter of located fixtures
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-037>>, <<NEED-057>>
 Priority:: should
 
