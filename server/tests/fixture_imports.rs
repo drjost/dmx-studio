@@ -873,17 +873,32 @@ fn pixel_groups_are_repeated_in_the_order_of_the_file_and_pixels_by_position() {
         }]),
     );
 
-    let bar = import::read("rings.json", &file).expect("imported");
+    // `serde_json` writes object keys sorted; the file names "Outer" first.
+    let sorted = r#""pixelGroups":{"Inner":["I1","I2"],"Outer":["O1","O2"]}"#;
+    let text = String::from_utf8(file).unwrap();
+    assert!(text.contains(sorted), "{text}");
+    let file = text.replace(
+        sorted,
+        r#""pixelGroups":{"Outer":["O1","O2"],"Inner":["I1","I2"]}"#,
+    );
+
+    let bar = import::read("rings.json", file.as_bytes()).expect("imported");
 
     let mode = mode(&bar, "groups");
     let mut expected = vec![Intensity, Raw(2), Red, Green, Blue];
     expected.extend(raws(6, 14));
     assert_eq!(mode.channels, expected);
     let names = names(mode);
-    assert_eq!(names[1], "Dimmer Inner", "the group named first in the file comes first");
+    assert_eq!(
+        names[1], "Dimmer Inner",
+        "the group named first in the file comes first"
+    );
     assert_eq!(
         names[5..14],
-        ["Red I1", "Green I1", "Blue I1", "Red I2", "Green I2", "Blue I2", "Red O2", "Green O2", "Blue O2"],
+        [
+            "Red I1", "Green I1", "Blue I1", "Red I2", "Green I2", "Blue I2", "Red O2", "Green O2",
+            "Blue O2"
+        ],
         "pixels follow their position from left to right"
     );
 }
@@ -909,7 +924,16 @@ fn a_two_dimensional_matrix_names_pixels_by_position_and_keeps_fine_channels_wit
     let mode = mode(&matrix, "8-channel");
     assert_eq!(
         mode.channels,
-        [Intensity, Intensity, Raw(3), Raw(3), Raw(5), Raw(5), Raw(7), Raw(7)]
+        [
+            Intensity,
+            Intensity,
+            Raw(3),
+            Raw(3),
+            Raw(5),
+            Raw(5),
+            Raw(7),
+            Raw(7)
+        ]
     );
     assert_eq!(
         fine_of(mode),
@@ -959,5 +983,9 @@ fn a_mode_entry_that_is_neither_a_channel_nor_a_matrix_insert_is_refused() {
 
     let refused = refused("odd.json", &file);
 
-    assert_refused(&refused, "odd.json", "channel 2 of the mode 'odd' is neither");
+    assert_refused(
+        &refused,
+        "odd.json",
+        "channel 2 of the mode 'odd' is neither",
+    );
 }

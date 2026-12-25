@@ -6109,7 +6109,7 @@ Source:: Q-451
 
 [#FR-711]
 === FR-711: Import fixtures with pixels as flat channels
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-057>>
 Priority:: should

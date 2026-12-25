@@ -1,6 +1,6 @@
 [#US-368]
 = US-368: Import a pixel bar or matrix fixture as flat channels
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-711>>, <<FR-560>>, <<FR-021>>
 
 As a lighting operator, I want Open Fixture Library files of LED bars and
