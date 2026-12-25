@@ -6327,7 +6327,7 @@ Source:: Q-458
 
 [#FR-727]
 === FR-727: Open the shutter of located fixtures
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-037>>, <<NEED-057>>
 Priority:: should

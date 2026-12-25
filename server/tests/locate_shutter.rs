@@ -60,7 +60,13 @@ fn channel(engine: &Engine, channel: u16) -> u8 {
 // @req US-383, FR-727
 #[test]
 fn a_located_fixture_outputs_the_start_of_the_first_range_named_open() {
-    for name in ["Open", "open", "Shutter open", "Open shutter", "ShutterOpen"] {
+    for name in [
+        "Open",
+        "open",
+        "Shutter open",
+        "Open shutter",
+        "ShutterOpen",
+    ] {
         let (mut engine, id) = patch(vec![shutter(
             0,
             vec![
