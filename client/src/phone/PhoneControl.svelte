@@ -152,7 +152,7 @@
     />
     <span class="mono value" style:color={colour}>
       {missing ? "missing" : targets.length === 0 ? "not linked" : `${Math.round(level)}%`}
-      {#if mark !== undefined}<small>out {Math.round(mark)}%</small>{/if}
+      {#if mark !== undefined}<small>out&nbsp;{Math.round(mark)}%</small>{/if}
     </span>
   {:else if kind === "button"}
     <!-- @req FR-393, FR-399, FR-400, FR-504 -->
