@@ -137,19 +137,22 @@ export function fixtureSend(control: Control, show: State, fixture: number): num
 
 // ---- What a control reaches ----
 
+const COLOUR_EXTRAS: Attribute[] = ["Amber", "Lime", "UV", "Cyan", "Magenta", "Yellow"];
+
 /** The attributes the kind (and behaviour) of a control drives on fixtures. */
+// @req FR-414, FR-710
 export function drivenAttributes(control: Control): Attribute[] {
   switch (control.kind) {
     case "PositionPad":
     case "Positions":
       return ["Pan", "Tilt"];
+    // Colour controls also mix amber, lime, UV and cyan, magenta, yellow (FR-710).
     case "ColourPicker":
     case "ColourRow":
-      return ["Red", "Green", "Blue"];
+      return ["Red", "Green", "Blue", ...COLOUR_EXTRAS];
     case "ColourMixer":
-      return mixerChannels(control.mixer ?? "Rgb").filter(
-        (c): c is "Red" | "Green" | "Blue" | "White" =>
-          c === "Red" || c === "Green" || c === "Blue" || c === "White",
+      return [...mixerChannels(control.mixer ?? "Rgb"), ...COLOUR_EXTRAS].filter(
+        (c, i, all) => all.indexOf(c) === i,
       );
     case "GoboWheel":
       return ["Gobo"];

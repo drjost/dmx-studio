@@ -97,10 +97,12 @@
   });
   // @req FR-722: the output of the channel while another source wins.
   const mark = $derived(channelMark(control, show));
+  // Where the value of the knob (22 px along the travel) would stand at the mark.
+  const at = $derived(`calc(11px + (100% - 22px) * ${(mark ?? 0) / 100})`);
   const markLine = $derived(
     mark === undefined
       ? undefined
-      : `linear-gradient(to top, transparent calc(${mark}% - 2px), var(--text) calc(${mark}% - 2px) calc(${mark}% + 1px), transparent calc(${mark}% + 1px))`,
+      : `linear-gradient(to top, transparent calc(${at} - 1px), var(--text) 0 calc(${at} + 2px), transparent 0)`,
   );
   function fade(event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
@@ -135,7 +137,7 @@
     <!-- @req FR-401, FR-504 -->
     <span class="cap">{label}</span>
     <input
-      class="vf"
+      class="vf fader-vertical"
       type="range"
       min="0"
       max={travelOf(control)}
@@ -145,6 +147,7 @@
       aria-label={label}
       style:accent-color={colour}
       style:background-image={markLine}
+      style:--fader-fill={colour}
       oninput={fade}
     />
     <span class="mono value" style:color={colour}>

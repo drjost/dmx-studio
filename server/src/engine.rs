@@ -60,7 +60,7 @@ pub const FRAME_PERIOD: Duration = Duration::from_millis(25);
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, TS)]
 #[ts(
     export,
-    type = "\"Intensity\" | \"Red\" | \"Green\" | \"Blue\" | \"White\" | \"Zoom\" | \"Focus\" | \"Iris\" | \"Gobo\" | \"Pan\" | \"Tilt\" | \"ColorWheel\" | \"Prism\" | `Raw:${number}`"
+    type = "\"Intensity\" | \"Red\" | \"Green\" | \"Blue\" | \"White\" | \"Zoom\" | \"Focus\" | \"Iris\" | \"Gobo\" | \"Pan\" | \"Tilt\" | \"ColorWheel\" | \"Prism\" | \"Shutter\" | \"Amber\" | \"Lime\" | \"UV\" | \"Cyan\" | \"Magenta\" | \"Yellow\" | \"ColorTemperature\" | \"Frost\" | \"GoboRotation\" | \"PrismRotation\" | `Raw:${number}`"
 )]
 pub enum Attribute {
     Intensity,
@@ -81,6 +81,30 @@ pub enum Attribute {
     ColorWheel,
     /// A prism position.
     Prism,
+    /// Shutter and strobe, with named ranges such as open, closed and
+    /// strobe speeds (FR-701).
+    Shutter,
+    /// Intensity of amber light (FR-702).
+    Amber,
+    /// Intensity of lime light (FR-703).
+    Lime,
+    /// Intensity of ultraviolet light (FR-704).
+    #[allow(clippy::upper_case_acronyms)]
+    UV,
+    /// Subtractive colour mixing: the cyan flag (FR-705).
+    Cyan,
+    /// Subtractive colour mixing: the magenta flag (FR-705).
+    Magenta,
+    /// Subtractive colour mixing: the yellow flag (FR-705).
+    Yellow,
+    /// Colour temperature or its correction, CTO or CTB (FR-706).
+    ColorTemperature,
+    /// A frost or diffusion filter (FR-707).
+    Frost,
+    /// Rotation of a gobo or the gobo wheel: index, direction, speed (FR-708).
+    GoboRotation,
+    /// Rotation of a prism: direction and speed (FR-709).
+    PrismRotation,
     /// A channel of an imported fixture that dmx-studio has no attribute
     /// for, by its channel number in the mode from 1; it is set as a DMX
     /// value (FR-560, ADR-0080). Its name is in the channel's detail.
@@ -88,7 +112,8 @@ pub enum Attribute {
 }
 
 /// The attributes written by name, with their names.
-const NAMED: [(Attribute, &str); 13] = [
+// @req FR-701, FR-702, FR-703, FR-704, FR-705, FR-706, FR-707, FR-708, FR-709
+const NAMED: [(Attribute, &str); 24] = [
     (Attribute::Intensity, "Intensity"),
     (Attribute::Red, "Red"),
     (Attribute::Green, "Green"),
@@ -102,15 +127,29 @@ const NAMED: [(Attribute, &str); 13] = [
     (Attribute::Tilt, "Tilt"),
     (Attribute::ColorWheel, "ColorWheel"),
     (Attribute::Prism, "Prism"),
+    (Attribute::Shutter, "Shutter"),
+    (Attribute::Amber, "Amber"),
+    (Attribute::Lime, "Lime"),
+    (Attribute::UV, "UV"),
+    (Attribute::Cyan, "Cyan"),
+    (Attribute::Magenta, "Magenta"),
+    (Attribute::Yellow, "Yellow"),
+    (Attribute::ColorTemperature, "ColorTemperature"),
+    (Attribute::Frost, "Frost"),
+    (Attribute::GoboRotation, "GoboRotation"),
+    (Attribute::PrismRotation, "PrismRotation"),
 ];
 
 impl Attribute {
     /// Whether the attribute jumps between positions instead of fading; a
-    /// raw channel jumps too, so that a fade never runs through macros or
-    /// strobe speeds (ADR-0080).
-    // @req FR-560
+    /// raw channel and the shutter jump too, so that a fade never runs
+    /// through macros or strobe speeds (ADR-0080).
+    // @req FR-560, FR-701
     pub fn is_stepped(self) -> bool {
-        matches!(self, Attribute::Gobo | Attribute::Raw(_))
+        matches!(
+            self,
+            Attribute::Gobo | Attribute::Shutter | Attribute::Raw(_)
+        )
     }
 }
 
@@ -595,11 +634,54 @@ pub struct SceneTiming {
     pub no_move_in_black: bool,
 }
 
+/// How much of a light colour at the hue `centre` (degrees) the colour at
+/// `hue` holds: 1 at the centre, falling to 0 at `width` degrees away.
+fn hue_weight(hue: f32, centre: f32, width: f32) -> f32 {
+    let distance = (hue - centre).rem_euclid(360.0);
+    let distance = distance.min(360.0 - distance);
+    (1.0 - distance / width).max(0.0)
+}
+
+/// The levels (percent) of amber, lime, UV, cyan, magenta and yellow that
+/// show `value` (FR-710), the same formula as `colourExtras` in the client:
+///
+/// - cyan, magenta and yellow filter out red, green and blue: cyan is
+///   100 - red, magenta 100 - green, yellow 100 - blue (subtractive);
+/// - amber (hue 45°), lime (hue 75°) and UV (violet, hue 270°) are the
+///   chroma (max - min of red, green, blue) times a weight that is 1 at
+///   their hue and 0 from 30° away, so a white or a colour of another hue
+///   gives them nothing.
+// @req FR-710
+fn colour_extras(value: Rgb) -> [(Attribute, f32); 6] {
+    let [r, g, b] = [value.red, value.green, value.blue].map(|v| v.clamp(0.0, 100.0));
+    let max = r.max(g).max(b);
+    let chroma = max - r.min(g).min(b);
+    let hue = if chroma <= 0.0 {
+        0.0
+    } else if max == r {
+        60.0 * ((g - b) / chroma).rem_euclid(6.0)
+    } else if max == g {
+        60.0 * ((b - r) / chroma + 2.0)
+    } else {
+        60.0 * ((r - g) / chroma + 4.0)
+    };
+    let part = |centre: f32| chroma * hue_weight(hue, centre, 30.0);
+    [
+        (Attribute::Amber, part(45.0)),
+        (Attribute::Lime, part(75.0)),
+        (Attribute::UV, part(270.0)),
+        (Attribute::Cyan, 100.0 - r),
+        (Attribute::Magenta, 100.0 - g),
+        (Attribute::Yellow, 100.0 - b),
+    ]
+}
+
 /// The levels of the colour attributes of `fixture` that show `value`: red,
 /// green and blue as they are, or with their shared part on white for a
-/// fixture with red, green, blue and white (Q-177). Empty for a fixture
-/// without red, green or blue.
-// @req FR-058
+/// fixture with red, green, blue and white (Q-177), and amber, lime, UV,
+/// cyan, magenta and yellow as far as the fixture has them (FR-710). Empty
+/// for a fixture without red, green, blue, cyan, magenta or yellow.
+// @req FR-058, FR-710
 fn colour_levels(fixture: &Fixture, value: Rgb) -> Vec<(Attribute, f32)> {
     let has = |a: Attribute| fixture.channels.contains(&a);
     let mut rgb = [
@@ -616,7 +698,19 @@ fn colour_levels(fixture: &Fixture, value: Rgb) -> Vec<(Attribute, f32)> {
         levels.push((Attribute::White, white));
     }
     levels.splice(0..0, rgb.into_iter().filter(|&(a, _)| has(a)));
-    if levels.iter().all(|&(a, _)| a == Attribute::White) {
+    levels.extend(colour_extras(value).into_iter().filter(|&(a, _)| has(a)));
+    let mixes = |a: Attribute| {
+        matches!(
+            a,
+            Attribute::Red
+                | Attribute::Green
+                | Attribute::Blue
+                | Attribute::Cyan
+                | Attribute::Magenta
+                | Attribute::Yellow
+        )
+    };
+    if !levels.iter().any(|&(a, _)| mixes(a)) {
         return Vec::new();
     }
     levels
@@ -856,13 +950,24 @@ fn attribute_type(attribute: Attribute) -> AttributeType {
         | Attribute::Green
         | Attribute::Blue
         | Attribute::White
-        | Attribute::ColorWheel => AttributeType::Colour,
+        | Attribute::ColorWheel
+        | Attribute::Amber
+        | Attribute::Lime
+        | Attribute::UV
+        | Attribute::Cyan
+        | Attribute::Magenta
+        | Attribute::Yellow
+        | Attribute::ColorTemperature => AttributeType::Colour,
         Attribute::Pan | Attribute::Tilt => AttributeType::Position,
         Attribute::Zoom
         | Attribute::Focus
         | Attribute::Iris
         | Attribute::Gobo
         | Attribute::Prism
+        | Attribute::Shutter
+        | Attribute::Frost
+        | Attribute::GoboRotation
+        | Attribute::PrismRotation
         | Attribute::Raw(_) => AttributeType::Beam,
     }
 }

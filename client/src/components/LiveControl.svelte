@@ -117,10 +117,12 @@
   const knob = $derived(dial(level, travelOf(control)));
   // @req FR-722: the output of the channel while another source wins.
   const mark = $derived(channelMark(control, show));
+  // Where the value of the knob (22 px along the travel) would stand at the mark.
+  const at = $derived(`calc(11px + (100% - 22px) * ${(mark ?? 0) / 100})`);
   const markLine = $derived(
     mark === undefined
       ? undefined
-      : `linear-gradient(to top, transparent calc(${mark}% - 2px), var(--text) calc(${mark}% - 2px) calc(${mark}% + 1px), transparent calc(${mark}% + 1px))`,
+      : `linear-gradient(to top, transparent calc(${at} - 1px), var(--text) 0 calc(${at} + 2px), transparent 0)`,
   );
   function fade(event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
@@ -281,6 +283,7 @@
     <label class="card slider vertical">
       <span class="name">{label}</span>
       <input
+        class="fader-vertical"
         type="range"
         min="0"
         max={travelOf(control)}
@@ -431,12 +434,14 @@
         {#each mixerChannels(control.mixer ?? "Rgb") as channel (channel)}
           <label>
             <input
+              class="fader-vertical"
               type="range"
               min="0"
               max="255"
               step="1"
               value={mix[channel] ?? 0}
               style:accent-color={MIXER_LOOK[channel].colour}
+              style:--fader-fill={MIXER_LOOK[channel].colour}
               aria-label={channel}
               oninput={(e) => setMix(channel, e)}
             />
@@ -640,6 +645,7 @@
     min-height: 0;
     width: var(--live-h);
     accent-color: var(--kind);
+    --fader-fill: var(--kind);
   }
   .slider .sub {
     text-align: center;
@@ -660,6 +666,7 @@
   .knob input {
     width: 88%;
     accent-color: var(--kind);
+    --fader-fill: var(--kind);
   }
   .cross {
     justify-content: center;
@@ -697,6 +704,7 @@
   .cross input {
     width: 100%;
     accent-color: var(--kind);
+    --fader-fill: var(--kind);
   }
   .swatches,
   .slots {
