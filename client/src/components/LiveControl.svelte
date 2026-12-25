@@ -273,6 +273,7 @@
     <label class="card slider vertical">
       <span class="name">{label}</span>
       <input
+        class="fader-vertical"
         type="range"
         min="0"
         max={travelOf(control)}
@@ -421,12 +422,14 @@
         {#each mixerChannels(control.mixer ?? "Rgb") as channel (channel)}
           <label>
             <input
+              class="fader-vertical"
               type="range"
               min="0"
               max="255"
               step="1"
               value={mix[channel] ?? 0}
               style:accent-color={MIXER_LOOK[channel].colour}
+              style:--fader-fill={MIXER_LOOK[channel].colour}
               aria-label={channel}
               oninput={(e) => setMix(channel, e)}
             />
@@ -630,6 +633,7 @@
     min-height: 0;
     width: var(--live-h);
     accent-color: var(--kind);
+    --fader-fill: var(--kind);
   }
   .slider .sub {
     text-align: center;
@@ -650,6 +654,7 @@
   .knob input {
     width: 88%;
     accent-color: var(--kind);
+    --fader-fill: var(--kind);
   }
   .cross {
     justify-content: center;
@@ -687,6 +692,7 @@
   .cross input {
     width: 100%;
     accent-color: var(--kind);
+    --fader-fill: var(--kind);
   }
   .swatches,
   .slots {

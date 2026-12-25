@@ -288,13 +288,13 @@
                       </span>
                       <div class="fwrap">
                         <input
-                          class="fader"
+                          class="fader fader-vertical"
                           type="range"
                           min="0"
                           max="255"
                           step="1"
                           aria-label={`${strip.group} › ${c.name}`}
-                          style={`accent-color: ${look.colour}`}
+                          style={`accent-color: ${look.colour}; --fader-fill: ${look.colour}`}
                           value={Math.round((c.level ?? 0) * 2.55)}
                           oninput={(e) => moveGroup(strip.group, c.name, e)}
                         />
@@ -424,13 +424,13 @@
                       <!-- @req FR-330, FR-336, FR-337 -->
                       <div class="fwrap">
                         <input
-                          class="fader"
+                          class="fader fader-vertical"
                           type="range"
                           min="0"
                           max={fader.max}
                           step="1"
                           aria-label={`Channel ${addressText(fader)} ${look.label}`}
-                          style={`accent-color: ${look.colour}`}
+                          style={`accent-color: ${look.colour}; --fader-fill: ${look.colour}`}
                           {value}
                           oninput={(e) => move(fader, e)}
                         />

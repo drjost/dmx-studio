@@ -300,6 +300,7 @@
   }
   .field input[type="range"] {
     accent-color: var(--b-amber);
+    --fader-fill: var(--b-amber);
     height: 28px;
   }
   .swatches {

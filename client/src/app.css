@@ -220,12 +220,132 @@ select:hover {
   border-color: var(--muted);
 }
 
+/* Faders: one rectangular knob on every slider, light with a dark line at the
+   value, wider than the track so it is easy to see and grab. Only the knob
+   and the track are drawn here; the slider keeps its size. The part below
+   the value is filled in --fader-fill (a component sets it where it set
+   accent-color). The knob stays inside the slider at 0 and at full, so
+   overflow: hidden clips only the fill, never the knob. */
 input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  overflow: hidden;
   height: var(--control-h);
   padding: 0;
   border: 0;
   background: transparent;
   accent-color: var(--accent);
+}
+
+:root {
+  --fader-fill: var(--accent);
+  --fader-track: 6px;
+  --fader-track-bg: var(--line-strong);
+  --fader-knob-along: 22px;
+  --fader-knob-across: 28px;
+  --fader-knob-bg: var(--text);
+  --fader-knob-edge: var(--bg);
+  --fader-knob-mark: var(--bg);
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  block-size: var(--fader-track);
+  border-radius: 2px;
+  background: var(--fader-track-bg);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: var(--fader-knob-along);
+  block-size: var(--fader-knob-across);
+  margin-block-start: calc((var(--fader-track) - var(--fader-knob-across)) / 2);
+  border: 1px solid var(--fader-knob-edge);
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--fader-knob-bg) calc(50% - 1px),
+    var(--fader-knob-mark) 0 calc(50% + 1px),
+    var(--fader-knob-bg) 0
+  );
+  /* The fill: a shadow towards 0, cut to the band of the track. */
+  box-shadow: -100vmax 0 0 100vmax var(--fader-fill);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 calc(50% + var(--fader-track) / 2),
+    -100vmax calc(50% + var(--fader-track) / 2),
+    -100vmax calc(50% - var(--fader-track) / 2),
+    0 calc(50% - var(--fader-track) / 2)
+  );
+}
+
+input[type="range"]::-moz-range-track {
+  block-size: var(--fader-track);
+  border-radius: 2px;
+  background: var(--fader-track-bg);
+}
+
+input[type="range"]::-moz-range-progress {
+  block-size: var(--fader-track);
+  border-radius: 2px;
+  background: var(--fader-fill);
+}
+
+input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: var(--fader-knob-along);
+  block-size: var(--fader-knob-across);
+  border: 1px solid var(--fader-knob-edge);
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--fader-knob-bg) calc(50% - 1px),
+    var(--fader-knob-mark) 0 calc(50% + 1px),
+    var(--fader-knob-bg) 0
+  );
+}
+
+/* A vertical fader (0 at the bottom): line across, fill below the knob. */
+input[type="range"].fader-vertical {
+  writing-mode: vertical-lr;
+  direction: rtl;
+}
+
+input[type="range"].fader-vertical::-webkit-slider-thumb {
+  background: linear-gradient(
+    to bottom,
+    var(--fader-knob-bg) calc(50% - 1px),
+    var(--fader-knob-mark) 0 calc(50% + 1px),
+    var(--fader-knob-bg) 0
+  );
+  box-shadow: 0 100vmax 0 100vmax var(--fader-fill);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    calc(50% + var(--fader-track) / 2) 100%,
+    calc(50% + var(--fader-track) / 2) calc(100% + 100vmax),
+    calc(50% - var(--fader-track) / 2) calc(100% + 100vmax),
+    calc(50% - var(--fader-track) / 2) 100%,
+    0 100%
+  );
+}
+
+input[type="range"].fader-vertical::-moz-range-thumb {
+  background: linear-gradient(
+    to bottom,
+    var(--fader-knob-bg) calc(50% - 1px),
+    var(--fader-knob-mark) 0 calc(50% + 1px),
+    var(--fader-knob-bg) 0
+  );
+}
+
+input[type="range"]:disabled {
+  opacity: 0.5;
 }
 
 input[type="checkbox"],

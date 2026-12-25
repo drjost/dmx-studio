@@ -55,7 +55,7 @@
     <div class={["gmbox", { lowered: show.grand_master < 100 }]}>
       <span class="cap">Grand master</span>
       <input
-        class="vf"
+        class="vf fader-vertical"
         type="range"
         min="0"
         max="100"
@@ -266,7 +266,9 @@
   .masters.top .master input {
     width: 96px;
     height: 24px;
+    --fader-knob-across: 24px;
     accent-color: var(--warn);
+    --fader-fill: var(--warn);
   }
   .tap {
     flex-direction: column;
@@ -307,8 +309,10 @@
     width: 100%;
     min-width: 0;
     height: 26px;
+    --fader-knob-across: 26px;
     margin: 0;
     accent-color: var(--warn);
+    --fader-fill: var(--warn);
   }
   .bar button {
     flex: none;
@@ -413,6 +417,7 @@
     direction: rtl;
     cursor: ns-resize;
     accent-color: var(--text);
+    --fader-fill: var(--text);
   }
   .gmvalue {
     font-size: 18px;
@@ -421,6 +426,7 @@
   }
   .gmbox.lowered .vf {
     accent-color: var(--warn);
+    --fader-fill: var(--warn);
   }
   .gmbox.lowered .gmvalue {
     color: var(--warn);
@@ -502,5 +508,6 @@
     width: 100%;
     height: 28px;
     accent-color: var(--accent-text);
+    --fader-fill: var(--accent-text);
   }
 </style>
