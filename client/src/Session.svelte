@@ -472,7 +472,10 @@
           <div class="script-form">
             <label>
               <span>Scene</span>
-              <select bind:value={effectScene}>
+              <select
+                value={effectSceneName}
+                onchange={(e) => (effectScene = e.currentTarget.value)}
+              >
                 {#each scenes as scene (scene.name)}
                   <option value={scene.name}>{scene.name}</option>
                 {/each}
@@ -480,7 +483,10 @@
             </label>
             <label>
               <span>Column</span>
-              <select bind:value={effectColumn}>
+              <select
+                value={effectColumnName}
+                onchange={(e) => (effectColumn = e.currentTarget.value)}
+              >
                 {#each columns as column (column.name)}
                   <option value={column.name}>{column.name}</option>
                 {/each}
@@ -488,7 +494,7 @@
             </label>
             <label>
               <span>Instance</span>
-              <select bind:value={effectInstance}>
+              <select value={effectName} onchange={(e) => (effectInstance = e.currentTarget.value)}>
                 {#each instances as instance (instance.name)}
                   <option value={instance.name}>{instance.name}</option>
                 {/each}
