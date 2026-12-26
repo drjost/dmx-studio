@@ -19,7 +19,13 @@
   import Masters from "./Masters.svelte";
   import PhoneMore from "./phone/PhoneMore.svelte";
   import { PHONE_SCREENS } from "./phone";
-  import { PHONE_ICONS, phoneHeader, phoneOutputText, phoneSubtitle, phoneTempo } from "./lib/phone";
+  import {
+    PHONE_ICONS,
+    phoneHeader,
+    phoneOutputText,
+    phoneSubtitle,
+    phoneTempo,
+  } from "./lib/phone";
   import { MidiRouter, resumeMidi } from "./lib/midi";
   import { SCREENS } from "./screens";
   import type { ScreenContext } from "./screens/context";
@@ -315,7 +321,8 @@
               aria-label={`Beat ${$phoneTempo.beat} of ${$phoneTempo.beats}`}
             >
               {#each { length: $phoneTempo.beats }, i (i)}
-                <span class={["beatmark", { lit: $phoneTempo.beat === i + 1, first: i === 0 }]}></span>
+                <span class={["beatmark", { lit: $phoneTempo.beat === i + 1, first: i === 0 }]}
+                ></span>
               {/each}
             </span>
           </span>

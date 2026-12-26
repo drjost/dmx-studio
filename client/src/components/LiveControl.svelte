@@ -223,306 +223,313 @@
 </script>
 
 {#if isDisplay(control)}
-<!-- @req FR-907, FR-909 -->
-<DisplayControl {control} {show} {send} />
+  <!-- @req FR-907, FR-909 -->
+  <DisplayControl {control} {show} {send} />
 {:else}
-<div
-  class={["live", control.kind, { missing, lit }]}
-  style:--kind={colour}
-  data-kind={control.kind}
->
-  <span class="strip" aria-hidden="true"></span>
-  {#if control.kind === "Label"}
-    <!-- @req FR-396 -->
-    <div class="label-only">{label}</div>
-  {:else if isRow}
-    <!-- @req FR-406, FR-059 -->
-    <div class="card" role="group" aria-label={label}>
-      <span class="title">
-        {label}
-        {#if sub}<span class="sub">· {sub}</span>{/if}
-      </span>
-      <div class="swatches" style:--count={Math.max(1, rowColours(control, show).length)}>
-        {#each rowColours(control, show) as c (c.name)}
-          <button
-            type="button"
-            class={["swatch", { chosen: chosenColour === c.name }]}
-            style:--swatch={cssColour(c.colour)}
-            title={c.name}
-            aria-label={c.name}
-            aria-pressed={chosenColour === c.name}
-            onclick={() => {
-              chosenColour = c.name;
-              sendAll(rowPressMessages(control, show, selection, c.name));
-            }}
-          ></button>
-        {:else}
-          <small>{label}: no colours</small>
-        {/each}
-      </div>
-    </div>
-  {:else if control.kind === "Button"}
-    <!-- @req FR-393, FR-399, FR-400 -->
-    <button
-      type="button"
-      class="press"
-      onclick={press}
-      onpointerdown={hold}
-      onpointerup={letGo}
-      onpointercancel={letGo}
-      onlostpointercapture={letGo}
-      onkeydown={(e) => key(e, true)}
-      onkeyup={(e) => key(e, false)}
-      onblur={letGo}
-      aria-disabled={missing || targets.length === 0}
-      aria-pressed={lit}
-    >
-      <span class="name">{label}</span>
-      <span class="state">
-        <span class={["dot", { run: status === "Running" }]} aria-hidden="true"></span>
-        {stateText}
-      </span>
-      <span class="sub">{sub}</span>
-    </button>
-  {:else if crossfader}
-    <!-- @req FR-116, FR-117 -->
-    <div class="card cross">
-      <div class="ab">
-        <span class="a">A · {crossCurrent}</span>
-        <span class="title">{label}</span>
-        <label class="b">
-          <span aria-hidden="true">B ·</span>
-          <select aria-label="Next scene (B)" value={next} onchange={pickNext}>
-            <option value="">next scene …</option>
-            {#each show.scenes as s (s.name)}
-              <option value={s.name}>{s.name}</option>
-            {/each}
-          </select>
-        </label>
-      </div>
-      <input
-        type="range"
-        min="0"
-        max="100"
-        step="1"
-        value={moved ?? kept ?? 0}
-        oninput={crossfade}
-        aria-label={`Crossfade from ${crossCurrent} to ${next}`}
-      />
-    </div>
-  {:else if control.kind === "Fader"}
-    <!-- @req FR-401 -->
-    <label class="card slider vertical">
-      <span class="name">{label}</span>
-      <input
-        class="fader-vertical"
-        type="range"
-        min="0"
-        max={travelOf(control)}
-        step="1"
-        value={level}
-        disabled={missing || idle}
-        oninput={fade}
-        style:background-image={markLine}
-      />
-      <output class="value mono">
-        {missing ? "Scene missing" : idle ? "Not linked" : valueText(control, level)}
-        {#if mark !== undefined}<span class="sub">out {Math.round(mark)} %</span>{/if}
-      </output>
-      <span class="sub">{sub}</span>
-    </label>
-  {:else if control.kind === "Knob"}
-    <!-- @req FR-402 -->
-    <label class="card knob">
-      <span class="name">
-        {label}
-        <span class="mono value">
-          {missing ? "Scene missing" : idle ? "" : valueText(control, level, false)}
+  <div
+    class={["live", control.kind, { missing, lit }]}
+    style:--kind={colour}
+    data-kind={control.kind}
+  >
+    <span class="strip" aria-hidden="true"></span>
+    {#if control.kind === "Label"}
+      <!-- @req FR-396 -->
+      <div class="label-only">{label}</div>
+    {:else if isRow}
+      <!-- @req FR-406, FR-059 -->
+      <div class="card" role="group" aria-label={label}>
+        <span class="title">
+          {label}
+          {#if sub}<span class="sub">· {sub}</span>{/if}
         </span>
-      </span>
-      <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="24" cy="24" r="19" fill="var(--bg)" stroke="var(--line-strong)" stroke-width="4"
-        ></circle>
-        <circle
-          cx="24"
-          cy="24"
-          r="19"
-          fill="none"
-          stroke="var(--kind)"
-          stroke-width="4"
-          stroke-dasharray={knob.arc}
-          transform="rotate(135 24 24)"
-          stroke-linecap="round"
-        ></circle>
-        <line
-          x1="24"
-          y1="24"
-          x2={knob.x}
-          y2={knob.y}
-          stroke="var(--text)"
-          stroke-width="3"
-          stroke-linecap="round"
-        ></line>
-      </svg>
-      <input
-        type="range"
-        min="0"
-        max={travelOf(control)}
-        step="1"
-        value={level}
-        disabled={missing || idle}
-        oninput={fade}
-      />
-    </label>
-  {:else if control.kind === "PositionPad" || control.kind === "ColourPicker"}
-    <!-- @req FR-403, FR-404 -->
-    <div class="card surface">
-      <span class="title">
-        {label}
-        {#if sub}<span class="sub">· {sub}</span>{/if}
-      </span>
-      {#if control.kind === "ColourPicker"}
-        <div class="wheelrow">
+        <div class="swatches" style:--count={Math.max(1, rowColours(control, show).length)}>
+          {#each rowColours(control, show) as c (c.name)}
+            <button
+              type="button"
+              class={["swatch", { chosen: chosenColour === c.name }]}
+              style:--swatch={cssColour(c.colour)}
+              title={c.name}
+              aria-label={c.name}
+              aria-pressed={chosenColour === c.name}
+              onclick={() => {
+                chosenColour = c.name;
+                sendAll(rowPressMessages(control, show, selection, c.name));
+              }}
+            ></button>
+          {:else}
+            <small>{label}: no colours</small>
+          {/each}
+        </div>
+      </div>
+    {:else if control.kind === "Button"}
+      <!-- @req FR-393, FR-399, FR-400 -->
+      <button
+        type="button"
+        class="press"
+        onclick={press}
+        onpointerdown={hold}
+        onpointerup={letGo}
+        onpointercancel={letGo}
+        onlostpointercapture={letGo}
+        onkeydown={(e) => key(e, true)}
+        onkeyup={(e) => key(e, false)}
+        onblur={letGo}
+        aria-disabled={missing || targets.length === 0}
+        aria-pressed={lit}
+      >
+        <span class="name">{label}</span>
+        <span class="state">
+          <span class={["dot", { run: status === "Running" }]} aria-hidden="true"></span>
+          {stateText}
+        </span>
+        <span class="sub">{sub}</span>
+      </button>
+    {:else if crossfader}
+      <!-- @req FR-116, FR-117 -->
+      <div class="card cross">
+        <div class="ab">
+          <span class="a">A · {crossCurrent}</span>
+          <span class="title">{label}</span>
+          <label class="b">
+            <span aria-hidden="true">B ·</span>
+            <select aria-label="Next scene (B)" value={next} onchange={pickNext}>
+              <option value="">next scene …</option>
+              {#each show.scenes as s (s.name)}
+                <option value={s.name}>{s.name}</option>
+              {/each}
+            </select>
+          </label>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value={moved ?? kept ?? 0}
+          oninput={crossfade}
+          aria-label={`Crossfade from ${crossCurrent} to ${next}`}
+        />
+      </div>
+    {:else if control.kind === "Fader"}
+      <!-- @req FR-401 -->
+      <label class="card slider vertical">
+        <span class="name">{label}</span>
+        <input
+          class="fader-vertical"
+          type="range"
+          min="0"
+          max={travelOf(control)}
+          step="1"
+          value={level}
+          disabled={missing || idle}
+          oninput={fade}
+          style:background-image={markLine}
+        />
+        <output class="value mono">
+          {missing ? "Scene missing" : idle ? "Not linked" : valueText(control, level)}
+          {#if mark !== undefined}<span class="sub">out {Math.round(mark)} %</span>{/if}
+        </output>
+        <span class="sub">{sub}</span>
+      </label>
+    {:else if control.kind === "Knob"}
+      <!-- @req FR-402 -->
+      <label class="card knob">
+        <span class="name">
+          {label}
+          <span class="mono value">
+            {missing ? "Scene missing" : idle ? "" : valueText(control, level, false)}
+          </span>
+        </span>
+        <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true">
+          <circle
+            cx="24"
+            cy="24"
+            r="19"
+            fill="var(--bg)"
+            stroke="var(--line-strong)"
+            stroke-width="4"
+          ></circle>
+          <circle
+            cx="24"
+            cy="24"
+            r="19"
+            fill="none"
+            stroke="var(--kind)"
+            stroke-width="4"
+            stroke-dasharray={knob.arc}
+            transform="rotate(135 24 24)"
+            stroke-linecap="round"
+          ></circle>
+          <line
+            x1="24"
+            y1="24"
+            x2={knob.x}
+            y2={knob.y}
+            stroke="var(--text)"
+            stroke-width="3"
+            stroke-linecap="round"
+          ></line>
+        </svg>
+        <input
+          type="range"
+          min="0"
+          max={travelOf(control)}
+          step="1"
+          value={level}
+          disabled={missing || idle}
+          oninput={fade}
+        />
+      </label>
+    {:else if control.kind === "PositionPad" || control.kind === "ColourPicker"}
+      <!-- @req FR-403, FR-404 -->
+      <div class="card surface">
+        <span class="title">
+          {label}
+          {#if sub}<span class="sub">· {sub}</span>{/if}
+        </span>
+        {#if control.kind === "ColourPicker"}
+          <div class="wheelrow">
+            <div
+              class="area wheel"
+              role="slider"
+              tabindex="0"
+              aria-label={`${label}: hue and saturation`}
+              aria-valuenow={wheelPoint ? Math.round(wheelPoint.x * 100) : 50}
+              onpointerdown={(e) => pointer(e, true)}
+              onpointermove={(e) => pointer(e, true)}
+              onpointerup={() => (dragging = false)}
+              onpointercancel={() => (dragging = false)}
+            >
+              {#if wheelPoint}
+                <span
+                  class="dot"
+                  style:left={`${wheelPoint.x * 100}%`}
+                  style:top={`${wheelPoint.y * 100}%`}
+                ></span>
+              {/if}
+            </div>
+            {#if wheelSwatch}<span class="picked" style:background={wheelSwatch}></span>{/if}
+          </div>
+        {:else}
           <div
-            class="area wheel"
+            class="area"
             role="slider"
             tabindex="0"
-            aria-label={`${label}: hue and saturation`}
-            aria-valuenow={wheelPoint ? Math.round(wheelPoint.x * 100) : 50}
-            onpointerdown={(e) => pointer(e, true)}
-            onpointermove={(e) => pointer(e, true)}
-            onpointerup={() => (dragging = false)}
-            onpointercancel={() => (dragging = false)}
+            aria-label={`${label}: pan and tilt`}
+            aria-valuenow={point ? Math.round(point.x * 100) : 50}
+            onpointerdown={(e) => pointer(e, false)}
+            onpointermove={(e) => pointer(e, false)}
           >
-            {#if wheelPoint}
-              <span
-                class="dot"
-                style:left={`${wheelPoint.x * 100}%`}
-                style:top={`${wheelPoint.y * 100}%`}
-              ></span>
-            {/if}
+            <span class="cross-h" aria-hidden="true"></span>
+            <span class="cross-v" aria-hidden="true"></span>
+            <span
+              class="dot"
+              style:left={`${(point?.x ?? 0.5) * 100}%`}
+              style:top={`${(point?.y ?? 0.5) * 100}%`}
+            ></span>
           </div>
-          {#if wheelSwatch}<span class="picked" style:background={wheelSwatch}></span>{/if}
-        </div>
-      {:else}
-        <div
-          class="area"
-          role="slider"
-          tabindex="0"
-          aria-label={`${label}: pan and tilt`}
-          aria-valuenow={point ? Math.round(point.x * 100) : 50}
-          onpointerdown={(e) => pointer(e, false)}
-          onpointermove={(e) => pointer(e, false)}
-        >
-          <span class="cross-h" aria-hidden="true"></span>
-          <span class="cross-v" aria-hidden="true"></span>
-          <span
-            class="dot"
-            style:left={`${(point?.x ?? 0.5) * 100}%`}
-            style:top={`${(point?.y ?? 0.5) * 100}%`}
-          ></span>
-        </div>
-      {/if}
-    </div>
-  {:else if control.kind === "GoboWheel"}
-    <!-- @req FR-405 -->
-    <div class="card" role="group" aria-label={label}>
-      <span class="title">
-        {label}
-        {#if sub}<span class="sub">· {sub}</span>{/if}
-      </span>
-      <div class="slots">
-        {#each goboSlots(control, show, selection) as slot (slot)}
-          <button
-            type="button"
-            class={{ on: slotChosen === slot }}
-            aria-pressed={slotChosen === slot}
-            onclick={() => {
-              const m = goboMessage(control, show, selection, slot);
-              if (m) send(m);
-              slotChosen = slot;
-            }}
-          >
-            {slot}
-          </button>
-        {:else}
-          <small>{label}: no gobo wheel on its fixtures</small>
-        {/each}
+        {/if}
       </div>
-    </div>
-  {:else if control.kind === "ColourMixer"}
-    <!-- @req FR-407 -->
-    <div class="card mixer" role="group" aria-label={label}>
-      <span class="title">
-        {label}
-        <span class="sub">· {(control.mixer ?? "Rgb").replace("Uv", "+UV").toUpperCase()}</span>
-        <span
-          class="result"
-          title="Resulting colour"
-          style:background={mixerColour(mix)}
-          style:box-shadow={`0 0 12px ${mixerColour(mix)}`}
-        ></span>
-      </span>
-      <div class="channels">
-        {#each mixerChannels(control.mixer ?? "Rgb") as channel (channel)}
-          <label>
-            <input
-              class="fader-vertical"
-              type="range"
-              min="0"
-              max="255"
-              step="1"
-              value={mix[channel] ?? 0}
-              style:accent-color={MIXER_LOOK[channel].colour}
-              style:--fader-fill={MIXER_LOOK[channel].colour}
-              aria-label={channel}
-              oninput={(e) => setMix(channel, e)}
-            />
-            <span class="letter" style:color={MIXER_LOOK[channel].colour}>
-              {MIXER_LOOK[channel].letter}
-            </span>
-            <span class="mono sub">{mix[channel] ?? 0}</span>
-          </label>
-        {/each}
-      </div>
-    </div>
-  {:else if control.kind === "Positions"}
-    <!-- @req FR-408 -->
-    <div class="card" role="group" aria-label={label}>
-      <span class="title">
-        {label}
-        <span class="sub">
-          · {sub} · {presetTable(control, show, selection, 0).length} fixtures
+    {:else if control.kind === "GoboWheel"}
+      <!-- @req FR-405 -->
+      <div class="card" role="group" aria-label={label}>
+        <span class="title">
+          {label}
+          {#if sub}<span class="sub">· {sub}</span>{/if}
         </span>
-      </span>
-      <div class="slots" style:--count={presetsOf(control).length}>
-        {#each presetsOf(control) as preset, i (preset.name)}
-          <button
-            type="button"
-            class={["preset", { on: active === i }]}
-            aria-pressed={active === i}
-            onclick={() => recall(i)}
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
+        <div class="slots">
+          {#each goboSlots(control, show, selection) as slot (slot)}
+            <button
+              type="button"
+              class={{ on: slotChosen === slot }}
+              aria-pressed={slotChosen === slot}
+              onclick={() => {
+                const m = goboMessage(control, show, selection, slot);
+                if (m) send(m);
+                slotChosen = slot;
+              }}
             >
-              <circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2"></circle>
-              <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
-            </svg>
-            {preset.name}
-          </button>
-        {/each}
+              {slot}
+            </button>
+          {:else}
+            <small>{label}: no gobo wheel on its fixtures</small>
+          {/each}
+        </div>
       </div>
-    </div>
-  {/if}
-</div>
+    {:else if control.kind === "ColourMixer"}
+      <!-- @req FR-407 -->
+      <div class="card mixer" role="group" aria-label={label}>
+        <span class="title">
+          {label}
+          <span class="sub">· {(control.mixer ?? "Rgb").replace("Uv", "+UV").toUpperCase()}</span>
+          <span
+            class="result"
+            title="Resulting colour"
+            style:background={mixerColour(mix)}
+            style:box-shadow={`0 0 12px ${mixerColour(mix)}`}
+          ></span>
+        </span>
+        <div class="channels">
+          {#each mixerChannels(control.mixer ?? "Rgb") as channel (channel)}
+            <label>
+              <input
+                class="fader-vertical"
+                type="range"
+                min="0"
+                max="255"
+                step="1"
+                value={mix[channel] ?? 0}
+                style:accent-color={MIXER_LOOK[channel].colour}
+                style:--fader-fill={MIXER_LOOK[channel].colour}
+                aria-label={channel}
+                oninput={(e) => setMix(channel, e)}
+              />
+              <span class="letter" style:color={MIXER_LOOK[channel].colour}>
+                {MIXER_LOOK[channel].letter}
+              </span>
+              <span class="mono sub">{mix[channel] ?? 0}</span>
+            </label>
+          {/each}
+        </div>
+      </div>
+    {:else if control.kind === "Positions"}
+      <!-- @req FR-408 -->
+      <div class="card" role="group" aria-label={label}>
+        <span class="title">
+          {label}
+          <span class="sub">
+            · {sub} · {presetTable(control, show, selection, 0).length} fixtures
+          </span>
+        </span>
+        <div class="slots" style:--count={presetsOf(control).length}>
+          {#each presetsOf(control) as preset, i (preset.name)}
+            <button
+              type="button"
+              class={["preset", { on: active === i }]}
+              aria-pressed={active === i}
+              onclick={() => recall(i)}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2"></circle>
+                <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
+              </svg>
+              {preset.name}
+            </button>
+          {/each}
+        </div>
+      </div>
+    {/if}
+  </div>
 {/if}
+
 <style>
   /* One card per control (UI prototype 2, board Live, ADR-0090). */
   .live {

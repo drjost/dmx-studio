@@ -569,7 +569,14 @@
                   <li>
                     <button
                       type="button"
-                      class={["item", { armed: armed?.type === "Kind" && armed.kind === (item.type === "Kind" ? item.kind : undefined) }]}
+                      class={[
+                        "item",
+                        {
+                          armed:
+                            armed?.type === "Kind" &&
+                            armed.kind === (item.type === "Kind" ? item.kind : undefined),
+                        },
+                      ]}
                       title={description}
                       onpointerdown={(e) => begin(e, { type: "item", item, name })}
                       onkeydown={(e) => armKey(e, item)}

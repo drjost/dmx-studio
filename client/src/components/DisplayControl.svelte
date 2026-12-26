@@ -98,11 +98,7 @@
 {#snippet valuesText(d: { name: string; values: string; source: string })}
   <span class="mono">{d.values}</span>
   {#if d.source}<span class="source">{d.source}</span>{/if}
-  <button
-    type="button"
-    class="flow"
-    onclick={() => open?.("Signal flow", String(selected ?? ""))}
-  >
+  <button type="button" class="flow" onclick={() => open?.("Signal flow", String(selected ?? ""))}>
     Open in Signal flow
   </button>
 {/snippet}
@@ -137,10 +133,7 @@
     <small>Choose a group in the properties.</small>
   {:else if control.kind === "FixtureColours"}
     <!-- @req FR-909, FR-914 -->
-    <div
-      class="tiles"
-      style:--columns={tileColumns(settings.layout, tiles.length, phone)}
-    >
+    <div class="tiles" style:--columns={tileColumns(settings.layout, tiles.length, phone)}>
       {#each tiles as t (t.fixture)}
         {@render tile(t)}
       {/each}
@@ -239,8 +232,7 @@
     min-height: 8px;
     border-radius: 3px;
     background: color-mix(in srgb, var(--light) calc(var(--level) * 100%), #000);
-    box-shadow: 0 0 10px
-      color-mix(in srgb, var(--light) calc(var(--level) * 35%), transparent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--light) calc(var(--level) * 35%), transparent);
   }
   .bar {
     flex: none;

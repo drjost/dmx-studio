@@ -139,7 +139,11 @@ function fixturesOfGroup(show: State, group: string | null): FixtureState[] {
 /** One tile per fixture of the group, in the order of the group. */
 // @req FR-909
 export function tilesOf(show: State, group: string | null): Tile[] {
-  return fixturesOfGroup(show, group).map((f, i) => ({ fixture: f.id, name: f.name, number: i + 1 }));
+  return fixturesOfGroup(show, group).map((f, i) => ({
+    fixture: f.id,
+    name: f.name,
+    number: i + 1,
+  }));
 }
 
 /** Tiles per row of a grid (FR-909, FR-914). */
@@ -253,7 +257,9 @@ function meterName(show: State, source: MeterSource): string {
       const { universe, channel } = source;
       const fixture = show.fixtures.find(
         (f) =>
-          f.universe === universe && channel >= f.address && channel < f.address + f.channels.length,
+          f.universe === universe &&
+          channel >= f.address &&
+          channel < f.address + f.channels.length,
       );
       const attribute = fixture?.channels[channel - fixture.address];
       return fixture && attribute ? `${fixture.name} · ${attribute}` : `${universe}.${channel}`;
@@ -267,11 +273,7 @@ function meterName(show: State, source: MeterSource): string {
 
 /** The bars of a level meter; `values` are in percent, in the order of its sources. */
 // @req FR-912
-export function meterBars(
-  show: State,
-  control: Control,
-  values: (number | undefined)[],
-): Bar[] {
+export function meterBars(show: State, control: Control, values: (number | undefined)[]): Bar[] {
   return displayOf(control).meters.map((source, i) => {
     const value = values[i];
     return {
@@ -308,9 +310,7 @@ export function statusView(show: State, nowMs: number): StatusView {
     beat,
     beats: BEATS_PER_BAR,
     bar,
-    scene: show.status_scene
-      ? `${show.status_scene}${raised > 0 ? ` +${raised}` : ""}`
-      : "None",
+    scene: show.status_scene ? `${show.status_scene}${raised > 0 ? ` +${raised}` : ""}` : "None",
     effects: (show.effects?.instances ?? [])
       .filter((i) => running.has(i.name))
       .map((i) => ({ name: i.name, group: i.group })),
@@ -324,9 +324,7 @@ export function statusView(show: State, nowMs: number): StatusView {
 /** The first Status display of a page: its tempo and beat stand in the top bar. */
 // @req FR-914
 export function phoneStatus(controls: Control[]): Control | undefined {
-  return [...controls]
-    .sort((a, b) => a.y - b.y || a.x - b.x)
-    .find((c) => c.kind === "Status");
+  return [...controls].sort((a, b) => a.y - b.y || a.x - b.x).find((c) => c.kind === "Status");
 }
 
 /** The height of one row of the phone grid and the gap between rows, in pixels. */
