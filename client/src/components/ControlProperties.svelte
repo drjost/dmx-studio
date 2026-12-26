@@ -661,7 +661,7 @@
             aria-pressed={shown !== "Automatic" && shown !== "None"}
             onclick={() => (pickingIndicator = true)}
           >
-            {shown !== "Automatic" && shown !== "None" ? shown : "Choose a source…"}
+            {shown !== "Automatic" && shown !== "None" ? shown : "Source…"}
           </button>
         </div>
         <span class="help">

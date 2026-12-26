@@ -146,6 +146,10 @@
     text-transform: uppercase;
     color: var(--faint);
   }
+  .plain {
+    border: 0;
+    background: transparent;
+  }
   .twisty {
     flex: none;
     width: 32px;
