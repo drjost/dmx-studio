@@ -1,0 +1,14 @@
+// One story per file: docs/spec/stories/US-NNN-short-title.adoc
+[#US-608]
+= US-608: See every input of a fixture channel, effect instances included
+Status:: draft
+Traces to:: <<FR-839>>
+
+As an operator, I want every input of a channel in its place, with the effects that act after the mix shown after it, so that I see in which order they shape the value.
+
+== Acceptance criteria
+
+* Given a channel with a scene, a control, a channel value fader, a group channel and an effect instance, when nothing sends, then they are listed in this order after set by hand, greyed and marked "not sending".
+* Given that list, when an input starts to send, then no entry changes its place.
+* Given an instance that reads the value before it, when the fixture is picked, then it is listed after the mix and not among the inputs before it.
+* Given an instance that drives no channel of the fixture, when the fixture is picked, then it is not listed.

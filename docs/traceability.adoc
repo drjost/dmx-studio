@@ -2057,8 +2057,8 @@
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/session.rs+`
 |<<FR-838,FR-838>> |Warn about flashing effects |draft |<<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |– |– |– |–
-|<<FR-839,FR-839>> |Signal flow of a fixture: inputs including effect instances |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>>, <<NEED-070,NEED-070>> |– |– |– |–
-|<<FR-840,FR-840>> |Signal flow of a control or an effect instance |draft |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>>, <<NEED-070,NEED-070>> |– |– |– |–
+|<<FR-839,FR-839>> |Signal flow of a fixture: inputs including effect instances |approved |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>>, <<NEED-070,NEED-070>> |<<US-608,US-608>> |– |`+client/tests/signalflow.test.ts+` |–
+|<<FR-840,FR-840>> |Signal flow of a control or an effect instance |approved |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>>, <<NEED-070,NEED-070>> |<<US-609,US-609>> |– |`+client/tests/signalflow.test.ts+` |–
 |<<FR-845,FR-845>> |Delete a definition from the effect library |implemented |<<NEED-007,NEED-007>>, <<NEED-070,NEED-070>> |<<US-511,US-511>> |– |`+server/tests/it/effects_library.rs+` |`+client/src/screens/EffectsScreen.svelte+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
