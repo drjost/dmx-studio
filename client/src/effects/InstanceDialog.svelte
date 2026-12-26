@@ -3,6 +3,7 @@
   // what each input is connected to and what each output drives.
   import Dialog from "./Dialog.svelte";
   import {
+    FLASH_WARNING,
     buttonNames,
     faderNames,
     linkSwitch,
@@ -28,6 +29,8 @@
   } = $props();
 
   const show = $derived(ctx.show);
+  // @req FR-838
+  const flashing = $derived(show.flashing_effects?.includes(instance.name) ?? false);
 
   // @req FR-824
   let made = $state("");
@@ -104,6 +107,9 @@
 
 <!-- @req FR-813, FR-814 -->
 <Dialog title={instance.name} {close}>
+  {#if flashing}
+    <p class="flash" role="alert">⚠ {FLASH_WARNING}</p>
+  {/if}
   <label class="line">
     <span>Group it acts across</span>
     <select
@@ -230,6 +236,11 @@
   .line select {
     flex: 1;
     min-width: 0;
+  }
+  .flash {
+    margin: 0;
+    font-size: 12px;
+    color: var(--warn-text);
   }
   .number {
     width: 90px;

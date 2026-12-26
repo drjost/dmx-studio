@@ -4,7 +4,7 @@
   import DefinitionEditor from "../effects/DefinitionEditor.svelte";
   import Dialog from "../effects/Dialog.svelte";
   import { untrack } from "svelte";
-  import { freeName, runningInstances } from "../lib/effects";
+  import { FLASH_WARNING, freeName, runningInstances } from "../lib/effects";
   import type { ScreenContext } from "./context";
   import "../effects/effects.css";
 
@@ -127,6 +127,11 @@
     <p class="told" role="status">{told}</p>
   {/if}
 
+  <!-- @req NFR-072 -->
+  {#each ctx.show.refused_effects ?? [] as message, i (i)}
+    <p class="warning" role="alert">⚠ {message}</p>
+  {/each}
+
   <!-- @req FR-835 -->
   <section class="running" aria-label="Running effects">
     <b>Running effects</b>
@@ -150,6 +155,10 @@
       Stop all effects
     </button>
   </section>
+  <!-- @req FR-838 -->
+  {#each ctx.show.flashing_effects ?? [] as flashing (flashing)}
+    <p class="warning" role="alert">⚠ {flashing}: {FLASH_WARNING}</p>
+  {/each}
 
   {#if definition}
     {#key definition.name}
@@ -271,6 +280,11 @@
     margin: 0;
     font-size: 13px;
     color: var(--muted);
+  }
+  .warning {
+    margin: 0;
+    font-size: 13px;
+    color: var(--warn-text);
   }
   .empty {
     max-width: 60ch;

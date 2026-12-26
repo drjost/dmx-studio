@@ -13,6 +13,7 @@ use ts_rs::TS;
 use crate::engine::{Attribute, Step};
 use crate::expression;
 
+pub(crate) mod flash;
 pub mod plan;
 pub mod preview;
 pub mod steps;
@@ -539,13 +540,15 @@ impl EffectDefinition {
     /// Checks the definition: names, limits, settings and lane references.
     // @req FR-801, FR-803, FR-804, FR-809, FR-822
     pub fn check(&self) -> Result<(), EffectError> {
+        // First, so that a damaged definition is refused before work that
+        // grows with the square of its size.
+        // @req NFR-072
+        self.check_size()?;
         self.spelled().check_spelled()
     }
 
-    fn check_spelled(&self) -> Result<(), EffectError> {
-        if self.name.trim().is_empty() {
-            return refuse("an effect needs a name");
-        }
+    // @req FR-822
+    fn check_size(&self) -> Result<(), EffectError> {
         if self.steps.len() > MAX_STEPS {
             return refuse(format!("an effect has at most {MAX_STEPS} steps"));
         }
@@ -557,6 +560,13 @@ impl EffectDefinition {
             .count();
         if self.inputs.len() + added > MAX_LANES {
             return refuse(format!("an effect has at most {MAX_LANES} lanes"));
+        }
+        Ok(())
+    }
+
+    fn check_spelled(&self) -> Result<(), EffectError> {
+        if self.name.trim().is_empty() {
+            return refuse("an effect needs a name");
         }
         let mut names = BTreeSet::new();
         for input in &self.inputs {
@@ -639,14 +649,13 @@ impl EffectDefinition {
             }
         }
         let lanes = self.lanes_at(self.steps.len());
-        for (i, output) in self.outputs.iter().enumerate() {
+        // By name, since a damaged file may hold very many outputs.
+        let mut published: BTreeMap<String, &EffectOutput> = BTreeMap::new();
+        for output in &self.outputs {
             if output.name.trim().is_empty() {
                 return refuse("an output needs a name");
             }
-            if let Some(other) = self.outputs[..i]
-                .iter()
-                .find(|o| same_name(&o.name, &output.name))
-            {
+            if let Some(other) = published.insert(output.name.to_ascii_lowercase(), output) {
                 return refuse(format!(
                     "the output name '{}' is already used by the output of lane '{}'",
                     output.name,

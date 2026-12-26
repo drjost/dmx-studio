@@ -1395,8 +1395,17 @@ export interface Used {
   /** The unset places of the definition (FR-808). */
   warn: number;
   running: boolean;
+  /** It switches light more than 3 times per second (FR-838). */
+  flashing: boolean;
   instance: EffectInstance;
 }
+
+/** What shows next to an instance or a preview that flashes fast. */
+// @req FR-838
+export const FLASH_WARNING =
+  "Flashes faster than 3 times per second can cause seizures in photosensitive people.";
+
+const flashes = (show: State, name: string) => show.flashing_effects?.includes(name) ?? false;
 
 /** The instances of a definition and what each is connected to (FR-813). */
 export function instancesOf(show: State, definition: string): Used[] {
@@ -1417,6 +1426,7 @@ export function instancesOf(show: State, definition: string): Used[] {
           : "no output connected",
         warn: found ? unsetCount(found) : 0,
         running: show.running_effects?.includes(instance.name) ?? false,
+        flashing: flashes(show, instance.name),
         instance,
       };
     });
@@ -1523,6 +1533,8 @@ export interface Card {
   definition: string;
   group: string;
   running: boolean;
+  /** It switches light more than 3 times per second (FR-838). */
+  flashing: boolean;
   /** The unset places of the definition (FR-808). */
   warn: number;
   inputs: FixedInput[];
@@ -1539,6 +1551,7 @@ export function phoneCards(show: State): Card[] {
       definition: instance.definition,
       group: instance.group,
       running: show.running_effects?.includes(instance.name) ?? false,
+      flashing: flashes(show, instance.name),
       warn: found ? unsetCount(found) : 0,
       inputs: (found?.inputs ?? []).flatMap((input) => {
         const connection = instance.inputs?.[input.name];
