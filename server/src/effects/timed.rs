@@ -1,8 +1,8 @@
-//! The steps that pick and spread fixtures (FR-829, FR-830) and the steps
+//! The steps that pick and spread fixtures (FR-829, FR-977) and the steps
 //! that act over time (FR-831). A memory value that was never set is not a
 //! number. Nothing allocates (NFR-070).
 //!
-//! @req FR-829, FR-830, FR-831
+//! @req FR-829, FR-831, FR-977
 
 use super::StepKind;
 use super::plan::Moment;
@@ -38,26 +38,13 @@ pub(super) fn pattern(kind: u8, size: f32, invert: bool, at: &Moment) -> f32 {
 }
 
 /// The phase of the fixture: `phase` offset by its share of `amount` along
-/// the order, which repeats in each wing.
-// @req FR-830
-pub(super) fn spread(
-    phase: f32,
-    mirrored: bool,
-    along: usize,
-    amount: f32,
-    wings: f32,
-    at: &Moment,
-) -> f32 {
-    let rank = at.ranks.map_or(at.i, |r| r[along.min(2)]);
+/// the fixture numbers, which repeats in each wing.
+// @req FR-977
+pub(super) fn spread(phase: f32, amount: f32, wings: f32, at: &Moment) -> f32 {
     let n = at.n.max(1);
     let size = n.div_ceil((wings.round() as usize).clamp(1, n));
-    let place = rank % size;
-    let (place, parts) = if mirrored {
-        (place.min(size - 1 - place), size.div_ceil(2))
-    } else {
-        (place, size)
-    };
-    (phase + amount * place as f32 / parts as f32).rem_euclid(1.0)
+    let place = at.i % size;
+    (phase + amount * place as f32 / size as f32).rem_euclid(1.0)
 }
 
 /// The beat on which beats and bars fall.

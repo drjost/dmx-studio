@@ -28,7 +28,9 @@ export function groupUsers(
       ),
     )
     .map((c) => c.name);
-  const effects = instances.filter((i) => i.group === group).map((i) => i.name);
+  const effects = instances
+    .filter((i) => i.targets?.some((t) => t.type !== "Fixture" && t.group === group))
+    .map((i) => i.name);
   return [...controls, ...effects];
 }
 

@@ -48,13 +48,13 @@ function show(layouts: Layout[] = []): State {
         {
           name: "Glow",
           definition: "Chase",
-          group: "Front",
+          targets: [{ type: "Group", group: "Front" }],
           inputs: {
             Speed: { from: "Fixed", value: 2 },
             On: { from: "Control", control: "Somewhere" },
           },
         },
-        { name: "Idle", definition: "Chase", group: "Front" },
+        { name: "Idle", definition: "Chase", targets: [{ type: "Group", group: "Front" }] },
       ],
     },
   } as unknown as State;

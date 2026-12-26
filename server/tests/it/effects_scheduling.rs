@@ -8,8 +8,7 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::fixture_type;
 use dmx_studio::effects::{
-    BuiltIn, EffectConnection, EffectDefinition, EffectInput, EffectInstance, EffectTarget,
-    LaneType, StepKind,
+    BuiltIn, EffectConnection, EffectDefinition, EffectInput, EffectInstance, LaneType, StepKind,
 };
 use dmx_studio::engine::{Attribute, Cell, Engine, FixtureId, Quantise};
 
@@ -60,8 +59,8 @@ fn instance(name: &str, definition: &str, attribute: Attribute, fade_ms: u32) ->
     EffectInstance {
         name: name.into(),
         definition: definition.into(),
-        group: "Front".into(),
-        outputs: [("Level".into(), EffectTarget::Attribute { attribute })].into(),
+        targets: vec![group("Front")],
+        channels: drives(&[("Level", attribute)]),
         fade_ms,
         ..EffectInstance::default()
     }

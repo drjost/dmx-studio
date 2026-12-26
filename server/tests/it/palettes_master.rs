@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::fixture_type;
 use common::output::{pars, secs};
-use dmx_studio::effects::{EffectTarget, StepKind};
+use dmx_studio::effects::StepKind;
 use dmx_studio::engine::{
     self, Attribute, Cell, Command, DEFAULT_COLOUR_NAMES, Engine, FixtureId, FixtureType,
     PaletteChange, PaletteColour, Percent, Rgb, State, Step,
@@ -326,13 +326,11 @@ fn a_running_effect_takes_the_new_colour_without_restarting() {
         .set_effect_definition(definition("Glow", Vec::new(), vec![list], &["R", "G", "B"]))
         .unwrap();
     let mut instance = on_group("Glow", "Glow", "Par", Attribute::Red);
-    instance.outputs = [
+    instance.channels = drives(&[
         ("R", Attribute::Red),
         ("G", Attribute::Green),
         ("B", Attribute::Blue),
-    ]
-    .map(|(name, attribute)| (name.to_string(), EffectTarget::Attribute { attribute }))
-    .into();
+    ]);
     engine.set_effect_instance(instance).unwrap();
     let start = Instant::now();
     engine.start_effect("Glow", start).unwrap();

@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 use common::effects::*;
 use common::{fixture_type, node, receive_art_dmx};
-use dmx_studio::effects::{EffectTarget, StepKind};
+use dmx_studio::effects::StepKind;
 use dmx_studio::engine::{
     self, Attribute, Command, Engine, PaletteChange, PaletteColour, Rgb, Step,
 };
@@ -61,13 +61,11 @@ fn rig() -> Engine {
         .set_effect_definition(definition("Glow", Vec::new(), vec![list], &["R", "G", "B"]))
         .unwrap();
     let mut instance = on_group("Glow", "Glow", "Wash", Attribute::Red);
-    instance.outputs = [
+    instance.channels = drives(&[
         ("R", Attribute::Red),
         ("G", Attribute::Green),
         ("B", Attribute::Blue),
-    ]
-    .map(|(name, attribute)| (name.to_string(), EffectTarget::Attribute { attribute }))
-    .into();
+    ]);
     engine.set_effect_instance(instance).unwrap();
     engine.start_effect("Glow", Instant::now()).unwrap();
     engine

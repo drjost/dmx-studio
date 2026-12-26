@@ -58,8 +58,8 @@ const definition = (name: string, before: boolean): EffectDefinition => ({
 const instance = (name: string, def = "Chase"): EffectInstance => ({
   name,
   definition: def,
-  group: "Pars",
-  outputs: { Level: { to: "Attribute", attribute: "Intensity" } },
+  targets: [{ type: "Group", group: "Pars" }],
+  channels: { Level: [{ channels: [{ to: "Attribute", attribute: "Intensity" }] }] },
 });
 
 function state(
@@ -220,7 +220,7 @@ describe("channels of a control or an effect instance", () => {
 
   // @req US-609, FR-840
   it("lists nothing for an instance that drives no channel", () => {
-    const s = state([], [{ ...instance("Off"), outputs: {} }]);
+    const s = state([], [{ ...instance("Off"), channels: { Level: [{ channels: [] }] } }]);
     expect(controlRows(s, flows(), "Off", "effect")).toEqual([]);
   });
 

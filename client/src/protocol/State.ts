@@ -167,7 +167,7 @@ channel_values?: Array<ChannelValue>,
  */
 session?: SessionState, 
 /**
- * The effect definitions and instances (FR-800, FR-814).
+ * The effect definitions and instances (FR-800, FR-960).
  */
 effects?: Effects, 
 /**

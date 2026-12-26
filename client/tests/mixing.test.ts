@@ -73,7 +73,9 @@ function show(mute_solo: State["mute_solo"] = { muted: [], soloed: [] }): State 
     ],
     grand_master: 100,
     effects: {
-      instances: [{ name: "Chase", definition: "Ramp", group: "Front" }],
+      instances: [
+        { name: "Chase", definition: "Ramp", targets: [{ type: "Group", group: "Front" }] },
+      ],
     },
     mute_solo,
   };

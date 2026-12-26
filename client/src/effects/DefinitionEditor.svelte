@@ -191,7 +191,7 @@
     );
   let mapStep: number | undefined = $state();
 
-  // ---- instances (FR-813, FR-814)
+  // ---- instances (FR-813, FR-960, FR-961)
   const used = $derived(instancesOf(show, definition.name));
   let group = $state("");
   const chosenGroup = $derived(group || (show.groups[0]?.name ?? ""));
@@ -421,7 +421,7 @@
       </div>
     </section>
 
-    <!-- @req FR-813, FR-814 -->
+    <!-- @req FR-813, FR-960, FR-961 -->
     <section class="fx-pn used" aria-label="Where used">
       <div class="fx-lb">Where used · edits apply to all at once</div>
       {#each used as u (u.name)}

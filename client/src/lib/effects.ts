@@ -4,8 +4,9 @@
 // the DOM; the server checks every definition again.
 //
 // @req FR-800, FR-801, FR-805, FR-807, FR-808, FR-809, FR-810, FR-811
-// @req FR-812, FR-813, FR-814, FR-816, FR-823, FR-824, FR-825, FR-827, FR-829
-// @req FR-830, FR-831, FR-834, FR-835, FR-836
+// @req FR-812, FR-813, FR-960, FR-961, FR-816, FR-823, FR-824, FR-825, FR-827, FR-829
+// @req FR-977, FR-831, FR-834, FR-835, FR-836
+import { channelChoice, drivesGroupChannel, instanceChannels, instanceLanes } from "./mixing";
 import type { Attribute } from "../protocol/Attribute";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
@@ -16,6 +17,8 @@ import type { EffectInstance } from "../protocol/EffectInstance";
 import type { EffectPreviewReport } from "../protocol/EffectPreviewReport";
 import type { EffectSetting } from "../protocol/EffectSetting";
 import type { EffectStep } from "../protocol/EffectStep";
+import type { EffectChannel } from "../protocol/EffectChannel";
+import type { EffectChoice } from "../protocol/EffectChoice";
 import type { EffectTarget } from "../protocol/EffectTarget";
 import type { EffectWrite } from "../protocol/EffectWrite";
 import type { LaneType } from "../protocol/LaneType";
@@ -273,13 +276,7 @@ export const STEPS: Record<StepKind, StepInfo> = {
     "Gives each fixture its own phase offset.",
     "Phase per fixture",
     ["Spread"],
-    [
-      share("phase"),
-      choice("order", ["Forward", "Mirrored"]),
-      choice("along", ["Stage left to right", "Front to back", "Patch order"]),
-      share("amount", 1),
-      span("wings", 1, 8, 1),
-    ],
+    [share("phase"), share("amount", 1), span("wings", 1, 8, 1)],
   ),
   Hold: info(
     "Hold",
@@ -1490,6 +1487,35 @@ export const FLASH_WARNING =
 
 const flashes = (show: State, name: string) => show.flashing_effects?.includes(name) ?? false;
 
+/** The targets of an instance by name. */
+// @req FR-960
+export function targetsText(show: State, instance: EffectInstance): string {
+  return (instance.targets ?? [])
+    .map((t) => {
+      if (t.type === "Group") return t.group;
+      if (t.type === "GroupChannel") return `${t.group} › ${t.channel}`;
+      return show.fixtures?.find((f) => f.id === t.fixture)?.name ?? `Fixture ${t.fixture}`;
+    })
+    .join(", ");
+}
+
+/** The group of the first target that has one. */
+export function instanceGroup(instance: EffectInstance): string {
+  for (const t of instance.targets ?? []) if (t.type !== "Fixture") return t.group;
+  return "";
+}
+
+/** Whether a lane drives anything by a choice or, without one, by its name. */
+function connected(show: State, instance: EffectInstance, lane: string): boolean {
+  const choices = instance.channels?.[lane];
+  if (choices) return choices.some((c) => c.channels.length > 0);
+  return (show.fixtures ?? []).some((f) =>
+    instanceChannels(show, { ...instance, channels: { [lane]: [] } }, f).some(
+      (a) => a.toLowerCase() === lane.toLowerCase(),
+    ),
+  );
+}
+
 /** The instances of a definition and what each is connected to (FR-813). */
 export function instancesOf(show: State, definition: string): Used[] {
   const found = show.effects?.definitions?.find((d) => d.name === definition);
@@ -1499,14 +1525,13 @@ export function instancesOf(show: State, definition: string): Used[] {
       const inputs = (found?.inputs ?? [])
         .filter((i) => !i.builtin)
         .map((i) => `${i.name} ← ${connectionText(instance.inputs?.[i.name], i.default)}`);
-      const outputs = Object.keys(instance.outputs ?? {});
+      const outputs = instanceLanes(show, instance).filter((l) => connected(show, instance, l));
+      const targets = targetsText(show, instance);
       return {
         name: instance.name,
-        group: instance.group,
+        group: targets,
         inputs: inputs.join(" · ") || "no inputs",
-        outputs: outputs.length
-          ? `${outputs.join(", ")} → ${instance.group}`
-          : "no output connected",
+        outputs: outputs.length ? `${outputs.join(", ")} → ${targets}` : "no output connected",
         warn: found ? unsetCount(found) : 0,
         running: show.running_effects?.includes(instance.name) ?? false,
         flashing: flashes(show, instance.name),
@@ -1515,19 +1540,19 @@ export function instancesOf(show: State, definition: string): Used[] {
     });
 }
 
-/** The running instances with their group, in the order they started. */
+/** The running instances with their targets, in the order they started. */
 export function runningInstances(show: State): { name: string; group: string }[] {
-  return (show.running_effects ?? []).map((name) => ({
-    name,
-    group: show.effects?.instances?.find((i) => i.name === name)?.group ?? "",
-  }));
+  return (show.running_effects ?? []).map((name) => {
+    const found = show.effects?.instances?.find((i) => i.name === name);
+    return { name, group: found ? targetsText(show, found) : "" };
+  });
 }
 
 /** The attributes and group channels of a group that an output can drive. */
 export function targetsOfGroup(
   show: State,
   group: string,
-): { label: string; target: EffectTarget }[] {
+): { label: string; target: EffectChannel }[] {
   const found = show.groups.find((g) => g.name === group);
   if (!found) return [];
   const attributes: Attribute[] = [];
@@ -1578,29 +1603,100 @@ export function buttonNames(show: State): string[] {
   return [...new Set(names)];
 }
 
+const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** The channel of the instance's group that an output drives, or none. */
+// @req FR-962
+export function outputOf(
+  show: State,
+  instance: EffectInstance,
+  output: string,
+): EffectChannel | undefined {
+  const group = instanceGroup(instance);
+  for (const t of instance.targets ?? []) {
+    if (t.type === "GroupChannel" && drivesGroupChannel(instance, output, t)) {
+      return { to: "Channel", channel: t.channel };
+    }
+  }
+  const set = channelChoice(instance, output);
+  if (set) return set[0];
+  return targetsOfGroup(show, group)
+    .map((t) => t.target)
+    .find((t) => t.to === "Attribute" && t.attribute.toLowerCase() === output.toLowerCase());
+}
+
 /**
- * A new instance on a group (FR-814); outputs whose names match a channel of
- * the group are connected to it.
+ * The instance with the output set to one channel of its group for all
+ * targets, or to nothing; a group channel becomes a further target that the
+ * other outputs leave alone.
+ */
+// @req FR-960, FR-963
+export function withOutput(
+  show: State,
+  instance: EffectInstance,
+  output: string,
+  channel: EffectChannel | undefined,
+): EffectInstance {
+  const group = instanceGroup(instance);
+  const channels: Record<string, EffectChoice[]> = {};
+  for (const [lane, choices] of Object.entries(instance.channels ?? {})) {
+    if (choices) channels[lane] = choices;
+  }
+  let targets = [...(instance.targets ?? [])];
+  const further: EffectTarget | undefined =
+    channel?.to === "Channel"
+      ? { type: "GroupChannel", group, channel: channel.channel }
+      : undefined;
+  if (further && !targets.some((t) => sameJson(t, further))) targets = [...targets, further];
+  channels[output] = [{ channels: channel?.to === "Attribute" ? [channel] : [] }];
+  if (further && channel) channels[output].push({ for: further, channels: [channel] });
+  // A group channel target is there only for the outputs that drive it.
+  const next = { ...instance, targets, channels };
+  const lanes = instanceLanes(show, next);
+  for (const t of targets) {
+    if (t.type !== "GroupChannel") continue;
+    for (const lane of lanes) {
+      const own = channels[lane]?.some((c) => sameJson(c.for, t));
+      if (!own && lane !== output && drivesGroupChannel(next, lane, t)) {
+        // Only what was chosen for the group channel keeps driving it.
+        channels[lane] = [...(channels[lane] ?? []), { for: t, channels: [] }];
+      }
+    }
+  }
+  const used = targets.filter(
+    (t) => t.type !== "GroupChannel" || lanes.some((l) => drivesGroupChannel(next, l, t)),
+  );
+  for (const [lane, choices] of Object.entries(channels)) {
+    channels[lane] = choices.filter((c) => !c.for || used.some((t) => sameJson(t, c.for)));
+  }
+  return { ...next, targets: used };
+}
+
+/**
+ * A new instance on a group (FR-960): its lanes drive the channels of the
+ * same name, or else the group channel of that name.
  */
 export function newInstance(show: State, d: EffectDefinition, group: string): EffectInstance {
-  const targets = targetsOfGroup(show, group);
-  const outputs: Record<string, EffectTarget> = {};
-  for (const output of d.outputs) {
-    const name = output.name.toLowerCase();
-    const match = targets.find(
-      (t) => (t.target.to === "Channel" ? t.target.channel : t.label).toLowerCase() === name,
-    );
-    if (match) outputs[output.name] = match.target;
-  }
-  return {
+  const offered = targetsOfGroup(show, group);
+  let instance: EffectInstance = {
     name: freeName(
       (show.effects?.instances ?? []).map((i) => i.name),
       `${d.name} · ${group}`,
     ),
     definition: d.name,
-    group,
-    outputs,
+    targets: [{ type: "Group", group }],
   };
+  for (const output of d.outputs) {
+    const name = output.name.toLowerCase();
+    if (offered.some((t) => t.target.to === "Attribute" && t.label.toLowerCase() === name)) {
+      continue;
+    }
+    const own = offered.find(
+      (t) => t.target.to === "Channel" && t.target.channel.toLowerCase() === name,
+    );
+    if (own) instance = withOutput(show, instance, output.name, own.target);
+  }
+  return instance;
 }
 
 // ---- instance cards on a phone ------------------------------------------
@@ -1632,7 +1728,7 @@ export function phoneCards(show: State): Card[] {
     return {
       name: instance.name,
       definition: instance.definition,
-      group: instance.group,
+      group: targetsText(show, instance),
       running: show.running_effects?.includes(instance.name) ?? false,
       flashing: flashes(show, instance.name),
       warn: found ? unsetCount(found) : 0,

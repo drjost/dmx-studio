@@ -486,25 +486,6 @@
     "default": 0.0
    },
    {
-    "name": "order",
-    "range": "Choice",
-    "choices": [
-     "Forward",
-     "Mirrored"
-    ],
-    "default": 0.0
-   },
-   {
-    "name": "along",
-    "range": "Choice",
-    "choices": [
-     "Stage left to right",
-     "Front to back",
-     "Patch order"
-    ],
-    "default": 0.0
-   },
-   {
     "name": "amount",
     "range": "Number",
     "low": 0.0,

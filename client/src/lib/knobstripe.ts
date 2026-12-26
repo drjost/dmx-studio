@@ -1,6 +1,7 @@
 // The colour stripe in the knob of a fader: what it shows by itself, what
 // the operator connected to it instead, and the colour it gets from the
 // values the server reports (US-600, US-601; ADR-0120).
+import { targetsText } from "./effects";
 import type { Control } from "../protocol/Control";
 import type { FixtureState } from "../protocol/FixtureState";
 import type { Indicator } from "../protocol/Indicator";
@@ -54,7 +55,10 @@ function reached(target: Link, show: State, selection: number[]): number[] {
     }
     case "Effect": {
       const instance = show.effects?.instances?.find((i) => i.name === target.name);
-      return instance ? members(show, instance.group) : [];
+      if (!instance) return [];
+      return (instance.targets ?? []).flatMap((t) =>
+        t.type === "Fixture" ? [t.fixture] : members(show, t.group),
+      );
     }
     default:
       return [];
@@ -255,7 +259,7 @@ export function indicatorTree(show: State): IndicatorSection[] {
     return {
       key: `effect:${i.name}`,
       label: i.name,
-      detail: `${i.definition} · ${i.group}`,
+      detail: `${i.definition} · ${targetsText(show, i)}`,
       children: (definition?.outputs ?? []).map((o) => ({
         key: `output:${i.name}/${o.name}`,
         label: `${i.name} · ${o.name}`,

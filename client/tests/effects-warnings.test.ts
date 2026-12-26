@@ -12,8 +12,8 @@ const show = {
   effects: {
     definitions: [{ name: "Strobe", inputs: [], steps: [], outputs: [] }],
     instances: [
-      { name: "Fast", definition: "Strobe", group: "Front" },
-      { name: "Slow", definition: "Strobe", group: "Front" },
+      { name: "Fast", definition: "Strobe", targets: [{ type: "Group", group: "Front" }] },
+      { name: "Slow", definition: "Strobe", targets: [{ type: "Group", group: "Front" }] },
     ],
   },
   running_effects: ["Fast", "Slow"],

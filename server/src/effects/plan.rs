@@ -54,9 +54,6 @@ pub struct Moment {
     pub n: usize,
     /// The speed of the Clock steps, 1 at a speed master of 100 % (FR-820).
     pub speed: f64,
-    /// The place of the fixture along the stage from the left, from the
-    /// front and in the patch; without them it is `i` (FR-830).
-    pub ranks: Option<[usize; 3]>,
     /// The beat of the show, on which beats and bars fall; without it they
     /// count from the start (FR-831).
     pub grid: Option<f64>,
@@ -72,7 +69,6 @@ impl Default for Moment {
             i: 0,
             n: 0,
             speed: 1.0,
-            ranks: None,
             grid: None,
         }
     }
@@ -205,11 +201,6 @@ impl Plan {
             let at = op.state.unwrap_or_default();
             (0..timed::memories(op.kind)).map(move |part| ((op.id, part), at + part))
         })
-    }
-
-    /// Whether a step needs the place of each fixture (FR-830).
-    pub fn uses_ranks(&self) -> bool {
-        self.ops.iter().any(|op| op.kind == StepKind::Spread)
     }
 
     /// The current colours of the Colour list steps, by step id, so that a
@@ -380,7 +371,7 @@ fn results<const N: usize>(values: [f32; N]) -> Results {
 }
 
 /// What the step computes, 0 to 1 of the range of each lane it writes.
-// @req FR-826, FR-828, FR-829, FR-830, FR-831, FR-918
+// @req FR-826, FR-828, FR-829, FR-831, FR-977, FR-918
 fn compute(
     op: &Op,
     set: &[f32; MAX_SETTINGS],
@@ -527,7 +518,7 @@ fn compute(
         }
         StepKind::Script => results([]),
         StepKind::Pattern => one(timed::pattern(a as u8, b, c > 0.5, at)),
-        StepKind::Spread => one(timed::spread(a, b > 0.5, c as usize, d, e, at)),
+        StepKind::Spread => one(timed::spread(a, b, c, at)),
         StepKind::Hold => one(timed::hold(memory, a, b as u8, c > 0.5, at)),
         StepKind::Delay => one(timed::delay(memory, a, f64::from(b), c < 0.5, at)),
         StepKind::Trigger => one(timed::trigger(memory, a, b as u8, c, at)),
