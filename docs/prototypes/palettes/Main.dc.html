@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Palettes panel on Live</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+button,input{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid #4c9aff;outline-offset:2px}
+input[type=range]{accent-color:#4c9aff}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;box-sizing:border-box;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:14px;display:flex;flex-direction:column">
+
+<div style="height:60px;flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid #262c35;background:#12151b">
+<div style="font-weight:700;font-size:15px;margin-right:16px">dmx-studio</div>
+<div style="padding:8px 14px;color:#a0a8b4">Setup</div>
+<div style="padding:8px 14px;border-radius:8px;background:#1c2b44;color:#b8d4ff;font-weight:600">Live</div>
+<div style="padding:8px 14px;color:#a0a8b4">Channels</div>
+<div style="padding:8px 14px;color:#a0a8b4">Signal flow</div>
+<div style="padding:8px 14px;color:#a0a8b4">Effects</div>
+<div style="flex:1"></div>
+<div style="padding:8px 14px;border:1px solid #2b4a7a;border-radius:8px;color:#8ab8ff;font-size:13px">Scenes</div>
+<div style="padding:8px 14px;border:1px solid #4c9aff;background:#1c2b44;border-radius:8px;color:#d6e6ff;font-size:13px;font-weight:600">Palettes · {{masterName}}</div>
+</div>
+
+<div style="flex:1;display:flex;min-height:0">
+<div style="flex:1;padding:16px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:150px;gap:12px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
+<div style="background:#12151b;border:1px solid #262c35;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:12px;color:#a0a8b4">{{t.label}}</div>
+<div style="font-size:11px;color:#7f8896">{{t.role}}</div>
+<div style="flex:1;border-radius:6px;background:{{t.css}};transition:background 1.5s"></div>
+</div>
+</sc-for>
+</div>
+
+<aside style="width:470px;flex:none;border-left:1px solid #262c35;background:#12151b;display:flex;flex-direction:column;min-height:0">
+<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #262c35">
+<h1 style="margin:0;font-size:17px;font-weight:600;flex:1">Palettes</h1>
+<div style="display:flex;background:#0b0d10;border:1px solid #262c35;border-radius:8px;padding:3px">
+<button onClick="{{toApply}}" style="flex:none;{{applyTab}}">Apply</button>
+<button onClick="{{toEdit}}" style="flex:none;{{editTab}}">Edit</button>
+</div>
+<button aria-label="Close palettes" style="width:36px;height:36px;border-radius:8px;border:1px solid #262c35;background:transparent;color:#a0a8b4;cursor:pointer;font-size:18px">×</button>
+</div>
+
+<div style="flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:18px">
+
+<sc-if value="{{isApply}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:8px">
+<div style="font-size:12px;color:#8b94a2;text-transform:uppercase;letter-spacing:.06em;flex:1">Master palette</div>
+<div style="display:flex;background:#0b0d10;border:1px solid #262c35;border-radius:6px;padding:2px">
+<button onClick="{{toCut}}" style="flex:none;{{cutTab}}">Cut</button>
+<button onClick="{{toFade}}" style="flex:none;{{fadeTab}}">Fade 2 s</button>
+</div>
+</div>
+<sc-for list="{{masters}}" as="m" hint-placeholder-count="3">
+<button onClick="{{m.pick}}" aria-label="{{m.aria}}" style="display:flex;{{m.box}}">
+<div style="display:flex;align-items:center;gap:8px;width:100%">
+<div style="font-weight:600;font-size:14px;flex:1;text-align:left">{{m.name}}</div>
+<sc-if value="{{m.on}}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;font-weight:600;color:#0b0d10;background:#8ab8ff;border-radius:10px;padding:2px 8px">Active</div></sc-if>
+</div>
+<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;width:100%">
+<sc-for list="{{m.strip}}" as="c" hint-placeholder-count="6">
+<div style="height:18px;border-radius:3px;background:{{c.css}};border:{{c.border}}"></div>
+</sc-for>
+</div>
+<sc-if value="{{m.hasGap}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#f0b36a;text-align:left">{{m.gap}}</div></sc-if>
+</button>
+</sc-for>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font-size:12px;color:#8b94a2;text-transform:uppercase;letter-spacing:.06em">Colour goes to</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{targets}}" as="g" hint-placeholder-count="4">
+<button onClick="{{g.pick}}" style="flex:none;{{g.style}}">{{g.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-for list="{{pals}}" as="p" hint-placeholder-count="1">
+<section style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:8px">
+<sc-if value="{{p.editing}}" hint-placeholder-val="{{ false }}">
+<input aria-label="Name of the palette" value="{{p.name}}" style="flex:1;font-size:15px;font-weight:600;background:#0b0d10;color:#e6e9ee;border:1px solid #333b47;border-radius:6px;padding:7px 10px">
+<button style="height:34px;padding:0 10px;border-radius:6px;border:1px solid #333b47;background:transparent;color:#a0a8b4;cursor:pointer;font-size:13px">Duplicate</button>
+<button style="height:34px;padding:0 10px;border-radius:6px;border:1px solid #5a2a2a;background:transparent;color:#ff9a9a;cursor:pointer;font-size:13px">Delete</button>
+</sc-if>
+<sc-if value="{{p.viewing}}" hint-placeholder-val="{{ true }}">
+<div style="font-size:12px;color:#8b94a2;text-transform:uppercase;letter-spacing:.06em">Colours of {{p.name}}</div>
+</sc-if>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<sc-for list="{{p.swatches}}" as="s" hint-placeholder-count="6">
+<button onClick="{{s.pick}}" aria-label="{{s.aria}}" style="display:block;{{s.box}}">
+<div style="height:48px;border-radius:5px;background:{{s.css}};position:relative;transition:background 1.5s">
+<sc-if value="{{s.check}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:10px;background:#0b0d10;color:#e6e9ee;font-size:12px;display:flex;align-items:center;justify-content:center">✓</div></sc-if>
+<sc-if value="{{s.drag}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:4px;left:5px;color:#0b0d10;font-size:14px;letter-spacing:-2px;opacity:.7">⋮⋮</div></sc-if>
+</div>
+<div style="font-size:12px;color:{{s.labelColour}};padding:5px 2px 1px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{s.name}}</div>
+</button>
+</sc-for>
+<sc-if value="{{p.editing}}" hint-placeholder-val="{{ false }}">
+<button style="min-height:76px;border-radius:8px;border:1px dashed #333b47;background:transparent;color:#8b94a2;cursor:pointer;font-size:13px">+ Colour</button>
+</sc-if>
+</div>
+
+<sc-if value="{{p.hasEditor}}" hint-placeholder-val="{{ false }}">
+<div style="background:#161a20;border:1px solid #333b47;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:10px;align-items:center">
+<div style="width:44px;height:44px;border-radius:6px;background:{{ed.css}};flex:none"></div>
+<input aria-label="Name of the colour" value="{{ed.name}}" style="flex:1;font-size:14px;background:#0b0d10;color:#e6e9ee;border:1px solid #333b47;border-radius:6px;padding:8px 10px">
+<button onClick="{{closeEditor}}" style="height:36px;padding:0 12px;border-radius:6px;border:1px solid #333b47;background:transparent;color:#c4cad3;cursor:pointer">Done</button>
+</div>
+<div style="height:110px;border-radius:6px;position:relative;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,{{ed.pure}})">
+<div style="position:absolute;left:{{ed.sx}};top:{{ed.ly}};width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 1px #000"></div>
+</div>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#8b94a2">Hue
+<input type="range" min="0" max="359" value="{{ed.h}}" onInput="{{onHue}}" style="width:100%">
+</label>
+<div style="display:flex;gap:8px;font-size:12px;color:#8b94a2;align-items:center">
+<span>Hex</span><span style="font-family:ui-monospace,Consolas,monospace;color:#e6e9ee;background:#0b0d10;border:1px solid #333b47;border-radius:6px;padding:6px 8px">{{ed.hex}}</span>
+<span style="margin-left:8px">R {{ed.r}} · G {{ed.g}} · B {{ed.b}} %</span>
+</div>
+<div style="font-size:12px;color:#a0a8b4;line-height:1.5">{{ed.note}}</div>
+<div style="display:flex;justify-content:flex-end"><button style="height:34px;padding:0 12px;border-radius:6px;border:1px solid #5a2a2a;background:transparent;color:#ff9a9a;cursor:pointer;font-size:13px">Delete colour</button></div>
+</div>
+</sc-if>
+</section>
+</sc-for>
+
+<sc-if value="{{isEdit}}" hint-placeholder-val="{{ false }}">
+<button style="height:44px;border-radius:8px;border:1px dashed #333b47;background:transparent;color:#a0a8b4;cursor:pointer">+ New palette (copies the colour names of {{masterName}})</button>
+</sc-if>
+</div>
+<div style="padding:10px 16px;border-top:1px solid #262c35;font-size:12px;color:#8b94a2;line-height:1.5">{{footer}}</div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.roles = ['Primary 1', 'Primary 2', 'Secondary', 'Accent', 'Highlight', 'Background'];
+    this.state = { mode: 'apply', change: 'fade', master: 0, target: 'sel', applied: 'Primary 1', edit: null,
+      pals: [
+        { name: 'Warm show', c: { 'Primary 1': [30,100,55], 'Primary 2': [14,100,50], 'Secondary': [45,100,60], 'Accent': [330,90,55], 'Highlight': [40,60,92], 'Background': [20,80,18] } },
+        { name: 'Cold show', c: { 'Primary 1': [215,100,50], 'Primary 2': [190,100,50], 'Secondary': [250,80,60], 'Accent': [160,90,45], 'Highlight': [200,40,92], 'Background': [230,80,15] } },
+        { name: 'Festival', c: { 'Primary 1': [300,100,50], 'Primary 2': [100,100,50], 'Secondary': [55,100,50], 'Accent': [185,100,50], 'Highlight': [0,0,96] } }
+      ] };
+  }
+  css(c) { return c ? 'hsl(' + c[0] + ' ' + c[1] + '% ' + c[2] + '%)' : 'transparent'; }
+  rgb(h, s, l) {
+    s /= 100; l /= 100;
+    const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+    const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return [f(0), f(8), f(4)];
+  }
+  renderVals() {
+    const st = this.state, apply = st.mode === 'apply', M = st.pals[st.master];
+    const tab = (on, small) => 'height:' + (small ? 26 : 30) + 'px;padding:0 ' + (small ? 10 : 14) + 'px;border-radius:5px;border:0;cursor:pointer;font-size:' + (small ? 12 : 13) + 'px;' + (on ? 'background:#1c2b44;color:#d6e6ff;font-weight:600' : 'background:transparent;color:#a0a8b4');
+    // A missing colour keeps the last one it had (from the palette before).
+    const live = (role) => M.c[role] || st.pals.find((p) => p.c[role]).c[role];
+    const tg = [['sel','Selection · 6'],['Wash','Wash (12)'],['Front PARs','Front PARs (8)'],['Movers','Movers (4)']];
+    let ed = { css: '#000', name: '', pure: '#f00', sx: '0%', ly: '0%', h: 0, hex: '', r: 0, g: 0, b: 0, note: '' };
+    const shown = apply ? [st.master] : st.pals.map((_, i) => i);
+    const pals = shown.map((pi) => {
+      const p = st.pals[pi];
+      const sw = this.roles.map((role, ci) => {
+        const c = p.c[role];
+        const editing = !apply && st.edit && st.edit[0] === pi && st.edit[1] === ci;
+        if (editing && c) {
+          const [r, g, b] = this.rgb(c[0], c[1], c[2]);
+          const hx = (v) => Math.round(v * 255).toString(16).padStart(2, '0');
+          ed = { css: this.css(c), name: role, pure: 'hsl(' + c[0] + ' 100% 50%)', sx: c[1] + '%', ly: Math.round((1 - Math.max(r, g, b)) * 100) + '%', h: c[0],
+            hex: '#' + hx(r) + hx(g) + hx(b), r: Math.round(r * 100), g: Math.round(g * 100), b: Math.round(b * 100),
+            note: 'Scenes, effects and controls refer to "' + role + '". Renaming it here renames it in every palette, so a switch of the master palette still finds it.' };
+        }
+        const on = apply && st.applied === role;
+        const ring = editing ? '#4c9aff' : on ? '#e6e9ee' : c ? '#262c35' : '#5a4a2a';
+        return { name: c ? role : role + ' · missing', css: c ? this.css(c) : 'repeating-linear-gradient(45deg,#1b2028 0 6px,#12151b 6px 12px)',
+          labelColour: c ? '#c4cad3' : '#f0b36a', check: on, drag: !apply && !!c,
+          aria: (apply ? 'Set ' : 'Edit ') + role + ' of ' + p.name,
+          box: 'border-radius:8px;border:2px ' + (c ? 'solid ' : 'dashed ') + ring + ';background:#0b0d10;padding:4px;cursor:pointer;color:inherit;min-width:0',
+          pick: () => apply ? this.setState({ applied: role }) : this.setState({ edit: [pi, ci] }) };
+      });
+      return { name: p.name, swatches: sw, editing: !apply, viewing: apply, hasEditor: !apply && !!st.edit && st.edit[0] === pi };
+    });
+    const tiles = [['Front PARs','Primary 1'],['Back bars','Primary 2'],['Movers','Secondary'],['Wash','Background'],['Hits','Accent'],['White fan','Highlight'],['Colour chase','Primary 1 → Accent'],['Strobes','Highlight'],['Floor','Background'],['Truss','Secondary'],['Audience','Primary 2'],['Pixel bar','Accent']];
+    return {
+      masterName: M.name,
+      tiles: tiles.map((t) => ({ label: t[0], role: t[1], css: this.css(live(t[1].split(' → ')[0])) })),
+      isApply: apply, isEdit: !apply, applyTab: tab(apply), editTab: tab(!apply),
+      cutTab: tab(st.change === 'cut', true), fadeTab: tab(st.change === 'fade', true),
+      toCut: () => this.setState({ change: 'cut' }), toFade: () => this.setState({ change: 'fade' }),
+      toApply: () => this.setState({ mode: 'apply', edit: null }), toEdit: () => this.setState({ mode: 'edit' }),
+      masters: st.pals.map((p, i) => {
+        const miss = this.roles.filter((r) => !p.c[r]);
+        return { name: p.name, on: i === st.master, aria: 'Make ' + p.name + ' the master palette',
+          strip: this.roles.map((r) => ({ css: this.css(p.c[r]), border: p.c[r] ? '0' : '1px dashed #5a4a2a' })),
+          hasGap: miss.length > 0, gap: 'No ' + miss.join(', ') + ': it keeps its colour from the palette before.',
+          box: 'flex-direction:column;gap:8px;border-radius:8px;padding:10px 12px;cursor:pointer;color:inherit;background:#0b0d10;border:' + (i === st.master ? '2px solid #4c9aff' : '1px solid #262c35'),
+          pick: () => this.setState({ master: i }) };
+      }),
+      targets: tg.map((t) => ({ label: t[1], pick: () => this.setState({ target: t[0] }),
+        style: 'height:36px;padding:0 12px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:600;' + (st.target === t[0] ? 'border:1px solid #4c9aff;background:#1c2b44;color:#d6e6ff' : 'border:1px solid #333b47;background:transparent;color:#c4cad3') })),
+      pals, ed,
+      onHue: (e) => { const v = +e.target.value, [pi, ci] = st.edit, role = this.roles[ci]; const ps = st.pals.map((p, i) => i !== pi ? p : { ...p, c: { ...p.c, [role]: [v, p.c[role][1], p.c[role][2]] } }); this.setState({ pals: ps }); },
+      closeEditor: () => this.setState({ edit: null }),
+      footer: apply ? 'Fixtures, scenes and effects remember the colour name, such as "Primary 1". Pick another master palette and everything that uses a name takes that palette\u2019s colour of the same name (' + (st.change === 'fade' ? 'fading over 2 s' : 'at once') + ').' : 'Every palette uses the same colour names. Tap a colour to change it, drag ⋮⋮ to reorder, type over a name to rename. A missing name is marked; until you add it, that colour keeps the one it had.'
+    };
+  }
+}
+</script>
+</body>
+</html>

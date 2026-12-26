@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Palettes on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+button{font-family:inherit}
+button:focus-visible{outline:2px solid #4c9aff;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:14px;display:flex;flex-direction:column;position:relative;overflow:hidden">
+<div style="height:52px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid #262c35">
+<div style="font-weight:700">Live</div><div style="color:#8b94a2;font-size:13px">Main</div>
+</div>
+<div style="padding:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="4">
+<div style="height:120px;background:#12151b;border:1px solid #262c35;border-radius:8px;padding:6px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px"><div style="font-size:11px;color:#a0a8b4">{{t.label}}</div><div style="flex:1;border-radius:5px;background:{{t.css}};transition:background 1.5s"></div></div>
+</sc-for>
+</div>
+
+<div style="position:absolute;left:0;right:0;bottom:0;height:660px;background:#12151b;border-top:1px solid #333b47;border-radius:16px 16px 0 0;display:flex;flex-direction:column">
+<div style="width:40px;height:4px;border-radius:2px;background:#333b47;margin:8px auto 0"></div>
+<div style="display:flex;align-items:center;padding:8px 16px 4px;gap:8px">
+<h1 style="margin:0;font-size:17px;font-weight:600;flex:1">Palettes</h1>
+<button aria-label="Close palettes" style="width:44px;height:44px;border-radius:8px;border:1px solid #262c35;background:transparent;color:#a0a8b4;font-size:18px">×</button>
+</div>
+<div style="flex:1;overflow:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:14px">
+<div style="font-size:12px;color:#8b94a2;text-transform:uppercase;letter-spacing:.06em">Master palette</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{masters}}" as="m" hint-placeholder-count="3">
+<button onClick="{{m.pick}}" aria-label="{{m.aria}}" style="display:flex;{{m.box}}">
+<div style="font-weight:600;font-size:14px;width:96px;text-align:left;flex:none">{{m.name}}</div>
+<div style="flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px">
+<sc-for list="{{m.strip}}" as="c" hint-placeholder-count="6"><div style="height:22px;border-radius:3px;background:{{c.css}};border:{{c.border}}"></div></sc-for>
+</div>
+</button>
+</sc-for>
+</div>
+<div style="font-size:12px;color:#8b94a2;text-transform:uppercase;letter-spacing:.06em">Colour goes to</div>
+<div style="display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px">
+<sc-for list="{{targets}}" as="g" hint-placeholder-count="4">
+<button onClick="{{g.pick}}" style="flex:none;{{g.style}}">{{g.label}}</button>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<sc-for list="{{swatches}}" as="s" hint-placeholder-count="6">
+<button onClick="{{s.pick}}" aria-label="{{s.aria}}" style="display:block;{{s.box}}">
+<div style="height:48px;border-radius:5px;background:{{s.css}};transition:background 1.5s"></div>
+<div style="font-size:12px;color:#c4cad3;padding:4px 2px 0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{s.name}}</div>
+</button>
+</sc-for>
+</div>
+<div style="font-size:12px;color:#8b94a2;line-height:1.5">Tap a palette to switch everything to it; tap a colour to set it. Palettes are edited on a tablet or computer.</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { master: 0, target: 'sel', applied: 'Primary 1' }; }
+  renderVals() {
+    const st = this.state, R = ['Primary 1', 'Primary 2', 'Secondary', 'Accent', 'Highlight', 'Background'];
+    const P = [
+      { name: 'Warm show', c: { 'Primary 1': [30,100,55], 'Primary 2': [14,100,50], 'Secondary': [45,100,60], 'Accent': [330,90,55], 'Highlight': [40,60,92], 'Background': [20,80,18] } },
+      { name: 'Cold show', c: { 'Primary 1': [215,100,50], 'Primary 2': [190,100,50], 'Secondary': [250,80,60], 'Accent': [160,90,45], 'Highlight': [200,40,92], 'Background': [230,80,15] } },
+      { name: 'Festival', c: { 'Primary 1': [300,100,50], 'Primary 2': [100,100,50], 'Secondary': [55,100,50], 'Accent': [185,100,50], 'Highlight': [0,0,96] } }
+    ];
+    const css = (c) => c ? 'hsl(' + c[0] + ' ' + c[1] + '% ' + c[2] + '%)' : 'transparent';
+    const M = P[st.master], live = (r) => M.c[r] || P.find((p) => p.c[r]).c[r];
+    const tg = [['sel','Selection · 6'],['Wash','Wash (12)'],['Front PARs','Front PARs (8)'],['Movers','Movers (4)']];
+    return {
+      tiles: [['PARs','Primary 1'],['Bars','Primary 2'],['Movers','Secondary'],['Wash','Background']].map((t) => ({ label: t[0], css: css(live(t[1])) })),
+      masters: P.map((p, i) => ({ name: p.name, aria: 'Make ' + p.name + ' the master palette', pick: () => this.setState({ master: i }),
+        strip: R.map((r) => ({ css: css(p.c[r]), border: p.c[r] ? '0' : '1px dashed #5a4a2a' })),
+        box: 'align-items:center;gap:10px;min-height:48px;border-radius:8px;padding:8px 10px;color:inherit;background:#0b0d10;border:' + (i === st.master ? '2px solid #4c9aff' : '1px solid #262c35') })),
+      targets: tg.map((t) => ({ label: t[1], pick: () => this.setState({ target: t[0] }),
+        style: 'height:40px;padding:0 14px;border-radius:20px;font-size:13px;font-weight:600;' + (st.target === t[0] ? 'border:1px solid #4c9aff;background:#1c2b44;color:#d6e6ff' : 'border:1px solid #333b47;background:transparent;color:#c4cad3') })),
+      swatches: R.map((r) => { const on = st.applied === r; return { name: r, css: css(live(r)), aria: 'Set ' + r,
+        box: 'border-radius:8px;border:2px solid ' + (on ? '#e6e9ee' : '#262c35') + ';background:#0b0d10;padding:4px;color:inherit;min-width:0',
+        pick: () => this.setState({ applied: r }) }; })
+    };
+  }
+}
+</script>
+</body>
+</html>
