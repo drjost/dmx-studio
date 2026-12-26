@@ -6,6 +6,7 @@ import type { Animation } from "../protocol/Animation";
 import type { Attribute } from "../protocol/Attribute";
 import type { ChainTarget } from "../protocol/ChainTarget";
 import type { Control } from "../protocol/Control";
+import type { EffectTarget } from "../protocol/EffectTarget";
 import type { FixtureFlow } from "../protocol/FixtureFlow";
 import type { FixtureState } from "../protocol/FixtureState";
 import type { FlowChannel } from "../protocol/FlowChannel";
@@ -25,7 +26,17 @@ import { targetsOf } from "./pages";
 import { pageNames } from "./placements";
 
 /** The kinds of input, in the order they are listed. */
-const RANK = { hand: 0, scene: 1, control: 2, groupChannel: 3, animation: 4, session: 5 } as const;
+// @req FR-815: effect instances follow the group channels; the animations and
+// Session clips and devices stay after them until they are removed (Q-500).
+const RANK = {
+  hand: 0,
+  scene: 1,
+  control: 2,
+  groupChannel: 3,
+  effect: 4,
+  animation: 5,
+  session: 6,
+} as const;
 
 /** One input connected to a channel, whether it sends or not. */
 interface Input {
@@ -219,6 +230,44 @@ function sessionInputs(show: State, fixture: FixtureState, attribute: Attribute)
   return inputs;
 }
 
+/** The channel of `fixture` an output of an instance on `group` drives, as the engine routes it. */
+// @req FR-815
+function effectChannel(
+  show: State,
+  group: string,
+  target: EffectTarget,
+  fixture: FixtureState,
+): Attribute | null {
+  if (!members(show, group).includes(fixture.id)) return null;
+  if (target.to === "Channel") return routed(show, group, target.channel, fixture.id);
+  // An attribute goes through the group channel of that attribute, if the group has one.
+  const channel = show.group_channels
+    ?.find((g) => g.group === group)
+    ?.channels.find((c) => c.attribute === target.attribute);
+  if (channel) return channel.routes.find((r) => r.fixture === fixture.id)?.attribute ?? null;
+  return fixture.channels.includes(target.attribute) ? target.attribute : null;
+}
+
+/** The effect instances whose outputs drive the channel, running or not. */
+// @req FR-815
+function effectInputs(show: State, fixture: FixtureState, attribute: Attribute): Input[] {
+  return (show.effects?.instances ?? [])
+    .filter((instance) =>
+      Object.values(instance.outputs ?? {}).some(
+        (target) => target && effectChannel(show, instance.group, target, fixture) === attribute,
+      ),
+    )
+    .map((instance) =>
+      input(
+        RANK.effect,
+        instance.name,
+        instance.name,
+        SOURCE_COLOURS.animation,
+        byName("Effect", instance.name),
+      ),
+    );
+}
+
 /** Every input the show connects to the channel. */
 function connected(show: State, fixture: FixtureState, attribute: Attribute): Input[] {
   const inputs: Input[] = [
@@ -281,6 +330,7 @@ function connected(show: State, fixture: FixtureState, attribute: Attribute): In
       );
     }
   }
+  inputs.push(...effectInputs(show, fixture, attribute));
   for (const a of show.animations ?? []) {
     if (!animated(show, a, fixture).includes(attribute)) continue;
     inputs.push(
@@ -299,9 +349,11 @@ function reported(source: FlowSource): Input {
       ? RANK.hand
       : source.kind === "Scene" || source.kind === "Fader"
         ? RANK.scene
-        : source.kind === "Animation" || source.kind === "Effect"
-          ? RANK.animation
-          : RANK.control;
+        : source.kind === "Effect"
+          ? RANK.effect
+          : source.kind === "Animation"
+            ? RANK.animation
+            : RANK.control;
   return input(rank, source.name, source.name, "", byName(source.kind, source.name));
 }
 

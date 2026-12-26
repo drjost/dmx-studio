@@ -6936,6 +6936,37 @@ the instance or the preview.
 
 Source:: risk R-06; takes the place of FR-043 for effects (Q-500)
 
+[#FR-839]
+=== FR-839: Signal flow of a fixture: inputs including effect instances
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-070>>
+Priority:: should
+
+When the operator picks a fixture in the Signal flow view, the system shall
+list for each of its channels every input connected to it -- set by hand,
+scenes that contain the channel, controls linked to it directly or through a
+group or group channel, the channel value of FR-721, the group channels
+routed to it, and the effect instances whose outputs target it (FR-815) --
+in an order that does not change when an input starts or stops sending (by
+kind in this order, then by name), with each input that sends nothing at the
+moment greyed and marked "not sending" in its place, and the effect
+instances that act after the mix (FR-816) listed after the mix.
+
+Source:: Q-456, Q-500, ADR-0110; replaces FR-715 when the animations and Session clips and devices are removed
+
+[#FR-840]
+=== FR-840: Signal flow of a control or an effect instance
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-048>>, <<NEED-070>>
+Priority:: should
+
+When the operator picks a control or an effect instance in the Signal flow
+view, the system shall list every fixture channel it is connected to, in
+patch order and then in channel order, also those it sends nothing to at the
+moment, each of these greyed and marked "not sending" in its place.
+
+Source:: Q-456, Q-500, ADR-0110; replaces FR-716 when the animations are removed
+
 [#NFR-072]
 === NFR-072: Damaged effect definitions are refused one by one
 Status:: draft
