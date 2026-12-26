@@ -572,7 +572,7 @@
                   <strong>{device.name}</strong>
                 </span>
                 <small>{kindLabel(device)} · {joinLabel(devices, i)}</small>
-                <span class="text">{describe(device, devices, show)}</span>
+                <span class="text">{describe(device, devices, show, selected)}</span>
               </div>
             {/each}
             <span class="arrow" aria-hidden="true">

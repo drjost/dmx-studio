@@ -15,6 +15,7 @@
     processingLabel,
     routedLabel,
   } from "../../lib/mixing";
+  import { routeOptions } from "../../lib/channelnames";
   import { groupColour } from "../../lib/setup";
   import type { View } from "../../lib/shell";
   import Panel from "../Panel.svelte";
@@ -47,9 +48,6 @@
   const current = $derived(channels.find((c) => c.name === picked) ?? channels[0]);
 
   const fixtureName = (id: number) => show.fixtures.find((f) => f.id === id)?.name ?? `#${id}`;
-  const attributesOf = (id: number): Attribute[] => [
-    ...new Set(show.fixtures.find((f) => f.id === id)?.channels ?? []),
-  ];
   const value = (event: Event) => Number((event.target as HTMLInputElement).value);
 
   // @req FR-357, FR-358, FR-359
@@ -180,8 +178,9 @@
                     }}
                   >
                     <option value="">— not routed</option>
-                    {#each attributesOf(r.fixture) as a (a)}
-                      <option value={a}>{a}</option>
+                    <!-- @req FR-714 -->
+                    {#each routeOptions(show, r.fixture) as o (o.value)}
+                      <option value={o.value}>{o.label}</option>
                     {/each}
                   </select>
                 </td>

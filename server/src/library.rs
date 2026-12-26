@@ -25,26 +25,30 @@ fn generic_type(name: &str, channels: &[Attribute]) -> FixtureType {
 }
 
 /// The built-in fixture library, compressed (ADR-0046); written by
-/// `tools/build_library.py`.
+/// `examples/build_library.rs` (ADR-0094).
 // @req FR-170, NFR-031
 pub const BUILTIN_LIBRARY: &[u8] = include_bytes!("../library/builtin.json.gz");
 
 /// The fixture types of [`BUILTIN_LIBRARY`], unpacked once.
 fn unpacked() -> &'static [FixtureType] {
     static TYPES: OnceLock<Vec<FixtureType>> = OnceLock::new();
-    TYPES.get_or_init(|| {
-        let mut json = String::new();
-        let read = GzDecoder::new(BUILTIN_LIBRARY).read_to_string(&mut json);
-        match read.map_err(|e| e.to_string()).and_then(|_| {
-            serde_json::from_str::<Vec<FixtureType>>(&json).map_err(|e| e.to_string())
-        }) {
-            Ok(types) => types,
-            Err(error) => {
-                eprintln!("the built-in fixture library is damaged: {error}");
-                Vec::new()
-            }
+    TYPES.get_or_init(|| match unpack(BUILTIN_LIBRARY) {
+        Ok(types) => types,
+        Err(error) => {
+            eprintln!("the built-in fixture library is damaged: {error}");
+            Vec::new()
         }
     })
+}
+
+/// The fixture types of a compressed library file.
+// @req FR-170
+pub fn unpack(bytes: &[u8]) -> Result<Vec<FixtureType>, String> {
+    let mut json = String::new();
+    GzDecoder::new(bytes)
+        .read_to_string(&mut json)
+        .map_err(|e| e.to_string())?;
+    serde_json::from_str(&json).map_err(|e| e.to_string())
 }
 
 /// The generic fixture types, which need no unpacking.

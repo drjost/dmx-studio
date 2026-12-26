@@ -12,6 +12,7 @@
   import type { Link } from "./protocol/Link";
   import type { Param } from "./protocol/Param";
   import type { State } from "./protocol/State";
+  import { channelName } from "./lib/channelnames";
   import ParamPicker from "./components/ParamPicker.svelte";
   import TargetPicker from "./components/TargetPicker.svelte";
   import "./screens/board.css";
@@ -453,12 +454,25 @@
     return ["Pan", "Tilt"];
   }
 
+  /** What a target moves, raw channels by the name of the fixture definition. */
+  // @req FR-714
+  function targetNames(target: ChainTarget): string[] {
+    if (target.type === "Channel") return [channelName(show, target.fixture, target.attribute)];
+    if (target.type === "GroupChannel") {
+      const channel = show.group_channels
+        ?.find((g) => g.group === name)
+        ?.channels.find((c) => c.name === target.channel);
+      if (channel?.label) return [channel.label];
+    }
+    return targetAttributes(target);
+  }
+
   // ---- the board's cards -----------------------------------------------------
   /** The line under the name of a device: its kind and what it acts on or moves. */
   function kindText(device: Device): string {
     const kind = kindLabel(device);
     if (device.acts_on.length > 0) {
-      const attrs = [...new Set(device.acts_on.flatMap((t) => targetAttributes(t)))];
+      const attrs = [...new Set(device.acts_on.flatMap((t) => targetNames(t)))];
       return `${kind} · on ${attrs.join(", ")}`;
     }
     if (device.modulations.length > 0) {
@@ -923,7 +937,7 @@
                 <span class="k">Acts on</span>
                 <span class={["atext", { none: device.acts_on.length === 0 }]}>
                   {#if device.acts_on.length > 0}
-                    {describe(device, chain, show)}
+                    {describe(device, chain, show, name)}
                   {:else if device.kind.type === "Animation"}
                     nothing: only modulates other parameters
                   {:else}

@@ -1,0 +1,8 @@
+{
+  "name": "PAR 7",
+  "availableChannels": {
+    "Dimmer": { "fineChannelAliases": ["Dimmer fine"], "capability": { "type": "Intensity" } },
+    "Red": { "capability": { "type": "ColorIntensity", "color": "Red" } }
+  },
+  "modes": [{ "name": "3ch", "channels": ["Dimmer", "Dimmer fine", "Red"] }]
+}
