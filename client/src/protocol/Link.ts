@@ -3,8 +3,9 @@ import type { Attribute } from "./Attribute";
 import type { FixtureId } from "./FixtureId";
 import type { FlashTarget } from "./FlashTarget";
 import type { Function } from "./Function";
+import type { PaletteChange } from "./PaletteChange";
 
 /**
  * What a control operates (FR-040, FR-390, FR-410).
  */
-export type Link = { "type": "Scene", name: string, } | { "type": "Attribute", attribute: Attribute, group?: string, } | { "type": "Palette", palette: string, group?: string, } | { "type": "Effect", name: string, } | { "type": "Blackout" } | { "type": "Freeze" } | { "type": "Flash", target: FlashTarget, } | { "type": "Crossfader", number: number, } | { "type": "Clip", column: string, scene: string, } | { "type": "Row", scene: string, } | { "type": "StopColumn", column: string, } | { "type": "Group", name: string, } | { "type": "Fixture", fixture: FixtureId, } | { "type": "GroupChannel", group: string, channel: string, } | { "type": "Channel", universe: number, channel: number, } | { "type": "Function", function: Function, };
+export type Link = { "type": "Scene", name: string, } | { "type": "Attribute", attribute: Attribute, group?: string, } | { "type": "Palette", palette: string, group?: string, } | { "type": "MasterPalette", palette: string, change: PaletteChange, } | { "type": "Effect", name: string, } | { "type": "Blackout" } | { "type": "Freeze" } | { "type": "Flash", target: FlashTarget, } | { "type": "Crossfader", number: number, } | { "type": "Clip", column: string, scene: string, } | { "type": "Row", scene: string, } | { "type": "StopColumn", column: string, } | { "type": "Group", name: string, } | { "type": "Fixture", fixture: FixtureId, } | { "type": "GroupChannel", group: string, channel: string, } | { "type": "Channel", universe: number, channel: number, } | { "type": "Function", function: Function, };

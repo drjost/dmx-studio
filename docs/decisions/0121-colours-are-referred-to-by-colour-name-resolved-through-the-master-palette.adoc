@@ -1,8 +1,8 @@
 [#ADR-0121]
 = ADR-0121: Fixtures, scenes and effect steps refer to a colour name that the master palette resolves
-:status: proposed
+:status: accepted
 :date: 2026-12-26
-:decision-makers: drjost (proposed by agent)
+:decision-makers: drjost (accepted 2026-12-26), proposed by agent
 
 Status:: {status}
 Traces to:: <<FR-930>>, <<FR-931>>, <<FR-932>>, <<FR-933>>, <<FR-936>>, <<FR-941>>, <<FR-952>>, <<NFR-091>>, <<ADR-0050>>, <<ADR-0112>>
@@ -35,7 +35,8 @@ reorder changes nothing, and free names stay possible (Q-531).
   colours, `Step::Palette`, the fixtures' `showing` map and colour rows. The
   show stores the shared, ordered list of colour names, per palette a colour
   or none per name, and the name of the master palette (FR-930, FR-931).
-* The engine resolves a name at every frame through the master palette; a
+* The engine resolves a name through the master palette and writes the
+  colour into the values that refer to it, keeping which source wins; a
   name without a colour there keeps the colour it last resolved to (FR-935,
   Q-528). A switch with Fade blends old and new RGB per name over the fade
   time like a scene fade (FR-934).
@@ -67,5 +68,5 @@ unchanged; review rejects colour resolution in the client.
 
 == More information
 
-On acceptance ADR-0050 gets a note "palette part superseded by ADR-0121".
+ADR-0050 carries the note "palette part superseded by ADR-0121".
 Revisit if a master palette per group is wanted (Q-530).

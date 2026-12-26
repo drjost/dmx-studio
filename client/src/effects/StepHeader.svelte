@@ -29,14 +29,14 @@
     type SettingSpec,
   } from "../lib/effects";
   import type { EffectDefinition } from "../protocol/EffectDefinition";
-  import type { Palette } from "../protocol/Palette";
+  import type { PaletteColour } from "../protocol/PaletteColour";
   import type { Step } from "../protocol/Step";
   import type { Drag } from "./drag";
 
   let {
     definition,
     place,
-    palettes,
+    names,
     open,
     setOpen,
     drag,
@@ -47,7 +47,8 @@
   }: {
     definition: EffectDefinition;
     place: number;
-    palettes: Palette[];
+    /** Each colour name with the colour it shows. */
+    names: PaletteColour[];
     /** The menu that is open anywhere in the editor. */
     open: string;
     setOpen: (key: string) => void;
@@ -90,13 +91,12 @@
     return source?.unset ? "<unset>" : fixedText(step, spec);
   }
 
+  // @req FR-932
+  const nameOf = (entry: Step): string | undefined =>
+    "Name" in entry ? entry.Name : "Palette" in entry ? entry.Palette.colour : undefined;
   const swatch = (entry: Step): string => {
     const colour =
-      "Colour" in entry
-        ? entry.Colour
-        : palettes
-            .find((p) => p.name === entry.Palette.palette)
-            ?.colours.find((c) => c.name === entry.Palette.colour)?.colour;
+      "Colour" in entry ? entry.Colour : names.find((c) => c.name === nameOf(entry))?.colour;
     if (!colour) return "transparent";
     const part = (v: number) => Math.round(v * 2.55);
     return `rgb(${part(colour.red)},${part(colour.green)},${part(colour.blue)})`;
@@ -228,7 +228,7 @@
             <div class="fx-row">
               <span class="sw" style:background={swatch(colour)}></span>
               <span class="fx-grow">
-                {"Palette" in colour ? colour.Palette.colour : `Colour ${i + 1}`}
+                {nameOf(colour) ?? `Colour ${i + 1}`}
               </span>
               <button
                 type="button"
@@ -244,24 +244,20 @@
             <input type="color" class="fx-field" bind:value={added} aria-label="New colour" />
             <button type="button" class="fx-sb" onclick={addColour}>+ Colour</button>
           </div>
-          {#if palettes.length}
+          {#if names.length}
             <select
               class="fx-field"
               value=""
               aria-label="Add a palette colour"
               onchange={(e) => {
-                const [palette, colour] = JSON.parse(e.currentTarget.value) as [string, string];
+                const name = e.currentTarget.value;
                 e.currentTarget.value = "";
-                putColours([...colours, { Palette: { palette, colour } }]);
+                putColours([...colours, { Name: name }]);
               }}
             >
               <option value="">+ Palette colour</option>
-              {#each palettes as palette (palette.name)}
-                {#each palette.colours as colour (colour.name)}
-                  <option value={JSON.stringify([palette.name, colour.name])}>
-                    {palette.name} · {colour.name}
-                  </option>
-                {/each}
+              {#each names as colour (colour.name)}
+                <option value={colour.name}>{colour.name}</option>
               {/each}
             </select>
           {/if}

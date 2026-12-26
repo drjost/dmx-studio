@@ -10,7 +10,11 @@ import {
   barAndBeat,
   beatNow,
   cellOf,
+  clipName,
   clipState,
+  clipSub,
+  launchable,
+  paletteCell,
   columnState,
   columnsOf,
   launchMessage,
@@ -117,6 +121,21 @@ describe("Session grid (US-174)", () => {
     expect(cellOf(s, verse, fx)).toEqual({ kind: "effect", instance: "Wave" });
     expect(cellOf(s, chorus, back).kind).toBe("look");
     expect(cellOf(s, chorus, fx).kind).toBe("stop");
+  });
+
+  // @req US-620, FR-950
+  it("shows a palette switch in a cell as a clip that can be launched", () => {
+    const change = { fade: false, fade_ms: 2000 };
+    const night: Scene = {
+      ...verse,
+      name: "Night",
+      clips: { FX: paletteCell("Cold show", change) },
+    };
+    const cell = cellOf(state([fx]), night, fx);
+    expect(cell).toEqual({ kind: "palette", palette: "Cold show" });
+    expect(launchable(cell)).toBe(true);
+    expect(clipName(cell, "Night")).toBe("Cold show");
+    expect(clipSub(cell)).toBe("palette · switches");
   });
 
   // @req US-174, FR-449

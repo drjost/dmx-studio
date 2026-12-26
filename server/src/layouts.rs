@@ -4,7 +4,9 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::engine::{Attribute, EngineError, FixtureId, FlashTarget, PaletteColour, ResponseCurve};
+use crate::engine::{
+    Attribute, EngineError, FixtureId, FlashTarget, PaletteChange, PaletteColour, ResponseCurve,
+};
 
 /// Columns of every page on the wide layout (FR-382).
 pub const COLUMNS: u8 = 8;
@@ -28,7 +30,7 @@ pub enum ControlKind {
     Label,
     ColourMixer,
     Positions,
-    /// The colours of a palette or its own colours as buttons (FR-406).
+    /// The colours of a palette or its own colours as buttons (FR-954).
     ColourRow,
     /// A display of one tile per fixture of a group (FR-906, FR-909).
     FixtureColours,
@@ -145,6 +147,8 @@ pub enum Behaviour {
     Size,
     /// A fader that is a remote of one group channel or DMX channel (FR-721).
     ChannelValue,
+    /// A button that makes its palette the master palette (FR-950).
+    Palette,
 }
 
 /// The six colours a control can be given (FR-396).
@@ -216,14 +220,20 @@ pub enum Link {
         #[ts(optional)]
         group: Option<String>,
     },
-    /// The colours of the palette `palette` as buttons, for the current
-    /// fixtures of the group `group`, or for the selected fixtures without a
-    /// group.
+    /// The colour names as buttons, in the colours of the master palette,
+    /// for the current fixtures of the group `group`, or for the selected
+    /// fixtures without a group (FR-951). `palette` is read by older clients
+    /// only.
     Palette {
         palette: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         group: Option<String>,
+    },
+    /// Makes `palette` the master palette with this Cut or Fade (FR-950).
+    MasterPalette {
+        palette: String,
+        change: PaletteChange,
     },
     /// Starts and stops the effect instance `name` (FR-818).
     Effect {

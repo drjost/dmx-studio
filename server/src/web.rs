@@ -28,7 +28,7 @@ use crate::effects::{EffectDefinition, EffectInstance};
 use crate::engine::{
     Attribute, Cell, ChannelRoute, ChannelsReport, Command, EngineError, EngineHandle, FixtureCopy,
     FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery, FlowReport,
-    HangOutput, MuteTarget, NewFixture, Orientation, PROGRAMMER, PaletteColour, Percent,
+    HangOutput, MuteTarget, NewFixture, Orientation, PROGRAMMER, PaletteChange, Percent,
     Processing, Quantise, Rgb, SceneTiming, State, ValuesQuery, ValuesReport,
 };
 use crate::hotspot::HotspotSettings;
@@ -325,43 +325,76 @@ pub enum ClientMessage {
         from: String,
         to: String,
     },
-    /// Saves named colours in their order as a palette.
-    SavePalette {
-        name: String,
-        colours: Vec<PaletteColour>,
-    },
     /// Renames a palette and every use of it.
     RenamePalette {
         from: String,
         to: String,
     },
-    /// Adds a colour at the end of a palette.
-    AddPaletteColour {
-        palette: String,
-        colour: PaletteColour,
-    },
-    /// Renames a colour of a palette and every use of it.
-    RenamePaletteColour {
-        palette: String,
-        from: String,
-        to: String,
-    },
-    /// Moves a colour of a palette to a position, counted from 0.
-    MovePaletteColour {
-        palette: String,
-        colour: String,
-        index: u32,
-    },
-    /// Removes a colour from a palette.
+    /// Removes a colour from one palette; the name is missing there (FR-945).
+    /// Called `RemovePaletteColour` since before the colour names.
     RemovePaletteColour {
         palette: String,
         colour: String,
     },
-    /// Changes the value of a colour of a palette.
+    /// Gives a colour name its colour in a palette (FR-942).
     SetPaletteColour {
         palette: String,
         colour: String,
         value: Rgb,
+    },
+    /// Makes a palette the master palette (FR-933), with its own Cut or
+    /// Fade or, without one, the panel's (FR-934).
+    SwitchMasterPalette {
+        palette: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        change: Option<PaletteChange>,
+    },
+    /// Stores the panel's Cut or Fade with the show (FR-934).
+    SetPaletteChange {
+        change: PaletteChange,
+    },
+    /// Adds a palette with the colours of the master palette (FR-946).
+    NewPalette,
+    /// Adds a copy of a palette (FR-947).
+    DuplicatePalette {
+        name: String,
+    },
+    /// Deletes a palette; one in use only after the device has asked
+    /// (FR-948).
+    DeletePalette {
+        name: String,
+        confirmed: bool,
+    },
+    /// Adds a new colour name, with a colour in this palette (FR-944).
+    AddColourName {
+        palette: String,
+    },
+    /// Renames a colour name and every use of it (FR-941).
+    RenameColourName {
+        from: String,
+        to: String,
+    },
+    /// Moves a colour name to a position, counted from 0 (FR-943).
+    MoveColourName {
+        name: String,
+        index: u32,
+    },
+    /// Removes a colour name from every palette; one in use only after the
+    /// device has asked (FR-953).
+    RemoveColourName {
+        name: String,
+        confirmed: bool,
+    },
+    /// Sets the fixtures to the colour of a name and keeps the name (FR-936).
+    ApplyColourName {
+        fixtures: Vec<FixtureId>,
+        colour: String,
+    },
+    /// The same for the current fixtures of a group (FR-951).
+    ApplyColourNameToGroup {
+        group: String,
+        colour: String,
     },
     /// Deletes a group; one in use only after the device has asked.
     DeleteGroup {
@@ -381,18 +414,6 @@ pub enum ClientMessage {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         channel: Option<String>,
-    },
-    /// Sets the fixtures to a colour of a palette.
-    ApplyPaletteColour {
-        fixtures: Vec<FixtureId>,
-        palette: String,
-        colour: String,
-    },
-    /// Sets the current fixtures of a group to a colour of a palette.
-    ApplyPaletteColourToGroup {
-        group: String,
-        palette: String,
-        colour: String,
     },
     /// Sets how pan and tilt of a fixture are mounted (FR-037).
     SetOrientation {
@@ -835,29 +856,37 @@ impl TryFrom<ClientMessage> for Command {
                 name,
                 level: Percent(level),
             },
-            // @req FR-051, FR-055, FR-057, FR-063
+            // @req FR-051, FR-055, FR-930, FR-940
             ClientMessage::SaveGroup { name, fixtures } => Command::SaveGroup { name, fixtures },
             ClientMessage::SetGroupFixtures { name, fixtures } => {
                 Command::SetGroupFixtures { name, fixtures }
             }
             ClientMessage::RenameGroup { from, to } => Command::RenameGroup { from, to },
-            ClientMessage::SavePalette { name, colours } => Command::SavePalette { name, colours },
             ClientMessage::RenamePalette { from, to } => Command::RenamePalette { from, to },
-            ClientMessage::AddPaletteColour { palette, colour } => {
-                Command::AddPaletteColour { palette, colour }
+            ClientMessage::SwitchMasterPalette { palette, change } => {
+                Command::SwitchMasterPalette { palette, change }
             }
-            ClientMessage::RenamePaletteColour { palette, from, to } => {
-                Command::RenamePaletteColour { palette, from, to }
+            ClientMessage::SetPaletteChange { change } => Command::SetPaletteChange { change },
+            ClientMessage::NewPalette => Command::NewPalette,
+            ClientMessage::DuplicatePalette { name } => Command::DuplicatePalette { name },
+            ClientMessage::DeletePalette { name, confirmed } => {
+                Command::DeletePalette { name, confirmed }
             }
-            ClientMessage::MovePaletteColour {
-                palette,
-                colour,
-                index,
-            } => Command::MovePaletteColour {
-                palette,
-                colour,
-                index: usize::try_from(index).unwrap_or(usize::MAX),
+            ClientMessage::AddColourName { palette } => Command::AddColourName { palette },
+            ClientMessage::RenameColourName { from, to } => Command::RenameColourName { from, to },
+            ClientMessage::MoveColourName { name, index } => Command::MoveColourName {
+                name,
+                index: index as usize,
             },
+            ClientMessage::RemoveColourName { name, confirmed } => {
+                Command::RemoveColourName { name, confirmed }
+            }
+            ClientMessage::ApplyColourName { fixtures, colour } => {
+                Command::ApplyColourName { fixtures, colour }
+            }
+            ClientMessage::ApplyColourNameToGroup { group, colour } => {
+                Command::ApplyColourNameToGroup { group, colour }
+            }
             ClientMessage::RemovePaletteColour { palette, colour } => {
                 Command::RemovePaletteColour { palette, colour }
             }
@@ -953,24 +982,6 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetGroupMaster { group, level } => Command::SetGroupMaster {
                 group,
                 level: Percent(level),
-            },
-            ClientMessage::ApplyPaletteColour {
-                fixtures,
-                palette,
-                colour,
-            } => Command::ApplyPaletteColour {
-                fixtures,
-                palette,
-                colour,
-            },
-            ClientMessage::ApplyPaletteColourToGroup {
-                group,
-                palette,
-                colour,
-            } => Command::ApplyPaletteColourToGroup {
-                group,
-                palette,
-                colour,
             },
             // @req FR-037
             ClientMessage::SetOrientation {
@@ -2055,7 +2066,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                             preview
                                 .report(
                                     definition,
-                                    &current.palettes,
+                                    &current.shown_colours,
                                     current.show_tempo,
                                     &query.inputs,
                                     dt,

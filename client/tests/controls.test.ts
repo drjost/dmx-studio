@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   addPreset,
   attributeChoices,
+  behaviourOf,
+  behavioursOf,
   buttonState,
   deletePreset,
   editRow,
@@ -31,6 +33,7 @@ import {
   usePalette,
   xyMessages,
 } from "../src/lib/controls";
+import { midiFunctions, midiMessages } from "../src/lib/midi";
 import type { Control } from "../src/protocol/Control";
 import type { Link } from "../src/protocol/Link";
 import { show } from "./fixtures/show";
@@ -109,6 +112,34 @@ describe("buttons", () => {
       { type: "ReleaseFlash", target: { type: "Fixtures", fixtures: [3, 4] } },
     ]);
     expect(releaseMessages(control("Button", chorusAndStrobe), show(), [])).toEqual([]);
+  });
+
+  // @req US-620, FR-950
+  it("switches the master palette from a button with the behaviour Palette", () => {
+    const change = { fade: false, fade_ms: 2000 };
+    const cold = control("Button", [{ type: "MasterPalette", palette: "Cold", change }]);
+    expect(behaviourOf(cold)).toBe("Palette");
+    expect(behavioursOf(cold)).toContain("Palette");
+    expect(pressMessages(cold, show(), [])).toEqual([
+      { type: "SwitchMasterPalette", palette: "Cold", change },
+    ]);
+    expect(releaseMessages(cold, show(), [])).toEqual([]);
+    expect(buttonState(cold, show({ master_palette: "Cold" }), false)).toBe("Active");
+  });
+
+  // @req US-620, FR-950, FR-031
+  it("lets MIDI trigger a palette switch like a press", () => {
+    const state = show({ palette_change: { fade: true, fade_ms: 500 } });
+    const found = midiFunctions(state).find((f) => f.group === "Palettes");
+    expect(found?.label).toBe("Palette Brand");
+    const link = {
+      input: { device: "d", kind: "Note" as const, channel: 1, number: 1 },
+      link: found?.link as Link,
+    };
+    const event = { kind: "Note" as const, channel: 1, number: 1, value: 127 };
+    expect(midiMessages(link, event, false, state, [])).toEqual([
+      { type: "SwitchMasterPalette", palette: "Brand", change: { fade: true, fade_ms: 500 } },
+    ]);
   });
 
   // @req US-160, FR-400
@@ -273,23 +304,46 @@ describe("colour and beam controls", () => {
     });
   });
 
-  // @req US-162, FR-406
-  it("changes the shared palette, or only the control when it uses own colours", () => {
+  // @req US-162, FR-954, FR-951
+  it("changes the shared colour names, or only the control when it uses own colours", () => {
     const row = control("ColourRow", [
       { type: "Palette", palette: "Brand" },
       { type: "Group", name: "Pars" },
     ]);
     expect(rowColours(row, show()).map((c) => c.name)).toEqual(["Gold", "Blue"]);
     expect(rowPressMessages(row, show(), [], "Gold")).toEqual([
-      { type: "ApplyPaletteColour", fixtures: [2, 1], palette: "Brand", colour: "Gold" },
+      { type: "ApplyColourName", fixtures: [2, 1], colour: "Gold" },
     ]);
-    expect(editRow(row, { op: "rename", from: "Gold", to: "Sun" })).toEqual({
+    expect(editRow(row, show(), { op: "rename", from: "Gold", to: "Sun" })).toEqual({
       control: null,
-      messages: [{ type: "RenamePaletteColour", palette: "Brand", from: "Gold", to: "Sun" }],
+      messages: [{ type: "RenameColourName", from: "Gold", to: "Sun" }],
     });
+    expect(
+      editRow(row, show(), { op: "recolour", name: "Gold", colour: { red: 1, green: 2, blue: 3 } })
+        .messages,
+    ).toEqual([
+      {
+        type: "SetPaletteColour",
+        palette: "Brand",
+        colour: "Gold",
+        value: { red: 1, green: 2, blue: 3 },
+      },
+    ]);
+    const white = { red: 100, green: 100, blue: 100 };
+    expect(editRow(row, show(), { op: "add", colour: { name: "Sky", colour: white } })).toEqual({
+      control: null,
+      messages: [
+        { type: "AddColourName", palette: "Brand" },
+        { type: "RenameColourName", from: "Colour 3", to: "Sky" },
+        { type: "SetPaletteColour", palette: "Brand", colour: "Sky", value: white },
+      ],
+    });
+    expect(editRow(row, show(), { op: "remove", name: "Blue" }).messages).toEqual([
+      { type: "RemoveColourName", name: "Blue", confirmed: false },
+    ]);
     const own = useOwnColours(row, show());
     expect(own.colours?.map((c) => c.name)).toEqual(["Gold", "Blue"]);
-    const changed = editRow(own, { op: "remove", name: "Blue" });
+    const changed = editRow(own, show(), { op: "remove", name: "Blue" });
     expect(changed.messages).toEqual([]);
     expect(changed.control?.colours?.map((c) => c.name)).toEqual(["Gold"]);
     expect(rowPressMessages(own, show(), [], "Blue")).toEqual([

@@ -2,6 +2,6 @@
 import type { FixtureId } from "./FixtureId";
 
 /**
- * A fixture of a scene that shows a palette colour (FR-060).
+ * A fixture of a scene that shows a colour name (FR-932, ADR-0121).
  */
-export type SceneColour = { fixture: FixtureId, palette: string, colour: string, };
+export type SceneColour = { fixture: FixtureId, colour: string, };

@@ -11,6 +11,7 @@ import type { MidiKind } from "../protocol/MidiKind";
 import type { MidiLink } from "../protocol/MidiLink";
 import type { State } from "../protocol/State";
 import { levelMessages, pressMessages, releaseMessages } from "./controls";
+import { DEFAULT_CHANGE } from "./palettes";
 
 /** A message of a button or fader: value 0 to 127; note off has 0. */
 export interface MidiEvent {
@@ -370,6 +371,18 @@ export function midiFunctions(show: State): MidiFunction[] {
       link: { type: "Crossfader", number },
     });
   }
+  // @req FR-950
+  for (const p of show.palettes) {
+    list.push({
+      group: "Palettes",
+      label: `Palette ${p.name}`,
+      link: {
+        type: "MasterPalette",
+        palette: p.name,
+        change: show.palette_change ?? DEFAULT_CHANGE,
+      },
+    });
+  }
   return list;
 }
 
@@ -382,6 +395,8 @@ export function functionName(link: Link, show: State): string {
       return `${link.name} (deleted)`;
     case "Effect":
       return `Start and stop ${link.name}`;
+    case "MasterPalette":
+      return `Palette ${link.palette}`;
     case "Flash": {
       const target = link.target;
       if (target.type === "Fixtures") return `Flash ${target.fixtures.length} fixtures`;

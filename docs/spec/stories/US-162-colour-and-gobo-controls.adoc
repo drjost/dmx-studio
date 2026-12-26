@@ -1,7 +1,7 @@
 [#US-162]
 = US-162: Pick colours and gobos with dedicated controls
-Status:: draft
-Traces to:: <<FR-404>>, <<FR-405>>, <<FR-406>>, <<FR-407>>
+Status:: implemented
+Traces to:: <<FR-404>>, <<FR-405>>, <<FR-954>>, <<FR-407>>
 
 As a lighting operator, I want a colour wheel, a colour row, a colour mixer
 and a gobo wheel on my pages, so that I set colour and beam without opening
@@ -20,3 +20,8 @@ then only the row changes; switching to own colours copies the palette.
 * Given a colour mixer in RGBW on a par with white and one without, when I set
 red 255 and white 51, then the first gets red 100 % and white 20 %, the
 second red 100 % and green and blue 20 % mixed from white.
+
+== Examples
+
+* A colour row without own colours shows "Primary 1" to "Background" in the master palette's colours; "Accent" renamed to "Spot" in its properties is "Spot" in every palette and scene.
+* Removing "Accent" from the row while a scene uses it names the scene and removes it only after "Remove anyway".

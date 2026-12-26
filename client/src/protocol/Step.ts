@@ -5,4 +5,4 @@ import type { Rgb } from "./Rgb";
 /**
  * One colour of a colour list of an effect step.
  */
-export type Step = { "Colour": Rgb } | { "Palette": PaletteRef };
+export type Step = { "Colour": Rgb } | { "Name": string } | { "Palette": PaletteRef };

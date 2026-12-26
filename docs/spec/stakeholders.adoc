@@ -626,7 +626,8 @@ blackout or an effect changes what it sends.
 
 [#NEED-077]
 === NEED-077: Switch the whole colour look with one master palette
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: drjost, 2026-12-26 (chat: "Use colour agnostic naming ... Primary color 1,2, accent color, secondary color or similar", "when changing the master palette all connected channels or fixtures use the new colours identified by the same name in the new palette", "the UI is not good, let's improve there"); prototype docs/prototypes/palettes (design canvas "Palettes rework"), approved by drjost 2026-12-26

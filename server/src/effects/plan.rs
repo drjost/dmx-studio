@@ -11,7 +11,7 @@ use super::timed;
 use super::{
     BuiltIn, EffectDefinition, EffectError, LaneType, MAX_RANDOM_WRITES, StepKind, convert,
 };
-use crate::engine::{DEFAULT_TEMPO, Palette, Rgb, Step};
+use crate::engine::{DEFAULT_TEMPO, PaletteColour, Rgb, Step};
 use crate::expression::{self, Formula, Vars};
 
 /// The most settings of one step.
@@ -213,8 +213,10 @@ impl Plan {
     }
 
     /// The current colours of the Colour list steps, by step id, so that a
-    /// palette colour follows its palette (FR-101).
-    pub fn colours(&self, palettes: &[Palette]) -> HashMap<u32, Vec<Rgb>> {
+    /// colour name follows the master palette (FR-933). `shown` holds the
+    /// colour of each name.
+    pub fn colours(&self, shown: &[PaletteColour]) -> HashMap<u32, Vec<Rgb>> {
+        let named = |name: &str| shown.iter().find(|c| c.name == name).map(|c| c.colour);
         self.ops
             .iter()
             .filter(|op| op.kind == StepKind::ColourList)
@@ -224,13 +226,8 @@ impl Plan {
                     .iter()
                     .filter_map(|step| match step {
                         Step::Colour(colour) => Some(*colour),
-                        Step::Palette(reference) => palettes
-                            .iter()
-                            .find(|p| p.name == reference.palette)?
-                            .colours
-                            .iter()
-                            .find(|c| c.name == reference.colour)
-                            .map(|c| c.colour),
+                        Step::Name(name) => named(name),
+                        Step::Palette(reference) => named(&reference.colour),
                     })
                     .collect();
                 (op.id, colours)
@@ -556,11 +553,11 @@ impl Runner {
     pub fn new(
         definition: &EffectDefinition,
         n: usize,
-        palettes: &[Palette],
+        shown: &[PaletteColour],
     ) -> Result<Self, EffectError> {
         let plan = Plan::compile(definition)?;
         Ok(Runner {
-            colours: plan.colours(palettes),
+            colours: plan.colours(shown),
             values: vec![0.0; n * plan.slots()],
             memory: vec![f64::NAN; n * plan.states()],
             inputs: definition.inputs.iter().map(|i| i.default).collect(),

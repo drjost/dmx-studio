@@ -244,7 +244,7 @@
       <!-- @req FR-396 -->
       <div class="label-only">{label}</div>
     {:else if isRow}
-      <!-- @req FR-406, FR-059 -->
+      <!-- @req FR-954, FR-951 -->
       <div class="card" role="group" aria-label={label}>
         <span class="title">
           {label}

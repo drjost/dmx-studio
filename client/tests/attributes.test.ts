@@ -139,7 +139,7 @@ describe("colour controls mix amber, lime, UV and CMY", () => {
     expect(green).toContainEqual({ type: "Set", fixtures: [6], attribute: "UV", level: 0 });
   });
 
-  // @req US-372, FR-710, FR-406
+  // @req US-372, FR-710, FR-954
   it("mixes the new channels for a colour of a row with own colours", () => {
     const row = control("ColourRow", [{ type: "Fixture", fixture: 5 }], {
       colours: [{ name: "Red", colour: { red: 100, green: 0, blue: 0 } }],

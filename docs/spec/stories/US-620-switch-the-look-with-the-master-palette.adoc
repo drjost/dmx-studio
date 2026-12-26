@@ -13,3 +13,10 @@ same name in that palette without reprogramming.
 * Given Fade with 2 s, when I switch the master palette, then each changed colour reaches the new colour after 2 s, and the top bar shows "Palettes · Cold show".
 * Given "Festival" without a colour for "Background", when I make it the master palette, then fixtures using "Background" keep their colour and the panel shows "No Background".
 * Given a project saved before this change with two palettes, when I open it, then the frame is the same as before and the load report lists the references turned into fixed colours.
+
+== Examples
+
+* "Warm show" (master) gives "Primary 1" red, "Cold show" blue. A PAR showing "Primary 1" outputs 100/0/0 %; after a Cut to "Cold show" it outputs 0/0/100 %; with Fade 2 s it outputs 50/0/50 % after 1 s.
+* "Cold show" has no "Background": a PAR showing "Background" keeps the dark red it had, also after the project is saved and opened again.
+* A Session cell of the row "Night" holds "Cold show" with Cut: launching the row makes "Cold show" the master palette.
+* An older project with "Warm / Accent" and two references to "Cold" opens with "Cold" as master; the reference to "Warm / Accent" is listed as now being a fixed colour and outputs as before.

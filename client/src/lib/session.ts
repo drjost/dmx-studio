@@ -5,27 +5,30 @@
 import type { Cell } from "../protocol/Cell";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { ColumnState } from "../protocol/ColumnState";
+import type { PaletteChange } from "../protocol/PaletteChange";
 import type { Quantise } from "../protocol/Quantise";
 import type { Scene } from "../protocol/Scene";
 import type { SessionState } from "../protocol/SessionState";
 import type { State } from "../protocol/State";
 
-/** The panels the toolbar of Live opens; scenes are edited there and have
+/** The panels the toolbar of Live opens (FR-937); scenes are edited there and have
  * no navigation item of their own (FR-525). */
 // @req FR-525
-export const LIVE_PANELS = ["Scenes", "Palettes"] as const;
+export const LIVE_PANELS = ["Scenes", "Palettes", "Position"] as const;
 export type LivePanel = (typeof LIVE_PANELS)[number];
 
 /** Beats in one bar (FR-455). */
 export const BEATS_PER_BAR = 4;
 
 /** What a cell of the grid holds. */
-export type CellKind = "empty" | "look" | "effect" | "stop";
+export type CellKind = "empty" | "look" | "effect" | "palette" | "stop";
 
 export interface GridCell {
   kind: CellKind;
   /** The effect instance of an effect clip (FR-837). */
   instance?: string;
+  /** The palette a palette cell switches to (FR-950). */
+  palette?: string;
 }
 
 /** The choices of the launch quantisation, in menu order (FR-444). */
@@ -63,6 +66,8 @@ export function cellOf(state: State, scene: Scene, column: ColumnState): GridCel
   if (cell?.type === "Stop") return { kind: "stop" };
   // @req FR-837
   if (cell?.type === "Effect") return { kind: "effect", instance: cell.instance };
+  // @req FR-950
+  if (cell?.type === "Palette") return { kind: "palette", palette: cell.palette };
   const fixtures = column.group
     ? (state.groups.find((g) => g.name === column.name)?.fixtures ?? [])
     : [];
@@ -85,6 +90,8 @@ export function kindLabel(cell: GridCell): string {
       return "Stop";
     case "effect":
       return "Effect · holds";
+    case "palette":
+      return "Palette · switches";
     case "empty":
       return "Keeps running";
   }
@@ -229,6 +236,12 @@ export function instanceCell(name: string): Cell {
   return { type: "Effect", instance: name };
 }
 
+/** The cell that makes `palette` the master palette (FR-950). */
+// @req FR-950
+export function paletteCell(palette: string, change: PaletteChange): Cell {
+  return { type: "Palette", palette, change };
+}
+
 /** Puts `cell` into the cell of `scene` in `column`, or empties it (FR-837). */
 export function setClipMessage(scene: string, column: string, cell: Cell | null): ClientMessage {
   return { type: "SetClip", scene, column, cell };
@@ -237,6 +250,7 @@ export function setClipMessage(scene: string, column: string, cell: Cell | null)
 /** The name a clip cell shows: its effect instance, or the scene of a look (board Session). */
 // @req FR-453
 export function clipName(cell: GridCell, scene: string): string {
+  if (cell.kind === "palette") return cell.palette ?? scene;
   return cell.kind === "effect" ? (cell.instance ?? scene) : scene;
 }
 
@@ -251,6 +265,7 @@ export function clipSub(cell: GridCell): string {
 export const CLIP_ICON: Record<CellKind, string> = {
   look: "M4 5h16v14H4zM4 12h16",
   effect: "M13 2L4 14h7l-1 8 9-12h-7z",
+  palette: "M12 3a9 9 0 1 0 0 18h2v-5h7v-4a9 9 0 0 0-9-9zM7 11h1M11 7h1M16 9h1",
   stop: "M5 5h14v14H5z",
   empty: "M5 12h14",
 };
@@ -270,5 +285,6 @@ export function rowSub(state: State, scene: Scene): string {
 
 /** The colour of a clip kind on the grid (board Session). */
 export function clipColour(kind: CellKind): string {
+  if (kind === "palette") return "#e86a8a";
   return kind === "effect" ? "#ff7a90" : "#e8a33d";
 }

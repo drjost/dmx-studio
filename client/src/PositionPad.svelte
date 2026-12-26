@@ -84,7 +84,6 @@
 
 {#if aimable || wheels.length > 0}
   <section>
-    <h2>Position</h2>
     {#if aimable}
       <div
         class="pad"
@@ -120,6 +119,8 @@
       </label>
     {/each}
   </section>
+{:else}
+  <p class="empty">Select fixtures with pan and tilt, or with colour or gobo wheels.</p>
 {/if}
 
 <style>

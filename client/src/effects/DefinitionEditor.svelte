@@ -275,7 +275,7 @@
         <StepHeader
           {definition}
           {place}
-          palettes={show.palettes}
+          names={show.shown_colours ?? []}
           {open}
           {setOpen}
           {drag}

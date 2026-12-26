@@ -136,7 +136,7 @@
     sendAll(xyMessages(control, show, selection, Math.round(x * 100), Math.round((1 - y) * 100)));
   }
 
-  // The palette (FR-406): the swatch pressed last on this device carries a ring.
+  // The palette (FR-954): the swatch pressed last on this device carries a ring.
   let chosen: string | undefined = $state();
   function swatch(name: string) {
     chosen = name;
@@ -188,7 +188,7 @@
       <span class="state">{missing ? "scene missing" : buttonSub(control, show, held)}</span>
     </button>
   {:else if kind === "palette"}
-    <!-- @req FR-406, FR-504 -->
+    <!-- @req FR-954, FR-504 -->
     <div class="inner" role="group" aria-label={label}>
       <span class="cap left">{label}</span>
       <div class="swatches">

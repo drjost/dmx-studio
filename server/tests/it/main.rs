@@ -78,6 +78,8 @@ mod mute_solo;
 mod network;
 mod output_switch;
 mod palettes;
+mod palettes_master;
+mod palettes_timing;
 mod prepare_nodes;
 mod project_files;
 mod project_store;

@@ -1079,42 +1079,34 @@
       "colours": [
         {
           "fixture": 1,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 2,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 3,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 4,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 5,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 6,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 7,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 8,
-          "palette": "Venue",
           "colour": "Warm"
         }
       ]
@@ -1612,42 +1604,34 @@
       "colours": [
         {
           "fixture": 1,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 2,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 3,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 4,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 5,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 6,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 7,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 8,
-          "palette": "Venue",
           "colour": "Warm"
         }
       ],
@@ -2166,42 +2150,34 @@
       "colours": [
         {
           "fixture": 1,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 2,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 3,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 4,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 5,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 6,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 7,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 8,
-          "palette": "Venue",
           "colour": "Warm"
         }
       ],
@@ -2761,42 +2737,34 @@
       "colours": [
         {
           "fixture": 1,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 2,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 3,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 4,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 5,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 6,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 7,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 8,
-          "palette": "Venue",
           "colour": "Warm"
         }
       ],
@@ -3346,42 +3314,34 @@
       "colours": [
         {
           "fixture": 1,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 2,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 3,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 4,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 5,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 6,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 7,
-          "palette": "Venue",
           "colour": "Warm"
         },
         {
           "fixture": 8,
-          "palette": "Venue",
           "colour": "Warm"
         }
       ],
@@ -4967,6 +4927,21 @@
       ]
     }
   ],
+  "colour_names": [
+    "Primary 1",
+    "Primary 2",
+    "Secondary",
+    "Accent",
+    "Highlight",
+    "Background",
+    "Warm",
+    "Red",
+    "Magenta",
+    "Blue",
+    "Cyan",
+    "Lime"
+  ],
+  "master_palette": "Venue",
   "master_timeout_s": 30,
   "show_tempo": 120.0,
   "effects": {
@@ -5177,28 +5152,16 @@
             ],
             "colours": [
               {
-                "Palette": {
-                  "palette": "Venue",
-                  "colour": "Red"
-                }
+                "Name": "Red"
               },
               {
-                "Palette": {
-                  "palette": "Venue",
-                  "colour": "Magenta"
-                }
+                "Name": "Magenta"
               },
               {
-                "Palette": {
-                  "palette": "Venue",
-                  "colour": "Blue"
-                }
+                "Name": "Blue"
               },
               {
-                "Palette": {
-                  "palette": "Venue",
-                  "colour": "Cyan"
-                }
+                "Name": "Cyan"
               }
             ]
           }

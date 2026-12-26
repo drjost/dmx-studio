@@ -2,6 +2,6 @@
 import type { PaletteColour } from "./PaletteColour";
 
 /**
- * A named list of colours in a fixed order.
+ * A palette: a colour for some or all of the colour names, in their order.
  */
 export type Palette = { name: string, colours: Array<PaletteColour>, };

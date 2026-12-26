@@ -13,8 +13,8 @@ use ts_rs::TS;
 
 use super::mixing::{ChannelMix, Routing};
 use super::{
-    Attribute, Engine, EngineError, Fixture, FixtureId, FlashTarget, Group, Palette, Processing,
-    Rgb,
+    Attribute, Engine, EngineError, Fixture, FixtureId, FlashTarget, Group, PaletteColour,
+    Processing, Rgb,
 };
 use crate::effects::flash::FlashWatch;
 use crate::effects::plan::Moment;
@@ -130,8 +130,8 @@ struct Places {
 struct Runtime {
     /// The running instances, each after those that feed it.
     running: Vec<Running>,
-    /// The palettes the colours of the running instances were taken from.
-    palettes: Vec<Palette>,
+    /// The colour of each name that the running instances were given.
+    colours: Vec<PaletteColour>,
     /// How often a step plan was run for a group.
     runs: u64,
 }
@@ -298,6 +298,12 @@ impl Engine {
         &mut self,
         mut definition: EffectDefinition,
     ) -> Result<(), EngineError> {
+        // @req FR-932
+        for colour in definition.steps.iter_mut().flat_map(|s| &mut s.colours) {
+            if let super::Step::Palette(reference) = colour {
+                *colour = super::Step::Name(std::mem::take(&mut reference.colour));
+            }
+        }
         let index = self.definition_index(&definition.name).ok();
         definition.check().map_err(|e| EngineError(e.0))?;
         definition = definition.spelled();
@@ -611,7 +617,7 @@ impl Engine {
                 .position(|g| g.name == instance.group)
                 .unwrap_or_default(),
             outputs: instance.outputs.keys().map(|o| plan.output(o)).collect(),
-            colours: plan.colours(&self.palettes),
+            colours: plan.colours(&self.table(None)),
             after: definition.reads_before().then(|| {
                 definition
                     .outputs
@@ -995,12 +1001,17 @@ impl Engine {
     }
 
     pub(super) fn effect_colour_steps(&mut self) -> impl Iterator<Item = &mut super::Step> {
+        self.effect_colour_lists().flatten()
+    }
+
+    /// The colour lists of the steps of every definition.
+    pub(super) fn effect_colour_lists(&mut self) -> impl Iterator<Item = &mut Vec<super::Step>> {
         self.effects
             .show
             .definitions
             .iter_mut()
             .flat_map(|d| &mut d.steps)
-            .flat_map(|s| &mut s.colours)
+            .map(|s| &mut s.colours)
     }
 
     /// Compiles the definitions again after their colours were renamed.
@@ -1103,17 +1114,21 @@ impl Engine {
         let mut runtime = self.runtime();
         let Runtime {
             running,
-            palettes,
+            colours,
             runs,
         } = &mut *runtime;
         if running.is_empty() {
             return;
         }
         let frame = self.effects.frame_time.unwrap_or(now);
-        if *palettes != self.palettes {
-            palettes.clone_from(&self.palettes);
+        // A switch or a change of a palette reaches the running instances
+        // without restarting them.
+        // @req FR-933, FR-934
+        let shown = self.table(Some(frame));
+        if *colours != shown {
+            *colours = shown;
             for bound in running.iter_mut().filter_map(|r| r.bound.as_mut()) {
-                bound.colours = bound.plan.colours(palettes);
+                bound.colours = bound.plan.colours(colours);
             }
         }
         let tempo = f64::from(self.show_tempo());
