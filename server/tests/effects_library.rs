@@ -210,3 +210,61 @@ async fn the_test_run_follows_a_renamed_definition_and_tells_of_a_deleted_one() 
     let gone = next(&mut socket, &["EffectPreviewMoved"]).await;
     assert_eq!((&gone["from"], &gone["to"]), (&json!("New"), &Value::Null));
 }
+
+// @req FR-845
+#[tokio::test(flavor = "multi_thread")]
+async fn a_deleted_library_definition_is_gone_and_the_shows_keep_their_copies() {
+    let store = temp_path("effect-library-delete").with_extension("db");
+    let (server, mut socket) = start(&store).await;
+    for name in ["Chase", "Glow"] {
+        send(
+            &mut socket,
+            json!({"type": "NewEffectDefinition", "name": name}),
+        )
+        .await;
+        send(
+            &mut socket,
+            json!({"type": "SaveEffectToLibrary", "name": name}),
+        )
+        .await;
+        next(&mut socket, &["EffectLibrary"]).await;
+    }
+
+    // Without the confirmation of the operator nothing is removed.
+    send(
+        &mut socket,
+        json!({"type": "DeleteEffectFromLibrary", "name": "Chase", "confirmed": false}),
+    )
+    .await;
+    next(&mut socket, &["Error"]).await;
+    send(
+        &mut socket,
+        json!({"type": "DeleteEffectFromLibrary", "name": "Chase", "confirmed": true}),
+    )
+    .await;
+    let library = next(&mut socket, &["EffectLibrary", "Error"]).await;
+    assert_eq!(library["names"], json!(["Glow"]), "{library}");
+
+    // The show still has its definition.
+    send(
+        &mut socket,
+        json!({"type": "RenameEffectDefinition", "from": "Chase", "to": "Kept"}),
+    )
+    .await;
+    state_where(&mut socket, |s| definitions(s) == ["Kept", "Glow"]).await;
+
+    send(
+        &mut socket,
+        json!({"type": "DeleteEffectFromLibrary", "name": "Chase", "confirmed": true}),
+    )
+    .await;
+    let refused = next(&mut socket, &["Error"]).await;
+    assert!(refused["message"].as_str().unwrap().contains("Chase"));
+
+    drop(socket);
+    drop(server);
+    let (_server, mut socket) = start(&store).await;
+    send(&mut socket, json!({"type": "ListEffectLibrary"})).await;
+    let library = next(&mut socket, &["EffectLibrary", "Error"]).await;
+    assert_eq!(library["names"], json!(["Glow"]), "{library}");
+}
