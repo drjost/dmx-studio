@@ -9,9 +9,7 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::{fixture_type, temp_path};
 use dmx_studio::effects::preview::Preview;
-use dmx_studio::effects::{
-    EffectDefinition, EffectInstance, EffectTarget, LaneType, StepKind,
-};
+use dmx_studio::effects::{EffectDefinition, EffectInstance, EffectTarget, LaneType, StepKind};
 use dmx_studio::engine::{Attribute, Engine};
 use dmx_studio::projects::Project;
 use dmx_studio::store::ProjectStore;
@@ -30,13 +28,20 @@ fn scripted(name: &str, text: &str) -> EffectDefinition {
 
 /// Switches between `low` and `high` (of 1) `rate` times per second.
 fn square(rate: u32, low: f32, high: f32) -> EffectDefinition {
-    let text = format!("if((t * {rate}) % 1 < 0.5, {}, {})", high * 255.0, low * 255.0);
+    let text = format!(
+        "if((t * {rate}) % 1 < 0.5, {}, {})",
+        high * 255.0,
+        low * 255.0
+    );
     scripted("Strobe", &text)
 }
 
 fn rig(definition: EffectDefinition, attribute: Attribute) -> (Engine, Instant) {
     let mut engine = Engine::new();
-    let par = fixture_type("Par", &[Attribute::Intensity, Attribute::Red, Attribute::Pan]);
+    let par = fixture_type(
+        "Par",
+        &[Attribute::Intensity, Attribute::Red, Attribute::Pan],
+    );
     let id = engine.add_fixture("A", &par, "Standard", 1, 1).unwrap();
     engine.save_group("Front", &[id]).unwrap();
     let name = definition.name.clone();
@@ -172,7 +177,12 @@ fn each_damaged_definition_of_a_project_is_refused_by_name_and_the_rest_loads() 
     definitions.push(EffectDefinition::new("Good"));
     let mut engine = Engine::new();
     load(&mut engine, definitions);
-    let loaded: Vec<_> = engine.effects().definitions.iter().map(|d| &d.name).collect();
+    let loaded: Vec<_> = engine
+        .effects()
+        .definitions
+        .iter()
+        .map(|d| &d.name)
+        .collect();
     assert_eq!(loaded, ["Good"]);
     let refused = engine.refused_effects();
     assert_eq!(refused.len(), 3);

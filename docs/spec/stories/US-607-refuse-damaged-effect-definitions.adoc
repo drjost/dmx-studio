@@ -1,6 +1,6 @@
 [#US-607]
 = US-607: Refuse damaged effect definitions one by one
-Status:: draft
+Status:: implemented
 Traces to:: <<NFR-072>>
 
 As a lighting operator, I want a damaged effect to be left out alone, so

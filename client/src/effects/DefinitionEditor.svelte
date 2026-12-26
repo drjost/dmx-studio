@@ -10,6 +10,7 @@
   import StepHeader from "./StepHeader.svelte";
   import StepLibrary from "./StepLibrary.svelte";
   import {
+    FLASH_WARNING,
     MAX_STEPS,
     STEPS,
     addBuiltin,
@@ -378,6 +379,10 @@
           ></div>
         {/each}
       </div>
+      <!-- @req FR-838 -->
+      {#if report?.flashing}
+        <p class="flash" role="alert">⚠ {FLASH_WARNING}</p>
+      {/if}
       <div class="caption">
         Driven by the test sliders and the sources you pick. Nothing is sent to the lights.
       </div>
@@ -415,6 +420,7 @@
             {#if u.warn}<span class="fx-wb">⚠ {u.warn}</span>{/if}
             {#if u.running}<span class="running">running</span>{/if}
           </span>
+          {#if u.flashing}<span class="flash">⚠ {FLASH_WARNING}</span>{/if}
           <span>{u.group}: {u.inputs}</span>
           <span class="to">{u.outputs}</span>
         </button>
@@ -765,6 +771,11 @@
   }
   .running {
     color: var(--ok);
+  }
+  .flash {
+    margin: 0;
+    font-size: 12px;
+    color: var(--warn-text);
   }
   form {
     display: flex;

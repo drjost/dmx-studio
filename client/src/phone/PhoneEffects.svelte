@@ -2,7 +2,14 @@
   // Effects on the phone: one card per instance with start, stop and the
   // inputs connected to fixed values; no definition editor (ADR-0090, the
   // cards of the Session phone screen).
-  import { phoneCards, range, setFixedInput, valueText, type Card } from "../lib/effects";
+  import {
+    FLASH_WARNING,
+    phoneCards,
+    range,
+    setFixedInput,
+    valueText,
+    type Card,
+  } from "../lib/effects";
   import type { ScreenContext } from "../screens/context";
 
   let { ctx }: { ctx: ScreenContext } = $props();
@@ -16,6 +23,10 @@
 <!-- @req FR-808, FR-823 -->
 <div class="list" aria-label="Effects">
   <p class="intro">Effects are edited on a tablet or computer.</p>
+  <!-- @req NFR-072 -->
+  {#each ctx.show.refused_effects ?? [] as message, i (i)}
+    <p class="warn" role="alert">⚠ {message}</p>
+  {/each}
   {#each cards as card (card.name)}
     {const waiting = $derived(queued(card.name))}
     <section class={["card", { running: card.running }]} aria-label={card.name}>
@@ -29,6 +40,10 @@
         {/if}
         {#if card.warn}<span class="warn">⚠ {card.warn} unset</span>{/if}
       </p>
+      <!-- @req FR-838 -->
+      {#if card.flashing}
+        <p class="warn" role="alert">⚠ {FLASH_WARNING}</p>
+      {/if}
       <div class="buttons">
         <button
           type="button"

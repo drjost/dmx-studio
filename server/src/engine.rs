@@ -5119,6 +5119,16 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<QueuedEffect>>")]
     pub queued_effects: Vec<QueuedEffect>,
+    /// The running instances that flash more than 3 times per second
+    /// (FR-838).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub flashing_effects: Vec<String>,
+    /// The messages about effect definitions refused from the loaded project
+    /// (NFR-072).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub refused_effects: Vec<String>,
 }
 
 /// The position of a fader or knob, as devices show it (FR-401, FR-009).
@@ -6035,6 +6045,8 @@ impl Worker {
             running_effects: self.engine.running_effects(),
             queued_effects: self.engine.queued_effects(),
             switched_on: self.engine.switched_on(),
+            flashing_effects: self.engine.flashing_effects(),
+            refused_effects: self.engine.refused_effects().to_vec(),
         }
     }
 }
