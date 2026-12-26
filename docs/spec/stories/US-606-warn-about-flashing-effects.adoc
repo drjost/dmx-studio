@@ -1,0 +1,27 @@
+[#US-606]
+= US-606: Warn about flashing effects
+Status:: draft
+Traces to:: <<FR-838>>
+
+As a lighting operator, I want to be told when an effect flashes fast, so
+that I can protect photosensitive people.
+
+An output _flashes_ when the value of one fixture swings between low and
+high: a rise of at least half of the full range. It flashes _more than 3
+times per second_ when 4 such rises follow each other within less than
+0.95 s; the 50 ms of margin keep exactly 3 per second quiet although the
+frames do not fall on the exact times.
+
+== Acceptance criteria
+
+* Given a running instance that switches the intensity or a colour of its
+group between 0 and full 4 times per second, when a second has passed,
+then the warning about photosensitive people shows next to the instance.
+* Given instances that switch 3 times per second, swing 10 times per second
+only between 40 % and 60 %, or swing pan 4 times per second, when they run,
+then no warning shows.
+* Given a test preview whose light output switches 4 times per second, when
+it runs, then the warning shows next to the preview, and at 3 times per
+second it does not.
+* Given an instance with the warning, when it stops or slows to 3 times per
+second or less, then the warning goes away.

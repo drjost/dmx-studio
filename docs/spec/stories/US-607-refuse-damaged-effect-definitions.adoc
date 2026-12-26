@@ -1,0 +1,22 @@
+[#US-607]
+= US-607: Refuse damaged effect definitions one by one
+Status:: draft
+Traces to:: <<NFR-072>>
+
+As a lighting operator, I want a damaged effect to be left out alone, so
+that the rest of my show still loads and the lights keep running.
+
+== Acceptance criteria
+
+* Given a project with a definition of 17 steps, one of 25 lanes, one whose
+step reads a lane that only a later step adds (a loop) and a good one, when
+it is loaded, then the good one is there and a message on the Effects screen
+names each of the other three.
+* Given a project with a definition of 20,000 steps or outputs, when it is
+loaded, then it is refused at once, without holding up the output
+(NFR-027).
+* Given a damaged definition in the shared library, when I copy it into the
+show, then a message names it, and the other definitions of the library can
+still be copied.
+* Given a show loaded with refused definitions, when I load a show without
+damage, then the messages are gone.

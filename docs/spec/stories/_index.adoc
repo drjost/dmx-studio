@@ -383,3 +383,7 @@ include::US-603-see-a-group-on-a-plan-of-the-stage.adoc[leveloffset=+1]
 include::US-604-meter-levels-and-read-the-show-status.adoc[leveloffset=+1]
 
 include::US-605-see-displays-on-a-phone.adoc[leveloffset=+1]
+
+include::US-606-warn-about-flashing-effects.adoc[leveloffset=+1]
+
+include::US-607-refuse-damaged-effect-definitions.adoc[leveloffset=+1]
