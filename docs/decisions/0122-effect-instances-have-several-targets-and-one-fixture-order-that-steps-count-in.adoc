@@ -1,8 +1,8 @@
 [#ADR-0122]
 = ADR-0122: Effect instances have several targets and one fixture order that every step counts in
-:status: proposed
+:status: accepted
 :date: 2026-12-26
-:decision-makers: drjost (decisions in chat 2026-12-26), proposed by agent
+:decision-makers: drjost (decisions in chat 2026-12-26, accepted 2026-12-27), proposed by agent
 
 Status:: {status}
 Traces to:: <<NEED-070>>, <<FR-960>>, <<FR-962>>, <<FR-963>>, <<FR-964>>, <<FR-966>>, <<FR-967>>, <<FR-968>>, <<FR-971>>, <<FR-973>>, <<FR-974>>, <<FR-975>>, <<FR-977>>, <<FR-996>>, <<FR-997>>, <<FR-992>>, <<ADR-0110>>, <<ADR-0060>>

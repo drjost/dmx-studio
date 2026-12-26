@@ -3059,21 +3059,31 @@ Applied in:: <<FR-937>>
 
 [#Q-540]
 == Q-540: What happens when one fixture of a targeted group is taken out of an instance?
-Status:: open
+Status:: answered
 Traces to:: <<FR-960>>, <<FR-966>>
 Asked:: 2026-12-26, agent (spec drafts for effect targets and fixture order)
 Recommended:: As Matrix.dc.html does: the group is replaced by its other fixtures as single fixtures in the same places, so the order stays and channel choices for the group move to these fixtures; fixtures added to the group later then no longer join (FR-966). Alternative: keep the group as target with an exception list, so later fixtures still join.
+Answer:: As recommended: the group is replaced by its other fixtures as single fixtures in the same places; fixtures added to the group later no longer join.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-960>>, <<FR-966>>
 
 [#Q-541]
 == Q-541: Does the definition editor keep its "Make instance" button?
-Status:: open
+Status:: answered
 Traces to:: <<FR-986>>
 Asked:: 2026-12-26, agent (spec drafts for effect targets and fixture order)
 Recommended:: Yes, without the group picker: it makes a stopped instance of the open definition without targets, as "+ Effect" does (FR-986), and opens it in the effect list with the choice of targets open. Alternative: remove it, so instances are made only with "+ Effect".
+Answer:: As recommended: yes, without the group picker, working like "+ Effect".
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-986>>
 
 [#Q-542]
 == Q-542: Does the Order panel offer "Sort by stage position"?
-Status:: open
+Status:: answered
 Traces to:: <<FR-965>>
 Asked:: 2026-12-26, agent (spec drafts for effect targets and fixture order)
 Recommended:: Yes, as a one-time action as in Matrix.dc.html: it sorts the targets once by the stage position of their first fixture from left to right and clears the hand-made order; nothing follows the stage later, so the order stays the single source (FR-968). Alternative: leave it out; the operator drags.
+
+Answer:: As recommended: yes, as a one-time sort only.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-965>>

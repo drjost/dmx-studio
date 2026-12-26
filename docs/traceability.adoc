@@ -2573,7 +2573,7 @@
 |<<Q-535,Q-535>> |What does Apply store on a fixture: the colour value, the colour name, or both? |answered |<<FR-936,FR-936>> |<<FR-936,FR-936>> |drjost, 2026-12-26
 |<<Q-536,Q-536>> |Does "Delete colour" remove the colour from one palette or the colour name from all palettes? |answered |<<NEED-077,NEED-077>>, <<FR-945,FR-945>> |<<FR-945,FR-945>>, <<FR-953,FR-953>> |drjost, 2026-12-26
 |<<Q-537,Q-537>> |Where does the position pad go when palettes get their own panel? |answered |<<FR-937,FR-937>> |<<FR-937,FR-937>> |drjost, 2026-12-26
-|<<Q-540,Q-540>> |What happens when one fixture of a targeted group is taken out of an instance? |open |<<FR-960,FR-960>>, <<FR-966,FR-966>> |– |–
-|<<Q-541,Q-541>> |Does the definition editor keep its "Make instance" button? |open |<<FR-986,FR-986>> |– |–
-|<<Q-542,Q-542>> |Does the Order panel offer "Sort by stage position"? |open |<<FR-965,FR-965>> |– |–
+|<<Q-540,Q-540>> |What happens when one fixture of a targeted group is taken out of an instance? |answered |<<FR-960,FR-960>>, <<FR-966,FR-966>> |<<FR-960,FR-960>>, <<FR-966,FR-966>> |drjost, 2026-12-27
+|<<Q-541,Q-541>> |Does the definition editor keep its "Make instance" button? |answered |<<FR-986,FR-986>> |<<FR-986,FR-986>> |drjost, 2026-12-27
+|<<Q-542,Q-542>> |Does the Order panel offer "Sort by stage position"? |answered |<<FR-965,FR-965>> |<<FR-965,FR-965>> |drjost, 2026-12-27
 |===
