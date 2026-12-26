@@ -16,6 +16,7 @@
   import {
     fixtureDarkness,
     flowSources,
+    groupChannelLabel,
     isMuted,
     isSoloed,
     muteMessage,
@@ -214,7 +215,9 @@
         {const c = $derived(row.channel)}
         {const rule = $derived(flowRule(c))}
         {const out = $derived(flowOutput(c))}
-        {const chain = $derived(flowChain(c, by === "control"))}
+        {const chain = $derived(
+          flowChain(c, by === "control", (g, n) => groupChannelLabel(show, g, n)),
+        )}
         <div class={["cols", "row", { idle: row.idle }]}>
           <!-- @req FR-374 -->
           <div class="chips">
@@ -497,7 +500,8 @@
     color: var(--b-muted);
     white-space: nowrap;
   }
-  .cols.row.idle {
+  /* An idle channel of a control: greyed; its chip is greyed by itself. */
+  .cols.row.idle > :not(.chips) {
     opacity: 0.55;
   }
   .chips {
