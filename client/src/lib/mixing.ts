@@ -230,7 +230,10 @@ export function addressLabel(channel: FlowChannel): string {
 
 /** What can be picked in "By control": controls with a link and running animations. */
 // @req FR-378
-export function flowSources(show: State): { kind: "control" | "animation"; name: string }[] {
+// @req FR-840: every effect instance can be picked, also one named like a control.
+export function flowSources(
+  show: State,
+): { kind: "control" | "animation" | "effect"; name: string }[] {
   const controls = show.layouts
     .flatMap((l) => l.pages)
     .flatMap((p) => p.controls)
@@ -242,7 +245,14 @@ export function flowSources(show: State): { kind: "control" | "animation"; name:
     name: a.name,
   }));
   const seen = new Set<string>();
-  return [...controls, ...animations].filter((s) => !seen.has(s.name) && seen.add(s.name));
+  const effects = (show.effects?.instances ?? []).map((i) => ({
+    kind: "effect" as const,
+    name: i.name,
+  }));
+  return [
+    ...[...controls, ...animations].filter((s) => !seen.has(s.name) && seen.add(s.name)),
+    ...effects,
+  ];
 }
 
 /** Asks the server for Signal flow reports of `query`, or stops them with `null`. */

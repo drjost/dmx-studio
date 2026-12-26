@@ -56,11 +56,16 @@
   let by: "fixture" | "control" = $state("fixture");
   // svelte-ignore state_referenced_locally
   let picked: number | null = $state(initial);
-  let pickedSource: string | null = $state(null);
+  // @req FR-840: by kind and name, as a control and an instance may share one.
+  let pickedSource: { kind: string; name: string } | null = $state(null);
   // The board opens with the first fixture or control already traced.
   const fixture = $derived(picked ?? show.fixtures[0]?.id ?? null);
   const controls = $derived(flowSources(show));
-  const source = $derived(pickedSource ?? controls[0]?.name ?? null);
+  const traced = $derived(
+    controls.find((s) => s.kind === pickedSource?.kind && s.name === pickedSource?.name) ??
+      controls[0],
+  );
+  const source = $derived(traced?.name ?? null);
 
   // By control asks for every fixture, to also show the channels the control
   // is connected to but sends nothing to (FR-716).
@@ -90,8 +95,8 @@
   }
 
   const title = $derived(flowTitle(show, by, fixture, source));
-  const subtitle = $derived(flowSubtitle(show, by, fixture));
-  const cols = $derived(flowColumns(by));
+  const subtitle = $derived(flowSubtitle(show, by, fixture, traced?.kind));
+  const cols = $derived(flowColumns(by, traced?.kind));
 
   interface Row {
     key: string;
@@ -102,11 +107,11 @@
     idle: boolean;
   }
   /** One row per fixture channel; By control: the channels the control is connected to. */
-  // @req FR-715, FR-716
+  // @req FR-715, FR-716, FR-839, FR-840
   const rows = $derived.by((): Row[] => {
     if (!shown) return [];
     if (by === "control") {
-      return controlRows(show, shown.fixtures, source ?? "").map((r) => ({
+      return controlRows(show, shown.fixtures, source ?? "", traced?.kind).map((r) => ({
         ...r,
         key: `${r.fixture}-${r.channel.attribute}`,
         name: `${r.name} · ${channelKind(r.channel.attribute).name}`,
@@ -124,6 +129,34 @@
     );
   });
 </script>
+
+{#snippet chip(s: SourceChip)}
+  <span
+    class={["src", { idle: s.idle }]}
+    style={`border-color: ${s.winner ? s.colour : "var(--b-line)"}; background: ${s.winner ? "var(--b-card)" : "var(--b-panel)"}; opacity: ${s.winner ? 1 : s.idle ? 0.4 : 0.55}`}
+    title={s.idle
+      ? "Connected to this channel but sends nothing now"
+      : s.noValue
+        ? "Changes the value of this channel"
+        : s.winner
+          ? "This value counts"
+          : "Overruled by the mixing rule"}
+  >
+    <span class="sq" style={`background: ${s.colour}`}></span>
+    <span class="sname">{s.name}</span>
+    {#if s.via}<span class="via">{s.via}</span>{/if}
+    {#if s.idle}
+      <span class="notsending">not sending</span>
+    {:else if !s.noValue}
+      <span class="bar">
+        <span style={`width: ${s.level}%; background: ${s.colour}`}></span>
+      </span>
+      <span class="mono val" style={`color: ${s.winner ? "var(--b-text)" : "var(--b-muted)"}`}>
+        {s.level}%
+      </span>
+    {/if}
+  </span>
+{/snippet}
 
 <!-- @req FR-374, FR-375, FR-376, FR-377, FR-378, FR-641 -->
 <div class="board-root flow">
@@ -173,16 +206,17 @@
           </div>
         {/each}
       {:else}
-        {#each controls as s (s.name)}
-          <div class={["item", { picked: source === s.name }]}>
-            <button class="pick" onclick={() => (pickedSource = s.name)}>
+        {#each controls as s (`${s.kind}-${s.name}`)}
+          {const pages = $derived(s.kind === "effect" ? [] : pageNames(show.layouts, s.name))}
+          <div class={["item", { picked: traced === s }]}>
+            <button class="pick" onclick={() => (pickedSource = s)}>
               <span
                 class="sq"
-                style={`background: ${kindColour(s.kind === "animation" ? "Animation" : "Control")}`}
+                style={`background: ${kindColour(s.kind === "control" ? "Control" : "Animation")}`}
               ></span>
               <!-- @req FR-720 -->
-              <span class="nm" title={pageNames(show.layouts, s.name).join(", ")}>
-                {[s.name, ...pageNames(show.layouts, s.name)].join(" · ")}
+              <span class="nm" title={pages.join(", ")}>
+                {[s.name, ...pages].join(" · ")}
               </span>
               <span class="side">{s.kind}</span>
             </button>
@@ -217,7 +251,9 @@
         <div class="empty">Loading …</div>
       {:else if rows.length === 0 && by === "control"}
         <!-- @req FR-378 -->
-        <div class="empty">This control reaches no fixture channel.</div>
+        <div class="empty">
+          This {traced?.kind === "effect" ? "effect instance" : "control"} reaches no fixture channel.
+        </div>
       {/if}
       {#each rows as row (row.key)}
         {const c = $derived(row.channel)}
@@ -230,35 +266,8 @@
           <!-- @req FR-374 -->
           <div class="chips">
             <!-- @req FR-715, FR-716 -->
-            {#each row.chips as s, i (i)}
-              <span
-                class={["src", { idle: s.idle }]}
-                style={`border-color: ${s.winner ? s.colour : "var(--b-line)"}; background: ${s.winner ? "var(--b-card)" : "var(--b-panel)"}; opacity: ${s.winner ? 1 : s.idle ? 0.4 : 0.55}`}
-                title={s.idle
-                  ? "Connected to this channel but sends nothing now"
-                  : s.noValue
-                    ? "Changes the value of this channel"
-                    : s.winner
-                      ? "This value counts"
-                      : "Overruled by the mixing rule"}
-              >
-                <span class="sq" style={`background: ${s.colour}`}></span>
-                <span class="sname">{s.name}</span>
-                {#if s.via}<span class="via">{s.via}</span>{/if}
-                {#if s.idle}
-                  <span class="notsending">not sending</span>
-                {:else if !s.noValue}
-                  <span class="bar">
-                    <span style={`width: ${s.level}%; background: ${s.colour}`}></span>
-                  </span>
-                  <span
-                    class="mono val"
-                    style={`color: ${s.winner ? "var(--b-text)" : "var(--b-muted)"}`}
-                  >
-                    {s.level}%
-                  </span>
-                {/if}
-              </span>
+            {#each row.chips.filter((s) => !s.afterMix) as s, i (i)}
+              {@render chip(s)}
             {/each}
           </div>
           <!-- @req FR-375 -->
@@ -268,6 +277,10 @@
           </div>
           <!-- @req FR-376 -->
           <div class="chain">
+            <!-- @req FR-839: the instances that act on the mixed value. -->
+            {#each row.chips.filter((s) => s.afterMix) as s, i (i)}
+              {@render chip(s)}
+            {/each}
             {#each chain as d (d.name)}
               <span
                 class="dash"
@@ -277,7 +290,7 @@
                 {d.name}
               </span>
             {:else}
-              <span class="noproc">no processing</span>
+              {#if !row.chips.some((s) => s.afterMix)}<span class="noproc">no processing</span>{/if}
             {/each}
           </div>
           <div class="masters">

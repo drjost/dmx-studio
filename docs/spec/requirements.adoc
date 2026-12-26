@@ -6957,7 +6957,7 @@ Source:: risk R-06; takes the place of FR-043 for effects (Q-500)
 
 [#FR-839]
 === FR-839: Signal flow of a fixture: inputs including effect instances
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-070>>
 Priority:: should
@@ -6976,7 +6976,7 @@ Source:: Q-456, Q-500, ADR-0110; replaces FR-715 when the animations and Session
 
 [#FR-840]
 === FR-840: Signal flow of a control or an effect instance
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-044>>, <<NEED-048>>, <<NEED-070>>
 Priority:: should

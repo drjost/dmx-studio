@@ -52,7 +52,7 @@ const control = (name: string, over: Partial<Control>): Control => ({
 
 const definition = (name: string, before: boolean): EffectDefinition => ({
   name,
-  inputs: before ? [{ name: "In", kind: "Level", default: 0, builtin: "Before" }] : [],
+  inputs: before ? [{ name: "In", kind: { type: "Switch" }, default: 0, builtin: "Before" }] : [],
   outputs: [{ name: "Level", lane: "Level" }],
 });
 
@@ -63,7 +63,11 @@ const instance = (name: string, def = "Chase"): EffectInstance => ({
   outputs: { Level: { to: "Attribute", attribute: "Intensity" } },
 });
 
-function state(controls: Control[], instances: EffectInstance[], patch: Partial<State> = {}): State {
+function state(
+  controls: Control[],
+  instances: EffectInstance[],
+  patch: Partial<State> = {},
+): State {
   return show({
     layouts: [{ name: "Desk", columns: 8, rows: 6, pages: [{ name: "Show", controls }] }],
     effects: {
@@ -90,6 +94,8 @@ describe("inputs of a fixture channel", () => {
         {
           name: "Intensity",
           label: "Dimmer",
+          kind: "Automatic",
+          changed: false,
           attribute: "Intensity",
           routes: [{ fixture: 1, attribute: "Intensity", scale: 100, invert: false }],
         },

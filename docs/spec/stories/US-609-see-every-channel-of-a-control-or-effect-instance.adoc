@@ -1,7 +1,7 @@
 // One story per file: docs/spec/stories/US-NNN-short-title.adoc
 [#US-609]
 = US-609: See every channel of a control or an effect instance
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-840>>
 
 As an operator, I want to pick a control or an effect instance and see every channel it is connected to, so that I know what it will change before it sends.
