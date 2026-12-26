@@ -6474,7 +6474,8 @@ Source:: Q-480, Q-481
 
 [#FR-807]
 === FR-807: Connect a setting by dragging a lane port
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: could
 
@@ -6528,7 +6529,8 @@ Source:: canvas idea "bypass per step" (starred), Q-488; prototype docs/prototyp
 
 [#FR-811]
 === FR-811: Collapse the lanes area
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6540,7 +6542,8 @@ Source:: drjost, 2026-12-25 (chat: "make the lanes view below collapsible"); pro
 
 [#FR-812]
 === FR-812: Test a definition while editing
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6553,7 +6556,8 @@ Source:: canvas ideas "live values" and "preview" (starred), Q-488; prototype do
 
 [#FR-813]
 === FR-813: Show where a definition is used
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6737,7 +6741,8 @@ Source:: Q-489; canvas artboard "Step library", group Make; prototype docs/proto
 
 [#FR-827]
 === FR-827: Map step with a curve editor
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6837,7 +6842,8 @@ Source:: Q-489, ADR-0111
 
 [#FR-834]
 === FR-834: Curve thumbnails on steps
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: could
 
@@ -6860,7 +6866,8 @@ Source:: takes the place of FR-141 and FR-142 (Q-500); prototype docs/prototypes
 
 [#FR-836]
 === FR-836: Built-in inputs added by hand
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 

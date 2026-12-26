@@ -1,0 +1,453 @@
+{
+ "Clock": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "cycle",
+    "range": "Time",
+    "low": 0.05,
+    "high": 64,
+    "default": 4
+   },
+   {
+    "name": "clock",
+    "range": "Choice",
+    "choices": [
+     "Beats",
+     "Seconds"
+    ],
+    "default": 0.0
+   },
+   {
+    "name": "direction",
+    "range": "Choice",
+    "choices": [
+     "Forward",
+     "Backward",
+     "Ping-pong"
+    ],
+    "default": 0.0
+   },
+   {
+    "name": "offset",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   }
+  ]
+ },
+ "Wave": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "phase",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "shape",
+    "range": "Choice",
+    "choices": [
+     "Sine",
+     "Triangle",
+     "Ramp up",
+     "Ramp down",
+     "Square",
+     "Pulse"
+    ],
+    "default": 0.0
+   },
+   {
+    "name": "duty",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.5
+   }
+  ]
+ },
+ "Steps": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "phase",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "glide",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   }
+  ]
+ },
+ "Random": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "rate",
+    "range": "Number",
+    "low": 0,
+    "high": 16,
+    "default": 1
+   },
+   {
+    "name": "clock",
+    "range": "Choice",
+    "choices": [
+     "Beats",
+     "Seconds"
+    ],
+    "default": 0.0
+   },
+   {
+    "name": "smooth",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "per_fixture",
+    "range": "Switch",
+    "default": 1.0
+   }
+  ]
+ },
+ "ColourList": {
+  "writes": 3,
+  "settings": [
+   {
+    "name": "phase",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "blend",
+    "range": "Choice",
+    "choices": [
+     "Cut",
+     "Fade"
+    ],
+    "default": 0.0
+   },
+   {
+    "name": "mix",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 1
+   }
+  ]
+ },
+ "Hue": {
+  "writes": 3,
+  "settings": [
+   {
+    "name": "hue",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "saturation",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 1
+   },
+   {
+    "name": "brightness",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 1
+   }
+  ]
+ },
+ "Shape": {
+  "writes": 2,
+  "settings": [
+   {
+    "name": "phase",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "figure",
+    "range": "Choice",
+    "choices": [
+     "Circle",
+     "Eight",
+     "Line",
+     "Square",
+     "Triangle"
+    ],
+    "default": 0.0
+   },
+   {
+    "name": "size",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.5
+   },
+   {
+    "name": "centre_pan",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.5
+   },
+   {
+    "name": "centre_tilt",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.5
+   },
+   {
+    "name": "rotation",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   }
+  ]
+ },
+ "Value": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "value",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   }
+  ]
+ },
+ "Map": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "in",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "mode",
+    "range": "Choice",
+    "choices": [
+     "Smooth",
+     "Linear",
+     "Steps"
+    ],
+    "default": 0.0
+   }
+  ]
+ },
+ "Range": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "in",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "low",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "high",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 1
+   }
+  ]
+ },
+ "Curve": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "in",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "curve",
+    "range": "Choice",
+    "choices": [
+     "Ease in",
+     "Ease out",
+     "S-curve",
+     "Exponential"
+    ],
+    "default": 0.0
+   },
+   {
+    "name": "strength",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.5
+   }
+  ]
+ },
+ "Math": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "a",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "b",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "operation",
+    "range": "Choice",
+    "choices": [
+     "Add",
+     "Subtract",
+     "Multiply",
+     "Minimum",
+     "Maximum",
+     "Average"
+    ],
+    "default": 0.0
+   }
+  ]
+ },
+ "Smooth": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "in",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "up",
+    "range": "Time",
+    "low": 0,
+    "high": 60,
+    "default": 0
+   },
+   {
+    "name": "down",
+    "range": "Time",
+    "low": 0,
+    "high": 60,
+    "default": 0
+   }
+  ]
+ },
+ "Blend": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "a",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "b",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "amount",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.5
+   }
+  ]
+ },
+ "Limit": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "in",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "lowest",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "highest",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 1
+   }
+  ]
+ },
+ "Snap": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "in",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "levels",
+    "range": "Number",
+    "low": 2,
+    "high": 256,
+    "default": 4
+   }
+  ]
+ },
+ "Script": {
+  "writes": null,
+  "settings": []
+ }
+}
