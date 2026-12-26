@@ -34,6 +34,7 @@ export function kindColour(kind: SourceKind): string {
     case "Scene":
       return SOURCE_COLOURS.scene;
     case "Animation":
+    case "Effect":
       return SOURCE_COLOURS.animation;
     case "ByHand":
     case "Programmer":

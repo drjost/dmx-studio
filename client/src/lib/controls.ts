@@ -14,6 +14,7 @@ import type { PositionPreset } from "../protocol/PositionPreset";
 import type { Rgb } from "../protocol/Rgb";
 import type { State } from "../protocol/State";
 import { channelLink, channelValue } from "./channelvalue";
+import { colourLinks, colourValueMessages } from "./groupcolour";
 import { fixtureSend, sendOf, shapedLevel } from "./linking";
 import { slotNames } from "./show";
 import { targetsOf } from "./pages";
@@ -641,7 +642,9 @@ function colourMessages(show: State, fixtures: number[], colour: Rgb): ClientMes
 }
 
 /** Hue and saturation of the picked point on every fixture of the colour picker, as red, green and blue (FR-404). */
-// @req FR-404, FR-710
+// A picker linked to the colour of a group sends channel values of red, green
+// and blue there and leaves the selection alone (FR-726).
+// @req FR-404, FR-710, FR-726
 export function pickerMessages(
   control: Control,
   show: State,
@@ -649,7 +652,12 @@ export function pickerMessages(
   hue: number,
   saturation: number,
 ): ClientMessage[] {
-  return colourMessages(show, fixturesOf(control, show, selection), hueToRgb(hue, saturation));
+  const colour = hueToRgb(hue, saturation);
+  const own = colourLinks(control).length === 0 || hasFixtureTargets(control);
+  return [
+    ...colourValueMessages(control, colour),
+    ...(own ? colourMessages(show, fixturesOf(control, show, selection), colour) : []),
+  ];
 }
 
 /** The named slots of the gobo wheels of the control's fixtures (FR-405). */

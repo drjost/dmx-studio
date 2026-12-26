@@ -13,6 +13,7 @@ use std::time::{Duration, SystemTime};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::effects::Effects;
 use crate::engine::{
     Animation, Attribute, Cell, ChannelDetail, Fixture, FixtureId, FixtureType, Group, Mode,
     Palette, PaletteColour, Rgb, Scene, SceneColour, SceneTiming, SceneValue, Session, Source,
@@ -67,6 +68,8 @@ pub struct Project {
     pub show_tempo: f32,
     /// Quantisation and free columns of the Session page (ADR-0061).
     pub session: Session,
+    /// The effect definitions and instances (ADR-0113).
+    pub effects: Effects,
 }
 
 impl Default for Project {
@@ -89,6 +92,7 @@ impl Default for Project {
             master_timeout_s: Some(DEFAULT_MASTER_TIMEOUT_S),
             show_tempo: crate::engine::DEFAULT_TEMPO,
             session: Session::default(),
+            effects: Effects::default(),
         }
     }
 }
@@ -136,6 +140,7 @@ impl Project {
         }
         Project {
             name: name.to_string(),
+            effects: state.effects.clone(),
             fixture_types,
             fixtures: state.fixtures.iter().map(|f| f.fixture.clone()).collect(),
             scenes: state.scenes.clone(),
@@ -345,6 +350,10 @@ mod v1 {
         /// files without it have the defaults.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub session: Option<Session>,
+        /// Effect definitions and instances (ADR-0113); files without them
+        /// have none.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub effects: Option<Effects>,
     }
 
     fn default_show_tempo() -> f32 {
@@ -843,6 +852,7 @@ fn to_v1(project: &Project) -> v1::File {
         master_timeout_s: project.master_timeout_s,
         show_tempo: project.show_tempo,
         session: (project.session != Session::default()).then(|| project.session.clone()),
+        effects: (!project.effects.is_empty()).then(|| project.effects.clone()),
         layouts: project
             .layouts
             .iter()
@@ -1074,6 +1084,7 @@ fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
         master_timeout_s: file.master_timeout_s,
         show_tempo: file.show_tempo,
         session: file.session.unwrap_or_default(),
+        effects: file.effects.unwrap_or_default(),
         layouts: file.layouts.into_iter().map(from_v1_layout).collect(),
         midi_links: file.midi_links,
         placements: file

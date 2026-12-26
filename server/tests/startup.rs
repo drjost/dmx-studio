@@ -97,6 +97,7 @@ fn gala(fallback: Option<&str>) -> Project {
         master_timeout_s: Some(30),
         show_tempo: 120.0,
         session: Default::default(),
+        effects: Default::default(),
         groups: Vec::new(),
         palettes: Vec::new(),
     }
@@ -237,6 +238,7 @@ fn full_rig(target: SocketAddr) -> Project {
         master_timeout_s: Some(30),
         show_tempo: 120.0,
         session: Default::default(),
+        effects: Default::default(),
         groups: Vec::new(),
         palettes: Vec::new(),
     }

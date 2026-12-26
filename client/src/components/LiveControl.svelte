@@ -31,6 +31,7 @@
   import { dial, MIXER_LOOK, mixerColour, subText, valueText, wheelColour } from "../lib/livecard";
   import { colourOf, labelOf, targetsOf } from "../lib/pages";
   import { channelMark } from "../lib/channelvalue";
+  import { hueSaturation, remoteColour } from "../lib/groupcolour";
   import { linkMissing } from "../lib/controlpages";
 
   let {
@@ -152,10 +153,25 @@
   let point: { x: number; y: number } | undefined = $state();
   /** The colour last picked on this device (the small swatch beside the wheel). */
   let picked: string | undefined = $state();
+  /** Whether the operator is dragging on the wheel right now. */
+  let dragging = $state(false);
+  // @req FR-726, FR-722: a picker on the colour of a group shows that colour.
+  const remote = $derived(remoteColour(control, show));
+  const wheelPoint = $derived.by(() => {
+    if (!remote || dragging) return point;
+    const { hue, saturation } = hueSaturation(remote);
+    const angle = ((hue - 90) * Math.PI) / 180;
+    return {
+      x: 0.5 + (Math.cos(angle) * saturation) / 200,
+      y: 0.5 + (Math.sin(angle) * saturation) / 200,
+    };
+  });
+  const wheelSwatch = $derived(remote && !dragging ? cssColour(remote) : picked);
   function pointer(event: PointerEvent, wheel: boolean) {
     if (event.type === "pointerdown") {
       (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     } else if (event.buttons === 0) return;
+    dragging = wheel;
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
     const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
     const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
@@ -360,16 +376,21 @@
             role="slider"
             tabindex="0"
             aria-label={`${label}: hue and saturation`}
-            aria-valuenow={point ? Math.round(point.x * 100) : 50}
+            aria-valuenow={wheelPoint ? Math.round(wheelPoint.x * 100) : 50}
             onpointerdown={(e) => pointer(e, true)}
             onpointermove={(e) => pointer(e, true)}
+            onpointerup={() => (dragging = false)}
+            onpointercancel={() => (dragging = false)}
           >
-            {#if point}
-              <span class="dot" style:left={`${point.x * 100}%`} style:top={`${point.y * 100}%`}
+            {#if wheelPoint}
+              <span
+                class="dot"
+                style:left={`${wheelPoint.x * 100}%`}
+                style:top={`${wheelPoint.y * 100}%`}
               ></span>
             {/if}
           </div>
-          {#if picked}<span class="picked" style:background={picked}></span>{/if}
+          {#if wheelSwatch}<span class="picked" style:background={wheelSwatch}></span>{/if}
         </div>
       {:else}
         <div

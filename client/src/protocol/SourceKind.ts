@@ -3,4 +3,4 @@
 /**
  * What kind of source gives a value (FR-374).
  */
-export type SourceKind = "ByHand" | "Scene" | "Fader" | "Control" | "Animation" | "Programmer";
+export type SourceKind = "ByHand" | "Scene" | "Fader" | "Control" | "Animation" | "Effect" | "Programmer";

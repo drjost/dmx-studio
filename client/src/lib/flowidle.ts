@@ -16,7 +16,7 @@ import {
   channelFaders,
   channelInputName,
   channelSourceName,
-  isChannelFader,
+  isChannelRemote,
 } from "./channelvalue";
 import { flowSourceChips, SOURCE_COLOURS, type SourceChip } from "./flowboard";
 import { reaches } from "./linking";
@@ -152,7 +152,10 @@ function controlChannels(show: State, control: Control, fixture: FixtureState): 
 /** Where a control sends through a group channel to the channel, if it does. */
 function controlVia(show: State, control: Control, fixture: number, attribute: Attribute): string {
   const link = targetsOf(control).find(
-    (t) => t.type === "GroupChannel" && routed(show, t.group, t.channel, fixture) === attribute,
+    (t) =>
+      t.type === "GroupChannel" &&
+      // @req FR-726: the group channel "Colour" stands for red, green and blue.
+      routed(show, t.group, t.channel === "Colour" ? attribute : t.channel, fixture) === attribute,
   );
   return link?.type === "GroupChannel" ? viaText(show, link.group, link.channel) : "";
 }
@@ -234,7 +237,7 @@ function connected(show: State, fixture: FixtureState, attribute: Attribute): In
     );
   }
   for (const control of allControls(show)) {
-    if (isChannelFader(control)) continue;
+    if (isChannelRemote(control)) continue;
     if (inputs.some((i) => i.rank === RANK.control && i.name === control.name)) continue;
     if (!controlChannels(show, control, fixture).includes(attribute)) continue;
     inputs.push(
@@ -296,7 +299,7 @@ function reported(source: FlowSource): Input {
       ? RANK.hand
       : source.kind === "Scene" || source.kind === "Fader"
         ? RANK.scene
-        : source.kind === "Animation"
+        : source.kind === "Animation" || source.kind === "Effect"
           ? RANK.animation
           : RANK.control;
   return input(rank, source.name, source.name, "", byName(source.kind, source.name));

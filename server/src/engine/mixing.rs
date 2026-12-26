@@ -236,6 +236,8 @@ pub enum SourceKind {
     Fader,
     Control,
     Animation,
+    /// An output of a running effect instance (FR-815).
+    Effect,
     /// Changes that no control names (Q-280).
     Programmer,
 }
@@ -874,6 +876,7 @@ impl Engine {
         Ok(name)
     }
 
+    // @req FR-725
     fn free_channel_name(&self, group: &str, name: &str) -> Result<String, EngineError> {
         let name = name.trim();
         if name.is_empty() {
@@ -884,7 +887,15 @@ impl Engine {
                 .channels
                 .iter()
                 .any(|c| c.name == name);
-        if taken {
+        // The automatic channel Colour of a group of RGB fixtures (FR-725).
+        let colour = name == "Colour" && {
+            let members = self.members(&self.groups[self.group_index(group)?]);
+            !members.is_empty()
+                && [Attribute::Red, Attribute::Green, Attribute::Blue]
+                    .iter()
+                    .all(|a| members.iter().all(|f| f.channels.contains(a)))
+        };
+        if taken || colour {
             return Err(EngineError(format!(
                 "the group '{group}' already has a channel '{name}'"
             )));
@@ -1538,7 +1549,29 @@ impl Engine {
     /// The tables one frame needs.
     pub(super) fn prepare(&self, mode: Mode, now: Instant) -> Tables<'_> {
         let routing = self.routing();
-        let table = self.contributions(&routing, mode, now);
+        let mut table = self.contributions(&routing, mode, now);
+        // Effects are sources of the frame only, never of the levels a
+        // project saves (FR-815).
+        if mode == Mode::Frame {
+            for source in self.effect_sources(&routing, now) {
+                table
+                    .entry((source.fixture, source.attribute))
+                    .or_default()
+                    .push(Contribution {
+                        kind: SourceKind::Effect,
+                        name: source.name,
+                        via: source.via.map(|(group, channel, processing)| Via {
+                            group,
+                            channel,
+                            processing,
+                        }),
+                        sent: source.sent,
+                        level: source.level,
+                        order: source.order,
+                        hand: false,
+                    });
+            }
+        }
         let plans = self
             .animations
             .iter()
@@ -1616,7 +1649,10 @@ impl Engine {
                         s.name == name
                             && matches!(
                                 s.kind,
-                                SourceKind::Control | SourceKind::Animation | SourceKind::Fader
+                                SourceKind::Control
+                                    | SourceKind::Animation
+                                    | SourceKind::Effect
+                                    | SourceKind::Fader
                             )
                     }),
                 })
