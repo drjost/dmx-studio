@@ -3,6 +3,7 @@ import type { Attribute } from "./Attribute";
 import type { Behaviour } from "./Behaviour";
 import type { ControlColour } from "./ControlColour";
 import type { ControlKind } from "./ControlKind";
+import type { Display } from "./Display";
 import type { Indicator } from "./Indicator";
 import type { Link } from "./Link";
 import type { MixerMode } from "./MixerMode";
@@ -50,6 +51,11 @@ sends?: Array<TargetSend>,
  * in this or another layout, are the same control (FR-717, FR-718).
  */
 linked?: boolean, 
+/**
+ * The source and options of a display (FR-915); absent for every other
+ * control and for a display that keeps the defaults.
+ */
+display?: Display, 
 /**
  * What the knob stripe of a fader shows (FR-904, FR-905).
  */

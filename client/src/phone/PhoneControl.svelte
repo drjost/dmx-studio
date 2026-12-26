@@ -2,6 +2,7 @@
   // One control card of a page on the phone (board Phone, FR-504): a card with
   // a state line for buttons, a vertical fader with its value, a palette of
   // swatches and a position pad. Other kinds sit in a card as on the wide layout.
+  import DisplayControl from "../components/DisplayControl.svelte";
   import LiveControl from "../components/LiveControl.svelte";
   import type { ClientMessage } from "../protocol/ClientMessage";
   import type { Control } from "../protocol/Control";
@@ -23,6 +24,7 @@
   import { linkMissing } from "../lib/controlpages";
   import { useStripe } from "../lib/stripe.svelte";
   import { isLinked } from "../lib/livecard";
+  import { isDisplay } from "../lib/displays";
   import { colourOf, labelOf, targetsOf } from "../lib/pages";
   import { buttonOn, buttonSub, padText } from "../lib/phone";
   import { cssColour } from "../lib/palettes";
@@ -143,7 +145,10 @@
 </script>
 
 <div class={["card", kind, { on: kind === "button" && on }]} style:--kind={colour}>
-  {#if kind === "fader"}
+  {#if isDisplay(control)}
+    <!-- @req FR-914 -->
+    <DisplayControl {control} {show} {send} phone />
+  {:else if kind === "fader"}
     <!-- @req FR-401, FR-504 -->
     <span class="cap">{label}</span>
     <input

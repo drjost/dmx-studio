@@ -2,16 +2,21 @@
   // Live on the phone (board Phone, FR-504 to FR-507): a row of page tabs, the
   // controls of the page in four columns in the page order of the wide layout,
   // and the Session page after the last tab. The masters stay in the bar of the shell.
+  import { setContext } from "svelte";
   import type { Layout } from "../protocol/Layout";
-  import type { ScreenContext } from "../screens/context";
+  import { OPEN_VIEW, type OpenView, type ScreenContext } from "../screens/context";
   import { chooseLayout, chosenLayout, pageTabs, phoneGrid } from "../lib/controlpages";
-  import { cardMinHeight, phoneSubtitle } from "../lib/phone";
+  import { cardMinHeight, phoneSubtitle, phoneTempo } from "../lib/phone";
+  import { displayMinHeight, isDisplay, phoneStatus, statusView } from "../lib/displays";
   import PhoneControl from "./PhoneControl.svelte";
   import PlacementMark from "../components/PlacementMark.svelte";
   import { placementCount } from "../lib/placements";
   import PhoneSession from "./PhoneSession.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
+
+  // @req FR-910
+  setContext<OpenView>(OPEN_VIEW, (view, section) => ctx.open(view, section));
 
   let choice = $state(0);
   const layout: Layout | undefined = $derived.by(() => {
@@ -25,7 +30,30 @@
   const current = $derived(layout ? Math.min(page, Math.max(layout.pages.length - 1, 0)) : 0);
   const shown = $derived(layout?.pages[current]);
   // @req FR-504: 4 columns in page order, every control at least 2 cells high.
-  const placed = $derived(shown ? phoneGrid(shown.controls, cardMinHeight) : []);
+  // @req FR-914: displays are as high as what they show.
+  const placed = $derived(
+    shown
+      ? phoneGrid(shown.controls, (c) =>
+          isDisplay(c) ? displayMinHeight(c, ctx.show) : cardMinHeight(c),
+        )
+      : [],
+  );
+
+  // @req FR-914: tempo and beat of the first Status display in the top bar.
+  const hasStatus = $derived(!session && !!shown && !!phoneStatus(shown.controls));
+  let now = $state(Date.now());
+  $effect(() => {
+    if (!hasStatus) return;
+    const id = setInterval(() => (now = Date.now()), 100);
+    return () => clearInterval(id);
+  });
+  $effect(() => {
+    if (hasStatus) {
+      const view = statusView(ctx.show, now);
+      phoneTempo.set({ bpm: view.bpm, beat: view.beat, beats: view.beats });
+    } else phoneTempo.set(null);
+    return () => phoneTempo.set(null);
+  });
 
   // The header shows the page beside the title.
   $effect(() => {

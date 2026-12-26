@@ -14,6 +14,11 @@ import type { MasterStatus } from "../lib/master";
 import type { MidiRouter } from "../lib/midi";
 import type { View } from "../lib/shell";
 
+/** Opens a view from a control of a page, e.g. a fixture in Signal flow (FR-910). */
+export type OpenView = (view: View, section?: string) => void;
+/** The context key under which Live offers its {@link OpenView}. */
+export const OPEN_VIEW = "dmx-studio.open-view";
+
 export interface ScreenContext {
   show: State;
   send: (message: ClientMessage) => void;

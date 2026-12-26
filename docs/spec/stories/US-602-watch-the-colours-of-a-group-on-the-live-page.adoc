@@ -1,6 +1,6 @@
 [#US-602]
 = US-602: Watch the colours of a group on the Live page
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-900>>, <<FR-901>>, <<FR-906>>, <<FR-907>>, <<FR-908>>, <<FR-909>>, <<FR-910>>
 
 As a lighting operator, I want a display with one tile per fixture of a

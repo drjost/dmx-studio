@@ -10,6 +10,7 @@ import type { Link } from "../protocol/Link";
 import type { ResponseCurve } from "../protocol/ResponseCurve";
 import type { State } from "../protocol/State";
 import { channelName } from "./channelnames";
+import { isDisplay } from "./displays";
 import { behaviourOf, fixturesOf, hasFixtureTargets, levelOf, mixerChannels } from "./controls";
 import { isChannelRemote } from "./channelvalue";
 import { COLOUR_CHANNEL, COLOUR_PARTS, colourLinks, hasGroupColour } from "./groupcolour";
@@ -413,7 +414,8 @@ export function matrixRows(layout: Layout, show: State, page: number | "all"): M
   layout.pages.forEach((p, pageIndex) => {
     if (page !== "all" && page !== pageIndex) return;
     p.controls.forEach((control, index) => {
-      if (control.kind === "Label") return;
+      // @req FR-907
+      if (control.kind === "Label" || isDisplay(control)) return;
       if (control.linked && listed.has(control.name)) return;
       listed.add(control.name);
       const layouts = show.layouts.some((l) => l.name === layout.name) ? show.layouts : [layout];

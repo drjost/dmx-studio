@@ -3,6 +3,7 @@
   // pages on wide screens; on the phone the masters are in the shell's bar.
   // Scenes and palettes open as panels (FR-525, Q-277); the Session page is
   // a Live page beside the control pages (FR-440, ADR-0061).
+  import { setContext } from "svelte";
   import ControlPages from "../ControlPages.svelte";
   import SessionBar from "../SessionBar.svelte";
   import Masters from "../Masters.svelte";
@@ -11,10 +12,13 @@
   import Scenes from "../Scenes.svelte";
   import Session from "../Session.svelte";
   import Panel from "./Panel.svelte";
-  import type { ScreenContext } from "./context";
+  import { OPEN_VIEW, type OpenView, type ScreenContext } from "./context";
   import { LIVE_PANELS as PANELS, type LivePanel } from "../lib/session";
 
   let { ctx }: { ctx: ScreenContext } = $props();
+
+  // @req FR-910
+  setContext<OpenView>(OPEN_VIEW, (view, section) => ctx.open(view, section));
 
   let panel: LivePanel | undefined = $state();
   /** Whether the Session page is shown instead of the control pages (the last page tab). */

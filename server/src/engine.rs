@@ -16,7 +16,7 @@ use ts_rs::TS;
 use crate::animation::{self as anim, Ramp, fade_point};
 use crate::effects::{EffectDefinition, EffectInstance, Effects};
 use crate::expression;
-use crate::layouts::{self, Indicator, Layout, Link, StoredPosition};
+use crate::layouts::{self, Display, Indicator, Layout, Link, MeterSource, StoredPosition};
 use crate::library;
 use crate::midi::{self, MidiInput, MidiLink};
 use crate::movement::{self, Movement};
@@ -1163,6 +1163,9 @@ pub struct Engine {
     order: u64,
     /// The scene recalled last, until another project is loaded (FR-400).
     current_scene: Option<String>,
+    /// The scene a Status display names: the one recalled last, by a button,
+    /// the Scenes panel or a Session row, until Stop all (FR-913).
+    status_recall: Option<String>,
     /// The one show tempo of the project (FR-381).
     show_tempo: ShowTempo,
     /// The cycle and switch of each device of a chain, by column and id.
@@ -2005,6 +2008,10 @@ impl Engine {
         for origin in self.origins.values_mut().filter(|o| *o == from) {
             *origin = to.clone();
         }
+        // @req FR-913
+        if self.status_recall.as_deref() == Some(from) {
+            self.status_recall = Some(to.clone());
+        }
         self.scenes[index].name = to;
         Ok(())
     }
@@ -2091,6 +2098,19 @@ impl Engine {
                 group.clone_from(&to);
             }
         }
+        // @req FR-906
+        for display in self.displays_mut() {
+            if display.group.as_deref() == Some(from) {
+                display.group = Some(to.clone());
+            }
+            for meter in &mut display.meters {
+                if let MeterSource::GroupChannel { group, .. } = meter
+                    && group == from
+                {
+                    group.clone_from(&to);
+                }
+            }
+        }
         // @req FR-053
         for target in self.animation_targets_mut() {
             if let Target::Group(name) = target
@@ -2148,7 +2168,13 @@ impl Engine {
             .flat_map(|l| &l.pages)
             .flat_map(|p| &p.controls)
             .filter(|c| {
-                c.link.iter().chain(&c.targets).any(|link| match link {
+                // @req FR-906
+                c.display.as_ref().is_some_and(|d| {
+                    d.group.as_deref() == Some(name)
+                        || d.meters.iter().any(|m| {
+                            matches!(m, MeterSource::GroupChannel { group, .. } if group == name)
+                        })
+                }) || c.link.iter().chain(&c.targets).any(|link| match link {
                     Link::Attribute { group, .. } | Link::Palette { group, .. } => {
                         group.as_deref() == Some(name)
                     }
@@ -2485,6 +2511,15 @@ impl Engine {
                 _ => None,
             })
             .flatten()
+    }
+
+    /// The settings of every display of every layout.
+    fn displays_mut(&mut self) -> impl Iterator<Item = &mut Display> {
+        self.layouts
+            .iter_mut()
+            .flat_map(|l| &mut l.pages)
+            .flat_map(|p| &mut p.controls)
+            .filter_map(|c| c.display.as_mut())
     }
 
     /// The links of every control of every layout.
@@ -3024,6 +3059,8 @@ impl Engine {
         self.recall_clips(&scene, fade, now);
         // @req FR-400
         self.current_scene = Some(scene.name.clone());
+        // @req FR-913
+        self.status_recall = Some(scene.name.clone());
         Ok(())
     }
 
@@ -3090,6 +3127,31 @@ impl Engine {
     /// The scene recalled last (FR-400).
     pub fn current_scene(&self) -> Option<&str> {
         self.current_scene.as_deref()
+    }
+
+    /// The scene a Status display names: the one recalled last, while a value
+    /// or a playing clip of it is still on (FR-913, Q-525).
+    // @req FR-913
+    pub fn status_scene(&self) -> Option<&str> {
+        let name = self.status_recall.as_deref()?;
+        let on = self.origins.values().any(|o| o == name)
+            || self.columns.values().any(|run| run.playing() == Some(name));
+        on.then_some(name)
+    }
+
+    /// The scenes that are up on a scene fader besides the status scene, by
+    /// name (FR-913, Q-525).
+    // @req FR-913
+    pub fn raised_scenes(&self) -> Vec<String> {
+        let status = self.status_scene();
+        let mut raised: Vec<String> = self
+            .scene_faders
+            .keys()
+            .filter(|name| Some(name.as_str()) != status)
+            .cloned()
+            .collect();
+        raised.sort();
+        raised
     }
 
     /// Sets the one show tempo, limited to 40 to 240 beats per minute; with
@@ -3248,6 +3310,7 @@ impl Engine {
             layouts::convert(layout);
         }
         self.current_scene = None;
+        self.status_recall = None;
         // @req FR-381
         self.show_tempo = ShowTempo {
             bpm: project.show_tempo.clamp(TEMPO_RANGE.0, TEMPO_RANGE.1),
@@ -5005,6 +5068,14 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub current_scene: Option<String>,
+    /// The scene a Status display names (FR-913).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub status_scene: Option<String>,
+    /// The other scenes up on a scene fader (FR-913).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub raised_scenes: Vec<String>,
     /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
     #[serde(default, skip_serializing_if = "is_default")]
     #[ts(optional, as = "Option<MuteSolo>")]
@@ -5933,6 +6004,8 @@ impl Worker {
             speed_master: self.engine.speed_master(),
             show_tempo: self.engine.show_tempo(),
             current_scene: self.engine.current_scene().map(str::to_string),
+            status_scene: self.engine.status_scene().map(str::to_string),
+            raised_scenes: self.engine.raised_scenes(),
             move_in_black: self.engine.move_in_black(),
             crossfaders: self
                 .engine

@@ -2075,7 +2075,9 @@
 `+server/tests/it/live_values.rs+` |`+client/src/lib/knobstripe.ts+` +
 `+client/src/lib/stageplan.ts+` +
 `+server/src/engine/values.rs+`
-|<<FR-901,FR-901>> |A display shows the output or the values before the masters |draft |<<NEED-075,NEED-075>> |<<US-602,US-602>> |<<ADR-0120,ADR-0120>> |– |–
+|<<FR-901,FR-901>> |A display shows the output or the values before the masters |implemented |<<NEED-075,NEED-075>> |<<US-602,US-602>> |<<ADR-0120,ADR-0120>> |`+client/tests/displays.test.ts+` +
+`+client/tests/displayvalues.test.ts+` |`+client/src/lib/displays.ts+` +
+`+client/src/lib/displayvalues.ts+`
 |<<FR-902,FR-902>> |Colour stripe in a fader knob |implemented |<<NEED-076,NEED-076>> |<<US-600,US-600>>, <<US-605,US-605>> |<<ADR-0120,ADR-0120>> |`+client/tests/knobstripe.test.ts+` +
 `+client/tests/valuewatch.test.ts+` +
 `+server/tests/it/live_values.rs+` |`+client/src/App.svelte+` +
@@ -2097,16 +2099,57 @@
 `+server/src/web.rs+`
 |<<FR-905,FR-905>> |Turn the stripe of a fader off |implemented |<<NEED-076,NEED-076>> |<<US-601,US-601>> |– |`+client/tests/knobstripe.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/knobstripe.ts+`
-|<<FR-906,FR-906>> |Add a display to a control page |draft |<<NEED-015,NEED-015>>, <<NEED-075,NEED-075>> |<<US-602,US-602>> |– |– |–
-|<<FR-907,FR-907>> |A display sets nothing |draft |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |– |–
-|<<FR-908,FR-908>> |Properties of a display |draft |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |– |–
-|<<FR-909,FR-909>> |Fixture colours display |draft |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |– |–
-|<<FR-910,FR-910>> |Values of a fixture tile |draft |<<NEED-044,NEED-044>>, <<NEED-075,NEED-075>> |<<US-602,US-602>> |– |– |–
-|<<FR-911,FR-911>> |Fixture plan display |draft |<<NEED-013,NEED-013>>, <<NEED-075,NEED-075>> |<<US-603,US-603>> |– |– |–
-|<<FR-912,FR-912>> |Level meter display |draft |<<NEED-075,NEED-075>> |<<US-604,US-604>> |<<ADR-0120,ADR-0120>> |– |–
-|<<FR-913,FR-913>> |Status display |draft |<<NEED-004,NEED-004>>, <<NEED-075,NEED-075>> |<<US-604,US-604>> |<<ADR-0120,ADR-0120>> |– |–
-|<<FR-914,FR-914>> |Displays on a phone |draft |<<NEED-002,NEED-002>>, <<NEED-075,NEED-075>> |<<US-605,US-605>> |– |– |–
-|<<FR-915,FR-915>> |Displays and fader indicators in the project |approved |<<NEED-030,NEED-030>>, <<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-601,US-601>> |– |`+server/tests/it/live_values.rs+` |`+server/src/layouts.rs+`
+|<<FR-906,FR-906>> |Add a display to a control page |implemented |<<NEED-015,NEED-015>>, <<NEED-075,NEED-075>> |<<US-602,US-602>> |– |`+client/tests/displays.test.ts+` +
+`+server/tests/it/displays.rs+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/displays.ts+` +
+`+client/src/lib/pages.ts+` +
+`+server/src/engine.rs+`
+|<<FR-907,FR-907>> |A display sets nothing |implemented |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |`+client/tests/displays.test.ts+` +
+`+server/tests/it/displays.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/displays.ts+` +
+`+client/src/lib/linking.ts+` +
+`+client/src/lib/pages.ts+` +
+`+server/src/layouts.rs+`
+|<<FR-908,FR-908>> |Properties of a display |implemented |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |`+client/tests/displays.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/components/DisplayProperties.svelte+` +
+`+client/src/lib/displays.ts+`
+|<<FR-909,FR-909>> |Fixture colours display |implemented |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |`+client/tests/displays.test.ts+` +
+`+client/tests/displayvalues.test.ts+` |`+client/src/components/DisplayControl.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/displays.ts+` +
+`+client/src/lib/displayvalues.svelte.ts+` +
+`+client/src/lib/displayvalues.ts+`
+|<<FR-910,FR-910>> |Values of a fixture tile |implemented |<<NEED-044,NEED-044>>, <<NEED-075,NEED-075>> |<<US-602,US-602>> |– |`+client/tests/displays.test.ts+` +
+`+client/tests/displayvalues.test.ts+` |`+client/src/components/DisplayControl.svelte+` +
+`+client/src/lib/displays.ts+` +
+`+client/src/lib/displayvalues.ts+` +
+`+client/src/phone/PhoneLive.svelte+` +
+`+client/src/screens/LiveScreen.svelte+`
+|<<FR-911,FR-911>> |Fixture plan display |implemented |<<NEED-013,NEED-013>>, <<NEED-075,NEED-075>> |<<US-603,US-603>> |– |`+client/tests/displays.test.ts+` |`+client/src/components/DisplayControl.svelte+` +
+`+client/src/lib/displays.ts+` +
+`+client/src/screens/SetupScreen.svelte+`
+|<<FR-912,FR-912>> |Level meter display |implemented |<<NEED-075,NEED-075>> |<<US-604,US-604>> |<<ADR-0120,ADR-0120>> |`+client/tests/displays.test.ts+` +
+`+client/tests/displayvalues.test.ts+` |`+client/src/components/DisplayControl.svelte+` +
+`+client/src/lib/displays.ts+` +
+`+client/src/lib/displayvalues.svelte.ts+` +
+`+client/src/lib/displayvalues.ts+`
+|<<FR-913,FR-913>> |Status display |implemented |<<NEED-004,NEED-004>>, <<NEED-075,NEED-075>> |<<US-604,US-604>> |<<ADR-0120,ADR-0120>> |`+client/tests/displays.test.ts+` +
+`+server/tests/it/displays.rs+` |`+client/src/components/StatusDisplay.svelte+` +
+`+client/src/lib/displays.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/session.rs+`
+|<<FR-914,FR-914>> |Displays on a phone |implemented |<<NEED-002,NEED-002>>, <<NEED-075,NEED-075>> |<<US-605,US-605>> |– |`+client/tests/displays.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/components/DisplayControl.svelte+` +
+`+client/src/components/StatusDisplay.svelte+` +
+`+client/src/lib/controlpages.ts+` +
+`+client/src/lib/displays.ts+` +
+`+client/src/phone/PhoneControl.svelte+` +
+`+client/src/phone/PhoneLive.svelte+`
+|<<FR-915,FR-915>> |Displays and fader indicators in the project |implemented |<<NEED-030,NEED-030>>, <<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-601,US-601>> |– |`+client/tests/displays.test.ts+` +
+`+server/tests/it/displays.rs+` +
+`+server/tests/it/live_values.rs+` |`+client/src/lib/displays.ts+` +
+`+server/src/layouts.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
@@ -2194,6 +2237,7 @@
 |<<NFR-051,NFR-051>> |Show motion only when the device allows it |implemented |<<NEED-050,NEED-050>>, <<NEED-052,NEED-052>> |<<US-176,US-176>> |– |<<TC-110,TC-110>> +
 `+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
 `+client/src/SessionBar.svelte+` +
+`+client/src/components/StatusDisplay.svelte+` +
 `+client/src/effects/MapDialog.svelte+` +
 `+client/src/lib/session.ts+` +
 `+client/src/phone/PhoneSession.svelte+`

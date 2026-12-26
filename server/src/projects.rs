@@ -480,6 +480,9 @@ mod v1 {
         /// A placement of a linked control (FR-717); false in older files.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         pub linked: bool,
+        /// The source and options of a display (FR-915); none in older files.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub display: Option<crate::layouts::Display>,
         /// The indicator of a fader (FR-915); older files have none.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub indicator: Option<crate::layouts::Indicator>,
@@ -673,6 +676,7 @@ fn from_v1_layout(layout: v1::Layout) -> Layout {
                         shape: c.shape,
                         sends: c.sends,
                         linked: c.linked,
+                        display: c.display,
                         indicator: c.indicator,
                     })
                     .collect(),
@@ -893,6 +897,7 @@ fn to_v1(project: &Project) -> v1::File {
                                 shape: c.shape.clone(),
                                 sends: c.sends.clone(),
                                 linked: c.linked,
+                                display: c.display.clone(),
                                 indicator: c.indicator.clone(),
                             })
                             .collect(),

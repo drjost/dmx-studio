@@ -1,6 +1,6 @@
 [#US-604]
 = US-604: Meter levels and read the show status
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-912>>, <<FR-913>>
 
 As a lighting operator, I want read-only level bars and a status panel on

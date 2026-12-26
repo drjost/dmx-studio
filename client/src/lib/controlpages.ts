@@ -24,6 +24,10 @@ export const DEFAULT_SIZE: Record<ControlKind, { w: number; h: number }> = {
   ColourMixer: { w: 3, h: 2 },
   Positions: { w: 4, h: 1 },
   ColourRow: { w: 3, h: 1 },
+  FixtureColours: { w: 4, h: 1 },
+  FixturePlan: { w: 3, h: 2 },
+  LevelMeter: { w: 2, h: 2 },
+  Status: { w: 2, h: 2 },
 };
 
 /** The first target of a control, or its one link of ADR-0022. */
@@ -52,6 +56,10 @@ const NAMES: Record<ControlKind, string> = {
   ColourMixer: "Mixer",
   Positions: "Positions",
   ColourRow: "Colour row",
+  FixtureColours: "Fixture colours",
+  FixturePlan: "Fixture plan",
+  LevelMeter: "Level meter",
+  Status: "Status",
 };
 
 const STORAGE_KEY = "dmx-studio.layout";
@@ -300,7 +308,9 @@ export function phoneGrid(
   };
   let cursor = 0;
   return ordered.map((control) => {
-    const w = Math.min(Math.max(control.w, 1), PHONE_COLUMNS);
+    // @req FR-914: the colours and the plan of a group take the full width.
+    const full = control.kind === "FixtureColours" || control.kind === "FixturePlan";
+    const w = full ? PHONE_COLUMNS : Math.min(Math.max(control.w, 1), PHONE_COLUMNS);
     const h = Math.max(control.h, minHeight(control), PHONE_MIN_HEIGHT);
     let slot = cursor;
     for (;;) {

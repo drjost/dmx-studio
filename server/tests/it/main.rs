@@ -28,6 +28,7 @@ mod device;
 mod device_chains;
 mod devices;
 mod discovery;
+mod displays;
 mod duplicate_fixtures;
 mod effects_buttons;
 mod effects_editor;

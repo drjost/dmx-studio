@@ -705,6 +705,8 @@ impl Engine {
     // @req FR-451, FR-142
     pub fn stop_all(&mut self, now: Instant) {
         self.pending_row = None;
+        // @req FR-913
+        self.status_recall = None;
         self.drop_queued_effects();
         let columns: Vec<String> = self.columns.keys().cloned().collect();
         for column in columns {
@@ -736,6 +738,8 @@ impl Engine {
         {
             self.pending_row = None;
             self.start_row_rest(&scene, at);
+            // @req FR-913
+            self.status_recall = Some(scene.clone());
             changed = true;
         }
         let due: Vec<(String, Action, Instant)> = self
