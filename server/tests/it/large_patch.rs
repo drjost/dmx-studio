@@ -10,11 +10,9 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
+use common::effects::{on_group, sawtooth};
 use common::{fixture_type, node, receive_art_dmx};
-use dmx_studio::engine::{
-    self, Animation, Attribute, Command, Engine, FixtureId, Layer, Pattern, Percent, Shape, Spread,
-    Target,
-};
+use dmx_studio::engine::{self, Attribute, Command, Engine, FixtureId, Percent};
 use dmx_studio::output::{Output, Route};
 
 /// 500 fixtures with intensity, red, green and blue: 125 in each of
@@ -49,22 +47,14 @@ fn rig() -> (Engine, Vec<FixtureId>) {
     (engine, ids)
 }
 
-fn wave(fixtures: &[FixtureId]) -> Animation {
-    Animation {
-        name: "Wave".into(),
-        target: Target::Fixtures(fixtures.to_vec()),
-        pattern: Pattern::Shape {
-            shape: Shape::Sine,
-            attribute: Attribute::Red,
-        },
-        size: 100.0,
-        cycle: Duration::from_secs(2),
-        offset: 0.01,
-        spread: Spread::Forward,
-        layer: Layer::Absolute,
-        fade_in: Duration::ZERO,
-        fade_out: Duration::ZERO,
-    }
+/// Starts a ramp on the red of all fixtures.
+fn wave(engine: &mut Engine, fixtures: &[FixtureId]) {
+    engine.save_group("All", fixtures).unwrap();
+    engine.set_effect_definition(sawtooth("Ramp", 2.0)).unwrap();
+    engine
+        .set_effect_instance(on_group("Wave", "Ramp", "All", Attribute::Red))
+        .unwrap();
+    engine.start_effect("Wave", Instant::now()).unwrap();
 }
 
 fn routed(universes: u16, target: std::net::SocketAddr) -> Output {
@@ -84,9 +74,9 @@ fn routed(universes: u16, target: std::net::SocketAddr) -> Output {
 // @req US-142, NFR-058
 #[test]
 #[ignore = "real-time test: needs an idle CPU; CI runs it with --ignored"]
-fn a_frame_of_500_fixtures_with_an_animation_takes_less_than_half_a_frame_period() {
+fn a_frame_of_500_fixtures_with_an_effect_takes_less_than_half_a_frame_period() {
     let (mut engine, ids) = rig();
-    engine.start_animation(wave(&ids), Instant::now()).unwrap();
+    wave(&mut engine, &ids);
     engine.set(&ids, Attribute::Intensity, Percent(80.0));
 
     let start = Instant::now();
@@ -129,10 +119,11 @@ fn the_state_of_500_fixtures_is_ready_for_the_devices_within_10_ms() {
 // @req US-142, NFR-058, NFR-001
 #[test]
 #[ignore = "real-time test: needs an idle CPU; CI runs it with --ignored"]
-fn with_500_fixtures_four_animated_universes_are_each_sent_40_times_per_second_without_gaps() {
+fn with_500_fixtures_four_universes_with_an_effect_are_each_sent_40_times_per_second_without_gaps()
+{
     let (socket, target) = node();
     let (mut engine, ids) = rig();
-    engine.start_animation(wave(&ids), Instant::now()).unwrap();
+    wave(&mut engine, &ids);
     let running = engine::spawn(engine, routed(4, target));
     const MEASURE: Duration = Duration::from_secs(2);
 
@@ -196,7 +187,7 @@ fn with_500_fixtures_four_animated_universes_are_each_sent_40_times_per_second_w
 fn with_500_fixtures_a_change_and_blackout_are_sent_within_100_ms() {
     let (socket, target) = node();
     let (mut engine, ids) = rig();
-    engine.start_animation(wave(&ids), Instant::now()).unwrap();
+    wave(&mut engine, &ids);
     let running = engine::spawn(engine, routed(1, target));
 
     let mut latencies = Vec::new();

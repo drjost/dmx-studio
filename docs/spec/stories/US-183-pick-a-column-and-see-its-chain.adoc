@@ -1,6 +1,6 @@
 [#US-183]
 = US-183: Pick a column and see its device chain
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-460>>, <<FR-461>>, <<FR-467>>, <<FR-468>>, <<FR-489>>
 
 As a lighting operator, I want to open the device chain of one Session column and read at a glance what each device does, so that I understand what drives the fixtures of that column.

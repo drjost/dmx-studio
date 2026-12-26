@@ -1,11 +1,11 @@
 //! Logic lives in this library so that tests can link it; `main.rs` stays thin.
 
-pub mod animation;
 pub mod autostart;
 pub mod discovery;
 pub mod effects;
 pub mod engine;
 pub mod expression;
+pub mod fade;
 pub mod hotspot;
 pub mod import;
 pub mod layouts;
@@ -13,7 +13,6 @@ pub mod library;
 pub mod library_build;
 pub mod mdns;
 pub mod midi;
-pub mod movement;
 pub mod network;
 pub mod output;
 pub mod projects;

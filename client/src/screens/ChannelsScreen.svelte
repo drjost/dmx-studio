@@ -340,7 +340,7 @@
                           type="button"
                           class="release"
                           aria-label={`Release ${strip.group} › ${c.label ?? c.name}`}
-                          title="Release: follow scenes and animations again"
+                          title="Release: follow scenes and effects again"
                           onclick={() =>
                             ctx.send(groupChannelFaderMessage(strip.group, c.name, null))}
                         >
@@ -499,7 +499,7 @@
                           type="button"
                           class="release"
                           aria-label={`Release channel ${fader.addresses.join("/")}`}
-                          title="Release: follow scenes and animations again"
+                          title="Release: follow scenes and effects again"
                           onclick={() => sendAll(releaseMessages(universe, fader))}
                         >
                           {@render releaseIcon()}

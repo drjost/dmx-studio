@@ -9,7 +9,7 @@ import type { ClientMessage } from "../protocol/ClientMessage";
 import type { State } from "../protocol/State";
 
 /** The screens of the wide navigation, in its order. */
-export type Screen = "Setup" | "Live" | "Channels" | "Signal flow" | "Effects" | "Animations";
+export type Screen = "Setup" | "Live" | "Channels" | "Signal flow" | "Effects";
 
 /** Everything the shell can show: the screens and the views behind the menus. */
 export type View = Screen | "Settings" | "Projects" | "Connections";
@@ -21,7 +21,6 @@ export type PhoneTab = "Live" | "Channels" | "Setup" | "More";
 export type MoreItem =
   | "Signal flow"
   | "Effects"
-  | "Animations"
   | "Connections"
   | "Page editor"
   | "Fixture library"
@@ -29,14 +28,7 @@ export type MoreItem =
   | "Settings";
 
 // @req FR-501
-export const WIDE_SCREENS: Screen[] = [
-  "Setup",
-  "Live",
-  "Channels",
-  "Signal flow",
-  "Effects",
-  "Animations",
-];
+export const WIDE_SCREENS: Screen[] = ["Setup", "Live", "Channels", "Signal flow", "Effects"];
 
 // @req FR-500
 export const PHONE_TABS: PhoneTab[] = ["Live", "Channels", "Setup", "More"];
@@ -45,7 +37,6 @@ export const PHONE_TABS: PhoneTab[] = ["Live", "Channels", "Setup", "More"];
 export const MORE_ITEMS: MoreItem[] = [
   "Signal flow",
   "Effects",
-  "Animations",
   "Connections",
   "Page editor",
   "Fixture library",
@@ -122,25 +113,25 @@ export function outputState(state: State): string {
   return `Output on · ${sent} ${sent === 1 ? "universe" : "universes"}`;
 }
 
-/** The number of running animations, shown beside the output state. */
-// @req FR-553, FR-141
+/** The number of running effect instances, shown beside the output state. */
+// @req FR-553, FR-835
 export function runningCount(state: State): number {
-  return state.animations?.length ?? 0;
+  return state.running_effects?.length ?? 0;
 }
 
-/** Stop all of the masters: one stop for every running animation. */
-// @req FR-503, FR-142
+/** Stop all of the masters: one stop for the running effect instances. */
+// @req FR-503, FR-835
 export function stopAllMessages(state: State): ClientMessage[] {
-  return (state.animations ?? []).map((a) => ({ type: "StopAnimation", name: a.name }));
+  return runningCount(state) > 0 ? [{ type: "StopAllEffects" }] : [];
 }
 
 export interface Notice {
-  kind: "fallback" | "preparing" | "blackout" | "freeze" | "output" | "grandmaster";
+  kind: "fallback" | "preparing" | "blackout" | "freeze" | "output" | "grandmaster" | "load";
   text: string;
 }
 
 /** The notices under the top bar, most urgent first. */
-// @req FR-026, FR-028, FR-136, FR-203
+// @req FR-026, FR-028, FR-136, FR-203, FR-225
 export function notices(state: State): Notice[] {
   const list: Notice[] = [];
   // @req FR-077
@@ -180,6 +171,10 @@ export function notices(state: State): Notice[] {
       kind: "grandmaster",
       text: `Grand master at ${Math.round(state.grand_master)} %: every light is dimmed.`,
     });
+  }
+  // @req FR-225
+  if (state.load_messages?.length) {
+    list.push({ kind: "load", text: state.load_messages.join(" ") });
   }
   return list;
 }

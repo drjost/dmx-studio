@@ -1,6 +1,5 @@
 // Operating the controls of a page (FR-393, FR-399 to FR-413): what each
 // kind and behaviour sends for all of its targets. Free of the DOM.
-import type { Animation } from "../protocol/Animation";
 import type { Attribute } from "../protocol/Attribute";
 import type { Behaviour } from "../protocol/Behaviour";
 import type { ClientMessage } from "../protocol/ClientMessage";
@@ -32,7 +31,7 @@ export function behaviourOf(control: Control): Behaviour {
   if (control.kind === "Button") {
     if (targets[0]?.type === "Flash") return "Flash";
     // @req FR-818
-    const startable = (t: Link) => t.type === "Animation" || t.type === "Effect";
+    const startable = (t: Link) => t.type === "Effect";
     if (targets.length > 0 && targets.every(startable)) return "Toggle";
     return "Go";
   }
@@ -100,14 +99,6 @@ function channelTargets(control: Control): { universe: number; channel: number }
   );
 }
 
-function runningAnimation(show: State, name: string): Animation | undefined {
-  return show.animations?.find((a) => a.name === name);
-}
-
-function animationTargets(control: Control): Extract<Link, { type: "Animation" }>[] {
-  return targetsOf(control).flatMap((t) => (t.type === "Animation" ? [t] : []));
-}
-
 /** The messages a function sends (FR-390). */
 export function functionMessages(fn: ControlFunction, show: State): ClientMessage[] {
   switch (fn) {
@@ -125,11 +116,8 @@ export function functionMessages(fn: ControlFunction, show: State): ClientMessag
           channel,
         })),
       );
-    case "StopAllAnimations":
-      return (show.animations ?? []).map((a): ClientMessage => ({
-        type: "StopAnimation",
-        name: a.name,
-      }));
+    case "StopAllEffects":
+      return [{ type: "StopAllEffects" }];
   }
 }
 
@@ -145,25 +133,16 @@ function effectStarted(show: State, name: string): boolean {
   return queued ? queued.start : (show.running_effects?.includes(name) ?? false);
 }
 
-/** Whether everything a control starts runs: its animations and instances. */
-function allRunning(control: Control, show: State, ran: (name: string) => boolean): boolean {
-  const animations = animationTargets(control);
+/** Whether everything a control starts runs: its effect instances. */
+function allRunning(control: Control, ran: (name: string) => boolean): boolean {
   const effects = effectTargets(control);
-  return (
-    animations.length + effects.length > 0 &&
-    animations.every((a) => runningAnimation(show, a.name)) &&
-    effects.every(ran)
-  );
-}
-
-function startMessage(link: Extract<Link, { type: "Animation" }>): ClientMessage | null {
-  return link.animation ? { type: "StartAnimation", animation: link.animation } : null;
+  return effects.length > 0 && effects.every(ran);
 }
 
 /**
  * The messages a press on a button sends for all of its targets (FR-393,
- * FR-399): Go recalls scenes, starts animations and runs functions; Toggle
- * starts its targets, or stops them if all its animations run; Flash
+ * FR-399): Go recalls scenes, starts effect instances and runs functions; Toggle
+ * starts its targets, or stops them if all its instances run; Flash
  * applies its targets while held (see releaseMessages).
  */
 // @req FR-393, FR-399
@@ -190,9 +169,6 @@ export function pressMessages(control: Control, show: State, selection: number[]
           value: 255,
           source: control.name,
         });
-      } else if (t.type === "Animation" && !runningAnimation(show, t.name)) {
-        const start = startMessage(t);
-        if (start) messages.push(start);
       } else if (t.type === "Effect" && !effectStarted(show, t.name)) {
         // @req FR-818
         messages.push({ type: "LaunchEffect", name: t.name });
@@ -205,11 +181,11 @@ export function pressMessages(control: Control, show: State, selection: number[]
     return messages;
   }
   const stopping =
-    behaviour === "Toggle" && allRunning(control, show, (name) => effectStarted(show, name));
+    behaviour === "Toggle" && allRunning(control, (name) => effectStarted(show, name));
   // @req FR-846
   if (behaviour === "Toggle" && switches) {
     // With something to start, the input goes with it; else it has its own state.
-    const startable = animationTargets(control).length + effectTargets(control).length > 0;
+    const startable = effectTargets(control).length > 0;
     const on = startable ? !stopping : !switchedOn(control, show);
     messages.push({ type: "SetControlLevel", control: control.name, level: on ? 100 : 0 });
   }
@@ -217,13 +193,6 @@ export function pressMessages(control: Control, show: State, selection: number[]
     switch (t.type) {
       case "Scene":
         if (!stopping) messages.push({ type: "RecallScene", name: t.name });
-        break;
-      case "Animation":
-        if (stopping) messages.push({ type: "StopAnimation", name: t.name });
-        else if (!runningAnimation(show, t.name)) {
-          const start = startMessage(t);
-          if (start) messages.push(start);
-        }
         break;
       // @req FR-818
       case "Effect":
@@ -270,7 +239,6 @@ export function releaseMessages(
         { type: "ReleaseChannel", universe: m.universe, channel: m.channel, source: m.source },
       ];
     }
-    if (m.type === "StartAnimation") return [{ type: "StopAnimation", name: m.animation.name }];
     if (m.type === "LaunchEffect") return [{ type: "ReleaseEffect", name: m.name }];
     return [];
   });
@@ -291,7 +259,7 @@ export function buttonState(
 ): "Running" | "Active" | "Flashing" | "Off" | "Go" {
   const behaviour = behaviourOf(control);
   if (behaviour === "Flash" && (held || switchedOn(control, show))) return "Flashing";
-  if (allRunning(control, show, (name) => show.running_effects?.includes(name) ?? false)) {
+  if (allRunning(control, (name) => show.running_effects?.includes(name) ?? false)) {
     return "Running";
   }
   const scenes = targetsOf(control).flatMap((t) => (t.type === "Scene" ? [t.name] : []));
@@ -306,24 +274,14 @@ export function travelOf(control: Control): number {
   return behaviourOf(control) === "Speed" ? 200 : 100;
 }
 
-/** A cycle time `{secs, nanos}` of `seconds`. */
-function cycleOf(seconds: number): Animation["cycle"] {
-  const secs = Math.floor(seconds);
-  return { secs, nanos: Math.round((seconds - secs) * 1e9) };
-}
-
-function seconds(cycle: Animation["cycle"]): number {
-  return cycle.secs + cycle.nanos / 1e9;
-}
-
 /**
  * The messages a fader or knob at `level` sends for all of its targets
  * (FR-401, FR-402, FR-410, FR-412): Level scales scenes and sets the
  * intensity of groups and fixtures, Attribute sets the chosen attribute on
  * every fixture of its targets (the engine leaves fixtures without it alone,
- * FR-413, and writes both channels of 16-bit attributes, FR-412), Speed
- * (0 to 200 %) and Size (0 to 100 %) change its running animations; single
- * DMX channels take the level as 0 to 255.
+ * FR-413, and writes both channels of 16-bit attributes, FR-412); single DMX
+ * channels take the level as 0 to 255. Speed and Size only keep their position
+ * until they drive the effect instances (FR-916).
  */
 // @req FR-401, FR-402, FR-410, FR-412, FR-413
 export function levelMessages(
@@ -340,26 +298,8 @@ export function levelMessages(
     const target = channelLink(control);
     return target ? [{ type: "SetChannelValue", target, level }] : [];
   }
-  if (behaviour === "Speed" || behaviour === "Size") {
-    for (const t of animationTargets(control)) {
-      const running = runningAnimation(show, t.name);
-      if (!running) continue;
-      if (behaviour === "Size") {
-        messages.push({
-          type: "UpdateAnimation",
-          animation: { ...running, size: Math.min(100, level) },
-        });
-      } else {
-        const base = seconds((t.animation ?? running).cycle);
-        const speed = Math.max(level, 1) / 100;
-        messages.push({
-          type: "UpdateAnimation",
-          animation: { ...running, cycle: cycleOf(base / speed) },
-        });
-      }
-    }
-    return messages;
-  }
+  // Speed and Size wait for FR-916; the position is kept by positionMessage.
+  if (behaviour === "Speed" || behaviour === "Size") return messages;
   const source = control.name;
   // Range, invert and curve for a single value; fan and send amount per target (ADR-0074).
   const shaped = (send = 100) => Math.round(shapedLevel(control, level, 0, 1) * send * 1e4) / 1e6;
@@ -384,9 +324,6 @@ export function levelMessages(
       });
     } else if (t.type === "Crossfader") {
       messages.push({ type: "MoveCrossfader", crossfader: t.number, position: level });
-    } else if (t.type === "Macro") {
-      // @req FR-458
-      messages.push({ type: "SetMacro", column: t.column, name: t.name, value: level });
     } else if (t.type === "Attribute" && !hasNewFixtureTargets(control)) {
       if (t.group !== undefined) {
         messages.push({
@@ -479,7 +416,7 @@ export function levelOf(control: Control, show: State, selection: number[]): num
   return derivedLevel(control, show, selection) ?? rememberedLevel(control, show);
 }
 
-/** The position that follows from the fixtures or animations a control drives, if it has one. */
+/** The position that follows from the fixtures a control drives, if it has one. */
 export function derivedLevel(
   control: Control,
   show: State,
@@ -487,13 +424,7 @@ export function derivedLevel(
 ): number | undefined {
   const behaviour = behaviourOf(control);
   if (behaviour === "ChannelValue") return channelValue(control, show)?.level;
-  if (behaviour === "Speed" || behaviour === "Size") {
-    const t = animationTargets(control)[0];
-    const running = t && runningAnimation(show, t.name);
-    if (!t || !running) return undefined;
-    if (behaviour === "Size") return running.size;
-    return (seconds((t.animation ?? running).cycle) / seconds(running.cycle)) * 100;
-  }
+  if (behaviour === "Speed" || behaviour === "Size") return undefined;
   if (hasNewFixtureTargets(control)) {
     const attribute = behaviour === "Attribute" ? (control.attribute ?? "Intensity") : "Intensity";
     for (const f of fixtureStates(show, fixturesOf(control, show, selection))) {

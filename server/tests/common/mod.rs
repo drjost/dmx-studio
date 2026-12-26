@@ -1,8 +1,8 @@
 // Helpers shared by the integration tests.
 #![allow(dead_code)]
 
-pub mod anim;
 pub mod effects;
+pub mod output;
 
 use std::net::{SocketAddr, UdpSocket};
 use std::path::PathBuf;

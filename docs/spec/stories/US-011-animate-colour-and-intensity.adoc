@@ -1,6 +1,6 @@
 [#US-011]
 = US-011: Animate colour and intensity
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-016>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-043>>
 
 As a lighting operator, I want to start colour and intensity animations, so

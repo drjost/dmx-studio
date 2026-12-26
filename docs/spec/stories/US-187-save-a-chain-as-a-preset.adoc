@@ -1,6 +1,6 @@
 [#US-187]
 = US-187: Save a chain as a preset
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-546>>
 
 As a lighting operator, I want to save a chain under a name and add it to another column, so that a look I built once is ready for the next song.

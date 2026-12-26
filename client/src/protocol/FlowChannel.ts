@@ -8,11 +8,7 @@ import type { MixRule } from "./MixRule";
 /**
  * The report of one fixture channel (FR-374 to FR-377).
  */
-export type FlowChannel = { attribute: Attribute, rule: MixRule, sources: Array<FlowSource>, processing: FlowProcessing | null, 
-/**
- * Relative animations that change the mixed value.
- */
-modifiers: Array<string>, masters: Array<FlowMaster>, 
+export type FlowChannel = { attribute: Attribute, rule: MixRule, sources: Array<FlowSource>, processing: FlowProcessing | null, masters: Array<FlowMaster>, 
 /**
  * The mixed value in percent, before the masters.
  */

@@ -4,8 +4,8 @@ use crate::common;
 
 use std::time::{Duration, Instant};
 
-use common::anim::{dmx, secs, to_dmx};
 use common::fixture_type;
+use common::output::{dmx, secs, to_dmx};
 use dmx_studio::engine::{Attribute, Engine, Percent, SceneTiming, Split};
 
 const FADER: u32 = 1;

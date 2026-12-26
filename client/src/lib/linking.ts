@@ -313,21 +313,6 @@ export function reaches(control: Control, show: State, selection: number[]): Rea
           );
         } else if (r.routed === undefined) r.routed = false;
       }
-    } else if (t.type === "Animation" && t.animation) {
-      const target = t.animation.target;
-      const ids =
-        "Group" in target
-          ? (show.groups.find((g) => g.name === target.Group)?.fixtures ?? [])
-          : target.Fixtures;
-      const pattern = t.animation.pattern;
-      for (const id of ids) {
-        const f = show.fixtures.find((x) => x.id === id);
-        if (!f) continue;
-        const attribute = pattern.type === "Shape" ? [pattern.attribute] : [];
-        add(entry(f), channelsOf(f, attribute), "Anim");
-        const r = entry(f);
-        if (r.word === "") r.word = "Anim";
-      }
     }
   }
   for (const r of out) {

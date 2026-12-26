@@ -1,13 +1,11 @@
 <script lang="ts">
   // The timing of one scene: own delay and fade per attribute type, the
-  // curve, move in black, and the animations it starts (US-043 to US-045,
-  // ADR-0049).
+  // curve and move in black (US-043 to US-045, ADR-0049).
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { Scene } from "./protocol/Scene";
   import type { SceneTiming } from "./protocol/SceneTiming";
   import { untrack } from "svelte";
-  import { duration, seconds } from "./lib/animations";
-  import { sceneAnimations } from "./lib/session";
+  import { duration, seconds } from "./lib/time";
 
   let {
     scene,
@@ -104,22 +102,6 @@
       No move in black
     </label>
   </div>
-  {#if sceneAnimations(scene).length > 0}
-    <ul class="list" aria-label="Animations of {scene.name}">
-      {#each sceneAnimations(scene) as a (a.name)}
-        <li>
-          <span class="grow">{a.name}</span>
-          <!-- @req FR-442 -->
-          <button
-            class="danger"
-            onclick={() => send({ type: "RemoveSceneAnimation", scene: scene.name, name: a.name })}
-          >
-            Remove
-          </button>
-        </li>
-      {/each}
-    </ul>
-  {/if}
   <div class="row">
     <button type="button" class="primary" onclick={save}>Save timing</button>
     <button type="button" onclick={close}>Cancel</button>

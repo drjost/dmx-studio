@@ -16,13 +16,13 @@ use super::{
     Attribute, Engine, EngineError, Fixture, FixtureId, FlashTarget, Group, Palette, Processing,
     Rgb,
 };
-use crate::animation::Ramp;
 use crate::effects::flash::FlashWatch;
 use crate::effects::plan::Moment;
 use crate::effects::{
     BuiltIn, EffectConnection, EffectDefinition, EffectInstance, EffectTarget, Effects, LaneType,
     MAX_RUNNING, Plan, spelling,
 };
+use crate::fade::Ramp;
 use crate::layouts::{Behaviour, ControlKind};
 
 /// A running instance.

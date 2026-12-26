@@ -1,6 +1,6 @@
 [#US-199]
 = US-199: Put a script into a cell of the Session grid
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-442>>, <<FR-551>>
 
 As a lighting operator, I want a cell of the Session grid to hold a script, so

@@ -1,6 +1,6 @@
 [#US-043]
 = US-043: Animations that belong to a scene
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-107>>, <<FR-108>>, <<FR-109>>
 
 As a lighting operator, I want to store animations in a scene, so that one

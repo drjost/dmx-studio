@@ -411,7 +411,7 @@
           >
             {outputState(show)}
           </button>
-          <span class="running" title="Running animations">▶ {runningCount(show)}</span>
+          <span class="running" title="Running effects">▶ {runningCount(show)}</span>
           {#if placed.masters === "top"}
             <Masters {show} {send} place="top" />
           {/if}

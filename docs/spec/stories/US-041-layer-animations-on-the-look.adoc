@@ -1,6 +1,6 @@
 [#US-041]
 = US-041: Layer animations on the look
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-005>>, <<FR-102>>, <<FR-103>>, <<FR-118>>
 
 As a lighting operator, I want animations to work on top of my scenes, so

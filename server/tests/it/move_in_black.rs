@@ -6,8 +6,8 @@ use crate::common;
 
 use std::time::{Duration, Instant};
 
-use common::anim::{dmx, secs, to_dmx};
 use common::fixture_type;
+use common::output::{dmx, secs, to_dmx};
 use dmx_studio::engine::{Attribute, Engine, FixtureId, Percent, SceneTiming};
 
 /// Two heads with intensity, red and zoom: head 1 (channels 1 to 3) is dark,

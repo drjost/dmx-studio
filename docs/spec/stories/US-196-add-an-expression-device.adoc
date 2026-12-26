@@ -1,6 +1,6 @@
 [#US-196]
 = US-196: Add an expression device and write a formula for it
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-490>>, <<FR-491>>, <<FR-492>>, <<FR-493>>, <<FR-498>>
 
 As a lighting operator, I want to add an expression device to a column and

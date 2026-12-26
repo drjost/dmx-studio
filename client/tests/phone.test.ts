@@ -45,7 +45,6 @@ function show(): State {
     scenes: [],
     universes: [],
     layouts: [],
-    animations: [],
     located: [],
   } as unknown as State;
 }
@@ -238,6 +237,6 @@ describe("the masters bar of the phone", () => {
     expect(masters).toMatch(/STOP/);
     expect(masters).toMatch(/TAP/);
     expect(masters).toMatch(/aria-label="Blackout"/);
-    expect(masters).toMatch(/aria-label="Stop all animations"/);
+    expect(masters).toMatch(/aria-label="Stop all effects"/);
   });
 });

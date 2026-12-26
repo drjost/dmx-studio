@@ -72,20 +72,9 @@ function show(mute_solo: State["mute_solo"] = { muted: [], soloed: [] }): State 
       },
     ],
     grand_master: 100,
-    animations: [
-      {
-        name: "Chase",
-        target: { Group: "Front" },
-        pattern: { type: "Shape", shape: "Sine", attribute: "Intensity" },
-        size: 100,
-        cycle: { secs: 2, nanos: 0 },
-        offset: 0,
-        spread: "Forward",
-        layer: "Absolute",
-        fade_in: { secs: 0, nanos: 0 },
-        fade_out: { secs: 0, nanos: 0 },
-      },
-    ],
+    effects: {
+      instances: [{ name: "Chase", definition: "Ramp", group: "Front" }],
+    },
     mute_solo,
   };
 }
@@ -269,7 +258,6 @@ describe("signal flow", () => {
       rule: "OneSource",
       sources: [],
       processing: null,
-      modifiers: [],
       masters: [],
       level: 50,
       universe: 2,
@@ -281,10 +269,10 @@ describe("signal flow", () => {
   });
 
   // @req US-122, FR-378
-  it("offers the controls with a link and the running animations to pick", () => {
+  it("offers the controls with a link and the effect instances to pick", () => {
     expect(flowSources(show())).toEqual([
       { kind: "control", name: "Front fader" },
-      { kind: "animation", name: "Chase" },
+      { kind: "effect", name: "Chase" },
     ]);
   });
 

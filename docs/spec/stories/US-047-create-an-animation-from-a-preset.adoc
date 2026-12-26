@@ -1,6 +1,6 @@
 [#US-047]
 = US-047: Create an animation from a preset
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-114>>, <<FR-115>>, <<FR-043>>
 
 As a lighting operator, I want to start a new animation from a preset and

@@ -335,13 +335,13 @@ describe("source labels", () => {
   const intensity: Fader = { addresses: [1], attribute: "Intensity", max: 255, fixtures: [1] };
 
   // @req US-146, FR-338
-  it("names the scene, animation or control, 'By hand', the group, or nothing", () => {
+  it("names the scene, effect or control, 'By hand', the group, or nothing", () => {
     const r = report({
       sources: [
         { address: 1, kind: "Scene", name: "Look", group: null },
         { address: 2, kind: "ByHand", name: "", group: null },
         { address: 3, kind: "ByHand", name: "", group: "Front" },
-        { address: 4, kind: "Animation", name: "Chase", group: null },
+        { address: 4, kind: "Effect", name: "Chase", group: null },
       ],
     });
     expect(sourceText(r, intensity)).toBe("Look");
@@ -523,7 +523,6 @@ describe("Why this value?", () => {
         },
       ],
       processing: null,
-      modifiers: [],
       masters: [{ kind: "GrandMaster", percent: 50 }],
       level: 80,
       universe: 1,

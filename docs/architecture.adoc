@@ -73,7 +73,7 @@ the control of hoists, flames or other hazardous devices (R-07).
   their channels with a details list (<<ADR-0044>>), are searched on the
   server by request and answer (<<ADR-0045>>) and ship embedded and
   compressed (<<ADR-0046>>); new show data extends project format 1 until
-  the first release (<<ADR-0047>>); animations, scenes, groups, palettes,
+  the first release (<<ADR-0047>>); scenes, groups, palettes,
   the master role and moving heads follow <<ADR-0048>> to <<ADR-0052>>.
 
 == Building block view
@@ -105,7 +105,7 @@ flowchart TB
 [cols="1,4,3",options="header"]
 |===
 |Block |Responsibility |Realises
-|engine |Show, active sources per attribute, fades with split times and curve, scene faders, crossfaders, animations (running by name, <<ADR-0048>>; shapes, steps, spread and fades in the module `animation`, movement paths in the module `movement`; scene animations and timing as fields of the scene, <<ADR-0049>>), blackout, freeze, fallback look, layouts of control pages (checked on the grid by the module `layouts`, <<ADR-0022>>); computes the channel values of each frame and publishes a heartbeat and the fallback frames to the watchdog |<<FR-001>> to <<FR-005>>, <<FR-010>>, <<FR-012>> to <<FR-020>>, <<FR-026>> to <<FR-028>>, <<FR-036>> to <<FR-038>>, <<FR-069>>, <<FR-075>>, <<FR-077>>, <<FR-080>>, <<FR-081>>, <<FR-084>>, <<FR-039>>, <<FR-130>>, <<FR-100>> to <<FR-119>>, <<NFR-001>>
+|engine |Show, active sources per attribute, fades with split times and curve, scene faders, crossfaders, Session clips that hold a look or an effect instance (<<ADR-0061>>, <<ADR-0110>>), timing as fields of the scene (<<ADR-0049>>, the fade shape in the module `fade`), blackout, freeze, fallback look, layouts of control pages (checked on the grid by the module `layouts`, <<ADR-0022>>); computes the channel values of each frame and publishes a heartbeat and the fallback frames to the watchdog |<<FR-001>> to <<FR-005>>, <<FR-010>>, <<FR-012>> to <<FR-015>>, <<FR-026>> to <<FR-028>>, <<FR-036>> to <<FR-038>>, <<FR-069>>, <<FR-075>>, <<FR-077>>, <<FR-080>>, <<FR-081>>, <<FR-084>>, <<FR-039>>, <<FR-130>>, <<FR-106>>, <<FR-110>> to <<FR-112>>, <<FR-116>>, <<FR-117>>, <<NFR-001>>
 |output |Sends frames as Art-Net or sACN, an Art-Net universe also to several targets or automatically to the listed nodes that listen to it (<<ADR-0041>>); can be switched off, the watchdog then sends nothing either |<<FR-006>>, <<FR-007>>, <<FR-035>>, <<FR-133>>, <<FR-136>>, <<FR-137>>
 |discovery |Sends ArtPoll to every connected IPv4 network, receives ArtPollReply on UDP 6454, pings every listed node, keeps the node list with new and confirmed nodes, and warns about universes whose route has no matching node (<<ADR-0031>>, <<ADR-0032>>) |<<FR-085>> to <<FR-088>>, <<FR-090>>, <<NFR-014>>
 |watchdog |Watches the engine heartbeat; on a hang sends the fallback look, or the last frame or zero (<<FR-083>>), with its own socket until the heartbeat returns (<<ADR-0024>>) |<<FR-070>>, <<FR-071>>, <<FR-083>>, <<NFR-013>>
@@ -303,7 +303,7 @@ thread) and <<ADR-0017>> (trusted network).
 [cols="1,5,2",options="header"]
 |===
 |NFR |Scenario |Verified by
-|<<NFR-001>> |4 universes with running animations on a Raspberry Pi 4: 40 frames per second, no gap over 50 ms |10-minute measurement
+|<<NFR-001>> |4 universes with running effects on a Raspberry Pi 4: 40 frames per second, no gap over 50 ms |10-minute measurement
 |<<NFR-002>> |Operator moves a control with 5 devices connected: new value sent within 100 ms (95 %) |automatic test
 |<<NFR-003>> |Operator activates blackout during a show: sent within 100 ms (99.9 %) |automatic test
 |<<NFR-005>> |Server process starts on a Raspberry Pi 4: restored light within 10 s |measurement
@@ -330,7 +330,7 @@ thread) and <<ADR-0017>> (trusted network).
 |R-03 |A damaged or malicious fixture file exhausts memory and stops the show |medium |high |<<NFR-011>>, <<FR-025>>, fixture files with errors as test data |drjost
 |R-04 |The server or its computer fails during a show |medium |high |<<FR-029>>, <<FR-030>>, <<NFR-005>>, <<NFR-006>> |drjost
 |R-05 |The output stutters because the computer is busy |medium |high |<<NFR-001>>, <<ADR-0012>>; measure early with US-001 |drjost
-|R-06 |Flashing animations or effects trigger seizures in photosensitive people |low |high |<<FR-043>>, for effects <<FR-838>>; the operator warns the audience (<<Q-016>>) |drjost
+|R-06 |Flashing effects trigger seizures in photosensitive people |low |high |<<FR-838>>; the operator warns the audience (<<Q-016>>) |drjost
 |R-07 |Someone controls hoists, flames or similar devices with dmx-studio; DMX has no error detection for such uses |low |high |Out of scope; warning in the documentation |drjost
 |R-08 |MIDI does not work on Windows or macOS when the server starts without a login |medium |medium |Try it out before US-013; if confirmed, change <<FR-030>> |drjost
 |R-09 |Fixture files from other applications deviate from their description, above all DDF |high |medium |<<FR-025>>, real files of each format as test data |drjost
@@ -355,7 +355,7 @@ thread) and <<ADR-0017>> (trusted network).
 |R-40 |Effect instances cost too much time per frame on a Raspberry Pi 4 (32 instances × 16 steps × every fixture), and the output stutters |medium |high |<<NFR-070>> benchmark, limits of <<FR-822>>, step plans compiled once per change (<<ADR-0112>>) |drjost
 |R-41 |A damaged or malicious effect definition in a project file or the shared library (huge lists, deep nesting, loops) exhausts memory or time |medium |high |<<NFR-072>>; limits of <<FR-822>> checked on load; parsing on the projects worker (<<ADR-0037>>) |drjost
 |R-42 |A Script formula is made to run long or reach outside the engine |low |high |<<NFR-071>>; length and depth limits of <<ADR-0077>> kept by <<ADR-0111>> |drjost
-|R-43 |Removing device chains, the expression device and today's animations (Q-500) breaks the demo show and tests that rely on them, or leaves the operator without animations between the two changes |medium |medium |Effects code first, removal as its own later change with the obsolete marking (branch docs/effects-obsolete); demo show rebuilt with effects |drjost
+|R-43 |Removing device chains, the expression device and today's animations (Q-500) breaks the demo show and tests that rely on them, or leaves the operator without animations between the two changes |medium |medium |Done 2026-12-26: effects came first; the removal marked the items obsolete, rewrote the tests that used animations with effect instances, rebuilt the demo show with effects, and loads older project files with a message that names what was left out |drjost
 |R-44 |A modifier instance after the mix overrides freeze or blackout |low |high |Order of <<ADR-0060>> (modifiers before flash, masters, freeze and blackout); test with <<FR-816>> under blackout |drjost
 |R-28 |On a universe sent as sACN, receivers keep the silent stream of the hung engine for 2.5 s; with the watchdog's stream at the same priority they merge both or switch between them, so the fallback look flickers or comes late |medium |high |<<FR-093>>: the watchdog sends one priority level higher; a test reads the priority of its packets |drjost
 |===
@@ -371,12 +371,12 @@ thread) and <<ADR-0017>> (trusted network).
 |Mode |One of the channel arrangements a fixture offers
 |Attribute |A property of a fixture, such as intensity, colour or pan
 |Scene |Saved attribute values of chosen fixtures
-|Animation |A pattern that changes attributes continuously
-|Source |A scene, animation or manual change that sets attributes
+|Effect |A definition of lanes and steps that changes attributes continuously, run as an instance on a group
+|Source |A scene, effect instance or manual change that sets attributes
 |Blackout |All lights dark, whatever is running
 |Freeze |The output holds its current values
 |Gobo |A stencil in the light beam that projects a shape
-|Project |Everything of one show: fixtures, own fixture types, groups, palettes, scenes, animations, layouts, output assignments, fallback look, master timeout, nodes and last state
+|Project |Everything of one show: fixtures, own fixture types, groups, palettes, scenes, effects, layouts, output assignments, fallback look, master timeout, nodes and last state
 |Active project |The project whose show the server outputs and every device shows
 |Project file |A project as one versioned JSON file, for another server or as a copy
 |Project folder |The folder `projects` next to the database, where project files are dropped and uploads are kept

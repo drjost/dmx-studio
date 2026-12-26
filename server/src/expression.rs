@@ -1,4 +1,4 @@
-//! The formula language of the expression device (ADR-0062): an own small
+//! The formula language of the Script step (ADR-0077, ADR-0111): an own small
 //! recursive-descent parser that compiles a text once to a tree, and an
 //! evaluator that runs the tree per fixture and frame without allocating.
 //!
@@ -6,23 +6,22 @@
 //! run the table `tests/data/expression-cases.json`, so a plot shows what
 //! the engine sends. The language has no loops, no assignment and no names
 //! beyond a fixed list, so evaluation time is bounded by the formula length
-//! and nothing can reach outside the variables (NFR-054).
+//! and nothing can reach outside the variables (NFR-071).
 //!
 //! A formula of a Script step of an effect ([`compile_script`], ADR-0111)
 //! adds the lanes of the step as variables, the constant pi, comparisons and
 //! `if`; it reaches nothing else either (NFR-071).
 //!
-//! @req FR-491, FR-492, FR-493, FR-494, FR-496, FR-499, NFR-054
 //! @req FR-832, FR-833, NFR-071
 
 use std::fmt;
 
-/// The longest formula, in characters (FR-494).
+/// The longest formula, in characters (FR-833).
 pub const MAX_LENGTH: usize = 256;
-/// The deepest nesting of round brackets (FR-494).
+/// The deepest nesting of round brackets (FR-833).
 pub const MAX_DEPTH: usize = 32;
 
-/// Why a text is not a formula, in plain words (FR-494).
+/// Why a text is not a formula, in plain words (FR-833).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ExprError(pub String);
 
@@ -32,18 +31,18 @@ impl fmt::Display for ExprError {
     }
 }
 
-/// The values a formula can read (FR-491).
+/// The values a formula can read (FR-833).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Vars {
-    /// Seconds since the launch of the clip or the start of the device.
+    /// Seconds since the effect instance started.
     pub t: f64,
     /// Beats since the same moment.
     pub beat: f64,
-    /// Index of the fixture among the fixtures of the device.
+    /// Index of the fixture among the fixtures of the instance.
     pub i: f64,
     /// Number of these fixtures.
     pub n: f64,
-    /// The value that arrives from the device on the left, 0 to 1.
+    /// The value that arrives in the lane of the step, 0 to 1.
     pub value: f64,
 }
 
@@ -239,7 +238,7 @@ fn run(node: &Node, v: &Vars, lanes: &[f64]) -> f64 {
 
 impl Formula {
     /// The result for `vars`; it may be not a number or infinite, which the
-    /// caller treats as "no number" (FR-496). Never panics, never
+    /// caller treats as "no number" (FR-833). Never panics, never
     /// allocates.
     pub fn eval(&self, vars: &Vars) -> f64 {
         run(&self.root, vars, &[])
@@ -252,7 +251,7 @@ impl Formula {
     }
 
     /// The result limited to 0 … 1, or `None` where the formula gives no
-    /// number (FR-496).
+    /// number (FR-833).
     pub fn level(&self, vars: &Vars) -> Option<f64> {
         let result = self.eval(vars);
         result.is_finite().then(|| result.clamp(0.0, 1.0))
@@ -277,7 +276,7 @@ struct Parser<'a> {
     /// Where the current token starts.
     from: usize,
     depth: usize,
-    /// The lanes of a Script step; none for the expression device.
+    /// The lanes of a Script step; none without lanes.
     lanes: Option<&'a [String]>,
 }
 
@@ -542,7 +541,7 @@ impl<'a> Parser<'a> {
 }
 
 /// Compiles `text` once; the result is evaluated per fixture and frame
-/// (FR-494, ADR-0062).
+/// (FR-833, ADR-0077).
 pub fn compile(text: &str) -> Result<Formula, ExprError> {
     parse(text, None)
 }

@@ -33,25 +33,24 @@ import {
 } from "../src/lib/controls";
 import type { Control } from "../src/protocol/Control";
 import type { Link } from "../src/protocol/Link";
-import { animation, show } from "./fixtures/show";
+import { show } from "./fixtures/show";
 
 function control(kind: Control["kind"], targets: Link[], extra: Partial<Control> = {}): Control {
   return { name: "C", kind, x: 1, y: 1, w: 1, h: 1, targets, ...extra };
 }
 
-const strobe = animation("Strobe", 1);
 const chorusAndStrobe: Link[] = [
   { type: "Scene", name: "Chorus" },
-  { type: "Animation", name: "Strobe", animation: strobe },
+  { type: "Effect", name: "Strobe" },
 ];
 
 describe("buttons", () => {
   // @req US-160, FR-393, FR-399
-  it("recalls the scene and starts the animation of a Go button with one press", () => {
+  it("recalls the scene and starts the effect of a Go button with one press", () => {
     const go = control("Button", chorusAndStrobe, { behaviour: "Go" });
     expect(pressMessages(go, show(), [])).toEqual([
       { type: "RecallScene", name: "Chorus" },
-      { type: "StartAnimation", animation: strobe },
+      { type: "LaunchEffect", name: "Strobe" },
     ]);
     const fn = control("Button", [{ type: "Function", function: "NextScene" }], {
       behaviour: "Go",
@@ -71,23 +70,21 @@ describe("buttons", () => {
     const toggle = control(
       "Button",
       [
-        { type: "Animation", name: "Strobe", animation: strobe },
-        { type: "Animation", name: "Wave", animation: animation("Wave") },
+        { type: "Effect", name: "Strobe" },
+        { type: "Effect", name: "Wave" },
       ],
       { behaviour: "Toggle" },
     );
-    expect(pressMessages(toggle, show(), [])).toEqual([
-      { type: "StartAnimation", animation: strobe },
-      { type: "StartAnimation", animation: animation("Wave") },
-    ]);
-    const some = show({ animations: [strobe] });
-    expect(pressMessages(toggle, some, [])).toEqual([
-      { type: "StartAnimation", animation: animation("Wave") },
-    ]);
-    const all = show({ animations: [strobe, animation("Wave")] });
+    const launch = [
+      { type: "LaunchEffect", name: "Strobe" },
+      { type: "LaunchEffect", name: "Wave" },
+    ];
+    expect(pressMessages(toggle, show(), [])).toEqual(launch);
+    expect(pressMessages(toggle, show({ running_effects: ["Strobe"] }), [])).toEqual(launch);
+    const all = show({ running_effects: ["Strobe", "Wave"] });
     expect(pressMessages(toggle, all, [])).toEqual([
-      { type: "StopAnimation", name: "Strobe" },
-      { type: "StopAnimation", name: "Wave" },
+      { type: "ReleaseEffect", name: "Strobe" },
+      { type: "ReleaseEffect", name: "Wave" },
     ]);
   });
 
@@ -116,11 +113,11 @@ describe("buttons", () => {
 
   // @req US-160, FR-400
   it("shows Running, Active, Flashing, Off or Go", () => {
-    const toggle = control("Button", [{ type: "Animation", name: "Strobe" }], {
+    const toggle = control("Button", [{ type: "Effect", name: "Strobe" }], {
       behaviour: "Toggle",
     });
     expect(buttonState(toggle, show(), false)).toBe("Off");
-    expect(buttonState(toggle, show({ animations: [strobe] }), false)).toBe("Running");
+    expect(buttonState(toggle, show({ running_effects: ["Strobe"] }), false)).toBe("Running");
     const go = control("Button", [{ type: "Scene", name: "Chorus" }], { behaviour: "Go" });
     expect(buttonState(go, show(), false)).toBe("Go");
     expect(buttonState(go, show({ current_scene: "Chorus" }), false)).toBe("Active");
@@ -185,19 +182,12 @@ describe("faders and knobs", () => {
   });
 
   // @req US-161, FR-401, FR-402
-  it("sets the speed (0 to 200 %) and size (0 to 100 %) of its running animations", () => {
-    const running = show({ animations: [strobe] });
-    const speed = control("Knob", [{ type: "Animation", name: "Strobe", animation: strobe }], {
-      behaviour: "Speed",
-    });
-    expect(levelMessages(speed, running, [], 200)).toEqual([
-      { type: "UpdateAnimation", animation: { ...strobe, cycle: { secs: 0, nanos: 500_000_000 } } },
-    ]);
-    const size = control("Fader", [{ type: "Animation", name: "Strobe" }], { behaviour: "Size" });
-    expect(levelMessages(size, running, [], 40)).toEqual([
-      { type: "UpdateAnimation", animation: { ...strobe, size: 40 } },
-    ]);
-    expect(levelMessages(size, show(), [], 40)).toEqual([]);
+  it("sends nothing with Speed and Size until they drive effect instances (FR-916)", () => {
+    const running = show({ running_effects: ["Strobe"] });
+    const speed = control("Knob", [{ type: "Effect", name: "Strobe" }], { behaviour: "Speed" });
+    expect(levelMessages(speed, running, [], 200)).toEqual([]);
+    const size = control("Fader", [{ type: "Effect", name: "Strobe" }], { behaviour: "Size" });
+    expect(levelMessages(size, running, [], 40)).toEqual([]);
   });
 
   // @req US-164, FR-411, FR-402

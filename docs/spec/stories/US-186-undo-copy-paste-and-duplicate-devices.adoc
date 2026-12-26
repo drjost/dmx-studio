@@ -1,6 +1,6 @@
 [#US-186]
 = US-186: Undo, copy, paste and duplicate devices
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-547>>, <<FR-548>>
 
 As a lighting operator, I want to undo a change to a chain and reuse devices, so that I try things live without fear of losing a look.

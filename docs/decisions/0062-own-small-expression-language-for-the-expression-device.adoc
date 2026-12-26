@@ -5,6 +5,7 @@
 :decision-makers: drjost, proposed by agent
 
 Status:: {status}
+Partly superseded by:: <<ADR-0110>> (the expression device; the language stays for the Script step, extended by <<ADR-0111>>), accepted by drjost, 2026-12-25
 Traces to:: <<FR-490>>, <<FR-491>>, <<FR-492>>, <<FR-493>>, <<FR-494>>, <<FR-495>>, <<FR-496>>, <<FR-498>>, <<FR-499>>, <<FR-551>>, <<NFR-054>>, <<NFR-055>>, <<ADR-0012>>, <<ADR-0030>>
 Affects existing items:: <<NFR-001>>, <<NFR-007>>, <<NFR-008>> (implemented or approved; they change only through new or reworded requirements after this ADR is accepted)
 

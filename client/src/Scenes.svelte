@@ -18,7 +18,6 @@
   } from "./lib/fallback";
   import type { HangOutput } from "./protocol/HangOutput";
   import SceneTiming from "./SceneTiming.svelte";
-  import { sceneAnimations } from "./lib/session";
 
   let {
     show,
@@ -95,11 +94,9 @@
             <span class="grow">{scene.name}</span>
             <span class="meta">{scene.fade_ms / 1000} s</span>
           </button>
-          <!-- @req FR-442, FR-110, FR-111, FR-112 -->
+          <!-- @req FR-110, FR-111, FR-112 -->
           <button onclick={() => (timing = timing === scene.name ? "" : scene.name)}>
-            Timing{sceneAnimations(scene).length > 0
-              ? ` · ${sceneAnimations(scene).length} anim.`
-              : ""}
+            Timing
           </button>
           <button onclick={() => rename(scene.name)}>Rename</button>
           <button class="danger" onclick={() => remove(scene.name)}>Delete</button>

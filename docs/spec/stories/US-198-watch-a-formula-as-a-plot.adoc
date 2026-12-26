@@ -1,6 +1,6 @@
 [#US-198]
 = US-198: Watch a formula as a plot
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-497>>, <<FR-488>>
 
 As a lighting operator, I want to see what a formula does over time and across

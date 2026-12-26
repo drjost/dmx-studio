@@ -44,7 +44,6 @@ const channel = (patch: Partial<FlowChannel> = {}): FlowChannel => ({
     },
   ],
   processing: null,
-  modifiers: [],
   masters: [],
   level: 40,
   universe: 1,

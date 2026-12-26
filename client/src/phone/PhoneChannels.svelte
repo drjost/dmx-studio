@@ -245,7 +245,7 @@
         <div class="source">
           <span class="who">
             <span class="sname">Nothing sends to this channel</span>
-            <span class="via">no scene, control or animation</span>
+            <span class="via">no scene, control or effect</span>
           </span>
         </div>
       {/each}

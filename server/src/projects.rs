@@ -15,9 +15,9 @@ use ts_rs::TS;
 
 use crate::effects::Effects;
 use crate::engine::{
-    Animation, Attribute, Cell, ChannelDetail, Fixture, FixtureId, FixtureType, Group, Mode,
-    Palette, PaletteColour, Rgb, Scene, SceneColour, SceneTiming, SceneValue, Session, Source,
-    State, ValueRange, migrate_scene_animations,
+    Attribute, Cell, ChannelDetail, Fixture, FixtureId, FixtureType, Group, Mode, Palette,
+    PaletteColour, Rgb, Scene, SceneColour, SceneTiming, SceneValue, Session, Source, State,
+    ValueRange,
 };
 use crate::layouts::{Control, Layout, Page};
 use crate::midi::MidiLink;
@@ -70,6 +70,8 @@ pub struct Project {
     pub session: Session,
     /// The effect definitions and instances (ADR-0113).
     pub effects: Effects,
+    /// What reading the project left out, to tell the operator; not saved.
+    pub load_messages: Vec<String>,
 }
 
 impl Default for Project {
@@ -93,6 +95,7 @@ impl Default for Project {
             show_tempo: crate::engine::DEFAULT_TEMPO,
             session: Session::default(),
             effects: Effects::default(),
+            load_messages: Vec::new(),
         }
     }
 }
@@ -178,10 +181,8 @@ impl Project {
                     .filter(|c| !c.group)
                     .map(|c| c.name.clone())
                     .collect(),
-                // @req FR-460, FR-546
-                chains: state.session.chains.clone(),
-                presets: state.session.presets.clone(),
             },
+            load_messages: Vec::new(),
         }
     }
 }
@@ -579,10 +580,6 @@ mod v1 {
         /// Palette colours of the scene (FR-060, ADR-0047).
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub colours: Vec<SceneColour>,
-        /// Animations of the scene in older files (ADR-0049); read into
-        /// clips and never written (FR-522, ADR-0061).
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        pub animations: Vec<Animation>,
         /// The cells of the scene's row on the Session page (ADR-0061).
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         pub clips: BTreeMap<String, Cell>,
@@ -815,7 +812,6 @@ fn to_v1(project: &Project) -> v1::File {
                         colour: c.colour.clone(),
                     })
                     .collect(),
-                animations: Vec::new(),
                 clips: s.clips.clone(),
                 timing: s.timing,
             })
@@ -946,12 +942,7 @@ fn to_v1(project: &Project) -> v1::File {
 }
 
 // @req FR-225
-fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
-    let animations: Vec<Vec<Animation>> = file
-        .scenes
-        .iter_mut()
-        .map(|s| std::mem::take(&mut s.animations))
-        .collect();
+fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
     let fixture_types: Vec<FixtureType> = file
         .fixture_types
         .into_iter()
@@ -1002,7 +993,8 @@ fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
             })
         })
         .collect::<Result<Vec<_>, ProjectError>>()?;
-    let mut project = Project {
+    Ok(Project {
+        load_messages: Vec::new(),
         name: file.name,
         fixture_types,
         fixtures,
@@ -1106,16 +1098,7 @@ fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
                 y: p.y,
             })
             .collect(),
-    };
-    // @req FR-522
-    migrate_scene_animations(
-        &mut project.scenes,
-        animations,
-        &project.groups,
-        &mut project.session,
-        project.show_tempo,
-    );
-    Ok(project)
+    })
 }
 
 /// Writes `project` as a project file of the current format version.
@@ -1152,8 +1135,122 @@ pub fn from_file(bytes: &[u8]) -> Result<Project, ProjectError> {
     // The upgrade steps N -> N+1 on the plain JSON go here once version 2
     // exists; version 1 needs none.
     file["version"] = FORMAT_VERSION.into();
+    let load_messages = drop_removed(&mut file);
     let file: v1::File = serde_json::from_value(file).map_err(|e| unreadable(e.to_string()))?;
-    from_v1(file)
+    let mut project = from_v1(file)?;
+    project.load_messages = load_messages;
+    Ok(project)
+}
+
+/// Gives the function of files of before the effects its new name.
+fn rename_stop_all(value: &mut serde_json::Value) {
+    use serde_json::Value;
+    match value {
+        Value::String(text) if text == "StopAllAnimations" => *text = "StopAllEffects".into(),
+        Value::Object(map) => {
+            if map.get("type").and_then(Value::as_str) == Some("Function")
+                && let Some(function) = map.get_mut("function")
+            {
+                rename_stop_all(function);
+            } else {
+                map.values_mut().for_each(rename_stop_all);
+            }
+        }
+        Value::Array(list) => list.iter_mut().for_each(rename_stop_all),
+        _ => {}
+    }
+}
+
+/// Takes out of a project file what this version no longer has (device
+/// chains, expression devices, animations and their links, which effects
+/// replace), so that the rest still loads, and says what was left out, one
+/// line per kind (FR-225, Q-500).
+// @req FR-225
+fn drop_removed(file: &mut serde_json::Value) -> Vec<String> {
+    use serde_json::Value;
+    fn take(value: &mut Value, key: &str) -> Vec<Value> {
+        match value.as_object_mut().and_then(|o| o.remove(key)) {
+            Some(Value::Array(list)) => list,
+            Some(Value::Object(map)) => map.into_iter().map(|(_, v)| v).collect(),
+            _ => Vec::new(),
+        }
+    }
+    fn list_mut<'a>(value: &'a mut Value, key: &str) -> &'a mut [Value] {
+        match value.get_mut(key) {
+            Some(Value::Array(list)) => list,
+            _ => &mut [],
+        }
+    }
+    fn kind(value: &Value) -> Option<&str> {
+        value.get("type").and_then(Value::as_str)
+    }
+    let removed_link = |link: &Value| matches!(kind(link), Some("Animation" | "Macro"));
+
+    let (mut animations, mut scripts, mut chains, mut presets, mut devices, mut links) =
+        (0, 0, 0, 0, 0, 0);
+    for scene in list_mut(file, "scenes") {
+        animations += take(scene, "animations").len();
+        if let Some(clips) = scene.get_mut("clips").and_then(Value::as_object_mut) {
+            clips.retain(|_, cell| {
+                if kind(cell) != Some("Clip") {
+                    return true;
+                }
+                animations += take(cell, "animations").len();
+                scripts += usize::from(cell.get("script").is_some_and(|s| !s.is_null()));
+                false
+            });
+        }
+    }
+    if let Some(session) = file.get_mut("session") {
+        let columns = take(session, "chains");
+        let saved = take(session, "presets");
+        chains += columns.len();
+        presets += saved.len();
+        devices += columns
+            .iter()
+            .chain(saved.iter().filter_map(|p| p.get("chain")))
+            .filter_map(|c| c.get("devices").and_then(Value::as_array))
+            .flatten()
+            .filter(|d| d.get("kind").and_then(kind) == Some("Expression"))
+            .count();
+    }
+    for layout in list_mut(file, "layouts") {
+        for page in list_mut(layout, "pages") {
+            for control in list_mut(page, "controls") {
+                let Some(control) = control.as_object_mut() else {
+                    continue;
+                };
+                if control.get("link").is_some_and(removed_link) {
+                    control.remove("link");
+                    links += 1;
+                }
+                if let Some(Value::Array(targets)) = control.get_mut("targets") {
+                    let before = targets.len();
+                    targets.retain(|t| !removed_link(t));
+                    links += before - targets.len();
+                }
+            }
+        }
+    }
+    // "Stop all animations" is now "Stop all effects" (FR-835).
+    rename_stop_all(file);
+    if let Some(Value::Array(midi)) = file.get_mut("midi_links") {
+        let before = midi.len();
+        midi.retain(|m| !m.get("link").is_some_and(removed_link));
+        links += before - midi.len();
+    }
+    [
+        (animations, "animation(s)"),
+        (chains, "device chain(s)"),
+        (presets, "saved device chain(s)"),
+        (devices, "expression device(s)"),
+        (scripts, "clip script(s)"),
+        (links, "control or MIDI link(s) to animations or macros"),
+    ]
+    .into_iter()
+    .filter(|(count, _)| *count > 0)
+    .map(|(count, what)| format!("Left out {count} {what}: effects take their place."))
+    .collect()
 }
 
 /// The name under which a project is kept as a file: the project name with

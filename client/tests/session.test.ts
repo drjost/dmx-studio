@@ -1,28 +1,27 @@
 import { describe, expect, it } from "vitest";
-import type { Animation } from "../src/protocol/Animation";
+import type { Control } from "../src/protocol/Control";
 import type { ColumnState } from "../src/protocol/ColumnState";
 import type { Scene } from "../src/protocol/Scene";
 import type { SessionState } from "../src/protocol/SessionState";
 import type { State } from "../src/protocol/State";
 import { MORE_ITEMS, PHONE_TABS, WIDE_SCREENS } from "../src/lib/shell";
+import { pressMessages } from "../src/lib/controls";
 import {
   barAndBeat,
   beatNow,
   cellOf,
   clipState,
-  columnChain,
   columnState,
   columnsOf,
   launchMessage,
   LIVE_PANELS,
   launchRowMessage,
-  lengthLabel,
+  kindLabel,
   progress,
   QUANTISE_OPTIONS,
   quantiseMessage,
   refreshMs,
   rowState,
-  sceneAnimations,
   sessionActive,
   stepColumn,
   stopAllMessage,
@@ -33,21 +32,6 @@ import {
   waitText,
 } from "../src/lib/session";
 
-function animation(name: string): Animation {
-  return {
-    name,
-    target: { Group: "Back" },
-    pattern: { type: "Shape", shape: "Sine", attribute: "Intensity" },
-    size: 100,
-    cycle: { secs: 2, nanos: 0 },
-    offset: 0,
-    spread: "Forward",
-    layer: "Relative",
-    fade_in: { secs: 0, nanos: 0 },
-    fade_out: { secs: 0, nanos: 0 },
-  };
-}
-
 function column(name: string, patch: Partial<ColumnState> = {}): ColumnState {
   return { name, group: true, playing: null, started_beat: null, queued: null, ...patch };
 }
@@ -56,7 +40,7 @@ const verse: Scene = {
   name: "Verse",
   fade_ms: 0,
   values: [{ fixture: 1, attribute: "Intensity", level: 80 }],
-  clips: { FX: { type: "Clip", length_beats: 8, animations: [animation("Wave")] } },
+  clips: { FX: { type: "Effect", instance: "Wave" } },
 };
 const chorus: Scene = {
   name: "Chorus",
@@ -125,24 +109,19 @@ describe("Session grid (US-174)", () => {
     expect(columnsOf(state([], { session: undefined }))).toEqual([]);
   });
 
-  // @req US-174, US-173, FR-441, FR-442, FR-520
-  it("shows a look, an animation clip, a stop mark or nothing in a cell", () => {
+  // @req US-174, US-173, FR-441, FR-520, FR-837
+  it("shows a look, an effect clip, a stop mark or nothing in a cell", () => {
     const s = state([front, back, fx]);
     expect(cellOf(s, verse, front).kind).toBe("look");
     expect(cellOf(s, verse, back).kind).toBe("empty");
-    expect(cellOf(s, verse, fx)).toEqual({
-      kind: "animation",
-      lengthBeats: 8,
-      animations: [animation("Wave")],
-    });
+    expect(cellOf(s, verse, fx)).toEqual({ kind: "effect", instance: "Wave" });
     expect(cellOf(s, chorus, back).kind).toBe("look");
     expect(cellOf(s, chorus, fx).kind).toBe("stop");
-    expect(sceneAnimations(verse).map((a) => a.name)).toEqual(["Wave"]);
   });
 
   // @req US-174, FR-449
   it("labels an empty cell as one that keeps its column running", () => {
-    expect(lengthLabel(cellOf(state([back]), verse, back))).toBe("Keeps running");
+    expect(kindLabel(cellOf(state([back]), verse, back))).toBe("Keeps running");
   });
 
   // @req US-174, FR-448
@@ -208,28 +187,18 @@ describe("Stopping (US-175)", () => {
 
 describe("What plays (US-176)", () => {
   // @req US-176, FR-452
-  it("shows the position of a playing clip within its length and a look as full", () => {
+  it("shows a playing clip as fully running and no progress for another", () => {
     const playing = column("FX", { playing: "Verse", started_beat: 4 });
-    const s = session([playing], { beat: 6, at_ms: 1000 });
-    const clip = cellOf(state([playing]), verse, playing);
-    expect(progress(s, 120, playing, "Verse", clip, 1000)).toBeCloseTo(0.25);
-    // 4 beats later (2 s at 120 BPM): 6 of 8 beats.
-    expect(progress(s, 120, playing, "Verse", clip, 3000)).toBeCloseTo(0.75);
-    // It starts again at each repeat.
-    expect(progress(s, 120, playing, "Verse", clip, 4000)).toBeCloseTo(0);
-    const look = column("Front", { playing: "Verse", started_beat: 4 });
-    expect(progress(s, 120, look, "Verse", cellOf(state([look]), verse, look), 1000)).toBe(1);
-    expect(progress(s, 120, front, "Verse", clip, 1000)).toBe(0);
+    expect(progress(playing, "Verse")).toBe(1);
+    expect(progress(playing, "Chorus")).toBe(0);
+    expect(progress(front, "Verse")).toBe(0);
   });
 
   // @req US-176, FR-453
-  it("shows the kind and length of a clip in beats or bars", () => {
-    const anim = { kind: "animation" as const, animations: [] as Animation[] };
-    expect(lengthLabel({ ...anim, lengthBeats: 8 })).toBe("Animation · 2 bars");
-    expect(lengthLabel({ ...anim, lengthBeats: 4 })).toBe("Animation · 1 bar");
-    expect(lengthLabel({ ...anim, lengthBeats: 3 })).toBe("Animation · 3 beats");
-    expect(lengthLabel({ ...anim, lengthBeats: 1 })).toBe("Animation · 1 beat");
-    expect(lengthLabel({ kind: "look", lengthBeats: 0, animations: [] })).toBe("Look · holds");
+  it("shows the kind of a clip", () => {
+    expect(kindLabel({ kind: "look" })).toBe("Look · holds");
+    expect(kindLabel({ kind: "effect", instance: "Wave" })).toBe("Effect · holds");
+    expect(kindLabel({ kind: "stop" })).toBe("Stop");
   });
 
   // @req US-176, FR-454
@@ -277,25 +246,28 @@ describe("What plays (US-176)", () => {
   });
 });
 
-describe("Chain of a column (US-177)", () => {
-  // @req US-177, FR-457
-  it("shows the playing clip, its animations and the fixtures of the column", () => {
-    const playing = column("FX", { group: false, playing: "Verse" });
-    expect(columnChain(state([playing]), playing)).toEqual({
-      clip: "Verse",
-      animations: ["Wave"],
-      fixtures: [],
-      devices: [],
-      macros: [],
+describe("Session clips from controls (US-194)", () => {
+  // @req US-194, FR-458
+  it("launches clips and rows and stops columns from controls", () => {
+    const s = state([front, back, fx]);
+    const button = (link: Control["link"]): Control => ({
+      name: "B",
+      kind: "Button",
+      x: 1,
+      y: 1,
+      w: 1,
+      h: 1,
+      link,
     });
-    const look = column("Front", { playing: "Chorus" });
-    expect(columnChain(state([look]), look)).toEqual({
-      clip: "Chorus",
-      animations: [],
-      fixtures: ["Front 1"],
-      devices: [],
-      macros: [],
-    });
+    expect(
+      pressMessages(button({ type: "Clip", column: "Front", scene: "Chorus" }), s, []),
+    ).toEqual([{ type: "Launch", column: "Front", scene: "Chorus" }]);
+    expect(pressMessages(button({ type: "Row", scene: "Chorus" }), s, [])).toEqual([
+      { type: "LaunchRow", scene: "Chorus" },
+    ]);
+    expect(pressMessages(button({ type: "StopColumn", column: "Front" }), s, [])).toEqual([
+      { type: "StopColumn", column: "Front" },
+    ]);
   });
 });
 

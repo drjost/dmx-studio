@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::{
-    Attribute, Engine, EngineError, Fixture, FixtureId, Group, Percent, Target, is_default, lights,
+    Attribute, Engine, EngineError, Fixture, FixtureId, Group, Percent, is_default, lights,
 };
 
 /// Name of the source of changes that no control names: the property panel
@@ -235,7 +235,6 @@ pub enum SourceKind {
     Scene,
     Fader,
     Control,
-    Animation,
     /// An output of a running effect instance (FR-815).
     Effect,
     /// Changes that no control names (Q-280).
@@ -292,8 +291,6 @@ pub struct FlowChannel {
     pub rule: MixRule,
     pub sources: Vec<FlowSource>,
     pub processing: Option<FlowProcessing>,
-    /// Relative animations that change the mixed value.
-    pub modifiers: Vec<String>,
     pub masters: Vec<FlowMaster>,
     /// The mixed value in percent, before the masters.
     pub level: Option<f32>,
@@ -319,7 +316,7 @@ pub struct FixtureFlow {
 pub enum FlowQuery {
     /// These fixtures, with every channel (FR-374).
     Fixtures { fixtures: Vec<FixtureId> },
-    /// The fixture channels a control or an animation reaches (FR-378).
+    /// The fixture channels a control reaches (FR-378).
     Source { name: String },
 }
 
@@ -372,7 +369,7 @@ pub(super) struct GroupSend {
 }
 
 /// Which values the mix uses: those of the frame at a time, or the values
-/// set, without fades, glides and animations.
+/// set, without fades and glides.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Mode {
     Frame,
@@ -416,7 +413,6 @@ pub(super) struct ChannelMix<'a> {
     /// The mixed value and the order of its last change.
     pub(super) level: Option<(f32, u64)>,
     by_hand: bool,
-    modifiers: Vec<&'a str>,
     /// The value of the channel where nothing drives it, which a fading
     /// instance blends from.
     rest: f32,
@@ -431,7 +427,6 @@ impl<'a> ChannelMix<'a> {
             rule: MixRule::Nothing,
             level: None,
             by_hand: false,
-            modifiers: Vec::new(),
             rest: 0.0,
         }
     }
@@ -522,83 +517,6 @@ impl<'a> ChannelMix<'a> {
         };
     }
 
-    /// Adds an absolute animation that blends towards `target` by `weight`:
-    /// for intensity it counts where it is higher, otherwise where it
-    /// started after the value underneath changed (ADR-0060, ADR-0048).
-    pub(super) fn animate(&mut self, name: &'a str, order: u64, target: f32, weight: f32) {
-        let base = self.level;
-        let level = base.map_or(0.0, |b| b.0);
-        let blended = level + weight * (target - level);
-        self.sources.push(Contribution {
-            kind: SourceKind::Animation,
-            name,
-            via: None,
-            sent: target,
-            level: blended,
-            order,
-            hand: false,
-            weight: 1.0,
-        });
-        if !self.by_hand {
-            let wins = match base {
-                None => true,
-                Some((under, _)) if self.attribute == Attribute::Intensity => blended > under,
-                Some((_, under)) => under <= order,
-            };
-            if wins {
-                self.winner = Some(self.sources.len() - 1);
-                self.level = Some((blended, base.map_or(order, |b| b.1.max(order))));
-            }
-        }
-        self.name_rule();
-    }
-
-    /// Lets a relative animation or a movement change the mixed value;
-    /// a channel set by hand keeps its value (FR-371).
-    pub(super) fn modify(&mut self, name: &'a str, change: impl FnOnce(f32) -> f32) {
-        if self.by_hand {
-            return;
-        }
-        if let Some((level, order)) = self.level {
-            self.level = Some((change(level), order));
-            self.modifiers.push(name);
-        }
-    }
-
-    /// Lets a device of a column chain change the value that arrives from
-    /// its left, or give one where none arrives; a channel set by hand
-    /// keeps its value (ADR-0061, FR-371).
-    pub(super) fn chain(&mut self, name: &'a str, change: impl FnOnce(Option<f32>) -> Option<f32>) {
-        if self.by_hand {
-            return;
-        }
-        let Some(level) = change(self.level.map(|l| l.0)) else {
-            return;
-        };
-        let level = level.clamp(0.0, 100.0);
-        match self.level {
-            Some((_, order)) => {
-                self.level = Some((level, order));
-                self.modifiers.push(name);
-            }
-            None => {
-                self.sources.push(Contribution {
-                    kind: SourceKind::Animation,
-                    name,
-                    via: None,
-                    sent: level,
-                    level,
-                    order: 0,
-                    hand: false,
-                    weight: 1.0,
-                });
-                self.winner = Some(self.sources.len() - 1);
-                self.level = Some((level, 0));
-                self.name_rule();
-            }
-        }
-    }
-
     /// The mixed value, or that of the channel where nothing drives it.
     pub(super) fn value(&self) -> f32 {
         self.level.map_or(self.rest, |l| l.0)
@@ -629,31 +547,15 @@ impl<'a> ChannelMix<'a> {
         self.level = Some((level, order));
         self.name_rule();
     }
-
-    /// Whether the channel is set by hand.
-    pub(super) fn by_hand(&self) -> bool {
-        self.by_hand
-    }
 }
 
 /// Group channels of every group, as the routing of one frame uses them.
 pub(super) type Routing<'a> = HashMap<&'a str, Vec<GroupChannelState>>;
 
-/// Where each fixture of a running animation sits in its spread, and the
-/// lag of each position, computed once per frame.
-pub(super) struct AnimationPlan {
-    pub(super) position: HashMap<FixtureId, usize>,
-    pub(super) lags: Vec<f32>,
-}
-
 /// The tables one frame or report needs.
 pub(super) struct Tables<'a> {
     pub(super) routing: Routing<'a>,
     table: HashMap<(FixtureId, Attribute), Vec<Contribution<'a>>>,
-    /// One plan per running animation, in their order.
-    pub(super) plans: Vec<AnimationPlan>,
-    /// The column chains of the frame (ADR-0061).
-    pub(super) chains: Vec<super::chain::ColumnPlan<'a>>,
 }
 
 /// The attribute name that is the name of an automatic or added channel.
@@ -1365,30 +1267,6 @@ impl Engine {
             .collect()
     }
 
-    /// Passes an absolute animation value on `attribute` of a group through
-    /// the group channel of that attribute: limit, curve and the route of
-    /// `fixture` (FR-360). `None` if the fixture is not routed.
-    pub(super) fn route_animation(
-        routing: &Routing<'_>,
-        target: &Target,
-        fixture: FixtureId,
-        attribute: Attribute,
-        level: f32,
-    ) -> Option<(Attribute, f32)> {
-        let Target::Group(group) = target else {
-            return Some((attribute, level));
-        };
-        let Some(channel) = routing
-            .get(group.as_str())
-            .and_then(|channels| channels.iter().find(|c| c.attribute == Some(attribute)))
-        else {
-            return Some((attribute, level));
-        };
-        let route = channel.routes.iter().find(|r| r.fixture == fixture)?;
-        let to = route.attribute?;
-        Some((to, route.pass(channel.processing.shape(level))))
-    }
-
     /// The fixture and attribute of the channel `channel` of `universe`, if a fixture has it.
     pub(super) fn fixture_channel(
         &self,
@@ -1555,8 +1433,7 @@ impl Engine {
     }
 
     /// The contributions of the sources to every channel of `fixture`, mixed
-    /// by the rule (ADR-0060, steps 1 to 3). Animations follow in
-    /// `animate`.
+    /// by the rule (ADR-0060, steps 1 to 3).
     // @req FR-371, FR-372, FR-373
     fn mix_sources<'a>(
         &'a self,
@@ -1610,7 +1487,7 @@ impl Engine {
         channels
     }
 
-    /// The mixed channels of `fixture` at `now`, with the animations: the one
+    /// The mixed channels of `fixture` at `now`, with the effects: the one
     /// function behind the frame and the report (ADR-0060).
     pub(super) fn mix_fixture<'a>(
         &'a self,
@@ -1621,7 +1498,6 @@ impl Engine {
     ) -> Vec<ChannelMix<'a>> {
         let mut channels = self.mix_sources(fixture, &mut tables.table, mode, now);
         if mode == Mode::Frame {
-            self.animate(fixture, &mut channels, tables, now);
             // @req FR-816
             self.effect_modify(fixture, &mut channels, &tables.routing, now);
         }
@@ -1661,42 +1537,10 @@ impl Engine {
                     });
             });
         }
-        let plans = self
-            .animations
-            .iter()
-            .map(|running| {
-                let animation = &running.animation;
-                let fixtures = self.target_fixtures(&animation.target);
-                AnimationPlan {
-                    position: fixtures
-                        .iter()
-                        .enumerate()
-                        .map(|(i, &f)| (f, i))
-                        .rev()
-                        .collect(),
-                    lags: crate::animation::lags(
-                        animation.spread,
-                        fixtures.len(),
-                        animation.offset,
-                        running.seed,
-                    ),
-                }
-            })
-            .collect();
-        let chains = if mode == Mode::Frame {
-            self.chain_plans(now, Some(&routing))
-        } else {
-            Vec::new()
-        };
-        Tables {
-            routing,
-            table,
-            plans,
-            chains,
-        }
+        Tables { routing, table }
     }
 
-    /// The levels set on every fixture, without fades and animations.
+    /// The levels set on every fixture, without fades and effects.
     pub fn programmed_levels(&self) -> BTreeMap<FixtureId, BTreeMap<Attribute, f32>> {
         let now = Instant::now();
         let mut tables = self.prepare(Mode::Programmed, now);
@@ -1738,10 +1582,7 @@ impl Engine {
                         s.name == name
                             && matches!(
                                 s.kind,
-                                SourceKind::Control
-                                    | SourceKind::Animation
-                                    | SourceKind::Effect
-                                    | SourceKind::Fader
+                                SourceKind::Control | SourceKind::Effect | SourceKind::Fader
                             )
                     }),
                 })
@@ -1906,7 +1747,6 @@ impl Engine {
             rule,
             sources,
             processing,
-            modifiers: mix.modifiers.iter().map(|m| m.to_string()).collect(),
             masters: self.masters_of(fixture, mix.attribute),
             level: mix.level.map(|l| l.0),
             universe: fixture.universe,

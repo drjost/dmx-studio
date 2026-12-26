@@ -7,6 +7,10 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 == [Unreleased]
 
+=== Removed
+
+* Device chains, the expression device and the earlier animations (also scene animations, script clips and their controls) are gone, replaced by effects; an older project file still loads and names what was left out (FR-225, FR-814, FR-837; FR-016 to FR-020, FR-043, FR-053, FR-100 to FR-104, FR-108, FR-109, FR-113, FR-115, FR-118, FR-119, FR-141, FR-142, FR-144, FR-146 to FR-149, FR-228, FR-442, FR-457, FR-460 to FR-499, FR-524, FR-546 to FR-551, FR-554, NFR-053 to NFR-055 are obsolete). Speed and Size faders keep their place but do nothing until they drive effects (FR-916, draft).
+
 === Added
 
 * Effects warn next to an instance, in its dialog, on its phone card and under the test preview when an intensity or colour output flashes more than 3 times per second; a damaged effect definition of a project or the library is refused alone with a message that names it, and the rest loads (US-606, US-607: FR-838, NFR-072).

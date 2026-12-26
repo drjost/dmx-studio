@@ -1,5 +1,5 @@
-// The looks of the screens Channels, Signal flow and Animations as on the
-// prototype boards (ADR-0093): chips, rules, icons and the parameter picker.
+// The looks of the screens Channels and Signal flow as on the
+// prototype boards (ADR-0093): chips, rules and icons.
 import { describe, expect, it } from "vitest";
 import {
   addressText,
@@ -32,18 +32,7 @@ import {
   flowTitle,
   kindColour,
 } from "../src/lib/flowboard";
-import {
-  browserLabel,
-  deviceColour,
-  deviceIcon,
-  paramKey,
-  paramText,
-  pickDevices,
-} from "../src/lib/chainboard";
-import { parameters } from "../src/lib/chains";
-import type { Chain } from "../src/protocol/Chain";
 import type { ChannelsReport } from "../src/protocol/ChannelsReport";
-import type { Device } from "../src/protocol/Device";
 import type { FlowChannel } from "../src/protocol/FlowChannel";
 import type { State } from "../src/protocol/State";
 
@@ -53,7 +42,6 @@ function channel(over: Partial<FlowChannel> = {}): FlowChannel {
     rule: "Latest",
     sources: [],
     processing: null,
-    modifiers: [],
     masters: [],
     level: 50,
     universe: 1,
@@ -80,7 +68,7 @@ describe("Signal flow rows (prototype board Flow)", () => {
   it("colours a source by its kind", () => {
     expect(kindColour("Scene")).toBe("#e8a33d");
     expect(kindColour("Fader")).toBe(kindColour("Control"));
-    expect(kindColour("Animation")).toBe("#3fb8af");
+    expect(kindColour("Effect")).toBe("#3fb8af");
     expect(kindColour("ByHand")).toBe(kindColour("Programmer"));
   });
 
@@ -121,14 +109,13 @@ describe("Signal flow rows (prototype board Flow)", () => {
   });
 
   // @req FR-376
-  it("lists processing steps, modifiers and masters as chips", () => {
+  it("lists processing steps and masters as chips", () => {
     const c = channel({
       processing: {
         group: "Front",
         channel: "Intensity",
         processing: { limit: 90, curve: "SCurve", strength: 50, smooth_ms: 0 },
       },
-      modifiers: ["Cap"],
       masters: [
         { kind: "Muted" },
         { kind: "GroupMaster", group: "Front", percent: 100 },
@@ -136,11 +123,7 @@ describe("Signal flow rows (prototype board Flow)", () => {
         { kind: "Blackout" },
       ],
     });
-    expect(flowChain(c, false).map((d) => d.name)).toEqual([
-      "Limit 90 %",
-      "Curve S-curve 50 %",
-      "Cap",
-    ]);
+    expect(flowChain(c, false).map((d) => d.name)).toEqual(["Limit 90 %", "Curve S-curve 50 %"]);
     expect(flowChain(c, true)[0]?.name).toBe("direct");
     // A group master at 100 % is not worth a chip.
     expect(flowMasters(c).map((m) => m.name)).toEqual(["Muted", "GM 80 %", "Blackout"]);
@@ -222,7 +205,7 @@ describe("Channels strips (prototype board Channels)", () => {
       before: [],
       output: [],
       sources: [
-        { address: 73, kind: "Animation", name: "Spot sweep", group: null },
+        { address: 73, kind: "Effect", name: "Spot sweep", group: null },
         { address: 74, kind: "ByHand", name: "", group: "Spots" },
         { address: 75, kind: "Scene", name: "Warm", group: null },
       ],
@@ -230,7 +213,7 @@ describe("Channels strips (prototype board Channels)", () => {
     expect(channelSource(report, fader(), true)).toEqual({ text: "By hand", kind: "hand" });
     expect(channelSource(report, fader(), false)).toEqual({
       text: "Spot sweep",
-      kind: "animation",
+      kind: "effect",
     });
     expect(channelSource(report, fader({ addresses: [74] }), false)).toEqual({
       text: "Group Spots",
@@ -244,73 +227,6 @@ describe("Channels strips (prototype board Channels)", () => {
   it("offers six colour swatches and writes the address range", () => {
     expect(SWATCHES.map((s) => s.name)).toEqual(["Red", "Amber", "Green", "Cyan", "Blue", "White"]);
     expect(addressRange(1, 73, 84)).toBe("1.73 – 84");
-  });
-});
-
-describe("Animations cards (prototype board Devices)", () => {
-  const device = (over: Partial<Device>, kind: Device["kind"]): Device => ({
-    id: 1,
-    name: "Pulse",
-    on: true,
-    kind,
-    acts_on: [],
-    layer: "Relative",
-    speed: { Beats: 2 },
-    depth: 40,
-    spread: 25,
-    order: "Forward",
-    amount: 0,
-    rate: 1,
-    on_time: 50,
-    glide_ms: 0,
-    limit: 100,
-    curve: "SCurve",
-    strength: 50,
-    fade_in_ms: 0,
-    fade_out_ms: 0,
-    modulations: [],
-    ...over,
-  });
-  const sine = device({}, { type: "Animation", shape: "Sine", steps: 0 });
-  const saw = device(
-    { id: 2, name: "Slow saw" },
-    { type: "Animation", shape: "Sawtooth", steps: 0 },
-  );
-  const limit = device({ id: 3, name: "Cap" }, { type: "Effect", effect: "Limit" });
-  const chain: Chain = { devices: [sine, saw, limit], macros: [] };
-
-  // @req FR-462, FR-467
-  it("gives every device an icon and the colour of its kind", () => {
-    expect(browserLabel(sine)).toBe("Sine");
-    expect(browserLabel(saw)).toBe("Saw");
-    expect(browserLabel(limit)).toBe("Limit");
-    expect(deviceIcon(limit)).toContain("M3 18l8-10h10");
-    expect(deviceColour(sine)).toBe("#3fb8af");
-    expect(deviceColour(limit)).toBe("#ff7a90");
-  });
-
-  // @req FR-473
-  it("words a parameter with its unit", () => {
-    const speed = parameters(sine).find((p) => p.param === "Speed");
-    const depth = parameters(sine).find((p) => p.param === "Depth");
-    if (!speed || !depth) throw new Error("parameters");
-    expect(paramText(sine, speed, 2)).toBe("2 beats");
-    expect(paramText(sine, depth, 40)).toBe("40 %");
-  });
-
-  // @req FR-483, FR-485
-  it("offers the parameters of the other devices to the parameter picker", () => {
-    const offered = pickDevices(chain, 2);
-    expect(offered.map((d) => d.name)).toEqual(["Pulse", "Cap"]);
-    expect(offered[0]?.params.map((p) => p.key)).toEqual([
-      paramKey(1, "Speed"),
-      paramKey(1, "Depth"),
-      paramKey(1, "Spread"),
-    ]);
-    // Fade times are under "more" and are not offered.
-    expect(offered.flatMap((d) => d.params.map((p) => p.label))).not.toContain("Fade in");
-    // A macro may set the parameters of every device.
-    expect(pickDevices(chain, null).map((d) => d.name)).toEqual(["Pulse", "Slow saw", "Cap"]);
   });
 });
 
@@ -390,11 +306,11 @@ describe("Signal flow title, hint, headings and legend (US-346)", () => {
   });
 
   // @req FR-641
-  it("has a legend of scene, control, animation, set by hand and processing", () => {
+  it("has a legend of scene, control, effect, set by hand and processing", () => {
     expect(FLOW_LEGEND.map((l) => l.name)).toEqual([
       "Scene",
       "Control",
-      "Animation",
+      "Effect",
       "By hand",
       "Processing",
     ]);

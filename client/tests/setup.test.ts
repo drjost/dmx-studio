@@ -565,7 +565,7 @@ describe("selecting and naming in the patch tree", () => {
 
 describe("removing fixtures", () => {
   // @req US-138, FR-534
-  it("names the scenes, animations and controls that use the fixtures", () => {
+  it("names the scenes and controls that use the fixtures", () => {
     const patch = show([fixture(1, "A", 1, 1, 1), fixture(2, "B", 1, 2, 1)]);
     patch.scenes = [
       { name: "Warm", fade_ms: 0, values: [{ fixture: 1, attribute: "Intensity", level: 50 }] },

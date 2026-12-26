@@ -100,6 +100,7 @@ fn gala(fallback: Option<&str>) -> Project {
         effects: Default::default(),
         groups: Vec::new(),
         palettes: Vec::new(),
+        load_messages: Vec::new(),
     }
 }
 
@@ -241,6 +242,7 @@ fn full_rig(target: SocketAddr) -> Project {
         effects: Default::default(),
         groups: Vec::new(),
         palettes: Vec::new(),
+        load_messages: Vec::new(),
     }
 }
 

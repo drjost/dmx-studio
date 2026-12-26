@@ -2,7 +2,6 @@
 // pages, the drawer, dropping items, moving, resizing and styling controls.
 // Free of the DOM so that it can be tested; every function returns the new
 // layout, which the page sends with SetLayout while in edit mode.
-import type { Animation } from "../protocol/Animation";
 import type { Control } from "../protocol/Control";
 import type { ControlColour } from "../protocol/ControlColour";
 import type { ControlKind } from "../protocol/ControlKind";
@@ -13,7 +12,6 @@ import type { Page } from "../protocol/Page";
 import type { State } from "../protocol/State";
 import { DISPLAY_KINDS, displayLabel, isDisplay } from "./displays";
 import { groupChannelLabel } from "./mixing";
-import { sceneAnimations } from "./session";
 
 /** Columns and rows of every page on the wide layout (FR-382). */
 export const COLUMNS = 8;
@@ -33,20 +31,18 @@ export interface Edit {
 export type DrawerItem =
   | { type: "Kind"; kind: ControlKind }
   | { type: "Scene"; name: string }
-  | { type: "Animation"; name: string; animation?: Animation }
   | { type: "Effect"; name: string }
   | { type: "Group"; name: string }
   | { type: "Palette"; name: string }
   | { type: "Function"; function: ControlFunction };
 
-export type DrawerTab =
-  "Controls" | "Scenes" | "Animations" | "Effects" | "Groups" | "Palettes" | "Functions";
+export type DrawerTab = "Controls" | "Scenes" | "Effects" | "Groups" | "Palettes" | "Functions";
 
 /** The tabs of the drawer of the edit mode, in this order (FR-388). */
 export const DRAWER_TABS: DrawerTab[] = [
   "Controls",
   "Scenes",
-  "Animations",
+  "Effects",
   "Groups",
   "Palettes",
   "Functions",
@@ -77,19 +73,8 @@ export function kindInfo(kind: ControlKind): { name: string; w: number; h: numbe
 export const FUNCTIONS: { function: ControlFunction; name: string }[] = [
   { function: "NextScene", name: "Next scene" },
   { function: "ReleaseAllChannels", name: "Release all channels" },
-  { function: "StopAllAnimations", name: "Stop all animations" },
+  { function: "StopAllEffects", name: "Stop all effects" },
 ];
-
-/** The animations the drawer offers: the running ones and those in the clips of scenes, once each. */
-export function drawerAnimations(show: State): { name: string; animation: Animation }[] {
-  const all = [...(show.animations ?? []), ...show.scenes.flatMap(sceneAnimations)];
-  const seen = new Set<string>();
-  return all.flatMap((animation) => {
-    if (seen.has(animation.name)) return [];
-    seen.add(animation.name);
-    return [{ name: animation.name, animation }];
-  });
-}
 
 /** The items of a drawer tab, each with the name it shows (FR-388). */
 // @req FR-388
@@ -99,11 +84,6 @@ export function drawerItems(show: State, tab: DrawerTab): { name: string; item: 
       return KINDS.map((k) => ({ name: k.name, item: { type: "Kind", kind: k.kind } }));
     case "Scenes":
       return show.scenes.map((s) => ({ name: s.name, item: { type: "Scene", name: s.name } }));
-    case "Animations":
-      return drawerAnimations(show).map((a) => ({
-        name: a.name,
-        item: { type: "Animation", name: a.name, animation: a.animation },
-      }));
     // @req FR-818
     case "Effects":
       return (show.effects?.instances ?? []).map((i) => ({
@@ -132,7 +112,6 @@ export function targetsOf(control: Control): Link[] {
 export function targetName(link: Link, show?: State): string {
   switch (link.type) {
     case "Scene":
-    case "Animation":
     case "Effect":
     case "Group":
       return link.name;
@@ -157,8 +136,6 @@ export function targetName(link: Link, show?: State): string {
       return `Row ${link.scene}`;
     case "StopColumn":
       return `Stop ${link.column}`;
-    case "Macro":
-      return `${link.name} · ${link.column}`;
     case "Flash": {
       const target = link.target;
       if (target.type === "Scene") return `Flash ${target.name}`;
@@ -195,7 +172,6 @@ export const COLOURS: Record<ControlColour, string> = {
 const TARGET_COLOURS: Record<Link["type"], string> = {
   Scene: COLOURS.Amber,
   Flash: COLOURS.Amber,
-  Animation: COLOURS.Blue,
   Effect: "#ff7a90",
   Group: COLOURS.Teal,
   Fixture: COLOURS.Teal,
@@ -210,7 +186,6 @@ const TARGET_COLOURS: Record<Link["type"], string> = {
   Clip: COLOURS.Amber,
   Row: COLOURS.Amber,
   StopColumn: "#A0A8B4",
-  Macro: COLOURS.Purple,
 };
 
 /** The colour a control shows: the one chosen, else that of the type of its first target (FR-396). */
@@ -420,10 +395,6 @@ export function linkOf(item: Exclude<DrawerItem, { type: "Kind" }>): Link {
   switch (item.type) {
     case "Scene":
       return { type: "Scene", name: item.name };
-    case "Animation":
-      return item.animation
-        ? { type: "Animation", name: item.name, animation: item.animation }
-        : { type: "Animation", name: item.name };
     case "Effect":
       return { type: "Effect", name: item.name };
     case "Group":
@@ -445,7 +416,6 @@ function created(item: DrawerItem): Pick<Control, "kind" | "w" | "h" | "behaviou
     case "Scene":
     case "Function":
       return { kind: "Button", w: 1, h: 1, behaviour: "Go" };
-    case "Animation":
     case "Effect":
       return { kind: "Button", w: 1, h: 1, behaviour: "Toggle" };
     case "Group":
@@ -456,7 +426,7 @@ function created(item: DrawerItem): Pick<Control, "kind" | "w" | "h" | "behaviou
 }
 
 function sameLink(a: Link, b: Link): boolean {
-  const key = (l: Link) => JSON.stringify({ ...l, animation: undefined });
+  const key = (l: Link) => JSON.stringify(l);
   return key(a) === key(b);
 }
 

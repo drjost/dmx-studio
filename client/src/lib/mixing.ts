@@ -228,31 +228,22 @@ export function addressLabel(channel: FlowChannel): string {
   return `U${channel.universe} · ${channel.addresses.join("/")}`;
 }
 
-/** What can be picked in "By control": controls with a link and running animations. */
+/** What can be picked in "By control": controls with a link and effect instances. */
 // @req FR-378
 // @req FR-840: every effect instance can be picked, also one named like a control.
-export function flowSources(
-  show: State,
-): { kind: "control" | "animation" | "effect"; name: string }[] {
+export function flowSources(show: State): { kind: "control" | "effect"; name: string }[] {
   const controls = show.layouts
     .flatMap((l) => l.pages)
     .flatMap((p) => p.controls)
     .filter((c) => (c.link !== null && c.link !== undefined) || (c.targets?.length ?? 0) > 0)
     // @req FR-723: the channel value faders are one input.
     .map((c) => ({ kind: "control" as const, name: isChannelRemote(c) ? CHANNEL_VALUE : c.name }));
-  const animations = (show.animations ?? []).map((a) => ({
-    kind: "animation" as const,
-    name: a.name,
-  }));
   const seen = new Set<string>();
   const effects = (show.effects?.instances ?? []).map((i) => ({
     kind: "effect" as const,
     name: i.name,
   }));
-  return [
-    ...[...controls, ...animations].filter((s) => !seen.has(s.name) && seen.add(s.name)),
-    ...effects,
-  ];
+  return [...controls.filter((s) => !seen.has(s.name) && seen.add(s.name)), ...effects];
 }
 
 /** Asks the server for Signal flow reports of `query`, or stops them with `null`. */

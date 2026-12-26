@@ -1,12 +1,9 @@
-// Helpers for the animation tests: fixtures, animations and measurements of
-// the output over time. Measurements do not assume where a shape starts its
-// cycle; they compare values across time instead.
+// Fixtures and measurements of the output over time. Measurements do not
+// assume where a cycle starts; they compare values across time instead.
 
 use std::time::{Duration, Instant};
 
-use dmx_studio::engine::{
-    Animation, Attribute, Engine, FixtureId, Layer, Pattern, Percent, Shape, Spread, Target,
-};
+use dmx_studio::engine::{Attribute, Engine, FixtureId, Percent};
 
 use super::fixture_type;
 
@@ -46,34 +43,6 @@ pub fn pars(n: u16) -> (Engine, Vec<FixtureId>) {
         })
         .collect();
     (engine, ids)
-}
-
-/// An absolute intensity shape at full size, 4 s per cycle, no offset and
-/// no fades, so that tests set only what they look at.
-pub fn shape(name: &str, fixtures: &[FixtureId], shape: Shape) -> Animation {
-    Animation {
-        name: name.to_string(),
-        target: Target::Fixtures(fixtures.to_vec()),
-        pattern: Pattern::Shape {
-            shape,
-            attribute: Attribute::Intensity,
-        },
-        size: 100.0,
-        cycle: Duration::from_secs(4),
-        offset: 0.0,
-        spread: Spread::Forward,
-        layer: Layer::Absolute,
-        fade_in: Duration::ZERO,
-        fade_out: Duration::ZERO,
-    }
-}
-
-/// `shape` as a relative animation.
-pub fn relative(name: &str, fixtures: &[FixtureId], form: Shape) -> Animation {
-    Animation {
-        layer: Layer::Relative,
-        ..shape(name, fixtures, form)
-    }
 }
 
 /// Seconds as a duration.

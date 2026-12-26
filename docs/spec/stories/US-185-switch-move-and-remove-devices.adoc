@@ -1,6 +1,6 @@
 [#US-185]
 = US-185: Switch, move and remove devices
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-464>>, <<FR-465>>, <<FR-466>>
 
 As a lighting operator, I want to switch devices off, move them and remove them while the show runs, so that I can change a look live without jumps.

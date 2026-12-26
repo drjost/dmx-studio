@@ -65,11 +65,8 @@
   import { isDisplay, setDisplay } from "../lib/displays";
   import IndicatorPicker from "./IndicatorPicker.svelte";
   import { indicatorText } from "../lib/knobstripe";
-  import { chainOf, mapColumnOfLink } from "../lib/chains";
   import { fedSwitches, linkSwitch, switchInputs, unlinkSwitch } from "../lib/effects";
   import { cellOf, columnsOf, launchable } from "../lib/session";
-  import ChainView from "../ChainView.svelte";
-  import Panel from "../screens/Panel.svelte";
 
   let {
     layout,
@@ -164,7 +161,7 @@
   }
   let newColour = $state("");
 
-  /** Session targets a control can take: launches and stops for buttons, macros for faders (FR-458). */
+  /** Session targets a button can take: launches and stops (FR-458). */
   // @req FR-458
   const sessionTargets = $derived.by((): { label: string; link: Link }[] => {
     const columns = columnsOf(show);
@@ -184,14 +181,6 @@
           link: { type: "StopColumn", column: c.name } as Link,
         })),
       ];
-    }
-    if (control.kind === "Fader" || control.kind === "Knob") {
-      return columns.flatMap((c) =>
-        chainOf(show, c.name).macros.map((m) => ({
-          label: `Macro ${m.name} of ${c.name}`,
-          link: { type: "Macro", column: c.name, name: m.name } as Link,
-        })),
-      );
     }
     return [];
   });
@@ -218,12 +207,6 @@
     }
   }
 
-  /** The Session column whose chain "Map" shows (FR-489). */
-  // @req FR-489
-  const mapColumn = $derived(
-    targets.map(mapColumnOfLink).find((c): c is string => c !== undefined),
-  );
-  let mapping = $state(false);
   /** The targets that are not groups, fixtures or channels: "What it operates" (FR-393). */
   const operated = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [] : [{ t, i }])));
   const picked = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [{ t, i }] : [])));
@@ -232,14 +215,7 @@
     control.kind !== "Label" && control.kind !== "Crossfader" && !isDisplay(control),
   );
   // @req FR-818
-  const ADD_TABS: DrawerTab[] = [
-    "Scenes",
-    "Animations",
-    "Effects",
-    "Groups",
-    "Palettes",
-    "Functions",
-  ];
+  const ADD_TABS: DrawerTab[] = ["Scenes", "Effects", "Groups", "Palettes", "Functions"];
   const addChoices = $derived(
     ADD_TABS.flatMap((tab) =>
       drawerItems(show, tab).map((entry, n) => ({ value: `${tab}|${String(n)}`, tab, ...entry })),
@@ -382,10 +358,6 @@
               <option value={String(i)}>{t.label}</option>
             {/each}
           </select>
-        {/if}
-        {#if mapColumn}
-          <!-- @req FR-489 -->
-          <button type="button" onclick={() => (mapping = true)}>Map</button>
         {/if}
       </div>
     {/if}
@@ -989,13 +961,6 @@
     </button>
   </div>
 </aside>
-
-{#if mapping && mapColumn}
-  <!-- @req FR-489 -->
-  <Panel title="Chain of {mapColumn}" mode="drawer" onclose={() => (mapping = false)}>
-    <ChainView {show} {send} column={mapColumn} compact />
-  </Panel>
-{/if}
 
 {#if pickingIndicator}
   <IndicatorPicker {show} onpick={setIndicator} onclose={() => (pickingIndicator = false)} />

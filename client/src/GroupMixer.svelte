@@ -25,9 +25,6 @@
     soloMessage,
   } from "./lib/mixing";
   import { routeOptions } from "./lib/channelnames";
-  import { mapColumnOfGroupChannel } from "./lib/chains";
-  import ChainView from "./ChainView.svelte";
-  import Panel from "./screens/Panel.svelte";
   import ColourSwatch from "./components/ColourSwatch.svelte";
   import {
     COLOUR_CHANNEL,
@@ -43,8 +40,6 @@
   let open: string | null = $state(null);
   let channel: string | null = $state(null);
   let ownName = $state("");
-  /** The Session column whose chain is open from "Map" (FR-489). */
-  let mapping: string | undefined = $state();
 
   const channels = $derived(show.group_channels?.find((g) => g.group === open));
   const current = $derived(channels?.channels.find((c) => c.name === channel));
@@ -172,15 +167,6 @@
             {channelCount(group.name)}
             {channelCount(group.name) === 1 ? "channel" : "channels"}
           </button>
-          <!-- @req FR-489 -->
-          {#if mapColumnOfGroupChannel(show, group.name)}
-            <button
-              title="Map: let an animation or macro of this column move these channels"
-              onclick={() => (mapping = mapColumnOfGroupChannel(show, group.name))}
-            >
-              Map
-            </button>
-          {/if}
         </li>
       {/each}
     </ul>
@@ -376,12 +362,6 @@
     </div>
   {/if}
 </section>
-
-{#if mapping}
-  <Panel title="Chain of {mapping}" mode="drawer" onclose={() => (mapping = undefined)}>
-    <ChainView {show} {send} column={mapping} compact />
-  </Panel>
-{/if}
 
 <style>
   /* Shared tokens and base styles: app.css (ADR-0042). */

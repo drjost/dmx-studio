@@ -5,8 +5,9 @@ use crate::common;
 
 use std::time::{Duration, Instant};
 
-use common::{anim, fixture_type};
-use dmx_studio::engine::{Attribute, Engine, FixtureId, Layer, Percent, Shape};
+use common::effects::{on_group, sawtooth};
+use common::fixture_type;
+use dmx_studio::engine::{Attribute, Engine, FixtureId, Percent};
 use dmx_studio::projects::Project;
 
 /// Four pars with intensity, red, green and blue at addresses 1, 5, 9 and
@@ -68,15 +69,17 @@ fn a_channel_set_by_hand_wins_over_a_later_scene_until_it_is_released() {
 
 // @req US-119, FR-371
 #[test]
-fn a_channel_set_by_hand_is_not_changed_by_a_relative_animation() {
+fn a_channel_set_by_hand_is_not_changed_by_an_effect() {
     let (mut engine, ids) = rig();
     let now = Instant::now();
     engine.recall_scene("Look", now).unwrap();
     engine.set_by_hand(&ids[..1], Attribute::Intensity, Percent(60.0));
-    let mut dimming = anim::shape("Dimming", &ids, Shape::Sine);
-    dimming.layer = Layer::Relative;
-    dimming.size = 100.0;
-    engine.start_animation(dimming, now).unwrap();
+    engine.save_group("All", &ids).unwrap();
+    engine.set_effect_definition(sawtooth("Ramp", 1.0)).unwrap();
+    engine
+        .set_effect_instance(on_group("Ramp", "Ramp", "All", Attribute::Intensity))
+        .unwrap();
+    engine.start_effect("Ramp", now).unwrap();
 
     for step in 0..8 {
         let at = now + Duration::from_millis(125 * step);

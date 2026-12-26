@@ -5,10 +5,12 @@ use crate::common;
 
 use std::time::{Duration, Instant};
 
-use common::{anim, fixture_type};
+use common::effects::{on_group, sawtooth};
+use common::fixture_type;
+use dmx_studio::effects::EffectTarget;
 use dmx_studio::engine::{
     Attribute, ChannelDetail, ChannelRoute, Engine, FixtureId, FixtureType, GroupChannelKind, Mode,
-    OfferedAttribute, Percent, Processing, ResponseCurve, Shape, Target,
+    OfferedAttribute, Percent, Processing, ResponseCurve,
 };
 
 /// Two pars with intensity, red, green and blue at addresses 1 and 5 and two
@@ -318,9 +320,9 @@ fn a_group_channel_sets_both_parts_of_a_16_bit_channel() {
     assert_eq!(output(&engine, now, 2), (wide & 0xFF) as u8, "fine");
 }
 
-// @req US-114, FR-360
+// @req US-114, FR-360, FR-815
 #[test]
-fn an_animation_on_the_group_passes_through_its_group_channel() {
+fn an_effect_on_the_group_passes_through_its_group_channel() {
     let (mut engine, _) = rig();
     let now = Instant::now();
     engine
@@ -333,10 +335,18 @@ fn an_animation_on_the_group_passes_through_its_group_channel() {
             },
         )
         .unwrap();
-    let mut chase = anim::shape("Chase", &[], Shape::Square);
-    chase.target = Target::Group("Front".into());
+    engine.set_effect_definition(sawtooth("Ramp", 4.0)).unwrap();
+    let mut chase = on_group("Chase", "Ramp", "Front", Attribute::Intensity);
+    chase.outputs = [(
+        "Level".into(),
+        EffectTarget::Channel {
+            channel: "Intensity".into(),
+        },
+    )]
+    .into();
+    engine.set_effect_instance(chase).unwrap();
 
-    engine.start_animation(chase, now).unwrap();
+    engine.start_effect("Chase", now).unwrap();
 
     let highest = (0..16)
         .map(|step| output(&engine, now + Duration::from_millis(250 * step), 1))

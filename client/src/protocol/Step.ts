@@ -3,6 +3,6 @@ import type { PaletteRef } from "./PaletteRef";
 import type { Rgb } from "./Rgb";
 
 /**
- * One step of a step animation.
+ * One colour of a colour list of an effect step.
  */
 export type Step = { "Colour": Rgb } | { "Palette": PaletteRef };

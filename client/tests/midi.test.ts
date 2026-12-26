@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { Animation } from "../src/protocol/Animation";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { Control } from "../src/protocol/Control";
 import type { Link } from "../src/protocol/Link";
@@ -59,19 +58,6 @@ function router(state: State) {
   r.update(state, []);
   return { r, sent };
 }
-
-const chase: Animation = {
-  name: "Chase",
-  target: { type: "Group", name: "Front" },
-  pattern: { type: "Shape", attribute: "Intensity", shape: "Sine" },
-  size: 100,
-  cycle: { secs: 2, nanos: 0 },
-  offset: 0,
-  spread: "Even",
-  layer: "Relative",
-  fade_in: { secs: 0, nanos: 500_000_000 },
-  fade_out: { secs: 0, nanos: 500_000_000 },
-} as unknown as Animation;
 
 describe("MIDI messages", () => {
   // @req FR-031, FR-032
@@ -244,8 +230,8 @@ describe("flash with a MIDI button (US-092)", () => {
   });
 });
 
-describe("start and stop an animation from a control (US-014)", () => {
-  const link = { type: "Animation", name: "Chase", animation: chase } as const;
+describe("start and stop an effect from a control (US-014)", () => {
+  const link = { type: "Effect", name: "Chase" } as const;
   const button: Control = {
     name: "Chase",
     kind: "Button",
@@ -256,25 +242,23 @@ describe("start and stop an animation from a control (US-014)", () => {
     targets: [link],
   };
 
-  // @req US-014, FR-228
-  it("starts a stopped animation when its button is pressed and stops it when it runs", () => {
-    expect(pressMessages(button, show(), [])).toEqual([
-      { type: "StartAnimation", animation: chase },
-    ]);
-    expect(pressMessages(button, show({ animations: [chase] }), [])).toEqual([
-      { type: "StopAnimation", name: "Chase" },
+  // @req US-014, FR-818
+  it("starts a stopped effect when its button is pressed and stops it when it runs", () => {
+    expect(pressMessages(button, show(), [])).toEqual([{ type: "LaunchEffect", name: "Chase" }]);
+    expect(pressMessages(button, show({ running_effects: ["Chase"] }), [])).toEqual([
+      { type: "ReleaseEffect", name: "Chase" },
     ]);
   });
 
-  // @req FR-228, FR-032
-  it("starts and stops the animation with a linked MIDI button too", () => {
+  // @req FR-818, FR-032
+  it("starts and stops the effect with a linked MIDI button too", () => {
     const stopped = router(show({ midi_links: [note(5, link)] }));
     stopped.r.receive(DEVICE, noteOn(5));
-    const running = router(show({ midi_links: [note(5, link)], animations: [chase] }));
+    const running = router(show({ midi_links: [note(5, link)], running_effects: ["Chase"] }));
     running.r.receive(DEVICE, noteOn(5));
 
-    expect(stopped.sent).toEqual([{ type: "StartAnimation", animation: chase }]);
-    expect(running.sent).toEqual([{ type: "StopAnimation", name: "Chase" }]);
+    expect(stopped.sent).toEqual([{ type: "LaunchEffect", name: "Chase" }]);
+    expect(running.sent).toEqual([{ type: "ReleaseEffect", name: "Chase" }]);
   });
 });
 

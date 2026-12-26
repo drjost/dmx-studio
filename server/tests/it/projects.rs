@@ -4,14 +4,12 @@ use crate::common;
 
 use std::collections::BTreeMap;
 use std::path::Path;
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use common::temp_dir;
 use dmx_studio::engine::{
-    Animation, Attribute, Cell, Chain, ChainTarget, Curve, Device, DeviceKind, Effect, Fixture,
-    FixtureId, FixtureType, Layer, Macro, MacroMapping, Mode, Modulation, PaletteRef, Param,
-    Pattern, Quantise, Rgb, SavedChain, Scene, SceneTiming, SceneValue, Session, Shape, Speed,
-    Split, Spread, Step, Target,
+    Attribute, Cell, Curve, Engine, Fixture, FixtureId, FixtureType, Mode, Quantise, Scene,
+    SceneTiming, SceneValue, Session, Split,
 };
 use dmx_studio::output::RouteSetting;
 use dmx_studio::projects::{
@@ -100,6 +98,7 @@ fn gala() -> Project {
         show_tempo: 120.0,
         session: Default::default(),
         effects: Default::default(),
+        load_messages: Vec::new(),
     }
 }
 
@@ -188,93 +187,16 @@ fn an_exported_fallback_look_imports_unchanged() {
 fn an_exported_scene_keeps_its_clips_and_timing() {
     let mut project = gala();
     project.show_tempo = 96.0;
-    // @req FR-460, FR-546
-    let chain = Chain {
-        devices: vec![
-            Device {
-                id: 1,
-                modulations: vec![Modulation {
-                    target: 2,
-                    param: Param::Limit,
-                    amount: -30.0,
-                }],
-                ..Device::new(
-                    "Slow saw",
-                    DeviceKind::Animation {
-                        shape: Shape::Sawtooth,
-                        steps: 0,
-                    },
-                )
-            },
-            Device {
-                id: 2,
-                on: false,
-                acts_on: vec![ChainTarget::GroupChannel {
-                    channel: "Intensity".into(),
-                }],
-                limit: 60.0,
-                speed: Speed::Seconds(3.0),
-                ..Device::new(
-                    "Limit",
-                    DeviceKind::Effect {
-                        effect: Effect::Limit,
-                    },
-                )
-            },
-        ],
-        macros: vec![Macro {
-            name: "Energy".into(),
-            value: 40.0,
-            mappings: vec![MacroMapping {
-                device: 2,
-                param: Param::Limit,
-                low: 20.0,
-                high: 80.0,
-            }],
-        }],
-    };
     project.session = Session {
         quantise: Quantise::TwoBars,
         free_columns: vec!["FX".into()],
-        chains: [("Front".to_string(), chain.clone())].into_iter().collect(),
-        presets: vec![SavedChain {
-            name: "Breathing".into(),
-            chain,
-        }],
     };
     let scene = &mut project.scenes[0];
     scene.clips.insert("FX".into(), Cell::Stop);
-    let animations = vec![Animation {
-        name: "Pulse".into(),
-        target: Target::Group("Front".into()),
-        pattern: Pattern::Steps {
-            steps: vec![
-                Step::Palette(PaletteRef {
-                    palette: "Warm".into(),
-                    colour: "Amber".into(),
-                }),
-                Step::Colour(Rgb {
-                    red: 0.0,
-                    green: 0.0,
-                    blue: 100.0,
-                }),
-            ],
-            transition: 0.5,
-        },
-        size: 80.0,
-        cycle: Duration::from_millis(1500),
-        offset: 0.25,
-        spread: Spread::Mirrored,
-        layer: Layer::Absolute,
-        fade_in: Duration::from_millis(500),
-        fade_out: Duration::from_secs(1),
-    }];
     scene.clips.insert(
         "Front".into(),
-        Cell::Clip {
-            length_beats: 8,
-            animations,
-            script: None,
+        Cell::Effect {
+            instance: "Pulse".into(),
         },
     );
     scene.timing = SceneTiming {
@@ -292,25 +214,27 @@ fn an_exported_scene_keeps_its_clips_and_timing() {
     assert_eq!(projects::from_file(&bytes).expect("import"), project);
 }
 
-/// A format 1 file of an older server: two groups, "Verse" with a pulse on
-/// the group "Front" and a chase on a fixture list, "Chorus" with values for
-/// "Front" and no animations, "Out" with nothing.
+/// A format 1 file of an older server with everything that effects replace:
+/// scene animations, animation and script clips, device chains with an
+/// expression device, saved chains, links and the "Stop all animations"
+/// function. "Chorus" has values for the group "Front".
 fn older_file() -> Vec<u8> {
     let pulse = json!({
         "name": "Pulse",
         "target": { "Group": "Front" },
         "pattern": { "type": "Shape", "shape": "Sine", "attribute": "Intensity" },
-        "size": 50.0,
-        "cycle": { "secs": 2, "nanos": 0 },
-        "offset": 0.0,
-        "spread": "Forward",
-        "layer": "Relative",
-        "fade_in": { "secs": 0, "nanos": 0 },
-        "fade_out": { "secs": 1, "nanos": 0 }
+        "size": 50.0
     });
-    let mut chase = pulse.clone();
-    chase["name"] = json!("Chase");
-    chase["target"] = json!({ "Fixtures": [2] });
+    let chain = json!({ "devices": [
+        { "id": 1, "kind": { "type": "Expression", "formula": "1" } },
+        { "id": 2, "kind": { "type": "Effect", "effect": "Limit" } }
+    ], "macros": [] });
+    let control = |name: &str, x: u8, targets: Value| {
+        json!({
+            "name": name, "kind": "Button", "x": x, "y": 1, "w": 1, "h": 1,
+            "targets": targets
+        })
+    };
     let file = json!({
         "format": FORMAT,
         "version": 1,
@@ -318,80 +242,110 @@ fn older_file() -> Vec<u8> {
         "fixture_types": [],
         "fixtures": [],
         "scenes": [
-            { "name": "Verse", "fade_ms": 0, "values": [], "animations": [pulse, chase] },
+            { "name": "Verse", "fade_ms": 0, "values": [], "animations": [pulse, pulse],
+              "clips": {
+                  "Front": { "type": "Clip", "length_beats": 4, "animations": [pulse] },
+                  "Back": { "type": "Clip", "length_beats": 0,
+                            "script": { "formula": "1", "attribute": "Intensity",
+                                        "layer": "Absolute" } },
+                  "FX": { "type": "Stop" }
+              } },
             { "name": "Chorus", "fade_ms": 0,
-              "values": [{ "fixture": 1, "attribute": "Intensity", "level": 80.0 }] },
-            { "name": "Out", "fade_ms": 0, "values": [] }
+              "values": [{ "fixture": 1, "attribute": "Intensity", "level": 80.0 }] }
         ],
         "outputs": [],
         "levels": [],
-        "groups": [
-            { "name": "Front", "fixtures": [1] },
-            { "name": "Back", "fixtures": [2] }
-        ]
+        "groups": [ { "name": "Front", "fixtures": [1] } ],
+        "session": { "quantise": "Bar", "free_columns": ["FX"],
+                     "chains": { "Front": chain },
+                     "presets": [{ "name": "Breathing", "chain": chain }] },
+        "layouts": [{ "name": "Desk", "columns": 8, "pages": [{ "name": "One", "controls": [
+            control("Wave", 1, json!([
+                { "type": "Animation", "name": "Pulse", "animation": pulse },
+                { "type": "Scene", "name": "Chorus" }
+            ])),
+            control("Energy", 2, json!([{ "type": "Macro", "column": "Front", "name": "E" }])),
+            control("Stop", 3, json!([
+                { "type": "Function", "function": "StopAllAnimations" }
+            ]))
+        ] }] }],
+        "midi_links": [{
+            "input": { "device": "Pad", "kind": "Note", "channel": 1, "number": 1 },
+            "link": { "type": "Animation", "name": "Pulse" }
+        }]
     });
     serde_json::to_vec(&file).unwrap()
 }
 
-// @req US-178, FR-522
+// @req US-071, FR-225
 #[test]
-fn scene_animations_of_an_older_file_become_clips_of_their_columns() {
+fn an_older_file_loads_without_what_effects_replace_and_says_what_was_left_out() {
     let project = projects::from_file(&older_file()).expect("import");
 
+    let lines: Vec<&str> = project
+        .load_messages
+        .iter()
+        .map(|m| m.split(':').next().unwrap())
+        .collect();
+    assert_eq!(
+        lines,
+        [
+            "Left out 3 animation(s)",
+            "Left out 1 device chain(s)",
+            "Left out 1 saved device chain(s)",
+            "Left out 2 expression device(s)",
+            "Left out 1 clip script(s)",
+            "Left out 3 control or MIDI link(s) to animations or macros",
+        ]
+    );
     let verse = &project.scenes[0];
-    let names = |column: &str| -> Vec<String> {
-        verse.clips[column]
-            .animations()
-            .iter()
-            .map(|a| a.name.clone())
-            .collect()
-    };
-    assert_eq!(
-        names("Front"),
-        ["Pulse"],
-        "the pulse goes to the group column"
-    );
-    assert_eq!(
-        names("Animations"),
-        ["Chase"],
-        "the chase goes to a free column"
-    );
-    assert_eq!(project.session.free_columns, ["Animations"]);
-    let Cell::Clip { length_beats, .. } = &verse.clips["Front"] else {
-        panic!("Front holds a clip");
-    };
-    assert_eq!(*length_beats, 4, "a 2 s cycle at 120 BPM lasts 4 beats");
+    assert_eq!(verse.clips.keys().collect::<Vec<_>>(), ["FX"]);
+    assert_eq!(project.session.free_columns, ["FX"]);
+    let controls = &project.layouts[0].pages[0].controls;
+    assert_eq!(controls.len(), 3, "the controls stay");
+    assert!(project.midi_links.is_empty());
+    let written = String::from_utf8(projects::to_file(&project).unwrap()).unwrap();
+    for gone in [
+        "animations",
+        "\"Animation\"",
+        "Macro",
+        "chains",
+        "presets",
+        "\"Clip\"",
+        "StopAllAnimations",
+    ] {
+        assert!(!written.contains(gone), "{gone} is still written");
+    }
+    assert!(written.contains("StopAllEffects"));
 }
 
 // @req US-178, FR-522
 #[test]
-fn scenes_without_a_columns_animations_get_a_stop_mark_there() {
+fn the_scene_values_of_an_older_file_are_the_look_clips_of_their_columns() {
     let project = projects::from_file(&older_file()).expect("import");
+    let mut engine = Engine::new();
+    engine
+        .load_project(&project, Instant::now(), Duration::ZERO)
+        .unwrap();
+    engine.set_quantise(Quantise::None);
 
-    let chorus = &project.scenes[1];
-    let out = &project.scenes[2];
-    assert!(
-        !chorus.clips.contains_key("Front"),
-        "Chorus has a look clip in Front, so it needs no stop mark"
-    );
-    assert_eq!(chorus.clips["Animations"], Cell::Stop);
-    assert_eq!(out.clips["Front"], Cell::Stop);
-    assert_eq!(out.clips["Animations"], Cell::Stop);
-    assert!(!out.clips.contains_key("Back"), "no scene used Back");
+    engine
+        .launch_clip("Front", "Chorus", Instant::now())
+        .unwrap();
+
+    assert_eq!(engine.playing("Front"), Some("Chorus"));
 }
 
-// @req US-178, FR-522
+// @req US-178, FR-522, FR-225
 #[test]
-fn a_migrated_file_is_written_with_clips_only() {
+fn an_older_file_written_again_reads_without_a_message() {
     let project = projects::from_file(&older_file()).expect("import");
 
     let bytes = projects::to_file(&project).expect("export");
 
-    let file: Value = serde_json::from_slice(&bytes).unwrap();
-    for scene in file["scenes"].as_array().unwrap() {
-        assert!(scene.get("animations").is_none(), "{scene}");
-    }
-    assert_eq!(projects::from_file(&bytes).expect("again"), project);
+    let again = projects::from_file(&bytes).expect("again");
+    assert!(again.load_messages.is_empty(), "{:?}", again.load_messages);
+    assert_eq!(again.scenes, project.scenes);
 }
 
 // --- Reading files (US-071, US-072) ---

@@ -6,21 +6,21 @@ use crate::common;
 
 use std::time::{Duration, Instant};
 
-use common::{anim, fixture_type};
+use common::effects::{on_group, sawtooth};
+use common::fixture_type;
+use dmx_studio::effects::EffectTarget;
 use dmx_studio::engine::{
-    Attribute, Engine, FixtureId, FlowQuery, Layer, Percent, Processing, ResponseCurve, Shape,
-    Target,
+    Attribute, Engine, FixtureId, FlowQuery, Percent, Processing, ResponseCurve,
 };
 
 /// Four full universes of RGBW pars with intensity (102 per universe), one
 /// group per universe; every group channel has a limit, a curve and
-/// smoothing, a control on each, and an absolute and a relative animation
-/// run on every group.
+/// smoothing, a control on each, and two effects run on every group.
 fn full_rig(now: Instant) -> (Engine, Vec<FixtureId>) {
     rig(now, true)
 }
 
-/// The same rig; with `through_groups` false, controls and animations go
+/// The same rig; with `through_groups` false, controls and effects go
 /// to the fixtures directly and no group channel has processing.
 fn rig(now: Instant, through_groups: bool) -> (Engine, Vec<FixtureId>) {
     let mut engine = Engine::new();
@@ -34,6 +34,7 @@ fn rig(now: Instant, through_groups: bool) -> (Engine, Vec<FixtureId>) {
             Attribute::White,
         ],
     );
+    engine.set_effect_definition(sawtooth("Ramp", 2.0)).unwrap();
     let mut all = Vec::new();
     for universe in 1..=4u16 {
         let ids: Vec<FixtureId> = (0..102u16)
@@ -78,25 +79,21 @@ fn rig(now: Instant, through_groups: bool) -> (Engine, Vec<FixtureId>) {
                 .send_group_channel("Fader", &group, channel, Percent(70.0), now)
                 .unwrap();
         }
-        let mut chase = anim::shape(&format!("Chase {universe}"), &[], Shape::Sine);
-        chase.target = if through_groups {
-            Target::Group(group.clone())
-        } else {
-            Target::Fixtures(ids.clone())
-        };
-        chase.pattern = dmx_studio::engine::Pattern::Shape {
-            shape: Shape::Sine,
-            attribute: Attribute::Red,
-        };
-        engine.start_animation(chase, now).unwrap();
-        let mut breathe = anim::shape(&format!("Breathe {universe}"), &[], Shape::Triangle);
-        breathe.target = if through_groups {
-            Target::Group(group)
-        } else {
-            Target::Fixtures(ids.clone())
-        };
-        breathe.layer = Layer::Relative;
-        engine.start_animation(breathe, now).unwrap();
+        for (name, attribute) in [("Red", Attribute::Red), ("Intensity", Attribute::Intensity)] {
+            let instance = format!("{name} {universe}");
+            let mut effect = on_group(&instance, "Ramp", &group, attribute);
+            if through_groups {
+                effect.outputs = [(
+                    "Level".into(),
+                    EffectTarget::Channel {
+                        channel: name.into(),
+                    },
+                )]
+                .into();
+            }
+            engine.set_effect_instance(effect).unwrap();
+            engine.start_effect(&instance, now).unwrap();
+        }
         all.extend(ids);
     }
     (engine, all)

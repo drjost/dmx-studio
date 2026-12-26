@@ -13,7 +13,7 @@ import { processingLabel } from "./mixing";
 export const SOURCE_COLOURS = {
   scene: "#e8a33d",
   control: "#8ab8ff",
-  animation: "#3fb8af",
+  effect: "#3fb8af",
   hand: "#f5c26b",
   processing: "#4c6a96",
   groupChannel: "#7fd8a8",
@@ -22,7 +22,7 @@ export const SOURCE_COLOURS = {
 export const FLOW_LEGEND: { name: string; colour: string }[] = [
   { name: "Scene", colour: SOURCE_COLOURS.scene },
   { name: "Control", colour: SOURCE_COLOURS.control },
-  { name: "Animation", colour: SOURCE_COLOURS.animation },
+  { name: "Effect", colour: SOURCE_COLOURS.effect },
   { name: "By hand", colour: SOURCE_COLOURS.hand },
   { name: "Processing", colour: SOURCE_COLOURS.processing },
 ];
@@ -33,9 +33,8 @@ export function kindColour(kind: SourceKind): string {
   switch (kind) {
     case "Scene":
       return SOURCE_COLOURS.scene;
-    case "Animation":
     case "Effect":
-      return SOURCE_COLOURS.animation;
+      return SOURCE_COLOURS.effect;
     case "ByHand":
     case "Programmer":
       return SOURCE_COLOURS.hand;
@@ -169,8 +168,7 @@ export interface ChainChip {
 
 /**
  * The chips of the processing column: limit, curve, smooth of the group
- * channel and the relative animations that change the value; for "By
- * control" the group channel first (`direct` without one).
+ * channel; for "By control" the group channel first (`direct` without one).
  */
 // @req FR-376
 export function flowChain(
@@ -202,14 +200,6 @@ export function flowChain(
         fg: "#b8d4ff",
       });
     }
-  }
-  for (const m of channel.modifiers) {
-    chips.push({
-      name: m,
-      title: "A relative animation changes this value",
-      border: SOURCE_COLOURS.processing,
-      fg: "#b8d4ff",
-    });
   }
   return chips;
 }

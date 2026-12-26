@@ -418,6 +418,7 @@ address lights up. After ending locate every fixture shows the scene at once.
 
 [#TC-040]
 === TC-040: Seizure warning in the animation editor
+Status:: obsolete
 Traces to:: <<FR-043>>, <<US-011>>, <<US-047>>
 
 Steps:: On a phone create an animation from the preset "Strobe" on a group of
@@ -429,6 +430,7 @@ flashes per second the warning disappears. The setting is never blocked.
 
 [#TC-041]
 === TC-041: Live preview while editing an animation
+Status:: obsolete
 Traces to:: <<FR-115>>, <<US-047>>
 
 Steps:: On a phone create an animation from the preset "Pulse" on the group
@@ -566,20 +568,20 @@ the scene again.
 
 [#TC-114]
 === TC-114: Operate with a real MIDI controller
-Traces to:: <<FR-031>>, <<FR-032>>, <<FR-033>>, <<FR-213>>, <<FR-228>>, <<US-013>>, <<US-092>>
+Traces to:: <<FR-031>>, <<FR-032>>, <<FR-033>>, <<FR-213>>, <<FR-818>>, <<US-013>>, <<US-092>>
 
 Steps:: Patch two pars in the group "Front" and start the server. On the
 server computer open http://localhost:8080 in Chrome or Edge and plug in a
 USB MIDI controller with buttons and faders (for example a Korg
 nanoKONTROL2). In Settings choose "Use MIDI on this device" and allow MIDI.
 Assign "Blackout" to a button, "Front intensity" to a fader, "Flash Front"
-to a second button and a running animation to a third button. Press and move
+to a second button and a running effect instance to a third button. Press and move
 them; unplug the controller and plug it in again; press the blackout button.
 Expected:: The links appear in the list on every connected device; the
 blackout button switches blackout on and off; the fader at its upper end
 gives the pars 100 % and at its lower end 0 %; the pars flash at full while
-the flash button is held and return when it is let go; the animation button
-stops the running animation and starts it again; after plugging in again the
+the flash button is held and return when it is let go; the effect button
+stops the running instance and starts it again; after plugging in again the
 buttons work without a restart of the server or a reload of the page.
 [#TC-109]
 === TC-109: A waiting clip starts on the beat
@@ -608,6 +610,7 @@ clip blinks.
 
 [#TC-111]
 === TC-111: Steady output with full device chains on a Raspberry Pi 4
+Status:: obsolete
 Traces to:: <<NFR-053>>, <<US-195>>
 
 Steps:: On a Raspberry Pi 4 patch 4 universes of RGBW pars, one group per
@@ -621,6 +624,7 @@ Expected:: Each universe is sent 40 times per second with no gap longer than
 
 [#TC-112]
 === TC-112: Build and play a device chain on the Animations screen
+Status:: obsolete
 Traces to:: <<FR-460>>, <<FR-462>>, <<FR-464>>, <<FR-469>>, <<FR-474>>, <<FR-483>>, <<FR-485>>, <<FR-488>>, <<FR-489>>, <<US-183>>, <<US-188>>, <<US-192>>, <<US-193>>
 
 Steps:: On a laptop with two par groups "Front" and "Back" on an Art-Net
@@ -650,6 +654,7 @@ always at the range value between. Channel 1.40 outputs at most 51 (80 % of
 
 [#TC-113]
 === TC-113: Write formulas, watch the plot and run a script clip
+Status:: obsolete
 Traces to:: <<FR-490>>, <<FR-494>>, <<FR-495>>, <<FR-497>>, <<FR-498>>, <<FR-442>>, <<NFR-055>>, <<US-196>>, <<US-197>>, <<US-198>>, <<US-199>>, <<US-200>>
 
 Steps:: On a laptop with the group "Front" of 4 par lights on an Art-Net node,
