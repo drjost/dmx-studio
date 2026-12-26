@@ -968,6 +968,32 @@ impl Engine {
         self.relink();
     }
 
+    /// Keeps the outputs and inputs of the instances with a renamed group
+    /// channel; running instances go on.
+    // @req FR-354, FR-814, FR-815
+    pub(super) fn rename_effect_channel(&mut self, group: &str, from: &str, to: &str) {
+        for instance in &mut self.effects.show.instances {
+            if instance.group == group {
+                for target in instance.outputs.values_mut() {
+                    if let EffectTarget::Channel { channel } = target
+                        && channel == from
+                    {
+                        *channel = to.to_string();
+                    }
+                }
+            }
+            for connection in instance.inputs.values_mut() {
+                if let EffectConnection::GroupChannel { group: g, channel } = connection
+                    && g == group
+                    && channel == from
+                {
+                    *channel = to.to_string();
+                }
+            }
+        }
+        self.relink();
+    }
+
     pub(super) fn effect_colour_steps(&mut self) -> impl Iterator<Item = &mut super::Step> {
         self.effects
             .show

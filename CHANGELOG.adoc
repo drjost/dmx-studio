@@ -16,6 +16,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 === Fixed
 
 * Renaming an own group channel now updates the control targets that name it (FR-354).
+* Renaming an own group channel now updates the outputs and inputs of effect instances that name it; running instances keep driving and reading the channel (FR-354, FR-814, FR-815).
 
 === Removed
 
