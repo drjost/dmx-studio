@@ -10,12 +10,31 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::flash::FlashWatch;
 use super::plan::Moment;
 use super::{EffectDefinition, EffectError, Plan};
 use crate::engine::Palette;
 
 /// The fixtures of a test run, in stage order.
 pub const PREVIEW_FIXTURES: usize = 6;
+/// The longest time one run of the test lets pass, in seconds: the time of a
+/// frame, so that the test sees the changes that the lights would.
+const STEP: f64 = 0.025;
+/// Outputs of these names move or shape the beam; every other one is an
+/// intensity or a colour.
+const NOT_LIGHT: [&str; 11] = [
+    "pan",
+    "tilt",
+    "zoom",
+    "focus",
+    "iris",
+    "gobo",
+    "prism",
+    "shutter",
+    "frost",
+    "goborotation",
+    "prismrotation",
+];
 
 /// What a device watches: a definition and the values of its test sliders.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
@@ -46,6 +65,10 @@ pub struct EffectPreviewReport {
     pub values: Vec<Vec<f32>>,
     /// What each step wrote for the first fixture, in the order of the steps.
     pub writes: Vec<EffectPreviewWrite>,
+    /// An intensity or colour output flashes more than 3 times per second.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub flashing: bool,
 }
 
 /// Where the definition of a test run is now.
@@ -95,6 +118,8 @@ pub struct Preview {
     memory: Vec<f64>,
     t: f64,
     beat: f64,
+    /// Per fixture and output.
+    flashes: Vec<FlashWatch>,
 }
 
 impl Preview {
@@ -122,52 +147,75 @@ impl Preview {
                 // Steps and lanes may have moved, so the memories start anew.
                 self.memory = vec![f64::NAN; PREVIEW_FIXTURES * plan.states()];
                 self.compiled = Some((definition.clone(), plan.clone()));
+                self.flashes.clear();
                 plan
             }
         };
         let colours = plan.colours(palettes);
-        let dbeat = dt * f64::from(tempo) / 60.0;
-        self.t += dt;
-        self.beat += dbeat;
         let lanes: Vec<String> = definition
             .lanes_at(definition.steps.len())
             .into_iter()
             .map(|l| l.0)
             .collect();
+        // @req FR-838
+        let light: Vec<usize> = definition
+            .outputs
+            .iter()
+            .filter(|o| !NOT_LIGHT.contains(&o.name.to_ascii_lowercase().as_str()))
+            .filter_map(|o| plan.output(&o.name))
+            .collect();
+        self.flashes
+            .resize(PREVIEW_FIXTURES * light.len(), FlashWatch::default());
         let states = plan.states();
         let mut writes = Vec::new();
-        let mut all = Vec::with_capacity(PREVIEW_FIXTURES);
-        for i in 0..PREVIEW_FIXTURES {
-            let mut values = vec![0.0; plan.slots()];
-            for (value, input) in values.iter_mut().zip(&definition.inputs) {
-                *value = inputs.get(&input.name).copied().unwrap_or(input.default);
-            }
-            let at = Moment {
-                t: self.t,
-                dt,
-                beat: self.beat,
-                dbeat,
-                i,
-                n: PREVIEW_FIXTURES,
-                ..Moment::default()
-            };
-            let memory = &mut self.memory[i * states..(i + 1) * states];
-            plan.run_traced(&mut values, memory, &colours, &at, |step, slot, value| {
-                if i == 0 {
-                    writes.push(EffectPreviewWrite {
-                        step,
-                        lane: lanes[slot].clone(),
-                        value,
-                    });
+        let mut all = Vec::new();
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let parts = (dt / STEP).ceil().max(1.0) as u32;
+        let dt = dt / f64::from(parts);
+        let dbeat = dt * f64::from(tempo) / 60.0;
+        for _ in 0..parts {
+            self.t += dt;
+            self.beat += dbeat;
+            writes.clear();
+            all.clear();
+            for i in 0..PREVIEW_FIXTURES {
+                let mut values = vec![0.0; plan.slots()];
+                for (value, input) in values.iter_mut().zip(&definition.inputs) {
+                    *value = inputs.get(&input.name).copied().unwrap_or(input.default);
                 }
-            });
-            all.push(values);
+                let at = Moment {
+                    t: self.t,
+                    dt,
+                    beat: self.beat,
+                    dbeat,
+                    i,
+                    n: PREVIEW_FIXTURES,
+                    ..Moment::default()
+                };
+                let memory = &mut self.memory[i * states..(i + 1) * states];
+                plan.run_traced(&mut values, memory, &colours, &at, |step, slot, value| {
+                    if i == 0 {
+                        writes.push(EffectPreviewWrite {
+                            step,
+                            lane: lanes[slot].clone(),
+                            value,
+                        });
+                    }
+                });
+                for (j, &slot) in light.iter().enumerate() {
+                    let value = plan.kind(slot).normalise(values[slot]) * 100.0;
+                    self.flashes[i * light.len() + j].see(self.t, value);
+                }
+                all.push(values);
+            }
         }
+        let flashing = self.flashes.iter().any(|f| f.flashing(self.t));
         Ok(EffectPreviewReport {
             definition: definition.name.clone(),
             lanes,
             values: all,
             writes,
+            flashing,
         })
     }
 }

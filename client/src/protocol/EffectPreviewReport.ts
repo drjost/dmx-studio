@@ -12,4 +12,8 @@ values: Array<Array<number>>,
 /**
  * What each step wrote for the first fixture, in the order of the steps.
  */
-writes: Array<EffectPreviewWrite>, };
+writes: Array<EffectPreviewWrite>, 
+/**
+ * An intensity or colour output flashes more than 3 times per second.
+ */
+flashing?: boolean, };

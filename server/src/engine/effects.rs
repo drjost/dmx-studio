@@ -17,6 +17,7 @@ use super::{
     Rgb,
 };
 use crate::animation::Ramp;
+use crate::effects::flash::FlashWatch;
 use crate::effects::plan::Moment;
 use crate::effects::{
     BuiltIn, EffectConnection, EffectDefinition, EffectInstance, EffectTarget, Effects, LaneType,
@@ -106,6 +107,9 @@ struct Memory {
     /// (FR-816).
     done: Vec<bool>,
     places: Places,
+    /// The intensity and colour values it sends, watched for flashes.
+    flashes: Vec<FlashWatch>,
+    flashing: bool,
 }
 
 /// The place of each fixture along the stage from the left, from the front
@@ -134,6 +138,10 @@ pub(super) struct EffectEngine {
     /// The compiled plan of each definition, by name.
     plans: HashMap<String, Arc<Plan>>,
     runtime: Mutex<Runtime>,
+    /// The messages about definitions left out of the loaded project.
+    refused: Vec<String>,
+    /// The flashing instances as the devices were told last.
+    flashing_told: Vec<String>,
     /// Counts the starts.
     starts: u64,
     /// The starts (true) and stops that wait for their beat.
@@ -177,7 +185,40 @@ fn no_instance(name: &str) -> EngineError {
     EngineError(format!("there is no instance '{name}'"))
 }
 
+/// The most refused definitions that are named one by one.
+const MAX_NAMED: usize = 100;
+
+fn is_light(attribute: Attribute) -> bool {
+    matches!(
+        super::attribute_type(attribute),
+        super::AttributeType::Intensity | super::AttributeType::Colour
+    )
+}
+
 impl Engine {
+    /// The running instances that switch an intensity or a colour more than
+    /// 3 times per second between low and high.
+    // @req FR-838
+    pub fn flashing_effects(&self) -> Vec<String> {
+        self.runtime()
+            .running
+            .iter()
+            .filter(|r| {
+                r.memory
+                    .iter()
+                    .chain(r.after.iter().flatten())
+                    .any(|m| m.flashing)
+            })
+            .map(|r| r.name.clone())
+            .collect()
+    }
+
+    /// What was refused of the effects of the loaded project, by name.
+    // @req NFR-072
+    pub fn refused_effects(&self) -> &[String] {
+        &self.effects.refused
+    }
+
     /// The definitions and instances of the show.
     pub fn effects(&self) -> &Effects {
         &self.effects.show
@@ -830,18 +871,34 @@ impl Engine {
             self.relink();
             changed = true;
         }
+        // @req FR-838
+        let flashing = self.flashing_effects();
+        if flashing != self.effects.flashing_told {
+            self.effects.flashing_told = flashing;
+            changed = true;
+        }
         changed
     }
 
     /// Takes over the effects of a project; a definition that breaks a limit
-    /// is left out (FR-822).
-    // @req FR-822
+    /// or reads a lane in a loop is left out and named (FR-822).
+    // @req FR-822, NFR-072
     pub(super) fn load_effects(&mut self, effects: &Effects) {
         self.effects = EffectEngine::default();
         for definition in &effects.definitions {
             if let Err(error) = self.set_effect_definition(definition.clone()) {
-                eprintln!("the effect '{}' is left out: {error}", definition.name);
+                eprintln!("the effect '{}' is refused: {error}", definition.name);
+                self.effects.refused.push(format!(
+                    "the effect '{}' is refused: {error}",
+                    definition.name
+                ));
             }
+        }
+        // A file of only damage must not swell every state that is published.
+        let more = self.effects.refused.len().saturating_sub(MAX_NAMED);
+        if more > 0 {
+            self.effects.refused.truncate(MAX_NAMED);
+            self.effects.refused.push(format!("and {more} more"));
         }
         self.effects.show.instances = effects.instances.clone();
         for instance in &mut self.effects.show.instances {
@@ -1074,15 +1131,25 @@ impl Engine {
             if running.stopping && weight <= 0.0 {
                 continue;
             }
+            let count = group.fixtures.len() * bound.outputs.len();
+            memory.flashes.resize(count, FlashWatch::default());
+            let (flashes, t) = (&mut memory.flashes, memory.t);
             self.send_outputs(
                 instance,
                 group,
                 &bound.outputs,
                 (running.order, weight),
-                memory,
+                (&memory.values, &memory.plan),
                 routing,
-                add,
+                &mut |place, source| {
+                    // @req FR-838
+                    if is_light(source.attribute) {
+                        flashes[place].see(t, source.level);
+                    }
+                    add(source);
+                },
             );
+            memory.flashing = flashes.iter().any(|f| f.flashing(t));
         }
     }
 
@@ -1273,6 +1340,12 @@ impl Engine {
                     let value = memory.values[i * slots + slot];
                     let value = plan.kind(slot).normalise(value) * 100.0;
                     mix.replace(&instance.name, running.order, value, weight);
+                    // @req FR-838
+                    if attribute.is_some_and(is_light) {
+                        memory.flashes.resize(n, FlashWatch::default());
+                        memory.flashes[i].see(memory.t, value);
+                        memory.flashing = memory.flashes.iter().any(|f| f.flashing(memory.t));
+                    }
                 }
             }
         }
@@ -1287,12 +1360,13 @@ impl Engine {
         group: &'a Group,
         slots: &[Option<usize>],
         (order, weight): (u64, f32),
-        memory: &Memory,
+        (values, plan): (&[f32], &Plan),
         routing: &Routing<'a>,
-        add: &mut dyn FnMut(EffectSource<'a>),
+        // Takes the place of the value among all of the instance, too.
+        add: &mut dyn FnMut(usize, EffectSource<'a>),
     ) {
         let channels = routing.get(group.name.as_str());
-        for (target, slot) in instance.outputs.values().zip(slots) {
+        for (output, (target, slot)) in instance.outputs.values().zip(slots).enumerate() {
             let Some(slot) = *slot else {
                 continue;
             };
@@ -1303,8 +1377,8 @@ impl Engine {
                 })
             });
             for (i, &fixture) in group.fixtures.iter().enumerate() {
-                let value = memory.values[i * memory.plan.slots() + slot];
-                let sent = memory.plan.kind(slot).normalise(value) * 100.0;
+                let value = values[i * plan.slots() + slot];
+                let sent = plan.kind(slot).normalise(value) * 100.0;
                 let routed = channel.map(|channel| {
                     let route = channel.routes.iter().find(|r| r.fixture == fixture)?;
                     Some((route.attribute?, route.pass(channel.processing.shape(sent))))
@@ -1321,16 +1395,19 @@ impl Engine {
                     }
                     _ => None,
                 };
-                add(EffectSource {
-                    fixture,
-                    attribute,
-                    name: &instance.name,
-                    sent,
-                    level,
-                    order,
-                    weight,
-                    via,
-                });
+                add(
+                    i * slots.len() + output,
+                    EffectSource {
+                        fixture,
+                        attribute,
+                        name: &instance.name,
+                        sent,
+                        level,
+                        order,
+                        weight,
+                        via,
+                    },
+                );
             }
         }
     }
@@ -1366,6 +1443,8 @@ impl Memory {
             dt: 0.0,
             done: vec![false; n],
             places: Places::default(),
+            flashes: Vec::new(),
+            flashing: false,
         }
     }
 
@@ -1389,6 +1468,8 @@ impl Memory {
         self.ran = None;
         self.done = vec![false; n];
         self.places = Places::default();
+        self.flashes.clear();
+        self.flashing = false;
         self.plan = plan.clone();
         self.n = n;
     }

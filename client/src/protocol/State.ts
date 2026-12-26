@@ -158,4 +158,14 @@ switched_on?: Array<string>,
 /**
  * The starts and stops of instances that wait for their beat (FR-818).
  */
-queued_effects?: Array<QueuedEffect>, };
+queued_effects?: Array<QueuedEffect>, 
+/**
+ * The running instances that flash more than 3 times per second
+ * (FR-838).
+ */
+flashing_effects?: Array<string>, 
+/**
+ * The messages about effect definitions refused from the loaded project
+ * (NFR-072).
+ */
+refused_effects?: Array<string>, };

@@ -2056,7 +2056,15 @@
 `+client/src/phone/PhoneSession.svelte+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/session.rs+`
-|<<FR-838,FR-838>> |Warn about flashing effects |draft |<<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |– |– |– |–
+|<<FR-838,FR-838>> |Warn about flashing effects |implemented |<<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |<<US-606,US-606>> |– |`+client/tests/effects-warnings.test.ts+` +
+`+server/tests/it/effects_warnings.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+client/src/effects/InstanceDialog.svelte+` +
+`+client/src/lib/effects.ts+` +
+`+client/src/phone/PhoneEffects.svelte+` +
+`+client/src/screens/EffectsScreen.svelte+` +
+`+server/src/effects/flash.rs+` +
+`+server/src/effects/preview.rs+` +
+`+server/src/engine/effects.rs+`
 |<<FR-839,FR-839>> |Signal flow of a fixture: inputs including effect instances |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>>, <<NEED-070,NEED-070>> |<<US-608,US-608>> |– |`+client/tests/signalflow.test.ts+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/lib/flowidle.ts+`
 |<<FR-840,FR-840>> |Signal flow of a control or an effect instance |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>>, <<NEED-070,NEED-070>> |<<US-609,US-609>> |– |`+client/tests/signalflow.test.ts+` |`+client/src/SignalFlow.svelte+` +
@@ -2202,7 +2210,8 @@
 |<<NFR-026,NFR-026>> |Keep uploads inside the project folder |implemented |<<NEED-030,NEED-030>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/it/project_files.rs+` +
 `+server/tests/it/projects.rs+` |`+server/src/projects.rs+` +
 `+server/src/web.rs+`
-|<<NFR-027,NFR-027>> |Steady output during project transfer |implemented |<<NEED-030,NEED-030>> |– |<<ADR-0037,ADR-0037>> |<<TC-030,TC-030>> |`+server/src/web.rs+`
+|<<NFR-027,NFR-027>> |Steady output during project transfer |implemented |<<NEED-030,NEED-030>> |– |<<ADR-0037,ADR-0037>> |<<TC-030,TC-030>> +
+`+server/tests/it/effects_warnings.rs+` |`+server/src/web.rs+`
 |<<NFR-028,NFR-028>> |Reject foreign websites for project files |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/it/project_files.rs+` |`+server/src/web.rs+`
 |<<NFR-030,NFR-030>> |Time to search the fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |<<TC-045,TC-045>> +
 `+server/tests/it/fixture_library.rs+` +
@@ -2261,7 +2270,11 @@
 `+server/tests/it/large_patch.rs+` |–
 |<<NFR-070,NFR-070>> |Steady output with running effects |approved |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |– |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>>, <<ADR-0115,ADR-0115>> |`+server/tests/it/effects_timing.rs+` |–
 |<<NFR-071,NFR-071>> |Formulas of a Script step cannot reach outside their inputs |implemented |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |– |`+server/tests/it/effects_script.rs+` |`+server/src/expression.rs+`
-|<<NFR-072,NFR-072>> |Damaged effect definitions are refused one by one |draft |<<NEED-030,NEED-030>>, <<NEED-070,NEED-070>> |– |<<ADR-0113,ADR-0113>> |– |–
+|<<NFR-072,NFR-072>> |Damaged effect definitions are refused one by one |implemented |<<NEED-030,NEED-030>>, <<NEED-070,NEED-070>> |<<US-607,US-607>> |<<ADR-0113,ADR-0113>> |`+client/tests/effects-warnings.test.ts+` +
+`+server/tests/it/effects_warnings.rs+` |`+client/src/phone/PhoneEffects.svelte+` +
+`+client/src/screens/EffectsScreen.svelte+` +
+`+server/src/effects.rs+` +
+`+server/src/engine/effects.rs+`
 |<<NFR-090,NFR-090>> |Displays and knob stripes follow the output |implemented |<<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-600,US-600>> |<<ADR-0120,ADR-0120>> |`+client/tests/valuewatch.test.ts+` +
 `+server/tests/it/live_values.rs+` +
 `+server/tests/it/live_values_timing.rs+` |`+server/src/engine/values.rs+` +
