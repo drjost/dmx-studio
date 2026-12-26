@@ -25,3 +25,11 @@ zip = { version = "9.10.1", default-features = false, features = ["deflate-flate
 [dev-dependencies]
 futures-util = "0.3.34"
 tokio-tungstenite = "0.30.0"
+
+# Less debug information: smaller and faster dev and test builds. Panics and
+# backtraces still name the file and line of our own code. Test builds inherit this.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

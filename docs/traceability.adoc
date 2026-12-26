@@ -60,136 +60,136 @@
 |Requirement |Title |Status |Needs |Stories |Decisions |Tests |Code
 |<<FR-001,FR-001>> |Add a fixture |implemented |<<NEED-001,NEED-001>> |<<US-001,US-001>> |– |`+client/tests/connection.test.ts+` +
 `+client/tests/show.test.ts+` +
-`+server/tests/artnet.rs+` +
-`+server/tests/device.rs+` +
-`+server/tests/engine.rs+` |`+client/src/lib/connection.ts+` +
+`+server/tests/it/artnet.rs+` +
+`+server/tests/it/device.rs+` +
+`+server/tests/it/engine.rs+` |`+client/src/lib/connection.ts+` +
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-002,FR-002>> |Confirm overlapping addresses |implemented |<<NEED-001,NEED-001>> |<<US-002,US-002>>, <<US-095,US-095>> |– |<<TC-075,TC-075>> +
 `+client/tests/addresses.test.ts+` +
 `+client/tests/patch.test.ts+` +
-`+server/tests/addresses.rs+` +
-`+server/tests/fixture_edit.rs+` |`+client/src/lib/addresses.ts+` +
+`+server/tests/it/addresses.rs+` +
+`+server/tests/it/fixture_edit.rs+` |`+client/src/lib/addresses.ts+` +
 `+client/src/lib/patch.ts+` +
 `+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-003,FR-003>> |Reject addresses beyond the universe |implemented |<<NEED-001,NEED-001>> |<<US-002,US-002>> |– |`+client/tests/addresses.test.ts+` +
-`+server/tests/addresses.rs+` |`+client/src/lib/addresses.ts+` +
+`+server/tests/it/addresses.rs+` |`+client/src/lib/addresses.ts+` +
 `+server/src/engine.rs+`
 |<<FR-004,FR-004>> |Set attributes of selected fixtures |implemented |<<NEED-001,NEED-001>>, <<NEED-014,NEED-014>> |<<US-001,US-001>> |– |`+client/tests/connection.test.ts+` +
 `+client/tests/show.test.ts+` +
-`+server/tests/artnet.rs+` +
-`+server/tests/device.rs+` +
-`+server/tests/engine.rs+` |`+client/src/lib/connection.ts+` +
+`+server/tests/it/artnet.rs+` +
+`+server/tests/it/device.rs+` +
+`+server/tests/it/engine.rs+` |`+client/src/lib/connection.ts+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-005,FR-005>> |Resolve competing values |obsolete |<<NEED-001,NEED-001>>, <<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0012,ADR-0012>>, <<ADR-0030,ADR-0030>> |– |–
-|<<FR-006,FR-006>> |Send Art-Net |implemented |<<NEED-001,NEED-001>> |<<US-001,US-001>> |<<ADR-0015,ADR-0015>>, <<ADR-0019,ADR-0019>> |`+server/tests/artnet.rs+` +
-`+server/tests/device.rs+` +
-`+server/tests/sacn.rs+` |`+server/src/output.rs+`
-|<<FR-007,FR-007>> |Send sACN |implemented |<<NEED-001,NEED-001>> |<<US-003,US-003>> |<<ADR-0015,ADR-0015>> |`+server/tests/sacn.rs+` |`+server/src/output.rs+`
+|<<FR-006,FR-006>> |Send Art-Net |implemented |<<NEED-001,NEED-001>> |<<US-001,US-001>> |<<ADR-0015,ADR-0015>>, <<ADR-0019,ADR-0019>> |`+server/tests/it/artnet.rs+` +
+`+server/tests/it/device.rs+` +
+`+server/tests/it/sacn.rs+` |`+server/src/output.rs+`
+|<<FR-007,FR-007>> |Send sACN |implemented |<<NEED-001,NEED-001>> |<<US-003,US-003>> |<<ADR-0015,ADR-0015>> |`+server/tests/it/sacn.rs+` |`+server/src/output.rs+`
 |<<FR-008,FR-008>> |Deliver the user interface to browsers |implemented |<<NEED-002,NEED-002>> |<<US-001,US-001>> |<<ADR-0015,ADR-0015>>, <<ADR-0019,ADR-0019>> |`+client/tests/connection.test.ts+` +
-`+server/tests/device.rs+` +
-`+server/tests/web.rs+` |`+client/src/lib/connection.ts+` +
+`+server/tests/it/device.rs+` +
+`+server/tests/it/web.rs+` |`+client/src/lib/connection.ts+` +
 `+server/src/web.rs+`
 |<<FR-009,FR-009>> |Show the same state on every device |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |<<ADR-0014,ADR-0014>>, <<ADR-0016,ADR-0016>>, <<ADR-0018,ADR-0018>> |`+client/tests/controls.test.ts+` +
-`+server/tests/control_levels.rs+` +
-`+server/tests/devices.rs+` |`+client/src/lib/controls.ts+` +
+`+server/tests/it/control_levels.rs+` +
+`+server/tests/it/devices.rs+` |`+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-010,FR-010>> |Keep the lights running without devices |implemented |<<NEED-002,NEED-002>>, <<NEED-011,NEED-011>> |<<US-004,US-004>> |<<ADR-0012,ADR-0012>> |`+server/tests/devices.rs+` |`+server/src/engine.rs+`
+|<<FR-010,FR-010>> |Keep the lights running without devices |implemented |<<NEED-002,NEED-002>>, <<NEED-011,NEED-011>> |<<US-004,US-004>> |<<ADR-0012,ADR-0012>> |`+server/tests/it/devices.rs+` |`+server/src/engine.rs+`
 |<<FR-011,FR-011>> |Show a lost connection |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |– |`+client/tests/connection.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+`
 |<<FR-012,FR-012>> |Save a scene |implemented |<<NEED-003,NEED-003>> |<<US-006,US-006>> |<<ADR-0013,ADR-0013>>, <<ADR-0026,ADR-0026>> |`+client/tests/scenes.test.ts+` +
-`+server/tests/scene_devices.rs+` +
-`+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+server/tests/it/scene_devices.rs+` +
+`+server/tests/it/scenes.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+`
 |<<FR-013,FR-013>> |Recall a scene |implemented |<<NEED-003,NEED-003>> |<<US-007,US-007>>, <<US-044,US-044>> |– |`+client/tests/scenes.test.ts+` +
-`+server/tests/scene_devices.rs+` +
-`+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+server/tests/it/scene_devices.rs+` +
+`+server/tests/it/scenes.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+`
-|<<FR-014,FR-014>> |Switch stepped attributes at once |implemented |<<NEED-003,NEED-003>>, <<NEED-014,NEED-014>> |<<US-007,US-007>>, <<US-044,US-044>> |– |`+server/tests/scenes.rs+` |`+server/src/engine.rs+`
+|<<FR-014,FR-014>> |Switch stepped attributes at once |implemented |<<NEED-003,NEED-003>>, <<NEED-014,NEED-014>> |<<US-007,US-007>>, <<US-044,US-044>> |– |`+server/tests/it/scenes.rs+` |`+server/src/engine.rs+`
 |<<FR-015,FR-015>> |Maintain scenes |implemented |<<NEED-003,NEED-003>> |<<US-006,US-006>> |– |`+client/tests/scenes.test.ts+` +
-`+server/tests/scene_devices.rs+` +
-`+server/tests/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+server/tests/it/scene_devices.rs+` +
+`+server/tests/it/scenes.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+`
-|<<FR-016,FR-016>> |Animate colour and intensity |implemented |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |`+server/tests/animation_run.rs+` |`+client/src/lib/animations.ts+` +
+|<<FR-016,FR-016>> |Animate colour and intensity |implemented |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |`+server/tests/it/animation_run.rs+` |`+client/src/lib/animations.ts+` +
 `+server/src/animation.rs+` +
 `+server/src/engine.rs+`
-|<<FR-017,FR-017>> |Animate movement |implemented |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>> |<<US-012,US-012>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>>, <<ADR-0052,ADR-0052>> |`+server/tests/movement.rs+` |`+client/src/lib/animations.ts+` +
+|<<FR-017,FR-017>> |Animate movement |implemented |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>> |<<US-012,US-012>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>>, <<ADR-0052,ADR-0052>> |`+server/tests/it/movement.rs+` |`+client/src/lib/animations.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/movement.rs+`
-|<<FR-018,FR-018>> |Spread an animation across fixtures |implemented |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0048,ADR-0048>> |`+server/tests/animation_run.rs+` |`+server/src/animation.rs+` +
+|<<FR-018,FR-018>> |Spread an animation across fixtures |implemented |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0048,ADR-0048>> |`+server/tests/it/animation_run.rs+` |`+server/src/animation.rs+` +
 `+server/src/engine.rs+`
-|<<FR-019,FR-019>> |Adjust a running animation |implemented |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |`+server/tests/animation_run.rs+` |`+server/src/engine.rs+`
-|<<FR-020,FR-020>> |Stop an animation |implemented |<<NEED-004,NEED-004>> |<<US-011,US-011>>, <<US-046,US-046>> |<<ADR-0012,ADR-0012>>, <<ADR-0048,ADR-0048>> |`+server/tests/animation_fades.rs+` +
-`+server/tests/animation_run.rs+` |`+server/src/engine.rs+`
+|<<FR-019,FR-019>> |Adjust a running animation |implemented |<<NEED-004,NEED-004>> |<<US-011,US-011>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |`+server/tests/it/animation_run.rs+` |`+server/src/engine.rs+`
+|<<FR-020,FR-020>> |Stop an animation |implemented |<<NEED-004,NEED-004>> |<<US-011,US-011>>, <<US-046,US-046>> |<<ADR-0012,ADR-0012>>, <<ADR-0048,ADR-0048>> |`+server/tests/it/animation_fades.rs+` +
+`+server/tests/it/animation_run.rs+` |`+server/src/engine.rs+`
 |<<FR-021,FR-021>> |Import from Open Fixture Library |implemented |<<NEED-005,NEED-005>> |<<US-005,US-005>>, <<US-125,US-125>>, <<US-211,US-211>>, <<US-368,US-368>> |<<ADR-0044,ADR-0044>>, <<ADR-0094,ADR-0094>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
-`+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
+`+server/tests/it/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-022,FR-022>> |Import GDTF |implemented |<<NEED-005,NEED-005>> |<<US-016,US-016>>, <<US-125,US-125>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>>, <<ADR-0070,ADR-0070>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
-`+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
+`+server/tests/it/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-023,FR-023>> |Import from QLC+ |implemented |<<NEED-005,NEED-005>> |<<US-017,US-017>>, <<US-125,US-125>>, <<US-211,US-211>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>>, <<ADR-0094,ADR-0094>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
-`+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
+`+server/tests/it/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-024,FR-024>> |Import from DMXControl 3 |implemented |<<NEED-005,NEED-005>> |<<US-018,US-018>>, <<US-125,US-125>>, <<US-211,US-211>> |<<ADR-0015,ADR-0015>>, <<ADR-0069,ADR-0069>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
-`+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
+`+server/tests/it/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-025,FR-025>> |Reject unreadable fixture files |implemented |<<NEED-005,NEED-005>> |<<US-005,US-005>>, <<US-125,US-125>> |<<ADR-0069,ADR-0069>>, <<ADR-0070,ADR-0070>> |<<TC-098,TC-098>> +
 `+client/tests/imports.test.ts+` +
-`+server/tests/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
+`+server/tests/it/fixture_imports.rs+` |`+client/src/lib/imports.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/import.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-026,FR-026>> |Blackout |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0040,ADR-0040>> |`+client/tests/look.test.ts+` +
 `+client/tests/shell.test.ts+` +
-`+server/tests/blackout.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/blackout.rs+` |`+client/src/App.svelte+` +
 `+client/src/Masters.svelte+` +
 `+client/src/lib/shell.ts+` +
 `+server/src/engine.rs+`
-|<<FR-027,FR-027>> |Release blackout |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |– |`+server/tests/blackout.rs+` |`+client/src/lib/shell.ts+` +
+|<<FR-027,FR-027>> |Release blackout |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |– |`+server/tests/it/blackout.rs+` |`+client/src/lib/shell.ts+` +
 `+server/src/engine.rs+`
 |<<FR-028,FR-028>> |Freeze |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0040,ADR-0040>> |`+client/tests/look.test.ts+` +
 `+client/tests/shell.test.ts+` +
-`+server/tests/blackout.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/blackout.rs+` |`+client/src/App.svelte+` +
 `+client/src/Masters.svelte+` +
 `+client/src/lib/shell.ts+` +
 `+server/src/engine.rs+`
 |<<FR-029,FR-029>> |Restore the last state |implemented |<<NEED-011,NEED-011>> |<<US-019,US-019>>, <<US-073,US-073>> |<<ADR-0013,ADR-0013>> |<<TC-080,TC-080>> +
-`+server/tests/project_store.rs+` |`+server/src/engine.rs+` +
+`+server/tests/it/project_store.rs+` |`+server/src/engine.rs+` +
 `+server/src/main.rs+` +
 `+server/src/startup.rs+` +
 `+server/src/store.rs+`
 |<<FR-030,FR-030>> |Start with the computer |implemented |<<NEED-011,NEED-011>> |<<US-019,US-019>> |– |<<TC-081,TC-081>> +
-`+server/tests/autostart.rs+` |`+server/src/autostart.rs+` +
+`+server/tests/it/autostart.rs+` |`+server/src/autostart.rs+` +
 `+server/src/main.rs+`
 |<<FR-031,FR-031>> |Assign a MIDI control |implemented |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>>, <<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
 `+client/tests/midi.test.ts+` +
-`+server/tests/midi.rs+` |`+client/src/MidiLinks.svelte+` +
+`+server/tests/it/midi.rs+` |`+client/src/MidiLinks.svelte+` +
 `+client/src/lib/midi.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
 `+server/src/engine.rs+` +
@@ -197,53 +197,53 @@
 `+server/src/web.rs+`
 |<<FR-032,FR-032>> |Act on MIDI input |implemented |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
 `+client/tests/midi.test.ts+` +
-`+server/tests/midi.rs+` |`+client/src/lib/midi.ts+`
+`+server/tests/it/midi.rs+` |`+client/src/lib/midi.ts+`
 |<<FR-033,FR-033>> |Reconnect a MIDI controller |implemented |<<NEED-012,NEED-012>> |<<US-013,US-013>> |<<ADR-0015,ADR-0015>>, <<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
 `+client/tests/midi.test.ts+` +
-`+server/tests/midi.rs+` |`+client/src/MidiLinks.svelte+` +
+`+server/tests/it/midi.rs+` |`+client/src/MidiLinks.svelte+` +
 `+client/src/lib/midi.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-034,FR-034>> |Preview the show |implemented |<<NEED-013,NEED-013>> |<<US-020,US-020>> |<<ADR-0023,ADR-0023>> |<<TC-083,TC-083>> +
 `+client/tests/stageplan-place.test.ts+` +
 `+client/tests/stageplan.test.ts+` +
-`+server/tests/stageplan.rs+` |`+client/src/StagePlan.svelte+` +
+`+server/tests/it/stageplan.rs+` |`+client/src/StagePlan.svelte+` +
 `+client/src/lib/stageplan.ts+` +
 `+client/src/screens/SetupScreen.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/stageplan.rs+`
 |<<FR-035,FR-035>> |Prepare without output |implemented |<<NEED-013,NEED-013>> |<<US-020,US-020>> |<<ADR-0023,ADR-0023>> |<<TC-083,TC-083>> +
 `+client/tests/stageplan.test.ts+` +
-`+server/tests/output_switch.rs+` |`+client/src/StagePlan.svelte+` +
+`+server/tests/it/output_switch.rs+` |`+client/src/StagePlan.svelte+` +
 `+client/src/lib/stageplan.ts+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-036,FR-036>> |Aim fixtures |implemented |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0044,ADR-0044>>, <<ADR-0052,ADR-0052>> |<<TC-060,TC-060>> +
 `+client/tests/show.test.ts+` +
-`+server/tests/moving_head_files.rs+` +
-`+server/tests/moving_heads.rs+` |`+client/src/PositionPad.svelte+` +
+`+server/tests/it/moving_head_files.rs+` +
+`+server/tests/it/moving_heads.rs+` |`+client/src/PositionPad.svelte+` +
 `+client/src/lib/show.ts+` +
 `+client/src/screens/LiveScreen.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-037,FR-037>> |Invert or swap pan and tilt |implemented |<<NEED-014,NEED-014>> |<<US-009,US-009>> |<<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |<<TC-060,TC-060>> +
 `+client/tests/patch.test.ts+` +
-`+server/tests/moving_head_files.rs+` +
-`+server/tests/moving_heads.rs+` |`+client/src/lib/patch.ts+` +
+`+server/tests/it/moving_head_files.rs+` +
+`+server/tests/it/moving_heads.rs+` |`+client/src/lib/patch.ts+` +
 `+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-038,FR-038>> |Choose gobo, colour wheel and prism positions by name |implemented |<<NEED-014,NEED-014>> |<<US-010,US-010>> |<<ADR-0044,ADR-0044>>, <<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |`+server/tests/moving_head_files.rs+` +
-`+server/tests/wheels.rs+` |`+client/src/PositionPad.svelte+` +
+|<<FR-038,FR-038>> |Choose gobo, colour wheel and prism positions by name |implemented |<<NEED-014,NEED-014>> |<<US-010,US-010>> |<<ADR-0044,ADR-0044>>, <<ADR-0047,ADR-0047>>, <<ADR-0052,ADR-0052>> |`+server/tests/it/moving_head_files.rs+` +
+`+server/tests/it/wheels.rs+` |`+client/src/PositionPad.svelte+` +
 `+client/src/lib/show.ts+` +
 `+client/src/screens/LiveScreen.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-039,FR-039>> |Edit a control page |implemented |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>>, <<ADR-0022,ADR-0022>> |<<TC-023,TC-023>> +
 `+client/tests/controlpages.test.ts+` +
-`+server/tests/layouts.rs+` |`+client/src/lib/controlpages.ts+` +
+`+server/tests/it/layouts.rs+` |`+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/layouts.rs+`
 |<<FR-040,FR-040>> |Link an on-screen control |implemented |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>> |`+client/tests/controlpages.test.ts+` +
-`+server/tests/layouts.rs+` |`+client/src/lib/controlpages.ts+` +
+`+server/tests/it/layouts.rs+` |`+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+`
 |<<FR-041,FR-041>> |Protect a layout during the event |implemented |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0022,ADR-0022>> |<<TC-023,TC-023>> +
 `+client/tests/controlpages.test.ts+` |`+client/src/ControlPages.svelte+` +
@@ -255,11 +255,11 @@
 `+client/src/lib/animations.ts+` +
 `+client/src/lib/chains.ts+`
 |<<FR-044,FR-044>> |Assign a universe to an output |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+client/tests/settings.test.ts+` +
-`+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
+`+server/tests/it/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/output.rs+`
 |<<FR-045,FR-045>> |Change the network settings of the server |implemented |<<NEED-016,NEED-016>> |<<US-022,US-022>> |<<ADR-0040,ADR-0040>>, <<ADR-0079,ADR-0079>> |`+client/tests/network.test.ts+` +
-`+server/tests/headless.rs+` +
-`+server/tests/network.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/headless.rs+` +
+`+server/tests/it/network.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
 `+client/src/lib/network.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
@@ -271,155 +271,155 @@
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-046,FR-046>> |Return to working network settings |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-022,US-022>> |<<ADR-0040,ADR-0040>>, <<ADR-0079,ADR-0079>> |`+client/tests/network.test.ts+` +
-`+server/tests/network.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/network.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
 `+client/src/lib/network.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
 `+client/src/screens/settings/NetworkSettings.svelte+` +
 `+server/src/main.rs+` +
 `+server/src/web.rs+`
-|<<FR-047,FR-047>> |Reject invalid settings |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+server/tests/settings.rs+` |`+server/src/output.rs+`
+|<<FR-047,FR-047>> |Reject invalid settings |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+server/tests/it/settings.rs+` |`+server/src/output.rs+`
 |<<FR-048,FR-048>> |Show the settings on every device |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+client/tests/settings.test.ts+` +
-`+server/tests/settings.rs+` |`+client/src/lib/settings.ts+` +
+`+server/tests/it/settings.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/web.rs+`
-|<<FR-049,FR-049>> |Run without screen, keyboard or mouse |implemented |<<NEED-017,NEED-017>> |<<US-023,US-023>> |– |`+server/tests/headless.rs+` |`+client/src/screens/SettingsScreen.svelte+`
+|<<FR-049,FR-049>> |Run without screen, keyboard or mouse |implemented |<<NEED-017,NEED-017>> |<<US-023,US-023>> |– |`+server/tests/it/headless.rs+` |`+client/src/screens/SettingsScreen.svelte+`
 |<<FR-050,FR-050>> |Announce the server in the network |implemented |<<NEED-017,NEED-017>> |<<US-023,US-023>> |<<ADR-0020,ADR-0020>>, <<ADR-0079,ADR-0079>>, <<ADR-0083,ADR-0083>> |`+client/tests/network.test.ts+` +
-`+server/tests/mdns.rs+` +
-`+server/tests/network.rs+` |`+client/src/lib/network.ts+` +
+`+server/tests/it/mdns.rs+` +
+`+server/tests/it/network.rs+` |`+client/src/lib/network.ts+` +
 `+client/src/screens/settings/NetworkSettings.svelte+` +
 `+server/src/main.rs+` +
 `+server/src/mdns.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-051,FR-051>> |Save a group |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |`+server/tests/groups.rs+` |`+server/src/engine.rs+` +
+|<<FR-051,FR-051>> |Save a group |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |`+server/tests/it/groups.rs+` |`+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-052,FR-052>> |Select a group |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` |`+client/src/lib/groups.ts+`
-|<<FR-053,FR-053>> |Run an animation on a group |implemented |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |<<ADR-0050,ADR-0050>> |`+server/tests/animation_run.rs+` |`+client/src/lib/animations.ts+` +
+|<<FR-053,FR-053>> |Run an animation on a group |implemented |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |<<ADR-0050,ADR-0050>> |`+server/tests/it/animation_run.rs+` |`+client/src/lib/animations.ts+` +
 `+server/src/engine.rs+`
 |<<FR-054,FR-054>> |Link a control to a group |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-025,US-025>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` +
-`+server/tests/groups.rs+` |`+client/src/lib/controlpages.ts+` +
+`+server/tests/it/groups.rs+` |`+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+`
-|<<FR-055,FR-055>> |Maintain groups |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+server/tests/animation_run.rs+` +
-`+server/tests/groups.rs+` +
-`+server/tests/palettes.rs+` |`+server/src/engine.rs+` +
+|<<FR-055,FR-055>> |Maintain groups |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+server/tests/it/animation_run.rs+` +
+`+server/tests/it/groups.rs+` +
+`+server/tests/it/palettes.rs+` |`+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-056,FR-056>> |Confirm deleting a group in use |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` +
-`+server/tests/groups.rs+` |`+client/src/lib/groups.ts+` +
+`+server/tests/it/groups.rs+` |`+client/src/lib/groups.ts+` +
 `+server/src/engine.rs+`
 |<<FR-057,FR-057>> |Save a colour palette |implemented |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |`+client/tests/palettes.test.ts+` +
-`+server/tests/palettes.rs+` |`+client/src/Palettes.svelte+` +
+`+server/tests/it/palettes.rs+` |`+client/src/Palettes.svelte+` +
 `+client/src/lib/palettes.ts+` +
 `+client/src/screens/LiveScreen.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-058,FR-058>> |Apply a palette colour |implemented |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0050,ADR-0050>> |`+client/tests/palettes.test.ts+` +
-`+server/tests/palettes.rs+` |`+client/src/Palettes.svelte+` +
+`+server/tests/it/palettes.rs+` |`+client/src/Palettes.svelte+` +
 `+client/src/lib/palettes.ts+` +
 `+client/src/screens/LiveScreen.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-059,FR-059>> |Show a palette on a control page |implemented |<<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0050,ADR-0050>> |`+client/tests/palettes.test.ts+` +
-`+server/tests/palettes.rs+` |`+client/src/Palettes.svelte+` +
+`+server/tests/it/palettes.rs+` |`+client/src/Palettes.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/palettes.ts+` +
 `+server/src/engine.rs+`
-|<<FR-060,FR-060>> |Refer to palette colours in scenes |implemented |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |`+server/tests/palettes.rs+` |`+server/src/engine.rs+`
-|<<FR-061,FR-061>> |Follow a changed palette colour |implemented |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |`+server/tests/palettes.rs+` |`+server/src/engine.rs+`
-|<<FR-062,FR-062>> |Keep the colour of a deleted palette colour |implemented |<<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |`+server/tests/palettes.rs+` |`+server/src/engine.rs+`
+|<<FR-060,FR-060>> |Refer to palette colours in scenes |implemented |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |`+server/tests/it/palettes.rs+` |`+server/src/engine.rs+`
+|<<FR-061,FR-061>> |Follow a changed palette colour |implemented |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |`+server/tests/it/palettes.rs+` |`+server/src/engine.rs+`
+|<<FR-062,FR-062>> |Keep the colour of a deleted palette colour |implemented |<<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |`+server/tests/it/palettes.rs+` |`+server/src/engine.rs+`
 |<<FR-063,FR-063>> |Maintain palettes |implemented |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0050,ADR-0050>> |`+client/tests/palettes.test.ts+` +
-`+server/tests/animation_steps.rs+` +
-`+server/tests/palettes.rs+` |`+client/src/Palettes.svelte+` +
+`+server/tests/it/animation_steps.rs+` +
+`+server/tests/it/palettes.rs+` |`+client/src/Palettes.svelte+` +
 `+client/src/lib/palettes.ts+` +
 `+client/src/screens/LiveScreen.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-064,FR-064>> |Built-in generic fixture types |implemented |<<NEED-001,NEED-001>>, <<NEED-005,NEED-005>> |<<US-001,US-001>> |– |`+server/tests/device.rs+` +
-`+server/tests/library.rs+` |`+server/src/library.rs+`
+|<<FR-064,FR-064>> |Built-in generic fixture types |implemented |<<NEED-001,NEED-001>>, <<NEED-005,NEED-005>> |<<US-001,US-001>> |– |`+server/tests/it/device.rs+` +
+`+server/tests/it/library.rs+` |`+server/src/library.rs+`
 |<<FR-065,FR-065>> |Show the channels of a universe |implemented |<<NEED-020,NEED-020>> |<<US-028,US-028>> |– |`+client/tests/channels.test.ts+` +
-`+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
+`+server/tests/it/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/web.rs+`
 |<<FR-066,FR-066>> |Set a channel directly |obsolete |<<NEED-020,NEED-020>> |– |– |– |–
 |<<FR-067,FR-067>> |Release a channel |implemented |<<NEED-020,NEED-020>> |<<US-028,US-028>> |– |`+client/tests/channels.test.ts+` +
-`+server/tests/channels.rs+` |`+client/src/lib/channels.ts+` +
+`+server/tests/it/channels.rs+` |`+client/src/lib/channels.ts+` +
 `+server/src/engine.rs+`
 |<<FR-068,FR-068>> |Keep the input when another device changes a setting |implemented |<<NEED-016,NEED-016>> |<<US-050,US-050>> |<<ADR-0040,ADR-0040>> |`+client/tests/conflict.test.ts+` |`+client/src/Settings.svelte+` +
 `+client/src/lib/conflict.ts+`
 |<<FR-069,FR-069>> |Choose the fallback look |implemented |<<NEED-023,NEED-023>> |<<US-029,US-029>> |– |`+client/tests/fallback.test.ts+` +
-`+server/tests/fallback.rs+` |`+client/src/Scenes.svelte+` +
+`+server/tests/it/fallback.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/fallback.ts+` +
 `+server/src/engine.rs+`
-|<<FR-070,FR-070>> |Fallback look on a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/engine.rs+` +
+|<<FR-070,FR-070>> |Fallback look on a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/it/watchdog.rs+` |`+server/src/engine.rs+` +
 `+server/src/watchdog.rs+`
-|<<FR-071,FR-071>> |Return after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
+|<<FR-071,FR-071>> |Return after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/it/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<FR-072,FR-072>> |First device becomes the master device |implemented |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>>, <<ADR-0051,ADR-0051>> |`+client/tests/connection.test.ts+` +
-`+server/tests/master.rs+` |`+client/src/lib/connection.ts+` +
+`+server/tests/it/master.rs+` |`+client/src/lib/connection.ts+` +
 `+server/src/web.rs+`
 |<<FR-073,FR-073>> |Show the master role |implemented |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0051,ADR-0051>> |`+client/tests/connection.test.ts+` +
 `+client/tests/master.test.ts+` +
-`+server/tests/master.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/master.rs+` |`+client/src/App.svelte+` +
 `+client/src/MasterDevice.svelte+` +
 `+client/src/lib/connection.ts+` +
 `+client/src/lib/master.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
 `+server/src/web.rs+`
 |<<FR-074,FR-074>> |Take over the master role |implemented |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>>, <<ADR-0051,ADR-0051>> |`+client/tests/master.test.ts+` +
-`+server/tests/master.rs+` +
-`+server/tests/master_loss.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/master.rs+` +
+`+server/tests/it/master_loss.rs+` |`+client/src/App.svelte+` +
 `+client/src/MasterDevice.svelte+` +
 `+client/src/lib/master.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
 `+server/src/web.rs+`
 |<<FR-075,FR-075>> |Fallback look on loss of the master device |implemented |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |<<TC-056,TC-056>> +
-`+server/tests/master_loss.rs+` |`+server/src/engine.rs+` +
+`+server/tests/it/master_loss.rs+` |`+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-076,FR-076>> |Warn before the fallback look |implemented |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |<<TC-056,TC-056>> +
 `+client/tests/connection.test.ts+` +
 `+client/tests/master.test.ts+` +
-`+server/tests/master_loss.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/master_loss.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
 `+client/src/lib/master.ts+` +
 `+server/src/web.rs+`
 |<<FR-077,FR-077>> |Keep the fallback look after a lost connection |implemented |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |<<TC-056,TC-056>> +
-`+server/tests/master_loss.rs+` |`+client/src/lib/shell.ts+` +
+`+server/tests/it/master_loss.rs+` |`+client/src/lib/shell.ts+` +
 `+server/src/engine.rs+`
 |<<FR-078,FR-078>> |Set the master timeout |implemented |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |`+client/tests/master.test.ts+` +
-`+server/tests/master_loss.rs+` |`+client/src/MasterDevice.svelte+` +
+`+server/tests/it/master_loss.rs+` |`+client/src/MasterDevice.svelte+` +
 `+client/src/lib/master.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-079,FR-079>> |Keep the master device over a restart |implemented |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0025,ADR-0025>>, <<ADR-0051,ADR-0051>> |`+client/tests/connection.test.ts+` +
 `+client/tests/master.test.ts+` +
-`+server/tests/master.rs+` +
-`+server/tests/master_loss.rs+` |`+client/src/lib/connection.ts+` +
+`+server/tests/it/master.rs+` +
+`+server/tests/it/master_loss.rs+` |`+client/src/lib/connection.ts+` +
 `+client/src/lib/master.ts+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-080,FR-080>> |Start without a restorable state |implemented |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |<<ADR-0051,ADR-0051>> |<<TC-080,TC-080>> +
-`+server/tests/startup.rs+` |`+server/src/main.rs+` +
+`+server/tests/it/startup.rs+` |`+server/src/main.rs+` +
 `+server/src/startup.rs+` +
 `+server/src/store.rs+`
 |<<FR-081,FR-081>> |Prepare the fallback of the DMX nodes |implemented |<<NEED-023,NEED-023>> |<<US-033,US-033>> |<<ADR-0051,ADR-0051>> |<<TC-057,TC-057>> +
 `+client/tests/master.test.ts+` +
-`+server/tests/prepare_nodes.rs+` |`+client/src/MasterDevice.svelte+` +
+`+server/tests/it/prepare_nodes.rs+` |`+client/src/MasterDevice.svelte+` +
 `+client/src/lib/master.ts+` +
 `+client/src/lib/shell.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-082,FR-082>> |Default master timeout |implemented |<<NEED-023,NEED-023>> |<<US-032,US-032>> |<<ADR-0051,ADR-0051>> |`+client/tests/master.test.ts+` +
-`+server/tests/master_loss.rs+` |`+client/src/MasterDevice.svelte+` +
+`+server/tests/it/master_loss.rs+` |`+client/src/MasterDevice.svelte+` +
 `+client/src/lib/master.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/projects.rs+`
 |<<FR-083,FR-083>> |Hang without a fallback look |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+client/tests/fallback.test.ts+` +
-`+server/tests/watchdog.rs+` |`+client/src/Scenes.svelte+` +
+`+server/tests/it/watchdog.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/fallback.ts+` +
 `+server/src/watchdog.rs+`
 |<<FR-084,FR-084>> |Delete the fallback look |implemented |<<NEED-023,NEED-023>> |<<US-029,US-029>> |– |`+client/tests/fallback.test.ts+` +
-`+server/tests/fallback.rs+` |`+client/src/Scenes.svelte+` +
+`+server/tests/it/fallback.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/fallback.ts+` +
 `+server/src/engine.rs+`
 |<<FR-085,FR-085>> |Find Art-Net nodes |implemented |<<NEED-024,NEED-024>> |<<US-034,US-034>> |<<ADR-0031,ADR-0031>>, <<ADR-0041,ADR-0041>>, <<ADR-0079,ADR-0079>> |<<TC-115,TC-115>> +
-`+server/tests/discovery.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/discovery.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
 `+client/src/screens/settings/NodeList.svelte+` +
@@ -427,14 +427,14 @@
 `+server/src/main.rs+` +
 `+server/src/web.rs+`
 |<<FR-086,FR-086>> |Add a node by its address |implemented |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>> |`+client/tests/nodes.test.ts+` +
-`+server/tests/discovery.rs+` |`+client/src/lib/nodes.ts+` +
+`+server/tests/it/discovery.rs+` |`+client/src/lib/nodes.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
 `+client/src/screens/settings/NodeList.svelte+` +
 `+server/src/discovery.rs+` +
 `+server/src/web.rs+`
 |<<FR-087,FR-087>> |Check that nodes are reachable |implemented |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>>, <<ADR-0079,ADR-0079>> |<<TC-115,TC-115>> +
 `+client/tests/nodes.test.ts+` +
-`+server/tests/discovery.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/discovery.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
 `+client/src/lib/nodes.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
@@ -442,7 +442,7 @@
 `+server/src/discovery.rs+` +
 `+server/src/web.rs+`
 |<<FR-088,FR-088>> |Mark newly found nodes |implemented |<<NEED-024,NEED-024>> |<<US-034,US-034>> |<<ADR-0031,ADR-0031>> |`+client/tests/nodes.test.ts+` +
-`+server/tests/discovery.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/discovery.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
 `+client/src/lib/nodes.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
@@ -453,75 +453,75 @@
 `+client/src/lib/nodes.ts+`
 |<<FR-090,FR-090>> |Warn about a universe without a node |implemented |<<NEED-024,NEED-024>> |<<US-036,US-036>> |<<ADR-0031,ADR-0031>> |`+client/tests/nodes.test.ts+` +
 `+client/tests/setup.test.ts+` +
-`+server/tests/discovery.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/discovery.rs+` |`+client/src/App.svelte+` +
 `+client/src/Settings.svelte+` +
 `+client/src/lib/connection.ts+` +
 `+client/src/lib/nodes.ts+` +
 `+client/src/lib/setup.ts+` +
 `+server/src/discovery.rs+` +
 `+server/src/web.rs+`
-|<<FR-091,FR-091>> |Keep the node list with the show |implemented |<<NEED-024,NEED-024>> |<<US-037,US-037>> |<<ADR-0031,ADR-0031>> |`+server/tests/discovery.rs+` |`+server/src/discovery.rs+` +
+|<<FR-091,FR-091>> |Keep the node list with the show |implemented |<<NEED-024,NEED-024>> |<<US-037,US-037>> |<<ADR-0031,ADR-0031>> |`+server/tests/it/discovery.rs+` |`+server/src/discovery.rs+` +
 `+server/src/main.rs+` +
 `+server/src/store.rs+`
 |<<FR-092,FR-092>> |Keep the screen of the master device on |implemented |<<NEED-023,NEED-023>> |<<US-031,US-031>> |<<ADR-0051,ADR-0051>> |<<TC-055,TC-055>> +
 `+client/tests/master.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/master.ts+`
-|<<FR-093,FR-093>> |Fallback look over sACN wins at once |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |– |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
-|<<FR-100,FR-100>> |Run a step animation |implemented |<<NEED-004,NEED-004>> |<<US-040,US-040>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |`+server/tests/animation_steps.rs+` |`+client/src/lib/animations.ts+` +
+|<<FR-093,FR-093>> |Fallback look over sACN wins at once |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |– |`+server/tests/it/watchdog.rs+` |`+server/src/watchdog.rs+`
+|<<FR-100,FR-100>> |Run a step animation |implemented |<<NEED-004,NEED-004>> |<<US-040,US-040>> |<<ADR-0030,ADR-0030>>, <<ADR-0048,ADR-0048>> |`+server/tests/it/animation_steps.rs+` |`+client/src/lib/animations.ts+` +
 `+server/src/animation.rs+` +
 `+server/src/engine.rs+`
-|<<FR-101,FR-101>> |Use palette colours in steps |implemented |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |<<ADR-0048,ADR-0048>>, <<ADR-0050,ADR-0050>> |`+server/tests/animation_steps.rs+` |`+client/src/lib/animations.ts+` +
+|<<FR-101,FR-101>> |Use palette colours in steps |implemented |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |<<ADR-0048,ADR-0048>>, <<ADR-0050,ADR-0050>> |`+server/tests/it/animation_steps.rs+` |`+client/src/lib/animations.ts+` +
 `+server/src/engine.rs+`
-|<<FR-102,FR-102>> |Relative and absolute animations |implemented |<<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0030,ADR-0030>> |`+server/tests/animation_layers.rs+` |`+client/src/lib/animations.ts+` +
+|<<FR-102,FR-102>> |Relative and absolute animations |implemented |<<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0030,ADR-0030>> |`+server/tests/it/animation_layers.rs+` |`+client/src/lib/animations.ts+` +
 `+server/src/engine.rs+`
 |<<FR-103,FR-103>> |Default mode of an animation |implemented |<<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0048,ADR-0048>> |`+client/tests/animation-editor.test.ts+` |`+client/src/lib/animations.ts+` +
 `+client/src/lib/chains.ts+`
 |<<FR-104,FR-104>> |Show animation speed in seconds and beats |implemented |<<NEED-004,NEED-004>> |<<US-042,US-042>> |– |`+client/tests/animation-editor.test.ts+` |`+client/src/lib/animations.ts+`
 |<<FR-105,FR-105>> |Tap the tempo |obsolete |<<NEED-004,NEED-004>> |<<US-042,US-042>> |<<ADR-0048,ADR-0048>> |– |–
-|<<FR-106,FR-106>> |Speed master |implemented |<<NEED-004,NEED-004>> |<<US-042,US-042>> |<<ADR-0048,ADR-0048>> |`+server/tests/animation_speed.rs+` |`+client/src/Masters.svelte+` +
+|<<FR-106,FR-106>> |Speed master |implemented |<<NEED-004,NEED-004>> |<<US-042,US-042>> |<<ADR-0048,ADR-0048>> |`+server/tests/it/animation_speed.rs+` |`+client/src/Masters.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-107,FR-107>> |Store animations in a scene |obsolete |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0047,ADR-0047>>, <<ADR-0049,ADR-0049>> |– |–
-|<<FR-108,FR-108>> |Crossfade animations between scenes |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0030,ADR-0030>>, <<ADR-0049,ADR-0049>> |`+server/tests/scene_animations.rs+` +
-`+server/tests/session.rs+` |`+server/src/engine.rs+` +
+|<<FR-108,FR-108>> |Crossfade animations between scenes |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0030,ADR-0030>>, <<ADR-0049,ADR-0049>> |`+server/tests/it/scene_animations.rs+` +
+`+server/tests/it/session.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/session.rs+`
-|<<FR-109,FR-109>> |Keep an animation that both scenes contain |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0049,ADR-0049>> |`+server/tests/scene_animations.rs+` +
-`+server/tests/session.rs+` |`+server/src/engine.rs+` +
+|<<FR-109,FR-109>> |Keep an animation that both scenes contain |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-043,US-043>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/scene_animations.rs+` +
+`+server/tests/it/session.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/session.rs+`
-|<<FR-110,FR-110>> |Split fade times by attribute type |implemented |<<NEED-003,NEED-003>> |<<US-044,US-044>> |<<ADR-0047,ADR-0047>>, <<ADR-0049,ADR-0049>> |`+server/tests/projects.rs+` +
-`+server/tests/scene_fade_shape.rs+` |`+client/src/SceneTiming.svelte+` +
+|<<FR-110,FR-110>> |Split fade times by attribute type |implemented |<<NEED-003,NEED-003>> |<<US-044,US-044>> |<<ADR-0047,ADR-0047>>, <<ADR-0049,ADR-0049>> |`+server/tests/it/projects.rs+` +
+`+server/tests/it/scene_fade_shape.rs+` |`+client/src/SceneTiming.svelte+` +
 `+client/src/Scenes.svelte+` +
 `+server/src/animation.rs+` +
 `+server/src/engine.rs+`
-|<<FR-111,FR-111>> |S-curve fade |implemented |<<NEED-003,NEED-003>> |<<US-044,US-044>> |<<ADR-0049,ADR-0049>> |`+server/tests/scene_fade_shape.rs+` |`+client/src/SceneTiming.svelte+` +
+|<<FR-111,FR-111>> |S-curve fade |implemented |<<NEED-003,NEED-003>> |<<US-044,US-044>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/scene_fade_shape.rs+` |`+client/src/SceneTiming.svelte+` +
 `+client/src/Scenes.svelte+` +
 `+server/src/animation.rs+` +
 `+server/src/engine.rs+`
-|<<FR-112,FR-112>> |Move in black |implemented |<<NEED-003,NEED-003>>, <<NEED-014,NEED-014>> |<<US-045,US-045>> |<<ADR-0049,ADR-0049>> |`+server/tests/move_in_black.rs+` |`+client/src/SceneTiming.svelte+` +
+|<<FR-112,FR-112>> |Move in black |implemented |<<NEED-003,NEED-003>>, <<NEED-014,NEED-014>> |<<US-045,US-045>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/move_in_black.rs+` |`+client/src/SceneTiming.svelte+` +
 `+client/src/Scenes.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-113,FR-113>> |Fade an animation in and out |implemented |<<NEED-004,NEED-004>> |<<US-046,US-046>> |<<ADR-0048,ADR-0048>> |`+client/tests/animation-editor.test.ts+` +
-`+server/tests/animation_fades.rs+` |`+client/src/lib/animations.ts+` +
+`+server/tests/it/animation_fades.rs+` |`+client/src/lib/animations.ts+` +
 `+server/src/engine.rs+`
 |<<FR-114,FR-114>> |Start from a preset |obsolete |<<NEED-004,NEED-004>> |<<US-047,US-047>> |<<ADR-0048,ADR-0048>> |– |–
 |<<FR-115,FR-115>> |Preview changes while editing |implemented |<<NEED-004,NEED-004>> |<<US-047,US-047>> |<<ADR-0048,ADR-0048>> |<<TC-041,TC-041>> +
-`+server/tests/animation_preview.rs+` |`+client/src/lib/animations.ts+` +
+`+server/tests/it/animation_preview.rs+` |`+client/src/lib/animations.ts+` +
 `+server/src/engine.rs+`
-|<<FR-116,FR-116>> |Crossfade to the next scene |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |<<ADR-0049,ADR-0049>> |`+server/tests/crossfader.rs+` |`+client/src/components/LiveControl.svelte+` +
+|<<FR-116,FR-116>> |Crossfade to the next scene |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/crossfader.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+`
-|<<FR-117,FR-117>> |Complete a crossfade |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |<<ADR-0049,ADR-0049>> |`+server/tests/crossfader.rs+` |`+client/src/components/LiveControl.svelte+` +
+|<<FR-117,FR-117>> |Complete a crossfade |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-048,US-048>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/crossfader.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+`
-|<<FR-118,FR-118>> |Dim below the intensity underneath |implemented |<<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0030,ADR-0030>> |`+server/tests/animation_layers.rs+` |`+server/src/engine.rs+`
-|<<FR-119,FR-119>> |Keep the colour of a step whose palette colour is deleted |implemented |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |<<ADR-0050,ADR-0050>> |`+server/tests/animation_steps.rs+` |`+server/src/engine.rs+`
+|<<FR-118,FR-118>> |Dim below the intensity underneath |implemented |<<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0030,ADR-0030>> |`+server/tests/it/animation_layers.rs+` |`+server/src/engine.rs+`
+|<<FR-119,FR-119>> |Keep the colour of a step whose palette colour is deleted |implemented |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |<<ADR-0050,ADR-0050>> |`+server/tests/it/animation_steps.rs+` |`+server/src/engine.rs+`
 |<<FR-130,FR-130>> |Fade a scene with a fader |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-051,US-051>> |– |`+client/tests/controlpages.test.ts+` +
-`+server/tests/layouts.rs+` +
-`+server/tests/scene_fader.rs+` |`+client/src/lib/controlpages.ts+` +
+`+server/tests/it/layouts.rs+` +
+`+server/tests/it/scene_fader.rs+` |`+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-131,FR-131>> |Choose the column count of a layout |obsolete |<<NEED-015,NEED-015>> |<<US-052,US-052>> |<<ADR-0022,ADR-0022>> |– |–
 |<<FR-132,FR-132>> |Find Art-Net nodes |obsolete |<<NEED-016,NEED-016>> |– |– |– |–
-|<<FR-133,FR-133>> |Send to listening nodes automatically |implemented |<<NEED-001,NEED-001>>, <<NEED-016,NEED-016>>, <<NEED-024,NEED-024>> |<<US-053,US-053>> |<<ADR-0041,ADR-0041>> |`+server/tests/art_net_targets.rs+` |`+client/src/lib/settings.ts+` +
+|<<FR-133,FR-133>> |Send to listening nodes automatically |implemented |<<NEED-001,NEED-001>>, <<NEED-016,NEED-016>>, <<NEED-024,NEED-024>> |<<US-053,US-053>> |<<ADR-0041,ADR-0041>> |`+server/tests/it/art_net_targets.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/discovery.rs+` +
 `+server/src/engine.rs+` +
 `+server/src/output.rs+`
@@ -530,16 +530,16 @@
 |<<FR-135,FR-135>> |Warn about targets in another subnet |implemented |<<NEED-016,NEED-016>> |<<US-054,US-054>> |– |`+client/tests/artnet.test.ts+` |`+client/src/lib/artnet.ts+`
 |<<FR-136,FR-136>> |Switch the DMX output off and on |implemented |<<NEED-013,NEED-013>>, <<NEED-016,NEED-016>> |<<US-055,US-055>> |– |<<TC-020,TC-020>> +
 `+client/tests/shell.test.ts+` +
-`+server/tests/output_switch.rs+` |`+client/src/lib/shell.ts+` +
+`+server/tests/it/output_switch.rs+` |`+client/src/lib/shell.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/output.rs+`
-|<<FR-137,FR-137>> |Send a universe to several targets |implemented |<<NEED-016,NEED-016>> |<<US-053,US-053>> |<<ADR-0041,ADR-0041>> |`+server/tests/art_net_targets.rs+` |`+client/src/lib/settings.ts+` +
+|<<FR-137,FR-137>> |Send a universe to several targets |implemented |<<NEED-016,NEED-016>> |<<US-053,US-053>> |<<ADR-0041,ADR-0041>> |`+server/tests/it/art_net_targets.rs+` |`+client/src/lib/settings.ts+` +
 `+server/src/output.rs+`
 |<<FR-138,FR-138>> |Open a fallback hotspot |implemented |<<NEED-017,NEED-017>> |<<US-056,US-056>> |– |<<TC-021,TC-021>> +
-`+server/tests/hotspot.rs+` |`+server/src/hotspot.rs+`
+`+server/tests/it/hotspot.rs+` |`+server/src/hotspot.rs+`
 |<<FR-139,FR-139>> |Set the hotspot password |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-056,US-056>> |– |<<TC-021,TC-021>> +
-`+server/tests/hotspot.rs+` |`+client/src/Settings.svelte+` +
+`+server/tests/it/hotspot.rs+` |`+client/src/Settings.svelte+` +
 `+server/src/hotspot.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
@@ -560,213 +560,213 @@
 |<<FR-148,FR-148>> |Duplicate an animation |implemented |<<NEED-004,NEED-004>> |<<US-062,US-062>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
 |<<FR-149,FR-149>> |Undo a paste or a duplicate |implemented |<<NEED-004,NEED-004>> |<<US-061,US-061>>, <<US-062,US-062>> |– |`+client/tests/animations.test.ts+` |`+client/src/lib/animations.ts+`
 |<<FR-150,FR-150>> |Export a project |implemented |<<NEED-030,NEED-030>> |<<US-070,US-070>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>>, <<ADR-0037,ADR-0037>> |`+client/tests/projects.test.ts+` +
-`+server/tests/demo_show.rs+` +
-`+server/tests/project_files.rs+` +
-`+server/tests/projects.rs+` |`+client/src/lib/projects.ts+` +
+`+server/tests/it/demo_show.rs+` +
+`+server/tests/it/project_files.rs+` +
+`+server/tests/it/projects.rs+` |`+client/src/lib/projects.ts+` +
 `+server/src/projects.rs+` +
 `+server/src/web.rs+`
 |<<FR-151,FR-151>> |Upload a project file |implemented |<<NEED-030,NEED-030>> |<<US-071,US-071>> |<<ADR-0037,ADR-0037>> |`+client/tests/projects.test.ts+` +
-`+server/tests/project_files.rs+` +
-`+server/tests/projects.rs+` |`+client/src/Projects.svelte+` +
+`+server/tests/it/project_files.rs+` +
+`+server/tests/it/projects.rs+` |`+client/src/Projects.svelte+` +
 `+client/src/lib/projects.ts+` +
 `+server/src/projects.rs+` +
 `+server/src/web.rs+`
-|<<FR-152,FR-152>> |List projects and project files |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |<<US-071,US-071>> |<<ADR-0035,ADR-0035>> |`+server/tests/project_files.rs+` +
-`+server/tests/projects.rs+` |`+client/src/Projects.svelte+` +
+|<<FR-152,FR-152>> |List projects and project files |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |<<US-071,US-071>> |<<ADR-0035,ADR-0035>> |`+server/tests/it/project_files.rs+` +
+`+server/tests/it/projects.rs+` |`+client/src/Projects.svelte+` +
 `+server/src/projects.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-153,FR-153>> |Import a project file |implemented |<<NEED-030,NEED-030>> |<<US-071,US-071>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+client/tests/projects.test.ts+` +
-`+server/tests/demo_show.rs+` +
-`+server/tests/project_files.rs+` +
-`+server/tests/project_store.rs+` +
-`+server/tests/projects.rs+` |`+client/src/Projects.svelte+` +
+`+server/tests/it/demo_show.rs+` +
+`+server/tests/it/project_files.rs+` +
+`+server/tests/it/project_store.rs+` +
+`+server/tests/it/projects.rs+` |`+client/src/Projects.svelte+` +
 `+client/src/lib/projects.ts+` +
 `+server/src/projects.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-154,FR-154>> |Choose the outputs of an imported project |implemented |<<NEED-030,NEED-030>> |<<US-071,US-071>> |– |`+client/tests/projects.test.ts+` +
-`+server/tests/project_store.rs+` |`+client/src/Projects.svelte+` +
+`+server/tests/it/project_store.rs+` |`+client/src/Projects.svelte+` +
 `+client/src/lib/projects.ts+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-155,FR-155>> |Replace or copy a project of the same name |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |<<US-071,US-071>> |– |`+client/tests/projects.test.ts+` +
-`+server/tests/project_store.rs+` |`+client/src/Projects.svelte+` +
+`+server/tests/it/project_store.rs+` |`+client/src/Projects.svelte+` +
 `+client/src/lib/projects.ts+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-156,FR-156>> |Upgrade older project files |implemented |<<NEED-030,NEED-030>> |<<US-072,US-072>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/projects.rs+` |`+server/src/projects.rs+`
-|<<FR-157,FR-157>> |Refuse newer project files |implemented |<<NEED-030,NEED-030>> |<<US-072,US-072>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/projects.rs+` |`+server/src/projects.rs+`
+|<<FR-156,FR-156>> |Upgrade older project files |implemented |<<NEED-030,NEED-030>> |<<US-072,US-072>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/it/projects.rs+` |`+server/src/projects.rs+`
+|<<FR-157,FR-157>> |Refuse newer project files |implemented |<<NEED-030,NEED-030>> |<<US-072,US-072>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/it/projects.rs+` |`+server/src/projects.rs+`
 |<<FR-158,FR-158>> |Refuse unreadable project files |implemented |<<NEED-030,NEED-030>> |<<US-072,US-072>> |<<ADR-0036,ADR-0036>> |`+client/tests/projects.test.ts+` +
-`+server/tests/projects.rs+` |`+server/src/projects.rs+`
+`+server/tests/it/projects.rs+` |`+server/src/projects.rs+`
 |<<FR-159,FR-159>> |Confirm a project switch |implemented |<<NEED-031,NEED-031>> |<<US-073,US-073>> |– |`+client/tests/projects.test.ts+` |`+client/src/Projects.svelte+` +
 `+client/src/lib/projects.ts+`
-|<<FR-160,FR-160>> |Switch to another project |implemented |<<NEED-031,NEED-031>> |<<US-073,US-073>> |– |`+server/tests/project_files.rs+` +
-`+server/tests/project_store.rs+` +
-`+server/tests/project_switch.rs+` |`+client/src/Projects.svelte+` +
+|<<FR-160,FR-160>> |Switch to another project |implemented |<<NEED-031,NEED-031>> |<<US-073,US-073>> |– |`+server/tests/it/project_files.rs+` +
+`+server/tests/it/project_store.rs+` +
+`+server/tests/it/project_switch.rs+` |`+client/src/Projects.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-161,FR-161>> |Maintain projects |implemented |<<NEED-031,NEED-031>> |<<US-074,US-074>> |– |`+client/tests/projects.test.ts+` +
-`+server/tests/project_store.rs+` |`+client/src/Projects.svelte+` +
+`+server/tests/it/project_store.rs+` |`+client/src/Projects.svelte+` +
 `+client/src/lib/projects.ts+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-162,FR-162>> |Keep the active project |implemented |<<NEED-031,NEED-031>> |<<US-074,US-074>> |– |`+server/tests/project_store.rs+` |`+client/src/Projects.svelte+` +
+|<<FR-162,FR-162>> |Keep the active project |implemented |<<NEED-031,NEED-031>> |<<US-074,US-074>> |– |`+server/tests/it/project_store.rs+` |`+client/src/Projects.svelte+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-163,FR-163>> |Show which copy is newer |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |<<US-074,US-074>> |– |`+client/tests/projects.test.ts+` +
-`+server/tests/projects.rs+` |`+client/src/lib/projects.ts+` +
+`+server/tests/it/projects.rs+` |`+client/src/lib/projects.ts+` +
 `+server/src/projects.rs+` +
 `+server/src/web.rs+`
 |<<FR-164,FR-164>> |Add a fixture type of a project to the library |implemented |<<NEED-030,NEED-030>> |<<US-074,US-074>> |<<ADR-0035,ADR-0035>> |`+client/tests/projects.test.ts+` +
-`+server/tests/project_store.rs+` |`+client/src/lib/projects.ts+` +
+`+server/tests/it/project_store.rs+` |`+client/src/lib/projects.ts+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-165,FR-165>> |Set the switch fade time |implemented |<<NEED-031,NEED-031>> |<<US-073,US-073>> |– |`+client/tests/projects.test.ts+` +
-`+server/tests/project_files.rs+` +
-`+server/tests/project_store.rs+` +
-`+server/tests/project_switch.rs+` |`+client/src/Projects.svelte+` +
+`+server/tests/it/project_files.rs+` +
+`+server/tests/it/project_store.rs+` +
+`+server/tests/it/project_switch.rs+` |`+client/src/Projects.svelte+` +
 `+client/src/lib/projects.ts+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-170,FR-170>> |Built-in fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |`+server/tests/fixture_library.rs+` +
-`+server/tests/library_build.rs+` |`+server/src/library.rs+` +
+|<<FR-170,FR-170>> |Built-in fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |`+server/tests/it/fixture_library.rs+` +
+`+server/tests/it/library_build.rs+` |`+server/src/library.rs+` +
 `+server/src/library_build.rs+`
 |<<FR-171,FR-171>> |Search the fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
-`+server/tests/fixture_library.rs+` +
-`+server/tests/project_files.rs+` |`+client/src/lib/fixtures.ts+` +
+`+server/tests/it/fixture_library.rs+` +
+`+server/tests/it/project_files.rs+` |`+client/src/lib/fixtures.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/library.rs+` +
 `+server/src/web.rs+`
-|<<FR-172,FR-172>> |Browse the fixture library by manufacturer |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+server/tests/fixture_library.rs+` +
-`+server/tests/project_files.rs+` |`+client/src/screens/setup/LibraryTree.svelte+` +
+|<<FR-172,FR-172>> |Browse the fixture library by manufacturer |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+server/tests/it/fixture_library.rs+` +
+`+server/tests/it/project_files.rs+` |`+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/library.rs+` +
 `+server/src/web.rs+`
 |<<FR-173,FR-173>> |Tell versions of a fixture apart |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
-`+server/tests/fixture_library.rs+` |`+client/src/lib/fixtures.ts+` +
+`+server/tests/it/fixture_library.rs+` |`+client/src/lib/fixtures.ts+` +
 `+server/src/library.rs+`
 |<<FR-174,FR-174>> |Show the modes of a fixture type |implemented |<<NEED-001,NEED-001>>, <<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0044,ADR-0044>>, <<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
-`+server/tests/fixture_library.rs+` +
-`+server/tests/project_files.rs+` |`+client/src/lib/fixtures.ts+` +
+`+server/tests/it/fixture_library.rs+` +
+`+server/tests/it/project_files.rs+` |`+client/src/lib/fixtures.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/library.rs+` +
 `+server/src/web.rs+`
 |<<FR-175,FR-175>> |Show the source of a fixture type |implemented |<<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |`+client/tests/fixtures.test.ts+` +
-`+server/tests/library_build.rs+` |`+client/src/lib/fixtures.ts+` +
+`+server/tests/it/library_build.rs+` |`+client/src/lib/fixtures.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/library_build.rs+`
-|<<FR-176,FR-176>> |Library updates leave projects unchanged |implemented |<<NEED-032,NEED-032>> |<<US-082,US-082>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |`+server/tests/fixture_library.rs+` |`+server/src/engine.rs+` +
+|<<FR-176,FR-176>> |Library updates leave projects unchanged |implemented |<<NEED-032,NEED-032>> |<<US-082,US-082>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |`+server/tests/it/fixture_library.rs+` |`+server/src/engine.rs+` +
 `+server/src/projects.rs+` +
 `+server/src/store.rs+`
-|<<FR-177,FR-177>> |Create a fixture type |implemented |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |`+server/tests/fixture_editor.rs+` |`+server/src/store.rs+`
+|<<FR-177,FR-177>> |Create a fixture type |implemented |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |`+server/tests/it/fixture_editor.rs+` |`+server/src/store.rs+`
 |<<FR-178,FR-178>> |Describe the channels of a mode |implemented |<<NEED-033,NEED-033>> |<<US-083,US-083>> |<<ADR-0044,ADR-0044>>, <<ADR-0047,ADR-0047>> |`+client/tests/fixtures.test.ts+` +
-`+server/tests/fixture_editor.rs+` |`+client/src/lib/fixtures.ts+` +
+`+server/tests/it/fixture_editor.rs+` |`+client/src/lib/fixtures.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/store.rs+`
 |<<FR-179,FR-179>> |Name value ranges of a channel |implemented |<<NEED-033,NEED-033>> |<<US-083,US-083>> |<<ADR-0044,ADR-0044>> |`+client/tests/fixtures.test.ts+` +
-`+server/tests/fixture_editor.rs+` |`+client/src/lib/fixtures.ts+` +
+`+server/tests/it/fixture_editor.rs+` |`+client/src/lib/fixtures.ts+` +
 `+server/src/store.rs+`
-|<<FR-180,FR-180>> |Correct a fixture type |implemented |<<NEED-033,NEED-033>> |<<US-084,US-084>> |<<ADR-0043,ADR-0043>> |`+server/tests/fixture_correction.rs+` |`+server/src/engine.rs+`
-|<<FR-181,FR-181>> |Confirm corrections that move addresses |implemented |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/fixture_correction.rs+` |`+server/src/engine.rs+`
-|<<FR-182,FR-182>> |Reject an invalid fixture type |implemented |<<NEED-033,NEED-033>> |<<US-083,US-083>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>> |`+server/tests/fixture_editor.rs+` |`+server/src/library.rs+` +
+|<<FR-180,FR-180>> |Correct a fixture type |implemented |<<NEED-033,NEED-033>> |<<US-084,US-084>> |<<ADR-0043,ADR-0043>> |`+server/tests/it/fixture_correction.rs+` |`+server/src/engine.rs+`
+|<<FR-181,FR-181>> |Confirm corrections that move addresses |implemented |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/it/fixture_correction.rs+` |`+server/src/engine.rs+`
+|<<FR-182,FR-182>> |Reject an invalid fixture type |implemented |<<NEED-033,NEED-033>> |<<US-083,US-083>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>> |`+server/tests/it/fixture_editor.rs+` |`+server/src/library.rs+` +
 `+server/src/store.rs+`
 |<<FR-183,FR-183>> |Delete an own fixture type |implemented |<<NEED-033,NEED-033>> |<<US-085,US-085>> |<<ADR-0043,ADR-0043>> |`+client/tests/fixtures.test.ts+` +
-`+server/tests/fixture_correction.rs+` |`+client/src/lib/fixtures.ts+` +
+`+server/tests/it/fixture_correction.rs+` |`+client/src/lib/fixtures.ts+` +
 `+server/src/store.rs+`
 |<<FR-184,FR-184>> |Save a correction to the library |implemented |<<NEED-033,NEED-033>> |<<US-084,US-084>> |<<ADR-0043,ADR-0043>> |`+client/tests/fixtures.test.ts+` +
-`+server/tests/fixture_correction.rs+` +
-`+server/tests/fixture_library.rs+` |`+client/src/lib/fixtures.ts+` +
+`+server/tests/it/fixture_correction.rs+` +
+`+server/tests/it/fixture_library.rs+` |`+client/src/lib/fixtures.ts+` +
 `+server/src/store.rs+`
-|<<FR-200,FR-200>> |Grand master |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` +
-`+server/tests/moving_heads.rs+` |`+server/src/engine.rs+` +
+|<<FR-200,FR-200>> |Grand master |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/it/grand_master.rs+` +
+`+server/tests/it/moving_heads.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-201,FR-201>> |Grand master on fixtures without an intensity channel |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` |`+server/src/engine.rs+`
+|<<FR-201,FR-201>> |Grand master on fixtures without an intensity channel |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/it/grand_master.rs+` |`+server/src/engine.rs+`
 |<<FR-202,FR-202>> |Set the grand master |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |<<TC-065,TC-065>> +
 `+client/tests/shell.test.ts+` +
-`+server/tests/grand_master.rs+` |`+client/src/Masters.svelte+` +
+`+server/tests/it/grand_master.rs+` |`+client/src/Masters.svelte+` +
 `+client/src/lib/shell.ts+` +
 `+server/src/engine.rs+`
 |<<FR-203,FR-203>> |Show a lowered grand master |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |<<TC-065,TC-065>> +
 `+client/tests/shell.test.ts+` |`+client/src/Masters.svelte+` +
 `+client/src/lib/shell.ts+`
 |<<FR-204,FR-204>> |Keep the grand master over a restart |implemented |<<NEED-011,NEED-011>>, <<NEED-035,NEED-035>> |<<US-090,US-090>> |– |<<TC-065,TC-065>> +
-`+server/tests/grand_master.rs+` |`+server/src/main.rs+` +
+`+server/tests/it/grand_master.rs+` |`+server/src/main.rs+` +
 `+server/src/store.rs+`
-|<<FR-205,FR-205>> |Full grand master in a newly opened project |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/grand_master.rs+` |`+server/src/engine.rs+` +
+|<<FR-205,FR-205>> |Full grand master in a newly opened project |implemented |<<NEED-035,NEED-035>> |<<US-090,US-090>> |– |`+server/tests/it/grand_master.rs+` |`+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-206,FR-206>> |Flash a scene |implemented |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
-`+server/tests/flash.rs+` +
-`+server/tests/moving_heads.rs+` |`+client/src/lib/controlpages.ts+` +
+`+server/tests/it/flash.rs+` +
+`+server/tests/it/moving_heads.rs+` |`+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+`
 |<<FR-207,FR-207>> |Flash fixtures at full |implemented |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
-`+server/tests/flash.rs+` |`+client/src/lib/controlpages.ts+` +
+`+server/tests/it/flash.rs+` |`+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+`
 |<<FR-208,FR-208>> |Release a flash |implemented |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
-`+server/tests/flash.rs+` |`+client/src/lib/controlpages.ts+` +
+`+server/tests/it/flash.rs+` |`+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+`
-|<<FR-209,FR-209>> |Hold several flash buttons |implemented |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/flash.rs+` |`+server/src/engine.rs+`
+|<<FR-209,FR-209>> |Hold several flash buttons |implemented |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/it/flash.rs+` |`+server/src/engine.rs+`
 |<<FR-210,FR-210>> |End a flash when the device is lost |implemented |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |<<TC-066,TC-066>> +
 `+client/tests/connection.test.ts+` +
-`+server/tests/flash.rs+` |`+client/src/lib/connection.ts+` +
+`+server/tests/it/flash.rs+` |`+client/src/lib/connection.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
-|<<FR-211,FR-211>> |No flash during blackout |implemented |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/flash.rs+` |`+server/src/engine.rs+`
-|<<FR-212,FR-212>> |No flash during freeze |implemented |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/flash.rs+` |`+server/src/engine.rs+`
+|<<FR-211,FR-211>> |No flash during blackout |implemented |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/it/flash.rs+` |`+server/src/engine.rs+`
+|<<FR-212,FR-212>> |No flash during freeze |implemented |<<NEED-006,NEED-006>>, <<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/it/flash.rs+` |`+server/src/engine.rs+`
 |<<FR-213,FR-213>> |Flash with a MIDI button |implemented |<<NEED-012,NEED-012>>, <<NEED-036,NEED-036>> |<<US-092,US-092>> |<<ADR-0078,ADR-0078>> |<<TC-114,TC-114>> +
 `+client/tests/midi.test.ts+` +
-`+server/tests/midi.rs+` |`+client/src/lib/midi.ts+`
+`+server/tests/it/midi.rs+` |`+client/src/lib/midi.ts+`
 |<<FR-214,FR-214>> |Locate fixtures |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
-`+server/tests/locate.rs+` |`+client/src/FixtureProperties.svelte+` +
+`+server/tests/it/locate.rs+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/screens/SetupScreen.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-215,FR-215>> |End locate |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
-`+server/tests/locate.rs+` +
-`+server/tests/locate_shutter.rs+` |`+client/src/Locate.svelte+` +
+`+server/tests/it/locate.rs+` +
+`+server/tests/it/locate_shutter.rs+` |`+client/src/Locate.svelte+` +
 `+client/src/phone/PhoneSetup.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-216,FR-216>> |Step through the fixtures while locating |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
-`+server/tests/locate.rs+` |`+client/src/Locate.svelte+` +
+`+server/tests/it/locate.rs+` |`+client/src/Locate.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-217,FR-217>> |Show the patch of a located fixture |implemented |<<NEED-001,NEED-001>>, <<NEED-037,NEED-037>> |<<US-093,US-093>> |– |<<TC-070,TC-070>> +
 `+client/tests/show.test.ts+` +
-`+server/tests/locate.rs+` |`+client/src/Locate.svelte+` +
+`+server/tests/it/locate.rs+` |`+client/src/Locate.svelte+` +
 `+client/src/lib/show.ts+` +
 `+server/src/engine.rs+`
-|<<FR-218,FR-218>> |Start without locate |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |`+server/tests/locate.rs+` |`+server/src/engine.rs+`
+|<<FR-218,FR-218>> |Start without locate |implemented |<<NEED-037,NEED-037>> |<<US-093,US-093>> |– |`+server/tests/it/locate.rs+` |`+server/src/engine.rs+`
 |<<FR-219,FR-219>> |Show the shared settings of a selection |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
 `+client/tests/patch.test.ts+` +
-`+server/tests/moving_heads.rs+` |`+client/src/lib/patch.ts+` +
+`+server/tests/it/moving_heads.rs+` |`+client/src/lib/patch.ts+` +
 `+client/src/phone/PhoneSetup.svelte+` +
 `+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/PropertyPanel.svelte+`
-|<<FR-220,FR-220>> |Change a setting of a selection |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |`+server/tests/fixture_edit.rs+` +
-`+server/tests/moving_heads.rs+` |`+client/src/lib/patch.ts+` +
+|<<FR-220,FR-220>> |Change a setting of a selection |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |`+server/tests/it/fixture_edit.rs+` +
+`+server/tests/it/moving_heads.rs+` |`+client/src/lib/patch.ts+` +
 `+server/src/engine.rs+`
 |<<FR-221,FR-221>> |Change the mode only within one fixture type |implemented |<<NEED-038,NEED-038>> |<<US-094,US-094>> |– |<<TC-075,TC-075>> +
 `+client/tests/patch.test.ts+` +
-`+server/tests/fixture_edit.rs+` |`+client/src/lib/patch.ts+` +
+`+server/tests/it/fixture_edit.rs+` |`+client/src/lib/patch.ts+` +
 `+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-222,FR-222>> |Change a selection completely or not at all |implemented |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-094,US-094>>, <<US-095,US-095>> |– |`+client/tests/patch.test.ts+` +
-`+server/tests/fixture_edit.rs+` |`+client/src/lib/patch.ts+` +
+`+server/tests/it/fixture_edit.rs+` |`+client/src/lib/patch.ts+` +
 `+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-223,FR-223>> |Give a selection consecutive addresses |obsolete |<<NEED-001,NEED-001>>, <<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
 |<<FR-224,FR-224>> |Number the names of a selection |obsolete |<<NEED-038,NEED-038>> |<<US-095,US-095>> |– |– |–
-|<<FR-225,FR-225>> |Save moving-head settings in project files |implemented |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |<<US-009,US-009>>, <<US-010,US-010>> |– |`+server/tests/moving_head_files.rs+` |`+server/src/projects.rs+`
-|<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |implemented |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |`+server/tests/groups.rs+` +
-`+server/tests/palettes.rs+` |`+server/src/engine.rs+`
-|<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |implemented |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/fixture_correction.rs+` |`+server/src/engine.rs+`
+|<<FR-225,FR-225>> |Save moving-head settings in project files |implemented |<<NEED-014,NEED-014>>, <<NEED-030,NEED-030>> |<<US-009,US-009>>, <<US-010,US-010>> |– |`+server/tests/it/moving_head_files.rs+` |`+server/src/projects.rs+`
+|<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |implemented |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |`+server/tests/it/groups.rs+` +
+`+server/tests/it/palettes.rs+` |`+server/src/engine.rs+`
+|<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |implemented |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/it/fixture_correction.rs+` |`+server/src/engine.rs+`
 |<<FR-228,FR-228>> |Start and stop an animation from a control |implemented |<<NEED-004,NEED-004>>, <<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0061,ADR-0061>> |<<TC-114,TC-114>> +
 `+client/tests/midi.test.ts+` |`+client/src/lib/midi.ts+`
 |<<FR-300,FR-300>> |Browse the library as a tree of manufacturer, fixture type and mode |implemented |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |<<US-130,US-130>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+`
 |<<FR-301,FR-301>> |Filter the library tree by the search text |implemented |<<NEED-032,NEED-032>> |<<US-130,US-130>> |– |`+client/tests/setup.test.ts+` +
-`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/library.rs+`
 |<<FR-302,FR-302>> |Queue a fixture per click on a mode |implemented |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |<<US-131,US-131>> |– |<<TC-101,TC-101>> +
@@ -778,7 +778,7 @@
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-305,FR-305>> |Add the queued fixtures to the patch |implemented |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |<<US-132,US-132>> |– |<<TC-101,TC-101>> +
 `+client/tests/setup.test.ts+` +
-`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-306,FR-306>> |Give added fixtures addresses after the selection |implemented |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/duplicate.test.ts+` +
@@ -786,29 +786,29 @@
 |<<FR-307,FR-307>> |Give added fixtures addresses after the highest used address |implemented |<<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+`
 |<<FR-308,FR-308>> |Never overlap automatic addresses |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/duplicate.test.ts+` +
 `+client/tests/setup.test.ts+` +
-`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+server/src/engine.rs+`
 |<<FR-309,FR-309>> |Refuse adding fixtures that find no free addresses |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/duplicate.test.ts+` +
 `+client/tests/setup.test.ts+` +
-`+server/tests/duplicate_fixtures.rs+` +
-`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+server/tests/it/duplicate_fixtures.rs+` +
+`+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-310,FR-310>> |Put added fixtures into the group of the selection |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-133,US-133>> |– |<<TC-101,TC-101>> +
 `+client/tests/setup.test.ts+` +
-`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+server/src/engine.rs+`
 |<<FR-311,FR-311>> |Name added fixtures with a running number |implemented |<<NEED-040,NEED-040>> |<<US-132,US-132>> |– |`+client/tests/duplicate.test.ts+` +
 `+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+`
 |<<FR-312,FR-312>> |Drag a library mode into a group |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-133,US-133>> |– |<<TC-102,TC-102>> +
 `+client/tests/setup.test.ts+` +
-`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-313,FR-313>> |Keep a fixture in one group at most |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` +
-`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+server/src/engine.rs+`
 |<<FR-314,FR-314>> |Show the patch as a tree grouped by group |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-134,US-134>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+`
 |<<FR-315,FR-315>> |Select fixtures in the patch tree |implemented |<<NEED-018,NEED-018>>, <<NEED-038,NEED-038>> |<<US-135,US-135>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
@@ -817,18 +817,18 @@
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-317,FR-317>> |Move fixtures between groups by drag and drop |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |<<TC-102,TC-102>> +
 `+client/tests/setup.test.ts+` +
-`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-318,FR-318>> |Move the selection with a button in a group header |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-319,FR-319>> |Make a new group from the selection |implemented |<<NEED-018,NEED-018>> |<<US-136,US-136>> |– |`+client/tests/setup.test.ts+` +
-`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-320,FR-320>> |Show shared and overlapping addresses in the patch tree |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-134,US-134>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+`
-|<<FR-321,FR-321>> |Remove fixtures from the patch |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-138,US-138>> |– |`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+|<<FR-321,FR-321>> |Remove fixtures from the patch |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-138,US-138>> |– |`+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-322,FR-322>> |Switch between the Fixtures and Addresses views |implemented |<<NEED-040,NEED-040>> |<<US-139,US-139>> |– |<<TC-102,TC-102>> |`+client/src/screens/SetupScreen.svelte+`
@@ -849,7 +849,7 @@
 `+client/src/screens/setup/PropertyPanel.svelte+`
 |<<FR-330,FR-330>> |Show every channel of a universe as a fader |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |<<ADR-0072,ADR-0072>> |<<TC-104,TC-104>> +
 `+client/tests/channelsview.test.ts+` +
-`+server/tests/channels_view.rs+` |`+client/src/lib/channelsview.ts+` +
+`+server/tests/it/channels_view.rs+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
@@ -883,7 +883,7 @@
 |<<FR-337,FR-337>> |Faders follow the output |implemented |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |<<TC-103,TC-103>> +
 `+client/tests/channelsview.test.ts+` +
 `+client/tests/connection.test.ts+` +
-`+server/tests/channels_view.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/channels_view.rs+` |`+client/src/App.svelte+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
@@ -891,17 +891,17 @@
 `+server/src/web.rs+`
 |<<FR-338,FR-338>> |Name the source of a channel value |implemented |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |`+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
-`+server/tests/channels_view.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+server/tests/it/channels_view.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-339,FR-339>> |Set a channel by hand |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-028,US-028>>, <<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/channels.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
-`+server/tests/channels.rs+` +
-`+server/tests/control_channels.rs+` +
-`+server/tests/mixing.rs+` +
-`+server/tests/raw_channels.rs+` |`+client/src/lib/channels.ts+` +
+`+server/tests/it/channels.rs+` +
+`+server/tests/it/control_channels.rs+` +
+`+server/tests/it/mixing.rs+` +
+`+server/tests/it/raw_channels.rs+` |`+client/src/lib/channels.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
@@ -942,113 +942,113 @@
 `+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
-|<<FR-350,FR-350>> |Automatic group channels for shared attributes |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
+|<<FR-350,FR-350>> |Automatic group channels for shared attributes |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/it/group_channels.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-351,FR-351>> |Keep automatic group channels up to date |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+server/src/engine/mixing.rs+`
+|<<FR-351,FR-351>> |Keep automatic group channels up to date |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/it/group_channels.rs+` |`+server/src/engine/mixing.rs+`
 |<<FR-352,FR-352>> |Offer attributes that only some fixtures have |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+client/tests/mixing.test.ts+` +
 `+client/tests/rawgroupnames.test.ts+` +
-`+server/tests/group_channels.rs+` +
-`+server/tests/raw_group_channel_names.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/tests/it/group_channels.rs+` +
+`+server/tests/it/raw_group_channel_names.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-353,FR-353>> |Add a group channel for an attribute of some fixtures |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` +
-`+server/tests/raw_group_channel_names.rs+` |`+client/src/GroupMixer.svelte+` +
+|<<FR-353,FR-353>> |Add a group channel for an attribute of some fixtures |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/it/group_channels.rs+` +
+`+server/tests/it/raw_group_channel_names.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-354,FR-354>> |Create an own group channel |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+|<<FR-354,FR-354>> |Create an own group channel |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-355,FR-355>> |Delete an added or own group channel |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+|<<FR-355,FR-355>> |Delete an added or own group channel |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-356,FR-356>> |Show the group channels of a group |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+client/tests/mixing.test.ts+` +
-`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-357,FR-357>> |Choose the channel a group channel drives on each fixture |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+client/tests/rawroutenames.test.ts+` +
-`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/lib/channelnames.ts+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-358,FR-358>> |Scale a route |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/group_channels.rs+` +
-`+server/tests/raw_group_channel_names.rs+` |`+client/src/GroupMixer.svelte+` +
+|<<FR-358,FR-358>> |Scale a route |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/it/group_channels.rs+` +
+`+server/tests/it/raw_group_channel_names.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-359,FR-359>> |Invert a route |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+|<<FR-359,FR-359>> |Invert a route |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-360,FR-360>> |Pass a group channel value to the fixtures |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-114,US-114>> |<<ADR-0060,ADR-0060>> |`+client/tests/groups.test.ts+` +
-`+server/tests/control_channels.rs+` +
-`+server/tests/group_channels.rs+` +
-`+server/tests/raw_group_channel_names.rs+` |`+client/src/lib/controlpages.ts+` +
+`+server/tests/it/control_channels.rs+` +
+`+server/tests/it/group_channels.rs+` +
+`+server/tests/it/raw_group_channel_names.rs+` |`+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/web.rs+`
-|<<FR-361,FR-361>> |Return a group channel to automatic routing |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+|<<FR-361,FR-361>> |Return a group channel to automatic routing |implemented |<<NEED-018,NEED-018>> |<<US-114,US-114>> |– |`+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-362,FR-362>> |Limit a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+|<<FR-362,FR-362>> |Limit a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-363,FR-363>> |Response curve of a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+|<<FR-363,FR-363>> |Response curve of a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-364,FR-364>> |Smooth a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+|<<FR-364,FR-364>> |Smooth a group channel |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |– |`+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-365,FR-365>> |Process before routing and mixing |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |<<ADR-0060,ADR-0060>> |`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+|<<FR-365,FR-365>> |Process before routing and mixing |implemented |<<NEED-018,NEED-018>> |<<US-115,US-115>> |<<ADR-0060,ADR-0060>> |`+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-366,FR-366>> |Mute a group or a fixture |implemented |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |<<US-116,US-116>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
-`+server/tests/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/tests/it/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/SignalFlow.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-367,FR-367>> |Solo groups and fixtures |implemented |<<NEED-018,NEED-018>>, <<NEED-045,NEED-045>> |<<US-116,US-116>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
-`+server/tests/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/tests/it/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/SignalFlow.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-368,FR-368>> |Mute wins over solo |implemented |<<NEED-045,NEED-045>> |<<US-116,US-116>> |– |`+client/tests/mixing.test.ts+` +
-`+server/tests/mute_solo.rs+` |`+client/src/lib/mixing.ts+` +
+`+server/tests/it/mute_solo.rs+` |`+client/src/lib/mixing.ts+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-369,FR-369>> |Bring muted fixtures back |implemented |<<NEED-045,NEED-045>> |<<US-116,US-116>> |– |`+server/tests/mute_solo.rs+` |`+server/src/engine/mixing.rs+`
+|<<FR-369,FR-369>> |Bring muted fixtures back |implemented |<<NEED-045,NEED-045>> |<<US-116,US-116>> |– |`+server/tests/it/mute_solo.rs+` |`+server/src/engine/mixing.rs+`
 |<<FR-370,FR-370>> |Show which groups and fixtures give no light |implemented |<<NEED-045,NEED-045>> |<<US-116,US-116>> |– |<<TC-096,TC-096>> +
 `+client/tests/mixing.test.ts+` +
-`+server/tests/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/tests/it/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/SignalFlow.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-371,FR-371>> |A value set by hand wins |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/controls.test.ts+` +
-`+server/tests/channels.rs+` +
-`+server/tests/control_channels.rs+` +
-`+server/tests/control_levels.rs+` +
-`+server/tests/mixing.rs+` |`+client/src/lib/channelsview.ts+` +
+`+server/tests/it/channels.rs+` +
+`+server/tests/it/control_channels.rs+` +
+`+server/tests/it/control_levels.rs+` +
+`+server/tests/it/mixing.rs+` |`+client/src/lib/channelsview.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/channel_value.rs+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-372,FR-372>> |Highest intensity wins |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-007,US-007>>, <<US-120,US-120>> |<<ADR-0060,ADR-0060>> |`+server/tests/animation_layers.rs+` +
-`+server/tests/mixing.rs+` +
-`+server/tests/scenes.rs+` |`+server/src/engine.rs+` +
+|<<FR-372,FR-372>> |Highest intensity wins |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-007,US-007>>, <<US-120,US-120>> |<<ADR-0060,ADR-0060>> |`+server/tests/it/animation_layers.rs+` +
+`+server/tests/it/mixing.rs+` +
+`+server/tests/it/scenes.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/channel_value.rs+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/web.rs+`
-|<<FR-373,FR-373>> |Latest change wins for other attributes |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-120,US-120>> |<<ADR-0060,ADR-0060>> |`+server/tests/mixing.rs+` |`+server/src/engine.rs+` +
+|<<FR-373,FR-373>> |Latest change wins for other attributes |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-120,US-120>> |<<ADR-0060,ADR-0060>> |`+server/tests/it/mixing.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/channel_value.rs+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-374,FR-374>> |Signal flow of a fixture: sources |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-121,US-121>> |<<ADR-0060,ADR-0060>> |<<TC-096,TC-096>> +
 `+client/tests/boardlooks.test.ts+` +
 `+client/tests/connection.test.ts+` +
 `+client/tests/mixing.test.ts+` +
-`+server/tests/signal_flow.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/signal_flow.rs+` |`+client/src/App.svelte+` +
 `+client/src/SignalFlow.svelte+` +
 `+client/src/lib/flowboard.ts+` +
 `+client/src/lib/mixing.ts+` +
@@ -1059,7 +1059,7 @@
 `+client/tests/boardlooks.test.ts+` +
 `+client/tests/mixing.test.ts+` +
 `+client/tests/phone.test.ts+` +
-`+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
+`+server/tests/it/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/lib/flowboard.ts+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/lib/phone.ts+` +
@@ -1068,7 +1068,7 @@
 |<<FR-376,FR-376>> |Signal flow: processing and masters |implemented |<<NEED-006,NEED-006>>, <<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-121,US-121>> |– |<<TC-096,TC-096>> +
 `+client/tests/boardlooks.test.ts+` +
 `+client/tests/mixing.test.ts+` +
-`+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
+`+server/tests/it/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/lib/flowboard.ts+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/SignalFlowScreen.svelte+` +
@@ -1076,7 +1076,7 @@
 |<<FR-377,FR-377>> |Signal flow: DMX address and output |implemented |<<NEED-020,NEED-020>>, <<NEED-037,NEED-037>>, <<NEED-044,NEED-044>> |<<US-121,US-121>> |– |<<TC-096,TC-096>> +
 `+client/tests/boardlooks.test.ts+` +
 `+client/tests/mixing.test.ts+` +
-`+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
+`+server/tests/it/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/lib/flowboard.ts+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/SignalFlowScreen.svelte+` +
@@ -1086,7 +1086,7 @@
 `+client/tests/controlpages.test.ts+` +
 `+client/tests/groups.test.ts+` +
 `+client/tests/mixing.test.ts+` +
-`+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
+`+server/tests/it/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/lib/controlpages.ts+` +
 `+client/src/lib/flowboard.ts+` +
 `+client/src/lib/mixing.ts+` +
@@ -1094,7 +1094,7 @@
 `+server/src/engine/mixing.rs+` +
 `+server/src/web.rs+`
 |<<FR-379,FR-379>> |Set a group channel in the Channels view |implemented |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
-`+server/tests/mixing.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/tests/it/mixing.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/GroupStrips.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
@@ -1105,11 +1105,11 @@
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-381,FR-381>> |Tap the show tempo in the fixed strip |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-155,US-155>> |<<ADR-0061,ADR-0061>> |<<TC-106,TC-106>> +
 `+client/tests/tempo.test.ts+` +
-`+server/tests/layouts.rs+` |`+client/src/Masters.svelte+` +
+`+server/tests/it/layouts.rs+` |`+client/src/Masters.svelte+` +
 `+client/src/lib/tempo.ts+` +
 `+server/src/engine.rs+`
 |<<FR-382,FR-382>> |Control pages on an 8 × 6 grid |implemented |<<NEED-015,NEED-015>> |<<US-156,US-156>> |<<ADR-0064,ADR-0064>> |`+client/tests/pages.test.ts+` +
-`+server/tests/layouts.rs+` |`+client/src/ControlPages.svelte+` +
+`+server/tests/it/layouts.rs+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/controlpages.ts+` +
 `+client/src/lib/pages.ts+` +
 `+client/src/phone/PhoneLive.svelte+` +
@@ -1172,14 +1172,14 @@
 `+client/src/lib/livecard.ts+` +
 `+client/src/phone/PhoneControl.svelte+`
 |<<FR-400,FR-400>> |Show the state of a button |implemented |<<NEED-015,NEED-015>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` +
-`+server/tests/layouts.rs+` |`+client/src/components/LiveControl.svelte+` +
+`+server/tests/it/layouts.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/livecard.ts+` +
 `+client/src/phone/PhoneControl.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-401,FR-401>> |Behaviours of a fader |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` +
 `+client/tests/livecard.test.ts+` +
-`+server/tests/control_levels.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+server/tests/it/control_levels.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/livecard.ts+` +
@@ -1214,7 +1214,7 @@
 `+client/src/lib/livecard.ts+`
 |<<FR-408,FR-408>> |Recall a stored position per fixture |implemented |<<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-163,US-163>> |– |<<TC-106,TC-106>> +
 `+client/tests/controls.test.ts+` +
-`+server/tests/layouts.rs+` |`+client/src/components/LiveControl.svelte+` +
+`+server/tests/it/layouts.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+`
 |<<FR-409,FR-409>> |Edit the presets of a positions control |implemented |<<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-163,US-163>> |– |`+client/tests/controls.test.ts+` +
@@ -1238,29 +1238,29 @@
 `+client/src/lib/linking.ts+`
 |<<FR-416,FR-416>> |Limit a control to a range |implemented |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
-`+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+server/tests/it/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
 |<<FR-417,FR-417>> |Invert a control |implemented |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
-`+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+server/tests/it/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
 |<<FR-418,FR-418>> |Shape a control with a curve |implemented |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
-`+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+server/tests/it/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
 |<<FR-419,FR-419>> |Fan a value across the fixtures |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
-`+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+server/tests/it/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
 |<<FR-420,FR-420>> |Drive a raw channel from a control |implemented |<<NEED-001,NEED-001>>, <<NEED-020,NEED-020>> |<<US-167,US-167>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/controls.test.ts+` +
 `+client/tests/linking.test.ts+` +
-`+server/tests/control_channels.rs+` +
-`+server/tests/control_levels.rs+` |`+client/src/lib/controls.ts+` +
+`+server/tests/it/control_channels.rs+` +
+`+server/tests/it/control_levels.rs+` |`+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+`
 |<<FR-421,FR-421>> |Flash a raw channel from a button |implemented |<<NEED-020,NEED-020>>, <<NEED-036,NEED-036>> |<<US-167,US-167>> |– |`+client/tests/controls.test.ts+` +
 `+client/tests/linking.test.ts+` +
-`+server/tests/control_channels.rs+` |`+client/src/lib/controls.ts+` +
+`+server/tests/it/control_channels.rs+` |`+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+`
 |<<FR-422,FR-422>> |Drive a group channel from a control |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
@@ -1268,7 +1268,7 @@
 `+client/src/lib/linking.ts+`
 |<<FR-424,FR-424>> |Scale a target by its send amount |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-168,US-168>> |<<ADR-0060,ADR-0060>>, <<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` +
-`+server/tests/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+server/tests/it/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
 |<<FR-425,FR-425>> |Show the send amount of each target |implemented |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-168,US-168>> |– |<<TC-107,TC-107>> +
 `+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
@@ -1312,7 +1312,7 @@
 `+client/src/phone/PhoneLive.svelte+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-441,FR-441>> |Columns and rows of the session grid |implemented |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-050,NEED-050>> |<<US-174,US-174>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
-`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/session.rs+` +
@@ -1321,10 +1321,10 @@
 `+client/tests/expressiondevice.test.ts+` +
 `+client/tests/livecard.test.ts+` +
 `+client/tests/session.test.ts+` +
-`+server/tests/expression_device.rs+` +
-`+server/tests/projects.rs+` +
-`+server/tests/scene_animations.rs+` +
-`+server/tests/session.rs+` |`+client/src/SceneTiming.svelte+` +
+`+server/tests/it/expression_device.rs+` +
+`+server/tests/it/projects.rs+` +
+`+server/tests/it/scene_animations.rs+` +
+`+server/tests/it/session.rs+` |`+client/src/SceneTiming.svelte+` +
 `+client/src/Scenes.svelte+` +
 `+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
@@ -1332,9 +1332,9 @@
 `+server/src/engine.rs+` +
 `+server/src/engine/chain.rs+` +
 `+server/src/engine/session.rs+`
-|<<FR-443,FR-443>> |One clip plays per column |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+server/tests/session.rs+` |`+server/src/engine/session.rs+`
+|<<FR-443,FR-443>> |One clip plays per column |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+server/tests/it/session.rs+` |`+server/src/engine/session.rs+`
 |<<FR-444,FR-444>> |Choose the launch quantisation |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |– |`+client/tests/session.test.ts+` +
-`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/SessionBar.svelte+` +
 `+client/src/lib/session.ts+` +
 `+client/src/phone/PhoneSession.svelte+` +
@@ -1342,7 +1342,7 @@
 `+server/src/projects.rs+`
 |<<FR-445,FR-445>> |Launch a clip on the beat |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |<<TC-109,TC-109>> +
 `+client/tests/session.test.ts+` +
-`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
 `+client/src/phone/PhoneSession.svelte+` +
 `+server/src/engine.rs+` +
@@ -1353,21 +1353,21 @@
 `+client/src/phone/PhoneSession.svelte+` +
 `+server/src/engine/session.rs+`
 |<<FR-447,FR-447>> |A later launch replaces a waiting one |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |– |`+client/tests/session.test.ts+` +
-`+server/tests/session.rs+` |`+server/src/engine/session.rs+`
+`+server/tests/it/session.rs+` |`+server/src/engine/session.rs+`
 |<<FR-448,FR-448>> |Launch a scene row |implemented |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>> |<<US-174,US-174>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
-`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
 `+server/src/engine/session.rs+`
 |<<FR-449,FR-449>> |An empty cell keeps its column running |implemented |<<NEED-050,NEED-050>> |<<US-174,US-174>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
-`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
 `+server/src/engine/session.rs+`
 |<<FR-450,FR-450>> |Stop a column |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-175,US-175>> |– |`+client/tests/livecard.test.ts+` +
 `+client/tests/session.test.ts+` +
-`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
 `+server/src/engine/session.rs+`
 |<<FR-451,FR-451>> |Stop all clips at once |implemented |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>>, <<NEED-050,NEED-050>> |<<US-175,US-175>> |– |`+client/tests/session.test.ts+` +
-`+server/tests/session.rs+` |`+client/src/Masters.svelte+` +
+`+server/tests/it/session.rs+` |`+client/src/Masters.svelte+` +
 `+client/src/lib/session.ts+` +
 `+server/src/engine/session.rs+`
 |<<FR-452,FR-452>> |Show the progress of playing clips |implemented |<<NEED-050,NEED-050>> |<<US-176,US-176>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
@@ -1384,7 +1384,7 @@
 `+server/src/engine/session.rs+`
 |<<FR-455,FR-455>> |Show the beat and the bar |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-176,US-176>> |– |<<TC-110,TC-110>> +
 `+client/tests/session.test.ts+` +
-`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/SessionBar.svelte+` +
 `+client/src/lib/session.ts+` +
 `+client/src/phone/PhoneSession.svelte+` +
@@ -1396,18 +1396,18 @@
 |<<FR-458,FR-458>> |Launch clips and set macros from other control pages |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-177,US-177>>, <<US-194,US-194>> |– |`+client/tests/chains.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+server/src/engine/chain.rs+`
-|<<FR-459,FR-459>> |Release the values of a stopped clip |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-175,US-175>> |– |`+server/tests/session.rs+` |`+server/src/engine/session.rs+`
+|<<FR-459,FR-459>> |Release the values of a stopped clip |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-175,US-175>> |– |`+server/tests/it/session.rs+` |`+server/src/engine/session.rs+`
 |<<FR-460,FR-460>> |One device chain per Session column |implemented |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> |<<ADR-0061,ADR-0061>> |<<TC-112,TC-112>> +
 `+client/tests/chains.test.ts+` +
 `+client/tests/livecard.test.ts+` +
-`+server/tests/device_chains.rs+` +
-`+server/tests/projects.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` +
+`+server/tests/it/projects.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+client/src/lib/session.ts+` +
 `+client/src/screens/AnimationsScreen.svelte+` +
 `+server/src/engine/chain.rs+` +
 `+server/src/projects.rs+`
-|<<FR-461,FR-461>> |Order of the device chain |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> |<<ADR-0061,ADR-0061>> |`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+|<<FR-461,FR-461>> |Order of the device chain |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> |<<ADR-0061,ADR-0061>> |`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/chain.rs+`
 |<<FR-462,FR-462>> |Add a device from the device browser |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-184,US-184>> |– |<<TC-112,TC-112>> +
@@ -1422,15 +1422,15 @@
 `+client/src/lib/chains.ts+`
 |<<FR-464,FR-464>> |Switch a device off and on |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-185,US-185>> |– |<<TC-112,TC-112>> +
 `+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-465,FR-465>> |Move a device in the chain |implemented |<<NEED-052,NEED-052>> |<<US-185,US-185>> |– |`+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-466,FR-466>> |Remove a device |implemented |<<NEED-052,NEED-052>> |<<US-185,US-185>> |– |`+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-467,FR-467>> |Name what a device does |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-183,US-183>> |– |`+client/tests/boardlooks.test.ts+` +
@@ -1443,52 +1443,52 @@
 `+client/src/lib/chains.ts+`
 |<<FR-469,FR-469>> |Live preview of an animation device |implemented |<<NEED-004,NEED-004>> |<<US-188,US-188>> |– |<<TC-112,TC-112>> +
 `+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-470,FR-470>> |Live preview of a movement device |implemented |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>> |<<US-188,US-188>> |– |`+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+`
 |<<FR-471,FR-471>> |Preview of an effect device |implemented |<<NEED-052,NEED-052>> |<<US-188,US-188>> |– |`+client/tests/chains.test.ts+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+`
 |<<FR-472,FR-472>> |Speed in beats and bars |implemented |<<NEED-004,NEED-004>> |<<US-189,US-189>> |– |`+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/chain.rs+`
 |<<FR-473,FR-473>> |Parameters of the devices |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-189,US-189>> |– |`+client/tests/boardlooks.test.ts+` +
 `+client/tests/chains.test.ts+` +
 `+client/tests/expressiondevice.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chainboard.ts+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-474,FR-474>> |Choose what a device acts on |implemented |<<NEED-004,NEED-004>>, <<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-190,US-190>> |– |<<TC-112,TC-112>> +
 `+client/tests/chains.test.ts+` +
 `+client/tests/rawroutenames.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+`
 |<<FR-475,FR-475>> |A group channel covers its fixtures' channels |implemented |<<NEED-018,NEED-018>>, <<NEED-052,NEED-052>> |<<US-190,US-190>> |– |`+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-476,FR-476>> |A device that acts on nothing |implemented |<<NEED-052,NEED-052>> |<<US-190,US-190>> |– |`+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/lib/chains.ts+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
-|<<FR-477,FR-477>> |Stack devices on one target |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-191,US-191>> |<<ADR-0061,ADR-0061>> |`+server/tests/device_chains.rs+` |`+server/src/engine.rs+` +
+|<<FR-477,FR-477>> |Stack devices on one target |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-191,US-191>> |<<ADR-0061,ADR-0061>> |`+server/tests/it/device_chains.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/chain.rs+`
 |<<FR-478,FR-478>> |Choose adds or replaces |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-191,US-191>> |– |`+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
-|<<FR-479,FR-479>> |Strobe effect |implemented |<<NEED-052,NEED-052>> |<<US-191,US-191>> |– |`+server/tests/device_chains.rs+` |`+server/src/engine/chain.rs+`
-|<<FR-480,FR-480>> |Flicker and noise effects |implemented |<<NEED-052,NEED-052>> |<<US-191,US-191>> |– |`+server/tests/device_chains.rs+` |`+server/src/engine/chain.rs+`
-|<<FR-481,FR-481>> |Smooth effect |implemented |<<NEED-052,NEED-052>> |<<US-191,US-191>> |– |`+server/tests/device_chains.rs+` |`+server/src/engine/chain.rs+`
-|<<FR-482,FR-482>> |Limit and curve effects |implemented |<<NEED-052,NEED-052>> |<<US-191,US-191>> |– |`+server/tests/device_chains.rs+` |`+server/src/engine/chain.rs+`
+|<<FR-479,FR-479>> |Strobe effect |implemented |<<NEED-052,NEED-052>> |<<US-191,US-191>> |– |`+server/tests/it/device_chains.rs+` |`+server/src/engine/chain.rs+`
+|<<FR-480,FR-480>> |Flicker and noise effects |implemented |<<NEED-052,NEED-052>> |<<US-191,US-191>> |– |`+server/tests/it/device_chains.rs+` |`+server/src/engine/chain.rs+`
+|<<FR-481,FR-481>> |Smooth effect |implemented |<<NEED-052,NEED-052>> |<<US-191,US-191>> |– |`+server/tests/it/device_chains.rs+` |`+server/src/engine/chain.rs+`
+|<<FR-482,FR-482>> |Limit and curve effects |implemented |<<NEED-052,NEED-052>> |<<US-191,US-191>> |– |`+server/tests/it/device_chains.rs+` |`+server/src/engine/chain.rs+`
 |<<FR-483,FR-483>> |Modulate a parameter with an animation |implemented |<<NEED-052,NEED-052>> |<<US-192,US-192>> |<<ADR-0061,ADR-0061>> |<<TC-112,TC-112>> +
 `+client/tests/boardlooks.test.ts+` +
 `+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chainboard.ts+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
@@ -1497,11 +1497,11 @@
 |<<FR-485,FR-485>> |Macros of a column |implemented |<<NEED-052,NEED-052>> |<<US-193,US-193>> |<<ADR-0061,ADR-0061>> |<<TC-112,TC-112>> +
 `+client/tests/boardlooks.test.ts+` +
 `+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chainboard.ts+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
-|<<FR-486,FR-486>> |A mapped parameter moves its macro |implemented |<<NEED-052,NEED-052>> |<<US-193,US-193>> |– |`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+|<<FR-486,FR-486>> |A mapped parameter moves its macro |implemented |<<NEED-052,NEED-052>> |<<US-193,US-193>> |– |`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+server/src/engine/chain.rs+`
 |<<FR-487,FR-487>> |Show which control drives a macro |implemented |<<NEED-015,NEED-015>>, <<NEED-052,NEED-052>> |<<US-193,US-193>> |– |`+client/tests/chains.test.ts+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+`
@@ -1516,33 +1516,33 @@
 `+client/src/screens/AnimationsScreen.svelte+`
 |<<FR-490,FR-490>> |Add an expression device to a device chain |implemented |<<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
 `+client/tests/expressiondevice.test.ts+` +
-`+server/tests/expression_device.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/expression_device.rs+` |`+client/src/ChainView.svelte+` +
 `+server/src/engine/chain.rs+`
 |<<FR-491,FR-491>> |Variables of a formula |implemented |<<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
-`+server/tests/expression.rs+` +
-`+server/tests/expression_device.rs+` |`+server/src/engine/chain.rs+` +
+`+server/tests/it/expression.rs+` +
+`+server/tests/it/expression_device.rs+` |`+server/src/engine/chain.rs+` +
 `+server/src/expression.rs+`
 |<<FR-492,FR-492>> |Functions and constants of a formula |implemented |<<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
-`+server/tests/expression.rs+` |`+server/src/expression.rs+`
+`+server/tests/it/expression.rs+` |`+server/src/expression.rs+`
 |<<FR-493,FR-493>> |Operators of a formula |implemented |<<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
-`+server/tests/expression.rs+` |`+server/src/expression.rs+`
+`+server/tests/it/expression.rs+` |`+server/src/expression.rs+`
 |<<FR-494,FR-494>> |Refuse an invalid formula with a plain message |implemented |<<NEED-054,NEED-054>> |<<US-197,US-197>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
 `+client/tests/expression.test.ts+` +
 `+client/tests/expressiondevice.test.ts+` +
-`+server/tests/expression.rs+` +
-`+server/tests/expression_device.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/expression.rs+` +
+`+server/tests/it/expression_device.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/Session.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+client/src/lib/session.ts+` +
 `+server/src/expression.rs+`
 |<<FR-495,FR-495>> |Keep the last valid formula while the text is invalid |implemented |<<NEED-001,NEED-001>>, <<NEED-054,NEED-054>> |<<US-197,US-197>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
 `+client/tests/expressiondevice.test.ts+` +
-`+server/tests/expression_device.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/expression_device.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-496,FR-496>> |Limit the result of a formula |implemented |<<NEED-054,NEED-054>> |<<US-197,US-197>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
-`+server/tests/expression.rs+` +
-`+server/tests/expression_device.rs+` |`+server/src/engine/chain.rs+` +
+`+server/tests/it/expression.rs+` +
+`+server/tests/it/expression_device.rs+` |`+server/src/engine/chain.rs+` +
 `+server/src/expression.rs+`
 |<<FR-497,FR-497>> |Show a live plot of a formula |implemented |<<NEED-054,NEED-054>> |<<US-198,US-198>> |– |<<TC-113,TC-113>> +
 `+client/tests/expressiondevice.test.ts+` |`+client/src/ChainView.svelte+` +
@@ -1550,10 +1550,10 @@
 `+client/src/lib/chains.ts+`
 |<<FR-498,FR-498>> |Relative and absolute expression devices |implemented |<<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |<<US-196,US-196>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
 `+client/tests/expressiondevice.test.ts+` +
-`+server/tests/expression_device.rs+` |`+server/src/engine/chain.rs+`
+`+server/tests/it/expression_device.rs+` |`+server/src/engine/chain.rs+`
 |<<FR-499,FR-499>> |Keep the output running when a formula fails |implemented |<<NEED-001,NEED-001>>, <<NEED-054,NEED-054>> |<<US-197,US-197>>, <<US-200,US-200>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
-`+server/tests/expression.rs+` +
-`+server/tests/expression_device.rs+` |`+server/src/engine/chain.rs+` +
+`+server/tests/it/expression.rs+` +
+`+server/tests/it/expression_device.rs+` |`+server/src/engine/chain.rs+` +
 `+server/src/expression.rs+`
 |<<FR-500,FR-500>> |Phone layout below 1024 pixels |implemented |<<NEED-002,NEED-002>> |<<US-103,US-103>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
 `+client/tests/phone.test.ts+` +
@@ -1621,20 +1621,20 @@
 `+client/tests/touch.test.ts+` |`+client/src/lib/touch.ts+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-520,FR-520>> |A stop mark stops its column on a row launch |implemented |<<NEED-050,NEED-050>> |<<US-174,US-174>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
-`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
 `+server/src/engine/session.rs+`
-|<<FR-521,FR-521>> |Recall a scene from a button or crossfader as before |implemented |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>> |<<US-178,US-178>> |<<ADR-0061,ADR-0061>> |`+server/tests/scene_animations.rs+` +
-`+server/tests/session.rs+` |`+server/src/engine.rs+` +
+|<<FR-521,FR-521>> |Recall a scene from a button or crossfader as before |implemented |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>> |<<US-178,US-178>> |<<ADR-0061,ADR-0061>> |`+server/tests/it/scene_animations.rs+` +
+`+server/tests/it/session.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/session.rs+`
-|<<FR-522,FR-522>> |Turn the scenes of an older project into rows of clips |implemented |<<NEED-003,NEED-003>>, <<NEED-030,NEED-030>>, <<NEED-050,NEED-050>> |<<US-178,US-178>> |<<ADR-0061,ADR-0061>> |`+server/tests/projects.rs+` +
-`+server/tests/scene_animations.rs+` |`+server/src/engine/session.rs+` +
+|<<FR-522,FR-522>> |Turn the scenes of an older project into rows of clips |implemented |<<NEED-003,NEED-003>>, <<NEED-030,NEED-030>>, <<NEED-050,NEED-050>> |<<US-178,US-178>> |<<ADR-0061,ADR-0061>> |`+server/tests/it/projects.rs+` +
+`+server/tests/it/scene_animations.rs+` |`+server/src/engine/session.rs+` +
 `+server/src/projects.rs+`
 |<<FR-523,FR-523>> |Launch a playing clip again |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
-`+server/tests/session.rs+` |`+client/src/Session.svelte+` +
+`+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/phone/PhoneSession.svelte+` +
 `+server/src/engine/session.rs+`
-|<<FR-524,FR-524>> |Effects run with no clip playing |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-178,US-178>>, <<US-191,US-191>> |<<ADR-0061,ADR-0061>> |`+server/tests/device_chains.rs+` |`+server/src/engine/chain.rs+`
+|<<FR-524,FR-524>> |Effects run with no clip playing |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-178,US-178>>, <<US-191,US-191>> |<<ADR-0061,ADR-0061>> |`+server/tests/it/device_chains.rs+` |`+server/src/engine/chain.rs+`
 |<<FR-525,FR-525>> |Edit scenes in a Scenes panel opened from Live |implemented |<<NEED-003,NEED-003>> |<<US-178,US-178>> |<<ADR-0063,ADR-0063>> |`+client/tests/session.test.ts+` |`+client/src/lib/session.ts+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-526,FR-526>> |Projects and Settings from the show name |implemented |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-104,US-104>>, <<US-108,US-108>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
@@ -1647,13 +1647,13 @@
 `+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/AddressView.svelte+`
 |<<FR-529,FR-529>> |Give a selection consecutive addresses in address order |implemented |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |<<US-141,US-141>> |– |`+client/tests/patch.test.ts+` +
-`+server/tests/fixture_edit.rs+` +
-`+server/tests/setup_patch.rs+` |`+client/src/lib/patch.ts+` +
+`+server/tests/it/fixture_edit.rs+` +
+`+server/tests/it/setup_patch.rs+` |`+client/src/lib/patch.ts+` +
 `+client/src/lib/setup.ts+` +
 `+server/src/engine.rs+`
 |<<FR-530,FR-530>> |Number the names of a selection in address order |implemented |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |<<US-141,US-141>> |– |`+client/tests/patch.test.ts+` +
-`+server/tests/fixture_edit.rs+` +
-`+server/tests/setup_patch.rs+` |`+client/src/lib/patch.ts+` +
+`+server/tests/it/fixture_edit.rs+` +
+`+server/tests/it/setup_patch.rs+` |`+client/src/lib/patch.ts+` +
 `+client/src/lib/setup.ts+` +
 `+server/src/engine.rs+`
 |<<FR-531,FR-531>> |Rename a group in its header |implemented |<<NEED-018,NEED-018>> |<<US-137,US-137>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
@@ -1663,66 +1663,66 @@
 |<<FR-533,FR-533>> |One colour per group |implemented |<<NEED-018,NEED-018>> |<<US-137,US-137>> |– |`+client/tests/channelsview.test.ts+` +
 `+client/tests/setup.test.ts+` |`+client/src/lib/groupcolours.ts+`
 |<<FR-534,FR-534>> |Confirm removing fixtures in use |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-138,US-138>> |– |`+client/tests/setup.test.ts+` +
-`+server/tests/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
+`+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PropertyPanel.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-535,FR-535>> |Property panel values count as set by hand |implemented |<<NEED-020,NEED-020>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+client/tests/channelsview.test.ts+` +
 `+client/tests/mixing.test.ts+` +
-`+server/tests/mixing.rs+` |`+client/src/FixtureProperties.svelte+` +
+`+server/tests/it/mixing.rs+` |`+client/src/FixtureProperties.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-536,FR-536>> |Release hand-set values on a project switch |implemented |<<NEED-020,NEED-020>>, <<NEED-031,NEED-031>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+server/tests/mixing.rs+` |`+server/src/engine.rs+`
-|<<FR-537,FR-537>> |Mute and solo act after flash |implemented |<<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |`+server/tests/mute_solo.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
+|<<FR-536,FR-536>> |Release hand-set values on a project switch |implemented |<<NEED-020,NEED-020>>, <<NEED-031,NEED-031>> |<<US-119,US-119>> |<<ADR-0060,ADR-0060>> |`+server/tests/it/mixing.rs+` |`+server/src/engine.rs+`
+|<<FR-537,FR-537>> |Mute and solo act after flash |implemented |<<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |`+server/tests/it/mute_solo.rs+` |`+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine.rs+`
-|<<FR-538,FR-538>> |Locate ignores mute and solo |implemented |<<NEED-037,NEED-037>>, <<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |`+server/tests/mute_solo.rs+` |`+server/src/engine.rs+`
-|<<FR-539,FR-539>> |Freeze holds mute and solo |implemented |<<NEED-006,NEED-006>>, <<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |`+server/tests/mute_solo.rs+` |`+server/src/engine.rs+`
-|<<FR-540,FR-540>> |Keep mute and solo over a restart |implemented |<<NEED-011,NEED-011>>, <<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |`+server/tests/mute_solo.rs+` |`+server/src/engine.rs+` +
+|<<FR-538,FR-538>> |Locate ignores mute and solo |implemented |<<NEED-037,NEED-037>>, <<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |`+server/tests/it/mute_solo.rs+` |`+server/src/engine.rs+`
+|<<FR-539,FR-539>> |Freeze holds mute and solo |implemented |<<NEED-006,NEED-006>>, <<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |`+server/tests/it/mute_solo.rs+` |`+server/src/engine.rs+`
+|<<FR-540,FR-540>> |Keep mute and solo over a restart |implemented |<<NEED-011,NEED-011>>, <<NEED-045,NEED-045>> |<<US-117,US-117>> |<<ADR-0060,ADR-0060>> |`+server/tests/it/mute_solo.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/main.rs+` +
 `+server/src/store.rs+`
 |<<FR-541,FR-541>> |Group master |implemented |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-118,US-118>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
-`+server/tests/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/tests/it/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-543,FR-543>> |One processing concept for group channels, links and chains |implemented |<<NEED-018,NEED-018>>, <<NEED-044,NEED-044>>, <<NEED-052,NEED-052>> |<<US-115,US-115>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
-`+server/tests/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-544,FR-544>> |Convert existing control pages to the 8 × 6 grid |implemented |<<NEED-015,NEED-015>> |<<US-156,US-156>> |<<ADR-0064,ADR-0064>> |`+client/tests/pages.test.ts+` +
-`+server/tests/layouts.rs+` |`+client/src/ControlPages.svelte+` +
+`+server/tests/it/layouts.rs+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/pages.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/layouts.rs+`
 |<<FR-545,FR-545>> |Enter edit mode by holding the lock |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |<<ADR-0064,ADR-0064>> |<<TC-105,TC-105>> |`+client/src/ControlPages.svelte+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-546,FR-546>> |Save a device chain as a preset |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-187,US-187>> |<<ADR-0061,ADR-0061>> |`+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` +
-`+server/tests/projects.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` +
+`+server/tests/it/projects.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+` +
 `+server/src/projects.rs+`
 |<<FR-547,FR-547>> |Undo a change to a device chain |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-186,US-186>> |<<ADR-0061,ADR-0061>> |`+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-548,FR-548>> |Copy, paste and duplicate devices |implemented |<<NEED-004,NEED-004>>, <<NEED-052,NEED-052>> |<<US-186,US-186>> |– |`+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-549,FR-549>> |Refuse a modulation loop |implemented |<<NEED-052,NEED-052>> |<<US-192,US-192>> |<<ADR-0061,ADR-0061>> |`+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-550,FR-550>> |A movement device acts on pan and tilt |implemented |<<NEED-014,NEED-014>>, <<NEED-052,NEED-052>> |<<US-190,US-190>> |<<ADR-0061,ADR-0061>> |`+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-551,FR-551>> |Keep a refused formula text in the project |implemented |<<NEED-054,NEED-054>> |<<US-197,US-197>>, <<US-199,US-199>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expressiondevice.test.ts+` +
-`+server/tests/expression_device.rs+` |`+client/src/lib/chains.ts+` +
+`+server/tests/it/expression_device.rs+` |`+client/src/lib/chains.ts+` +
 `+client/src/lib/session.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-552,FR-552>> |Phone held sideways |implemented |<<NEED-002,NEED-002>> |<<US-103,US-103>> |<<ADR-0063,ADR-0063>>, <<ADR-0064,ADR-0064>> |<<TC-092,TC-092>> +
@@ -1739,15 +1739,15 @@
 `+client/src/lib/shell.ts+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-554,FR-554>> |Limits of a column |implemented |<<NEED-001,NEED-001>>, <<NEED-052,NEED-052>> |<<US-184,US-184>> |<<ADR-0061,ADR-0061>> |`+client/tests/chains.test.ts+` +
-`+server/tests/device_chains.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/device_chains.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/lib/chains.ts+` +
 `+server/src/engine/chain.rs+`
 |<<FR-560,FR-560>> |Import channels without an attribute as raw channels |implemented |<<NEED-005,NEED-005>> |<<US-211,US-211>>, <<US-368,US-368>> |<<ADR-0080,ADR-0080>>, <<ADR-0094,ADR-0094>> |<<TC-098,TC-098>> +
 `+client/tests/boardlooks.test.ts+` +
 `+client/tests/channelsview.test.ts+` +
-`+server/tests/fixture_imports.rs+` +
-`+server/tests/raw_channels.rs+` +
-`+server/tests/raw_group_channel_names.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+server/tests/it/fixture_imports.rs+` +
+`+server/tests/it/raw_channels.rs+` +
+`+server/tests/it/raw_group_channel_names.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
@@ -1758,61 +1758,61 @@
 |<<FR-660,FR-660>> |Header of the phone layout |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-347,US-347>> |– |`+client/tests/phone.test.ts+` |`+client/src/lib/phone.ts+`
 |<<FR-700,FR-700>> |Signal flow of a fixture: sources that are not sending |obsolete |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |– |–
 |<<FR-701,FR-701>> |Attribute Shutter for shutter and strobe channels |implemented |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` +
-`+server/tests/fixture_imports.rs+` +
-`+server/tests/raw_group_channel_names.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+server/tests/it/fixture_attributes.rs+` +
+`+server/tests/it/fixture_imports.rs+` +
+`+server/tests/it/raw_group_channel_names.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
 |<<FR-702,FR-702>> |Attribute Amber |implemented |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+server/tests/it/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
 |<<FR-703,FR-703>> |Attribute Lime |implemented |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+server/tests/it/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
 |<<FR-704,FR-704>> |Attribute UV |implemented |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+server/tests/it/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
 |<<FR-705,FR-705>> |Attributes Cyan, Magenta and Yellow for colour mixing |implemented |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+server/tests/it/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
 |<<FR-706,FR-706>> |Attribute Colour temperature |implemented |<<NEED-057,NEED-057>> |<<US-371,US-371>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+server/tests/it/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
 |<<FR-707,FR-707>> |Attribute Frost |implemented |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+server/tests/it/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
 |<<FR-708,FR-708>> |Attribute Gobo rotation |implemented |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+server/tests/it/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
 |<<FR-709,FR-709>> |Attribute Prism rotation |implemented |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
+`+server/tests/it/fixture_attributes.rs+` |`+client/src/lib/channelsboard.ts+` +
 `+client/src/lib/channelsview.ts+` +
 `+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/import.rs+`
 |<<FR-710,FR-710>> |Colour controls mix amber, lime, UV and CMY |implemented |<<NEED-057,NEED-057>> |<<US-372,US-372>> |– |`+client/tests/attributes.test.ts+` +
-`+server/tests/fixture_attributes.rs+` |`+client/src/lib/controls.ts+` +
+`+server/tests/it/fixture_attributes.rs+` |`+client/src/lib/controls.ts+` +
 `+client/src/lib/linking.ts+` +
 `+server/src/engine.rs+`
-|<<FR-711,FR-711>> |Import fixtures with pixels as flat channels |implemented |<<NEED-057,NEED-057>> |<<US-368,US-368>> |– |`+server/tests/fixture_imports.rs+` |`+server/src/import.rs+`
+|<<FR-711,FR-711>> |Import fixtures with pixels as flat channels |implemented |<<NEED-057,NEED-057>> |<<US-368,US-368>> |– |`+server/tests/it/fixture_imports.rs+` |`+server/src/import.rs+`
 |<<FR-712,FR-712>> |Duplicate fixtures in Setup |implemented |<<NEED-038,NEED-038>>, <<NEED-040,NEED-040>> |– |– |`+client/tests/duplicate.test.ts+` +
-`+server/tests/duplicate_fixtures.rs+` |`+client/src/lib/setup.ts+` +
+`+server/tests/it/duplicate_fixtures.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/phone/PhoneSetup.svelte+` +
 `+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
@@ -1821,7 +1821,7 @@
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-714,FR-714>> |Name group channels of raw channels after the fixture definition |implemented |<<NEED-018,NEED-018>> |– |– |`+client/tests/rawgroupnames.test.ts+` +
 `+client/tests/rawroutenames.test.ts+` +
-`+server/tests/raw_group_channel_names.rs+` |`+client/src/ChainView.svelte+` +
+`+server/tests/it/raw_group_channel_names.rs+` |`+client/src/ChainView.svelte+` +
 `+client/src/GroupMixer.svelte+` +
 `+client/src/GroupStrips.svelte+` +
 `+client/src/lib/chains.ts+` +
@@ -1839,7 +1839,7 @@
 |<<FR-716,FR-716>> |Signal flow of a control: every connected channel |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-421,US-421>> |– |`+client/tests/flowidle.test.ts+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/lib/flowidle.ts+`
 |<<FR-717,FR-717>> |Place a linked copy of a control |implemented |<<NEED-015,NEED-015>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` +
-`+server/tests/channel_value.rs+` |`+client/src/ControlPages.svelte+` +
+`+server/tests/it/channel_value.rs+` |`+client/src/ControlPages.svelte+` +
 `+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/placements.ts+`
 |<<FR-718,FR-718>> |Placements of a linked control share it |implemented |<<NEED-015,NEED-015>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` |`+client/src/ControlPages.svelte+` +
@@ -1850,11 +1850,11 @@
 `+client/src/lib/placements.ts+`
 |<<FR-721,FR-721>> |Fader behaviour Channel value |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-413,US-413>> |– |`+client/tests/channelvalue.test.ts+` +
 `+client/tests/livecard.test.ts+` +
-`+server/tests/channel_value.rs+` |`+client/src/lib/controls.ts+` +
+`+server/tests/it/channel_value.rs+` |`+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/channel_value.rs+`
 |<<FR-722,FR-722>> |Channel value faders follow the channel value |implemented |<<NEED-015,NEED-015>>, <<NEED-020,NEED-020>> |<<US-413,US-413>> |– |`+client/tests/channelvalue.test.ts+` +
-`+server/tests/channel_value.rs+` |`+client/src/components/LiveControl.svelte+` +
+`+server/tests/it/channel_value.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/channelvalue.ts+` +
 `+client/src/phone/PhoneControl.svelte+` +
 `+server/src/engine/channel_value.rs+`
@@ -1866,7 +1866,7 @@
 `+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-725,FR-725>> |Automatic group channel Colour |implemented |<<NEED-018,NEED-018>> |<<US-422,US-422>> |– |`+client/tests/colourpickers.test.ts+` +
-`+server/tests/group_colour.rs+` |`+client/src/GroupMixer.svelte+` +
+`+server/tests/it/group_colour.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/lib/groupcolour.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine/mixing.rs+`
@@ -1875,42 +1875,42 @@
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/flowidle.ts+` +
 `+client/src/lib/groupcolour.ts+`
-|<<FR-727,FR-727>> |Open the shutter of located fixtures |implemented |<<NEED-037,NEED-037>>, <<NEED-057,NEED-057>> |<<US-383,US-383>> |– |`+server/tests/locate_shutter.rs+` |`+server/src/engine.rs+` +
+|<<FR-727,FR-727>> |Open the shutter of located fixtures |implemented |<<NEED-037,NEED-037>>, <<NEED-057,NEED-057>> |<<US-383,US-383>> |– |`+server/tests/it/locate_shutter.rs+` |`+server/src/engine.rs+` +
 `+server/src/import.rs+`
 |<<FR-800,FR-800>> |An effect definition of inputs, steps and outputs |implemented |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-500,US-500>> |<<ADR-0110,ADR-0110>> |`+client/tests/effects-editor.test.ts+` +
-`+server/tests/effects_instances.rs+` +
-`+server/tests/effects_model.rs+` +
-`+server/tests/effects_project.rs+` +
-`+server/tests/effects_protocol.rs+` |`+client/src/effects/LaneGrid.svelte+` +
+`+server/tests/it/effects_instances.rs+` +
+`+server/tests/it/effects_model.rs+` +
+`+server/tests/it/effects_project.rs+` +
+`+server/tests/it/effects_protocol.rs+` |`+client/src/effects/LaneGrid.svelte+` +
 `+client/src/effects/StepHeader.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+client/src/screens/EffectsScreen.svelte+` +
 `+server/src/effects.rs+` +
 `+server/src/engine/effects.rs+`
 |<<FR-801,FR-801>> |Declare the inputs of a definition |implemented |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |`+client/tests/effects-editor.test.ts+` +
-`+server/tests/effects_model.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+server/tests/it/effects_model.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+server/src/effects.rs+`
-|<<FR-802,FR-802>> |A new definition passes its one input through |implemented |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |`+server/tests/effects_model.rs+` |`+server/src/effects.rs+` +
+|<<FR-802,FR-802>> |A new definition passes its one input through |implemented |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |`+server/tests/it/effects_model.rs+` |`+server/src/effects.rs+` +
 `+server/src/engine/effects.rs+`
-|<<FR-803,FR-803>> |A step reads lanes, writes declared lanes and passes the rest |implemented |<<NEED-070,NEED-070>> |<<US-500,US-500>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |`+server/tests/effects_model.rs+` |`+server/src/effects.rs+` +
+|<<FR-803,FR-803>> |A step reads lanes, writes declared lanes and passes the rest |implemented |<<NEED-070,NEED-070>> |<<US-500,US-500>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |`+server/tests/it/effects_model.rs+` |`+server/src/effects.rs+` +
 `+server/src/effects/plan.rs+`
-|<<FR-804,FR-804>> |A step can add a lane |implemented |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |`+server/tests/effects_model.rs+` |`+server/src/effects.rs+` +
+|<<FR-804,FR-804>> |A step can add a lane |implemented |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |`+server/tests/it/effects_model.rs+` |`+server/src/effects.rs+` +
 `+server/src/effects/steps.rs+`
 |<<FR-805,FR-805>> |A setting is a fixed value or a lane |implemented |<<NEED-070,NEED-070>> |<<US-501,US-501>> |– |`+client/tests/effects-editor.test.ts+` +
-`+server/tests/effects_editor.rs+` +
-`+server/tests/effects_model.rs+` |`+client/src/effects/StepHeader.svelte+` +
+`+server/tests/it/effects_editor.rs+` +
+`+server/tests/it/effects_model.rs+` |`+client/src/effects/StepHeader.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+server/src/effects.rs+` +
 `+server/src/effects/plan.rs+`
-|<<FR-806,FR-806>> |Convert a lane to the range of a setting |implemented |<<NEED-070,NEED-070>> |<<US-501,US-501>> |– |`+server/tests/effects_model.rs+` |`+server/src/effects.rs+`
+|<<FR-806,FR-806>> |Convert a lane to the range of a setting |implemented |<<NEED-070,NEED-070>> |<<US-501,US-501>> |– |`+server/tests/it/effects_model.rs+` |`+server/src/effects.rs+`
 |<<FR-807,FR-807>> |Connect a setting by dragging a lane port |implemented |<<NEED-070,NEED-070>> |<<US-501,US-501>> |– |`+client/tests/effects-editor.test.ts+` |`+client/src/effects/LaneGrid.svelte+` +
 `+client/src/effects/StepHeader.svelte+` +
 `+client/src/lib/effects.ts+`
 |<<FR-808,FR-808>> |Remove a lane that is in use |implemented |<<NEED-070,NEED-070>> |<<US-502,US-502>> |– |`+client/tests/effects-editor.test.ts+` +
-`+server/tests/effects_instances.rs+` +
-`+server/tests/effects_model.rs+` +
-`+server/tests/effects_protocol.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+server/tests/it/effects_instances.rs+` +
+`+server/tests/it/effects_model.rs+` +
+`+server/tests/it/effects_protocol.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
 `+client/src/effects/StepHeader.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+client/src/phone/PhoneEffects.svelte+` +
@@ -1918,21 +1918,21 @@
 `+server/src/effects/plan.rs+` +
 `+server/src/engine/effects.rs+`
 |<<FR-809,FR-809>> |Choose and name the outputs |implemented |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |`+client/tests/effects-editor.test.ts+` +
-`+server/tests/effects_model.rs+` |`+client/src/effects/LaneGrid.svelte+` +
+`+server/tests/it/effects_model.rs+` |`+client/src/effects/LaneGrid.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+server/src/effects.rs+`
 |<<FR-810,FR-810>> |Bypass a step |implemented |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |`+client/tests/effects-editor.test.ts+` +
-`+server/tests/effects_model.rs+` |`+client/src/effects/StepHeader.svelte+` +
+`+server/tests/it/effects_model.rs+` |`+client/src/effects/StepHeader.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+server/src/effects.rs+` +
 `+server/src/effects/plan.rs+`
 |<<FR-811,FR-811>> |Collapse the lanes area |implemented |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |`+client/tests/effects-editor.test.ts+` +
 `+client/tests/effects-phone-controls.test.ts+` +
-`+server/tests/effects_project.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+server/tests/it/effects_project.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
 `+client/src/lib/effects.ts+`
 |<<FR-812,FR-812>> |Test a definition while editing |implemented |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |`+client/tests/effects-editor.test.ts+` +
-`+server/tests/effects_editor.rs+` +
-`+server/tests/effects_library.rs+` |`+client/src/App.svelte+` +
+`+server/tests/it/effects_editor.rs+` +
+`+server/tests/it/effects_library.rs+` |`+client/src/App.svelte+` +
 `+client/src/effects/DefinitionEditor.svelte+` +
 `+client/src/effects/LaneGrid.svelte+` +
 `+client/src/lib/connection.ts+` +
@@ -1944,26 +1944,26 @@
 `+client/src/effects/InstanceDialog.svelte+` +
 `+client/src/lib/effects.ts+`
 |<<FR-814,FR-814>> |Make an instance of a definition |implemented |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>> |`+client/tests/effects-editor.test.ts+` +
-`+server/tests/effects_instances.rs+` +
-`+server/tests/effects_project.rs+` +
-`+server/tests/effects_protocol.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+server/tests/it/effects_instances.rs+` +
+`+server/tests/it/effects_project.rs+` +
+`+server/tests/it/effects_protocol.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
 `+client/src/effects/InstanceDialog.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+server/src/engine/effects.rs+`
 |<<FR-815,FR-815>> |An instance output is a source of the channels |implemented |<<NEED-044,NEED-044>>, <<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |`+client/tests/flowidle.test.ts+` +
-`+server/tests/effects_instances.rs+` +
-`+server/tests/effects_protocol.rs+` |`+client/src/lib/flowidle.ts+` +
+`+server/tests/it/effects_instances.rs+` +
+`+server/tests/it/effects_protocol.rs+` |`+client/src/lib/flowidle.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+`
 |<<FR-816,FR-816>> |A definition that reads the value before it acts after the mix |implemented |<<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |`+client/tests/effects-steps.test.ts+` +
-`+server/tests/effects_modify.rs+` |`+client/src/lib/effects.ts+` +
+`+server/tests/it/effects_modify.rs+` |`+client/src/lib/effects.ts+` +
 `+server/src/effects.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-817,FR-817>> |Feed one instance into another |implemented |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |`+server/tests/effects_modify.rs+` |`+server/src/engine/effects.rs+`
+|<<FR-817,FR-817>> |Feed one instance into another |implemented |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |`+server/tests/it/effects_modify.rs+` |`+server/src/engine/effects.rs+`
 |<<FR-818,FR-818>> |Start and stop an instance like a clip |implemented |<<NEED-009,NEED-009>>, <<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |<<ADR-0110,ADR-0110>>, <<ADR-0115,ADR-0115>> |`+client/tests/effects-editor.test.ts+` +
 `+client/tests/effects-scheduling.test.ts+` +
-`+server/tests/effects_scheduling.rs+` |`+client/src/Session.svelte+` +
+`+server/tests/it/effects_scheduling.rs+` |`+client/src/Session.svelte+` +
 `+client/src/components/ControlProperties.svelte+` +
 `+client/src/effects/InstanceDialog.svelte+` +
 `+client/src/lib/controls.ts+` +
@@ -1971,18 +1971,18 @@
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/engine/session.rs+`
-|<<FR-819,FR-819>> |Scenes crossfade their instances |implemented |<<NEED-003,NEED-003>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |<<ADR-0115,ADR-0115>> |`+server/tests/effects_scheduling.rs+` |`+server/src/engine/mixing.rs+` +
+|<<FR-819,FR-819>> |Scenes crossfade their instances |implemented |<<NEED-003,NEED-003>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |<<ADR-0115,ADR-0115>> |`+server/tests/it/effects_scheduling.rs+` |`+server/src/engine/mixing.rs+` +
 `+server/src/engine/session.rs+`
-|<<FR-820,FR-820>> |The speed master scales the effects |implemented |<<NEED-009,NEED-009>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |`+server/tests/effects_scheduling.rs+` |`+server/src/effects/plan.rs+` +
+|<<FR-820,FR-820>> |The speed master scales the effects |implemented |<<NEED-009,NEED-009>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |`+server/tests/it/effects_scheduling.rs+` |`+server/src/effects/plan.rs+` +
 `+server/src/engine/effects.rs+`
-|<<FR-821,FR-821>> |Keep definitions in the show and in a shared library |implemented |<<NEED-007,NEED-007>>, <<NEED-070,NEED-070>> |<<US-511,US-511>> |<<ADR-0113,ADR-0113>> |`+server/tests/effects_library.rs+` +
-`+server/tests/effects_project.rs+` |`+client/src/screens/EffectsScreen.svelte+` +
+|<<FR-821,FR-821>> |Keep definitions in the show and in a shared library |implemented |<<NEED-007,NEED-007>>, <<NEED-070,NEED-070>> |<<US-511,US-511>> |<<ADR-0113,ADR-0113>> |`+server/tests/it/effects_library.rs+` +
+`+server/tests/it/effects_project.rs+` |`+client/src/screens/EffectsScreen.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-822,FR-822>> |Limits of definitions and instances |implemented |<<NEED-070,NEED-070>> |<<US-511,US-511>> |– |`+server/tests/effects_instances.rs+` +
-`+server/tests/effects_model.rs+` +
-`+server/tests/effects_project.rs+` |`+server/src/effects.rs+` +
+|<<FR-822,FR-822>> |Limits of definitions and instances |implemented |<<NEED-070,NEED-070>> |<<US-511,US-511>> |– |`+server/tests/it/effects_instances.rs+` +
+`+server/tests/it/effects_model.rs+` +
+`+server/tests/it/effects_project.rs+` |`+server/src/effects.rs+` +
 `+server/src/engine/effects.rs+`
 |<<FR-823,FR-823>> |Instance cards on a phone |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-512,US-512>> |– |`+client/tests/effects-phone-controls.test.ts+` |`+client/src/lib/effects.ts+` +
 `+client/src/phone/PhoneEffects.svelte+`
@@ -1994,61 +1994,61 @@
 `+client/src/effects/LaneGrid.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+client/src/lib/midi.ts+`
-|<<FR-826,FR-826>> |Steps that make a lane |implemented |<<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |<<US-504,US-504>> |– |`+server/tests/effects_steps.rs+` |`+server/src/effects/plan.rs+` +
+|<<FR-826,FR-826>> |Steps that make a lane |implemented |<<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |<<US-504,US-504>> |– |`+server/tests/it/effects_steps.rs+` |`+server/src/effects/plan.rs+` +
 `+server/src/effects/steps.rs+`
 |<<FR-827,FR-827>> |Map step with a curve editor |implemented |<<NEED-070,NEED-070>> |<<US-505,US-505>> |– |`+client/tests/effects-editor.test.ts+` +
-`+server/tests/effects_editor.rs+` |`+client/src/effects/MapDialog.svelte+` +
+`+server/tests/it/effects_editor.rs+` |`+client/src/effects/MapDialog.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+server/src/effects.rs+` +
 `+server/src/effects/steps.rs+`
-|<<FR-828,FR-828>> |Steps that change a lane |implemented |<<NEED-070,NEED-070>> |<<US-505,US-505>> |– |`+server/tests/effects_steps.rs+` |`+server/src/effects/plan.rs+` +
+|<<FR-828,FR-828>> |Steps that change a lane |implemented |<<NEED-070,NEED-070>> |<<US-505,US-505>> |– |`+server/tests/it/effects_steps.rs+` |`+server/src/effects/plan.rs+` +
 `+server/src/effects/steps.rs+`
 |<<FR-829,FR-829>> |Pattern step |implemented |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-506,US-506>> |– |`+client/tests/effects-steps.test.ts+` +
-`+server/tests/effects_time.rs+` |`+client/src/lib/effects.ts+` +
+`+server/tests/it/effects_time.rs+` |`+client/src/lib/effects.ts+` +
 `+server/src/effects/plan.rs+` +
 `+server/src/effects/steps.rs+` +
 `+server/src/effects/timed.rs+`
 |<<FR-830,FR-830>> |Spread step |implemented |<<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |<<US-506,US-506>> |– |`+client/tests/effects-steps.test.ts+` +
-`+server/tests/effects_modify.rs+` +
-`+server/tests/effects_time.rs+` |`+client/src/lib/effects.ts+` +
+`+server/tests/it/effects_modify.rs+` +
+`+server/tests/it/effects_time.rs+` |`+client/src/lib/effects.ts+` +
 `+server/src/effects/plan.rs+` +
 `+server/src/effects/steps.rs+` +
 `+server/src/effects/timed.rs+` +
 `+server/src/engine/effects.rs+`
 |<<FR-831,FR-831>> |Steps that act over time |implemented |<<NEED-009,NEED-009>>, <<NEED-070,NEED-070>> |<<US-507,US-507>> |– |`+client/tests/effects-steps.test.ts+` +
-`+server/tests/effects_time.rs+` |`+client/src/lib/effects.ts+` +
+`+server/tests/it/effects_time.rs+` |`+client/src/lib/effects.ts+` +
 `+server/src/effects/plan.rs+` +
 `+server/src/effects/steps.rs+` +
 `+server/src/effects/timed.rs+`
-|<<FR-832,FR-832>> |Script step with one formula per lane |implemented |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |<<ADR-0111,ADR-0111>> |`+server/tests/effects_instances.rs+` +
-`+server/tests/effects_project.rs+` +
-`+server/tests/effects_script.rs+` |`+server/src/effects.rs+` +
+|<<FR-832,FR-832>> |Script step with one formula per lane |implemented |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |<<ADR-0111,ADR-0111>> |`+server/tests/it/effects_instances.rs+` +
+`+server/tests/it/effects_project.rs+` +
+`+server/tests/it/effects_script.rs+` |`+server/src/effects.rs+` +
 `+server/src/effects/plan.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/expression.rs+`
 |<<FR-833,FR-833>> |Lanes, pi, comparisons and if in formulas |implemented |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |<<ADR-0111,ADR-0111>> |`+client/tests/effects-editor.test.ts+` +
-`+server/tests/effects_editor.rs+` +
-`+server/tests/effects_instances.rs+` +
-`+server/tests/effects_script.rs+` |`+client/src/lib/expression.ts+` +
+`+server/tests/it/effects_editor.rs+` +
+`+server/tests/it/effects_instances.rs+` +
+`+server/tests/it/effects_script.rs+` |`+client/src/lib/expression.ts+` +
 `+server/src/effects.rs+` +
 `+server/src/effects/plan.rs+` +
 `+server/src/expression.rs+`
 |<<FR-834,FR-834>> |Curve thumbnails on steps |implemented |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |`+client/tests/effects-editor.test.ts+` |`+client/src/effects/Thumbnail.svelte+` +
 `+client/src/lib/effects.ts+`
 |<<FR-835,FR-835>> |Show and stop the running instances |implemented |<<NEED-006,NEED-006>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |`+client/tests/effects-steps.test.ts+` +
-`+server/tests/effects_modify.rs+` +
-`+server/tests/effects_scheduling.rs+` |`+client/src/lib/effects.ts+` +
+`+server/tests/it/effects_modify.rs+` +
+`+server/tests/it/effects_scheduling.rs+` |`+client/src/lib/effects.ts+` +
 `+client/src/screens/EffectsScreen.svelte+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/session.rs+`
 |<<FR-836,FR-836>> |Built-in inputs added by hand |implemented |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |`+client/tests/effects-editor.test.ts+` +
 `+client/tests/effects-steps.test.ts+` +
-`+server/tests/effects_editor.rs+` +
-`+server/tests/effects_time.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+server/tests/it/effects_editor.rs+` +
+`+server/tests/it/effects_time.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+server/src/effects/plan.rs+`
 |<<FR-837,FR-837>> |Clips in the cells of the session grid hold instances |implemented |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |`+client/tests/effects-scheduling.test.ts+` +
-`+server/tests/effects_scheduling.rs+` |`+client/src/Session.svelte+` +
+`+server/tests/it/effects_scheduling.rs+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
 `+client/src/phone/PhoneSession.svelte+` +
 `+server/src/engine/effects.rs+` +
@@ -2056,11 +2056,11 @@
 |<<FR-838,FR-838>> |Warn about flashing effects |draft |<<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |– |– |– |–
 |<<FR-839,FR-839>> |Signal flow of a fixture: inputs including effect instances |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>>, <<NEED-070,NEED-070>> |– |– |– |–
 |<<FR-840,FR-840>> |Signal flow of a control or an effect instance |draft |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>>, <<NEED-070,NEED-070>> |– |– |– |–
-|<<FR-845,FR-845>> |Delete a definition from the effect library |implemented |<<NEED-007,NEED-007>>, <<NEED-070,NEED-070>> |<<US-511,US-511>> |– |`+server/tests/effects_library.rs+` |`+client/src/screens/EffectsScreen.svelte+` +
+|<<FR-845,FR-845>> |Delete a definition from the effect library |implemented |<<NEED-007,NEED-007>>, <<NEED-070,NEED-070>> |<<US-511,US-511>> |– |`+server/tests/it/effects_library.rs+` |`+client/src/screens/EffectsScreen.svelte+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-846,FR-846>> |A button feeds a Switch input of an instance |implemented |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>> |<<US-512,US-512>> |– |`+client/tests/effects-buttons.test.ts+` +
-`+server/tests/effects_buttons.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+server/tests/it/effects_buttons.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/effects/InstanceDialog.svelte+` +
 `+client/src/lib/controls.ts+` +
@@ -2085,29 +2085,29 @@
 |<<FR-914,FR-914>> |Displays on a phone |draft |<<NEED-002,NEED-002>>, <<NEED-075,NEED-075>> |<<US-605,US-605>> |– |– |–
 |<<FR-915,FR-915>> |Displays and fader indicators in the project |draft |<<NEED-030,NEED-030>>, <<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-601,US-601>> |– |– |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
-`+server/tests/large_patch.rs+` +
+`+server/tests/it/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-002,NFR-002>> |Reaction time |implemented |<<NEED-001,NEED-001>>, <<NEED-012,NEED-012>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>>, <<ADR-0014,ADR-0014>>, <<ADR-0018,ADR-0018>> |<<TC-002,TC-002>> +
-`+server/tests/large_patch.rs+` +
+`+server/tests/it/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
 |<<NFR-003,NFR-003>> |Blackout time |implemented |<<NEED-006,NEED-006>> |<<US-008,US-008>> |<<ADR-0012,ADR-0012>> |<<TC-082,TC-082>> +
-`+server/tests/large_patch.rs+` +
+`+server/tests/it/large_patch.rs+` +
 `+server/tests/timing.rs+` |–
-|<<NFR-004,NFR-004>> |Same state on all devices |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |<<ADR-0014,ADR-0014>>, <<ADR-0016,ADR-0016>>, <<ADR-0018,ADR-0018>> |`+server/tests/devices.rs+` |`+server/src/web.rs+`
+|<<NFR-004,NFR-004>> |Same state on all devices |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |<<ADR-0014,ADR-0014>>, <<ADR-0016,ADR-0016>>, <<ADR-0018,ADR-0018>> |`+server/tests/it/devices.rs+` |`+server/src/web.rs+`
 |<<NFR-005,NFR-005>> |Recovery time |implemented |<<NEED-011,NEED-011>>, <<NEED-023,NEED-023>> |<<US-019,US-019>> |– |<<TC-080,TC-080>> +
-`+server/tests/startup.rs+` |`+server/src/startup.rs+`
+`+server/tests/it/startup.rs+` |`+server/src/startup.rs+`
 |<<NFR-006,NFR-006>> |Limit of lost changes |implemented |<<NEED-003,NEED-003>>, <<NEED-011,NEED-011>>, <<NEED-015,NEED-015>> |<<US-006,US-006>> |<<ADR-0013,ADR-0013>>, <<ADR-0026,ADR-0026>> |<<TC-006,TC-006>> +
-`+server/tests/store.rs+` |`+server/src/store.rs+`
+`+server/tests/it/store.rs+` |`+server/src/store.rs+`
 |<<NFR-007,NFR-007>> |Server platforms |approved |<<NEED-002,NEED-002>> |<<US-019,US-019>> |<<ADR-0021,ADR-0021>>, <<ADR-0046,ADR-0046>> |<<TC-005,TC-005>> |–
 |<<NFR-008,NFR-008>> |Browsers |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |– |<<TC-003,TC-003>> |–
 |<<NFR-009,NFR-009>> |Touch operation |obsolete |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |– |<<ADR-0016,ADR-0016>> |– |–
-|<<NFR-010,NFR-010>> |Reject foreign websites |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-004,US-004>> |<<ADR-0017,ADR-0017>>, <<ADR-0020,ADR-0020>> |`+server/tests/devices.rs+` +
-`+server/tests/fixture_imports.rs+` |`+server/src/web.rs+`
+|<<NFR-010,NFR-010>> |Reject foreign websites |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>> |<<US-004,US-004>> |<<ADR-0017,ADR-0017>>, <<ADR-0020,ADR-0020>> |`+server/tests/it/devices.rs+` +
+`+server/tests/it/fixture_imports.rs+` |`+server/src/web.rs+`
 |<<NFR-011,NFR-011>> |Limit imported files |implemented |<<NEED-005,NEED-005>>, <<NEED-030,NEED-030>> |<<US-016,US-016>>, <<US-071,US-071>>, <<US-125,US-125>> |<<ADR-0017,ADR-0017>>, <<ADR-0037,ADR-0037>>, <<ADR-0069,ADR-0069>>, <<ADR-0070,ADR-0070>> |`+client/tests/imports.test.ts+` +
 `+client/tests/projects.test.ts+` +
-`+server/tests/fixture_imports.rs+` +
-`+server/tests/project_files.rs+` +
-`+server/tests/projects.rs+` |`+client/src/lib/imports.ts+` +
+`+server/tests/it/fixture_imports.rs+` +
+`+server/tests/it/project_files.rs+` +
+`+server/tests/it/projects.rs+` |`+client/src/lib/imports.ts+` +
 `+client/src/lib/projects.ts+` +
 `+server/src/import.rs+` +
 `+server/src/projects.rs+` +
@@ -2118,9 +2118,9 @@
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/controlpages.ts+` +
 `+client/src/lib/shell.ts+`
-|<<NFR-013,NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/watchdog.rs+` |`+server/src/watchdog.rs+`
+|<<NFR-013,NFR-013>> |Time to the fallback look after a hang |implemented |<<NEED-023,NEED-023>> |<<US-030,US-030>> |<<ADR-0024,ADR-0024>> |`+server/tests/it/watchdog.rs+` |`+server/src/watchdog.rs+`
 |<<NFR-014,NFR-014>> |Time to show a change of a node |implemented |<<NEED-024,NEED-024>> |<<US-035,US-035>> |<<ADR-0031,ADR-0031>>, <<ADR-0032,ADR-0032>> |<<TC-115,TC-115>> +
-`+server/tests/discovery.rs+` |`+server/src/discovery.rs+` +
+`+server/tests/it/discovery.rs+` |`+server/src/discovery.rs+` +
 `+server/src/web.rs+`
 |<<NFR-020,NFR-020>> |Touch operation with dense mouse views |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-004,US-004>> |<<ADR-0023,ADR-0023>>, <<ADR-0042,ADR-0042>>, <<ADR-0090,ADR-0090>> |<<TC-004,TC-004>> +
 `+client/tests/phone.test.ts+` |`+client/src/App.svelte+` +
@@ -2129,23 +2129,23 @@
 `+client/src/Scenes.svelte+` +
 `+client/src/app.css+` +
 `+client/src/lib/phone.ts+`
-|<<NFR-025,NFR-025>> |Complete project transfer |implemented |<<NEED-030,NEED-030>> |<<US-070,US-070>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/projects.rs+` |`+server/src/projects.rs+`
-|<<NFR-026,NFR-026>> |Keep uploads inside the project folder |implemented |<<NEED-030,NEED-030>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/project_files.rs+` +
-`+server/tests/projects.rs+` |`+server/src/projects.rs+` +
+|<<NFR-025,NFR-025>> |Complete project transfer |implemented |<<NEED-030,NEED-030>> |<<US-070,US-070>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/it/projects.rs+` |`+server/src/projects.rs+`
+|<<NFR-026,NFR-026>> |Keep uploads inside the project folder |implemented |<<NEED-030,NEED-030>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/it/project_files.rs+` +
+`+server/tests/it/projects.rs+` |`+server/src/projects.rs+` +
 `+server/src/web.rs+`
 |<<NFR-027,NFR-027>> |Steady output during project transfer |implemented |<<NEED-030,NEED-030>> |– |<<ADR-0037,ADR-0037>> |<<TC-030,TC-030>> |`+server/src/web.rs+`
-|<<NFR-028,NFR-028>> |Reject foreign websites for project files |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/project_files.rs+` |`+server/src/web.rs+`
+|<<NFR-028,NFR-028>> |Reject foreign websites for project files |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/it/project_files.rs+` |`+server/src/web.rs+`
 |<<NFR-030,NFR-030>> |Time to search the fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |<<TC-045,TC-045>> +
-`+server/tests/fixture_library.rs+` +
-`+server/tests/project_files.rs+` |`+server/src/engine.rs+` +
+`+server/tests/it/fixture_library.rs+` +
+`+server/tests/it/project_files.rs+` |`+server/src/engine.rs+` +
 `+server/src/library.rs+` +
 `+server/src/web.rs+`
 |<<NFR-031,NFR-031>> |Size of the built-in fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |<<TC-046,TC-046>> +
-`+server/tests/fixture_library.rs+` |`+server/src/library.rs+` +
+`+server/tests/it/fixture_library.rs+` |`+server/src/library.rs+` +
 `+server/src/library_build.rs+`
 |<<NFR-040,NFR-040>> |Steps to add fixtures into a group |implemented |<<NEED-040,NEED-040>> |<<US-133,US-133>> |– |<<TC-101,TC-101>> |–
 |<<NFR-042,NFR-042>> |Time for faders to follow the output |implemented |<<NEED-020,NEED-020>> |<<US-146,US-146>> |<<ADR-0072,ADR-0072>> |<<TC-103,TC-103>> +
-`+server/tests/channels_view.rs+` |`+client/src/phone/PhoneChannels.svelte+` +
+`+server/tests/it/channels_view.rs+` |`+client/src/phone/PhoneChannels.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/web.rs+`
 |<<NFR-043,NFR-043>> |Channel functions not by colour alone |implemented |<<NEED-020,NEED-020>> |<<US-145,US-145>> |– |<<TC-104,TC-104>> +
@@ -2156,17 +2156,17 @@
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<NFR-044,NFR-044>> |Signal flow shows what is sent |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-121,US-121>> |– |<<TC-096,TC-096>> +
 `+client/tests/boardlooks.test.ts+` +
-`+server/tests/mixing_timing.rs+` +
-`+server/tests/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
+`+server/tests/it/mixing_timing.rs+` +
+`+server/tests/it/signal_flow.rs+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/lib/flowboard.ts+` +
 `+server/src/engine/mixing.rs+`
 |<<NFR-045,NFR-045>> |Steady output with group channels |implemented |<<NEED-001,NEED-001>>, <<NEED-018,NEED-018>> |<<US-123,US-123>> |– |<<TC-095,TC-095>> +
-`+server/tests/mixing_timing.rs+` +
+`+server/tests/it/mixing_timing.rs+` +
 `+server/tests/timing.rs+` |–
 |<<NFR-048,NFR-048>> |Time to search the target picker |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-169,US-169>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
 |<<NFR-049,NFR-049>> |Operate the target picker by keyboard |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-171,US-171>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/lib/targetpicker.ts+`
 |<<NFR-050,NFR-050>> |Start a waiting clip on time |implemented |<<NEED-004,NEED-004>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |– |<<TC-109,TC-109>> +
-`+server/tests/session.rs+` |`+server/src/engine.rs+` +
+`+server/tests/it/session.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/session.rs+`
 |<<NFR-051,NFR-051>> |Show motion only when the device allows it |implemented |<<NEED-050,NEED-050>>, <<NEED-052,NEED-052>> |<<US-176,US-176>> |– |<<TC-110,TC-110>> +
 `+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
@@ -2177,20 +2177,20 @@
 |<<NFR-053,NFR-053>> |Steady output with device chains |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-195,US-195>> |<<ADR-0061,ADR-0061>> |<<TC-111,TC-111>> +
 `+server/tests/timing.rs+` |`+server/src/engine/chain.rs+`
 |<<NFR-054,NFR-054>> |Formulas cannot reach outside their inputs |implemented |<<NEED-054,NEED-054>> |<<US-200,US-200>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |`+client/tests/expression.test.ts+` +
-`+server/tests/expression.rs+` |`+server/src/expression.rs+`
+`+server/tests/it/expression.rs+` |`+server/src/expression.rs+`
 |<<NFR-055,NFR-055>> |Steady output with formulas |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-054,NEED-054>> |<<US-200,US-200>> |<<ADR-0062,ADR-0062>>, <<ADR-0077,ADR-0077>> |<<TC-113,TC-113>> +
 `+client/tests/expression.test.ts+` +
-`+server/tests/expression.rs+` +
-`+server/tests/expression_device.rs+` |–
+`+server/tests/it/expression.rs+` +
+`+server/tests/it/expression_device.rs+` |–
 |<<NFR-056,NFR-056>> |Dark screens with high contrast |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-110,US-110>> |<<ADR-0063,ADR-0063>>, <<ADR-0090,ADR-0090>> |<<TC-094,TC-094>> +
 `+client/tests/look.test.ts+` |–
 |<<NFR-057,NFR-057>> |Visible size of live controls with a mouse |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-110,US-110>> |<<ADR-0042,ADR-0042>>, <<ADR-0063,ADR-0063>>, <<ADR-0090,ADR-0090>> |<<TC-094,TC-094>> +
 `+client/tests/look.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/Masters.svelte+`
 |<<NFR-058,NFR-058>> |Time limits with a large patch |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-142,US-142>> |– |<<TC-100,TC-100>> +
-`+server/tests/large_patch.rs+` |–
-|<<NFR-070,NFR-070>> |Steady output with running effects |approved |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |– |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>>, <<ADR-0115,ADR-0115>> |`+server/tests/effects_timing.rs+` |–
-|<<NFR-071,NFR-071>> |Formulas of a Script step cannot reach outside their inputs |implemented |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |– |`+server/tests/effects_script.rs+` |`+server/src/expression.rs+`
+`+server/tests/it/large_patch.rs+` |–
+|<<NFR-070,NFR-070>> |Steady output with running effects |approved |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |– |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>>, <<ADR-0115,ADR-0115>> |`+server/tests/it/effects_timing.rs+` |–
+|<<NFR-071,NFR-071>> |Formulas of a Script step cannot reach outside their inputs |implemented |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |– |`+server/tests/it/effects_script.rs+` |`+server/src/expression.rs+`
 |<<NFR-072,NFR-072>> |Damaged effect definitions are refused one by one |draft |<<NEED-030,NEED-030>>, <<NEED-070,NEED-070>> |– |<<ADR-0113,ADR-0113>> |– |–
 |<<NFR-090,NFR-090>> |Displays and knob stripes follow the output |draft |<<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-600,US-600>> |<<ADR-0120,ADR-0120>> |– |–
 |===
