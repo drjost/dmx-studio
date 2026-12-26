@@ -7,6 +7,10 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 == [Unreleased]
 
+=== Added
+
+* The connection matrix shows one row per effect instance below the controls; the cells of an instance, and of the controls that start or feed it, name what it drives (Colour, Level, Move or the attribute), and the details of a fixture or a control list the instances (US-611: FR-917).
+
 === Changed
 
 * A Random step writes the lanes you choose: a new lane or an existing one, which it overwrites from that step on, and up to 8 lanes with the same timing and their own random values. Saved effects behave as before (US-624: FR-918).
