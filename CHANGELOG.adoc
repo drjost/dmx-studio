@@ -22,6 +22,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* The lanes of the effect editor no longer overlap: the text of a folded lane stays in the input column, a folded lane draws no line before the step that adds it, the header cards close when no lane is left, and on a touch screen rows with a test slider are higher (FR-801, FR-804, FR-811, FR-812).
 * The top bar no longer overlaps on a narrow wide layout such as 1024 px: below 1280 px the output state shows only "On" and the number of universes, or "Off", and a long project name is cut with an ellipsis and shown in full as a tooltip (FR-501, FR-526, FR-553).
 * Renaming an own group channel now updates the control targets that name it (FR-354).
 * Renaming an own group channel now updates the outputs and inputs of effect instances that name it; running instances keep driving and reading the channel (FR-354, FR-814, FR-815).

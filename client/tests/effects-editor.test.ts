@@ -13,11 +13,13 @@ import {
   addBuiltin,
   addInput,
   addStep,
+  bareBoard,
   connectionText,
   dropSettings,
   instancesOf,
   laneGrid,
   lanesAt,
+  lineEnds,
   mapCurve,
   moveDropLanes,
   newDefinition,
@@ -26,6 +28,7 @@ import {
   publishLane,
   renameOutput,
   response,
+  rowSize,
   setCollapsed,
   setFixed,
   setSource,
@@ -35,10 +38,12 @@ import {
   toggleBypass,
   unpublish,
   usesOf,
+  type LaneRow,
 } from "../src/lib/effects";
 import type { EffectDefinition } from "../src/protocol/EffectDefinition";
 import type { EffectStep } from "../src/protocol/EffectStep";
 import type { State } from "../src/protocol/State";
+import gridRaw from "../src/effects/LaneGrid.svelte?raw";
 
 function ok<T>(result: { value: T } | { error: string }): T {
   if ("error" in result) throw new Error(result.error);
@@ -321,5 +326,46 @@ describe("the way in", () => {
   it("reaches the effects from the top bar and from More", () => {
     expect(WIDE_SCREENS).toContain("Effects");
     expect(MORE_ITEMS).toContain("Effects");
+  });
+});
+
+describe("the lanes area without inputs", () => {
+  const without = (): EffectDefinition => ({ ...newDefinition("Empty"), inputs: [], outputs: [] });
+
+  // @req FR-801, FR-811
+  it("closes the header cards when no lane is left to show", () => {
+    expect(laneGrid(without())).toEqual([]);
+    expect(bareBoard(without())).toBe(true);
+    // Collapsed, the summaries close the cards.
+    expect(bareBoard(setCollapsed(without(), true))).toBe(false);
+    expect(bareBoard(newDefinition("New"))).toBe(false);
+    expect(bareBoard(addStep(without(), "Random"))).toBe(false);
+    expect(summaries(setCollapsed(without(), true)).map((l) => l.first)).toEqual(["none", ""]);
+  });
+
+  // @req FR-804, FR-811
+  it("draws no line of a folded lane before the step that adds it", () => {
+    const d = addStep(addStep(without(), "Value"), "Random");
+    const row = laneGrid(d)[1] as LaneRow;
+    expect(rowSize(row)).toBe("fold");
+    expect(row.cells.map((c) => lineEnds(c.kind))).toEqual([
+      { left: false, right: false },
+      { left: false, right: false },
+      { left: false, right: true },
+      { left: true, right: false },
+    ]);
+  });
+
+  // @req FR-801, FR-812
+  it("sizes a row by what it holds", () => {
+    const d = ok(addInput(chase(), "Spare", { type: "Switch" }));
+    // Value is published, Speed is read, nothing uses Spare.
+    expect(laneGrid(d).map(rowSize)).toEqual(["slider", "slider", "fold", "ports", "ports"]);
+  });
+
+  // @req FR-811
+  it("keeps the text of a folded lane inside the input column", () => {
+    expect(gridRaw).toMatch(/\.folded \{[^}]*right: 4px;/);
+    expect(gridRaw).toMatch(/\.folded span \{[^}]*text-overflow: ellipsis;/);
   });
 });

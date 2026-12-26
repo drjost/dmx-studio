@@ -16,6 +16,7 @@
     addBuiltin,
     addInput,
     addStep,
+    bareBoard,
     dropSettings,
     instancesOf,
     newInstance,
@@ -240,7 +241,7 @@
   {/if}
 
   <div class="board">
-    <div class="grid" style:grid-template-columns={columns}>
+    <div class={["grid", { bare: bareBoard(definition) }]} style:grid-template-columns={columns}>
       <div class="hdc input">
         <div class="t">Input</div>
         <div class="kv">
@@ -582,6 +583,17 @@
   }
   .hdc.output {
     border-color: var(--warn);
+  }
+  /* No lanes and no summaries: the cards close themselves. */
+  .grid.bare > :global(.hdc) {
+    border-bottom: 1px solid var(--line-strong);
+    border-radius: 10px;
+  }
+  .grid.bare > .hdc.input {
+    border-bottom-color: #2b4a7a;
+  }
+  .grid.bare > .hdc.output {
+    border-bottom-color: var(--warn);
   }
   .t {
     display: flex;
