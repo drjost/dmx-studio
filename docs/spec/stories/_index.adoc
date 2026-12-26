@@ -401,3 +401,5 @@ include::US-621-apply-a-colour-name-to-a-target.adoc[leveloffset=+1]
 include::US-622-edit-palettes-without-pop-ups.adoc[leveloffset=+1]
 
 include::US-623-switch-palettes-on-a-phone.adoc[leveloffset=+1]
+
+include::US-624-random-writes-chosen-lanes.adoc[leveloffset=+1]
