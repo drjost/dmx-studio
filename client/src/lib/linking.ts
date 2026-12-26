@@ -423,7 +423,7 @@ export function matrixRows(layout: Layout, show: State, page: number | "all"): M
 
 /** The kinds of connection the matrix colours its chips by (board Connections). */
 export type ChipKind =
-  "Intensity" | "Colour" | "Position" | "Beam" | "Animation" | "Group channel" | "Raw";
+  "Intensity" | "Colour" | "Position" | "Beam" | "Effect" | "Group channel" | "Raw";
 
 /** The colours of the chip kinds; the legend of the matrix shows them in this order. */
 export const CHIP_COLOURS: Record<ChipKind, string> = {
@@ -431,7 +431,7 @@ export const CHIP_COLOURS: Record<ChipKind, string> = {
   Colour: "#e86a8a",
   Position: "#8ab8ff",
   Beam: "#b57cf0",
-  Animation: "#3fb8af",
+  Effect: "#3fb8af",
   "Group channel": "#7fd8a8",
   Raw: "#e0c341",
 };
@@ -444,7 +444,7 @@ export function chipKind(via: Reach["via"], word: string): ChipKind {
   if (via === "raw") return "Raw";
   if (via === "group channel") return "Group channel";
   const first = word.split(" + ")[0] ?? "";
-  if (first === "Anim") return "Animation";
+  if (first === "Anim" || first === "Effect") return "Effect";
   if (first === "Dim" || first === "Intensity") return "Intensity";
   if (first === "P/T" || first === "Pan" || first === "Tilt" || first === "Pan+Tilt") {
     return "Position";
@@ -543,6 +543,24 @@ export interface ControlFixture {
   address: string;
   channels: DetailChannel[];
   note?: string;
+}
+
+/** The longest name a column header of the matrix shows before it is shortened. */
+export const HEADER_NAME_LENGTH = 28;
+const HEADER_NAME_END = 8;
+
+/**
+ * A fixture name as a column header shows it. A longer name loses its middle,
+ * not its end: fixtures of one type differ in the number at the end. The
+ * header's tooltip has the full name.
+ */
+// @req FR-435
+export function headerName(name: string, max = HEADER_NAME_LENGTH): string {
+  const chars = Array.from(name);
+  if (chars.length <= max) return name;
+  const end = Math.min(HEADER_NAME_END, Math.floor((max - 1) / 2));
+  const head = chars.slice(0, max - 1 - end).join("");
+  return `${head.trimEnd()}…${chars.slice(-end).join("").trimStart()}`;
 }
 
 /** The address range of a fixture, e.g. "1.10–14". */

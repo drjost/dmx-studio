@@ -9,6 +9,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Changed
 
+* The connection matrix has upright fixture names over narrow columns of equal width, so that long names are readable and more fixtures fit; a name over 28 characters is shortened in the middle and its tooltip has it in full. Control names take at most two lines, the label column has a fixed width, header and labels stay in place while scrolling, and the legend says Effect instead of Animation (FR-435, FR-436).
 * Signal flow counts a control that only feeds an input of an effect instance, such as a Flash or Toggle button on a Switch input, as connected to the channels of the instance: it is listed among their inputs and can be picked in By control (US-609: FR-840, FR-846).
 * A refused effect definition is not kept in the file at the next save; this is now stated and tested (US-607: NFR-072).
 

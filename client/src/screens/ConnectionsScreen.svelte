@@ -12,6 +12,7 @@
     matrixRows,
     addressRange,
     chipKind,
+    headerName,
     type ChipKind,
     type MatrixRow,
   } from "../lib/linking";
@@ -124,7 +125,7 @@
   {/if}
 {/snippet}
 
-<div class={["connections", { wide: ctx.layout === "wide" }]}>
+<div class={["connections", { wide: ctx.layout === "wide", beside }]}>
   <div class="titlebar">
     <h1>Connections</h1>
     {#if ctx.show.layouts.length > 1}
@@ -165,60 +166,78 @@
 
   <div class="work">
     <div class="scroll">
-      {#if !layout || !matrix || matrix.rows.length === 0}
-        <p class="empty">
-          No controls yet. Add controls to a page in Live and link them to fixtures; they show up
-          here.
-        </p>
-      {:else if matrix.fixtures.length === 0}
-        <p class="empty">No fixtures yet. Add fixtures in Setup.</p>
-      {:else}
-        <!-- @req FR-435, FR-436 -->
-        <table class="matrix" aria-label="Connection matrix of controls and fixtures">
-          <thead>
-            <tr>
-              <th scope="col" class="corner">Control · page</th>
+      <div class="pad">
+        {#if !layout || !matrix || matrix.rows.length === 0}
+          <p class="empty">
+            No controls yet. Add controls to a page in Live and link them to fixtures; they show up
+            here.
+          </p>
+        {:else if matrix.fixtures.length === 0}
+          <p class="empty">No fixtures yet. Add fixtures in Setup.</p>
+        {:else}
+          <!-- @req FR-435, FR-436 -->
+          <table
+            class="matrix"
+            style:--cols={matrix.fixtures.length}
+            aria-label="Connection matrix of controls and fixtures"
+          >
+            <colgroup>
+              <col class="labels" />
               {#each matrix.fixtures as f (f.id)}
-                <th scope="col" class={{ on: fixture === f.id }}>
-                  <button
-                    type="button"
-                    class="plain"
-                    title={`What affects ${f.name}?`}
-                    onclick={() => pick("fixture", f.id)}
-                  >
-                    {f.name}
-                    <small class="mono">{addressRange(f)}</small>
-                  </button>
-                </th>
+                <col class="fixture" />
               {/each}
-            </tr>
-          </thead>
-          <tbody>
-            {#each matrix.rows as r (rowKey(r))}
-              <tr class={{ on: row === rowKey(r) }}>
-                <th scope="row">
-                  <button type="button" class="plain" onclick={() => pick("row", rowKey(r))}>
-                    <strong>{r.name}</strong>
-                    <small>{r.kind} · {r.page}</small>
-                  </button>
-                </th>
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col" class="corner">Control · page</th>
                 {#each matrix.fixtures as f (f.id)}
-                  {const cell = $derived(matrixCell(r, f.id))}
-                  <td class={{ on: fixture === f.id }} title={cell.text}>
-                    {#if cell.kind === "text"}
-                      <span class="chip" style:--chip={chip(cell.chip)}>{cell.text}</span>
-                    {:else if cell.kind === "dash"}
-                      <span class="dash">–</span>
-                    {:else}
-                      <span class="none">·</span>
-                    {/if}
-                  </td>
+                  <th scope="col" class={["column", { on: fixture === f.id }]}>
+                    <button
+                      type="button"
+                      class="plain"
+                      title={`What affects ${f.name}?`}
+                      aria-label={`${f.name} ${addressRange(f)}`}
+                      onclick={() => pick("fixture", f.id)}
+                    >
+                      <span class="fname">{headerName(f.name)}</span>
+                      <small class="mono">{addressRange(f)}</small>
+                    </button>
+                  </th>
                 {/each}
               </tr>
-            {/each}
-          </tbody>
-        </table>
-      {/if}
+            </thead>
+            <tbody>
+              {#each matrix.rows as r (rowKey(r))}
+                <tr class={{ on: row === rowKey(r) }}>
+                  <th scope="row">
+                    <button
+                      type="button"
+                      class="plain"
+                      title={r.name}
+                      onclick={() => pick("row", rowKey(r))}
+                    >
+                      <strong>{r.name}</strong>
+                      <small>{r.kind} · {r.page}</small>
+                    </button>
+                  </th>
+                  {#each matrix.fixtures as f (f.id)}
+                    {const cell = $derived(matrixCell(r, f.id))}
+                    <td class={{ on: fixture === f.id }} title={cell.text}>
+                      {#if cell.kind === "text"}
+                        <span class="chip" style:--chip={chip(cell.chip)}>{cell.text}</span>
+                      {:else if cell.kind === "dash"}
+                        <span class="dash">–</span>
+                      {:else}
+                        <span class="none">·</span>
+                      {/if}
+                    </td>
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        {/if}
+      </div>
     </div>
     {#if beside}
       <aside class="details" aria-label="Details">
@@ -261,9 +280,15 @@
 <style>
   /* Full height and edge to edge like the board. */
   .connections {
+    /* Widths of the label column and of one fixture column. */
+    --label: 180px;
+    --col: 64px;
     display: flex;
     flex-direction: column;
     min-height: 0;
+  }
+  .connections.beside {
+    --label: 220px;
   }
   .connections.wide {
     margin: calc(-1 * var(--pad));
@@ -331,6 +356,13 @@
     flex: 1;
     min-width: 0;
     overflow: auto;
+  }
+  /* The room around the matrix scrolls with it, so that nothing shows beside
+     the stuck header and label column. */
+  .pad {
+    width: fit-content;
+    min-width: 100%;
+    box-sizing: border-box;
     padding: 12px 16px;
   }
   .empty {
@@ -338,11 +370,19 @@
     font-size: var(--fs-small);
   }
   .matrix {
+    table-layout: fixed;
+    width: calc(var(--label) + var(--cols) * var(--col) + 2px);
     border-collapse: separate;
     border-spacing: 0;
     border: 1px solid var(--line);
     border-radius: 10px;
     font-size: var(--fs-small);
+  }
+  col.labels {
+    width: var(--label);
+  }
+  col.fixture {
+    width: var(--col);
   }
   th,
   td {
@@ -374,27 +414,46 @@
   }
   .corner {
     z-index: 3;
-    min-width: 200px;
     padding: 8px 12px;
+    vertical-align: bottom;
     background: var(--surface-2);
     color: var(--muted);
     font-weight: 600;
   }
+  /* A column is as high as the longest name; its button fills all of it. */
+  thead th.column {
+    height: 1px;
+    vertical-align: bottom;
+  }
   thead th button {
-    width: 60px;
-    min-width: 60px;
-    height: 56px;
-    padding: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 56px;
+    padding: 8px 0 6px;
     flex-direction: column;
-    gap: 2px;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
     border: 0;
+    border-radius: 0;
     background: transparent;
     font-size: var(--fs-small);
     font-weight: 700;
   }
+  /* The name stands upright and reads from bottom to top. */
+  .fname {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    max-height: 220px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+  }
   thead th small {
     font-size: 10px;
     font-weight: 400;
+    white-space: nowrap;
   }
   tbody th button {
     width: 100%;
@@ -408,13 +467,27 @@
     border-radius: 0;
     background: transparent;
     text-align: left;
+    white-space: normal;
   }
+  tbody th strong,
+  tbody th small {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  /* @req FR-435: a long control name takes at most two lines. */
   tbody th strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
     font-size: 13px;
+    line-height: 1.3;
   }
   tbody th small {
     font-size: 11px;
     font-weight: 400;
+    line-height: 1.3;
   }
   .chip {
     display: inline-block;
@@ -423,6 +496,9 @@
     border-radius: 5px;
     background: color-mix(in srgb, var(--chip) 20%, transparent);
     color: var(--chip);
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
     font-size: 11px;
     font-weight: 700;
   }
@@ -459,6 +535,7 @@
   }
   .dhead h2 {
     margin: 0;
+    overflow-wrap: anywhere;
   }
   .sub {
     font-size: var(--fs-small);
@@ -501,9 +578,14 @@
     gap: 8px;
   }
   .card .head strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: 13px;
   }
   .card .side {
+    flex: none;
+    max-width: 45%;
+    text-align: right;
     margin-left: auto;
     font-size: 11px;
   }
