@@ -1,6 +1,6 @@
 [#US-603]
 = US-603: See a group on a plan of the stage
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-911>>
 
 As a lighting operator, I want the tiles of a group placed where the
