@@ -6669,7 +6669,8 @@ Source:: Q-495
 
 [#FR-821]
 === FR-821: Keep definitions in the show and in a shared library
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-007>>
 Priority:: should
 
@@ -6693,7 +6694,8 @@ Source:: Q-498 (values to be checked by the benchmark of NFR-070)
 
 [#FR-823]
 === FR-823: Instance cards on a phone
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
 
@@ -6705,7 +6707,8 @@ Source:: Q-497; prototype docs/prototypes/effects/README.adoc (no phone artboard
 
 [#FR-824]
 === FR-824: Make controls from an instance
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-015>>
 Priority:: could
 
@@ -6717,7 +6720,8 @@ Source:: Q-499; prototype docs/prototypes/effects/Editor.dc.html (instance strip
 
 [#FR-825]
 === FR-825: MIDI learn for test sliders
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-012>>
 Priority:: could
 

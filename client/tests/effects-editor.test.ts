@@ -17,7 +17,6 @@ import {
   instancesOf,
   laneGrid,
   lanesAt,
-  lanesCollapsed,
   mapCurve,
   moveDropLanes,
   newDefinition,
@@ -182,17 +181,11 @@ describe("the lanes area", () => {
       ["Phase", "Wave"],
       ["", "Value, Intensity"],
     ]);
-    const kept = new Map<string, string>();
-    const storage = {
-      getItem: (k: string) => kept.get(k) ?? null,
-      setItem: (k: string, v: string) => void kept.set(k, v),
-      removeItem: (k: string) => void kept.delete(k),
-    };
-    setCollapsed(storage, "Chase", true);
-    expect(lanesCollapsed(storage, "Chase")).toBe(true);
-    expect(lanesCollapsed(storage, "Other")).toBe(false);
-    setCollapsed(storage, "Chase", false);
-    expect(lanesCollapsed(storage, "Chase")).toBe(false);
+    // The choice is part of the definition, so it survives a rename.
+    const collapsed = setCollapsed(chase(), true);
+    expect(collapsed.collapsed).toBe(true);
+    expect(setCollapsed(chase(), false).collapsed).toBeUndefined();
+    expect(setCollapsed({ ...collapsed, name: "Other" }, false).collapsed).toBeUndefined();
   });
 });
 

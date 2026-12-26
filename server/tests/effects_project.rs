@@ -20,7 +20,7 @@ fn definition_with_formula() -> EffectDefinition {
     d
 }
 
-// @req FR-814, FR-832, FR-800
+// @req FR-814, FR-832, FR-800, FR-821
 #[test]
 fn a_project_file_keeps_the_definitions_and_instances() {
     let mut engine = Engine::new();
@@ -85,4 +85,22 @@ fn a_definition_beyond_a_limit_is_left_out_of_a_loaded_project() {
         .unwrap();
     assert_eq!(engine.effects().definitions.len(), 1);
     assert_eq!(engine.effects().definitions[0].name, "Small");
+}
+
+// @req FR-811, FR-821
+#[test]
+fn a_project_file_keeps_that_the_lanes_of_a_definition_are_collapsed() {
+    let mut engine = Engine::new();
+    let mut definition = definition_with_formula();
+    definition.collapsed = true;
+    engine.set_effect_definition(definition).unwrap();
+    engine.rename_effect_definition("Flash", "Strobe").unwrap();
+    let project = Project {
+        name: "Show".into(),
+        effects: engine.effects().clone(),
+        ..Project::default()
+    };
+    let read = from_file(&to_file(&project).unwrap()).unwrap();
+    assert!(read.effects.definitions[0].collapsed);
+    assert_eq!(read.effects.definitions[0].name, "Strobe");
 }
