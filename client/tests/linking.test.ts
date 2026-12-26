@@ -8,6 +8,7 @@ import {
   linkRows,
   matrixCell,
   matrixRows,
+  headerName,
   sendOf,
   setSend,
   setShape,
@@ -362,5 +363,23 @@ describe("the connection matrix", () => {
       ["Par 1", "1.1–4", "no matching channel – left alone"],
     ]);
     expect(at(detail, 0).channels).toEqual([{ universe: 1, address: 13, function: "Zoom" }]);
+  });
+});
+
+describe("column header names of the connection matrix", () => {
+  // @req FR-435
+  it("keeps a name of up to 28 characters whole", () => {
+    expect(headerName("Par 1")).toBe("Par 1");
+    expect(headerName("x".repeat(28))).toBe("x".repeat(28));
+  });
+
+  // @req FR-435
+  it("shortens a longer name in the middle and keeps its end", () => {
+    const one = headerName("Eurolite LED PAR-56 QCL RGBAW UV 1");
+    const two = headerName("Eurolite LED PAR-56 QCL RGBAW UV 2");
+    expect(one).toBe("Eurolite LED PAR-56…BAW UV 1");
+    expect(Array.from(one).length).toBeLessThanOrEqual(28);
+    expect(two).not.toBe(one);
+    expect(headerName("abcdefghij", 5)).toBe("ab…ij");
   });
 });

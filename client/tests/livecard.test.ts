@@ -91,7 +91,7 @@ describe("connection matrix chips (board Connections)", () => {
     expect(chipKind(undefined, "Dim")).toBe("Intensity");
     expect(chipKind(undefined, "P/T")).toBe("Position");
     expect(chipKind(undefined, "Red + Green")).toBe("Colour");
-    expect(chipKind(undefined, "Anim + Dim")).toBe("Animation");
+    expect(chipKind(undefined, "Anim + Dim")).toBe("Effect");
     expect(chipKind(undefined, "Zoom")).toBe("Beam");
     expect(Object.keys(CHIP_COLOURS)).toHaveLength(7);
   });
