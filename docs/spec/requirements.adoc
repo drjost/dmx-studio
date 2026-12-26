@@ -7005,7 +7005,8 @@ gets them is ADR-0120 (proposed).
 
 [#FR-900]
 === FR-900: The light of a fixture in displays and fader knobs
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-076>>
 Priority:: should
 
@@ -7040,7 +7041,8 @@ Source:: drjost, 2026-12-26 (request: each display shows "Output" by default or 
 
 [#FR-902]
 === FR-902: Colour stripe in a fader knob
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-076>>
 Priority:: should
 
@@ -7062,7 +7064,8 @@ Source:: drjost, 2026-12-26 (chat: "I like the faders with colour indication in 
 
 [#FR-903]
 === FR-903: No stripe on a fader that reaches no fixture
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-076>>
 Priority:: should
 
@@ -7075,7 +7078,8 @@ Source:: prototype docs/prototypes/live-displays/Main.dc.html (faders "FX size" 
 
 [#FR-904]
 === FR-904: An indicator source chosen for a fader
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-076>>
 Priority:: should
 
@@ -7098,7 +7102,8 @@ Source:: drjost, 2026-12-26 (chat: faders with "an optional colour or intensity 
 
 [#FR-905]
 === FR-905: Turn the stripe of a fader off
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-076>>
 Priority:: should
 
@@ -7252,7 +7257,8 @@ Source:: prototype docs/prototypes/live-displays/Phone.dc.html ("the colour disp
 
 [#FR-915]
 === FR-915: Displays and fader indicators in the project
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-076>>, <<NEED-030>>
 Priority:: should
 
@@ -7265,7 +7271,8 @@ Source:: ADR-0047; as shaping and send amounts of a control (FR-414 to FR-439)
 
 [#NFR-090]
 === NFR-090: Displays and knob stripes follow the output
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Quality:: performance efficiency
 Traces to:: <<NEED-075>>, <<NEED-076>>
 
