@@ -14,4 +14,4 @@ length_beats: number, animations?: Array<Animation>,
  * A script: a formula that drives one attribute of the fixtures
  * of the column while the clip plays (FR-442, Q-310).
  */
-script?: Script, } | { "type": "Stop" };
+script?: Script, } | { "type": "Stop" } | { "type": "Effect", instance: string, };

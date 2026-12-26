@@ -102,6 +102,7 @@ impl Preview {
                 dbeat,
                 i,
                 n: PREVIEW_FIXTURES,
+                ..Moment::default()
             };
             let memory = &mut self.memory[i * states..(i + 1) * states];
             plan.run_traced(&mut values, memory, &colours, &at, |step, slot, value| {

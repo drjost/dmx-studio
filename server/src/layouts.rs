@@ -134,6 +134,10 @@ pub enum Link {
         #[ts(optional)]
         animation: Option<Animation>,
     },
+    /// Starts and stops the effect instance `name` (FR-818).
+    Effect {
+        name: String,
+    },
     Blackout,
     Freeze,
     /// A button that flashes its target while it is held.

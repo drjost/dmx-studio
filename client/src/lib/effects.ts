@@ -1371,6 +1371,16 @@ export function targetsOfGroup(
   ];
 }
 
+/**
+ * An instance with the fade time typed into its field, in whole milliseconds;
+ * what is not a positive number means no fade (FR-818).
+ */
+export function withFade(instance: EffectInstance, text: string): EffectInstance {
+  const ms = Math.round(Number(text));
+  // The engine keeps the time in 32 bits.
+  return { ...instance, fade_ms: Number.isFinite(ms) && ms > 0 ? Math.min(ms, 0xffffffff) : 0 };
+}
+
 /** The names of the faders and knobs of the Live pages. */
 export function faderNames(show: State): string[] {
   const names = show.layouts.flatMap((layout) =>

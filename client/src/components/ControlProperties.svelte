@@ -200,7 +200,15 @@
   const picked = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [{ t, i }] : [])));
   /** Controls that show the box of fixtures and channels. */
   const reaching = $derived(control.kind !== "Label" && control.kind !== "Crossfader");
-  const ADD_TABS: DrawerTab[] = ["Scenes", "Animations", "Groups", "Palettes", "Functions"];
+  // @req FR-818
+  const ADD_TABS: DrawerTab[] = [
+    "Scenes",
+    "Animations",
+    "Effects",
+    "Groups",
+    "Palettes",
+    "Functions",
+  ];
   const addChoices = $derived(
     ADD_TABS.flatMap((tab) =>
       drawerItems(show, tab).map((entry, n) => ({ value: `${tab}|${String(n)}`, tab, ...entry })),

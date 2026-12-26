@@ -70,6 +70,9 @@ pub enum Cell {
     },
     /// Stops the column when the row is launched (FR-520).
     Stop,
+    /// A clip that is an effect instance, which runs while it plays
+    /// (FR-837).
+    Effect { instance: String },
 }
 
 impl Cell {
@@ -77,7 +80,7 @@ impl Cell {
     pub fn animations(&self) -> &[Animation] {
         match self {
             Cell::Clip { animations, .. } => animations,
-            Cell::Stop => &[],
+            Cell::Stop | Cell::Effect { .. } => &[],
         }
     }
 
@@ -85,7 +88,7 @@ impl Cell {
     pub fn animations_mut(&mut self) -> &mut [Animation] {
         match self {
             Cell::Clip { animations, .. } => animations,
-            Cell::Stop => &mut [],
+            Cell::Stop | Cell::Effect { .. } => &mut [],
         }
     }
 }
@@ -205,6 +208,8 @@ enum Action {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct ColumnRun {
     playing: Option<String>,
+    /// The effect instance the column's clip runs (FR-837).
+    instance: Option<String>,
     start: Option<Instant>,
     /// When the last clip of the column stopped (FR-524).
     ended: Option<Instant>,
@@ -374,6 +379,7 @@ impl Engine {
         match scene.clips.get(column) {
             Some(Cell::Stop) => Content::Stop,
             Some(Cell::Clip { animations, .. }) => Content::Clip(animations.clone()),
+            Some(Cell::Effect { .. }) => Content::Clip(Vec::new()),
             None if has_look(scene, &self.column_fixtures(column)) => Content::Clip(Vec::new()),
             None => Content::Empty,
         }
@@ -427,7 +433,7 @@ impl Engine {
     /// The next moment at or after `now` that the launch quantisation
     /// allows (FR-445).
     // @req FR-445
-    fn boundary(&mut self, now: Instant) -> Instant {
+    pub(super) fn boundary(&mut self, now: Instant) -> Instant {
         self.ensure_anchor(now);
         let Some(step) = self.session.quantise.beats() else {
             return now;
@@ -506,6 +512,7 @@ impl Engine {
 
     /// Forgets the cells and what runs in the column of a deleted group.
     pub(super) fn forget_column(&mut self, column: &str) {
+        self.hold_effect(column, None, false, Instant::now());
         self.columns.remove(column);
         for scene in &mut self.scenes {
             scene.clips.remove(column);
@@ -531,6 +538,10 @@ impl Engine {
         self.check_column(column)?;
         match cell {
             Some(mut cell) => {
+                // @req FR-837
+                if let Cell::Effect { instance } = &cell {
+                    self.instance_index(instance)?;
+                }
                 for animation in cell.animations() {
                     check_animation(animation)?;
                 }
@@ -574,7 +585,7 @@ impl Engine {
                 animations: Vec::new(),
                 script: None,
             });
-        if *cell == Cell::Stop {
+        if !matches!(cell, Cell::Clip { .. }) {
             *cell = Cell::Clip {
                 length_beats: 0,
                 animations: Vec::new(),
@@ -689,6 +700,7 @@ impl Engine {
     // @req FR-451, FR-142
     pub fn stop_all(&mut self, now: Instant) {
         self.pending_row = None;
+        self.drop_queued_effects();
         let columns: Vec<String> = self.columns.keys().cloned().collect();
         for column in columns {
             if let Some(run) = self.columns.get_mut(&column) {
@@ -736,8 +748,61 @@ impl Engine {
             }
             changed = true;
         }
+        changed |= self.tick_effects(now);
         self.sync_chains(now);
         changed
+    }
+
+    /// The effect instance of the cell of `scene` in `column`.
+    fn cell_effect(scene: &Scene, column: &str) -> Option<String> {
+        match scene.clips.get(column) {
+            Some(Cell::Effect { instance }) => Some(instance.clone()),
+            _ => None,
+        }
+    }
+
+    /// The effect instances of the row of `scene`.
+    fn row_effects(&self, scene: &Scene) -> Vec<String> {
+        self.session_columns()
+            .iter()
+            .filter_map(|(column, _)| Self::cell_effect(scene, column))
+            .collect()
+    }
+
+    /// Lets the clip of `column` hold `instance`: it starts, or goes on, and
+    /// the one held before stops unless another column holds it. A clip
+    /// that is launched again restarts.
+    // @req FR-837, FR-818
+    fn hold_effect(&mut self, column: &str, instance: Option<String>, restart: bool, at: Instant) {
+        let run = self.columns.entry(column.to_string()).or_default();
+        let before = std::mem::replace(&mut run.instance, instance.clone());
+        if let Some(before) = before
+            && instance.as_deref() != Some(before.as_str())
+            && !self
+                .columns
+                .values()
+                .any(|r| r.instance.as_deref() == Some(before.as_str()))
+        {
+            self.fade_out_effect(&before, at);
+        }
+        if let Some(instance) = instance {
+            // A full engine refuses it; the clip then plays without it.
+            let _ = self.run_effect(&instance, restart, at);
+        }
+    }
+
+    /// Drops the columns' hold of the deleted instance `name`.
+    pub(super) fn forget_effect_clips(&mut self, name: &str) {
+        for scene in &mut self.scenes {
+            scene
+                .clips
+                .retain(|_, cell| !matches!(cell, Cell::Effect { instance } if instance == name));
+        }
+        for run in self.columns.values_mut() {
+            if run.instance.as_deref() == Some(name) {
+                run.instance = None;
+            }
+        }
     }
 
     /// The values of the row `scene` on fixtures of no group column.
@@ -801,9 +866,11 @@ impl Engine {
         if !fixtures.is_empty() {
             run.orders.push(order);
         }
+        let instance = Self::cell_effect(&scene, column);
         run.playing = Some(scene.name);
         run.start = Some(at);
         run.ended = None;
+        self.hold_effect(column, instance, restart, at);
     }
 
     /// Ends the clip of `column` at `at`: its animations fade out over their
@@ -821,6 +888,7 @@ impl Engine {
         run.start = None;
         let replaced = std::mem::take(&mut run.restore);
         let orders = std::mem::take(&mut run.orders);
+        self.hold_effect(column, None, false, at);
         for running in &mut self.animations {
             if running.column.as_deref() == Some(column) && !running.stopping {
                 running.level = running.level.towards(0.0, at, running.animation.fade_out);
@@ -934,7 +1002,23 @@ impl Engine {
     // @req FR-521, FR-108, FR-109
     pub(super) fn recall_clips(&mut self, scene: &Scene, fade: Duration, now: Instant) {
         self.prune_animations(now);
+        // The instances of the scene that is replaced and those of the clips
+        // that play; `current_scene` is still the one before.
+        // @req FR-819
+        let mut before: Vec<String> = self
+            .columns
+            .values()
+            .filter_map(|r| r.instance.clone())
+            .collect();
+        if let Some(current) = &self.current_scene
+            && let Ok(index) = self.scene_index(current)
+        {
+            before.extend(self.row_effects(&self.scenes[index]));
+        }
+        let after = self.row_effects(scene);
         for (column, _) in self.session_columns() {
+            let instance = Self::cell_effect(scene, &column);
+            self.columns.entry(column.clone()).or_default().instance = instance;
             match self.content(scene, &column) {
                 Content::Clip(animations) => {
                     self.take_over_column(&column, &animations, &scene.name, fade, now);
@@ -959,6 +1043,14 @@ impl Engine {
             }
         }
         self.prune_animations(now);
+        for name in before.iter().filter(|n| !after.contains(n)) {
+            self.fade_out_effect(name, now);
+        }
+        // Those of both scenes go on; they count as changed now, so that
+        // they win over the values the scene sets.
+        for name in &after {
+            let _ = self.run_effect(name, false, now);
+        }
     }
 
     /// The scene whose clip plays in `column`.

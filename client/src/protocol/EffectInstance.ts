@@ -13,4 +13,9 @@ inputs?: { [key in string]: EffectConnection },
 /**
  * By output name; an output without one drives nothing.
  */
-outputs?: { [key in string]: EffectTarget }, };
+outputs?: { [key in string]: EffectTarget }, 
+/**
+ * The time over which it fades in when it starts and out when it stops,
+ * in milliseconds (FR-818).
+ */
+fade_ms?: number, };

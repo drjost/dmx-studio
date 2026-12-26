@@ -28,6 +28,7 @@ use crate::watchdog::{self, Watchdog};
 mod chain;
 mod channel_value;
 mod effects;
+pub use effects::QueuedEffect;
 mod mixing;
 mod session;
 
@@ -4848,6 +4849,13 @@ pub enum Command {
     RemoveEffectInstance {
         name: String,
     },
+    /// Starts or stops an effect instance like a clip, on the beat (FR-818).
+    LaunchEffect {
+        name: String,
+    },
+    ReleaseEffect {
+        name: String,
+    },
     StartEffect {
         name: String,
     },
@@ -4980,6 +4988,10 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub running_effects: Vec<String>,
+    /// The starts and stops of instances that wait for their beat (FR-818).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<QueuedEffect>>")]
+    pub queued_effects: Vec<QueuedEffect>,
 }
 
 /// The position of a fader or knob, as devices show it (FR-401, FR-009).
@@ -5198,7 +5210,9 @@ impl Worker {
             if self.engine.tick(Instant::now()) {
                 changed = true;
             }
-            let frame = self.engine.frame();
+            let now = Instant::now();
+            self.engine.set_frame_time(now);
+            let frame = self.engine.frame_at(now);
             // A failed send is repeated with the next frame; nothing to do here.
             let _ = self.output.send(&frame);
             let _ = self.updates.send(watchdog::Update::Frame(frame));
@@ -5720,6 +5734,8 @@ impl Worker {
                 .remove_effect_lane(&definition, &lane, confirmed),
             Command::SetEffectInstance { instance } => self.engine.set_effect_instance(instance),
             Command::RemoveEffectInstance { name } => self.engine.remove_effect_instance(&name),
+            Command::LaunchEffect { name } => self.engine.launch_effect(&name, Instant::now()),
+            Command::ReleaseEffect { name } => self.engine.release_effect(&name, Instant::now()),
             Command::StartEffect { name } => self.engine.start_effect(&name, Instant::now()),
             Command::StopEffect { name } => self.engine.stop_effect(&name),
         }
@@ -5850,6 +5866,7 @@ impl Worker {
             session: self.engine.session_state(Instant::now()),
             effects: self.engine.effects().clone(),
             running_effects: self.engine.running_effects(),
+            queued_effects: self.engine.queued_effects(),
         }
     }
 }
