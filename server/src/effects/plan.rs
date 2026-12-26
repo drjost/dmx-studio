@@ -37,7 +37,7 @@ struct Op {
 }
 
 /// The moment and the fixture a plan runs for.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug)]
 pub struct Moment {
     /// Seconds since the start and since the last run.
     pub t: f64,
@@ -48,6 +48,22 @@ pub struct Moment {
     /// Index of the fixture among those of the group, and their number.
     pub i: usize,
     pub n: usize,
+    /// The speed of the Clock steps, 1 at a speed master of 100 % (FR-820).
+    pub speed: f64,
+}
+
+impl Default for Moment {
+    fn default() -> Self {
+        Moment {
+            t: 0.0,
+            dt: 0.0,
+            beat: 0.0,
+            dbeat: 0.0,
+            i: 0,
+            n: 0,
+            speed: 1.0,
+        }
+    }
 }
 
 /// A compiled definition.
@@ -312,7 +328,8 @@ fn compute(
     match op.kind {
         // cycle, clock, direction, offset
         StepKind::Clock => {
-            let rounds = count(memory, b < 0.5, 1.0 / f64::from(a.max(0.001)));
+            // @req FR-820
+            let rounds = count(memory, b < 0.5, at.speed / f64::from(a.max(0.001)));
             // A little ahead, so that whole cycles do not fall short by the
             // error of adding up.
             let rounds = rounds + 1e-9;

@@ -6,10 +6,14 @@
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::Instant;
+use std::time::{Duration, Instant};
+
+use serde::Serialize;
+use ts_rs::TS;
 
 use super::mixing::Routing;
 use super::{Attribute, Engine, EngineError, FixtureId, Group, Palette, Processing, Rgb};
+use crate::animation::Ramp;
 use crate::effects::plan::Moment;
 use crate::effects::{
     EffectConnection, EffectDefinition, EffectInstance, EffectTarget, Effects, LaneType,
@@ -25,6 +29,10 @@ struct Running {
     /// Its place among the running instances in the order of their starts.
     started: u64,
     start: Instant,
+    /// The share it has faded in, 0 to 1 (FR-818).
+    level: Ramp,
+    /// It fades out and is then removed.
+    stopping: bool,
     /// What the instance is linked to; none while something is missing.
     bound: Option<Bound>,
     memory: Option<Memory>,
@@ -56,7 +64,10 @@ struct Input {
 enum From {
     Connection(EffectConnection),
     /// The lane `slot` of the running instance at `at`, which runs before.
-    Output { at: usize, slot: usize },
+    Output {
+        at: usize,
+        slot: usize,
+    },
 }
 
 /// The phase and the values of a running instance.
@@ -94,9 +105,22 @@ pub(super) struct EffectEngine {
     runtime: Mutex<Runtime>,
     /// Counts the starts.
     starts: u64,
+    /// The starts (true) and stops that wait for their beat.
+    queued: Vec<(String, bool, Instant)>,
     /// The time of the frame that is being sent, so that reports between
     /// two frames do not run the steps again.
     frame_time: Option<Instant>,
+}
+
+/// A start or stop of an instance that waits for its beat.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct QueuedEffect {
+    pub name: String,
+    /// Whether it waits to start; else it waits to stop.
+    pub start: bool,
+    /// The beat at which it happens.
+    pub beat: f64,
 }
 
 /// One value of one output of a running instance.
@@ -108,6 +132,8 @@ pub(super) struct EffectSource<'a> {
     pub(super) sent: f32,
     pub(super) level: f32,
     pub(super) order: u64,
+    /// The share the instance has faded in.
+    pub(super) weight: f32,
     /// The group and group channel it passes, with their processing.
     pub(super) via: Option<(&'a str, &'a str, Processing)>,
 }
@@ -126,10 +152,11 @@ impl Engine {
         &self.effects.show
     }
 
-    /// The names of the running instances, in the order they started.
+    /// The names of the running instances, in the order they started,
+    /// without those that fade out.
     pub fn running_effects(&self) -> Vec<String> {
         let runtime = self.runtime();
-        let mut running: Vec<&Running> = runtime.running.iter().collect();
+        let mut running: Vec<&Running> = runtime.running.iter().filter(|r| !r.stopping).collect();
         running.sort_by_key(|r| r.started);
         running.iter().map(|r| r.name.clone()).collect()
     }
@@ -310,7 +337,7 @@ impl Engine {
         self.set_effect_definition(changed)
     }
 
-    fn instance_index(&self, name: &str) -> Result<usize, EngineError> {
+    pub(super) fn instance_index(&self, name: &str) -> Result<usize, EngineError> {
         self.effects
             .show
             .instances
@@ -489,47 +516,210 @@ impl Engine {
     pub fn remove_effect_instance(&mut self, name: &str) -> Result<(), EngineError> {
         let index = self.instance_index(name)?;
         self.effects.show.instances.remove(index);
-        self.stop_running(name);
+        self.effects.queued.retain(|q| q.0 != name);
+        self.forget_effect_clips(name);
+        self.runtime_mut().running.retain(|r| r.name != name);
+        self.relink();
         Ok(())
     }
 
-    fn stop_running(&mut self, name: &str) {
-        self.runtime_mut().running.retain(|r| r.name != name);
-        self.relink();
+    /// Whether the instance `name` runs and does not fade out.
+    fn runs(&self, name: &str) -> bool {
+        self.runtime()
+            .running
+            .iter()
+            .any(|r| r.name == name && !r.stopping)
     }
 
-    /// Starts an instance; a running one goes on.
-    // @req FR-815, FR-822
-    pub fn start_effect(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
-        self.instance_index(name)?;
-        if self.runtime_mut().running.iter().any(|r| r.name == name) {
-            return Ok(());
-        }
-        if self.runtime_mut().running.len() >= MAX_RUNNING {
+    /// Refuses one more running instance than the limit (FR-822).
+    fn check_room(&self) -> Result<(), EngineError> {
+        let running = self.running_effects();
+        let waiting = self
+            .effects
+            .queued
+            .iter()
+            .filter(|q| q.1 && !running.contains(&q.0))
+            .count();
+        if running.len() + waiting >= MAX_RUNNING {
             return Err(EngineError(format!(
                 "at most {MAX_RUNNING} effect instances run at once"
             )));
         }
+        Ok(())
+    }
+
+    /// Starts an instance at once; a running one goes on.
+    // @req FR-815, FR-822
+    pub fn start_effect(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
+        self.instance_index(name)?;
+        if self.runs(name) {
+            return Ok(());
+        }
+        self.run_effect(name, false, now)
+    }
+
+    /// Lets the instance run from `at`: a new one fades in, one that fades
+    /// out comes back, a running one goes on, or starts over with `restart`.
+    /// It counts as changed now.
+    // @req FR-818
+    pub(super) fn run_effect(
+        &mut self,
+        name: &str,
+        restart: bool,
+        at: Instant,
+    ) -> Result<(), EngineError> {
+        let index = self.instance_index(name)?;
+        let fade = self.fade_of(index);
+        if !self.runs(name) {
+            self.check_room()?;
+        }
         self.order += 1;
+        let order = self.order;
         self.end_fallback();
         self.effects.starts += 1;
-        let running = Running {
+        let started = self.effects.starts;
+        let running = &mut self.runtime_mut().running;
+        if let Some(running) = running.iter_mut().find(|r| r.name == name) {
+            running.order = order;
+            if running.stopping {
+                running.level = running.level.towards(1.0, at, fade);
+                running.stopping = false;
+                running.started = started;
+            }
+            if restart {
+                running.start = at;
+                running.memory = None;
+            }
+            return Ok(());
+        }
+        let level = if fade.is_zero() {
+            Ramp::fixed(1.0, at)
+        } else {
+            Ramp::fixed(0.0, at).towards(1.0, at, fade)
+        };
+        running.push(Running {
             name: name.to_string(),
-            order: self.order,
-            started: self.effects.starts,
-            start: now,
+            order,
+            started,
+            start: at,
+            level,
+            stopping: false,
             bound: None,
             memory: None,
-        };
-        self.runtime_mut().running.push(running);
+        });
         self.relink();
         Ok(())
     }
 
+    fn fade_of(&self, instance: usize) -> Duration {
+        Duration::from_millis(u64::from(self.effects.show.instances[instance].fade_ms))
+    }
+
+    /// Fades the instance out from `at`; without a fade time it is gone at
+    /// once.
+    // @req FR-818
+    pub(super) fn fade_out_effect(&mut self, name: &str, at: Instant) {
+        let Ok(index) = self.instance_index(name) else {
+            return;
+        };
+        let fade = self.fade_of(index);
+        let running = &mut self.runtime_mut().running;
+        let Some(place) = running.iter().position(|r| r.name == name) else {
+            return;
+        };
+        if fade.is_zero() {
+            running.remove(place);
+            self.relink();
+        } else if !running[place].stopping {
+            running[place].level = running[place].level.towards(0.0, at, fade);
+            running[place].stopping = true;
+        }
+    }
+
+    /// Stops an instance at once, over its fade time.
     pub fn stop_effect(&mut self, name: &str) -> Result<(), EngineError> {
         self.instance_index(name)?;
-        self.stop_running(name);
+        self.effects.queued.retain(|q| q.0 != name);
+        self.fade_out_effect(name, Instant::now());
         Ok(())
+    }
+
+    /// Starts an instance like a clip: at the next moment the launch
+    /// quantisation allows (FR-445).
+    // @req FR-818
+    pub fn launch_effect(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
+        self.instance_index(name)?;
+        if !self.runs(name) {
+            self.check_room()?;
+        }
+        let at = self.boundary(now);
+        self.effects.queued.retain(|q| q.0 != name);
+        self.effects.queued.push((name.to_string(), true, at));
+        self.tick(now);
+        Ok(())
+    }
+
+    /// Stops an instance like a clip: at the next moment the launch
+    /// quantisation allows; a start that still waits is dropped.
+    // @req FR-818
+    pub fn release_effect(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
+        self.instance_index(name)?;
+        let waiting = self.effects.queued.iter().any(|q| q.0 == name && q.1);
+        if !self.runs(name) {
+            if !waiting {
+                return Err(EngineError(format!("'{name}' does not run")));
+            }
+            self.effects.queued.retain(|q| q.0 != name);
+            return Ok(());
+        }
+        let at = self.boundary(now);
+        self.effects.queued.retain(|q| q.0 != name);
+        self.effects.queued.push((name.to_string(), false, at));
+        self.tick(now);
+        Ok(())
+    }
+
+    /// The starts and stops of instances that wait for their beat.
+    pub fn queued_effects(&self) -> Vec<QueuedEffect> {
+        self.effects
+            .queued
+            .iter()
+            .map(|(name, start, at)| QueuedEffect {
+                name: name.clone(),
+                start: *start,
+                beat: self.beat_at(*at),
+            })
+            .collect()
+    }
+
+    pub(super) fn drop_queued_effects(&mut self) {
+        self.effects.queued.clear();
+    }
+
+    /// Carries out the starts and stops that are due at `now`, each at its
+    /// own moment, and removes the instances that have faded out; whether
+    /// anything happened.
+    // @req FR-818
+    pub(super) fn tick_effects(&mut self, now: Instant) -> bool {
+        let mut changed = false;
+        while let Some(place) = self.effects.queued.iter().position(|q| q.2 <= now) {
+            let (name, start, at) = self.effects.queued.remove(place);
+            if start {
+                // Refused only if the limit was reached meanwhile.
+                let _ = self.run_effect(&name, false, at);
+            } else {
+                self.fade_out_effect(&name, at);
+            }
+            changed = true;
+        }
+        let running = &mut self.runtime_mut().running;
+        let before = running.len();
+        running.retain(|r| !(r.stopping && r.level.done(now)));
+        if running.len() != before {
+            self.relink();
+            changed = true;
+        }
+        changed
     }
 
     /// Takes over the effects of a project; a definition that breaks a limit
@@ -640,6 +830,8 @@ impl Engine {
             }
         }
         let tempo = f64::from(self.show_tempo());
+        // @req FR-820
+        let speed = f64::from(self.speed_master()) / 100.0;
         for k in 0..running.len() {
             let (before, rest) = running.split_at_mut(k);
             let running = &mut rest[0];
@@ -661,7 +853,9 @@ impl Engine {
             let n = group.fixtures.len();
             let plan = &bound.plan;
             let start = running.start;
-            let memory = running.memory.get_or_insert_with(|| Memory::new(plan, n, start));
+            let memory = running
+                .memory
+                .get_or_insert_with(|| Memory::new(plan, n, start));
             if !Arc::ptr_eq(&memory.plan, plan) || memory.n != n {
                 memory.reshape(plan, n);
             }
@@ -708,6 +902,7 @@ impl Engine {
                         dbeat: dt * tempo / 60.0,
                         i,
                         n,
+                        speed,
                     };
                     plan.run(
                         values,
@@ -718,11 +913,15 @@ impl Engine {
                 }
                 *runs += 1;
             }
+            let weight = running.level.at(now);
+            if running.stopping && weight <= 0.0 {
+                continue;
+            }
             self.send_outputs(
                 instance,
                 group,
                 &bound.outputs,
-                running.order,
+                (running.order, weight),
                 memory,
                 routing,
                 add,
@@ -738,7 +937,7 @@ impl Engine {
         instance: &'a EffectInstance,
         group: &'a Group,
         slots: &[Option<usize>],
-        order: u64,
+        (order, weight): (u64, f32),
         memory: &Memory,
         routing: &Routing<'a>,
         add: &mut dyn FnMut(EffectSource<'a>),
@@ -759,10 +958,7 @@ impl Engine {
                 let sent = memory.plan.kind(slot).normalise(value) * 100.0;
                 let routed = channel.map(|channel| {
                     let route = channel.routes.iter().find(|r| r.fixture == fixture)?;
-                    Some((
-                        route.attribute?,
-                        route.pass(channel.processing.shape(sent)),
-                    ))
+                    Some((route.attribute?, route.pass(channel.processing.shape(sent))))
                 });
                 let (attribute, level) = match (routed, target) {
                     (Some(Some(routed)), _) => routed,
@@ -783,6 +979,7 @@ impl Engine {
                     sent,
                     level,
                     order,
+                    weight,
                     via,
                 });
             }

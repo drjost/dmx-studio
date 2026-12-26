@@ -17,6 +17,7 @@ import type { MidiLink } from "./MidiLink";
 import type { MuteSolo } from "./MuteSolo";
 import type { Palette } from "./Palette";
 import type { Placement } from "./Placement";
+import type { QueuedEffect } from "./QueuedEffect";
 import type { Scene } from "./Scene";
 import type { SessionState } from "./SessionState";
 import type { UniverseState } from "./UniverseState";
@@ -141,4 +142,8 @@ effects?: Effects,
 /**
  * The names of the running instances.
  */
-running_effects?: Array<string>, };
+running_effects?: Array<string>, 
+/**
+ * The starts and stops of instances that wait for their beat (FR-818).
+ */
+queued_effects?: Array<QueuedEffect>, };

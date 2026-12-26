@@ -1,12 +1,7 @@
 // Starting and stopping effect instances like clips (US-510): Live buttons and
 // Session cells.
 import { describe, expect, it } from "vitest";
-import {
-  behaviourOf,
-  buttonState,
-  pressMessages,
-  releaseMessages,
-} from "../src/lib/controls";
+import { behaviourOf, buttonState, pressMessages, releaseMessages } from "../src/lib/controls";
 import { drawerItems, linkOf, targetName } from "../src/lib/pages";
 import { cellOf, clipName, clipSub, instanceCell, launchable } from "../src/lib/session";
 import type { Control } from "../src/protocol/Control";
@@ -83,7 +78,7 @@ describe("Session cells with an instance (US-510)", () => {
 
   // @req FR-837
   it("hold the instance as their clip", () => {
-    expect(instanceCell("Chase")).toEqual({ type: "Clip", length_beats: 0, instance: "Chase" });
+    expect(instanceCell("Chase")).toEqual({ type: "Effect", instance: "Chase" });
     const cell = cellOf(show(), scene, column as ColumnState);
     expect(cell.kind).toBe("effect");
     expect(launchable(cell)).toBe(true);

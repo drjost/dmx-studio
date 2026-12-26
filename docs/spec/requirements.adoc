@@ -6622,7 +6622,7 @@ Source:: Q-487
 
 [#FR-818]
 === FR-818: Start and stop an instance like a clip
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-050>>, <<NEED-009>>
 Priority:: should
@@ -6635,7 +6635,7 @@ Source:: Q-492
 
 [#FR-819]
 === FR-819: Scenes crossfade their instances
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-003>>
 Priority:: should
@@ -6648,7 +6648,7 @@ Source:: Q-492; takes the place of FR-108 and FR-109 (Q-500)
 
 [#FR-820]
 === FR-820: The speed master scales the effects
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-009>>
 Priority:: should
@@ -6903,7 +6903,7 @@ Source:: takes the place of NFR-054 (Q-500)
 
 [#FR-837]
 === FR-837: Clips in the cells of the session grid hold instances
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-050>>, <<NEED-070>>, <<NEED-003>>
 Priority:: should

@@ -29,7 +29,9 @@ export function behaviourOf(control: Control): Behaviour {
   const targets = targetsOf(control);
   if (control.kind === "Button") {
     if (targets[0]?.type === "Flash") return "Flash";
-    if (targets.length > 0 && targets.every((t) => t.type === "Animation")) return "Toggle";
+    // @req FR-818
+    const startable = (t: Link) => t.type === "Animation" || t.type === "Effect";
+    if (targets.length > 0 && targets.every(startable)) return "Toggle";
     return "Go";
   }
   if (control.kind === "Fader" || control.kind === "Knob") {
@@ -129,6 +131,29 @@ export function functionMessages(fn: ControlFunction, show: State): ClientMessag
   }
 }
 
+/** The names of the effect instances a control operates. */
+function effectTargets(control: Control): string[] {
+  return targetsOf(control).flatMap((t) => (t.type === "Effect" ? [t.name] : []));
+}
+
+/** Whether the instance `name` runs, or waits to start (FR-818). */
+// @req FR-818
+function effectStarted(show: State, name: string): boolean {
+  const queued = show.queued_effects?.find((q) => q.name === name);
+  return queued ? queued.start : (show.running_effects?.includes(name) ?? false);
+}
+
+/** Whether everything a control starts runs: its animations and instances. */
+function allRunning(control: Control, show: State, ran: (name: string) => boolean): boolean {
+  const animations = animationTargets(control);
+  const effects = effectTargets(control);
+  return (
+    animations.length + effects.length > 0 &&
+    animations.every((a) => runningAnimation(show, a.name)) &&
+    effects.every(ran)
+  );
+}
+
 function startMessage(link: Extract<Link, { type: "Animation" }>): ClientMessage | null {
   return link.animation ? { type: "StartAnimation", animation: link.animation } : null;
 }
@@ -161,6 +186,9 @@ export function pressMessages(control: Control, show: State, selection: number[]
       } else if (t.type === "Animation" && !runningAnimation(show, t.name)) {
         const start = startMessage(t);
         if (start) messages.push(start);
+      } else if (t.type === "Effect" && !effectStarted(show, t.name)) {
+        // @req FR-818
+        messages.push({ type: "LaunchEffect", name: t.name });
       }
     }
     const fixtures = hasFixtureTargets(control) ? fixturesOf(control, show, selection) : [];
@@ -169,9 +197,8 @@ export function pressMessages(control: Control, show: State, selection: number[]
     }
     return messages;
   }
-  const animations = animationTargets(control);
-  const allRun = animations.length > 0 && animations.every((a) => runningAnimation(show, a.name));
-  const stopping = behaviour === "Toggle" && allRun;
+  const stopping =
+    behaviour === "Toggle" && allRunning(control, show, (name) => effectStarted(show, name));
   for (const t of targets) {
     switch (t.type) {
       case "Scene":
@@ -183,6 +210,10 @@ export function pressMessages(control: Control, show: State, selection: number[]
           const start = startMessage(t);
           if (start) messages.push(start);
         }
+        break;
+      // @req FR-818
+      case "Effect":
+        messages.push({ type: stopping ? "ReleaseEffect" : "LaunchEffect", name: t.name });
         break;
       case "Function":
         if (!stopping) messages.push(...functionMessages(t.function, show));
@@ -226,6 +257,7 @@ export function releaseMessages(
       ];
     }
     if (m.type === "StartAnimation") return [{ type: "StopAnimation", name: m.animation.name }];
+    if (m.type === "LaunchEffect") return [{ type: "ReleaseEffect", name: m.name }];
     return [];
   });
 }
@@ -239,8 +271,7 @@ export function buttonState(
 ): "Running" | "Active" | "Flashing" | "Off" | "Go" {
   const behaviour = behaviourOf(control);
   if (held && behaviour === "Flash") return "Flashing";
-  const animations = animationTargets(control);
-  if (animations.length > 0 && animations.every((a) => runningAnimation(show, a.name))) {
+  if (allRunning(control, show, (name) => show.running_effects?.includes(name) ?? false)) {
     return "Running";
   }
   const scenes = targetsOf(control).flatMap((t) => (t.type === "Scene" ? [t.name] : []));

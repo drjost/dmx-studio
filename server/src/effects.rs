@@ -441,13 +441,11 @@ impl EffectDefinition {
                 uses.push(LaneUse::Write { step });
             }
             if s.writes.iter().any(|w| {
-                w.formula
-                    .as_ref()
-                    .is_some_and(|f| {
-                        expression::words(&f.last_valid)
-                            .iter()
-                            .any(|word| word_names(word, name))
-                    })
+                w.formula.as_ref().is_some_and(|f| {
+                    expression::words(&f.last_valid)
+                        .iter()
+                        .any(|word| word_names(word, name))
+                })
             }) {
                 uses.push(LaneUse::Formula { step });
             }
@@ -697,6 +695,15 @@ pub struct EffectInstance {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     #[ts(optional, as = "Option<BTreeMap<String, EffectTarget>>")]
     pub outputs: BTreeMap<String, EffectTarget>,
+    /// The time over which it fades in when it starts and out when it stops,
+    /// in milliseconds (FR-818).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    #[ts(optional, as = "Option<u32>")]
+    pub fade_ms: u32,
+}
+
+fn is_zero(value: &u32) -> bool {
+    *value == 0
 }
 
 /// The effects of a show, as the project file keeps them (ADR-0113).

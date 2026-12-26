@@ -32,6 +32,7 @@
     refreshMs,
     SCRIPT_ATTRIBUTES,
     scriptCell,
+    instanceCell,
     setClipMessage,
     rowState,
     rowSub,
@@ -178,6 +179,29 @@
   function removeScript() {
     if (scriptSceneName && scriptColumnName)
       send(setClipMessage(scriptSceneName, scriptColumnName, null));
+  }
+
+  // ---- effect clip (FR-837) ------------------------------------------------
+  let effectScene = $state("");
+  let effectColumn = $state("");
+  let effectInstance = $state("");
+  const instances = $derived(show.effects?.instances ?? []);
+  const effectSceneName = $derived(effectScene || scenes[0]?.name || "");
+  const effectColumnName = $derived(effectColumn || columns[0]?.name || "");
+  const effectName = $derived(effectInstance || instances[0]?.name || "");
+  const effectBefore = $derived(
+    scenes.find((s) => s.name === effectSceneName)?.clips?.[effectColumnName],
+  );
+
+  // @req FR-837
+  function applyEffect() {
+    if (effectSceneName && effectColumnName && effectName)
+      send(setClipMessage(effectSceneName, effectColumnName, instanceCell(effectName)));
+  }
+
+  function removeEffect() {
+    if (effectSceneName && effectColumnName)
+      send(setClipMessage(effectSceneName, effectColumnName, null));
   }
 
   function plotLine(points: (number | null)[]): string {
@@ -441,6 +465,48 @@
           </button>
         {/each}
       </div>
+      <!-- @req FR-837, FR-818 -->
+      {#if instances.length > 0}
+        <details class="script">
+          <summary>Effect clip</summary>
+          <div class="script-form">
+            <label>
+              <span>Scene</span>
+              <select bind:value={effectScene}>
+                {#each scenes as scene (scene.name)}
+                  <option value={scene.name}>{scene.name}</option>
+                {/each}
+              </select>
+            </label>
+            <label>
+              <span>Column</span>
+              <select bind:value={effectColumn}>
+                {#each columns as column (column.name)}
+                  <option value={column.name}>{column.name}</option>
+                {/each}
+              </select>
+            </label>
+            <label>
+              <span>Instance</span>
+              <select bind:value={effectInstance}>
+                {#each instances as instance (instance.name)}
+                  <option value={instance.name}>{instance.name}</option>
+                {/each}
+              </select>
+            </label>
+            <div class="buttons">
+              <button type="button" onclick={applyEffect}>Set effect clip</button>
+              <button
+                type="button"
+                disabled={effectBefore?.type !== "Effect"}
+                onclick={removeEffect}
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        </details>
+      {/if}
       <!-- @req FR-442, FR-494, FR-497 -->
       <details class="script">
         <summary>Script clip</summary>

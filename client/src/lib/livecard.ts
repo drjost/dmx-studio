@@ -83,6 +83,8 @@ export function chipLook(
       return { colour: COLOURS.Amber, hint: "→ button" };
     case "Animations":
       return { colour: COLOURS.Blue, hint: "→ toggle" };
+    case "Effects":
+      return { colour: "#ff7a90", hint: "→ toggle" };
     case "Groups":
       return { colour: COLOURS.Teal, hint: "→ fader" };
     case "Palettes":
@@ -113,6 +115,8 @@ export function typeName(link: Link): string {
       return "Scene";
     case "Animation":
       return "Animation";
+    case "Effect":
+      return "Effect";
     case "Palette":
       return "Palette";
     case "Function":

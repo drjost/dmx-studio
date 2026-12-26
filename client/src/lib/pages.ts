@@ -33,11 +33,13 @@ export type DrawerItem =
   | { type: "Kind"; kind: ControlKind }
   | { type: "Scene"; name: string }
   | { type: "Animation"; name: string; animation?: Animation }
+  | { type: "Effect"; name: string }
   | { type: "Group"; name: string }
   | { type: "Palette"; name: string }
   | { type: "Function"; function: ControlFunction };
 
-export type DrawerTab = "Controls" | "Scenes" | "Animations" | "Groups" | "Palettes" | "Functions";
+export type DrawerTab =
+  "Controls" | "Scenes" | "Animations" | "Effects" | "Groups" | "Palettes" | "Functions";
 
 /** The tabs of the drawer of the edit mode, in this order (FR-388). */
 export const DRAWER_TABS: DrawerTab[] = [
@@ -100,6 +102,12 @@ export function drawerItems(show: State, tab: DrawerTab): { name: string; item: 
         name: a.name,
         item: { type: "Animation", name: a.name, animation: a.animation },
       }));
+    // @req FR-818
+    case "Effects":
+      return (show.effects?.instances ?? []).map((i) => ({
+        name: i.name,
+        item: { type: "Effect", name: i.name },
+      }));
     case "Groups":
       return show.groups.map((g) => ({ name: g.name, item: { type: "Group", name: g.name } }));
     case "Palettes":
@@ -123,6 +131,7 @@ export function targetName(link: Link, show?: State): string {
   switch (link.type) {
     case "Scene":
     case "Animation":
+    case "Effect":
     case "Group":
       return link.name;
     case "Palette":
@@ -181,6 +190,7 @@ const TARGET_COLOURS: Record<Link["type"], string> = {
   Scene: COLOURS.Amber,
   Flash: COLOURS.Amber,
   Animation: COLOURS.Blue,
+  Effect: "#ff7a90",
   Group: COLOURS.Teal,
   Fixture: COLOURS.Teal,
   Attribute: COLOURS.Teal,
@@ -408,6 +418,8 @@ export function linkOf(item: Exclude<DrawerItem, { type: "Kind" }>): Link {
       return item.animation
         ? { type: "Animation", name: item.name, animation: item.animation }
         : { type: "Animation", name: item.name };
+    case "Effect":
+      return { type: "Effect", name: item.name };
     case "Group":
       return { type: "Group", name: item.name };
     case "Palette":
@@ -428,6 +440,7 @@ function created(item: DrawerItem): Pick<Control, "kind" | "w" | "h" | "behaviou
     case "Function":
       return { kind: "Button", w: 1, h: 1, behaviour: "Go" };
     case "Animation":
+    case "Effect":
       return { kind: "Button", w: 1, h: 1, behaviour: "Toggle" };
     case "Group":
       return { kind: "Fader", w: 1, h: 3, behaviour: "Level" };

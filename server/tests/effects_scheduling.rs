@@ -67,11 +67,8 @@ fn instance(name: &str, definition: &str, attribute: Attribute, fade_ms: u32) ->
 }
 
 fn holding(name: &str) -> Option<Cell> {
-    Some(Cell::Clip {
-        length_beats: 0,
-        animations: Vec::new(),
-        script: None,
-        instance: Some(name.into()),
+    Some(Cell::Effect {
+        instance: name.into(),
     })
 }
 
@@ -129,7 +126,10 @@ fn releasing_a_waiting_instance_drops_its_start() {
     engine
         .set_effect_instance(instance("A", "Level", Attribute::Red, 0))
         .unwrap();
-    assert!(engine.release_effect("A", start).is_err(), "it does not run");
+    assert!(
+        engine.release_effect("A", start).is_err(),
+        "it does not run"
+    );
     engine.launch_effect("A", at(start, 0.5)).unwrap();
     engine.release_effect("A", at(start, 0.6)).unwrap();
     assert!(engine.queued_effects().is_empty());
@@ -168,17 +168,6 @@ fn a_cell_holds_one_instance_that_starts_and_stops_with_its_column() {
     engine.save_scene("Two", &ids, Duration::ZERO).unwrap();
     engine.add_column("FX").unwrap();
     assert!(engine.set_clip("One", "FX", holding("Nothing")).is_err());
-    let both = Some(Cell::Clip {
-        length_beats: 0,
-        animations: vec![common::anim::shape(
-            "Wave",
-            &[],
-            dmx_studio::engine::Shape::Sine,
-        )],
-        script: None,
-        instance: Some("A".into()),
-    });
-    assert!(engine.set_clip("One", "FX", both).is_err(), "one clip");
     engine.set_clip("One", "FX", holding("A")).unwrap();
     engine.set_clip("Two", "FX", holding("B")).unwrap();
 
@@ -205,7 +194,7 @@ fn a_cell_holds_one_instance_that_starts_and_stops_with_its_column() {
 #[test]
 fn recalling_a_scene_crossfades_the_instances_and_keeps_those_of_both() {
     let start = Instant::now();
-    let (mut engine, _) = rig(start);
+    let (mut engine, ids) = rig(start);
     engine.set_quantise(Quantise::None);
     engine.set_effect_definition(ramp()).unwrap();
     engine
@@ -218,7 +207,7 @@ fn recalling_a_scene_crossfades_the_instances_and_keeps_those_of_both() {
         engine.add_column(column).unwrap();
     }
     for scene in ["A", "B", "C"] {
-        engine.save_scene(scene, &[], Duration::ZERO).unwrap();
+        engine.save_scene(scene, &ids, Duration::ZERO).unwrap();
     }
     engine.set_clip("A", "One", holding("X")).unwrap();
     engine.set_clip("A", "Two", holding("Y")).unwrap();
