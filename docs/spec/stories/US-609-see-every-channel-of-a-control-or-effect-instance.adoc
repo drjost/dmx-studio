@@ -13,3 +13,4 @@ As an operator, I want to pick a control or an effect instance and see every cha
 * Given fixtures added in another order than their addresses, when a control or an instance is picked, then the rows are in patch order and then channel order.
 * Given a button that starts an instance, when the button is picked, then the channels of the instance are listed, and they show its value while it sends.
 * Given an instance that drives no channel, when it is picked, then the view says that it reaches none.
+* Given a button that only feeds a Switch input of an instance, when the button is picked, then the channels of the instance are listed, greyed while the instance sends nothing; and when one of these channels is looked at in the view By fixture, then the button is listed among its inputs, greyed while idle.
