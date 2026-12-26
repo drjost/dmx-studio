@@ -1,0 +1,15 @@
+// One story per file: docs/spec/stories/US-NNN-short-title.adoc
+[#US-611]
+= US-611: See effect instances in the connection matrix
+Status:: approved
+Traces to:: <<FR-917>>
+
+As an operator, I want to see in the connection matrix what each effect instance drives and which controls start or feed it, so that I find missing links and fixtures that cannot follow an effect before the event.
+
+== Acceptance criteria
+
+* Given effect instances in the show, when the matrix is shown for all pages, then below the controls there is one row per instance, with its name and definition, in the order of the Effects screen.
+* Given an instance, when its row is read, then each fixture of its group names what it drives there (Colour, Level, Move or the attribute), shows a dash where it drives no channel, and every other cell is empty.
+* Given a button that starts an instance, directly or by recalling a scene or a clip that holds it, or a control that feeds one of its inputs, when the matrix is shown, then the control's cells name what the instance drives, coloured as Effect.
+* Given a page is chosen, when the matrix is shown, then only the instances that a control of that page starts or feeds have a row.
+* Given an instance that reaches a fixture or is started or fed by a control, when the details of the fixture or the control are opened, then the instance is listed.
