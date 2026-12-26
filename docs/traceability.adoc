@@ -2127,6 +2127,7 @@
 `+client/src/lib/displays.ts+`
 |<<FR-909,FR-909>> |Fixture colours display |implemented |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |`+client/tests/displays.test.ts+` +
 `+client/tests/displayvalues.test.ts+` |`+client/src/components/DisplayControl.svelte+` +
+`+client/src/components/DisplayProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/displays.ts+` +
 `+client/src/lib/displayvalues.svelte.ts+` +
@@ -2160,6 +2161,7 @@
 |<<FR-915,FR-915>> |Displays and fader indicators in the project |implemented |<<NEED-030,NEED-030>>, <<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-601,US-601>> |– |`+client/tests/displays.test.ts+` +
 `+server/tests/it/displays.rs+` +
 `+server/tests/it/live_values.rs+` |`+client/src/lib/displays.ts+` +
+`+server/src/engine.rs+` +
 `+server/src/layouts.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +

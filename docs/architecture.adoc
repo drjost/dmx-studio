@@ -252,6 +252,30 @@ sequenceDiagram
   E->>E: flash, masters, freeze, blackout, output
 ----
 
+Live values on a Live page (<<US-600>>, <<US-601>>, <<ADR-0120>>): the
+state goes out only after a command, so it does not follow running effects.
+The displays and the knob stripes of the shown page say what they need, and
+the client (`lib/valuewatch`) merges this into one query, sent as
+`WatchValues` when it changes. `engine` (`engine/values`) takes the report
+from the same mix as the frames (<<ADR-0060>>); `web` asks for it at most 10
+times per second and sends `Values` only when it changed. A page with no
+display and no stripe gets nothing.
+
+[source,mermaid]
+----
+sequenceDiagram
+  participant D as Device
+  participant W as web
+  participant E as engine
+  D->>W: WatchValues (fixtures, channels, group channels, effect outputs)
+  loop at most every 100 ms
+    W->>E: values for the query
+    E->>W: before and after the masters
+    W->>D: Values, if they changed
+  end
+  D->>W: WatchValues null, when nothing is needed
+----
+
 == Deployment view
 
 One program file contains the server and the client files. It runs on

@@ -197,4 +197,11 @@
   .preview {
     height: 180px;
   }
+  /* The panel is narrow: a long name wraps instead of being cut off (FR-908). */
+  /* @req FR-908, FR-909 */
+  .preview :global(.name) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
 </style>

@@ -9,6 +9,7 @@ import {
   meterBars,
   planOf,
   setDisplay,
+  standardControlsHint,
   statusView,
   tileColumns,
   tilesOf,
@@ -50,6 +51,11 @@ describe("the drawer group Displays", () => {
     expect(displayItems().map((i) => i.item)).toEqual(
       DISPLAY_KINDS.map((k) => ({ type: "Kind", kind: k.kind })),
     );
+  });
+
+  // @req FR-906
+  it("names the displays in the hint about the standard controls", () => {
+    for (const k of DISPLAY_KINDS) expect(standardControlsHint()).toContain(k.name.toLowerCase());
   });
 
   // @req FR-906
@@ -276,6 +282,16 @@ describe("displays on a phone", () => {
     });
     const control = display("FixtureColours", { display: { group: "Wash" } as Control["display"] });
     expect(displayMinHeight(control, many)).toBeGreaterThan(displayMinHeight(control, wash()));
+  });
+
+  // @req US-605, FR-914
+  it("makes a status card no higher than what it shows", () => {
+    const one = show({ running_effects: ["Glow"] });
+    const placedControls = phoneGrid([display("Status", { w: 2, h: 4 })], (c) =>
+      displayMinHeight(c, one),
+    );
+    expect(at(placedControls, 0).h).toBe(2);
+    expect(displayMinHeight(display("Status"), show({ running_effects: ["A", "B"] }))).toBe(3);
   });
 
   // @req US-605, FR-914
