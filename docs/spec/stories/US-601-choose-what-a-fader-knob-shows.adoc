@@ -1,6 +1,6 @@
 [#US-601]
 = US-601: Choose what a fader knob shows
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-904>>, <<FR-905>>, <<FR-915>>
 
 As a lighting operator, I want to connect a colour or a level of my choice
