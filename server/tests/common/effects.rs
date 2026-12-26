@@ -3,10 +3,10 @@
 use std::collections::BTreeMap;
 
 use dmx_studio::effects::{
-    EffectDefinition, EffectFormula, EffectInput, EffectInstance, EffectOutput, EffectSetting,
-    EffectStep, EffectTarget, EffectWrite, LaneType, StepKind,
+    EffectChannel, EffectChoice, EffectDefinition, EffectFormula, EffectInput, EffectInstance,
+    EffectOutput, EffectSetting, EffectStep, EffectTarget, EffectWrite, LaneType, StepKind,
 };
-use dmx_studio::engine::Attribute;
+use dmx_studio::engine::{Attribute, FixtureId};
 
 pub fn input(name: &str, kind: LaneType, default: f32) -> EffectInput {
     EffectInput {
@@ -119,14 +119,68 @@ pub fn steady(name: &str, level: f32) -> EffectDefinition {
     )
 }
 
+pub fn group(name: &str) -> EffectTarget {
+    EffectTarget::Group { group: name.into() }
+}
+
+pub fn single(fixture: FixtureId) -> EffectTarget {
+    EffectTarget::Fixture { fixture }
+}
+
+pub fn group_channel(group: &str, channel: &str) -> EffectTarget {
+    EffectTarget::GroupChannel {
+        group: group.into(),
+        channel: channel.into(),
+    }
+}
+
+pub fn attribute(attribute: Attribute) -> EffectChannel {
+    EffectChannel::Attribute { attribute }
+}
+
+pub fn channel(name: &str) -> EffectChannel {
+    EffectChannel::Channel {
+        channel: name.into(),
+    }
+}
+
+/// A choice of channels for `target`, or for all targets.
+pub fn choice(target: Option<EffectTarget>, channels: &[EffectChannel]) -> EffectChoice {
+    EffectChoice {
+        target,
+        channels: channels.to_vec(),
+    }
+}
+
+/// The lanes `outputs`, each set for all targets to one attribute.
+pub fn drives(outputs: &[(&str, Attribute)]) -> BTreeMap<String, Vec<EffectChoice>> {
+    outputs
+        .iter()
+        .map(|&(output, a)| (output.to_string(), vec![choice(None, &[attribute(a)])]))
+        .collect()
+}
+
+/// Lets the lane `output` drive the group channel `name` of `group` and no
+/// channel of the fixtures.
+pub fn through(instance: &mut EffectInstance, output: &str, group: &str, name: &str) {
+    let target = group_channel(group, name);
+    if !instance.targets.contains(&target) {
+        instance.targets.push(target.clone());
+    }
+    instance.channels.insert(
+        output.into(),
+        vec![choice(None, &[]), choice(Some(target), &[channel(name)])],
+    );
+}
+
 /// An instance of `definition` that sends its output "Level" to `attribute`
 /// of the group `group`.
-pub fn on_group(name: &str, definition: &str, group: &str, attribute: Attribute) -> EffectInstance {
+pub fn on_group(name: &str, definition: &str, on: &str, to: Attribute) -> EffectInstance {
     EffectInstance {
         name: name.into(),
         definition: definition.into(),
-        group: group.into(),
-        outputs: [("Level".into(), EffectTarget::Attribute { attribute })].into(),
+        targets: vec![group(on)],
+        channels: drives(&[("Level", to)]),
         ..EffectInstance::default()
     }
 }

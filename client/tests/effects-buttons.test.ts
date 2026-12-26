@@ -43,7 +43,7 @@ function show(control: Control, input = "On", on: string[] = []): State {
         {
           name: "Glow",
           definition: "Gate",
-          group: "Front",
+          targets: [{ type: "Group", group: "Front" }],
           inputs: input ? { [input]: { from: "Control", control: "Hit" } } : {},
         },
       ],
@@ -106,7 +106,7 @@ describe("a button on a Switch input", () => {
     expect(unlinked).toEqual([
       {
         type: "SetEffectInstance",
-        instance: { name: "Glow", definition: "Gate", group: "Front", inputs: {} },
+        instance: { name: "Glow", definition: "Gate", targets: [{ type: "Group", group: "Front" }], inputs: {} },
       },
     ]);
   });

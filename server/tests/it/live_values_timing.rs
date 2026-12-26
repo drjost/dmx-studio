@@ -66,14 +66,8 @@ fn rig() -> (Engine, Vec<u32>) {
         .set_effect_instance(EffectInstance {
             name: "Wave".into(),
             definition: "Wave".into(),
-            group: "Wash".into(),
-            outputs: [(
-                "x".into(),
-                EffectTarget::Attribute {
-                    attribute: Attribute::Intensity,
-                },
-            )]
-            .into(),
+            targets: vec![group("Wash")],
+            channels: drives(&[("x", Attribute::Intensity)]),
             ..EffectInstance::default()
         })
         .unwrap();

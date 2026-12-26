@@ -50,8 +50,8 @@ fn rig(definition: EffectDefinition, attribute: Attribute) -> (Engine, Instant) 
         .set_effect_instance(EffectInstance {
             name: "Beat".into(),
             definition: name,
-            group: "Front".into(),
-            outputs: [("Value".into(), EffectTarget::Attribute { attribute })].into(),
+            targets: vec![group("Front")],
+            channels: drives(&[("Value", attribute)]),
             ..EffectInstance::default()
         })
         .unwrap();

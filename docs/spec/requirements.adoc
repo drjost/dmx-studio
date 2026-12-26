@@ -7951,7 +7951,8 @@ obsolete item.
 
 [#FR-960]
 === FR-960: Several targets of an instance
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
 
@@ -7964,7 +7965,8 @@ Source:: drjost, 2026-12-26 (chat: "outputs may drive multiple chanels." and "fo
 
 [#FR-961]
 === FR-961: Connect the inputs of an instance
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-015>>
 Priority:: should
 
@@ -7973,11 +7975,12 @@ operator connect it to a fixed value, a fader or button of a Live page, a
 group channel or an output lane of another instance (FR-817), and refuse a
 connection that would make a loop.
 
-Source:: prototype docs/prototypes/effect-targets/Matrix.dc.html ("<input> comes from"); drjost, 2026-12-26 ("instance:lane" is a source for effect inputs only, for now); takes the input part of FR-814
+Source:: prototype docs/prototypes/effect-targets/Matrix.dc.html ("(input) comes from"); drjost, 2026-12-26 ("instance:lane" is a source for effect inputs only, for now); takes the input part of FR-814
 
 [#FR-962]
 === FR-962: An output lane drives the channel of the same name
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -7990,7 +7993,8 @@ Source:: drjost, 2026-12-26 (decision 3 of the brainstorm: default is the channe
 
 [#FR-963]
 === FR-963: Set the channels of an output lane by hand
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -8000,11 +8004,12 @@ drive exactly those channels there, let a choice for a fixture take
 precedence over one for its group and one for its group over one for all
 targets, and remove the choices of the single fixtures it covers.
 
-Source:: drjost, 2026-12-26 (decision 3: "by hand: one or more channels, or nothing, set for one fixture, its group or all targets"); prototype Matrix.dc.html ("<lane> drives", Set for)
+Source:: drjost, 2026-12-26 (decision 3: "by hand: one or more channels, or nothing, set for one fixture, its group or all targets"); prototype Matrix.dc.html ("(lane) drives", Set for)
 
 [#FR-964]
 === FR-964: One fixture order per instance
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
 
@@ -8018,7 +8023,8 @@ Source:: drjost, 2026-12-26 (chat: "outputs must be ordered [...] if a group is 
 
 [#FR-965]
 === FR-965: Change the order of an instance
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -8031,7 +8037,8 @@ Source:: drjost, 2026-12-26 (as FR-964; "affects this effect only"); prototype M
 
 [#FR-966]
 === FR-966: A fixture added to a targeted group joins the instance
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
 
@@ -8043,7 +8050,8 @@ Source:: drjost, 2026-12-26 (chat: "new fixtures in the group are autom. part of
 
 [#FR-967]
 === FR-967: Open shows with instances on one group
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-007>>
 Priority:: should
 
@@ -8179,7 +8187,8 @@ Source:: drjost, 2026-12-26 (decision 11: "mixes with the fader value and does n
 
 [#FR-977]
 === FR-977: Spread step along the instance order
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-004>>
 Priority:: should
 
@@ -8397,7 +8406,8 @@ Source:: drjost, 2026-12-26 (chat: "session view would only start and stop insta
 
 [#FR-994]
 === FR-994: No limit on the fixtures of an instance
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NFR-070>>
 Priority:: should
 
@@ -8421,7 +8431,8 @@ Source:: check of FR-917, FR-839 and FR-840 against FR-960 (agent, 2026-12-26)
 
 [#FR-996]
 === FR-996: A fixture in several targeted groups
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
 

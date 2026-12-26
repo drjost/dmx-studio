@@ -389,13 +389,7 @@ fn an_effect_on_the_group_passes_through_its_group_channel() {
         .unwrap();
     engine.set_effect_definition(sawtooth("Ramp", 4.0)).unwrap();
     let mut chase = on_group("Chase", "Ramp", "Front", Attribute::Intensity);
-    chase.outputs = [(
-        "Level".into(),
-        EffectTarget::Channel {
-            channel: "Intensity".into(),
-        },
-    )]
-    .into();
+    through(&mut chase, "Level", "Front", "Intensity");
     engine.set_effect_instance(chase).unwrap();
 
     engine.start_effect("Chase", now).unwrap();

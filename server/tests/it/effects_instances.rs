@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::fixture_type;
 use dmx_studio::effects::{
-    BuiltIn, EffectConnection, EffectDefinition, EffectInput, EffectInstance, EffectTarget,
+    BuiltIn, EffectConnection, EffectDefinition, EffectInput, EffectInstance,
     LaneType, StepKind,
 };
 use dmx_studio::engine::{
@@ -43,8 +43,8 @@ fn instance(name: &str, definition: &str, attribute: Attribute) -> EffectInstanc
     EffectInstance {
         name: name.into(),
         definition: definition.into(),
-        group: "Front".into(),
-        outputs: [("Level".into(), EffectTarget::Attribute { attribute })].into(),
+        targets: vec![group("Front")],
+        channels: drives(&[("Level", attribute)]),
         ..EffectInstance::default()
     }
 }
@@ -70,7 +70,7 @@ fn an_instance_needs_a_group_and_known_inputs_and_outputs() {
     let (mut engine, _) = rig();
     engine.set_effect_definition(level()).unwrap();
     let mut wrong = instance("A", "Level", Attribute::Red);
-    wrong.group = "Back".into();
+    wrong.targets = vec![group("Back")];
     assert!(engine.set_effect_instance(wrong).is_err());
     assert!(
         engine
@@ -83,12 +83,9 @@ fn an_instance_needs_a_group_and_known_inputs_and_outputs() {
         .insert("Speed".into(), EffectConnection::Fixed { value: 1.0 });
     assert!(engine.set_effect_instance(wrong).is_err());
     let mut wrong = instance("A", "Level", Attribute::Red);
-    wrong.outputs.insert(
-        "Other".into(),
-        EffectTarget::Attribute {
-            attribute: Attribute::Red,
-        },
-    );
+    wrong
+        .channels
+        .extend(drives(&[("Other", Attribute::Red)]));
     assert!(engine.set_effect_instance(wrong).is_err());
     engine
         .set_effect_instance(instance("A", "Level", Attribute::Red))
@@ -237,18 +234,16 @@ fn a_group_channel_target_passes_its_processing_and_a_group_keeps_its_instances(
     let now = Instant::now();
     let (mut engine, _) = rig();
     engine.set_effect_definition(level()).unwrap();
-    let mut through = instance("A", "Level", Attribute::Red);
-    through.outputs.insert(
-        "Level".into(),
-        EffectTarget::Channel {
-            channel: "Intensity".into(),
-        },
-    );
-    run(&mut engine, through, now);
+    let mut on = instance("A", "Level", Attribute::Red);
+    through(&mut on, "Level", "Front", "Intensity");
+    run(&mut engine, on, now);
     assert_eq!(dmx(&engine, now, 1), 255);
     assert_eq!(dmx(&engine, now, 3), 255);
     engine.rename_group("Front", "Back").unwrap();
-    assert_eq!(engine.effects().instances[0].group, "Back");
+    assert_eq!(
+        engine.effects().instances[0].targets,
+        [group("Back"), group_channel("Back", "Intensity")]
+    );
     assert_eq!(dmx(&engine, now, 1), 255);
 }
 
@@ -316,13 +311,7 @@ fn definitions_are_copied_renamed_and_deleted_and_lanes_removed_after_confirmati
         .collect();
     assert_eq!(names, ["Flash", "Other"]);
     let mut on = instance("A", "Other", Attribute::Red);
-    on.outputs = [(
-        "Value".into(),
-        EffectTarget::Attribute {
-            attribute: Attribute::Red,
-        },
-    )]
-    .into();
+    on.channels = drives(&[("Value", Attribute::Red)]);
     engine.set_effect_instance(on).unwrap();
     let message = engine
         .delete_effect_definition("Other", false)
@@ -354,7 +343,7 @@ fn an_instance_loses_the_connections_of_inputs_and_outputs_that_are_gone() {
         .set_effect_definition(definition("Level", Vec::new(), Vec::new(), &[]))
         .unwrap();
     let kept = engine.effects().instances[0].clone();
-    assert!(kept.inputs.is_empty() && kept.outputs.is_empty());
+    assert!(kept.inputs.is_empty() && kept.channels.is_empty());
     engine.set_effect_instance(kept).unwrap();
 }
 
@@ -406,12 +395,7 @@ fn after_a_lane_is_removed_the_fixed_value_counts_and_its_output_drives_nothing(
     );
     engine.set_effect_definition(definition).unwrap();
     let mut on = instance("A", "Sized", Attribute::Red);
-    let to = |attribute| EffectTarget::Attribute { attribute };
-    on.outputs = [
-        ("Out".into(), to(Attribute::Red)),
-        ("Size".into(), to(Attribute::Intensity)),
-    ]
-    .into();
+    on.channels = drives(&[("Out", Attribute::Red), ("Size", Attribute::Intensity)]);
     run(&mut engine, on, now);
     assert_eq!((dmx(&engine, now, 1), dmx(&engine, now, 2)), (255, 255));
     engine.remove_effect_lane("Sized", "Size", true).unwrap();
@@ -442,17 +426,11 @@ fn lane_names_match_without_regard_to_case_in_formulas_and_connections() {
     let mut on = instance("A", "Product", Attribute::Red);
     on.inputs
         .insert("size".into(), EffectConnection::Fixed { value: 102.0 });
-    on.outputs = [(
-        "level".into(),
-        EffectTarget::Attribute {
-            attribute: Attribute::Red,
-        },
-    )]
-    .into();
+    on.channels = drives(&[("level", Attribute::Red)]);
     run(&mut engine, on, now);
     assert_eq!(dmx(&engine, now, 2), 102);
     let kept = &engine.effects().instances[0];
-    assert!(kept.inputs.contains_key("Size") && kept.outputs.contains_key("Level"));
+    assert!(kept.inputs.contains_key("Size") && kept.channels.contains_key("Level"));
     let twice = common::effects::definition(
         "Twice",
         vec![
@@ -486,12 +464,9 @@ fn an_output_still_drives_an_own_channel_after_it_is_renamed() {
     let (mut engine, ids) = rig();
     warm(&mut engine, &ids);
     engine.set_effect_definition(level()).unwrap();
-    let mut through = instance("A", "Level", Attribute::Red);
-    let target = |channel: &str| EffectTarget::Channel {
-        channel: channel.into(),
-    };
-    through.outputs.insert("Level".into(), target("Warm"));
-    run(&mut engine, through, now);
+    let mut on = instance("A", "Level", Attribute::Red);
+    through(&mut on, "Level", "Front", "Warm");
+    run(&mut engine, on, now);
     assert_eq!(dmx(&engine, now, 2), 255);
 
     engine
@@ -499,8 +474,8 @@ fn an_output_still_drives_an_own_channel_after_it_is_renamed() {
         .unwrap();
 
     assert_eq!(
-        engine.effects().instances[0].outputs["Level"],
-        target("Amber")
+        engine.effects().instances[0].channels["Level"][1],
+        choice(Some(group_channel("Front", "Amber")), &[channel("Amber")])
     );
     assert_eq!(dmx(&engine, now, 2), 255);
     assert_eq!(dmx(&engine, now, 4), 255);
@@ -523,14 +498,9 @@ fn an_output_after_the_mix_still_drives_a_renamed_own_channel() {
         &["Level"],
     );
     engine.set_effect_definition(definition).unwrap();
-    let mut through = instance("A", "After", Attribute::Red);
-    through.outputs.insert(
-        "Level".into(),
-        EffectTarget::Channel {
-            channel: "Warm".into(),
-        },
-    );
-    run(&mut engine, through, now);
+    let mut on = instance("A", "After", Attribute::Red);
+    through(&mut on, "Level", "Front", "Warm");
+    run(&mut engine, on, now);
     assert_eq!(dmx(&engine, now, 2), 255);
 
     engine

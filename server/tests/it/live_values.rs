@@ -43,14 +43,8 @@ fn rig() -> (Engine, Vec<FixtureId>) {
     let mut glow = EffectInstance {
         name: "Glow".into(),
         definition: "Level".into(),
-        group: "Front".into(),
-        outputs: [(
-            "Level".into(),
-            EffectTarget::Attribute {
-                attribute: Attribute::Red,
-            },
-        )]
-        .into(),
+        targets: vec![group("Front")],
+        channels: drives(&[("Level", Attribute::Red)]),
         ..EffectInstance::default()
     };
     glow.inputs

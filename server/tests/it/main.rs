@@ -37,6 +37,7 @@ mod effects_random;
 mod effects_scheduling;
 mod effects_script;
 mod effects_steps;
+mod effects_targets;
 mod effects_time;
 mod effects_timing;
 mod effects_warnings;

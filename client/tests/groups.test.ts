@@ -13,7 +13,7 @@ const groups: Group[] = [
 ];
 
 function instance(name: string, group: string): EffectInstance {
-  return { name, definition: "Ramp", group };
+  return { name, definition: "Ramp", targets: [{ type: "Group", group }] };
 }
 
 /** A fader on the intensity of the group "Front". */

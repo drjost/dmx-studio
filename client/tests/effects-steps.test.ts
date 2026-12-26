@@ -32,7 +32,7 @@ describe("the steps per fixture and over time", () => {
     expect(added("Pattern")).toEqual({ name: "Mask", kind: { type: "Switch" } });
   });
 
-  // @req FR-830
+  // @req FR-977
   it("draws the lane a Spread adds as one value per fixture", () => {
     expect(STEPS.Spread.group).toBe("Distribute");
     const d = setSource(
@@ -70,7 +70,11 @@ describe("the steps per fixture and over time", () => {
 describe("the running instances", () => {
   // @req FR-835
   it("lists them with their group in the order they started", () => {
-    const instance = (name: string, group: string) => ({ name, definition: "A", group });
+    const instance = (name: string, group: string) => ({
+      name,
+      definition: "A",
+      targets: [{ type: "Group", group }],
+    });
     const show = {
       effects: { instances: [instance("Chase", "Front"), instance("Wave", "Back")] },
       running_effects: ["Wave", "Chase"],

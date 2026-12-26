@@ -128,7 +128,7 @@ describe("inputs, steps and outputs", () => {
     const show = {
       effects: {
         definitions: [unset],
-        instances: [{ name: "Left", definition: "Chase", group: "Front" }],
+        instances: [{ name: "Left", definition: "Chase", targets: [{ type: "Group", group: "Front" }] }],
       },
     } as unknown as State;
     expect(instancesOf(show, "Chase")[0]?.warn).toBe(1);
@@ -221,7 +221,7 @@ describe("test run and where used", () => {
     expect(movers[0]?.dx).toBeGreaterThan(0);
   });
 
-  // @req FR-813, FR-814
+  // @req FR-813, FR-960, FR-961
   it("lists the instances with their group and connections", () => {
     const show = {
       groups: [{ name: "Left", fixtures: [] }],
@@ -231,11 +231,11 @@ describe("test run and where used", () => {
           {
             name: "Chase · Left",
             definition: "Chase",
-            group: "Left",
+            targets: [{ type: "Group", group: "Left" }],
             inputs: { Speed: { from: "Control", control: "FX speed" } },
-            outputs: { Intensity: { to: "Attribute", attribute: "Intensity" } },
+            channels: { Intensity: [{ channels: [{ to: "Attribute", attribute: "Intensity" }] }] },
           },
-          { name: "Other", definition: "Else", group: "Left" },
+          { name: "Other", definition: "Else", targets: [{ type: "Group", group: "Left" }] },
         ],
       },
     } as unknown as State;
@@ -251,7 +251,7 @@ describe("test run and where used", () => {
 describe("the fade time of an instance", () => {
   // @req FR-818
   it("saves the typed milliseconds and keeps the rest of the instance", () => {
-    const instance = { name: "Left", definition: "Chase", group: "Front" };
+    const instance = { name: "Left", definition: "Chase", targets: [{ type: "Group", group: "Front" }] };
     expect(withFade(instance, "1500")).toEqual({ ...instance, fade_ms: 1500 });
     expect(withFade(instance, "250.6").fade_ms).toBe(251);
     expect(withFade(instance, "-5").fade_ms).toBe(0);

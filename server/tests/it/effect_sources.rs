@@ -192,13 +192,11 @@ fn a_colour_list_follows_a_renamed_and_changed_palette_colour() {
         .set_effect_definition(definition("Gold", Vec::new(), vec![list], &["R", "G", "B"]))
         .unwrap();
     let mut instance = on_group("Glow", "Gold", "Par", Attribute::Red);
-    instance.outputs = [
+    instance.channels = drives(&[
         ("R", Attribute::Red),
         ("G", Attribute::Green),
         ("B", Attribute::Blue),
-    ]
-    .map(|(name, attribute)| (name.to_string(), EffectTarget::Attribute { attribute }))
-    .into();
+    ]);
     engine.set_effect_instance(instance).unwrap();
     let start = Instant::now();
     engine.start_effect("Glow", start).unwrap();

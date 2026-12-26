@@ -83,13 +83,7 @@ fn rig(now: Instant, through_groups: bool) -> (Engine, Vec<FixtureId>) {
             let instance = format!("{name} {universe}");
             let mut effect = on_group(&instance, "Ramp", &group, attribute);
             if through_groups {
-                effect.outputs = [(
-                    "Level".into(),
-                    EffectTarget::Channel {
-                        channel: name.into(),
-                    },
-                )]
-                .into();
+                through(&mut effect, "Level", &group, name);
             }
             engine.set_effect_instance(effect).unwrap();
             engine.start_effect(&instance, now).unwrap();

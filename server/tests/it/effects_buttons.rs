@@ -50,7 +50,7 @@ fn rig(control: &str) -> Engine {
         .set_effect_instance(EffectInstance {
             name: "A".into(),
             definition: "Gate".into(),
-            group: "Front".into(),
+            targets: vec![group("Front")],
             inputs: [(
                 "On".into(),
                 EffectConnection::Control {
@@ -58,13 +58,7 @@ fn rig(control: &str) -> Engine {
                 },
             )]
             .into(),
-            outputs: [(
-                "On".into(),
-                EffectTarget::Attribute {
-                    attribute: Attribute::Red,
-                },
-            )]
-            .into(),
+            channels: drives(&[("On", Attribute::Red)]),
             ..EffectInstance::default()
         })
         .unwrap();

@@ -26,7 +26,7 @@ function show(patch: Partial<State> = {}): State {
   return {
     scenes: [],
     groups: [],
-    effects: { instances: [{ name: "Chase", definition: "Level", group: "Front" }] },
+    effects: { instances: [{ name: "Chase", definition: "Level", targets: [{ type: "Group", group: "Front" }] }] },
     ...patch,
   } as State;
 }

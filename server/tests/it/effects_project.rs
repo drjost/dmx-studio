@@ -4,7 +4,7 @@ use crate::common;
 
 use common::effects::*;
 use common::fixture_type;
-use dmx_studio::effects::{EffectDefinition, EffectInstance, EffectTarget, StepKind};
+use dmx_studio::effects::{EffectDefinition, EffectInstance, StepKind};
 use dmx_studio::engine::{Attribute, Engine};
 use dmx_studio::projects::{Project, from_file, to_file};
 use std::time::{Duration, Instant};
@@ -33,14 +33,8 @@ fn a_project_file_keeps_the_definitions_and_instances() {
     let instance = EffectInstance {
         name: "Beat".into(),
         definition: "Flash".into(),
-        group: "Front".into(),
-        outputs: [(
-            "Value".into(),
-            EffectTarget::Attribute {
-                attribute: Attribute::Intensity,
-            },
-        )]
-        .into(),
+        targets: vec![group("Front")],
+        channels: drives(&[("Value", Attribute::Intensity)]),
         ..EffectInstance::default()
     };
     engine.set_effect_instance(instance).unwrap();

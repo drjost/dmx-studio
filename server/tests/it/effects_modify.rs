@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::fixture_type;
 use dmx_studio::effects::{
-    BuiltIn, EffectConnection, EffectDefinition, EffectInput, EffectInstance, EffectTarget,
+    BuiltIn, EffectConnection, EffectDefinition, EffectInput, EffectInstance,
     LaneType, StepKind,
 };
 use dmx_studio::engine::{Attribute, Engine, FixtureId};
@@ -62,11 +62,8 @@ fn instance(name: &str, definition: &str, attributes: &[(&str, Attribute)]) -> E
     EffectInstance {
         name: name.into(),
         definition: definition.into(),
-        group: "Front".into(),
-        outputs: attributes
-            .iter()
-            .map(|&(output, attribute)| (output.into(), EffectTarget::Attribute { attribute }))
-            .collect(),
+        targets: vec![group("Front")],
+        channels: drives(attributes),
         ..EffectInstance::default()
     }
 }
@@ -177,37 +174,31 @@ fn an_output_feeds_another_instance_in_the_same_frame_and_loops_are_refused() {
     assert!(refused.contains("after the mix"), "{refused}");
 }
 
-// @req FR-830
+// @req FR-977
 #[test]
-fn spread_follows_the_places_on_the_stage_and_the_patch() {
+fn spread_runs_along_the_instance_order_and_not_the_places_on_the_stage() {
     let now = Instant::now();
     let (mut engine, ids) = rig(3);
-    // Left to right: 2, 0, 1. Front to back: 1, 2, 0.
-    for (id, x, y) in [(ids[0], 0.5, 0.1), (ids[1], 0.9, 0.9), (ids[2], 0.1, 0.5)] {
+    for (id, x) in [(ids[0], 0.5), (ids[1], 0.9), (ids[2], 0.1)] {
         engine
-            .set_placement(Placement { fixture: id, x, y })
+            .set_placement(Placement {
+                fixture: id,
+                x,
+                y: 0.5,
+            })
             .unwrap();
     }
     // The group order differs from the patch order.
     engine
         .save_group("Mixed", &[ids[1], ids[0], ids[2]])
         .unwrap();
-    for (along, want) in [
-        (0.0, [85, 170, 0]),
-        (1.0, [170, 0, 85]),
-        (2.0, [0, 85, 170]),
-    ] {
-        let spread = step(1, StepKind::Spread, &[("along", along)], &[add("Level")]);
-        let definition = definition("Fan", Vec::new(), vec![spread], &["Level"]);
-        engine.set_effect_definition(definition).unwrap();
-        let mut fan = instance("F", "Fan", &[("Level", Attribute::Red)]);
-        fan.group = "Mixed".into();
-        run(&mut engine, fan, now);
-        let got = [2, 4, 6]
-            .map(|channel| dmx(&engine, now + Duration::from_millis(along as u64), channel));
-        assert_eq!(got, want, "along {along}");
-        engine.remove_effect_instance("F").unwrap();
-    }
+    let spread = step(1, StepKind::Spread, &[], &[add("Level")]);
+    let definition = definition("Fan", Vec::new(), vec![spread], &["Level"]);
+    engine.set_effect_definition(definition).unwrap();
+    let mut fan = instance("F", "Fan", &[("Level", Attribute::Red)]);
+    fan.targets = vec![group("Mixed")];
+    run(&mut engine, fan, now);
+    assert_eq!([2, 4, 6].map(|c| dmx(&engine, now, c)), [85, 0, 170]);
 }
 
 // @req FR-835

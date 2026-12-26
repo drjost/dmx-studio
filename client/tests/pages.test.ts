@@ -119,7 +119,7 @@ describe("the drawer of the edit mode", () => {
       "Functions",
     ]);
     const s = show({
-      effects: { instances: [{ name: "Strobe", definition: "Ramp", group: "Pars" }] },
+      effects: { instances: [{ name: "Strobe", definition: "Ramp", targets: [{ type: "Group", group: "Pars" }] }] },
     });
     expect(drawerItems(s, "Controls").map((i) => i.name)).toEqual([
       "Fader",
