@@ -1393,3 +1393,44 @@ impl Memory {
         self.n = n;
     }
 }
+
+impl Engine {
+    /// The level output `output` of the instance `name` publishes, in
+    /// percent, the highest over its group; 0 while it does not run, `None`
+    /// if there is no such instance or output. Reads the values of the frame
+    /// that the caller mixed last.
+    // @req FR-904
+    pub(super) fn output_level(&self, name: &str, output: &str) -> Option<f32> {
+        let instance = self
+            .effects
+            .show
+            .instances
+            .iter()
+            .find(|i| i.name == name)?;
+        let definition = self
+            .effects
+            .show
+            .definitions
+            .iter()
+            .find(|d| d.name == instance.definition)?;
+        if !definition.outputs.iter().any(|o| o.name == output) {
+            return None;
+        }
+        let runtime = self.runtime();
+        let level = runtime
+            .running
+            .iter()
+            .find(|r| r.name == name)
+            .and_then(|r| r.memory.as_ref())
+            .and_then(|m| {
+                let slot = m.plan.output(output)?;
+                (0..m.n)
+                    .map(|i| {
+                        let value = m.values[i * m.plan.slots() + slot];
+                        m.plan.kind(slot).normalise(value) * 100.0
+                    })
+                    .reduce(f32::max)
+            });
+        Some(level.unwrap_or(0.0))
+    }
+}

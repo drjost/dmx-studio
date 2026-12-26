@@ -101,8 +101,10 @@
 `+server/src/engine.rs+` +
 `+server/src/web.rs+`
 |<<FR-010,FR-010>> |Keep the lights running without devices |implemented |<<NEED-002,NEED-002>>, <<NEED-011,NEED-011>> |<<US-004,US-004>> |<<ADR-0012,ADR-0012>> |`+server/tests/it/devices.rs+` |`+server/src/engine.rs+`
-|<<FR-011,FR-011>> |Show a lost connection |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |– |`+client/tests/connection.test.ts+` |`+client/src/App.svelte+` +
-`+client/src/lib/connection.ts+`
+|<<FR-011,FR-011>> |Show a lost connection |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |– |`+client/tests/connection.test.ts+` +
+`+client/tests/valuewatch.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/lib/connection.ts+` +
+`+client/src/lib/valuewatch.ts+`
 |<<FR-012,FR-012>> |Save a scene |implemented |<<NEED-003,NEED-003>> |<<US-006,US-006>> |<<ADR-0013,ADR-0013>>, <<ADR-0026,ADR-0026>> |`+client/tests/scenes.test.ts+` +
 `+server/tests/it/scene_devices.rs+` +
 `+server/tests/it/scenes.rs+` |`+client/src/Scenes.svelte+` +
@@ -205,6 +207,7 @@
 `+client/src/screens/SettingsScreen.svelte+` +
 `+server/src/engine.rs+`
 |<<FR-034,FR-034>> |Preview the show |implemented |<<NEED-013,NEED-013>> |<<US-020,US-020>> |<<ADR-0023,ADR-0023>> |<<TC-083,TC-083>> +
+`+client/tests/knobstripe.test.ts+` +
 `+client/tests/stageplan-place.test.ts+` +
 `+client/tests/stageplan.test.ts+` +
 `+server/tests/it/stageplan.rs+` |`+client/src/StagePlan.svelte+` +
@@ -2068,12 +2071,32 @@
 `+client/src/lib/livecard.ts+` +
 `+client/src/lib/phone.ts+` +
 `+server/src/engine/effects.rs+`
-|<<FR-900,FR-900>> |The light of a fixture in displays and fader knobs |draft |<<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-600,US-600>>, <<US-602,US-602>> |<<ADR-0120,ADR-0120>> |– |–
+|<<FR-900,FR-900>> |The light of a fixture in displays and fader knobs |implemented |<<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-600,US-600>>, <<US-602,US-602>> |<<ADR-0120,ADR-0120>> |`+client/tests/knobstripe.test.ts+` +
+`+server/tests/it/live_values.rs+` |`+client/src/lib/knobstripe.ts+` +
+`+client/src/lib/stageplan.ts+` +
+`+server/src/engine/values.rs+`
 |<<FR-901,FR-901>> |A display shows the output or the values before the masters |draft |<<NEED-075,NEED-075>> |<<US-602,US-602>> |<<ADR-0120,ADR-0120>> |– |–
-|<<FR-902,FR-902>> |Colour stripe in a fader knob |draft |<<NEED-076,NEED-076>> |<<US-600,US-600>>, <<US-605,US-605>> |<<ADR-0120,ADR-0120>> |– |–
-|<<FR-903,FR-903>> |No stripe on a fader that reaches no fixture |draft |<<NEED-076,NEED-076>> |<<US-600,US-600>> |– |– |–
-|<<FR-904,FR-904>> |An indicator source chosen for a fader |draft |<<NEED-076,NEED-076>> |<<US-601,US-601>> |<<ADR-0120,ADR-0120>> |– |–
-|<<FR-905,FR-905>> |Turn the stripe of a fader off |draft |<<NEED-076,NEED-076>> |<<US-601,US-601>> |– |– |–
+|<<FR-902,FR-902>> |Colour stripe in a fader knob |implemented |<<NEED-076,NEED-076>> |<<US-600,US-600>>, <<US-605,US-605>> |<<ADR-0120,ADR-0120>> |`+client/tests/knobstripe.test.ts+` +
+`+client/tests/valuewatch.test.ts+` +
+`+server/tests/it/live_values.rs+` |`+client/src/App.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/connection.ts+` +
+`+client/src/lib/knobstripe.ts+` +
+`+client/src/lib/stripe.svelte.ts+` +
+`+client/src/phone/PhoneControl.svelte+` +
+`+server/src/engine/values.rs+` +
+`+server/src/web.rs+`
+|<<FR-903,FR-903>> |No stripe on a fader that reaches no fixture |implemented |<<NEED-076,NEED-076>> |<<US-600,US-600>> |– |`+client/tests/knobstripe.test.ts+` +
+`+server/tests/it/live_values.rs+` |`+client/src/lib/knobstripe.ts+`
+|<<FR-904,FR-904>> |An indicator source chosen for a fader |implemented |<<NEED-076,NEED-076>> |<<US-601,US-601>> |<<ADR-0120,ADR-0120>> |`+client/tests/knobstripe.test.ts+` +
+`+server/tests/it/live_values.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/knobstripe.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/values.rs+` +
+`+server/src/web.rs+`
+|<<FR-905,FR-905>> |Turn the stripe of a fader off |implemented |<<NEED-076,NEED-076>> |<<US-601,US-601>> |– |`+client/tests/knobstripe.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/knobstripe.ts+`
 |<<FR-906,FR-906>> |Add a display to a control page |draft |<<NEED-015,NEED-015>>, <<NEED-075,NEED-075>> |<<US-602,US-602>> |– |– |–
 |<<FR-907,FR-907>> |A display sets nothing |draft |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |– |–
 |<<FR-908,FR-908>> |Properties of a display |draft |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |– |–
@@ -2083,7 +2106,7 @@
 |<<FR-912,FR-912>> |Level meter display |draft |<<NEED-075,NEED-075>> |<<US-604,US-604>> |<<ADR-0120,ADR-0120>> |– |–
 |<<FR-913,FR-913>> |Status display |draft |<<NEED-004,NEED-004>>, <<NEED-075,NEED-075>> |<<US-604,US-604>> |<<ADR-0120,ADR-0120>> |– |–
 |<<FR-914,FR-914>> |Displays on a phone |draft |<<NEED-002,NEED-002>>, <<NEED-075,NEED-075>> |<<US-605,US-605>> |– |– |–
-|<<FR-915,FR-915>> |Displays and fader indicators in the project |draft |<<NEED-030,NEED-030>>, <<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-601,US-601>> |– |– |–
+|<<FR-915,FR-915>> |Displays and fader indicators in the project |approved |<<NEED-030,NEED-030>>, <<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-601,US-601>> |– |`+server/tests/it/live_values.rs+` |`+server/src/layouts.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
@@ -2192,7 +2215,10 @@
 |<<NFR-070,NFR-070>> |Steady output with running effects |approved |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |– |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>>, <<ADR-0115,ADR-0115>> |`+server/tests/it/effects_timing.rs+` |–
 |<<NFR-071,NFR-071>> |Formulas of a Script step cannot reach outside their inputs |implemented |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |– |`+server/tests/it/effects_script.rs+` |`+server/src/expression.rs+`
 |<<NFR-072,NFR-072>> |Damaged effect definitions are refused one by one |draft |<<NEED-030,NEED-030>>, <<NEED-070,NEED-070>> |– |<<ADR-0113,ADR-0113>> |– |–
-|<<NFR-090,NFR-090>> |Displays and knob stripes follow the output |draft |<<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-600,US-600>> |<<ADR-0120,ADR-0120>> |– |–
+|<<NFR-090,NFR-090>> |Displays and knob stripes follow the output |approved |<<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-600,US-600>> |<<ADR-0120,ADR-0120>> |`+client/tests/valuewatch.test.ts+` +
+`+server/tests/it/live_values.rs+` +
+`+server/tests/it/live_values_timing.rs+` |`+server/src/engine/values.rs+` +
+`+server/src/web.rs+`
 |===
 
 == Questions
@@ -2487,12 +2513,12 @@
 |<<Q-500,Q-500>> |Which implemented items does the new effect model make obsolete? |answered |<<NEED-070,NEED-070>>, <<ADR-0110,ADR-0110>> |<<FR-826,FR-826>>, <<FR-832,FR-832>>, <<FR-837,FR-837>>, <<FR-839,FR-839>>, <<FR-840,FR-840>>, <<NFR-071,NFR-071>>, <<ADR-0110,ADR-0110>> |drjost, 2026-12-25
 |<<Q-501,Q-501>> |What does a setting do while its lane is <unset>? |answered |<<FR-808,FR-808>> |<<FR-808,FR-808>> |drjost, 2026-12-25
 |<<Q-502,Q-502>> |Do a column release and Stop all stop instances that a Live button started? |answered |<<FR-835,FR-835>> |<<FR-835,FR-835>> |drjost, 2026-12-26
-|<<Q-520,Q-520>> |Which fixture does the automatic stripe of a fader show when its targets reach several fixtures? |open |<<FR-902,FR-902>> |– |–
-|<<Q-521,Q-521>> |Does the light of a fixture include amber, lime, UV, CMY and colour wheel slots? |open |<<FR-900,FR-900>> |– |–
-|<<Q-522,Q-522>> |Do a group colour, a group channel or an effect output chosen as fader indicator darken with the masters? |open |<<FR-904,FR-904>> |– |–
-|<<Q-523,Q-523>> |Which part of the stage does a Fixture plan display show, and where do fixtures go that are not on the stage plan? |open |<<FR-911,FR-911>> |– |–
-|<<Q-524,Q-524>> |What value does a Level meter show for a group channel? |open |<<FR-912,FR-912>> |– |–
-|<<Q-525,Q-525>> |What is "the current scene" in a Status display? |open |<<FR-913,FR-913>> |– |–
-|<<Q-526,Q-526>> |How does a phone show a Fixture plan and a Status display? |open |<<FR-914,FR-914>> |– |–
-|<<Q-527,Q-527>> |Does each fader also get a thin output meter beside its track, as in the prototype? |open |<<NEED-076,NEED-076>>, <<FR-902,FR-902>> |– |–
+|<<Q-520,Q-520>> |Which fixture does the automatic stripe of a fader show when its targets reach several fixtures? |answered |<<FR-902,FR-902>> |<<FR-902,FR-902>> |drjost, 2026-12-26
+|<<Q-521,Q-521>> |Does the light of a fixture include amber, lime, UV, CMY and colour wheel slots? |answered |<<FR-900,FR-900>> |<<FR-034,FR-034>>, <<FR-900,FR-900>> |drjost, 2026-12-26
+|<<Q-522,Q-522>> |Do a group colour, a group channel or an effect output chosen as fader indicator darken with the masters? |answered |<<FR-904,FR-904>> |<<FR-904,FR-904>> |drjost, 2026-12-26
+|<<Q-523,Q-523>> |Which part of the stage does a Fixture plan display show, and where do fixtures go that are not on the stage plan? |answered |<<FR-911,FR-911>> |<<FR-911,FR-911>> |drjost, 2026-12-26
+|<<Q-524,Q-524>> |What value does a Level meter show for a group channel? |answered |<<FR-912,FR-912>> |<<FR-912,FR-912>> |drjost, 2026-12-26
+|<<Q-525,Q-525>> |What is "the current scene" in a Status display? |answered |<<FR-913,FR-913>> |<<FR-913,FR-913>> |drjost, 2026-12-26
+|<<Q-526,Q-526>> |How does a phone show a Fixture plan and a Status display? |answered |<<FR-914,FR-914>> |<<FR-914,FR-914>> |drjost, 2026-12-26
+|<<Q-527,Q-527>> |Does each fader also get a thin output meter beside its track, as in the prototype? |answered |<<NEED-076,NEED-076>>, <<FR-902,FR-902>> |<<FR-902,FR-902>> |drjost, 2026-12-26
 |===
