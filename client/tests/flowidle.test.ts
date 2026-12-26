@@ -1,11 +1,13 @@
-// Signal flow of a fixture: sources that are not sending (FR-700, Q-450).
+// Signal flow: every connected input of a fixture channel and every channel
+// connected to a control, in a stable order (FR-715, FR-716, Q-456).
 import { describe, expect, it } from "vitest";
-import { flowSourceChips } from "../src/lib/flowboard";
-import { idleSourceChips } from "../src/lib/flowidle";
+import type { SourceChip } from "../src/lib/flowboard";
+import { controlRows, inputChips } from "../src/lib/flowidle";
 import type { Chain } from "../src/protocol/Chain";
 import type { Control } from "../src/protocol/Control";
 import type { Device } from "../src/protocol/Device";
 import type { FlowChannel } from "../src/protocol/FlowChannel";
+import type { FlowSource } from "../src/protocol/FlowSource";
 import type { State } from "../src/protocol/State";
 import { show } from "./fixtures/show";
 
@@ -25,6 +27,21 @@ function channel(over: Partial<FlowChannel> = {}): FlowChannel {
   };
 }
 
+const source = (
+  kind: FlowSource["kind"],
+  name: string,
+  over: Partial<FlowSource> = {},
+): FlowSource => ({
+  kind,
+  name,
+  group: null,
+  channel: null,
+  sent: 50,
+  level: 50,
+  counts: false,
+  ...over,
+});
+
 const faderTo = (name: string, targets: Control["targets"]): Control => ({
   name,
   kind: "Fader",
@@ -36,6 +53,26 @@ const faderTo = (name: string, targets: Control["targets"]): Control => ({
   attribute: "Intensity",
   targets,
 });
+
+const groupChannels = {
+  group_channels: [
+    {
+      group: "Pars",
+      offered: [],
+      channels: [
+        {
+          name: "Intensity",
+          label: "Dimmer",
+          kind: "Automatic",
+          changed: false,
+          attribute: "Intensity",
+          routes: [{ fixture: 1, attribute: "Intensity", scale: 100, invert: false }],
+          processing: { limit: 100, curve: "Linear", strength: 0, smooth_ms: 0 },
+        },
+      ],
+    },
+  ],
+} as unknown as Partial<State>;
 
 function withControls(controls: Control[], patch: Partial<State> = {}): State {
   return show({
@@ -55,43 +92,31 @@ const device = (acts_on: Device["acts_on"], over: Partial<Device> = {}): Device 
     ...over,
   }) as unknown as Device;
 
-describe("idle sources of a fixture channel", () => {
-  // @req FR-700
-  it("lists a scene that holds the channel but is not recalled", () => {
+const verse = {
+  name: "Verse",
+  fade_ms: 0,
+  values: [{ fixture: 1, attribute: "Intensity" as const, level: 40 }],
+};
+
+const names = (chips: SourceChip[]) => chips.map((c) => c.name);
+
+describe("connected inputs of a fixture channel", () => {
+  // @req US-420, FR-715
+  it("lists set by hand and a scene that holds the channel, greyed while they send nothing", () => {
     const s = show({
       scenes: [
-        { name: "Verse", fade_ms: 0, values: [{ fixture: 1, attribute: "Intensity", level: 40 }] },
+        verse,
         { name: "Other", fade_ms: 0, values: [{ fixture: 2, attribute: "Intensity", level: 40 }] },
       ],
     });
-    const chips = idleSourceChips(s, 1, channel());
-    expect(chips.map((c) => [c.name, c.idle, c.winner])).toEqual([["Scene Verse", true, false]]);
+    const chips = inputChips(s, 1, channel());
+    expect(chips.map((c) => [c.name, c.idle, c.winner])).toEqual([
+      ["Set by hand", true, false],
+      ["Scene Verse", true, false],
+    ]);
   });
 
-  // @req FR-700
-  it("does not list a source that already sends", () => {
-    const s = show({
-      scenes: [
-        { name: "Verse", fade_ms: 0, values: [{ fixture: 1, attribute: "Intensity", level: 40 }] },
-      ],
-    });
-    const sending = channel({
-      sources: [
-        {
-          kind: "Fader",
-          name: "Verse",
-          group: null,
-          channel: null,
-          sent: 50,
-          level: 50,
-          counts: true,
-        },
-      ],
-    });
-    expect(idleSourceChips(s, 1, sending)).toEqual([]);
-  });
-
-  // @req FR-700
+  // @req US-420, FR-715
   it("lists a control linked directly, through a group or through a group channel", () => {
     const s = withControls(
       [
@@ -100,38 +125,82 @@ describe("idle sources of a fixture channel", () => {
         faderTo("ByChannel", [{ type: "GroupChannel", group: "Pars", channel: "Intensity" }]),
         faderTo("Elsewhere", [{ type: "Group", name: "Spots" }]),
       ],
-      {
-        group_channels: [
-          {
-            group: "Pars",
-            offered: [],
-            channels: [
-              {
-                name: "Intensity",
-                kind: "Automatic",
-                changed: false,
-                attribute: "Intensity",
-                routes: [{ fixture: 1, attribute: "Intensity", scale: 100, invert: false }],
-                processing: { limit: 100, curve: "Linear", strength: 0, smooth_ms: 0 },
-              },
-            ],
-          },
-        ],
-      } as Partial<State>,
+      groupChannels,
     );
-    const names = idleSourceChips(s, 1, channel()).map((c) => c.name);
-    expect(names).toEqual(["Direct", "ByGroup", "ByChannel"]);
-    const via = idleSourceChips(s, 1, channel()).map((c) => c.via);
-    expect(via[2]).toBe("→ Pars · Intensity");
+    const chips = inputChips(s, 1, channel());
+    expect(names(chips)).toEqual([
+      "Set by hand",
+      "ByChannel",
+      "ByGroup",
+      "Direct",
+      "Group channel Pars · Dimmer",
+    ]);
+    expect(chips[1]?.via).toBe("→ Pars · Dimmer");
   });
 
-  // @req FR-700
-  it("lists a Session clip and a device that are not playing", () => {
+  // @req US-420, FR-715
+  it("keeps every entry in its place when inputs start and stop sending", () => {
+    const s = withControls(
+      [
+        faderTo("Zulu", [{ type: "Fixture", fixture: 1 }]),
+        faderTo("Alpha", [{ type: "GroupChannel", group: "Pars", channel: "Intensity" }]),
+      ],
+      {
+        ...groupChannels,
+        scenes: [verse],
+        animations: [
+          {
+            name: "Wave",
+            target: { Fixtures: [1] },
+            pattern: { type: "Shape", shape: "Sine", attribute: "Intensity" },
+          },
+        ] as unknown as State["animations"],
+      },
+    );
+    const order = [
+      "Set by hand",
+      "Scene Verse",
+      "Alpha",
+      "Zulu",
+      "Group channel Pars · Dimmer",
+      "Wave",
+    ];
+    const quiet = inputChips(s, 1, channel());
+    expect(names(quiet)).toEqual(order);
+    expect(quiet.every((c) => c.idle)).toBe(true);
+    const busy = inputChips(
+      s,
+      1,
+      channel({
+        sources: [
+          source("Animation", "Wave"),
+          source("Control", "Alpha", { group: "Pars", channel: "Intensity", counts: true }),
+        ],
+      }),
+    );
+    expect(names(busy)).toEqual(order);
+    expect(busy.map((c) => c.idle ?? false)).toEqual([true, true, false, true, false, false]);
+    expect(busy[2]?.via).toBe("→ Pars · Dimmer");
+    expect(busy[4]?.winner).toBe(true);
+  });
+
+  // @req US-420, FR-715
+  it("lists a sending source that the show does not name within its kind", () => {
+    const s = withControls([faderTo("Zulu", [{ type: "Fixture", fixture: 1 }])], {
+      scenes: [verse],
+    });
+    const chips = inputChips(s, 1, channel({ sources: [source("Control", "Master")] }));
+    expect(names(chips)).toEqual(["Set by hand", "Scene Verse", "Master", "Zulu"]);
+  });
+
+  // @req US-420, FR-715
+  it("lists a Session clip and a device, and marks them when they act", () => {
     const chain: Chain = {
       devices: [device([{ type: "GroupChannel", channel: "Intensity" }])],
       macros: [],
     };
     const s = show({
+      ...groupChannels,
       scenes: [
         {
           name: "Chorus",
@@ -146,22 +215,6 @@ describe("idle sources of a fixture channel", () => {
           },
         },
       ],
-      group_channels: [
-        {
-          group: "Pars",
-          offered: [],
-          channels: [
-            {
-              name: "Intensity",
-              kind: "Automatic",
-              changed: false,
-              attribute: "Intensity",
-              routes: [{ fixture: 1, attribute: "Intensity", scale: 100, invert: false }],
-              processing: { limit: 100, curve: "Linear", strength: 0, smooth_ms: 0 },
-            },
-          ],
-        },
-      ],
       session: {
         quantise: "Bar",
         beat: 0,
@@ -170,54 +223,65 @@ describe("idle sources of a fixture channel", () => {
         chains: { Pars: chain },
       },
     } as unknown as Partial<State>);
-    const names = idleSourceChips(s, 1, channel()).map((c) => c.name);
-    expect(names).toContain("Clip Chorus · Pars");
-    expect(names).toContain("Device Pulse · Pars");
+    const quiet = inputChips(s, 1, channel()).slice(-2);
+    expect(quiet.map((c) => [c.name, c.idle])).toEqual([
+      ["Clip Chorus · Pars", true],
+      ["Device Pulse · Pars", true],
+    ]);
+    const acting = inputChips(s, 1, channel({ modifiers: ["Pulse"] })).slice(-2);
+    expect(acting.map((c) => [c.name, c.idle ?? false])).toEqual([
+      ["Clip Chorus · Pars", true],
+      ["Device Pulse · Pars", false],
+    ]);
+  });
+});
+
+describe("channels connected to a control or an animation", () => {
+  const flows = (sources: FlowSource[] = []) => [
+    {
+      fixture: 1,
+      name: "Par 1",
+      channels: [channel({ attribute: "Red" }), channel({ sources })],
+    },
+    { fixture: 2, name: "Par 2", channels: [channel()] },
+    { fixture: 9, name: "Elsewhere", channels: [channel()] },
+  ];
+
+  // @req US-421, FR-716
+  it("lists every channel of a control in patch order, greyed while it sends nothing", () => {
+    const s = withControls([faderTo("Level", [{ type: "Group", name: "Pars" }])]);
+    const rows = controlRows(s, flows([source("Control", "Level")]), "Level");
+    expect(rows.map((r) => [r.fixture, r.channel.attribute, r.idle])).toEqual([
+      [1, "Intensity", false],
+      [2, "Intensity", true],
+    ]);
+    expect(rows[1]?.chips.map((c) => [c.name, c.idle])).toEqual([["Level", true]]);
   });
 
-  // @req FR-700
-  it("leaves a playing clip out and puts the idle chips below the active ones", () => {
+  // @req US-421, FR-716
+  it("lists the channels of a running animation, also the ones it only modifies", () => {
     const s = show({
-      scenes: [
+      animations: [
         {
-          name: "Chorus",
-          fade_ms: 0,
-          values: [{ fixture: 1, attribute: "Intensity", level: 10 }],
-          clips: {
-            Pars: {
-              type: "Clip",
-              length_beats: 4,
-              script: { formula: "x", last_valid: "x", attribute: "Intensity", layer: "Absolute" },
-            },
-          },
+          name: "Wave",
+          target: { Group: "Pars" },
+          pattern: { type: "Shape", shape: "Sine", attribute: "Intensity" },
+          layer: "Relative",
         },
-      ],
-      session: {
-        quantise: "Bar",
-        beat: 0,
-        at_ms: 0,
-        columns: [{ name: "Pars", group: true, playing: "Chorus", started_beat: 0, queued: null }],
-      },
-    } as unknown as Partial<State>);
-    const names = idleSourceChips(s, 1, channel()).map((c) => c.name);
-    expect(names).not.toContain("Clip Chorus · Pars");
-    // The active chips are untouched and never idle.
-    const active = channel({
-      sources: [
-        {
-          kind: "Control",
-          name: "Fader 1",
-          group: null,
-          channel: null,
-          sent: 70,
-          level: 70,
-          counts: true,
-        },
-      ],
+      ] as unknown as State["animations"],
     });
-    const chips = flowSourceChips(active, null);
-    expect(chips.map((c) => [c.name, c.winner, c.idle ?? false])).toEqual([
-      ["Fader 1", true, false],
+    const fixtures = flows();
+    fixtures[0]?.channels.splice(1, 1, channel({ modifiers: ["Wave"] }));
+    const rows = controlRows(s, fixtures, "Wave");
+    expect(rows.map((r) => [r.fixture, r.idle])).toEqual([
+      [1, false],
+      [2, true],
     ]);
+  });
+
+  // @req US-421, FR-716
+  it("lists nothing for a control that is connected to no channel", () => {
+    const s = withControls([faderTo("Nowhere", [{ type: "Group", name: "Gone" }])]);
+    expect(controlRows(s, flows(), "Nowhere")).toEqual([]);
   });
 });

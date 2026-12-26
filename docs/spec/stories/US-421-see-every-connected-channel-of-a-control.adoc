@@ -1,0 +1,14 @@
+// One story per file: docs/spec/stories/US-NNN-short-title.adoc
+[#US-421]
+= US-421: See every channel a control is connected to
+Status:: draft
+Traces to:: <<FR-716>>
+
+As an operator, I want the view By control to list every channel a control or animation is connected to, so that I see what it will change before it sends.
+
+== Acceptance criteria
+
+* Given a control linked to a group, when it has sent nothing, then every channel of that group it drives is listed greyed and marked "not sending".
+* Given that list, when the control sends, then the rows stay in patch order and then channel order.
+* Given an animation that runs on a group, when it is picked, then every channel it changes is listed, also while another value wins.
+* Given a control that is connected to no fixture channel, when it is picked, then the view says that it reaches none.

@@ -12,12 +12,12 @@
   import "./screens/board.css";
   import { channelKind } from "./lib/channelsview";
   import { groupColour } from "./lib/groupcolours";
-  import { idleSourceChips } from "./lib/flowidle";
-  import { channelSourceName } from "./lib/channelvalue";
+  import { controlRows, inputChips } from "./lib/flowidle";
   import { pageNames } from "./lib/placements";
   import {
     fixtureDarkness,
     flowSources,
+    groupChannelLabel,
     isMuted,
     isSoloed,
     muteMessage,
@@ -30,12 +30,12 @@
     flowMasters,
     flowOutput,
     flowRule,
-    flowSourceChips,
     flowSubtitle,
     flowTitle,
     flowHint,
     flowColumns,
     kindColour,
+    type SourceChip,
   } from "./lib/flowboard";
 
   let {
@@ -58,6 +58,8 @@
   const controls = $derived(flowSources(show));
   const source = $derived(pickedSource ?? controls[0]?.name ?? null);
 
+  // By control asks for every fixture, to also show the channels the control
+  // is connected to but sends nothing to (FR-716).
   const query: FlowQuery | null = $derived(
     by === "fixture"
       ? fixture === null
@@ -65,7 +67,7 @@
         : { Fixtures: { fixtures: [fixture] } }
       : source === null
         ? null
-        : { Source: { name: source } },
+        : { Fixtures: { fixtures: show.fixtures.map((f) => f.id) } },
   );
 
   // @req FR-374, FR-378
@@ -92,19 +94,28 @@
     fixture: number;
     channel: FlowChannel;
     name: string;
+    chips: SourceChip[];
+    idle: boolean;
   }
-  /** One row per fixture channel; By control: the channels the control reaches. */
+  /** One row per fixture channel; By control: the channels the control is connected to. */
+  // @req FR-715, FR-716
   const rows = $derived.by((): Row[] => {
     if (!shown) return [];
+    if (by === "control") {
+      return controlRows(show, shown.fixtures, source ?? "").map((r) => ({
+        ...r,
+        key: `${r.fixture}-${r.channel.attribute}`,
+        name: `${r.name} · ${channelKind(r.channel.attribute).name}`,
+      }));
+    }
     return shown.fixtures.flatMap((f) =>
       f.channels.map((c) => ({
         key: `${f.fixture}-${c.attribute}`,
         fixture: f.fixture,
         channel: c,
-        name:
-          by === "fixture"
-            ? channelKind(c.attribute).name
-            : `${f.name} · ${channelKind(c.attribute).name}`,
+        name: channelKind(c.attribute).name,
+        chips: inputChips(show, f.fixture, c),
+        idle: false,
       })),
     );
   });
@@ -200,7 +211,7 @@
         <div class="empty">Pick a {by} to see where its values come from.</div>
       {:else if !shown}
         <div class="empty">Loading …</div>
-      {:else if shown.fixtures.length === 0}
+      {:else if rows.length === 0 && by === "control"}
         <!-- @req FR-378 -->
         <div class="empty">This control reaches no fixture channel.</div>
       {/if}
@@ -208,28 +219,31 @@
         {const c = $derived(row.channel)}
         {const rule = $derived(flowRule(c))}
         {const out = $derived(flowOutput(c))}
-        {const chain = $derived(flowChain(c, by === "control"))}
-        <div class="cols row">
+        {const chain = $derived(
+          flowChain(c, by === "control", (g, n) => groupChannelLabel(show, g, n)),
+        )}
+        <div class={["cols", "row", { idle: row.idle }]}>
           <!-- @req FR-374 -->
           <div class="chips">
-            <!-- @req FR-700 -->
-            {#each [...flowSourceChips( c, by === "control" ? source : null, (s) => [channelSourceName(show, c, s), ...pageNames(show.layouts, s.name)].join(" · ") ), ...(by === "fixture" ? idleSourceChips(show, row.fixture, c) : [])] as s, i (i)}
-              {#if s.idle && i === flowSourceChips(c, null).length}<span class="break"></span>{/if}
+            <!-- @req FR-715, FR-716 -->
+            {#each row.chips as s, i (i)}
               <span
                 class={["src", { idle: s.idle }]}
                 style={`border-color: ${s.winner ? s.colour : "var(--b-line)"}; background: ${s.winner ? "var(--b-card)" : "var(--b-panel)"}; opacity: ${s.winner ? 1 : s.idle ? 0.4 : 0.55}`}
                 title={s.idle
-                  ? "Could give this channel a value but sends nothing now"
-                  : s.winner
-                    ? "This value counts"
-                    : "Overruled by the mixing rule"}
+                  ? "Connected to this channel but sends nothing now"
+                  : s.noValue
+                    ? "Changes the value of this channel"
+                    : s.winner
+                      ? "This value counts"
+                      : "Overruled by the mixing rule"}
               >
                 <span class="sq" style={`background: ${s.colour}`}></span>
                 <span class="sname">{s.name}</span>
                 {#if s.via}<span class="via">{s.via}</span>{/if}
                 {#if s.idle}
                   <span class="notsending">not sending</span>
-                {:else}
+                {:else if !s.noValue}
                   <span class="bar">
                     <span style={`width: ${s.level}%; background: ${s.colour}`}></span>
                   </span>
@@ -490,9 +504,9 @@
     color: var(--b-muted);
     white-space: nowrap;
   }
-  .break {
-    flex-basis: 100%;
-    height: 0;
+  /* An idle channel of a control: greyed; its chip is greyed by itself. */
+  .cols.row.idle > :not(.chips) {
+    opacity: 0.55;
   }
   .chips {
     display: flex;

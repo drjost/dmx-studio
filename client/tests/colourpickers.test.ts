@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { pickColourMessages, pickerHex, bands, type Band } from "../src/lib/channelsview";
 import { channelSourceName } from "../src/lib/channelvalue";
 import { pickerMessages } from "../src/lib/controls";
-import { idleSourceChips } from "../src/lib/flowidle";
+import { inputChips } from "../src/lib/flowidle";
 import {
   groupColourMessages,
   groupColourOf,
@@ -195,8 +195,10 @@ describe("the colour picker as a remote of a group colour", () => {
     };
     const source = { name: "Channel value", group: "Pars", channel: "Red" };
     expect(channelSourceName(withPicker(), red, source)).toBe("Channel value (Wheel)");
-    expect(idleSourceChips(withPicker(), 1, red).map((c) => c.name)).toEqual([
+    const chips = inputChips(withPicker(), 1, red);
+    expect(chips.filter((c) => c.name.startsWith("Channel value")).map((c) => c.name)).toEqual([
       "Channel value (Wheel)",
     ]);
+    expect(chips.every((c) => c.idle)).toBe(true);
   });
 });
