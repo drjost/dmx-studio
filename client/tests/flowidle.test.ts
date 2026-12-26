@@ -6,6 +6,8 @@ import { controlRows, inputChips } from "../src/lib/flowidle";
 import type { Chain } from "../src/protocol/Chain";
 import type { Control } from "../src/protocol/Control";
 import type { Device } from "../src/protocol/Device";
+import type { EffectInstance } from "../src/protocol/EffectInstance";
+import type { EffectTarget } from "../src/protocol/EffectTarget";
 import type { FlowChannel } from "../src/protocol/FlowChannel";
 import type { FlowSource } from "../src/protocol/FlowSource";
 import type { State } from "../src/protocol/State";
@@ -233,6 +235,65 @@ describe("connected inputs of a fixture channel", () => {
       ["Clip Chorus · Pars", true],
       ["Device Pulse · Pars", false],
     ]);
+  });
+});
+
+describe("effect instances among the inputs of a fixture channel", () => {
+  const instance = (
+    name: string,
+    group: string,
+    outputs: Record<string, EffectTarget>,
+  ): EffectInstance => ({ name, definition: "Chase", group, outputs });
+
+  // @req US-509, FR-815
+  it("lists the instances whose outputs drive the channel as their own kind, greyed while idle", () => {
+    const s = show({
+      ...groupChannels,
+      scenes: [verse],
+      effects: {
+        instances: [
+          instance("Zulu", "Pars", { Level: { to: "Attribute", attribute: "Intensity" } }),
+          instance("Alpha", "Pars", { Dim: { to: "Channel", channel: "Intensity" } }),
+          instance("Red only", "Pars", { Red: { to: "Attribute", attribute: "Red" } }),
+          instance("Spots", "Spots", { Level: { to: "Attribute", attribute: "Intensity" } }),
+        ],
+      },
+      animations: [
+        {
+          name: "Wave",
+          target: { Fixtures: [1] },
+          pattern: { type: "Shape", shape: "Sine", attribute: "Intensity" },
+        },
+      ] as unknown as State["animations"],
+    });
+    const order = [
+      "Set by hand",
+      "Scene Verse",
+      "Group channel Pars · Dimmer",
+      "Alpha",
+      "Zulu",
+      "Wave",
+    ];
+    const quiet = inputChips(s, 1, channel());
+    expect(names(quiet)).toEqual(order);
+    expect(quiet.every((c) => c.idle)).toBe(true);
+    const busy = inputChips(
+      s,
+      1,
+      channel({
+        sources: [source("Effect", "Zulu", { group: "Pars", channel: "Intensity", counts: true })],
+      }),
+    );
+    expect(names(busy)).toEqual(order);
+    expect(busy.map((c) => c.idle ?? false)).toEqual([true, true, false, true, false, true]);
+  });
+
+  // @req US-509, FR-815
+  it("lists a sending instance that the show does not name among the instances", () => {
+    const s = show({ scenes: [verse] });
+    const chips = inputChips(s, 1, channel({ sources: [source("Effect", "Gone")] }));
+    expect(names(chips)).toEqual(["Set by hand", "Scene Verse", "Gone"]);
+    expect(chips[2]?.idle).toBeUndefined();
   });
 });
 
