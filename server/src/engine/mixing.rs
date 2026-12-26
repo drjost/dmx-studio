@@ -992,6 +992,7 @@ impl Engine {
             send.channel = to.clone();
         }
         self.rename_value_channel(group, from, &to);
+        self.rename_channel_in_layouts(group, from, &to);
         self.stored_channel(group, &state).name = to;
         Ok(())
     }

@@ -66,6 +66,18 @@ export function displayItems(): { name: string; description: string; item: Drawe
   }));
 }
 
+/** What the page panel says about the standard controls of the drawer. */
+// @req FR-906
+export function standardControlsHint(): string {
+  const names = DISPLAY_KINDS.map((k) => k.name.toLowerCase());
+  return (
+    "Drawer › Controls: fader, button, colour picker, colour mixer, XY pad, positions, knob, " +
+    `crossfader, gobo wheel, label, and the displays ${names.slice(0, -1).join(", ")} and ` +
+    `${names[names.length - 1]}. Drop one on the page; give a control its targets here, ` +
+    "and a display what it shows."
+  );
+}
+
 /** Whether the control is a display: it shows values and sets none (FR-907). */
 // @req FR-907
 export function isDisplay(control: Pick<Control, "kind">): boolean {
@@ -347,7 +359,8 @@ export function displayMinHeight(control: Control, show: State): number {
     case "LevelMeter":
       return 3;
     case "Status":
-      return rowsFor(60 + 24 * Math.max(1, show.running_effects?.length ?? 0) + 40);
+      // Title, scene and the heading of the effects, then a line for each.
+      return rowsFor(90 + 22 * Math.max(1, show.running_effects?.length ?? 0));
     default:
       return 2;
   }
