@@ -7,9 +7,12 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::fixture_type;
 use dmx_studio::effects::{
-    EffectConnection, EffectDefinition, EffectInstance, EffectTarget, LaneType, StepKind,
+    BuiltIn, EffectConnection, EffectDefinition, EffectInput, EffectInstance, EffectTarget,
+    LaneType, StepKind,
 };
-use dmx_studio::engine::{Attribute, Engine, FixtureId, FlowQuery, MixRule, Percent, SourceKind};
+use dmx_studio::engine::{
+    Attribute, ChannelRoute, Engine, FixtureId, FlowQuery, MixRule, Percent, SourceKind,
+};
 use dmx_studio::layouts::Link;
 
 /// Two fixtures with intensity and red at addresses 1 and 3, in "Front".
@@ -460,4 +463,115 @@ fn lane_names_match_without_regard_to_case_in_formulas_and_connections() {
         &[],
     );
     assert!(engine.set_effect_definition(twice).is_err());
+}
+
+/// The own group channel "Warm" of "Front", routed to the red of both.
+fn warm(engine: &mut Engine, ids: &[FixtureId]) {
+    engine.create_group_channel("Front", "Warm").unwrap();
+    for &fixture in ids {
+        let route = ChannelRoute {
+            fixture,
+            attribute: Some(Attribute::Red),
+            scale: 100.0,
+            invert: false,
+        };
+        engine.set_channel_route("Front", "Warm", route).unwrap();
+    }
+}
+
+// @req FR-354, FR-815
+#[test]
+fn an_output_still_drives_an_own_channel_after_it_is_renamed() {
+    let now = Instant::now();
+    let (mut engine, ids) = rig();
+    warm(&mut engine, &ids);
+    engine.set_effect_definition(level()).unwrap();
+    let mut through = instance("A", "Level", Attribute::Red);
+    let target = |channel: &str| EffectTarget::Channel {
+        channel: channel.into(),
+    };
+    through.outputs.insert("Level".into(), target("Warm"));
+    run(&mut engine, through, now);
+    assert_eq!(dmx(&engine, now, 2), 255);
+
+    engine
+        .rename_group_channel("Front", "Warm", "Amber")
+        .unwrap();
+
+    assert_eq!(
+        engine.effects().instances[0].outputs["Level"],
+        target("Amber")
+    );
+    assert_eq!(dmx(&engine, now, 2), 255);
+    assert_eq!(dmx(&engine, now, 4), 255);
+}
+
+// @req FR-354, FR-815, FR-816
+#[test]
+fn an_output_after_the_mix_still_drives_a_renamed_own_channel() {
+    let now = Instant::now();
+    let (mut engine, ids) = rig();
+    warm(&mut engine, &ids);
+    let before = EffectInput {
+        builtin: Some(BuiltIn::Before),
+        ..input("Before", LaneType::Dmx8, 0.0)
+    };
+    let definition = definition(
+        "After",
+        vec![before, input("Level", LaneType::Dmx8, 255.0)],
+        Vec::new(),
+        &["Level"],
+    );
+    engine.set_effect_definition(definition).unwrap();
+    let mut through = instance("A", "After", Attribute::Red);
+    through.outputs.insert(
+        "Level".into(),
+        EffectTarget::Channel {
+            channel: "Warm".into(),
+        },
+    );
+    run(&mut engine, through, now);
+    assert_eq!(dmx(&engine, now, 2), 255);
+
+    engine
+        .rename_group_channel("Front", "Warm", "Amber")
+        .unwrap();
+
+    assert_eq!(dmx(&engine, now, 2), 255);
+}
+
+// @req FR-354, FR-814
+#[test]
+fn an_input_still_reads_an_own_channel_after_it_is_renamed() {
+    let now = Instant::now();
+    let (mut engine, ids) = rig();
+    warm(&mut engine, &ids);
+    engine.set_effect_definition(level()).unwrap();
+    engine
+        .send_group_channel("Desk", "Front", "Warm", Percent(60.0), now)
+        .unwrap();
+    let source = |channel: &str| EffectConnection::GroupChannel {
+        group: "Front".into(),
+        channel: channel.into(),
+    };
+    run(
+        &mut engine,
+        connect(instance("A", "Level", Attribute::Intensity), source("Warm")),
+        now,
+    );
+    assert_eq!(dmx(&engine, now, 1), 153);
+
+    engine
+        .rename_group_channel("Front", "Warm", "Amber")
+        .unwrap();
+
+    assert_eq!(
+        engine.effects().instances[0].inputs["Level"],
+        source("Amber")
+    );
+    assert_eq!(dmx(&engine, now, 1), 153);
+    engine
+        .send_group_channel("Desk", "Front", "Amber", Percent(20.0), now)
+        .unwrap();
+    assert_eq!(dmx(&engine, now, 1), 51);
 }

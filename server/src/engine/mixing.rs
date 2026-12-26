@@ -895,7 +895,8 @@ impl Engine {
         }
         self.rename_value_channel(group, from, &to);
         self.rename_channel_in_layouts(group, from, &to);
-        self.stored_channel(group, &state).name = to;
+        self.stored_channel(group, &state).name = to.clone();
+        self.rename_effect_channel(group, from, &to);
         Ok(())
     }
 
