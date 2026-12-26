@@ -86,6 +86,7 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
         master_timeout_s: Some(30),
         show_tempo: 120.0,
         session: Default::default(),
+        effects: Default::default(),
     }
 }
 

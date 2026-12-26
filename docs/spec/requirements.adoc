@@ -6378,7 +6378,8 @@ group and runs it. A *lane* is a named channel inside a definition.
 
 [#FR-800]
 === FR-800: An effect definition of inputs, steps and outputs
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
 
@@ -6391,7 +6392,8 @@ Source:: drjost, 2026-12-25 (chat: Ableton device view as example), Q-488; proto
 
 [#FR-801]
 === FR-801: Declare the inputs of a definition
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6404,7 +6406,8 @@ Source:: Q-480, Q-481
 
 [#FR-802]
 === FR-802: A new definition passes its one input through
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6417,7 +6420,8 @@ Source:: Q-485
 
 [#FR-803]
 === FR-803: A step reads lanes, writes declared lanes and passes the rest
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6429,7 +6433,8 @@ Source:: Q-483, Q-485
 
 [#FR-804]
 === FR-804: A step can add a lane
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6441,7 +6446,8 @@ Source:: drjost, 2026-12-25 (chat: a step adds a new channel for the following s
 
 [#FR-805]
 === FR-805: A setting is a fixed value or a lane
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6454,7 +6460,8 @@ Source:: Q-484; canvas artboard "Chosen: lanes + starred ideas"; prototype docs/
 
 [#FR-806]
 === FR-806: Convert a lane to the range of a setting
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6479,14 +6486,15 @@ Source:: drjost, 2026-12-25 (chat: "maybe drag n drop?"); prototype docs/prototy
 
 [#FR-808]
 === FR-808: Remove a lane that is in use
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
 When the operator removes a lane that a setting, a later step or the Output
 block reads, the system shall list every such use and, on confirmation,
-remove the lane, mark each use as <unset>, let each <unset> setting use its
-fixed value and each <unset> output publish nothing, and show a warning on
+remove the lane, mark each use as "unset", let each "unset" setting use its
+fixed value and each "unset" output publish nothing, and show a warning on
 the step, on the collapsed lanes summary and on every instance of the
 definition until a source is picked.
 
@@ -6494,7 +6502,8 @@ Source:: Q-486, Q-501
 
 [#FR-809]
 === FR-809: Choose and name the outputs
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6507,7 +6516,8 @@ Source:: drjost, 2026-12-25 (chat: "the final output block selects which interna
 
 [#FR-810]
 === FR-810: Bypass a step
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6555,7 +6565,8 @@ Source:: canvas idea "where used" (starred), Q-488; prototype docs/prototypes/ef
 
 [#FR-814]
 === FR-814: Make an instance of a definition
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
 
@@ -6569,7 +6580,8 @@ Source:: drjost, 2026-12-25 (chat: "input and output agnostic … reused and ins
 
 [#FR-815]
 === FR-815: An instance output is a source of the channels
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-044>>
 Priority:: should
 
@@ -6658,7 +6670,8 @@ Source:: Q-494
 
 [#FR-822]
 === FR-822: Limits of definitions and instances
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6705,7 +6718,8 @@ Source:: Q-499
 
 [#FR-826]
 === FR-826: Steps that make a lane
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-004>>
 Priority:: should
 
@@ -6737,7 +6751,8 @@ Source:: Q-490, Q-499; canvas artboard "Map step"; prototype docs/prototypes/eff
 
 [#FR-828]
 === FR-828: Steps that change a lane
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6791,7 +6806,8 @@ Source:: Q-489
 
 [#FR-832]
 === FR-832: Script step with one formula per lane
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-054>>
 Priority:: should
 
@@ -6805,13 +6821,15 @@ Source:: Q-489
 
 [#FR-833]
 === FR-833: Lanes, pi, comparisons and if in formulas
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-054>>, <<NEED-070>>
 Priority:: should
 
 While the system evaluates a formula of a Script step, the system shall
 provide every lane that exists at that step as a variable by its name, the
-constant pi, the comparisons <, >, <=, >=, == and != with the result 1 or
+constant pi, the comparisons less than, greater than, at most, at least, equal and
+not equal with the result 1 or
 0, and the function if(condition, a, b) that gives a when the condition is
 not 0 and b otherwise.
 
@@ -6855,7 +6873,8 @@ Source:: Q-485 (internal channels are added by hand, only where needed); prototy
 
 [#NFR-070]
 === NFR-070: Steady output with running effects
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Quality:: performance efficiency
 Traces to:: <<NEED-070>>, <<NEED-001>>, <<NEED-004>>
 
@@ -6867,7 +6886,8 @@ Source:: Q-498, values from NFR-001
 
 [#NFR-071]
 === NFR-071: Formulas of a Script step cannot reach outside their inputs
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Quality:: security
 Traces to:: <<NEED-054>>, <<NEED-070>>
 

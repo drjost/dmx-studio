@@ -3,6 +3,7 @@ import type { Animation } from "./Animation";
 import type { ChannelValue } from "./ChannelValue";
 import type { ControlLevel } from "./ControlLevel";
 import type { CrossfaderState } from "./CrossfaderState";
+import type { Effects } from "./Effects";
 import type { FixtureId } from "./FixtureId";
 import type { FixtureState } from "./FixtureState";
 import type { FixtureType } from "./FixtureType";
@@ -132,4 +133,12 @@ channel_values?: Array<ChannelValue>,
 /**
  * The Session page: quantisation, beat and columns (ADR-0061).
  */
-session?: SessionState, };
+session?: SessionState, 
+/**
+ * The effect definitions and instances (FR-800, FR-814).
+ */
+effects?: Effects, 
+/**
+ * The names of the running instances.
+ */
+running_effects?: Array<string>, };

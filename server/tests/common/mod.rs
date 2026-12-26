@@ -2,6 +2,7 @@
 #![allow(dead_code)]
 
 pub mod anim;
+pub mod effects;
 
 use std::net::{SocketAddr, UdpSocket};
 use std::path::PathBuf;

@@ -8,7 +8,12 @@
 //! beyond a fixed list, so evaluation time is bounded by the formula length
 //! and nothing can reach outside the variables (NFR-054).
 //!
+//! A formula of a Script step of an effect ([`compile_script`], ADR-0111)
+//! adds the lanes of the step as variables, the constant pi, comparisons and
+//! `if`; it reaches nothing else either (NFR-071).
+//!
 //! @req FR-491, FR-492, FR-493, FR-494, FR-496, FR-499, NFR-054
+//! @req FR-832, FR-833, NFR-071
 
 use std::fmt;
 
@@ -49,6 +54,31 @@ enum Var {
     I,
     N,
     Value,
+    /// A lane of a Script step, by its place.
+    Lane(usize),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Compare {
+    Less,
+    More,
+    AtMost,
+    AtLeast,
+    Equal,
+    Unequal,
+}
+
+impl Compare {
+    fn holds(self, a: f64, b: f64) -> bool {
+        match self {
+            Compare::Less => a < b,
+            Compare::More => a > b,
+            Compare::AtMost => a <= b,
+            Compare::AtLeast => a >= b,
+            Compare::Equal => a == b,
+            Compare::Unequal => a != b,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -63,6 +93,8 @@ enum Func {
     Pow,
     Clamp,
     Noise,
+    /// Only in a Script step (FR-833).
+    If,
 }
 
 impl Func {
@@ -90,6 +122,7 @@ enum Node {
     Neg(Box<Node>),
     Binary(char, Box<Node>, Box<Node>),
     Call(Func, Vec<Node>),
+    Compare(Compare, Box<Node>, Box<Node>),
 }
 
 /// A compiled formula.
@@ -151,7 +184,7 @@ fn power(a: f64, b: f64) -> f64 {
     }
 }
 
-fn run(node: &Node, v: &Vars) -> f64 {
+fn run(node: &Node, v: &Vars, lanes: &[f64]) -> f64 {
     match node {
         Node::Number(n) => *n,
         Node::Var(var) => match var {
@@ -160,10 +193,15 @@ fn run(node: &Node, v: &Vars) -> f64 {
             Var::I => v.i,
             Var::N => v.n,
             Var::Value => v.value,
+            Var::Lane(place) => lanes.get(*place).copied().unwrap_or(f64::NAN),
         },
-        Node::Neg(inner) => -run(inner, v),
+        Node::Compare(compare, a, b) => {
+            let (a, b) = (run(a, v, lanes), run(b, v, lanes));
+            f64::from(u8::from(compare.holds(a, b)))
+        }
+        Node::Neg(inner) => -run(inner, v, lanes),
         Node::Binary(op, a, b) => {
-            let (a, b) = (run(a, v), run(b, v));
+            let (a, b) = (run(a, v, lanes), run(b, v, lanes));
             match op {
                 '+' => a + b,
                 '-' => a - b,
@@ -174,7 +212,7 @@ fn run(node: &Node, v: &Vars) -> f64 {
             }
         }
         Node::Call(func, args) => {
-            let arg = |k: usize| run(&args[k], v);
+            let arg = |k: usize| run(&args[k], v, lanes);
             match func {
                 Func::Sin => arg(0).sin(),
                 Func::Cos => arg(0).cos(),
@@ -186,6 +224,14 @@ fn run(node: &Node, v: &Vars) -> f64 {
                 Func::Pow => power(arg(0), arg(1)),
                 Func::Clamp => smaller(larger(arg(0), arg(1)), arg(2)),
                 Func::Noise => noise(arg(0)),
+                // Only the chosen branch is computed.
+                Func::If => {
+                    if arg(0) != 0.0 {
+                        arg(1)
+                    } else {
+                        arg(2)
+                    }
+                }
             }
         }
     }
@@ -196,7 +242,13 @@ impl Formula {
     /// caller treats as "no number" (FR-496). Never panics, never
     /// allocates.
     pub fn eval(&self, vars: &Vars) -> f64 {
-        run(&self.root, vars)
+        run(&self.root, vars, &[])
+    }
+
+    /// As [`Formula::eval`], with the values of the lanes the formula was
+    /// compiled for, in that order (FR-833).
+    pub fn eval_with(&self, vars: &Vars, lanes: &[f64]) -> f64 {
+        run(&self.root, vars, lanes)
     }
 
     /// The result limited to 0 … 1, or `None` where the formula gives no
@@ -214,6 +266,7 @@ enum Token {
     Number(f64),
     Word(String),
     Sign(char),
+    Compare(Compare),
     End,
 }
 
@@ -224,6 +277,8 @@ struct Parser<'a> {
     /// Where the current token starts.
     from: usize,
     depth: usize,
+    /// The lanes of a Script step; none for the expression device.
+    lanes: Option<&'a [String]>,
 }
 
 fn ends_early() -> ExprError {
@@ -231,13 +286,14 @@ fn ends_early() -> ExprError {
 }
 
 impl<'a> Parser<'a> {
-    fn new(chars: &'a [char]) -> Result<Self, ExprError> {
+    fn new(chars: &'a [char], lanes: Option<&'a [String]>) -> Result<Self, ExprError> {
         let mut parser = Parser {
             chars,
             at: 0,
             token: Token::End,
             from: 0,
             depth: 0,
+            lanes,
         };
         parser.advance()?;
         Ok(parser)
@@ -289,6 +345,19 @@ impl<'a> Parser<'a> {
             }
             self.token = Token::Word(self.chars[self.at..end].iter().collect());
             self.at = end;
+        } else if self.lanes.is_some() && "<>=!".contains(c) {
+            let equals = self.chars.get(self.at + 1) == Some(&'=');
+            let compare = match (c, equals) {
+                ('<', false) => Compare::Less,
+                ('>', false) => Compare::More,
+                ('<', true) => Compare::AtMost,
+                ('>', true) => Compare::AtLeast,
+                ('=', true) => Compare::Equal,
+                ('!', true) => Compare::Unequal,
+                _ => return Err(ExprError(format!("The sign \"{c}\" is not allowed here."))),
+            };
+            self.token = Token::Compare(compare);
+            self.at += if equals { 2 } else { 1 };
         } else if "+-*/%^(),".contains(c) {
             self.token = Token::Sign(c);
             self.at += 1;
@@ -317,7 +386,18 @@ impl<'a> Parser<'a> {
         self.token == Token::Sign(c)
     }
 
+    /// Sums, compared from the left (ADR-0111).
     fn expr(&mut self) -> Result<Node, ExprError> {
+        let mut left = self.sum()?;
+        while let Token::Compare(compare) = self.token {
+            self.advance()?;
+            let right = self.sum()?;
+            left = Node::Compare(compare, Box::new(left), Box::new(right));
+        }
+        Ok(left)
+    }
+
+    fn sum(&mut self) -> Result<Node, ExprError> {
         let mut left = self.term()?;
         while let Token::Sign(op @ ('+' | '-')) = self.token {
             self.advance()?;
@@ -397,7 +477,12 @@ impl<'a> Parser<'a> {
                 Ok(inner)
             }
             Token::Word(word) => {
-                let function = Func::named(&word);
+                let script = self.lanes.is_some();
+                let function = Func::named(&word)
+                    .or_else(|| (script && word == "if").then_some((Func::If, 3)));
+                let lane = self
+                    .lanes
+                    .and_then(|lanes| lanes.iter().position(|l| l == &word));
                 let node = match word.as_str() {
                     _ if function.is_some() => None,
                     "t" => Some(Node::Var(Var::T)),
@@ -407,6 +492,8 @@ impl<'a> Parser<'a> {
                     "value" => Some(Node::Var(Var::Value)),
                     "PI" => Some(Node::Number(std::f64::consts::PI)),
                     "TAU" => Some(Node::Number(std::f64::consts::TAU)),
+                    "pi" if script => Some(Node::Number(std::f64::consts::PI)),
+                    _ if lane.is_some() => lane.map(|place| Node::Var(Var::Lane(place))),
                     _ => return Err(ExprError(format!("\"{word}\" is not known here."))),
                 };
                 // The word is known before the next sign is read, so that
@@ -453,13 +540,31 @@ impl<'a> Parser<'a> {
 /// Compiles `text` once; the result is evaluated per fixture and frame
 /// (FR-494, ADR-0062).
 pub fn compile(text: &str) -> Result<Formula, ExprError> {
+    parse(text, None)
+}
+
+/// Compiles the formula of a Script step, which reads `lanes` by name
+/// (FR-832, FR-833, ADR-0111).
+// @req FR-832, FR-833, NFR-071
+pub fn compile_script(text: &str, lanes: &[String]) -> Result<Formula, ExprError> {
+    parse(text, Some(lanes))
+}
+
+/// The words of a formula text, for finding the lanes it reads.
+pub fn words(text: &str) -> std::collections::BTreeSet<&str> {
+    text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .filter(|w| !w.is_empty())
+        .collect()
+}
+
+fn parse(text: &str, lanes: Option<&[String]>) -> Result<Formula, ExprError> {
     let chars: Vec<char> = text.chars().collect();
     if chars.len() > MAX_LENGTH {
         return Err(ExprError(format!(
             "The formula is longer than {MAX_LENGTH} characters."
         )));
     }
-    let mut parser = Parser::new(&chars)?;
+    let mut parser = Parser::new(&chars, lanes)?;
     if parser.token == Token::End {
         return Err(ExprError("The formula is empty.".into()));
     }
