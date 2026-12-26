@@ -2865,3 +2865,10 @@ Recommended:: The setting uses its fixed value, and the step, the collapsed summ
 Answer:: As recommended: the fixed value, with a warning.
 Answered by:: drjost, 2026-12-25
 Applied in:: <<FR-808>>
+
+[#Q-502]
+== Q-502: Do a column release and Stop all stop instances that a Live button started?
+Status:: open
+Traces to:: <<FR-835>>
+Asked:: 2026-12-26, agent (review of PR #103)
+Recommended:: A column release leaves an instance running that a Live button started; Stop all stops every instance, however it was started. Today it is the other way round: the release stops it, and Stop all leaves button-started instances running.

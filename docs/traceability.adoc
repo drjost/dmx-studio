@@ -1950,15 +1950,17 @@
 `+server/src/engine/effects.rs+`
 |<<FR-816,FR-816>> |A definition that reads the value before it acts after the mix |draft |<<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |– |–
 |<<FR-817,FR-817>> |Feed one instance into another |draft |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |– |–
-|<<FR-818,FR-818>> |Start and stop an instance like a clip |implemented |<<NEED-009,NEED-009>>, <<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |<<ADR-0110,ADR-0110>> |`+client/tests/effects-scheduling.test.ts+` +
+|<<FR-818,FR-818>> |Start and stop an instance like a clip |approved |<<NEED-009,NEED-009>>, <<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |<<ADR-0110,ADR-0110>>, <<ADR-0115,ADR-0115>> |`+client/tests/effects-editor.test.ts+` +
+`+client/tests/effects-scheduling.test.ts+` +
 `+server/tests/effects_scheduling.rs+` |`+client/src/Session.svelte+` +
 `+client/src/components/ControlProperties.svelte+` +
+`+client/src/effects/InstanceDialog.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/pages.ts+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/engine/session.rs+`
-|<<FR-819,FR-819>> |Scenes crossfade their instances |implemented |<<NEED-003,NEED-003>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |`+server/tests/effects_scheduling.rs+` |`+server/src/engine/mixing.rs+` +
+|<<FR-819,FR-819>> |Scenes crossfade their instances |approved |<<NEED-003,NEED-003>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |<<ADR-0115,ADR-0115>> |`+server/tests/effects_scheduling.rs+` |`+server/src/engine/mixing.rs+` +
 `+server/src/engine/session.rs+`
 |<<FR-820,FR-820>> |The speed master scales the effects |implemented |<<NEED-009,NEED-009>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |`+server/tests/effects_scheduling.rs+` |`+server/src/effects/plan.rs+` +
 `+server/src/engine/effects.rs+`
@@ -2113,7 +2115,7 @@
 `+client/src/Masters.svelte+`
 |<<NFR-058,NFR-058>> |Time limits with a large patch |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-142,US-142>> |– |<<TC-100,TC-100>> +
 `+server/tests/large_patch.rs+` |–
-|<<NFR-070,NFR-070>> |Steady output with running effects |approved |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |– |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |`+server/tests/effects_timing.rs+` |–
+|<<NFR-070,NFR-070>> |Steady output with running effects |approved |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |– |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>>, <<ADR-0115,ADR-0115>> |`+server/tests/effects_timing.rs+` |–
 |<<NFR-071,NFR-071>> |Formulas of a Script step cannot reach outside their inputs |implemented |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |– |`+server/tests/effects_script.rs+` |`+server/src/expression.rs+`
 |<<NFR-072,NFR-072>> |Damaged effect definitions are refused one by one |draft |<<NEED-030,NEED-030>>, <<NEED-070,NEED-070>> |– |<<ADR-0113,ADR-0113>> |– |–
 |===
@@ -2409,4 +2411,5 @@
 |<<Q-499,Q-499>> |Which extras belong to the first version? |answered |<<NEED-070,NEED-070>> |<<FR-824,FR-824>>, <<FR-825,FR-825>>, <<FR-827,FR-827>>, <<FR-834,FR-834>> |drjost, 2026-12-25
 |<<Q-500,Q-500>> |Which implemented items does the new effect model make obsolete? |answered |<<NEED-070,NEED-070>>, <<ADR-0110,ADR-0110>> |<<FR-826,FR-826>>, <<FR-832,FR-832>>, <<FR-837,FR-837>>, <<NFR-071,NFR-071>>, <<ADR-0110,ADR-0110>> |drjost, 2026-12-25
 |<<Q-501,Q-501>> |What does a setting do while its lane is <unset>? |answered |<<FR-808,FR-808>> |<<FR-808,FR-808>> |drjost, 2026-12-25
+|<<Q-502,Q-502>> |Do a column release and Stop all stop instances that a Live button started? |open |<<FR-835,FR-835>> |– |–
 |===

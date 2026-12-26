@@ -6633,7 +6633,7 @@ Source:: Q-487
 
 [#FR-818]
 === FR-818: Start and stop an instance like a clip
-Status:: implemented
+Status:: approved
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-050>>, <<NEED-009>>
 Priority:: should
@@ -6646,7 +6646,7 @@ Source:: Q-492
 
 [#FR-819]
 === FR-819: Scenes crossfade their instances
-Status:: implemented
+Status:: approved
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-003>>
 Priority:: should

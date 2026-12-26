@@ -253,7 +253,8 @@ impl Plan {
         for &(slot, source) in &self.builtins {
             values[slot] = match source {
                 // Before any time has passed the value of the input stays.
-                BuiltIn::Tempo if at.dt > 0.0 => (at.dbeat / at.dt * 60.0) as f32,
+                // The speed master scales it too (FR-820).
+                BuiltIn::Tempo if at.dt > 0.0 => (at.dbeat / at.dt * 60.0 * at.speed) as f32,
                 BuiltIn::Tempo => values[slot],
                 BuiltIn::Fixture => at.i as f32,
                 BuiltIn::Count => at.n as f32,

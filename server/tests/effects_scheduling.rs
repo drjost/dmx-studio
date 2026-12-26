@@ -8,7 +8,8 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::fixture_type;
 use dmx_studio::effects::{
-    EffectConnection, EffectDefinition, EffectInstance, EffectTarget, LaneType, StepKind,
+    BuiltIn, EffectConnection, EffectDefinition, EffectInput, EffectInstance, EffectTarget,
+    LaneType, StepKind,
 };
 use dmx_studio::engine::{Attribute, Cell, Engine, FixtureId, Quantise};
 
@@ -244,6 +245,30 @@ fn the_speed_master_scales_every_clock_without_a_jump() {
     engine.set_speed_master(50.0, at(start, 1.0));
     assert_near(&mut engine, at(start, 1.0), 2, 64, "no jump");
     assert_near(&mut engine, at(start, 2.0), 2, 96, "at half speed");
+}
+
+// @req FR-820
+#[test]
+fn the_speed_master_scales_the_built_in_tempo_input() {
+    let start = Instant::now();
+    let (mut engine, _) = rig(start);
+    engine.set_quantise(Quantise::None);
+    let tempo = EffectInput {
+        builtin: Some(BuiltIn::Tempo),
+        ..input("Level", LaneType::Dmx8, 0.0)
+    };
+    engine
+        .set_effect_definition(definition("Beat", vec![tempo], Vec::new(), &["Level"]))
+        .unwrap();
+    engine
+        .set_effect_instance(instance("X", "Beat", Attribute::Red, 0))
+        .unwrap();
+    engine.launch_effect("X", start).unwrap();
+    dmx(&mut engine, at(start, 0.5), 2);
+    assert_near(&mut engine, at(start, 1.0), 2, 120, "at 100 %");
+    engine.set_speed_master(50.0, at(start, 1.0));
+    dmx(&mut engine, at(start, 1.5), 2);
+    assert_near(&mut engine, at(start, 2.0), 2, 60, "at half speed");
 }
 
 // @req FR-818

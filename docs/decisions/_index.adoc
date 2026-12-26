@@ -139,3 +139,5 @@ include::0111-formulas-of-a-script-step-read-lanes-and-gain-pi-comparisons-and-i
 include::0112-the-engine-runs-effects-as-compiled-step-plans-in-dependency-order.adoc[leveloffset=+1]
 
 include::0113-effect-definitions-are-copied-into-the-project-file-and-a-shared-library-table.adoc[leveloffset=+1]
+
+include::0115-a-fading-effect-blends-like-a-scene-fade-and-controls-are-looked-up-by-name.adoc[leveloffset=+1]
