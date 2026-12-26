@@ -1,7 +1,7 @@
 // One story per file: docs/spec/stories/US-NNN-short-title.adoc
 [#US-611]
 = US-611: See effect instances in the connection matrix
-Status:: approved
+Status:: implemented
 Traces to:: <<FR-917>>
 
 As an operator, I want to see in the connection matrix what each effect instance drives and which controls start or feed it, so that I find missing links and fixtures that cannot follow an effect before the event.

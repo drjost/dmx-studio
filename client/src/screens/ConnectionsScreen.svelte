@@ -7,11 +7,12 @@
     CHIP_COLOURS,
     conflicts,
     controlDetail,
+    controlInstances,
     fixtureDetail,
+    fixtureInstances,
     matrixCell,
     matrixRows,
     addressRange,
-    chipKind,
     headerName,
     type ChipKind,
     type MatrixRow,
@@ -49,12 +50,49 @@
   const chip = (kind: ChipKind | undefined) => (kind ? CHIP_COLOURS[kind] : "var(--muted)");
   /** The colour of the mark of a card in the details: the kind of the connection (on one fixture, else the first). */
   const markOf = (r: MatrixRow, on?: number) => {
-    const reach =
-      r.reaches.find((x) => x.fixture.id === on && x.word !== "") ??
-      r.reaches.find((x) => x.word !== "");
-    return reach ? chip(chipKind(reach.via, reach.word)) : "var(--line-strong)";
+    const fixtures = on === undefined ? [] : [on];
+    fixtures.push(...(matrix?.fixtures.map((f) => f.id) ?? []));
+    const cell = fixtures.map((f) => matrixCell(r, f)).find((c) => c.kind === "text");
+    return cell ? chip(cell.chip) : "var(--line-strong)";
   };
 </script>
+
+<!-- @req FR-435, FR-917: the cells of one row, of a control or an instance. -->
+{#snippet cells(r: Parameters<typeof matrixCell>[0])}
+  {#each matrix?.fixtures ?? [] as f (f.id)}
+    {const cell = $derived(matrixCell(r, f.id))}
+    <td class={{ on: fixture === f.id }} title={cell.text}>
+      {#if cell.kind === "text"}
+        <span class="chip" style:--chip={chip(cell.chip)}>{cell.text}</span>
+      {:else if cell.kind === "dash"}
+        <span class="dash">–</span>
+      {:else}
+        <span class="none">·</span>
+      {/if}
+    </td>
+  {/each}
+{/snippet}
+
+<!-- @req FR-917: the instances that reach a fixture or a control. -->
+{#snippet instanceCards(list: { name: string; definition: string; line?: string }[])}
+  {#if list.length > 0}
+    <h3>Effects</h3>
+    <ul class="detail" aria-label="Effects">
+      {#each list as i (i.name)}
+        <li class="card">
+          <div class="head">
+            <span class="mark" style:background={CHIP_COLOURS.Effect}></span>
+            <strong>{i.name}</strong>
+            <small class="side">Effect · {i.definition}</small>
+          </div>
+          {#if i.line}
+            <span class="line mono">{i.line}</span>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+  {/if}
+{/snippet}
 
 {#snippet fixtureDetails()}
   {#if matrix && chosenFixture}
@@ -84,6 +122,14 @@
         <li class="alone">No control reaches this fixture.</li>
       {/each}
     </ul>
+    {@render instanceCards(
+      fixtureInstances(matrix, chosenFixture.id).map((i) => ({
+        ...i,
+        line:
+          i.note ??
+          i.channels.map((c) => `${address(c.universe, c.address)} ${c.function}`).join(", "),
+      })),
+    )}
     {#if shared.length > 0}
       <!-- @req FR-438 -->
       <p class="warning" role="alert">
@@ -117,6 +163,7 @@
         <li class="alone">This control reaches no fixture.</li>
       {/each}
     </ul>
+    {@render instanceCards(controlInstances(chosenRow))}
   {:else}
     <p class="intro">
       Click a fixture to see every control that affects it, or a control to see which channels it
@@ -167,7 +214,7 @@
   <div class="work">
     <div class="scroll">
       <div class="pad">
-        {#if !layout || !matrix || matrix.rows.length === 0}
+        {#if !layout || !matrix || matrix.rows.length + matrix.instances.length === 0}
           <p class="empty">
             No controls yet. Add controls to a page in Live and link them to fixtures; they show up
             here.
@@ -220,18 +267,19 @@
                       <small>{r.kind} · {r.page}</small>
                     </button>
                   </th>
-                  {#each matrix.fixtures as f (f.id)}
-                    {const cell = $derived(matrixCell(r, f.id))}
-                    <td class={{ on: fixture === f.id }} title={cell.text}>
-                      {#if cell.kind === "text"}
-                        <span class="chip" style:--chip={chip(cell.chip)}>{cell.text}</span>
-                      {:else if cell.kind === "dash"}
-                        <span class="dash">–</span>
-                      {:else}
-                        <span class="none">·</span>
-                      {/if}
-                    </td>
-                  {/each}
+                  {@render cells(r)}
+                </tr>
+              {/each}
+              <!-- @req FR-917 -->
+              {#each matrix.instances as i (i.name)}
+                <tr>
+                  <th scope="row">
+                    <div class="instance" title={i.name}>
+                      <strong>{i.name}</strong>
+                      <small>Effect · {i.definition}</small>
+                    </div>
+                  </th>
+                  {@render cells(i)}
                 </tr>
               {/each}
             </tbody>
@@ -455,8 +503,11 @@
     font-weight: 400;
     white-space: nowrap;
   }
-  tbody th button {
+  tbody th button,
+  .instance {
+    display: flex;
     width: 100%;
+    box-sizing: border-box;
     min-height: 44px;
     padding: 4px 12px;
     flex-direction: column;
@@ -548,6 +599,11 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+  h3 {
+    margin: 4px 0 0;
+    font-size: var(--fs-small);
+    color: var(--muted);
   }
   .intro {
     margin: 0;

@@ -4697,7 +4697,7 @@ Source:: prototype board Connections (row header)
 
 [#FR-917]
 === FR-917: Show effect instances in the connection matrix
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-048>>, <<NEED-070>>
 Priority:: should

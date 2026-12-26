@@ -3,8 +3,10 @@ import { levelMessages, pressMessages, releaseMessages } from "../src/lib/contro
 import {
   conflicts,
   controlDetail,
+  controlInstances,
   fixedAttribute,
   fixtureDetail,
+  fixtureInstances,
   linkRows,
   matrixCell,
   matrixRows,
@@ -19,7 +21,9 @@ import type { Attribute } from "../src/protocol/Attribute";
 import type { Control } from "../src/protocol/Control";
 import type { EffectDefinition } from "../src/protocol/EffectDefinition";
 import type { EffectInstance } from "../src/protocol/EffectInstance";
+import type { Layout } from "../src/protocol/Layout";
 import type { Link } from "../src/protocol/Link";
+import type { State } from "../src/protocol/State";
 import { at, layout, show } from "./fixtures/show";
 
 function control(kind: Control["kind"], targets: Link[], extra: Partial<Control> = {}): Control {
@@ -412,9 +416,15 @@ describe("effect instances in the connection matrix", () => {
             Green: drive("Green"),
             White: drive("White"),
           }),
-          instance("Pulse", "Chase", "Spots", { Level: drive("Intensity") }, {
-            Rate: { from: "Control", control: "Rate" },
-          }),
+          instance(
+            "Pulse",
+            "Chase",
+            "Spots",
+            { Level: drive("Intensity") },
+            {
+              Rate: { from: "Control", control: "Rate" },
+            },
+          ),
           instance("Look", "Sweep", "Spots", { Zoom: drive("Zoom") }),
         ],
       },
@@ -428,22 +438,28 @@ describe("effect instances in the connection matrix", () => {
       ],
     });
 
-  const desk = () =>
-    layout({
-      name: "Show",
-      controls: [
-        button("Go circle", [{ type: "Effect", name: "Circle" }]),
-        { ...fader([], { name: "Rate" }) },
-        button("Chorus", [{ type: "Scene", name: "Chorus" }]),
-        button("Row", [{ type: "Row", scene: "Chorus" }]),
-        button("Clip", [{ type: "Clip", scene: "Chorus", column: "Spots" }]),
-        button("Both", [
-          { type: "Fixture", fixture: 3 },
-          { type: "Effect", name: "Circle" },
-          { type: "Effect", name: "Pulse" },
-        ]),
-      ],
-    });
+  const desk = (): Layout => ({
+    name: "Desk",
+    columns: 8,
+    rows: 6,
+    pages: [
+      {
+        name: "Show",
+        controls: [
+          button("Go circle", [{ type: "Effect", name: "Circle" }]),
+          { ...fader([], { name: "Rate" }) },
+          button("Chorus", [{ type: "Scene", name: "Chorus" }]),
+          button("Row", [{ type: "Row", scene: "Chorus" }]),
+          button("Clip", [{ type: "Clip", scene: "Chorus", column: "Spots" }]),
+          button("Both", [
+            { type: "Fixture", fixture: 3 },
+            { type: "Effect", name: "Circle" },
+            { type: "Effect", name: "Pulse" },
+          ]),
+        ],
+      },
+    ],
+  });
 
   const matrix = () => matrixRows(desk(), state(), "all");
   const controlRow = (name: string) =>
