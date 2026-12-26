@@ -83,6 +83,12 @@ export function show(patch: Partial<State> = {}): State {
         ],
       },
     ],
+    colour_names: ["Gold", "Blue"],
+    master_palette: "Brand",
+    shown_colours: [
+      { name: "Gold", colour: { red: 100, green: 80, blue: 0 } },
+      { name: "Blue", colour: { red: 0, green: 0, blue: 100 } },
+    ],
     fallback: null,
     hang_output: "Hold",
     output_enabled: true,

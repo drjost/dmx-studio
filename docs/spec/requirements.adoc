@@ -7646,7 +7646,8 @@ Source:: prototype docs/prototypes/palettes ("Fixtures, scenes and effects remem
 
 [#FR-937]
 === FR-937: A Palettes panel of its own on Live
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 
@@ -7659,7 +7660,8 @@ Source:: drjost, 2026-12-26 (chat: palettes get their own Live panel); prototype
 
 [#FR-938]
 === FR-938: Choose the master palette in Apply
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>
 Priority:: should
 
@@ -7672,7 +7674,8 @@ Source:: prototype docs/prototypes/palettes/Main.dc.html (list "Master palette")
 
 [#FR-939]
 === FR-939: Targets and swatches in Apply
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 
@@ -7715,7 +7718,8 @@ Source:: prototype docs/prototypes/palettes/Main.dc.html ("Renaming it here rena
 
 [#FR-942]
 === FR-942: Colour editor in Edit
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 
@@ -7807,7 +7811,8 @@ Source:: drjost, 2026-12-26 (chat: delete asks for confirmation when it is used)
 
 [#FR-949]
 === FR-949: Palettes on a phone
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-002>>
 Priority:: should
 
