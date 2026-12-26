@@ -207,8 +207,9 @@ node shows "Work light".
 === TC-045: Fixture search on a Raspberry Pi 4
 Traces to:: <<NFR-030>>, <<US-080>>
 
-Steps:: Build the full built-in library with `tools/build_library.py`
-(release build, see the script) and run the test that needs it:
+Steps:: Build the full built-in library with
+`cargo run --release --manifest-path server/Cargo.toml --example build_library -- --ofl <checkout> --qlc <checkout>`
+(see `server/examples/build_library.rs`) and run the test that needs it:
 `cargo test --manifest-path server/Cargo.toml --test fixture_library -- --ignored`;
 it must pass before the searches are timed (FR-170).
 Run a release build of the server on a Raspberry Pi 4 with the

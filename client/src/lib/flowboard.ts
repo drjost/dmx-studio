@@ -124,7 +124,11 @@ export interface SourceChip {
  * just that control, marked "overruled by …" where it does not count.
  */
 // @req FR-374, FR-378
-export function flowSourceChips(channel: FlowChannel, only: string | null): SourceChip[] {
+export function flowSourceChips(
+  channel: FlowChannel,
+  only: string | null,
+  nameOf: (source: FlowChannel["sources"][number]) => string = (s) => s.name,
+): SourceChip[] {
   const winner = channel.sources.find((s) => s.counts);
   const list = only ? channel.sources.filter((s) => s.name === only) : channel.sources;
   if (list.length === 0 && !only) {
@@ -136,7 +140,7 @@ export function flowSourceChips(channel: FlowChannel, only: string | null): Sour
         ? "Set by hand"
         : s.kind === "Scene" || s.kind === "Fader"
           ? `${s.kind} ${s.name}`
-          : s.name;
+          : nameOf(s);
     const overruled =
       only && !s.counts && winner ? ` · overruled by ${winner.name || "set by hand"}` : "";
     return {

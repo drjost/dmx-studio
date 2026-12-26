@@ -13,6 +13,7 @@
   import { channelKind } from "./lib/channelsview";
   import { groupColour } from "./lib/groupcolours";
   import { controlRows, inputChips } from "./lib/flowidle";
+  import { pageNames } from "./lib/placements";
   import {
     fixtureDarkness,
     flowSources,
@@ -175,7 +176,10 @@
                 class="sq"
                 style={`background: ${kindColour(s.kind === "animation" ? "Animation" : "Control")}`}
               ></span>
-              <span class="nm">{s.name}</span>
+              <!-- @req FR-720 -->
+              <span class="nm" title={pageNames(show.layouts, s.name).join(", ")}>
+                {[s.name, ...pageNames(show.layouts, s.name)].join(" · ")}
+              </span>
               <span class="side">{s.kind}</span>
             </button>
           </div>

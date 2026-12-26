@@ -1,0 +1,21 @@
+[#US-510]
+= US-510: Start and stop effects like clips
+Status:: draft
+Traces to:: <<FR-818>>, <<FR-819>>, <<FR-820>>, <<FR-835>>, <<FR-837>>
+
+As a lighting operator, I want to start effects from buttons, scenes and
+Session cells on the beat and with fades, so that effects play like the rest
+of my show.
+
+== Acceptance criteria
+
+* Given launch quantise 1 bar, when I press the Live button of an instance
+mid-bar, then it starts at the next bar and fades in over its fade time.
+* Given a Session cell holding an instance, when I launch its row, then the
+instance starts and the clip that played in that column stops.
+* Given scenes A and B that both hold instance X and only A holds Y, when I
+recall B, then Y fades out and X keeps running without a jump.
+* Given the speed master at 50 %, then every Clock of every running instance
+runs at half speed.
+* Given three running instances, when I press Stop all effects, then all
+three stop.

@@ -1,0 +1,24 @@
+[#US-503]
+= US-503: Read and test an effect while editing it
+Status:: draft
+Traces to:: <<FR-810>>, <<FR-811>>, <<FR-812>>, <<FR-813>>, <<FR-825>>, <<FR-834>>
+
+As a lighting operator, I want to try an effect on a preview with test
+sliders, bypass steps and fold the lanes away, so that I see what it does
+before it reaches the lights.
+
+== Acceptance criteria
+
+* Given a definition with inputs, when I move a test slider, then the preview
+of six fixtures and the live values of fixture 1 change, and no DMX value
+changes on the outputs.
+* Given a bypassed Range step, when the definition runs, then the lanes after
+it equal the lanes before it.
+* Given I collapse the lanes area, then each step shows one line with the
+lanes it reads and writes; reopening the definition keeps it collapsed.
+* Given a definition with two instances, when I open Where used, then both
+are listed with their group and connections.
+* Given MIDI learn on a test slider, when I turn a knob of a connected MIDI
+controller, then the slider follows that knob.
+* Given a Map step, when I move a point, then the thumbnail on its header
+changes with it.

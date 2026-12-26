@@ -1,0 +1,14 @@
+{
+  "ofl": {
+    "library": "Open Fixture Library",
+    "repository": "https://github.com/OpenLightingProject/open-fixture-library",
+    "licence": "MIT",
+    "tag": null
+  },
+  "qlc": {
+    "library": "QLC+",
+    "repository": "https://github.com/mcallegari/qlcplus",
+    "licence": "Apache-2.0",
+    "tag": null
+  }
+}

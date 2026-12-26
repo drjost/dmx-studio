@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chain layout A: lanes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+a{color:#8ab8ff}a:hover{color:#b8d4ff}
+.g{display:grid;grid-template-columns:220px 216px 216px 216px 230px;column-gap:12px}
+.hdc{height:104px;box-sizing:border-box;padding:10px 12px;border:1px solid #333b47;border-bottom:none;border-radius:10px 10px 0 0;background:#161a20;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:#e6e9ee;cursor:pointer}
+.hdc.on{border-color:#4c9aff;background:#1c2b44}
+.t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.kv{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#a0a8b4}
+.v{height:22px;padding:0 8px;border-radius:6px;background:#0e1014;border:1px solid #333b47;display:inline-flex;align-items:center;color:#e6e9ee;font-size:12px}
+.sb{height:22px;padding:0 7px;border:1px dashed #333b47;border-radius:6px;background:none;color:#a0a8b4;font:600 11px Inter,sans-serif;cursor:pointer}
+.cl{position:relative;height:46px;box-sizing:border-box;border-left:1px solid #333b47;border-right:1px solid #333b47;background:#161a20}
+.ln{position:absolute;top:50%}
+.pt{position:absolute;top:calc(50% - 6px);width:12px;height:12px;border-radius:6px;box-sizing:border-box;z-index:2}
+.cp{position:absolute;top:11px;height:24px;padding:0 8px;border-radius:6px;display:flex;align-items:center;font-size:12px;font-weight:600;white-space:nowrap;z-index:1}
+.x{width:18px;height:18px;padding:0;border:none;border-radius:9px;background:#262c35;color:#a0a8b4;font-size:10px;cursor:pointer}
+</style>
+</helmet>
+<div style="width:1280px;height:820px;box-sizing:border-box;padding:44px 64px;display:flex;flex-direction:column;gap:14px;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:14px">
+
+<div style="display:flex;align-items:flex-end;gap:16px">
+<div style="flex:1">
+<h1 style="margin:0;font-size:26px;font-weight:700">A · Lanes</h1>
+<p style="margin:6px 0 0;font-size:14px;color:#a0a8b4">Every channel is a horizontal lane. A step's inputs sit on its left edge, its outputs on its right edge, on the row of their channel. Click a step to highlight what it touches.</p>
+</div>
+<button type="button" class="sb" style="height:32px;padding:0 12px;font-size:12px">+ Add step</button>
+<button type="button" class="sb" style="height:32px;padding:0 12px;font-size:12px">Fold unused lanes</button>
+</div>
+
+<div>
+<div class="g">
+<button type="button" class="hdc {{h0}}" onClick="{{pick0}}"><span class="t">Input</span><span style="display:flex;gap:6px"><span class="sb">+ Channel</span><span class="sb">+ Built-in</span></span><span class="kv">5 channels, 2 built in</span></button>
+<button type="button" class="hdc {{h1}}" onClick="{{pick1}}"><span class="t"><span style="width:8px;height:8px;border-radius:4px;background:#3fcf8e"></span>1 · Wave</span><span class="kv">Shape <span class="v">Sine</span></span><span class="kv">Cycle range <span class="v">16 … ¼ beats</span></span></button>
+<button type="button" class="hdc {{h2}}" onClick="{{pick2}}"><span class="t"><span style="width:8px;height:8px;border-radius:4px;background:#3fcf8e"></span>2 · Spread</span><span class="kv">Order <span class="v">Forward</span></span><span class="kv">Amount <span class="v">100 %</span></span></button>
+<button type="button" class="hdc {{h3}}" onClick="{{pick3}}"><span class="t"><span style="width:8px;height:8px;border-radius:4px;background:#3fcf8e"></span>3 · Range</span><span class="kv">Curve <span class="v">Linear</span></span><span class="kv">Writes <span class="v">DMX 8</span></span></button>
+<button type="button" class="hdc {{h4}}" onClick="{{pick4}}" style="border-color:#f5a524"><span class="t">Output</span><span class="kv">Publishes 1 of 7 channels</span><span class="kv">Inputs pass through</span></button>
+</div>
+<sc-for list="{{lanes}}" as="r" hint-placeholder-count="7">
+<div class="g" style="opacity:{{r.op}}">
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5">
+<div class="cl" style="border-bottom:{{c.bb}};border-radius:{{c.rad}};border-color:{{c.bc}}">
+<sc-if value="{{c.L}}" hint-placeholder-val="{{true}}"><div class="ln" style="left:-13px;right:50%;height:{{c.hL}};margin-top:{{c.mL}};background:{{c.col}}"></div></sc-if>
+<sc-if value="{{c.R}}" hint-placeholder-val="{{true}}"><div class="ln" style="left:50%;right:0;height:{{c.hR}};margin-top:{{c.mR}};background:{{c.col}}"></div></sc-if>
+<sc-if value="{{c.dL}}" hint-placeholder-val="{{false}}"><div class="pt" style="left:-7px;background:#0e1014;border:2px solid {{c.col}}"></div></sc-if>
+<sc-if value="{{c.dR}}" hint-placeholder-val="{{false}}"><div class="pt" style="right:-7px;background:{{c.col}}"></div></sc-if>
+<sc-if value="{{c.name}}" hint-placeholder-val="{{false}}"><div style="position:absolute;left:10px;top:6px;right:24px;display:flex;align-items:center;gap:8px;z-index:1;background:#161a20;padding-right:8px"><span style="display:flex;flex-direction:column;line-height:16px"><b style="font-size:13px">{{c.name}}</b><span style="font-size:11px;color:#7f8896">{{c.type}}</span></span><span style="flex:1"></span><button type="button" class="x" aria-label="Remove channel {{c.name}}">✕</button></div></sc-if>
+<sc-if value="{{c.chip}}" hint-placeholder-val="{{false}}"><div class="cp" style="left:{{c.cl}};right:{{c.cr}};background:{{c.cbg}};color:{{c.cfg}};border:1px solid {{c.cbd}}">{{c.chip}}</div></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+
+<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;font-size:12px;color:#a0a8b4">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:28px;height:2px;background:#8ab8ff"></span>DMX</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:28px;height:2px;background:#c792ea"></span>Number</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:28px;height:2px;background:#5fd4c4"></span>Time</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:28px;height:2px;background:#e6e9ee"></span>Switch</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:28px;height:4px;background:#a0a8b4"></span>thick: one value per fixture</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;box-sizing:border-box;border-radius:6px;border:2px solid #a0a8b4"></span>input of a step</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:6px;background:#a0a8b4"></span>output of a step</span>
+<span>a lane with no port passes through unchanged</span>
+</div>
+
+<p style="margin:0;font-size:13px;color:#7f8896">Wave → Spread → Range reads like a sentence: Wave reads Speed as its cycle and Tempo as its clock and adds a Wave lane; Spread makes Wave per fixture; Range maps Wave between Low and High into Level; Output publishes Level as Intensity.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: -1 }; }
+  renderVals() {
+    const C = { dmx: '#8ab8ff', num: '#c792ea', time: '#5fd4c4' };
+    const sel = this.state.sel;
+    const L = [
+      { n: 'Speed', t: 'DMX 8 · 128', ty: 'dmx', c: ['in', ['read', 'Cycle'], 'pass', 'pass', ['out']] },
+      { n: 'Low', t: 'DMX 8 · 0', ty: 'dmx', c: ['in', 'pass', 'pass', ['read', 'Low'], ['out']] },
+      { n: 'High', t: 'DMX 8 · 255', ty: 'dmx', c: ['in', 'pass', 'pass', ['read', 'High'], ['out']] },
+      { n: 'Tempo', t: 'Time · built in', ty: 'time', c: ['in', ['read', 'Clock'], 'pass', 'pass', 'end'] },
+      { n: 'Fixture', t: 'Number · built in', ty: 'num', c: ['in', 'pass', ['read', 'Index'], 'pass', 'end'] },
+      { n: 'Wave', t: 'Number ±1', ty: 'num', thickFrom: 2.5, c: ['none', ['new', '+ Wave · Number ±1'], ['mod', 'per fixture'], ['read', 'In'], ['out']] },
+      { n: 'Level', t: 'DMX 8', ty: 'dmx', thickFrom: 0, c: ['none', 'none', 'none', ['new', '+ Level · DMX 8'], ['out', 'Intensity']] }
+    ];
+    const lanes = L.map((ln, ri) => {
+      const col = C[ln.ty], last = ri === L.length - 1;
+      const cells = ln.c.map((spec, ci) => {
+        const k = Array.isArray(spec) ? spec[0] : spec, lab = Array.isArray(spec) ? spec[1] : '';
+        const thL = ln.thickFrom !== undefined && ci > ln.thickFrom, thR = ln.thickFrom !== undefined && ci + 0.5 > ln.thickFrom;
+        const c = { L: false, R: false, dL: false, dR: false, name: '', type: '', chip: '', col,
+          hL: thL ? '4px' : '2px', mL: thL ? '-2px' : '-1px', hR: thR ? '4px' : '2px', mR: thR ? '-2px' : '-1px',
+          bb: last ? '1px solid #333b47' : 'none', rad: last ? '0 0 10px 10px' : '0', bc: ci === 4 ? '#f5a524' : '#333b47',
+          cl: 'auto', cr: 'auto', cbg: 'none', cfg: '#e6e9ee', cbd: 'transparent' };
+        if (k === 'in') { c.R = true; c.dR = true; c.name = ln.n; c.type = ln.t; }
+        if (k === 'pass') { c.L = true; c.R = true; }
+        if (k === 'read') { c.L = true; c.R = true; c.dL = true; c.chip = '→ ' + lab; c.cl = '14px'; c.cbg = '#0e1014'; c.cfg = col; c.cbd = col; }
+        if (k === 'mod') { c.L = true; c.R = true; c.dL = true; c.dR = true; c.chip = lab; c.cl = '50%'; c.cbg = '#12301f'; c.cfg = '#3fcf8e'; c.cbd = '#2f9e6b'; c.cr = 'auto'; }
+        if (k === 'new') { c.R = true; c.dR = true; c.chip = lab; c.cr = '14px'; c.cbg = '#12301f'; c.cfg = '#3fcf8e'; c.cbd = '#2f9e6b'; }
+        if (k === 'out') { c.L = true; c.dL = true; if (lab) { c.chip = 'publish as ' + lab; c.cl = '16px'; c.cbg = '#3a2a10'; c.cfg = '#f5c26b'; c.cbd = '#f5a524'; } else { c.chip = 'not published'; c.cl = '16px'; c.cfg = '#7f8896'; c.cbd = '#262c35'; } }
+        if (k === 'end') { c.L = true; c.chip = 'built in · not publishable'; c.cl = '16px'; c.cfg = '#5e6673'; }
+        if (k === 'mod') { c.cl = '62px'; }
+        return c;
+      });
+      const touched = sel < 0 || (typeof ln.c[sel] !== 'string' || ln.c[sel] === 'in') && ln.c[sel] !== 'none' && ln.c[sel] !== 'end';
+      return { cells, op: touched ? '1' : '0.3' };
+    });
+    const pick = (i) => () => this.setState({ sel: this.state.sel === i ? -1 : i });
+    const h = (i) => (sel === i ? 'on' : '');
+    return { lanes, pick0: pick(0), pick1: pick(1), pick2: pick(2), pick3: pick(3), pick4: pick(4), h0: h(0), h1: h(1), h2: h(2), h3: h(3), h4: h(4) };
+  }
+}
+</script>
+</body>
+</html>

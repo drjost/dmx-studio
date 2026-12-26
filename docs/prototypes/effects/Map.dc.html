@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Map step: curve editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+a{color:#8ab8ff}a:hover{color:#b8d4ff}
+.chip{height:28px;padding:0 10px;border:1px solid #333b47;border-radius:7px;background:#161a20;color:#c4cad3;font:500 12px Inter,sans-serif;cursor:pointer}
+.chip.on{background:#1c2b44;border-color:#4c9aff;color:#e6e9ee}
+.lb{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#a0a8b4}
+.ch{height:24px;padding:0 8px;border-radius:6px;background:#1c2b44;border:1px solid #4c9aff;display:inline-flex;align-items:center;color:#e6e9ee;font-size:12px}
+.num{width:64px;height:26px;box-sizing:border-box;padding:0 6px;border:1px solid #333b47;border-radius:6px;background:#0e1014;color:#e6e9ee;font:500 12px ui-monospace,Consolas,monospace}
+.x{width:20px;height:20px;padding:0;border:none;border-radius:10px;background:#262c35;color:#a0a8b4;font-size:10px;cursor:pointer}
+input[type=range]{accent-color:#4c9aff}
+</style>
+</helmet>
+<div style="width:1000px;height:760px;box-sizing:border-box;padding:36px 44px;display:flex;flex-direction:column;gap:14px;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:14px">
+<div>
+<h1 style="margin:0;font-size:24px;font-weight:700">Map · input to output with a curve</h1>
+<p style="margin:6px 0 0;font-size:14px;color:#a0a8b4">Drag a point to change the curve · double-click the plane to add a point, a point to remove it · the end points move only up and down.</p>
+</div>
+
+<div style="display:flex;gap:24px;align-items:flex-start">
+<div style="box-sizing:border-box;padding:14px;border:1px solid #333b47;border-radius:12px;background:#161a20">
+<svg width="372" height="372" viewBox="0 0 372 372" role="img" aria-label="Curve from input to output" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerLeave="{{up}}" onDoubleClick="{{addPt}}" style="display:block;touch-action:none;user-select:none">
+<rect x="52" y="12" width="300" height="300" rx="6" fill="#0e1014" stroke="#262c35"></rect>
+<path d="M127 12 V312 M202 12 V312 M277 12 V312 M52 87 H352 M52 162 H352 M52 237 H352" stroke="#1e232b" stroke-width="1"></path>
+<path d="M52 312 L352 12" stroke="#262c35" stroke-width="1" stroke-dasharray="4 4"></path>
+<path d="{{guide}}" stroke="#f5c26b" stroke-width="1" stroke-dasharray="3 3" fill="none" opacity="0.8"></path>
+<path d="{{curve}}" fill="none" stroke="#8ab8ff" stroke-width="2.5" stroke-linejoin="round" style="pointer-events:none"></path>
+<sc-for list="{{handles}}" as="h" hint-placeholder-count="4"><circle cx="{{h.cx}}" cy="{{h.cy}}" r="{{h.r}}" fill="{{h.fill}}" stroke="#8ab8ff" stroke-width="2" onPointerDown="{{h.down}}" onDoubleClick="{{h.del}}" style="cursor:grab"></circle></sc-for>
+<circle cx="{{lx}}" cy="{{ly}}" r="6" fill="#f5a524" style="pointer-events:none"></circle>
+<text x="52" y="332" font-size="11" fill="#7f8896">0</text><text x="352" y="332" font-size="11" fill="#7f8896" text-anchor="end">1</text>
+<text x="202" y="352" font-size="12" fill="#a0a8b4" text-anchor="middle">In · Wave (Number 0–1)</text>
+<text x="44" y="316" font-size="11" fill="#7f8896" text-anchor="end">0</text><text x="44" y="20" font-size="11" fill="#7f8896" text-anchor="end">255</text>
+<text x="16" y="162" font-size="12" fill="#a0a8b4" text-anchor="middle" transform="rotate(-90 16 162)">Out · Level (DMX 8)</text>
+</svg>
+<div style="display:flex;justify-content:space-between;margin-top:8px;font:500 12px ui-monospace,Consolas,monospace;color:#c4cad3"><span>in <span style="color:#f5c26b">{{inTxt}}</span></span><span>out <span style="color:#f5c26b">{{outTxt}}</span></span></div>
+</div>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #333b47;border-radius:10px;background:#161a20">
+<b style="flex:1">6 · Map</b>
+<span style="font-size:12px;color:#a0a8b4">In</span><span class="ch">← Wave ▾</span>
+<span style="font-size:12px;color:#a0a8b4">writes</span><span class="ch" style="background:#12301f;border-color:#2f9e6b;color:#3fcf8e">+ Level · DMX 8 ▾</span>
+</div>
+<div>
+<div class="lb" style="margin-bottom:6px">Presets</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{presets}}" as="p" hint-placeholder-count="7"><button type="button" class="chip" onClick="{{p.pick}}">{{p.label}}</button></sc-for></div>
+</div>
+<div>
+<div class="lb" style="margin-bottom:6px">Between points</div>
+<div style="display:flex;gap:6px"><sc-for list="{{modes}}" as="m" hint-placeholder-count="3"><button type="button" class="chip {{m.cls}}" onClick="{{m.pick}}">{{m.label}}</button></sc-for></div>
+</div>
+<div>
+<div class="lb" style="margin-bottom:6px">Points · in → out</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#7f8896">
+<span style="width:18px">{{r.n}}</span>
+<input class="num" type="number" min="0" max="1" step="0.01" value="{{r.x}}" disabled="{{r.fixed}}" onChange="{{r.setX}}" aria-label="Input of point {{r.n}}">
+<span>→</span>
+<input class="num" type="number" min="0" max="255" step="1" value="{{r.y}}" onChange="{{r.setY}}" aria-label="Output of point {{r.n}}">
+<sc-if value="{{r.canDel}}" hint-placeholder-val="{{false}}"><button type="button" class="x" onClick="{{r.del}}" aria-label="Remove point {{r.n}}">✕</button></sc-if>
+</div>
+</sc-for>
+<button type="button" class="chip" onClick="{{addMid}}" style="align-self:flex-start;border-style:dashed;margin-top:4px">+ Point</button>
+</div>
+</div>
+<div>
+<div class="lb" style="margin-bottom:6px">Test input</div>
+<div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#a0a8b4">
+<button type="button" class="chip {{animCls}}" onClick="{{toggleAnim}}">{{animTxt}}</button>
+<input type="range" min="0" max="100" value="{{testPct}}" onChange="{{setTest}}" aria-label="Test input" style="flex:1">
+</div>
+</div>
+</div>
+</div>
+<p style="margin:0;font-size:12px;color:#7f8896">Map covers what Range and Curve do, and any shape between. The output is shown in the units of the lane it writes; an input of another type is mapped by its range first.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1000,"height":760}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pts: [[0, 0], [0.35, 0.12], [0.7, 0.88], [1, 1]], mode: 'Smooth', drag: -1, t: 1, anim: true, test: 0.5 }; }
+  componentDidMount() {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const loop = (ts) => { if (this.state.anim) this.setState({ t: ts / 1000 }); this.raf = requestAnimationFrame(loop); };
+    const go = () => { cancelAnimationFrame(this.raf); if (!mq.matches) this.raf = requestAnimationFrame(loop); };
+    this.mq = mq; this.onMq = go; mq.addEventListener('change', go); go();
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); if (this.mq) this.mq.removeEventListener('change', this.onMq); }
+  tangents(p) {
+    const n = p.length, d = [], m = new Array(n).fill(0);
+    for (let k = 0; k < n - 1; k++) d[k] = (p[k + 1][1] - p[k][1]) / Math.max(1e-6, p[k + 1][0] - p[k][0]);
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let k = 1; k < n - 1; k++) m[k] = d[k - 1] * d[k] <= 0 ? 0 : (d[k - 1] + d[k]) / 2;
+    for (let k = 0; k < n - 1; k++) {
+      if (d[k] === 0) { m[k] = 0; m[k + 1] = 0; continue; }
+      const a = m[k] / d[k], b = m[k + 1] / d[k], s = a * a + b * b;
+      if (s > 9) { const tau = 3 / Math.sqrt(s); m[k] = tau * a * d[k]; m[k + 1] = tau * b * d[k]; }
+    }
+    return m;
+  }
+  f(p, m, x, mode) {
+    let k = 0; while (k < p.length - 2 && x > p[k + 1][0]) k++;
+    const [x0, y0] = p[k], [x1, y1] = p[k + 1], h = Math.max(1e-6, x1 - x0), t = Math.min(1, Math.max(0, (x - x0) / h));
+    let y;
+    if (mode === 'Steps') y = x >= x1 ? y1 : y0;
+    else if (mode === 'Linear') y = y0 + (y1 - y0) * t;
+    else { const t2 = t * t, t3 = t2 * t; y = (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * h * m[k] + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * h * m[k + 1]; }
+    return Math.min(1, Math.max(0, y));
+  }
+  renderVals() {
+    const S = this.state, p = S.pts, L = 52, T = 12, W = 300;
+    const X = (x) => L + x * W, Y = (y) => T + (1 - y) * W;
+    const m = this.tangents(p);
+    let curve = '';
+    for (let j = 0; j <= 150; j++) { const x = j / 150; curve += (j ? ' L' : 'M') + X(x).toFixed(1) + ' ' + Y(this.f(p, m, x, S.mode)).toFixed(1); }
+    const setPts = (np) => this.setState({ pts: np });
+    const toPlane = (e) => { const r = e.currentTarget.getBoundingClientRect(), sx = (e.clientX - r.left) / r.width * 372, sy = (e.clientY - r.top) / r.height * 372; return [(sx - L) / W, 1 - (sy - T) / W]; };
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const place = (np, i, x, y) => {
+      const last = np.length - 1;
+      const nx = i === 0 ? 0 : i === last ? 1 : clamp(x, np[i - 1][0] + 0.01, np[i + 1][0] - 0.01);
+      np[i] = [Math.round(nx * 100) / 100, clamp(y, 0, 1)]; return np;
+    };
+    const handles = p.map((pt, i) => ({ cx: X(pt[0]).toFixed(1), cy: Y(pt[1]).toFixed(1), r: S.drag === i ? 9 : 7, fill: S.drag === i ? '#8ab8ff' : '#161a20',
+      down: (e) => { e.stopPropagation(); this.setState({ drag: i }); },
+      del: (e) => { e.stopPropagation(); if (i > 0 && i < p.length - 1) setPts(p.filter((_, j) => j !== i)); } }));
+    const lin = S.anim ? 0.5 + 0.5 * Math.sin(S.t * 1.3) : S.test;
+    const lout = this.f(p, m, lin, S.mode);
+    const presets = [
+      ['Linear', [[0, 0], [1, 1]], 'Linear'], ['Ease in', [[0, 0], [0.55, 0.15], [1, 1]], 'Smooth'], ['Ease out', [[0, 0], [0.45, 0.85], [1, 1]], 'Smooth'],
+      ['S-curve', [[0, 0], [0.35, 0.12], [0.65, 0.88], [1, 1]], 'Smooth'], ['Invert', [[0, 1], [1, 0]], 'Linear'],
+      ['4 levels', [[0, 0], [0.25, 0.33], [0.5, 0.66], [0.75, 1], [1, 1]], 'Steps'], ['Threshold', [[0, 0], [0.5, 1], [1, 1]], 'Steps'], ['Bump', [[0, 0], [0.5, 1], [1, 0]], 'Smooth']
+    ].map(([label, pts, mode]) => ({ label, pick: () => this.setState({ pts: pts.map((q) => q.slice()), mode }) }));
+    const modes = ['Smooth', 'Linear', 'Steps'].map((mo) => ({ label: mo, cls: S.mode === mo ? 'on' : '', pick: () => this.setState({ mode: mo }) }));
+    const rows = p.map((pt, i) => ({ n: String(i + 1), x: pt[0].toFixed(2), y: Math.round(pt[1] * 255), fixed: i === 0 || i === p.length - 1, canDel: i > 0 && i < p.length - 1,
+      setX: (e) => setPts(place(p.map((q) => q.slice()), i, Number(e.target.value), pt[1])),
+      setY: (e) => setPts(place(p.map((q) => q.slice()), i, pt[0], Number(e.target.value) / 255)),
+      del: () => setPts(p.filter((_, j) => j !== i)) }));
+    const insert = (x, y) => { const np = p.map((q) => q.slice()); let k = 1; while (k < np.length && np[k][0] < x) k++; if (np[k - 1][0] + 0.01 >= x || (np[k] && np[k][0] - 0.01 <= x)) return; np.splice(k, 0, [Math.round(x * 100) / 100, clamp(y, 0, 1)]); setPts(np); };
+    return {
+      curve, handles, presets, modes, rows,
+      lx: X(lin).toFixed(1), ly: Y(lout).toFixed(1),
+      guide: 'M' + X(lin).toFixed(1) + ' 312 V' + Y(lout).toFixed(1) + ' H52',
+      inTxt: lin.toFixed(2), outTxt: String(Math.round(lout * 255)),
+      move: (e) => { if (S.drag < 0) return; const q = toPlane(e); setPts(place(p.map((r) => r.slice()), S.drag, q[0], q[1])); },
+      up: () => { if (S.drag >= 0) this.setState({ drag: -1 }); },
+      addPt: (e) => { const q = toPlane(e); if (q[0] > 0 && q[0] < 1) insert(q[0], q[1]); },
+      addMid: () => { let best = 0, gap = 0; for (let k = 0; k < p.length - 1; k++) { const g = p[k + 1][0] - p[k][0]; if (g > gap) { gap = g; best = k; } } const x = (p[best][0] + p[best + 1][0]) / 2; insert(x, this.f(p, m, x, S.mode)); },
+      animCls: S.anim ? 'on' : '', animTxt: S.anim ? 'Moving' : 'Still', toggleAnim: () => this.setState({ anim: !S.anim, test: lin }),
+      testPct: Math.round(lin * 100), setTest: (e) => this.setState({ anim: false, test: Number(e.target.value) / 100 })
+    };
+  }
+}
+</script>
+</body>
+</html>

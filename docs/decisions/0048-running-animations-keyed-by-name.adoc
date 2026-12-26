@@ -1,10 +1,11 @@
 [#ADR-0048]
 = ADR-0048: Run animations in the engine keyed by name, with start, update and stop taking the time; defaults come from the client
-:status: accepted
+:status: superseded
 :date: 2026-12-22
 :decision-makers: drjost (proposed by agent)
 
 Status:: {status}
+Superseded by:: <<ADR-0110>>, accepted by drjost, 2026-12-25
 Traces to:: <<FR-016>>, <<FR-017>>, <<FR-018>>, <<FR-019>>, <<FR-020>>, <<FR-100>>, <<FR-101>>, <<FR-103>>, <<FR-105>>, <<FR-106>>, <<FR-113>>, <<FR-114>>, <<FR-115>>, <<ADR-0030>>, <<ADR-0012>>
 
 == Context and problem statement

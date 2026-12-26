@@ -11,10 +11,18 @@ import type { FixtureState } from "../protocol/FixtureState";
 import type { FlowChannel } from "../protocol/FlowChannel";
 import type { FlowSource } from "../protocol/FlowSource";
 import type { State } from "../protocol/State";
+import {
+  CHANNEL_VALUE,
+  channelFaders,
+  channelInputName,
+  channelSourceName,
+  isChannelFader,
+} from "./channelvalue";
 import { flowSourceChips, SOURCE_COLOURS, type SourceChip } from "./flowboard";
 import { reaches } from "./linking";
 import { groupChannelLabel } from "./mixing";
 import { targetsOf } from "./pages";
+import { pageNames } from "./placements";
 
 /** The kinds of input, in the order they are listed. */
 const RANK = { hand: 0, scene: 1, control: 2, groupChannel: 3, animation: 4, session: 5 } as const;
@@ -129,7 +137,8 @@ function controlChannels(show: State, control: Control, fixture: FixtureState): 
   const found = (
     reaches(control, show, []).find((r) => r.fixture.id === fixture.id)?.channels ?? []
   )
-    .map((c) => c.function as Attribute)
+    // By address: a raw channel is named by its fixture, not its attribute.
+    .flatMap((c) => fixture.channels[c.address - fixture.address] ?? [])
     .concat(
       targetsOf(control).flatMap((t) =>
         t.type === "Animation" && t.animation
@@ -147,6 +156,11 @@ function controlVia(show: State, control: Control, fixture: number, attribute: A
   );
   return link?.type === "GroupChannel" ? viaText(show, link.group, link.channel) : "";
 }
+
+/** A control's name, followed by the pages of a linked one. */
+// @req FR-720
+const withPages = (show: State, name: string) =>
+  [name, ...pageNames(show.layouts, name)].join(" · ");
 
 const byName = (kind: FlowSource["kind"], name: string) => (s: FlowSource) =>
   s.kind === kind && s.name === name;
@@ -220,16 +234,32 @@ function connected(show: State, fixture: FixtureState, attribute: Attribute): In
     );
   }
   for (const control of allControls(show)) {
+    if (isChannelFader(control)) continue;
     if (inputs.some((i) => i.rank === RANK.control && i.name === control.name)) continue;
     if (!controlChannels(show, control, fixture).includes(attribute)) continue;
     inputs.push(
       input(
         RANK.control,
         control.name,
-        control.name,
+        withPages(show, control.name),
         SOURCE_COLOURS.control,
         byName("Control", control.name),
         { via: controlVia(show, control, fixture.id, attribute) },
+      ),
+    );
+  }
+  // @req FR-723: one input for the channel value faders that reach the channel.
+  const faders = channelFaders(show).filter((c) =>
+    controlChannels(show, c, fixture).includes(attribute),
+  );
+  if (faders.length > 0) {
+    inputs.push(
+      input(
+        RANK.control,
+        CHANNEL_VALUE,
+        channelInputName(faders),
+        SOURCE_COLOURS.control,
+        byName("Control", CHANNEL_VALUE),
       ),
     );
   }
@@ -272,9 +302,19 @@ function reported(source: FlowSource): Input {
   return input(rank, source.name, source.name, "", byName(source.kind, source.name));
 }
 
+/** A sending source as it is named: with its faders or its pages. */
+// @req FR-720, FR-723
+function sourceName(show: State, channel: FlowChannel, source: FlowSource): string {
+  return source.name === CHANNEL_VALUE
+    ? channelSourceName(show, channel, source)
+    : withPages(show, source.name);
+}
+
 /** The chip of a source that sends, worded as the report has it. */
 function sending(show: State, channel: FlowChannel, source: FlowSource): SourceChip {
-  const [chip] = flowSourceChips({ ...channel, sources: [source] }, null);
+  const [chip] = flowSourceChips({ ...channel, sources: [source] }, null, (s) =>
+    sourceName(show, channel, s),
+  );
   const via = source.group && source.channel ? viaText(show, source.group, source.channel) : "";
   return { ...(chip as SourceChip), via };
 }
@@ -342,7 +382,10 @@ export interface ControlRow {
  */
 // @req FR-716
 export function controlRows(show: State, flows: FixtureFlow[], source: string): ControlRow[] {
-  const controls = allControls(show).filter((c) => c.name === source);
+  const controls =
+    source === CHANNEL_VALUE
+      ? channelFaders(show)
+      : allControls(show).filter((c) => c.name === source);
   const animation = show.animations?.find((a) => a.name === source);
   // A control that starts an animation sends through it.
   const names = [
@@ -368,6 +411,7 @@ export function controlRows(show: State, flows: FixtureFlow[], source: string): 
             sources: channel.sources.filter((s) => s.name !== n || s.kind !== "Scene"),
           },
           n,
+          (s) => sourceName(show, channel, s),
         ),
       );
       const acting = sent.length === 0 && names.some((n) => channel.modifiers.includes(n));
@@ -376,7 +420,14 @@ export function controlRows(show: State, flows: FixtureFlow[], source: string): 
         .map((c) => controlVia(show, c, fixture.id, channel.attribute))
         .find((v) => v !== "");
       const quiet: SourceChip = {
-        name: source,
+        name:
+          source === CHANNEL_VALUE
+            ? channelInputName(
+                controls.filter((c) =>
+                  controlChannels(show, c, fixture).includes(channel.attribute),
+                ),
+              )
+            : withPages(show, source),
         via: via ?? "",
         colour: animation ? SOURCE_COLOURS.animation : SOURCE_COLOURS.control,
         level: 0,

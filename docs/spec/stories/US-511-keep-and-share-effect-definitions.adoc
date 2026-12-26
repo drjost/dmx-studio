@@ -1,0 +1,19 @@
+[#US-511]
+= US-511: Keep effect definitions in the show and share them between shows
+Status:: draft
+Traces to:: <<FR-821>>, <<FR-822>>
+
+As a lighting operator, I want my effects saved with the show and in a
+shared library, within clear limits, so that I take them to the next show
+and the output stays steady.
+
+== Acceptance criteria
+
+* Given a show with a definition, when I save and load the show on another
+server, then the definition and its instances are there.
+* Given I store a definition in the library, when I open another show, then
+I can copy it from the library into that show.
+* Given a definition with 16 steps, when I add a 17th, then it is refused
+with a message naming the limit of 16 steps.
+* Given 32 running instances, when I start a 33rd, then it is refused with a
+message naming the limit.

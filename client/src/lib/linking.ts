@@ -9,8 +9,11 @@ import type { Layout } from "../protocol/Layout";
 import type { Link } from "../protocol/Link";
 import type { ResponseCurve } from "../protocol/ResponseCurve";
 import type { State } from "../protocol/State";
+import { channelName } from "./channelnames";
 import { behaviourOf, fixturesOf, levelOf, mixerChannels } from "./controls";
+import { isChannelFader } from "./channelvalue";
 import { targetsOf } from "./pages";
+import { pageNames } from "./placements";
 import { linkKey } from "./targetpicker";
 
 /** Range, invert, curve and fan of a control, with their defaults (FR-416 to FR-419). */
@@ -268,7 +271,8 @@ export function reaches(control: Control, show: State, selection: number[]): Rea
     if (t.type === "Channel") {
       const f = ownerOf(show, t.universe, t.channel);
       if (!f) continue;
-      const function_ = f.channels[t.channel - f.address] ?? "Channel";
+      // @req FR-714
+      const function_ = channelName(show, f.id, f.channels[t.channel - f.address] ?? "Channel");
       const r = entry(f);
       if (r.word === "") r.via = "raw";
       add(r, [{ universe: t.universe, address: t.channel, function: function_ }], function_);
@@ -285,7 +289,13 @@ export function reaches(control: Control, show: State, selection: number[]): Rea
         if (route?.attribute) {
           r.routed = true;
           if (r.word === "") r.via = "group channel";
-          add(r, channelsOf(f, [route.attribute]), route.attribute);
+          // @req FR-714
+          const name = channelName(show, f.id, route.attribute);
+          add(
+            r,
+            channelsOf(f, [route.attribute]).map((c) => ({ ...c, function: name })),
+            name,
+          );
         } else if (r.routed === undefined) r.routed = false;
       }
     } else if (t.type === "Animation" && t.animation) {
@@ -384,12 +394,17 @@ export interface Matrix {
 // @req FR-435
 export function matrixRows(layout: Layout, show: State, page: number | "all"): Matrix {
   const rows: MatrixRow[] = [];
+  // A linked control has one row, which names its pages (FR-720).
+  const listed = new Set<string>();
   layout.pages.forEach((p, pageIndex) => {
     if (page !== "all" && page !== pageIndex) return;
     p.controls.forEach((control, index) => {
       if (control.kind === "Label") return;
+      if (control.linked && listed.has(control.name)) return;
+      listed.add(control.name);
+      const layouts = show.layouts.some((l) => l.name === layout.name) ? show.layouts : [layout];
       rows.push({
-        page: p.name,
+        page: (control.linked && pageNames(layouts, control.name).join(", ")) || p.name,
         pageIndex,
         index,
         name: control.label ?? control.name,
@@ -499,7 +514,8 @@ export interface Conflict {
 // @req FR-438
 export function conflicts(matrix: Matrix, fixture: number): Conflict[] {
   const byChannel = new Map<string, { channel: ReachChannel; controls: string[] }>();
-  for (const row of matrix.rows) {
+  // @req FR-723: the faders of a channel value are one input, not a conflict.
+  for (const row of matrix.rows.filter((r) => !isChannelFader(r.control))) {
     const r = row.reaches.find((x) => x.fixture.id === fixture);
     for (const c of r?.channels ?? []) {
       const key = `${c.universe}.${c.address}`;
