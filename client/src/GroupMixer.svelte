@@ -24,6 +24,7 @@
     routedLabel,
     soloMessage,
   } from "./lib/mixing";
+  import { routeOptions } from "./lib/channelnames";
   import { mapColumnOfGroupChannel } from "./lib/chains";
   import ChainView from "./ChainView.svelte";
   import Panel from "./screens/Panel.svelte";
@@ -54,10 +55,6 @@
 
   function fixtureName(id: number): string {
     return show.fixtures.find((f) => f.id === id)?.name ?? `#${id}`;
-  }
-
-  function attributesOf(id: number): Attribute[] {
-    return [...new Set(show.fixtures.find((f) => f.id === id)?.channels ?? [])];
   }
 
   function channelCount(group: string): number {
@@ -320,8 +317,9 @@
                     }}
                   >
                     <option value="">not routed</option>
-                    {#each attributesOf(r.fixture) as a (a)}
-                      <option value={a}>{a}</option>
+                    <!-- @req FR-714 -->
+                    {#each routeOptions(show, r.fixture) as o (o.value)}
+                      <option value={o.value}>{o.label}</option>
                     {/each}
                   </select>
                 </td>

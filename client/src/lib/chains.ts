@@ -14,8 +14,10 @@ import type { MoveShape } from "../protocol/MoveShape";
 import type { Param } from "../protocol/Param";
 import type { Shape } from "../protocol/Shape";
 import type { Speed } from "../protocol/Speed";
+import { channelName } from "./channelnames";
 import { cloneData } from "./clone";
 import { compile, formulaError } from "./expression";
+import { groupChannelLabel } from "./mixing";
 import type { Spread } from "../protocol/Spread";
 import type { State } from "../protocol/State";
 
@@ -183,13 +185,14 @@ export function paramLabel(device: Device | undefined, param: Param): string {
   return parameters(device).find((p) => p.param === param)?.label ?? PARAM_LABELS[param];
 }
 
-function targetLabel(target: ChainTarget, state: State): string {
+// @req FR-714
+function targetLabel(target: ChainTarget, state: State, column: string): string {
   const fixture = (id: number) => state.fixtures.find((f) => f.id === id)?.name ?? `Fixture ${id}`;
   switch (target.type) {
     case "GroupChannel":
-      return target.channel;
+      return groupChannelLabel(state, column, target.channel);
     case "Channel":
-      return `${target.attribute} of ${fixture(target.fixture)}`;
+      return `${channelName(state, target.fixture, target.attribute)} of ${fixture(target.fixture)}`;
     case "Fixture":
       return fixture(target.fixture);
     case "Group":
@@ -200,8 +203,10 @@ function targetLabel(target: ChainTarget, state: State): string {
 /** What a device does: the attributes it acts on, the parameters it
  * modulates, or "not mapped" (FR-467). */
 // @req FR-467
-export function describe(device: Device, chain: Chain, state: State): string {
-  if (device.acts_on.length > 0) return device.acts_on.map((t) => targetLabel(t, state)).join(", ");
+export function describe(device: Device, chain: Chain, state: State, column = ""): string {
+  if (device.acts_on.length > 0) {
+    return device.acts_on.map((t) => targetLabel(t, state, column)).join(", ");
+  }
   if (device.modulations.length > 0) {
     return device.modulations
       .map((m) => {

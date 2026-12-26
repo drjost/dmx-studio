@@ -9,6 +9,7 @@ import type { Layout } from "../protocol/Layout";
 import type { Link } from "../protocol/Link";
 import type { ResponseCurve } from "../protocol/ResponseCurve";
 import type { State } from "../protocol/State";
+import { channelName } from "./channelnames";
 import { behaviourOf, fixturesOf, hasFixtureTargets, levelOf, mixerChannels } from "./controls";
 import { isChannelRemote } from "./channelvalue";
 import { COLOUR_CHANNEL, COLOUR_PARTS, colourLinks, hasGroupColour } from "./groupcolour";
@@ -273,7 +274,8 @@ export function reaches(control: Control, show: State, selection: number[]): Rea
     if (t.type === "Channel") {
       const f = ownerOf(show, t.universe, t.channel);
       if (!f) continue;
-      const function_ = f.channels[t.channel - f.address] ?? "Channel";
+      // @req FR-714
+      const function_ = channelName(show, f.id, f.channels[t.channel - f.address] ?? "Channel");
       const r = entry(f);
       if (r.word === "") r.via = "raw";
       add(r, [{ universe: t.universe, address: t.channel, function: function_ }], function_);
@@ -297,7 +299,17 @@ export function reaches(control: Control, show: State, selection: number[]): Rea
         if (routes.length > 0) {
           r.routed = true;
           if (r.word === "") r.via = "group channel";
-          add(r, channelsOf(f, routes), wordOf(routes));
+          // @req FR-714
+          const channels = channelsOf(f, routes).map((c) => ({
+            ...c,
+            function: channelName(show, f.id, c.function),
+          }));
+          const [first] = routes;
+          add(
+            r,
+            channels,
+            routes.length === 1 && first ? channelName(show, f.id, first) : wordOf(routes),
+          );
         } else if (r.routed === undefined) r.routed = false;
       }
     } else if (t.type === "Animation" && t.animation) {

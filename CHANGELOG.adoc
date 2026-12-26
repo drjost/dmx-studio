@@ -87,5 +87,6 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* The route dropdowns of the group panel and the group mixer, the channel entries of the target picker, what a chain device acts on and the connection matrix show a raw channel of a fixture by its name from the fixture definition, such as "Strobe", instead of "Raw:5", with the channel number in brackets where two channels of the fixture share the name; stored and sent values are unchanged (FR-714, FR-357).
 * Visual review of UI concept 2: editing a device chain (adding, copying, duplicating a device, undo) no longer fails in the browser because of a copy of reactive data; the shared target picker, the device settings (speed, depth, spread) and checkbox labels are laid out as rows instead of stacked and upper-case; group names in the group mixer are visible on narrow screens; descenders of scene and clip names are no longer cut; Tap and its tempo no longer touch; fixture names at the edge of the stage plan are not clipped; file fields look like the other buttons (FR-474, FR-483, FR-502, FR-547, NFR-056, NFR-057).
 * The output no longer drops a frame when the engine thread wakes up more than one frame late; it catches up within 100 ms and restarts its schedule only after a longer stall (NFR-001).
