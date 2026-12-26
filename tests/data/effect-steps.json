@@ -446,6 +446,195 @@
    }
   ]
  },
+ "Pattern": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "pattern",
+    "range": "Choice",
+    "choices": [
+     "Odd",
+     "Even",
+     "Every n-th",
+     "Halves",
+     "Blocks"
+    ],
+    "default": 0.0
+   },
+   {
+    "name": "size",
+    "range": "Number",
+    "low": 1,
+    "high": 32,
+    "default": 2
+   },
+   {
+    "name": "invert",
+    "range": "Switch",
+    "default": 0.0
+   }
+  ]
+ },
+ "Spread": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "phase",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "order",
+    "range": "Choice",
+    "choices": [
+     "Forward",
+     "Mirrored"
+    ],
+    "default": 0.0
+   },
+   {
+    "name": "along",
+    "range": "Choice",
+    "choices": [
+     "Stage left to right",
+     "Front to back",
+     "Patch order"
+    ],
+    "default": 0.0
+   },
+   {
+    "name": "amount",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 1
+   },
+   {
+    "name": "wings",
+    "range": "Number",
+    "low": 1,
+    "high": 8,
+    "default": 1
+   }
+  ]
+ },
+ "Hold": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "in",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "when",
+    "range": "Choice",
+    "choices": [
+     "Next beat",
+     "Next bar",
+     "Trigger"
+    ],
+    "default": 0.0
+   },
+   {
+    "name": "trigger",
+    "range": "Switch",
+    "default": 0.0
+   }
+  ]
+ },
+ "Delay": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "in",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "time",
+    "range": "Time",
+    "low": 0,
+    "high": 16,
+    "default": 1
+   },
+   {
+    "name": "clock",
+    "range": "Choice",
+    "choices": [
+     "Beats",
+     "Seconds"
+    ],
+    "default": 0.0
+   }
+  ]
+ },
+ "Trigger": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "in",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.0
+   },
+   {
+    "name": "every",
+    "range": "Choice",
+    "choices": [
+     "Beat",
+     "Bar",
+     "Level"
+    ],
+    "default": 0.0
+   },
+   {
+    "name": "level",
+    "range": "Number",
+    "low": 0.0,
+    "high": 1.0,
+    "default": 0.5
+   }
+  ]
+ },
+ "Envelope": {
+  "writes": 1,
+  "settings": [
+   {
+    "name": "trigger",
+    "range": "Switch",
+    "default": 0.0
+   },
+   {
+    "name": "attack",
+    "range": "Time",
+    "low": 0,
+    "high": 60,
+    "default": 0.1
+   },
+   {
+    "name": "hold",
+    "range": "Time",
+    "low": 0,
+    "high": 60,
+    "default": 0.2
+   },
+   {
+    "name": "release",
+    "range": "Time",
+    "low": 0,
+    "high": 60,
+    "default": 0.5
+   }
+  ]
+ },
  "Script": {
   "writes": null,
   "settings": []

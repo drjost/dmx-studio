@@ -6607,7 +6607,8 @@ Source:: drjost, 2026-12-25 (chat: integrating effects into the current design w
 
 [#FR-816]
 === FR-816: A definition that reads the value before it acts after the mix
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -6620,7 +6621,8 @@ Source:: Q-491
 
 [#FR-817]
 === FR-817: Feed one instance into another
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
 
@@ -6779,7 +6781,8 @@ Source:: Q-489, Q-490 (Range and Curve stay as shortcuts of Map); prototype docs
 
 [#FR-829]
 === FR-829: Pattern step
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
 
@@ -6792,7 +6795,8 @@ Source:: Q-489
 
 [#FR-830]
 === FR-830: Spread step
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-004>>
 Priority:: should
 
@@ -6805,7 +6809,8 @@ Source:: Q-482
 
 [#FR-831]
 === FR-831: Steps that act over time
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-009>>
 Priority:: should
 
@@ -6862,7 +6867,8 @@ Source:: Q-499; prototype docs/prototypes/effects/Map.dc.html and Editor.dc.html
 
 [#FR-835]
 === FR-835: Show and stop the running instances
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-006>>
 Priority:: should
 
