@@ -24,6 +24,7 @@
   import { SCREENS } from "./screens";
   import type { ScreenContext } from "./screens/context";
   import type { ChannelsReport } from "./protocol/ChannelsReport";
+  import type { EffectPreviewReport } from "./protocol/EffectPreviewReport";
   import type { FlowReport } from "./protocol/FlowReport";
   import type { NetworkStatus } from "./protocol/NetworkStatus";
   import type { NodeList } from "./protocol/NodeList";
@@ -51,6 +52,7 @@
   let projects: ProjectList | undefined = $state();
   let flowReport: FlowReport | undefined = $state();
   let channelsReport: ChannelsReport | undefined = $state();
+  let effectPreview: EffectPreviewReport | undefined = $state();
   let selection: number[] = $state([]);
   let width = $state(360);
   let height = $state(640);
@@ -93,6 +95,8 @@
       flow: (r) => (flowReport = r),
       // @req FR-337
       channels: (r) => (channelsReport = r),
+      // @req FR-812
+      effectPreview: (r) => (effectPreview = r),
       // @req FR-085, FR-087, FR-088, FR-090
       nodes: (n) => (nodes = n),
       // @req FR-045, FR-046
@@ -206,7 +210,10 @@
   );
   // @req FR-503, FR-552, FR-553, NFR-012
   const placed = $derived(frame(width, height, view));
-  const forcedWide = $derived(layout === "phone" && phoneMore !== undefined);
+  // Effects have a phone list of their own: the editor needs a wider screen.
+  const forcedWide = $derived(
+    layout === "phone" && phoneMore !== undefined && phoneMore !== "Effects",
+  );
   /** Setup is drawn edge to edge in the wide layout: its panels reach the top bar (board Setup). */
   const flush = $derived(layout === "wide" && view === "Setup");
   /** The phone's own screens fill the page themselves (board Phone). */
@@ -232,6 +239,7 @@
           master: { status: master, previous: previousMaster },
           flow: flowReport,
           channels: channelsReport,
+          effectPreview,
           nodes,
           network: { status: network, at: networkAt, unreachable: newPortUnreachable },
           connected: status === "connected",

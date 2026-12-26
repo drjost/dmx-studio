@@ -1,6 +1,6 @@
 [#US-501]
 = US-501: Switch a step setting between a fixed value and a lane
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-805>>, <<FR-806>>, <<FR-807>>
 
 As a lighting operator, I want each setting of a step to be a fixed value or

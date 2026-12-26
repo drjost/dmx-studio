@@ -37,6 +37,7 @@ import {
   usesOf,
 } from "../src/lib/effects";
 import type { EffectDefinition } from "../src/protocol/EffectDefinition";
+import type { EffectStep } from "../src/protocol/EffectStep";
 import type { State } from "../src/protocol/State";
 
 function ok<T>(result: { value: T } | { error: string }): T {
@@ -120,7 +121,10 @@ describe("inputs, steps and outputs", () => {
     expect(stepWarnings(unset, 0)).toEqual(["Cycle unset"]);
     expect(summaries(unset)[1]?.warn).toBe("Cycle unset");
     const show = {
-      effects: { definitions: [unset], instances: [{ name: "Left", definition: "Chase", group: "Front" }] },
+      effects: {
+        definitions: [unset],
+        instances: [{ name: "Left", definition: "Chase", group: "Front" }],
+      },
     } as unknown as State;
     expect(instancesOf(show, "Chase")[0]?.warn).toBe(1);
   });
@@ -162,7 +166,7 @@ describe("the lanes area", () => {
     // Input, two steps, output.
     expect(rows.every((r) => r.cells.length === 4)).toBe(true);
     const [, speed, phase, wave] = rows;
-    expect(speed?.cells.map((c) => c.kind)).toEqual(["in", "read", "pass", "end"]);
+    expect(speed?.cells.map((c) => c.kind)).toEqual(["in", "read", "pass", "out"]);
     expect(speed?.cells[1]?.ports).toEqual([{ step: 0, setting: "cycle", label: "Cycle" }]);
     expect(phase?.cells.map((c) => c.kind)).toEqual(["none", "new", "read", "out"]);
     expect(wave?.cells[3]?.output).toBe("Intensity");
@@ -215,7 +219,7 @@ describe("test run and where used", () => {
     const movers = previewMovers(report, d);
     expect(movers).toHaveLength(6);
     expect(movers[0]?.colour).toBe("rgb(255,0,0)");
-    expect(movers[0]!.dx).toBeGreaterThan(0);
+    expect(movers[0]?.dx).toBeGreaterThan(0);
   });
 
   // @req FR-813, FR-814
@@ -260,13 +264,13 @@ describe("the curves", () => {
   // @req FR-834
   it("draws the response of Map, Curve, Range and Wave steps and no other", () => {
     const d = addStep(addStep(addStep(newDefinition("T"), "Range"), "Clock"), "Map");
-    const [range, clock, map] = d.steps ?? [];
-    expect(response(range!, 0.25)).toBeCloseTo(0.25);
-    expect(response(setFixed(d, 0, "low", 1).steps![0]!, 1)).toBeCloseTo(1);
-    expect(response(clock!, 0.5)).toBeNull();
-    expect(response(map!, 0.5)).toBeCloseTo(0.5);
-    expect(response(addStep(d, "Wave").steps![3]!, 0.5)).toBeCloseTo(1);
-    expect(response(addStep(d, "Curve").steps![3]!, 0.5)).toBeLessThan(0.5);
+    const at = (of: EffectDefinition, place: number) => of.steps?.[place] as EffectStep;
+    expect(response(at(d, 0), 0.25)).toBeCloseTo(0.25);
+    expect(response(at(setFixed(d, 0, "low", 1), 0), 1)).toBeCloseTo(1);
+    expect(response(at(d, 1), 0.5)).toBeNull();
+    expect(response(at(d, 2), 0.5)).toBeCloseTo(0.5);
+    expect(response(at(addStep(d, "Wave"), 3), 0.5)).toBeCloseTo(1);
+    expect(response(at(addStep(d, "Curve"), 3), 0.5)).toBeLessThan(0.5);
   });
 });
 
@@ -283,9 +287,7 @@ describe("the catalogue and the language", () => {
       expect(step.writes, kind).toBe(entry.writes);
       expect(
         step.settings.map((s) => [s.name, s.range, s.default, s.low, s.high, s.choices]),
-      ).toEqual(
-        entry.settings.map((s) => [s.name, s.range, s.default, s.low, s.high, s.choices]),
-      );
+      ).toEqual(entry.settings.map((s) => [s.name, s.range, s.default, s.low, s.high, s.choices]));
     }
   });
 

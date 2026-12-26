@@ -179,10 +179,16 @@ fn the_script_cases_shared_with_the_client_hold() {
         let got = compile_script(text, &lanes)
             .unwrap_or_else(|e| panic!("{text}: {e}"))
             .eval_with(&vars, &values);
-        assert!((got - case[1].as_f64().unwrap()).abs() < 1e-9, "{text}: {got}");
+        assert!(
+            (got - case[1].as_f64().unwrap()).abs() < 1e-9,
+            "{text}: {got}"
+        );
     }
     for text in table["invalid"].as_array().unwrap() {
-        assert!(compile_script(text.as_str().unwrap(), &lanes).is_err(), "{text}");
+        assert!(
+            compile_script(text.as_str().unwrap(), &lanes).is_err(),
+            "{text}"
+        );
     }
 }
 
@@ -199,7 +205,12 @@ fn a_test_run_gives_six_fixtures_and_the_value_each_step_writes() {
                 "Size",
             ),
             read(
-                step(8, StepKind::Range, &[("low", 1.0), ("high", 0.0)], &[change("Half")]),
+                step(
+                    8,
+                    StepKind::Range,
+                    &[("low", 1.0), ("high", 0.0)],
+                    &[change("Half")],
+                ),
                 "in",
                 "Half",
             ),
@@ -266,7 +277,11 @@ async fn a_watched_test_run_reports_without_sending_to_the_lights() {
     let mut socket = tokio_tungstenite::connect_async(&url).await.unwrap().0;
     let before = next(&mut socket, "State").await;
 
-    send(&mut socket, json!({"type": "NewEffectDefinition", "name": "Level"})).await;
+    send(
+        &mut socket,
+        json!({"type": "NewEffectDefinition", "name": "Level"}),
+    )
+    .await;
     next(&mut socket, "State").await;
     send(
         &mut socket,
@@ -288,7 +303,11 @@ async fn a_watched_test_run_reports_without_sending_to_the_lights() {
         }
     }
     // Nothing runs and the show is as it was, but for the new definition.
-    send(&mut socket, json!({"type": "NewEffectDefinition", "name": "Other"})).await;
+    send(
+        &mut socket,
+        json!({"type": "NewEffectDefinition", "name": "Other"}),
+    )
+    .await;
     let after = next(&mut socket, "State").await;
     assert_eq!(after["state"]["universes"], before["state"]["universes"]);
     assert!(after["state"]["running_effects"].is_null());

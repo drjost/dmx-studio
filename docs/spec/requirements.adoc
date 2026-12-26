@@ -6378,7 +6378,7 @@ group and runs it. A *lane* is a named channel inside a definition.
 
 [#FR-800]
 === FR-800: An effect definition of inputs, steps and outputs
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
@@ -6392,7 +6392,7 @@ Source:: drjost, 2026-12-25 (chat: Ableton device view as example), Q-488; proto
 
 [#FR-801]
 === FR-801: Declare the inputs of a definition
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6446,7 +6446,7 @@ Source:: drjost, 2026-12-25 (chat: a step adds a new channel for the following s
 
 [#FR-805]
 === FR-805: A setting is a fixed value or a lane
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6474,7 +6474,7 @@ Source:: Q-480, Q-481
 
 [#FR-807]
 === FR-807: Connect a setting by dragging a lane port
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: could
@@ -6487,7 +6487,7 @@ Source:: drjost, 2026-12-25 (chat: "maybe drag n drop?"); prototype docs/prototy
 
 [#FR-808]
 === FR-808: Remove a lane that is in use
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6503,7 +6503,7 @@ Source:: Q-486, Q-501
 
 [#FR-809]
 === FR-809: Choose and name the outputs
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6529,7 +6529,7 @@ Source:: canvas idea "bypass per step" (starred), Q-488; prototype docs/prototyp
 
 [#FR-811]
 === FR-811: Collapse the lanes area
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6542,7 +6542,7 @@ Source:: drjost, 2026-12-25 (chat: "make the lanes view below collapsible"); pro
 
 [#FR-812]
 === FR-812: Test a definition while editing
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6556,7 +6556,7 @@ Source:: canvas ideas "live values" and "preview" (starred), Q-488; prototype do
 
 [#FR-813]
 === FR-813: Show where a definition is used
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6569,7 +6569,7 @@ Source:: canvas idea "where used" (starred), Q-488; prototype docs/prototypes/ef
 
 [#FR-814]
 === FR-814: Make an instance of a definition
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
@@ -6741,7 +6741,7 @@ Source:: Q-489; canvas artboard "Step library", group Make; prototype docs/proto
 
 [#FR-827]
 === FR-827: Map step with a curve editor
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6826,7 +6826,7 @@ Source:: Q-489
 
 [#FR-833]
 === FR-833: Lanes, pi, comparisons and if in formulas
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-054>>, <<NEED-070>>
 Priority:: should
@@ -6842,7 +6842,7 @@ Source:: Q-489, ADR-0111
 
 [#FR-834]
 === FR-834: Curve thumbnails on steps
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: could

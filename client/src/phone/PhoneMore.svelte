@@ -18,7 +18,7 @@
         <span class="name">{m.name}</span>
         <span class="sub">{m.sub}</span>
       </span>
-      <span class="wide">wide</span>
+      {#if m.item !== "Effects"}<span class="wide">wide</span>{/if}
       <span class="chev" aria-hidden="true">›</span>
     </button>
   {/each}
