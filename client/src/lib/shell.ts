@@ -113,6 +113,19 @@ export function outputState(state: State): string {
   return `Output on · ${sent} ${sent === 1 ? "universe" : "universes"}`;
 }
 
+/**
+ * The output state of a top bar `width` CSS pixels wide: below 1280 px only
+ * "On" with the number of universes, or "Off", so that nothing overlaps.
+ */
+// @req FR-553
+export function outputStateShort(state: State, width: number): string {
+  const full = outputState(state);
+  if (width >= SIDE) return full;
+  return state.output_enabled
+    ? `On · ${state.universes.filter((u) => u.route !== null).length}`
+    : "Off";
+}
+
 /** The number of running effect instances, shown beside the output state. */
 // @req FR-553, FR-835
 export function runningCount(state: State): number {

@@ -1,0 +1,14 @@
+[#US-623]
+= US-623: Switch the master palette and apply colours on a phone
+Status:: draft
+Traces to:: <<FR-949>>, <<FR-938>>, <<FR-939>>
+
+As a lighting operator with a phone, I want to switch the master palette and
+apply colours from a sheet, so that I can change the look away from the
+desk.
+
+== Acceptance criteria
+
+* Given a phone, when I open Palettes, then a sheet from the bottom shows the master palettes, the target chips and the swatches, each at least 44 pixels high, and no Edit mode.
+* Given the sheet, when I tap "Cold show", then the look switches as on the desktop (US-620).
+* Given the sheet, then it says that palettes are edited on a tablet or computer.

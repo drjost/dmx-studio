@@ -1,0 +1,15 @@
+[#US-620]
+= US-620: Switch the whole colour look with the master palette
+Status:: draft
+Traces to:: <<FR-930>>, <<FR-931>>, <<FR-932>>, <<FR-933>>, <<FR-934>>, <<FR-935>>, <<FR-937>>, <<FR-938>>, <<FR-950>>, <<FR-952>>, <<NFR-091>>
+
+As a lighting operator, I want to pick another master palette, so that every
+fixture, scene and effect that uses a colour name takes the colour of the
+same name in that palette without reprogramming.
+
+== Acceptance criteria
+
+* Given an active scene with "Primary 1" on the Front PARs, a running effect with "Accent" in a Colour list step and the master palette "Warm show", when I tap "Cold show" in the Palettes panel with Cut, then the PARs and the effect output the "Primary 1" and "Accent" of "Cold show" in the next frame and neither restarts.
+* Given Fade with 2 s, when I switch the master palette, then each changed colour reaches the new colour after 2 s, and the top bar shows "Palettes · Cold show".
+* Given "Festival" without a colour for "Background", when I make it the master palette, then fixtures using "Background" keep their colour and the panel shows "No Background".
+* Given a project saved before this change with two palettes, when I open it, then the frame is the same as before and the load report lists the references turned into fixed colours.

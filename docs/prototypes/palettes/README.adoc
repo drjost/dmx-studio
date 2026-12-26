@@ -1,0 +1,36 @@
+= Palettes prototype (design canvas "Palettes rework")
+
+Reference design for palettes with shared colour names and a master palette
+(NEED-077, FR-930 to FR-951, NFR-091, ADR-0121). Made 2026-12-26 with
+drjost on a Design canvas and approved by him the same day ("Approved");
+the live canvas is the private artifact
+https://claude.ai/artifact/KhtyMWY1iYhrAvWWxwnbrj.
+
+[cols="2,1,4",options="header"]
+|===
+|File |Status |Content
+|Main.dc.html |reference |"Palettes panel on Live (desktop)", 1440×900: a Live page of colour tiles, each naming the colour name it uses, and a Palettes panel of its own with the modes Apply and Edit. Apply: the master palette list (name, a strip of the six colours, "Active", the names a palette lacks), Cut or Fade 2 s, the targets "Colour goes to" as chips (Selection · 6, Wash (12), Front PARs (8), Movers (4)) and the colours of the master palette as large swatches. Edit: every palette with inline name, Duplicate and Delete, swatches with a drag handle, a "+ Colour" tile, a colour editor (saturation-brightness square, hue, hex, R G B in percent, name, Delete colour) and "+ New palette". The top bar shows "Palettes · <master palette>".
+|Phone.dc.html |reference |"Palettes on a phone", 390×844: a bottom sheet with the master palette list, the target chips and the swatches only; editing is on a tablet or computer.
+|canvas.json |- |Positions of the artboards and the canvas note on the canvas.
+|===
+
+The files are canvas artboards (`<x-dc>` markup with `{{…}}` bindings and a
+`DCLogic` class); they need the canvas runtime (`support.js`, not in this
+repository) to render, so view them through the artifact link. The markup,
+colours (ADR-0090 tokens) and the behaviour in the script are readable as
+plain text. The palettes, colours and groups in the artboards are examples.
+
+drjost's decisions (chat, 2026-12-26): colour-agnostic names shared by all
+palettes (examples Primary 1, Primary 2, Secondary, Accent, Highlight,
+Background); switching the master palette makes every connected channel,
+fixture, scene and effect that refers to a colour name output the colour of
+the same name in the new palette; no prompt() pop-ups; apply by target chips
+and large swatches; edit with inline rename, a colour editor, drag to
+reorder, a "+ Colour" tile and a new palette without a form; delete asks for
+confirmation when the palette is used; palettes get their own Live panel;
+the phone switches the master and applies only.
+
+Shown in the artboards but not decided (open questions Q-528 to Q-537): a
+name missing in the master keeps its last colour; Cut or Fade 2 s; one
+master palette per show; how a switch is triggered besides the panel; the
+migration of existing shows.

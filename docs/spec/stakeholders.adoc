@@ -623,3 +623,17 @@ The lighting operator wants each fader to show in its knob the live colour
 and brightness of what it drives, or of a source they choose, so that they
 find the right fader at a glance in the dark and see at once when a master,
 blackout or an effect changes what it sends.
+
+[#NEED-077]
+=== NEED-077: Switch the whole colour look with one master palette
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: drjost, 2026-12-26 (chat: "Use colour agnostic naming ... Primary color 1,2, accent color, secondary color or similar", "when changing the master palette all connected channels or fixtures use the new colours identified by the same name in the new palette", "the UI is not good, let's improve there"); prototype docs/prototypes/palettes (design canvas "Palettes rework"), approved by drjost 2026-12-26
+
+The lighting operator wants to give colours roles such as "Primary 1" or
+"Accent" instead of fixed colours, and to change the colours of all
+fixtures, scenes and effects that use these roles in one step by choosing
+another palette, so that one show can run in a warm, a cold or a festival
+look without reprogramming, and to set and edit palettes quickly by touch
+without pop-up dialogs.

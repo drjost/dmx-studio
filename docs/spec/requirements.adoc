@@ -7518,3 +7518,333 @@ within 200 ms at the 95th percentile and keep sending each universe 40
 times per second with no gap longer than 50 ms.
 
 Source:: values taken from NFR-042 (faders follow the output) and NFR-001 (steady output); ADR-0120
+
+== Palettes with a master palette
+
+These requirements follow the design canvas "Palettes rework" (prototype
+docs/prototypes/palettes, approved by drjost 2026-12-26) and drjost's
+decisions of 2026-12-26. A *colour name* is a name such as "Primary 1" that
+every palette of the show lists; each palette gives it its own colour or
+leaves it without one. The *master palette* is the palette whose colours
+the colour names show now. Fixtures, scene values, effect colour steps and
+colour row buttons refer to a colour name, not to a palette (ADR-0121,
+proposed). They take over FR-057 to FR-063 once the open questions Q-528 to
+Q-537 are answered.
+
+[#FR-930]
+=== FR-930: Colour names shared by all palettes
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+The system shall give every palette of a show the same colour names in the
+same order, each with its own colour in each palette or none, and start a
+new show with the colour names Primary 1, Primary 2, Secondary, Accent,
+Highlight and Background.
+
+Source:: drjost, 2026-12-26 (chat: colour-agnostic names); prototype docs/prototypes/palettes/Main.dc.html; Q-531
+
+[#FR-931]
+=== FR-931: One master palette per show
+Status:: draft
+Traces to:: <<NEED-077>>
+Priority:: should
+
+While a show has at least one palette, the system shall keep exactly one of
+its palettes as the master palette, store it in the project file, and make
+the first palette the master palette when none is.
+
+Source:: drjost, 2026-12-26 (chat: "the master palette"); Q-530
+
+[#FR-932]
+=== FR-932: Output a colour name by the master palette
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>, <<NEED-070>>
+Priority:: should
+
+Where a fixture, a scene value, a colour of a Colour list step or a button
+of a colour row refers to a colour name, the system shall output the colour
+of that name in the master palette, mapped to the colour attributes of each
+fixture as for FR-058.
+
+Source:: drjost, 2026-12-26 (chat: "all connected channels or fixtures use the new colours identified by the same name"); ADR-0121
+
+[#FR-933]
+=== FR-933: Switch the master palette
+Status:: draft
+Traces to:: <<NEED-077>>
+Priority:: should
+
+When the operator makes another palette the master palette, the system
+shall output for every reference to a colour name the colour of that name
+in the new master palette, in active scenes, running effect instances and
+fixtures set by a colour name alike, without restarting a scene or an
+effect instance.
+
+Source:: drjost, 2026-12-26 (chat); prototype docs/prototypes/palettes/Main.dc.html (tiles of the Live page follow the switch)
+
+[#FR-934]
+=== FR-934: Cut or fade a switch of the master palette
+Status:: draft
+Traces to:: <<NEED-077>>
+Priority:: should
+
+When the operator switches the master palette, the system shall change each
+colour that differs between the two palettes at once if Cut is chosen, and
+fade it from the old to the new colour over the fade time if Fade is
+chosen, where Fade with 2 s is the default and the choice is stored with
+the show.
+
+Source:: prototype docs/prototypes/palettes/Main.dc.html (Cut / Fade 2 s); Q-529
+
+[#FR-935]
+=== FR-935: A colour name missing in the master palette
+Status:: draft
+Traces to:: <<NEED-077>>
+Priority:: should
+
+If the master palette gives no colour to a colour name that something
+refers to, then the system shall keep outputting the colour that this name
+showed before the switch, and mark the name as missing in the palette in
+both modes of the Palettes panel.
+
+Source:: prototype docs/prototypes/palettes/Main.dc.html ("No Background: it keeps its colour from the palette before"); Q-528
+
+[#FR-936]
+=== FR-936: Apply a colour name to fixtures
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+When the operator applies a colour name to fixtures, the system shall set
+each of them that has a colour attribute to the colour of that name in the
+master palette and keep the colour name for the fixture until one of its
+colour attributes is set otherwise, so that a later scene stores the name
+and a switch of the master palette changes the fixture.
+
+Source:: prototype docs/prototypes/palettes ("Fixtures, scenes and effects remember the colour name"); Q-535; takes the place of FR-058 and FR-060 for colour names
+
+[#FR-937]
+=== FR-937: A Palettes panel of its own on Live
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+When the operator opens Palettes from the top bar of the Live screen, whose
+button shows "Palettes" and the name of the master palette, the system
+shall show a Palettes panel with the modes Apply and Edit and without the
+position pad, which opens from a button of its own.
+
+Source:: drjost, 2026-12-26 (chat: palettes get their own Live panel); prototype docs/prototypes/palettes/Main.dc.html (top bar "Palettes · Warm show"); Q-537
+
+[#FR-938]
+=== FR-938: Choose the master palette in Apply
+Status:: draft
+Traces to:: <<NEED-077>>
+Priority:: should
+
+While the Palettes panel shows Apply, the system shall list every palette
+with its name, a strip of its colours in the order of the colour names, the
+mark "Active" on the master palette and the colour names it lacks, and make
+the palette the operator taps the master palette.
+
+Source:: prototype docs/prototypes/palettes/Main.dc.html (list "Master palette")
+
+[#FR-939]
+=== FR-939: Targets and swatches in Apply
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+While the Palettes panel shows Apply, the system shall offer one target at a
+time as chips, "Selection" with the number of selected fixtures and one chip
+per group with its number of fixtures, show each colour name of the master
+palette as a swatch at least 48 pixels high with its name, mark the colour
+name applied last, and apply the tapped colour name to the fixtures of the
+chosen target (FR-936).
+
+Source:: drjost, 2026-12-26 (chat: apply via target chips and large swatches); prototype docs/prototypes/palettes/Main.dc.html ("Colour goes to")
+
+[#FR-940]
+=== FR-940: Rename palettes and colour names in place
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+When the operator types over the name of a palette or of a colour name in
+the Edit mode of the Palettes panel and leaves the field or presses Enter,
+the system shall store the new name without a pop-up dialog, or keep the
+previous name and state the reason if the name is empty or already used
+(FR-226).
+
+Source:: drjost, 2026-12-26 (chat: no prompt() pop-ups, inline rename); prototype docs/prototypes/palettes/Main.dc.html
+
+[#FR-941]
+=== FR-941: Renaming a colour name renames every use
+Status:: draft
+Traces to:: <<NEED-077>>
+Priority:: should
+
+When the operator renames a colour name, the system shall rename it in
+every palette and in every fixture, scene, effect colour step and colour row
+that refers to it, in one change, without changing any output.
+
+Source:: prototype docs/prototypes/palettes/Main.dc.html ("Renaming it here renames it in every palette, so a switch of the master palette still finds it"); ADR-0050; Q-531
+
+[#FR-942]
+=== FR-942: Colour editor in Edit
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+When the operator taps a colour of a palette in Edit, the system shall open
+below that palette an editor with the colour, its name, a
+saturation-brightness square, a hue slider, the hex value, red, green and
+blue in percent, Done and "Delete colour", and output each change at once
+wherever the name is used if the palette is the master palette.
+
+Source:: drjost, 2026-12-26 (chat: a proper colour editor: SV square, hue, hex, RGB); prototype docs/prototypes/palettes/Main.dc.html
+
+[#FR-943]
+=== FR-943: Drag colour names into another order
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+When the operator drags a colour by its handle to another place in Edit, the
+system shall move that colour name to this place in every palette.
+
+Source:: drjost, 2026-12-26 (chat: drag to reorder); prototype docs/prototypes/palettes/Main.dc.html (handle ⋮⋮)
+
+[#FR-944]
+=== FR-944: Add a colour name with a tile
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+When the operator taps the tile "+ Colour" of a palette in Edit, the system
+shall add a new colour name with a free name to every palette, give it a
+colour in this palette, mark it as missing in the other palettes, and open
+the colour editor on it.
+
+Source:: drjost, 2026-12-26 (chat: add colour tile); prototype docs/prototypes/palettes/Main.dc.html
+
+[#FR-945]
+=== FR-945: Delete a colour of a palette
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+When the operator chooses "Delete colour" in the colour editor, the system
+shall remove the colour of that name from this palette only and mark the
+name as missing there (FR-935).
+
+Source:: prototype docs/prototypes/palettes/Main.dc.html ("Delete colour"); Q-536
+
+[#FR-946]
+=== FR-946: New palette without a form
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+When the operator taps "+ New palette" in Edit, the system shall add a
+palette with a free name such as "Palette 4" and the colours of the master
+palette, and put the cursor into its name field.
+
+Source:: drjost, 2026-12-26 (chat: new palette without a form); prototype docs/prototypes/palettes/Main.dc.html ("+ New palette (copies the colour names of Warm show)")
+
+[#FR-947]
+=== FR-947: Duplicate a palette
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+When the operator chooses Duplicate on a palette in Edit, the system shall
+add a palette with a free name derived from it and the same colours.
+
+Source:: prototype docs/prototypes/palettes/Main.dc.html (Duplicate)
+
+[#FR-948]
+=== FR-948: Confirm deleting a palette in use
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+When the operator deletes a palette that is the master palette or that a
+control or a Session cell switches to, the system shall name these uses and
+delete the palette only after the operator confirms, making the first other
+palette the master palette if the deleted one was.
+
+Source:: drjost, 2026-12-26 (chat: delete asks for confirmation when it is used); prototype docs/prototypes/palettes/Main.dc.html (Delete); FR-056 (confirmation for a group in use)
+
+[#FR-949]
+=== FR-949: Palettes on a phone
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-002>>
+Priority:: should
+
+While the Palettes panel is shown on a phone, the system shall show it as a
+sheet from the bottom with only the master palette list, the target chips
+and the swatches of FR-938 and FR-939, with touch targets at least 44 pixels
+high, and say that palettes are edited on a tablet or computer.
+
+Source:: drjost, 2026-12-26 (chat: phone switches the master and applies only); prototype docs/prototypes/palettes/Phone.dc.html
+
+[#FR-950]
+=== FR-950: Switch the master palette from a button or a Session cell
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-015>>, <<NEED-050>>
+Priority:: should
+
+When the operator presses a button with the behaviour Palette, or launches a
+Session cell that holds a palette switch, the system shall make the palette
+of the button or the cell the master palette with its Cut or Fade (FR-934).
+
+A MIDI link of the button triggers it like a press (FR-031).
+
+Source:: Q-532 (recommended, not yet answered)
+
+[#FR-951]
+=== FR-951: Colour rows show the colour names
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>, <<NEED-015>>
+Priority:: should
+
+While a colour row control without own colours is shown on a control page,
+the system shall show one button per colour name in the colour of the
+master palette and apply that colour name to every current fixture of the
+group linked to the row (FR-936).
+
+Source:: Q-534 (recommended, not yet answered); takes the place of FR-059
+
+[#FR-952]
+=== FR-952: Open older shows with palette references
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+When the system loads a project whose scenes or effect steps refer to a
+palette and a colour, the system shall merge the colour names of all its
+palettes into the shared list, make the palette that most references use
+the master palette, turn each reference into its colour name where the
+master palette gives it the same colour and into its colour value
+otherwise, and list the references turned into values in the load report.
+
+The output after loading is the same as before.
+
+Source:: Q-533 (recommended, not yet answered); ADR-0121
+
+[#NFR-091]
+=== NFR-091: A switch of the master palette reaches every output in time
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-077>>
+
+When the operator switches the master palette with Cut while 4 universes
+run effects that use colour names on a Raspberry Pi 4, the system shall
+send the new colours on every affected channel in the first frame after the
+command reaches the engine, with Fade reach them within the fade time plus
+one frame, and keep sending each universe 40 times per second with no gap
+longer than 50 ms.
+
+Source:: frame rate and gap from NFR-001; the panel and Live displays of other devices follow within NFR-090
