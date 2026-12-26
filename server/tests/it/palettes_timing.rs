@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 use common::effects::*;
 use common::{fixture_type, node, receive_art_dmx};
-use dmx_studio::effects::{EffectTarget, StepKind};
+use dmx_studio::effects::StepKind;
 use dmx_studio::engine::{
     self, Attribute, Command, Engine, PaletteChange, PaletteColour, Rgb, Step,
 };

@@ -128,7 +128,9 @@ describe("inputs, steps and outputs", () => {
     const show = {
       effects: {
         definitions: [unset],
-        instances: [{ name: "Left", definition: "Chase", targets: [{ type: "Group", group: "Front" }] }],
+        instances: [
+          { name: "Left", definition: "Chase", targets: [{ type: "Group", group: "Front" }] },
+        ],
       },
     } as unknown as State;
     expect(instancesOf(show, "Chase")[0]?.warn).toBe(1);
@@ -251,7 +253,11 @@ describe("test run and where used", () => {
 describe("the fade time of an instance", () => {
   // @req FR-818
   it("saves the typed milliseconds and keeps the rest of the instance", () => {
-    const instance = { name: "Left", definition: "Chase", targets: [{ type: "Group", group: "Front" }] };
+    const instance = {
+      name: "Left",
+      definition: "Chase",
+      targets: [{ type: "Group" as const, group: "Front" }],
+    };
     expect(withFade(instance, "1500")).toEqual({ ...instance, fade_ms: 1500 });
     expect(withFade(instance, "250.6").fade_ms).toBe(251);
     expect(withFade(instance, "-5").fade_ms).toBe(0);

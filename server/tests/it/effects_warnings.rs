@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::{fixture_type, temp_path};
 use dmx_studio::effects::preview::Preview;
-use dmx_studio::effects::{EffectDefinition, EffectInstance, EffectTarget, LaneType, StepKind};
+use dmx_studio::effects::{EffectDefinition, EffectInstance, LaneType, StepKind};
 use dmx_studio::engine::{Attribute, Engine};
 use dmx_studio::projects::{Project, to_file};
 use dmx_studio::store::ProjectStore;

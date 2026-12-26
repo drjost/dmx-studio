@@ -11,8 +11,7 @@ use std::time::Duration;
 use common::effects::{add, definition, input, read, step};
 use common::{temp_dir, temp_path};
 use dmx_studio::effects::{
-    BuiltIn, EffectDefinition, EffectInput, EffectInstance, EffectStep, LaneType,
-    StepKind,
+    BuiltIn, EffectDefinition, EffectInput, EffectInstance, EffectStep, LaneType, StepKind,
 };
 use dmx_studio::engine::{self, Attribute, Cell, Engine, Step};
 use dmx_studio::output::Output;
@@ -316,12 +315,7 @@ fn spread_clock(cycle: f32) -> [EffectStep; 2] {
             &[add("Phase")],
         ),
         read(
-            step(
-                2,
-                StepKind::Spread,
-                &[("amount", 1.0)],
-                &[add("Spread")],
-            ),
+            step(2, StepKind::Spread, &[("amount", 1.0)], &[add("Spread")]),
             "phase",
             "Phase",
         ),

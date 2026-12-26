@@ -2,7 +2,7 @@
 //! (FR-826, FR-828). Every value a step computes is 0 to 1 of the range of
 //! the lane it writes.
 //!
-//! @req FR-826, FR-828, FR-829, FR-830, FR-831
+//! @req FR-826, FR-828, FR-829, FR-831, FR-977
 
 use super::{EffectStep, LaneType, StepKind};
 
@@ -171,15 +171,9 @@ const PATTERN: &[SettingSpec] = &[
     span("size", 1.0, 32.0, 2.0),
     switch("invert"),
 ];
-// @req FR-830
+// @req FR-977
 const SPREAD: &[SettingSpec] = &[
     number("phase", 0.0),
-    choice("order", &["Forward", "Mirrored"], 0.0),
-    choice(
-        "along",
-        &["Stage left to right", "Front to back", "Patch order"],
-        0.0,
-    ),
     number("amount", 1.0),
     span("wings", 1.0, 8.0, 1.0),
 ];

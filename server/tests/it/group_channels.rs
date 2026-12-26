@@ -5,9 +5,9 @@ use crate::common;
 
 use std::time::{Duration, Instant};
 
+use common::effects::through;
 use common::effects::{on_group, sawtooth};
 use common::fixture_type;
-use dmx_studio::effects::EffectTarget;
 use dmx_studio::engine::{
     Attribute, ChannelDetail, ChannelRoute, Engine, FixtureId, FixtureType, GroupChannelKind, Mode,
     OfferedAttribute, Percent, Processing, ResponseCurve,

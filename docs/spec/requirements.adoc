@@ -6760,7 +6760,8 @@ Source:: canvas idea "where used" (starred), Q-488; prototype docs/prototypes/ef
 
 [#FR-814]
 === FR-814: Make an instance of a definition
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-960>>, <<FR-961>>, <<FR-963>>, <<FR-986>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
@@ -7003,7 +7004,8 @@ Source:: Q-489
 
 [#FR-830]
 === FR-830: Spread step
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-977>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-004>>
 Priority:: should
@@ -8008,7 +8010,7 @@ Source:: drjost, 2026-12-26 (decision 3: "by hand: one or more channels, or noth
 
 [#FR-964]
 === FR-964: One fixture order per instance
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
@@ -8037,7 +8039,7 @@ Source:: drjost, 2026-12-26 (as FR-964; "affects this effect only"); prototype M
 
 [#FR-966]
 === FR-966: A fixture added to a targeted group joins the instance
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
@@ -8050,7 +8052,7 @@ Source:: drjost, 2026-12-26 (chat: "new fixtures in the group are autom. part of
 
 [#FR-967]
 === FR-967: Open shows with instances on one group
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-007>>
 Priority:: should
@@ -8187,7 +8189,7 @@ Source:: drjost, 2026-12-26 (decision 11: "mixes with the fader value and does n
 
 [#FR-977]
 === FR-977: Spread step along the instance order
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-004>>
 Priority:: should
@@ -8406,7 +8408,7 @@ Source:: drjost, 2026-12-26 (chat: "session view would only start and stop insta
 
 [#FR-994]
 === FR-994: No limit on the fixtures of an instance
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NFR-070>>
 Priority:: should

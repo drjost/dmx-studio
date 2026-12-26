@@ -41,6 +41,9 @@ fn a_project_file_keeps_the_definitions_and_instances() {
 
     let project = Project {
         name: "Show".into(),
+        fixtures: engine.fixtures().to_vec(),
+        fixture_types: engine.fixture_types().to_vec(),
+        groups: engine.groups().to_vec(),
         effects: engine.effects().clone(),
         ..Project::default()
     };

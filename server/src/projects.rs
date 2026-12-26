@@ -5,6 +5,7 @@
 //! per format version; this module maps them to and from [`Project`], the
 //! show model the server works with.
 
+use std::collections::HashMap;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::{Path, PathBuf};
@@ -1191,10 +1192,100 @@ pub fn from_file(bytes: &[u8]) -> Result<Project, ProjectError> {
     // exists; version 1 needs none.
     file["version"] = FORMAT_VERSION.into();
     let load_messages = drop_removed(&mut file);
+    group_to_targets(&mut file);
     let file: v1::File = serde_json::from_value(file).map_err(|e| unreadable(e.to_string()))?;
     let mut project = from_v1(file)?;
     project.load_messages.splice(0..0, load_messages);
     Ok(project)
+}
+
+/// Turns the instances that acted across one group into instances with
+/// targets (ADR-0122): the group, then a further target for every group
+/// channel an output was connected to, driven by that output alone. An
+/// attribute stays connected on the fixtures of the group, and an output that
+/// was not connected drives nothing.
+// @req FR-967
+fn group_to_targets(file: &mut serde_json::Value) {
+    use serde_json::{Map, Value, json};
+    let Some(effects) = file.get_mut("effects") else {
+        return;
+    };
+    let outputs_of: HashMap<String, Vec<String>> = effects
+        .get("definitions")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|d| {
+            let outputs = d.get("outputs")?.as_array()?;
+            let names = outputs.iter().filter_map(|o| o.get("name")?.as_str());
+            Some((
+                d.get("name")?.as_str()?.to_string(),
+                names.map(str::to_string).collect(),
+            ))
+        })
+        .collect();
+    let instances = effects.get_mut("instances").and_then(Value::as_array_mut);
+    for instance in instances.into_iter().flatten() {
+        let Some(instance) = instance.as_object_mut() else {
+            continue;
+        };
+        let Some(group) = instance.remove("group") else {
+            continue;
+        };
+        let old = match instance.remove("outputs") {
+            Some(Value::Object(old)) => old,
+            _ => Map::new(),
+        };
+        let channel_target =
+            |channel: &Value| json!({ "type": "GroupChannel", "group": group, "channel": channel });
+        let mut targets = vec![json!({ "type": "Group", "group": group })];
+        for to in old.values() {
+            if let Some(channel) = to.get("channel") {
+                let target = channel_target(channel);
+                if !targets.contains(&target) {
+                    targets.push(target);
+                }
+            }
+        }
+        let definition = instance.get("definition").and_then(Value::as_str);
+        let lanes = definition.and_then(|d| outputs_of.get(d));
+        let mut channels = Map::new();
+        for lane in lanes.into_iter().flatten() {
+            let to = old
+                .iter()
+                .find(|(name, _)| name.eq_ignore_ascii_case(lane))
+                .map(|(_, to)| to);
+            let nothing = json!({ "channels": [] });
+            let choices = match to {
+                Some(to) if to.get("channel").is_some() => {
+                    let target = channel_target(&to["channel"]);
+                    vec![nothing, json!({ "for": target, "channels": [to] })]
+                }
+                Some(to) => {
+                    let mut choices = Vec::new();
+                    // Without a choice it drives the attribute of its name.
+                    let same = to
+                        .get("attribute")
+                        .and_then(Value::as_str)
+                        .is_some_and(|a| a.eq_ignore_ascii_case(lane));
+                    if !same {
+                        choices.push(json!({ "channels": [to] }));
+                    }
+                    // No further group channel is driven by it.
+                    for target in &targets[1..] {
+                        choices.push(json!({ "for": target, "channels": [] }));
+                    }
+                    choices
+                }
+                None => vec![nothing],
+            };
+            if !choices.is_empty() {
+                channels.insert(lane.clone(), Value::Array(choices));
+            }
+        }
+        instance.insert("targets".into(), Value::Array(targets));
+        instance.insert("channels".into(), Value::Object(channels));
+    }
 }
 
 /// Gives the function of files of before the effects its new name.

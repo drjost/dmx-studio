@@ -7,8 +7,7 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::fixture_type;
 use dmx_studio::effects::{
-    BuiltIn, EffectConnection, EffectDefinition, EffectInput, EffectInstance,
-    LaneType, StepKind,
+    BuiltIn, EffectConnection, EffectDefinition, EffectInput, EffectInstance, LaneType, StepKind,
 };
 use dmx_studio::engine::{
     Attribute, ChannelRoute, Engine, FixtureId, FlowQuery, MixRule, Percent, SourceKind,
@@ -83,9 +82,7 @@ fn an_instance_needs_a_group_and_known_inputs_and_outputs() {
         .insert("Speed".into(), EffectConnection::Fixed { value: 1.0 });
     assert!(engine.set_effect_instance(wrong).is_err());
     let mut wrong = instance("A", "Level", Attribute::Red);
-    wrong
-        .channels
-        .extend(drives(&[("Other", Attribute::Red)]));
+    wrong.channels.extend(drives(&[("Other", Attribute::Red)]));
     assert!(engine.set_effect_instance(wrong).is_err());
     engine
         .set_effect_instance(instance("A", "Level", Attribute::Red))

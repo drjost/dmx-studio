@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
-use crate::effects::{EffectDefinition, EffectInstance, Effects};
+use crate::effects::{EffectChannel, EffectDefinition, EffectInstance, EffectTarget, Effects};
 use crate::fade::fade_point;
 use crate::layouts::{self, Display, Indicator, Layout, Link, MeterSource, StoredPosition};
 use crate::library;
@@ -24,6 +24,7 @@ use crate::stageplan::Placement;
 use crate::watchdog::{self, Watchdog};
 
 mod channel_value;
+mod effect_targets;
 mod effects;
 pub use effects::QueuedEffect;
 mod mixing;
@@ -1243,6 +1244,7 @@ impl Engine {
                 Some(existing) => existing.fixtures.extend(&ids),
                 None => self.groups.push(Group::new(name, ids.clone())),
             }
+            self.settle_effects();
         }
         Ok(ids)
     }
@@ -1304,6 +1306,7 @@ impl Engine {
                 }
             }
         }
+        self.settle_effects();
         Ok(ids)
     }
 
@@ -1392,6 +1395,7 @@ impl Engine {
                 list.retain(|id| !gone(id));
             }
         }
+        self.forget_effect_fixtures(fixtures);
         Ok(())
     }
 
@@ -1881,6 +1885,7 @@ impl Engine {
         let fixtures = self.known_fixtures(fixtures)?;
         self.leave_groups(&fixtures);
         self.groups.push(Group::new(&name, fixtures));
+        self.settle_effects();
         Ok(())
     }
 
@@ -1954,6 +1959,7 @@ impl Engine {
         // @req FR-441
         self.rename_column_data(from, &to);
         self.groups[index].name = to;
+        self.settle_effects();
         Ok(())
     }
 
@@ -1969,6 +1975,7 @@ impl Engine {
         // @req FR-313
         self.leave_groups(&fixtures);
         self.groups[index].fixtures = fixtures;
+        self.settle_effects();
         Ok(())
     }
 
@@ -2006,6 +2013,7 @@ impl Engine {
             )));
         }
         self.groups.remove(index);
+        self.settle_effects();
         self.forget_group_uses(name);
         self.forget_value_group(name, None);
         // @req FR-441
@@ -4150,9 +4158,39 @@ pub enum Command {
         lane: String,
         confirmed: bool,
     },
-    /// Creates or changes an instance (FR-814).
+    /// Creates or changes an instance (FR-960).
     SetEffectInstance {
         instance: EffectInstance,
+    },
+    /// Ticks or unticks a target of an instance (FR-960).
+    SetEffectTarget {
+        name: String,
+        target: EffectTarget,
+        on: bool,
+    },
+    /// Sets the channels of an output lane for a target, or for all (FR-963).
+    SetEffectChannels {
+        name: String,
+        output: String,
+        target: Option<EffectTarget>,
+        channels: Option<Vec<EffectChannel>>,
+    },
+    /// Moves a single fixture in the order of an instance (FR-965).
+    MoveEffectFixture {
+        name: String,
+        fixture: FixtureId,
+        to: usize,
+    },
+    /// Moves the block of a targeted group before or after another target.
+    MoveEffectGroup {
+        name: String,
+        group: String,
+        other: EffectTarget,
+        after: bool,
+    },
+    /// Sorts the targets of an instance once by stage position (FR-965).
+    SortEffectByStage {
+        name: String,
     },
     RemoveEffectInstance {
         name: String,
@@ -4318,7 +4356,7 @@ pub struct State {
     /// The Session page: quantisation, beat and columns (ADR-0061).
     #[ts(optional, as = "Option<SessionState>")]
     pub session: SessionState,
-    /// The effect definitions and instances (FR-800, FR-814).
+    /// The effect definitions and instances (FR-800, FR-960).
     #[serde(default, skip_serializing_if = "Effects::is_empty")]
     #[ts(optional, as = "Option<Effects>")]
     pub effects: Effects,
@@ -5061,6 +5099,27 @@ impl Worker {
                 .engine
                 .remove_effect_lane(&definition, &lane, confirmed),
             Command::SetEffectInstance { instance } => self.engine.set_effect_instance(instance),
+            Command::SetEffectTarget { name, target, on } => {
+                self.engine.set_effect_target(&name, target, on)
+            }
+            Command::SetEffectChannels {
+                name,
+                output,
+                target,
+                channels,
+            } => self
+                .engine
+                .set_effect_channels(&name, &output, target, channels),
+            Command::MoveEffectFixture { name, fixture, to } => {
+                self.engine.move_effect_fixture(&name, fixture, to)
+            }
+            Command::MoveEffectGroup {
+                name,
+                group,
+                other,
+                after,
+            } => self.engine.move_effect_group(&name, &group, &other, after),
+            Command::SortEffectByStage { name } => self.engine.sort_effect_by_stage(&name),
             Command::RemoveEffectInstance { name } => self.engine.remove_effect_instance(&name),
             Command::LaunchEffect { name } => self.engine.launch_effect(&name, Instant::now()),
             Command::ReleaseEffect { name } => self.engine.release_effect(&name, Instant::now()),

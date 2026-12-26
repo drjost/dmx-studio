@@ -45,11 +45,15 @@ fn rig() -> Rig {
         .set_effect_definition(definition(
             "Level",
             vec![input("In", LaneType::Dmx8, 200.0)],
-            vec![step(
-                1,
-                StepKind::Math,
-                &[("b", 1.0), ("operation", 2.0)],
-                &[add("Intensity")],
+            vec![read(
+                step(
+                    1,
+                    StepKind::Math,
+                    &[("b", 1.0), ("operation", 2.0)],
+                    &[add("Intensity")],
+                ),
+                "a",
+                "In",
             )],
             &["Intensity"],
         ))
@@ -176,10 +180,7 @@ fn channels_set_by_hand_count_for_a_fixture_before_its_group_before_all() {
     let mut r = rig();
     let targets = vec![group("Wash"), single(r.par)];
     run(&mut r.engine, instance("A", "Level", targets), now);
-    let both = vec![
-        attribute(Attribute::Intensity),
-        attribute(Attribute::White),
-    ];
+    let both = vec![attribute(Attribute::Intensity), attribute(Attribute::White)];
     r.engine
         .set_effect_channels("A", "Intensity", Some(group("Wash")), Some(both))
         .unwrap();
@@ -274,6 +275,7 @@ fn each_instance_keeps_its_own_order_and_the_project_file_keeps_it() {
     let project = Project {
         name: "Show".into(),
         fixtures: r.engine.fixtures().to_vec(),
+        fixture_types: r.engine.fixture_types().to_vec(),
         groups: r.engine.groups().to_vec(),
         effects: r.engine.effects().clone(),
         ..Project::default()
@@ -301,7 +303,7 @@ fn a_group_keeps_its_own_order_in_every_instance() {
         .unwrap();
     assert_eq!(order(&r.engine, "A"), [w[3], w[2], r.par, w[1], w[0]]);
     r.engine.remove_fixtures(&[w[2]], true).unwrap();
-    assert_eq!(order(&r.engine, "A"), [w[3], w[1], r.par, w[0]]);
+    assert_eq!(order(&r.engine, "A"), [w[3], r.par, w[1], w[0]]);
     r.engine.delete_group("Wash", true).unwrap();
     assert_eq!(order(&r.engine, "A"), [r.par]);
 }
@@ -321,16 +323,16 @@ fn a_single_fixture_or_the_block_of_a_group_is_moved() {
     assert!(r.engine.move_effect_fixture("A", w[2], 0).is_err());
 
     r.engine
-        .move_effect_group("A", "Wash", single(r.par), false)
+        .move_effect_group("A", "Wash", &single(r.par), false)
         .unwrap();
     assert_eq!(order(&r.engine, "A"), [w[0], w[1], w[2], w[3], r.par]);
     r.engine
-        .move_effect_group("A", "Wash", single(r.par), true)
+        .move_effect_group("A", "Wash", &single(r.par), true)
         .unwrap();
     assert_eq!(order(&r.engine, "A"), [r.par, w[0], w[1], w[2], w[3]]);
     assert!(
         r.engine
-            .move_effect_group("A", "Wash", group("Wash"), true)
+            .move_effect_group("A", "Wash", &group("Wash"), true)
             .is_err()
     );
 }
@@ -341,11 +343,7 @@ fn sort_by_stage_position_orders_the_targets_once_from_left_to_right() {
     let mut r = rig();
     let w = r.wash.clone();
     for (fixture, x) in [(w[0], 0.8), (r.par, 0.2), (r.head, 0.5)] {
-        let placement = dmx_studio::engine::Placement {
-            fixture,
-            x,
-            y: 0.5,
-        };
+        let placement = dmx_studio::stageplan::Placement { fixture, x, y: 0.5 };
         r.engine.set_placement(placement).unwrap();
     }
     let targets = vec![group("Wash"), single(r.head), single(r.par)];
@@ -357,7 +355,7 @@ fn sort_by_stage_position_orders_the_targets_once_from_left_to_right() {
     let sorted = [r.par, r.head, w[0], w[1], w[2], w[3]];
     assert_eq!(order(&r.engine, "A"), sorted);
     // Nothing follows the stage later.
-    let moved = dmx_studio::engine::Placement {
+    let moved = dmx_studio::stageplan::Placement {
         fixture: r.par,
         x: 0.9,
         y: 0.5,
@@ -389,7 +387,7 @@ fn a_fixture_added_to_a_targeted_group_follows_the_last_of_that_group() {
 #[test]
 fn a_fixture_in_two_targeted_groups_is_in_the_order_once_at_the_first() {
     let now = Instant::now();
-    let mut r = rig();
+    let r = rig();
     let w = r.wash.clone();
     // Only a file can hold two groups with the same fixture (FR-313).
     let groups = vec![
@@ -404,16 +402,14 @@ fn a_fixture_in_two_targeted_groups_is_in_the_order_once_at_the_first() {
         },
     ];
     let mut a = instance("A", "Level", vec![group("Wash"), group("Pars")]);
-    a.channels.insert(
-        "Intensity".into(),
-        vec![choice(Some(group("Pars")), &[])],
-    );
+    a.channels
+        .insert("Intensity".into(), vec![choice(Some(group("Pars")), &[])]);
     let mut effects = r.engine.effects().clone();
     effects.instances = vec![a];
     let project = Project {
         name: "Show".into(),
         fixtures: r.engine.fixtures().to_vec(),
-        fixture_types: Vec::new(),
+        fixture_types: r.engine.fixture_types().to_vec(),
         groups,
         effects,
         ..Project::default()
@@ -452,12 +448,12 @@ fn old_file(engine: &Engine, old: serde_json::Value) -> Vec<u8> {
     let project = Project {
         name: "Show".into(),
         fixtures: engine.fixtures().to_vec(),
+        fixture_types: engine.fixture_types().to_vec(),
         groups: engine.groups().to_vec(),
         effects: engine.effects().clone(),
         ..Project::default()
     };
-    let mut file: serde_json::Value =
-        serde_json::from_slice(&to_file(&project).unwrap()).unwrap();
+    let mut file: serde_json::Value = serde_json::from_slice(&to_file(&project).unwrap()).unwrap();
     file["effects"]["instances"] = old;
     serde_json::to_vec(&file).unwrap()
 }
@@ -539,8 +535,7 @@ fn the_order_choice_of_an_old_spread_step_is_dropped() {
         effects: r.engine.effects().clone(),
         ..Project::default()
     };
-    let mut file: serde_json::Value =
-        serde_json::from_slice(&to_file(&project).unwrap()).unwrap();
+    let mut file: serde_json::Value = serde_json::from_slice(&to_file(&project).unwrap()).unwrap();
     let definitions = file["effects"]["definitions"].as_array_mut().unwrap();
     let fan = definitions.iter_mut().find(|d| d["name"] == "Fan").unwrap();
     fan["steps"][0]["settings"] = serde_json::json!({
@@ -552,7 +547,11 @@ fn the_order_choice_of_an_old_spread_step_is_dropped() {
         .load_project(&read, Instant::now(), Duration::ZERO)
         .unwrap();
     assert!(engine.refused_effects().is_empty());
-    let fan = engine.effects().definitions.iter().find(|d| d.name == "Fan");
+    let fan = engine
+        .effects()
+        .definitions
+        .iter()
+        .find(|d| d.name == "Fan");
     let settings: Vec<_> = fan.unwrap().steps[0].settings.keys().collect();
     assert_eq!(settings, ["wings"]);
 }

@@ -24,7 +24,7 @@ use ts_rs::TS;
 
 use crate::discovery::{DiscoveryHandle, NodeId, NodeList};
 use crate::effects::preview::{EffectPreviewQuery, EffectPreviewReport, Follow, Followed, Preview};
-use crate::effects::{EffectDefinition, EffectInstance};
+use crate::effects::{EffectChannel, EffectDefinition, EffectInstance, EffectTarget};
 use crate::engine::{
     Attribute, Cell, ChannelRoute, ChannelsReport, Command, EngineError, EngineHandle, FixtureCopy,
     FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery, FlowReport,
@@ -502,9 +502,45 @@ pub enum ClientMessage {
         #[serde(default)]
         confirmed: bool,
     },
-    /// Creates the instance, or changes the one of the same name (FR-814).
+    /// Creates the instance, or changes the one of the same name (FR-960).
     SetEffectInstance {
         instance: EffectInstance,
+    },
+    /// Ticks or unticks a target of an instance (FR-960).
+    SetEffectTarget {
+        name: String,
+        target: EffectTarget,
+        on: bool,
+    },
+    /// Sets the channels of an output lane for one target, or for all of
+    /// them without one; an empty list is Nothing, and without `channels`
+    /// the choice is taken away (FR-963).
+    SetEffectChannels {
+        name: String,
+        output: String,
+        #[serde(default)]
+        #[ts(optional)]
+        target: Option<EffectTarget>,
+        #[serde(default)]
+        #[ts(optional)]
+        channels: Option<Vec<EffectChannel>>,
+    },
+    /// Moves a single fixture to the place `to` of the order (FR-965).
+    MoveEffectFixture {
+        name: String,
+        fixture: FixtureId,
+        to: u32,
+    },
+    /// Moves the block of a targeted group before or after another target.
+    MoveEffectGroup {
+        name: String,
+        group: String,
+        other: EffectTarget,
+        after: bool,
+    },
+    /// Sorts the targets once by stage position, left to right (FR-965).
+    SortEffectByStage {
+        name: String,
     },
     RemoveEffectInstance {
         name: String,
@@ -1047,6 +1083,37 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetEffectInstance { instance } => {
                 Command::SetEffectInstance { instance }
             }
+            ClientMessage::SetEffectTarget { name, target, on } => {
+                Command::SetEffectTarget { name, target, on }
+            }
+            ClientMessage::SetEffectChannels {
+                name,
+                output,
+                target,
+                channels,
+            } => Command::SetEffectChannels {
+                name,
+                output,
+                target,
+                channels,
+            },
+            ClientMessage::MoveEffectFixture { name, fixture, to } => Command::MoveEffectFixture {
+                name,
+                fixture,
+                to: to as usize,
+            },
+            ClientMessage::MoveEffectGroup {
+                name,
+                group,
+                other,
+                after,
+            } => Command::MoveEffectGroup {
+                name,
+                group,
+                other,
+                after,
+            },
+            ClientMessage::SortEffectByStage { name } => Command::SortEffectByStage { name },
             ClientMessage::RemoveEffectInstance { name } => Command::RemoveEffectInstance { name },
             ClientMessage::LaunchEffect { name } => Command::LaunchEffect { name },
             ClientMessage::ReleaseEffect { name } => Command::ReleaseEffect { name },

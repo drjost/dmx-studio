@@ -8,8 +8,7 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::fixture_type;
 use dmx_studio::effects::{
-    BuiltIn, EffectConnection, EffectDefinition, EffectInput, EffectInstance,
-    LaneType, StepKind,
+    BuiltIn, EffectConnection, EffectDefinition, EffectInput, EffectInstance, LaneType, StepKind,
 };
 use dmx_studio::engine::{Attribute, Engine, FixtureId};
 use dmx_studio::stageplan::Placement;

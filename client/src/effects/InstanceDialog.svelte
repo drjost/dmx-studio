@@ -1,5 +1,5 @@
 <script lang="ts">
-  // One instance of a definition (FR-813, FR-814): the group it acts across,
+  // One instance of a definition (FR-813, FR-960, FR-961): the group it acts across,
   // what each input is connected to and what each output drives.
   import Dialog from "./Dialog.svelte";
   import {
@@ -9,6 +9,9 @@
     linkSwitch,
     makeControls,
     targetsOfGroup,
+    instanceGroup,
+    outputOf,
+    withOutput,
     withFade,
   } from "../lib/effects";
   import type { ScreenContext } from "../screens/context";
@@ -45,7 +48,7 @@
 
   function setGroup(group: string) {
     // What the old group's channels were connected to does not carry over.
-    save({ ...instance, group, outputs: {} });
+    save({ ...instance, targets: [{ type: "Group", group }], order: [], channels: {} });
   }
 
   // The choices of an input, as the text of a connection.
@@ -80,7 +83,8 @@
   );
   /** The sources of an input: a Switch also takes a button. */
   const sourcesOf = (kind: string) => (kind === "Switch" ? [...sources, ...buttons] : sources);
-  const targets = $derived(targetsOfGroup(show, instance.group));
+  const group = $derived(instanceGroup(instance));
+  const targets = $derived(targetsOfGroup(show, group));
 
   function setInput(name: string, value: EffectConnection | undefined) {
     const inputs = { ...instance.inputs };
@@ -95,28 +99,27 @@
     } else setInput(name, value);
   }
   function setOutput(name: string, text: string) {
-    const outputs = { ...instance.outputs };
-    if (text) outputs[name] = JSON.parse(text);
-    else delete outputs[name];
-    save({ ...instance, outputs });
+    save(withOutput(show, instance, name, text ? JSON.parse(text) : undefined));
+  }
+  /** The choice of an output, as the text of a channel of the group. */
+  function outputText(name: string): string {
+    const channel = outputOf(show, instance, name);
+    const found = targets.find((t) => same(t.target, channel));
+    return found ? JSON.stringify(found.target) : "";
   }
   const sourceText = (c: EffectConnection | undefined) =>
     c === undefined ? "" : c.from === "Fixed" ? "fixed" : JSON.stringify(c);
   const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 </script>
 
-<!-- @req FR-813, FR-814 -->
+<!-- @req FR-813, FR-960, FR-961 -->
 <Dialog title={instance.name} {close}>
   {#if flashing}
     <p class="flash" role="alert">⚠ {FLASH_WARNING}</p>
   {/if}
   <label class="line">
     <span>Group it acts across</span>
-    <select
-      class="fx-field"
-      value={instance.group}
-      onchange={(e) => setGroup(e.currentTarget.value)}
-    >
+    <select class="fx-field" value={group} onchange={(e) => setGroup(e.currentTarget.value)}>
       {#each show.groups as group (group.name)}
         <option value={group.name}>{group.name}</option>
       {/each}
@@ -183,16 +186,12 @@
       <span>{output.name}{output.lane === null ? " (unset)" : ""} →</span>
       <select
         class="fx-field"
-        value={instance.outputs?.[output.name]
-          ? JSON.stringify(
-              targets.find((t) => same(t.target, instance.outputs?.[output.name]))?.target ?? "",
-            )
-          : ""}
+        value={outputText(output.name)}
         onchange={(e) => setOutput(output.name, e.currentTarget.value)}
       >
         <option value="">nothing</option>
         {#each targets as t (t.label)}
-          <option value={JSON.stringify(t.target)}>{instance.group} · {t.label}</option>
+          <option value={JSON.stringify(t.target)}>{group} · {t.label}</option>
         {/each}
       </select>
     </label>

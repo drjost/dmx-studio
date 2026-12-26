@@ -7,7 +7,7 @@ use std::time::Instant;
 
 use common::effects::*;
 use common::fixture_type;
-use dmx_studio::effects::{EffectConnection, EffectInstance, EffectTarget, LaneType};
+use dmx_studio::effects::{EffectConnection, EffectInstance, LaneType};
 use dmx_studio::engine::{Attribute, Engine, FlashTarget};
 use dmx_studio::layouts::{Behaviour, COLUMNS, Control, ControlKind, Layout, Page, ROWS};
 

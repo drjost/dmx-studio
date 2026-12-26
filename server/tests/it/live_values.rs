@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use common::effects::*;
 use common::fixture_type;
-use dmx_studio::effects::{EffectConnection, EffectInstance, EffectTarget, LaneType};
+use dmx_studio::effects::{EffectConnection, EffectInstance, LaneType};
 use dmx_studio::engine::{
     self, Attribute, Command, Engine, FixtureId, Percent, SourceKind, ValuesQuery, ValuesReport,
     WatchedChannel, WatchedGroupChannel, WatchedOutput,

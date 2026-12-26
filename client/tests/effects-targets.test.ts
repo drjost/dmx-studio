@@ -19,6 +19,7 @@ const definition: EffectDefinition = {
 const state = () =>
   show({
     effects: { definitions: [definition] },
+    groups: [{ name: "Pars", fixtures: [2, 1], channels: [{ name: "Warm" }] as never }],
     group_channels: [
       {
         group: "Pars",
@@ -33,7 +34,11 @@ const state = () =>
     ] as never,
   });
 
-const fixtureOf = (id: number) => at(state().fixtures.filter((f) => f.id === id), 0);
+const fixtureOf = (id: number) =>
+  at(
+    state().fixtures.filter((f) => f.id === id),
+    0,
+  );
 const channels = (i: EffectInstance, id: number) => instanceChannels(state(), i, fixtureOf(id));
 const warm = { to: "Channel", channel: "Warm" } as const;
 

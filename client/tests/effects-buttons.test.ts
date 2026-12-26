@@ -106,7 +106,12 @@ describe("a button on a Switch input", () => {
     expect(unlinked).toEqual([
       {
         type: "SetEffectInstance",
-        instance: { name: "Glow", definition: "Gate", targets: [{ type: "Group", group: "Front" }], inputs: {} },
+        instance: {
+          name: "Glow",
+          definition: "Gate",
+          targets: [{ type: "Group", group: "Front" }],
+          inputs: {},
+        },
       },
     ]);
   });

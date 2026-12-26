@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::fixture_type;
 use common::output::{pars, secs};
-use dmx_studio::effects::{EffectTarget, StepKind};
+use dmx_studio::effects::StepKind;
 use dmx_studio::engine::{
     self, Attribute, Cell, Command, DEFAULT_COLOUR_NAMES, Engine, FixtureId, FixtureType,
     PaletteChange, PaletteColour, Percent, Rgb, State, Step,

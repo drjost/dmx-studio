@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 use common::effects::*;
 use common::{fixture_type, node, receive_art_dmx};
-use dmx_studio::effects::{EffectInstance, EffectTarget, StepKind};
+use dmx_studio::effects::{EffectInstance, StepKind};
 use dmx_studio::engine::{self, Attribute, Engine};
 use dmx_studio::output::{Output, Route};
 use dmx_studio::web::{Assets, WebServer};

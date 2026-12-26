@@ -12,8 +12,7 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::{fixture_type, node, receive_art_dmx};
 use dmx_studio::effects::{
-    EffectDefinition, EffectInstance, LaneType, MAX_LANES, MAX_RUNNING, MAX_STEPS,
-    StepKind,
+    EffectDefinition, EffectInstance, LaneType, MAX_LANES, MAX_RUNNING, MAX_STEPS, StepKind,
 };
 use dmx_studio::engine::{self, Attribute, Engine};
 use dmx_studio::output::{Output, Route};
@@ -86,8 +85,8 @@ fn rig() -> Engine {
     assert_eq!(definition.lanes_at(MAX_STEPS).len(), MAX_LANES);
     engine.set_effect_definition(definition).unwrap();
     let now = Instant::now();
-    for (g, group) in ids.chunks(16).enumerate() {
-        engine.save_group(&format!("G{g}"), group).unwrap();
+    for (g, members) in ids.chunks(16).enumerate() {
+        engine.save_group(&format!("G{g}"), members).unwrap();
         engine
             .set_effect_instance(EffectInstance {
                 name: format!("I{g}"),

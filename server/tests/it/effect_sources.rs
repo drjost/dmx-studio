@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use common::effects::*;
 use common::output::{dimmers, pars, percent, secs};
-use dmx_studio::effects::{EffectDefinition, EffectTarget, StepKind};
+use dmx_studio::effects::{EffectDefinition, StepKind};
 use dmx_studio::engine::{
     Attribute, Engine, FixtureId, PaletteColour, PaletteRef, Percent, Rgb, Step,
 };

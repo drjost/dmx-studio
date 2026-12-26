@@ -233,7 +233,11 @@ describe("the status display", () => {
         running_effects: ["Rainbow chase"],
         effects: {
           instances: [
-            { name: "Rainbow chase", definition: "Rainbow", targets: [{ type: "Group", group: "Wash" }] },
+            {
+              name: "Rainbow chase",
+              definition: "Rainbow",
+              targets: [{ type: "Group", group: "Wash" }],
+            },
             { name: "Ballyhoo", definition: "Bally", targets: [{ type: "Group", group: "Spots" }] },
           ],
         },
