@@ -26,6 +26,8 @@ pub use steps::{SettingRange, SettingSpec};
 pub const MAX_STEPS: usize = 16;
 /// The most lanes of a definition (FR-822).
 pub const MAX_LANES: usize = 24;
+/// The most lanes a Random step writes (FR-918).
+pub const MAX_RANDOM_WRITES: usize = 8;
 /// The most instances that run at once (FR-822).
 pub const MAX_RUNNING: usize = 32;
 /// The full range of a Time lane in seconds or beats, where it is scaled
@@ -623,6 +625,12 @@ impl EffectDefinition {
             }
             if step.writes.is_empty() {
                 return refuse(format!("step {number} writes no lane"));
+            }
+            // @req FR-918
+            if step.kind == StepKind::Random && step.writes.len() > MAX_RANDOM_WRITES {
+                return refuse(format!(
+                    "step {number} writes at most {MAX_RANDOM_WRITES} lanes"
+                ));
             }
             let mut written = BTreeSet::new();
             for write in &step.writes {

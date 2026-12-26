@@ -89,7 +89,7 @@
   ]
  },
  "Random": {
-  "writes": 1,
+  "writes": null,
   "settings": [
    {
     "name": "rate",

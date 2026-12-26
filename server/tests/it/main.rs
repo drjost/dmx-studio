@@ -33,6 +33,7 @@ mod effects_model;
 mod effects_modify;
 mod effects_project;
 mod effects_protocol;
+mod effects_random;
 mod effects_scheduling;
 mod effects_script;
 mod effects_steps;

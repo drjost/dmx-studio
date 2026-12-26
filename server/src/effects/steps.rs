@@ -235,12 +235,14 @@ pub fn settings(kind: StepKind) -> &'static [SettingSpec] {
     }
 }
 
-/// How many lanes a kind of step writes; any number for a Script step.
+/// How many lanes a kind of step writes; any number for a Script step, and
+/// 1 to [`super::MAX_RANDOM_WRITES`] for a Random step.
 pub fn writes(kind: StepKind) -> Option<usize> {
     match kind {
         StepKind::ColourList | StepKind::Hue => Some(3),
         StepKind::Shape => Some(2),
-        StepKind::Script => None,
+        // @req FR-918
+        StepKind::Script | StepKind::Random => None,
         _ => Some(1),
     }
 }

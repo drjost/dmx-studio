@@ -3,7 +3,11 @@
   // warnings and bypass, then one row per setting with its source picker.
   import Thumbnail from "./Thumbnail.svelte";
   import {
+    MAX_RANDOM_WRITES,
     STEPS,
+    addWrite,
+    addedByWrite,
+    chooseWrite,
     fixedText,
     fixedValue,
     freeName,
@@ -12,6 +16,7 @@
     patchStep,
     promoteSetting,
     removeStep,
+    removeWrite,
     response,
     setFixed,
     setSource,
@@ -19,6 +24,8 @@
     sourceOptions,
     stepWarnings,
     toggleBypass,
+    usesOf,
+    writeOptions,
     type SettingSpec,
   } from "../lib/effects";
   import type { EffectDefinition } from "../protocol/EffectDefinition";
@@ -36,6 +43,7 @@
     setDrag,
     save,
     onmap,
+    confirm,
   }: {
     definition: EffectDefinition;
     place: number;
@@ -48,6 +56,8 @@
     setDrag: (drag: Drag) => void;
     save: (next: EffectDefinition) => void;
     onmap: () => void;
+    /** Asks before a change that takes away a lane in use (FR-808). */
+    confirm: (lane: string, next: EffectDefinition) => void;
   } = $props();
 
   const step = $derived(definition.steps![place]!);
@@ -113,6 +123,14 @@
     const lane = freeName(taken, "Script");
     const writes = [...step.writes, { lane, new: true, formula: { text: "0", last_valid: "0" } }];
     save(patchStep(definition, place, { writes }));
+  }
+
+  // @req FR-918
+  function changeWrite(index: number, next: EffectDefinition) {
+    const gone = addedByWrite(definition, place, index);
+    if (next !== definition && gone !== null && usesOf(definition, gone).length) {
+      confirm(gone, next);
+    } else change(next);
   }
 
   // @req FR-800
@@ -389,7 +407,51 @@
     </div>
   {/each}
 
-  {#each step.writes as write, i (i)}
+  {#if step.kind === "Random"}
+    <!-- @req FR-918 -->
+    {#each step.writes as write, i (i)}
+      <div class="kv">
+        Writes
+        <span class="write">
+          <select
+            class={["fx-field", { unset: write.lane === null }]}
+            aria-label={`Lane ${i + 1} that step ${place + 1} writes`}
+            value={write.new ? "+new" : (write.lane ?? "")}
+            onchange={(e) => {
+              const chosen = e.currentTarget.value;
+              e.currentTarget.value = write.new ? "+new" : (write.lane ?? "");
+              if (chosen) changeWrite(i, chooseWrite(definition, place, i, chosen));
+            }}
+          >
+            {#if write.lane === null}
+              <option value="">&lt;unset&gt;</option>
+            {/if}
+            <option value="+new">{write.new ? `+ ${write.lane}` : "+ new lane"}</option>
+            {#each writeOptions(definition, place, i) as lane (lane)}
+              <option value={lane}>{lane}</option>
+            {/each}
+          </select>
+          {#if step.writes.length > 1}
+            <button
+              type="button"
+              class="fx-x"
+              aria-label={`Stop writing lane ${i + 1}`}
+              onclick={() => changeWrite(i, removeWrite(definition, place, i))}
+            >
+              ✕
+            </button>
+          {/if}
+        </span>
+      </div>
+    {/each}
+    {#if step.writes.length < MAX_RANDOM_WRITES}
+      <button type="button" class="fx-sb" onclick={() => change(addWrite(definition, place))}>
+        + Lane
+      </button>
+    {/if}
+  {/if}
+
+  {#each step.kind === "Random" ? [] : step.writes as write, i (i)}
     {#if write.lane === null}
       <!-- @req FR-808 -->
       <label class="kv">
@@ -542,6 +604,15 @@
   .pk.unset {
     border-color: var(--warn);
     color: var(--warn-text);
+  }
+  .write {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .write select {
+    width: 130px;
   }
   .menu {
     right: 0;
