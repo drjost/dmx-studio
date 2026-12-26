@@ -36,7 +36,7 @@
     type Edit,
   } from "./lib/pages";
   import { chipLook } from "./lib/livecard";
-  import { displayItems } from "./lib/displays";
+  import { displayItems, standardControlsHint } from "./lib/displays";
   import { linkedCopy, placementCount, shareEdit } from "./lib/placements";
   import { rememberedLevel } from "./lib/controls";
   import PlacementMark from "./components/PlacementMark.svelte";
@@ -654,11 +654,8 @@
               </div>
               <div class="field">
                 <span>Standard controls</span>
-                <span class="help">
-                  Drawer › Controls: fader, button, colour picker, colour mixer, XY pad, positions,
-                  knob, crossfader, gobo wheel, label. Drop one on the page, then give it targets
-                  here.
-                </span>
+                <!-- @req FR-906 -->
+                <span class="help">{standardControlsHint()}</span>
               </div>
               <div class="field">
                 <span>Layout</span>

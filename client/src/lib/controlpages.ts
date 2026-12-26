@@ -311,7 +311,9 @@ export function phoneGrid(
     // @req FR-914: the colours and the plan of a group take the full width.
     const full = control.kind === "FixtureColours" || control.kind === "FixturePlan";
     const w = full ? PHONE_COLUMNS : Math.min(Math.max(control.w, 1), PHONE_COLUMNS);
-    const h = Math.max(control.h, minHeight(control), PHONE_MIN_HEIGHT);
+    // The status card holds less than on the wide layout, so it takes only what it shows.
+    const wide = control.kind === "Status" ? 0 : control.h;
+    const h = Math.max(wide, minHeight(control), PHONE_MIN_HEIGHT);
     let slot = cursor;
     for (;;) {
       const x = (slot % PHONE_COLUMNS) + 1;

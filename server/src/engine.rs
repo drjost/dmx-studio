@@ -2304,6 +2304,39 @@ impl Engine {
             .filter_map(|c| c.display.as_mut())
     }
 
+    /// Follows a renamed group channel in the fader indicators and the meters
+    /// of the displays.
+    // @req FR-904, FR-915
+    fn rename_channel_in_layouts(&mut self, group: &str, from: &str, to: &str) {
+        for control in self
+            .layouts
+            .iter_mut()
+            .flat_map(|l| &mut l.pages)
+            .flat_map(|p| &mut p.controls)
+        {
+            if let Some(Indicator::GroupChannel {
+                group: g,
+                channel: c,
+            }) = &mut control.indicator
+                && g == group
+                && c == from
+            {
+                *c = to.to_string();
+            }
+            for meter in control.display.iter_mut().flat_map(|d| &mut d.meters) {
+                if let MeterSource::GroupChannel {
+                    group: g,
+                    channel: c,
+                } = meter
+                    && g == group
+                    && c == from
+                {
+                    *c = to.to_string();
+                }
+            }
+        }
+    }
+
     /// The links of every control of every layout.
     fn links_mut(&mut self) -> impl Iterator<Item = &mut Link> {
         self.layouts

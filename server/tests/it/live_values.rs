@@ -12,7 +12,7 @@ use dmx_studio::engine::{
     self, Attribute, Command, Engine, FixtureId, Percent, SourceKind, ValuesQuery, ValuesReport,
     WatchedChannel, WatchedGroupChannel, WatchedOutput,
 };
-use dmx_studio::layouts::{Control, ControlKind, Indicator, Layout, Page};
+use dmx_studio::layouts::{Control, ControlKind, Display, Indicator, Layout, MeterSource, Page};
 use dmx_studio::output::Output;
 use dmx_studio::projects::{self, Project};
 use dmx_studio::web::{Assets, WebServer};
@@ -295,6 +295,42 @@ async fn an_indicator_whose_source_is_deleted_returns_to_automatic() {
     assert_eq!(after[4], None, "the channel went with its fixture");
     assert_eq!(after[6], None, "the instance is gone");
     running.stop();
+}
+
+// @req FR-904, FR-915
+#[test]
+fn renaming_an_own_group_channel_keeps_the_indicators_on_it() {
+    let (mut engine, _) = rig();
+    let name = engine.create_group_channel("Front", "Warm").unwrap();
+    let bar = |channel: &str| MeterSource::GroupChannel {
+        group: "Front".into(),
+        channel: channel.into(),
+    };
+    let mut layout = page_with(&[Some(Indicator::GroupChannel {
+        group: "Front".into(),
+        channel: name.clone(),
+    })]);
+    let mut meter = Control::new("Levels", ControlKind::LevelMeter, 3, 1, 2, 2);
+    meter.display = Some(Display {
+        meters: vec![bar(&name)],
+        ..Display::default()
+    });
+    layout.pages[0].controls.push(meter);
+    engine.set_layout(layout).unwrap();
+
+    engine
+        .rename_group_channel("Front", "Warm", "Amber")
+        .unwrap();
+
+    assert_eq!(
+        indicators(engine.layouts())[0],
+        Some(Indicator::GroupChannel {
+            group: "Front".into(),
+            channel: "Amber".into()
+        })
+    );
+    let meter = &engine.layouts()[0].pages[0].controls[1];
+    assert_eq!(meter.display.as_ref().unwrap().meters, vec![bar("Amber")]);
 }
 
 // @req FR-904
