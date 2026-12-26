@@ -16,8 +16,8 @@ use ts_rs::TS;
 use crate::effects::Effects;
 use crate::engine::{
     Attribute, Cell, ChannelDetail, Fixture, FixtureId, FixtureType, Group, Mode, Palette,
-    PaletteColour, Rgb, Scene, SceneColour, SceneTiming, SceneValue, Session, Source, State,
-    ValueRange,
+    PaletteChange, PaletteColour, Rgb, Scene, SceneColour, SceneTiming, SceneValue, Session,
+    Source, State, ValueRange,
 };
 use crate::layouts::{Control, Layout, Page};
 use crate::midi::MidiLink;
@@ -49,6 +49,15 @@ pub struct Project {
     pub scenes: Vec<Scene>,
     pub groups: Vec<Group>,
     pub palettes: Vec<Palette>,
+    /// The colour names all palettes share (FR-930); empty for a show that
+    /// was never given any.
+    pub colour_names: Vec<String>,
+    /// The master palette (FR-931).
+    pub master_palette: Option<String>,
+    /// Cut or Fade of a switch (FR-934).
+    pub palette_change: PaletteChange,
+    /// The colours that names the master palette lacks still show (FR-935).
+    pub kept_colours: Vec<PaletteColour>,
     /// Output assignment per universe.
     pub outputs: BTreeMap<u16, RouteSetting>,
     /// The levels that were set when the project was last active.
@@ -85,6 +94,10 @@ impl Default for Project {
             scenes: Vec::new(),
             groups: Vec::new(),
             palettes: Vec::new(),
+            colour_names: Vec::new(),
+            master_palette: None,
+            palette_change: PaletteChange::default(),
+            kept_colours: Vec::new(),
             outputs: BTreeMap::new(),
             levels: Vec::new(),
             fallback: None,
@@ -149,6 +162,21 @@ impl Project {
             scenes: state.scenes.clone(),
             groups: state.groups.clone(),
             palettes: state.palettes.clone(),
+            colour_names: state.colour_names.clone(),
+            master_palette: state.master_palette.clone(),
+            palette_change: state.palette_change,
+            kept_colours: state
+                .shown_colours
+                .iter()
+                .filter(|c| {
+                    !state
+                        .palettes
+                        .iter()
+                        .filter(|p| Some(&p.name) == state.master_palette.as_ref())
+                        .any(|p| p.colours.iter().any(|m| m.name == c.name))
+                })
+                .cloned()
+                .collect(),
             outputs: state
                 .universes
                 .iter()
@@ -306,6 +334,8 @@ fn unreadable(reason: impl Into<String>) -> ProjectError {
     }
 }
 
+mod colours;
+
 /// Format version 1 of the project file. Unknown fields are refused, so that
 /// nothing in a file is dropped silently (ADR-0036).
 mod v1 {
@@ -336,9 +366,22 @@ mod v1 {
         /// Groups of fixtures (FR-051, ADR-0047); files without them have none.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub groups: Vec<Group>,
-        /// Colour palettes (FR-057, ADR-0047); files without them have none.
+        /// Colour palettes (FR-930, ADR-0047); files without them have none.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub palettes: Vec<Palette>,
+        /// The shared colour names (FR-930, ADR-0121); files of before the
+        /// master palette have none.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub colour_names: Vec<String>,
+        /// The master palette (FR-931).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub master_palette: Option<String>,
+        /// Cut or Fade of a switch (FR-934); files without it fade 2 s.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub palette_change: Option<crate::engine::PaletteChange>,
+        /// The colours that names the master lacks still show (FR-935).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub kept_colours: Vec<Colour>,
         /// The master timeout in seconds, `null` while it is off; files
         /// without it have 30 seconds (FR-082, ADR-0051 addendum).
         #[serde(default = "default_master_timeout_s")]
@@ -396,12 +439,14 @@ mod v1 {
         pub blue: f32,
     }
 
-    /// A fixture of a scene that shows a palette colour (FR-060).
+    /// A fixture of a scene that shows a colour name (FR-932).
     #[derive(Debug, Serialize, Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct SceneColour {
         pub fixture: u32,
-        pub palette: String,
+        /// Written by versions before the master palette (FR-952).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub palette: Option<String>,
         pub colour: String,
     }
 
@@ -577,7 +622,7 @@ mod v1 {
         pub name: String,
         pub fade_ms: u32,
         pub values: Vec<Value>,
-        /// Palette colours of the scene (FR-060, ADR-0047).
+        /// Palette colours of the scene (FR-936, ADR-0047).
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub colours: Vec<SceneColour>,
         /// The cells of the scene's row on the Session page (ADR-0061).
@@ -738,6 +783,26 @@ fn from_v1_mode(type_name: &str, mode: v1::Mode) -> Result<Mode, ProjectError> {
     })
 }
 
+fn to_v1_colour(colour: &PaletteColour) -> v1::Colour {
+    v1::Colour {
+        name: colour.name.clone(),
+        red: colour.colour.red,
+        green: colour.colour.green,
+        blue: colour.colour.blue,
+    }
+}
+
+fn from_v1_colour(colour: v1::Colour) -> PaletteColour {
+    PaletteColour {
+        name: colour.name,
+        colour: Rgb {
+            red: colour.red,
+            green: colour.green,
+            blue: colour.blue,
+        },
+    }
+}
+
 // @req FR-225
 fn to_v1(project: &Project) -> v1::File {
     v1::File {
@@ -808,7 +873,7 @@ fn to_v1(project: &Project) -> v1::File {
                     .iter()
                     .map(|c| v1::SceneColour {
                         fixture: c.fixture.0,
-                        palette: c.palette.clone(),
+                        palette: None,
                         colour: c.colour.clone(),
                     })
                     .collect(),
@@ -921,28 +986,26 @@ fn to_v1(project: &Project) -> v1::File {
                 master: (g.master < 100.0).then_some(g.master),
             })
             .collect(),
+        colour_names: project.colour_names.clone(),
+        master_palette: project.master_palette.clone(),
+        palette_change: (project.palette_change != PaletteChange::default())
+            .then_some(project.palette_change),
+        kept_colours: project.kept_colours.iter().map(to_v1_colour).collect(),
         palettes: project
             .palettes
             .iter()
             .map(|p| v1::Palette {
                 name: p.name.clone(),
-                colours: p
-                    .colours
-                    .iter()
-                    .map(|c| v1::Colour {
-                        name: c.name.clone(),
-                        red: c.colour.red,
-                        green: c.colour.green,
-                        blue: c.colour.blue,
-                    })
-                    .collect(),
+                colours: p.colours.iter().map(to_v1_colour).collect(),
             })
             .collect(),
     }
 }
 
 // @req FR-225
-fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
+fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
+    // @req FR-952
+    let load_messages = colours::to_names(&mut file);
     let fixture_types: Vec<FixtureType> = file
         .fixture_types
         .into_iter()
@@ -994,7 +1057,11 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
         })
         .collect::<Result<Vec<_>, ProjectError>>()?;
     Ok(Project {
-        load_messages: Vec::new(),
+        load_messages,
+        colour_names: file.colour_names,
+        master_palette: file.master_palette,
+        palette_change: file.palette_change.unwrap_or_default(),
+        kept_colours: file.kept_colours.into_iter().map(from_v1_colour).collect(),
         name: file.name,
         fixture_types,
         fixtures,
@@ -1010,7 +1077,6 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
                     .into_iter()
                     .map(|c| SceneColour {
                         fixture: FixtureId(c.fixture),
-                        palette: c.palette,
                         colour: c.colour,
                     })
                     .collect(),
@@ -1032,18 +1098,7 @@ fn from_v1(file: v1::File) -> Result<Project, ProjectError> {
             .into_iter()
             .map(|p| Palette {
                 name: p.name,
-                colours: p
-                    .colours
-                    .into_iter()
-                    .map(|c| PaletteColour {
-                        name: c.name,
-                        colour: Rgb {
-                            red: c.red,
-                            green: c.green,
-                            blue: c.blue,
-                        },
-                    })
-                    .collect(),
+                colours: p.colours.into_iter().map(from_v1_colour).collect(),
             })
             .collect(),
         outputs: file
@@ -1138,7 +1193,7 @@ pub fn from_file(bytes: &[u8]) -> Result<Project, ProjectError> {
     let load_messages = drop_removed(&mut file);
     let file: v1::File = serde_json::from_value(file).map_err(|e| unreadable(e.to_string()))?;
     let mut project = from_v1(file)?;
-    project.load_messages = load_messages;
+    project.load_messages.splice(0..0, load_messages);
     Ok(project)
 }
 

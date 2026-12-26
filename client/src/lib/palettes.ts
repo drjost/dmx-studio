@@ -27,7 +27,7 @@ export function rgbOf(css: string): Rgb {
 }
 
 /** The buttons of a palette, one per colour in the order of the palette. */
-// @req FR-057, FR-059, FR-063
+// @req FR-930, FR-951, FR-940
 export function paletteButtons(palette: Palette): PaletteButton[] {
   return palette.colours.map((c) => ({ name: c.name, css: cssColour(c.colour) }));
 }
@@ -36,7 +36,7 @@ export function paletteButtons(palette: Palette): PaletteButton[] {
  * The message a touch on the colour `colour` of a palette control sends: for
  * the group of its link, else for the selected fixtures; none if neither.
  */
-// @req FR-058, FR-059
+// @req FR-058, FR-951
 export function paletteMessage(
   control: Control,
   colour: string,

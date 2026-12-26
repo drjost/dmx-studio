@@ -1317,6 +1317,14 @@ impl Engine {
             for stored in &scene.values {
                 let level = if stored.attribute == Attribute::Intensity {
                     stored.level * fader.level.0 / 100.0
+                } else if mode == Mode::Frame {
+                    self.blended(
+                        &scene.colours,
+                        stored.fixture,
+                        stored.attribute,
+                        stored.level,
+                        now,
+                    )
                 } else {
                     stored.level
                 };

@@ -273,7 +273,7 @@ describe("colour and beam controls", () => {
     });
   });
 
-  // @req US-162, FR-406
+  // @req US-162, FR-954
   it("changes the shared palette, or only the control when it uses own colours", () => {
     const row = control("ColourRow", [
       { type: "Palette", palette: "Brand" },

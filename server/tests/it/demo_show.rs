@@ -14,7 +14,7 @@ use dmx_studio::effects::{
     BuiltIn, EffectDefinition, EffectInput, EffectInstance, EffectStep, EffectTarget, LaneType,
     StepKind,
 };
-use dmx_studio::engine::{self, Attribute, Cell, Engine, PaletteRef, Step};
+use dmx_studio::engine::{self, Attribute, Cell, Engine, Step};
 use dmx_studio::output::Output;
 use dmx_studio::projects::{self, Folder, Project};
 use dmx_studio::store::ProjectStore;
@@ -369,7 +369,7 @@ fn breathe(name: &str, cycle: f32, floor: f32) -> EffectDefinition {
     )
 }
 
-/// Fades the fixtures through four colours of the palette "Venue".
+/// Fades the fixtures through four colour names of the master palette.
 fn colour_wave() -> EffectDefinition {
     let [clock, spread] = spread_clock(8.0, true);
     let mut list = read(
@@ -384,10 +384,7 @@ fn colour_wave() -> EffectDefinition {
     );
     list.colours = ["Red", "Magenta", "Blue", "Cyan"]
         .map(|colour| {
-            Step::Palette(PaletteRef {
-                palette: "Venue".into(),
-                colour: colour.into(),
-            })
+            Step::Name(colour.into())
         })
         .to_vec();
     definition(

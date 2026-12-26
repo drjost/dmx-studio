@@ -9,7 +9,8 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::{
-    Attribute, Curve, Engine, EngineError, Fade, FixtureId, Percent, Scene, Value, free_name,
+    Attribute, Curve, Engine, EngineError, Fade, FixtureId, PaletteChange, Percent, Scene, Value,
+    free_name, is_colour,
 };
 
 /// Beats in one bar (FR-381, FR-455).
@@ -52,6 +53,12 @@ pub enum Cell {
     /// A clip that is an effect instance, which runs while it plays
     /// (FR-837).
     Effect { instance: String },
+    /// A clip that makes a palette the master palette, with its Cut or Fade
+    /// (FR-950).
+    Palette {
+        palette: String,
+        change: PaletteChange,
+    },
 }
 
 /// The settings of the Session page that the project keeps (ADR-0061).
@@ -135,6 +142,8 @@ pub(super) struct ColumnRun {
     queued: Option<(Action, Instant)>,
     /// The values the look clips of the column replaced (FR-459).
     restore: HashMap<(FixtureId, Attribute), Option<f32>>,
+    /// The colour names the fixtures showed before the look clips.
+    names: HashMap<FixtureId, Option<String>>,
     /// The orders of the values the look clips set.
     orders: Vec<u64>,
 }
@@ -220,7 +229,7 @@ impl Engine {
     fn content(&self, scene: &Scene, column: &str) -> Content {
         match scene.clips.get(column) {
             Some(Cell::Stop) => Content::Stop,
-            Some(Cell::Effect { .. }) => Content::Clip,
+            Some(Cell::Effect { .. } | Cell::Palette { .. }) => Content::Clip,
             None if has_look(scene, &self.column_fixtures(column)) => Content::Clip,
             None => Content::Empty,
         }
@@ -363,6 +372,12 @@ impl Engine {
                 if let Cell::Effect { instance } = &cell {
                     self.instance_index(instance)?;
                 }
+                // @req FR-950
+                if let Cell::Palette { palette, .. } = &cell
+                    && !self.palettes().iter().any(|p| &p.name == palette)
+                {
+                    return Err(EngineError(format!("there is no palette '{palette}'")));
+                }
                 self.scenes[index].clips.insert(column.to_string(), cell);
             }
             None => {
@@ -496,6 +511,15 @@ impl Engine {
         changed
     }
 
+    /// Switches the master palette as the cell of `scene` in `column` says.
+    // @req FR-950
+    fn switch_by_cell(&mut self, scene: &Scene, column: &str, at: Instant) {
+        if let Some(Cell::Palette { palette, change }) = scene.clips.get(column) {
+            // A palette that is gone leaves the master as it is.
+            let _ = self.switch_master(palette, Some(*change), at);
+        }
+    }
+
     /// The effect instance of the cell of `scene` in `column`.
     fn cell_effect(scene: &Scene, column: &str) -> Option<String> {
         match scene.clips.get(column) {
@@ -581,6 +605,10 @@ impl Engine {
                 (key, self.values.get(&key).map(|value| value.level.0))
             })
             .collect();
+        let names: Vec<(FixtureId, Option<String>)> = fixtures
+            .iter()
+            .map(|id| (*id, self.showing.get(id).cloned()))
+            .collect();
         let restart = self
             .columns
             .get(column)
@@ -590,13 +618,21 @@ impl Engine {
         for (key, prior) in priors {
             run.restore.entry(key).or_insert(prior);
         }
+        for (id, name) in names {
+            run.names.entry(id).or_insert(name);
+        }
         if !fixtures.is_empty() {
             run.orders.push(order);
         }
         let instance = Self::cell_effect(&scene, column);
+        let column_scene = &scene.name.clone();
         run.playing = Some(scene.name);
         run.start = Some(at);
         self.hold_effect(column, instance, restart, at);
+        if let Ok(index) = self.scene_index(column_scene) {
+            let scene = self.scenes[index].clone();
+            self.switch_by_cell(&scene, column, at);
+        }
     }
 
     /// Ends the clip of `column` at `at`: its effect stops and, with
@@ -611,6 +647,7 @@ impl Engine {
         run.start = None;
         let replaced = std::mem::take(&mut run.restore);
         let orders = std::mem::take(&mut run.orders);
+        let names = std::mem::take(&mut run.names);
         self.hold_effect(column, None, false, at);
         if !restore || replaced.is_empty() {
             return;
@@ -629,6 +666,13 @@ impl Engine {
                 .is_some_and(|v| orders.contains(&v.order));
             if !ours {
                 continue;
+            }
+            // A fixture that showed a colour name shows it again.
+            if is_colour(key.1) {
+                match names.get(&key.0).cloned().flatten() {
+                    Some(name) => self.showing.insert(key.0, name),
+                    None => self.showing.remove(&key.0),
+                };
             }
             let from = self.current(key, at);
             self.values.insert(
@@ -681,15 +725,19 @@ impl Engine {
             self.columns.entry(column.clone()).or_default().instance = instance;
             let found = self.content(scene, &column);
             if let Content::Clip = found {
-                let run = self.columns.entry(column).or_default();
+                let run = self.columns.entry(column.clone()).or_default();
                 run.playing = Some(scene.name.clone());
                 run.start = Some(now);
                 run.restore.clear();
+                run.names.clear();
                 run.orders.clear();
+                // @req FR-950
+                self.switch_by_cell(scene, &column, now);
             } else if let Some(run) = self.columns.get_mut(&column) {
                 run.playing = None;
                 run.start = None;
                 run.restore.clear();
+                run.names.clear();
                 run.orders.clear();
             }
         }

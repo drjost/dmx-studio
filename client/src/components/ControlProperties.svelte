@@ -153,7 +153,7 @@
   const amountOf = (t: Link) => (PICKED.includes(t.type) ? sendOf(control, t) : 100);
   const num = (e: Event) => Number((e.target as HTMLInputElement).value);
 
-  // @req FR-406
+  // @req FR-954
   function row(edit: RowEdit) {
     const result = editRow(control, edit);
     for (const m of result.messages) send(m);
@@ -659,7 +659,7 @@
     {/if}
 
     {#if hasRow}
-      <!-- @req FR-406 -->
+      <!-- @req FR-954 -->
       <div class="field">
         <span>Colours of the buttons</span>
         <label class="check">

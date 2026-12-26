@@ -667,7 +667,7 @@ export function goboMessage(
     : null;
 }
 
-// ---- Colour row (FR-406) ----
+// ---- Colour row (FR-954) ----
 
 /** The palette a colour row follows, if any. */
 export function paletteOf(control: Control): string | undefined {
@@ -676,7 +676,7 @@ export function paletteOf(control: Control): string | undefined {
 }
 
 /** The colours of a colour row: its own, else those of its palette. */
-// @req FR-406
+// @req FR-954
 export function rowColours(control: Control, show: State): PaletteColour[] {
   if (control.colours) return control.colours;
   const name = paletteOf(control);
@@ -684,7 +684,7 @@ export function rowColours(control: Control, show: State): PaletteColour[] {
 }
 
 /** The messages a touch on a colour of the row sends. */
-// @req FR-406, FR-059, FR-710
+// @req FR-954, FR-951, FR-710
 export function rowPressMessages(
   control: Control,
   show: State,
@@ -715,9 +715,9 @@ export type RowEdit =
 /**
  * A change to the colours of a row: with own colours only the control
  * changes; otherwise the shared palette, so that every scene and control
- * using it follows (FR-406, FR-061).
+ * using it follows (FR-954, FR-933).
  */
-// @req FR-406
+// @req FR-954
 export function editRow(
   control: Control,
   edit: RowEdit,
@@ -757,8 +757,8 @@ export function editRow(
   return { control: null, messages: [message] };
 }
 
-/** Switches a colour row to own colours, copying those of its palette (FR-406). */
-// @req FR-406
+/** Switches a colour row to own colours, copying those of its palette (FR-954). */
+// @req FR-954
 export function useOwnColours(control: Control, show: State): Control {
   return {
     ...control,
@@ -766,8 +766,8 @@ export function useOwnColours(control: Control, show: State): Control {
   };
 }
 
-/** Switches a colour row back to its palette (FR-406). */
-// @req FR-406
+/** Switches a colour row back to its palette (FR-954). */
+// @req FR-954
 export function usePalette(control: Control): Control {
   const { colours: _own, ...rest } = control;
   void _own;

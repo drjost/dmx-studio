@@ -13,7 +13,7 @@ use ts_rs::TS;
 use super::flash::FlashWatch;
 use super::plan::Moment;
 use super::{EffectDefinition, EffectError, Plan};
-use crate::engine::Palette;
+use crate::engine::PaletteColour;
 
 /// The fixtures of a test run, in stage order.
 pub const PREVIEW_FIXTURES: usize = 6;
@@ -128,7 +128,7 @@ impl Preview {
     pub fn report(
         &mut self,
         definition: &EffectDefinition,
-        palettes: &[Palette],
+        shown: &[PaletteColour],
         tempo: f32,
         inputs: &BTreeMap<String, f32>,
         dt: f64,
@@ -151,7 +151,7 @@ impl Preview {
                 plan
             }
         };
-        let colours = plan.colours(palettes);
+        let colours = plan.colours(shown);
         let lanes: Vec<String> = definition
             .lanes_at(definition.steps.len())
             .into_iter()

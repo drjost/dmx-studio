@@ -16,7 +16,7 @@
   // Where a touched colour goes: "" for the selection, else a group name.
   let target = $state("");
 
-  // @req FR-057
+  // @req FR-930
   function save(event: SubmitEvent) {
     event.preventDefault();
     const colours = colourName.trim() === "" ? [] : [{ name: colourName, colour: rgbOf(colour) }];
@@ -25,7 +25,7 @@
     colourName = "";
   }
 
-  // @req FR-058, FR-059
+  // @req FR-058, FR-951
   function apply(palette: string, colour: string) {
     if (target !== "") {
       send({ type: "ApplyPaletteColourToGroup", group: target, palette, colour });
@@ -34,13 +34,13 @@
     }
   }
 
-  // @req FR-063
+  // @req FR-940
   function renamePalette(from: string) {
     const to = prompt(`New name for the palette "${from}"`, from);
     if (to !== null && to.trim() !== from) send({ type: "RenamePalette", from, to });
   }
 
-  // @req FR-063
+  // @req FR-940
   function addColour(palette: string) {
     const name = prompt(`Name of the new colour in "${palette}"`);
     if (name !== null && name.trim() !== "") {
@@ -48,7 +48,7 @@
     }
   }
 
-  // @req FR-063
+  // @req FR-940
   function renameColour(palette: string, from: string) {
     const to = prompt(`New name for the colour "${from}"`, from);
     if (to !== null && to.trim() !== from) send({ type: "RenamePaletteColour", palette, from, to });

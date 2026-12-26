@@ -67,7 +67,7 @@
         <!-- @req FR-525 -->
         <Scenes show={ctx.show} selection={ctx.selection} send={ctx.send} />
       {:else}
-        <!-- @req FR-057, FR-058, FR-063 -->
+        <!-- @req FR-930, FR-058, FR-940 -->
         <Palettes show={ctx.show} selection={ctx.selection} send={ctx.send} />
         <!-- @req FR-036, FR-038 -->
         <PositionPad show={ctx.show} selection={ctx.selection} send={ctx.send} />

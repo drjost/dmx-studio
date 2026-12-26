@@ -13,3 +13,9 @@ switches.
 * Given 6 selected fixtures and the chip "Selection · 6", when I tap "Accent" and then switch the master palette, then the 6 fixtures show the "Accent" of the new palette.
 * Given fixtures set to "Primary 1", when I set their red channel by hand and switch the master palette, then they keep the colour I set.
 * Given a colour row control linked to the group Movers, when I press its "Highlight" button, then the Movers show the "Highlight" of the master palette.
+
+== Examples
+
+* "Accent" applied to the group Front PARs, then "Cold show" made master: the three PARs output the "Accent" of "Cold show".
+* "Highlight" has no colour in any palette: applying it is refused and names "Highlight".
+* A PAR shows "Primary 1"; its green channel is set by hand; after a switch it keeps its colour.

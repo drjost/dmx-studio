@@ -1,5 +1,5 @@
-// Colour palettes: save, maintain and apply them; scenes follow their
-// colours (US-026, US-027).
+// Colour palettes: save, maintain and apply them; scenes follow the colour
+// names of their colours (US-621, US-622).
 
 use crate::common;
 
@@ -110,7 +110,7 @@ fn dmx(value: Rgb) -> [u8; 3] {
     ]
 }
 
-// @req US-026, FR-057
+// @req US-622, FR-930, FR-946
 #[test]
 fn a_saved_palette_keeps_its_named_colours_in_their_order() {
     let (engine, _) = rig();
@@ -121,7 +121,7 @@ fn a_saved_palette_keeps_its_named_colours_in_their_order() {
     );
 }
 
-// @req FR-057
+// @req FR-930, FR-931
 #[test]
 fn every_device_sees_a_saved_palette_in_the_state() {
     let running = engine::spawn(Engine::new(), Output::new().unwrap());
@@ -151,7 +151,7 @@ fn every_device_sees_a_saved_palette_in_the_state() {
     );
 }
 
-// @req FR-057
+// @req FR-931
 #[test]
 fn palettes_are_kept_in_the_project_file_and_loaded_with_the_project() {
     let brand = Palette {
@@ -172,7 +172,7 @@ fn palettes_are_kept_in_the_project_file_and_loaded_with_the_project() {
     assert_eq!(loaded.palettes(), &[brand]);
 }
 
-// @req FR-057
+// @req FR-931
 #[test]
 fn a_project_keeps_the_palettes_of_the_state() {
     let state = State {
@@ -188,7 +188,7 @@ fn a_project_keeps_the_palettes_of_the_state() {
     assert_eq!(project.palettes, state.palettes);
 }
 
-// @req US-026, FR-058
+// @req US-621, FR-058, FR-936
 #[test]
 fn a_palette_colour_sets_the_selected_rgb_fixtures_and_leaves_fixtures_without_colour() {
     let (mut engine, ids) = rig();
@@ -202,7 +202,7 @@ fn a_palette_colour_sets_the_selected_rgb_fixtures_and_leaves_fixtures_without_c
     assert_eq!(engine.level(ids[3], Attribute::Intensity), None);
 }
 
-// @req US-026, FR-059
+// @req US-621, FR-951
 #[test]
 fn a_palette_button_colours_every_fixture_of_the_linked_group() {
     let (mut engine, ids) = rig();
@@ -217,7 +217,7 @@ fn a_palette_button_colours_every_fixture_of_the_linked_group() {
     assert_eq!(shown(&engine, 9), [0, 0, 0], "not in the group");
 }
 
-// @req FR-059, FR-055
+// @req FR-951, FR-055
 #[test]
 fn a_palette_button_reaches_a_fixture_added_to_the_group_later() {
     let (mut engine, ids) = rig();
@@ -233,7 +233,7 @@ fn a_palette_button_reaches_a_fixture_added_to_the_group_later() {
     assert_eq!(shown(&engine, 9), dmx(GOLD));
 }
 
-// @req FR-063
+// @req FR-940
 #[test]
 fn a_renamed_palette_appears_under_the_new_name() {
     let (mut engine, _) = rig();
@@ -244,7 +244,7 @@ fn a_renamed_palette_appears_under_the_new_name() {
     assert!(palette(&engine, "Brand").is_none());
 }
 
-// @req FR-063
+// @req FR-940
 #[test]
 fn renaming_a_palette_renames_it_in_every_control_linked_to_it() {
     let (mut engine, _) = rig();
@@ -278,7 +278,7 @@ fn renaming_a_palette_renames_it_in_every_control_linked_to_it() {
     );
 }
 
-// @req US-026, FR-226
+// @req US-622, FR-226
 #[test]
 fn saving_a_palette_with_the_name_of_another_palette_adds_nothing_and_states_why() {
     let (mut engine, _) = rig();
@@ -325,7 +325,7 @@ fn renaming_a_palette_to_an_empty_or_existing_name_keeps_the_old_name() {
     }
 }
 
-// @req FR-063
+// @req FR-930
 #[test]
 fn an_added_colour_comes_after_the_others() {
     let (mut engine, _) = rig();
@@ -337,7 +337,7 @@ fn an_added_colour_comes_after_the_others() {
     assert_eq!(colour_names(&engine, "Brand"), ["Blue", "Gold", "Red"]);
 }
 
-// @req FR-063
+// @req FR-941
 #[test]
 fn a_renamed_colour_keeps_its_value_and_place() {
     let (mut engine, _) = rig();
@@ -352,7 +352,7 @@ fn a_renamed_colour_keeps_its_value_and_place() {
     );
 }
 
-// @req US-026, FR-063
+// @req US-622, FR-943
 #[test]
 fn a_colour_moved_to_the_front_comes_first() {
     let (mut engine, _) = rig();
@@ -362,7 +362,7 @@ fn a_colour_moved_to_the_front_comes_first() {
     assert_eq!(colour_names(&engine, "Brand"), ["Gold", "Blue"]);
 }
 
-// @req FR-063
+// @req FR-945
 #[test]
 fn a_removed_colour_is_gone_from_the_palette() {
     let (mut engine, _) = rig();
@@ -373,7 +373,7 @@ fn a_removed_colour_is_gone_from_the_palette() {
     assert_eq!(colour_names(&engine, "Brand"), ["Gold"]);
 }
 
-// @req US-027, FR-060, FR-061
+// @req US-620, FR-932, FR-933
 #[test]
 fn a_recalled_scene_shows_the_changed_palette_colour() {
     let (mut engine, ids) = rig();
@@ -394,7 +394,7 @@ fn a_recalled_scene_shows_the_changed_palette_colour() {
     assert_eq!(shown(&engine, 5), dmx(DARK_GOLD));
 }
 
-// @req FR-060
+// @req US-621, FR-936
 #[test]
 fn a_fixture_changed_away_from_the_palette_colour_keeps_its_own_value_in_the_scene() {
     let (mut engine, ids) = rig();
@@ -420,7 +420,7 @@ fn a_fixture_changed_away_from_the_palette_colour_keeps_its_own_value_in_the_sce
     );
 }
 
-// @req US-027, FR-061
+// @req FR-942, FR-933
 #[test]
 fn an_active_scene_follows_a_changed_palette_colour_without_a_recall() {
     let (mut engine, ids) = rig();
@@ -437,7 +437,7 @@ fn an_active_scene_follows_a_changed_palette_colour_without_a_recall() {
     assert_eq!(shown(&engine, 1), dmx(DARK_GOLD));
 }
 
-// @req FR-061, FR-063
+// @req FR-941
 #[test]
 fn a_scene_follows_a_palette_colour_after_it_was_renamed() {
     let (mut engine, ids) = rig();
@@ -457,7 +457,7 @@ fn a_scene_follows_a_palette_colour_after_it_was_renamed() {
     assert_eq!(shown(&engine, 1), dmx(DARK_GOLD));
 }
 
-// @req US-027, FR-062
+// @req US-620, FR-945, FR-935
 #[test]
 fn a_scene_keeps_the_last_colour_of_a_deleted_palette_colour() {
     let (mut engine, ids) = rig();
@@ -478,7 +478,7 @@ fn a_scene_keeps_the_last_colour_of_a_deleted_palette_colour() {
     assert_eq!(shown(&engine, 1), dmx(DARK_GOLD));
 }
 
-// @req FR-060, FR-061
+// @req FR-932, FR-933
 #[test]
 fn a_scene_still_follows_its_palette_colour_after_the_project_was_saved_and_loaded() {
     let (mut engine, ids) = rig();

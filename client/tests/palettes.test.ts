@@ -23,7 +23,7 @@ function brandControl(group?: string): Control {
 }
 
 describe("palettes", () => {
-  // @req US-026, FR-057, FR-059
+  // @req US-026, FR-930, FR-951
   it("shows one button per colour with its name and colour, in the order of the palette", () => {
     const brand: Palette = { name: "Brand", colours: [blue, gold] };
 
@@ -33,14 +33,14 @@ describe("palettes", () => {
     ]);
   });
 
-  // @req US-026, FR-063
+  // @req US-026, FR-940
   it("shows a colour moved to the front as the first button", () => {
     const brand: Palette = { name: "Brand", colours: [gold, blue] };
 
     expect(paletteButtons(brand).map((b) => b.name)).toEqual(["Gold", "Blue"]);
   });
 
-  // @req US-026, FR-059
+  // @req US-026, FR-951
   it("sends a colour touched on a control linked to a group for the group, not for its fixtures", () => {
     expect(paletteMessage(brandControl("Front"), "Blue", [7])).toEqual({
       type: "ApplyPaletteColourToGroup",

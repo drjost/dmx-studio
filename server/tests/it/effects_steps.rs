@@ -4,7 +4,7 @@ use crate::common;
 
 use common::effects::*;
 use dmx_studio::effects::{EffectDefinition, EffectStep, LaneType, Runner, StepKind};
-use dmx_studio::engine::{Palette, PaletteColour, PaletteRef, Rgb, Step};
+use dmx_studio::engine::{PaletteColour, Rgb, Step};
 
 /// A definition of one step that reads an input `In` of 0 to 1.
 fn one(step: EffectStep, outputs: &[&str]) -> EffectDefinition {
@@ -139,27 +139,18 @@ fn a_colour_list_cuts_and_follows_palette_colours() {
         green: 0.0,
         blue: 0.0,
     };
-    list.colours = vec![
-        Step::Colour(red),
-        Step::Palette(PaletteRef {
-            palette: "P".into(),
-            colour: "C".into(),
-        }),
-    ];
+    list.colours = vec![Step::Colour(red), Step::Name("Accent".into())];
     let definition = one(list, &["R", "G", "B"]);
-    let palettes = [Palette {
-        name: "P".into(),
-        colours: vec![PaletteColour {
-            name: "C".into(),
-            colour: Rgb {
-                red: 0.0,
-                green: 0.0,
-                blue: 100.0,
-            },
-        }],
+    let shown = [PaletteColour {
+        name: "Accent".into(),
+        colour: Rgb {
+            red: 0.0,
+            green: 0.0,
+            blue: 100.0,
+        },
     }];
     let colour = |phase| {
-        let mut runner = Runner::new(&definition, 1, &palettes).unwrap();
+        let mut runner = Runner::new(&definition, 1, &shown).unwrap();
         runner.input("In", phase);
         runner.step(0.0);
         ["R", "G", "B"].map(|n| runner.output(0, n).unwrap())

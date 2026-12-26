@@ -312,9 +312,16 @@ engine does not know the file formats. Per <<ADR-0044>>, a mode keeps
 one attribute per channel and beside it optional details per channel
 (default value, fine channel, named value ranges); named wheel positions are
 these ranges, and the engine splits 16-bit values into coarse and fine.
-References by name:: Per <<ADR-0050>>, groups, palettes and palette
-colours are referred to by name; the engine resolves them when it acts and
-rewrites every reference when one is renamed.
+References by name:: Per <<ADR-0050>>, groups and palettes are referred to
+by name; the engine resolves them when it acts and rewrites every reference
+when one is renamed.
+Colour names:: Per <<ADR-0121>>, all palettes share one ordered list of
+colour names, and one palette is the master. Scene values, effect colour
+steps and fixtures refer to a name. A switch or a change of the master
+palette writes the new colours into those values, keeping which source wins,
+blends them over the fade time and refreshes the colour tables of running
+effects without recompiling them (<<ADR-0112>>). Older files with "palette +
+colour" are converted when read (FR-952).
 
 == Architecture decisions
 
@@ -396,6 +403,8 @@ thread) and <<ADR-0017>> (trusted network).
 |Attribute |A property of a fixture, such as intensity, colour or pan
 |Scene |Saved attribute values of chosen fixtures
 |Effect |A definition of lanes and steps that changes attributes continuously, run as an instance on a group
+|Colour name |A role such as "Primary 1" that every palette of a show lists; each palette gives it a colour or none
+|Master palette |The palette whose colours the colour names show (<<ADR-0121>>)
 |Source |A scene, effect instance or manual change that sets attributes
 |Blackout |All lights dark, whatever is running
 |Freeze |The output holds its current values

@@ -101,6 +101,10 @@ fn gala(fallback: Option<&str>) -> Project {
         groups: Vec::new(),
         palettes: Vec::new(),
         load_messages: Vec::new(),
+        colour_names: Vec::new(),
+        master_palette: None,
+        palette_change: Default::default(),
+        kept_colours: Vec::new(),
     }
 }
 
@@ -243,6 +247,10 @@ fn full_rig(target: SocketAddr) -> Project {
         groups: Vec::new(),
         palettes: Vec::new(),
         load_messages: Vec::new(),
+        colour_names: Vec::new(),
+        master_palette: None,
+        palette_change: Default::default(),
+        kept_colours: Vec::new(),
     }
 }
 

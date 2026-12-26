@@ -168,7 +168,7 @@ fn assert_colour(engine: &Engine, at: Instant, colour: Rgb, what: &str) {
     }
 }
 
-// @req FR-063, FR-826
+// @req FR-941, FR-826
 #[test]
 fn a_colour_list_follows_a_renamed_and_changed_palette_colour() {
     let (mut engine, ids) = pars(1);

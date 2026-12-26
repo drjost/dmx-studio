@@ -673,13 +673,15 @@ the operator confirms.
 
 [#FR-057]
 === FR-057: Save a colour palette
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>
 Priority:: must
 
 When the operator saves a list of named colours as a palette under a name,
 the system shall store the palette with its colours in their order.
+
+Replaced by:: <<FR-930>>, <<FR-946>>, <<ADR-0121>>
 
 [#FR-226]
 === FR-226: Refuse empty or duplicate names of groups and palettes
@@ -707,7 +709,7 @@ white channels shows the part shared by red, green and blue with white.
 
 [#FR-059]
 === FR-059: Show a palette on a control page
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>, <<NEED-015>>
 Priority:: must
@@ -716,9 +718,11 @@ When the operator adds a palette to a control page, the system shall show
 one button per colour of the palette that applies this colour to every
 current fixture of the group linked to the palette.
 
+Replaced by:: <<FR-951>>, <<ADR-0121>>
+
 [#FR-060]
 === FR-060: Refer to palette colours in scenes
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>, <<NEED-003>>
 Priority:: must
@@ -727,9 +731,11 @@ When the operator saves a scene while fixtures show a palette colour, the
 system shall store a reference to that palette colour in the scene instead
 of the colour value.
 
+Replaced by:: <<FR-936>>, <<ADR-0121>>
+
 [#FR-061]
 === FR-061: Follow a changed palette colour
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>, <<NEED-003>>
 Priority:: must
@@ -737,9 +743,11 @@ Priority:: must
 When the operator changes a palette colour, the system shall output the new
 colour in every scene that refers to it, including active scenes.
 
+Replaced by:: <<FR-932>>, <<FR-933>>, <<ADR-0121>>
+
 [#FR-062]
 === FR-062: Keep the colour of a deleted palette colour
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>
 Priority:: must
@@ -747,15 +755,19 @@ Priority:: must
 If the operator deletes a palette colour that scenes refer to, then the
 system shall store its last colour value in these scenes.
 
+Replaced by:: <<FR-953>>, <<ADR-0121>>
+
 [#FR-063]
 === FR-063: Maintain palettes
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-019>>
 Priority:: must
 
 When the operator renames a palette or adds, renames, reorders or removes
 its colours, the system shall store the change.
+
+Replaced by:: <<FR-940>>, <<FR-941>>, <<FR-943>>, <<FR-944>>, <<FR-945>>, <<ADR-0121>>
 
 [#FR-064]
 === FR-064: Built-in generic fixture types
@@ -4187,7 +4199,7 @@ Source:: prototype board Live
 
 [#FR-406]
 === FR-406: Edit the colours of a colour row control
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-019>>, <<NEED-015>>
 
@@ -4200,6 +4212,8 @@ Switching a colour row to own colours copies the colours of its palette;
 switching back uses the palette again.
 
 Source:: prototype board Live
+
+Replaced by:: <<FR-954>>, <<ADR-0121>>
 
 [#FR-407]
 === FR-407: Mix colour channels with a colour mixer control
@@ -7511,13 +7525,13 @@ decisions of 2026-12-26. A *colour name* is a name such as "Primary 1" that
 every palette of the show lists; each palette gives it its own colour or
 leaves it without one. The *master palette* is the palette whose colours
 the colour names show now. Fixtures, scene values, effect colour steps and
-colour row buttons refer to a colour name, not to a palette (ADR-0121,
-proposed). They take over FR-057 to FR-063 once the open questions Q-528 to
-Q-537 are answered.
+colour row buttons refer to a colour name, not to a palette (ADR-0121).
+They take over FR-057, FR-059 to FR-063 and FR-406 (Q-534).
 
 [#FR-930]
 === FR-930: Colour names shared by all palettes
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 
@@ -7530,7 +7544,8 @@ Source:: drjost, 2026-12-26 (chat: colour-agnostic names); prototype docs/protot
 
 [#FR-931]
 === FR-931: One master palette per show
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>
 Priority:: should
 
@@ -7542,7 +7557,8 @@ Source:: drjost, 2026-12-26 (chat: "the master palette"); Q-530
 
 [#FR-932]
 === FR-932: Output a colour name by the master palette
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>, <<NEED-070>>
 Priority:: should
 
@@ -7555,7 +7571,8 @@ Source:: drjost, 2026-12-26 (chat: "all connected channels or fixtures use the n
 
 [#FR-933]
 === FR-933: Switch the master palette
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>
 Priority:: should
 
@@ -7569,7 +7586,8 @@ Source:: drjost, 2026-12-26 (chat); prototype docs/prototypes/palettes/Main.dc.h
 
 [#FR-934]
 === FR-934: Cut or fade a switch of the master palette
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>
 Priority:: should
 
@@ -7583,7 +7601,8 @@ Source:: prototype docs/prototypes/palettes/Main.dc.html (Cut / Fade 2 s); Q-529
 
 [#FR-935]
 === FR-935: A colour name missing in the master palette
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>
 Priority:: should
 
@@ -7596,7 +7615,8 @@ Source:: prototype docs/prototypes/palettes/Main.dc.html ("No Background: it kee
 
 [#FR-936]
 === FR-936: Apply a colour name to fixtures
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 
@@ -7651,7 +7671,8 @@ Source:: drjost, 2026-12-26 (chat: apply via target chips and large swatches); p
 
 [#FR-940]
 === FR-940: Rename palettes and colour names in place
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 
@@ -7665,7 +7686,8 @@ Source:: drjost, 2026-12-26 (chat: no prompt() pop-ups, inline rename); prototyp
 
 [#FR-941]
 === FR-941: Renaming a colour name renames every use
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>
 Priority:: should
 
@@ -7691,7 +7713,8 @@ Source:: drjost, 2026-12-26 (chat: a proper colour editor: SV square, hue, hex, 
 
 [#FR-943]
 === FR-943: Drag colour names into another order
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 
@@ -7702,7 +7725,8 @@ Source:: drjost, 2026-12-26 (chat: drag to reorder); prototype docs/prototypes/p
 
 [#FR-944]
 === FR-944: Add a colour name with a tile
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 
@@ -7715,7 +7739,8 @@ Source:: drjost, 2026-12-26 (chat: add colour tile); prototype docs/prototypes/p
 
 [#FR-945]
 === FR-945: Delete a colour of a palette
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 
@@ -7727,7 +7752,8 @@ Source:: prototype docs/prototypes/palettes/Main.dc.html ("Delete colour"); Q-53
 
 [#FR-946]
 === FR-946: New palette without a form
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 
@@ -7739,7 +7765,8 @@ Source:: drjost, 2026-12-26 (chat: new palette without a form); prototype docs/p
 
 [#FR-947]
 === FR-947: Duplicate a palette
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 
@@ -7750,7 +7777,8 @@ Source:: prototype docs/prototypes/palettes/Main.dc.html (Duplicate)
 
 [#FR-948]
 === FR-948: Confirm deleting a palette in use
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 
@@ -7776,7 +7804,8 @@ Source:: drjost, 2026-12-26 (chat: phone switches the master and applies only); 
 
 [#FR-950]
 === FR-950: Switch the master palette from a button or a Session cell
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-015>>, <<NEED-050>>
 Priority:: should
 
@@ -7786,11 +7815,12 @@ of the button or the cell the master palette with its Cut or Fade (FR-934).
 
 A MIDI link of the button triggers it like a press (FR-031).
 
-Source:: Q-532 (recommended, not yet answered)
+Source:: drjost, 2026-12-26 (answer to Q-532)
 
 [#FR-951]
 === FR-951: Colour rows show the colour names
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>, <<NEED-015>>
 Priority:: should
 
@@ -7799,11 +7829,12 @@ the system shall show one button per colour name in the colour of the
 master palette and apply that colour name to every current fixture of the
 group linked to the row (FR-936).
 
-Source:: Q-534 (recommended, not yet answered); takes the place of FR-059
+Source:: drjost, 2026-12-26 (answer to Q-534); takes the place of FR-059
 
 [#FR-952]
 === FR-952: Open older shows with palette references
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 
@@ -7816,11 +7847,43 @@ otherwise, and list the references turned into values in the load report.
 
 The output after loading is the same as before.
 
-Source:: Q-533 (recommended, not yet answered); ADR-0121
+Source:: drjost, 2026-12-26 (answer to Q-533); ADR-0121
+
+[#FR-953]
+=== FR-953: Remove a colour name from all palettes
+Status:: approved
+Approved by:: drjost, 2026-12-26
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+When the operator removes a colour name from all palettes, the system shall
+remove the name and its colours from every palette and replace each use of
+the name in scenes and effect colour steps by the colour it showed last,
+asking the operator to confirm, with these uses named, if there are any.
+
+Source:: drjost, 2026-12-26 (answer to Q-536); takes the place of FR-062
+
+[#FR-954]
+=== FR-954: Edit the colours of a colour row control with colour names
+Status:: approved
+Approved by:: drjost, 2026-12-26
+Traces to:: <<NEED-019>>, <<NEED-015>>, <<NEED-077>>
+Priority:: should
+
+When the operator adds, renames, recolours or removes a colour of a colour
+row control, the system shall change only that control if it uses own
+colours, and otherwise change the shared colour names and the master palette
+so that every use of the name follows (FR-933, FR-941).
+
+Switching a colour row to own colours copies the colours of the master
+palette; switching back uses the colour names again.
+
+Source:: drjost, 2026-12-26 (answer to Q-534); takes the place of FR-406
 
 [#NFR-091]
 === NFR-091: A switch of the master palette reaches every output in time
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Quality:: performance efficiency
 Traces to:: <<NEED-077>>
 

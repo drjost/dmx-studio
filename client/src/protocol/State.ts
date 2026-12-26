@@ -15,6 +15,8 @@ import type { Layout } from "./Layout";
 import type { MidiLink } from "./MidiLink";
 import type { MuteSolo } from "./MuteSolo";
 import type { Palette } from "./Palette";
+import type { PaletteChange } from "./PaletteChange";
+import type { PaletteColour } from "./PaletteColour";
 import type { Placement } from "./Placement";
 import type { QueuedEffect } from "./QueuedEffect";
 import type { Scene } from "./Scene";
@@ -29,6 +31,27 @@ export type State = { fixture_types: Array<FixtureType>, fixtures: Array<Fixture
  * Universes that carry fixtures or set channels, or are assigned to an output.
  */
 universes: Array<UniverseState>, scenes: Array<Scene>, groups: Array<Group>, palettes: Array<Palette>, 
+/**
+ * The colour names all palettes share, in their order (FR-930).
+ */
+colour_names?: Array<string>, 
+/**
+ * The master palette; absent while there is no palette (FR-931).
+ */
+master_palette?: string, 
+/**
+ * The panel's Cut or Fade (FR-934).
+ */
+palette_change?: PaletteChange, 
+/**
+ * The colour each name shows: the master's, or the one it showed before
+ * the master lacked it (FR-935).
+ */
+shown_colours?: Array<PaletteColour>, 
+/**
+ * Per palette that lacks colour names, those names (FR-935).
+ */
+missing_colours?: { [key in string]: Array<string> }, 
 /**
  * Name of the active project.
  */
