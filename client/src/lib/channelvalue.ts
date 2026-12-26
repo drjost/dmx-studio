@@ -5,6 +5,7 @@ import type { Control } from "../protocol/Control";
 import type { FlowChannel } from "../protocol/FlowChannel";
 import type { Link } from "../protocol/Link";
 import type { State } from "../protocol/State";
+import { COLOUR_PARTS, colourLinks } from "./groupcolour";
 import { targetsOf } from "./pages";
 
 /** The name of the source of every channel value in the mix. */
@@ -34,6 +35,14 @@ export function isChannelFader(control: Control): boolean {
   return control.kind === "Fader" && control.behaviour === "ChannelValue" && !!channelLink(control);
 }
 
+/**
+ * Whether a control sets channel values: a fader with that behaviour, or a
+ * colour picker on the colour of a group (FR-726).
+ */
+export function isChannelRemote(control: Control): boolean {
+  return isChannelFader(control) || colourLinks(control).length > 0;
+}
+
 /** The value the server holds for the channel of a control, if any. */
 export function channelValue(control: Control, show: State): ChannelValue | undefined {
   const link = channelLink(control);
@@ -46,13 +55,13 @@ export function channelMark(control: Control, show: State): number | undefined {
   return isChannelFader(control) ? channelValue(control, show)?.output : undefined;
 }
 
-/** Every fader with the behaviour Channel value, a linked one once. */
+/** Every control that sets channel values, a linked one once. */
 export function channelFaders(show: State): Control[] {
   const seen = new Set<string>();
   return show.layouts
     .flatMap((l) => l.pages)
     .flatMap((p) => p.controls)
-    .filter((c) => isChannelFader(c) && !seen.has(c.name) && seen.add(c.name));
+    .filter((c) => isChannelRemote(c) && !seen.has(c.name) && seen.add(c.name));
 }
 
 /** "Channel value (A, B)" for the faders given. */
@@ -74,6 +83,10 @@ export function channelSourceName(
   if (source.name !== CHANNEL_VALUE) return source.name;
   return channelInputName(
     channelFaders(show).filter((c) => {
+      // @req FR-726
+      if (colourLinks(c).some((g) => g === source.group)) {
+        return COLOUR_PARTS.some(([part]) => part === source.channel);
+      }
       const link = channelLink(c);
       if (link?.type === "GroupChannel") {
         return link.group === source.group && link.channel === source.channel;

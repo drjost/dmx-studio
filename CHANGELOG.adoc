@@ -9,6 +9,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Pick colours where you see them: the colour swatch of a fixture in the Channels view sets its red, green and blue by hand, and those of the other selected fixtures; groups of RGB fixtures have a group channel Colour in the group strip and the group mixer; a colour picker control linked to it is a two-way remote of the group colour. White, amber, lime and UV stay as they are (US-422: FR-724, FR-725, FR-726; Q-458).
 * Effects, server side (NEED-070; no editor yet): definitions of named lanes, up to 16 steps and published outputs, with the steps Clock, Wave, Steps, Random, Colour list, Hue, Shape, Value, Range, Curve, Math, Smooth, Blend, Limit, Snap and Script; instances on a group whose outputs are sources of its channels, listed in Signal flow, kept in the project file, with messages to create, change, start and stop them (US-504, US-508: FR-802, FR-803, FR-804, FR-806, FR-810, FR-815, FR-822, FR-826, FR-828, FR-832, FR-833, NFR-070, NFR-071).
 
 * Locate opens the shutter: each Shutter channel of a located fixture outputs the start of its first range named open ("Open", "Shutter open", the QLC+ preset ShutterOpen or the Open Fixture Library shutter effect Open), or without such a range the starting value of the file. Such a range whose text does not say so is imported as "Open (text)"; fixture types imported before need to be imported again for this (US-383: FR-727).

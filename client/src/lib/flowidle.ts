@@ -5,7 +5,7 @@ import type { Attribute } from "../protocol/Attribute";
 import type { ChainTarget } from "../protocol/ChainTarget";
 import type { FlowChannel } from "../protocol/FlowChannel";
 import type { State } from "../protocol/State";
-import { CHANNEL_VALUE, channelFaders, channelInputName, isChannelFader } from "./channelvalue";
+import { CHANNEL_VALUE, channelFaders, channelInputName, isChannelRemote } from "./channelvalue";
 import { pageNames } from "./placements";
 import { SOURCE_COLOURS, type SourceChip } from "./flowboard";
 import { reaches } from "./linking";
@@ -63,11 +63,14 @@ export function idleSourceChips(show: State, fixture: number, channel: FlowChann
   }
   const fixtureState = show.fixtures.find((f) => f.id === fixture);
   for (const control of show.layouts.flatMap((l) => l.pages).flatMap((p) => p.controls)) {
-    if (sending.has(control.name) || isChannelFader(control) || !fixtureState) continue;
+    if (sending.has(control.name) || isChannelRemote(control) || !fixtureState) continue;
     const reach = reaches(control, show, []).find((r) => r.fixture.id === fixture);
     if (!reach?.channels.some((c) => c.function === attribute)) continue;
     const link = (control.targets ?? []).find(
-      (t) => t.type === "GroupChannel" && routed(show, t.group, t.channel, fixture) === attribute,
+      (t) =>
+        t.type === "GroupChannel" &&
+        routed(show, t.group, t.channel === "Colour" ? attribute : t.channel, fixture) ===
+          attribute,
     );
     const via = link?.type === "GroupChannel" ? `→ ${link.group} · ${link.channel}` : "";
     // @req FR-720
