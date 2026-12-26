@@ -7016,7 +7016,8 @@ Source:: drjost, 2026-12-26 (chat: white stripe for faders without colour channe
 
 [#FR-901]
 === FR-901: A display shows the output or the values before the masters
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>
 Priority:: should
 
@@ -7100,7 +7101,8 @@ Source:: drjost, 2026-12-26 (request: "None turns the stripe off")
 
 [#FR-906]
 === FR-906: Add a display to a control page
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-015>>
 Priority:: should
 
@@ -7116,7 +7118,8 @@ Source:: prototype docs/prototypes/live-displays/Properties.dc.html ("Add contro
 
 [#FR-907]
 === FR-907: A display sets nothing
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>
 Priority:: should
 
@@ -7129,7 +7132,8 @@ Source:: prototype docs/prototypes/live-displays/Properties.dc.html ("Displays t
 
 [#FR-908]
 === FR-908: Properties of a display
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>
 Priority:: should
 
@@ -7145,7 +7149,8 @@ Source:: prototype docs/prototypes/live-displays/Properties.dc.html
 
 [#FR-909]
 === FR-909: Fixture colours display
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>
 Priority:: should
 
@@ -7160,7 +7165,8 @@ Source:: prototype docs/prototypes/live-displays/Main.dc.html, Properties.dc.htm
 
 [#FR-910]
 === FR-910: Values of a fixture tile
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-044>>
 Priority:: should
 
@@ -7175,7 +7181,8 @@ Source:: prototype docs/prototypes/live-displays/Main.dc.html (tile Wash 4 with 
 
 [#FR-911]
 === FR-911: Fixture plan display
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-013>>
 Priority:: should
 
@@ -7193,7 +7200,8 @@ Source:: drjost, 2026-12-26 (request: Fixture plan, "the same tiles placed by st
 
 [#FR-912]
 === FR-912: Level meter display
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>
 Priority:: should
 
@@ -7207,7 +7215,8 @@ Source:: prototype docs/prototypes/live-displays/Properties.dc.html (Wash Dimmer
 
 [#FR-913]
 === FR-913: Status display
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-004>>
 Priority:: should
 
@@ -7221,7 +7230,8 @@ Source:: prototype docs/prototypes/live-displays/Main.dc.html (Status); Q-525
 
 [#FR-914]
 === FR-914: Displays on a phone
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-002>>
 Priority:: should
 
@@ -7238,7 +7248,8 @@ Source:: prototype docs/prototypes/live-displays/Phone.dc.html ("the colour disp
 
 [#FR-915]
 === FR-915: Displays and fader indicators in the project
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-076>>, <<NEED-030>>
 Priority:: should
 

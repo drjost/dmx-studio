@@ -2031,21 +2031,25 @@
 |<<FR-839,FR-839>> |Signal flow of a fixture: inputs including effect instances |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>>, <<NEED-070,NEED-070>> |– |– |– |–
 |<<FR-840,FR-840>> |Signal flow of a control or an effect instance |draft |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>>, <<NEED-070,NEED-070>> |– |– |– |–
 |<<FR-900,FR-900>> |The light of a fixture in displays and fader knobs |draft |<<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-600,US-600>>, <<US-602,US-602>> |<<ADR-0120,ADR-0120>> |– |–
-|<<FR-901,FR-901>> |A display shows the output or the values before the masters |draft |<<NEED-075,NEED-075>> |<<US-602,US-602>> |<<ADR-0120,ADR-0120>> |– |–
+|<<FR-901,FR-901>> |A display shows the output or the values before the masters |approved |<<NEED-075,NEED-075>> |<<US-602,US-602>> |<<ADR-0120,ADR-0120>> |`+client/tests/displays.test.ts+` |–
 |<<FR-902,FR-902>> |Colour stripe in a fader knob |draft |<<NEED-076,NEED-076>> |<<US-600,US-600>>, <<US-605,US-605>> |<<ADR-0120,ADR-0120>> |– |–
 |<<FR-903,FR-903>> |No stripe on a fader that reaches no fixture |draft |<<NEED-076,NEED-076>> |<<US-600,US-600>> |– |– |–
 |<<FR-904,FR-904>> |An indicator source chosen for a fader |draft |<<NEED-076,NEED-076>> |<<US-601,US-601>> |<<ADR-0120,ADR-0120>> |– |–
 |<<FR-905,FR-905>> |Turn the stripe of a fader off |draft |<<NEED-076,NEED-076>> |<<US-601,US-601>> |– |– |–
-|<<FR-906,FR-906>> |Add a display to a control page |draft |<<NEED-015,NEED-015>>, <<NEED-075,NEED-075>> |<<US-602,US-602>> |– |– |–
-|<<FR-907,FR-907>> |A display sets nothing |draft |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |– |–
-|<<FR-908,FR-908>> |Properties of a display |draft |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |– |–
-|<<FR-909,FR-909>> |Fixture colours display |draft |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |– |–
-|<<FR-910,FR-910>> |Values of a fixture tile |draft |<<NEED-044,NEED-044>>, <<NEED-075,NEED-075>> |<<US-602,US-602>> |– |– |–
-|<<FR-911,FR-911>> |Fixture plan display |draft |<<NEED-013,NEED-013>>, <<NEED-075,NEED-075>> |<<US-603,US-603>> |– |– |–
-|<<FR-912,FR-912>> |Level meter display |draft |<<NEED-075,NEED-075>> |<<US-604,US-604>> |<<ADR-0120,ADR-0120>> |– |–
-|<<FR-913,FR-913>> |Status display |draft |<<NEED-004,NEED-004>>, <<NEED-075,NEED-075>> |<<US-604,US-604>> |<<ADR-0120,ADR-0120>> |– |–
-|<<FR-914,FR-914>> |Displays on a phone |draft |<<NEED-002,NEED-002>>, <<NEED-075,NEED-075>> |<<US-605,US-605>> |– |– |–
-|<<FR-915,FR-915>> |Displays and fader indicators in the project |draft |<<NEED-030,NEED-030>>, <<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-601,US-601>> |– |– |–
+|<<FR-906,FR-906>> |Add a display to a control page |approved |<<NEED-015,NEED-015>>, <<NEED-075,NEED-075>> |<<US-602,US-602>> |– |`+client/tests/displays.test.ts+` +
+`+server/tests/displays.rs+` |–
+|<<FR-907,FR-907>> |A display sets nothing |approved |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |`+client/tests/displays.test.ts+` +
+`+server/tests/displays.rs+` |–
+|<<FR-908,FR-908>> |Properties of a display |approved |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |`+client/tests/displays.test.ts+` |–
+|<<FR-909,FR-909>> |Fixture colours display |approved |<<NEED-075,NEED-075>> |<<US-602,US-602>> |– |`+client/tests/displays.test.ts+` |–
+|<<FR-910,FR-910>> |Values of a fixture tile |approved |<<NEED-044,NEED-044>>, <<NEED-075,NEED-075>> |<<US-602,US-602>> |– |`+client/tests/displays.test.ts+` |–
+|<<FR-911,FR-911>> |Fixture plan display |approved |<<NEED-013,NEED-013>>, <<NEED-075,NEED-075>> |<<US-603,US-603>> |– |`+client/tests/displays.test.ts+` |–
+|<<FR-912,FR-912>> |Level meter display |approved |<<NEED-075,NEED-075>> |<<US-604,US-604>> |<<ADR-0120,ADR-0120>> |`+client/tests/displays.test.ts+` |–
+|<<FR-913,FR-913>> |Status display |approved |<<NEED-004,NEED-004>>, <<NEED-075,NEED-075>> |<<US-604,US-604>> |<<ADR-0120,ADR-0120>> |`+client/tests/displays.test.ts+` +
+`+server/tests/displays.rs+` |–
+|<<FR-914,FR-914>> |Displays on a phone |approved |<<NEED-002,NEED-002>>, <<NEED-075,NEED-075>> |<<US-605,US-605>> |– |`+client/tests/displays.test.ts+` |–
+|<<FR-915,FR-915>> |Displays and fader indicators in the project |approved |<<NEED-030,NEED-030>>, <<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-601,US-601>> |– |`+client/tests/displays.test.ts+` +
+`+server/tests/displays.rs+` |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
