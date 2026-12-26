@@ -444,7 +444,7 @@ impl Engine {
 
     /// Orders the running instances so that each comes after its feeders and
     /// resolves their names, so that a frame needs no lookup by name.
-    // @req FR-815, FR-817
+    // @req FR-815
     fn relink(&mut self) {
         let mut waiting = std::mem::take(&mut self.runtime_mut().running);
         let mut running: Vec<Running> = Vec::with_capacity(waiting.len());
