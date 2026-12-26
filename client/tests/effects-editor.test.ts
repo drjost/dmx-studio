@@ -8,6 +8,7 @@ import scriptRaw from "../../tests/data/effect-script-cases.json?raw";
 import { compile } from "../src/lib/expression";
 import { MORE_ITEMS, WIDE_SCREENS } from "../src/lib/shell";
 import {
+  withFade,
   STEPS,
   addBuiltin,
   addInput,
@@ -246,6 +247,17 @@ describe("test run and where used", () => {
     expect(used[0]?.inputs).toBe("Value ← default 0 · Speed ← control FX speed");
     expect(used[0]?.outputs).toBe("Intensity → Left");
     expect(connectionText({ from: "Fixed", value: 180 }, 0)).toBe("180");
+  });
+});
+
+describe("the fade time of an instance", () => {
+  // @req FR-818
+  it("saves the typed milliseconds and keeps the rest of the instance", () => {
+    const instance = { name: "Left", definition: "Chase", group: "Front" };
+    expect(withFade(instance, "1500")).toEqual({ ...instance, fade_ms: 1500 });
+    expect(withFade(instance, "250.6").fade_ms).toBe(251);
+    expect(withFade(instance, "-5").fade_ms).toBe(0);
+    expect(withFade(instance, "").fade_ms).toBe(0);
   });
 });
 

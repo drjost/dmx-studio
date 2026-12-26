@@ -2,7 +2,7 @@
   // One instance of a definition (FR-813, FR-814): the group it acts across,
   // what each input is connected to and what each output drives.
   import Dialog from "./Dialog.svelte";
-  import { faderNames, targetsOfGroup } from "../lib/effects";
+  import { faderNames, targetsOfGroup, withFade } from "../lib/effects";
   import type { ScreenContext } from "../screens/context";
   import type { EffectConnection } from "../protocol/EffectConnection";
   import type { EffectDefinition } from "../protocol/EffectDefinition";
@@ -83,6 +83,19 @@
         <option value={group.name}>{group.name}</option>
       {/each}
     </select>
+  </label>
+
+  <!-- @req FR-818 -->
+  <label class="line">
+    <span>Fade (ms)</span>
+    <input
+      class="fx-field number"
+      type="number"
+      min="0"
+      step="100"
+      value={instance.fade_ms ?? 0}
+      onchange={(e) => save(withFade(instance, e.currentTarget.value))}
+    />
   </label>
 
   <div class="fx-lb">Inputs</div>

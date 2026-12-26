@@ -172,7 +172,10 @@
               onclick={() => launch(scene)}
             >
               <span class="scene">{scene.name}</span>
-              <span class="what">{wait ?? lengthLabel(cell)}</span>
+              <!-- @req FR-837 -->
+              <span class="what">
+                {wait ?? (cell.kind === "effect" ? `${cell.instance} · holds` : lengthLabel(cell))}
+              </span>
               <span
                 class="prog"
                 style:width={`${Math.round(progress(session, bpm, column, scene.name, cell, now) * 100)}%`}
