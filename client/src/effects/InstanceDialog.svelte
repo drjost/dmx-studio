@@ -1,0 +1,191 @@
+<script lang="ts">
+  // One instance of a definition (FR-813, FR-814): the group it acts across,
+  // what each input is connected to and what each output drives.
+  import Dialog from "./Dialog.svelte";
+  import { faderNames, targetsOfGroup } from "../lib/effects";
+  import type { ScreenContext } from "../screens/context";
+  import type { EffectConnection } from "../protocol/EffectConnection";
+  import type { EffectDefinition } from "../protocol/EffectDefinition";
+  import type { EffectInstance } from "../protocol/EffectInstance";
+
+  let {
+    ctx,
+    definition,
+    instance,
+    close,
+  }: {
+    ctx: ScreenContext;
+    definition: EffectDefinition;
+    instance: EffectInstance;
+    close: () => void;
+  } = $props();
+
+  const show = $derived(ctx.show);
+  const save = (next: EffectInstance) => ctx.send({ type: "SetEffectInstance", instance: next });
+
+  function setGroup(group: string) {
+    // What the old group's channels were connected to does not carry over.
+    save({ ...instance, group, outputs: {} });
+  }
+
+  // The choices of an input, as the text of a connection.
+  const sources = $derived([
+    ...faderNames(show).map((control) => ({
+      label: `Control ${control}`,
+      value: { from: "Control", control } as EffectConnection,
+    })),
+    ...show.groups.flatMap((g) =>
+      (g.channels ?? []).map((c) => ({
+        label: `${g.name} › ${c.name}`,
+        value: { from: "GroupChannel", group: g.name, channel: c.name } as EffectConnection,
+      })),
+    ),
+    ...(show.effects?.instances ?? [])
+      .filter((other) => other.name !== instance.name)
+      .flatMap((other) =>
+        (show.effects?.definitions?.find((d) => d.name === other.definition)?.outputs ?? []).map(
+          (o) => ({
+            label: `${other.name} › ${o.name}`,
+            value: { from: "Output", instance: other.name, output: o.name } as EffectConnection,
+          }),
+        ),
+      ),
+  ]);
+  const targets = $derived(targetsOfGroup(show, instance.group));
+
+  function setInput(name: string, value: EffectConnection | undefined) {
+    const inputs = { ...instance.inputs };
+    if (value) inputs[name] = value;
+    else delete inputs[name];
+    save({ ...instance, inputs });
+  }
+  function setOutput(name: string, text: string) {
+    const outputs = { ...instance.outputs };
+    if (text) outputs[name] = JSON.parse(text);
+    else delete outputs[name];
+    save({ ...instance, outputs });
+  }
+  const sourceText = (c: EffectConnection | undefined) =>
+    c === undefined ? "" : c.from === "Fixed" ? "fixed" : JSON.stringify(c);
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+</script>
+
+<!-- @req FR-813, FR-814 -->
+<Dialog title={instance.name} {close}>
+  <label class="line">
+    <span>Group it acts across</span>
+    <select
+      class="fx-field"
+      value={instance.group}
+      onchange={(e) => setGroup(e.currentTarget.value)}
+    >
+      {#each show.groups as group (group.name)}
+        <option value={group.name}>{group.name}</option>
+      {/each}
+    </select>
+  </label>
+
+  <div class="fx-lb">Inputs</div>
+  {#each definition.inputs.filter((i) => !i.builtin) as input (input.name)}
+    {const connection = $derived(instance.inputs?.[input.name])}
+    <div class="line">
+      <span>{input.name}</span>
+      <select
+        class="fx-field"
+        aria-label={`Source of input ${input.name}`}
+        value={connection && connection.from !== "Fixed"
+          ? String(sources.findIndex((s) => same(s.value, connection)))
+          : sourceText(connection)}
+        onchange={(e) => {
+          const v = e.currentTarget.value;
+          if (v === "") setInput(input.name, undefined);
+          else if (v === "fixed") setInput(input.name, { from: "Fixed", value: input.default });
+          else setInput(input.name, sources[Number(v)]?.value);
+        }}
+      >
+        <option value="">default {input.default}</option>
+        <option value="fixed">fixed value</option>
+        {#each sources as source, i (source.label)}
+          <option value={String(i)}>{source.label}</option>
+        {/each}
+      </select>
+      {#if connection?.from === "Fixed"}
+        <input
+          class="fx-field number"
+          type="number"
+          step="any"
+          value={connection.value}
+          aria-label={`Value of input ${input.name}`}
+          onchange={(e) =>
+            setInput(input.name, { from: "Fixed", value: Number(e.currentTarget.value) })}
+        />
+      {/if}
+    </div>
+  {:else}
+    <p class="none">No inputs to connect.</p>
+  {/each}
+
+  <div class="fx-lb">Outputs</div>
+  {#each definition.outputs as output (output.name)}
+    <label class="line">
+      <span>{output.name}{output.lane === null ? " (unset)" : ""} →</span>
+      <select
+        class="fx-field"
+        value={instance.outputs?.[output.name]
+          ? JSON.stringify(
+              targets.find((t) => same(t.target, instance.outputs?.[output.name]))?.target ?? "",
+            )
+          : ""}
+        onchange={(e) => setOutput(output.name, e.currentTarget.value)}
+      >
+        <option value="">nothing</option>
+        {#each targets as t (t.label)}
+          <option value={JSON.stringify(t.target)}>{instance.group} · {t.label}</option>
+        {/each}
+      </select>
+    </label>
+  {:else}
+    <p class="none">The effect publishes nothing yet.</p>
+  {/each}
+
+  <div class="fx-row">
+    <button
+      type="button"
+      class="danger"
+      onclick={() => {
+        ctx.send({ type: "RemoveEffectInstance", name: instance.name });
+        close();
+      }}
+    >
+      Remove instance
+    </button>
+    <span class="fx-grow"></span>
+    <button type="button" onclick={close}>Done</button>
+  </div>
+</Dialog>
+
+<style>
+  .line {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .line > span {
+    flex: 0 0 150px;
+    color: var(--muted);
+  }
+  .line select {
+    flex: 1;
+    min-width: 0;
+  }
+  .number {
+    width: 90px;
+  }
+  .none {
+    margin: 0;
+    color: var(--faint);
+    font-size: 12px;
+  }
+</style>

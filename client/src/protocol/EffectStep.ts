@@ -23,4 +23,8 @@ values?: Array<number>,
 /**
  * The colours of a Colour list step.
  */
-colours?: Array<Step>, };
+colours?: Array<Step>, 
+/**
+ * The points of a Map step, input and output from 0 to 1 (FR-827).
+ */
+points?: Array<[number, number]>, };

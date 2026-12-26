@@ -14,6 +14,7 @@ use crate::engine::{Attribute, Step};
 use crate::expression;
 
 pub mod plan;
+pub mod preview;
 pub mod steps;
 
 pub use plan::{Plan, Runner};
@@ -118,6 +119,18 @@ pub fn convert(value: f32, lane: LaneType, to: SettingRange) -> f32 {
     }
 }
 
+/// An input that the show fills for every fixture, not a connection (FR-836).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum BuiltIn {
+    /// The show tempo in beats per minute.
+    Tempo,
+    /// The place of the fixture among those of the group, from 0.
+    Fixture,
+    /// The number of fixtures of the group.
+    Count,
+}
+
 /// An input of a definition (FR-801).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -127,6 +140,10 @@ pub struct EffectInput {
     /// The value while nothing is connected, in lane units.
     #[serde(default)]
     pub default: f32,
+    /// Filled from the show (FR-836).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub builtin: Option<BuiltIn>,
 }
 
 /// The steps of the first set (FR-826, FR-828, FR-832).
@@ -141,6 +158,7 @@ pub enum StepKind {
     Hue,
     Shape,
     Value,
+    Map,
     Range,
     Curve,
     Math,
@@ -242,6 +260,10 @@ pub struct EffectStep {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<Step>>")]
     pub colours: Vec<Step>,
+    /// The points of a Map step, input and output from 0 to 1 (FR-827).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<[f32; 2]>>")]
+    pub points: Vec<[f32; 2]>,
 }
 
 /// A published output (FR-809).
@@ -358,6 +380,7 @@ impl EffectDefinition {
                 name: "Value".into(),
                 kind: LaneType::Dmx8,
                 default: 0.0,
+                builtin: None,
             }],
             steps: Vec::new(),
             outputs: vec![EffectOutput {
@@ -552,6 +575,12 @@ impl EffectDefinition {
                         "step {number} reads '{lane}', which does not exist there"
                     ));
                 }
+            }
+            // @req FR-827
+            if !step.points.is_empty() && !steps::points_hold(&step.points) {
+                return refuse(format!(
+                    "step {number} needs 2 to 32 points from input 0 to 1, in order"
+                ));
             }
             let count = steps::writes(step.kind);
             if count.is_some_and(|c| c != step.writes.len()) {

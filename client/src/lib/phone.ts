@@ -44,6 +44,7 @@ export function phoneOutputText(outputEnabled: boolean): string {
 /** What More lists: the name, a line of words and the view it opens (board Phone). */
 export const MORE_LIST: { item: MoreItem; name: string; sub: string }[] = [
   { item: "Signal flow", name: "Signal flow", sub: "Why a channel has its value" },
+  { item: "Effects", name: "Effects", sub: "Effect definitions and their instances" },
   { item: "Animations", name: "Animations", sub: "Device chains, macros, scripts" },
   { item: "Connections", name: "Connection matrix", sub: "Every control against every fixture" },
   { item: "Page editor", name: "Live page editor", sub: "Arrange controls and links" },

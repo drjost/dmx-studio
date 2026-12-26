@@ -1,5 +1,6 @@
 // The WebSocket connection to the server.
 import type { ClientMessage } from "../protocol/ClientMessage";
+import type { EffectPreviewReport } from "../protocol/EffectPreviewReport";
 import type { ChannelsReport } from "../protocol/ChannelsReport";
 import type { FlowReport } from "../protocol/FlowReport";
 import type { NetworkStatus } from "../protocol/NetworkStatus";
@@ -31,6 +32,8 @@ export interface Handlers {
   flow?: (report: FlowReport) => void;
   /** The live values of the universe this device watches (FR-337). */
   channels?: (report: ChannelsReport) => void;
+  /** A frame of the effect test run this device watches (FR-812). */
+  effectPreview?: (report: EffectPreviewReport) => void;
   /** The node list, on every change (FR-085 to FR-090). */
   nodes?: (list: NodeList) => void;
   /** The network settings, on every change (FR-045, FR-046). */
@@ -87,6 +90,8 @@ export class Connection {
       else if (message.type === "Projects") this.handlers.projects?.(message);
       else if (message.type === "Flow") this.handlers.flow?.(message.report);
       else if (message.type === "Channels") this.handlers.channels?.(message.report);
+      // @req FR-812
+      else if (message.type === "EffectPreview") this.handlers.effectPreview?.(message.report);
       // @req FR-085, FR-087, FR-088, FR-090
       else if (message.type === "Nodes") this.handlers.nodes?.(message.nodes);
       // @req FR-045, FR-046

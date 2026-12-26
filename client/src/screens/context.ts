@@ -2,6 +2,7 @@
 // screen needs no change in the shell.
 import type { ChannelsReport } from "../protocol/ChannelsReport";
 import type { ClientMessage } from "../protocol/ClientMessage";
+import type { EffectPreviewReport } from "../protocol/EffectPreviewReport";
 import type { FixtureType } from "../protocol/FixtureType";
 import type { FlowReport } from "../protocol/FlowReport";
 import type { Found } from "../protocol/Found";
@@ -38,6 +39,8 @@ export interface ScreenContext {
   flow: FlowReport | undefined;
   /** The last live values of the universe this device watches (ADR-0072). */
   channels: ChannelsReport | undefined;
+  /** The last frame of the effect test run this device watches (FR-812). */
+  effectPreview: EffectPreviewReport | undefined;
   /** The node list of the server (ADR-0031). */
   nodes: NodeList | undefined;
   /**
