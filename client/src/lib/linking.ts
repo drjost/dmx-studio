@@ -11,7 +11,16 @@ import type { ResponseCurve } from "../protocol/ResponseCurve";
 import type { State } from "../protocol/State";
 import { channelName } from "./channelnames";
 import { isDisplay } from "./displays";
-import { behaviourOf, fixturesOf, hasFixtureTargets, levelOf, mixerChannels } from "./controls";
+import {
+  behaviourOf,
+  effectTargets,
+  fixturesOf,
+  hasFixtureTargets,
+  levelOf,
+  mixerChannels,
+} from "./controls";
+import type { EffectInstance } from "../protocol/EffectInstance";
+import { fedInstances, groupMembers, instanceChannels } from "./mixing";
 import { isChannelRemote } from "./channelvalue";
 import { COLOUR_CHANNEL, COLOUR_PARTS, colourLinks, hasGroupColour } from "./groupcolour";
 import { targetsOf } from "./pages";
@@ -207,8 +216,11 @@ export interface Reach {
   word: string;
   /** Whether a group channel routes the fixture. */
   routed?: boolean;
-  /** Set when a raw channel or a group channel, not an attribute, reaches the fixture. */
-  via?: "raw" | "group channel";
+  /**
+   * Set when a raw channel, a group channel or an effect instance, not an
+   * attribute, reaches the fixture.
+   */
+  via?: "raw" | "group channel" | "effect";
   /** Why no channel is driven, if so. */
   note?: string;
 }
@@ -383,11 +395,97 @@ export interface MatrixRow {
   kind: string;
   control: Control;
   reaches: Reach[];
+  /** The effect instances the control starts or feeds (FR-917). */
+  instances: InstanceRow[];
+}
+
+/** An effect instance and what it drives on the fixtures of its group. */
+export interface InstanceRow {
+  name: string;
+  definition: string;
+  reaches: Reach[];
 }
 
 export interface Matrix {
   rows: MatrixRow[];
   fixtures: FixtureState[];
+  instances: InstanceRow[];
+}
+
+const COLOUR_ATTRIBUTES: Attribute[] = [
+  "Red",
+  "Green",
+  "Blue",
+  "White",
+  "Amber",
+  "Lime",
+  "UV",
+  "Cyan",
+  "Magenta",
+  "Yellow",
+];
+
+/** The word of a cell for one attribute an effect instance drives. */
+// @req FR-917
+function effectWord(show: State, fixture: number, attribute: Attribute): string {
+  if (COLOUR_ATTRIBUTES.includes(attribute)) return "Colour";
+  if (attribute === "Intensity") return "Level";
+  if (attribute === "Pan" || attribute === "Tilt") return "Move";
+  return channelName(show, fixture, attribute);
+}
+
+/** What the instance drives on each fixture of its group, running or not. */
+// @req FR-917
+function instanceRow(show: State, instance: EffectInstance): InstanceRow {
+  const reaches = groupMembers(show, instance.group).flatMap((id): Reach[] => {
+    const f = show.fixtures.find((x) => x.id === id);
+    if (!f) return [];
+    const channels = channelsOf(f, instanceChannels(show, instance, f));
+    const words = channels.map((c) => effectWord(show, id, c.function as Attribute));
+    return [
+      {
+        fixture: f,
+        channels: channels.map((c) => ({ ...c, function: channelName(show, id, c.function) })),
+        word: [...new Set(words)].join(" + "),
+        via: "effect",
+      },
+    ];
+  });
+  return { name: instance.name, definition: instance.definition, reaches };
+}
+
+/** Every instance, in the order of the Effects screen: by definition. */
+// @req FR-917
+function instanceRows(show: State): InstanceRow[] {
+  const definitions = (show.effects?.definitions ?? []).map((d) => d.name);
+  return [...(show.effects?.instances ?? [])]
+    .sort((a, b) => definitions.indexOf(a.definition) - definitions.indexOf(b.definition))
+    .map((i) => instanceRow(show, i));
+}
+
+/**
+ * The instances a control starts, by itself or with the scene or clip it
+ * starts, and those it feeds an input of.
+ */
+// @req FR-917
+function instancesOfControl(show: State, control: Control): Set<string> {
+  const names = new Set([
+    ...effectTargets(control),
+    ...fedInstances(show, control.name).map((i) => i.name),
+  ]);
+  // Only a button recalls a scene; a fader sets its level.
+  if (control.kind !== "Button") return names;
+  for (const t of targetsOf(control)) {
+    if (t.type !== "Scene" && t.type !== "Row" && t.type !== "Clip") continue;
+    const scene = t.type === "Scene" ? t.name : t.scene;
+    const clips = show.scenes.find((s) => s.name === scene)?.clips ?? {};
+    for (const [column, cell] of Object.entries(clips)) {
+      if (cell?.type === "Effect" && (t.type !== "Clip" || t.column === column)) {
+        names.add(cell.instance);
+      }
+    }
+  }
+  return names;
 }
 
 /** One row per control (labels excluded) of one page or all, one column per fixture (FR-435, Q-308). */
@@ -396,6 +494,7 @@ export function matrixRows(layout: Layout, show: State, page: number | "all"): M
   const rows: MatrixRow[] = [];
   // A linked control has one row, which names its pages (FR-720).
   const listed = new Set<string>();
+  const instances = instanceRows(show);
   layout.pages.forEach((p, pageIndex) => {
     if (page !== "all" && page !== pageIndex) return;
     p.controls.forEach((control, index) => {
@@ -403,6 +502,7 @@ export function matrixRows(layout: Layout, show: State, page: number | "all"): M
       if (control.kind === "Label" || isDisplay(control)) return;
       if (control.linked && listed.has(control.name)) return;
       listed.add(control.name);
+      const own = instancesOfControl(show, control);
       const layouts = show.layouts.some((l) => l.name === layout.name) ? show.layouts : [layout];
       rows.push({
         page: (control.linked && pageNames(layouts, control.name).join(", ")) || p.name,
@@ -412,13 +512,20 @@ export function matrixRows(layout: Layout, show: State, page: number | "all"): M
         kind: control.kind,
         control,
         reaches: reaches(control, show, []),
+        instances: instances.filter((i) => own.has(i.name)),
       });
     });
   });
   const fixtures = [...show.fixtures].sort(
     (a, b) => a.universe - b.universe || a.address - b.address,
   );
-  return { rows, fixtures };
+  // Instances are on no page: under one, those its controls start or feed.
+  const used = new Set(rows.flatMap((r) => r.instances));
+  return {
+    rows,
+    fixtures,
+    instances: page === "all" ? instances : instances.filter((i) => used.has(i)),
+  };
 }
 
 /** The kinds of connection the matrix colours its chips by (board Connections). */
@@ -441,6 +548,7 @@ const COLOUR_WORDS = ["Colour", "RGBW", "Red", "Green", "Blue", "White", "Amber"
 /** The kind of a chip from the way the fixture is reached and its word (FR-436). */
 // @req FR-436
 export function chipKind(via: Reach["via"], word: string): ChipKind {
+  if (via === "effect") return "Effect";
   if (via === "raw") return "Raw";
   if (via === "group channel") return "Group channel";
   const first = word.split(" + ")[0] ?? "";
@@ -460,13 +568,26 @@ export interface MatrixCell {
   chip?: ChipKind;
 }
 
-/** What a control drives on a fixture: its word, a dash, or nothing (FR-436). */
-// @req FR-436
-export function matrixCell(row: MatrixRow, fixture: number): MatrixCell {
-  const r = row.reaches.find((x) => x.fixture.id === fixture);
-  if (!r) return { kind: "empty", text: "" };
-  if (r.channels.length === 0 && r.word === "") return { kind: "dash", text: "–" };
-  return { kind: "text", text: r.word, chip: chipKind(r.via, r.word) };
+/**
+ * What a control or an effect instance drives on a fixture: its words, a
+ * dash, or nothing (FR-436).
+ */
+// @req FR-436, FR-917
+export function matrixCell(
+  row: { reaches: Reach[]; instances?: InstanceRow[] },
+  fixture: number,
+): MatrixCell {
+  const at = (r: Reach) => r.fixture.id === fixture;
+  const own = row.reaches.find(at);
+  const all = [
+    ...(own ? [own] : []),
+    ...(row.instances ?? []).flatMap((i) => i.reaches.filter(at)),
+  ];
+  if (all.length === 0) return { kind: "empty", text: "" };
+  const words = [...new Set(all.flatMap((r) => (r.word === "" ? [] : r.word.split(" + "))))];
+  if (words.length === 0) return { kind: "dash", text: "–" };
+  const text = words.join(" + ");
+  return { kind: "text", text, chip: chipKind(own?.word ? own.via : "effect", text) };
 }
 
 export interface DetailChannel {
@@ -485,19 +606,53 @@ export interface FixtureDetail {
 
 const NONE = "no matching channel – left alone";
 
+/**
+ * What a control drives on a fixture, itself and through its effect
+ * instances; nothing where it does not reach the fixture.
+ */
+// @req FR-437, FR-439, FR-917
+function driven(row: MatrixRow, fixture: number): DetailChannel[] | undefined {
+  const all = [row, ...row.instances].flatMap((x) =>
+    x.reaches.filter((r) => r.fixture.id === fixture),
+  );
+  if (all.length === 0) return undefined;
+  const channels = new Map(all.flatMap((r) => r.channels).map((c) => [c.address, plain(c)]));
+  return [...channels.values()];
+}
+
+const withNote = (channels: DetailChannel[]) =>
+  channels.length > 0 ? { channels } : { channels, note: NONE };
+
 /** Every control that reaches the fixture with the channels it drives (FR-437). */
 // @req FR-437
 export function fixtureDetail(matrix: Matrix, fixture: number): FixtureDetail[] {
   return matrix.rows.flatMap((row) => {
-    const r = row.reaches.find((x) => x.fixture.id === fixture);
-    if (!r) return [];
-    const base = { control: row.name, kind: row.kind, page: row.page };
-    return [
-      r.channels.length > 0
-        ? { ...base, channels: r.channels.map(plain) }
-        : { ...base, channels: [], note: NONE },
-    ];
+    const channels = driven(row, fixture);
+    if (!channels) return [];
+    return [{ control: row.name, kind: row.kind, page: row.page, ...withNote(channels) }];
   });
+}
+
+export interface InstanceDetail {
+  name: string;
+  definition: string;
+  channels: DetailChannel[];
+  note?: string;
+}
+
+/** The listed effect instances that reach the fixture, with what they drive there. */
+// @req FR-917
+export function fixtureInstances(matrix: Matrix, fixture: number): InstanceDetail[] {
+  return matrix.instances.flatMap(({ name, definition, reaches }) => {
+    const r = reaches.find((x) => x.fixture.id === fixture);
+    return r ? [{ name, definition, ...withNote(r.channels.map(plain)) }] : [];
+  });
+}
+
+/** The effect instances a control starts or feeds. */
+// @req FR-917
+export function controlInstances(row: MatrixRow): { name: string; definition: string }[] {
+  return row.instances.map(({ name, definition }) => ({ name, definition }));
 }
 
 function plain(c: ReachChannel): DetailChannel {
@@ -575,10 +730,12 @@ export function addressRange(f: FixtureState): string {
 // @req FR-439
 export function controlDetail(row: MatrixRow, _matrix: Matrix): ControlFixture[] {
   void _matrix;
-  return row.reaches.map((r) => ({
-    fixture: r.fixture.name,
-    address: addressRange(r.fixture),
-    channels: r.channels.map(plain),
-    ...(r.channels.length === 0 ? { note: NONE } : {}),
+  const fixtures = new Map(
+    [row, ...row.instances].flatMap((x) => x.reaches.map((r) => [r.fixture.id, r.fixture])),
+  );
+  return [...fixtures.values()].map((f) => ({
+    fixture: f.name,
+    address: addressRange(f),
+    ...withNote(driven(row, f.id) ?? []),
   }));
 }

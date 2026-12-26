@@ -3,6 +3,8 @@
 // module only builds messages and words.
 import { CHANNEL_VALUE, isChannelRemote } from "./channelvalue";
 import type { EffectInstance } from "../protocol/EffectInstance";
+import type { EffectTarget } from "../protocol/EffectTarget";
+import type { FixtureState } from "../protocol/FixtureState";
 import type { Attribute } from "../protocol/Attribute";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { FlowChannel } from "../protocol/FlowChannel";
@@ -267,4 +269,51 @@ export function flowSources(show: State): { kind: "control" | "effect"; name: st
 // @req FR-374, FR-378
 export function watchMessage(query: FlowQuery | null): ClientMessage {
   return { type: "WatchFlow", query };
+}
+
+/** The route of the group channel `channel` of `group` to `fixture`, if any. */
+export function routed(
+  show: State,
+  group: string,
+  channel: string,
+  fixture: number,
+): Attribute | null {
+  const state = show.group_channels
+    ?.find((g) => g.group === group)
+    ?.channels.find((c) => c.name === channel);
+  return state?.routes.find((r) => r.fixture === fixture)?.attribute ?? null;
+}
+
+export const groupMembers = (show: State, group: string) =>
+  show.groups.find((g) => g.name === group)?.fixtures ?? [];
+
+/** The channel of `fixture` an output of an instance on `group` drives, as the engine routes it. */
+// @req FR-815
+function effectChannel(
+  show: State,
+  group: string,
+  target: EffectTarget,
+  fixture: FixtureState,
+): Attribute | null {
+  if (!groupMembers(show, group).includes(fixture.id)) return null;
+  if (target.to === "Channel") return routed(show, group, target.channel, fixture.id);
+  // An attribute goes through the group channel of that attribute, if the group has one.
+  const channel = show.group_channels
+    ?.find((g) => g.group === group)
+    ?.channels.find((c) => c.attribute === target.attribute);
+  if (channel) return channel.routes.find((r) => r.fixture === fixture.id)?.attribute ?? null;
+  return fixture.channels.includes(target.attribute) ? target.attribute : null;
+}
+
+/** The channels of `fixture` that the outputs of `instance` drive. */
+// @req FR-815, FR-840
+export function instanceChannels(
+  show: State,
+  instance: EffectInstance,
+  fixture: FixtureState,
+): Attribute[] {
+  return Object.values(instance.outputs ?? {}).flatMap((target) => {
+    const found = target ? effectChannel(show, instance.group, target, fixture) : null;
+    return found === null ? [] : [found];
+  });
 }

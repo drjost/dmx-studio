@@ -3,8 +3,10 @@ import { levelMessages, pressMessages, releaseMessages } from "../src/lib/contro
 import {
   conflicts,
   controlDetail,
+  controlInstances,
   fixedAttribute,
   fixtureDetail,
+  fixtureInstances,
   linkRows,
   matrixCell,
   matrixRows,
@@ -15,8 +17,13 @@ import {
   shapedLevel,
   shapeOf,
 } from "../src/lib/linking";
+import type { Attribute } from "../src/protocol/Attribute";
 import type { Control } from "../src/protocol/Control";
+import type { EffectDefinition } from "../src/protocol/EffectDefinition";
+import type { EffectInstance } from "../src/protocol/EffectInstance";
+import type { Layout } from "../src/protocol/Layout";
 import type { Link } from "../src/protocol/Link";
+import type { State } from "../src/protocol/State";
 import { at, layout, show } from "./fixtures/show";
 
 function control(kind: Control["kind"], targets: Link[], extra: Partial<Control> = {}): Control {
@@ -381,5 +388,185 @@ describe("column header names of the connection matrix", () => {
     expect(Array.from(one).length).toBeLessThanOrEqual(28);
     expect(two).not.toBe(one);
     expect(headerName("abcdefghij", 5)).toBe("ab…ij");
+  });
+});
+
+describe("effect instances in the connection matrix", () => {
+  const instance = (
+    name: string,
+    definition: string,
+    group: string,
+    outputs: EffectInstance["outputs"],
+    inputs: EffectInstance["inputs"] = {},
+  ): EffectInstance => ({ name, definition, group, outputs, inputs });
+  const drive = (attribute: Attribute) => ({ to: "Attribute", attribute }) as const;
+  const definition = (name: string): EffectDefinition => ({ name, inputs: [], outputs: [] });
+  const button = (name: string, targets: Link[]): Control =>
+    control("Button", targets, { name, behaviour: "Toggle" });
+
+  /** Listed per definition on the Effects screen: Chase, then Sweep. */
+  const state = () =>
+    show({
+      effects: {
+        definitions: [definition("Chase"), definition("Sweep")],
+        instances: [
+          instance("Circle", "Sweep", "Spots", { Pan: drive("Pan"), Tilt: drive("Tilt") }),
+          instance("Wave", "Chase", "Pars", {
+            Red: drive("Red"),
+            Green: drive("Green"),
+            White: drive("White"),
+          }),
+          instance(
+            "Pulse",
+            "Chase",
+            "Spots",
+            { Level: drive("Intensity") },
+            {
+              Rate: { from: "Control", control: "Rate" },
+            },
+          ),
+          instance("Look", "Sweep", "Spots", { Zoom: drive("Zoom") }),
+        ],
+      },
+      scenes: [
+        {
+          name: "Chorus",
+          fade_ms: 0,
+          values: [],
+          clips: { Spots: { type: "Effect", instance: "Look" } },
+        },
+      ],
+    });
+
+  const desk = (): Layout => ({
+    name: "Desk",
+    columns: 8,
+    rows: 6,
+    pages: [
+      {
+        name: "Show",
+        controls: [
+          button("Go circle", [{ type: "Effect", name: "Circle" }]),
+          { ...fader([], { name: "Rate" }) },
+          button("Chorus", [{ type: "Scene", name: "Chorus" }]),
+          button("Row", [{ type: "Row", scene: "Chorus" }]),
+          button("Clip", [{ type: "Clip", scene: "Chorus", column: "Spots" }]),
+          button("Both", [
+            { type: "Fixture", fixture: 3 },
+            { type: "Effect", name: "Circle" },
+            { type: "Effect", name: "Pulse" },
+          ]),
+        ],
+      },
+    ],
+  });
+
+  const matrix = () => matrixRows(desk(), state(), "all");
+  const controlRow = (name: string) =>
+    at(
+      matrix().rows.filter((r) => r.name === name),
+      0,
+    );
+  const instanceRow = (name: string) =>
+    at(
+      matrix().instances.filter((r) => r.name === name),
+      0,
+    );
+  const effect = (text: string) => ({ kind: "text", text, chip: "Effect" });
+
+  // @req US-611, FR-917
+  it("has a row per instance with its definition, in the order of the Effects screen", () => {
+    expect(matrix().instances.map((r) => [r.name, r.definition])).toEqual([
+      ["Wave", "Chase"],
+      ["Pulse", "Chase"],
+      ["Circle", "Sweep"],
+      ["Look", "Sweep"],
+    ]);
+  });
+
+  // @req US-611, FR-917
+  it("names what an instance drives, with a dash for a member without the channel", () => {
+    expect(matrixCell(instanceRow("Circle"), 3)).toEqual(effect("Move"));
+    expect(matrixCell(instanceRow("Pulse"), 4)).toEqual(effect("Level"));
+    expect(matrixCell(instanceRow("Look"), 3)).toEqual(effect("Zoom"));
+    expect(matrixCell(instanceRow("Wave"), 2)).toEqual(effect("Colour"));
+    expect(matrixCell(instanceRow("Wave"), 3)).toEqual({ kind: "empty", text: "" });
+    const s = state();
+    at(s.effects?.instances ?? [], 0).group = "Pars";
+    const none = matrixRows(desk(), s, "all").instances.find((r) => r.name === "Circle");
+    expect(none && matrixCell(none, 1)).toEqual({ kind: "dash", text: "–" });
+  });
+
+  // @req US-611, FR-917
+  it("follows an output to a group channel to the channel it is routed to", () => {
+    const s = state();
+    at(s.effects?.instances ?? [], 0).outputs = { Level: { to: "Channel", channel: "Focus" } };
+    s.group_channels = [
+      {
+        group: "Spots",
+        offered: [],
+        channels: [
+          {
+            name: "Focus",
+            routes: [{ fixture: 3, attribute: "Gobo", scale: 100, invert: false }],
+          },
+        ],
+      },
+    ] as unknown as State["group_channels"];
+    const row = matrixRows(desk(), s, "all").instances.find((r) => r.name === "Circle");
+    expect(row && matrixCell(row, 3)).toEqual(effect("Gobo"));
+    expect(row && matrixCell(row, 4)).toEqual({ kind: "dash", text: "–" });
+  });
+
+  // @req US-611, FR-917
+  it("names it in the cells of a control that starts the instance or feeds its input", () => {
+    expect(matrixCell(controlRow("Go circle"), 3)).toEqual(effect("Move"));
+    expect(matrixCell(controlRow("Go circle"), 1)).toEqual({ kind: "empty", text: "" });
+    expect(matrixCell(controlRow("Rate"), 4)).toEqual(effect("Level"));
+    for (const name of ["Chorus", "Row", "Clip"]) {
+      expect(matrixCell(controlRow(name), 3)).toEqual(effect("Zoom"));
+    }
+    expect(matrixCell(controlRow("Both"), 3)).toEqual(effect("Level + Move"));
+  });
+
+  // @req US-611, FR-917
+  it("under a page lists only the instances that a control of the page starts or feeds", () => {
+    const lay = desk();
+    lay.pages.push({ name: "Rate only", controls: [fader([], { name: "Rate" })] });
+    const names = (page: number) => matrixRows(lay, state(), page).instances.map((r) => r.name);
+    expect(names(1)).toEqual(["Pulse"]);
+    expect(names(0)).toEqual(["Pulse", "Circle", "Look"]);
+  });
+
+  // @req US-611, FR-917
+  it("lists the instances that reach a fixture in its details", () => {
+    const m = matrix();
+    expect(fixtureInstances(m, 3).map((i) => [i.name, i.definition])).toEqual([
+      ["Pulse", "Chase"],
+      ["Circle", "Sweep"],
+      ["Look", "Sweep"],
+    ]);
+    expect(at(fixtureInstances(m, 3), 1).channels).toEqual([
+      { universe: 1, address: 11, function: "Pan" },
+      { universe: 1, address: 12, function: "Tilt" },
+    ]);
+    const go = fixtureDetail(m, 3).find((d) => d.control === "Go circle");
+    expect(go?.channels.map((c) => c.address)).toEqual([11, 12]);
+  });
+
+  // @req US-611, FR-917
+  it("lists the instances and their fixtures in the details of a control", () => {
+    const m = matrix();
+    expect(controlInstances(controlRow("Both")).map((i) => i.name)).toEqual(["Pulse", "Circle"]);
+    const detail = controlDetail(controlRow("Go circle"), m);
+    expect(detail.map((d) => [d.fixture, d.channels.map((c) => c.function)])).toEqual([
+      ["Spot 1", ["Pan", "Tilt"]],
+      ["Spot 2", ["Pan", "Tilt"]],
+    ]);
+  });
+
+  // @req US-611, FR-917
+  it("does not warn about controls that only share an effect instance", () => {
+    expect(conflicts(matrix(), 3)).toEqual([]);
   });
 });

@@ -7,6 +7,10 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 == [Unreleased]
 
+=== Added
+
+* The connection matrix shows one row per effect instance below the controls; the cells of an instance, and of the controls that start or feed it, name what it drives (Colour, Level, Move or the attribute), and the details of a fixture or a control list the instances (US-611: FR-917).
+
 === Changed
 
 * The connection matrix has upright fixture names over narrow columns of equal width, so that long names are readable and more fixtures fit; a name over 28 characters is shortened in the middle and its tooltip has it in full. Control names take at most two lines, the label column has a fixed width, header and labels stay in place while scrolling, and the legend says Effect instead of Animation (FR-435, FR-436).
