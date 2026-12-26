@@ -28,7 +28,15 @@
     type MixerChannel,
   } from "../lib/controls";
   import { cssColour } from "../lib/palettes";
-  import { dial, MIXER_LOOK, mixerColour, subText, valueText, wheelColour } from "../lib/livecard";
+  import {
+    dial,
+    isLinked,
+    MIXER_LOOK,
+    mixerColour,
+    subText,
+    valueText,
+    wheelColour,
+  } from "../lib/livecard";
   import { colourOf, labelOf, targetsOf } from "../lib/pages";
   import { channelMark } from "../lib/channelvalue";
   import { hueSaturation, remoteColour } from "../lib/groupcolour";
@@ -90,6 +98,8 @@
   }
   const status = $derived(buttonState(control, show, held));
   const sub = $derived(subText(control, show));
+  // @req FR-824: a fader or knob may feed an effect input without a target.
+  const idle = $derived(!isLinked(control, show));
   const lit = $derived(status !== "Go" && status !== "Off");
   /** The colour of the button state text and dot. */
   const stateText = $derived(
@@ -305,16 +315,12 @@
         max={travelOf(control)}
         step="1"
         value={level}
-        disabled={missing || targets.length === 0}
+        disabled={missing || idle}
         oninput={fade}
         style:background-image={markLine}
       />
       <output class="value mono">
-        {missing
-          ? "Scene missing"
-          : targets.length === 0
-            ? "Not linked"
-            : valueText(control, level)}
+        {missing ? "Scene missing" : idle ? "Not linked" : valueText(control, level)}
         {#if mark !== undefined}<span class="sub">out {Math.round(mark)} %</span>{/if}
       </output>
       <span class="sub">{sub}</span>
@@ -325,7 +331,7 @@
       <span class="name">
         {label}
         <span class="mono value">
-          {missing ? "Scene missing" : targets.length === 0 ? "" : valueText(control, level, false)}
+          {missing ? "Scene missing" : idle ? "" : valueText(control, level, false)}
         </span>
       </span>
       <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true">
@@ -358,7 +364,7 @@
         max={travelOf(control)}
         step="1"
         value={level}
-        disabled={missing || targets.length === 0}
+        disabled={missing || idle}
         oninput={fade}
       />
     </label>

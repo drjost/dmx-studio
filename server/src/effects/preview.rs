@@ -48,6 +48,46 @@ pub struct EffectPreviewReport {
     pub writes: Vec<EffectPreviewWrite>,
 }
 
+/// Where the definition of a test run is now.
+#[derive(Debug, PartialEq)]
+pub enum Followed<'a> {
+    Here(&'a EffectDefinition),
+    /// Renamed to the definition of this name, or deleted.
+    Moved(Option<&'a str>),
+    /// It was never there.
+    Unknown,
+}
+
+/// Follows the watched definition over a rename: it is the definition under a
+/// new name that equals the one seen last.
+#[derive(Debug, Default)]
+pub struct Follow {
+    last: Option<(EffectDefinition, Vec<String>)>,
+}
+
+impl Follow {
+    pub fn find<'a>(&mut self, definitions: &'a [EffectDefinition], name: &str) -> Followed<'a> {
+        let names = || definitions.iter().map(|d| d.name.clone()).collect();
+        if let Some(definition) = definitions.iter().find(|d| d.name == name) {
+            self.last = Some((definition.clone(), names()));
+            return Followed::Here(definition);
+        }
+        let Some((old, known)) = self.last.take() else {
+            return Followed::Unknown;
+        };
+        let renamed = definitions.iter().find(|d| {
+            !known.contains(&d.name)
+                && d.inputs == old.inputs
+                && d.steps == old.steps
+                && d.outputs == old.outputs
+        });
+        if let Some(definition) = renamed {
+            self.last = Some((definition.clone(), names()));
+        }
+        Followed::Moved(renamed.map(|d| d.name.as_str()))
+    }
+}
+
 /// The memory of a running test, kept while the definition is edited.
 #[derive(Debug, Default)]
 pub struct Preview {
@@ -69,7 +109,14 @@ impl Preview {
         dt: f64,
     ) -> Result<EffectPreviewReport, EffectError> {
         let plan = match &self.compiled {
-            Some((compiled, plan)) if compiled == definition => plan.clone(),
+            // Neither the name nor how the editor shows it changes the run.
+            Some((compiled, plan))
+                if compiled.inputs == definition.inputs
+                    && compiled.steps == definition.steps
+                    && compiled.outputs == definition.outputs =>
+            {
+                plan.clone()
+            }
             _ => {
                 let plan = Arc::new(Plan::compile(definition)?);
                 // Steps and lanes may have moved, so the memories start anew.

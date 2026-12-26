@@ -145,6 +145,12 @@ export function midiMessages(
 /** Where a device keeps whether it uses MIDI. */
 export const MIDI_KEY = "dmx-studio.midi";
 
+/** What a control linked for one session does with its position. */
+interface Learned {
+  name: string;
+  apply: (share: number) => void;
+}
+
 /**
  * Reads every connected controller, also one connected later (FR-033), and
  * either links the next moved button or fader to the function being
@@ -156,6 +162,9 @@ export class MidiRouter {
   private held = new Set<string>();
   private assigned: string | null = null;
   private access: MidiAccess | undefined;
+  /** The controls linked to a test slider, by input, for this session only. */
+  private session = new Map<string, Learned>();
+  private waiting: Learned | null = null;
   /** The function being assigned; the next moved input is linked to it. */
   assigning: Link | null = null;
   /** The input that was moved last, for the operator to see that MIDI arrives. */
@@ -212,6 +221,38 @@ export class MidiRouter {
     this.changed();
   }
 
+  /**
+   * Links the next moved control to `name` until `forget`: its position, 0 to
+   * 1, goes to `apply` and nowhere else. Asking again for the name that waits
+   * stops waiting.
+   */
+  // @req FR-825
+  learn(name: string, apply: (share: number) => void): void {
+    this.waiting = this.waiting?.name === name ? null : { name, apply };
+    for (const [input, learned] of this.session) {
+      if (learned.name === name) this.session.delete(input);
+    }
+    this.changed();
+  }
+
+  /** The name that waits for a control to be moved. */
+  get learning(): string | null {
+    return this.waiting?.name ?? null;
+  }
+
+  /** The names that have a control linked. */
+  learned(): string[] {
+    return [...this.session.values()].map((l) => l.name);
+  }
+
+  /** Ends the session of `learn`. */
+  // @req FR-825
+  forget(): void {
+    this.waiting = null;
+    this.session.clear();
+    this.changed();
+  }
+
   /** Handles one message of the controller `device`. */
   receive(device: string, data: ArrayLike<number> | null): void {
     const event = parseMidi(data);
@@ -229,6 +270,18 @@ export class MidiRouter {
       this.assigning = null;
       this.assigned = key;
       this.changed();
+      return;
+    }
+    // @req FR-825
+    if (this.waiting) {
+      if (!isDown(event) && event.kind === "Note") return;
+      this.session.set(key, this.waiting);
+      this.waiting = null;
+    }
+    const learned = this.session.get(key);
+    if (learned) {
+      this.changed();
+      learned.apply(event.value / 127);
       return;
     }
     this.changed();

@@ -1,6 +1,6 @@
 [#US-512]
 = US-512: Play effects from a phone and from generated controls
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-823>>, <<FR-824>>
 
 As a lighting operator, I want instance cards on my phone and a ready Live

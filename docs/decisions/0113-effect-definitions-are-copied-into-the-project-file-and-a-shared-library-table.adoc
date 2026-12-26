@@ -38,6 +38,8 @@ skipped (NFR-072).
 
 * Good, because export and import stay one file (ADR-0035).
 * Bad, because a fix in the library must be copied into each show by hand.
+* The Map step adds a `StepKind` with its points to this file format
+  (FR-827, ADR-0114).
 
 === Confirmation
 

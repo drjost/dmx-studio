@@ -89,5 +89,6 @@ pub fn definition(
         inputs,
         steps,
         outputs: outputs.iter().map(|l| publish(l)).collect(),
+        collapsed: false,
     }
 }

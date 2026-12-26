@@ -1,0 +1,53 @@
+[#ADR-0114]
+= ADR-0114: The effect test preview runs in the web layer, the phone only plays effects, Effects sits between Signal flow and Animations
+:status: proposed
+:date: 2026-12-26
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<NEED-070>>, <<ADR-0110>>, <<ADR-0112>>, <<ADR-0113>>
+
+== Context and problem statement
+
+The effect editor was built (FR-800 to FR-836) with four choices that no
+accepted ADR records: where the test preview runs, what a phone shows of
+effects, where the Effects tab is, and how the Map step enters the model.
+
+== Decision drivers
+
+* A test run must never reach a light (FR-812).
+* The frame time of the engine (NFR-001, NFR-070).
+* A phone is too narrow for the editor (Q-497).
+
+== Considered options
+
+. *Do nothing*: leave the choices in the code only.
+. *Preview in the engine*: the engine runs the test and reports it.
+. *Preview per connection in the web layer*, outside the engine.
+
+== Decision outcome
+
+Chosen option 3.
+
+* The test preview runs per connection in the web layer. It reads the
+  published state, runs the compiled definition on six preview fixtures and
+  sends the values to that device only. It sends nothing to the lights and
+  costs the engine no frame time. When the watched definition is renamed, the
+  run follows it and tells the device; when it is deleted, the device is told.
+* A phone shows effects as instance cards with start, stop and the inputs
+  connected to fixed values (FR-823); everything else is read only, without
+  the definition editor.
+* The Effects tab sits between Signal flow and Animations.
+* The Map step is a further `StepKind` with its points in the step; the
+  project file format holds it as it holds every step (FR-827, ADR-0113).
+
+=== Consequences
+
+* Good, because a test can never change the output.
+* Bad, because every watching device runs its own preview, and the preview
+  has its own clock, so its phase differs from a running instance.
+
+=== Confirmation
+
+Tests of the preview over the web socket (`@req FR-812`) and of the phone
+cards (`@req FR-823`).

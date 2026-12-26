@@ -28,6 +28,9 @@
     report,
     values,
     setValue,
+    learn,
+    learning,
+    learned,
     open,
     setOpen,
     drag,
@@ -43,6 +46,11 @@
     /** The values of the test sliders. */
     values: Record<string, number>;
     setValue: (input: string, value: number) => void;
+    /** Links the next moved MIDI control to the slider of an input. */
+    learn: (input: string) => void;
+    /** The input that waits for a control, and those that have one. */
+    learning: string | null;
+    learned: string[];
     open: string;
     setOpen: (key: string) => void;
     drag: Drag;
@@ -201,6 +209,21 @@
                     aria-label={`Test value for ${row.lane}`}
                     oninput={(e) => setValue(row.lane, Number(e.currentTarget.value))}
                   />
+                  <!-- @req FR-825 -->
+                  <button
+                    type="button"
+                    class={["fx-x", "midi", { on: learned.includes(row.lane) }]}
+                    aria-label={`MIDI learn for ${row.lane}`}
+                    aria-pressed={learning === row.lane}
+                    title={learning === row.lane
+                      ? "Move a control of the MIDI device"
+                      : learned.includes(row.lane)
+                        ? "Linked for this session; press to learn again"
+                        : "MIDI learn"}
+                    onclick={() => learn(row.lane)}
+                  >
+                    {learning === row.lane ? "move…" : "MIDI"}
+                  </button>
                 {/if}
                 <button
                   type="button"
@@ -562,5 +585,21 @@
     border-radius: 6px;
     background: rgba(76, 154, 255, 0.1);
     pointer-events: none;
+  }
+  .midi {
+    width: auto;
+    padding: 0 2px;
+    font-size: 9px;
+    color: var(--faint);
+  }
+  .midi.on {
+    color: var(--ok);
+  }
+  .midi[aria-pressed="true"] {
+    color: var(--accent-text);
+  }
+  /* Narrow, so that the name stays readable beside the MIDI button. */
+  .input input[type="range"].fx-range {
+    width: 48px;
   }
 </style>

@@ -53,6 +53,8 @@
   let flowReport: FlowReport | undefined = $state();
   let channelsReport: ChannelsReport | undefined = $state();
   let effectPreview: EffectPreviewReport | undefined = $state();
+  let effectMoved: { from: string; to: string | null } | undefined = $state();
+  let effectLibrary: string[] | undefined = $state();
   let selection: number[] = $state([]);
   let width = $state(360);
   let height = $state(640);
@@ -97,6 +99,8 @@
       channels: (r) => (channelsReport = r),
       // @req FR-812
       effectPreview: (r) => (effectPreview = r),
+      effectPreviewMoved: (from, to) => (effectMoved = { from, to }),
+      effectLibrary: (names) => (effectLibrary = names),
       // @req FR-085, FR-087, FR-088, FR-090
       nodes: (n) => (nodes = n),
       // @req FR-045, FR-046
@@ -240,6 +244,8 @@
           flow: flowReport,
           channels: channelsReport,
           effectPreview,
+          effectMoved,
+          effectLibrary,
           nodes,
           network: { status: network, at: networkAt, unreachable: newPortUnreachable },
           connected: status === "connected",

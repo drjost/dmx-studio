@@ -41,6 +41,10 @@ export interface ScreenContext {
   channels: ChannelsReport | undefined;
   /** The last frame of the effect test run this device watches (FR-812). */
   effectPreview: EffectPreviewReport | undefined;
+  /** The last rename or deletion of a watched definition (FR-812). */
+  effectMoved?: { from: string; to: string | null };
+  /** The definitions of the shared effect library (FR-821). */
+  effectLibrary?: string[];
   /** The node list of the server (ADR-0031). */
   nodes: NodeList | undefined;
   /**

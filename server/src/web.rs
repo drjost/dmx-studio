@@ -23,7 +23,7 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::discovery::{DiscoveryHandle, NodeId, NodeList};
-use crate::effects::preview::{EffectPreviewQuery, EffectPreviewReport, Preview};
+use crate::effects::preview::{EffectPreviewQuery, EffectPreviewReport, Follow, Followed, Preview};
 use crate::effects::{EffectDefinition, EffectInstance};
 use crate::engine::{
     Animation, Attribute, Cell, Chain, ChannelRoute, ChannelsReport, Command, Device, EngineError,
@@ -188,6 +188,18 @@ pub enum ClientMessage {
     AddToLibrary {
         project: String,
         type_name: String,
+    },
+    /// Asks for the definitions of the shared effect library (FR-821).
+    ListEffectLibrary,
+    /// Stores a definition of the show in the library, replacing the one
+    /// of its name.
+    SaveEffectToLibrary {
+        name: String,
+    },
+    /// Copies a definition of the library into the show under the name `to`.
+    CopyEffectFromLibrary {
+        name: String,
+        to: String,
     },
     SetSwitchFade {
         fade_ms: u32,
@@ -846,6 +858,9 @@ impl TryFrom<ClientMessage> for Command {
             | ClientMessage::RenameProject { .. }
             | ClientMessage::DeleteProject { .. }
             | ClientMessage::AddToLibrary { .. }
+            | ClientMessage::ListEffectLibrary
+            | ClientMessage::SaveEffectToLibrary { .. }
+            | ClientMessage::CopyEffectFromLibrary { .. }
             | ClientMessage::SetSwitchFade { .. }
             | ClientMessage::SetHotspotPassword { .. } => {
                 return Err(EngineError(
@@ -1259,6 +1274,16 @@ pub enum ServerMessage {
         report: ChannelsReport,
     },
     /// One frame of the test run the device watches (FR-812).
+    /// The definitions of the shared effect library, to the asking device
+    /// (FR-821).
+    EffectLibrary {
+        names: Vec<String>,
+    },
+    /// The definition of a test run was renamed to `to`, or deleted (FR-812).
+    EffectPreviewMoved {
+        from: String,
+        to: Option<String>,
+    },
     EffectPreview {
         report: EffectPreviewReport,
     },
@@ -1295,6 +1320,9 @@ impl ClientMessage {
                 | ClientMessage::RenameProject { .. }
                 | ClientMessage::DeleteProject { .. }
                 | ClientMessage::AddToLibrary { .. }
+                | ClientMessage::ListEffectLibrary
+                | ClientMessage::SaveEffectToLibrary { .. }
+                | ClientMessage::CopyEffectFromLibrary { .. }
                 | ClientMessage::SetSwitchFade { .. }
                 | ClientMessage::SetHotspotPassword { .. }
         )
@@ -1875,6 +1903,33 @@ async fn project_message(
                 .await
                 .map_err(|e| e.to_string())?;
         }
+        // @req FR-821
+        ClientMessage::ListEffectLibrary => {
+            return effect_library(shared).await.map(Some);
+        }
+        ClientMessage::SaveEffectToLibrary { name } => {
+            let definition = state
+                .effects
+                .definitions
+                .iter()
+                .find(|d| d.name == name)
+                .cloned()
+                .ok_or_else(|| format!("there is no effect '{name}'"))?;
+            let store = shared.clone();
+            blocking(move || store.store().save_effect(&definition))
+                .await
+                .map_err(|e| e.to_string())?;
+            return effect_library(shared).await.map(Some);
+        }
+        ClientMessage::CopyEffectFromLibrary { name, to } => {
+            let mut definition = blocking(move || shared.store().library_effect(&name))
+                .await
+                .map_err(|e| e.to_string())?;
+            definition.name = to.trim().to_string();
+            command = Some(Command::AddEffectDefinition {
+                definition: Box::new(definition),
+            });
+        }
         ClientMessage::AddToLibrary { project, type_name } => {
             let types = blocking(move || {
                 let mut store = shared.store();
@@ -1911,6 +1966,15 @@ async fn project_message(
     }
     publish(&projects).await;
     Ok(None)
+}
+
+/// The names of the definitions of the effect library.
+// @req FR-821
+async fn effect_library(projects: Arc<Projects>) -> Result<ServerMessage, String> {
+    blocking(move || projects.store().effect_library())
+        .await
+        .map(|names| ServerMessage::EffectLibrary { names })
+        .map_err(|e| e.to_string())
 }
 
 /// Whether a WebSocket request comes from a page this server delivered under
@@ -2043,6 +2107,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
     // @req FR-812
     let mut tested: Option<EffectPreviewQuery> = None;
     let mut preview = Preview::default();
+    let mut follow = Follow::default();
     let mut previewed = tokio::time::Instant::now();
     let mut preview_frames = tokio::time::interval(PREVIEW_EVERY);
     // @req FR-073, FR-076
@@ -2125,6 +2190,22 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     return;
                 }
                 let current = state.borrow_and_update().as_ref().clone();
+                // Told before the state, so that the editor can follow.
+                // @req FR-812
+                if let Some(query) = &mut tested {
+                    let from = query.definition.clone();
+                    if let Followed::Moved(to) = follow.find(&current.effects.definitions, &from) {
+                        let to = to.map(str::to_string);
+                        match &to {
+                            Some(to) => query.definition.clone_from(to),
+                            None => tested = None,
+                        }
+                        let moved = ServerMessage::EffectPreviewMoved { from, to };
+                        if send(&mut socket, &moved).await.is_err() {
+                            return;
+                        }
+                    }
+                }
                 if send(&mut socket, &ServerMessage::State {
                     state: Box::new(current),
                 }).await.is_err() {
@@ -2215,10 +2296,15 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                             != query.as_ref().map(|q| &q.definition)
                         {
                             preview = Preview::default();
+                            follow = Follow::default();
                             previewed = tokio::time::Instant::now();
                             preview_frames.reset_immediately();
                         }
                         tested = query;
+                        // Seen now, so that a later rename is noticed.
+                        if let Some(query) = &tested {
+                            follow.find(&state.borrow().effects.definitions, &query.definition);
+                        }
                         continue;
                     }
                     // @req FR-072, FR-079

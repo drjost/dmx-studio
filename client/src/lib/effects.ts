@@ -4,8 +4,11 @@
 // the DOM; the server checks every definition again.
 //
 // @req FR-800, FR-801, FR-805, FR-807, FR-808, FR-809, FR-810, FR-811
-// @req FR-812, FR-813, FR-814, FR-827, FR-834, FR-836
+// @req FR-812, FR-813, FR-814, FR-823, FR-824, FR-825, FR-827, FR-834, FR-836
 import type { Attribute } from "../protocol/Attribute";
+import type { ClientMessage } from "../protocol/ClientMessage";
+import type { Control } from "../protocol/Control";
+import type { Layout } from "../protocol/Layout";
 import type { EffectConnection } from "../protocol/EffectConnection";
 import type { EffectDefinition } from "../protocol/EffectDefinition";
 import type { EffectInstance } from "../protocol/EffectInstance";
@@ -969,26 +972,23 @@ export function summaries(d: EffectDefinition): Summary[] {
   ];
 }
 
-type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-
-const collapsedKey = (name: string) => `dmx-studio-effect-lanes:${name}`;
-
-/** Whether the lanes of the definition are collapsed on this device (FR-811). */
-export function lanesCollapsed(storage: Store, name: string): boolean {
-  try {
-    return storage.getItem(collapsedKey(name)) === "closed";
-  } catch {
-    return false;
-  }
+/** The definition with the lanes area collapsed or shown; kept with it (FR-811). */
+// @req FR-811
+export function setCollapsed(d: EffectDefinition, collapsed: boolean): EffectDefinition {
+  const next: EffectDefinition = { ...d, collapsed: true };
+  if (!collapsed) delete next.collapsed;
+  return next;
 }
 
-export function setCollapsed(storage: Store, name: string, collapsed: boolean): void {
-  try {
-    if (collapsed) storage.setItem(collapsedKey(name), "closed");
-    else storage.removeItem(collapsedKey(name));
-  } catch {
-    // Without storage the choice lasts until the screen is left.
-  }
+/** The value of a test slider or input at `share`, 0 to 1, of its range. */
+// @req FR-825
+export function testValue(kind: LaneType, share: number): number {
+  if (kind.type === "Switch") return share > 0.5 ? 1 : 0;
+  const [low, high] = range(kind);
+  const value = low + share * (high - low);
+  return kind.type === "Dmx8" || kind.type === "Dmx16"
+    ? Math.round(value)
+    : Math.round(value * 100) / 100;
 }
 
 // ---- curves -------------------------------------------------------------
@@ -1414,4 +1414,131 @@ export function newInstance(show: State, d: EffectDefinition, group: string): Ef
     group,
     outputs,
   };
+}
+
+// ---- instance cards on a phone ------------------------------------------
+
+export interface FixedInput {
+  name: string;
+  kind: LaneType;
+  value: number;
+}
+
+export interface Card {
+  name: string;
+  definition: string;
+  group: string;
+  running: boolean;
+  /** The unset places of the definition (FR-808). */
+  warn: number;
+  inputs: FixedInput[];
+  instance: EffectInstance;
+}
+
+/** One card per instance with the inputs connected to fixed values (FR-823). */
+// @req FR-823
+export function phoneCards(show: State): Card[] {
+  return (show.effects?.instances ?? []).map((instance) => {
+    const found = show.effects?.definitions?.find((d) => d.name === instance.definition);
+    return {
+      name: instance.name,
+      definition: instance.definition,
+      group: instance.group,
+      running: show.running_effects?.includes(instance.name) ?? false,
+      warn: found ? unsetCount(found) : 0,
+      inputs: (found?.inputs ?? []).flatMap((input) => {
+        const connection = instance.inputs?.[input.name];
+        return !input.builtin && connection?.from === "Fixed"
+          ? [{ name: input.name, kind: input.kind, value: connection.value }]
+          : [];
+      }),
+      instance,
+    };
+  });
+}
+
+/** The instance with a fixed value at one input. */
+// @req FR-823
+export function setFixedInput(
+  instance: EffectInstance,
+  input: string,
+  value: number,
+): EffectInstance {
+  return {
+    ...instance,
+    inputs: { ...instance.inputs, [input]: { from: "Fixed", value } },
+  };
+}
+
+// ---- controls made from an instance -------------------------------------
+
+/**
+ * What "Make controls" sends (FR-824): a new page of the first layout with a
+ * start and stop button and one fader per input of the instance, the faders
+ * where the inputs are now, and the instance connected to them.
+ */
+// @req FR-824
+export function makeControls(show: State, name: string): ClientMessage[] {
+  const instance = show.effects?.instances?.find((i) => i.name === name);
+  const definition = show.effects?.definitions?.find((d) => d.name === instance?.definition);
+  if (!instance || !definition) return [];
+  const layout: Layout = show.layouts[0] ?? { name: "Live", columns: 8, rows: 6, pages: [] };
+  // Fader positions are kept by control name, over all layouts.
+  const taken = show.layouts.flatMap((l) => l.pages.flatMap((p) => p.controls.map((c) => c.name)));
+  const unique = (base: string) => {
+    const free = freeName(taken, base);
+    taken.push(free);
+    return free;
+  };
+  const button: Control = {
+    name: unique(`${name} · start`),
+    label: name,
+    kind: "Button",
+    behaviour: "Toggle",
+    targets: [{ type: "Effect", name }],
+    x: 1,
+    y: 1,
+    w: 2,
+    h: 1,
+  };
+  const inputs: NonNullable<EffectInstance["inputs"]> = {};
+  const levels: ClientMessage[] = [];
+  const faders = definition.inputs
+    .filter((input) => !input.builtin)
+    .map((input, i): Control => {
+      const connection = instance.inputs?.[input.name];
+      const now =
+        connection?.from === "Control"
+          ? show.control_levels?.find((c) => c.control === connection.control)?.level
+          : undefined;
+      const value = connection?.from === "Fixed" ? connection.value : input.default;
+      const control = unique(`${name} · ${input.name}`);
+      levels.push({
+        type: "SetControlLevel",
+        control,
+        level: now ?? Math.round(normalise(input.kind, value) * 1000) / 10,
+      });
+      inputs[input.name] = { from: "Control", control };
+      return {
+        name: control,
+        label: input.name,
+        kind: "Fader",
+        x: (i % 8) + 1,
+        y: 2,
+        w: 1,
+        h: 5,
+      };
+    });
+  const pageNames = layout.pages.map((p) => p.name);
+  const pages = Array.from({ length: Math.max(1, Math.ceil(faders.length / 8)) }, (_, i) => {
+    const title = freeName(pageNames, name);
+    pageNames.push(title);
+    const onPage = faders.slice(i * 8, i * 8 + 8);
+    return { name: title, controls: i === 0 ? [button, ...onPage] : onPage };
+  });
+  return [
+    { type: "SetLayout", layout: { ...layout, pages: [...layout.pages, ...pages] } },
+    ...levels,
+    { type: "SetEffectInstance", instance: { ...instance, inputs } },
+  ];
 }
