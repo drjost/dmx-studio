@@ -173,6 +173,22 @@
 {/if}
 
 <style>
+  .segment {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .segment button {
+    min-height: 44px;
+    padding: 0;
+    color: var(--muted);
+    border-color: var(--line-strong);
+  }
+  .segment button.on {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+    color: var(--text);
+  }
   .row {
     display: flex;
     justify-content: space-between;

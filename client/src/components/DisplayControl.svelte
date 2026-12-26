@@ -176,7 +176,7 @@
 </div>
 {#if details && phone}
   <PhoneSheet title={details.name} onclose={() => (tapped = null)}>
-    <div class="sheet">{@render valuesText(details)}</div>
+    <div class="readout">{@render valuesText(details)}</div>
   </PhoneSheet>
 {/if}
 
@@ -218,6 +218,7 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 2px;
     padding: 2px;
     background: var(--bg);
@@ -332,7 +333,7 @@
     background: var(--accent-text);
   }
   .details,
-  .sheet {
+  .readout {
     display: flex;
     flex-wrap: wrap;
     align-items: center;

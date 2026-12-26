@@ -258,7 +258,7 @@
 <aside class="side" aria-label="Link">
   <div class="side-head" role="region" aria-label="Selected control">
     <div class="titles">
-      <h2>Link</h2>
+      <h2>{isDisplay(control) ? "Display" : "Link"}</h2>
       <span class="sub">{kindInfo(control.kind).name} · {control.w} × {control.h} cells</span>
     </div>
     <button type="button" class="plain close" onclick={onclose} aria-label="Close properties">
