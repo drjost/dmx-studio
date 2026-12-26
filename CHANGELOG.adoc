@@ -103,6 +103,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* A device that opens the server by its network address over plain HTTP (another computer, a phone, a VPN) no longer gets a black page: the device ID is made without `crypto.randomUUID`, which browsers offer only on HTTPS and localhost (FR-079).
 * Live displays: renaming an own group channel keeps the fader stripes and level meter bars that show it, instead of returning the stripe to Automatic (FR-904, FR-915).
 * Live displays: on a phone the Status card is as high as what it shows; in the narrow preview of a display's properties fixture names wrap instead of being cut off; the hint about the standard controls names the displays (FR-906, FR-908, FR-909, FR-914).
 * The route dropdowns of the group panel and the group mixer, the channel entries of the target picker, what a chain device acts on and the connection matrix show a raw channel of a fixture by its name from the fixture definition, such as "Strobe", instead of "Raw:5", with the channel number in brackets where two channels of the fixture share the name; stored and sent values are unchanged (FR-714, FR-357).

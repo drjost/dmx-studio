@@ -8,6 +8,7 @@ import {
   masterTimeoutMessage,
   masterView,
   prepareNodesMessage,
+  randomDeviceId,
   type MasterStatus,
 } from "../src/lib/master";
 
@@ -37,6 +38,29 @@ describe("device ID", () => {
     expect(second).toBe("3f2a9c");
     expect(random).toHaveBeenCalledTimes(1);
     expect(storage.items.get(DEVICE_ID_KEY)).toBe("3f2a9c");
+  });
+
+  // @req FR-079
+  it("is made without randomUUID when the page is opened over plain HTTP", () => {
+    const plainHttp = {
+      getRandomValues: <T extends ArrayBufferView | null>(array: T): T => {
+        if (array instanceof Uint8Array) array.fill(0xab);
+        return array;
+      },
+    };
+
+    const id = randomDeviceId(plainHttp);
+
+    expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(randomDeviceId(plainHttp)).toBe(id);
+  });
+
+  // @req FR-079
+  it("uses randomUUID where the browser offers it", () => {
+    const secure = { getRandomValues: vi.fn(), randomUUID: () => "from-uuid" };
+
+    expect(randomDeviceId(secure as never)).toBe("from-uuid");
+    expect(secure.getRandomValues).not.toHaveBeenCalled();
   });
 });
 
