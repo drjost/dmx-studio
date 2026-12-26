@@ -5,17 +5,18 @@
   import {
     laneColour,
     laneGrid,
+    lineEnds,
     moveDropLanes,
     publishLane,
     range,
     renameLane,
     renameOutput,
+    rowSize,
     setSource,
     typeText,
     unpublish,
     valueText,
     usesOf,
-    type Cell,
     type LaneRow,
   } from "../lib/effects";
   import type { EffectDefinition } from "../protocol/EffectDefinition";
@@ -124,16 +125,15 @@
   }
 
   const column = (i: number) => (i === 0 ? "#2b4a7a" : i === last ? "#f5a524" : "#333b47");
-  const hasLeft = (c: Cell) => ["pass", "read", "mod", "out", "end"].includes(c.kind);
-  const hasRight = (c: Cell) => ["in", "pass", "read", "mod", "new"].includes(c.kind);
 </script>
 
 <!-- @req FR-800, FR-807, FR-809, FR-812 -->
 <div class="lanes" role="group" aria-label="Lanes">
   {#each rows as row, r (row.lane)}
     {const colour = $derived(laneColour(row.kind))}
-    {const fold = $derived(!row.used)}
-    <div class="row" style:grid-template-columns={columns}>
+    {const size = $derived(rowSize(row))}
+    {const fold = $derived(size === "fold")}
+    <div class={["row", size]} style:grid-template-columns={columns}>
       {#each row.cells as cell, i (i)}
         {const thick = $derived(row.spreadFrom !== null && i >= row.spreadFrom)}
         <div
@@ -146,13 +146,16 @@
           ondrop={(e) => drop(e, row, i)}
         >
           {#if fold}
-            {#if cell.kind !== "none"}
-              {#if i > 0}<div class="line left faint" style:background={colour}></div>{/if}
-              {#if i < last}<div class="line right faint" style:background={colour}></div>{/if}
+            {#if lineEnds(cell.kind).left}
+              <div class="line left faint" style:background={colour}></div>
+            {/if}
+            {#if lineEnds(cell.kind).right}
+              <div class="line right faint" style:background={colour}></div>
             {/if}
             {#if i === 0}
-              <div class="folded">
-                {row.lane} · nothing uses it, folded
+              <div class="folded" title={`${row.lane} · nothing uses it, folded`}>
+                <span>{row.lane}</span>
+                <span class="why">· nothing uses it, folded</span>
                 {#if row.input}
                   <button
                     type="button"
@@ -166,16 +169,16 @@
               </div>
             {/if}
           {:else}
-            {#if hasLeft(cell)}
+            {#if lineEnds(cell.kind).left}
               <div class={["line", "left", { thick }]} style:background={colour}></div>
             {/if}
-            {#if hasRight(cell)}
+            {#if lineEnds(cell.kind).right}
               <div class={["line", "right", { thick }]} style:background={colour}></div>
             {/if}
             {#if cell.kind === "read" || cell.kind === "mod" || cell.kind === "out"}
               <div class="pt in" style:border-color={colour}></div>
             {/if}
-            {#if hasRight(cell) && cell.kind !== "pass" && cell.kind !== "read"}
+            {#if lineEnds(cell.kind).right && cell.kind !== "pass" && cell.kind !== "read"}
               <!-- The port of the lane: drag it onto a setting. -->
               <div
                 class="pt out"
@@ -435,8 +438,10 @@
     font-style: normal;
     color: var(--faint);
   }
+  /* Within the input column: a long name is cut, not spread over the steps. */
   .folded {
     position: absolute;
+    right: 4px;
     left: 10px;
     top: 1px;
     z-index: 3;
@@ -449,6 +454,15 @@
     font-size: 11px;
     white-space: nowrap;
   }
+  .folded span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* The explanation gives way before the name of the lane does. */
+  .folded .why {
+    flex-shrink: 100;
+  }
   .fx-x.small {
     width: 14px;
     height: 14px;
@@ -458,7 +472,7 @@
   .chips {
     position: absolute;
     left: 14px;
-    top: 7px;
+    top: calc(50% - 18px);
     z-index: 3;
     display: flex;
     gap: 4px;
@@ -478,7 +492,7 @@
   }
   .cp {
     position: absolute;
-    top: 7px;
+    top: calc(50% - 18px);
     z-index: 2;
     justify-content: flex-start;
     height: 22px;
@@ -526,7 +540,7 @@
     position: absolute;
     left: 16px;
     right: 12px;
-    top: 13px;
+    top: calc(50% - 12px);
     z-index: 3;
     display: flex;
     align-items: center;
@@ -560,7 +574,7 @@
   .publish {
     position: absolute;
     left: 16px;
-    top: 13px;
+    top: calc(50% - 12px);
     z-index: 3;
     height: 24px;
     min-height: 24px;
@@ -575,7 +589,7 @@
   .builtin {
     position: absolute;
     left: 16px;
-    top: 16px;
+    top: calc(50% - 9px);
     z-index: 3;
     padding: 0 4px;
     background: var(--surface-2);
@@ -620,5 +634,12 @@
     min-width: 0;
     height: 16px;
     margin: 0;
+  }
+  /* By touch a slider is 44 px high: its row is higher, so that it does not
+     lie over the lane above and below. */
+  @media (pointer: coarse) {
+    .row.slider .cl {
+      height: 76px;
+    }
   }
 </style>

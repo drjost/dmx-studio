@@ -1059,6 +1059,28 @@ export function laneGrid(d: EffectDefinition): LaneRow[] {
   });
 }
 
+/** The halves of a cell in which the line of its lane runs, folded or not. */
+// @req FR-800, FR-804
+export function lineEnds(kind: CellKind): { left: boolean; right: boolean } {
+  return {
+    left: ["pass", "read", "mod", "out", "end"].includes(kind),
+    right: ["in", "pass", "read", "mod", "new"].includes(kind),
+  };
+}
+
+/** How high a row is: folded away, holding a test slider or holding ports. */
+// @req FR-801, FR-812
+export function rowSize(row: LaneRow): "fold" | "slider" | "ports" {
+  if (!row.used) return "fold";
+  return row.input && !row.builtin ? "slider" : "ports";
+}
+
+/** No lane at all: nothing hangs below the headers, so the cards close. */
+// @req FR-801, FR-811
+export function bareBoard(d: EffectDefinition): boolean {
+  return !(d.collapsed ?? false) && laneGrid(d).length === 0;
+}
+
 // ---- the collapsed lanes ------------------------------------------------
 
 export interface Summary {
