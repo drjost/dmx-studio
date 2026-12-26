@@ -1,7 +1,13 @@
 // A Live button feeds a Switch input of an effect instance.
 import { describe, expect, it } from "vitest";
 import { buttonState, pressMessages, releaseMessages } from "../src/lib/controls";
-import { addInput, linkSwitch, newDefinition, switchInputs, unlinkSwitch } from "../src/lib/effects";
+import {
+  addInput,
+  linkSwitch,
+  newDefinition,
+  switchInputs,
+  unlinkSwitch,
+} from "../src/lib/effects";
 import { isLinked, subText } from "../src/lib/livecard";
 import { buttonSub } from "../src/lib/phone";
 import type { Behaviour } from "../src/protocol/Behaviour";

@@ -4,7 +4,7 @@
 //!
 //! @req FR-814, FR-815, FR-822
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -12,13 +12,16 @@ use serde::Serialize;
 use ts_rs::TS;
 
 use super::mixing::Routing;
-use super::{Attribute, Engine, EngineError, FixtureId, Group, Palette, Processing, Rgb};
+use super::{
+    Attribute, Engine, EngineError, FixtureId, FlashTarget, Group, Palette, Processing, Rgb,
+};
 use crate::animation::Ramp;
 use crate::effects::plan::Moment;
 use crate::effects::{
     EffectConnection, EffectDefinition, EffectInstance, EffectTarget, Effects, LaneType,
     MAX_RUNNING, Plan, spelling,
 };
+use crate::layouts::{Behaviour, ControlKind};
 
 /// A running instance.
 #[derive(Debug)]
@@ -789,10 +792,16 @@ impl Engine {
     fn connected(&self, connection: &EffectConnection, kind: LaneType) -> Option<f32> {
         match connection {
             EffectConnection::Fixed { value } => Some(*value),
-            EffectConnection::Control { control } => self
-                .control_levels
-                .get(control)
-                .map(|level| kind.denormalise(level / 100.0)),
+            EffectConnection::Control { control } => {
+                if kind == LaneType::Switch
+                    && let Some(on) = self.button_on(control)
+                {
+                    return Some(f32::from(u8::from(on)));
+                }
+                self.control_levels
+                    .get(control)
+                    .map(|level| kind.denormalise(level / 100.0))
+            }
             EffectConnection::GroupChannel { group, channel } => self
                 .sends
                 .iter()
@@ -801,6 +810,56 @@ impl Engine {
                 .map(|s| kind.denormalise(s.level / 100.0)),
             EffectConnection::Output { .. } => None,
         }
+    }
+
+    /// Whether the button `name` is on for a Switch input: held on a device,
+    /// or, unless it is a Flash button, toggled on. None without a button of
+    /// this name.
+    // @req FR-846
+    fn button_on(&self, name: &str) -> Option<bool> {
+        let button = self
+            .layouts
+            .iter()
+            .flat_map(|l| &l.pages)
+            .flat_map(|p| &p.controls)
+            .find(|c| c.name == name && c.kind == ControlKind::Button)?;
+        let held = self
+            .flashes
+            .iter()
+            .any(|f| matches!(&f.target, FlashTarget::Control { control } if control == name));
+        let toggled = button.behaviour != Some(Behaviour::Flash)
+            && self.control_levels.get(name).is_some_and(|&l| l > 50.0);
+        Some(held || toggled)
+    }
+
+    /// The buttons whose Switch input of an instance is on, each once, by name.
+    // @req FR-846
+    pub fn switched_on(&self) -> Vec<String> {
+        let mut on = BTreeSet::new();
+        for instance in &self.effects.show.instances {
+            let Some(definition) = self
+                .effects
+                .show
+                .definitions
+                .iter()
+                .find(|d| d.name == instance.definition)
+            else {
+                continue;
+            };
+            for input in definition
+                .inputs
+                .iter()
+                .filter(|i| i.kind == LaneType::Switch)
+            {
+                if let Some(EffectConnection::Control { control }) =
+                    instance.inputs.get(&input.name)
+                    && self.button_on(control) == Some(true)
+                {
+                    on.insert(control.clone());
+                }
+            }
+        }
+        on.into_iter().collect()
     }
 
     /// Runs every running instance up to the frame at `now`, once per frame,

@@ -1391,6 +1391,17 @@ export function faderNames(show: State): string[] {
   return [...new Set(names)];
 }
 
+/** The buttons of all pages, which can feed a Switch input. */
+// @req FR-846
+export function buttonNames(show: State): string[] {
+  const names = show.layouts.flatMap((layout) =>
+    layout.pages.flatMap((page) =>
+      page.controls.filter((c) => c.kind === "Button").map((c) => c.name),
+    ),
+  );
+  return [...new Set(names)];
+}
+
 /**
  * A new instance on a group (FR-814); outputs whose names match a channel of
  * the group are connected to it.
@@ -1468,6 +1479,73 @@ export function setFixedInput(
     ...instance,
     inputs: { ...instance.inputs, [input]: { from: "Fixed", value } },
   };
+}
+
+// ---- buttons on Switch inputs --------------------------------------------
+
+/** The Switch inputs of the instances, which a Flash or Toggle button can feed. */
+// @req FR-846
+export function switchInputs(show: State): { instance: string; input: string }[] {
+  return (show.effects?.instances ?? []).flatMap((instance) =>
+    (show.effects?.definitions?.find((d) => d.name === instance.definition)?.inputs ?? [])
+      .filter((i) => !i.builtin && i.kind.type === "Switch")
+      .map((i) => ({ instance: instance.name, input: i.name })),
+  );
+}
+
+/** The Switch inputs the button `control` feeds. */
+// @req FR-846
+export function fedSwitches(show: State, control: string): { instance: string; input: string }[] {
+  return switchInputs(show).filter((s) => {
+    const from = show.effects?.instances?.find((i) => i.name === s.instance)?.inputs?.[s.input];
+    return from?.from === "Control" && from.control === control;
+  });
+}
+
+/**
+ * Connects the Switch input to the button `control`; a button that is neither
+ * Flash nor Toggle becomes a Toggle.
+ */
+// @req FR-846
+export function linkSwitch(
+  show: State,
+  control: string,
+  instance: string,
+  input: string,
+): ClientMessage[] {
+  const found = show.effects?.instances?.find((i) => i.name === instance);
+  if (!found) return [];
+  const inputs = { ...found.inputs, [input]: { from: "Control", control } as const };
+  // Linked copies of a control share their behaviour (FR-718).
+  const plain = (c: Control) =>
+    c.name === control &&
+    c.kind === "Button" &&
+    c.behaviour !== "Flash" &&
+    c.behaviour !== "Toggle";
+  const layouts = show.layouts
+    .filter((l) => l.pages.some((p) => p.controls.some(plain)))
+    .map((layout): ClientMessage => ({
+      type: "SetLayout",
+      layout: {
+        ...layout,
+        pages: layout.pages.map((p) => ({
+          ...p,
+          controls: p.controls.map((c) => (plain(c) ? { ...c, behaviour: "Toggle" } : c)),
+        })),
+      },
+    }));
+  return [...layouts, { type: "SetEffectInstance", instance: { ...found, inputs } }];
+}
+
+/** Takes the connection of an input of an instance away. */
+// @req FR-846
+export function unlinkSwitch(show: State, instance: string, input: string): ClientMessage[] {
+  const found = show.effects?.instances?.find((i) => i.name === instance);
+  if (!found) return [];
+  const inputs = Object.fromEntries(
+    Object.entries(found.inputs ?? {}).filter(([name]) => name !== input),
+  );
+  return [{ type: "SetEffectInstance", instance: { ...found, inputs } }];
 }
 
 // ---- controls made from an instance -------------------------------------

@@ -222,6 +222,7 @@ async fn a_deleted_library_definition_is_gone_and_the_shows_keep_their_copies() 
             json!({"type": "NewEffectDefinition", "name": name}),
         )
         .await;
+        state_where(&mut socket, |s| definitions(s).iter().any(|d| d == name)).await;
         send(
             &mut socket,
             json!({"type": "SaveEffectToLibrary", "name": name}),

@@ -196,6 +196,12 @@ pub enum ClientMessage {
     SaveEffectToLibrary {
         name: String,
     },
+    /// Removes a definition from the library; the device has asked for
+    /// confirmation (FR-845).
+    DeleteEffectFromLibrary {
+        name: String,
+        confirmed: bool,
+    },
     /// Copies a definition of the library into the show under the name `to`.
     CopyEffectFromLibrary {
         name: String,
@@ -860,6 +866,7 @@ impl TryFrom<ClientMessage> for Command {
             | ClientMessage::AddToLibrary { .. }
             | ClientMessage::ListEffectLibrary
             | ClientMessage::SaveEffectToLibrary { .. }
+            | ClientMessage::DeleteEffectFromLibrary { .. }
             | ClientMessage::CopyEffectFromLibrary { .. }
             | ClientMessage::SetSwitchFade { .. }
             | ClientMessage::SetHotspotPassword { .. } => {
@@ -1322,6 +1329,7 @@ impl ClientMessage {
                 | ClientMessage::AddToLibrary { .. }
                 | ClientMessage::ListEffectLibrary
                 | ClientMessage::SaveEffectToLibrary { .. }
+                | ClientMessage::DeleteEffectFromLibrary { .. }
                 | ClientMessage::CopyEffectFromLibrary { .. }
                 | ClientMessage::SetSwitchFade { .. }
                 | ClientMessage::SetHotspotPassword { .. }
@@ -1917,6 +1925,17 @@ async fn project_message(
                 .ok_or_else(|| format!("there is no effect '{name}'"))?;
             let store = shared.clone();
             blocking(move || store.store().save_effect(&definition))
+                .await
+                .map_err(|e| e.to_string())?;
+            return effect_library(shared).await.map(Some);
+        }
+        // @req FR-845
+        ClientMessage::DeleteEffectFromLibrary { name, confirmed } => {
+            if !confirmed {
+                return Err(format!("deleting '{name}' needs a confirmation"));
+            }
+            let store = shared.clone();
+            blocking(move || store.store().delete_effect(&name))
                 .await
                 .map_err(|e| e.to_string())?;
             return effect_library(shared).await.map(Some);

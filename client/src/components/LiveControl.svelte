@@ -98,14 +98,14 @@
   }
   const status = $derived(buttonState(control, show, held));
   const sub = $derived(subText(control, show));
-  // @req FR-824: a fader or knob may feed an effect input without a target.
+  // @req FR-824, FR-846: a control may feed an effect input without a target.
   const idle = $derived(!isLinked(control, show));
   const lit = $derived(status !== "Go" && status !== "Off");
   /** The colour of the button state text and dot. */
   const stateText = $derived(
     missing
       ? "Scene missing"
-      : targets.length === 0
+      : idle
         ? "Not linked"
         : behaviour === "Flash" && status !== "Flashing"
           ? "Hold to flash"
@@ -268,7 +268,7 @@
       onkeydown={(e) => key(e, true)}
       onkeyup={(e) => key(e, false)}
       onblur={letGo}
-      aria-disabled={missing || targets.length === 0}
+      aria-disabled={missing || idle}
       aria-pressed={lit}
     >
       <span class="name">{label}</span>

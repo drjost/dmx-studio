@@ -16,9 +16,7 @@ use dmx_studio::layouts::{Behaviour, COLUMNS, Control, ControlKind, Layout, Page
 fn rig(control: &str) -> Engine {
     let mut engine = Engine::new();
     let par = fixture_type("Par", &[Attribute::Intensity, Attribute::Red]);
-    let id = engine
-        .add_fixture("Par", &par, "Standard", 1, 1)
-        .unwrap();
+    let id = engine.add_fixture("Par", &par, "Standard", 1, 1).unwrap();
     engine.save_group("Front", &[id]).unwrap();
     let button = |name: &str, x, behaviour| {
         let mut c = Control::new(name, ControlKind::Button, x, 1, 1, 1);
