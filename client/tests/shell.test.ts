@@ -11,6 +11,7 @@ import {
   notices,
   OUTPUT_TARGET,
   outputState,
+  outputStateShort,
   panelMode,
   PHONE_TABS,
   runningCount,
@@ -229,5 +230,22 @@ describe("grand master", () => {
     expect(grandMasterMessage(50)).toEqual({ type: "SetGrandMaster", level: 50 });
     expect(grandMasterMessage(-5)).toEqual({ type: "SetGrandMaster", level: 0 });
     expect(grandMasterMessage(130)).toEqual({ type: "SetGrandMaster", level: 100 });
+  });
+});
+
+describe("output state in a narrow top bar", () => {
+  const sent = { route: {} } as State["universes"][number];
+
+  // @req FR-553
+  it("shortens to the count below 1280 px so the top bar does not overlap", () => {
+    const two = state({ universes: [sent, sent] });
+    expect(outputStateShort(two, 1024)).toBe("On · 2");
+    expect(outputStateShort(two, 1279)).toBe("On · 2");
+    expect(outputStateShort(two, 1280)).toBe("Output on · 2 universes");
+  });
+
+  // @req FR-553
+  it("still says that the output is off", () => {
+    expect(outputStateShort(state({ output_enabled: false }), 1024)).toBe("Off");
   });
 });
