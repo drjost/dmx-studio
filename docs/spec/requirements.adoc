@@ -7315,7 +7315,7 @@ Source:: ADR-0047; as shaping and send amounts of a control (FR-414 to FR-439)
 
 [#NFR-090]
 === NFR-090: Displays and knob stripes follow the output
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Quality:: performance efficiency
 Traces to:: <<NEED-075>>, <<NEED-076>>

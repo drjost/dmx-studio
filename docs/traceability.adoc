@@ -2259,7 +2259,7 @@
 |<<NFR-070,NFR-070>> |Steady output with running effects |approved |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |– |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>>, <<ADR-0115,ADR-0115>> |`+server/tests/it/effects_timing.rs+` |–
 |<<NFR-071,NFR-071>> |Formulas of a Script step cannot reach outside their inputs |implemented |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |– |`+server/tests/it/effects_script.rs+` |`+server/src/expression.rs+`
 |<<NFR-072,NFR-072>> |Damaged effect definitions are refused one by one |draft |<<NEED-030,NEED-030>>, <<NEED-070,NEED-070>> |– |<<ADR-0113,ADR-0113>> |– |–
-|<<NFR-090,NFR-090>> |Displays and knob stripes follow the output |approved |<<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-600,US-600>> |<<ADR-0120,ADR-0120>> |`+client/tests/valuewatch.test.ts+` +
+|<<NFR-090,NFR-090>> |Displays and knob stripes follow the output |implemented |<<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-600,US-600>> |<<ADR-0120,ADR-0120>> |`+client/tests/valuewatch.test.ts+` +
 `+server/tests/it/live_values.rs+` +
 `+server/tests/it/live_values_timing.rs+` |`+server/src/engine/values.rs+` +
 `+server/src/web.rs+`
