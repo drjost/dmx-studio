@@ -63,7 +63,10 @@
   import TargetPicker from "./TargetPicker.svelte";
   import DisplayProperties from "./DisplayProperties.svelte";
   import { isDisplay, setDisplay } from "../lib/displays";
+  import IndicatorPicker from "./IndicatorPicker.svelte";
+  import { indicatorText } from "../lib/knobstripe";
   import { chainOf, mapColumnOfLink } from "../lib/chains";
+  import { fedSwitches, linkSwitch, switchInputs, unlinkSwitch } from "../lib/effects";
   import { cellOf, columnsOf, launchable } from "../lib/session";
   import ChainView from "../ChainView.svelte";
   import Panel from "../screens/Panel.svelte";
@@ -105,6 +108,14 @@
 
   const PICKED: Link["type"][] = ["Group", "GroupChannel", "Fixture", "Channel"];
   let picking = $state(false);
+  let pickingIndicator = $state(false);
+  /** Automatic is stored as no indicator (FR-915). */
+  function setIndicator(indicator: Control["indicator"]) {
+    change({ ...control, indicator });
+    pickingIndicator = false;
+  }
+  // A source that is gone shows as Automatic (FR-904).
+  const shown = $derived(indicatorText(control.indicator, show));
   let preset = $state(0);
   const presets = $derived(presetsOf(control));
   const chosen = $derived(Math.min(preset, presets.length - 1));
@@ -189,6 +200,22 @@
     const link = sessionTargets[Number(at)]?.link;
     if (link)
       onedit(updateControl(layout, page, index, { link: undefined, targets: [...targets, link] }));
+  }
+
+  // @req FR-846
+  const fed = $derived(control.kind === "Button" ? fedSwitches(show, control.name) : []);
+  const free = $derived(
+    control.kind === "Button"
+      ? switchInputs(show).filter(
+          (s) => !fed.some((f) => f.instance === s.instance && f.input === s.input),
+        )
+      : [],
+  );
+  function addSwitch(at: string) {
+    const chosen = free[Number(at)];
+    if (chosen) {
+      for (const m of linkSwitch(show, control.name, chosen.instance, chosen.input)) send(m);
+    }
   }
 
   /** The Session column whose chain "Map" shows (FR-489). */
@@ -281,6 +308,43 @@
             </button>
           </div>
         {/each}
+        <!-- @req FR-846 -->
+        {#each fed as s (`${s.instance}|${s.input}`)}
+          <div class="row">
+            <span class="mark" style:background={targetColour({ type: "Effect", name: s.instance })}
+            ></span>
+            <div class="what">
+              <strong>{s.instance} · {s.input}</strong>
+              <small>Switch input</small>
+            </div>
+            <button
+              type="button"
+              class="plain x"
+              aria-label={`Remove ${s.instance} · ${s.input}`}
+              onclick={() => {
+                for (const m of unlinkSwitch(show, s.instance, s.input)) send(m);
+              }}
+            >
+              ×
+            </button>
+          </div>
+        {/each}
+        {#if free.length > 0}
+          <select
+            class="add"
+            aria-label="Add a Switch input"
+            value=""
+            onchange={(e) => {
+              addSwitch((e.target as HTMLSelectElement).value);
+              (e.target as HTMLSelectElement).value = "";
+            }}
+          >
+            <option value="">+ Switch input of an effect (Flash or Toggle)</option>
+            {#each free as s, i (`${s.instance}|${s.input}`)}
+              <option value={String(i)}>{s.instance} · {s.input}</option>
+            {/each}
+          </select>
+        {/if}
         <select
           class="add"
           aria-label="Add a target"
@@ -579,6 +643,46 @@
             </select>
           </label>
         {/if}
+      </div>
+    {/if}
+
+    {#if control.kind === "Fader" && targets[0]?.type !== "Crossfader"}
+      <!-- @req FR-904, FR-905 -->
+      <div class="field">
+        <span>Colour stripe in the knob</span>
+        <div class="segment" role="group" aria-label="Indicator">
+          <button
+            type="button"
+            class={{ on: shown === "Automatic" }}
+            aria-pressed={shown === "Automatic"}
+            onclick={() => setIndicator(undefined)}
+          >
+            Automatic
+          </button>
+          <button
+            type="button"
+            class={{ on: shown === "None" }}
+            aria-pressed={shown === "None"}
+            onclick={() => setIndicator({ type: "Off" })}
+          >
+            None
+          </button>
+          <button
+            type="button"
+            class={{ on: shown !== "Automatic" && shown !== "None" }}
+            aria-pressed={shown !== "Automatic" && shown !== "None"}
+            onclick={() => (pickingIndicator = true)}
+          >
+            {shown !== "Automatic" && shown !== "None" ? shown : "Source…"}
+          </button>
+        </div>
+        <span class="help">
+          {shown === "Automatic"
+            ? "Shows the light of the first fixture the fader reaches."
+            : shown === "None"
+              ? "The knob has no stripe."
+              : "Shows this source; the fader does not operate it."}
+        </span>
       </div>
     {/if}
 
@@ -891,6 +995,10 @@
   <Panel title="Chain of {mapColumn}" mode="drawer" onclose={() => (mapping = false)}>
     <ChainView {show} {send} column={mapColumn} compact />
   </Panel>
+{/if}
+
+{#if pickingIndicator}
+  <IndicatorPicker {show} onpick={setIndicator} onclose={() => (pickingIndicator = false)} />
 {/if}
 
 {#if picking}

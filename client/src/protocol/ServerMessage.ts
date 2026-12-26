@@ -8,8 +8,9 @@ import type { NetworkStatus } from "./NetworkStatus";
 import type { NodeList } from "./NodeList";
 import type { ProjectRow } from "./ProjectRow";
 import type { State } from "./State";
+import type { ValuesReport } from "./ValuesReport";
 
 /**
  * A message to a device.
  */
-export type ServerMessage = { "type": "State", state: State, } | { "type": "Error", message: string, } | { "type": "Projects", projects: Array<ProjectRow>, active: string | null, switch_fade_ms: number, } | { "type": "Master", master: boolean, fallback_in_ms: number | null, } | { "type": "LibraryList", found: Found, } | { "type": "OpenedFixtureType", fixture_type: FixtureType, } | { "type": "Manufacturers", names: Array<string>, } | { "type": "Flow", report: FlowReport, } | { "type": "Channels", report: ChannelsReport, } | { "type": "EffectLibrary", names: Array<string>, } | { "type": "EffectPreviewMoved", from: string, to: string | null, } | { "type": "EffectPreview", report: EffectPreviewReport, } | { "type": "Nodes", nodes: NodeList, } | { "type": "Network", status: NetworkStatus, };
+export type ServerMessage = { "type": "State", state: State, } | { "type": "Error", message: string, } | { "type": "Projects", projects: Array<ProjectRow>, active: string | null, switch_fade_ms: number, } | { "type": "Master", master: boolean, fallback_in_ms: number | null, } | { "type": "LibraryList", found: Found, } | { "type": "OpenedFixtureType", fixture_type: FixtureType, } | { "type": "Manufacturers", names: Array<string>, } | { "type": "Flow", report: FlowReport, } | { "type": "Channels", report: ChannelsReport, } | { "type": "Values", report: ValuesReport, } | { "type": "EffectLibrary", names: Array<string>, } | { "type": "EffectPreviewMoved", from: string, to: string | null, } | { "type": "EffectPreview", report: EffectPreviewReport, } | { "type": "Nodes", nodes: NodeList, } | { "type": "Network", status: NetworkStatus, };

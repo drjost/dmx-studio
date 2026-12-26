@@ -16,7 +16,7 @@ use ts_rs::TS;
 use crate::animation::{self as anim, Ramp, fade_point};
 use crate::effects::{EffectDefinition, EffectInstance, Effects};
 use crate::expression;
-use crate::layouts::{self, Display, Layout, Link, MeterSource, StoredPosition};
+use crate::layouts::{self, Display, Indicator, Layout, Link, MeterSource, StoredPosition};
 use crate::library;
 use crate::midi::{self, MidiInput, MidiLink};
 use crate::movement::{self, Movement};
@@ -31,6 +31,11 @@ mod effects;
 pub use effects::QueuedEffect;
 mod mixing;
 mod session;
+mod values;
+pub use values::{
+    ChannelLevel, FixtureValues, GroupChannelLevel, OutputLevel, ValuesQuery, ValuesReport,
+    WatchedChannel, WatchedGroupChannel, WatchedOutput,
+};
 
 pub use crate::movement::Shape as MoveShape;
 pub use chain::{
@@ -759,6 +764,9 @@ pub enum FlashTarget {
     Scene { name: String },
     /// Fixtures at full intensity.
     Fixtures { fixtures: Vec<FixtureId> },
+    /// The Switch inputs of effect instances that the button `control`
+    /// feeds (FR-846).
+    Control { control: String },
 }
 
 /// Consecutive address ranges for a selection: the first fixture starts at
@@ -2114,6 +2122,20 @@ impl Engine {
         self.rename_group_uses(from, &to);
         self.rename_value_group(from, &to);
         self.rename_effect_group(from, &to);
+        // @req FR-904
+        for control in self
+            .layouts
+            .iter_mut()
+            .flat_map(|l| &mut l.pages)
+            .flat_map(|p| &mut p.controls)
+        {
+            if let Some(Indicator::GroupColour { group } | Indicator::GroupChannel { group, .. }) =
+                &mut control.indicator
+                && group == from
+            {
+                group.clone_from(&to);
+            }
+        }
         // @req FR-441
         self.rename_column_data(from, &to);
         self.groups[index].name = to;
@@ -2658,6 +2680,8 @@ impl Engine {
                         }
                     }
                 }
+                // It sets no channel itself: the instances read it (FR-846).
+                FlashTarget::Control { .. } => {}
                 FlashTarget::Fixtures { fixtures } => {
                     for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
                         for &attribute in fixture.channels.iter().filter(|&&a| lights(fixture, a)) {
@@ -3111,10 +3135,7 @@ impl Engine {
     pub fn status_scene(&self) -> Option<&str> {
         let name = self.status_recall.as_deref()?;
         let on = self.origins.values().any(|o| o == name)
-            || self
-                .columns
-                .values()
-                .any(|run| run.playing() == Some(name));
+            || self.columns.values().any(|run| run.playing() == Some(name));
         on.then_some(name)
     }
 
@@ -3438,10 +3459,27 @@ impl Engine {
     /// blackout on top; both win over held flashes.
     // @req FR-026, FR-027, FR-028, FR-211, FR-212
     pub fn frame_at(&self, now: Instant) -> Frame {
-        let mut frame = match &self.frozen {
+        let frame = match &self.frozen {
             Some(held) => held.clone(),
             None => self.live_frame(now),
         };
+        self.sent_frame(frame, now)
+    }
+
+    /// The frame at `now` as [`Engine::frame_at`] gives it, built on the
+    /// values before the masters that the caller has mixed already, so that
+    /// a report of both mixes once (ADR-0120).
+    pub(super) fn frame_on(&self, mixed: Frame, now: Instant) -> Frame {
+        let frame = match &self.frozen {
+            Some(held) => held.clone(),
+            None => self.mastered_frame(mixed, now),
+        };
+        self.sent_frame(frame, now)
+    }
+
+    /// Blackout, the fallback look and the preparation of nodes, which act
+    /// on the frame after the masters and on a frozen one.
+    fn sent_frame(&self, mut frame: Frame, now: Instant) -> Frame {
         if self.blackout {
             self.dim(&mut frame, |_| 0.0);
         }
@@ -3467,7 +3505,11 @@ impl Engine {
     // @req FR-004, FR-013, FR-130, FR-036, FR-037, FR-200, FR-206
     // @req FR-339, FR-371, FR-372, FR-373, FR-537, FR-538, FR-539
     fn live_frame(&self, now: Instant) -> Frame {
-        let mut frame = self.mixed_frame(now);
+        self.mastered_frame(self.mixed_frame(now), now)
+    }
+
+    /// The masters, the transition and locate on the values `frame` of the mix.
+    fn mastered_frame(&self, mut frame: Frame, now: Instant) -> Frame {
         // Mute, solo, group masters and the grand master act after the
         // flashes (FR-537).
         self.dim(&mut frame, |fixture| self.master_factor(fixture));
@@ -5069,6 +5111,10 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub running_effects: Vec<String>,
+    /// The buttons whose Switch input of an effect instance is on (FR-846).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub switched_on: Vec<String>,
     /// The starts and stops of instances that wait for their beat (FR-818).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<QueuedEffect>>")]
@@ -5097,6 +5143,8 @@ enum Message {
     Report(FlowQuery, oneshot::Sender<FlowReport>),
     /// Asks for the live values of a universe (ADR-0072).
     Channels(u16, oneshot::Sender<ChannelsReport>),
+    /// Asks for the values a Live page watches (ADR-0120).
+    Values(Box<ValuesQuery>, oneshot::Sender<ValuesReport>),
     Stop,
 }
 
@@ -5113,6 +5161,7 @@ impl std::fmt::Debug for Message {
             Message::Command(c, _) => write!(f, "Command({c:?})"),
             Message::Channels(u, _) => write!(f, "Channels({u})"),
             Message::Report(q, _) => write!(f, "Report({q:?})"),
+            Message::Values(q, _) => write!(f, "Values({q:?})"),
             Message::Stop => f.write_str("Stop"),
         }
     }
@@ -5151,6 +5200,17 @@ impl EngineHandle {
         let (reply, result) = oneshot::channel();
         self.messages
             .send(Message::Channels(universe, reply))
+            .map_err(|_| EngineError("the engine has stopped".into()))?;
+        result
+            .await
+            .map_err(|_| EngineError("the engine has stopped".into()))
+    }
+
+    /// The values `query` asks for at this moment (ADR-0120).
+    pub async fn values(&self, query: ValuesQuery) -> Result<ValuesReport, EngineError> {
+        let (reply, result) = oneshot::channel();
+        self.messages
+            .send(Message::Values(Box::new(query), reply))
             .map_err(|_| EngineError("the engine has stopped".into()))?;
         result
             .await
@@ -5268,6 +5328,8 @@ impl Worker {
                     Ok(Message::Command(command, reply)) => {
                         let result = self.apply(command);
                         if result.is_ok() {
+                            // @req FR-904
+                            self.engine.drop_dead_indicators();
                             changed = true;
                             // At once, so that a hang right after a change
                             // still finds the new setup in the watchdog.
@@ -5282,6 +5344,9 @@ impl Worker {
                     }
                     Ok(Message::Channels(universe, reply)) => {
                         let _ = reply.send(self.engine.channels(universe, Instant::now()));
+                    }
+                    Ok(Message::Values(query, reply)) => {
+                        let _ = reply.send(self.engine.values(&query, Instant::now()));
                     }
                     Ok(Message::Stop) | Err(mpsc::TryRecvError::Disconnected) => return,
                     Err(mpsc::TryRecvError::Empty) => break,
@@ -5969,6 +6034,7 @@ impl Worker {
             effects: self.engine.effects().clone(),
             running_effects: self.engine.running_effects(),
             queued_effects: self.engine.queued_effects(),
+            switched_on: self.engine.switched_on(),
         }
     }
 }

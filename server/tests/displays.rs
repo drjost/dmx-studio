@@ -139,7 +139,12 @@ fn a_display_without_stored_options_shows_output_as_a_row_with_bar_and_tap() {
 #[test]
 fn a_display_keeps_no_targets_behaviour_or_sends() {
     let (mut engine, _) = rig();
-    let mut control = display("Colours", ControlKind::FixtureColours, 1, Display::default());
+    let mut control = display(
+        "Colours",
+        ControlKind::FixtureColours,
+        1,
+        Display::default(),
+    );
     control.targets = vec![Link::Scene {
         name: "Warm".into(),
     }];
@@ -162,7 +167,12 @@ fn a_display_keeps_no_targets_behaviour_or_sends() {
 // @req FR-907
 #[test]
 fn a_display_of_a_loaded_project_sets_nothing_either() {
-    let mut control = display("Colours", ControlKind::FixtureColours, 1, Display::default());
+    let mut control = display(
+        "Colours",
+        ControlKind::FixtureColours,
+        1,
+        Display::default(),
+    );
     control.targets = vec![Link::Blackout];
     let project = Project {
         name: "Other".into(),

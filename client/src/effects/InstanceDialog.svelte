@@ -2,7 +2,14 @@
   // One instance of a definition (FR-813, FR-814): the group it acts across,
   // what each input is connected to and what each output drives.
   import Dialog from "./Dialog.svelte";
-  import { faderNames, makeControls, targetsOfGroup, withFade } from "../lib/effects";
+  import {
+    buttonNames,
+    faderNames,
+    linkSwitch,
+    makeControls,
+    targetsOfGroup,
+    withFade,
+  } from "../lib/effects";
   import type { ScreenContext } from "../screens/context";
   import type { EffectConnection } from "../protocol/EffectConnection";
   import type { EffectDefinition } from "../protocol/EffectDefinition";
@@ -61,6 +68,15 @@
         ),
       ),
   ]);
+  // @req FR-846
+  const buttons = $derived(
+    buttonNames(show).map((control) => ({
+      label: `Button ${control}`,
+      value: { from: "Control", control } as EffectConnection,
+    })),
+  );
+  /** The sources of an input: a Switch also takes a button. */
+  const sourcesOf = (kind: string) => (kind === "Switch" ? [...sources, ...buttons] : sources);
   const targets = $derived(targetsOfGroup(show, instance.group));
 
   function setInput(name: string, value: EffectConnection | undefined) {
@@ -68,6 +84,12 @@
     if (value) inputs[name] = value;
     else delete inputs[name];
     save({ ...instance, inputs });
+  }
+  // @req FR-846
+  function choose(name: string, value: EffectConnection | undefined) {
+    if (value?.from === "Control" && buttonNames(show).includes(value.control)) {
+      for (const m of linkSwitch(show, value.control, instance.name, name)) ctx.send(m);
+    } else setInput(name, value);
   }
   function setOutput(name: string, text: string) {
     const outputs = { ...instance.outputs };
@@ -111,24 +133,25 @@
   <div class="fx-lb">Inputs</div>
   {#each definition.inputs.filter((i) => !i.builtin) as input (input.name)}
     {const connection = $derived(instance.inputs?.[input.name])}
+    {const choices = $derived(sourcesOf(input.kind.type))}
     <div class="line">
       <span>{input.name}</span>
       <select
         class="fx-field"
         aria-label={`Source of input ${input.name}`}
         value={connection && connection.from !== "Fixed"
-          ? String(sources.findIndex((s) => same(s.value, connection)))
+          ? String(choices.findIndex((s) => same(s.value, connection)))
           : sourceText(connection)}
         onchange={(e) => {
           const v = e.currentTarget.value;
           if (v === "") setInput(input.name, undefined);
           else if (v === "fixed") setInput(input.name, { from: "Fixed", value: input.default });
-          else setInput(input.name, sources[Number(v)]?.value);
+          else choose(input.name, choices[Number(v)]?.value);
         }}
       >
         <option value="">default {input.default}</option>
         <option value="fixed">fixed value</option>
-        {#each sources as source, i (source.label)}
+        {#each choices as source, i (source.label)}
           <option value={String(i)}>{source.label}</option>
         {/each}
       </select>

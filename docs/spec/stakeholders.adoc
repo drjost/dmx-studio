@@ -613,7 +613,8 @@ of the stage and without switching to the Channels view or Signal flow.
 
 [#NEED-076]
 === NEED-076: See on each fader what it drives
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: drjost, 2026-12-26 (chat: "I like the faders with colour indication in the knob", "implement faders with an optional colour or intensity input the user can connect"); prototype docs/prototypes/live-displays

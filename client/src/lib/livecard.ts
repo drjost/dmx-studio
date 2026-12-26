@@ -6,11 +6,17 @@ import type { Control } from "../protocol/Control";
 import type { Link } from "../protocol/Link";
 import type { State } from "../protocol/State";
 import { behaviourOf, type MixerChannel } from "./controls";
+import { fedSwitches } from "./effects";
 import { COLOURS, colourOf, targetName, targetsOf, type DrawerTab } from "./pages";
 
 /** The inputs of effect instances that read the position of a control ("Glow · Speed"). */
 // @req FR-824
 function fedInputs(control: Control, show?: State): string[] {
+  // A button feeds only Switch inputs.
+  // @req FR-846
+  if (control.kind === "Button") {
+    return show ? fedSwitches(show, control.name).map((s) => `${s.instance} · ${s.input}`) : [];
+  }
   return (show?.effects?.instances ?? []).flatMap((instance) =>
     Object.entries(instance.inputs ?? {}).flatMap(([input, from]) =>
       from?.from === "Control" && from.control === control.name
@@ -20,7 +26,7 @@ function fedInputs(control: Control, show?: State): string[] {
   );
 }
 
-/** Whether a fader or knob operates anything: a target, or an input of an instance. */
+/** Whether a control operates anything: a target, or an input of an instance. */
 // @req FR-824
 export function isLinked(control: Control, show?: State): boolean {
   return targetsOf(control).length > 0 || fedInputs(control, show).length > 0;
@@ -30,11 +36,10 @@ export function isLinked(control: Control, show?: State): boolean {
 // @req FR-393, FR-400
 export function subText(control: Control, show?: State): string {
   const targets = targetsOf(control);
-  if (targets.length === 0) {
-    if (control.kind === "Label") return "";
-    return fedInputs(control, show).join(" + ") || "Not linked";
-  }
-  return targets.map((t) => targetName(t, show)).join(" + ");
+  if (control.kind === "Label" && targets.length === 0) return "";
+  // A fader with targets shows them alone; a button also the inputs it switches.
+  const fed = targets.length === 0 || control.kind === "Button" ? fedInputs(control, show) : [];
+  return [...targets.map((t) => targetName(t, show)), ...fed].join(" + ") || "Not linked";
 }
 
 /** The value a fader shows: the attribute in front for the behaviour Attribute (FR-401). */

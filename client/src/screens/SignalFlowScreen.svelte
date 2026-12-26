@@ -8,4 +8,10 @@
 </script>
 
 <!-- @req FR-374, FR-375, FR-376, FR-377, FR-378, FR-379 -->
-<SignalFlow show={ctx.show} send={ctx.send} report={ctx.flow} connected={ctx.connected} initial={Number(ctx.section) || null} />
+<SignalFlow
+  show={ctx.show}
+  send={ctx.send}
+  report={ctx.flow}
+  connected={ctx.connected}
+  initial={Number(ctx.section) || null}
+/>

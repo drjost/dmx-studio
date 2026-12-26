@@ -392,6 +392,9 @@ While fixtures are placed on the stage plan, the system shall show the
 current intensity, colour and direction of each fixture on a two-dimensional
 view.
 
+The colour includes amber, lime, cyan, magenta, yellow, UV and the named
+slot of a colour wheel, as FR-900 says (Q-521, drjost, 2026-12-26).
+
 The view shows the computed light whenever fixtures are placed, whether
 output is on or off (Q-192, amendment of ADR-0023). The placements are stored
 in the project as optional fields of format 1 (ADR-0047), so every device
@@ -6983,6 +6986,32 @@ moment, each of these greyed and marked "not sending" in its place.
 
 Source:: Q-456, Q-500, ADR-0110; replaces FR-716 when the animations are removed
 
+[#FR-845]
+=== FR-845: Delete a definition from the effect library
+Status:: implemented
+Approved by:: drjost, 2026-12-26
+Traces to:: <<NEED-070>>, <<NEED-007>>
+Priority:: could
+
+When the operator chooses Delete on a definition in the effect library and
+confirms, the system shall remove it from the library and leave the shows
+that copied it unchanged.
+
+Source:: drjost, 2026-12-26 (open point of PR #106)
+
+[#FR-846]
+=== FR-846: A button feeds a Switch input of an instance
+Status:: implemented
+Approved by:: drjost, 2026-12-26
+Traces to:: <<NEED-070>>, <<NEED-015>>
+Priority:: could
+
+Where a Live button with the behaviour Flash or Toggle is linked to a Switch
+input of an effect instance, the system shall set that input on while the
+button is held (Flash) or toggled on (Toggle), and off otherwise.
+
+Source:: drjost, 2026-12-26 (open point of PR #107; recipe "Hit on a button")
+
 [#NFR-072]
 === NFR-072: Damaged effect definitions are refused one by one
 Status:: draft
@@ -7010,7 +7039,8 @@ gets them is ADR-0120 (proposed).
 
 [#FR-900]
 === FR-900: The light of a fixture in displays and fader knobs
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-076>>
 Priority:: should
 
@@ -7020,11 +7050,15 @@ values (FR-034), whether output is switched on or off (FR-035), and show a
 fixture without red, green, blue or white channels in white at the level of
 its intensity channel.
 
+The light includes amber and lime in their colours, cyan, magenta and
+yellow subtracted from white, the colour of the colour wheel slot where
+the fixture file names one, and UV as a violet tint (Q-521).
+
 Source:: drjost, 2026-12-26 (chat: white stripe for faders without colour channels); prototype docs/prototypes/live-displays; Q-521
 
 [#FR-901]
 === FR-901: A display shows the output or the values before the masters
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>
 Priority:: should
@@ -7042,7 +7076,8 @@ Source:: drjost, 2026-12-26 (request: each display shows "Output" by default or 
 
 [#FR-902]
 === FR-902: Colour stripe in a fader knob
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-076>>
 Priority:: should
 
@@ -7058,11 +7093,14 @@ any effect, scene or control that changes that fixture. A fader whose
 targets reach fixtures without colour channels thus shows a white stripe
 that shows their intensity only.
 
+The knob gets no further meter beside its track (Q-527).
+
 Source:: drjost, 2026-12-26 (chat: "I like the faders with colour indication in the knob"; decisions: output after masters, white stripe for intensity); prototype docs/prototypes/live-displays/Main.dc.html; Q-520
 
 [#FR-903]
 === FR-903: No stripe on a fader that reaches no fixture
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-076>>
 Priority:: should
 
@@ -7075,7 +7113,8 @@ Source:: prototype docs/prototypes/live-displays/Main.dc.html (faders "FX size" 
 
 [#FR-904]
 === FR-904: An indicator source chosen for a fader
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-076>>
 Priority:: should
 
@@ -7098,7 +7137,8 @@ Source:: drjost, 2026-12-26 (chat: faders with "an optional colour or intensity 
 
 [#FR-905]
 === FR-905: Turn the stripe of a fader off
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-076>>
 Priority:: should
 
@@ -7109,7 +7149,7 @@ Source:: drjost, 2026-12-26 (request: "None turns the stripe off")
 
 [#FR-906]
 === FR-906: Add a display to a control page
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-015>>
 Priority:: should
@@ -7126,7 +7166,7 @@ Source:: prototype docs/prototypes/live-displays/Properties.dc.html ("Add contro
 
 [#FR-907]
 === FR-907: A display sets nothing
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>
 Priority:: should
@@ -7140,7 +7180,7 @@ Source:: prototype docs/prototypes/live-displays/Properties.dc.html ("Displays t
 
 [#FR-908]
 === FR-908: Properties of a display
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>
 Priority:: should
@@ -7157,7 +7197,7 @@ Source:: prototype docs/prototypes/live-displays/Properties.dc.html
 
 [#FR-909]
 === FR-909: Fixture colours display
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>
 Priority:: should
@@ -7173,7 +7213,7 @@ Source:: prototype docs/prototypes/live-displays/Main.dc.html, Properties.dc.htm
 
 [#FR-910]
 === FR-910: Values of a fixture tile
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-044>>
 Priority:: should
@@ -7189,7 +7229,7 @@ Source:: prototype docs/prototypes/live-displays/Main.dc.html (tile Wash 4 with 
 
 [#FR-911]
 === FR-911: Fixture plan display
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-013>>
 Priority:: should
@@ -7208,7 +7248,7 @@ Source:: drjost, 2026-12-26 (request: Fixture plan, "the same tiles placed by st
 
 [#FR-912]
 === FR-912: Level meter display
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>
 Priority:: should
@@ -7223,7 +7263,7 @@ Source:: prototype docs/prototypes/live-displays/Properties.dc.html (Wash Dimmer
 
 [#FR-913]
 === FR-913: Status display
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-004>>
 Priority:: should
@@ -7234,11 +7274,16 @@ beat lit and the first beat in its own colour, the bar number, the current
 scene (Q-525), the running effect instances with their groups or "None",
 the speed master and the grand master in percent.
 
+The current scene is the one recalled last, by a button, a Session row or
+the Scenes panel, while its recall is still on, with "+2" after its name
+when two more scenes are up on scene faders, and "None" after a release or
+Stop all (Q-525).
+
 Source:: prototype docs/prototypes/live-displays/Main.dc.html (Status); Q-525
 
 [#FR-914]
 === FR-914: Displays on a phone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-002>>
 Priority:: should
@@ -7256,7 +7301,7 @@ Source:: prototype docs/prototypes/live-displays/Phone.dc.html ("the colour disp
 
 [#FR-915]
 === FR-915: Displays and fader indicators in the project
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-075>>, <<NEED-076>>, <<NEED-030>>
 Priority:: should
@@ -7270,7 +7315,8 @@ Source:: ADR-0047; as shaping and send amounts of a control (FR-414 to FR-439)
 
 [#NFR-090]
 === NFR-090: Displays and knob stripes follow the output
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-26
 Quality:: performance efficiency
 Traces to:: <<NEED-075>>, <<NEED-076>>
 

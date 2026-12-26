@@ -30,6 +30,7 @@ use crate::engine::{
     EngineHandle, FixtureCopy, FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget,
     FlowQuery, FlowReport, HangOutput, MacroMapping, MuteTarget, NewFixture, Orientation,
     PROGRAMMER, PaletteColour, Param, Percent, Processing, Quantise, Rgb, SceneTiming, State,
+    ValuesQuery, ValuesReport,
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
@@ -195,6 +196,12 @@ pub enum ClientMessage {
     /// of its name.
     SaveEffectToLibrary {
         name: String,
+    },
+    /// Removes a definition from the library; the device has asked for
+    /// confirmation (FR-845).
+    DeleteEffectFromLibrary {
+        name: String,
+        confirmed: bool,
     },
     /// Copies a definition of the library into the show under the name `to`.
     CopyEffectFromLibrary {
@@ -725,6 +732,12 @@ pub enum ClientMessage {
     WatchChannels {
         universe: Option<u16>,
     },
+    /// Watches the values a Live page shows, for its displays and fader
+    /// stripes, or stops with `null`; the device gets `Values` at once and
+    /// then when they changed, up to 10 times per second (ADR-0120).
+    WatchValues {
+        query: Option<ValuesQuery>,
+    },
     /// Test runs a definition on six preview fixtures, or stops with `null`;
     /// the device gets `EffectPreview` up to 20 times per second and nothing
     /// reaches a light (FR-812).
@@ -862,6 +875,7 @@ impl TryFrom<ClientMessage> for Command {
             | ClientMessage::AddToLibrary { .. }
             | ClientMessage::ListEffectLibrary
             | ClientMessage::SaveEffectToLibrary { .. }
+            | ClientMessage::DeleteEffectFromLibrary { .. }
             | ClientMessage::CopyEffectFromLibrary { .. }
             | ClientMessage::SetSwitchFade { .. }
             | ClientMessage::SetHotspotPassword { .. } => {
@@ -1218,6 +1232,7 @@ impl TryFrom<ClientMessage> for Command {
             }
             ClientMessage::WatchFlow { .. }
             | ClientMessage::WatchChannels { .. }
+            | ClientMessage::WatchValues { .. }
             | ClientMessage::WatchEffect { .. } => {
                 return Err(EngineError("watching is not an engine command".into()));
             }
@@ -1276,6 +1291,10 @@ pub enum ServerMessage {
     Channels {
         report: ChannelsReport,
     },
+    /// The values the device watches (ADR-0120).
+    Values {
+        report: ValuesReport,
+    },
     /// One frame of the test run the device watches (FR-812).
     /// The definitions of the shared effect library, to the asking device
     /// (FR-821).
@@ -1325,6 +1344,7 @@ impl ClientMessage {
                 | ClientMessage::AddToLibrary { .. }
                 | ClientMessage::ListEffectLibrary
                 | ClientMessage::SaveEffectToLibrary { .. }
+                | ClientMessage::DeleteEffectFromLibrary { .. }
                 | ClientMessage::CopyEffectFromLibrary { .. }
                 | ClientMessage::SetSwitchFade { .. }
                 | ClientMessage::SetHotspotPassword { .. }
@@ -1924,6 +1944,17 @@ async fn project_message(
                 .map_err(|e| e.to_string())?;
             return effect_library(shared).await.map(Some);
         }
+        // @req FR-845
+        ClientMessage::DeleteEffectFromLibrary { name, confirmed } => {
+            if !confirmed {
+                return Err(format!("deleting '{name}' needs a confirmation"));
+            }
+            let store = shared.clone();
+            blocking(move || store.store().delete_effect(&name))
+                .await
+                .map_err(|e| e.to_string())?;
+            return effect_library(shared).await.map(Some);
+        }
         ClientMessage::CopyEffectFromLibrary { name, to } => {
             let mut definition = blocking(move || shared.store().library_effect(&name))
                 .await
@@ -2106,6 +2137,13 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut channels_of: Option<u16> = None;
     let mut last_channels: Option<ChannelsReport> = None;
     let mut channel_reports = tokio::time::interval(REPORT_EVERY);
+    // The values the device watches for its Live page, and the report it got
+    // last (ADR-0120: at most 10 reports per second, only on change).
+    // @req FR-902, NFR-090
+    let mut watched: Option<ValuesQuery> = None;
+    let mut last_values: Option<ValuesReport> = None;
+    let mut value_reports = tokio::time::interval(REPORT_EVERY);
+    value_reports.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     // The definition the device test runs, and the memory of that run.
     // @req FR-812
     let mut tested: Option<EffectPreviewQuery> = None;
@@ -2127,6 +2165,16 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                 if last_report.as_ref() != Some(&report) {
                     last_report = Some(report.clone());
                     if send(&mut socket, &ServerMessage::Flow { report }).await.is_err() {
+                        return;
+                    }
+                }
+            }
+            _ = value_reports.tick(), if watched.is_some() => {
+                let Some(query) = watched.clone() else { continue };
+                let Ok(report) = app.engine.values(query).await else { return };
+                if last_values.as_ref() != Some(&report) {
+                    last_values = Some(report.clone());
+                    if send(&mut socket, &ServerMessage::Values { report }).await.is_err() {
                         return;
                     }
                 }
@@ -2291,6 +2339,18 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                         channels_of = universe;
                         last_channels = None;
                         channel_reports.reset_immediately();
+                        continue;
+                    }
+                    // @req FR-902, FR-904
+                    Ok(ClientMessage::WatchValues { query }) => {
+                        // A page that changes its query is answered at once,
+                        // yet no oftener than every interval.
+                        let first = watched.is_none();
+                        watched = query;
+                        last_values = None;
+                        if first {
+                            value_reports.reset_immediately();
+                        }
                         continue;
                     }
                     // @req FR-812

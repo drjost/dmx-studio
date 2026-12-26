@@ -316,12 +316,15 @@ input[type="range"].fader-vertical {
 }
 
 input[type="range"].fader-vertical::-webkit-slider-thumb {
-  background: linear-gradient(
-    to bottom,
-    var(--fader-knob-bg) calc(50% - 1px),
-    var(--fader-knob-mark) 0 calc(50% + 1px),
-    var(--fader-knob-bg) 0
-  );
+  /* The stripe of FR-902 along the top edge, above the knob's own lines. */
+  background:
+    linear-gradient(to bottom, var(--knob-stripe, transparent) 0 6px, transparent 0),
+    linear-gradient(
+      to bottom,
+      var(--fader-knob-bg) calc(50% - 1px),
+      var(--fader-knob-mark) 0 calc(50% + 1px),
+      var(--fader-knob-bg) 0
+    );
   box-shadow: 0 100vmax 0 100vmax var(--fader-fill);
   clip-path: polygon(
     0 0,
@@ -336,12 +339,15 @@ input[type="range"].fader-vertical::-webkit-slider-thumb {
 }
 
 input[type="range"].fader-vertical::-moz-range-thumb {
-  background: linear-gradient(
-    to bottom,
-    var(--fader-knob-bg) calc(50% - 1px),
-    var(--fader-knob-mark) 0 calc(50% + 1px),
-    var(--fader-knob-bg) 0
-  );
+  /* The stripe of FR-902 along the top edge, above the knob's own lines. */
+  background:
+    linear-gradient(to bottom, var(--knob-stripe, transparent) 0 6px, transparent 0),
+    linear-gradient(
+      to bottom,
+      var(--fader-knob-bg) calc(50% - 1px),
+      var(--fader-knob-mark) 0 calc(50% + 1px),
+      var(--fader-knob-bg) 0
+    );
 }
 
 input[type="range"]:disabled {

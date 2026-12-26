@@ -41,6 +41,7 @@
   import { channelMark } from "../lib/channelvalue";
   import { hueSaturation, remoteColour } from "../lib/groupcolour";
   import { linkMissing } from "../lib/controlpages";
+  import { useStripe } from "../lib/stripe.svelte";
   import { isDisplay } from "../lib/displays";
   import DisplayControl from "./DisplayControl.svelte";
 
@@ -58,6 +59,13 @@
 
   const label = $derived(labelOf(control, show));
   const colour = $derived(colourOf(control));
+  // @req FR-902: the live colour in the knob of a fader.
+  const stripe = useStripe(
+    () => control,
+    () => show,
+    () => selection,
+    () => send,
+  );
   const behaviour = $derived(behaviourOf(control));
   const missing = $derived(linkMissing(control, show));
   const targets = $derived(targetsOf(control));
@@ -100,14 +108,14 @@
   }
   const status = $derived(buttonState(control, show, held));
   const sub = $derived(subText(control, show));
-  // @req FR-824: a fader or knob may feed an effect input without a target.
+  // @req FR-824, FR-846: a control may feed an effect input without a target.
   const idle = $derived(!isLinked(control, show));
   const lit = $derived(status !== "Go" && status !== "Off");
   /** The colour of the button state text and dot. */
   const stateText = $derived(
     missing
       ? "Scene missing"
-      : targets.length === 0
+      : idle
         ? "Not linked"
         : behaviour === "Flash" && status !== "Flashing"
           ? "Hold to flash"
@@ -274,7 +282,7 @@
         onkeydown={(e) => key(e, true)}
         onkeyup={(e) => key(e, false)}
         onblur={letGo}
-        aria-disabled={missing || targets.length === 0}
+        aria-disabled={missing || idle}
         aria-pressed={lit}
       >
         <span class="name">{label}</span>
@@ -324,6 +332,7 @@
           disabled={missing || idle}
           oninput={fade}
           style:background-image={markLine}
+          style:--knob-stripe={stripe.colour}
         />
         <output class="value mono">
           {missing ? "Scene missing" : idle ? "Not linked" : valueText(control, level)}

@@ -4,6 +4,7 @@ import type { Behaviour } from "./Behaviour";
 import type { ControlColour } from "./ControlColour";
 import type { ControlKind } from "./ControlKind";
 import type { Display } from "./Display";
+import type { Indicator } from "./Indicator";
 import type { Link } from "./Link";
 import type { MixerMode } from "./MixerMode";
 import type { PaletteColour } from "./PaletteColour";
@@ -54,4 +55,8 @@ linked?: boolean,
  * The source and options of a display (FR-915); absent for every other
  * control and for a display that keeps the defaults.
  */
-display?: Display, };
+display?: Display, 
+/**
+ * What the knob stripe of a fader shows (FR-904, FR-905).
+ */
+indicator?: Indicator, };

@@ -6,6 +6,7 @@
   import type { FixtureType } from "./protocol/FixtureType";
   import type { Found } from "./protocol/Found";
   import { Connection, serverUrl, type ProjectList, type Status } from "./lib/connection";
+  import { valueWatch } from "./lib/valuewatch";
   import Locate from "./Locate.svelte";
   import {
     ScreenKeeper,
@@ -97,10 +98,16 @@
     {
       state: (s) => (show = s),
       error: (e) => (error = e),
-      status: (s) => (status = s),
+      status: (s) => {
+        status = s;
+        // @req FR-902, FR-011
+        if (s === "connected") valueWatch.reconnected();
+      },
       projects: (p) => (projects = p),
       // @req FR-374
       flow: (r) => (flowReport = r),
+      // @req FR-902
+      values: (r) => valueWatch.receive(r),
       // @req FR-337
       channels: (r) => (channelsReport = r),
       // @req FR-812
