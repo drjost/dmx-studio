@@ -3,6 +3,7 @@
   // (ADR-0110, docs/prototypes/effects).
   import DefinitionEditor from "../effects/DefinitionEditor.svelte";
   import Dialog from "../effects/Dialog.svelte";
+  import { untrack } from "svelte";
   import { freeName } from "../lib/effects";
   import type { ScreenContext } from "./context";
   import "../effects/effects.css";
@@ -13,6 +14,45 @@
   let selected = $state("");
   const definition = $derived(definitions.find((d) => d.name === selected) ?? definitions[0]);
   const names = $derived(definitions.map((d) => d.name));
+
+  // A definition renamed on the server takes the choice and the test sliders
+  // with it; a deleted one is told.
+  // @req FR-812
+  let told = $state("");
+  // What was moved before this screen was opened is old news.
+  let handled = untrack(() => ctx.effectMoved);
+  $effect.pre(() => {
+    const moved = ctx.effectMoved;
+    if (!moved || moved === handled) return;
+    handled = moved;
+    untrack(() => {
+      const { from, to } = moved;
+      if (to === null) told = `“${from}” was deleted.`;
+      else {
+        if (tested[from]) tested = { ...tested, [to]: tested[from] };
+        if (selected === from || selected === "") selected = to;
+        told = "";
+      }
+    });
+  });
+
+  // ---- the shared library (FR-821)
+  let browsing = $state(false);
+  function store() {
+    if (!definition) return;
+    told = `“${definition.name}” is stored in the library.`;
+    ctx.send({ type: "SaveEffectToLibrary", name: definition.name });
+  }
+  function browse() {
+    browsing = true;
+    ctx.send({ type: "ListEffectLibrary" });
+  }
+  function copy(from: string) {
+    const to = freeName(names, from);
+    ctx.send({ type: "CopyEffectFromLibrary", name: from, to });
+    selected = to;
+    browsing = false;
+  }
 
   // ---- create, copy, rename, delete (FR-800)
   type Action = "New" | "Copy" | "Rename" | "Delete";
@@ -63,13 +103,19 @@
       </button>
     {/each}
     <button type="button" class="fx-sb" onclick={() => start("New")}>+ New effect</button>
+    <!-- @req FR-821 -->
+    <button type="button" class="fx-sb" onclick={browse}>From library</button>
     <span class="fx-grow"></span>
     {#if definition}
+      <button type="button" class="fx-sb" onclick={store}>Store in library</button>
       <button type="button" class="fx-sb" onclick={() => start("Rename")}>Rename</button>
       <button type="button" class="fx-sb" onclick={() => start("Copy")}>Copy</button>
       <button type="button" class="fx-sb" onclick={() => start("Delete")}>Delete</button>
     {/if}
   </nav>
+  {#if told}
+    <p class="told" role="status">{told}</p>
+  {/if}
 
   {#if definition}
     {#key definition.name}
@@ -89,6 +135,30 @@
     </p>
   {/if}
 </div>
+
+{#if browsing}
+  <!-- @req FR-821 -->
+  <Dialog title="Effect library" close={() => (browsing = false)}>
+    <p>
+      Effects stored on this server, for every show. A copy belongs to the show and changes on its
+      own.
+    </p>
+    {#each ctx.effectLibrary ?? [] as entry (entry)}
+      <div class="fx-row">
+        <span class="fx-grow">{entry}</span>
+        <button
+          type="button"
+          aria-label={`Copy ${entry} into the show`}
+          onclick={() => copy(entry)}
+        >
+          Copy into show
+        </button>
+      </div>
+    {:else}
+      <p class="empty">The library is empty. “Store in library” adds the chosen effect.</p>
+    {/each}
+  </Dialog>
+{/if}
 
 {#if action}
   <Dialog title={`${action} effect`} close={() => (action = undefined)}>
@@ -128,6 +198,11 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+  }
+  .told {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
   }
   .empty {
     max-width: 60ch;

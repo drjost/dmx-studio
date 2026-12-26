@@ -84,7 +84,11 @@ async fn start(store: &Path) -> (Server, Socket) {
 fn definitions(state: &Value) -> Vec<String> {
     state["effects"]["definitions"]
         .as_array()
-        .map(|d| d.iter().map(|d| d["name"].as_str().unwrap().into()).collect())
+        .map(|d| {
+            d.iter()
+                .map(|d| d["name"].as_str().unwrap().into())
+                .collect()
+        })
         .unwrap_or_default()
 }
 
@@ -93,16 +97,35 @@ fn definitions(state: &Value) -> Vec<String> {
 async fn every_show_copies_a_definition_from_the_library() {
     let store = temp_path("effect-library").with_extension("db");
     let (server, mut socket) = start(&store).await;
-    send(&mut socket, json!({"type": "NewEffectDefinition", "name": "Chase"})).await;
+    send(
+        &mut socket,
+        json!({"type": "NewEffectDefinition", "name": "Chase"}),
+    )
+    .await;
     state_where(&mut socket, |s| definitions(s) == ["Chase"]).await;
 
-    send(&mut socket, json!({"type": "SaveEffectToLibrary", "name": "Chase"})).await;
+    send(
+        &mut socket,
+        json!({"type": "SaveEffectToLibrary", "name": "Chase"}),
+    )
+    .await;
     let library = next(&mut socket, &["EffectLibrary", "Error"]).await;
     assert_eq!(library["names"], json!(["Chase"]), "{library}");
 
-    send(&mut socket, json!({"type": "CreateProject", "name": "Other"})).await;
-    send(&mut socket, json!({"type": "SwitchProject", "name": "Other"})).await;
-    state_where(&mut socket, |s| s["project"] == "Other" && definitions(s).is_empty()).await;
+    send(
+        &mut socket,
+        json!({"type": "CreateProject", "name": "Other"}),
+    )
+    .await;
+    send(
+        &mut socket,
+        json!({"type": "SwitchProject", "name": "Other"}),
+    )
+    .await;
+    state_where(&mut socket, |s| {
+        s["project"] == "Other" && definitions(s).is_empty()
+    })
+    .await;
     send(
         &mut socket,
         json!({"type": "CopyEffectFromLibrary", "name": "Chase", "to": "Chase"}),
@@ -148,7 +171,11 @@ async fn every_show_copies_a_definition_from_the_library() {
 async fn the_test_run_follows_a_renamed_definition_and_tells_of_a_deleted_one() {
     let store = temp_path("effect-preview").with_extension("db");
     let (_server, mut socket) = start(&store).await;
-    send(&mut socket, json!({"type": "NewEffectDefinition", "name": "Old"})).await;
+    send(
+        &mut socket,
+        json!({"type": "NewEffectDefinition", "name": "Old"}),
+    )
+    .await;
     state_where(&mut socket, |s| definitions(s) == ["Old"]).await;
     send(
         &mut socket,
@@ -166,7 +193,10 @@ async fn the_test_run_follows_a_renamed_definition_and_tells_of_a_deleted_one() 
     )
     .await;
     let moved = next(&mut socket, &["EffectPreviewMoved"]).await;
-    assert_eq!((&moved["from"], &moved["to"]), (&json!("Old"), &json!("New")));
+    assert_eq!(
+        (&moved["from"], &moved["to"]),
+        (&json!("Old"), &json!("New"))
+    );
     // The run goes on under the new name with the same slider values.
     let report = next(&mut socket, &["EffectPreview"]).await["report"].clone();
     assert_eq!(report["definition"], "New");

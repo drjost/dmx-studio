@@ -2,7 +2,7 @@
   // One instance of a definition (FR-813, FR-814): the group it acts across,
   // what each input is connected to and what each output drives.
   import Dialog from "./Dialog.svelte";
-  import { faderNames, targetsOfGroup, withFade } from "../lib/effects";
+  import { faderNames, makeControls, targetsOfGroup, withFade } from "../lib/effects";
   import type { ScreenContext } from "../screens/context";
   import type { EffectConnection } from "../protocol/EffectConnection";
   import type { EffectDefinition } from "../protocol/EffectDefinition";
@@ -21,6 +21,16 @@
   } = $props();
 
   const show = $derived(ctx.show);
+
+  // @req FR-824
+  let made = $state("");
+  function controls() {
+    const messages = makeControls(show, instance.name);
+    for (const message of messages) {
+      ctx.send(message);
+      if (message.type === "SetLayout") made = message.layout.pages.at(-1)?.name ?? "";
+    }
+  }
   const save = (next: EffectInstance) => ctx.send({ type: "SetEffectInstance", instance: next });
 
   function setGroup(group: string) {
@@ -172,6 +182,11 @@
     >
       Remove instance
     </button>
+    <!-- @req FR-824 -->
+    <button type="button" onclick={controls}>Make controls</button>
+    {#if made}
+      <span class="none" role="status">Page “{made}” added to Live.</span>
+    {/if}
     <span class="fx-grow"></span>
     <button type="button" onclick={close}>Done</button>
   </div>

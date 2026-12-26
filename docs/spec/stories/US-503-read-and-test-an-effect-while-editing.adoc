@@ -1,6 +1,6 @@
 [#US-503]
 = US-503: Read and test an effect while editing it
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-810>>, <<FR-811>>, <<FR-812>>, <<FR-813>>, <<FR-825>>, <<FR-834>>
 
 As a lighting operator, I want to try an effect on a preview with test

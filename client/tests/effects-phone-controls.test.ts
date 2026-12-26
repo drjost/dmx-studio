@@ -14,6 +14,7 @@ import { MidiRouter } from "../src/lib/midi";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { Control } from "../src/protocol/Control";
 import type { EffectDefinition } from "../src/protocol/EffectDefinition";
+import type { EffectInstance } from "../src/protocol/EffectInstance";
 import type { Layout } from "../src/protocol/Layout";
 import type { State } from "../src/protocol/State";
 
@@ -72,7 +73,7 @@ describe("instance cards on a phone", () => {
 
   // @req FR-823
   it("changes one fixed value and keeps the other connections", () => {
-    const instance = phoneCards(show())[0]!.instance;
+    const instance = phoneCards(show()).flatMap((c) => c.instance)[0] as EffectInstance;
     const next = setFixedInput(instance, "Speed", 5);
     expect(next.inputs?.Speed).toEqual({ from: "Fixed", value: 5 });
     expect(next.inputs?.On).toEqual(instance.inputs?.On);
@@ -91,7 +92,7 @@ describe("make controls", () => {
     const messages = makeControls(show(), "Glow");
     const layout = made(messages);
     expect(layout.pages).toHaveLength(1);
-    const controls = layout.pages[0]!.controls;
+    const controls = layout.pages.flatMap((p) => p.controls);
     const button = controls[0] as Control;
     expect(button.kind).toBe("Button");
     expect(button.targets).toEqual([{ type: "Effect", name: "Glow" }]);
@@ -111,9 +112,9 @@ describe("make controls", () => {
       m.type === "SetControlLevel" ? [[m.control, m.level]] : [],
     );
     expect(levels).toEqual([
-      [faders[0]!.name, 0],
-      [faders[1]!.name, 25],
-      [faders[2]!.name, 0],
+      [faders[0]?.name, 0],
+      [faders[1]?.name, 25],
+      [faders[2]?.name, 0],
     ]);
   });
 
@@ -125,7 +126,7 @@ describe("make controls", () => {
     expect(second.pages).toHaveLength(2);
     const names = second.pages.flatMap((p) => p.controls.map((c) => c.name));
     expect(new Set(names).size).toBe(names.length);
-    expect(second.pages[0]!.name).not.toBe(second.pages[1]!.name);
+    expect(second.pages[0]?.name).not.toBe(second.pages[1]?.name);
   });
 
   // @req FR-824
@@ -133,7 +134,7 @@ describe("make controls", () => {
     const many = show();
     let d = definition();
     for (let k = 0; k < 9; k++) d = ok(addInput(d, `In ${k}`, { type: "Dmx8" }));
-    many.effects!.definitions = [d];
+    many.effects = { ...many.effects, definitions: [d] };
     const layout = made(makeControls(many, "Glow"));
     expect(layout.pages.length).toBeGreaterThan(1);
     for (const page of layout.pages) {
