@@ -1,8 +1,8 @@
-//! The settings of the first set of steps and what each step computes
+//! The settings of the steps and what each step computes
 //! (FR-826, FR-828). Every value a step computes is 0 to 1 of the range of
 //! the lane it writes.
 //!
-//! @req FR-826, FR-828
+//! @req FR-826, FR-828, FR-829, FR-830, FR-831
 
 use super::{EffectStep, LaneType, StepKind};
 
@@ -153,6 +153,59 @@ const LIMIT: &[SettingSpec] = &[
 ];
 const SNAP: &[SettingSpec] = &[number("in", 0.0), span("levels", 2.0, 256.0, 4.0)];
 
+const fn switch(name: &'static str) -> SettingSpec {
+    SettingSpec {
+        name,
+        range: SettingRange::Switch,
+        default: 0.0,
+    }
+}
+
+// @req FR-829
+const PATTERN: &[SettingSpec] = &[
+    choice(
+        "pattern",
+        &["Odd", "Even", "Every n-th", "Halves", "Blocks"],
+        0.0,
+    ),
+    span("size", 1.0, 32.0, 2.0),
+    switch("invert"),
+];
+// @req FR-830
+const SPREAD: &[SettingSpec] = &[
+    number("phase", 0.0),
+    choice("order", &["Forward", "Mirrored"], 0.0),
+    choice(
+        "along",
+        &["Stage left to right", "Front to back", "Patch order"],
+        0.0,
+    ),
+    number("amount", 1.0),
+    span("wings", 1.0, 8.0, 1.0),
+];
+// @req FR-831
+const HOLD: &[SettingSpec] = &[
+    number("in", 0.0),
+    choice("when", &["Next beat", "Next bar", "Trigger"], 0.0),
+    switch("trigger"),
+];
+const DELAY: &[SettingSpec] = &[
+    number("in", 0.0),
+    time("time", 0.0, 16.0, 1.0),
+    choice("clock", CLOCKS, 0.0),
+];
+const TRIGGER: &[SettingSpec] = &[
+    number("in", 0.0),
+    choice("every", &["Beat", "Bar", "Level"], 0.0),
+    number("level", 0.5),
+];
+const ENVELOPE: &[SettingSpec] = &[
+    switch("trigger"),
+    time("attack", 0.0, 60.0, 0.1),
+    time("hold", 0.0, 60.0, 0.2),
+    time("release", 0.0, 60.0, 0.5),
+];
+
 /// The settings of a kind of step.
 pub fn settings(kind: StepKind) -> &'static [SettingSpec] {
     match kind {
@@ -173,6 +226,12 @@ pub fn settings(kind: StepKind) -> &'static [SettingSpec] {
         StepKind::Limit => LIMIT,
         StepKind::Snap => SNAP,
         StepKind::Script => &[],
+        StepKind::Pattern => PATTERN,
+        StepKind::Spread => SPREAD,
+        StepKind::Hold => HOLD,
+        StepKind::Delay => DELAY,
+        StepKind::Trigger => TRIGGER,
+        StepKind::Envelope => ENVELOPE,
     }
 }
 
@@ -202,13 +261,21 @@ pub(super) fn added_type(
     match step.kind {
         StepKind::Steps | StepKind::ColourList | StepKind::Hue | StepKind::Value => LaneType::Dmx8,
         StepKind::Shape => LaneType::Dmx16,
-        StepKind::Clock | StepKind::Wave | StepKind::Random | StepKind::Script => LaneType::UNIT,
+        StepKind::Clock
+        | StepKind::Wave
+        | StepKind::Random
+        | StepKind::Script
+        | StepKind::Envelope => LaneType::UNIT,
+        StepKind::Pattern | StepKind::Trigger => LaneType::Switch,
+        StepKind::Spread => read("phase").unwrap_or(LaneType::UNIT),
         StepKind::Map
         | StepKind::Range
         | StepKind::Curve
         | StepKind::Smooth
         | StepKind::Limit
-        | StepKind::Snap => read("in").unwrap_or(LaneType::UNIT),
+        | StepKind::Snap
+        | StepKind::Hold
+        | StepKind::Delay => read("in").unwrap_or(LaneType::UNIT),
         StepKind::Math | StepKind::Blend => read("a").unwrap_or(LaneType::UNIT),
     }
 }

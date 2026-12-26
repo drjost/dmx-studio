@@ -1,8 +1,8 @@
 [#ADR-0114]
 = ADR-0114: The effect test preview runs in the web layer, the phone only plays effects, Effects sits between Signal flow and Animations
-:status: proposed
+:status: accepted
 :date: 2026-12-26
-:decision-makers: drjost, proposed by agent
+:decision-makers: drjost (accepted 2026-12-26), proposed by agent
 
 Status:: {status}
 Traces to:: <<NEED-070>>, <<ADR-0110>>, <<ADR-0112>>, <<ADR-0113>>

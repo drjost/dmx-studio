@@ -1,8 +1,8 @@
 [#ADR-0112]
 = ADR-0112: The engine runs effects as step plans compiled on change, instances in dependency order each frame
-:status: proposed
+:status: accepted
 :date: 2026-12-25
-:decision-makers: drjost, proposed by agent
+:decision-makers: drjost (accepted 2026-12-26), proposed by agent
 
 Status:: {status}
 Traces to:: <<ADR-0110>>, <<ADR-0012>>, <<ADR-0060>>, <<FR-803>>, <<FR-815>>, <<FR-816>>, <<FR-817>>, <<NFR-070>>

@@ -1,6 +1,6 @@
 [#US-507]
 = US-507: Hold, delay and trigger lanes over time
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-831>>
 
 As a lighting operator, I want steps that hold, delay and trigger values and

@@ -1,8 +1,8 @@
 [#ADR-0115]
 = ADR-0115: A fading effect instance blends like a scene fade; control inputs are looked up by name each frame
-:status: proposed
+:status: accepted
 :date: 2026-12-26
-:decision-makers: drjost, proposed by agent
+:decision-makers: drjost (accepted 2026-12-26), proposed by agent
 
 Status:: {status}
 Traces to:: <<ADR-0060>>, <<ADR-0112>>, <<FR-818>>, <<FR-819>>, <<NFR-070>>

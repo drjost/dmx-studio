@@ -599,6 +599,37 @@ impl<'a> ChannelMix<'a> {
         }
     }
 
+    /// The mixed value, or that of the channel where nothing drives it.
+    pub(super) fn value(&self) -> f32 {
+        self.level.map_or(self.rest, |l| l.0)
+    }
+
+    /// Puts the result of an effect instance that read the mixed value in
+    /// its place, over its share while it fades; a channel set by hand
+    /// keeps its value (FR-371).
+    // @req FR-816
+    pub(super) fn replace(&mut self, name: &'a str, order: u64, result: f32, weight: f32) {
+        if self.by_hand {
+            return;
+        }
+        let under = self.value();
+        let level = (under + weight * (result - under)).clamp(0.0, 100.0);
+        let order = self.level.map_or(order, |l| l.1.max(order));
+        self.sources.push(Contribution {
+            kind: SourceKind::Effect,
+            name,
+            via: None,
+            sent: result,
+            level,
+            order,
+            hand: false,
+            weight: 1.0,
+        });
+        self.winner = Some(self.sources.len() - 1);
+        self.level = Some((level, order));
+        self.name_rule();
+    }
+
     /// Whether the channel is set by hand.
     pub(super) fn by_hand(&self) -> bool {
         self.by_hand
@@ -1591,6 +1622,8 @@ impl Engine {
         let mut channels = self.mix_sources(fixture, &mut tables.table, mode, now);
         if mode == Mode::Frame {
             self.animate(fixture, &mut channels, tables, now);
+            // @req FR-816
+            self.effect_modify(fixture, &mut channels, &tables.routing, now);
         }
         channels
     }

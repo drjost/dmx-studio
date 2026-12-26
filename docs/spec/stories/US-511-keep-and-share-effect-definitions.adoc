@@ -1,6 +1,6 @@
 [#US-511]
 = US-511: Keep effect definitions in the show and share them between shows
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-821>>, <<FR-822>>
 
 As a lighting operator, I want my effects saved with the show and in a
