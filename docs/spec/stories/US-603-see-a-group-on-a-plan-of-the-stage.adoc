@@ -1,0 +1,18 @@
+[#US-603]
+= US-603: See a group on a plan of the stage
+Status:: draft
+Traces to:: <<FR-911>>
+
+As a lighting operator, I want the tiles of a group placed where the
+fixtures hang, so that I see which side of the stage is lit.
+
+== Acceptance criteria
+
+* Given 8 spots placed on the stage plan in two rows of 4, when I add a
+Fixture plan display of the group Spots, then the tiles stand in two rows
+of 4 with the audience at the bottom, in the colours the spots send.
+* Given a spot of the group that is not on the stage plan, when the
+display is shown, then its tile stands in a row below the plan marked "not
+on the plan".
+* Given I move a spot in the Stage plan view of Setup, when I return to the
+Live page, then its tile stands at the new place.

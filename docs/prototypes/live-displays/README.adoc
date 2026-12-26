@@ -1,0 +1,27 @@
+= Live displays prototype (design canvas "Live view displays")
+
+Reference design for read-only Live displays and the colour stripe in fader
+knobs (NEED-075, NEED-076, FR-900 to FR-915, ADR-0120). Made 2026-12-26 with
+drjost on a Design canvas; the live canvas is the private artifact
+https://claude.ai/artifact/3siz1eL6iuonMontHdLd5r.
+
+[cols="2,1,4",options="header"]
+|===
+|File |Status |Content
+|Main.dc.html |reference |"Live page with displays (desktop)", 1440×900: a Live page with a Fixture colours display of the group Wash (12 tiles, row layout, a tile tapped shows R, G, B, dimmer, the winning source and "Open in Signal flow"), a Status display (tempo, beat marks, bar, scene, speed and grand master, running effects), a Fixture plan display of the group Spots (audience at the bottom), faders whose knobs carry the live colour of what they drive, two effect toggles, a scene button and Blackout. The thin output meter beside each fader is an idea that is not decided (Q-527).
+|Phone.dc.html |reference |"Live page on a phone", 390×844: the colour display folds into a grid 6 tiles wide; tempo and beat in the top bar; running effects; a fader with the colour stripe in the knob.
+|Properties.dc.html |reference |"Adding a display: control properties", 1100×760: "Add control → Displays" with the four kinds Fixture colours, Fixture plan, Level meter and Status, a preview, and the properties Label, source, Layout (Row, Grid), Value shown (Output, Before masters), intensity bar, tap for values, fixture names.
+|canvas.json |- |Positions of the artboards on the canvas.
+|===
+
+The files are canvas artboards (`<x-dc>` markup with `{{…}}` bindings and a
+`DCLogic` class); they need the canvas runtime (`support.js`, not in this
+repository) to render, so view them through the artifact link. The markup,
+colours (ADR-0090 tokens) and the behaviour in the script are readable as
+plain text. The values in the artboards are simulated in the browser; in the
+product they come from the server (ADR-0120).
+
+drjost's decisions on the prototype (chat, 2026-12-26): "I like the faders
+with colour indication in the knob"; the stripe shows the output after the
+masters; faders without colour channels show a white stripe for intensity;
+a fader can get an optional indicator input; the displays go into the spec.

@@ -6987,3 +6987,278 @@ that definition with a message that names it, load the rest within the
 time of NFR-027, and keep the output at 40 frames per second.
 
 Source:: risk R-41, ADR-0113
+
+== Live displays and fader colour indication
+
+These requirements follow the design canvas "Live view displays"
+(prototype docs/prototypes/live-displays) and drjost's decisions of
+2026-12-26. A *display* is a Live control that only shows values: it sets
+nothing and takes no MIDI link. The *light of a fixture* is the colour and
+brightness that its output values give. The *stripe* is a band across the
+rectangular knob of a vertical fader (#88). The values come from the same
+mix that makes the frame and that the Channels view (FR-330, FR-338,
+ADR-0072) and Signal flow (FR-715, FR-716) already report; how a Live page
+gets them is ADR-0120 (proposed).
+
+[#FR-900]
+=== FR-900: The light of a fixture in displays and fader knobs
+Status:: draft
+Traces to:: <<NEED-075>>, <<NEED-076>>
+Priority:: should
+
+The system shall show the light of a fixture in a display or a fader knob
+stripe with the colour and brightness that the stage plan computes from its
+values (FR-034), whether output is switched on or off (FR-035), and show a
+fixture without red, green, blue or white channels in white at the level of
+its intensity channel.
+
+Source:: drjost, 2026-12-26 (chat: white stripe for faders without colour channels); prototype docs/prototypes/live-displays; Q-521
+
+[#FR-901]
+=== FR-901: A display shows the output or the values before the masters
+Status:: draft
+Traces to:: <<NEED-075>>
+Priority:: should
+
+Where the property Value shown of a display is Output, which it is when the
+display is created, the system shall show the values sent after the mix and
+the masters, so that they darken with the grand master and blackout, and
+where it is Before masters, the values after the mix and before the masters
+as the Channels view shows them (FR-330).
+
+The output of an effect instance in a Level meter (FR-912) is shown as the
+instance publishes it in both cases, as masters act on fixture channels.
+
+Source:: drjost, 2026-12-26 (request: each display shows "Output" by default or "Before masters"); prototype docs/prototypes/live-displays/Properties.dc.html
+
+[#FR-902]
+=== FR-902: Colour stripe in a fader knob
+Status:: draft
+Traces to:: <<NEED-076>>
+Priority:: should
+
+While a fader control whose indicator is Automatic, the setting of a new
+fader, is shown on a Live page in the wide or the phone layout, the system
+shall show a stripe across its knob in the light (FR-900) that the first
+fixture, in patch order, of its first target that reaches a fixture sends
+after the mix and the masters, and keep the control colour of FR-396 on its
+track.
+
+The stripe follows the level of the fader, the grand master, blackout and
+any effect, scene or control that changes that fixture. A fader whose
+targets reach fixtures without colour channels thus shows a white stripe
+that shows their intensity only.
+
+Source:: drjost, 2026-12-26 (chat: "I like the faders with colour indication in the knob"; decisions: output after masters, white stripe for intensity); prototype docs/prototypes/live-displays/Main.dc.html; Q-520
+
+[#FR-903]
+=== FR-903: No stripe on a fader that reaches no fixture
+Status:: draft
+Traces to:: <<NEED-076>>
+Priority:: should
+
+If a fader control whose indicator is Automatic reaches no fixture channel,
+such as a fader without targets, a fader of a raw DMX channel or a fader
+with the behaviour Speed or Size, then the system shall show its knob
+without a stripe, as before this change.
+
+Source:: prototype docs/prototypes/live-displays/Main.dc.html (faders "FX size" and "Speed" without colour)
+
+[#FR-904]
+=== FR-904: An indicator source chosen for a fader
+Status:: draft
+Traces to:: <<NEED-076>>
+Priority:: should
+
+When the operator sets the indicator of a fader control in its properties
+to a source -- the colour of a group that has the group channel Colour
+(FR-725), a fixture, a fixture channel, a group channel, or an output of an
+effect instance -- the system shall show in its knob stripe the live value
+of that source instead of the automatic one, a group colour or a fixture
+in its colour and brightness and a channel, group channel or output in
+white at its level.
+
+The indicator is picked in a picker like the target picker (FR-426) that
+also lists the effect instances with their outputs, and does not make the
+source a target of the fader. A group colour, a group
+channel and an effect output darken with the grand master and blackout as
+the automatic stripe does (Q-522). If the source is deleted, the indicator
+returns to Automatic.
+
+Source:: drjost, 2026-12-26 (chat: faders with "an optional colour or intensity input the user" connects); Q-522
+
+[#FR-905]
+=== FR-905: Turn the stripe of a fader off
+Status:: draft
+Traces to:: <<NEED-076>>
+Priority:: should
+
+When the operator sets the indicator of a fader control to None, the system
+shall show its knob without a stripe on every device.
+
+Source:: drjost, 2026-12-26 (request: "None turns the stripe off")
+
+[#FR-906]
+=== FR-906: Add a display to a control page
+Status:: draft
+Traces to:: <<NEED-075>>, <<NEED-015>>
+Priority:: should
+
+While a control page is in edit mode, the system shall offer in the
+Controls tab of the drawer (FR-388) a group Displays with the kinds Fixture
+colours, Fixture plan, Level meter and Status, each with a one-line
+description, and create, move, resize, label, colour, duplicate and delete
+a display as any other control (FR-391, FR-394 to FR-398), with the default
+sizes Fixture colours 4 × 1, Fixture plan 3 × 2, Level meter 2 × 2 and
+Status 2 × 2.
+
+Source:: prototype docs/prototypes/live-displays/Properties.dc.html ("Add control → Displays")
+
+[#FR-907]
+=== FR-907: A display sets nothing
+Status:: draft
+Traces to:: <<NEED-075>>
+Priority:: should
+
+The system shall give a display no targets that it sets, no behaviour, no
+MIDI link and no send amounts, keep the output unchanged whatever the
+operator taps or drags on it, and leave it out of the mix, out of the
+inputs listed in Signal flow and out of the connection matrix.
+
+Source:: prototype docs/prototypes/live-displays/Properties.dc.html ("Displays take no MIDI link and no targets")
+
+[#FR-908]
+=== FR-908: Properties of a display
+Status:: draft
+Traces to:: <<NEED-075>>
+Priority:: should
+
+When the operator selects a display in edit mode, the system shall offer in
+its properties the label, what it shows (one group for Fixture colours and
+Fixture plan, chosen channels, group channels and effect instance outputs
+for Level meter, the show for Status), Value shown (FR-901), and for
+Fixture colours and Fixture plan the layout Row or Grid, the options "Show
+intensity bar under each tile", "Tap a tile to show values and source" and
+"Show fixture names", and show a preview of the display with live values.
+
+Source:: prototype docs/prototypes/live-displays/Properties.dc.html
+
+[#FR-909]
+=== FR-909: Fixture colours display
+Status:: draft
+Traces to:: <<NEED-075>>
+Priority:: should
+
+While a Fixture colours display is shown, the system shall show one tile
+per fixture of its group in the order of the group, filled with the light
+of that fixture (FR-900), in one row whose tiles share the width of the
+display in the layout Row, or in rows of 6 tiles in the layout Grid, with a
+bar of its intensity under each tile and its name where these options are
+on.
+
+Source:: prototype docs/prototypes/live-displays/Main.dc.html, Properties.dc.html (Row 12 wide, Grid 6 wide)
+
+[#FR-910]
+=== FR-910: Values of a fixture tile
+Status:: draft
+Traces to:: <<NEED-075>>, <<NEED-044>>
+Priority:: should
+
+When the operator taps a tile of a Fixture colours or Fixture plan display
+whose option "Tap a tile to show values and source" is on, the system shall
+mark the tile and show the fixture name, the red, green, blue and dimmer
+values from 0 to 255 that the fixture has, the source that wins its colour
+as the Channels view names it (FR-338), and a link "Open in Signal flow" to
+the Signal flow of that fixture, and hide them again on a second tap.
+
+Source:: prototype docs/prototypes/live-displays/Main.dc.html (tile Wash 4 with "from effect Rainbow chase")
+
+[#FR-911]
+=== FR-911: Fixture plan display
+Status:: draft
+Traces to:: <<NEED-075>>, <<NEED-013>>
+Priority:: should
+
+While a Fixture plan display is shown, the system shall show the tiles of
+the fixtures of its group as in FR-909, each at the place of its fixture on
+the stage plan (FR-034) with the audience at the bottom, and show the
+fixtures of the group that are not on the stage plan as tiles in a row
+below the plan, marked "not on the plan" (Q-523).
+
+The places are those set in the Stage plan view of Setup (FR-527); no
+further position of a fixture is needed. The same places give the order
+"stage left to right, front to back" of the Spread step (FR-830).
+
+Source:: drjost, 2026-12-26 (request: Fixture plan, "the same tiles placed by stage position"); prototype docs/prototypes/live-displays/Main.dc.html; Q-523
+
+[#FR-912]
+=== FR-912: Level meter display
+Status:: draft
+Traces to:: <<NEED-075>>
+Priority:: should
+
+While a Level meter display is shown, the system shall show for each of its
+fixture channels, group channels and effect instance outputs of a level
+a vertical bar with its name and its value in percent, without a handle,
+where the value of a group channel is the highest value among the fixture
+channels it reaches (Q-524).
+
+Source:: prototype docs/prototypes/live-displays/Properties.dc.html (Wash Dimmer, Spots Dimmer, Haze); Q-524
+
+[#FR-913]
+=== FR-913: Status display
+Status:: draft
+Traces to:: <<NEED-075>>, <<NEED-004>>
+Priority:: should
+
+While a Status display is shown, the system shall show the show tempo in
+beats per minute with one mark per beat of the bar, the mark of the current
+beat lit and the first beat in its own colour, the bar number, the current
+scene (Q-525), the running effect instances with their groups or "None",
+the speed master and the grand master in percent.
+
+Source:: prototype docs/prototypes/live-displays/Main.dc.html (Status); Q-525
+
+[#FR-914]
+=== FR-914: Displays on a phone
+Status:: draft
+Traces to:: <<NEED-075>>, <<NEED-002>>
+Priority:: should
+
+When the phone layout shows a control page with displays, the system shall
+show a Fixture colours display across the full width as a grid of 6 tiles
+per row, a Fixture plan display across the full width with the proportions
+of the stage plan, a Level meter display in the grid of FR-504, and the
+tempo and beat of a Status display in the top bar with its scene and
+running effects as a card at its place (Q-526).
+
+Values of a tile open in a sheet from the bottom (ADR-0090).
+
+Source:: prototype docs/prototypes/live-displays/Phone.dc.html ("the colour display folds into a 6-wide grid, and the status shrinks to the tempo and beat in the top bar"); Q-526
+
+[#FR-915]
+=== FR-915: Displays and fader indicators in the project
+Status:: draft
+Traces to:: <<NEED-075>>, <<NEED-076>>, <<NEED-030>>
+Priority:: should
+
+The system shall keep each display with its kind, source, Value shown,
+layout and options, and the indicator of each fader, in the project as
+optional fields of format 1 (ADR-0047), so that a project saved before this
+change loads with no display and every fader indicator Automatic.
+
+Source:: ADR-0047; as shaping and send amounts of a control (FR-414 to FR-439)
+
+[#NFR-090]
+=== NFR-090: Displays and knob stripes follow the output
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-075>>, <<NEED-076>>
+
+While 5 devices on a local network each show a Live page with displays of
+up to 96 fixtures and 16 faders with a stripe, and effects change these
+values every frame, the system shall show each changed value on every device
+within 200 ms at the 95th percentile and keep sending each universe 40
+times per second with no gap longer than 50 ms.
+
+Source:: values taken from NFR-042 (faders follow the output) and NFR-001 (steady output); ADR-0120

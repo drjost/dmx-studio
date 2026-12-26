@@ -1,0 +1,24 @@
+[#US-600]
+= US-600: See on each fader the colour of what it drives
+Status:: draft
+Traces to:: <<FR-900>>, <<FR-902>>, <<FR-903>>, <<NFR-090>>
+
+As a lighting operator, I want the knob of each fader to show the live
+colour of what it drives, so that I find the right fader in the dark and
+see when a master or an effect changes the light.
+
+== Acceptance criteria
+
+* Given a fader Wash at 80 % linked to the RGB group Wash whose first
+fixture shows red, when the Live page is shown, then the knob of the fader
+carries a red stripe and its track keeps its control colour.
+* Given that fader and the effect "Rainbow chase" running on Wash, when the
+effect turns the first fixture blue, then the stripe turns blue within
+200 ms on every device showing the page.
+* Given that fader, when the grand master goes to 50 %, then the stripe is
+half as bright; when blackout is on, then the stripe is dark.
+* Given a fader linked to the group Dimmers of fixtures with an intensity
+channel only, at 60 %, when the page is shown, then the stripe is white at
+60 % brightness.
+* Given a fader with the behaviour Speed or with no targets, when the page
+is shown, then its knob has no stripe.
