@@ -1,0 +1,16 @@
+[#US-622]
+= US-622: Edit palettes in place without pop-ups
+Status:: draft
+Traces to:: <<FR-940>>, <<FR-941>>, <<FR-942>>, <<FR-943>>, <<FR-944>>, <<FR-945>>, <<FR-946>>, <<FR-947>>, <<FR-948>>
+
+As a lighting operator, I want to rename, recolour, reorder and add colours
+right in the Palettes panel, so that preparing palettes is quick and no
+browser dialog interrupts me.
+
+== Acceptance criteria
+
+* Given Edit, when I type "Stage key" over "Primary 1" and press Enter, then every palette and every scene and effect that used "Primary 1" now shows "Stage key", with no pop-up and no change of output.
+* Given the master palette in Edit, when I tap "Accent" and move the hue slider, then the hex and RGB values change and every fixture showing "Accent" follows at once.
+* Given Edit, when I drag "Highlight" before "Secondary", then the order changes in every palette.
+* Given Edit, when I tap "+ New palette", then a palette "Palette 4" with the colours of the master palette appears with its name field focused; when I rename it to "Cold show", which exists, then the old name stays and the reason is shown.
+* Given "Warm show" is the master palette, when I delete it, then the panel names this use and deletes it only after I confirm.

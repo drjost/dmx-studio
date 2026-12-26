@@ -2956,3 +2956,73 @@ Recommended:: Not in this change: the stripe already darkens with the output, an
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-26
 Applied in:: <<FR-902>>
+
+[#Q-528]
+== Q-528: Which colour does a colour name show when the new master palette has no colour for it?
+Status:: open
+Traces to:: <<FR-935>>, <<NEED-077>>
+Asked:: 2026-12-26, agent (spec drafts for palettes with a master palette)
+Recommended:: It keeps the colour it had before the switch, and the panel marks the name as missing in that palette (as the prototype shows: "No Background: it keeps its colour from the palette before"). Alternative: fall back to the colour of the first name (Primary 1) of the master palette.
+
+[#Q-529]
+== Q-529: Does a switch of the master palette cut or fade, and with which fade time?
+Status:: open
+Traces to:: <<FR-934>>, <<NFR-091>>
+Asked:: 2026-12-26, agent (spec drafts for palettes with a master palette)
+Recommended:: The panel offers Cut and Fade; Fade is the default with 2 s, the time can be set from 0.1 to 30 s in the panel, and choice and time are stored with the show. A button or Session cell that switches the palette has its own Cut or Fade and time (FR-950).
+
+[#Q-530]
+== Q-530: Is there one master palette per show, or one per group?
+Status:: open
+Traces to:: <<FR-931>>, <<NEED-077>>
+Asked:: 2026-12-26, agent (spec drafts for palettes with a master palette)
+Recommended:: One master palette per show now. A master palette per group (for example a cold look on the stage and a warm one on the audience) is a later need of its own.
+
+[#Q-531]
+== Q-531: Are the six colour names fixed, or free names that all palettes share?
+Status:: open
+Traces to:: <<FR-930>>, <<FR-941>>, <<FR-944>>
+Asked:: 2026-12-26, agent (spec drafts for palettes with a master palette)
+Recommended:: Free names that all palettes share: a new show starts with Primary 1, Primary 2, Secondary, Accent, Highlight and Background; the operator can add, rename, reorder and remove names, and renaming a name renames it in every palette and every reference. Alternative: exactly these six names, fixed.
+
+[#Q-532]
+== Q-532: How is the master palette switched besides the Palettes panel?
+Status:: open
+Traces to:: <<FR-950>>
+Asked:: 2026-12-26, agent (spec drafts for palettes with a master palette)
+Recommended:: A new button behaviour "Palette" on a Live page (one palette, with Cut or Fade) and a Session cell that holds a palette switch, so that a Session row can change the look with its scenes and effects; MIDI through the button's MIDI link. No fader that crossfades between two palettes in this change.
+
+[#Q-533]
+== Q-533: How are existing shows with "palette + colour" references opened?
+Status:: open
+Traces to:: <<FR-952>>, <<ADR-0121>>
+Asked:: 2026-12-26, agent (spec drafts for palettes with a master palette)
+Recommended:: With one palette: every reference becomes its colour name and that palette becomes the master. With several palettes: the colour names of all palettes are merged into one list (order of the first palette, then new names), the palette most references use becomes the master, a reference keeps its name where the master gives that name the same colour and becomes a fixed colour value otherwise, and the load report lists those, so the output does not change on loading. Alternative: refuse to merge and ask the operator per palette.
+
+[#Q-534]
+== Q-534: What becomes of FR-059 to FR-062 and FR-406: reworded, or obsolete and replaced?
+Status:: open
+Traces to:: <<FR-932>>, <<FR-936>>, <<FR-951>>, <<NEED-077>>
+Asked:: 2026-12-26, agent (spec drafts for palettes with a master palette)
+Recommended:: They are approved and implemented, so by the rules they become obsolete with "Replaced by::" instead of being reworded: FR-059 by FR-951 (a colour row shows the colour names in the colours of the master palette, for its linked group); FR-060 by FR-936 (scenes store the colour name); FR-061 by FR-932 and FR-933 (a changed colour or a switch is output everywhere, also in active scenes); FR-062 by a new item "Removing a colour name everywhere keeps its last colour as a value in its users" (see Q-536). FR-406 keeps its own-colours case; its "shared palette" clause becomes "the shared colour names" by a new item.
+
+[#Q-535]
+== Q-535: What does Apply store on a fixture: the colour value, the colour name, or both?
+Status:: open
+Traces to:: <<FR-936>>
+Asked:: 2026-12-26, agent (spec drafts for palettes with a master palette)
+Recommended:: Today Apply writes the colour value into the fixture's live values and remembers "palette + colour" for the fixture (not in the project file) until one of its colour attributes is set otherwise, so a later scene stores the reference and a changed palette colour updates the fixture. Keep that, with the colour name in place of palette + colour: the fixture follows a switch of the master palette; the name is not stored in the project file, like the other live values.
+
+[#Q-536]
+== Q-536: Does "Delete colour" remove the colour from one palette or the colour name from all palettes?
+Status:: open
+Traces to:: <<FR-945>>, <<NEED-077>>
+Asked:: 2026-12-26, agent (spec drafts for palettes with a master palette)
+Recommended:: "Delete colour" in the editor removes the colour only from that palette (the name is then marked missing there). A separate "Remove name from all palettes" asks for confirmation when scenes, effects or controls use the name, and replaces each of its uses by the colour it showed last (as FR-062 does today).
+
+[#Q-537]
+== Q-537: Where does the position pad go when palettes get their own panel?
+Status:: open
+Traces to:: <<FR-937>>
+Asked:: 2026-12-26, agent (spec drafts for palettes with a master palette)
+Recommended:: A button "Position" in the top bar of the Live screen beside "Scenes" and "Palettes" opens the position pad in a panel of its own, with the same content as today (FR-036, FR-038).

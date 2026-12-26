@@ -393,3 +393,11 @@ include::US-608-see-effect-instances-among-the-inputs-of-a-fixture.adoc[leveloff
 include::US-609-see-every-channel-of-a-control-or-effect-instance.adoc[leveloffset=+1]
 
 include::US-610-change-the-speed-and-size-of-chosen-effects.adoc[leveloffset=+1]
+
+include::US-620-switch-the-look-with-the-master-palette.adoc[leveloffset=+1]
+
+include::US-621-apply-a-colour-name-to-a-target.adoc[leveloffset=+1]
+
+include::US-622-edit-palettes-without-pop-ups.adoc[leveloffset=+1]
+
+include::US-623-switch-palettes-on-a-phone.adoc[leveloffset=+1]
