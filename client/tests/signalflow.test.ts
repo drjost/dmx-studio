@@ -231,4 +231,44 @@ describe("channels of a control or an effect instance", () => {
       "this effect instance",
     );
   });
+
+  const fed = () =>
+    state(
+      [control("Hit", { kind: "Button", behaviour: "Flash", targets: [] })],
+      [{ ...instance("Zed"), inputs: { Gate: { from: "Control", control: "Hit" } } }],
+    );
+
+  // @req US-609, FR-840, FR-846
+  it("offers a button that only feeds an input and lists the instance's channels", () => {
+    const s = fed();
+    expect(flowSources(s)).toContainEqual({ kind: "control", name: "Hit" });
+    const quiet = controlRows(s, flows(), "Hit");
+    expect(quiet.map((r) => [r.fixture, r.channel.attribute, r.idle])).toEqual([
+      [1, "Intensity", true],
+      [2, "Intensity", true],
+    ]);
+    expect(quiet[0]?.chips.map((c) => [c.name, c.idle])).toEqual([["Hit", true]]);
+    const rows = controlRows(s, flows([source("Effect", "Zed")]), "Hit");
+    expect(rows.map((r) => [r.idle, r.chips[0]?.name])).toEqual([
+      [false, "Zed"],
+      [false, "Zed"],
+    ]);
+  });
+
+  // @req US-609, FR-840, FR-846
+  it("lists a button that feeds an instance among the inputs of its channels", () => {
+    const s = fed();
+    const idle = inputChips(s, 1, channel());
+    expect(idle.map((c) => [c.name, c.idle])).toEqual([
+      ["Set by hand", true],
+      ["Hit", true],
+      ["Zed", true],
+    ]);
+    const busy = inputChips(s, 1, channel({ sources: [source("Effect", "Zed")] }));
+    const hit = busy.find((c) => c.name === "Hit");
+    expect([hit?.idle ?? false, hit?.noValue]).toEqual([false, true]);
+    expect(inputChips(s, 1, channel({ attribute: "Red" })).map((c) => c.name)).toEqual([
+      "Set by hand",
+    ]);
+  });
 });

@@ -2,6 +2,7 @@
 // Signal flow report (US-113 to US-122; ADR-0060). The engine mixes; this
 // module only builds messages and words.
 import { CHANNEL_VALUE, isChannelRemote } from "./channelvalue";
+import type { EffectInstance } from "../protocol/EffectInstance";
 import type { Attribute } from "../protocol/Attribute";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { FlowChannel } from "../protocol/FlowChannel";
@@ -228,14 +229,30 @@ export function addressLabel(channel: FlowChannel): string {
   return `U${channel.universe} · ${channel.addresses.join("/")}`;
 }
 
-/** What can be picked in "By control": controls with a link and effect instances. */
+/** The effect instances that the control feeds an input of. */
+// @req FR-840, FR-846
+export function fedInstances(show: State, control: string): EffectInstance[] {
+  return (show.effects?.instances ?? []).filter((i) =>
+    Object.values(i.inputs ?? {}).some((c) => c?.from === "Control" && c.control === control),
+  );
+}
+
+/**
+ * What can be picked in "By control": controls with a link or feeding an input,
+ * and effect instances.
+ */
 // @req FR-378
 // @req FR-840: every effect instance can be picked, also one named like a control.
 export function flowSources(show: State): { kind: "control" | "effect"; name: string }[] {
   const controls = show.layouts
     .flatMap((l) => l.pages)
     .flatMap((p) => p.controls)
-    .filter((c) => (c.link !== null && c.link !== undefined) || (c.targets?.length ?? 0) > 0)
+    .filter(
+      (c) =>
+        (c.link !== null && c.link !== undefined) ||
+        (c.targets?.length ?? 0) > 0 ||
+        fedInstances(show, c.name).length > 0,
+    )
     // @req FR-723: the channel value faders are one input.
     .map((c) => ({ kind: "control" as const, name: isChannelRemote(c) ? CHANNEL_VALUE : c.name }));
   const seen = new Set<string>();

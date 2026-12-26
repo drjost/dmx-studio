@@ -20,7 +20,7 @@ import {
 } from "./channelvalue";
 import { flowSourceChips, SOURCE_COLOURS, type SourceChip } from "./flowboard";
 import { reaches } from "./linking";
-import { groupChannelLabel } from "./mixing";
+import { fedInstances, groupChannelLabel } from "./mixing";
 import { targetsOf } from "./pages";
 import { pageNames } from "./placements";
 
@@ -46,6 +46,8 @@ interface Input {
   via: string;
   colour: string;
   sends: (source: FlowSource) => boolean;
+  /** Whether it acts through this source without giving a value itself. */
+  acts?: (source: FlowSource) => boolean;
 }
 
 function input(
@@ -150,7 +152,7 @@ function actsAfterMix(show: State, instance: EffectInstance): boolean {
 // @req FR-815, FR-839
 function effectInputs(show: State, fixture: FixtureState, attribute: Attribute): Input[] {
   return (show.effects?.instances ?? [])
-    .filter((instance) => instanceChannels(show, instance, fixture).includes(attribute))
+    .filter((instance) => drives(show, instance, fixture, attribute))
     .map((instance) =>
       input(
         actsAfterMix(show, instance) ? RANK.afterMix : RANK.effect,
@@ -160,6 +162,44 @@ function effectInputs(show: State, fixture: FixtureState, attribute: Attribute):
         byName("Effect", instance.name),
       ),
     );
+}
+
+/** Whether an output of the instance drives the channel. */
+const drives = (
+  show: State,
+  instance: EffectInstance,
+  fixture: FixtureState,
+  attribute: Attribute,
+) => instanceChannels(show, instance, fixture).includes(attribute);
+
+/**
+ * The controls that are connected to the channel only by feeding an input of an
+ * instance that drives it, leaving out those already `listed`.
+ */
+// @req FR-840, FR-846
+function feeding(
+  show: State,
+  fixture: FixtureState,
+  attribute: Attribute,
+  listed: Input[],
+): Input[] {
+  const names = new Set(listed.filter((i) => i.rank === RANK.control).map((i) => i.name));
+  return allControls(show).flatMap((control): Input[] => {
+    if (names.has(control.name)) return [];
+    const fed = fedInstances(show, control.name).filter((i) => drives(show, i, fixture, attribute));
+    if (fed.length === 0) return [];
+    names.add(control.name);
+    return [
+      input(
+        RANK.control,
+        control.name,
+        withPages(show, control.name),
+        SOURCE_COLOURS.control,
+        byName("Control", control.name),
+        { acts: (s) => s.kind === "Effect" && fed.some((i) => i.name === s.name) },
+      ),
+    ];
+  });
 }
 
 /** Every input the show connects to the channel. */
@@ -194,6 +234,7 @@ function connected(show: State, fixture: FixtureState, attribute: Attribute): In
       ),
     );
   }
+  inputs.push(...feeding(show, fixture, attribute, inputs));
   // @req FR-723, FR-839: one input for the channel value faders that reach the channel.
   const faders = channelFaders(show).filter((c) =>
     controlChannels(show, c, fixture).includes(attribute),
@@ -299,7 +340,8 @@ export function inputChips(show: State, fixture: number, channel: FlowChannel): 
     const fresh = own.filter((s) => !listed.has(s));
     fresh.forEach((s) => listed.add(s));
     if (fresh.length > 0) return fresh.map((s) => ({ ...sending(show, channel, s), ...place }));
-    return [{ ...silent(i, own.length > 0), ...place }];
+    const acting = own.length > 0 || channel.sources.some((s) => i.acts?.(s));
+    return [{ ...silent(i, acting), ...place }];
   });
 }
 
@@ -333,10 +375,15 @@ export function controlRows(
     : source === CHANNEL_VALUE
       ? channelFaders(show)
       : allControls(show).filter((c) => c.name === source);
-  // A control that starts an instance sends through it.
+  // A control that starts an instance or feeds its input sends through it.
   const started = controls.flatMap((c) => targetsOf(c));
   const effects = new Set(
-    isEffect ? [source] : started.flatMap((t) => (t.type === "Effect" ? [t.name] : [])),
+    isEffect
+      ? [source]
+      : [
+          ...started.flatMap((t) => (t.type === "Effect" ? [t.name] : [])),
+          ...controls.flatMap((c) => fedInstances(show, c.name).map((i) => i.name)),
+        ],
   );
   const others = new Set(isEffect ? [] : [source]);
   const names = [...new Set([...others, ...effects])];

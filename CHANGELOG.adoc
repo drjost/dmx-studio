@@ -7,6 +7,15 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 == [Unreleased]
 
+=== Changed
+
+* Signal flow counts a control that only feeds an input of an effect instance, such as a Flash or Toggle button on a Switch input, as connected to the channels of the instance: it is listed among their inputs and can be picked in By control (US-609: FR-840, FR-846).
+* A refused effect definition is not kept in the file at the next save; this is now stated and tested (US-607: NFR-072).
+
+=== Fixed
+
+* Renaming an own group channel now updates the control targets that name it (FR-354).
+
 === Removed
 
 * Device chains, the expression device and the earlier animations (also scene animations, script clips and their controls) are gone, replaced by effects; an older project file still loads and names what was left out (FR-225, FR-814, FR-837; FR-016 to FR-020, FR-043, FR-053, FR-100 to FR-104, FR-108, FR-109, FR-113, FR-115, FR-118, FR-119, FR-141, FR-142, FR-144, FR-146 to FR-149, FR-228, FR-442, FR-457, FR-460 to FR-499, FR-524, FR-546 to FR-551, FR-554, NFR-053 to NFR-055 are obsolete).

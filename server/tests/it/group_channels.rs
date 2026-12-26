@@ -12,6 +12,7 @@ use dmx_studio::engine::{
     Attribute, ChannelDetail, ChannelRoute, Engine, FixtureId, FixtureType, GroupChannelKind, Mode,
     OfferedAttribute, Percent, Processing, ResponseCurve,
 };
+use dmx_studio::layouts::{Layout, Link};
 
 /// Two pars with intensity, red, green and blue at addresses 1 and 5 and two
 /// with white as well at 9 and 14, all in the group "Front".
@@ -164,6 +165,57 @@ fn an_own_channel_drives_nothing_until_it_is_routed() {
         .rename_group_channel("Front", "Warm", "Amber")
         .unwrap();
     assert!(names(&engine, "Front").contains(&("Amber".to_string(), GroupChannelKind::Own)));
+}
+
+// @req US-113, FR-354
+#[test]
+fn a_control_still_drives_an_own_channel_after_it_is_renamed() {
+    let (mut engine, ids) = rig();
+    let now = Instant::now();
+    engine.create_group_channel("Front", "Warm").unwrap();
+    engine
+        .set_channel_route(
+            "Front",
+            "Warm",
+            ChannelRoute {
+                fixture: ids[0],
+                attribute: Some(Attribute::Red),
+                scale: 100.0,
+                invert: false,
+            },
+        )
+        .unwrap();
+    let target = |channel: &str| Link::GroupChannel {
+        group: "Front".into(),
+        channel: channel.into(),
+    };
+    let layout: Layout = serde_json::from_value(serde_json::json!({
+        "name": "Desk", "columns": 8, "rows": 6,
+        "pages": [{"name": "Show", "controls": [
+            {"name": "Linked", "kind": "Fader", "x": 1, "y": 1, "w": 1, "h": 3,
+             "behaviour": "Attribute", "link": target("Warm")},
+            {"name": "Targeted", "kind": "Fader", "x": 2, "y": 1, "w": 1, "h": 3,
+             "behaviour": "Attribute", "targets": [target("Warm")]},
+        ]}],
+    }))
+    .unwrap();
+    engine.set_layout(layout).unwrap();
+
+    engine
+        .rename_group_channel("Front", "Warm", "Amber")
+        .unwrap();
+
+    let controls = &engine.layouts()[0].pages[0].controls;
+    assert_eq!(controls[0].targets, [target("Amber")]);
+    assert_eq!(controls[1].targets, [target("Amber")]);
+    let Link::GroupChannel { group, channel } = &controls[1].targets[0] else {
+        panic!("not a group channel");
+    };
+    let (group, channel) = (group.clone(), channel.clone());
+    engine
+        .send_group_channel("Targeted", &group, &channel, Percent(80.0), now)
+        .unwrap();
+    assert_eq!(output(&engine, now, 2), dmx(80.0), "red of Par 1");
 }
 
 // @req US-113, FR-355
