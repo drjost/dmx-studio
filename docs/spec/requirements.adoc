@@ -6977,7 +6977,7 @@ Source:: Q-456, Q-500, ADR-0110; replaces FR-716 when the animations are removed
 
 [#FR-845]
 === FR-845: Delete a definition from the effect library
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-070>>, <<NEED-007>>
 Priority:: could
@@ -6990,7 +6990,7 @@ Source:: drjost, 2026-12-26 (open point of PR #106)
 
 [#FR-846]
 === FR-846: A button feeds a Switch input of an instance
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-070>>, <<NEED-015>>
 Priority:: could
