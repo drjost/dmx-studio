@@ -3,4 +3,4 @@
 /**
  * An input that the show fills for every fixture, not a connection (FR-836).
  */
-export type BuiltIn = "Tempo" | "Fixture" | "Count";
+export type BuiltIn = "Tempo" | "Fixture" | "Count" | "Before";

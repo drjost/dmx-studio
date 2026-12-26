@@ -2,7 +2,7 @@
 //! instances give the mix (ADR-0110, ADR-0112): each connected output is one
 //! more source of the channels it targets.
 //!
-//! @req FR-814, FR-815, FR-822
+//! @req FR-814, FR-815, FR-816, FR-817, FR-822, FR-830, FR-835
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -11,12 +11,12 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use ts_rs::TS;
 
-use super::mixing::Routing;
-use super::{Attribute, Engine, EngineError, FixtureId, Group, Palette, Processing, Rgb};
+use super::mixing::{ChannelMix, Routing};
+use super::{Attribute, Engine, EngineError, Fixture, FixtureId, Group, Palette, Processing, Rgb};
 use crate::animation::Ramp;
 use crate::effects::plan::Moment;
 use crate::effects::{
-    EffectConnection, EffectDefinition, EffectInstance, EffectTarget, Effects, LaneType,
+    BuiltIn, EffectConnection, EffectDefinition, EffectInstance, EffectTarget, Effects, LaneType,
     MAX_RUNNING, Plan, spelling,
 };
 
@@ -33,9 +33,14 @@ struct Running {
     level: Ramp,
     /// It fades out and is then removed.
     stopping: bool,
+    /// A button started it, so a column release leaves it running (FR-837).
+    held: bool,
     /// What the instance is linked to; none while something is missing.
     bound: Option<Bound>,
     memory: Option<Memory>,
+    /// For an instance that acts after the mix, a memory per output of its
+    /// definition: each runs with the value before its own channel (FR-816).
+    after: Vec<Option<Memory>>,
 }
 
 /// An instance with its names resolved, once per change (ADR-0112).
@@ -50,12 +55,17 @@ struct Bound {
     /// The slot of each connected output, in the order of the instance.
     outputs: Vec<Option<usize>>,
     colours: HashMap<u32, Vec<Rgb>>,
+    /// The slot and target of each output of the definition, for an
+    /// instance that acts after the mix; else none.
+    after: Option<Vec<(Option<usize>, Option<EffectTarget>)>>,
 }
 
 #[derive(Debug)]
 struct Input {
     kind: LaneType,
     default: f32,
+    /// Filled with the value before (FR-816).
+    before: bool,
     from: Option<From>,
 }
 
@@ -64,9 +74,11 @@ struct Input {
 enum From {
     Connection(EffectConnection),
     /// The lane `slot` of the running instance at `at`, which runs before.
+    /// `output` is its place among the outputs of the definition.
     Output {
         at: usize,
         slot: usize,
+        output: usize,
     },
 }
 
@@ -84,6 +96,21 @@ struct Memory {
     n: usize,
     values: Vec<f32>,
     memory: Vec<f64>,
+    /// The time the current frame lets pass.
+    dt: f64,
+    /// The fixtures that were run for the current frame, one after another
+    /// (FR-816).
+    done: Vec<bool>,
+    places: Places,
+}
+
+/// The place of each fixture along the stage from the left, from the front
+/// and in the patch (FR-830).
+#[derive(Debug, Default)]
+struct Places {
+    ranks: Vec<[usize; 3]>,
+    keys: Vec<[(f32, u32); 3]>,
+    order: Vec<usize>,
 }
 
 #[derive(Debug, Default)]
@@ -380,7 +407,8 @@ impl Engine {
                 output,
             } = connection
             {
-                *output = self.check_feed(&instance.name, from, output)?;
+                let after = definition.reads_before();
+                *output = self.check_feed(&instance.name, from, output, after)?;
             }
         }
         match self.instance_index(&instance.name) {
@@ -394,11 +422,24 @@ impl Engine {
     /// Whether `to` may read `output` of `from`: the output must exist and
     /// no loop may arise.
     /// Gives the name of the output as its definition spells it.
-    fn check_feed(&self, to: &str, from: &str, output: &str) -> Result<String, EngineError> {
+    /// `after` is whether `to` acts after the mix (FR-816).
+    // @req FR-817
+    fn check_feed(
+        &self,
+        to: &str,
+        from: &str,
+        output: &str,
+        after: bool,
+    ) -> Result<String, EngineError> {
         let mut spelled = output.to_string();
         if from != to {
             let source = &self.effects.show.instances[self.instance_index(from)?];
             let index = self.definition_index(&source.definition)?;
+            if self.effects.show.definitions[index].reads_before() && !after {
+                return Err(EngineError(format!(
+                    "'{from}' reads the value before it and acts after the mix, so '{to}' cannot read it"
+                )));
+            }
             let outputs = &self.effects.show.definitions[index].outputs;
             spelled = spelling(output, outputs.iter().map(|o| &o.name))
                 .ok_or_else(|| EngineError(format!("'{from}' has no output '{output}'")))?
@@ -486,14 +527,28 @@ impl Engine {
                 let from = instance.inputs.get(&input.name).and_then(|c| match c {
                     EffectConnection::Output { instance, output } => {
                         let at = before.iter().position(|r| &r.name == instance)?;
-                        let slot = before[at].bound.as_ref()?.plan.output(output)?;
-                        Some(From::Output { at, slot })
+                        let source = before[at].bound.as_ref()?;
+                        // What acts after the mix is not there before it.
+                        if source.after.is_some() && !definition.reads_before() {
+                            return None;
+                        }
+                        let slot = source.plan.output(output)?;
+                        let definition = show.instances.get(source.instance)?.definition.as_str();
+                        let output = show
+                            .definitions
+                            .iter()
+                            .find(|d| d.name == definition)?
+                            .outputs
+                            .iter()
+                            .position(|o| &o.name == output)?;
+                        Some(From::Output { at, slot, output })
                     }
                     other => Some(From::Connection(other.clone())),
                 });
                 Input {
                     kind: input.kind,
                     default: input.default,
+                    before: input.builtin == Some(BuiltIn::Before),
                     from,
                 }
             })
@@ -507,6 +562,13 @@ impl Engine {
                 .unwrap_or_default(),
             outputs: instance.outputs.keys().map(|o| plan.output(o)).collect(),
             colours: plan.colours(&self.palettes),
+            after: definition.reads_before().then(|| {
+                definition
+                    .outputs
+                    .iter()
+                    .map(|o| (plan.output(&o.name), instance.outputs.get(&o.name).cloned()))
+                    .collect()
+            }),
             inputs,
             plan,
         })
@@ -552,10 +614,11 @@ impl Engine {
     // @req FR-815, FR-822
     pub fn start_effect(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
         self.instance_index(name)?;
-        if self.runs(name) {
-            return Ok(());
+        if !self.runs(name) {
+            self.run_effect(name, false, now)?;
         }
-        self.run_effect(name, false, now)
+        self.hold_by_button(name);
+        Ok(())
     }
 
     /// Lets the instance run from `at`: a new one fades in, one that fades
@@ -582,6 +645,7 @@ impl Engine {
         if let Some(running) = running.iter_mut().find(|r| r.name == name) {
             running.order = order;
             if running.stopping {
+                running.held = false;
                 running.level = running.level.towards(1.0, at, fade);
                 running.stopping = false;
                 running.started = started;
@@ -589,6 +653,7 @@ impl Engine {
             if restart {
                 running.start = at;
                 running.memory = None;
+                running.after.clear();
             }
             return Ok(());
         }
@@ -604,11 +669,36 @@ impl Engine {
             start: at,
             level,
             stopping: false,
+            held: false,
             bound: None,
             memory: None,
+            after: Vec::new(),
         });
         self.relink();
         Ok(())
+    }
+
+    /// Marks the running instance as started by a button.
+    // @req FR-837
+    fn hold_by_button(&mut self, name: &str) {
+        let running = &mut self.runtime_mut().running;
+        if let Some(running) = running.iter_mut().find(|r| r.name == name) {
+            running.held = true;
+        }
+    }
+
+    /// Ends what a column or a scene started: an instance that a button
+    /// started goes on until its button releases it.
+    // @req FR-835, FR-837
+    pub(super) fn drop_effect(&mut self, name: &str, at: Instant) {
+        if !self
+            .runtime()
+            .running
+            .iter()
+            .any(|r| r.name == name && r.held)
+        {
+            self.fade_out_effect(name, at);
+        }
     }
 
     fn fade_of(&self, instance: usize) -> Duration {
@@ -642,6 +732,21 @@ impl Engine {
         self.effects.queued.retain(|q| q.0 != name);
         self.fade_out_effect(name, Instant::now());
         Ok(())
+    }
+
+    /// Stops every running instance, over its fade time, and drops the
+    /// starts that wait, however they were started.
+    // @req FR-835
+    pub fn stop_all_effects(&mut self) {
+        self.effects.queued.clear();
+        self.fade_out_all_effects(Instant::now());
+    }
+
+    /// Fades out every running instance from `at`.
+    pub(super) fn fade_out_all_effects(&mut self, at: Instant) {
+        for name in self.running_effects() {
+            self.fade_out_effect(&name, at);
+        }
     }
 
     /// Starts an instance like a clip: at the next moment the launch
@@ -706,7 +811,9 @@ impl Engine {
             let (name, start, at) = self.effects.queued.remove(place);
             if start {
                 // Refused only if the limit was reached meanwhile.
-                let _ = self.run_effect(&name, false, at);
+                if self.run_effect(&name, false, at).is_ok() {
+                    self.hold_by_button(&name);
+                }
             } else {
                 self.fade_out_effect(&name, at);
             }
@@ -838,6 +945,10 @@ impl Engine {
             let Some(bound) = &mut running.bound else {
                 continue;
             };
+            // It runs after the mix, fixture by fixture.
+            if bound.after.is_some() {
+                continue;
+            }
             let instance = &self.effects.show.instances[bound.instance];
             if self
                 .groups
@@ -860,28 +971,8 @@ impl Engine {
                 memory.reshape(plan, n);
             }
             let (slots, states, count) = (plan.slots(), plan.states(), plan.inputs());
-            for (slot, input) in bound.inputs.iter().enumerate() {
-                match &input.from {
-                    Some(From::Output { at, slot: from }) => {
-                        let source = before[*at].memory.as_ref().filter(|m| m.n > 0);
-                        for i in 0..n {
-                            memory.inputs[i * count + slot] = source.map_or(input.default, |m| {
-                                let value = m.values[(i % m.n) * m.plan.slots() + from];
-                                input.kind.denormalise(m.plan.kind(*from).normalise(value))
-                            });
-                        }
-                    }
-                    from => {
-                        let value = match from {
-                            Some(From::Connection(c)) => self.connected(c, input.kind),
-                            _ => None,
-                        }
-                        .unwrap_or(input.default);
-                        for i in 0..n {
-                            memory.inputs[i * count + slot] = value;
-                        }
-                    }
-                }
+            for i in 0..n {
+                self.gather(&bound.inputs, before, memory, i);
             }
             // Reading the same frame again runs nothing; a value that changed
             // in between runs it without time passing.
@@ -892,6 +983,10 @@ impl Engine {
                 memory.given.copy_from_slice(&memory.inputs);
                 memory.t += dt;
                 memory.beat += dt * tempo / 60.0;
+                if plan.uses_ranks() {
+                    self.places(&group.fixtures, &mut memory.places);
+                }
+                let grid = self.show_grid(frame);
                 for i in 0..n {
                     let values = &mut memory.values[i * slots..(i + 1) * slots];
                     values[..count].copy_from_slice(&memory.given[i * count..(i + 1) * count]);
@@ -903,6 +998,8 @@ impl Engine {
                         i,
                         n,
                         speed,
+                        ranks: memory.places.ranks.get(i).copied(),
+                        grid,
                     };
                     plan.run(
                         values,
@@ -926,6 +1023,198 @@ impl Engine {
                 routing,
                 add,
             );
+        }
+    }
+
+    /// Writes the inputs of fixture `i` into `memory`.
+    // @req FR-814, FR-817
+    fn gather(&self, inputs: &[Input], before: &[Running], memory: &mut Memory, i: usize) {
+        let count = inputs.len();
+        for (slot, input) in inputs.iter().enumerate() {
+            let value = match &input.from {
+                Some(From::Output {
+                    at,
+                    slot: from,
+                    output,
+                }) => {
+                    let source = &before[*at];
+                    let block = source
+                        .memory
+                        .as_ref()
+                        .or_else(|| source.after.get(*output)?.as_ref())
+                        .filter(|m| m.n > 0);
+                    block.map_or(input.default, |m| {
+                        let value = m.values[(i % m.n) * m.plan.slots() + from];
+                        input.kind.denormalise(m.plan.kind(*from).normalise(value))
+                    })
+                }
+                Some(From::Connection(c)) => self.connected(c, input.kind).unwrap_or(input.default),
+                None => input.default,
+            };
+            memory.inputs[i * count + slot] = value;
+        }
+    }
+
+    /// The beat of the show at `now`, once it has a beat.
+    fn show_grid(&self, now: Instant) -> Option<f64> {
+        self.has_beat().then(|| self.beat_at(now))
+    }
+
+    /// Where each of `fixtures` comes from the left, from the front and in
+    /// the patch; those off the stage plan come last, in their order.
+    // @req FR-830
+    fn places(&self, fixtures: &[FixtureId], places: &mut Places) {
+        let Places { ranks, keys, order } = places;
+        keys.clear();
+        keys.extend(fixtures.iter().map(|&id| {
+            let place = self.placements().iter().find(|p| p.fixture == id);
+            let patch = self.fixtures().iter().find(|f| f.id == id);
+            let patch = patch.map_or(u32::MAX, |f| {
+                (u32::from(f.universe) << 16) | u32::from(f.address)
+            });
+            [
+                (place.map_or(f32::MAX, |p| p.x), 0),
+                // The plan counts the depth from the back.
+                (place.map_or(f32::MAX, |p| -p.y), 0),
+                (0.0, patch),
+            ]
+        }));
+        ranks.clear();
+        ranks.resize(fixtures.len(), [0; 3]);
+        for along in 0..3 {
+            order.clear();
+            order.extend(0..fixtures.len());
+            order.sort_unstable_by(|&a, &b| {
+                let (x, y) = (keys[a][along], keys[b][along]);
+                x.0.total_cmp(&y.0).then(x.1.cmp(&y.1)).then(a.cmp(&b))
+            });
+            for (rank, &i) in order.iter().enumerate() {
+                ranks[i][along] = rank;
+            }
+        }
+    }
+
+    /// Lets the instances that read the value before them act on the mixed
+    /// channels of `fixture`, in the order in which they run.
+    // @req FR-816
+    pub(super) fn effect_modify<'a>(
+        &'a self,
+        fixture: &Fixture,
+        channels: &mut [ChannelMix<'a>],
+        routing: &Routing<'a>,
+        now: Instant,
+    ) {
+        let mut runtime = self.runtime();
+        let Runtime { running, runs, .. } = &mut *runtime;
+        let frame = self.effects.frame_time.unwrap_or(now);
+        let tempo = f64::from(self.show_tempo());
+        let speed = f64::from(self.speed_master()) / 100.0;
+        for k in 0..running.len() {
+            let (before, rest) = running.split_at_mut(k);
+            let running = &mut rest[0];
+            let Some(bound) = &running.bound else {
+                continue;
+            };
+            let Some(after) = &bound.after else {
+                continue;
+            };
+            let instance = &self.effects.show.instances[bound.instance];
+            let Some(group) = self.groups.iter().find(|g| g.name == instance.group) else {
+                continue;
+            };
+            let Some(i) = group.fixtures.iter().position(|&f| f == fixture.id) else {
+                continue;
+            };
+            let weight = running.level.at(now);
+            if running.stopping && weight <= 0.0 {
+                continue;
+            }
+            let n = group.fixtures.len();
+            let plan = &bound.plan;
+            let (slots, states, count) = (plan.slots(), plan.states(), plan.inputs());
+            let routes = routing.get(group.name.as_str());
+            running.after.resize_with(after.len(), || None);
+            for (memory, (slot, target)) in running.after.iter_mut().zip(after) {
+                let Some(slot) = *slot else {
+                    continue;
+                };
+                let start = running.start;
+                let memory = memory.get_or_insert_with(|| Memory::new(plan, n, start));
+                if !Arc::ptr_eq(&memory.plan, plan) || memory.n != n {
+                    memory.reshape(plan, n);
+                }
+                if memory.ran != Some(frame) {
+                    memory.dt = frame.saturating_duration_since(memory.last).as_secs_f64();
+                    memory.last = memory.last.max(frame);
+                    memory.ran = Some(frame);
+                    memory.t += memory.dt;
+                    memory.beat += memory.dt * tempo / 60.0;
+                    memory.done.fill(false);
+                    if plan.uses_ranks() {
+                        self.places(&group.fixtures, &mut memory.places);
+                    }
+                    *runs += 1;
+                }
+                // The channel of this fixture that the output acts on.
+                let attribute = target.as_ref().and_then(|target| {
+                    let channel = routes.and_then(|list| {
+                        list.iter().find(|c| match target {
+                            EffectTarget::Attribute { attribute } => {
+                                c.attribute == Some(*attribute)
+                            }
+                            EffectTarget::Channel { channel } => &c.name == channel,
+                        })
+                    });
+                    match (channel, target) {
+                        (Some(c), _) => {
+                            c.routes.iter().find(|r| r.fixture == fixture.id)?.attribute
+                        }
+                        (None, EffectTarget::Attribute { attribute }) => Some(*attribute),
+                        _ => None,
+                    }
+                });
+                let mut mix =
+                    attribute.and_then(|a| channels.iter_mut().find(|c| c.attribute == a));
+                let under = mix.as_ref().map_or(0.0, |m| m.value());
+                self.gather(&bound.inputs, before, memory, i);
+                let inputs = &mut memory.inputs[i * count..(i + 1) * count];
+                for (value, input) in inputs.iter_mut().zip(&bound.inputs) {
+                    if input.before {
+                        *value = input.kind.denormalise(under / 100.0);
+                    }
+                }
+                let same = memory.done[i] && *inputs == memory.given[i * count..(i + 1) * count];
+                if !same {
+                    // Run again in the same frame, no time passes.
+                    let dt = if memory.done[i] { 0.0 } else { memory.dt };
+                    memory.given[i * count..(i + 1) * count].copy_from_slice(inputs);
+                    let values = &mut memory.values[i * slots..(i + 1) * slots];
+                    values[..count].copy_from_slice(inputs);
+                    let at = Moment {
+                        t: memory.t,
+                        dt,
+                        beat: memory.beat,
+                        dbeat: dt * tempo / 60.0,
+                        i,
+                        n,
+                        speed,
+                        ranks: memory.places.ranks.get(i).copied(),
+                        grid: self.show_grid(frame),
+                    };
+                    plan.run(
+                        values,
+                        &mut memory.memory[i * states..(i + 1) * states],
+                        &bound.colours,
+                        &at,
+                    );
+                    memory.done[i] = true;
+                }
+                if let Some(mix) = &mut mix {
+                    let value = memory.values[i * slots + slot];
+                    let value = plan.kind(slot).normalise(value) * 100.0;
+                    mix.replace(&instance.name, running.order, value, weight);
+                }
+            }
         }
     }
 
@@ -1014,13 +1303,16 @@ impl Memory {
             n,
             values: vec![0.0; n * plan.slots()],
             memory: vec![f64::NAN; n * plan.states()],
+            dt: 0.0,
+            done: vec![false; n],
+            places: Places::default(),
         }
     }
 
     /// Fits the memory to an edited plan or a changed group, keeping the
     /// phases of the steps that stay (FR-019 behaviour, ADR-0112).
     fn reshape(&mut self, plan: &Arc<Plan>, n: usize) {
-        let old: HashMap<u32, usize> = self.plan.memories().collect();
+        let old: HashMap<(u32, usize), usize> = self.plan.memories().collect();
         let mut memory = vec![f64::NAN; n * plan.states()];
         for (id, at) in plan.memories() {
             let Some(&from) = old.get(&id) else {
@@ -1035,6 +1327,8 @@ impl Memory {
         self.given = vec![0.0; n * plan.inputs()];
         self.inputs = self.given.clone();
         self.ran = None;
+        self.done = vec![false; n];
+        self.places = Places::default();
         self.plan = plan.clone();
         self.n = n;
     }

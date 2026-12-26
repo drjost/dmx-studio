@@ -750,6 +750,8 @@ pub enum ClientMessage {
     SetHostName {
         name: String,
     },
+    /// Stops every running effect instance (FR-835).
+    StopAllEffects,
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -1129,6 +1131,7 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::ReleaseEffect { name } => Command::ReleaseEffect { name },
             ClientMessage::StartEffect { name } => Command::StartEffect { name },
             ClientMessage::StopEffect { name } => Command::StopEffect { name },
+            ClientMessage::StopAllEffects => Command::StopAllEffects,
             ClientMessage::UpdateDevice { column, device } => {
                 Command::UpdateDevice { column, device }
             }

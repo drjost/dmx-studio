@@ -1,6 +1,6 @@
 [#US-509]
 = US-509: Use an effect on a group as an input of its channels
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-814>>, <<FR-815>>, <<FR-816>>, <<FR-817>>
 
 As a lighting operator, I want to make an instance of an effect, connect its

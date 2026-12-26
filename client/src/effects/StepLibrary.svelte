@@ -3,7 +3,7 @@
   // they do and what they write, the Script step, the formula language and
   // recipes for basic effects.
   import Dialog from "./Dialog.svelte";
-  import { LATER_STEPS, STEPS } from "../lib/effects";
+  import { STEPS } from "../lib/effects";
   import type { StepKind } from "../protocol/StepKind";
 
   let { add, full, close }: { add: (kind: StepKind) => void; full: boolean; close: () => void } =
@@ -14,16 +14,18 @@
     { name: "Make", colour: "#3fcf8e", hint: "adds a lane" },
     { name: "Change", colour: "#8ab8ff", hint: "works on a lane" },
   ] as const;
-  const later = [
+  const stacked = [
     { name: "Distribute", colour: "#c792ea", hint: "per fixture" },
     { name: "Time", colour: "#5fd4c4", hint: "over time" },
   ] as const;
   const recipes = [
-    ["Colour fade", "Clock → Colour list"],
-    ["Rainbow", "Clock → Hue"],
-    ["Circle or ballyhoo", "Clock → Shape"],
-    ["Dimmer pulse", "Clock → Wave → Range"],
+    ["Colour chase", "Clock → Spread → Colour list"],
+    ["Rainbow", "Clock → Spread → Hue"],
+    ["Circle or ballyhoo", "Clock → Spread → Shape"],
+    ["Dimmer chase", "Clock → Spread → Wave → Range"],
+    ["Odd/even flip", "Clock → Wave (square) → Pattern → Math (multiply)"],
     ["Flicker", "Random → Smooth → Range"],
+    ["Hit on a button", "Envelope (Trigger ← button) → Range"],
   ];
   const signs = [
     ["Signs", "+ − * / % ^ ( )"],
@@ -36,6 +38,25 @@
     ["Limits", "256 characters per formula, no loops, no memory between frames."],
   ];
 </script>
+
+{#snippet card(kind: StepKind, colour: string)}
+  <button
+    type="button"
+    class="cd"
+    style:border-left-color={colour}
+    disabled={full}
+    onclick={() => add(kind)}
+  >
+    <b>{STEPS[kind].title}</b>
+    <span class="what">{STEPS[kind].what}</span>
+    <span class="set">
+      {#each STEPS[kind].settings as s (s.name)}
+        <span class="st">{s.label}<span class="from">←</span></span>
+      {/each}
+    </span>
+    <span class="writes">{STEPS[kind].result}</span>
+  </button>
+{/snippet}
 
 <Dialog title="Step library" width={1320} {close}>
   <p class="intro">
@@ -50,36 +71,18 @@
           <span>{group.hint}</span>
         </div>
         {#each kinds.filter((k) => STEPS[k].group === group.name) as kind (kind)}
-          <button
-            type="button"
-            class="cd"
-            style:border-left-color={group.colour}
-            disabled={full}
-            onclick={() => add(kind)}
-          >
-            <b>{STEPS[kind].title}</b>
-            <span class="what">{STEPS[kind].what}</span>
-            <span class="set">
-              {#each STEPS[kind].settings as s (s.name)}
-                <span class="st">{s.label}<span class="from">←</span></span>
-              {/each}
-            </span>
-            <span class="writes">{STEPS[kind].result}</span>
-          </button>
+          {@render card(kind, group.colour)}
         {/each}
       </div>
     {/each}
     <div class="column">
-      {#each later as group (group.name)}
+      {#each stacked as group (group.name)}
         <div class="group">
           <span class="key" style:background={group.colour}></span><b>{group.name}</b>
           <span>{group.hint}</span>
         </div>
-        {#each LATER_STEPS.filter((s) => s.group === group.name) as s (s.title)}
-          <div class="cd later" style:border-left-color={group.colour}>
-            <span class="head"><b class="fx-grow">{s.title}</b><em>not yet</em></span>
-            <span class="what">{s.what}</span>
-          </div>
+        {#each kinds.filter((k) => STEPS[k].group === group.name) as kind (kind)}
+          {@render card(kind, group.colour)}
         {/each}
       {/each}
     </div>
@@ -166,23 +169,8 @@
     text-align: left;
     white-space: normal;
   }
-  .cd.later {
-    opacity: 0.55;
-  }
   .cd.script {
     border-color: var(--warn);
-  }
-  .head {
-    display: flex;
-    gap: 8px;
-  }
-  em {
-    font-size: 10px;
-    font-style: normal;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--faint);
   }
   .what {
     font-size: 12px;
