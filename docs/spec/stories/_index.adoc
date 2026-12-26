@@ -340,6 +340,10 @@ include::US-412-place-linked-copies-of-a-control.adoc[leveloffset=+1]
 
 include::US-413-set-one-channel-from-several-faders.adoc[leveloffset=+1]
 
+include::US-420-see-every-connected-input-of-a-fixture.adoc[leveloffset=+1]
+
+include::US-421-see-every-connected-channel-of-a-control.adoc[leveloffset=+1]
+
 include::US-422-pick-colours-of-fixtures-and-groups.adoc[leveloffset=+1]
 
 include::US-500-build-an-effect-definition.adoc[leveloffset=+1]

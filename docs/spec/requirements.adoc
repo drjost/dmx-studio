@@ -5996,7 +5996,7 @@ Source:: prototype board Phone (header: "Live Band", "Channels Club Night", "Out
 
 [#FR-700]
 === FR-700: Signal flow of a fixture: sources that are not sending
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-24
 Traces to:: <<NEED-044>>, <<NEED-020>>
 
@@ -6007,6 +6007,8 @@ directly or through a group or group channel, and Session clips and devices that
 act on it -- each greyed, marked "not sending" and below the sources that send.
 
 Source:: Q-450
+
+Replaced by:: <<FR-715>> (Q-456; drjost, 2026-12-25)
 
 [#FR-701]
 === FR-701: Attribute Shutter for shutter and strobe channels
@@ -6162,7 +6164,8 @@ Source:: Q-455
 
 [#FR-715]
 === FR-715: Signal flow of a fixture: every connected input in a stable order
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
 
@@ -6179,7 +6182,8 @@ Source:: Q-456; replaces FR-700 when implemented
 
 [#FR-716]
 === FR-716: Signal flow of a control: every connected channel
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 

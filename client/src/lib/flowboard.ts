@@ -114,8 +114,10 @@ export interface SourceChip {
   colour: string;
   level: number;
   winner: boolean;
-  /** A source that sends nothing at the moment (FR-700). */
+  /** An input that sends nothing at the moment (FR-715). */
   idle?: boolean;
+  /** An input that changes the value without giving one. */
+  noValue?: boolean;
 }
 
 /**
@@ -166,11 +168,18 @@ export interface ChainChip {
  * control" the group channel first (`direct` without one).
  */
 // @req FR-376
-export function flowChain(channel: FlowChannel, withGroupChannel: boolean): ChainChip[] {
+export function flowChain(
+  channel: FlowChannel,
+  withGroupChannel: boolean,
+  shownAs: (group: string, channel: string) => string = (_, name) => name,
+): ChainChip[] {
   const chips: ChainChip[] = [];
   const winner = channel.sources.find((s) => s.counts) ?? channel.sources[0];
   if (withGroupChannel) {
-    const via = winner?.group && winner.channel ? `${winner.group} · ${winner.channel}` : "direct";
+    const via =
+      winner?.group && winner.channel
+        ? `${winner.group} · ${shownAs(winner.group, winner.channel)}`
+        : "direct";
     chips.push({
       name: via,
       title: "Group channel",
@@ -183,7 +192,7 @@ export function flowChain(channel: FlowChannel, withGroupChannel: boolean): Chai
     for (const part of label ? label.split(" · ") : []) {
       chips.push({
         name: part,
-        title: `Group channel ${channel.processing.group} › ${channel.processing.channel}`,
+        title: `Group channel ${channel.processing.group} › ${shownAs(channel.processing.group, channel.processing.channel)}`,
         border: SOURCE_COLOURS.processing,
         fg: "#b8d4ff",
       });

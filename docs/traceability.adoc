@@ -1754,8 +1754,7 @@
 |<<FR-641,FR-641>> |Title, hint and legend of the Signal flow view |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-346,US-346>> |– |`+client/tests/boardlooks.test.ts+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/lib/flowboard.ts+`
 |<<FR-660,FR-660>> |Header of the phone layout |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-347,US-347>> |– |`+client/tests/phone.test.ts+` |`+client/src/lib/phone.ts+`
-|<<FR-700,FR-700>> |Signal flow of a fixture: sources that are not sending |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |`+client/tests/flowidle.test.ts+` |`+client/src/SignalFlow.svelte+` +
-`+client/src/lib/flowidle.ts+`
+|<<FR-700,FR-700>> |Signal flow of a fixture: sources that are not sending |obsolete |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |– |–
 |<<FR-701,FR-701>> |Attribute Shutter for shutter and strobe channels |implemented |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
 `+server/tests/fixture_attributes.rs+` +
 `+server/tests/fixture_imports.rs+` +
@@ -1833,8 +1832,10 @@
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+server/src/engine/mixing.rs+`
-|<<FR-715,FR-715>> |Signal flow of a fixture: every connected input in a stable order |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |– |–
-|<<FR-716,FR-716>> |Signal flow of a control: every connected channel |draft |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |– |– |– |–
+|<<FR-715,FR-715>> |Signal flow of a fixture: every connected input in a stable order |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-420,US-420>> |– |`+client/tests/flowidle.test.ts+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/flowidle.ts+`
+|<<FR-716,FR-716>> |Signal flow of a control: every connected channel |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-421,US-421>> |– |`+client/tests/flowidle.test.ts+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/flowidle.ts+`
 |<<FR-717,FR-717>> |Place a linked copy of a control |implemented |<<NEED-015,NEED-015>> |<<US-412,US-412>> |– |`+client/tests/linked.test.ts+` +
 `+server/tests/channel_value.rs+` |`+client/src/ControlPages.svelte+` +
 `+client/src/components/ControlProperties.svelte+` +
@@ -1870,6 +1871,7 @@
 |<<FR-726,FR-726>> |Colour picker control as a remote of a group colour |implemented |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-422,US-422>> |– |`+client/tests/colourpickers.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/channelvalue.ts+` +
 `+client/src/lib/controls.ts+` +
+`+client/src/lib/flowidle.ts+` +
 `+client/src/lib/groupcolour.ts+`
 |<<FR-727,FR-727>> |Open the shutter of located fixtures |implemented |<<NEED-037,NEED-037>>, <<NEED-057,NEED-057>> |<<US-383,US-383>> |– |`+server/tests/locate_shutter.rs+` |`+server/src/engine.rs+` +
 `+server/src/import.rs+`

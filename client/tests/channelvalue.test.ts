@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { channelMark, channelSourceName } from "../src/lib/channelvalue";
 import { behaviourOf, behavioursOf, levelMessages, levelOf } from "../src/lib/controls";
-import { idleSourceChips } from "../src/lib/flowidle";
+import { inputChips } from "../src/lib/flowidle";
 import { flowSourceChips } from "../src/lib/flowboard";
 import { conflicts, matrixRows } from "../src/lib/linking";
 import { flowSources } from "../src/lib/mixing";
@@ -84,8 +84,11 @@ describe("the fader behaviour Channel value", () => {
     expect(flowSources(state).map((s) => s.name)).toEqual(["Channel value"]);
     const chips = flowSourceChips(channel(), null, (s) => channelSourceName(state, channel(), s));
     expect(chips.map((c) => c.name)).toEqual(["Channel value (A, Red rear)"]);
-    const idle = idleSourceChips(state, 1, channel({ sources: [], level: null }));
-    expect(idle.map((c) => c.name)).toEqual(["Channel value (A, Red rear)"]);
+    const idle = inputChips(state, 1, channel({ sources: [], level: null }));
+    expect(idle.map((c) => [c.name, c.idle])).toEqual([
+      ["Set by hand", true],
+      ["Channel value (A, Red rear)", true],
+    ]);
     const matrix = matrixRows(state.layouts[0] ?? layout(), state, "all");
     expect(conflicts(matrix, 1)).toEqual([]);
   });
