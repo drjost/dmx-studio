@@ -6,6 +6,7 @@
   // property panel of the chosen fixture beside the faders (ADR-0060,
   // ADR-0063, ADR-0072, ADR-0093).
   import FixtureProperties from "../FixtureProperties.svelte";
+  import ColourSwatch from "../components/ColourSwatch.svelte";
   import GroupMixer from "../GroupMixer.svelte";
   import WhySheet from "../WhySheet.svelte";
   import Panel from "./Panel.svelte";
@@ -26,6 +27,8 @@
     isByHand,
     parseFilter,
     percent,
+    pickColourMessages,
+    pickerHex,
     releaseAllMessages,
     releaseMessages,
     swatch,
@@ -42,6 +45,13 @@
     stripWidth,
   } from "../lib/channelsboard";
   import { groupColour } from "../lib/groupcolours";
+  import {
+    COLOUR_CHANNEL,
+    groupColourMessages,
+    groupColourOf,
+    hasGroupColour,
+  } from "../lib/groupcolour";
+  import { cssColour } from "../lib/palettes";
   import { groupChannelFaderMessage, propertyMessage } from "../lib/mixing";
   import { attributesOf, levelOf } from "../lib/show";
   import type { ScreenContext } from "./context";
@@ -92,6 +102,7 @@
         first,
         last,
         colour: swatch(band, values),
+        picker: pickerHex(band, values),
         faders: faders.map((fader) => ({
           fader,
           value: faderValue(values, fader),
@@ -253,6 +264,20 @@
                   <span class="sub teal">group channels · {strip.fixtures} fixtures</span>
                 </div>
                 <div class="chans">
+                  {#if hasGroupColour(ctx.show, strip.group)}
+                    <!-- @req FR-725 -->
+                    {const shown = $derived(cssColour(groupColourOf(ctx.show, strip.group)))}
+                    <div class="chan colourchan" style="width: 58px">
+                      <ColourSwatch
+                        colour={shown}
+                        value={shown === "#000000" ? "#ffffff" : shown}
+                        label={`${strip.group} › ${COLOUR_CHANNEL}`}
+                        size={40}
+                        onpick={(c) => sendAll(groupColourMessages(strip.group, c))}
+                      />
+                      <span class="label">{COLOUR_CHANNEL}</span>
+                    </div>
+                  {/if}
                   <!-- @req FR-345 -->
                   {#each strip.channels as c (c.name)}
                     <!-- @req FR-714 -->
@@ -351,34 +376,52 @@
               >
                 {#if band.kind === "fixtures"}
                   <!-- @req FR-331, FR-332, FR-349 -->
-                  <button
-                    type="button"
-                    class="head"
-                    style={`border-bottom-color: ${band.colour}`}
-                    title="Click or right-click for properties"
-                    onclick={() => (opened = band.fixtures[0]?.id ?? null)}
-                    oncontextmenu={(e) => {
-                      e.preventDefault();
-                      opened = band.fixtures[0]?.id ?? null;
-                    }}
-                  >
-                    <span class="line">
-                      <!-- @req FR-333 -->
-                      {#if block.colour}
-                        <span
-                          class="mix"
-                          style={`background: ${block.colour}`}
-                          title="Resulting colour"
-                        ></span>
-                      {/if}
-                      <span class="name">{band.fixtures.map((f) => f.name).join(" + ")}</span>
-                    </span>
-                    <span class="sub">
-                      {[
-                        ...new Set(band.fixtures.map((f) => f.type_name.replace(/^\S+ /, ""))),
-                      ].join(", ")} · {band.first}–{band.last}{band.shared ? " · shared" : ""}
-                    </span>
-                  </button>
+                  <div class="headwrap">
+                    <button
+                      type="button"
+                      class="head"
+                      style={`border-bottom-color: ${band.colour}`}
+                      title="Click or right-click for properties"
+                      onclick={() => (opened = band.fixtures[0]?.id ?? null)}
+                      oncontextmenu={(e) => {
+                        e.preventDefault();
+                        opened = band.fixtures[0]?.id ?? null;
+                      }}
+                    >
+                      <span class="line">
+                        <!-- @req FR-333 -->
+                        {#if block.colour}
+                          <span class="mix" aria-hidden="true"></span>
+                        {/if}
+                        <span class="name">{band.fixtures.map((f) => f.name).join(" + ")}</span>
+                      </span>
+                      <span class="sub">
+                        {[
+                          ...new Set(band.fixtures.map((f) => f.type_name.replace(/^\S+ /, ""))),
+                        ].join(", ")} · {band.first}–{band.last}{band.shared ? " · shared" : ""}
+                      </span>
+                    </button>
+                    {#if block.colour}
+                      <!-- @req FR-333, FR-724 -->
+                      <div class="headswatch">
+                        <ColourSwatch
+                          colour={block.colour}
+                          value={block.picker}
+                          label={`Colour of ${band.fixtures.map((f) => f.name).join(" + ")}`}
+                          size={20}
+                          onpick={(c) =>
+                            sendAll(
+                              pickColourMessages(
+                                ctx.show,
+                                band.fixtures.map((f) => f.id),
+                                ctx.selection,
+                                c,
+                              ),
+                            )}
+                        />
+                      </div>
+                    {/if}
+                  </div>
                 {:else}
                   <div class="head free">
                     <span class="line"><span class="name">Free</span></span>
@@ -744,12 +787,28 @@
     max-width: 100%;
     min-width: 0;
   }
+  /* The room of the swatch in the head; the swatch itself lies over it. */
   .mix {
-    width: 14px;
+    width: 20px;
     height: 14px;
     flex-shrink: 0;
-    border-radius: 7px;
-    border: 1px solid var(--b-line-2);
+  }
+  .headwrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .headswatch {
+    position: absolute;
+    left: 10px;
+    top: 6px;
+  }
+  .colourchan {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
   }
   .name {
     font-weight: 700;

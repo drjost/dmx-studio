@@ -28,6 +28,14 @@
   import { mapColumnOfGroupChannel } from "./lib/chains";
   import ChainView from "./ChainView.svelte";
   import Panel from "./screens/Panel.svelte";
+  import ColourSwatch from "./components/ColourSwatch.svelte";
+  import {
+    COLOUR_CHANNEL,
+    groupColourMessages,
+    groupColourOf,
+    hasGroupColour,
+  } from "./lib/groupcolour";
+  import { cssColour } from "./lib/palettes";
 
   let { show, send }: { show: State; send: (message: ClientMessage) => void } = $props();
 
@@ -104,6 +112,19 @@
       {#each show.groups as group (group.name)}
         <li class={{ dark: groupDarkness(show, group.name) !== null }}>
           <span class="grow">{group.name}</span>
+          {#if hasGroupColour(show, group.name)}
+            <!-- @req FR-725 -->
+            {const shown = $derived(cssColour(groupColourOf(show, group.name)))}
+            <ColourSwatch
+              colour={shown}
+              value={shown === "#000000" ? "#ffffff" : shown}
+              label={`${group.name} › ${COLOUR_CHANNEL}`}
+              size={28}
+              onpick={(c) => {
+                for (const m of groupColourMessages(group.name, c)) send(m);
+              }}
+            />
+          {/if}
           <!-- @req FR-370 -->
           {#if groupDarkness(show, group.name)}<span class="tag">
               {groupDarkness(show, group.name)}

@@ -10,8 +10,9 @@ import type { Link } from "../protocol/Link";
 import type { ResponseCurve } from "../protocol/ResponseCurve";
 import type { State } from "../protocol/State";
 import { channelName } from "./channelnames";
-import { behaviourOf, fixturesOf, levelOf, mixerChannels } from "./controls";
-import { isChannelFader } from "./channelvalue";
+import { behaviourOf, fixturesOf, hasFixtureTargets, levelOf, mixerChannels } from "./controls";
+import { isChannelRemote } from "./channelvalue";
+import { COLOUR_CHANNEL, COLOUR_PARTS, colourLinks, hasGroupColour } from "./groupcolour";
 import { targetsOf } from "./pages";
 import { pageNames } from "./placements";
 import { linkKey } from "./targetpicker";
@@ -259,7 +260,9 @@ export function reaches(control: Control, show: State, selection: number[]): Rea
   };
   const attributes = drivenAttributes(control);
   const targets = targetsOf(control);
-  if (attributes.length > 0) {
+  // A picker that only remotes a group colour does not work on the selection (FR-726).
+  const remoteOnly = colourLinks(control).length > 0 && !hasFixtureTargets(control);
+  if (attributes.length > 0 && !remoteOnly) {
     for (const id of fixturesOf(control, show, selection)) {
       const f = show.fixtures.find((x) => x.id === id);
       if (!f) continue;
@@ -278,23 +281,34 @@ export function reaches(control: Control, show: State, selection: number[]): Rea
       add(r, [{ universe: t.universe, address: t.channel, function: function_ }], function_);
     } else if (t.type === "GroupChannel") {
       const members = show.groups.find((g) => g.name === t.group)?.fixtures ?? [];
-      const state = show.group_channels
-        ?.find((g) => g.group === t.group)
-        ?.channels.find((c) => c.name === t.channel);
+      // The colour of a group stands for its red, green and blue channel (FR-726).
+      const names: string[] =
+        t.channel === COLOUR_CHANNEL && hasGroupColour(show, t.group)
+          ? COLOUR_PARTS.map(([name]) => name)
+          : [t.channel];
+      const states = (show.group_channels?.find((g) => g.group === t.group)?.channels ?? []).filter(
+        (c) => names.includes(c.name),
+      );
       for (const id of members) {
         const f = show.fixtures.find((x) => x.id === id);
         if (!f) continue;
         const r = entry(f);
-        const route = state?.routes.find((x) => x.fixture === id);
-        if (route?.attribute) {
+        const routes = states.flatMap(
+          (s) => s.routes.find((x) => x.fixture === id)?.attribute ?? [],
+        );
+        if (routes.length > 0) {
           r.routed = true;
           if (r.word === "") r.via = "group channel";
           // @req FR-714
-          const name = channelName(show, f.id, route.attribute);
+          const channels = channelsOf(f, routes).map((c) => ({
+            ...c,
+            function: channelName(show, f.id, c.function),
+          }));
+          const [first] = routes;
           add(
             r,
-            channelsOf(f, [route.attribute]).map((c) => ({ ...c, function: name })),
-            name,
+            channels,
+            routes.length === 1 && first ? channelName(show, f.id, first) : wordOf(routes),
           );
         } else if (r.routed === undefined) r.routed = false;
       }
@@ -515,7 +529,7 @@ export interface Conflict {
 export function conflicts(matrix: Matrix, fixture: number): Conflict[] {
   const byChannel = new Map<string, { channel: ReachChannel; controls: string[] }>();
   // @req FR-723: the faders of a channel value are one input, not a conflict.
-  for (const row of matrix.rows.filter((r) => !isChannelFader(r.control))) {
+  for (const row of matrix.rows.filter((r) => !isChannelRemote(r.control))) {
     const r = row.reaches.find((x) => x.fixture.id === fixture);
     for (const c of r?.channels ?? []) {
       const key = `${c.universe}.${c.address}`;

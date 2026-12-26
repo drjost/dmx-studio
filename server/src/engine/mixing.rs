@@ -911,6 +911,7 @@ impl Engine {
         Ok(name)
     }
 
+    // @req FR-725
     fn free_channel_name(&self, group: &str, name: &str) -> Result<String, EngineError> {
         let name = name.trim();
         if name.is_empty() {
@@ -921,7 +922,15 @@ impl Engine {
                 .channels
                 .iter()
                 .any(|c| c.name == name);
-        if taken {
+        // The automatic channel Colour of a group of RGB fixtures (FR-725).
+        let colour = name == "Colour" && {
+            let members = self.members(&self.groups[self.group_index(group)?]);
+            !members.is_empty()
+                && [Attribute::Red, Attribute::Green, Attribute::Blue]
+                    .iter()
+                    .all(|a| members.iter().all(|f| f.channels.contains(a)))
+        };
+        if taken || colour {
             return Err(EngineError(format!(
                 "the group '{group}' already has a channel '{name}'"
             )));

@@ -887,6 +887,7 @@
     chosen={targets.filter((t) => PICKED.includes(t.type))}
     title={`What “${labelOf(control, show)}” operates`}
     onapply={applyPicked}
+    colour={control.kind === "ColourPicker"}
     onclose={() => (picking = false)}
   />
 {/if}

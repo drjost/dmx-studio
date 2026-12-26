@@ -3,6 +3,7 @@
 import type { Link } from "../protocol/Link";
 import type { State } from "../protocol/State";
 import { channelName } from "./channelnames";
+import { COLOUR_CHANNEL, hasGroupColour } from "./groupcolour";
 
 export interface PickerEntry {
   /** Unique key of the entry in the tree. */
@@ -216,7 +217,7 @@ function fixtureNode(show: State, f: State["fixtures"][number]): TreeNode {
  * no group, and the group "All" under "Everything" (FR-427, Q-307).
  */
 // @req FR-427
-export function buildTree(show: State): TreeSection[] {
+export function buildTree(show: State, colour = false): TreeSection[] {
   const byId = new Map(show.fixtures.map((f) => [f.id, f]));
   const fixtureNodes = new Map<number, TreeNode>();
   const nodeOf = (id: number) => {
@@ -238,6 +239,19 @@ export function buildTree(show: State): TreeSection[] {
       `${g.fixtures.length} fixture${g.fixtures.length === 1 ? "" : "s"}`,
       "group",
       [
+        // The colour of the group, for a colour picker only (FR-726).
+        ...(colour && hasGroupColour(show, g.name)
+          ? [
+              node(
+                `groupchannel:${g.name}/${COLOUR_CHANNEL}`,
+                { type: "GroupChannel", group: g.name, channel: COLOUR_CHANNEL },
+                "groupchannel",
+                `${g.name} · ${COLOUR_CHANNEL}`,
+                "group channel",
+                "red green blue",
+              ),
+            ]
+          : []),
         ...(show.group_channels?.find((c) => c.group === g.name)?.channels ?? []).map((c) =>
           node(
             `groupchannel:${g.name}/${c.name}`,
@@ -405,11 +419,13 @@ export function flatEntries(
 }
 
 /** The number of entries of each type, shown on the tabs (FR-429). */
-export function tabCounts(show: State): Record<Exclude<PickerTab, "Tree">, number> {
+export function tabCounts(show: State, colour = false): Record<Exclude<PickerTab, "Tree">, number> {
+  const colours = colour ? show.groups.filter((g) => hasGroupColour(show, g.name)).length : 0;
   const channels = show.fixtures.reduce((n, f) => n + f.channels.length, 0);
   return {
     Groups: show.groups.length,
-    "Group channels": (show.group_channels ?? []).reduce((n, g) => n + g.channels.length, 0),
+    "Group channels":
+      (show.group_channels ?? []).reduce((n, g) => n + g.channels.length, 0) + colours,
     Fixtures: show.fixtures.length,
     Channels: channels,
   };
