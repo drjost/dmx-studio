@@ -51,6 +51,6 @@ sends?: Array<TargetSend>,
  */
 linked?: boolean, 
 /**
- * What the knob stripe of a fader shows (FR-904, FR-905, FR-915).
+ * What the knob stripe of a fader shows (FR-904, FR-905).
  */
 indicator?: Indicator, };
