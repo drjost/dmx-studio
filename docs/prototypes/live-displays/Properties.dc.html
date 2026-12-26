@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Adding a display</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+button,select{font-family:inherit}
+button:focus-visible,select:focus-visible{outline:2px solid #4c9aff;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:1100px;height:760px;box-sizing:border-box;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:14px;display:flex">
+
+<div style="flex:1;padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="display:flex;align-items:center;gap:10px">
+<div style="font-weight:700;font-size:16px">Live · Front</div>
+<div style="padding:4px 10px;border-radius:6px;background:#3a2a10;color:#f5c26b;font-size:12px">Editing layout</div>
+</div>
+<div style="color:#a0a8b4;font-size:13px">Add control → Displays</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<sc-for list="{{kinds}}" as="k" hint-placeholder-count="4">
+<button onClick="{{k.pick}}" style="text-align:left;padding:12px;border-radius:8px;border:1px solid {{k.line}};background:{{k.bg}};color:#e6e9ee;cursor:pointer;display:flex;flex-direction:column;gap:4px">
+<span style="font-weight:600;font-size:13px">{{k.name}}</span>
+<span style="color:#a0a8b4;font-size:12px;line-height:1.4">{{k.desc}}</span>
+</button>
+</sc-for>
+</div>
+<div style="flex:1;border:1px dashed #333b47;border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px;justify-content:center">
+<div style="color:#7f8896;font-size:12px">Preview</div>
+<sc-if value="{{isColours}}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat({{cols}},minmax(0,1fr));gap:6px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
+<div style="height:{{tileH}};border-radius:4px;background:{{t.bg}};display:flex;align-items:flex-end;justify-content:center;font-size:10px;color:#0e1014">{{t.label}}</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isPlan}}" hint-placeholder-val="{{ false }}">
+<div style="position:relative;height:200px;background:#0b0d10;border:1px solid #262c35;border-radius:6px">
+<sc-for list="{{plan}}" as="p" hint-placeholder-count="8">
+<div style="position:absolute;left:{{p.x}};top:{{p.y}};width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:12px;background:{{p.bg}}"></div>
+</sc-for>
+<div style="position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;color:#7f8896">Audience</div>
+</div>
+</sc-if>
+<sc-if value="{{isMeter}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:16px;align-items:flex-end;height:180px">
+<sc-for list="{{meters}}" as="m" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+<div style="position:relative;width:14px;height:150px;background:#1b2028;border-radius:2px;overflow:hidden"><div style="position:absolute;left:0;right:0;bottom:0;height:{{m.h}};background:#8ab8ff"></div></div>
+<div style="font-size:11px;color:#a0a8b4">{{m.name}}</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isStatus}}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:110px 1fr;row-gap:8px;font-size:13px">
+<div style="color:#7f8896">Tempo</div><div>124 BPM · beat 3 of 4</div>
+<div style="color:#7f8896">Scene</div><div>Verse 2</div>
+<div style="color:#7f8896">Running effects</div><div>Rainbow chase, Ballyhoo</div>
+<div style="color:#7f8896">Speed master</div><div>100 %</div>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div style="width:360px;flex:none;border-left:1px solid #262c35;background:#12151b;padding:20px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box">
+<div style="font-weight:600">Properties · {{kindName}}</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="nm" style="font-size:12px;color:#c4cad3">Label</label>
+<input id="nm" value="{{labelText}}" style="height:40px;border-radius:8px;border:1px solid #333b47;background:#161a20;color:#e6e9ee;padding:0 10px;font-size:14px;font-family:inherit">
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="src" style="font-size:12px;color:#c4cad3">{{sourceLabel}}</label>
+<select id="src" style="height:40px;border-radius:8px;border:1px solid #333b47;background:#161a20;color:#e6e9ee;padding:0 8px;font-size:14px">
+<option>{{sourceValue}}</option>
+</select>
+</div>
+<sc-if value="{{isColours}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12px;color:#c4cad3">Layout</div>
+<div style="display:flex;gap:6px">
+<sc-for list="{{layouts}}" as="l" hint-placeholder-count="2">
+<button onClick="{{l.pick}}" style="flex:1;height:40px;border-radius:8px;border:1px solid {{l.line}};background:{{l.bg}};color:#e6e9ee;font-size:13px;cursor:pointer">{{l.name}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12px;color:#c4cad3">Value shown</div>
+<div style="display:flex;gap:6px">
+<div style="flex:1;height:40px;border-radius:8px;border:1px solid #2b4a7a;background:#1c2b44;color:#b8d4ff;font-size:13px;display:flex;align-items:center;justify-content:center">Output</div>
+<div style="flex:1;height:40px;border-radius:8px;border:1px solid #262c35;color:#a0a8b4;font-size:13px;display:flex;align-items:center;justify-content:center">Before masters</div>
+</div>
+</div>
+<sc-if value="{{isColours}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+<div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="c1" checked style="width:18px;height:18px"><label for="c1">Show intensity bar under each tile</label></div>
+<div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="c2" checked style="width:18px;height:18px"><label for="c2">Tap a tile to show values and source</label></div>
+<div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="c3" style="width:18px;height:18px"><label for="c3">Show fixture names</label></div>
+</div>
+</sc-if>
+<div style="flex:1"></div>
+<div style="color:#7f8896;font-size:12px;line-height:1.5">Displays take no MIDI link and no targets. They read the same values the Channels view and Signal flow show.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":760}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { kind: 0, layout: 0 }; }
+  hsl(h, s, l) { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return 'rgb(' + [f(0), f(8), f(4)].map(v => Math.round(v * 255)).join(',') + ')'; }
+  renderVals() {
+    const { kind, layout } = this.state;
+    const K = [
+      { name: 'Fixture colours', desc: 'One tile per fixture of a group: colour and brightness as sent.', src: 'Group', val: 'Wash (12)', label: 'Wash · colours' },
+      { name: 'Fixture plan', desc: 'The same tiles placed by stage position.', src: 'Group', val: 'Spots (8)', label: 'Spots · plan' },
+      { name: 'Level meter', desc: 'Read-only bars for channels, group channels or effect outputs.', src: 'Channels', val: 'Wash Dimmer, Spots Dimmer, Haze', label: 'Levels' },
+      { name: 'Status', desc: 'Tempo and beat, scene, running effects, speed master.', src: 'Show', val: 'Tempo, scene, effects, speed', label: 'Status' }
+    ];
+    const sel = (on) => ({ bg: on ? '#1c2b44' : '#161a20', line: on ? '#4c9aff' : '#262c35' });
+    const grid = layout === 1;
+    return {
+      kinds: K.map((k, i) => ({ ...k, ...sel(i === kind), pick: () => this.setState({ kind: i }) })),
+      layouts: ['Row', 'Grid'].map((n, i) => ({ name: n, ...sel(i === layout), pick: () => this.setState({ layout: i }) })),
+      isColours: kind === 0, isPlan: kind === 1, isMeter: kind === 2, isStatus: kind === 3,
+      kindName: K[kind].name, sourceLabel: K[kind].src, sourceValue: K[kind].val, labelText: K[kind].label,
+      cols: grid ? 6 : 12, tileH: grid ? '48px' : '72px',
+      tiles: Array.from({ length: 12 }, (_, i) => ({ bg: this.hsl(i * 30, 90, 55), label: String(i + 1) })),
+      plan: Array.from({ length: 8 }, (_, i) => ({ x: (18 + (i % 4) * 21) + '%', y: (i < 4 ? 30 : 62) + '%', bg: this.hsl(210 + (i % 4) * 25, 80, 60) })),
+      meters: [{ name: 'Wash', h: '62%' }, { name: 'Spots', h: '58%' }, { name: 'Haze', h: '30%' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+[#ADR-0120]
+= ADR-0120: Live pages watch the values their displays and fader stripes show
+:status: proposed
+:date: 2026-12-26
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-900>>, <<FR-901>>, <<FR-902>>, <<FR-904>>, <<FR-912>>, <<FR-913>>, <<NFR-090>>, <<ADR-0072>>, <<ADR-0060>>
+
+== Context and problem statement
+
+Displays and fader stripes show live output values (FR-900 to FR-913).
+The state that devices get is only sent after a command, so it does not
+follow running effects; the Channels report (ADR-0072) carries one watched
+universe, and has no group channel highs or effect outputs. How does a Live
+page get the values it shows?
+
+== Decision drivers
+
+* NFR-090: 200 ms at the 95th percentile on 5 devices, 40 frames per second kept.
+* ADR-0060: values come from the one mix that makes the frame.
+* A device with no display on its page gets nothing more.
+
+== Considered options
+
+* A watched Live page: a device sends what its shown page needs (fixtures,
+  channels, group channels, instance outputs, status) and gets a report
+  with the values before and after the masters and the winning source of
+  each tile, at most 10 times per second and only when it changed, like the
+  Channels and Signal flow reports.
+* Watch every universe the page touches with the Channels report and
+  compute the rest in the browser.
+* Send the output values in the state on every frame.
+* Do nothing: use the state, which does not follow running effects.
+
+== Decision outcome
+
+Chosen option: "A watched Live page", because it follows the watch pattern
+of ADR-0060 and ADR-0072, sends only what the shown page needs, and takes
+group channel highs, effect outputs and winning sources from the server's
+mix instead of repeating it in the browser.
+
+=== Consequences
+
+* Good, because a report is at most 100 ms old, as for the Channels view.
+* Bad, because each watching device costs one more look into the mix per
+  100 ms; the stage plan can later read the same report.
+
+=== Confirmation
+
+A server test checks the report over the WebSocket; TC for NFR-090 measures
+the delay on 5 devices.

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live page with displays</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+button{font-family:inherit}
+.tile:focus-visible,.btn:focus-visible,.dot:focus-visible{outline:2px solid #4c9aff;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;box-sizing:border-box;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:14px;display:flex;flex-direction:column">
+
+<div style="height:60px;flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid #262c35;background:#12151b">
+<div style="font-weight:700;font-size:15px;margin-right:16px">dmx-studio</div>
+<div style="padding:8px 14px;border-radius:8px;background:#1c2b44;color:#b8d4ff;font-weight:600">Live</div>
+<div style="padding:8px 14px;color:#a0a8b4">Session</div>
+<div style="padding:8px 14px;color:#a0a8b4">Effects</div>
+<div style="padding:8px 14px;color:#a0a8b4">Signal flow</div>
+<div style="padding:8px 14px;color:#a0a8b4">Setup</div>
+<div style="flex:1"></div>
+<div style="display:flex;gap:6px">
+<div style="padding:6px 12px;border:1px solid #2b4a7a;border-radius:8px;color:#8ab8ff;font-size:13px">Page: Front</div>
+<div style="padding:6px 12px;border:1px solid #262c35;border-radius:8px;color:#a0a8b4;font-size:13px">Effects</div>
+<div style="padding:6px 12px;border:1px solid #262c35;border-radius:8px;color:#a0a8b4;font-size:13px">+ Page</div>
+</div>
+</div>
+
+<div style="flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:min-content;gap:12px;padding:16px;align-content:start">
+
+<div style="grid-column:span 8;background:#12151b;border:1px solid #262c35;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:baseline;gap:10px">
+<div style="font-weight:600">Wash · colours</div>
+<div style="color:#7f8896;font-size:12px">Display · group Wash (12) · row · output after masters</div>
+<div style="flex:1"></div>
+<div style="font-size:12px;color:#c4cad3">{{sourceLine}}</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
+<button class="tile" onClick="{{t.pick}}" aria-label="{{t.aria}}" style="height:96px;border-radius:6px;border:2px solid {{t.ring}};background:#0b0d10;padding:4px;display:flex;flex-direction:column;gap:4px;cursor:pointer">
+<div style="flex:1;width:100%;border-radius:3px;background:{{t.bg}};box-shadow:0 0 18px {{t.glow}}"></div>
+<div style="width:100%;height:4px;background:#1b2028;border-radius:2px;overflow:hidden"><div style="height:4px;width:{{t.dimPct}};background:#c4cad3"></div></div>
+<div style="font-size:11px;color:#a0a8b4;text-align:center;width:100%">{{t.n}}</div>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:16px;align-items:center;background:#161a20;border:1px solid #333b47;border-radius:6px;padding:10px 12px;font-size:13px">
+<div style="width:28px;height:28px;border-radius:4px;background:{{sel.bg}}"></div>
+<div style="font-weight:600">{{sel.name}}</div>
+<div style="color:#a0a8b4;font-family:ui-monospace,Consolas,monospace">R {{sel.r}} · G {{sel.g}} · B {{sel.b}} · Dim {{sel.dim}}</div>
+<div style="color:#8ab8ff">from {{sel.source}}</div>
+<div style="flex:1"></div>
+<div style="color:#7f8896;font-size:12px">Open in Signal flow →</div>
+</div>
+</sc-if>
+</div>
+
+<div style="grid-column:span 4;grid-row:span 2;background:#12151b;border:1px solid #262c35;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:baseline;gap:10px">
+<div style="font-weight:600">Status</div>
+<div style="color:#7f8896;font-size:12px">Display</div>
+</div>
+<div style="display:flex;align-items:center;gap:14px">
+<div style="font-size:34px;font-weight:700;font-variant-numeric:tabular-nums">124</div>
+<div style="color:#a0a8b4;font-size:12px;line-height:1.3">BPM<br>bar {{bar}}</div>
+<div style="flex:1"></div>
+<div style="display:flex;gap:6px">
+<sc-for list="{{beats}}" as="b" hint-placeholder-count="4">
+<div style="width:18px;height:18px;border-radius:9px;background:{{b.bg}};border:1px solid #333b47"></div>
+</sc-for>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:96px 1fr;row-gap:10px;font-size:13px">
+<div style="color:#7f8896">Scene</div><div>Verse 2</div>
+<div style="color:#7f8896">Speed</div><div>{{speedLabel}}</div>
+<div style="color:#7f8896">Grand master</div><div>{{gmLabel}}</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="color:#7f8896;font-size:12px">Running effects</div>
+<sc-for list="{{running}}" as="r" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;background:#12301f;border:1px solid #2f9e6b;font-size:13px">
+<div style="width:8px;height:8px;border-radius:4px;background:#3fcf8e"></div>
+<div style="font-weight:600">{{r.name}}</div>
+<div style="color:#a0a8b4">{{r.group}}</div>
+</div>
+</sc-for>
+<sc-if value="{{noneRunning}}" hint-placeholder-val="{{ false }}">
+<div style="color:#7f8896;font-size:13px;padding:8px 0">None</div>
+</sc-if>
+</div>
+<div style="border-top:1px solid #1e232b;padding-top:12px;display:flex;flex-direction:column;gap:8px">
+<div style="color:#7f8896;font-size:12px">Spots · plan</div>
+<div style="position:relative;height:200px;background:#0b0d10;border:1px solid #262c35;border-radius:6px">
+<div style="position:absolute;left:0;right:0;top:6px;text-align:center;font-size:11px;color:#7f8896">Upstage</div>
+<sc-for list="{{plan}}" as="p" hint-placeholder-count="8">
+<div class="dot" aria-label="{{p.aria}}" role="img" style="position:absolute;left:{{p.x}};top:{{p.y}};width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:13px;background:{{p.bg}};box-shadow:0 0 14px {{p.glow}};border:1px solid #333b47"></div>
+</sc-for>
+<div style="position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;color:#7f8896">Audience</div>
+</div>
+</div>
+</div>
+
+<div style="grid-column:span 8;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px">
+<sc-for list="{{faders}}" as="f" hint-placeholder-count="4">
+<div style="background:#12151b;border:1px solid #262c35;border-radius:8px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px">
+<div style="font-size:12px;color:#c4cad3;font-weight:600">{{f.label}}</div>
+<div style="display:flex;gap:8px;height:300px">
+<div style="position:relative;width:40px;height:300px">
+<div style="position:absolute;left:18px;top:0;bottom:0;width:4px;background:#1b2028;border-radius:2px"></div>
+<div style="position:absolute;left:2px;top:{{f.capTop}};width:36px;height:26px;border-radius:3px;background:#c4cad3;border:1px solid #6b717c;box-sizing:border-box;overflow:hidden">
+<div style="height:6px;background:{{f.capColour}}"></div>
+</div>
+</div>
+<div style="position:relative;width:8px;height:300px;background:#1b2028;border-radius:2px;overflow:hidden" role="img" aria-label="{{f.meterAria}}">
+<div style="position:absolute;left:0;right:0;bottom:0;height:{{f.outPct}};background:{{f.meterBg}}"></div>
+</div>
+</div>
+<div style="font-size:11px;color:#a0a8b4;font-variant-numeric:tabular-nums;text-align:center;line-height:1.4">set {{f.set}}<br>out {{f.out}}</div>
+</div>
+</sc-for>
+<div style="grid-column:span 4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start">
+<button class="btn" onClick="{{toggleChase}}" style="height:88px;border-radius:8px;border:1px solid {{chaseLine}};background:{{chaseBg}};color:#e6e9ee;font-size:13px;font-weight:600;cursor:pointer">Rainbow chase<br><span style="font-weight:400;color:#a0a8b4;font-size:12px">Toggle · effect</span></button>
+<button class="btn" onClick="{{toggleBally}}" style="height:88px;border-radius:8px;border:1px solid {{ballyLine}};background:{{ballyBg}};color:#e6e9ee;font-size:13px;font-weight:600;cursor:pointer">Ballyhoo<br><span style="font-weight:400;color:#a0a8b4;font-size:12px">Toggle · effect</span></button>
+<div style="height:88px;border-radius:8px;border:1px solid #262c35;background:#161a20;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">Verse 2<br></div>
+<div style="height:88px;border-radius:8px;border:1px solid #c8484d;background:#2a1515;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#ff8a80">Blackout</div>
+<div style="grid-column:span 2;font-size:12px;color:#7f8896;line-height:1.5">The thin bar beside each fader is a level meter: what the channel gets after effects and masters. Here the effect pulls Wash below its fader.</div>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { t: 0, chase: true, bally: true, sel: 3 }; }
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.run = () => { clearInterval(this.iv); if (!this.mq.matches) this.iv = setInterval(() => this.setState({ t: this.state.t + 1 }), 100); };
+    this.mq.addEventListener('change', this.run); this.run();
+  }
+  componentWillUnmount() { clearInterval(this.iv); this.mq && this.mq.removeEventListener('change', this.run); }
+  hsl(h, s, l) { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return [f(0), f(8), f(4)].map(v => Math.round(v * 255)); }
+  rgb(c, k) { return 'rgb(' + c.map(v => Math.round(v * k)).join(',') + ')'; }
+  rgba(c, a) { return 'rgba(' + c.join(',') + ',' + a.toFixed(2) + ')'; }
+  renderVals() {
+    const { t, chase, bally, sel } = this.state;
+    const warm = [255, 214, 165];
+    const fx = i => chase
+      ? { c: this.hsl((t * 12 + i * 30) % 360, 95, 55), d: 0.55 + 0.45 * Math.sin(t / 4 - i / 2) }
+      : { c: warm, d: 0.8 };
+    const tiles = Array.from({ length: 12 }, (_, i) => {
+      const { c, d } = fx(i);
+      return { n: 'W' + (i + 1), bg: this.rgb(c, d), glow: this.rgba(c, d * 0.35), dimPct: Math.round(d * 100) + '%',
+        ring: sel === i ? '#4c9aff' : '#262c35', aria: 'Wash ' + (i + 1) + ', show values',
+        pick: () => this.setState({ sel: sel === i ? -1 : i }) };
+    });
+    const s = sel >= 0 ? fx(sel) : null;
+    const plan = Array.from({ length: 8 }, (_, i) => {
+      const row = i < 4 ? 0 : 1, col = i % 4;
+      const on = bally ? (Math.sin(t / 3 + i) > -0.2) : true;
+      const c = bally ? this.hsl(210 + col * 25, 80, 60) : [255, 240, 220];
+      const d = on ? (bally ? 0.9 : 0.7) : 0.08;
+      return { x: (18 + col * 21) + '%', y: (row ? 66 : 36) + '%', bg: this.rgb(c, d), glow: this.rgba(c, d * 0.4), aria: 'Spot ' + (i + 1) };
+    });
+    const beat = Math.floor(t / 5) % 4;
+    const washOut = chase ? Math.round(80 * (0.55 + 0.45 * Math.sin(t / 4))) : 80;
+    const mixC = chase ? this.hsl((t * 12) % 360, 95, 55) : warm;
+    const fd = (label, set, out, cap, meterBg) => ({ label, set, out, capTop: Math.round((1 - set / 100) * 274) + 'px',
+      outPct: out + '%', capColour: cap, meterBg, meterAria: label + ' output ' + out + ' percent' });
+    const running = [chase && { name: 'Rainbow chase', group: 'Wash' }, bally && { name: 'Ballyhoo', group: 'Spots' }].filter(Boolean);
+    return {
+      tiles, plan, running, noneRunning: running.length === 0,
+      hasSel: !!s,
+      sel: s ? { name: 'Wash ' + (sel + 1), bg: this.rgb(s.c, s.d), r: Math.round(s.c[0] * s.d), g: Math.round(s.c[1] * s.d), b: Math.round(s.c[2] * s.d),
+        dim: Math.round(s.d * 255), source: chase ? 'effect Rainbow chase' : 'scene Verse 2' } : {},
+      sourceLine: chase ? 'Rainbow chase running' : 'Scene Verse 2',
+      beats: [0, 1, 2, 3].map(i => ({ bg: i === beat ? (i === 0 ? '#f5a524' : '#4c9aff') : '#161a20' })),
+      bar: 1 + Math.floor(t / 20) % 8, speedLabel: '100 %', gmLabel: '100 %',
+      faders: [fd('Wash', 80, washOut, this.rgb(mixC, 1), '#8ab8ff'), fd('Spots', 65, bally ? 58 : 65, '#b8d4ff', '#8ab8ff'),
+        fd('FX size', 70, 70, '#3a3f48', '#7f8896'), fd('Speed', 50, 50, '#3a3f48', '#7f8896')],
+      toggleChase: () => this.setState({ chase: !chase }), toggleBally: () => this.setState({ bally: !bally }),
+      chaseBg: chase ? '#12301f' : '#161a20', chaseLine: chase ? '#3fcf8e' : '#262c35',
+      ballyBg: bally ? '#12301f' : '#161a20', ballyLine: bally ? '#3fcf8e' : '#262c35'
+    };
+  }
+}
+</script>
+</body>
+</html>
