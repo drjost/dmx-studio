@@ -1873,40 +1873,68 @@
 `+client/src/lib/groupcolour.ts+`
 |<<FR-727,FR-727>> |Open the shutter of located fixtures |implemented |<<NEED-037,NEED-037>>, <<NEED-057,NEED-057>> |<<US-383,US-383>> |– |`+server/tests/locate_shutter.rs+` |`+server/src/engine.rs+` +
 `+server/src/import.rs+`
-|<<FR-800,FR-800>> |An effect definition of inputs, steps and outputs |draft |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-500,US-500>> |<<ADR-0110,ADR-0110>> |– |–
-|<<FR-801,FR-801>> |Declare the inputs of a definition |draft |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |– |–
-|<<FR-802,FR-802>> |A new definition passes its one input through |draft |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |– |–
-|<<FR-803,FR-803>> |A step reads lanes, writes declared lanes and passes the rest |draft |<<NEED-070,NEED-070>> |<<US-500,US-500>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |– |–
-|<<FR-804,FR-804>> |A step can add a lane |draft |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |– |–
-|<<FR-805,FR-805>> |A setting is a fixed value or a lane |draft |<<NEED-070,NEED-070>> |<<US-501,US-501>> |– |– |–
-|<<FR-806,FR-806>> |Convert a lane to the range of a setting |draft |<<NEED-070,NEED-070>> |<<US-501,US-501>> |– |– |–
+|<<FR-800,FR-800>> |An effect definition of inputs, steps and outputs |approved |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-500,US-500>> |<<ADR-0110,ADR-0110>> |`+server/tests/effects_instances.rs+` +
+`+server/tests/effects_model.rs+` +
+`+server/tests/effects_project.rs+` +
+`+server/tests/effects_protocol.rs+` |`+server/src/effects.rs+` +
+`+server/src/engine/effects.rs+`
+|<<FR-801,FR-801>> |Declare the inputs of a definition |approved |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |`+server/tests/effects_model.rs+` |`+server/src/effects.rs+`
+|<<FR-802,FR-802>> |A new definition passes its one input through |implemented |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |`+server/tests/effects_model.rs+` |`+server/src/effects.rs+` +
+`+server/src/engine/effects.rs+`
+|<<FR-803,FR-803>> |A step reads lanes, writes declared lanes and passes the rest |approved |<<NEED-070,NEED-070>> |<<US-500,US-500>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |`+server/tests/effects_model.rs+` |`+server/src/effects.rs+` +
+`+server/src/effects/plan.rs+`
+|<<FR-804,FR-804>> |A step can add a lane |implemented |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |`+server/tests/effects_model.rs+` |`+server/src/effects.rs+` +
+`+server/src/effects/steps.rs+`
+|<<FR-805,FR-805>> |A setting is a fixed value or a lane |approved |<<NEED-070,NEED-070>> |<<US-501,US-501>> |– |`+server/tests/effects_model.rs+` |`+server/src/effects.rs+` +
+`+server/src/effects/plan.rs+`
+|<<FR-806,FR-806>> |Convert a lane to the range of a setting |implemented |<<NEED-070,NEED-070>> |<<US-501,US-501>> |– |`+server/tests/effects_model.rs+` |`+server/src/effects.rs+`
 |<<FR-807,FR-807>> |Connect a setting by dragging a lane port |draft |<<NEED-070,NEED-070>> |<<US-501,US-501>> |– |– |–
-|<<FR-808,FR-808>> |Remove a lane that is in use |draft |<<NEED-070,NEED-070>> |<<US-502,US-502>> |– |– |–
-|<<FR-809,FR-809>> |Choose and name the outputs |draft |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |– |–
-|<<FR-810,FR-810>> |Bypass a step |draft |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |– |–
+|<<FR-808,FR-808>> |Remove a lane that is in use |approved |<<NEED-070,NEED-070>> |<<US-502,US-502>> |– |`+server/tests/effects_instances.rs+` +
+`+server/tests/effects_model.rs+` +
+`+server/tests/effects_protocol.rs+` |`+server/src/effects.rs+` +
+`+server/src/effects/plan.rs+` +
+`+server/src/engine/effects.rs+`
+|<<FR-809,FR-809>> |Choose and name the outputs |approved |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |`+server/tests/effects_model.rs+` |`+server/src/effects.rs+`
+|<<FR-810,FR-810>> |Bypass a step |implemented |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |`+server/tests/effects_model.rs+` |`+server/src/effects.rs+` +
+`+server/src/effects/plan.rs+`
 |<<FR-811,FR-811>> |Collapse the lanes area |draft |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |– |–
 |<<FR-812,FR-812>> |Test a definition while editing |draft |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |– |–
 |<<FR-813,FR-813>> |Show where a definition is used |draft |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |– |–
-|<<FR-814,FR-814>> |Make an instance of a definition |draft |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>> |– |–
-|<<FR-815,FR-815>> |An instance output is a source of the channels |draft |<<NEED-044,NEED-044>>, <<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |– |–
+|<<FR-814,FR-814>> |Make an instance of a definition |approved |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>> |`+server/tests/effects_instances.rs+` +
+`+server/tests/effects_project.rs+` +
+`+server/tests/effects_protocol.rs+` |`+server/src/engine/effects.rs+`
+|<<FR-815,FR-815>> |An instance output is a source of the channels |approved |<<NEED-044,NEED-044>>, <<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |`+server/tests/effects_instances.rs+` +
+`+server/tests/effects_protocol.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/effects.rs+`
 |<<FR-816,FR-816>> |A definition that reads the value before it acts after the mix |draft |<<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |– |–
 |<<FR-817,FR-817>> |Feed one instance into another |draft |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |– |–
 |<<FR-818,FR-818>> |Start and stop an instance like a clip |draft |<<NEED-009,NEED-009>>, <<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |<<ADR-0110,ADR-0110>> |– |–
 |<<FR-819,FR-819>> |Scenes crossfade their instances |draft |<<NEED-003,NEED-003>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |– |–
 |<<FR-820,FR-820>> |The speed master scales the effects |draft |<<NEED-009,NEED-009>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |– |–
 |<<FR-821,FR-821>> |Keep definitions in the show and in a shared library |draft |<<NEED-007,NEED-007>>, <<NEED-070,NEED-070>> |<<US-511,US-511>> |<<ADR-0113,ADR-0113>> |– |–
-|<<FR-822,FR-822>> |Limits of definitions and instances |draft |<<NEED-070,NEED-070>> |<<US-511,US-511>> |– |– |–
+|<<FR-822,FR-822>> |Limits of definitions and instances |implemented |<<NEED-070,NEED-070>> |<<US-511,US-511>> |– |`+server/tests/effects_instances.rs+` +
+`+server/tests/effects_model.rs+` +
+`+server/tests/effects_project.rs+` |`+server/src/effects.rs+` +
+`+server/src/engine/effects.rs+`
 |<<FR-823,FR-823>> |Instance cards on a phone |draft |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-512,US-512>> |– |– |–
 |<<FR-824,FR-824>> |Make controls from an instance |draft |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>> |<<US-512,US-512>> |– |– |–
 |<<FR-825,FR-825>> |MIDI learn for test sliders |draft |<<NEED-012,NEED-012>>, <<NEED-070,NEED-070>> |<<US-503,US-503>> |– |– |–
-|<<FR-826,FR-826>> |Steps that make a lane |draft |<<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |<<US-504,US-504>> |– |– |–
+|<<FR-826,FR-826>> |Steps that make a lane |implemented |<<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |<<US-504,US-504>> |– |`+server/tests/effects_steps.rs+` |`+server/src/effects/plan.rs+` +
+`+server/src/effects/steps.rs+`
 |<<FR-827,FR-827>> |Map step with a curve editor |draft |<<NEED-070,NEED-070>> |<<US-505,US-505>> |– |– |–
-|<<FR-828,FR-828>> |Steps that change a lane |draft |<<NEED-070,NEED-070>> |<<US-505,US-505>> |– |– |–
+|<<FR-828,FR-828>> |Steps that change a lane |implemented |<<NEED-070,NEED-070>> |<<US-505,US-505>> |– |`+server/tests/effects_steps.rs+` |`+server/src/effects/plan.rs+` +
+`+server/src/effects/steps.rs+`
 |<<FR-829,FR-829>> |Pattern step |draft |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-506,US-506>> |– |– |–
 |<<FR-830,FR-830>> |Spread step |draft |<<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |<<US-506,US-506>> |– |– |–
 |<<FR-831,FR-831>> |Steps that act over time |draft |<<NEED-009,NEED-009>>, <<NEED-070,NEED-070>> |<<US-507,US-507>> |– |– |–
-|<<FR-832,FR-832>> |Script step with one formula per lane |draft |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |<<ADR-0111,ADR-0111>> |– |–
-|<<FR-833,FR-833>> |Lanes, pi, comparisons and if in formulas |draft |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |<<ADR-0111,ADR-0111>> |– |–
+|<<FR-832,FR-832>> |Script step with one formula per lane |implemented |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |<<ADR-0111,ADR-0111>> |`+server/tests/effects_instances.rs+` +
+`+server/tests/effects_project.rs+` +
+`+server/tests/effects_script.rs+` |`+server/src/effects.rs+` +
+`+server/src/effects/plan.rs+` +
+`+server/src/engine/effects.rs+` +
+`+server/src/expression.rs+`
+|<<FR-833,FR-833>> |Lanes, pi, comparisons and if in formulas |approved |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |<<ADR-0111,ADR-0111>> |`+server/tests/effects_script.rs+` |`+server/src/effects/plan.rs+` +
+`+server/src/expression.rs+`
 |<<FR-834,FR-834>> |Curve thumbnails on steps |draft |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |– |–
 |<<FR-835,FR-835>> |Show and stop the running instances |draft |<<NEED-006,NEED-006>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |– |–
 |<<FR-836,FR-836>> |Built-in inputs added by hand |draft |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |– |–
@@ -2016,8 +2044,8 @@
 `+client/src/Masters.svelte+`
 |<<NFR-058,NFR-058>> |Time limits with a large patch |implemented |<<NEED-001,NEED-001>>, <<NEED-040,NEED-040>> |<<US-142,US-142>> |– |<<TC-100,TC-100>> +
 `+server/tests/large_patch.rs+` |–
-|<<NFR-070,NFR-070>> |Steady output with running effects |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |– |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |– |–
-|<<NFR-071,NFR-071>> |Formulas of a Script step cannot reach outside their inputs |draft |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |– |– |–
+|<<NFR-070,NFR-070>> |Steady output with running effects |approved |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |– |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |`+server/tests/effects_timing.rs+` |–
+|<<NFR-071,NFR-071>> |Formulas of a Script step cannot reach outside their inputs |implemented |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |– |`+server/tests/effects_script.rs+` |`+server/src/expression.rs+`
 |<<NFR-072,NFR-072>> |Damaged effect definitions are refused one by one |draft |<<NEED-030,NEED-030>>, <<NEED-070,NEED-070>> |– |<<ADR-0113,ADR-0113>> |– |–
 |===
 

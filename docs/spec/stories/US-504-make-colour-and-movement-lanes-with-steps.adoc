@@ -1,6 +1,6 @@
 [#US-504]
 = US-504: Make colour and movement lanes with steps
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-826>>
 
 As a lighting operator, I want ready steps that make phases, waves, colours

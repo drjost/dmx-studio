@@ -14,6 +14,7 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::animation::{self as anim, Ramp, fade_point};
+use crate::effects::{EffectDefinition, EffectInstance, Effects};
 use crate::expression;
 use crate::layouts::{self, Layout, Link, StoredPosition};
 use crate::library;
@@ -26,6 +27,7 @@ use crate::watchdog::{self, Watchdog};
 
 mod chain;
 mod channel_value;
+mod effects;
 mod mixing;
 mod session;
 
@@ -1163,6 +1165,8 @@ pub struct Engine {
     glides: std::sync::Mutex<HashMap<chain::GlideKey, chain::Glide>>,
     /// The formulas compiled so far, by text (FR-495, ADR-0062).
     formulas: std::sync::Mutex<HashMap<String, Option<Arc<expression::Formula>>>>,
+    /// The effect definitions and instances (ADR-0110).
+    effects: effects::EffectEngine,
 }
 
 /// The lowest and highest show tempo in beats per minute (FR-381).
@@ -2088,6 +2092,7 @@ impl Engine {
         }
         self.rename_group_uses(from, &to);
         self.rename_value_group(from, &to);
+        self.rename_effect_group(from, &to);
         // @req FR-441
         self.rename_column_data(from, &to);
         self.groups[index].name = to;
@@ -2427,6 +2432,12 @@ impl Engine {
                 change(reference);
             }
         }
+        for step in self.effect_colour_steps() {
+            if let Step::Palette(reference) = step {
+                change(reference);
+            }
+        }
+        self.recompile_effects();
     }
 
     /// The animations of the scenes and the running animations.
@@ -3201,6 +3212,8 @@ impl Engine {
         self.grand_master = GrandMaster::default();
         self.animations.clear();
         self.crossfaders.clear();
+        // @req FR-815
+        self.load_effects(&project.effects);
         self.load_session(&project.session);
         self.layouts = project.layouts.clone();
         // @req FR-033
@@ -4803,6 +4816,44 @@ pub enum Command {
     Stall {
         duration: Duration,
     },
+    /// Creates a definition that passes its input through (FR-802).
+    NewEffectDefinition {
+        name: String,
+    },
+    /// Creates or replaces a definition.
+    SetEffectDefinition {
+        definition: EffectDefinition,
+    },
+    CopyEffectDefinition {
+        from: String,
+        to: String,
+    },
+    RenameEffectDefinition {
+        from: String,
+        to: String,
+    },
+    DeleteEffectDefinition {
+        name: String,
+        confirmed: bool,
+    },
+    RemoveEffectLane {
+        definition: String,
+        lane: String,
+        confirmed: bool,
+    },
+    /// Creates or changes an instance (FR-814).
+    SetEffectInstance {
+        instance: EffectInstance,
+    },
+    RemoveEffectInstance {
+        name: String,
+    },
+    StartEffect {
+        name: String,
+    },
+    StopEffect {
+        name: String,
+    },
 }
 
 /// A fixture with the levels set on it, as devices show it.
@@ -4921,6 +4972,14 @@ pub struct State {
     /// The Session page: quantisation, beat and columns (ADR-0061).
     #[ts(optional, as = "Option<SessionState>")]
     pub session: SessionState,
+    /// The effect definitions and instances (FR-800, FR-814).
+    #[serde(default, skip_serializing_if = "Effects::is_empty")]
+    #[ts(optional, as = "Option<Effects>")]
+    pub effects: Effects,
+    /// The names of the running instances.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub running_effects: Vec<String>,
 }
 
 /// The position of a fader or knob, as devices show it (FR-401, FR-009).
@@ -5639,6 +5698,30 @@ impl Worker {
                 thread::sleep(duration);
                 Ok(())
             }
+            Command::NewEffectDefinition { name } => self.engine.create_effect_definition(&name),
+            Command::SetEffectDefinition { definition } => {
+                self.engine.set_effect_definition(definition)
+            }
+            Command::CopyEffectDefinition { from, to } => {
+                self.engine.copy_effect_definition(&from, &to)
+            }
+            Command::RenameEffectDefinition { from, to } => {
+                self.engine.rename_effect_definition(&from, &to)
+            }
+            Command::DeleteEffectDefinition { name, confirmed } => {
+                self.engine.delete_effect_definition(&name, confirmed)
+            }
+            Command::RemoveEffectLane {
+                definition,
+                lane,
+                confirmed,
+            } => self
+                .engine
+                .remove_effect_lane(&definition, &lane, confirmed),
+            Command::SetEffectInstance { instance } => self.engine.set_effect_instance(instance),
+            Command::RemoveEffectInstance { name } => self.engine.remove_effect_instance(&name),
+            Command::StartEffect { name } => self.engine.start_effect(&name, Instant::now()),
+            Command::StopEffect { name } => self.engine.stop_effect(&name),
         }
     }
 
@@ -5765,6 +5848,8 @@ impl Worker {
             control_levels: self.engine.control_levels(),
             channel_values: self.engine.channel_values(Instant::now()),
             session: self.engine.session_state(Instant::now()),
+            effects: self.engine.effects().clone(),
+            running_effects: self.engine.running_effects(),
         }
     }
 }
