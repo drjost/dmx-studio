@@ -62,15 +62,16 @@ export function flowTitle(
 export function flowHint(by: "fixture" | "control"): string {
   return by === "fixture"
     ? "Pick a fixture to see where each of its values comes from. M mutes a fixture, S solos it."
-    : "Pick a control to see every channel it reaches and whether it counts there.";
+    : "Pick a control or an effect instance to see every channel it reaches and whether it counts there.";
 }
 
 /** The five column headings over the rows (FR-641). */
 // @req FR-641
-export function flowColumns(by: "fixture" | "control"): string[] {
+export function flowColumns(by: "fixture" | "control", kind?: string): string[] {
+  const picked = kind === "effect" ? "THIS EFFECT" : "THIS CONTROL";
   return by === "fixture"
     ? ["SOURCES", "MIX", "PROCESSING", "MASTERS", "DMX OUTPUT"]
-    : ["THIS CONTROL", "MIX", "GROUP CHANNEL · PROCESSING", "MASTERS", "FIXTURE CHANNEL"];
+    : [picked, "MIX", "GROUP CHANNEL · PROCESSING", "MASTERS", "FIXTURE CHANNEL"];
 }
 
 /** The line under the title: the group and address of the fixture, or what By control shows. */
@@ -79,9 +80,11 @@ export function flowSubtitle(
   show: State,
   by: "fixture" | "control",
   fixture: number | null,
+  kind?: string,
 ): string {
   if (by === "control") {
-    return "Where this control sends its value, and whether it counts on each channel";
+    const picked = kind === "effect" ? "this effect instance" : "this control";
+    return `Where ${picked} sends its value, and whether it counts on each channel`;
   }
   const f = show.fixtures.find((x) => x.id === fixture);
   if (!f) return "";
@@ -118,6 +121,8 @@ export interface SourceChip {
   idle?: boolean;
   /** An input that changes the value without giving one. */
   noValue?: boolean;
+  /** An effect instance that acts on the mixed value (FR-816, FR-839). */
+  afterMix?: boolean;
 }
 
 /**

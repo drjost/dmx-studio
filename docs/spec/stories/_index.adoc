@@ -383,3 +383,7 @@ include::US-603-see-a-group-on-a-plan-of-the-stage.adoc[leveloffset=+1]
 include::US-604-meter-levels-and-read-the-show-status.adoc[leveloffset=+1]
 
 include::US-605-see-displays-on-a-phone.adoc[leveloffset=+1]
+
+include::US-608-see-effect-instances-among-the-inputs-of-a-fixture.adoc[leveloffset=+1]
+
+include::US-609-see-every-channel-of-a-control-or-effect-instance.adoc[leveloffset=+1]
