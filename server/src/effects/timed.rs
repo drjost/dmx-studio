@@ -28,11 +28,11 @@ pub(super) fn memories(kind: StepKind) -> usize {
 pub(super) fn pattern(kind: u8, size: f32, invert: bool, at: &Moment) -> f32 {
     let size = (size.round() as usize).max(1);
     let picked = match kind {
-        0 => at.i % 2 == 0,
+        0 => at.i.is_multiple_of(2),
         1 => at.i % 2 == 1,
-        2 => at.i % size == 0,
+        2 => at.i.is_multiple_of(size),
         3 => at.i < at.n.div_ceil(2),
-        _ => (at.i / size) % 2 == 0,
+        _ => (at.i / size).is_multiple_of(2),
     };
     f32::from(u8::from(picked != invert))
 }

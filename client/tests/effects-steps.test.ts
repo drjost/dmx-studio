@@ -35,7 +35,12 @@ describe("the steps per fixture and over time", () => {
   // @req FR-830
   it("draws the lane a Spread adds as one value per fixture", () => {
     expect(STEPS.Spread.group).toBe("Distribute");
-    const d = setSource(addStep(addStep(newDefinition("A"), "Clock"), "Spread"), 1, "phase", "Phase");
+    const d = setSource(
+      addStep(addStep(newDefinition("A"), "Clock"), "Spread"),
+      1,
+      "phase",
+      "Phase",
+    );
     expect(laneGrid(d).find((r) => r.lane === "Spread")?.spreadFrom).toBe(2);
     expect(laneGrid(d).find((r) => r.lane === "Phase")?.spreadFrom).toBeNull();
   });

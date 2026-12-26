@@ -459,7 +459,10 @@ export function fixedText(step: EffectStep, spec: SettingSpec): string {
   if (spec.range === "Switch") return value > 0.5 ? "on" : "off";
   if (spec.range === "Time") {
     const clock = STEPS[step.kind].settings.find((s) => s.name === "clock");
-    const beats = (step.kind === "Clock" || step.kind === "Delay") && clock && Math.round(fixedValue(step, clock)) === 0;
+    const beats =
+      (step.kind === "Clock" || step.kind === "Delay") &&
+      clock &&
+      Math.round(fixedValue(step, clock)) === 0;
     return `${value} ${beats ? "beats" : "s"}`;
   }
   if (spec.low === 0 && spec.high === 1) return `${Math.round(value * 100)} %`;
@@ -632,13 +635,20 @@ export function addBuiltin(d: EffectDefinition, which: BuiltInChoice): Result<Ef
           },
         ]
       : which === "Before"
-        ? [{ name: "Before", kind: { type: "Dmx8" as const }, default: 0, builtin: "Before" as const }]
+        ? [
+            {
+              name: "Before",
+              kind: { type: "Dmx8" as const },
+              default: 0,
+              builtin: "Before" as const,
+            },
+          ]
         : (["Fixture", "Count"] as const).map((name) => ({
-          name,
-          kind: { type: "Number" as const, low: 0, high: 255 },
-          default: 0,
-          builtin: name,
-        }));
+            name,
+            kind: { type: "Number" as const, low: 0, high: 255 },
+            default: 0,
+            builtin: name,
+          }));
   if (inputs.some((i) => d.inputs.some((other) => other.builtin === i.builtin)))
     return { error: `the input ${which} is there already` };
   for (const input of inputs) {

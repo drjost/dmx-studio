@@ -6607,7 +6607,7 @@ Source:: drjost, 2026-12-25 (chat: integrating effects into the current design w
 
 [#FR-816]
 === FR-816: A definition that reads the value before it acts after the mix
-Status:: implemented
+Status:: approved
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6621,7 +6621,7 @@ Source:: Q-491
 
 [#FR-817]
 === FR-817: Feed one instance into another
-Status:: implemented
+Status:: approved
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
@@ -6870,7 +6870,7 @@ Source:: Q-499; prototype docs/prototypes/effects/Map.dc.html and Editor.dc.html
 
 [#FR-835]
 === FR-835: Show and stop the running instances
-Status:: implemented
+Status:: approved
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-006>>
 Priority:: should
