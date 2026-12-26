@@ -19,7 +19,7 @@
   import Masters from "./Masters.svelte";
   import PhoneMore from "./phone/PhoneMore.svelte";
   import { PHONE_SCREENS } from "./phone";
-  import { PHONE_ICONS, phoneHeader, phoneOutputText, phoneSubtitle } from "./lib/phone";
+  import { PHONE_ICONS, phoneHeader, phoneOutputText, phoneSubtitle, phoneTempo } from "./lib/phone";
   import { MidiRouter, resumeMidi } from "./lib/midi";
   import { SCREENS } from "./screens";
   import type { ScreenContext } from "./screens/context";
@@ -305,6 +305,21 @@
         <strong>{phoneHead.title}</strong>
         <span class="phonesub">{phoneHead.subtitle}</span>
         <span class="grow"></span>
+        {#if $phoneTempo}
+          <!-- @req FR-914 -->
+          <span class="phonetempo mono">
+            {$phoneTempo.bpm} BPM
+            <span
+              class="beatmarks"
+              role="img"
+              aria-label={`Beat ${$phoneTempo.beat} of ${$phoneTempo.beats}`}
+            >
+              {#each { length: $phoneTempo.beats }, i (i)}
+                <span class={["beatmark", { lit: $phoneTempo.beat === i + 1, first: i === 0 }]}></span>
+              {/each}
+            </span>
+          </span>
+        {/if}
         {#if show}
           <button
             type="button"
@@ -852,5 +867,28 @@
   }
   .error {
     margin-bottom: var(--pad);
+  }
+  .phonetempo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .beatmarks {
+    display: flex;
+    gap: 3px;
+  }
+  .beatmark {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+  }
+  .beatmark.lit {
+    background: var(--accent);
+  }
+  .beatmark.lit.first {
+    background: #f5a524;
   }
 </style>

@@ -41,6 +41,8 @@
   import { channelMark } from "../lib/channelvalue";
   import { hueSaturation, remoteColour } from "../lib/groupcolour";
   import { linkMissing } from "../lib/controlpages";
+  import { isDisplay } from "../lib/displays";
+  import DisplayControl from "./DisplayControl.svelte";
 
   let {
     control,
@@ -220,6 +222,10 @@
   }
 </script>
 
+{#if isDisplay(control)}
+<!-- @req FR-907, FR-909 -->
+<DisplayControl {control} {show} {send} />
+{:else}
 <div
   class={["live", control.kind, { missing, lit }]}
   style:--kind={colour}
@@ -516,7 +522,7 @@
     </div>
   {/if}
 </div>
-
+{/if}
 <style>
   /* One card per control (UI prototype 2, board Live, ADR-0090). */
   .live {

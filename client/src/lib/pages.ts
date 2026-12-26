@@ -11,6 +11,7 @@ import type { Layout } from "../protocol/Layout";
 import type { Link } from "../protocol/Link";
 import type { Page } from "../protocol/Page";
 import type { State } from "../protocol/State";
+import { DISPLAY_KINDS, displayLabel, isDisplay } from "./displays";
 import { groupChannelLabel } from "./mixing";
 import { sceneAnimations } from "./session";
 
@@ -68,7 +69,8 @@ export const KINDS: { kind: ControlKind; name: string; w: number; h: number }[] 
 /** Name and size of a kind; the colour row comes from a palette (FR-390). */
 export function kindInfo(kind: ControlKind): { name: string; w: number; h: number } {
   if (kind === "ColourRow") return { name: "Colour row", w: 3, h: 1 };
-  return KINDS.find((k) => k.kind === kind) ?? { name: kind, w: 1, h: 1 };
+  // @req FR-906
+  return [...KINDS, ...DISPLAY_KINDS].find((k) => k.kind === kind) ?? { name: kind, w: 1, h: 1 };
 }
 
 /** The functions of the Functions tab. */
@@ -171,6 +173,8 @@ export function targetName(link: Link, show?: State): string {
 // @req FR-396
 export function labelOf(control: Control, show?: State): string {
   if (control.label !== undefined && control.label.trim() !== "") return control.label;
+  // @req FR-906
+  if (isDisplay(control)) return displayLabel(control);
   const first = targetsOf(control)[0];
   return first ? targetName(first, show) : kindInfo(control.kind).name;
 }
@@ -474,6 +478,8 @@ export function dropItem(
     if (item.type === "Kind") return refuse(layout, "Drop a control kind on an empty cell.");
     const control = page.controls[hit];
     if (!control) return refuse(layout, "There is no such control.");
+    // @req FR-907
+    if (isDisplay(control)) return refuse(layout, "A display has no targets.");
     const link = linkOf(item);
     const targets = targetsOf(control);
     if (targets.some((t) => sameLink(t, link))) {

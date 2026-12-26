@@ -213,14 +213,19 @@ fn a_group_shown_by_a_display_is_deleted_only_when_confirmed() {
 // @req FR-913, US-604
 #[test]
 fn the_status_scene_is_the_scene_recalled_last_while_its_recall_is_on() {
-    let (mut engine, id) = rig();
+    let (mut engine, _) = rig();
+    let now = Instant::now();
     assert_eq!(engine.status_scene(), None);
 
-    engine.recall_scene("Warm", Instant::now()).unwrap();
+    engine.launch_row("Warm", now).unwrap();
+    engine.tick(now + Duration::from_secs(5));
     assert_eq!(engine.status_scene(), Some("Warm"));
 
-    // Setting the only value of the scene by hand ends the recall.
-    engine.set(&[id], Attribute::Intensity, Percent(10.0));
+    // Stopping its column releases what the scene set.
+    engine
+        .stop_column("Wash", now + Duration::from_secs(5))
+        .unwrap();
+    engine.tick(now + Duration::from_secs(10));
     assert_eq!(engine.status_scene(), None);
 }
 
@@ -274,7 +279,7 @@ fn the_status_reaches_every_device() {
         name: "Cold".into(),
         level: Percent(30.0),
     });
-    let state = running.state();
+    let state = running.handle().state();
     let deadline = Instant::now() + Duration::from_secs(2);
     loop {
         let s = state.borrow().clone();

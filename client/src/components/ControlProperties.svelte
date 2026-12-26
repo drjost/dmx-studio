@@ -61,6 +61,8 @@
   } from "../lib/linking";
   import { cssColour, rgbOf } from "../lib/palettes";
   import TargetPicker from "./TargetPicker.svelte";
+  import DisplayProperties from "./DisplayProperties.svelte";
+  import { isDisplay, setDisplay } from "../lib/displays";
   import { chainOf, mapColumnOfLink } from "../lib/chains";
   import { cellOf, columnsOf, launchable } from "../lib/session";
   import ChainView from "../ChainView.svelte";
@@ -199,7 +201,9 @@
   const operated = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [] : [{ t, i }])));
   const picked = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [{ t, i }] : [])));
   /** Controls that show the box of fixtures and channels. */
-  const reaching = $derived(control.kind !== "Label" && control.kind !== "Crossfader");
+  const reaching = $derived(
+    control.kind !== "Label" && control.kind !== "Crossfader" && !isDisplay(control),
+  );
   // @req FR-818
   const ADD_TABS: DrawerTab[] = [
     "Scenes",
@@ -248,7 +252,15 @@
       />
     </label>
 
-    {#if control.kind !== "Label"}
+    {#if isDisplay(control)}
+      <!-- @req FR-907, FR-908 -->
+      <DisplayProperties
+        {control}
+        {show}
+        {send}
+        onset={(change) => onedit(setDisplay(layout, page, index, change))}
+      />
+    {:else if control.kind !== "Label"}
       <!-- @req FR-392, FR-393, FR-458 -->
       <div class="field">
         <span>What it operates</span>

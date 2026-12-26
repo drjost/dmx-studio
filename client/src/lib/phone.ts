@@ -12,6 +12,9 @@ import { targetsOf } from "./pages";
 /** The page the Live tab shows; the header reads it as its subtitle. */
 export const phoneSubtitle = writable("");
 
+/** The tempo and beat the phone header shows, or none (FR-914). */
+export const phoneTempo = writable<{ bpm: number; beat: number; beats: number } | null>(null);
+
 /** The icons of the tab bar (24 x 24 paths of the board Phone). */
 export const PHONE_ICONS: Record<PhoneTab, string> = {
   Live: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",

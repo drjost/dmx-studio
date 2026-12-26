@@ -54,6 +54,11 @@
   /** The views of the same patch (FR-322, FR-527). */
   const VIEWS = ["Fixtures", "Addresses", "Stage plan"] as const;
   let view: (typeof VIEWS)[number] = $state("Fixtures");
+  // @req FR-911: a plan display links to the Stage plan view.
+  $effect(() => {
+    const wanted = VIEWS.find((v) => v === ctx.section);
+    if (wanted) view = wanted;
+  });
 
   // The queue of fixtures to add and where they will go (FR-302 to FR-311).
   let queue: Queued[] = $state([]);

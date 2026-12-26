@@ -32,6 +32,106 @@ pub enum ControlKind {
     Positions,
     /// The colours of a palette or its own colours as buttons (FR-406).
     ColourRow,
+    /// A display of one tile per fixture of a group (FR-906, FR-909).
+    FixtureColours,
+    /// A display of those tiles placed by stage position (FR-911).
+    FixturePlan,
+    /// A display of read-only level bars (FR-912).
+    LevelMeter,
+    /// A display of tempo, scene, running effects and masters (FR-913).
+    Status,
+}
+
+impl ControlKind {
+    /// Whether the control only shows values and sets nothing (FR-907).
+    // @req FR-907
+    pub fn is_display(self) -> bool {
+        matches!(
+            self,
+            Self::FixtureColours | Self::FixturePlan | Self::LevelMeter | Self::Status
+        )
+    }
+}
+
+/// Which values a display shows (FR-901).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum ValueShown {
+    /// After the mix and the masters.
+    #[default]
+    Output,
+    /// After the mix and before the masters.
+    BeforeMasters,
+}
+
+/// How the tiles of a display are laid out (FR-908).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum DisplayLayout {
+    #[default]
+    Row,
+    /// Rows of 6 tiles.
+    Grid,
+}
+
+/// What one bar of a level meter shows (FR-912).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(tag = "type")]
+#[ts(export)]
+pub enum MeterSource {
+    /// One DMX channel, universe from 1, channel 1 to 512.
+    Channel { universe: u16, channel: u16 },
+    /// A group channel of a group.
+    GroupChannel { group: String, channel: String },
+    /// An output of an effect instance.
+    Output { instance: String, output: String },
+}
+
+fn yes() -> bool {
+    true
+}
+
+/// The source and options of a display (FR-908, FR-915).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Display {
+    /// The group of a Fixture colours or Fixture plan display.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub group: Option<String>,
+    /// The bars of a level meter.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<MeterSource>>")]
+    pub meters: Vec<MeterSource>,
+    #[serde(default)]
+    #[ts(optional, as = "Option<ValueShown>")]
+    pub shown: ValueShown,
+    #[serde(default)]
+    #[ts(optional, as = "Option<DisplayLayout>")]
+    pub layout: DisplayLayout,
+    #[serde(default = "yes")]
+    #[ts(optional, as = "Option<bool>")]
+    pub intensity_bar: bool,
+    #[serde(default = "yes")]
+    #[ts(optional, as = "Option<bool>")]
+    pub tap_values: bool,
+    #[serde(default)]
+    #[ts(optional, as = "Option<bool>")]
+    pub names: bool,
+}
+
+impl Default for Display {
+    fn default() -> Self {
+        Self {
+            group: None,
+            meters: Vec::new(),
+            shown: ValueShown::default(),
+            layout: DisplayLayout::default(),
+            intensity_bar: true,
+            tap_values: true,
+            names: false,
+        }
+    }
 }
 
 /// How a control acts on all of its targets (FR-393, FR-399, FR-401).
@@ -287,9 +387,32 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(optional, as = "Option<bool>")]
     pub linked: bool,
+    /// The source and options of a display (FR-915); absent for every other
+    /// control and for a display that keeps the defaults.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub display: Option<Display>,
 }
 
 impl Control {
+    /// Takes away everything with which a display could set a value.
+    // @req FR-907
+    fn silence_display(&mut self) {
+        if !self.kind.is_display() {
+            return;
+        }
+        self.link = None;
+        self.targets.clear();
+        self.behaviour = None;
+        self.attribute = None;
+        self.mixer = None;
+        self.colours = None;
+        self.presets.clear();
+        self.move_ms = 0;
+        self.shape = None;
+        self.sends.clear();
+    }
+
     /// A control without targets or settings.
     pub fn new(name: &str, kind: ControlKind, x: u8, y: u8, w: u8, h: u8) -> Control {
         Control {
@@ -312,6 +435,7 @@ impl Control {
             shape: None,
             sends: Vec::new(),
             linked: false,
+            display: None,
         }
     }
 }
@@ -357,6 +481,7 @@ pub fn convert(layout: &mut Layout) {
             {
                 control.targets.push(link);
             }
+            control.silence_display();
         }
     }
     if layout.columns == COLUMNS && layout.rows == ROWS {

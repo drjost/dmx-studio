@@ -43,15 +43,19 @@
     send,
     report,
     connected,
+    initial = null,
   }: {
     show: State;
     send: (message: ClientMessage) => void;
     report: FlowReport | undefined;
     connected: boolean;
+    /** The fixture to trace first, e.g. from a tile of a display (FR-910). */
+    initial?: number | null;
   } = $props();
 
   let by: "fixture" | "control" = $state("fixture");
-  let picked: number | null = $state(null);
+  // svelte-ignore state_referenced_locally
+  let picked: number | null = $state(initial);
   let pickedSource: string | null = $state(null);
   // The board opens with the first fixture or control already traced.
   const fixture = $derived(picked ?? show.fixtures[0]?.id ?? null);

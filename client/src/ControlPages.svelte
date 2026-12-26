@@ -36,6 +36,7 @@
     type Edit,
   } from "./lib/pages";
   import { chipLook } from "./lib/livecard";
+  import { displayItems } from "./lib/displays";
   import { linkedCopy, placementCount, shareEdit } from "./lib/placements";
   import { rememberedLevel } from "./lib/controls";
   import PlacementMark from "./components/PlacementMark.svelte";
@@ -561,6 +562,25 @@
               {:else}
                 <li class="none">No {tab.toLowerCase()} in this project yet.</li>
               {/each}
+              {#if tab === "Controls"}
+                <!-- @req FR-906 -->
+                <li class="group">Displays</li>
+                {#each displayItems() as { name, description, item } (name)}
+                  <li>
+                    <button
+                      type="button"
+                      class={["item", { armed: armed?.type === "Kind" && armed.kind === (item.type === "Kind" ? item.kind : undefined) }]}
+                      title={description}
+                      onpointerdown={(e) => begin(e, { type: "item", item, name })}
+                      onkeydown={(e) => armKey(e, item)}
+                    >
+                      <span class="mark"></span>
+                      {name}
+                      <small>{description}</small>
+                    </button>
+                  </li>
+                {/each}
+              {/if}
             </ul>
             {#if armed}
               <p class="hint-line">Tap a cell to place it, or a control to add it as a target.</p>
@@ -1061,5 +1081,11 @@
     .bar {
       flex-wrap: wrap;
     }
+  }
+  .items .group {
+    align-self: center;
+    font-size: var(--fs-small);
+    font-weight: 700;
+    color: var(--muted);
   }
 </style>
