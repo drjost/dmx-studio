@@ -3,6 +3,7 @@ import type { Attribute } from "./Attribute";
 import type { Behaviour } from "./Behaviour";
 import type { ControlColour } from "./ControlColour";
 import type { ControlKind } from "./ControlKind";
+import type { Indicator } from "./Indicator";
 import type { Link } from "./Link";
 import type { MixerMode } from "./MixerMode";
 import type { PaletteColour } from "./PaletteColour";
@@ -48,4 +49,8 @@ sends?: Array<TargetSend>,
  * One placement of a control: the linked controls with the same name,
  * in this or another layout, are the same control (FR-717, FR-718).
  */
-linked?: boolean, };
+linked?: boolean, 
+/**
+ * What the knob stripe of a fader shows (FR-904, FR-905, FR-915).
+ */
+indicator?: Indicator, };

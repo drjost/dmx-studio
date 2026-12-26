@@ -113,7 +113,7 @@ async fn watch(url: String, ids: Vec<u32>, until: tokio::time::Instant) -> Vec<I
 
 // @req US-600, NFR-090
 #[tokio::test(flavor = "multi_thread")]
-#[ignore = "real-time test: needs an idle CPU; CI runs it with --ignored"]
+#[ignore = "real-time test: needs an idle CPU; run it with --ignored"]
 async fn five_watching_devices_follow_an_effect_while_frames_go_out() {
     let (socket, target) = node();
     let (engine, ids) = rig();

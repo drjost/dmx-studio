@@ -41,6 +41,7 @@
   import { channelMark } from "../lib/channelvalue";
   import { hueSaturation, remoteColour } from "../lib/groupcolour";
   import { linkMissing } from "../lib/controlpages";
+  import { useStripe } from "../lib/stripe.svelte";
 
   let {
     control,
@@ -56,6 +57,13 @@
 
   const label = $derived(labelOf(control, show));
   const colour = $derived(colourOf(control));
+  // @req FR-902: the live colour in the knob of a fader.
+  const stripe = useStripe(
+    () => control,
+    () => show,
+    () => selection,
+    () => send,
+  );
   const behaviour = $derived(behaviourOf(control));
   const missing = $derived(linkMissing(control, show));
   const targets = $derived(targetsOf(control));
@@ -318,6 +326,7 @@
         disabled={missing || idle}
         oninput={fade}
         style:background-image={markLine}
+        style:--knob-stripe={stripe.colour}
       />
       <output class="value mono">
         {missing ? "Scene missing" : idle ? "Not linked" : valueText(control, level)}

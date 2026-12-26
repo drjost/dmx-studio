@@ -21,6 +21,7 @@
   } from "../lib/controls";
   import { channelMark } from "../lib/channelvalue";
   import { linkMissing } from "../lib/controlpages";
+  import { useStripe } from "../lib/stripe.svelte";
   import { isLinked } from "../lib/livecard";
   import { colourOf, labelOf, targetsOf } from "../lib/pages";
   import { buttonOn, buttonSub, padText } from "../lib/phone";
@@ -40,6 +41,14 @@
 
   const label = $derived(labelOf(control, show));
   const colour = $derived(colourOf(control));
+  // Only the fader card: the other kinds get theirs in LiveControl.
+  // @req FR-902
+  const stripe = useStripe(
+    () => control,
+    () => show,
+    () => selection,
+    () => send,
+  );
   const targets = $derived(targetsOf(control));
   const missing = $derived(linkMissing(control, show));
   const isPalette = $derived(
@@ -149,6 +158,7 @@
       style:accent-color={colour}
       style:background-image={markLine}
       style:--fader-fill={colour}
+      style:--knob-stripe={stripe.colour}
       oninput={fade}
     />
     <span class="mono value" style:color={colour}>

@@ -10,7 +10,12 @@ import { indicatorText, indicatorTree, knobStripe, stripeQuery } from "../src/li
 import { fixtureLight } from "../src/lib/stageplan";
 import css from "../src/app.css?raw";
 
-function fixture(id: number, address: number, channels: Attribute[], name = `F${id}`): FixtureState {
+function fixture(
+  id: number,
+  address: number,
+  channels: Attribute[],
+  name = `F${id}`,
+): FixtureState {
   return {
     id,
     name,
@@ -146,7 +151,9 @@ describe("the automatic stripe", () => {
       fader({ behaviour: "Size" }),
     ]) {
       expect(stripeQuery(none, show(), []).fixtures).toEqual([]);
-      expect(knobStripe(none, show(), [], report({ fixtures: [lit(2, [1, 1, 1])] }))).toBeUndefined();
+      expect(
+        knobStripe(none, show(), [], report({ fixtures: [lit(2, [1, 1, 1])] })),
+      ).toBeUndefined();
     }
   });
 
@@ -224,7 +231,7 @@ describe("a chosen indicator", () => {
   it("is picked from groups with Colour, fixtures, channels, group channels and outputs", () => {
     const tree = indicatorTree(show());
     const all: string[] = [];
-    const walk = (nodes: typeof tree[number]["nodes"]) => {
+    const walk = (nodes: (typeof tree)[number]["nodes"]) => {
       for (const n of nodes) {
         if (n.indicator) all.push(indicatorText(n.indicator, show()));
         walk(n.children);

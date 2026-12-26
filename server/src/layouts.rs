@@ -191,6 +191,37 @@ pub enum Link {
     },
 }
 
+/// What the knob stripe of a fader shows instead of the automatic colour
+/// (FR-904, FR-905); a control without one is Automatic.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "type")]
+#[ts(export)]
+pub enum Indicator {
+    /// No stripe, "None" in the properties (FR-905).
+    Off,
+    /// The colour of a group with the group channel Colour (FR-725).
+    GroupColour {
+        group: String,
+    },
+    Fixture {
+        fixture: FixtureId,
+    },
+    /// A fixture channel, universe from 1, channel 1 to 512.
+    Channel {
+        universe: u16,
+        channel: u16,
+    },
+    GroupChannel {
+        group: String,
+        channel: String,
+    },
+    /// An output of an effect instance.
+    Output {
+        instance: String,
+        output: String,
+    },
+}
+
 fn is_zero(value: &u32) -> bool {
     *value == 0
 }
@@ -287,6 +318,10 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(optional, as = "Option<bool>")]
     pub linked: bool,
+    /// What the knob stripe of a fader shows (FR-904, FR-905, FR-915).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub indicator: Option<Indicator>,
 }
 
 impl Control {
@@ -301,6 +336,7 @@ impl Control {
             h,
             link: None,
             targets: Vec::new(),
+            indicator: None,
             label: None,
             colour: None,
             behaviour: None,

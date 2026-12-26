@@ -61,6 +61,8 @@
   } from "../lib/linking";
   import { cssColour, rgbOf } from "../lib/palettes";
   import TargetPicker from "./TargetPicker.svelte";
+  import IndicatorPicker from "./IndicatorPicker.svelte";
+  import { indicatorText } from "../lib/knobstripe";
   import { chainOf, mapColumnOfLink } from "../lib/chains";
   import { cellOf, columnsOf, launchable } from "../lib/session";
   import ChainView from "../ChainView.svelte";
@@ -103,6 +105,14 @@
 
   const PICKED: Link["type"][] = ["Group", "GroupChannel", "Fixture", "Channel"];
   let picking = $state(false);
+  let pickingIndicator = $state(false);
+  /** Automatic is stored as no indicator (FR-915). */
+  function setIndicator(indicator: Control["indicator"]) {
+    change({ ...control, indicator });
+    pickingIndicator = false;
+  }
+  // A source that is gone shows as Automatic (FR-904).
+  const shown = $derived(indicatorText(control.indicator, show));
   let preset = $state(0);
   const presets = $derived(presetsOf(control));
   const chosen = $derived(Math.min(preset, presets.length - 1));
@@ -570,6 +580,46 @@
       </div>
     {/if}
 
+    {#if control.kind === "Fader" && targets[0]?.type !== "Crossfader"}
+      <!-- @req FR-904, FR-905 -->
+      <div class="field">
+        <span>Colour stripe in the knob</span>
+        <div class="segment" role="group" aria-label="Indicator">
+          <button
+            type="button"
+            class={{ on: shown === "Automatic" }}
+            aria-pressed={shown === "Automatic"}
+            onclick={() => setIndicator(undefined)}
+          >
+            Automatic
+          </button>
+          <button
+            type="button"
+            class={{ on: shown === "None" }}
+            aria-pressed={shown === "None"}
+            onclick={() => setIndicator({ type: "Off" })}
+          >
+            None
+          </button>
+          <button
+            type="button"
+            class={{ on: shown !== "Automatic" && shown !== "None" }}
+            aria-pressed={shown !== "Automatic" && shown !== "None"}
+            onclick={() => (pickingIndicator = true)}
+          >
+            {shown !== "Automatic" && shown !== "None" ? shown : "Choose a source…"}
+          </button>
+        </div>
+        <span class="help">
+          {shown === "Automatic"
+            ? "Shows the light of the first fixture the fader reaches."
+            : shown === "None"
+              ? "The knob has no stripe."
+              : "Shows this source; the fader does not operate it."}
+        </span>
+      </div>
+    {/if}
+
     {#if hasRow}
       <!-- @req FR-406 -->
       <div class="field">
@@ -879,6 +929,10 @@
   <Panel title="Chain of {mapColumn}" mode="drawer" onclose={() => (mapping = false)}>
     <ChainView {show} {send} column={mapColumn} compact />
   </Panel>
+{/if}
+
+{#if pickingIndicator}
+  <IndicatorPicker {show} onpick={setIndicator} onclose={() => (pickingIndicator = false)} />
 {/if}
 
 {#if picking}

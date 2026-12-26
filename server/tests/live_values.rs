@@ -173,7 +173,7 @@ fn page_with(indicators: &[Option<Indicator>]) -> Layout {
         .iter()
         .enumerate()
         .map(|(i, indicator)| {
-            let mut c = Control::new(&format!("F{i}"), ControlKind::Fader, i as u8, 0, 1, 3);
+            let mut c = Control::new(&format!("F{i}"), ControlKind::Fader, i as u8 + 1, 1, 1, 3);
             c.indicator = indicator.clone();
             c
         })
@@ -256,7 +256,14 @@ fn indicators(layouts: &[Layout]) -> Vec<Option<Indicator>> {
 #[tokio::test(flavor = "multi_thread")]
 async fn an_indicator_whose_source_is_deleted_returns_to_automatic() {
     let (mut engine, ids) = rig();
-    engine.set_layout(page_with(&every_kind(&ids))).unwrap();
+    let rgb = fixture_type("Rgb", &[Attribute::Red, Attribute::Green, Attribute::Blue]);
+    let wash = engine.add_fixture("Wash", &rgb, "Standard", 1, 10).unwrap();
+    engine.save_group("Washes", &[wash]).unwrap();
+    let mut kinds = every_kind(&ids);
+    kinds.push(Some(Indicator::GroupColour {
+        group: "Washes".into(),
+    }));
+    engine.set_layout(page_with(&kinds)).unwrap();
     let running = engine::spawn(engine, Output::new().unwrap());
     let handle = running.handle();
 
@@ -283,7 +290,8 @@ async fn an_indicator_whose_source_is_deleted_returns_to_automatic() {
     };
 
     assert_eq!(after[1], Some(Indicator::Off), "None is no source");
-    assert!(after[2].is_some() && after[5].is_some(), "the group stays");
+    assert_eq!(after[2], None, "Front has no red, green and blue");
+    assert!(after[5].is_some() && after[7].is_some(), "the groups stay");
     assert_eq!(after[4], None, "the channel went with its fixture");
     assert_eq!(after[6], None, "the instance is gone");
     running.stop();
