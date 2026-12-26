@@ -392,6 +392,9 @@ While fixtures are placed on the stage plan, the system shall show the
 current intensity, colour and direction of each fixture on a two-dimensional
 view.
 
+The colour includes amber, lime, cyan, magenta, yellow, UV and the named
+slot of a colour wheel, as FR-900 says (Q-521, drjost, 2026-12-26).
+
 The view shows the computed light whenever fixtures are placed, whether
 output is on or off (Q-192, amendment of ADR-0023). The placements are stored
 in the project as optional fields of format 1 (ADR-0047), so every device
@@ -7012,6 +7015,10 @@ values (FR-034), whether output is switched on or off (FR-035), and show a
 fixture without red, green, blue or white channels in white at the level of
 its intensity channel.
 
+The light includes amber and lime in their colours, cyan, magenta and
+yellow subtracted from white, the colour of the colour wheel slot where
+the fixture file names one, and UV as a violet tint (Q-521).
+
 Source:: drjost, 2026-12-26 (chat: white stripe for faders without colour channels); prototype docs/prototypes/live-displays; Q-521
 
 [#FR-901]
@@ -7048,6 +7055,8 @@ The stripe follows the level of the fader, the grand master, blackout and
 any effect, scene or control that changes that fixture. A fader whose
 targets reach fixtures without colour channels thus shows a white stripe
 that shows their intensity only.
+
+The knob gets no further meter beside its track (Q-527).
 
 Source:: drjost, 2026-12-26 (chat: "I like the faders with colour indication in the knob"; decisions: output after masters, white stripe for intensity); prototype docs/prototypes/live-displays/Main.dc.html; Q-520
 
@@ -7216,6 +7225,11 @@ beats per minute with one mark per beat of the bar, the mark of the current
 beat lit and the first beat in its own colour, the bar number, the current
 scene (Q-525), the running effect instances with their groups or "None",
 the speed master and the grand master in percent.
+
+The current scene is the one recalled last, by a button, a Session row or
+the Scenes panel, while its recall is still on, with "+2" after its name
+when two more scenes are up on scene faders, and "None" after a release or
+Stop all (Q-525).
 
 Source:: prototype docs/prototypes/live-displays/Main.dc.html (Status); Q-525
 

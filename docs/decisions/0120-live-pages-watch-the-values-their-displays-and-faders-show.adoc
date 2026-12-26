@@ -1,8 +1,8 @@
 [#ADR-0120]
 = ADR-0120: Live pages watch the values their displays and fader stripes show
-:status: proposed
+:status: accepted
 :date: 2026-12-26
-:decision-makers: drjost, proposed by agent
+:decision-makers: drjost (accepted 2026-12-26), proposed by agent
 
 Status:: {status}
 Traces to:: <<FR-900>>, <<FR-901>>, <<FR-902>>, <<FR-904>>, <<FR-912>>, <<FR-913>>, <<NFR-090>>, <<ADR-0072>>, <<ADR-0060>>
