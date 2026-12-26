@@ -2,7 +2,7 @@
 
 `demo-venue.dmxstudio.json` is a small venue rig that uses the features of the
 new user interface. It was built through the real server (the ignored test
-`build_the_example_show` in `server/tests/demo_show.rs` rebuilds it) and a test
+`build_the_example_show` in `server/tests/it/demo_show.rs` rebuilds it) and a test
 checks that it still opens without loss.
 
 == Contents

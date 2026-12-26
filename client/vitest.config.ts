@@ -6,6 +6,9 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     // Style sheets are read as text by the tests of the shared look (NFR-056).
     css: true,
+    // Worktrees share node_modules by a link; a module cache that another
+    // checkout filled makes Vite refuse `?raw` imports ("Denied ID").
+    fsModuleCache: false,
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
