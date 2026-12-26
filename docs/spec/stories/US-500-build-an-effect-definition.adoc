@@ -1,6 +1,6 @@
 [#US-500]
 = US-500: Build an effect definition from inputs, steps and outputs
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-800>>, <<FR-801>>, <<FR-802>>, <<FR-803>>, <<FR-804>>, <<FR-809>>, <<FR-836>>
 
 As a lighting operator, I want to build an effect as a row of steps between

@@ -257,8 +257,8 @@
               <button type="button" class="fx-mi" onclick={() => builtin("Fixture")}>
                 Fixture · index and count
               </button>
-              <button type="button" class="fx-mi" disabled title="Comes with FR-816">
-                Value before the effect · not yet
+              <button type="button" class="fx-mi" onclick={() => builtin("Before")}>
+                Value before the effect
               </button>
             </div>
           {/if}
@@ -392,7 +392,7 @@
         aria-label="Search steps"
       />
       <div class="catalogue">
-        {#each ["Make", "Change", "Script"] as group (group)}
+        {#each ["Make", "Change", "Distribute", "Time", "Script"] as group (group)}
           <b>{group}</b>
           <span>
             {#each found(group) as kind (kind)}

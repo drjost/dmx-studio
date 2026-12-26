@@ -4872,6 +4872,8 @@ pub enum Command {
     StopEffect {
         name: String,
     },
+    /// Stops every running effect instance (FR-835).
+    StopAllEffects,
 }
 
 /// A fixture with the levels set on it, as devices show it.
@@ -5767,6 +5769,10 @@ impl Worker {
             Command::ReleaseEffect { name } => self.engine.release_effect(&name, Instant::now()),
             Command::StartEffect { name } => self.engine.start_effect(&name, Instant::now()),
             Command::StopEffect { name } => self.engine.stop_effect(&name),
+            Command::StopAllEffects => {
+                self.engine.stop_all_effects();
+                Ok(())
+            }
         }
     }
 
