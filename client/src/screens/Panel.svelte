@@ -8,6 +8,7 @@
     title,
     mode,
     edge = "right",
+    bare = false,
     onclose,
     children,
   }: {
@@ -15,6 +16,8 @@
     mode: "sheet" | "drawer" | "side";
     /** The edge a drawer opens from. */
     edge?: "left" | "right";
+    /** The content draws its own head with its own close button (Palettes). */
+    bare?: boolean;
     onclose: () => void;
     children: Snippet;
   } = $props();
@@ -27,19 +30,40 @@
   <div class="backdrop" role="presentation" onclick={onclose}></div>
 {/if}
 <div
-  class={["sheet", mode, { left: mode === "drawer" && edge === "left" }]}
+  class={["sheet", mode, { left: mode === "drawer" && edge === "left", bare }]}
   role="dialog"
   aria-modal={mode !== "side"}
-  aria-labelledby={id}
+  aria-label={bare ? title : undefined}
+  aria-labelledby={bare ? undefined : id}
 >
-  <div class="heading">
-    <h2 {id}>{title}</h2>
-    <button type="button" onclick={onclose}>Close</button>
-  </div>
+  {#if !bare}
+    <div class="heading">
+      <h2 {id}>{title}</h2>
+      <button type="button" onclick={onclose}>Close</button>
+    </div>
+  {/if}
   {@render children()}
 </div>
 
 <style>
+  /* A wider panel that fills its place from top to bottom (prototype palettes). */
+  .bare {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+  .bare.drawer {
+    width: min(470px, 90vw);
+  }
+  .bare.side {
+    position: static;
+    flex-basis: 470px;
+    align-self: stretch;
+    max-height: none;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+  }
   .heading {
     display: flex;
     align-items: center;

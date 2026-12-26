@@ -28,8 +28,8 @@ use crate::effects::{EffectDefinition, EffectInstance};
 use crate::engine::{
     Attribute, Cell, ChannelRoute, ChannelsReport, Command, EngineError, EngineHandle, FixtureCopy,
     FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery, FlowReport,
-    HangOutput, MuteTarget, NewFixture, Orientation, PROGRAMMER, PaletteChange, PaletteColour,
-    Percent, Processing, Quantise, Rgb, SceneTiming, State, ValuesQuery, ValuesReport,
+    HangOutput, MuteTarget, NewFixture, Orientation, PROGRAMMER, PaletteChange, Percent,
+    Processing, Quantise, Rgb, SceneTiming, State, ValuesQuery, ValuesReport,
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
@@ -325,36 +325,10 @@ pub enum ClientMessage {
         from: String,
         to: String,
     },
-    /// Saves named colours in their order as a palette. Legacy, to be
-    /// removed with the old Palettes panel.
-    SavePalette {
-        name: String,
-        colours: Vec<PaletteColour>,
-    },
     /// Renames a palette and every use of it.
     RenamePalette {
         from: String,
         to: String,
-    },
-    /// Adds a colour at the end of a palette.
-    /// Legacy, to be removed with the old Palettes panel.
-    AddPaletteColour {
-        palette: String,
-        colour: PaletteColour,
-    },
-    /// Renames a colour of a palette and every use of it.
-    /// Legacy, to be removed with the old Palettes panel.
-    RenamePaletteColour {
-        palette: String,
-        from: String,
-        to: String,
-    },
-    /// Moves a colour of a palette to a position, counted from 0.
-    /// Legacy, to be removed with the old Palettes panel.
-    MovePaletteColour {
-        palette: String,
-        colour: String,
-        index: u32,
     },
     /// Removes a colour from one palette; the name is missing there (FR-945).
     /// Called `RemovePaletteColour` since before the colour names.
@@ -440,20 +414,6 @@ pub enum ClientMessage {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         channel: Option<String>,
-    },
-    /// Sets the fixtures to a colour of a palette.
-    /// Legacy, to be removed with the old Palettes panel.
-    ApplyPaletteColour {
-        fixtures: Vec<FixtureId>,
-        palette: String,
-        colour: String,
-    },
-    /// Sets the current fixtures of a group to a colour of a palette.
-    /// Legacy, to be removed with the old Palettes panel.
-    ApplyPaletteColourToGroup {
-        group: String,
-        palette: String,
-        colour: String,
     },
     /// Sets how pan and tilt of a fixture are mounted (FR-037).
     SetOrientation {
@@ -902,7 +862,6 @@ impl TryFrom<ClientMessage> for Command {
                 Command::SetGroupFixtures { name, fixtures }
             }
             ClientMessage::RenameGroup { from, to } => Command::RenameGroup { from, to },
-            ClientMessage::SavePalette { name, colours } => Command::SavePalette { name, colours },
             ClientMessage::RenamePalette { from, to } => Command::RenamePalette { from, to },
             ClientMessage::SwitchMasterPalette { palette, change } => {
                 Command::SwitchMasterPalette { palette, change }
@@ -928,21 +887,6 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::ApplyColourNameToGroup { group, colour } => {
                 Command::ApplyColourNameToGroup { group, colour }
             }
-            ClientMessage::AddPaletteColour { palette, colour } => {
-                Command::AddPaletteColour { palette, colour }
-            }
-            ClientMessage::RenamePaletteColour { palette, from, to } => {
-                Command::RenamePaletteColour { palette, from, to }
-            }
-            ClientMessage::MovePaletteColour {
-                palette,
-                colour,
-                index,
-            } => Command::MovePaletteColour {
-                palette,
-                colour,
-                index: usize::try_from(index).unwrap_or(usize::MAX),
-            },
             ClientMessage::RemovePaletteColour { palette, colour } => {
                 Command::RemovePaletteColour { palette, colour }
             }
@@ -1038,24 +982,6 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetGroupMaster { group, level } => Command::SetGroupMaster {
                 group,
                 level: Percent(level),
-            },
-            ClientMessage::ApplyPaletteColour {
-                fixtures,
-                palette,
-                colour,
-            } => Command::ApplyPaletteColour {
-                fixtures,
-                palette,
-                colour,
-            },
-            ClientMessage::ApplyPaletteColourToGroup {
-                group,
-                palette,
-                colour,
-            } => Command::ApplyPaletteColourToGroup {
-                group,
-                palette,
-                colour,
             },
             // @req FR-037
             ClientMessage::SetOrientation {

@@ -28,6 +28,7 @@
     quantiseMessage,
     refreshMs,
     instanceCell,
+    paletteCell,
     setClipMessage,
     rowState,
     rowSub,
@@ -41,6 +42,7 @@
     waitText,
   } from "./lib/session";
   import { groupColour } from "./lib/groupcolours";
+  import { changeOf } from "./lib/palettes";
 
   let {
     show,
@@ -132,6 +134,32 @@
   function removeEffect() {
     if (effectSceneName && effectColumnName)
       send(setClipMessage(effectSceneName, effectColumnName, null));
+  }
+
+  // ---- palette clip (FR-950) -----------------------------------------------
+  let paletteScene = $state("");
+  let paletteColumn = $state("");
+  let paletteName = $state("");
+  let paletteFade = $state(true);
+  let paletteSeconds = $state(2);
+  const paletteSceneName = $derived(paletteScene || scenes[0]?.name || "");
+  const paletteColumnName = $derived(paletteColumn || columns[0]?.name || "");
+  const palette = $derived(paletteName || show.palettes[0]?.name || "");
+  const paletteBefore = $derived(
+    scenes.find((s) => s.name === paletteSceneName)?.clips?.[paletteColumnName],
+  );
+
+  // @req FR-950
+  function applyPalette() {
+    if (paletteSceneName && paletteColumnName && palette) {
+      const change = changeOf(paletteFade, paletteSeconds);
+      send(setClipMessage(paletteSceneName, paletteColumnName, paletteCell(palette, change)));
+    }
+  }
+
+  function removePalette() {
+    if (paletteSceneName && paletteColumnName)
+      send(setClipMessage(paletteSceneName, paletteColumnName, null));
   }
 
   function title(column: ColumnState, scene: Scene): string {
@@ -416,6 +444,70 @@
                 type="button"
                 disabled={effectBefore?.type !== "Effect"}
                 onclick={removeEffect}
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        </details>
+      {/if}
+      <!-- @req FR-950 -->
+      {#if show.palettes.length > 0}
+        <details class="script">
+          <summary>Palette clip</summary>
+          <div class="script-form">
+            <label>
+              <span>Scene</span>
+              <select
+                value={paletteSceneName}
+                onchange={(e) => (paletteScene = e.currentTarget.value)}
+              >
+                {#each scenes as scene (scene.name)}
+                  <option value={scene.name}>{scene.name}</option>
+                {/each}
+              </select>
+            </label>
+            <label>
+              <span>Column</span>
+              <select
+                value={paletteColumnName}
+                onchange={(e) => (paletteColumn = e.currentTarget.value)}
+              >
+                {#each columns as column (column.name)}
+                  <option value={column.name}>{column.name}</option>
+                {/each}
+              </select>
+            </label>
+            <label>
+              <span>Palette</span>
+              <select value={palette} onchange={(e) => (paletteName = e.currentTarget.value)}>
+                {#each show.palettes as p (p.name)}
+                  <option value={p.name}>{p.name}</option>
+                {/each}
+              </select>
+            </label>
+            <label>
+              <span>Change</span>
+              <select
+                value={paletteFade ? "Fade" : "Cut"}
+                onchange={(e) => (paletteFade = e.currentTarget.value === "Fade")}
+              >
+                <option value="Cut">Cut</option>
+                <option value="Fade">Fade</option>
+              </select>
+            </label>
+            {#if paletteFade}
+              <label>
+                <span>Seconds</span>
+                <input type="number" min="0.1" max="30" step="0.1" bind:value={paletteSeconds} />
+              </label>
+            {/if}
+            <div class="buttons">
+              <button type="button" onclick={applyPalette}>Set palette clip</button>
+              <button
+                type="button"
+                disabled={paletteBefore?.type !== "Palette"}
+                onclick={removePalette}
               >
                 Remove
               </button>

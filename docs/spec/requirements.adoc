@@ -7617,7 +7617,7 @@ Source:: prototype docs/prototypes/palettes/Main.dc.html (Cut / Fade 2 s); Q-529
 
 [#FR-935]
 === FR-935: A colour name missing in the master palette
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>
 Priority:: should
@@ -7646,7 +7646,7 @@ Source:: prototype docs/prototypes/palettes ("Fixtures, scenes and effects remem
 
 [#FR-937]
 === FR-937: A Palettes panel of its own on Live
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
@@ -7660,7 +7660,7 @@ Source:: drjost, 2026-12-26 (chat: palettes get their own Live panel); prototype
 
 [#FR-938]
 === FR-938: Choose the master palette in Apply
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>
 Priority:: should
@@ -7674,7 +7674,7 @@ Source:: prototype docs/prototypes/palettes/Main.dc.html (list "Master palette")
 
 [#FR-939]
 === FR-939: Targets and swatches in Apply
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
@@ -7690,7 +7690,7 @@ Source:: drjost, 2026-12-26 (chat: apply via target chips and large swatches); p
 
 [#FR-940]
 === FR-940: Rename palettes and colour names in place
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
@@ -7718,7 +7718,7 @@ Source:: prototype docs/prototypes/palettes/Main.dc.html ("Renaming it here rena
 
 [#FR-942]
 === FR-942: Colour editor in Edit
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
@@ -7733,7 +7733,7 @@ Source:: drjost, 2026-12-26 (chat: a proper colour editor: SV square, hue, hex, 
 
 [#FR-943]
 === FR-943: Drag colour names into another order
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
@@ -7745,7 +7745,7 @@ Source:: drjost, 2026-12-26 (chat: drag to reorder); prototype docs/prototypes/p
 
 [#FR-944]
 === FR-944: Add a colour name with a tile
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
@@ -7759,7 +7759,7 @@ Source:: drjost, 2026-12-26 (chat: add colour tile); prototype docs/prototypes/p
 
 [#FR-945]
 === FR-945: Delete a colour of a palette
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
@@ -7772,7 +7772,7 @@ Source:: prototype docs/prototypes/palettes/Main.dc.html ("Delete colour"); Q-53
 
 [#FR-946]
 === FR-946: New palette without a form
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
@@ -7785,7 +7785,7 @@ Source:: drjost, 2026-12-26 (chat: new palette without a form); prototype docs/p
 
 [#FR-947]
 === FR-947: Duplicate a palette
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
@@ -7797,7 +7797,7 @@ Source:: prototype docs/prototypes/palettes/Main.dc.html (Duplicate)
 
 [#FR-948]
 === FR-948: Confirm deleting a palette in use
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
@@ -7811,7 +7811,7 @@ Source:: drjost, 2026-12-26 (chat: delete asks for confirmation when it is used)
 
 [#FR-949]
 === FR-949: Palettes on a phone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-002>>
 Priority:: should
@@ -7825,7 +7825,7 @@ Source:: drjost, 2026-12-26 (chat: phone switches the master and applies only); 
 
 [#FR-950]
 === FR-950: Switch the master palette from a button or a Session cell
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-015>>, <<NEED-050>>
 Priority:: should
@@ -7840,7 +7840,7 @@ Source:: drjost, 2026-12-26 (answer to Q-532)
 
 [#FR-951]
 === FR-951: Colour rows show the colour names
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>, <<NEED-015>>
 Priority:: should
@@ -7872,7 +7872,7 @@ Source:: drjost, 2026-12-26 (answer to Q-533); ADR-0121
 
 [#FR-953]
 === FR-953: Remove a colour name from all palettes
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
@@ -7886,7 +7886,7 @@ Source:: drjost, 2026-12-26 (answer to Q-536); takes the place of FR-062
 
 [#FR-954]
 === FR-954: Edit the colours of a colour row control with colour names
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-019>>, <<NEED-015>>, <<NEED-077>>
 Priority:: should

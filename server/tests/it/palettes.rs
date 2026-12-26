@@ -127,15 +127,23 @@ fn every_device_sees_a_saved_palette_in_the_state() {
     let running = engine::spawn(Engine::new(), Output::new().unwrap());
     let state = running.handle().state();
 
-    running.send(Command::SavePalette {
-        name: "Brand".into(),
-        colours: vec![colour("Blue", BLUE), colour("Gold", GOLD)],
+    running.send(Command::NewPalette);
+    running.send(Command::RenamePalette {
+        from: "Palette 1".into(),
+        to: "Brand".into(),
     });
+    for (name, value) in [("Primary 1", BLUE), ("Primary 2", GOLD)] {
+        running.send(Command::SetPaletteColour {
+            palette: "Brand".into(),
+            colour: name.into(),
+            value,
+        });
+    }
     let deadline = Instant::now() + Duration::from_secs(2);
     let mut seen = State::default();
     while Instant::now() < deadline {
         seen = state.borrow().as_ref().clone();
-        if !seen.palettes.is_empty() {
+        if seen.palettes.first().is_some_and(|p| p.colours.len() == 2) {
             break;
         }
         std::thread::sleep(Duration::from_millis(10));
@@ -146,7 +154,7 @@ fn every_device_sees_a_saved_palette_in_the_state() {
         seen.palettes,
         vec![Palette {
             name: "Brand".into(),
-            colours: vec![colour("Blue", BLUE), colour("Gold", GOLD)],
+            colours: vec![colour("Primary 1", BLUE), colour("Primary 2", GOLD)],
         }]
     );
 }

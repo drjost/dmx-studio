@@ -12,6 +12,7 @@ import type { PaletteColour } from "../protocol/PaletteColour";
 import type { PositionPreset } from "../protocol/PositionPreset";
 import type { Rgb } from "../protocol/Rgb";
 import type { State } from "../protocol/State";
+import { nameRemoval, nextColourName } from "./palettes";
 import { channelLink, channelValue } from "./channelvalue";
 import { fedSwitches } from "./effects";
 import { colourLinks, colourValueMessages } from "./groupcolour";
@@ -30,6 +31,8 @@ export function behaviourOf(control: Control): Behaviour {
   const targets = targetsOf(control);
   if (control.kind === "Button") {
     if (targets[0]?.type === "Flash") return "Flash";
+    // @req FR-950
+    if (targets[0]?.type === "MasterPalette") return "Palette";
     // @req FR-818
     const startable = (t: Link) => t.type === "Effect";
     if (targets.length > 0 && targets.every(startable)) return "Toggle";
@@ -44,7 +47,7 @@ export function behaviourOf(control: Control): Behaviour {
 
 /** The behaviours a kind offers (FR-399, FR-401, FR-402). */
 export function behavioursOf(control: Control): Behaviour[] {
-  if (control.kind === "Button") return ["Go", "Toggle", "Flash"];
+  if (control.kind === "Button") return ["Go", "Toggle", "Flash", "Palette"];
   if (control.kind === "Fader") {
     const faders: Behaviour[] = ["Level", "Attribute", "Speed", "Size"];
     return channelLink(control) ? [...faders, "ChannelValue"] : faders;
@@ -207,6 +210,10 @@ export function pressMessages(control: Control, show: State, selection: number[]
       case "Freeze":
         messages.push({ type: "SetFreeze", active: !show.frozen });
         break;
+      // @req FR-950
+      case "MasterPalette":
+        messages.push({ type: "SwitchMasterPalette", palette: t.palette, change: t.change });
+        break;
       // @req FR-458
       case "Clip":
         if (!stopping) messages.push({ type: "Launch", column: t.column, scene: t.scene });
@@ -266,6 +273,11 @@ export function buttonState(
   if (show.current_scene !== undefined && scenes.includes(show.current_scene)) return "Active";
   // @req FR-846
   if (switchedOn(control, show)) return "Active";
+  // @req FR-950
+  const palettes = targetsOf(control).flatMap((t) =>
+    t.type === "MasterPalette" ? [t.palette] : [],
+  );
+  if (show.master_palette !== undefined && palettes.includes(show.master_palette)) return "Active";
   return behaviour === "Toggle" ? "Off" : "Go";
 }
 
@@ -667,20 +679,15 @@ export function goboMessage(
     : null;
 }
 
-// ---- Colour row (FR-954) ----
+// ---- Colour row (FR-951, FR-954) ----
 
-/** The palette a colour row follows, if any. */
-export function paletteOf(control: Control): string | undefined {
-  const t = targetsOf(control).find((t) => t.type === "Palette");
-  return t?.type === "Palette" ? t.palette : undefined;
-}
-
-/** The colours of a colour row: its own, else those of its palette. */
-// @req FR-954
+/**
+ * The colours of a colour row: its own, else one per colour name in the
+ * colour it shows, that of the master palette.
+ */
+// @req FR-951, FR-954
 export function rowColours(control: Control, show: State): PaletteColour[] {
-  if (control.colours) return control.colours;
-  const name = paletteOf(control);
-  return show.palettes.find((p) => p.name === name)?.colours ?? [];
+  return control.colours ?? show.shown_colours ?? [];
 }
 
 /** The messages a touch on a colour of the row sends. */
@@ -696,13 +703,12 @@ export function rowPressMessages(
     const own = control.colours.find((c) => c.name === colour);
     return own ? colourMessages(show, fixtures, own.colour) : [];
   }
-  const palette = paletteOf(control);
-  if (palette === undefined) return [];
-  const legacy = targetsOf(control).find((t) => t.type === "Palette");
-  if (legacy?.type === "Palette" && legacy.group !== undefined && !hasNewFixtureTargets(control)) {
-    return [{ type: "ApplyPaletteColourToGroup", group: legacy.group, palette, colour }];
+  // A row of an older show names its group in the palette link.
+  const link = targetsOf(control).find((t) => t.type === "Palette");
+  if (link?.type === "Palette" && link.group !== undefined && !hasNewFixtureTargets(control)) {
+    return [{ type: "ApplyColourNameToGroup", group: link.group, colour }];
   }
-  return fixtures.length > 0 ? [{ type: "ApplyPaletteColour", fixtures, palette, colour }] : [];
+  return fixtures.length > 0 ? [{ type: "ApplyColourName", fixtures, colour }] : [];
 }
 
 /** A change to the colours of a colour row. */
@@ -712,14 +718,38 @@ export type RowEdit =
   | { op: "recolour"; name: string; colour: Rgb }
   | { op: "remove"; name: string };
 
+/** The messages a change to the shared colour names and the master palette sends. */
+function sharedEdit(show: State, edit: RowEdit): ClientMessage[] {
+  if (edit.op === "rename") return [{ type: "RenameColourName", from: edit.from, to: edit.to }];
+  if (edit.op === "remove") return [nameRemoval(show, edit.name).message];
+  const palette = show.master_palette;
+  if (palette === undefined) return [];
+  if (edit.op === "recolour") {
+    return [{ type: "SetPaletteColour", palette, colour: edit.name, value: edit.colour }];
+  }
+  const { name, colour } = edit.colour;
+  const names = show.colour_names ?? [];
+  const set: ClientMessage = { type: "SetPaletteColour", palette, colour: name, value: colour };
+  if (names.includes(name)) {
+    const master = show.palettes.find((p) => p.name === palette);
+    return master?.colours.some((c) => c.name === name) ? [] : [set];
+  }
+  return [
+    { type: "AddColourName", palette },
+    { type: "RenameColourName", from: nextColourName(names), to: name },
+    set,
+  ];
+}
+
 /**
  * A change to the colours of a row: with own colours only the control
- * changes; otherwise the shared palette, so that every scene and control
- * using it follows (FR-954, FR-933).
+ * changes; otherwise the shared colour names and the master palette, so that
+ * every scene and control using a name follows (FR-954, FR-933).
  */
 // @req FR-954
 export function editRow(
   control: Control,
+  show: State,
   edit: RowEdit,
 ): { control: Control | null; messages: ClientMessage[] } {
   if (control.colours) {
@@ -744,17 +774,7 @@ export function editRow(
     }
     return { control: { ...control, colours: colours.map((c) => ({ ...c })) }, messages: [] };
   }
-  const palette = paletteOf(control);
-  if (palette === undefined) return { control: null, messages: [] };
-  const message: ClientMessage =
-    edit.op === "add"
-      ? { type: "AddPaletteColour", palette, colour: edit.colour }
-      : edit.op === "rename"
-        ? { type: "RenamePaletteColour", palette, from: edit.from, to: edit.to }
-        : edit.op === "recolour"
-          ? { type: "SetPaletteColour", palette, colour: edit.name, value: edit.colour }
-          : { type: "RemovePaletteColour", palette, colour: edit.name };
-  return { control: null, messages: [message] };
+  return { control: null, messages: sharedEdit(show, edit) };
 }
 
 /** Switches a colour row to own colours, copying those of its palette (FR-954). */
@@ -766,7 +786,7 @@ export function useOwnColours(control: Control, show: State): Control {
   };
 }
 
-/** Switches a colour row back to its palette (FR-954). */
+/** Switches a colour row back to the colour names (FR-954). */
 // @req FR-954
 export function usePalette(control: Control): Control {
   const { colours: _own, ...rest } = control;

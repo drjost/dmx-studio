@@ -1,7 +1,7 @@
 <script lang="ts">
   // Live (ADR-0063): the fixed strip with the masters next to the control
   // pages on wide screens; on the phone the masters are in the shell's bar.
-  // Scenes and palettes open as panels (FR-525, Q-277); the Session page is
+  // Scenes, palettes and the position pad open as panels (FR-525, FR-937, Q-277); the Session page is
   // a Live page beside the control pages (FR-440, ADR-0061).
   import { setContext } from "svelte";
   import ControlPages from "../ControlPages.svelte";
@@ -14,6 +14,7 @@
   import Panel from "./Panel.svelte";
   import { OPEN_VIEW, type OpenView, type ScreenContext } from "./context";
   import { LIVE_PANELS as PANELS, type LivePanel } from "../lib/session";
+  import { paletteButtonLabel } from "../lib/palettes";
 
   let { ctx }: { ctx: ScreenContext } = $props();
 
@@ -48,7 +49,8 @@
             aria-pressed={panel === p}
             onclick={() => (panel = panel === p ? undefined : p)}
           >
-            {p}
+            <!-- @req FR-937 -->
+            {p === "Palettes" ? paletteButtonLabel(ctx.show) : p}
           </button>
         {/each}
       {/snippet}
@@ -62,14 +64,25 @@
     </ControlPages>
   </div>
   {#if panel}
-    <Panel title={panel} mode={ctx.panels} onclose={() => (panel = undefined)}>
+    <Panel
+      title={panel}
+      mode={ctx.panels}
+      bare={panel === "Palettes"}
+      onclose={() => (panel = undefined)}
+    >
       {#if panel === "Scenes"}
         <!-- @req FR-525 -->
         <Scenes show={ctx.show} selection={ctx.selection} send={ctx.send} />
+      {:else if panel === "Palettes"}
+        <!-- @req FR-930, FR-937, FR-058, FR-940 -->
+        <Palettes
+          show={ctx.show}
+          selection={ctx.selection}
+          send={ctx.send}
+          onclose={() => (panel = undefined)}
+        />
       {:else}
-        <!-- @req FR-930, FR-058, FR-940 -->
-        <Palettes show={ctx.show} selection={ctx.selection} send={ctx.send} />
-        <!-- @req FR-036, FR-038 -->
+        <!-- @req FR-036, FR-038, FR-937 -->
         <PositionPad show={ctx.show} selection={ctx.selection} send={ctx.send} />
       {/if}
     </Panel>

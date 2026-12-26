@@ -116,7 +116,7 @@ export function targetName(link: Link, show?: State): string {
     case "Group":
       return link.name;
     case "Palette":
-      return link.group === undefined ? link.palette : `${link.palette} · ${link.group}`;
+      return link.group === undefined ? "Colour names" : `Colours · ${link.group}`;
     case "MasterPalette":
       return `Palette ${link.palette}`;
     case "Attribute":

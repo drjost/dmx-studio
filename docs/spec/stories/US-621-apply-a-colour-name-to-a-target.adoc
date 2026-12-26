@@ -1,6 +1,6 @@
 [#US-621]
 = US-621: Apply a colour name to a selection or a group
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-936>>, <<FR-939>>, <<FR-951>>
 
 As a lighting operator, I want to tap a target chip and then a large colour

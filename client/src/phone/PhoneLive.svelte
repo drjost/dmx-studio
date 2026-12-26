@@ -12,6 +12,8 @@
   import PlacementMark from "../components/PlacementMark.svelte";
   import { placementCount } from "../lib/placements";
   import PhoneSession from "./PhoneSession.svelte";
+  import PhoneSheet from "./PhoneSheet.svelte";
+  import Palettes from "../Palettes.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
 
@@ -26,6 +28,8 @@
   let page = $state(0);
   /** Whether the Session page is shown instead of a control page. */
   let session = $state(false);
+  /** Whether the Palettes sheet is open (FR-949). */
+  let palettes = $state(false);
 
   const current = $derived(layout ? Math.min(page, Math.max(layout.pages.length - 1, 0)) : 0);
   const shown = $derived(layout?.pages[current]);
@@ -101,7 +105,22 @@
   <button type="button" role="tab" aria-selected={session} onclick={() => (session = true)}>
     Session
   </button>
+  <!-- @req FR-949 -->
+  <button
+    type="button"
+    class="open-palettes"
+    aria-haspopup="dialog"
+    onclick={() => (palettes = true)}
+  >
+    Palettes
+  </button>
 </div>
+
+{#if palettes}
+  <PhoneSheet title="Palettes" onclose={() => (palettes = false)}>
+    <Palettes show={ctx.show} selection={ctx.selection} send={ctx.send} phone />
+  </PhoneSheet>
+{/if}
 
 {#if session}
   <PhoneSession show={ctx.show} send={ctx.send} />
@@ -161,6 +180,11 @@
   .tabs button[aria-selected="true"] {
     background: var(--accent-bg);
     color: var(--text);
+  }
+  .tabs .open-palettes {
+    margin-left: auto;
+    border-color: var(--accent-line);
+    color: var(--accent-text);
   }
   .layouts {
     flex-shrink: 0;

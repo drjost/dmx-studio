@@ -3755,30 +3755,10 @@ pub enum Command {
         name: String,
         fixtures: Vec<FixtureId>,
     },
-    SavePalette {
-        name: String,
-        colours: Vec<PaletteColour>,
-    },
     /// Renames a palette and every use of it.
     RenamePalette {
         from: String,
         to: String,
-    },
-    AddPaletteColour {
-        palette: String,
-        colour: PaletteColour,
-    },
-    /// Renames a colour of a palette and every use of it.
-    RenamePaletteColour {
-        palette: String,
-        from: String,
-        to: String,
-    },
-    /// Moves a colour of a palette to a position, counted from 0.
-    MovePaletteColour {
-        palette: String,
-        colour: String,
-        index: usize,
     },
     RemovePaletteColour {
         palette: String,
@@ -3805,18 +3785,6 @@ pub enum Command {
         group: String,
         attribute: Attribute,
         level: Percent,
-    },
-    /// Sets the fixtures to a colour of a palette.
-    ApplyPaletteColour {
-        fixtures: Vec<FixtureId>,
-        palette: String,
-        colour: String,
-    },
-    /// Sets the current fixtures of a group to a colour of a palette.
-    ApplyPaletteColourToGroup {
-        group: String,
-        palette: String,
-        colour: String,
     },
     /// Makes a palette the master palette, with its own Cut or Fade or the
     /// panel's.
@@ -4780,19 +4748,7 @@ impl Worker {
             Command::SetGroupFixtures { name, fixtures } => {
                 self.engine.set_group_fixtures(&name, &fixtures)
             }
-            Command::SavePalette { name, colours } => self.engine.save_palette(&name, &colours),
             Command::RenamePalette { from, to } => self.engine.rename_palette(&from, &to),
-            Command::AddPaletteColour { palette, colour } => {
-                self.engine.add_palette_colour(&palette, colour)
-            }
-            Command::RenamePaletteColour { palette, from, to } => {
-                self.engine.rename_palette_colour(&palette, &from, &to)
-            }
-            Command::MovePaletteColour {
-                palette,
-                colour,
-                index,
-            } => self.engine.move_palette_colour(&palette, &colour, index),
             Command::RemovePaletteColour { palette, colour } => {
                 self.engine.remove_palette_colour(&palette, &colour)
             }
@@ -4905,20 +4861,6 @@ impl Worker {
                 Ok(())
             }
             Command::SetGroupMaster { group, level } => self.engine.set_group_master(&group, level),
-            Command::ApplyPaletteColour {
-                fixtures,
-                palette,
-                colour,
-            } => self
-                .engine
-                .apply_palette_colour(&fixtures, &palette, &colour),
-            Command::ApplyPaletteColourToGroup {
-                group,
-                palette,
-                colour,
-            } => self
-                .engine
-                .apply_palette_colour_to_group(&group, &palette, &colour),
             Command::LoadProject { project, fade } => {
                 self.engine.load_project(&project, Instant::now(), fade)?;
                 let assigned: Vec<u16> = self.output.routes().keys().copied().collect();

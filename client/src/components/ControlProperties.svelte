@@ -1,6 +1,8 @@
 <script lang="ts">
   // The properties of the control selected in edit mode (FR-389): label,
   // targets, behaviour, colour and size, and the settings of its kind.
+  import type { Behaviour } from "../protocol/Behaviour";
+  import type { PaletteChange } from "../protocol/PaletteChange";
   import type { Attribute } from "../protocol/Attribute";
   import type { ClientMessage } from "../protocol/ClientMessage";
   import type { Control } from "../protocol/Control";
@@ -17,7 +19,6 @@
     deletePreset,
     editRow,
     leftAlone,
-    paletteOf,
     presetTable,
     presetsOf,
     renamePreset,
@@ -59,7 +60,7 @@
     shapeOf,
     type Shape,
   } from "../lib/linking";
-  import { cssColour, rgbOf } from "../lib/palettes";
+  import { DEFAULT_CHANGE, changeOf, cssColour, nameRemoval, rgbOf } from "../lib/palettes";
   import TargetPicker from "./TargetPicker.svelte";
   import DisplayProperties from "./DisplayProperties.svelte";
   import { isDisplay, setDisplay } from "../lib/displays";
@@ -95,6 +96,33 @@
   } = $props();
 
   const control: Control = $derived(layout.pages[page]!.controls[index]!);
+  // @req FR-950
+  const switching = $derived(targetsOf(control).find((t) => t.type === "MasterPalette"));
+  /** A button that switches the master palette operates nothing else. */
+  function setSwitch(palette: string, change: PaletteChange) {
+    onedit(
+      updateControl(layout, page, index, {
+        behaviour: "Palette",
+        link: undefined,
+        targets: [{ type: "MasterPalette", palette, change }],
+      }),
+    );
+  }
+  function setBehaviour(b: Behaviour) {
+    const first = show.master_palette ?? show.palettes[0]?.name;
+    if (b === "Palette") {
+      if (first !== undefined) setSwitch(first, show.palette_change ?? DEFAULT_CHANGE);
+      return;
+    }
+    onedit(
+      updateControl(layout, page, index, {
+        behaviour: b,
+        ...(switching
+          ? { link: undefined, targets: targets.filter((t) => t.type !== "MasterPalette") }
+          : {}),
+      }),
+    );
+  }
   const targets = $derived(targetsOf(control));
   const behaviour = $derived(behaviourOf(control));
   const behaviours = $derived(behavioursOf(control));
@@ -154,8 +182,18 @@
   const num = (e: Event) => Number((e.target as HTMLInputElement).value);
 
   // @req FR-954
-  function row(edit: RowEdit) {
-    const result = editRow(control, edit);
+  /** A colour name in use that waits for its removal to be confirmed (FR-953). */
+  let removing: { name: string; question: string } | null = $state(null);
+  function row(edit: RowEdit, confirmed = false) {
+    if (!control.colours && edit.op === "remove" && !confirmed) {
+      const { question } = nameRemoval(show, edit.name);
+      if (question) {
+        removing = { name: edit.name, question };
+        return;
+      }
+    }
+    removing = null;
+    const result = editRow(control, show, edit);
     for (const m of result.messages) send(m);
     change(result.control);
   }
@@ -362,7 +400,7 @@
       </div>
     {/if}
 
-    {#if reaching}
+    {#if reaching && behaviour !== "Palette"}
       <div class="box">
         <div class="boxhead">
           <span class="caption">Fixtures &amp; channels</span>
@@ -588,13 +626,58 @@
                 class={{ on: behaviour === b }}
                 aria-pressed={behaviour === b}
                 title={BEHAVIOUR_HELP[b]}
-                onclick={() => onedit(updateControl(layout, page, index, { behaviour: b }))}
+                onclick={() => setBehaviour(b)}
               >
                 {b === "ChannelValue" ? "Channel value" : b}
               </button>
             {/each}
           </div>
           <span class="help">{BEHAVIOUR_HELP[behaviour]}</span>
+        {/if}
+        {#if behaviour === "Palette" && switching}
+          <!-- @req FR-950 -->
+          <label class="field">
+            Master palette
+            <select
+              value={switching.palette}
+              onchange={(e) => setSwitch((e.target as HTMLSelectElement).value, switching.change)}
+            >
+              {#each show.palettes as p (p.name)}
+                <option value={p.name}>{p.name}</option>
+              {/each}
+            </select>
+          </label>
+          <label class="field">
+            Change
+            <select
+              value={switching.change.fade ? "Fade" : "Cut"}
+              onchange={(e) =>
+                setSwitch(
+                  switching.palette,
+                  changeOf(
+                    (e.target as HTMLSelectElement).value === "Fade",
+                    switching.change.fade_ms / 1000,
+                  ),
+                )}
+            >
+              <option value="Cut">Cut</option>
+              <option value="Fade">Fade</option>
+            </select>
+          </label>
+          {#if switching.change.fade}
+            <label class="field">
+              Fade time in seconds
+              <input
+                type="number"
+                min="0.1"
+                max="30"
+                step="0.1"
+                value={switching.change.fade_ms / 1000}
+                onchange={(e) =>
+                  setSwitch(switching.palette, changeOf(true, Number(e.currentTarget.value)))}
+              />
+            </label>
+          {/if}
         {/if}
         {#if control.kind === "ColourMixer"}
           <!-- @req FR-407 -->
@@ -677,8 +760,8 @@
         </label>
         <span class="help">
           {control.colours
-            ? `Only this control changes. The palette “${paletteOf(control) ?? ""}” stays as it is.`
-            : `Changes the palette “${paletteOf(control) ?? "—"}”: every scene and control that uses it follows.`}
+            ? "Only this control changes. The colour names stay as they are."
+            : `Changes the colour names and the master palette “${show.master_palette ?? "—"}”: every scene and control that uses a name follows.`}
         </span>
         {#each rowColours(control, show) as c (c.name)}
           <span class="colour">
@@ -711,6 +794,20 @@
             </button>
           </span>
         {/each}
+        {#if removing}
+          <!-- @req FR-953 -->
+          <p class="warnline" role="alert">{removing.question}</p>
+          <span class="colour">
+            <button
+              type="button"
+              class="dashed"
+              onclick={() => row({ op: "remove", name: removing!.name }, true)}
+            >
+              Remove anyway
+            </button>
+            <button type="button" class="dashed" onclick={() => (removing = null)}>Cancel</button>
+          </span>
+        {/if}
         <span class="colour">
           <input
             type="text"

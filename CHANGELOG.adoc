@@ -13,7 +13,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Changed
 
-* One master palette per show (NEED-077, US-620, US-621; FR-930 to FR-936, FR-941, FR-950, FR-952): all palettes share the colour names; scenes, effects and fixtures refer to a name and follow a switch of the master palette with a cut or a fade, also from a Session cell. Older shows open with unchanged output; references that cannot stay become fixed colours and are listed. The new Palettes panel follows.
+* One master palette per show (NEED-077, US-620, US-621; FR-930 to FR-936, FR-941, FR-950, FR-952): all palettes share the colour names; scenes, effects and fixtures refer to a name and follow a switch of the master palette with a cut or a fade, also from a Session cell. Older shows open with unchanged output; references that cannot stay become fixed colours and are listed.
+* Palettes have their own panel on Live, opened by "Palettes · <master palette>" (US-620 to US-623, US-162; FR-935, FR-937, FR-938, FR-939, FR-940, FR-942, FR-943, FR-944, FR-945, FR-946, FR-947, FR-948, FR-949, FR-950, FR-951, FR-953, FR-954): Apply switches the master palette and applies colour names to the selection or a group, Edit changes palettes in place with a colour editor, drag to reorder and no pop-ups; a phone switches and applies only. Colour rows show the colour names; a button with the behaviour Palette, a Session cell and MIDI switch the master palette. The position pad has its own "Position" panel.
 * The connection matrix has upright fixture names over narrow columns of equal width, so that long names are readable and more fixtures fit; a name over 28 characters is shortened in the middle and its tooltip has it in full. Control names take at most two lines, the label column has a fixed width, header and labels stay in place while scrolling, and the legend says Effect instead of Animation (FR-435, FR-436).
 * Signal flow counts a control that only feeds an input of an effect instance, such as a Flash or Toggle button on a Switch input, as connected to the channels of the instance: it is listed among their inputs and can be picked in By control (US-609: FR-840, FR-846).
 * A refused effect definition is not kept in the file at the next save; this is now stated and tested (US-607: NFR-072).
@@ -26,6 +27,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Removed
 
+* The protocol messages of the old Palettes form (`SavePalette`, `AddPaletteColour`, `RenamePaletteColour`, `MovePaletteColour`, `ApplyPaletteColour`, `ApplyPaletteColourToGroup`) are gone (ADR-0121, FR-936).
 * Device chains, the expression device and the earlier animations (also scene animations, script clips and their controls) are gone, replaced by effects; an older project file still loads and names what was left out (FR-225, FR-814, FR-837; FR-016 to FR-020, FR-043, FR-053, FR-100 to FR-104, FR-108, FR-109, FR-113, FR-115, FR-118, FR-119, FR-141, FR-142, FR-144, FR-146 to FR-149, FR-228, FR-442, FR-457, FR-460 to FR-499, FR-524, FR-546 to FR-551, FR-554, NFR-053 to NFR-055 are obsolete).
 
 === Added

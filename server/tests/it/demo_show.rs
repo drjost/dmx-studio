@@ -597,15 +597,27 @@ async fn build(d: &mut Device) {
         .await;
 
     // --- Palettes ---
-    d.send(json!({ "type": "SavePalette", "name": "Venue", "colours": [
-        { "name": "Warm", "colour": rgb(100.0, 58.0, 18.0) },
-        { "name": "Red", "colour": rgb(100.0, 0.0, 0.0) },
-        { "name": "Magenta", "colour": rgb(100.0, 0.0, 70.0) },
-        { "name": "Blue", "colour": rgb(0.0, 12.0, 100.0) },
-        { "name": "Cyan", "colour": rgb(0.0, 85.0, 100.0) },
-        { "name": "Lime", "colour": rgb(55.0, 100.0, 0.0) },
-    ] }))
-    .await;
+    d.send(json!({ "type": "NewPalette" })).await;
+    d.send(json!({ "type": "RenamePalette", "from": "Palette 1", "to": "Venue" }))
+        .await;
+    let venue = [
+        ("Warm", rgb(100.0, 58.0, 18.0)),
+        ("Red", rgb(100.0, 0.0, 0.0)),
+        ("Magenta", rgb(100.0, 0.0, 70.0)),
+        ("Blue", rgb(0.0, 12.0, 100.0)),
+        ("Cyan", rgb(0.0, 85.0, 100.0)),
+        ("Lime", rgb(55.0, 100.0, 0.0)),
+    ];
+    // The show keeps its six default names before these.
+    for (n, (name, value)) in venue.into_iter().enumerate() {
+        d.send(json!({ "type": "AddColourName", "palette": "Venue" }))
+            .await;
+        let added = format!("Colour {}", 7 + n);
+        d.send(json!({ "type": "RenameColourName", "from": added, "to": name }))
+            .await;
+        d.send(json!({ "type": "SetPaletteColour", "palette": "Venue", "colour": name, "value": value }))
+            .await;
+    }
 
     // --- Positions of the movers ---
     let spread: Vec<f64> = vec![20.0, 35.0, 50.0, 50.0, 65.0, 80.0];
@@ -616,7 +628,8 @@ async fn build(d: &mut Device) {
 
     // --- Scenes ---
     // Walk-in: warm house light, movers low.
-    d.send(json!({ "type": "ApplyPaletteColourToGroup", "group": "Front PARs", "palette": "Venue", "colour": "Warm" })).await;
+    d.send(json!({ "type": "ApplyColourNameToGroup", "group": "Front PARs", "colour": "Warm" }))
+        .await;
     d.group("Front PARs", "Intensity", 45.0).await;
     d.colour("Back bars", 30.0, [100.0, 55.0, 15.0, 35.0]).await;
     d.group("Stage wash", "Intensity", 60.0).await;
