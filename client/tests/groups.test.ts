@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Animation } from "../src/lib/animations";
 import { faderMessage } from "../src/lib/controlpages";
 import { deleteGroupQuestion, groupUsers, selectGroup } from "../src/lib/groups";
 import type { Control } from "../src/protocol/Control";
+import type { EffectInstance } from "../src/protocol/EffectInstance";
 import type { Group } from "../src/protocol/Group";
 import type { Layout } from "../src/protocol/Layout";
 import type { State } from "../src/protocol/State";
@@ -12,23 +12,8 @@ const groups: Group[] = [
   { name: "Front", fixtures: [3, 1, 2] },
 ];
 
-function animation(name: string, group: string): Animation {
-  return {
-    id: 1,
-    name,
-    group,
-    kind: "colour",
-    shape: "steps",
-    steps: [],
-    size: 100,
-    cycle: 2,
-    spread: 0,
-    order: "forward",
-    mode: "absolute",
-    fadeIn: 0,
-    fadeOut: 0,
-    running: false,
-  };
+function instance(name: string, group: string): EffectInstance {
+  return { name, definition: "Ramp", group };
 }
 
 /** A fader on the intensity of the group "Front". */
@@ -77,21 +62,21 @@ describe("groups", () => {
   });
 
   // @req US-024, FR-056
-  it("names the controls and animations that use a group", () => {
-    const animations = [animation("Rainbow", "Front"), animation("Chase", "Back")];
+  it("names the controls and effect instances that use a group", () => {
+    const instances = [instance("Rainbow", "Front"), instance("Chase", "Back")];
 
-    expect(groupUsers("Front", layouts, animations)).toEqual(["Front fader", "Rainbow"]);
+    expect(groupUsers("Front", layouts, instances)).toEqual(["Front fader", "Rainbow"]);
   });
 
   // @req US-024, FR-056
   it("asks before deleting a group in use and names its users, but not for an unused group", () => {
-    const animations = [animation("Rainbow", "Front")];
+    const instances = [instance("Rainbow", "Front")];
 
-    const question = deleteGroupQuestion("Front", layouts, animations);
+    const question = deleteGroupQuestion("Front", layouts, instances);
 
     expect(question).toContain("Front fader");
     expect(question).toContain("Rainbow");
-    expect(deleteGroupQuestion("Back", layouts, animations)).toBeNull();
+    expect(deleteGroupQuestion("Back", layouts, instances)).toBeNull();
   });
 
   // @req US-025, FR-054, FR-360, FR-378

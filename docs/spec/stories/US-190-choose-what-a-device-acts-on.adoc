@@ -1,6 +1,6 @@
 [#US-190]
 = US-190: Choose what a device acts on
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-474>>, <<FR-475>>, <<FR-476>>, <<FR-550>>
 
 As a lighting operator, I want to choose the group channels or single channels a device acts on, so that it changes exactly what I want.

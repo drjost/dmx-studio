@@ -1,6 +1,6 @@
 [#US-191]
 = US-191: Stack animations and effects on one target
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-477>>, <<FR-478>>, <<FR-479>>, <<FR-480>>, <<FR-481>>, <<FR-482>>, <<FR-524>>
 
 As a lighting operator, I want to stack animations and effects on the same channel, so that I can combine a wave with a strobe, a limit or a smooth glide.

@@ -4,8 +4,8 @@ use crate::common;
 
 use std::time::{Duration, Instant};
 
-use common::anim::{dmx, secs, to_dmx};
 use common::fixture_type;
+use common::output::{dmx, secs, to_dmx};
 use dmx_studio::engine::{Attribute, Curve, Engine, Percent, SceneTiming, Split};
 
 /// A spot with intensity (channel 1), red (2), zoom (3) and gobo (4), all at

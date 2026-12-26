@@ -2,7 +2,7 @@
 // Renaming and deleting happen in the engine (ADR-0050).
 import type { Group } from "../protocol/Group";
 import type { Layout } from "../protocol/Layout";
-import type { Animation } from "./animations";
+import type { EffectInstance } from "../protocol/EffectInstance";
 
 /** The fixtures that selecting the group `name` selects, in their order. */
 // @req FR-052
@@ -10,9 +10,13 @@ export function selectGroup(groups: Group[], name: string): number[] {
   return [...(groups.find((g) => g.name === name)?.fixtures ?? [])];
 }
 
-/** The names of the controls and animations that use the group `group`. */
+/** The names of the controls and effect instances that use the group `group`. */
 // @req FR-056
-export function groupUsers(group: string, layouts: Layout[], animations: Animation[]): string[] {
+export function groupUsers(
+  group: string,
+  layouts: Layout[],
+  instances: EffectInstance[],
+): string[] {
   const controls = layouts
     .flatMap((l) => l.pages)
     .flatMap((p) => p.controls)
@@ -24,8 +28,8 @@ export function groupUsers(group: string, layouts: Layout[], animations: Animati
       ),
     )
     .map((c) => c.name);
-  const running = animations.filter((a) => a.group === group).map((a) => a.name);
-  return [...controls, ...running];
+  const effects = instances.filter((i) => i.group === group).map((i) => i.name);
+  return [...controls, ...effects];
 }
 
 /**
@@ -36,9 +40,9 @@ export function groupUsers(group: string, layouts: Layout[], animations: Animati
 export function deleteGroupQuestion(
   group: string,
   layouts: Layout[],
-  animations: Animation[],
+  instances: EffectInstance[],
 ): string | null {
-  const users = groupUsers(group, layouts, animations);
+  const users = groupUsers(group, layouts, instances);
   if (users.length === 0) return null;
   return `Group "${group}" is used by ${users.join(", ")}. Delete it anyway?`;
 }

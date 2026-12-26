@@ -56,11 +56,6 @@ function reached(target: Link, show: State, selection: number[]): number[] {
       const instance = show.effects?.instances?.find((i) => i.name === target.name);
       return instance ? members(show, instance.group) : [];
     }
-    case "Animation": {
-      const of = target.animation?.target;
-      if (!of) return [];
-      return "Group" in of ? members(show, of.Group) : of.Fixtures;
-    }
     default:
       return [];
   }

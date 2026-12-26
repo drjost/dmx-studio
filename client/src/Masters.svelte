@@ -22,14 +22,14 @@
 
   const taps = createShowTap();
   const full = $derived(place !== "top");
-  const running = $derived((show.animations?.length ?? 0) + (sessionActive(show) ? 1 : 0));
+  const running = $derived((show.running_effects?.length ?? 0) + (sessionActive(show) ? 1 : 0));
 
   // @req FR-202
   function setGrandMaster(event: Event) {
     send(grandMasterMessage(Number((event.target as HTMLInputElement).value)));
   }
 
-  // @req FR-503, FR-142, FR-451
+  // @req FR-503, FR-835, FR-451
   function stopAll() {
     for (const message of stopAllMessages(show)) send(message);
     if (sessionActive(show)) send(stopAllMessage());
@@ -148,7 +148,7 @@
       >
         FRZ
       </button>
-      <button type="button" class="plain stop" aria-label="Stop all animations" onclick={stopAll}>
+      <button type="button" class="plain stop" aria-label="Stop all effects" onclick={stopAll}>
         STOP
       </button>
       <button

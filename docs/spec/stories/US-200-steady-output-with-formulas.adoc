@@ -1,6 +1,6 @@
 [#US-200]
 = US-200: Steady output with formulas, and formulas that stay in their box
-Status:: draft
+Status:: obsolete
 Traces to:: <<NFR-054>>, <<NFR-055>>, <<FR-499>>
 
 As a lighting operator, I want formulas to be unable to harm the rig or the

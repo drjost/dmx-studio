@@ -113,10 +113,10 @@ function controlFor(link: Link, event: MidiEvent, input: MidiInput): Control {
 /**
  * The messages a linked input sends: a fader function the value as a level;
  * a button function on press what an on-screen button with this target
- * sends, on release the end of a flash (FR-032, FR-213, FR-228). `wasDown`
+ * sends, on release the end of a flash (FR-032, FR-213, FR-818). `wasDown`
  * says whether the button was held before this message.
  */
-// @req FR-032, FR-213, FR-228
+// @req FR-032, FR-213, FR-818
 export function midiMessages(
   link: MidiLink,
   event: MidiEvent,
@@ -326,9 +326,9 @@ export interface MidiFunction {
 /**
  * The functions offered for assigning (FR-031): blackout and freeze, every
  * scene to recall or fade and to flash, the intensity of every group, the
- * running animations to start and stop, and four crossfaders.
+ * effect instances to start and stop, and four crossfaders.
  */
-// @req FR-031, FR-213, FR-228
+// @req FR-031, FR-213, FR-818
 export function midiFunctions(show: State): MidiFunction[] {
   const list: MidiFunction[] = [
     { group: "Masters", label: "Blackout", link: { type: "Blackout" } },
@@ -356,11 +356,11 @@ export function midiFunctions(show: State): MidiFunction[] {
       link: { type: "Flash", target: { type: "Fixtures", fixtures: [...g.fixtures] } },
     });
   }
-  for (const a of show.animations ?? []) {
+  for (const i of show.effects?.instances ?? []) {
     list.push({
-      group: "Animations",
-      label: `Start and stop ${a.name}`,
-      link: { type: "Animation", name: a.name, animation: a },
+      group: "Effects",
+      label: `Start and stop ${i.name}`,
+      link: { type: "Effect", name: i.name },
     });
   }
   for (const number of [1, 2, 3, 4]) {
@@ -380,7 +380,7 @@ export function functionName(link: Link, show: State): string {
   switch (link.type) {
     case "Scene":
       return `${link.name} (deleted)`;
-    case "Animation":
+    case "Effect":
       return `Start and stop ${link.name}`;
     case "Flash": {
       const target = link.target;

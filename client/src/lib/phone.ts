@@ -49,7 +49,6 @@ export function phoneOutputText(outputEnabled: boolean): string {
 export const MORE_LIST: { item: MoreItem; name: string; sub: string }[] = [
   { item: "Signal flow", name: "Signal flow", sub: "Why a channel has its value" },
   { item: "Effects", name: "Effects", sub: "Effect definitions and their instances" },
-  { item: "Animations", name: "Animations", sub: "Device chains, macros, scripts" },
   { item: "Connections", name: "Connection matrix", sub: "Every control against every fixture" },
   { item: "Page editor", name: "Live page editor", sub: "Arrange controls and links" },
   {
@@ -74,8 +73,8 @@ export function buttonSub(control: Control, show: State, held = false): string {
       return "scene";
     case "Flash":
       return "hold to flash";
-    case "Animation":
-      return status === "Running" ? "running" : "animation";
+    case "Effect":
+      return status === "Running" ? "running" : "effect";
     case "Palette":
       return "colours";
     case "Blackout":

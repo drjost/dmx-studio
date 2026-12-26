@@ -1,0 +1,16 @@
+[#US-610]
+= US-610: Change the speed and size of chosen effects with faders
+Status:: draft
+Traces to:: <<FR-916>>
+
+As a lighting operator, I want faders for the speed and the size of chosen effects, so that I can
+shape a running look without editing it.
+
+== Acceptance criteria
+
+* Given a running effect instance and a Speed fader on it, when I move the fader to 200 %, then the
+instance runs twice as fast from its current point.
+* Given a running effect instance over a static colour and a Size knob on it, when I move the knob to
+0 %, then the static colour shows.
+* Given a Speed fader on an instance, when the instance is stopped and started again, then it runs at
+100 % until the fader is moved.

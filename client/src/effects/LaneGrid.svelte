@@ -191,7 +191,7 @@
             {/if}
 
             {#if cell.kind === "in"}
-              <div class="input">
+              <div class={["input", { noslider: row.builtin }]}>
                 <span class="who">
                   <b>{row.lane}<em>{inputLive(row)}</em></b>
                   <span>{typeLine(row)}</span>
@@ -398,28 +398,34 @@
     z-index: 3;
     cursor: grab;
   }
+  /* Two rows, so that the type keeps its full text: the name with the
+     buttons, then the type with the test slider. */
   .input {
     position: absolute;
     inset: 6px 16px 6px 10px;
     z-index: 1;
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto;
+    align-content: center;
     align-items: center;
-    gap: 6px;
+    column-gap: 6px;
     background: var(--surface-2);
   }
   .who {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
+    display: contents;
     line-height: 15px;
-    overflow: hidden;
     white-space: nowrap;
   }
   .who b {
+    grid-area: 1 / 1 / 2 / 3;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 13px;
   }
   .who span {
+    grid-area: 2 / 1;
     font-size: 11px;
     color: var(--faint);
   }
@@ -598,8 +604,21 @@
   .midi[aria-pressed="true"] {
     color: var(--accent-text);
   }
-  /* Narrow, so that the name stays readable beside the MIDI button. */
+  .input > .midi {
+    grid-area: 1 / 3;
+  }
+  .input > .fx-x:last-child {
+    grid-area: 1 / 4;
+  }
+  .input.noslider > .fx-x {
+    grid-area: 1 / 4 / 3 / 5;
+  }
+  /* What the type leaves of the second row. */
   .input input[type="range"].fx-range {
-    width: 48px;
+    grid-area: 2 / 2 / 3 / 5;
+    width: 100%;
+    min-width: 0;
+    height: 16px;
+    margin: 0;
   }
 </style>

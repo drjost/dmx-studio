@@ -16,7 +16,7 @@
     launchMessage,
     launchRowMessage,
     launchable,
-    lengthLabel,
+    kindLabel,
     progress,
     refreshMs,
     rowState,
@@ -164,7 +164,7 @@
           {#if launchable(cell)}
             {const state = $derived(clipState(column, scene.name))}
             {const wait = $derived(waitText(column, scene.name))}
-            <!-- @req FR-442, FR-445, FR-446, FR-452, FR-453, FR-523 -->
+            <!-- @req FR-445, FR-446, FR-452, FR-453, FR-523 -->
             <button
               type="button"
               class={["clip", state]}
@@ -174,11 +174,9 @@
               <span class="scene">{scene.name}</span>
               <!-- @req FR-837 -->
               <span class="what">
-                {wait ?? (cell.kind === "effect" ? `${cell.instance} · holds` : lengthLabel(cell))}
+                {wait ?? (cell.kind === "effect" ? `${cell.instance} · holds` : kindLabel(cell))}
               </span>
-              <span
-                class="prog"
-                style:width={`${Math.round(progress(session, bpm, column, scene.name, cell, now) * 100)}%`}
+              <span class="prog" style:width={`${Math.round(progress(column, scene.name) * 100)}%`}
               ></span>
             </button>
           {/if}

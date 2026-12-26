@@ -1,6 +1,6 @@
 [#US-057]
 = US-057: See and stop the running animations
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-141>>, <<FR-142>>
 
 As a lighting operator, I want to see from every screen which animations run

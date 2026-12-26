@@ -8,8 +8,13 @@ use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use common::effects::{add, definition, input, read, step};
 use common::{temp_dir, temp_path};
-use dmx_studio::engine::{self, Engine};
+use dmx_studio::effects::{
+    BuiltIn, EffectDefinition, EffectInput, EffectInstance, EffectStep, EffectTarget, LaneType,
+    StepKind,
+};
+use dmx_studio::engine::{self, Attribute, Cell, Engine, PaletteRef, Step};
 use dmx_studio::output::Output;
 use dmx_studio::projects::{self, Folder, Project};
 use dmx_studio::store::ProjectStore;
@@ -48,10 +53,29 @@ fn the_example_show_opens_without_loss() {
     assert_eq!(pages, ["Main", "Effects"]);
     assert_eq!(project.fixture_types.len(), 7, "fixture types");
     assert_eq!(project.show_tempo, 120.0);
-    let chain = &project.session.chains["Front PARs"];
-    assert_eq!(chain.devices.len(), 3, "devices of Front PARs");
-    assert_eq!(chain.macros.len(), 1, "macros of Front PARs");
-    assert!(chain.devices.iter().any(|d| !d.modulations.is_empty()));
+    // The show has moving light: effects for the PARs, the bars, the movers
+    // and the washes, each in a cell of the Session page.
+    let instances: Vec<&str> = project
+        .effects
+        .instances
+        .iter()
+        .map(|i| i.name.as_str())
+        .collect();
+    assert_eq!(
+        instances,
+        ["PAR chase", "Colour wave", "Mover circle", "Wash pulse"]
+    );
+    assert_eq!(project.effects.definitions.len(), 3, "definitions");
+    for name in instances {
+        assert!(
+            project.scenes.iter().any(|s| s.clips.values().any(|c| *c
+                == Cell::Effect {
+                    instance: name.into()
+                })),
+            "no scene runs {name}"
+        );
+    }
+    assert!(project.load_messages.is_empty());
     // Every group keeps its members and nothing refers to a missing fixture.
     let ids: Vec<_> = project.fixtures.iter().map(|f| f.id).collect();
     for group in &project.groups {
@@ -281,22 +305,143 @@ fn secs(s: f64) -> Value {
     json!({ "secs": s.trunc() as u64, "nanos": ((s.fract()) * 1e9) as u64 })
 }
 
-#[allow(clippy::too_many_arguments)]
-fn animation(
+/// A Clock step of `cycle` seconds that writes "Phase", spread over the
+/// fixtures from stage left to right.
+fn spread_clock(cycle: f32, mirrored: bool) -> [EffectStep; 2] {
+    let order = f32::from(u8::from(mirrored));
+    [
+        step(
+            1,
+            StepKind::Clock,
+            &[("cycle", cycle), ("clock", 1.0)],
+            &[add("Phase")],
+        ),
+        read(
+            step(
+                2,
+                StepKind::Spread,
+                &[("order", order), ("along", 0.0), ("amount", 1.0)],
+                &[add("Spread")],
+            ),
+            "phase",
+            "Phase",
+        ),
+    ]
+}
+
+/// Dims what is underneath down to `floor` and back, one fixture after the
+/// other.
+fn breathe(name: &str, cycle: f32, floor: f32) -> EffectDefinition {
+    let before = EffectInput {
+        builtin: Some(BuiltIn::Before),
+        ..input("Before", LaneType::Dmx8, 0.0)
+    };
+    let [clock, spread] = spread_clock(cycle, true);
+    let wave = read(
+        step(3, StepKind::Wave, &[("shape", 0.0)], &[add("Wave")]),
+        "phase",
+        "Spread",
+    );
+    let range = read(
+        step(
+            4,
+            StepKind::Range,
+            &[("low", floor), ("high", 1.0)],
+            &[add("Share")],
+        ),
+        "in",
+        "Wave",
+    );
+    let times = read(
+        read(
+            step(5, StepKind::Math, &[("operation", 2.0)], &[add("Level")]),
+            "a",
+            "Before",
+        ),
+        "b",
+        "Share",
+    );
+    definition(
+        name,
+        vec![before],
+        vec![clock, spread, wave, range, times],
+        &["Level"],
+    )
+}
+
+/// Fades the fixtures through four colours of the palette "Venue".
+fn colour_wave() -> EffectDefinition {
+    let [clock, spread] = spread_clock(8.0, true);
+    let mut list = read(
+        step(
+            3,
+            StepKind::ColourList,
+            &[("blend", 1.0), ("mix", 0.6)],
+            &[add("Red"), add("Green"), add("Blue")],
+        ),
+        "phase",
+        "Spread",
+    );
+    list.colours = ["Red", "Magenta", "Blue", "Cyan"]
+        .map(|colour| {
+            Step::Palette(PaletteRef {
+                palette: "Venue".into(),
+                colour: colour.into(),
+            })
+        })
+        .to_vec();
+    definition(
+        "Colour wave",
+        Vec::new(),
+        vec![clock, spread, list],
+        &["Red", "Green", "Blue"],
+    )
+}
+
+/// Draws a circle with the moving heads.
+fn mover_circle() -> EffectDefinition {
+    let [clock, spread] = spread_clock(8.0, false);
+    let circle = read(
+        step(
+            3,
+            StepKind::Shape,
+            &[
+                ("figure", 0.0),
+                ("size", 0.35),
+                ("centre_pan", 0.5),
+                ("centre_tilt", 0.55),
+            ],
+            &[add("Pan"), add("Tilt")],
+        ),
+        "phase",
+        "Spread",
+    );
+    definition(
+        "Mover circle",
+        Vec::new(),
+        vec![clock, spread, circle],
+        &["Pan", "Tilt"],
+    )
+}
+
+/// An instance on `group` that drives the attributes of its outputs.
+fn instance(
     name: &str,
-    target: &str,
-    pattern: Value,
-    size: f64,
-    cycle: f64,
-    offset: f64,
-    spread: &str,
-    layer: &str,
-) -> Value {
-    json!({
-        "name": name, "target": { "Group": target }, "pattern": pattern, "size": size,
-        "cycle": secs(cycle), "offset": offset, "spread": spread, "layer": layer,
-        "fade_in": secs(1.0), "fade_out": secs(1.0),
-    })
+    definition: &str,
+    group: &str,
+    outputs: &[(&str, Attribute)],
+) -> EffectInstance {
+    EffectInstance {
+        name: name.into(),
+        definition: definition.into(),
+        group: group.into(),
+        outputs: outputs
+            .iter()
+            .map(|&(output, attribute)| (output.into(), EffectTarget::Attribute { attribute }))
+            .collect(),
+        fade_ms: 1000,
+        ..EffectInstance::default()
+    }
 }
 
 /// A control: its kind and place, and the rest of its settings.
@@ -482,7 +627,7 @@ async fn build(d: &mut Device) {
     d.group("Stage wash", "Intensity", 60.0).await;
     d.group("Movers", "Intensity", 15.0).await;
     d.group("Strobes", "Intensity", 0.0).await;
-    d.group("Strobes", "Raw:2", 0.0).await;
+    d.group("Strobes", "Shutter", 0.0).await;
     d.fixtures(
         &d.ids(&["Par 12 left".into(), "Par 12 right".into()]),
         "Intensity",
@@ -519,7 +664,7 @@ async fn build(d: &mut Device) {
         d.fixtures(&[*id], "Tilt", tilt).await;
     }
     d.group("Strobes", "Intensity", 100.0).await;
-    d.group("Strobes", "Raw:2", 35.0).await;
+    d.group("Strobes", "Shutter", 35.0).await;
     d.save_scene("Party", 500).await;
     // Blackout.
     for group in ["Front PARs", "Back bars", "Stage wash", "Movers", "Strobes"] {
@@ -531,7 +676,7 @@ async fn build(d: &mut Device) {
         0.0,
     )
     .await;
-    d.group("Strobes", "Raw:2", 0.0).await;
+    d.group("Strobes", "Shutter", 0.0).await;
     d.save_scene("Blackout", 1500).await;
     d.send(
         json!({ "type": "SetSceneTiming", "scene": "Blue mood", "timing": {
@@ -547,59 +692,42 @@ async fn build(d: &mut Device) {
     )
     .await;
 
-    // --- Animations ---
-    let chase = animation(
-        "PAR chase",
-        "Front PARs",
-        json!({ "type": "Shape", "shape": "Sine", "attribute": "Intensity" }),
-        60.0,
-        2.0,
-        0.125,
-        "Forward",
-        "Relative",
-    );
-    let wave = animation(
-        "Bar colour wave",
-        "Back bars",
-        json!({ "type": "Steps", "transition": 0.6, "steps": [
-        { "Palette": { "palette": "Venue", "colour": "Red" } },
-        { "Palette": { "palette": "Venue", "colour": "Magenta" } },
-        { "Palette": { "palette": "Venue", "colour": "Blue" } },
-        { "Palette": { "palette": "Venue", "colour": "Cyan" } },
-    ] }),
-        100.0,
-        8.0,
-        0.25,
-        "CentreOut",
-        "Absolute",
-    );
-    let circle = animation(
-        "Mover circle",
-        "Movers",
-        json!({ "type": "Movement", "shape": "Circle" }),
-        35.0,
-        8.0,
-        0.1667,
-        "Mirrored",
-        "Relative",
-    );
-    let pulse = animation(
-        "Wash pulse",
-        "Stage wash",
-        json!({ "type": "Shape", "shape": "Triangle", "attribute": "Intensity" }),
-        40.0,
-        4.0,
-        0.5,
-        "Mirrored",
-        "Relative",
-    );
-    for (scene, anim) in [
-        ("Warm stage", &pulse),
-        ("Blue mood", &wave),
-        ("Party", &chase),
-        ("Party", &circle),
+    // --- Effects ---
+    for definition in [breathe("Chase", 2.0, 0.4), colour_wave(), mover_circle()] {
+        d.send(json!({ "type": "SetEffectDefinition", "definition": definition }))
+            .await;
+    }
+    for effect in [
+        instance(
+            "PAR chase",
+            "Chase",
+            "Front PARs",
+            &[("Level", Attribute::Intensity)],
+        ),
+        instance(
+            "Colour wave",
+            "Colour wave",
+            "Back bars",
+            &[
+                ("Red", Attribute::Red),
+                ("Green", Attribute::Green),
+                ("Blue", Attribute::Blue),
+            ],
+        ),
+        instance(
+            "Mover circle",
+            "Mover circle",
+            "Movers",
+            &[("Pan", Attribute::Pan), ("Tilt", Attribute::Tilt)],
+        ),
+        instance(
+            "Wash pulse",
+            "Chase",
+            "Stage wash",
+            &[("Level", Attribute::Intensity)],
+        ),
     ] {
-        d.send(json!({ "type": "AddSceneAnimation", "scene": scene, "animation": anim }))
+        d.send(json!({ "type": "SetEffectInstance", "instance": effect }))
             .await;
     }
 
@@ -608,117 +736,29 @@ async fn build(d: &mut Device) {
         .await;
     d.send(json!({ "type": "SetQuantise", "quantise": "Bar" }))
         .await;
-    d.send(json!({ "type": "AddColumn", "name": "Effects" }))
-        .await;
-    let clip = |length: u32, animations: Vec<&Value>| json!({ "type": "Clip", "length_beats": length, "animations": animations });
+    let effect = |name: &str| json!({ "type": "Effect", "instance": name });
     let stop = json!({ "type": "Stop" });
     for (scene, column, cell) in [
-        ("Party", "Front PARs", clip(8, vec![&chase])),
-        ("Party", "Movers", clip(16, vec![&circle])),
-        ("Party", "Back bars", clip(16, vec![&wave])),
-        ("Blue mood", "Back bars", clip(0, vec![&wave])),
-        ("Warm stage", "Stage wash", clip(0, vec![&pulse])),
-        ("Party", "Effects", clip(32, vec![&chase, &wave, &circle])),
+        ("Party", "Front PARs", effect("PAR chase")),
+        ("Party", "Movers", effect("Mover circle")),
+        ("Party", "Back bars", effect("Colour wave")),
+        ("Blue mood", "Back bars", effect("Colour wave")),
+        ("Warm stage", "Stage wash", effect("Wash pulse")),
         ("Blackout", "Front PARs", stop.clone()),
         ("Blackout", "Movers", stop.clone()),
         ("Blackout", "Back bars", stop.clone()),
         ("Blackout", "Stage wash", stop.clone()),
         ("Blackout", "Strobes", stop.clone()),
-        ("Blackout", "Effects", stop.clone()),
     ] {
         d.send(json!({ "type": "SetClip", "scene": scene, "column": column, "cell": cell }))
             .await;
     }
 
-    // --- Device chains of two Session columns, with a modulation and a macro ---
-    let device = |name: &str,
-                  kind: Value,
-                  acts_on: Value,
-                  speed: Value,
-                  depth: f64,
-                  spread: f64| {
-        json!({ "id": 0, "name": name, "on": true, "kind": kind, "acts_on": acts_on, "layer": "Relative",
-            "speed": speed, "depth": depth, "spread": spread, "order": "Forward", "amount": 50, "rate": 4,
-            "on_time": 50, "glide_ms": 500, "limit": 100, "curve": "SCurve", "strength": 100,
-            "fade_in_ms": 0, "fade_out_ms": 0, "modulations": [] })
-    };
-    let intensity = json!([{ "type": "GroupChannel", "channel": "Intensity" }]);
-    for (column, device) in [
-        (
-            "Front PARs",
-            device(
-                "Breathe",
-                json!({ "type": "Animation", "shape": "Sine", "steps": 0 }),
-                intensity.clone(),
-                json!({ "Beats": 4.0 }),
-                30.0,
-                60.0,
-            ),
-        ),
-        (
-            "Front PARs",
-            device(
-                "Drift",
-                json!({ "type": "Animation", "shape": "Triangle", "steps": 0 }),
-                json!([]),
-                json!({ "Seconds": 12.0 }),
-                100.0,
-                0.0,
-            ),
-        ),
-        ("Front PARs", {
-            let mut cap = device(
-                "Cap",
-                json!({ "type": "Effect", "effect": "Limit" }),
-                intensity.clone(),
-                json!({ "Beats": 2.0 }),
-                50.0,
-                0.0,
-            );
-            cap["limit"] = json!(90);
-            cap
-        }),
-        (
-            "Movers",
-            device(
-                "Sweep",
-                json!({ "type": "Movement", "figure": "Circle" }),
-                json!([{ "type": "Group" }]),
-                json!({ "Beats": 8.0 }),
-                35.0,
-                40.0,
-            ),
-        ),
-    ] {
-        d.send(json!({ "type": "AddDevice", "column": column, "device": device, "at": null }))
-            .await;
-    }
-    let chain_ids: Vec<u64> = d.state["session"]["chains"]["Front PARs"]["devices"]
-        .as_array()
-        .expect("the chain of Front PARs")
-        .iter()
-        .map(|x| x["id"].as_u64().unwrap())
-        .collect();
-    assert_eq!(chain_ids.len(), 3);
-    d.send(
-        json!({ "type": "SetModulation", "column": "Front PARs", "source": chain_ids[1],
-        "target": chain_ids[0], "param": "Depth", "amount": 40.0 }),
-    )
-    .await;
-    d.send(json!({ "type": "AddMacro", "column": "Front PARs", "name": "Energy" }))
-        .await;
-    for (param, low, high) in [("Depth", 10.0, 70.0), ("Speed", 0.5, 4.0)] {
-        d.send(
-            json!({ "type": "MapMacro", "column": "Front PARs", "name": "Energy", "remove": false,
-            "mapping": { "device": chain_ids[0], "param": param, "low": low, "high": high } }),
-        )
-        .await;
-    }
-    d.send(json!({ "type": "SetMacro", "column": "Front PARs", "name": "Energy", "value": 40.0 }))
-        .await;
-
     // --- Control pages ---
-    let anim_link = |a: &Value| json!({ "type": "Animation", "name": a["name"], "animation": a });
+    let effect_link = |name: &str| json!({ "type": "Effect", "name": name });
+    let all_effects = ["PAR chase", "Colour wave", "Mover circle", "Wash pulse"]
+        .map(effect_link)
+        .to_vec();
     let own_colours: Vec<Value> = [
         ("Red", rgb(100.0, 0.0, 0.0)),
         ("Amber", rgb(100.0, 60.0, 0.0)),
@@ -883,37 +923,37 @@ async fn build(d: &mut Device) {
             "PAR chase",
             "Button",
             (1, 1, 2, 2),
-            json!({ "label": "PAR chase", "colour": "Amber", "behaviour": "Toggle", "targets": [anim_link(&chase)] }),
+            json!({ "label": "PAR chase", "colour": "Amber", "behaviour": "Toggle", "targets": [effect_link("PAR chase")] }),
         ),
         ctl(
             "Colour wave",
             "Button",
             (3, 1, 2, 2),
-            json!({ "label": "Colour wave", "colour": "Blue", "behaviour": "Toggle", "targets": [anim_link(&wave)] }),
+            json!({ "label": "Colour wave", "colour": "Blue", "behaviour": "Toggle", "targets": [effect_link("Colour wave")] }),
         ),
         ctl(
             "Mover circle",
             "Button",
             (5, 1, 2, 2),
-            json!({ "label": "Mover circle", "colour": "Purple", "behaviour": "Toggle", "targets": [anim_link(&circle)] }),
+            json!({ "label": "Mover circle", "colour": "Purple", "behaviour": "Toggle", "targets": [effect_link("Mover circle")] }),
         ),
         ctl(
             "Wash pulse",
             "Button",
             (7, 1, 2, 2),
-            json!({ "label": "Wash pulse", "colour": "Teal", "behaviour": "Toggle", "targets": [anim_link(&pulse)] }),
+            json!({ "label": "Wash pulse", "colour": "Teal", "behaviour": "Toggle", "targets": [effect_link("Wash pulse")] }),
         ),
         ctl(
             "Speed",
             "Knob",
             (1, 3, 1, 1),
-            json!({ "label": "Speed", "behaviour": "Speed", "targets": [anim_link(&chase), anim_link(&wave), anim_link(&circle), anim_link(&pulse)] }),
+            json!({ "label": "Speed", "behaviour": "Speed", "targets": all_effects.clone() }),
         ),
         ctl(
             "Size",
             "Knob",
             (2, 3, 1, 1),
-            json!({ "label": "Size", "behaviour": "Size", "targets": [anim_link(&chase), anim_link(&wave), anim_link(&circle), anim_link(&pulse)] }),
+            json!({ "label": "Size", "behaviour": "Size", "targets": all_effects.clone() }),
         ),
         ctl(
             "Crossfader",
@@ -925,7 +965,7 @@ async fn build(d: &mut Device) {
             "Stop all",
             "Button",
             (7, 3, 1, 1),
-            json!({ "label": "Stop all", "colour": "Grey", "targets": [{ "type": "Function", "function": "StopAllAnimations" }] }),
+            json!({ "label": "Stop all", "colour": "Grey", "targets": [{ "type": "Function", "function": "StopAllEffects" }] }),
         ),
         ctl(
             "Next scene",

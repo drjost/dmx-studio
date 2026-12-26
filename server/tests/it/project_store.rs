@@ -87,6 +87,7 @@ fn project(name: &str, scene: &str, output: &str) -> Project {
         show_tempo: 120.0,
         session: Default::default(),
         effects: Default::default(),
+        load_messages: Vec::new(),
     }
 }
 

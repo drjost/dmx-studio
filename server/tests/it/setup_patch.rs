@@ -9,8 +9,8 @@ use std::time::{Duration, Instant};
 
 use common::fixture_type;
 use dmx_studio::engine::{
-    self, AddressRun, Animation, Attribute, Command, Engine, FixtureEdit, FixtureId, FixtureKey,
-    FixtureType, Layer, NewFixture, Pattern, Percent, Shape, Spread, Target,
+    self, AddressRun, Attribute, Command, Engine, FixtureEdit, FixtureId, FixtureKey, FixtureType,
+    NewFixture, Percent,
 };
 use dmx_studio::library::Library;
 use dmx_studio::output::Output;
@@ -265,27 +265,9 @@ fn removed_fixtures_leave_the_patch_their_groups_and_the_stage_plan() {
     assert!(engine.placements().is_empty());
 }
 
-fn chase(name: &str, fixtures: &[FixtureId]) -> Animation {
-    Animation {
-        name: name.into(),
-        target: Target::Fixtures(fixtures.to_vec()),
-        pattern: Pattern::Shape {
-            shape: Shape::Sine,
-            attribute: Attribute::Intensity,
-        },
-        size: 100.0,
-        cycle: Duration::from_secs(4),
-        offset: 0.0,
-        spread: Spread::Forward,
-        layer: Layer::Absolute,
-        fade_in: Duration::ZERO,
-        fade_out: Duration::ZERO,
-    }
-}
-
 // @req US-138, FR-534
 #[test]
-fn removing_fixtures_in_use_names_the_scenes_and_animations_and_waits_for_confirmation() {
+fn removing_fixtures_in_use_names_the_scenes_and_waits_for_confirmation() {
     let mut engine = Engine::new();
     let ids = engine
         .add_fixtures(
@@ -296,15 +278,10 @@ fn removing_fixtures_in_use_names_the_scenes_and_animations_and_waits_for_confir
         .unwrap();
     engine.set(&ids, Attribute::Intensity, Percent(50.0));
     engine.save_scene("Warm", &ids, Duration::ZERO).unwrap();
-    engine
-        .start_animation(chase("Wave", &ids), Instant::now())
-        .unwrap();
-
     let refused = engine.remove_fixtures(&[ids[0]], false);
 
     let error = refused.expect_err("needs confirmation").0;
     assert!(error.contains("Warm"), "names the scene: {error}");
-    assert!(error.contains("Wave"), "names the animation: {error}");
     assert_eq!(engine.fixtures().len(), 2, "nothing removed");
 
     engine.remove_fixtures(&[ids[0]], true).expect("confirmed");
@@ -312,8 +289,6 @@ fn removing_fixtures_in_use_names_the_scenes_and_animations_and_waits_for_confir
     assert_eq!(names(&engine), vec!["B"]);
     let scene = &engine.scenes()[0];
     assert!(scene.values.iter().all(|v| v.fixture != ids[0]));
-    let animation = engine.animations()[0];
-    assert_eq!(animation.target, Target::Fixtures(vec![ids[1]]));
 }
 
 /// Four spots selected in the order D, C, B, A whose addresses are 400, 300,

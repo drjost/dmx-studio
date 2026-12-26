@@ -1,6 +1,6 @@
 [#US-193]
 = US-193: Set many parameters with a macro
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-485>>, <<FR-486>>, <<FR-487>>, <<FR-457>>
 
 As a lighting operator, I want macros that set several parameters of a column at once, so that one fader shapes a whole look.

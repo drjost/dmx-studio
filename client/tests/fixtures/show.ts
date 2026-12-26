@@ -1,5 +1,4 @@
 // A small show for the tests of control pages and controls.
-import type { Animation } from "../../src/protocol/Animation";
 import type { Attribute } from "../../src/protocol/Attribute";
 import type { FixtureState } from "../../src/protocol/FixtureState";
 import type { Layout } from "../../src/protocol/Layout";
@@ -24,21 +23,6 @@ export function fixture(
     invert_pan: false,
     invert_tilt: false,
     swap: false,
-  };
-}
-
-export function animation(name: string, cycle = 2): Animation {
-  return {
-    name,
-    target: { Group: "Front" },
-    pattern: { type: "Shape", shape: "Sine", attribute: "Intensity" },
-    size: 100,
-    cycle: { secs: cycle, nanos: 0 },
-    offset: 0,
-    spread: "Forward",
-    layer: "Relative",
-    fade_in: { secs: 0, nanos: 0 },
-    fade_out: { secs: 0, nanos: 0 },
   };
 }
 
@@ -83,7 +67,7 @@ export function show(patch: Partial<State> = {}): State {
         name: "Chorus",
         fade_ms: 0,
         values: [],
-        clips: { Pars: { type: "Clip", length_beats: 4, animations: [animation("Strobe", 1)] } },
+        clips: { Pars: { type: "Effect", instance: "Strobe" } },
       },
     ],
     groups: [

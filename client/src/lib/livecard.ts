@@ -107,8 +107,6 @@ export function chipLook(
       };
     case "Scenes":
       return { colour: COLOURS.Amber, hint: "→ button" };
-    case "Animations":
-      return { colour: COLOURS.Blue, hint: "→ toggle" };
     case "Effects":
       return { colour: "#ff7a90", hint: "→ toggle" };
     case "Groups":
@@ -123,13 +121,13 @@ export function chipLook(
 /** The help line under a behaviour in the Link panel (FR-399, FR-401, FR-402). */
 // @req FR-399, FR-401, FR-402
 export const BEHAVIOUR_HELP: Record<Behaviour, string> = {
-  Go: "Recall the scene, start the animation.",
+  Go: "Recall the scene, start the effect.",
   Toggle: "Press to switch on, press again to switch off.",
   Flash: "Active only while held down.",
   Level: "Scales the intensity of the targets (scene, group).",
   Attribute: "Sets one attribute of the group, e.g. red, white or zoom.",
-  Speed: "Sets the speed of the animations, 0–200 %.",
-  Size: "Sets how strong the animations are.",
+  Speed: "Speed of the running effects, 0–200 %.",
+  Size: "How strongly the running effects count, 0–100 %.",
   ChannelValue: "Shows and sets the value of its one channel, like every such fader of it.",
 };
 
@@ -139,8 +137,6 @@ export function typeName(link: Link): string {
   switch (link.type) {
     case "Scene":
       return "Scene";
-    case "Animation":
-      return "Animation";
     case "Effect":
       return "Effect";
     case "Palette":
@@ -171,8 +167,6 @@ export function typeName(link: Link): string {
       return "Session row";
     case "StopColumn":
       return "Session stop";
-    case "Macro":
-      return "Session macro";
   }
 }
 

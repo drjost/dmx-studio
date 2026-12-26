@@ -19,7 +19,6 @@ import {
   tabPlacement,
   WIDE_SCREENS,
 } from "../src/lib/shell";
-import type { Animation } from "../src/protocol/Animation";
 
 function state(patch: Partial<State> = {}): State {
   return {
@@ -44,21 +43,6 @@ function state(patch: Partial<State> = {}): State {
   };
 }
 
-function animation(name: string): Animation {
-  return {
-    name,
-    group: "Front",
-    fixtures: [],
-    pattern: { type: "Shape", shape: "Sine", attribute: "Dimmer", size: 100 },
-    cycle: { secs: 2, nanos: 0 },
-    offset: 0,
-    spread: "Even",
-    layer: "Relative",
-    fade_in: { secs: 0, nanos: 0 },
-    fade_out: { secs: 0, nanos: 0 },
-  } as unknown as Animation;
-}
-
 describe("phone and wide layout", () => {
   // @req US-103, FR-500
   it("shows the phone layout below 1024 pixels, also on a tablet held upright", () => {
@@ -80,15 +64,8 @@ describe("phone and wide layout", () => {
   });
 
   // @req US-104, FR-501
-  it("offers the screens Setup, Live, Channels, Signal flow and Animations on wide screens", () => {
-    expect(WIDE_SCREENS).toEqual([
-      "Setup",
-      "Live",
-      "Channels",
-      "Signal flow",
-      "Effects",
-      "Animations",
-    ]);
+  it("offers the screens Setup, Live, Channels, Signal flow and Effects on wide screens", () => {
+    expect(WIDE_SCREENS).toEqual(["Setup", "Live", "Channels", "Signal flow", "Effects"]);
   });
 
   // @req US-104, FR-502
@@ -121,7 +98,7 @@ describe("tabs and masters", () => {
 
   // @req US-104, FR-553
   it("shows the masters in the top bar on every wide screen but Live, where the strip holds them", () => {
-    for (const screen of ["Setup", "Channels", "Signal flow", "Animations"] as const) {
+    for (const screen of ["Setup", "Channels", "Signal flow", "Effects"] as const) {
       expect(frame(1180, 820, screen)).toEqual({ layout: "wide", tabs: "top", masters: "top" });
     }
     expect(frame(1440, 900, "Live")).toEqual({ layout: "wide", tabs: "top", masters: "strip" });
@@ -134,7 +111,7 @@ describe("tabs and masters", () => {
   });
 });
 
-describe("output state and running animations", () => {
+describe("output state and running effects", () => {
   // @req US-104, FR-553
   it("names the output state and the number of universes sent", () => {
     const route = { type: "ArtNet", ip: "10.0.0.2", universe: 0 } as unknown;
@@ -153,21 +130,24 @@ describe("output state and running animations", () => {
     expect(outputState(state({ output_enabled: false }))).toBe("Output off");
   });
 
-  // @req US-104, FR-553, FR-141
-  it("counts the running animations", () => {
+  // @req US-104, FR-553, FR-835
+  it("counts the running effect instances", () => {
     expect(runningCount(state())).toBe(0);
-    expect(runningCount(state({ animations: [animation("Chase"), animation("Wave")] }))).toBe(2);
+    expect(runningCount(state({ running_effects: ["Chase", "Wave"] }))).toBe(2);
   });
 
-  // @req US-103, FR-503, FR-142
-  it("stops every running animation with Stop all", () => {
-    expect(stopAllMessages(state({ animations: [animation("Chase"), animation("Wave")] }))).toEqual(
-      [
-        { type: "StopAnimation", name: "Chase" },
-        { type: "StopAnimation", name: "Wave" },
-      ],
-    );
+  // @req US-103, FR-503, FR-835
+  it("stops every running effect instance with Stop all", () => {
+    expect(stopAllMessages(state({ running_effects: ["Chase", "Wave"] }))).toEqual([
+      { type: "StopAllEffects" },
+    ]);
     expect(stopAllMessages(state())).toEqual([]);
+  });
+
+  // @req FR-225
+  it("says what an older project file lost when it was read", () => {
+    const load_messages = ["Left out 2 animation(s): effects take their place."];
+    expect(notices(state({ load_messages }))).toEqual([{ kind: "load", text: load_messages[0] }]);
   });
 });
 
@@ -183,7 +163,6 @@ describe("show-name menu and More", () => {
     expect(MORE_ITEMS).toEqual([
       "Signal flow",
       "Effects",
-      "Animations",
       "Connections",
       "Page editor",
       "Fixture library",
@@ -194,7 +173,7 @@ describe("show-name menu and More", () => {
 
   // @req US-108, FR-511
   it("shows the screen chosen under More in the wide layout", () => {
-    expect(moreTarget("Animations")).toEqual({ view: "Animations", wide: true });
+    expect(moreTarget("Effects")).toEqual({ view: "Effects", wide: true });
     expect(moreTarget("Signal flow")).toEqual({ view: "Signal flow", wide: true });
     expect(moreTarget("Page editor")).toEqual({ view: "Live", wide: true });
     expect(moreTarget("Fixture library")).toEqual({ view: "Setup", wide: true });

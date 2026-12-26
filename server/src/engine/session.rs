@@ -1,25 +1,19 @@
-//! The Session page as show data on the animation engine (ADR-0061): one
+//! The Session page as show data on the engine (ADR-0061): one
 //! column per group plus free columns, one row per scene, one clip per
 //! column, launches quantised on the beat of the show tempo.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::chain::{Chain, DevicePhase, SavedChain, settle_formula};
 use super::{
-    Animation, Attribute, Curve, Engine, EngineError, Fade, FixtureId, Group, Percent, Scene,
-    Target, Value, check_animation, cycle_rate, free_name,
+    Attribute, Curve, Engine, EngineError, Fade, FixtureId, Percent, Scene, Value, free_name,
 };
-use crate::animation::Ramp;
 
 /// Beats in one bar (FR-381, FR-455).
 const BEATS_PER_BAR: f64 = 4.0;
-/// The free column that takes the scene animations of older projects whose
-/// target is a list of fixtures (FR-522).
-pub const FREE_ANIMATIONS: &str = "Animations";
 
 /// When a launch or stop of the Session page takes effect (FR-444).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -53,61 +47,11 @@ impl Quantise {
 #[serde(tag = "type")]
 #[ts(export)]
 pub enum Cell {
-    /// A clip: the animations it starts, beside the look of the scene for
-    /// the fixtures of the column's group (FR-442).
-    Clip {
-        /// Length in beats; 0 for a clip that holds (FR-453).
-        #[serde(default)]
-        length_beats: u32,
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        #[ts(optional, as = "Option<Vec<Animation>>")]
-        animations: Vec<Animation>,
-        /// A script: a formula that drives one attribute of the fixtures
-        /// of the column while the clip plays (FR-442, Q-310).
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[ts(optional)]
-        script: Option<Script>,
-    },
     /// Stops the column when the row is launched (FR-520).
     Stop,
     /// A clip that is an effect instance, which runs while it plays
     /// (FR-837).
     Effect { instance: String },
-}
-
-impl Cell {
-    /// The animations of the clip; none for a stop mark.
-    pub fn animations(&self) -> &[Animation] {
-        match self {
-            Cell::Clip { animations, .. } => animations,
-            Cell::Stop | Cell::Effect { .. } => &[],
-        }
-    }
-
-    /// The animations of the clip, to change them.
-    pub fn animations_mut(&mut self) -> &mut [Animation] {
-        match self {
-            Cell::Clip { animations, .. } => animations,
-            Cell::Stop | Cell::Effect { .. } => &mut [],
-        }
-    }
-}
-
-/// The script of a clip (FR-442): one formula for one attribute of the
-/// fixtures of the column (ADR-0062).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct Script {
-    /// The text the operator typed; it may be refused (FR-551).
-    pub formula: String,
-    /// The last formula that was valid; it runs while the text is refused
-    /// (FR-495).
-    #[serde(default)]
-    pub last_valid: String,
-    pub attribute: Attribute,
-    /// Absolute replaces the value, relative changes it by the result
-    /// minus 0.5 (FR-498).
-    pub layer: super::Layer,
 }
 
 /// The settings of the Session page that the project keeps (ADR-0061).
@@ -118,14 +62,6 @@ pub struct Session {
     /// The columns that belong to no group, in their order (FR-441).
     #[serde(default)]
     pub free_columns: Vec<String>,
-    /// The device chain of each column that has one (FR-460).
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    #[ts(optional, as = "Option<BTreeMap<String, Chain>>")]
-    pub chains: BTreeMap<String, Chain>,
-    /// The saved chains of the device browser (FR-546).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    #[ts(optional, as = "Option<Vec<SavedChain>>")]
-    pub presets: Vec<SavedChain>,
 }
 
 /// What a column waits for (FR-446).
@@ -163,18 +99,6 @@ pub struct SessionState {
     /// Milliseconds since 1970 at which the beat was `beat`.
     pub at_ms: f64,
     pub columns: Vec<ColumnState>,
-    /// The device chain of each column that has one (FR-460).
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
-    #[ts(optional, as = "Option<BTreeMap<String, Chain>>")]
-    pub chains: BTreeMap<String, Chain>,
-    /// The saved chains of the device browser (FR-546).
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    #[ts(optional, as = "Option<Vec<SavedChain>>")]
-    pub presets: Vec<SavedChain>,
-    /// Where each device stands in its cycle at `at_ms` (FR-469).
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    #[ts(optional, as = "Option<Vec<DevicePhase>>")]
-    pub phases: Vec<DevicePhase>,
 }
 
 impl Default for SessionState {
@@ -184,9 +108,6 @@ impl Default for SessionState {
             beat: 0.0,
             at_ms: 0.0,
             columns: Vec::new(),
-            chains: BTreeMap::new(),
-            presets: Vec::new(),
-            phases: Vec::new(),
         }
     }
 }
@@ -211,8 +132,6 @@ pub(super) struct ColumnRun {
     /// The effect instance the column's clip runs (FR-837).
     instance: Option<String>,
     start: Option<Instant>,
-    /// When the last clip of the column stopped (FR-524).
-    ended: Option<Instant>,
     queued: Option<(Action, Instant)>,
     /// The values the look clips of the column replaced (FR-459).
     restore: HashMap<(FixtureId, Attribute), Option<f32>>,
@@ -230,7 +149,7 @@ impl ColumnRun {
 /// What a cell holds, with the look counted as a clip.
 enum Content {
     Empty,
-    Clip(Vec<Animation>),
+    Clip,
     Stop,
 }
 
@@ -252,87 +171,10 @@ fn shifted(at: Instant, secs: f64) -> Instant {
     }
 }
 
-/// The column that takes a scene animation of an older project: the column
-/// of its group, or the free column for animations on fixtures (FR-522).
-pub(super) fn column_of(target: &Target, groups: &[Group]) -> String {
-    match target {
-        Target::Group(name) if groups.iter().any(|g| &g.name == name) => name.clone(),
-        _ => FREE_ANIMATIONS.to_string(),
-    }
-}
-
-/// Length in beats of a clip with `animations` at `bpm`: its longest cycle,
-/// at least one beat.
-fn clip_length(animations: &[Animation], bpm: f32) -> u32 {
-    let longest = animations
-        .iter()
-        .map(|a| a.cycle.as_secs_f64())
-        .fold(0.0, f64::max);
-    let beats = (longest * f64::from(bpm) / 60.0).round();
-    if beats.is_finite() && beats >= 1.0 {
-        beats.min(f64::from(u16::MAX)) as u32
-    } else {
-        1
-    }
-}
-
-/// Whether `scene` has values for one of `fixtures`.
+/// Whether `scene` has values for one of `fixtures`: its look clip.
+// @req FR-522
 fn has_look(scene: &Scene, fixtures: &[FixtureId]) -> bool {
     scene.values.iter().any(|v| fixtures.contains(&v.fixture))
-}
-
-/// Turns the animations of the scenes of an older project into clips of
-/// their columns and puts a stop mark in every column that another scene
-/// uses and a scene does not, so that a recall behaves as before (FR-522).
-// @req FR-522
-pub fn migrate_scene_animations(
-    scenes: &mut [Scene],
-    animations: Vec<Vec<Animation>>,
-    groups: &[Group],
-    session: &mut Session,
-    bpm: f32,
-) {
-    let mut used = BTreeSet::new();
-    for (scene, list) in scenes.iter_mut().zip(animations) {
-        for animation in list {
-            let column = column_of(&animation.target, groups);
-            used.insert(column.clone());
-            if let Cell::Clip { animations, .. } = scene.clips.entry(column).or_insert(Cell::Clip {
-                length_beats: 0,
-                animations: Vec::new(),
-                script: None,
-            }) {
-                animations.push(animation);
-            }
-        }
-        for cell in scene.clips.values_mut() {
-            if let Cell::Clip {
-                length_beats: length @ 0,
-                animations,
-                ..
-            } = cell
-            {
-                *length = clip_length(animations, bpm);
-            }
-        }
-    }
-    for column in &used {
-        let group = groups.iter().any(|g| &g.name == column);
-        if !group && !session.free_columns.contains(column) {
-            session.free_columns.push(column.clone());
-        }
-    }
-    for scene in scenes.iter_mut() {
-        for column in &used {
-            let fixtures = groups
-                .iter()
-                .find(|g| &g.name == column)
-                .map_or(&[][..], |g| &g.fixtures);
-            if !scene.clips.contains_key(column) && !has_look(scene, fixtures) {
-                scene.clips.insert(column.clone(), Cell::Stop);
-            }
-        }
-    }
 }
 
 impl Engine {
@@ -378,26 +220,13 @@ impl Engine {
     fn content(&self, scene: &Scene, column: &str) -> Content {
         match scene.clips.get(column) {
             Some(Cell::Stop) => Content::Stop,
-            Some(Cell::Clip { animations, .. }) => Content::Clip(animations.clone()),
-            Some(Cell::Effect { .. }) => Content::Clip(Vec::new()),
-            None if has_look(scene, &self.column_fixtures(column)) => Content::Clip(Vec::new()),
+            Some(Cell::Effect { .. }) => Content::Clip,
+            None if has_look(scene, &self.column_fixtures(column)) => Content::Clip,
             None => Content::Empty,
         }
     }
 
     // ---- tempo -------------------------------------------------------
-
-    /// Whether the beat count of the Session page has a start.
-    pub(super) fn session_counting(&self) -> bool {
-        self.count_from().is_some()
-    }
-
-    /// When the clip of `column` started, or when its last clip stopped.
-    pub(super) fn column_times(&self, column: &str) -> (Option<Instant>, Option<Instant>) {
-        self.columns
-            .get(column)
-            .map_or((None, None), |r| (r.start, r.ended))
-    }
 
     /// Where the beat count starts: the last beat 1, or the first launch.
     fn count_from(&self) -> Option<Instant> {
@@ -497,12 +326,6 @@ impl Engine {
         if let Some(run) = self.columns.remove(from) {
             self.columns.insert(to.to_string(), run);
         }
-        for running in &mut self.animations {
-            if running.column.as_deref() == Some(from) {
-                running.column = Some(to.to_string());
-            }
-        }
-        self.rename_chain(from, to);
     }
 
     /// Stops what plays in `column` and forgets its cells.
@@ -512,7 +335,6 @@ impl Engine {
         for scene in &mut self.scenes {
             scene.clips.remove(column);
         }
-        self.forget_chain(column);
     }
 
     /// Forgets the cells and what runs in the column of a deleted group.
@@ -522,17 +344,11 @@ impl Engine {
         for scene in &mut self.scenes {
             scene.clips.remove(column);
         }
-        for running in &mut self.animations {
-            if running.column.as_deref() == Some(column) {
-                running.column = None;
-            }
-        }
-        self.forget_chain(column);
     }
 
     /// Puts `cell` into the cell of `scene` in `column`, or empties it
-    /// (FR-442, FR-520).
-    // @req FR-442, FR-520
+    /// (FR-837, FR-520).
+    // @req FR-837, FR-520
     pub fn set_clip(
         &mut self,
         scene: &str,
@@ -542,21 +358,10 @@ impl Engine {
         let index = self.scene_index(scene)?;
         self.check_column(column)?;
         match cell {
-            Some(mut cell) => {
+            Some(cell) => {
                 // @req FR-837
                 if let Cell::Effect { instance } = &cell {
                     self.instance_index(instance)?;
-                }
-                for animation in cell.animations() {
-                    check_animation(animation)?;
-                }
-                if let Cell::Clip {
-                    script: Some(script),
-                    ..
-                } = &mut cell
-                {
-                    let (valid, _) = settle_formula(&script.formula, &script.last_valid, None)?;
-                    script.last_valid = valid;
                 }
                 self.scenes[index].clips.insert(column.to_string(), cell);
             }
@@ -565,71 +370,6 @@ impl Engine {
             }
         }
         Ok(())
-    }
-
-    /// Adds `animation` to the clip of `scene` in the column of its target,
-    /// replacing one of the same name (FR-442, FR-522).
-    // @req FR-442, FR-522
-    pub fn add_scene_animation(
-        &mut self,
-        scene: &str,
-        animation: Animation,
-    ) -> Result<(), EngineError> {
-        check_animation(&animation)?;
-        let index = self.scene_index(scene)?;
-        let column = column_of(&animation.target, &self.groups);
-        if !self.session_columns().iter().any(|(c, _)| c == &column) {
-            self.session.free_columns.push(column.clone());
-        }
-        let bpm = self.show_tempo.bpm;
-        let cell = self.scenes[index]
-            .clips
-            .entry(column)
-            .or_insert(Cell::Clip {
-                length_beats: 0,
-                animations: Vec::new(),
-                script: None,
-            });
-        if !matches!(cell, Cell::Clip { .. }) {
-            *cell = Cell::Clip {
-                length_beats: 0,
-                animations: Vec::new(),
-                script: None,
-            };
-        }
-        if let Cell::Clip {
-            length_beats,
-            animations,
-            ..
-        } = cell
-        {
-            match animations.iter_mut().find(|a| a.name == animation.name) {
-                Some(existing) => *existing = animation,
-                None => animations.push(animation),
-            }
-            if *length_beats == 0 {
-                *length_beats = clip_length(animations, bpm);
-            }
-        }
-        Ok(())
-    }
-
-    /// Removes the animation `name` from the clips of the scene `scene`.
-    // @req FR-442
-    pub fn remove_scene_animation(&mut self, scene: &str, name: &str) -> Result<(), EngineError> {
-        let index = self.scene_index(scene)?;
-        let clips = &mut self.scenes[index].clips;
-        for cell in clips.values_mut() {
-            if let Cell::Clip { animations, .. } = cell
-                && let Some(position) = animations.iter().position(|a| a.name == name)
-            {
-                animations.remove(position);
-                return Ok(());
-            }
-        }
-        Err(EngineError(format!(
-            "the scene '{scene}' has no animation '{name}'"
-        )))
     }
 
     // ---- launches --------------------------------------------------------
@@ -647,7 +387,7 @@ impl Engine {
         self.check_column(column)?;
         let index = self.scene_index(scene)?;
         let found = self.content(&self.scenes[index], column);
-        if !matches!(found, Content::Clip(_)) {
+        if !matches!(found, Content::Clip) {
             return Err(EngineError(format!(
                 "the scene '{scene}' has no clip in the column '{column}'"
             )));
@@ -669,7 +409,7 @@ impl Engine {
         let row = self.scenes[index].clone();
         for (column, _) in self.session_columns() {
             let action = match self.content(&row, &column) {
-                Content::Clip(_) => Action::Launch(row.name.clone()),
+                Content::Clip => Action::Launch(row.name.clone()),
                 Content::Stop => Action::Stop,
                 Content::Empty => continue,
             };
@@ -700,9 +440,9 @@ impl Engine {
         Ok(())
     }
 
-    /// Stops every clip and every running animation at once and drops every
-    /// waiting launch (FR-451, FR-142).
-    // @req FR-451, FR-142
+    /// Stops every clip and every effect at once and drops every
+    /// waiting launch (FR-451, FR-835).
+    // @req FR-451, FR-835
     pub fn stop_all(&mut self, now: Instant) {
         self.pending_row = None;
         // @req FR-913
@@ -718,14 +458,6 @@ impl Engine {
         // Stop all also stops what a button started (Q-502).
         // @req FR-835
         self.fade_out_all_effects(now);
-        self.prune_animations(now);
-        for running in &mut self.animations {
-            if !running.stopping {
-                running.level = running.level.towards(0.0, now, running.animation.fade_out);
-                running.stopping = true;
-            }
-        }
-        self.prune_animations(now);
     }
 
     /// Carries out the launches and stops that are due at `now`, each at its
@@ -761,7 +493,6 @@ impl Engine {
             changed = true;
         }
         changed |= self.tick_effects(now);
-        self.sync_chains(now);
         changed
     }
 
@@ -832,10 +563,9 @@ impl Engine {
     }
 
     /// Starts the clip of `scene` in `column` at `at`: its look fades in over
-    /// the fade time of the scene, its animations take over from those of
-    /// the clip before, and a clip that already plays restarts (FR-443,
+    /// the fade time of the scene, and a clip that already plays restarts (FR-443,
     /// FR-523).
-    // @req FR-443, FR-523, FR-108, FR-109
+    // @req FR-443, FR-523, FR-819
     fn start_clip(&mut self, column: &str, scene: &str, at: Instant) {
         let Ok(index) = self.scene_index(scene) else {
             return;
@@ -856,21 +586,6 @@ impl Engine {
             .get(column)
             .is_some_and(|r| r.playing.as_deref() == Some(&scene.name));
         let order = self.apply_values(&scene, |f| fixtures.contains(&f), at, false);
-        let animations = scene
-            .clips
-            .get(column)
-            .map(|c| c.animations().to_vec())
-            .unwrap_or_default();
-        let fade = Duration::from_millis(u64::from(scene.fade_ms));
-        self.take_over_column(column, &animations, &scene.name, fade, at);
-        if restart {
-            for running in &mut self.animations {
-                if running.column.as_deref() == Some(column) && !running.stopping {
-                    running.phase = 0.0;
-                    running.anchor = at;
-                }
-            }
-        }
         let run = self.columns.entry(column.to_string()).or_default();
         for (key, prior) in priors {
             run.restore.entry(key).or_insert(prior);
@@ -881,12 +596,11 @@ impl Engine {
         let instance = Self::cell_effect(&scene, column);
         run.playing = Some(scene.name);
         run.start = Some(at);
-        run.ended = None;
         self.hold_effect(column, instance, restart, at);
     }
 
-    /// Ends the clip of `column` at `at`: its animations fade out over their
-    /// fade-out time and, with `restore`, the attributes its looks set
+    /// Ends the clip of `column` at `at`: its effect stops and, with
+    /// `restore`, the attributes its looks set
     /// return to the values before them over the scene's fade time (FR-459).
     // @req FR-459, FR-450
     fn end_clip(&mut self, column: &str, at: Instant, restore: bool) {
@@ -894,19 +608,10 @@ impl Engine {
             return;
         };
         let playing = run.playing.take();
-        if playing.is_some() {
-            run.ended = Some(at);
-        }
         run.start = None;
         let replaced = std::mem::take(&mut run.restore);
         let orders = std::mem::take(&mut run.orders);
         self.hold_effect(column, None, false, at);
-        for running in &mut self.animations {
-            if running.column.as_deref() == Some(column) && !running.stopping {
-                running.level = running.level.towards(0.0, at, running.animation.fade_out);
-                running.stopping = true;
-            }
-        }
         if !restore || replaced.is_empty() {
             return;
         }
@@ -952,68 +657,11 @@ impl Engine {
         }
     }
 
-    /// Lets `animations` take over the column from the clip before over
-    /// `fade`: animations only in the old clip fade out, those only in the
-    /// new one fade in, and those in both keep their phase (FR-443).
-    // @req FR-443, FR-108, FR-109
-    fn take_over_column(
-        &mut self,
-        column: &str,
-        animations: &[Animation],
-        scene: &str,
-        fade: Duration,
-        at: Instant,
-    ) {
-        for running in &mut self.animations {
-            let kept = animations.iter().any(|a| a.name == running.animation.name);
-            if running.column.as_deref() == Some(column) && !running.stopping && !kept {
-                running.level = running.level.towards(0.0, at, fade);
-                running.stopping = true;
-            }
-        }
-        let speed = self.speed_master.0;
-        for animation in animations {
-            let index = self.animations.iter().position(|r| {
-                !r.stopping
-                    && r.column.as_deref() == Some(column)
-                    && r.animation.name == animation.name
-            });
-            match index {
-                Some(index) => {
-                    self.order += 1;
-                    let order = self.order;
-                    let running = &mut self.animations[index];
-                    running.set_rate(cycle_rate(animation, speed), at);
-                    running.size = running.size.towards(animation.size, at, fade);
-                    running.animation = animation.clone();
-                    running.order = order;
-                    running.scene = Some(scene.to_string());
-                }
-                None => {
-                    let level = Ramp {
-                        from: 0.0,
-                        to: 1.0,
-                        start: at,
-                        duration: fade,
-                    };
-                    self.launch(
-                        animation.clone(),
-                        level,
-                        Some(scene.to_string()),
-                        Some(column.to_string()),
-                        at,
-                    );
-                }
-            }
-        }
-    }
-
     /// The clips of a scene recalled from a scene button or crossfader:
     /// each column with a clip takes it over, and what only the scene
-    /// before holds fades out over `fade` (FR-521, FR-108, FR-109).
-    // @req FR-521, FR-108, FR-109
-    pub(super) fn recall_clips(&mut self, scene: &Scene, fade: Duration, now: Instant) {
-        self.prune_animations(now);
+    /// before holds stops (FR-521, FR-819).
+    // @req FR-521, FR-819
+    pub(super) fn recall_clips(&mut self, scene: &Scene, now: Instant) {
         // The instances of the scene that is replaced and those of the clips
         // that play; `current_scene` is still the one before.
         // @req FR-819
@@ -1031,30 +679,20 @@ impl Engine {
         for (column, _) in self.session_columns() {
             let instance = Self::cell_effect(scene, &column);
             self.columns.entry(column.clone()).or_default().instance = instance;
-            match self.content(scene, &column) {
-                Content::Clip(animations) => {
-                    self.take_over_column(&column, &animations, &scene.name, fade, now);
-                    let run = self.columns.entry(column).or_default();
-                    run.playing = Some(scene.name.clone());
-                    run.start = Some(now);
-                    run.ended = None;
-                    run.restore.clear();
-                    run.orders.clear();
-                }
-                Content::Stop | Content::Empty => {
-                    self.take_over_column(&column, &[], &scene.name, fade, now);
-                    if let Some(run) = self.columns.get_mut(&column) {
-                        if run.playing.take().is_some() {
-                            run.ended = Some(now);
-                        }
-                        run.start = None;
-                        run.restore.clear();
-                        run.orders.clear();
-                    }
-                }
+            let found = self.content(scene, &column);
+            if let Content::Clip = found {
+                let run = self.columns.entry(column).or_default();
+                run.playing = Some(scene.name.clone());
+                run.start = Some(now);
+                run.restore.clear();
+                run.orders.clear();
+            } else if let Some(run) = self.columns.get_mut(&column) {
+                run.playing = None;
+                run.start = None;
+                run.restore.clear();
+                run.orders.clear();
             }
         }
-        self.prune_animations(now);
         for name in before.iter().filter(|n| !after.contains(n)) {
             self.drop_effect(name, now);
         }
@@ -1103,9 +741,6 @@ impl Engine {
             beat: self.beat_at(now),
             at_ms,
             columns,
-            chains: self.session.chains.clone(),
-            presets: self.session.presets.clone(),
-            phases: self.device_phases(now),
         }
     }
 
@@ -1116,10 +751,5 @@ impl Engine {
         self.columns.clear();
         self.pending_row = None;
         self.clock = Clock::default();
-        self.chain_runs.clear();
-        self.chain_epoch = None;
-        if let Ok(mut glides) = self.glides.lock() {
-            glides.clear();
-        }
     }
 }

@@ -212,7 +212,7 @@
             <button class="pick" onclick={() => (pickedSource = s)}>
               <span
                 class="sq"
-                style={`background: ${kindColour(s.kind === "control" ? "Control" : "Animation")}`}
+                style={`background: ${kindColour(s.kind === "control" ? "Control" : "Effect")}`}
               ></span>
               <!-- @req FR-720 -->
               <span class="nm" title={pages.join(", ")}>
@@ -222,7 +222,7 @@
             </button>
           </div>
         {:else}
-          <span class="empty">No controls with a link and no running animations.</span>
+          <span class="empty">No controls with a link and no effect instances.</span>
         {/each}
       {/if}
     </div>

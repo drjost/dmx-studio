@@ -15,7 +15,6 @@ import { groupUsers } from "./groups";
 import { GROUP_COLOURS, groupColour } from "./groupcolours";
 
 export { GROUP_COLOURS, groupColour };
-import { sceneAnimations } from "./session";
 import { sharedOrientation, sharedSettings, type Shared, type SharedOrientation } from "./patch";
 
 /** The highest universe automatic addresses use (Q-290). */
@@ -206,10 +205,7 @@ export function deleteGroupMessages(
   group: string,
   confirmed: boolean,
 ): { question: string | null; messages: ClientMessage[] } {
-  const running = (show.animations ?? [])
-    .filter((a) => "Group" in a.target && a.target.Group === group)
-    .map((a) => a.name);
-  const users = [...groupUsers(group, show.layouts, []), ...running];
+  const users = groupUsers(group, show.layouts, show.effects?.instances ?? []);
   const question =
     users.length === 0
       ? null
@@ -664,26 +660,18 @@ export function toggleGroup(show: State, selection: number[], group: string | nu
 
 // ---------------------------------------------------------------- removing
 
-/** The scenes, animations and controls that use the fixtures `ids`. */
+/** The scenes and controls that use the fixtures `ids`. */
 // @req FR-534
 export function fixtureUsers(show: State, ids: number[]): string[] {
   const uses = (list: number[]) => list.some((id) => ids.includes(id));
-  const targets = (a: { target: unknown }) => {
-    const t = a.target as { Fixtures?: number[] };
-    return Array.isArray(t.Fixtures) && uses(t.Fixtures);
-  };
   const users: string[] = [];
   for (const s of show.scenes) {
     if (
       s.values.some((v) => ids.includes(v.fixture)) ||
-      (s.colours ?? []).some((c) => ids.includes(c.fixture)) ||
-      sceneAnimations(s).some(targets)
+      (s.colours ?? []).some((c) => ids.includes(c.fixture))
     ) {
       users.push(`scene ${s.name}`);
     }
-  }
-  for (const a of show.animations ?? []) {
-    if (targets(a)) users.push(`animation ${a.name}`);
   }
   for (const c of show.layouts.flatMap((l) => l.pages).flatMap((p) => p.controls)) {
     const link = c.link;

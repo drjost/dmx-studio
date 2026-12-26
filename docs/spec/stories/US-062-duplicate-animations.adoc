@@ -1,6 +1,6 @@
 [#US-062]
 = US-062: Duplicate animations
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-148>>, <<FR-149>>
 
 As a lighting operator, I want to duplicate an animation, so that I can build

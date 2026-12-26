@@ -174,10 +174,10 @@ export function addressText(fader: Fader): string {
 /** What sends to a channel, worded as under the fader, with the kind that colours it. */
 export interface ChannelSourceText {
   text: string;
-  kind: "hand" | "animation" | "group" | "scene" | "none";
+  kind: "hand" | "effect" | "group" | "scene" | "none";
 }
 
-/** The source of a fader's value (FR-338): by hand, a group channel, an animation, a scene. */
+/** The source of a fader's value (FR-338): by hand, a group channel, an effect, a scene. */
 // @req FR-338
 export function channelSource(
   report: ChannelsReport | undefined,
@@ -192,8 +192,7 @@ export function channelSource(
       text: source.group ? `Group ${source.group}` : "By hand",
       kind: source.group ? "group" : "hand",
     };
-  if (source.kind === "Animation" || source.kind === "Effect")
-    return { text: source.name, kind: "animation" };
+  if (source.kind === "Effect") return { text: source.name, kind: "effect" };
   if (source.kind === "Scene" || source.kind === "Fader") {
     return { text: `${source.kind} ${source.name}`, kind: "scene" };
   }
@@ -203,7 +202,7 @@ export function channelSource(
 /** The colour of the source text under a fader. */
 export const SOURCE_COLOURS: Record<ChannelSourceText["kind"], string> = {
   hand: "#f5c26b",
-  animation: "#8ab8ff",
+  effect: "#8ab8ff",
   group: "#3fb8af",
   scene: "#a0a8b4",
   none: "#a0a8b4",

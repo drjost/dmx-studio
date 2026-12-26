@@ -1,6 +1,6 @@
 <script lang="ts">
   // Signal flow: why a channel has its value (ADR-0060): every scene,
-  // control and animation that contributes, and how they are mixed.
+  // control and effect that contributes, and how they are mixed.
   import SignalFlow from "../SignalFlow.svelte";
   import type { ScreenContext } from "./context";
 

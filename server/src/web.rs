@@ -26,11 +26,10 @@ use crate::discovery::{DiscoveryHandle, NodeId, NodeList};
 use crate::effects::preview::{EffectPreviewQuery, EffectPreviewReport, Follow, Followed, Preview};
 use crate::effects::{EffectDefinition, EffectInstance};
 use crate::engine::{
-    Animation, Attribute, Cell, Chain, ChannelRoute, ChannelsReport, Command, Device, EngineError,
-    EngineHandle, FixtureCopy, FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget,
-    FlowQuery, FlowReport, HangOutput, MacroMapping, MuteTarget, NewFixture, Orientation,
-    PROGRAMMER, PaletteColour, Param, Percent, Processing, Quantise, Rgb, SceneTiming, State,
-    ValuesQuery, ValuesReport,
+    Attribute, Cell, ChannelRoute, ChannelsReport, Command, EngineError, EngineHandle, FixtureCopy,
+    FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery, FlowReport,
+    HangOutput, MuteTarget, NewFixture, Orientation, PROGRAMMER, PaletteColour, Percent,
+    Processing, Quantise, Rgb, SceneTiming, State, ValuesQuery, ValuesReport,
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
@@ -430,18 +429,6 @@ pub enum ClientMessage {
     ReleaseFlash {
         target: FlashTarget,
     },
-    /// Starts an animation (FR-016).
-    StartAnimation {
-        animation: Animation,
-    },
-    /// Changes the running animation of the same name (FR-019, FR-115).
-    UpdateAnimation {
-        animation: Animation,
-    },
-    /// Stops an animation (FR-020).
-    StopAnimation {
-        name: String,
-    },
     /// Sets the speed master, in percent (FR-106).
     SetSpeedMaster {
         level: f32,
@@ -464,14 +451,6 @@ pub enum ClientMessage {
     /// Sets the launch quantisation of the Session page (FR-444).
     SetQuantise {
         quantise: Quantise,
-    },
-    /// Adds a device to the chain of a column, at the end or at a place
-    /// (FR-462, FR-548).
-    AddDevice {
-        column: String,
-        device: Device,
-        #[serde(default)]
-        at: Option<usize>,
     },
     /// Creates an effect definition that passes its input through (FR-802).
     NewEffectDefinition {
@@ -523,70 +502,6 @@ pub enum ClientMessage {
     StopEffect {
         name: String,
     },
-    /// Changes a device of a chain, keeping its phase (FR-464, FR-473).
-    UpdateDevice {
-        column: String,
-        device: Device,
-    },
-    /// Moves a device of a chain to a place (FR-465).
-    MoveDevice {
-        column: String,
-        id: u32,
-        to: usize,
-    },
-    /// Removes a device with its modulations and macro mappings (FR-466).
-    RemoveDevice {
-        column: String,
-        id: u32,
-    },
-    /// Replaces the chain of a column, for undo and paste (FR-547).
-    SetChain {
-        column: String,
-        chain: Chain,
-    },
-    /// Maps an animation to a parameter of another device, or removes the
-    /// mapping without an amount (FR-483).
-    SetModulation {
-        column: String,
-        source: u32,
-        target: u32,
-        param: Param,
-        amount: Option<f32>,
-    },
-    /// Adds a macro to a column (FR-485).
-    AddMacro {
-        column: String,
-        name: String,
-    },
-    /// Removes a macro of a column.
-    RemoveMacro {
-        column: String,
-        name: String,
-    },
-    /// Maps a macro to a parameter, or removes that mapping (FR-485).
-    MapMacro {
-        column: String,
-        name: String,
-        mapping: MacroMapping,
-        #[serde(default)]
-        remove: bool,
-    },
-    /// Moves a macro, from 0 to 100 (FR-485, FR-458).
-    SetMacro {
-        column: String,
-        name: String,
-        value: f32,
-    },
-    /// Saves the chain of a column as a preset (FR-546).
-    SavePreset {
-        column: String,
-        name: String,
-    },
-    /// Adds the devices of a preset to the chain of a column (FR-546).
-    AddPreset {
-        column: String,
-        name: String,
-    },
     /// Adds a free Session column (FR-441).
     AddColumn {
         name: String,
@@ -605,16 +520,6 @@ pub enum ClientMessage {
         scene: String,
         column: String,
         cell: Option<Cell>,
-    },
-    /// Adds an animation to the clip of a scene in its column (FR-442).
-    AddSceneAnimation {
-        scene: String,
-        animation: Animation,
-    },
-    /// Removes an animation from a scene.
-    RemoveSceneAnimation {
-        scene: String,
-        name: String,
     },
     /// Sets split fades, curve and move in black of a scene (FR-110 to FR-112).
     SetSceneTiming {
@@ -1103,18 +1008,9 @@ impl TryFrom<ClientMessage> for Command {
             // The session puts in the device that holds the flash.
             ClientMessage::PressFlash { target } => Command::PressFlash { holder: 0, target },
             ClientMessage::ReleaseFlash { target } => Command::ReleaseFlash { holder: 0, target },
-            ClientMessage::StartAnimation { animation } => Command::StartAnimation { animation },
-            ClientMessage::UpdateAnimation { animation } => Command::UpdateAnimation { animation },
-            ClientMessage::StopAnimation { name } => Command::StopAnimation { name },
             ClientMessage::SetSpeedMaster { level } => Command::SetSpeedMaster { level },
-            ClientMessage::AddSceneAnimation { scene, animation } => {
-                Command::AddSceneAnimation { scene, animation }
-            }
             ClientMessage::Launch { column, scene } => Command::Launch { column, scene },
             ClientMessage::LaunchRow { scene } => Command::LaunchRow { scene },
-            ClientMessage::AddDevice { column, device, at } => {
-                Command::AddDevice { column, device, at }
-            }
             ClientMessage::NewEffectDefinition { name } => Command::NewEffectDefinition { name },
             ClientMessage::SetEffectDefinition { definition } => {
                 Command::SetEffectDefinition { definition }
@@ -1146,49 +1042,6 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::StartEffect { name } => Command::StartEffect { name },
             ClientMessage::StopEffect { name } => Command::StopEffect { name },
             ClientMessage::StopAllEffects => Command::StopAllEffects,
-            ClientMessage::UpdateDevice { column, device } => {
-                Command::UpdateDevice { column, device }
-            }
-            ClientMessage::MoveDevice { column, id, to } => Command::MoveDevice { column, id, to },
-            ClientMessage::RemoveDevice { column, id } => Command::RemoveDevice { column, id },
-            ClientMessage::SetChain { column, chain } => Command::SetChain { column, chain },
-            ClientMessage::SetModulation {
-                column,
-                source,
-                target,
-                param,
-                amount,
-            } => Command::SetModulation {
-                column,
-                source,
-                target,
-                param,
-                amount,
-            },
-            ClientMessage::AddMacro { column, name } => Command::AddMacro { column, name },
-            ClientMessage::RemoveMacro { column, name } => Command::RemoveMacro { column, name },
-            ClientMessage::MapMacro {
-                column,
-                name,
-                mapping,
-                remove,
-            } => Command::MapMacro {
-                column,
-                name,
-                mapping,
-                remove,
-            },
-            ClientMessage::SetMacro {
-                column,
-                name,
-                value,
-            } => Command::SetMacro {
-                column,
-                name,
-                value,
-            },
-            ClientMessage::SavePreset { column, name } => Command::SavePreset { column, name },
-            ClientMessage::AddPreset { column, name } => Command::AddPreset { column, name },
             ClientMessage::StopColumn { column } => Command::StopColumn { column },
             ClientMessage::StopAll => Command::StopAll,
             ClientMessage::SetQuantise { quantise } => Command::SetQuantise { quantise },
@@ -1204,9 +1057,6 @@ impl TryFrom<ClientMessage> for Command {
                 column,
                 cell,
             },
-            ClientMessage::RemoveSceneAnimation { scene, name } => {
-                Command::RemoveSceneAnimation { scene, name }
-            }
             ClientMessage::SetSceneTiming { scene, timing } => {
                 Command::SetSceneTiming { scene, timing }
             }
@@ -1857,6 +1707,7 @@ async fn project_message(
     let state = app.engine.state().borrow().clone();
     let shared = projects.clone();
     let mut command = None;
+    let mut notice = None;
     match message {
         ClientMessage::ListProjects => {
             let list = blocking(move || shared.listing()).await;
@@ -1881,18 +1732,26 @@ async fn project_message(
             outputs,
             on_clash,
         } => {
-            let reload = blocking(move || {
+            let (reload, left_out) = blocking(move || {
                 let project = shared.folder.read(&file_name)?;
+                // Storing drops them, so they are kept for the message.
+                // @req FR-225
+                let messages = project.load_messages.clone();
                 let mut store = shared.store();
                 store.save_state(&state)?;
                 let name = store.import(project, outputs, on_clash)?;
                 if store.active().as_deref() != Some(name.as_str()) {
-                    return Ok(None);
+                    return Ok((None, messages));
                 }
-                Ok(Some((store.load(&name)?, store.switch_fade())))
+                let mut stored = store.load(&name)?;
+                stored.load_messages = messages;
+                Ok((Some((stored, store.switch_fade())), Vec::new()))
             })
             .await
             .map_err(|e| e.to_string())?;
+            notice = (!left_out.is_empty()).then(|| ServerMessage::Error {
+                message: left_out.join(" "),
+            });
             command = reload.map(|(project, fade)| Command::LoadProject {
                 project: Box::new(project),
                 fade,
@@ -1999,7 +1858,7 @@ async fn project_message(
         app.engine.execute(command).await.map_err(|e| e.0)?;
     }
     publish(&projects).await;
-    Ok(None)
+    Ok(notice)
 }
 
 /// The names of the definitions of the effect library.

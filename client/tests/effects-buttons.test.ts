@@ -34,7 +34,6 @@ function show(control: Control, input = "On", on: string[] = []): State {
   return {
     groups: [],
     scenes: [],
-    animations: [],
     layouts: [
       { name: "Live", columns: 8, rows: 6, pages: [{ name: "Show", controls: [control] }] },
     ],

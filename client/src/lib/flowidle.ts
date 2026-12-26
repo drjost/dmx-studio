@@ -2,9 +2,7 @@
 // control, for the Signal flow view (FR-715, FR-716, Q-456). The engine
 // reports the sources that send; this module finds everything that is
 // connected in the show and keeps it in one stable order.
-import type { Animation } from "../protocol/Animation";
 import type { Attribute } from "../protocol/Attribute";
-import type { ChainTarget } from "../protocol/ChainTarget";
 import type { Control } from "../protocol/Control";
 import type { EffectInstance } from "../protocol/EffectInstance";
 import type { EffectTarget } from "../protocol/EffectTarget";
@@ -27,9 +25,8 @@ import { targetsOf } from "./pages";
 import { pageNames } from "./placements";
 
 /** The kinds of input, in the order they are listed. */
-// @req FR-815, FR-839: effect instances follow the group channels; the animations
-// and Session clips and devices stay after them until they are removed (Q-500).
-// Instances that act after the mix come last.
+// @req FR-815, FR-839: effect instances follow the group channels; those that act
+// after the mix come last.
 const RANK = {
   hand: 0,
   scene: 1,
@@ -37,9 +34,7 @@ const RANK = {
   channelValue: 3,
   groupChannel: 4,
   effect: 5,
-  animation: 6,
-  session: 7,
-  afterMix: 8,
+  afterMix: 6,
 } as const;
 
 /** One input connected to a channel, whether it sends or not. */
@@ -51,8 +46,6 @@ interface Input {
   via: string;
   colour: string;
   sends: (source: FlowSource) => boolean;
-  /** The names under which it changes the value without giving one. */
-  modifies: string[];
 }
 
 function input(
@@ -63,7 +56,7 @@ function input(
   sends: Input["sends"],
   more: Partial<Input> = {},
 ): Input {
-  return { rank, name, label, via: "", colour, sends, modifies: [], ...more };
+  return { rank, name, label, via: "", colour, sends, ...more };
 }
 
 /** "→ group › channel" by the name the group channel is shown by (FR-714). */
@@ -82,68 +75,6 @@ function routed(show: State, group: string, channel: string, fixture: number): A
 const members = (show: State, group: string) =>
   show.groups.find((g) => g.name === group)?.fixtures ?? [];
 
-/** The channels of `fixture` that `animation` changes, after the group routes. */
-function animated(
-  show: State,
-  animation: Pick<Animation, "target" | "pattern" | "layer">,
-  fixture: FixtureState,
-): Attribute[] {
-  const target = animation.target;
-  const ids = "Group" in target ? members(show, target.Group) : target.Fixtures;
-  if (!ids.includes(fixture.id)) return [];
-  const pattern = animation.pattern;
-  const COLOURS: Attribute[] = [
-    "Red",
-    "Green",
-    "Blue",
-    "White",
-    "Amber",
-    "Lime",
-    "UV",
-    "Cyan",
-    "Magenta",
-    "Yellow",
-  ];
-  const own: Attribute[] =
-    pattern.type === "Shape"
-      ? [pattern.attribute]
-      : pattern.type === "Steps"
-        ? COLOURS
-        : ["Pan", "Tilt"];
-  // A relative shape and a movement change the channel itself.
-  const direct =
-    pattern.type === "Movement" || (pattern.type === "Shape" && animation.layer === "Relative");
-  return own.flatMap((attribute) => {
-    if (!fixture.channels.includes(attribute)) return [];
-    if (direct || !("Group" in target)) return [attribute];
-    const channel = show.group_channels
-      ?.find((g) => g.group === target.Group)
-      ?.channels.find((c) => c.attribute === attribute);
-    if (!channel) return [attribute];
-    const to = channel.routes.find((r) => r.fixture === fixture.id)?.attribute;
-    return to ? [to] : [];
-  });
-}
-
-function actsOn(
-  show: State,
-  group: string | null,
-  target: ChainTarget,
-  fixture: number,
-  attribute: Attribute,
-): boolean {
-  switch (target.type) {
-    case "GroupChannel":
-      return group !== null && routed(show, group, target.channel, fixture) === attribute;
-    case "Channel":
-      return target.fixture === fixture && target.attribute === attribute;
-    case "Fixture":
-      return target.fixture === fixture && (attribute === "Pan" || attribute === "Tilt");
-    case "Group":
-      return group !== null && (attribute === "Pan" || attribute === "Tilt");
-  }
-}
-
 const allControls = (show: State) =>
   show.layouts.flatMap((l) => l.pages).flatMap((p) => p.controls);
 
@@ -153,14 +84,7 @@ function controlChannels(show: State, control: Control, fixture: FixtureState): 
     reaches(control, show, []).find((r) => r.fixture.id === fixture.id)?.channels ?? []
   )
     // By address: a raw channel is named by its fixture, not its attribute.
-    .flatMap((c) => fixture.channels[c.address - fixture.address] ?? [])
-    .concat(
-      targetsOf(control).flatMap((t) =>
-        t.type === "Animation" && t.animation
-          ? animated(show, { ...t.animation, layer: t.animation.layer }, fixture)
-          : [],
-      ),
-    );
+    .flatMap((c) => fixture.channels[c.address - fixture.address] ?? []);
   return [...new Set(found)];
 }
 
@@ -182,57 +106,6 @@ const withPages = (show: State, name: string) =>
 
 const byName = (kind: FlowSource["kind"], name: string) => (s: FlowSource) =>
   s.kind === kind && s.name === name;
-
-/** The Session clips and devices that act on the channel. */
-function sessionInputs(show: State, fixture: FixtureState, attribute: Attribute): Input[] {
-  const inputs: Input[] = [];
-  const groupsOf = show.groups.filter((g) => g.fixtures.includes(fixture.id)).map((g) => g.name);
-  const columns = show.session?.columns ?? [];
-  for (const scene of show.scenes) {
-    for (const [column, cell] of Object.entries(scene.clips ?? {})) {
-      if (cell.type !== "Clip") continue;
-      const scripted = groupsOf.includes(column) && cell.script?.attribute === attribute;
-      const animations = (cell.animations ?? []).filter((a) =>
-        animated(show, a, fixture).includes(attribute),
-      );
-      if (!scripted && animations.length === 0) continue;
-      const playing = columns.find((c) => c.name === column)?.playing === scene.name;
-      // What a playing clip does is reported as its script and animations.
-      const names = playing
-        ? [...(scripted ? ["Script"] : []), ...animations.map((a) => a.name)]
-        : [];
-      const label = `Clip ${scene.name} · ${column}`;
-      inputs.push(
-        input(
-          RANK.session,
-          label,
-          label,
-          SOURCE_COLOURS.animation,
-          (s) => s.kind === "Animation" && names.includes(s.name),
-          { modifies: names },
-        ),
-      );
-    }
-  }
-  for (const [column, chain] of Object.entries(show.session?.chains ?? {})) {
-    const group = groupsOf.includes(column) ? column : null;
-    for (const d of chain.devices) {
-      if (!d.acts_on.some((t) => actsOn(show, group, t, fixture.id, attribute))) continue;
-      const label = `Device ${d.name} · ${column}`;
-      inputs.push(
-        input(
-          RANK.session,
-          label,
-          label,
-          SOURCE_COLOURS.animation,
-          byName("Animation", d.name),
-          d.on ? { modifies: [d.name] } : {},
-        ),
-      );
-    }
-  }
-  return inputs;
-}
 
 /** The channel of `fixture` an output of an instance on `group` drives, as the engine routes it. */
 // @req FR-815
@@ -283,7 +156,7 @@ function effectInputs(show: State, fixture: FixtureState, attribute: Attribute):
         actsAfterMix(show, instance) ? RANK.afterMix : RANK.effect,
         instance.name,
         instance.name,
-        SOURCE_COLOURS.animation,
+        SOURCE_COLOURS.effect,
         byName("Effect", instance.name),
       ),
     );
@@ -351,16 +224,7 @@ function connected(show: State, fixture: FixtureState, attribute: Attribute): In
       );
     }
   }
-  inputs.push(...effectInputs(show, fixture, attribute));
-  for (const a of show.animations ?? []) {
-    if (!animated(show, a, fixture).includes(attribute)) continue;
-    inputs.push(
-      input(RANK.animation, a.name, a.name, SOURCE_COLOURS.animation, byName("Animation", a.name), {
-        modifies: [a.name],
-      }),
-    );
-  }
-  return [...inputs, ...sessionInputs(show, fixture, attribute)];
+  return [...inputs, ...effectInputs(show, fixture, attribute)];
 }
 
 /** An input for a sending source that nothing connected in the show names. */
@@ -372,9 +236,7 @@ function reported(source: FlowSource): Input {
         ? RANK.scene
         : source.kind === "Effect"
           ? RANK.effect
-          : source.kind === "Animation"
-            ? RANK.animation
-            : RANK.control;
+          : RANK.control;
   return input(rank, source.name, source.name, "", byName(source.kind, source.name));
 }
 
@@ -395,7 +257,7 @@ function sending(show: State, channel: FlowChannel, source: FlowSource): SourceC
   return { ...(chip as SourceChip), via };
 }
 
-/** The chip of an input that gives no value: idle, or only changing it. */
+/** The chip of an input that gives no value: idle, or listed under another. */
 function silent(i: Input, acting: boolean): SourceChip {
   return {
     name: i.label,
@@ -437,8 +299,7 @@ export function inputChips(show: State, fixture: number, channel: FlowChannel): 
     const fresh = own.filter((s) => !listed.has(s));
     fresh.forEach((s) => listed.add(s));
     if (fresh.length > 0) return fresh.map((s) => ({ ...sending(show, channel, s), ...place }));
-    const acting = own.length > 0 || i.modifies.some((m) => channel.modifiers.includes(m));
-    return [{ ...silent(i, acting), ...place }];
+    return [{ ...silent(i, own.length > 0), ...place }];
   });
 }
 
@@ -449,12 +310,12 @@ export interface ControlRow {
   name: string;
   channel: FlowChannel;
   chips: SourceChip[];
-  /** Whether the control, animation or instance sends nothing to the channel now. */
+  /** Whether the control or instance sends nothing to the channel now. */
   idle: boolean;
 }
 
 /**
- * The channels the control, animation or effect instance `source` is
+ * The channels the control or effect instance `source` is
  * connected to, in patch order and then channel order, with what it sends
  * there. `flows` are the reports of the fixtures; `kind` tells a control and
  * an instance of the same name apart.
@@ -464,7 +325,7 @@ export function controlRows(
   show: State,
   flows: FixtureFlow[],
   source: string,
-  kind: "control" | "animation" | "effect" = "control",
+  kind: "control" | "effect" = "control",
 ): ControlRow[] {
   const isEffect = kind === "effect";
   const controls = isEffect
@@ -472,15 +333,12 @@ export function controlRows(
     : source === CHANNEL_VALUE
       ? channelFaders(show)
       : allControls(show).filter((c) => c.name === source);
-  const animation = isEffect ? undefined : show.animations?.find((a) => a.name === source);
-  // A control that starts an animation or an instance sends through it.
+  // A control that starts an instance sends through it.
   const started = controls.flatMap((c) => targetsOf(c));
   const effects = new Set(
     isEffect ? [source] : started.flatMap((t) => (t.type === "Effect" ? [t.name] : [])),
   );
-  const others = new Set(
-    isEffect ? [] : [source, ...started.flatMap((t) => (t.type === "Animation" ? [t.name] : []))],
-  );
+  const others = new Set(isEffect ? [] : [source]);
   const names = [...new Set([...others, ...effects])];
   const instances = (show.effects?.instances ?? []).filter((i) => effects.has(i.name));
   // A scene or an instance may have the same name; their sources are not meant.
@@ -495,7 +353,6 @@ export function controlRows(
     if (!flow) return [];
     const linked = new Set([
       ...controls.flatMap((c) => controlChannels(show, c, fixture)),
-      ...(animation ? animated(show, animation, fixture) : []),
       ...instances.flatMap((i) => instanceChannels(show, i, fixture)),
     ]);
     return flow.channels.flatMap((channel): ControlRow[] => {
@@ -506,8 +363,7 @@ export function controlRows(
           (s) => sourceName(show, channel, s),
         ),
       );
-      const acting = sent.length === 0 && names.some((n) => channel.modifiers.includes(n));
-      if (sent.length === 0 && !acting && !linked.has(channel.attribute)) return [];
+      if (sent.length === 0 && !linked.has(channel.attribute)) return [];
       const via = controls
         .map((c) => controlVia(show, c, fixture.id, channel.attribute))
         .find((v) => v !== "");
@@ -523,10 +379,10 @@ export function controlRows(
               ? source
               : withPages(show, source),
         via: via ?? "",
-        colour: animation || isEffect ? SOURCE_COLOURS.animation : SOURCE_COLOURS.control,
+        colour: isEffect ? SOURCE_COLOURS.effect : SOURCE_COLOURS.control,
         level: 0,
         winner: false,
-        ...(acting ? { noValue: true } : { idle: true }),
+        idle: true,
       };
       return [
         {
@@ -534,7 +390,7 @@ export function controlRows(
           name: flow.name,
           channel,
           chips: sent.length > 0 ? sent : [quiet],
-          idle: sent.length === 0 && !acting,
+          idle: sent.length === 0,
         },
       ];
     });

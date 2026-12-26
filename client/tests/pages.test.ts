@@ -109,16 +109,18 @@ describe("control pages", () => {
 
 describe("the drawer of the edit mode", () => {
   // @req US-158, FR-388
-  it("has the tabs Controls, Scenes, Animations, Groups, Palettes and Functions", () => {
+  it("has the tabs Controls, Scenes, Effects, Groups, Palettes and Functions", () => {
     expect(DRAWER_TABS).toEqual([
       "Controls",
       "Scenes",
-      "Animations",
+      "Effects",
       "Groups",
       "Palettes",
       "Functions",
     ]);
-    const s = show({ animations: [] });
+    const s = show({
+      effects: { instances: [{ name: "Strobe", definition: "Ramp", group: "Pars" }] },
+    });
     expect(drawerItems(s, "Controls").map((i) => i.name)).toEqual([
       "Fader",
       "Button",
@@ -132,13 +134,13 @@ describe("the drawer of the edit mode", () => {
       "Positions",
     ]);
     expect(drawerItems(s, "Scenes").map((i) => i.name)).toEqual(["Intro", "Chorus"]);
-    expect(drawerItems(s, "Animations").map((i) => i.name)).toEqual(["Strobe"]);
+    expect(drawerItems(s, "Effects").map((i) => i.name)).toEqual(["Strobe"]);
     expect(drawerItems(s, "Groups").map((i) => i.name)).toEqual(["Pars", "Spots"]);
     expect(drawerItems(s, "Palettes").map((i) => i.name)).toEqual(["Brand"]);
     expect(drawerItems(s, "Functions").map((i) => i.name)).toEqual([
       "Next scene",
       "Release all channels",
-      "Stop all animations",
+      "Stop all effects",
     ]);
   });
 });
@@ -166,7 +168,7 @@ describe("dropping items on the page", () => {
     });
     const palette = dropItem(layout(), 0, 4, 1, { type: "Palette", name: "Brand" });
     expect(controls(palette.layout)[2]).toMatchObject({ kind: "ColourRow", w: 3, h: 1 });
-    const anim = dropItem(layout(), 0, 4, 1, { type: "Animation", name: "Strobe" });
+    const anim = dropItem(layout(), 0, 4, 1, { type: "Effect", name: "Strobe" });
     expect(controls(anim.layout)[2]).toMatchObject({ kind: "Button", behaviour: "Toggle" });
     const fn = dropItem(layout(), 0, 4, 1, { type: "Function", function: "NextScene" });
     expect(controls(fn.layout)[2]).toMatchObject({ kind: "Button", behaviour: "Go" });
@@ -207,13 +209,13 @@ describe("dropping items on the page", () => {
 
   // @req US-158, FR-392
   it("adds a dropped item to the targets of a control unless it has it", () => {
-    const edit = dropItem(layout(), 0, 1, 1, { type: "Animation", name: "Strobe" });
+    const edit = dropItem(layout(), 0, 1, 1, { type: "Effect", name: "Strobe" });
     expect(controls(edit.layout)[0]?.targets).toEqual([
       { type: "Scene", name: "Intro" },
-      { type: "Animation", name: "Strobe" },
+      { type: "Effect", name: "Strobe" },
     ]);
     expect(edit.selected).toBe(0);
-    const again = dropItem(edit.layout, 0, 1, 1, { type: "Animation", name: "Strobe" });
+    const again = dropItem(edit.layout, 0, 1, 1, { type: "Effect", name: "Strobe" });
     expect(again.layout).toEqual(edit.layout);
     expect(dropItem(layout(), 0, 2, 2, { type: "Kind", kind: "Knob" }).error).not.toBeNull();
   });

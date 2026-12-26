@@ -6,10 +6,9 @@ use crate::common;
 
 use std::time::{Duration, Instant};
 
-use common::anim::{dimmers, dmx, secs, shape, to_dmx};
-use dmx_studio::engine::{
-    Animation, Attribute, Cell, Engine, FixtureId, Percent, Quantise, Queued, Shape, Target,
-};
+use common::effects::{on_group, sawtooth};
+use common::output::{dimmers, dmx, secs, to_dmx};
+use dmx_studio::engine::{Attribute, Cell, Engine, FixtureId, Percent, Quantise, Queued};
 
 /// One beat at 120 beats per minute.
 const BEAT: f32 = 0.5;
@@ -43,21 +42,26 @@ fn beat(start: Instant, beat: f32) -> Instant {
     start + secs(beat * BEAT)
 }
 
-/// An absolute sine on the group `group` with a cycle of 2 s.
-fn wave_on(name: &str, group: &str) -> Animation {
-    Animation {
-        target: Target::Group(group.to_string()),
-        cycle: Duration::from_secs(2),
-        ..shape(name, &[], Shape::Sine)
-    }
+/// Makes the effect instance `name`: a ramp of 2 s on the intensity of the
+/// group `group`.
+fn wave(engine: &mut Engine, name: &str, group: &str) {
+    engine.set_effect_definition(sawtooth("Ramp", 2.0)).unwrap();
+    engine
+        .set_effect_instance(on_group(name, "Ramp", group, Attribute::Intensity))
+        .unwrap();
 }
 
-fn clip(animations: Vec<Animation>) -> Option<Cell> {
-    Some(Cell::Clip {
-        length_beats: 4,
-        animations,
-        script: None,
+/// A cell that holds the effect instance `name`.
+fn clip(name: &str) -> Option<Cell> {
+    Some(Cell::Effect {
+        instance: name.into(),
     })
+}
+
+/// A second ramp "Reference" on channel 5, to start beside a clip.
+fn reference(engine: &mut Engine, ids: &[FixtureId]) {
+    engine.save_group("Ref", &ids[4..]).unwrap();
+    wave(engine, "Reference", "Ref");
 }
 
 fn queued(engine: &Engine, at: Instant, column: &str) -> Option<Queued> {
@@ -125,15 +129,14 @@ fn a_scenes_values_for_a_group_form_the_look_clip_of_its_column() {
 fn a_cell_holds_nothing_one_clip_or_a_stop_mark() {
     let start = Instant::now();
     let (mut engine, _) = rig(start);
+    wave(&mut engine, "Wave", "Back");
     engine.add_column("FX").unwrap();
 
-    engine
-        .set_clip("Verse", "FX", clip(vec![wave_on("Wave", "Back")]))
-        .unwrap();
+    engine.set_clip("Verse", "FX", clip("Wave")).unwrap();
     engine.set_clip("Chorus", "FX", Some(Cell::Stop)).unwrap();
 
     let verse = &engine.scenes()[0];
-    assert_eq!(verse.clips["FX"].animations().len(), 1);
+    assert_eq!(Some(verse.clips["FX"].clone()), clip("Wave"));
     assert_eq!(engine.scenes()[1].clips["FX"], Cell::Stop);
     engine.set_clip("Verse", "FX", None).unwrap();
     assert!(!engine.scenes()[0].clips.contains_key("FX"));
@@ -206,10 +209,9 @@ fn the_quantisation_decides_the_moment_of_a_launch() {
 fn a_clip_is_anchored_to_the_beat_and_sends_its_values_in_the_next_frame() {
     let start = Instant::now();
     let (mut engine, ids) = rig(start);
+    wave(&mut engine, "Wave", "Back");
     engine.set_quantise(Quantise::Bar);
-    engine
-        .set_clip("Verse", "Front", clip(vec![wave_on("Wave", "Back")]))
-        .unwrap();
+    engine.set_clip("Verse", "Front", clip("Wave")).unwrap();
 
     engine
         .launch_clip("Front", "Verse", beat(start, 2.5))
@@ -218,11 +220,8 @@ fn a_clip_is_anchored_to_the_beat_and_sends_its_values_in_the_next_frame() {
     let late = beat(start, 4.0) + Duration::from_millis(20);
     assert!(engine.tick(late), "the waiting launch is carried out");
     // A reference started exactly on the beat on a Back dimmer.
-    let reference = Animation {
-        target: Target::Fixtures(vec![ids[4]]),
-        ..wave_on("Reference", "Back")
-    };
-    engine.start_animation(reference, beat(start, 4.0)).unwrap();
+    reference(&mut engine, &ids);
+    engine.start_effect("Reference", beat(start, 4.0)).unwrap();
 
     for step in 0..8 {
         let at = late + Duration::from_millis(5) + secs(0.25 * step as f32);
@@ -242,10 +241,9 @@ fn a_clip_is_anchored_to_the_beat_and_sends_its_values_in_the_next_frame() {
 fn a_new_clip_in_a_column_stops_the_old_one_and_fades_in() {
     let start = Instant::now();
     let (mut engine, _) = rig(start);
+    wave(&mut engine, "Wave", "Back");
     engine.set_quantise(Quantise::None);
-    engine
-        .set_clip("Verse", "Front", clip(vec![wave_on("Wave", "Back")]))
-        .unwrap();
+    engine.set_clip("Verse", "Front", clip("Wave")).unwrap();
     engine.launch_clip("Front", "Verse", start).unwrap();
     // Chorus takes 2 s to fade in.
     let mut chorus = engine.scenes()[1].clone();
@@ -256,8 +254,9 @@ fn a_new_clip_in_a_column_stops_the_old_one_and_fades_in() {
 
     engine.launch_clip("Front", "Chorus", change).unwrap();
 
+    engine.tick(change);
     assert!(
-        engine.animations().iter().all(|a| a.name != "Wave"),
+        !engine.running_effects().contains(&"Wave".to_string()),
         "the wave of Verse stops"
     );
     let halfway = f32::from(dmx(&engine, change + secs(1.0), 1));
@@ -270,24 +269,18 @@ fn a_new_clip_in_a_column_stops_the_old_one_and_fades_in() {
     assert_eq!(engine.playing("Front"), Some("Chorus"));
 }
 
-// @req US-173, FR-443, FR-109
+// @req US-173, FR-443, FR-837
 #[test]
-fn an_animation_both_clips_hold_keeps_its_phase() {
+fn an_instance_both_clips_hold_keeps_its_phase() {
     let start = Instant::now();
     let (mut engine, ids) = rig(start);
+    wave(&mut engine, "Wave", "Back");
     engine.set_quantise(Quantise::None);
-    engine
-        .set_clip("Verse", "Front", clip(vec![wave_on("Wave", "Back")]))
-        .unwrap();
-    engine
-        .set_clip("Chorus", "Front", clip(vec![wave_on("Wave", "Back")]))
-        .unwrap();
+    engine.set_clip("Verse", "Front", clip("Wave")).unwrap();
+    engine.set_clip("Chorus", "Front", clip("Wave")).unwrap();
     engine.launch_clip("Front", "Verse", start).unwrap();
-    let reference = Animation {
-        target: Target::Fixtures(vec![ids[4]]),
-        ..wave_on("Reference", "Back")
-    };
-    engine.start_animation(reference, start).unwrap();
+    reference(&mut engine, &ids);
+    engine.start_effect("Reference", start).unwrap();
 
     engine
         .launch_clip("Front", "Chorus", start + secs(0.7))
@@ -342,21 +335,17 @@ fn a_later_launch_replaces_a_waiting_one() {
 fn launching_the_playing_clip_restarts_it_on_the_next_moment() {
     let start = Instant::now();
     let (mut engine, ids) = rig(start);
+    wave(&mut engine, "Wave", "Back");
     engine.set_quantise(Quantise::Beat);
-    engine
-        .set_clip("Verse", "Front", clip(vec![wave_on("Wave", "Back")]))
-        .unwrap();
+    engine.set_clip("Verse", "Front", clip("Wave")).unwrap();
     engine.launch_clip("Front", "Verse", start).unwrap();
 
     engine
         .launch_clip("Front", "Verse", beat(start, 1.4))
         .unwrap();
     engine.tick(beat(start, 2.0));
-    let reference = Animation {
-        target: Target::Fixtures(vec![ids[4]]),
-        ..wave_on("Reference", "Back")
-    };
-    engine.start_animation(reference, beat(start, 2.0)).unwrap();
+    reference(&mut engine, &ids);
+    engine.start_effect("Reference", beat(start, 2.0)).unwrap();
 
     for step in 0..6 {
         let at = beat(start, 2.1) + secs(0.3 * step as f32);
@@ -425,10 +414,9 @@ fn a_stop_mark_stops_its_column_at_the_rows_moment() {
 fn a_column_stops_at_the_next_quantised_moment() {
     let start = Instant::now();
     let (mut engine, _) = rig(start);
+    wave(&mut engine, "Wave", "Back");
     engine.set_quantise(Quantise::Bar);
-    engine
-        .set_clip("Verse", "Front", clip(vec![wave_on("Wave", "Back")]))
-        .unwrap();
+    engine.set_clip("Verse", "Front", clip("Wave")).unwrap();
     engine.launch_clip("Front", "Verse", start).unwrap();
 
     engine.stop_column("Front", beat(start, 5.0)).unwrap();
@@ -437,22 +425,21 @@ fn a_column_stops_at_the_next_quantised_moment() {
     engine.tick(beat(start, 8.0));
 
     assert_eq!(engine.playing("Front"), None);
-    assert!(engine.animations().is_empty(), "the wave stops");
+    assert!(engine.running_effects().is_empty(), "the wave stops");
     assert!(
         engine.stop_column("Back", beat(start, 8.0)).is_err(),
         "nothing plays in Back"
     );
 }
 
-// @req US-175, FR-451
+// @req US-175, FR-451, FR-835
 #[test]
 fn stop_all_stops_every_clip_at_once_and_drops_waiting_launches() {
     let start = Instant::now();
     let (mut engine, _) = rig(start);
+    wave(&mut engine, "Wave", "Back");
     engine.add_column("FX").unwrap();
-    engine
-        .set_clip("Verse", "FX", clip(vec![wave_on("Wave", "Back")]))
-        .unwrap();
+    engine.set_clip("Verse", "FX", clip("Wave")).unwrap();
     engine.set_quantise(Quantise::None);
     engine.launch_clip("FX", "Verse", start).unwrap();
     engine.launch_clip("Back", "Chorus", start).unwrap();
@@ -468,7 +455,7 @@ fn stop_all_stops_every_clip_at_once_and_drops_waiting_launches() {
         assert_eq!(engine.playing(column), None, "{column} is stopped");
         assert_eq!(queued(&engine, beat(start, 4.0), column), None);
     }
-    assert!(engine.animations().is_empty());
+    assert!(engine.running_effects().is_empty());
 }
 
 // @req US-175, FR-459
@@ -525,15 +512,14 @@ fn the_beat_counts_from_the_last_beat_one_at_the_show_tempo() {
     );
 }
 
-// @req US-178, FR-521, FR-108
+// @req US-178, FR-521, FR-819
 #[test]
 fn a_scene_button_fades_in_the_clips_and_out_what_only_the_old_scene_holds() {
     let start = Instant::now();
     let (mut engine, _) = rig(start);
+    wave(&mut engine, "Wave", "Back");
     engine.add_column("FX").unwrap();
-    engine
-        .set_clip("Verse", "FX", clip(vec![wave_on("Wave", "Back")]))
-        .unwrap();
+    engine.set_clip("Verse", "FX", clip("Wave")).unwrap();
     engine.recall_scene("Verse", start).unwrap();
     assert_eq!(engine.playing("FX"), Some("Verse"));
     assert_eq!(engine.playing("Front"), Some("Verse"));
@@ -543,5 +529,5 @@ fn a_scene_button_fades_in_the_clips_and_out_what_only_the_old_scene_holds() {
     assert_eq!(engine.playing("Front"), Some("Chorus"));
     assert_eq!(engine.playing("Back"), Some("Chorus"));
     assert_eq!(engine.playing("FX"), None, "only Verse holds the wave");
-    assert!(engine.animations().is_empty());
+    assert!(engine.running_effects().is_empty());
 }

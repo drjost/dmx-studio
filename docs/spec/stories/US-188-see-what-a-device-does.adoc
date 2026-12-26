@@ -1,6 +1,6 @@
 [#US-188]
 = US-188: See what a device and the whole chain do
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-469>>, <<FR-470>>, <<FR-471>>, <<FR-488>>
 
 As a lighting operator, I want to see the shape, path or effect of a device and the result of the whole chain, so that I know what will happen on stage before I look up.

@@ -18,7 +18,6 @@ function channel(over: Partial<FlowChannel> = {}): FlowChannel {
     rule: "Highest",
     sources: [],
     processing: null,
-    modifiers: [],
     masters: [],
     level: 0,
     universe: 1,

@@ -57,12 +57,7 @@
       {/snippet}
       {#snippet sessionBody()}
         <!-- @req FR-440, FR-506, FR-507 -->
-        <Session
-          show={ctx.show}
-          send={ctx.send}
-          phone={!wide}
-          openChain={(column) => ctx.open("Animations", column)}
-        />
+        <Session show={ctx.show} send={ctx.send} phone={!wide} />
       {/snippet}
     </ControlPages>
   </div>

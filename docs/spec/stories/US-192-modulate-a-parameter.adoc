@@ -1,6 +1,6 @@
 [#US-192]
 = US-192: Modulate a parameter with an animation
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-483>>, <<FR-484>>, <<FR-549>>
 
 As a lighting operator, I want an animation to move a parameter of another device, so that I get evolving looks such as a limit that breathes.

@@ -1,10 +1,9 @@
-// The formula language of the expression device (ADR-0062): the shared table
-// of formulas that the client runs too, hostile input, and the budget of
-// NFR-055 for evaluations.
+// The formula language of the Script step (ADR-0077, ADR-0111): the shared
+// table of formulas that the client runs too, and hostile input.
 
 use std::time::{Duration, Instant};
 
-use dmx_studio::expression::{Formula, MAX_DEPTH, MAX_LENGTH, Vars, compile};
+use dmx_studio::expression::{MAX_DEPTH, MAX_LENGTH, Vars, compile};
 use serde_json::Value;
 
 fn table() -> Value {
@@ -30,7 +29,7 @@ fn close(a: f64, b: f64) -> bool {
     (a - b).abs() <= 1e-9 * b.abs().max(1.0)
 }
 
-/// @req FR-491, FR-492, FR-493, FR-496
+/// @req FR-833
 #[test]
 fn every_valid_formula_of_the_shared_table_gives_its_value() {
     let table = table();
@@ -47,7 +46,7 @@ fn every_valid_formula_of_the_shared_table_gives_its_value() {
     }
 }
 
-/// @req FR-494
+/// @req FR-833
 #[test]
 fn every_invalid_formula_of_the_shared_table_gives_its_message() {
     let table = table();
@@ -63,7 +62,7 @@ fn every_invalid_formula_of_the_shared_table_gives_its_message() {
     }
 }
 
-/// @req FR-493
+/// @req FR-833
 #[test]
 fn power_binds_tighter_than_a_sign_and_groups_from_the_right() {
     let at = |text: &str| compile(text).unwrap().eval(&Vars::default());
@@ -73,7 +72,7 @@ fn power_binds_tighter_than_a_sign_and_groups_from_the_right() {
     assert_eq!(at("1+2*3"), 7.0);
 }
 
-/// @req FR-494
+/// @req FR-833
 #[test]
 fn the_limits_are_256_characters_and_32_bracket_levels() {
     assert!(compile(&"0".repeat(MAX_LENGTH)).is_ok());
@@ -83,7 +82,7 @@ fn the_limits_are_256_characters_and_32_bracket_levels() {
     assert!(compile(&nested(MAX_DEPTH + 1)).is_err());
 }
 
-/// @req FR-496
+/// @req FR-833
 #[test]
 fn a_formula_without_a_number_gives_no_level_and_others_are_limited() {
     let level = |text: &str| compile(text).unwrap().level(&Vars::default());
@@ -94,7 +93,7 @@ fn a_formula_without_a_number_gives_no_level_and_others_are_limited() {
     assert_eq!(level("0.25"), Some(0.25));
 }
 
-/// @req FR-494, FR-499, NFR-054
+/// @req FR-833, NFR-071
 #[test]
 fn hostile_text_never_panics_and_stays_within_time() {
     // A deterministic stream of strings from the alphabet of the language
@@ -166,34 +165,4 @@ fn hostile_text_never_panics_and_stays_within_time() {
     }
     assert!(compiled > 1_000);
     assert!(start.elapsed() < Duration::from_secs(20));
-}
-
-/// @req NFR-055
-#[test]
-fn evaluating_a_formula_for_every_channel_of_four_universes_fits_the_budget() {
-    // 2,048 channels at 40 frames per second, ADR-0062: about 82,000
-    // evaluations per second. A debug build must do one second's worth in
-    // well under one second; a Raspberry Pi 4 in release does it in a
-    // small share of that.
-    let formula: Formula = compile("0.5 + 0.5*sin(beat/4*TAU + i/n*TAU) * noise(t*4)").unwrap();
-    let start = Instant::now();
-    let mut sum = 0.0;
-    for frame in 0..40 {
-        for channel in 0..2_048 {
-            let vars = Vars {
-                t: f64::from(frame) / 40.0,
-                beat: f64::from(frame) / 20.0,
-                i: f64::from(channel),
-                n: 2_048.0,
-                value: 0.5,
-            };
-            sum += formula.level(&vars).unwrap_or(0.0);
-        }
-    }
-    assert!(sum > 0.0);
-    assert!(
-        start.elapsed() < Duration::from_millis(500),
-        "82,000 evaluations took {:?}",
-        start.elapsed()
-    );
 }

@@ -302,13 +302,11 @@
           "name": "2 channel",
           "channels": [
             "Intensity",
-            "Raw:2"
+            "Shutter"
           ],
           "details": [
             {},
-            {
-              "name": "Strobe rate"
-            }
+            {}
           ]
         }
       ],
@@ -1054,7 +1052,7 @@
         },
         {
           "fixture": 21,
-          "attribute": "Raw:2",
+          "attribute": "Shutter",
           "level": 0.0
         },
         {
@@ -1064,7 +1062,7 @@
         },
         {
           "fixture": 22,
-          "attribute": "Raw:2",
+          "attribute": "Shutter",
           "level": 0.0
         },
         {
@@ -1587,7 +1585,7 @@
         },
         {
           "fixture": 21,
-          "attribute": "Raw:2",
+          "attribute": "Shutter",
           "level": 0.0
         },
         {
@@ -1597,7 +1595,7 @@
         },
         {
           "fixture": 22,
-          "attribute": "Raw:2",
+          "attribute": "Shutter",
           "level": 0.0
         },
         {
@@ -1655,37 +1653,8 @@
       ],
       "clips": {
         "Stage wash": {
-          "type": "Clip",
-          "length_beats": 8,
-          "animations": [
-            {
-              "name": "Wash pulse",
-              "target": {
-                "Group": "Stage wash"
-              },
-              "pattern": {
-                "type": "Shape",
-                "shape": "Triangle",
-                "attribute": "Intensity"
-              },
-              "size": 40.0,
-              "cycle": {
-                "secs": 4,
-                "nanos": 0
-              },
-              "offset": 0.5,
-              "spread": "Mirrored",
-              "layer": "Relative",
-              "fade_in": {
-                "secs": 1,
-                "nanos": 0
-              },
-              "fade_out": {
-                "secs": 1,
-                "nanos": 0
-              }
-            }
-          ]
+          "type": "Effect",
+          "instance": "Wash pulse"
         }
       }
     },
@@ -2170,7 +2139,7 @@
         },
         {
           "fixture": 21,
-          "attribute": "Raw:2",
+          "attribute": "Shutter",
           "level": 0.0
         },
         {
@@ -2180,7 +2149,7 @@
         },
         {
           "fixture": 22,
-          "attribute": "Raw:2",
+          "attribute": "Shutter",
           "level": 0.0
         },
         {
@@ -2238,62 +2207,8 @@
       ],
       "clips": {
         "Back bars": {
-          "type": "Clip",
-          "length_beats": 16,
-          "animations": [
-            {
-              "name": "Bar colour wave",
-              "target": {
-                "Group": "Back bars"
-              },
-              "pattern": {
-                "type": "Steps",
-                "steps": [
-                  {
-                    "Palette": {
-                      "palette": "Venue",
-                      "colour": "Red"
-                    }
-                  },
-                  {
-                    "Palette": {
-                      "palette": "Venue",
-                      "colour": "Magenta"
-                    }
-                  },
-                  {
-                    "Palette": {
-                      "palette": "Venue",
-                      "colour": "Blue"
-                    }
-                  },
-                  {
-                    "Palette": {
-                      "palette": "Venue",
-                      "colour": "Cyan"
-                    }
-                  }
-                ],
-                "transition": 0.6
-              },
-              "size": 100.0,
-              "cycle": {
-                "secs": 8,
-                "nanos": 0
-              },
-              "offset": 0.25,
-              "spread": "CentreOut",
-              "layer": "Absolute",
-              "fade_in": {
-                "secs": 1,
-                "nanos": 0
-              },
-              "fade_out": {
-                "secs": 1,
-                "nanos": 0
-              }
-            }
-          ]
+          "type": "Effect",
+          "instance": "Colour wave"
         }
       },
       "timing": {
@@ -2819,7 +2734,7 @@
         },
         {
           "fixture": 21,
-          "attribute": "Raw:2",
+          "attribute": "Shutter",
           "level": 35.0
         },
         {
@@ -2829,7 +2744,7 @@
         },
         {
           "fixture": 22,
-          "attribute": "Raw:2",
+          "attribute": "Shutter",
           "level": 35.0
         },
         {
@@ -2887,238 +2802,16 @@
       ],
       "clips": {
         "Back bars": {
-          "type": "Clip",
-          "length_beats": 16,
-          "animations": [
-            {
-              "name": "Bar colour wave",
-              "target": {
-                "Group": "Back bars"
-              },
-              "pattern": {
-                "type": "Steps",
-                "steps": [
-                  {
-                    "Palette": {
-                      "palette": "Venue",
-                      "colour": "Red"
-                    }
-                  },
-                  {
-                    "Palette": {
-                      "palette": "Venue",
-                      "colour": "Magenta"
-                    }
-                  },
-                  {
-                    "Palette": {
-                      "palette": "Venue",
-                      "colour": "Blue"
-                    }
-                  },
-                  {
-                    "Palette": {
-                      "palette": "Venue",
-                      "colour": "Cyan"
-                    }
-                  }
-                ],
-                "transition": 0.6
-              },
-              "size": 100.0,
-              "cycle": {
-                "secs": 8,
-                "nanos": 0
-              },
-              "offset": 0.25,
-              "spread": "CentreOut",
-              "layer": "Absolute",
-              "fade_in": {
-                "secs": 1,
-                "nanos": 0
-              },
-              "fade_out": {
-                "secs": 1,
-                "nanos": 0
-              }
-            }
-          ]
-        },
-        "Effects": {
-          "type": "Clip",
-          "length_beats": 32,
-          "animations": [
-            {
-              "name": "PAR chase",
-              "target": {
-                "Group": "Front PARs"
-              },
-              "pattern": {
-                "type": "Shape",
-                "shape": "Sine",
-                "attribute": "Intensity"
-              },
-              "size": 60.0,
-              "cycle": {
-                "secs": 2,
-                "nanos": 0
-              },
-              "offset": 0.125,
-              "spread": "Forward",
-              "layer": "Relative",
-              "fade_in": {
-                "secs": 1,
-                "nanos": 0
-              },
-              "fade_out": {
-                "secs": 1,
-                "nanos": 0
-              }
-            },
-            {
-              "name": "Bar colour wave",
-              "target": {
-                "Group": "Back bars"
-              },
-              "pattern": {
-                "type": "Steps",
-                "steps": [
-                  {
-                    "Palette": {
-                      "palette": "Venue",
-                      "colour": "Red"
-                    }
-                  },
-                  {
-                    "Palette": {
-                      "palette": "Venue",
-                      "colour": "Magenta"
-                    }
-                  },
-                  {
-                    "Palette": {
-                      "palette": "Venue",
-                      "colour": "Blue"
-                    }
-                  },
-                  {
-                    "Palette": {
-                      "palette": "Venue",
-                      "colour": "Cyan"
-                    }
-                  }
-                ],
-                "transition": 0.6
-              },
-              "size": 100.0,
-              "cycle": {
-                "secs": 8,
-                "nanos": 0
-              },
-              "offset": 0.25,
-              "spread": "CentreOut",
-              "layer": "Absolute",
-              "fade_in": {
-                "secs": 1,
-                "nanos": 0
-              },
-              "fade_out": {
-                "secs": 1,
-                "nanos": 0
-              }
-            },
-            {
-              "name": "Mover circle",
-              "target": {
-                "Group": "Movers"
-              },
-              "pattern": {
-                "type": "Movement",
-                "shape": "Circle"
-              },
-              "size": 35.0,
-              "cycle": {
-                "secs": 8,
-                "nanos": 0
-              },
-              "offset": 0.1667,
-              "spread": "Mirrored",
-              "layer": "Relative",
-              "fade_in": {
-                "secs": 1,
-                "nanos": 0
-              },
-              "fade_out": {
-                "secs": 1,
-                "nanos": 0
-              }
-            }
-          ]
+          "type": "Effect",
+          "instance": "Colour wave"
         },
         "Front PARs": {
-          "type": "Clip",
-          "length_beats": 8,
-          "animations": [
-            {
-              "name": "PAR chase",
-              "target": {
-                "Group": "Front PARs"
-              },
-              "pattern": {
-                "type": "Shape",
-                "shape": "Sine",
-                "attribute": "Intensity"
-              },
-              "size": 60.0,
-              "cycle": {
-                "secs": 2,
-                "nanos": 0
-              },
-              "offset": 0.125,
-              "spread": "Forward",
-              "layer": "Relative",
-              "fade_in": {
-                "secs": 1,
-                "nanos": 0
-              },
-              "fade_out": {
-                "secs": 1,
-                "nanos": 0
-              }
-            }
-          ]
+          "type": "Effect",
+          "instance": "PAR chase"
         },
         "Movers": {
-          "type": "Clip",
-          "length_beats": 16,
-          "animations": [
-            {
-              "name": "Mover circle",
-              "target": {
-                "Group": "Movers"
-              },
-              "pattern": {
-                "type": "Movement",
-                "shape": "Circle"
-              },
-              "size": 35.0,
-              "cycle": {
-                "secs": 8,
-                "nanos": 0
-              },
-              "offset": 0.1667,
-              "spread": "Mirrored",
-              "layer": "Relative",
-              "fade_in": {
-                "secs": 1,
-                "nanos": 0
-              },
-              "fade_out": {
-                "secs": 1,
-                "nanos": 0
-              }
-            }
-          ]
+          "type": "Effect",
+          "instance": "Mover circle"
         }
       },
       "timing": {
@@ -3626,7 +3319,7 @@
         },
         {
           "fixture": 21,
-          "attribute": "Raw:2",
+          "attribute": "Shutter",
           "level": 0.0
         },
         {
@@ -3636,7 +3329,7 @@
         },
         {
           "fixture": 22,
-          "attribute": "Raw:2",
+          "attribute": "Shutter",
           "level": 0.0
         },
         {
@@ -3694,9 +3387,6 @@
       ],
       "clips": {
         "Back bars": {
-          "type": "Stop"
-        },
-        "Effects": {
           "type": "Stop"
         },
         "Front PARs": {
@@ -4153,7 +3843,7 @@
     },
     {
       "fixture": 21,
-      "attribute": "Raw:2",
+      "attribute": "Shutter",
       "level": 0.0
     },
     {
@@ -4163,7 +3853,7 @@
     },
     {
       "fixture": 22,
-      "attribute": "Raw:2",
+      "attribute": "Shutter",
       "level": 0.0
     },
     {
@@ -4787,35 +4477,8 @@
               "h": 2,
               "targets": [
                 {
-                  "type": "Animation",
-                  "name": "PAR chase",
-                  "animation": {
-                    "name": "PAR chase",
-                    "target": {
-                      "Group": "Front PARs"
-                    },
-                    "pattern": {
-                      "type": "Shape",
-                      "shape": "Sine",
-                      "attribute": "Intensity"
-                    },
-                    "size": 60.0,
-                    "cycle": {
-                      "secs": 2,
-                      "nanos": 0
-                    },
-                    "offset": 0.125,
-                    "spread": "Forward",
-                    "layer": "Relative",
-                    "fade_in": {
-                      "secs": 1,
-                      "nanos": 0
-                    },
-                    "fade_out": {
-                      "secs": 1,
-                      "nanos": 0
-                    }
-                  }
+                  "type": "Effect",
+                  "name": "PAR chase"
                 }
               ],
               "label": "PAR chase",
@@ -4831,60 +4494,8 @@
               "h": 2,
               "targets": [
                 {
-                  "type": "Animation",
-                  "name": "Bar colour wave",
-                  "animation": {
-                    "name": "Bar colour wave",
-                    "target": {
-                      "Group": "Back bars"
-                    },
-                    "pattern": {
-                      "type": "Steps",
-                      "steps": [
-                        {
-                          "Palette": {
-                            "palette": "Venue",
-                            "colour": "Red"
-                          }
-                        },
-                        {
-                          "Palette": {
-                            "palette": "Venue",
-                            "colour": "Magenta"
-                          }
-                        },
-                        {
-                          "Palette": {
-                            "palette": "Venue",
-                            "colour": "Blue"
-                          }
-                        },
-                        {
-                          "Palette": {
-                            "palette": "Venue",
-                            "colour": "Cyan"
-                          }
-                        }
-                      ],
-                      "transition": 0.6
-                    },
-                    "size": 100.0,
-                    "cycle": {
-                      "secs": 8,
-                      "nanos": 0
-                    },
-                    "offset": 0.25,
-                    "spread": "CentreOut",
-                    "layer": "Absolute",
-                    "fade_in": {
-                      "secs": 1,
-                      "nanos": 0
-                    },
-                    "fade_out": {
-                      "secs": 1,
-                      "nanos": 0
-                    }
-                  }
+                  "type": "Effect",
+                  "name": "Colour wave"
                 }
               ],
               "label": "Colour wave",
@@ -4900,34 +4511,8 @@
               "h": 2,
               "targets": [
                 {
-                  "type": "Animation",
-                  "name": "Mover circle",
-                  "animation": {
-                    "name": "Mover circle",
-                    "target": {
-                      "Group": "Movers"
-                    },
-                    "pattern": {
-                      "type": "Movement",
-                      "shape": "Circle"
-                    },
-                    "size": 35.0,
-                    "cycle": {
-                      "secs": 8,
-                      "nanos": 0
-                    },
-                    "offset": 0.1667,
-                    "spread": "Mirrored",
-                    "layer": "Relative",
-                    "fade_in": {
-                      "secs": 1,
-                      "nanos": 0
-                    },
-                    "fade_out": {
-                      "secs": 1,
-                      "nanos": 0
-                    }
-                  }
+                  "type": "Effect",
+                  "name": "Mover circle"
                 }
               ],
               "label": "Mover circle",
@@ -4943,35 +4528,8 @@
               "h": 2,
               "targets": [
                 {
-                  "type": "Animation",
-                  "name": "Wash pulse",
-                  "animation": {
-                    "name": "Wash pulse",
-                    "target": {
-                      "Group": "Stage wash"
-                    },
-                    "pattern": {
-                      "type": "Shape",
-                      "shape": "Triangle",
-                      "attribute": "Intensity"
-                    },
-                    "size": 40.0,
-                    "cycle": {
-                      "secs": 4,
-                      "nanos": 0
-                    },
-                    "offset": 0.5,
-                    "spread": "Mirrored",
-                    "layer": "Relative",
-                    "fade_in": {
-                      "secs": 1,
-                      "nanos": 0
-                    },
-                    "fade_out": {
-                      "secs": 1,
-                      "nanos": 0
-                    }
-                  }
+                  "type": "Effect",
+                  "name": "Wash pulse"
                 }
               ],
               "label": "Wash pulse",
@@ -4987,152 +4545,20 @@
               "h": 1,
               "targets": [
                 {
-                  "type": "Animation",
-                  "name": "PAR chase",
-                  "animation": {
-                    "name": "PAR chase",
-                    "target": {
-                      "Group": "Front PARs"
-                    },
-                    "pattern": {
-                      "type": "Shape",
-                      "shape": "Sine",
-                      "attribute": "Intensity"
-                    },
-                    "size": 60.0,
-                    "cycle": {
-                      "secs": 2,
-                      "nanos": 0
-                    },
-                    "offset": 0.125,
-                    "spread": "Forward",
-                    "layer": "Relative",
-                    "fade_in": {
-                      "secs": 1,
-                      "nanos": 0
-                    },
-                    "fade_out": {
-                      "secs": 1,
-                      "nanos": 0
-                    }
-                  }
+                  "type": "Effect",
+                  "name": "PAR chase"
                 },
                 {
-                  "type": "Animation",
-                  "name": "Bar colour wave",
-                  "animation": {
-                    "name": "Bar colour wave",
-                    "target": {
-                      "Group": "Back bars"
-                    },
-                    "pattern": {
-                      "type": "Steps",
-                      "steps": [
-                        {
-                          "Palette": {
-                            "palette": "Venue",
-                            "colour": "Red"
-                          }
-                        },
-                        {
-                          "Palette": {
-                            "palette": "Venue",
-                            "colour": "Magenta"
-                          }
-                        },
-                        {
-                          "Palette": {
-                            "palette": "Venue",
-                            "colour": "Blue"
-                          }
-                        },
-                        {
-                          "Palette": {
-                            "palette": "Venue",
-                            "colour": "Cyan"
-                          }
-                        }
-                      ],
-                      "transition": 0.6
-                    },
-                    "size": 100.0,
-                    "cycle": {
-                      "secs": 8,
-                      "nanos": 0
-                    },
-                    "offset": 0.25,
-                    "spread": "CentreOut",
-                    "layer": "Absolute",
-                    "fade_in": {
-                      "secs": 1,
-                      "nanos": 0
-                    },
-                    "fade_out": {
-                      "secs": 1,
-                      "nanos": 0
-                    }
-                  }
+                  "type": "Effect",
+                  "name": "Colour wave"
                 },
                 {
-                  "type": "Animation",
-                  "name": "Mover circle",
-                  "animation": {
-                    "name": "Mover circle",
-                    "target": {
-                      "Group": "Movers"
-                    },
-                    "pattern": {
-                      "type": "Movement",
-                      "shape": "Circle"
-                    },
-                    "size": 35.0,
-                    "cycle": {
-                      "secs": 8,
-                      "nanos": 0
-                    },
-                    "offset": 0.1667,
-                    "spread": "Mirrored",
-                    "layer": "Relative",
-                    "fade_in": {
-                      "secs": 1,
-                      "nanos": 0
-                    },
-                    "fade_out": {
-                      "secs": 1,
-                      "nanos": 0
-                    }
-                  }
+                  "type": "Effect",
+                  "name": "Mover circle"
                 },
                 {
-                  "type": "Animation",
-                  "name": "Wash pulse",
-                  "animation": {
-                    "name": "Wash pulse",
-                    "target": {
-                      "Group": "Stage wash"
-                    },
-                    "pattern": {
-                      "type": "Shape",
-                      "shape": "Triangle",
-                      "attribute": "Intensity"
-                    },
-                    "size": 40.0,
-                    "cycle": {
-                      "secs": 4,
-                      "nanos": 0
-                    },
-                    "offset": 0.5,
-                    "spread": "Mirrored",
-                    "layer": "Relative",
-                    "fade_in": {
-                      "secs": 1,
-                      "nanos": 0
-                    },
-                    "fade_out": {
-                      "secs": 1,
-                      "nanos": 0
-                    }
-                  }
+                  "type": "Effect",
+                  "name": "Wash pulse"
                 }
               ],
               "label": "Speed",
@@ -5147,152 +4573,20 @@
               "h": 1,
               "targets": [
                 {
-                  "type": "Animation",
-                  "name": "PAR chase",
-                  "animation": {
-                    "name": "PAR chase",
-                    "target": {
-                      "Group": "Front PARs"
-                    },
-                    "pattern": {
-                      "type": "Shape",
-                      "shape": "Sine",
-                      "attribute": "Intensity"
-                    },
-                    "size": 60.0,
-                    "cycle": {
-                      "secs": 2,
-                      "nanos": 0
-                    },
-                    "offset": 0.125,
-                    "spread": "Forward",
-                    "layer": "Relative",
-                    "fade_in": {
-                      "secs": 1,
-                      "nanos": 0
-                    },
-                    "fade_out": {
-                      "secs": 1,
-                      "nanos": 0
-                    }
-                  }
+                  "type": "Effect",
+                  "name": "PAR chase"
                 },
                 {
-                  "type": "Animation",
-                  "name": "Bar colour wave",
-                  "animation": {
-                    "name": "Bar colour wave",
-                    "target": {
-                      "Group": "Back bars"
-                    },
-                    "pattern": {
-                      "type": "Steps",
-                      "steps": [
-                        {
-                          "Palette": {
-                            "palette": "Venue",
-                            "colour": "Red"
-                          }
-                        },
-                        {
-                          "Palette": {
-                            "palette": "Venue",
-                            "colour": "Magenta"
-                          }
-                        },
-                        {
-                          "Palette": {
-                            "palette": "Venue",
-                            "colour": "Blue"
-                          }
-                        },
-                        {
-                          "Palette": {
-                            "palette": "Venue",
-                            "colour": "Cyan"
-                          }
-                        }
-                      ],
-                      "transition": 0.6
-                    },
-                    "size": 100.0,
-                    "cycle": {
-                      "secs": 8,
-                      "nanos": 0
-                    },
-                    "offset": 0.25,
-                    "spread": "CentreOut",
-                    "layer": "Absolute",
-                    "fade_in": {
-                      "secs": 1,
-                      "nanos": 0
-                    },
-                    "fade_out": {
-                      "secs": 1,
-                      "nanos": 0
-                    }
-                  }
+                  "type": "Effect",
+                  "name": "Colour wave"
                 },
                 {
-                  "type": "Animation",
-                  "name": "Mover circle",
-                  "animation": {
-                    "name": "Mover circle",
-                    "target": {
-                      "Group": "Movers"
-                    },
-                    "pattern": {
-                      "type": "Movement",
-                      "shape": "Circle"
-                    },
-                    "size": 35.0,
-                    "cycle": {
-                      "secs": 8,
-                      "nanos": 0
-                    },
-                    "offset": 0.1667,
-                    "spread": "Mirrored",
-                    "layer": "Relative",
-                    "fade_in": {
-                      "secs": 1,
-                      "nanos": 0
-                    },
-                    "fade_out": {
-                      "secs": 1,
-                      "nanos": 0
-                    }
-                  }
+                  "type": "Effect",
+                  "name": "Mover circle"
                 },
                 {
-                  "type": "Animation",
-                  "name": "Wash pulse",
-                  "animation": {
-                    "name": "Wash pulse",
-                    "target": {
-                      "Group": "Stage wash"
-                    },
-                    "pattern": {
-                      "type": "Shape",
-                      "shape": "Triangle",
-                      "attribute": "Intensity"
-                    },
-                    "size": 40.0,
-                    "cycle": {
-                      "secs": 4,
-                      "nanos": 0
-                    },
-                    "offset": 0.5,
-                    "spread": "Mirrored",
-                    "layer": "Relative",
-                    "fade_in": {
-                      "secs": 1,
-                      "nanos": 0
-                    },
-                    "fade_out": {
-                      "secs": 1,
-                      "nanos": 0
-                    }
-                  }
+                  "type": "Effect",
+                  "name": "Wash pulse"
                 }
               ],
               "label": "Size",
@@ -5323,7 +4617,7 @@
               "targets": [
                 {
                   "type": "Function",
-                  "function": "StopAllAnimations"
+                  "function": "StopAllEffects"
                 }
               ],
               "label": "Stop all",
@@ -5675,171 +4969,408 @@
   ],
   "master_timeout_s": 30,
   "show_tempo": 120.0,
-  "session": {
-    "quantise": "Bar",
-    "free_columns": [
-      "Effects"
-    ],
-    "chains": {
-      "Front PARs": {
-        "devices": [
+  "effects": {
+    "definitions": [
+      {
+        "name": "Chase",
+        "inputs": [
+          {
+            "name": "Before",
+            "kind": {
+              "type": "Dmx8"
+            },
+            "default": 0.0,
+            "builtin": "Before"
+          }
+        ],
+        "steps": [
           {
             "id": 1,
-            "name": "Breathe",
-            "on": true,
-            "kind": {
-              "type": "Animation",
-              "shape": "Sine",
-              "steps": 0
-            },
-            "acts_on": [
-              {
-                "type": "GroupChannel",
-                "channel": "Intensity"
+            "kind": "Clock",
+            "settings": {
+              "clock": {
+                "value": 1.0
+              },
+              "cycle": {
+                "value": 2.0
               }
-            ],
-            "layer": "Relative",
-            "speed": {
-              "Beats": 1.9
             },
-            "depth": 34.0,
-            "spread": 60.0,
-            "order": "Forward",
-            "amount": 50.0,
-            "rate": 4.0,
-            "on_time": 50.0,
-            "glide_ms": 500,
-            "limit": 100.0,
-            "curve": "SCurve",
-            "strength": 100.0,
-            "fade_in_ms": 0,
-            "fade_out_ms": 0,
-            "modulations": []
+            "writes": [
+              {
+                "lane": "Phase",
+                "new": true
+              }
+            ]
           },
           {
             "id": 2,
-            "name": "Drift",
-            "on": true,
-            "kind": {
-              "type": "Animation",
-              "shape": "Triangle",
-              "steps": 0
+            "kind": "Spread",
+            "settings": {
+              "along": {
+                "value": 0.0
+              },
+              "amount": {
+                "value": 1.0
+              },
+              "order": {
+                "value": 1.0
+              },
+              "phase": {
+                "value": 0.0,
+                "lane": "Phase"
+              }
             },
-            "acts_on": [],
-            "layer": "Relative",
-            "speed": {
-              "Seconds": 12.0
-            },
-            "depth": 100.0,
-            "spread": 0.0,
-            "order": "Forward",
-            "amount": 50.0,
-            "rate": 4.0,
-            "on_time": 50.0,
-            "glide_ms": 500,
-            "limit": 100.0,
-            "curve": "SCurve",
-            "strength": 100.0,
-            "fade_in_ms": 0,
-            "fade_out_ms": 0,
-            "modulations": [
+            "writes": [
               {
-                "target": 1,
-                "param": "Depth",
-                "amount": 40.0
+                "lane": "Spread",
+                "new": true
               }
             ]
           },
           {
             "id": 3,
-            "name": "Cap",
-            "on": true,
-            "kind": {
-              "type": "Effect",
-              "effect": "Limit"
-            },
-            "acts_on": [
-              {
-                "type": "GroupChannel",
-                "channel": "Intensity"
-              }
-            ],
-            "layer": "Relative",
-            "speed": {
-              "Beats": 2.0
-            },
-            "depth": 50.0,
-            "spread": 0.0,
-            "order": "Forward",
-            "amount": 50.0,
-            "rate": 4.0,
-            "on_time": 50.0,
-            "glide_ms": 500,
-            "limit": 90.0,
-            "curve": "SCurve",
-            "strength": 100.0,
-            "fade_in_ms": 0,
-            "fade_out_ms": 0,
-            "modulations": []
-          }
-        ],
-        "macros": [
-          {
-            "name": "Energy",
-            "value": 40.0,
-            "mappings": [
-              {
-                "device": 1,
-                "param": "Depth",
-                "low": 10.0,
-                "high": 70.0
+            "kind": "Wave",
+            "settings": {
+              "phase": {
+                "value": 0.0,
+                "lane": "Spread"
               },
+              "shape": {
+                "value": 0.0
+              }
+            },
+            "writes": [
               {
-                "device": 1,
-                "param": "Speed",
-                "low": 0.5,
-                "high": 4.0
+                "lane": "Wave",
+                "new": true
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "kind": "Range",
+            "settings": {
+              "high": {
+                "value": 1.0
+              },
+              "in": {
+                "value": 0.0,
+                "lane": "Wave"
+              },
+              "low": {
+                "value": 0.4
+              }
+            },
+            "writes": [
+              {
+                "lane": "Share",
+                "new": true
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "kind": "Math",
+            "settings": {
+              "a": {
+                "value": 0.0,
+                "lane": "Before"
+              },
+              "b": {
+                "value": 0.0,
+                "lane": "Share"
+              },
+              "operation": {
+                "value": 2.0
+              }
+            },
+            "writes": [
+              {
+                "lane": "Level",
+                "new": true
               }
             ]
           }
+        ],
+        "outputs": [
+          {
+            "name": "Level",
+            "lane": "Level"
+          }
         ]
       },
-      "Movers": {
-        "devices": [
+      {
+        "name": "Colour wave",
+        "inputs": [],
+        "steps": [
           {
             "id": 1,
-            "name": "Sweep",
-            "on": true,
-            "kind": {
-              "type": "Movement",
-              "figure": "Circle"
+            "kind": "Clock",
+            "settings": {
+              "clock": {
+                "value": 1.0
+              },
+              "cycle": {
+                "value": 8.0
+              }
             },
-            "acts_on": [
+            "writes": [
               {
-                "type": "Group"
+                "lane": "Phase",
+                "new": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "Spread",
+            "settings": {
+              "along": {
+                "value": 0.0
+              },
+              "amount": {
+                "value": 1.0
+              },
+              "order": {
+                "value": 1.0
+              },
+              "phase": {
+                "value": 0.0,
+                "lane": "Phase"
+              }
+            },
+            "writes": [
+              {
+                "lane": "Spread",
+                "new": true
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "kind": "ColourList",
+            "settings": {
+              "blend": {
+                "value": 1.0
+              },
+              "mix": {
+                "value": 0.6
+              },
+              "phase": {
+                "value": 0.0,
+                "lane": "Spread"
+              }
+            },
+            "writes": [
+              {
+                "lane": "Red",
+                "new": true
+              },
+              {
+                "lane": "Green",
+                "new": true
+              },
+              {
+                "lane": "Blue",
+                "new": true
               }
             ],
-            "layer": "Relative",
-            "speed": {
-              "Beats": 8.0
-            },
-            "depth": 35.0,
-            "spread": 40.0,
-            "order": "Forward",
-            "amount": 50.0,
-            "rate": 4.0,
-            "on_time": 50.0,
-            "glide_ms": 500,
-            "limit": 100.0,
-            "curve": "SCurve",
-            "strength": 100.0,
-            "fade_in_ms": 0,
-            "fade_out_ms": 0,
-            "modulations": []
+            "colours": [
+              {
+                "Palette": {
+                  "palette": "Venue",
+                  "colour": "Red"
+                }
+              },
+              {
+                "Palette": {
+                  "palette": "Venue",
+                  "colour": "Magenta"
+                }
+              },
+              {
+                "Palette": {
+                  "palette": "Venue",
+                  "colour": "Blue"
+                }
+              },
+              {
+                "Palette": {
+                  "palette": "Venue",
+                  "colour": "Cyan"
+                }
+              }
+            ]
           }
         ],
-        "macros": []
+        "outputs": [
+          {
+            "name": "Red",
+            "lane": "Red"
+          },
+          {
+            "name": "Green",
+            "lane": "Green"
+          },
+          {
+            "name": "Blue",
+            "lane": "Blue"
+          }
+        ]
+      },
+      {
+        "name": "Mover circle",
+        "inputs": [],
+        "steps": [
+          {
+            "id": 1,
+            "kind": "Clock",
+            "settings": {
+              "clock": {
+                "value": 1.0
+              },
+              "cycle": {
+                "value": 8.0
+              }
+            },
+            "writes": [
+              {
+                "lane": "Phase",
+                "new": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "Spread",
+            "settings": {
+              "along": {
+                "value": 0.0
+              },
+              "amount": {
+                "value": 1.0
+              },
+              "order": {
+                "value": 0.0
+              },
+              "phase": {
+                "value": 0.0,
+                "lane": "Phase"
+              }
+            },
+            "writes": [
+              {
+                "lane": "Spread",
+                "new": true
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "kind": "Shape",
+            "settings": {
+              "centre_pan": {
+                "value": 0.5
+              },
+              "centre_tilt": {
+                "value": 0.55
+              },
+              "figure": {
+                "value": 0.0
+              },
+              "phase": {
+                "value": 0.0,
+                "lane": "Spread"
+              },
+              "size": {
+                "value": 0.35
+              }
+            },
+            "writes": [
+              {
+                "lane": "Pan",
+                "new": true
+              },
+              {
+                "lane": "Tilt",
+                "new": true
+              }
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "Pan",
+            "lane": "Pan"
+          },
+          {
+            "name": "Tilt",
+            "lane": "Tilt"
+          }
+        ]
       }
-    }
+    ],
+    "instances": [
+      {
+        "name": "PAR chase",
+        "definition": "Chase",
+        "group": "Front PARs",
+        "outputs": {
+          "Level": {
+            "to": "Attribute",
+            "attribute": "Intensity"
+          }
+        },
+        "fade_ms": 1000
+      },
+      {
+        "name": "Colour wave",
+        "definition": "Colour wave",
+        "group": "Back bars",
+        "outputs": {
+          "Blue": {
+            "to": "Attribute",
+            "attribute": "Blue"
+          },
+          "Green": {
+            "to": "Attribute",
+            "attribute": "Green"
+          },
+          "Red": {
+            "to": "Attribute",
+            "attribute": "Red"
+          }
+        },
+        "fade_ms": 1000
+      },
+      {
+        "name": "Mover circle",
+        "definition": "Mover circle",
+        "group": "Movers",
+        "outputs": {
+          "Pan": {
+            "to": "Attribute",
+            "attribute": "Pan"
+          },
+          "Tilt": {
+            "to": "Attribute",
+            "attribute": "Tilt"
+          }
+        },
+        "fade_ms": 1000
+      },
+      {
+        "name": "Wash pulse",
+        "definition": "Chase",
+        "group": "Stage wash",
+        "outputs": {
+          "Level": {
+            "to": "Attribute",
+            "attribute": "Intensity"
+          }
+        },
+        "fade_ms": 1000
+      }
+    ]
   }
 }

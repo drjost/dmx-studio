@@ -1,6 +1,6 @@
 [#US-189]
 = US-189: Set speed and parameters of devices
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-472>>, <<FR-473>>
 
 As a lighting operator, I want to set the speed of a device in beats and its other parameters, so that the look follows the music.

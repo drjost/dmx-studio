@@ -167,7 +167,7 @@ apply the change to the stored scenes.
 
 [#FR-016]
 === FR-016: Animate colour and intensity
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
@@ -177,9 +177,11 @@ vary the attribute on the assigned fixtures according to the shape (sine,
 sawtooth, triangle or square) or the steps, the speed and the size of the
 animation until it is stopped.
 
+Replaced by:: <<FR-814>>, <<FR-826>>
+
 [#FR-017]
 === FR-017: Animate movement
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-014>>
 Priority:: must
@@ -188,9 +190,11 @@ When the operator starts a movement animation, the system shall move the
 assigned fixtures around their current position along a circle, figure eight
 or line with the set size and speed until it is stopped.
 
+Replaced by:: <<FR-814>>, <<FR-826>>
+
 [#FR-018]
 === FR-018: Spread an animation across fixtures
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
@@ -205,9 +209,11 @@ For an even number of fixtures, "mirrored in two halves" gives the same
 delays as "from the outside to the centre": with 4 fixtures first 1 and 4,
 then 2 and 3 (Q-197, replaces the answer to Q-172).
 
+Replaced by:: <<FR-814>>, <<FR-826>>
+
 [#FR-019]
 === FR-019: Adjust a running animation
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
@@ -215,9 +221,11 @@ Priority:: must
 When the operator changes the speed, size or offset of a running animation,
 the system shall apply the change without restarting the pattern.
 
+Replaced by:: <<FR-814>>, <<FR-826>>
+
 [#FR-020]
 === FR-020: Stop an animation
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
@@ -225,6 +233,8 @@ Priority:: must
 When the operator stops an animation, the system shall return its attributes
 to the values that apply without the animation by the end of its fade-out
 time.
+
+Replaced by:: <<FR-814>>, <<FR-826>>
 
 [#FR-021]
 === FR-021: Import from Open Fixture Library
@@ -464,7 +474,7 @@ or attribute, the system shall operate that target through the control.
 
 [#FR-228]
 === FR-228: Start and stop an animation from a control
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-004>>
 Priority:: should
@@ -472,6 +482,8 @@ Priority:: should
 When the operator presses an on-screen control that is linked to an
 animation, the system shall start that animation if it is stopped and stop
 it if it is running (Q-198).
+
+Replaced by:: <<FR-818>>
 
 [#FR-041]
 === FR-041: Protect a layout during the event
@@ -495,7 +507,7 @@ that layout on this device until another one is chosen there.
 
 [#FR-043]
 === FR-043: Warn about flashing light
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
@@ -504,6 +516,8 @@ When the operator sets an intensity or colour animation to more than 3
 flashes per second, where each change between the steps of a step animation
 counts as one flash, the system shall show a warning about photosensitive
 seizures and apply the setting.
+
+Replaced by:: <<FR-838>>
 
 [#FR-044]
 === FR-044: Assign a universe to an output
@@ -615,13 +629,15 @@ the group in the order of the group.
 
 [#FR-053]
 === FR-053: Run an animation on a group
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-018>>, <<NEED-004>>
 Priority:: must
 
 While an animation is assigned to a group, the system shall run the
 animation on the current fixtures of the group in the order of the group.
+
+Replaced by:: <<FR-815>>
 
 [#FR-054]
 === FR-054: Link a control to a group
@@ -1724,7 +1740,7 @@ Replaced by:: <<FR-530>> (address order, Q-244; drjost, 2026-12-23)
 
 [#FR-100]
 === FR-100: Run a step animation
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
@@ -1733,9 +1749,11 @@ While a step animation runs, the system shall change the attribute from each
 step value to the next, spending the set transition share of each step on
 the change and holding the value for the rest of the step.
 
+Replaced by:: <<FR-814>>, <<FR-826>>
+
 [#FR-101]
 === FR-101: Use palette colours in steps
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-019>>
 Priority:: must
@@ -1743,9 +1761,11 @@ Priority:: must
 Where a step of an animation refers to a palette colour, the system shall
 use the current colour of that palette colour for the step.
 
+Replaced by:: <<FR-814>>, <<FR-826>>
+
 [#FR-102]
 === FR-102: Relative and absolute animations
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
@@ -1755,9 +1775,11 @@ without the animation by the animation value if the animation is relative,
 and output the animation value if it is absolute.
 Refined by:: FR-372 (Q-284, drjost 2026-12-24)
 
+Replaced by:: <<FR-814>>, <<FR-826>>
+
 [#FR-103]
 === FR-103: Default mode of an animation
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
@@ -1768,15 +1790,19 @@ changes this setting of the animation.
 
 To be refined by:: FR-463: stays for animations; a new expression device starts absolute (Q-259) (drjost, 2026-12-23)
 
+Replaced by:: <<FR-814>>, <<FR-826>>
+
 [#FR-104]
 === FR-104: Show animation speed in seconds and beats
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
 
 When the operator sets the speed of an animation as a cycle time in seconds
 or as beats per minute, the system shall show the speed in both units.
+
+Replaced by:: <<FR-814>>, <<FR-826>>
 
 [#FR-105]
 === FR-105: Tap the tempo
@@ -1819,7 +1845,7 @@ Replaced by:: <<FR-522>> (scenes become rows of clips, Q-239; drjost, 2026-12-23
 
 [#FR-108]
 === FR-108: Crossfade animations between scenes
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-004>>
 Priority:: must
@@ -1831,9 +1857,11 @@ zero to their set size, over the fade time of the new scene.
 
 Refined by:: FR-521 and FR-443: applies per Session column (Q-239, Q-240) (drjost, 2026-12-23)
 
+Replaced by:: <<FR-819>>
+
 [#FR-109]
 === FR-109: Keep an animation that both scenes contain
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-004>>
 Priority:: must
@@ -1843,6 +1871,8 @@ running, the system shall change the settings of the animation to those of
 the new scene over its fade time without restarting the pattern.
 
 Refined by:: FR-443: applies per Session column (Q-240) (drjost, 2026-12-23)
+
+Replaced by:: <<FR-819>>
 
 [#FR-110]
 === FR-110: Split fade times by attribute type
@@ -1882,7 +1912,7 @@ scene delays its colour, position or beam, before its intensity rises.
 
 [#FR-113]
 === FR-113: Fade an animation in and out
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
@@ -1891,6 +1921,8 @@ When the operator starts or stops an animation, the system shall change its
 size from zero to the set size, or back to zero, over the fade-in or
 fade-out time of the animation, 0.5 seconds unless the operator sets another
 time.
+
+Replaced by:: <<FR-814>>, <<FR-826>>
 
 [#FR-114]
 === FR-114: Start from a preset
@@ -1907,7 +1939,7 @@ Replaced by:: <<FR-546>> (presets become saved chains, Q-256; drjost, 2026-12-23
 
 [#FR-115]
 === FR-115: Preview changes while editing
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
@@ -1915,6 +1947,8 @@ Priority:: must
 While the operator edits an animation, the system shall show each change of
 group, size, speed or spread in the preview and the output without the
 animation being saved first.
+
+Replaced by:: <<FR-812>>
 
 [#FR-116]
 === FR-116: Crossfade to the next scene
@@ -1940,7 +1974,7 @@ next scene as recalled and clear the next scene of the crossfader.
 
 [#FR-118]
 === FR-118: Dim below the intensity underneath
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: must
@@ -1950,15 +1984,19 @@ intensity between the intensity that applies without the animation and that
 intensity reduced by the size of the animation as a share of it (size 50 %
 on 80 % swings between 80 % and 40 %), never above the former.
 
+Replaced by:: <<ADR-0110>>
+
 [#FR-119]
 === FR-119: Keep the colour of a step whose palette colour is deleted
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-019>>
 Priority:: must
 
 If a palette colour that a step of an animation refers to is deleted, then
 the system shall keep the last colour of that palette colour in the step.
+
+Replaced by:: <<FR-826>>
 
 == Non-functional requirements
 
@@ -2090,7 +2128,7 @@ Replaced by:: <<FR-544>> (drjost, 2026-12-23; implemented on feat/ui2-live)
 
 [#FR-141]
 === FR-141: Show the running animations
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-006>>
 Priority:: should
@@ -2100,15 +2138,19 @@ running animations on every screen of every device and, when the operator
 opens it, list each running animation with its group and a control to stop
 it.
 
+Replaced by:: <<FR-835>>
+
 [#FR-142]
 === FR-142: Stop all animations
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>, <<NEED-006>>
 Priority:: should
 
 When the operator stops all animations, the system shall stop every running
 animation, each over its own fade-out time.
+
+Replaced by:: <<FR-835>>
 
 [#FR-143]
 === FR-143: Cancel the editing of an animation
@@ -2126,7 +2168,7 @@ Replaced by:: <<FR-547>> (chains edit live with undo, Q-256; drjost, 2026-12-23)
 
 [#FR-144]
 === FR-144: Offer the running animations when saving a scene
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-004>>
 Priority:: should
@@ -2134,6 +2176,8 @@ Priority:: should
 When the operator saves a scene while animations run that the scene does not
 contain, the system shall offer to add each of them to the scene, with none
 of them selected until the operator selects it.
+
+Replaced by:: <<ADR-0110>>
 
 [#FR-145]
 === FR-145: Show the tempo on a tap control
@@ -2150,7 +2194,7 @@ Replaced by:: <<FR-381>> (drjost, 2026-12-23; implemented on feat/ui2-live)
 
 [#FR-146]
 === FR-146: Copy an animation
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
@@ -2159,9 +2203,11 @@ When the operator copies an animation, the system shall keep all its
 settings on the clipboard of that device and show the name of the copied
 animation until the operator copies another one on that device.
 
+Replaced by:: <<ADR-0110>>
+
 [#FR-147]
 === FR-147: Paste settings onto animations
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
@@ -2173,9 +2219,11 @@ clipboard to each of them without restarting a running pattern, apply shape
 or steps only to animations of the same attribute type, and name each
 animation for which they were skipped.
 
+Replaced by:: <<ADR-0110>>
+
 [#FR-148]
 === FR-148: Duplicate an animation
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
@@ -2184,9 +2232,11 @@ When the operator duplicates one or more animations, the system shall create
 for each a stopped copy with all its settings, named with the next free
 number, next to the original.
 
+Replaced by:: <<ADR-0110>>
+
 [#FR-149]
 === FR-149: Undo a paste or a duplicate
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-004>>
 Priority:: should
@@ -2194,6 +2244,8 @@ Priority:: should
 When the operator undoes a paste or a duplicate within 8 seconds, from its
 confirmation message or with Ctrl+Z, the system shall return every animation
 it changed to its previous settings and remove every copy it created.
+
+Replaced by:: <<ADR-0110>>
 
 [#NFR-001]
 === NFR-001: Steady output
@@ -3707,7 +3759,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-044>>, <<NEED-015>>
 
-When the operator picks a control or an animation in the Signal flow view,
+When the operator picks a control in the Signal flow view,
 the system shall list every fixture channel that it reaches, each with the
 group channel and processing it passes, its universe and address, the output
 value, and whether its value counts there or which source overrules it, or
@@ -4078,8 +4130,8 @@ Traces to:: <<NEED-015>>, <<NEED-003>>, <<NEED-004>>, <<NEED-018>>
 When the operator moves a fader control, the system shall apply its position to
 its targets by the behaviour of the fader: Level scales the intensity of its
 scenes and groups (FR-130), Attribute sets the one attribute chosen for the
-fader on its fixtures, Speed sets the speed of its animations from 0 to 200 %,
-and Size sets the size of its animations from 0 to 100 %.
+fader on its fixtures, and Speed and Size drive its effect instances as FR-916
+says.
 
 Source:: prototype board Live
 
@@ -4696,19 +4748,21 @@ The system shall show the Session page as a grid with one column per group
 plus free columns that belong to no group, and one row per scene.
 
 A scene's values for the fixtures of a group form the look clip of that
-group's column, and its animations form animation clips (Q-239).
+group's column (Q-239).
 
 Source:: Q-230, prototype board Session, Q-239
 
 [#FR-442]
 === FR-442: Clips in the cells of the session grid
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-004>>, <<NEED-003>>
 Priority:: should
 
 The system shall let each cell of the session grid hold either nothing or one
 clip, where a clip is an animation, a look of static values, or a script.
+
+Replaced by:: <<FR-837>>
 
 Source:: Q-230, prototype board Session
 
@@ -4721,8 +4775,7 @@ Priority:: should
 
 When a clip starts in a column in which another clip plays, the system shall
 stop the other clip at that moment and fade the new clip in over the fade time
-of its scene from that moment, where an animation that both clips hold keeps
-its phase.
+of its scene from that moment.
 
 Source:: Q-230, prototype board Session, Q-240 (fade and phase as FR-109)
 
@@ -4857,28 +4910,25 @@ waiting for the launch quantisation.
 Source:: prototype board Session (Stop all in the fixed strip)
 
 [#FR-452]
-=== FR-452: Show the progress of playing clips
+=== FR-452: Show which clips play
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>
 Priority:: should
 
-While a clip that has a length plays, the system shall show its position
-within that length, starting again at each repeat, and while a look plays,
-the system shall show it as fully running.
+While a clip plays, the system shall show it as fully running.
 
 Source:: prototype board Session
 
 [#FR-453]
-=== FR-453: Show the length of a clip
+=== FR-453: Show the kind of a clip
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>
 Priority:: should
 
-The system shall show on each clip its kind and its length in beats, or in
-bars where the length is a whole number of 4-beat bars, and show a look as
-one that holds.
+The system shall show on each clip its kind, and show a look as one that
+holds.
 
 Source:: prototype board Session
 
@@ -4910,7 +4960,7 @@ Source:: Q-229 ("start on the beat"), prototype board Session, Q-238
 
 [#FR-457]
 === FR-457: Show the chain of a column
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-004>>
 Priority:: should
@@ -4920,19 +4970,20 @@ the grid the device chain of that column, from the playing clip through its
 animations and effects to the fixtures, with the column's macros as
 adjustable controls and a way to open the chain on the Animations page.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-231, Q-233, prototype board Session (device strip)
 
 [#FR-458]
-=== FR-458: Launch clips and set macros from other control pages
+=== FR-458: Launch and stop clips from other control pages
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-015>>
 Priority:: should
 
 When the operator links an on-screen control on another Live page to a clip,
-a row or the stop of a column of the Session page, or to a macro of a column,
-the system shall launch, stop or set that target through the control in the
-same way as on the Session page.
+a row or the stop of a column of the Session page, the system shall launch or
+stop that target through the control in the same way as on the Session page.
 
 Source:: Q-233, Q-229 ("control as macro")
 
@@ -4969,11 +5020,9 @@ Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-003>>, <<NEED-050>>, <<NEED-030>>
 Priority:: should
 
-When the system loads a project whose scenes hold values and animations, the
-system shall make the values of each scene for the fixtures of a group the
-look clip of that group's column, its animations the animation clips of their
-columns, and put a stop mark in every column that another scene uses and this
-scene does not, so that recalling the scene behaves as before.
+When the system loads a project whose scenes hold values, the system shall
+make the values of each scene for the fixtures of a group the look clip of
+that group's column, so that recalling the scene behaves as before.
 
 Source:: Q-239, ADR-0061 (persistence and migration)
 
@@ -5009,7 +5058,7 @@ Source:: prototype boards Session and Devices (reduced motion)
 
 [#FR-460]
 === FR-460: One device chain per Session column
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>, <<NEED-018>>
 
@@ -5017,11 +5066,13 @@ The system shall keep one device chain for each column of the Session page and
 show on the Animations screen the chain of the column that the operator
 selects from the list of columns.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-228, Q-231, prototype board Devices
 
 [#FR-461]
 === FR-461: Order of the device chain
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -5031,11 +5082,13 @@ the devices in their order, then the output to the group channels of the
 column and its fixtures, and shall compute each device on the value that the
 devices to its left produce.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-231, prototype board Devices
 
 [#FR-462]
 === FR-462: Add a device from the device browser
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -5049,11 +5102,13 @@ section Presets the saved device chains.
 Random is a shape of the existing animation engine (Q-258). Saved chains
 replace the animation presets of FR-114 (Q-256).
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-228, Q-231, prototype board Devices, Q-256, Q-258
 
 [#FR-546]
 === FR-546: Save a device chain as a preset
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>, <<NEED-004>>
 Priority:: should
@@ -5062,11 +5117,13 @@ When the operator saves the device chain of a column as a preset under a name,
 the system shall list the chain under that name in the Presets section of the
 device browser.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-256
 
 [#FR-463]
 === FR-463: Starting settings of a new device
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>
 
@@ -5076,11 +5133,13 @@ where the column has them), make it relative, or absolute for an expression
 device, and set an animation or movement to a speed of 2 beats, a depth or
 size of 50 % and no spread over fixtures.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: prototype board Devices; Q-258 (pan and tilt), Q-259 (expression absolute)
 
 [#FR-464]
 === FR-464: Switch a device off and on
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -5089,11 +5148,13 @@ over the device's fade-out time and then leave the value from its left
 unchanged, keep all its settings, mappings and modulations, and show the
 device dimmed with the word "off" between it and the device to its left.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: prototype board Devices; Q-255 (fade out as FR-113, FR-020)
 
 [#FR-465]
 === FR-465: Move a device in the chain
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5104,11 +5165,13 @@ output at once, without restarting any pattern.
 Chains are edited live: there is no separate edit mode and no Cancel for
 chains (FR-143); undo covers device changes (FR-547, Q-256).
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-229, prototype board Devices, Q-256
 
 [#FR-466]
 === FR-466: Remove a device
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5116,11 +5179,13 @@ When the operator removes a device from a chain, the system shall also remove
 every modulation from or to that device and every macro mapping to its
 parameters.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: prototype board Devices
 
 [#FR-547]
 === FR-547: Undo a change to a device chain
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>, <<NEED-004>>
 Priority:: should
@@ -5129,11 +5194,13 @@ When the operator undoes a change to a device chain, from its confirmation
 message or with Ctrl+Z as FR-149 allows for animations, the system shall
 return the chain to its state before that change.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-256
 
 [#FR-548]
 === FR-548: Copy, paste and duplicate devices
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>, <<NEED-004>>
 Priority:: should
@@ -5142,11 +5209,13 @@ When the operator copies, pastes or duplicates devices of a chain, the system
 shall treat them as FR-146 to FR-148 treat animations, without restarting a
 running pattern.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-256
 
 [#FR-467]
 === FR-467: Name what a device does
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -5154,11 +5223,13 @@ The system shall show on each device its name, its kind (animation, movement,
 effect or script) and either the attributes it acts on, the parameters it
 modulates, or "not mapped".
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-227, prototype board Devices
 
 [#FR-468]
 === FR-468: Show how a device joins the chain
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5166,11 +5237,13 @@ The system shall show between each device and the device to its left whether
 the device adds, replaces, sets (absolute with nothing before it on the same
 attribute), processes (an effect), only modulates, acts on nothing, or is off.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-229, prototype board Devices
 
 [#FR-524]
 === FR-524: Effects run with no clip playing
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 Priority:: should
@@ -5179,11 +5252,13 @@ While no clip plays in a Session column, the system shall keep the animation
 and movement devices of its chain from changing any value and still apply
 every switched-on effect device of the chain.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-240, ADR-0061 (engine)
 
 [#FR-469]
 === FR-469: Live preview of an animation device
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>
 
@@ -5192,11 +5267,13 @@ its shape over two cycles with one dot per fixture of the column at the point
 of the shape where that fixture is now, so that the spread over fixtures is
 visible.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-227, prototype board Devices
 
 [#FR-470]
 === FR-470: Live preview of a movement device
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-014>>
 
@@ -5204,11 +5281,13 @@ While the Animations screen shows a movement device, the system shall show its
 path at the set size with one dot per fixture of the column at the point of
 the path where that fixture is now.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: prototype board Devices
 
 [#FR-471]
 === FR-471: Preview of an effect device
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5217,11 +5296,13 @@ and curve the output against the input beside the unchanged line, for strobe
 the flashes over one bar, for flicker and noise the random dips or changes,
 and for smooth a jump with the smoothed answer.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: prototype board Devices
 
 [#FR-472]
 === FR-472: Speed in beats and bars
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>
 
@@ -5232,11 +5313,13 @@ tempo changes, without restarting the pattern.
 
 A speed set in seconds stays the same when the show tempo changes (Q-237).
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-227, prototype board Devices, Q-237
 
 [#FR-473]
 === FR-473: Parameters of the devices
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -5248,11 +5331,13 @@ time, on flicker an amount, on noise an amount and changes per beat, on smooth
 a glide time, on limit a highest value, on curve the shape and its strength,
 and on every device a section "more" with its fade-in and fade-out times.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: prototype board Devices; Q-255 (fade times under "more"), Q-258 (spread orders)
 
 [#FR-474]
 === FR-474: Choose what a device acts on
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-018>>, <<NEED-020>>
 
@@ -5261,11 +5346,13 @@ shared target picker (FR-426 to FR-434) with the group channels of the
 column and, per fixture of the column, its single channels, and make the
 device act only on the ticked targets after Apply.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-231, prototype board Devices (shared target picker, as in Live's Link panel); movement devices: FR-550 (Q-258)
 
 [#FR-550]
 === FR-550: A movement device acts on pan and tilt
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-014>>, <<NEED-052>>
 Priority:: should
@@ -5274,11 +5361,13 @@ When the operator chooses "Acts on" on a movement device, the system shall
 offer the fixtures and the group of the column but no single channels, and
 make the device drive the pan and tilt pair of the ticked targets.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-258
 
 [#FR-475]
 === FR-475: A group channel covers its fixtures' channels
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>, <<NEED-052>>
 
@@ -5287,11 +5376,13 @@ shall show that channel of each fixture of the column greyed and marked as
 included through the group channel, and shall not store it as a separate
 target.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: prototype board Devices, answer of drjost on the target picker ("grey out channels inside a ticked group")
 
 [#FR-476]
 === FR-476: A device that acts on nothing
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5299,11 +5390,13 @@ While an animation device acts on no target, the system shall use it only as a
 source of modulation for other devices and say so on the device; while an
 effect acts on no target, the system shall show that it acts on nothing.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-229, prototype board Devices
 
 [#FR-477]
 === FR-477: Stack devices on one target
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -5312,11 +5405,13 @@ system shall let a relative device change the value that arrives from its
 left and let an absolute device replace that value, so that an absolute device
 overrides everything to its left on that channel.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-229 ("stack on one target"), prototype board Devices
 
 [#FR-478]
 === FR-478: Choose adds or replaces
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -5324,11 +5419,13 @@ Where an animation, movement or expression device acts on at least one target,
 the system shall offer the choice "Adds" (relative) or "Replaces" (absolute)
 on the device.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-229, prototype board Devices
 
 [#FR-479]
 === FR-479: Strobe effect
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5336,11 +5433,13 @@ While a strobe effect is switched on, the system shall output the value from
 its left during the set on time of each flash and zero for the rest, with 1 to
 8 flashes per beat of the show tempo.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-227 (effects as processing), prototype board Devices
 
 [#FR-480]
 === FR-480: Flicker and noise effects
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5349,11 +5448,13 @@ its left at random moments by up to the set amount; while a noise effect is
 switched on, the system shall move that value up and down at random by up to
 the set amount, as often per beat as set.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-227, prototype board Devices
 
 [#FR-481]
 === FR-481: Smooth effect
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5363,11 +5464,13 @@ the glide time in seconds.
 
 Group channels use the same smoothing with the same slider (FR-364, Q-251).
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-227, prototype board Devices, Q-251
 
 [#FR-482]
 === FR-482: Limit and curve effects
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5377,11 +5480,13 @@ reshape the value from its left along the chosen curve (S-curve, square or
 root, as FR-363) to the extent of a strength the operator sets from 0 %
 (unchanged) to 100 %.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-227, prototype board Devices, Q-251
 
 [#FR-483]
 === FR-483: Modulate a parameter with an animation
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5394,11 +5499,13 @@ sets from −100 to +100 % (30 % to start), within the range of the parameter.
 Speed is modulated once per device, so that a device keeps one phase
 (ADR-0061, Q-257).
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-229 ("modulate an animation"), prototype board Devices, Q-257
 
 [#FR-484]
 === FR-484: Show a modulation on the modulated parameter
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5407,11 +5514,13 @@ source and the amount (for example "~ Slow saw ± 30 %"), the value it has now
 in a colour that differs from the set value, and a control to remove the
 modulation.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-229, prototype board Devices
 
 [#FR-549]
 === FR-549: Refuse a modulation loop
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 Priority:: should
@@ -5420,11 +5529,13 @@ If the operator makes a modulation or macro mapping that would make a
 parameter depend on itself, then the system shall refuse the mapping and name
 the devices that would form the loop.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-257
 
 [#FR-485]
 === FR-485: Macros of a column
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5435,11 +5546,13 @@ the operator maps parameters of any device of the column with the shared
 target picker (FR-426 to FR-434) and the macro lists the parameters it sets,
 or "Not mapped yet".
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-229 ("control as macro"), Q-231, prototype board Devices, Q-257
 
 [#FR-486]
 === FR-486: A mapped parameter moves its macro
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>
 
@@ -5447,22 +5560,26 @@ When the operator changes a parameter that is the only parameter mapped to a
 macro, the system shall move that macro to the matching value, so that the
 macro shows the setting of its parameter.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: prototype board Devices, Q-257 (only with one mapping)
 
 [#FR-487]
 === FR-487: Show which control drives a macro
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-052>>
 
 While a Live control is linked to a macro of a column (FR-458), the system
 shall show on the macro which control on which page drives it.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-229 ("control as macro"), prototype boards Devices and Session; the link itself is FR-458
 
 [#FR-488]
 === FR-488: Result of the whole chain
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-052>>
 
@@ -5471,11 +5588,13 @@ attribute the operator picks among those the chain acts on what the whole
 chain sends over the last 2 bars, one line per fixture of the column with bar
 lines, and the value each fixture has now.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-227 (presentation), prototype board Devices
 
 [#FR-554]
 === FR-554: Limits of a column
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-052>>, <<NEED-001>>
 Priority:: should
@@ -5484,11 +5603,13 @@ If the operator adds a seventeenth device to a column, a fifth mapping to a
 device or a ninth macro to a column, then the system shall refuse it and name
 the limit.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-264, ADR-0061
 
 [#FR-489]
 === FR-489: Open a column's chain from where the operator works
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-015>>
 
@@ -5497,11 +5618,13 @@ or chooses Map on a Live control or a group channel, the system shall show the
 device chain of that column, from the Session page on the Animations screen
 and from a Live control or group channel in place without leaving the page.
 
+Replaced by:: <<ADR-0110>>
+
 Source:: Q-228 (Animations screen plus Map in place), prototype board Session ("Open in Animations")
 
 [#NFR-053]
 === NFR-053: Steady output with device chains
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-001>>, <<NEED-004>>
@@ -5510,13 +5633,15 @@ While every column runs a chain of 16 switched-on devices with 4 mappings per
 device and 8 macros, on 4 universes on a Raspberry Pi 4, the system shall send
 each universe 40 times per second with no gap longer than 50 ms.
 
+Replaced by:: <<NFR-070>>
+
 Source:: Q-264 (limits as in ADR-0061: 16 devices per column, 4 mappings per device, 8 macros per column), extends NFR-001 to device chains
 
 == UI concept 2: Expression device (scripted functions)
 
 [#FR-490]
 === FR-490: Add an expression device to a device chain
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>, <<NEED-004>>
 
@@ -5524,11 +5649,13 @@ When the operator adds an expression device to the device chain of a
 column, the system shall give the device one formula whose result, from 0
 to 1, the device applies to each fixture it acts on.
 
+Replaced by:: <<FR-832>>, <<ADR-0111>>
+
 Source:: Q-232, prototype board Animations (devices), device browser section Scripts
 
 [#FR-491]
 === FR-491: Variables of a formula
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
@@ -5539,11 +5666,13 @@ the device), beat (time in beats of the show tempo since the same moment), i
 of these fixtures) and value (the value that arrives from the device on the
 left, 0 to 1).
 
+Replaced by:: <<FR-832>>, <<ADR-0111>>
+
 Source:: Q-232, prototype board Animations (devices), column Washes "Rainbow wave", Q-259
 
 [#FR-492]
 === FR-492: Functions and constants of a formula
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
@@ -5552,11 +5681,13 @@ floor, sqrt, pow, clamp (a value limited to a lower and an upper bound) and
 noise (a random value from 0 to 1 that stays the same while the whole-number
 part of its argument stays the same), and the constants PI and TAU (2 × PI).
 
+Replaced by:: <<FR-832>>, <<ADR-0111>>
+
 Source:: Q-232, prototype board Animations (devices), Q-260 (noise stays a step noise)
 
 [#FR-493]
 === FR-493: Operators of a formula
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
@@ -5565,11 +5696,13 @@ The system shall accept in a formula decimal numbers, the operators +, -, *,
 minus sign and round brackets, with ^ before a leading sign, a leading sign
 before *, / and %, and these before + and -, so that -2^2 gives -4.
 
+Replaced by:: <<FR-832>>, <<ADR-0111>>
+
 Source:: Q-232, prototype board Animations (devices), Q-260
 
 [#FR-494]
 === FR-494: Refuse an invalid formula with a plain message
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
@@ -5579,22 +5712,26 @@ that nests brackets deeper than 32 levels, then the system shall refuse the
 formula and show a plain message under it that names the first unknown word
 or unexpected sign, or the limit that the formula exceeds.
 
+Replaced by:: <<FR-832>>, <<ADR-0111>>
+
 Source:: Q-232, ADR-0062 (limits), prototype board Animations (devices), error line under the formula, Q-260
 
 [#FR-495]
 === FR-495: Keep the last valid formula while the text is invalid
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>, <<NEED-001>>
 
 While the text of a formula is refused, the system shall keep evaluating
 the last valid formula of the device.
 
+Replaced by:: <<FR-832>>, <<ADR-0111>>
+
 Source:: Q-232, task brief A9 ("the formula keeps its last valid result")
 
 [#FR-551]
 === FR-551: Keep a refused formula text in the project
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 Priority:: should
@@ -5603,11 +5740,13 @@ When the system saves a project while the text of a formula is refused, the
 system shall store the refused text together with the last valid formula and
 evaluate the last valid formula after the project is loaded.
 
+Replaced by:: <<FR-832>>, <<ADR-0111>>
+
 Source:: Q-259
 
 [#FR-496]
 === FR-496: Limit the result of a formula
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
@@ -5616,11 +5755,13 @@ system shall use 0 or 1 instead, and pass on the value that arrives from the
 left for that fixture and frame where the formula gives no number (for
 example after a division by zero).
 
+Replaced by:: <<FR-832>>, <<ADR-0111>>
+
 Source:: Q-232, ADR-0062 (result that is not a number), prototype board Animations (devices), plot limited to 0 … 1
 
 [#FR-497]
 === FR-497: Show a live plot of a formula
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>
 
@@ -5628,11 +5769,13 @@ While an expression device is shown with a valid formula, the system shall
 show the result of the formula over 2 bars at the current tempo as one line
 per fixture the device acts on.
 
+Replaced by:: <<FR-832>>, <<ADR-0111>>
+
 Source:: Q-232, prototype board Animations (devices), "Formula over 2 bars, one line per fixture"
 
 [#FR-498]
 === FR-498: Relative and absolute expression devices
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>, <<NEED-004>>
 
@@ -5643,11 +5786,13 @@ relative.
 
 In absolute mode the formula still has the variable value (FR-491) (Q-259).
 
+Replaced by:: <<FR-832>>, <<ADR-0111>>
+
 Source:: Q-232, prototype board Animations (devices), mode switch of the device, Q-259
 
 [#FR-499]
 === FR-499: Keep the output running when a formula fails
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-054>>, <<NEED-001>>
 
@@ -5657,11 +5802,13 @@ the left for that fixture and evaluate the formula again in the next frame.
 
 NOTE: The language, its limits and the sandbox are decided in ADR-0062.
 
+Replaced by:: <<FR-832>>, <<ADR-0111>>
+
 Source:: Q-232 ("errors never stop output"), ADR-0062
 
 [#NFR-054]
 === NFR-054: Formulas cannot reach outside their inputs
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Quality:: security
 Traces to:: <<NEED-054>>
@@ -5673,11 +5820,13 @@ the system.
 
 NOTE: How the sandbox is built is decided in ADR-0062.
 
+Replaced by:: <<NFR-071>>
+
 Source:: Q-232 ("the language, the sandbox and any new dependency go to an ADR")
 
 [#NFR-055]
 === NFR-055: Steady output with formulas
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Quality:: performance efficiency
 Traces to:: <<NEED-054>>, <<NEED-001>>, <<NEED-004>>
@@ -5685,6 +5834,8 @@ Traces to:: <<NEED-054>>, <<NEED-001>>, <<NEED-004>>
 While expression devices act on every fixture of 4 universes on a
 Raspberry Pi 4, the system shall send each universe 40 times per second
 with no gap longer than 50 ms.
+
+Replaced by:: <<NFR-070>>
 
 Source:: Q-232, values from NFR-001 (Q-013, Q-014)
 
@@ -5760,8 +5911,7 @@ Traces to:: <<NEED-006>>, <<NEED-035>>, <<NEED-002>>
 Priority:: should
 
 While the wide layout shows a screen other than Live, the system shall show
-the grand master, Blackout and Freeze in the top bar and the number of running
-animations beside the output state.
+the grand master, Blackout and Freeze in the top bar.
 
 Source:: Q-262, ADR-0063
 
@@ -6175,8 +6325,8 @@ Priority:: should
 When the operator picks a fixture in the Signal flow view, the system shall
 list for each of its channels every input connected to it -- set by hand,
 scenes that contain the channel, controls linked to it directly or through a
-group or group channel, the group channels routed to it, animations, and
-Session clips and devices that act on it -- in an order that does not change
+group or group channel, the group channels routed to it, and effect
+instances that act on it -- in an order that does not change
 when an input starts or stops sending (by kind in this order, then by name),
 with each input that sends nothing at the moment greyed and marked "not
 sending" in its place.
@@ -6190,7 +6340,8 @@ Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 
-When the operator picks a control or an animation in the Signal flow view,
+When the operator picks a control or an effect instance in the Signal
+flow view,
 the system shall list every fixture channel it is connected to, in patch
 order and then in channel order, also those it sends nothing to at the moment,
 each of these greyed and marked "not sending" in its place.
@@ -7316,6 +7467,24 @@ optional fields of format 1 (ADR-0047), so that a project saved before this
 change loads with no display and every fader indicator Automatic.
 
 Source:: ADR-0047; as shaping and send amounts of a control (FR-414 to FR-439)
+
+[#FR-916]
+=== FR-916: Speed and Size faders drive effect instances
+
+Status:: implemented
+Approved by:: drjost, 2026-12-26
+Traces to:: <<NEED-015>>, <<NEED-003>>, <<NEED-004>>, <<NEED-018>>, <<NEED-070>>
+Priority:: should
+
+When the operator moves a fader or knob with the behaviour Speed or Size, the
+system shall apply its position to every effect instance among its targets
+without restarting it: Speed multiplies the built-in input Tempo and the speed
+of every Clock step of the instance by 0 to 200 %, on top of the speed master
+(FR-820), and Size sets from 0 to 100 % the share with which each output of the
+instance counts, on top of its fade share.
+
+Source:: Q-500 (extended 2026-12-26 by drjost); takes over the Speed and Size
+clauses of FR-401
 
 [#NFR-090]
 === NFR-090: Displays and knob stripes follow the output

@@ -1,12 +1,11 @@
 // Route and link views show a raw channel of a fixture by the name from the
 // fixture definition (FR-714); the stored and sent value stays "Raw:n".
 import { describe as suite, expect, it } from "vitest";
-import { describe } from "../src/lib/chains";
+import { inputChips } from "../src/lib/flowidle";
 import { channelName, routeOptions } from "../src/lib/channelnames";
 import { fixtureDetail, matrixCell, matrixRows } from "../src/lib/linking";
 import { buildTree, pickerEntries } from "../src/lib/targetpicker";
 import type { Control } from "../src/protocol/Control";
-import type { Device } from "../src/protocol/Device";
 import type { State } from "../src/protocol/State";
 import { fixture, show } from "./fixtures/show";
 
@@ -81,19 +80,31 @@ suite("raw channel names in route and link views", () => {
     expect(channel?.detail).toBe("1.2 · Strobe");
   });
 
-  // @req FR-714, FR-467, FR-474
-  it("say what a chain device acts on", () => {
-    const device = {
-      id: 1,
-      name: "Sine",
-      modulations: [],
-      acts_on: [
-        { type: "GroupChannel", channel: "Raw(2)" },
-        { type: "Channel", fixture: 1, attribute: "Raw:3" },
-      ],
-    } as unknown as Device;
-    const chain = { devices: [device], macros: [] };
-    expect(describe(device, chain, rig(), "Front")).toBe("Strobe, Macro (3) of Par 1");
+  // @req FR-714, FR-715
+  it("name the group channel a control sends through in Signal flow", () => {
+    const s = rig();
+    const fader: Control = {
+      name: "Strobe fader",
+      kind: "Fader",
+      x: 1,
+      y: 1,
+      w: 1,
+      h: 3,
+      targets: [{ type: "GroupChannel", group: "Front", channel: "Raw(2)" }],
+    };
+    s.layouts = [{ name: "L", columns: 8, rows: 6, pages: [{ name: "P", controls: [fader] }] }];
+    const chips = inputChips(s, 1, {
+      attribute: "Raw:2",
+      rule: "Nothing",
+      sources: [],
+      processing: null,
+      masters: [],
+      level: 0,
+      universe: 1,
+      addresses: [2],
+      dmx: [0],
+    });
+    expect(chips.find((c) => c.name === "Strobe fader")?.via).toBe("→ Front · Strobe");
   });
 
   // @req FR-714, FR-436, FR-437

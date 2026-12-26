@@ -1,6 +1,6 @@
 [#US-046]
 = US-046: Start and stop animations smoothly
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-020>>, <<FR-113>>
 
 As a lighting operator, I want animations to grow in and fade out, so that

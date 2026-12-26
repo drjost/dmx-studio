@@ -1,6 +1,6 @@
 [#US-195]
 = US-195: Steady output with full device chains
-Status:: draft
+Status:: obsolete
 Traces to:: <<NFR-053>>
 
 As a lighting operator, I want the output to stay steady with full device chains, so that complex looks never make the lights stutter.

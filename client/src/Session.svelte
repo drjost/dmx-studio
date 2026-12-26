@@ -18,20 +18,15 @@
     clipColour,
     clipName,
     clipSub,
-    columnChain,
     columnState,
-    deviceCount,
-    deviceLook,
     columnsOf,
     launchMessage,
     launchRowMessage,
     launchable,
-    lengthLabel,
+    kindLabel,
     progress,
     quantiseMessage,
     refreshMs,
-    SCRIPT_ATTRIBUTES,
-    scriptCell,
     instanceCell,
     setClipMessage,
     rowState,
@@ -45,31 +40,16 @@
     tempoMessage,
     waitText,
   } from "./lib/session";
-  import {
-    chainOf,
-    describe,
-    formulaPlot,
-    joinLabel,
-    kindLabel,
-    setMacroMessage,
-    STARTING_FORMULA,
-  } from "./lib/chains";
   import { groupColour } from "./lib/groupcolours";
-  import { formulaError } from "./lib/expression";
-  import type { Attribute } from "./protocol/Attribute";
-  import type { Layer } from "./protocol/Layer";
 
   let {
     show,
     send,
     phone,
-    openChain,
   }: {
     show: State;
     send: (message: ClientMessage) => void;
     phone: boolean;
-    /** Opens the chain of a column on the Animations page (FR-457). */
-    openChain: (column: string) => void;
   } = $props();
 
   const session = $derived(sessionOf(show));
@@ -102,13 +82,6 @@
   // @req FR-455
   const position = $derived(barAndBeat(beatNow(session, bpm, now)));
 
-  // The chain strip shows one column; the first one until another is chosen.
-  let chosen: string | undefined = $state();
-  const selected = $derived(columns.find((c) => c.name === chosen)?.name ?? columns[0]?.name);
-  const chainColumn = $derived(columns.find((c) => c.name === selected));
-  const chain = $derived(chainColumn ? columnChain(show, chainColumn) : undefined);
-  const devices = $derived(chainColumn ? chainOf(show, chainColumn.name) : undefined);
-
   let shown = $state(0);
   const index = $derived(stepColumn(shown, columns.length, 0));
   const phoneColumn = $derived(columns[index] as ColumnState | undefined);
@@ -138,49 +111,6 @@
     if (step !== 0) shown = stepColumn(index, columns.length, step);
   }
 
-  // ---- script clip (FR-442) ------------------------------------------------
-  let scriptScene = $state("");
-  let scriptColumn = $state("");
-  let scriptText = $state(STARTING_FORMULA);
-  let scriptAttribute: Attribute = $state("Intensity");
-  let scriptLayer: Layer = $state("Absolute");
-  const scriptSceneName = $derived(scriptScene || scenes[0]?.name || "");
-  const scriptColumnName = $derived(scriptColumn || columns[0]?.name || "");
-  const scriptTarget = $derived(scenes.find((s) => s.name === scriptSceneName));
-  const scriptBefore = $derived(
-    (() => {
-      const cell = scriptTarget?.clips?.[scriptColumnName];
-      return cell?.type === "Clip" ? cell.script : undefined;
-    })(),
-  );
-  const scriptMessage = $derived(formulaError(scriptText));
-  const scriptPlot = $derived(
-    formulaPlot(
-      formulaError(scriptText) === "" ? scriptText : (scriptBefore?.last_valid ?? scriptText),
-      show.groups.find((g) => g.name === scriptColumnName)?.fixtures.length ?? 1,
-      bpm,
-      48,
-    ),
-  );
-
-  // @req FR-442, FR-494
-  function applyScript() {
-    if (!scriptSceneName || !scriptColumnName) return;
-    if (scriptMessage !== "" && !scriptBefore) return;
-    send(
-      setClipMessage(
-        scriptSceneName,
-        scriptColumnName,
-        scriptCell(scriptBefore, scriptText, scriptAttribute, scriptLayer),
-      ),
-    );
-  }
-
-  function removeScript() {
-    if (scriptSceneName && scriptColumnName)
-      send(setClipMessage(scriptSceneName, scriptColumnName, null));
-  }
-
   // ---- effect clip (FR-837) ------------------------------------------------
   let effectScene = $state("");
   let effectColumn = $state("");
@@ -204,19 +134,10 @@
       send(setClipMessage(effectSceneName, effectColumnName, null));
   }
 
-  function plotLine(points: (number | null)[]): string {
-    return points
-      .map((v, k) =>
-        v === null ? "" : `${((k / 47) * 240).toFixed(1)},${(60 - v * 60).toFixed(1)}`,
-      )
-      .filter(Boolean)
-      .join(" ");
-  }
-
   function title(column: ColumnState, scene: Scene): string {
     const cell = cellOf(show, scene, column);
     const wait = waitText(column, scene.name);
-    return [`${scene.name} in ${column.name}`, lengthLabel(cell), wait].filter(Boolean).join(" · ");
+    return [`${scene.name} in ${column.name}`, kindLabel(cell), wait].filter(Boolean).join(" · ");
   }
 </script>
 
@@ -224,7 +145,7 @@
   {const cell = $derived(cellOf(show, scene, column))}
   {const state = $derived(clipState(column, scene.name))}
   {#if launchable(cell)}
-    <!-- @req FR-442, FR-445, FR-446, FR-452, FR-453, FR-523 -->
+    <!-- @req FR-445, FR-446, FR-452, FR-453, FR-523 -->
     <button
       type="button"
       class={["clip", cell.kind, state, { still: reduced }]}
@@ -232,16 +153,14 @@
       aria-label={title(column, scene)}
       onclick={() => launch(column, scene)}
     >
-      <span class="name">{phone ? scene.name : lengthLabel(cell)}</span>
+      <span class="name">{phone ? scene.name : kindLabel(cell)}</span>
       {#if state === "waiting"}
         <span class="wait">{waitText(column, scene.name)}</span>
       {:else if phone}
-        <span class="wait">{lengthLabel(cell)}</span>
+        <span class="wait">{kindLabel(cell)}</span>
       {/if}
       <span class="bar" aria-hidden="true">
-        <span
-          class="fill"
-          style:width={`${Math.round(progress(session, bpm, column, scene.name, cell, now) * 100)}%`}
+        <span class="fill" style:width={`${Math.round(progress(column, scene.name) * 100)}%`}
         ></span>
       </span>
     </button>
@@ -356,22 +275,13 @@
       <div class="sgrid" style:--columns={columns.length}>
         <span></span>
         {#each columns as column (column.name)}
-          <!-- @req FR-457 -->
-          <div class={["colhead", { selected: selected === column.name }]}>
+          <div class="colhead">
             <span
               class="mark"
               style:background={groupColour(show, column.group ? column.name : null)}
             ></span>
-            <button
-              type="button"
-              class="plain"
-              title="Show this column’s device chain below"
-              aria-pressed={selected === column.name}
-              onclick={() => (chosen = column.name)}
-            >
-              {column.name}
-            </button>
-            <small>{column.group ? "" : "free · "}{deviceCount(show, column)}</small>
+            <span class="plain">{column.name}</span>
+            <small>{column.group ? "" : "free"}</small>
           </div>
         {/each}
 
@@ -396,7 +306,7 @@
             {const cell = $derived(cellOf(show, scene, column))}
             {const state = $derived(clipState(column, scene.name))}
             {#if launchable(cell)}
-              <!-- @req FR-442, FR-445, FR-446, FR-452, FR-453, FR-523 -->
+              <!-- @req FR-445, FR-446, FR-452, FR-453, FR-523 -->
               <button
                 type="button"
                 class={["clip", state, { still: reduced }]}
@@ -430,7 +340,7 @@
                 <span class="bar" aria-hidden="true">
                   <span
                     class="fill"
-                    style:width={`${Math.round(progress(session, bpm, column, scene.name, cell, now) * 100)}%`}
+                    style:width={`${Math.round(progress(column, scene.name) * 100)}%`}
                   ></span>
                 </span>
               </button>
@@ -513,172 +423,7 @@
           </div>
         </details>
       {/if}
-      <!-- @req FR-442, FR-494, FR-497 -->
-      <details class="script">
-        <summary>Script clip</summary>
-        <div class="script-form">
-          <label>
-            <span>Scene</span>
-            <select bind:value={scriptScene}>
-              {#each scenes as scene (scene.name)}
-                <option value={scene.name}>{scene.name}</option>
-              {/each}
-            </select>
-          </label>
-          <label>
-            <span>Column</span>
-            <select bind:value={scriptColumn}>
-              {#each columns as column (column.name)}
-                <option value={column.name}>{column.name}</option>
-              {/each}
-            </select>
-          </label>
-          <label>
-            <span>Drives</span>
-            <select bind:value={scriptAttribute}>
-              {#each SCRIPT_ATTRIBUTES as attribute (attribute)}
-                <option value={attribute}>{attribute}</option>
-              {/each}
-            </select>
-          </label>
-          <label>
-            <span>Mode</span>
-            <select bind:value={scriptLayer}>
-              <option value="Absolute">Replaces</option>
-              <option value="Relative">Adds</option>
-            </select>
-          </label>
-          <label class="formula">
-            <span>Formula</span>
-            <input
-              type="text"
-              spellcheck="false"
-              autocomplete="off"
-              maxlength="256"
-              bind:value={scriptText}
-              aria-invalid={scriptMessage !== ""}
-              aria-describedby="script-message"
-            />
-          </label>
-          <p id="script-message" class={["message", { error: scriptMessage !== "" }]}>
-            {scriptMessage || "Variables t, beat, i, n, value; t and beat count from the launch."}
-          </p>
-          <svg
-            viewBox="0 0 240 60"
-            role="img"
-            aria-label="Formula over 2 bars, one line per fixture"
-          >
-            {#each scriptPlot.lines as points, i (i)}
-              <polyline points={plotLine(points)} class="plot" />
-            {/each}
-          </svg>
-          <div class="buttons">
-            <button type="button" onclick={applyScript}>Set script clip</button>
-            <button type="button" disabled={!scriptBefore} onclick={removeScript}>Remove</button>
-          </div>
-        </div>
-      </details>
     </div>
-    {#if chainColumn && chain && devices}
-      <!-- @req FR-457 -->
-      <section class="chain" aria-label="Chain of {chainColumn.name}">
-        <div class="chain-head">
-          <span
-            class="mark"
-            style:background={groupColour(show, chainColumn.group ? chainColumn.name : null)}
-          ></span>
-          <strong>{chainColumn.name} · chain</strong>
-          <span class="sub">left to right: what plays → animations → effects → fixtures</span>
-          <span class="spacer"></span>
-          <button type="button" class="link" onclick={() => openChain(chainColumn.name)}>
-            Open in Animations
-          </button>
-        </div>
-        <div class="chain-body">
-          <div class="devices">
-            <div class={["device", { first: chain.clip !== null }]}>
-              <span class="dtitle">
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#e8a33d"
-                  stroke-width="2.2"
-                  stroke-linecap="round"
-                  aria-hidden="true"
-                >
-                  <path d={CLIP_ICON.look}></path>
-                </svg>
-                <strong>{chain.clip ?? "nothing plays"}</strong>
-              </span>
-              <small>clip</small>
-              <span class="text">
-                {chain.clip === null ? "launch a clip above" : `from scene ${chain.clip}`}
-              </span>
-            </div>
-            {#each chain.animations as name (name)}
-              <span class="arrow" aria-hidden="true">→</span>
-              <div class="device">
-                <span class="dtitle"><strong>{name}</strong></span>
-                <small>animation</small>
-              </div>
-            {/each}
-            {#each devices.devices as device, i (device.id)}
-              {const look = $derived(deviceLook(kindLabel(device)))}
-              <span class="arrow" aria-hidden="true">→</span>
-              <div class={["device", { off: !device.on }]}>
-                <span class="dtitle">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke={look.colour}
-                    stroke-width="2.2"
-                    stroke-linecap="round"
-                    aria-hidden="true"
-                  >
-                    <path d={look.icon}></path>
-                  </svg>
-                  <strong>{device.name}</strong>
-                </span>
-                <small>{kindLabel(device)} · {joinLabel(devices, i)}</small>
-                <span class="text">{describe(device, devices, show, selected)}</span>
-              </div>
-            {/each}
-            <span class="arrow" aria-hidden="true">
-              → {chain.fixtures.length > 0 ? "fixtures" : "what its devices act on"}
-            </span>
-          </div>
-          <div class="macros" aria-label="Macros">
-            <small class="caps">MACROS · {chainColumn.name}</small>
-            {#each chain.macros as macro (macro.name)}
-              <label class="macro">
-                <span>{macro.name}</span>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  value={macro.value}
-                  oninput={(e) =>
-                    send(
-                      setMacroMessage(
-                        chainColumn.name,
-                        macro.name,
-                        Number((e.target as HTMLInputElement).value),
-                      ),
-                    )}
-                />
-                <span class="mono">{macro.value}</span>
-              </label>
-            {:else}
-              <span class="sub">none yet</span>
-            {/each}
-          </div>
-        </div>
-      </section>
-    {/if}
   {/if}
 </section>
 
@@ -700,32 +445,6 @@
     flex-direction: column;
     gap: 2px;
   }
-  .script-form .formula {
-    flex: 1 1 100%;
-  }
-  .script-form input[type="text"] {
-    font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
-    min-height: var(--cell-h, 44px);
-  }
-  .script-form .message {
-    flex: 1 1 100%;
-    margin: 0;
-    font-size: 0.85em;
-  }
-  .script-form .message.error {
-    color: var(--danger);
-  }
-  .script-form svg {
-    width: 240px;
-    background: var(--surface-2);
-    border-radius: var(--radius);
-  }
-  .script-form .plot {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.5;
-  }
-
   .session {
     display: flex;
     flex-direction: column;
@@ -761,23 +480,15 @@
     background: var(--surface);
     min-width: 0;
   }
-  .colhead.selected {
-    border-color: var(--accent);
-    background: var(--accent-bg);
-  }
   .colhead .mark {
     width: 10px;
     height: 10px;
     border-radius: 3px;
     flex: none;
   }
-  .colhead button {
+  .colhead .plain {
     flex: 1;
     min-width: 0;
-    justify-content: flex-start;
-    padding: 0;
-    border: 0;
-    background: transparent;
     font-size: 14px;
     font-weight: 700;
     overflow: hidden;
@@ -934,132 +645,6 @@
     .sgrid .clip.waiting .state {
       animation: none;
     }
-  }
-  .chain {
-    flex: none;
-    margin: 0;
-    height: 200px;
-    box-sizing: border-box;
-    border-top: 1px solid var(--line);
-    background: var(--surface);
-    display: flex;
-    flex-direction: column;
-  }
-  .chain-head {
-    flex: none;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 12px;
-  }
-  .chain-head .mark {
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
-  }
-  .chain-head .sub {
-    font-size: var(--fs-small);
-    color: var(--muted);
-  }
-  .spacer {
-    flex: 1;
-  }
-  .link {
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--info);
-    text-decoration: underline;
-  }
-  .chain-body {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    gap: 12px;
-    padding: 0 12px 12px;
-  }
-  .devices {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: stretch;
-    gap: 6px;
-    overflow-x: auto;
-  }
-  .device {
-    flex: none;
-    width: 170px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 8px;
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
-    background: var(--surface-2);
-  }
-  .device.first {
-    border-color: var(--ok);
-  }
-  .device.off {
-    opacity: 0.5;
-  }
-  .device .dtitle {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-  .device strong {
-    font-size: 13px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .device .text {
-    font-size: var(--fs-small);
-    line-height: 1.35;
-  }
-  .arrow {
-    flex: none;
-    align-self: center;
-    font-size: var(--fs-label);
-    color: var(--faint);
-    white-space: nowrap;
-  }
-  .macros {
-    flex: none;
-    width: 300px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 8px 10px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--surface-2);
-    overflow: auto;
-  }
-  .caps {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-  }
-  .macro {
-    display: grid;
-    grid-template-columns: 70px 1fr 36px;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--fs-small);
-    font-weight: 600;
-  }
-  .macro .mono {
-    font-size: var(--fs-label);
-    color: var(--muted);
-    text-align: right;
   }
   .head {
     display: flex;

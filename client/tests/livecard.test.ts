@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Control } from "../src/protocol/Control";
 import type { ColumnState } from "../src/protocol/ColumnState";
-import type { State } from "../src/protocol/State";
 import { presetsOf, setPresetPosition } from "../src/lib/controls";
 import {
   BEHAVIOUR_HELP,
@@ -15,14 +14,7 @@ import {
   wheelColour,
 } from "../src/lib/livecard";
 import { CHIP_COLOURS, chipKind } from "../src/lib/linking";
-import {
-  clipColour,
-  clipName,
-  clipSub,
-  deviceCount,
-  deviceLook,
-  stopText,
-} from "../src/lib/session";
+import { clipColour, clipName, clipSub, stopText } from "../src/lib/session";
 
 function control(kind: Control["kind"], extra: Partial<Control> = {}): Control {
   return { name: "C", kind, x: 1, y: 1, w: 1, h: 1, targets: [], ...extra };
@@ -106,25 +98,14 @@ describe("connection matrix chips (board Connections)", () => {
 });
 
 describe("session grid cards (board Session)", () => {
-  const animation = { name: "Wave" } as never;
-  // @req FR-442, FR-453
+  // @req FR-453, FR-837
   it("names and describes a clip", () => {
-    const anim = { kind: "animation" as const, lengthBeats: 8, animations: [animation] };
-    expect(clipName(anim, "Verse")).toBe("Wave");
-    expect(clipSub(anim)).toBe("animation · 2 bars");
-    const look = { kind: "look" as const, lengthBeats: 0, animations: [] };
+    const effect = { kind: "effect" as const, instance: "Wave" };
+    expect(clipName(effect, "Verse")).toBe("Wave");
+    expect(clipSub(effect)).toBe("effect · holds");
+    const look = { kind: "look" as const };
     expect(clipName(look, "Verse")).toBe("Verse");
     expect(clipSub(look)).toBe("look · holds");
-    expect(clipName({ kind: "script", lengthBeats: 0, animations: [] }, "Verse")).toBe("Script");
-  });
-
-  // @req FR-457, FR-460
-  it("counts the devices of a column", () => {
-    const col = { name: "FX" } as ColumnState;
-    const none = { session: { chains: {} } } as unknown as State;
-    expect(deviceCount(none, col)).toBe("0 devices");
-    const one = { session: { chains: { FX: { devices: [{}] } } } } as unknown as State;
-    expect(deviceCount(one, col)).toBe("1 device");
   });
 
   // @req FR-450, FR-454
@@ -141,11 +122,9 @@ describe("session grid cards (board Session)", () => {
     expect(stopText(col({ playing: "Verse" }))).toBe("Stop");
   });
 
-  // @req FR-457, FR-467
-  it("gives each kind of device and clip its colour", () => {
-    expect(deviceLook("movement").colour).not.toBe(deviceLook("effect").colour);
-    expect(deviceLook("script").icon.length).toBeGreaterThan(0);
-    expect(clipColour("animation")).not.toBe(clipColour("script"));
+  // @req FR-837
+  it("gives each kind of clip its colour", () => {
+    expect(clipColour("effect")).not.toBe(clipColour("look"));
   });
 });
 

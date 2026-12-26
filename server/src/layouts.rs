@@ -4,9 +4,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::engine::{
-    Animation, Attribute, EngineError, FixtureId, FlashTarget, PaletteColour, ResponseCurve,
-};
+use crate::engine::{Attribute, EngineError, FixtureId, FlashTarget, PaletteColour, ResponseCurve};
 
 /// Columns of every page on the wide layout (FR-382).
 pub const COLUMNS: u8 = 8;
@@ -180,8 +178,9 @@ pub enum Function {
     NextScene,
     /// Returns every channel set by hand to the value the fixtures give it.
     ReleaseAllChannels,
-    /// Stops every running animation.
-    StopAllAnimations,
+    /// Stops every running effect instance (FR-835). Files of before the
+    /// effects call it "Stop all animations".
+    StopAllEffects,
 }
 
 /// Pan and tilt of one fixture in percent, stored in a position preset.
@@ -226,14 +225,6 @@ pub enum Link {
         #[ts(optional)]
         group: Option<String>,
     },
-    /// Starts and stops the animation `name`; `animation` is its definition,
-    /// kept so that a control can start it when it does not run.
-    Animation {
-        name: String,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[ts(optional)]
-        animation: Option<Animation>,
-    },
     /// Starts and stops the effect instance `name` (FR-818).
     Effect {
         name: String,
@@ -261,11 +252,6 @@ pub enum Link {
     /// Stops the Session column `column` (FR-458).
     StopColumn {
         column: String,
-    },
-    /// Moves the macro `name` of the Session column `column` (FR-458).
-    Macro {
-        column: String,
-        name: String,
     },
     /// The current fixtures of a group (FR-410).
     Group {

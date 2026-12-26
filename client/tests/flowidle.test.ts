@@ -3,9 +3,8 @@
 import { describe, expect, it } from "vitest";
 import type { SourceChip } from "../src/lib/flowboard";
 import { controlRows, inputChips } from "../src/lib/flowidle";
-import type { Chain } from "../src/protocol/Chain";
+import { instanceCell } from "../src/lib/session";
 import type { Control } from "../src/protocol/Control";
-import type { Device } from "../src/protocol/Device";
 import type { EffectInstance } from "../src/protocol/EffectInstance";
 import type { EffectTarget } from "../src/protocol/EffectTarget";
 import type { FlowChannel } from "../src/protocol/FlowChannel";
@@ -19,7 +18,6 @@ function channel(over: Partial<FlowChannel> = {}): FlowChannel {
     rule: "Highest",
     sources: [],
     processing: null,
-    modifiers: [],
     masters: [],
     level: 0,
     universe: 1,
@@ -83,17 +81,6 @@ function withControls(controls: Control[], patch: Partial<State> = {}): State {
   });
 }
 
-const device = (acts_on: Device["acts_on"], over: Partial<Device> = {}): Device =>
-  ({
-    id: 1,
-    name: "Pulse",
-    on: true,
-    kind: { type: "Animation", shape: "Sine", steps: 4 },
-    acts_on,
-    layer: "Absolute",
-    ...over,
-  }) as unknown as Device;
-
 const verse = {
   name: "Verse",
   fade_ms: 0,
@@ -150,13 +137,16 @@ describe("connected inputs of a fixture channel", () => {
       {
         ...groupChannels,
         scenes: [verse],
-        animations: [
-          {
-            name: "Wave",
-            target: { Fixtures: [1] },
-            pattern: { type: "Shape", shape: "Sine", attribute: "Intensity" },
-          },
-        ] as unknown as State["animations"],
+        effects: {
+          instances: [
+            {
+              name: "Wave",
+              definition: "Chase",
+              group: "Pars",
+              outputs: { Level: { to: "Attribute", attribute: "Intensity" } },
+            },
+          ],
+        },
       },
     );
     const order = [
@@ -175,7 +165,7 @@ describe("connected inputs of a fixture channel", () => {
       1,
       channel({
         sources: [
-          source("Animation", "Wave"),
+          source("Effect", "Wave"),
           source("Control", "Alpha", { group: "Pars", channel: "Intensity", counts: true }),
         ],
       }),
@@ -195,46 +185,22 @@ describe("connected inputs of a fixture channel", () => {
     expect(names(chips)).toEqual(["Set by hand", "Scene Verse", "Master", "Zulu"]);
   });
 
-  // @req US-420, FR-715
-  it("lists a Session clip and a device, and marks them when they act", () => {
-    const chain: Chain = {
-      devices: [device([{ type: "GroupChannel", channel: "Intensity" }])],
-      macros: [],
-    };
+  // @req US-420, FR-715, FR-837
+  it("lists an instance that a Session clip holds once, as the instance", () => {
     const s = show({
-      ...groupChannels,
-      scenes: [
-        {
-          name: "Chorus",
-          fade_ms: 0,
-          values: [],
-          clips: {
-            Pars: {
-              type: "Clip",
-              length_beats: 4,
-              script: { formula: "x", last_valid: "x", attribute: "Intensity", layer: "Absolute" },
-            },
+      scenes: [{ name: "Chorus", fade_ms: 0, values: [], clips: { Pars: instanceCell("Zulu") } }],
+      effects: {
+        instances: [
+          {
+            name: "Zulu",
+            definition: "Chase",
+            group: "Pars",
+            outputs: { Level: { to: "Attribute", attribute: "Intensity" } },
           },
-        },
-      ],
-      session: {
-        quantise: "Bar",
-        beat: 0,
-        at_ms: 0,
-        columns: [{ name: "Pars", group: true, playing: null, started_beat: null, queued: null }],
-        chains: { Pars: chain },
+        ],
       },
-    } as unknown as Partial<State>);
-    const quiet = inputChips(s, 1, channel()).slice(-2);
-    expect(quiet.map((c) => [c.name, c.idle])).toEqual([
-      ["Clip Chorus · Pars", true],
-      ["Device Pulse · Pars", true],
-    ]);
-    const acting = inputChips(s, 1, channel({ modifiers: ["Pulse"] })).slice(-2);
-    expect(acting.map((c) => [c.name, c.idle ?? false])).toEqual([
-      ["Clip Chorus · Pars", true],
-      ["Device Pulse · Pars", false],
-    ]);
+    });
+    expect(names(inputChips(s, 1, channel()))).toEqual(["Set by hand", "Zulu"]);
   });
 });
 
@@ -258,22 +224,8 @@ describe("effect instances among the inputs of a fixture channel", () => {
           instance("Spots", "Spots", { Level: { to: "Attribute", attribute: "Intensity" } }),
         ],
       },
-      animations: [
-        {
-          name: "Wave",
-          target: { Fixtures: [1] },
-          pattern: { type: "Shape", shape: "Sine", attribute: "Intensity" },
-        },
-      ] as unknown as State["animations"],
     });
-    const order = [
-      "Set by hand",
-      "Scene Verse",
-      "Group channel Pars · Dimmer",
-      "Alpha",
-      "Zulu",
-      "Wave",
-    ];
+    const order = ["Set by hand", "Scene Verse", "Group channel Pars · Dimmer", "Alpha", "Zulu"];
     const quiet = inputChips(s, 1, channel());
     expect(names(quiet)).toEqual(order);
     expect(quiet.every((c) => c.idle)).toBe(true);
@@ -285,7 +237,7 @@ describe("effect instances among the inputs of a fixture channel", () => {
       }),
     );
     expect(names(busy)).toEqual(order);
-    expect(busy.map((c) => c.idle ?? false)).toEqual([true, true, false, true, false, true]);
+    expect(busy.map((c) => c.idle ?? false)).toEqual([true, true, false, true, false]);
   });
 
   // @req US-509, FR-815
@@ -297,7 +249,7 @@ describe("effect instances among the inputs of a fixture channel", () => {
   });
 });
 
-describe("channels connected to a control or an animation", () => {
+describe("channels connected to a control or an effect instance", () => {
   const flows = (sources: FlowSource[] = []) => [
     {
       fixture: 1,
@@ -320,20 +272,20 @@ describe("channels connected to a control or an animation", () => {
   });
 
   // @req US-421, FR-716
-  it("lists the channels of a running animation, also the ones it only modifies", () => {
+  it("lists the channels of an effect instance, also the ones it sends nothing to", () => {
     const s = show({
-      animations: [
-        {
-          name: "Wave",
-          target: { Group: "Pars" },
-          pattern: { type: "Shape", shape: "Sine", attribute: "Intensity" },
-          layer: "Relative",
-        },
-      ] as unknown as State["animations"],
+      effects: {
+        instances: [
+          {
+            name: "Wave",
+            definition: "Chase",
+            group: "Pars",
+            outputs: { Level: { to: "Attribute", attribute: "Intensity" } },
+          },
+        ],
+      },
     });
-    const fixtures = flows();
-    fixtures[0]?.channels.splice(1, 1, channel({ modifiers: ["Wave"] }));
-    const rows = controlRows(s, fixtures, "Wave");
+    const rows = controlRows(s, flows([source("Effect", "Wave")]), "Wave", "effect");
     expect(rows.map((r) => [r.fixture, r.idle])).toEqual([
       [1, false],
       [2, true],

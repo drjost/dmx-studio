@@ -1,7 +1,7 @@
 [#US-173]
 = US-173: Launch clips on the beat
 Status:: draft
-Traces to:: <<FR-440>>, <<FR-442>>, <<FR-443>>, <<FR-444>>, <<FR-445>>, <<FR-446>>, <<FR-447>>, <<FR-523>>, <<NFR-050>>
+Traces to:: <<FR-440>>, <<FR-837>>, <<FR-443>>, <<FR-444>>, <<FR-445>>, <<FR-446>>, <<FR-447>>, <<FR-523>>, <<NFR-050>>
 
 As a lighting operator, I want to launch the clips of a Session page so that
 they start on the next beat or bar of the music, one clip per column, so that
@@ -13,11 +13,11 @@ changes land in time without counting myself.
 listed beside the control pages and the fixed strip with masters, blackout,
 freeze, stop all and tap stays beside it (FR-440).
 * Given a cell of the session grid, when I look at it, then it holds nothing
-or one clip: a look of static values or an animation (FR-442).
+or one clip: a look of static values or an effect instance
+(FR-837).
 * Given a clip playing in the column "Front", when the clip of another scene
 in "Front" starts, then the first clip stops at that moment, the new clip
-fades in over its scene's fade time, and an animation both clips hold keeps
-its phase (FR-443).
+fades in over its scene's fade time (FR-443).
 * Given the quantise menu, when I choose at once, next beat, next bar or next
 2 bars, then later launches wait for that moment (FR-444).
 * Given a tempo of 120 BPM and quantise "next bar", when I launch a clip at

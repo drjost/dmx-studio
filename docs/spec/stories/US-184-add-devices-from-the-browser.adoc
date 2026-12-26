@@ -1,6 +1,6 @@
 [#US-184]
 = US-184: Add devices from the device browser
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-462>>, <<FR-463>>, <<FR-554>>
 
 As a lighting operator, I want to add animations, movements and effects to a column with one click, so that I build a look quickly and the device starts with sensible settings.

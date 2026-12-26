@@ -3,4 +3,4 @@
 /**
  * A function a control can run (FR-390).
  */
-export type Function = "NextScene" | "ReleaseAllChannels" | "StopAllAnimations";
+export type Function = "NextScene" | "ReleaseAllChannels" | "StopAllEffects";

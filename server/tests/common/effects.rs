@@ -3,9 +3,10 @@
 use std::collections::BTreeMap;
 
 use dmx_studio::effects::{
-    EffectDefinition, EffectFormula, EffectInput, EffectOutput, EffectSetting, EffectStep,
-    EffectWrite, LaneType, StepKind,
+    EffectDefinition, EffectFormula, EffectInput, EffectInstance, EffectOutput, EffectSetting,
+    EffectStep, EffectTarget, EffectWrite, LaneType, StepKind,
 };
+use dmx_studio::engine::Attribute;
 
 pub fn input(name: &str, kind: LaneType, default: f32) -> EffectInput {
     EffectInput {
@@ -90,5 +91,42 @@ pub fn definition(
         steps,
         outputs: outputs.iter().map(|l| publish(l)).collect(),
         collapsed: false,
+    }
+}
+
+/// A ramp from 0 to full that repeats every `cycle` seconds.
+pub fn sawtooth(name: &str, cycle: f32) -> EffectDefinition {
+    definition(
+        name,
+        Vec::new(),
+        vec![step(
+            7,
+            StepKind::Clock,
+            &[("cycle", cycle), ("clock", 1.0)],
+            &[add("Level")],
+        )],
+        &["Level"],
+    )
+}
+
+/// The value `level` (DMX) on its output.
+pub fn steady(name: &str, level: f32) -> EffectDefinition {
+    definition(
+        name,
+        vec![input("Level", LaneType::Dmx8, level)],
+        Vec::new(),
+        &["Level"],
+    )
+}
+
+/// An instance of `definition` that sends its output "Level" to `attribute`
+/// of the group `group`.
+pub fn on_group(name: &str, definition: &str, group: &str, attribute: Attribute) -> EffectInstance {
+    EffectInstance {
+        name: name.into(),
+        definition: definition.into(),
+        group: group.into(),
+        outputs: [("Level".into(), EffectTarget::Attribute { attribute })].into(),
+        ..EffectInstance::default()
     }
 }

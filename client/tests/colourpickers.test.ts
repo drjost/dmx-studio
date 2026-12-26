@@ -186,7 +186,6 @@ describe("the colour picker as a remote of a group colour", () => {
       rule: "Latest",
       sources: [],
       processing: null,
-      modifiers: [],
       masters: [],
       level: null,
       universe: 1,
