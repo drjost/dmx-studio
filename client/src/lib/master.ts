@@ -22,9 +22,21 @@ export function deviceId(
   return id;
 }
 
-/** A new random device ID (ADR-0025). */
-export function randomDeviceId(): string {
-  return globalThis.crypto.randomUUID();
+/**
+ * A new random device ID (ADR-0025). Browsers offer `crypto.randomUUID` only
+ * on HTTPS and localhost; a device that opens the server by its address over
+ * plain HTTP builds the same kind of ID from `crypto.getRandomValues`.
+ */
+// @req FR-079
+export function randomDeviceId(
+  crypto: Pick<Crypto, "getRandomValues"> & { randomUUID?: () => string } = globalThis.crypto,
+): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40; // version 4
+  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80; // variant 10
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 /** What the device shows about its master role. */
