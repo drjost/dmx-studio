@@ -6493,8 +6493,8 @@ Priority:: should
 
 When the operator removes a lane that a setting, a later step or the Output
 block reads, the system shall list every such use and, on confirmation,
-remove the lane, mark each use as <unset>, let each <unset> setting use its
-fixed value and each <unset> output publish nothing, and show a warning on
+remove the lane, mark each use as "unset", let each "unset" setting use its
+fixed value and each "unset" output publish nothing, and show a warning on
 the step, on the collapsed lanes summary and on every instance of the
 definition until a source is picked.
 
@@ -6828,7 +6828,8 @@ Priority:: should
 
 While the system evaluates a formula of a Script step, the system shall
 provide every lane that exists at that step as a variable by its name, the
-constant pi, the comparisons <, >, <=, >=, == and != with the result 1 or
+constant pi, the comparisons less than, greater than, at most, at least, equal and
+not equal with the result 1 or
 0, and the function if(condition, a, b) that gives a when the condition is
 not 0 and b otherwise.
 
