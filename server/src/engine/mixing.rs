@@ -398,6 +398,8 @@ pub(super) struct Contribution<'a> {
     order: u64,
     /// Set by hand through a group channel (FR-379).
     hand: bool,
+    /// Below 1 while an effect instance fades in or out (FR-818).
+    weight: f32,
 }
 
 /// The name of a counting source, the group channel it comes through and
@@ -415,6 +417,9 @@ pub(super) struct ChannelMix<'a> {
     pub(super) level: Option<(f32, u64)>,
     by_hand: bool,
     modifiers: Vec<&'a str>,
+    /// The value of the channel where nothing drives it, which a fading
+    /// instance blends from.
+    rest: f32,
 }
 
 impl<'a> ChannelMix<'a> {
@@ -427,6 +432,7 @@ impl<'a> ChannelMix<'a> {
             level: None,
             by_hand: false,
             modifiers: Vec::new(),
+            rest: 0.0,
         }
     }
 
@@ -472,8 +478,35 @@ impl<'a> ChannelMix<'a> {
         };
         self.level = self
             .winner
-            .map(|w| (self.sources[w].level, self.sources[w].order));
+            .map(|w| (self.blended(w), self.sources[w].order));
         self.name_rule();
+    }
+
+    /// The value of the winner `w`. Where it fades in or out, the fading
+    /// sources newer than the latest full one blend from that one's value;
+    /// intensity is already scaled by its fade.
+    // @req FR-818, FR-819
+    fn blended(&self, w: usize) -> f32 {
+        let winner = &self.sources[w];
+        if winner.weight >= 1.0 || self.by_hand || self.attribute == Attribute::Intensity {
+            return winner.level;
+        }
+        let under = self
+            .sources
+            .iter()
+            .filter(|c| c.weight >= 1.0)
+            .max_by_key(|c| c.order);
+        let mut level = under.map_or(self.rest, |c| c.level);
+        let mut fading: Vec<&Contribution> = self
+            .sources
+            .iter()
+            .filter(|c| c.weight < 1.0 && under.is_none_or(|u| c.order > u.order))
+            .collect();
+        fading.sort_by_key(|c| c.order);
+        for source in fading {
+            level += source.weight * (source.level - level);
+        }
+        level
     }
 
     fn name_rule(&mut self) {
@@ -504,6 +537,7 @@ impl<'a> ChannelMix<'a> {
             level: blended,
             order,
             hand: false,
+            weight: 1.0,
         });
         if !self.by_hand {
             let wins = match base {
@@ -556,12 +590,44 @@ impl<'a> ChannelMix<'a> {
                     level,
                     order: 0,
                     hand: false,
+                    weight: 1.0,
                 });
                 self.winner = Some(self.sources.len() - 1);
                 self.level = Some((level, 0));
                 self.name_rule();
             }
         }
+    }
+
+    /// The mixed value, or that of the channel where nothing drives it.
+    pub(super) fn value(&self) -> f32 {
+        self.level.map_or(self.rest, |l| l.0)
+    }
+
+    /// Puts the result of an effect instance that read the mixed value in
+    /// its place, over its share while it fades; a channel set by hand
+    /// keeps its value (FR-371).
+    // @req FR-816
+    pub(super) fn replace(&mut self, name: &'a str, order: u64, result: f32, weight: f32) {
+        if self.by_hand {
+            return;
+        }
+        let under = self.value();
+        let level = (under + weight * (result - under)).clamp(0.0, 100.0);
+        let order = self.level.map_or(order, |l| l.1.max(order));
+        self.sources.push(Contribution {
+            kind: SourceKind::Effect,
+            name,
+            via: None,
+            sent: result,
+            level,
+            order,
+            hand: false,
+            weight: 1.0,
+        });
+        self.winner = Some(self.sources.len() - 1);
+        self.level = Some((level, order));
+        self.name_rule();
     }
 
     /// Whether the channel is set by hand.
@@ -1359,6 +1425,7 @@ impl Engine {
                     level,
                     order,
                     hand: false,
+                    weight: 1.0,
                 },
             );
         }
@@ -1383,6 +1450,7 @@ impl Engine {
                         level,
                         order: fader.order,
                         hand: false,
+                        weight: 1.0,
                     },
                 );
             }
@@ -1399,6 +1467,7 @@ impl Engine {
                         level: value.level.0,
                         order: value.order,
                         hand: false,
+                        weight: 1.0,
                     },
                 );
             }
@@ -1420,6 +1489,7 @@ impl Engine {
                     level,
                     order: o.order,
                     hand: false,
+                    weight: 1.0,
                 },
             );
         }
@@ -1476,6 +1546,7 @@ impl Engine {
                         level: route.pass(level),
                         order: send.order,
                         hand: send.by_hand,
+                        weight: 1.0,
                     },
                 );
             }
@@ -1501,6 +1572,14 @@ impl Engine {
             }
             let key = (fixture.id, attribute);
             let mut mix = ChannelMix::new(attribute);
+            mix.rest = self
+                .details
+                .get(&fixture.id)
+                .and_then(|details| {
+                    let offset = fixture.channels.iter().position(|a| *a == attribute)?;
+                    details.get(offset)
+                })
+                .map_or(0.0, |d| f32::from(d.default) / 255.0 * 100.0);
             if let Some(value) = self.values.get(&key) {
                 let level = match mode {
                     Mode::Frame => self.current(key, now),
@@ -1519,6 +1598,7 @@ impl Engine {
                     level,
                     order: value.order,
                     hand: false,
+                    weight: 1.0,
                 });
             }
             if let Some(more) = table.remove(&key) {
@@ -1542,6 +1622,8 @@ impl Engine {
         let mut channels = self.mix_sources(fixture, &mut tables.table, mode, now);
         if mode == Mode::Frame {
             self.animate(fixture, &mut channels, tables, now);
+            // @req FR-816
+            self.effect_modify(fixture, &mut channels, &tables.routing, now);
         }
         channels
     }
@@ -1553,7 +1635,7 @@ impl Engine {
         // Effects are sources of the frame only, never of the levels a
         // project saves (FR-815).
         if mode == Mode::Frame {
-            for source in self.effect_sources(&routing, now) {
+            self.effect_sources(&routing, now, &mut |source| {
                 table
                     .entry((source.fixture, source.attribute))
                     .or_default()
@@ -1566,11 +1648,18 @@ impl Engine {
                             processing,
                         }),
                         sent: source.sent,
-                        level: source.level,
+                        // An intensity that fades counts with its share, as
+                        // the highest wins.
+                        level: if source.attribute == Attribute::Intensity {
+                            source.level * source.weight
+                        } else {
+                            source.level
+                        },
                         order: source.order,
                         hand: false,
+                        weight: source.weight,
                     });
-            }
+            });
         }
         let plans = self
             .animations

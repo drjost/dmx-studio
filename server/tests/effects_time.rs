@@ -34,7 +34,10 @@ fn near(got: &[f32], want: &[f32]) {
 }
 
 fn pattern(settings: &[(&str, f32)], n: usize) -> Vec<f32> {
-    let definition = one(step(1, StepKind::Pattern, settings, &[add("Out")]), &["Out"]);
+    let definition = one(
+        step(1, StepKind::Pattern, settings, &[add("Out")]),
+        &["Out"],
+    );
     definition.check().unwrap();
     assert_eq!(definition.lanes_at(1)[1].1, LaneType::Switch);
     let mut runner = Runner::new(&definition, n, &[]).unwrap();
@@ -53,10 +56,7 @@ fn a_pattern_picks_fixtures_and_invert_picks_the_others() {
         &pattern(&[("pattern", 2.0), ("size", 3.0)], 6),
         &[1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
     );
-    near(
-        &pattern(&[("pattern", 3.0)], 5),
-        &[1.0, 1.0, 1.0, 0.0, 0.0],
-    );
+    near(&pattern(&[("pattern", 3.0)], 5), &[1.0, 1.0, 1.0, 0.0, 0.0]);
     near(
         &pattern(&[("pattern", 4.0), ("size", 2.0)], 6),
         &[1.0, 1.0, 0.0, 0.0, 1.0, 1.0],
@@ -86,9 +86,15 @@ fn spread_offsets_each_fixture_by_amount_along_the_order_and_over_wings() {
         &[0.5, 0.6667, 0.8333, 0.0, 0.1667, 0.3333],
     );
     // Mirrored: the outer two fixtures have the same phase.
-    near(&spread(&[("order", 1.0)], 0.0), &sixths([0, 1, 2, 2, 1, 0], 3.0));
+    near(
+        &spread(&[("order", 1.0)], 0.0),
+        &sixths([0, 1, 2, 2, 1, 0], 3.0),
+    );
     // Two wings: fixtures 1 and 4 have the same phase.
-    near(&spread(&[("wings", 2.0)], 0.0), &sixths([0, 1, 2, 0, 1, 2], 3.0));
+    near(
+        &spread(&[("wings", 2.0)], 0.0),
+        &sixths([0, 1, 2, 0, 1, 2], 3.0),
+    );
 }
 
 // @req FR-831
@@ -112,7 +118,10 @@ fn trigger_is_on_once_per_beat_or_bar_and_when_a_lane_passes_a_level() {
     assert_eq!(count(0.0, 4), 4, "once per beat, the first one included");
     assert_eq!(count(1.0, 8), 2, "once per bar of 4 beats");
 
-    let definition = one(from_in(StepKind::Trigger, &[("every", 2.0)], "in"), &["Out"]);
+    let definition = one(
+        from_in(StepKind::Trigger, &[("every", 2.0)], "in"),
+        &["Out"],
+    );
     let mut runner = Runner::new(&definition, 1, &[]).unwrap();
     let on: Vec<f32> = [0.2, 0.7, 0.9, 0.3, 0.5, 0.5]
         .iter()
@@ -192,7 +201,10 @@ fn delay_gives_the_value_of_one_beat_or_some_seconds_earlier() {
                 runner.output(0, "Out").unwrap()
             })
             .collect();
-        near(&got[20..], &(0..40).map(|f| f as f32 / 100.0).collect::<Vec<_>>());
+        near(
+            &got[20..],
+            &(0..40).map(|f| f as f32 / 100.0).collect::<Vec<_>>(),
+        );
         near(&got[..20], &[0.0; 20]);
     }
 }

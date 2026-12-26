@@ -46,7 +46,12 @@ fn half() -> EffectDefinition {
         ..input("Before", LaneType::Dmx8, 0.0)
     };
     let times = read(
-        step(1, StepKind::Math, &[("b", 0.5), ("operation", 2.0)], &[add("Level")]),
+        step(
+            1,
+            StepKind::Math,
+            &[("b", 0.5), ("operation", 2.0)],
+            &[add("Level")],
+        ),
         "a",
         "Before",
     );
@@ -159,10 +164,7 @@ fn an_output_feeds_another_instance_in_the_same_frame_and_loops_are_refused() {
     run(&mut engine, source.clone(), now);
     assert_eq!(dmx(&engine, now, 2), 90);
 
-    let refused = engine
-        .set_effect_instance(feed(source, "B"))
-        .unwrap_err()
-        .0;
+    let refused = engine.set_effect_instance(feed(source, "B")).unwrap_err().0;
     assert!(refused.contains("loop"), "{refused}");
     assert!(refused.contains('A') && refused.contains('B'), "{refused}");
 
@@ -182,20 +184,27 @@ fn spread_follows_the_places_on_the_stage_and_the_patch() {
     let (mut engine, ids) = rig(3);
     // Left to right: 2, 0, 1. Front to back: 1, 2, 0.
     for (id, x, y) in [(ids[0], 0.5, 0.1), (ids[1], 0.9, 0.9), (ids[2], 0.1, 0.5)] {
-        engine.set_placement(Placement { fixture: id, x, y }).unwrap();
+        engine
+            .set_placement(Placement { fixture: id, x, y })
+            .unwrap();
     }
     // The group order differs from the patch order.
-    engine.save_group("Front", &[ids[1], ids[0], ids[2]]).unwrap();
-    for (along, want) in [(0.0, [85, 170, 0]), (1.0, [170, 0, 85]), (2.0, [0, 85, 170])] {
+    engine
+        .save_group("Mixed", &[ids[1], ids[0], ids[2]])
+        .unwrap();
+    for (along, want) in [
+        (0.0, [85, 170, 0]),
+        (1.0, [170, 0, 85]),
+        (2.0, [0, 85, 170]),
+    ] {
         let spread = step(1, StepKind::Spread, &[("along", along)], &[add("Level")]);
         let definition = definition("Fan", Vec::new(), vec![spread], &["Level"]);
         engine.set_effect_definition(definition).unwrap();
-        run(
-            &mut engine,
-            instance("F", "Fan", &[("Level", Attribute::Red)]),
-            now,
-        );
-        let got = [2, 4, 6].map(|channel| dmx(&engine, now + Duration::from_millis(along as u64), channel));
+        let mut fan = instance("F", "Fan", &[("Level", Attribute::Red)]);
+        fan.group = "Mixed".into();
+        run(&mut engine, fan, now);
+        let got = [2, 4, 6]
+            .map(|channel| dmx(&engine, now + Duration::from_millis(along as u64), channel));
         assert_eq!(got, want, "along {along}");
         engine.remove_effect_instance("F").unwrap();
     }
@@ -218,7 +227,9 @@ fn stop_all_effects_stops_every_instance_however_it_was_started() {
     engine.launch_effect("B", now).unwrap();
     let soon = now + Duration::from_secs(3);
     engine.tick(soon);
-    engine.launch_effect("Later", soon + Duration::from_millis(100)).unwrap();
+    engine
+        .launch_effect("Later", soon + Duration::from_millis(100))
+        .unwrap();
     assert!(engine.running_effects().len() >= 2);
     engine.stop_all_effects();
     engine.tick(soon + Duration::from_secs(5));

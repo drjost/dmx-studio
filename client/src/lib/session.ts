@@ -26,7 +26,7 @@ export type LivePanel = (typeof LIVE_PANELS)[number];
 export const BEATS_PER_BAR = 4;
 
 /** What a cell of the grid holds. */
-export type CellKind = "empty" | "look" | "animation" | "script" | "stop";
+export type CellKind = "empty" | "look" | "animation" | "script" | "effect" | "stop";
 
 export interface GridCell {
   kind: CellKind;
@@ -35,6 +35,8 @@ export interface GridCell {
   animations: Animation[];
   /** The script of a script clip (FR-442). */
   script?: Script;
+  /** The effect instance of an effect clip (FR-837). */
+  instance?: string;
 }
 
 /** The choices of the launch quantisation, in menu order (FR-444). */
@@ -78,6 +80,10 @@ export function sceneAnimations(scene: Scene): Animation[] {
 export function cellOf(state: State, scene: Scene, column: ColumnState): GridCell {
   const cell = scene.clips?.[column.name];
   if (cell?.type === "Stop") return { kind: "stop", lengthBeats: 0, animations: [] };
+  // @req FR-837
+  if (cell?.type === "Effect") {
+    return { kind: "effect", lengthBeats: 0, animations: [], instance: cell.instance };
+  }
   const animations = cell?.type === "Clip" ? (cell.animations ?? []) : [];
   if (cell?.type === "Clip" && cell.script) {
     return { kind: "script", lengthBeats: cell.length_beats, animations, script: cell.script };
@@ -95,7 +101,7 @@ export function cellOf(state: State, scene: Scene, column: ColumnState): GridCel
 
 /** Whether a cell holds a clip that can be launched. */
 export function launchable(cell: GridCell): boolean {
-  return cell.kind === "look" || cell.kind === "animation" || cell.kind === "script";
+  return cell.kind !== "empty" && cell.kind !== "stop";
 }
 
 /** The kind and length of a clip, e.g. "Animation · 2 bars" (FR-453). */
@@ -106,6 +112,8 @@ export function lengthLabel(cell: GridCell): string {
       return "Look · holds";
     case "stop":
       return "Stop";
+    case "effect":
+      return "Effect · holds";
     case "empty":
       return "Keeps running";
     case "script":
@@ -317,6 +325,12 @@ export function scriptCell(
   };
 }
 
+/** The cell that holds the effect instance `name` (FR-837). */
+// @req FR-837
+export function instanceCell(name: string): Cell {
+  return { type: "Effect", instance: name };
+}
+
 /** Puts `cell` into the cell of `scene` in `column`, or empties it (FR-442). */
 export function setClipMessage(scene: string, column: string, cell: Cell | null): ClientMessage {
   return { type: "SetClip", scene, column, cell };
@@ -327,6 +341,7 @@ export function setClipMessage(scene: string, column: string, cell: Cell | null)
 export function clipName(cell: GridCell, scene: string): string {
   if (cell.kind === "animation") return cell.animations[0]?.name ?? scene;
   if (cell.kind === "script") return "Script";
+  if (cell.kind === "effect") return cell.instance ?? scene;
   return scene;
 }
 
@@ -343,6 +358,7 @@ export const CLIP_ICON: Record<CellKind, string> = {
   look: "M4 5h16v14H4zM4 12h16",
   script:
     "M9 4c-3 0-3 3-3 5s-1 3-3 3c2 0 3 1 3 3s0 5 3 5M15 4c3 0 3 3 3 5s1 3 3 3c-2 0-3 1-3 3s0 5-3 5",
+  effect: "M13 2L4 14h7l-1 8 9-12h-7z",
   stop: "M5 5h14v14H5z",
   empty: "M5 12h14",
 };
@@ -387,5 +403,6 @@ export function deviceLook(kind: "animation" | "movement" | "effect" | "script")
 
 /** The colour of a clip kind on the grid (board Session). */
 export function clipColour(kind: CellKind): string {
+  if (kind === "effect") return "#ff7a90";
   return kind === "animation" ? "#3fb8af" : kind === "script" ? "#e0c341" : "#e8a33d";
 }

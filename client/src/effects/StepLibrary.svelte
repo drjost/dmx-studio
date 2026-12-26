@@ -172,18 +172,6 @@
   .cd.script {
     border-color: var(--warn);
   }
-  .head {
-    display: flex;
-    gap: 8px;
-  }
-  em {
-    font-size: 10px;
-    font-style: normal;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--faint);
-  }
   .what {
     font-size: 12px;
     font-weight: 400;

@@ -1,0 +1,48 @@
+[#ADR-0115]
+= ADR-0115: A fading effect instance blends like a scene fade; control inputs are looked up by name each frame
+:status: proposed
+:date: 2026-12-26
+:decision-makers: drjost, proposed by agent
+
+Status:: {status}
+Traces to:: <<ADR-0060>>, <<ADR-0112>>, <<FR-818>>, <<FR-819>>, <<NFR-070>>
+
+== Context and problem statement
+
+Instances fade in and out (FR-818, FR-819). ADR-0060 has one fixed mix rule
+and says nothing about a source that is partly present. ADR-0112 asks for no
+name lookup per frame, which the implementation meets only in part. What
+does a fading instance output, and which lookups stay?
+
+== Considered options
+
+For channels other than intensity:
+
+. *Do nothing*: the source wins or loses at once, so the value jumps.
+. *Blend like a scene fade*: from the newest full source, or the fixture default, towards the fading ones by their level.
+
+For inputs fed by a control:
+
+. Resolve the control to an index when something changes.
+. Look the control up by name, once per instance input per frame.
+
+== Decision outcome
+
+Fading: option 2 (`ChannelMix::blended`), because a fade must not jump and
+scene fades already behave so. Intensity stays highest takes precedence, with
+the instance's level scaled by its fade. The hand keeps winning at once.
+
+Control inputs: option 2 for now, so ADR-0112 is followed only in part.
+Groups, outputs, feeding instances and steps are resolved on change; control
+levels are still found by name.
+
+=== Consequences
+
+* Good, because fading instances and scene fades look alike.
+* Bad, because the mix has a second rule next to ADR-0060's list order.
+* Bad, because the frame time grows with the number of controls; NFR-070 is
+  still to be measured on a Raspberry Pi 4.
+
+=== Confirmation
+
+Unit tests of the fades (`@req FR-818`, `@req FR-819`); benchmark of NFR-070.

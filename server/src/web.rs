@@ -490,6 +490,14 @@ pub enum ClientMessage {
     RemoveEffectInstance {
         name: String,
     },
+    /// Starts an effect instance like a clip, on the beat (FR-818).
+    LaunchEffect {
+        name: String,
+    },
+    /// Stops an effect instance like a clip, on the beat (FR-818).
+    ReleaseEffect {
+        name: String,
+    },
     StartEffect {
         name: String,
     },
@@ -730,6 +738,8 @@ pub enum ClientMessage {
     SetHostName {
         name: String,
     },
+    /// Stops every running effect instance (FR-835).
+    StopAllEffects,
 }
 
 impl TryFrom<ClientMessage> for Command {
@@ -1102,8 +1112,11 @@ impl TryFrom<ClientMessage> for Command {
                 Command::SetEffectInstance { instance }
             }
             ClientMessage::RemoveEffectInstance { name } => Command::RemoveEffectInstance { name },
+            ClientMessage::LaunchEffect { name } => Command::LaunchEffect { name },
+            ClientMessage::ReleaseEffect { name } => Command::ReleaseEffect { name },
             ClientMessage::StartEffect { name } => Command::StartEffect { name },
             ClientMessage::StopEffect { name } => Command::StopEffect { name },
+            ClientMessage::StopAllEffects => Command::StopAllEffects,
             ClientMessage::UpdateDevice { column, device } => {
                 Command::UpdateDevice { column, device }
             }

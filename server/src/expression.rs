@@ -480,9 +480,13 @@ impl<'a> Parser<'a> {
                 let script = self.lanes.is_some();
                 let function = Func::named(&word)
                     .or_else(|| (script && word == "if").then_some((Func::If, 3)));
-                let lane = self
-                    .lanes
-                    .and_then(|lanes| lanes.iter().position(|l| l == &word));
+                // A lane name matches without regard to case (FR-833).
+                let lane = self.lanes.and_then(|lanes| {
+                    lanes
+                        .iter()
+                        .position(|l| l == &word)
+                        .or_else(|| lanes.iter().position(|l| l.eq_ignore_ascii_case(&word)))
+                });
                 let node = match word.as_str() {
                     _ if function.is_some() => None,
                     "t" => Some(Node::Var(Var::T)),

@@ -330,6 +330,37 @@ impl std::fmt::Display for LaneUse {
     }
 }
 
+/// Whether two names of lanes, inputs or outputs are the same (FR-833).
+pub(crate) fn same_name(a: &str, b: &str) -> bool {
+    a.eq_ignore_ascii_case(b)
+}
+
+/// The name among `names` that `name` means: the same one, else the one that
+/// differs only in case.
+pub(crate) fn spelling<'a>(
+    name: &str,
+    mut names: impl Iterator<Item = &'a String> + Clone,
+) -> Option<&'a String> {
+    names
+        .clone()
+        .find(|n| *n == name)
+        .or_else(|| names.find(|n| same_name(n, name)))
+}
+
+fn respell<'a>(lane: &mut Option<String>, names: impl Iterator<Item = &'a String> + Clone) {
+    if let Some(name) = lane
+        && let Some(spelled) = spelling(name, names)
+    {
+        name.clone_from(spelled);
+    }
+}
+
+/// Whether the word of a formula names the lane `lane`; a word of the
+/// language names no lane of another case.
+fn word_names(word: &str, lane: &str) -> bool {
+    word == lane || (!RESERVED.contains(&word) && same_name(word, lane))
+}
+
 /// The names a lane may not have, because formulas know them (ADR-0111).
 const RESERVED: [&str; 17] = [
     "t", "beat", "i", "n", "value", "pi", "PI", "TAU", "sin", "cos", "abs", "min", "max", "floor",
@@ -392,6 +423,28 @@ impl EffectDefinition {
         lanes
     }
 
+    /// The definition with every reference to a lane spelled like the lane:
+    /// lane names match without regard to case (FR-833).
+    // @req FR-833
+    pub fn spelled(&self) -> EffectDefinition {
+        let mut definition = self.clone();
+        for place in 0..definition.steps.len() {
+            let lanes = self.lanes_at(place);
+            let step = &mut definition.steps[place];
+            for setting in step.settings.values_mut() {
+                respell(&mut setting.lane, lanes.iter().map(|l| &l.0));
+            }
+            for write in step.writes.iter_mut().filter(|w| !w.new) {
+                respell(&mut write.lane, lanes.iter().map(|l| &l.0));
+            }
+        }
+        let lanes = self.lanes_at(self.steps.len());
+        for output in &mut definition.outputs {
+            respell(&mut output.lane, lanes.iter().map(|l| &l.0));
+        }
+        definition
+    }
+
     /// Whether it reads the value before it, and so acts after the mix.
     // @req FR-816
     pub fn reads_before(&self) -> bool {
@@ -428,9 +481,11 @@ impl EffectDefinition {
                 uses.push(LaneUse::Write { step });
             }
             if s.writes.iter().any(|w| {
-                w.formula
-                    .as_ref()
-                    .is_some_and(|f| expression::words(&f.last_valid).contains(name))
+                w.formula.as_ref().is_some_and(|f| {
+                    expression::words(&f.last_valid)
+                        .iter()
+                        .any(|word| word_names(word, name))
+                })
             }) {
                 uses.push(LaneUse::Formula { step });
             }
@@ -452,6 +507,7 @@ impl EffectDefinition {
         if !self.lanes_at(self.steps.len()).iter().any(|l| l.0 == name) {
             return refuse(format!("there is no lane '{name}'"));
         }
+        *self = self.spelled();
         self.inputs.retain(|i| i.name != name);
         for step in &mut self.steps {
             for setting in step.settings.values_mut() {
@@ -478,6 +534,10 @@ impl EffectDefinition {
     /// Checks the definition: names, limits, settings and lane references.
     // @req FR-801, FR-803, FR-804, FR-809, FR-822
     pub fn check(&self) -> Result<(), EffectError> {
+        self.spelled().check_spelled()
+    }
+
+    fn check_spelled(&self) -> Result<(), EffectError> {
         if self.name.trim().is_empty() {
             return refuse("an effect needs a name");
         }
@@ -496,7 +556,7 @@ impl EffectDefinition {
         let mut names = BTreeSet::new();
         for input in &self.inputs {
             check_lane_name(&input.name)?;
-            if !names.insert(input.name.as_str()) {
+            if !names.insert(input.name.to_lowercase()) {
                 return refuse(format!("two lanes have the name '{}'", input.name));
             }
             if let LaneType::Number { low, high } = input.kind
@@ -516,6 +576,7 @@ impl EffectDefinition {
             }
             let lanes = self.lanes_at(place);
             let exists = |name: &str| lanes.iter().any(|l| l.0 == name);
+            let taken = |name: &str| lanes.iter().any(|l| same_name(&l.0, name));
             let specs = steps::settings(step.kind);
             for (name, setting) in &step.settings {
                 if !specs.iter().any(|s| s.name == name) {
@@ -559,10 +620,10 @@ impl EffectDefinition {
                     continue;
                 };
                 check_lane_name(lane)?;
-                if !written.insert(lane) {
+                if !written.insert(lane.to_lowercase()) {
                     return refuse(format!("step {number} writes '{lane}' twice"));
                 }
-                if write.new && exists(lane) {
+                if write.new && taken(lane) {
                     return refuse(format!("there is already a lane '{lane}'"));
                 }
                 if !write.new && !exists(lane) {
@@ -577,7 +638,10 @@ impl EffectDefinition {
             if output.name.trim().is_empty() {
                 return refuse("an output needs a name");
             }
-            if let Some(other) = self.outputs[..i].iter().find(|o| o.name == output.name) {
+            if let Some(other) = self.outputs[..i]
+                .iter()
+                .find(|o| same_name(&o.name, &output.name))
+            {
                 return refuse(format!(
                     "the output name '{}' is already used by the output of lane '{}'",
                     output.name,
@@ -677,6 +741,15 @@ pub struct EffectInstance {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     #[ts(optional, as = "Option<BTreeMap<String, EffectTarget>>")]
     pub outputs: BTreeMap<String, EffectTarget>,
+    /// The time over which it fades in when it starts and out when it stops,
+    /// in milliseconds (FR-818).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    #[ts(optional, as = "Option<u32>")]
+    pub fade_ms: u32,
+}
+
+fn is_zero(value: &u32) -> bool {
+    *value == 0
 }
 
 /// The effects of a show, as the project file keeps them (ADR-0113).

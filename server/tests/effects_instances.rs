@@ -354,3 +354,110 @@ fn an_instance_loses_the_connections_of_inputs_and_outputs_that_are_gone() {
     assert!(kept.inputs.is_empty() && kept.outputs.is_empty());
     engine.set_effect_instance(kept).unwrap();
 }
+
+// @req FR-815, FR-822
+#[test]
+fn a_stateful_step_advances_once_per_frame_however_often_the_frame_is_read() {
+    let now = Instant::now();
+    let (mut engine, ids) = rig();
+    let clock = definition(
+        "Ramp",
+        Vec::new(),
+        vec![step(
+            7,
+            StepKind::Clock,
+            &[("cycle", 4.0), ("clock", 1.0)],
+            &[add("Level")],
+        )],
+        &["Level"],
+    );
+    engine.set_effect_definition(clock).unwrap();
+    run(&mut engine, instance("R", "Ramp", Attribute::Red), now);
+    let frame = now + Duration::from_secs(1);
+    assert_eq!(dmx(&engine, frame, 2), 64);
+    let runs = engine.effect_runs();
+    let query = FlowQuery::Fixtures {
+        fixtures: vec![ids[0]],
+    };
+    let channels = engine.channels(1, frame);
+    let flow = engine.flow(&query, frame);
+    assert_eq!(engine.effect_runs(), runs, "the frame was run once");
+    assert_eq!(channels.output[1], 64);
+    assert_eq!(flow.fixtures[0].channels[1].dmx, vec![64]);
+    dmx(&engine, frame + Duration::from_millis(25), 2);
+    assert_eq!(engine.effect_runs(), runs + 1);
+}
+
+// @req FR-808
+#[test]
+fn after_a_lane_is_removed_the_fixed_value_counts_and_its_output_drives_nothing() {
+    let now = Instant::now();
+    let (mut engine, _) = rig();
+    let mut value = step(1, StepKind::Value, &[("value", 0.2)], &[add("Out")]);
+    value = read(value, "value", "Size");
+    let definition = definition(
+        "Sized",
+        vec![input("Size", LaneType::Dmx8, 255.0)],
+        vec![value],
+        &["Out", "Size"],
+    );
+    engine.set_effect_definition(definition).unwrap();
+    let mut on = instance("A", "Sized", Attribute::Red);
+    let to = |attribute| EffectTarget::Attribute { attribute };
+    on.outputs = [
+        ("Out".into(), to(Attribute::Red)),
+        ("Size".into(), to(Attribute::Intensity)),
+    ]
+    .into();
+    run(&mut engine, on, now);
+    assert_eq!((dmx(&engine, now, 1), dmx(&engine, now, 2)), (255, 255));
+    engine.remove_effect_lane("Sized", "Size", true).unwrap();
+    assert_eq!(dmx(&engine, now, 2), 51, "the fixed value of the setting");
+    assert_eq!(dmx(&engine, now, 1), 0, "the removed output");
+}
+
+// @req FR-814, FR-833
+#[test]
+fn lane_names_match_without_regard_to_case_in_formulas_and_connections() {
+    let now = Instant::now();
+    let (mut engine, _) = rig();
+    let definition = definition(
+        "Product",
+        vec![
+            input("Phase", LaneType::Dmx8, 255.0),
+            input("Size", LaneType::Dmx8, 51.0),
+        ],
+        vec![step(
+            1,
+            StepKind::Script,
+            &[],
+            &[formula(add("Level"), "phase * size")],
+        )],
+        &["Level"],
+    );
+    engine.set_effect_definition(definition).unwrap();
+    let mut on = instance("A", "Product", Attribute::Red);
+    on.inputs
+        .insert("size".into(), EffectConnection::Fixed { value: 102.0 });
+    on.outputs = [(
+        "level".into(),
+        EffectTarget::Attribute {
+            attribute: Attribute::Red,
+        },
+    )]
+    .into();
+    run(&mut engine, on, now);
+    assert_eq!(dmx(&engine, now, 2), 102);
+    let kept = &engine.effects().instances[0];
+    assert!(kept.inputs.contains_key("Size") && kept.outputs.contains_key("Level"));
+    let twice = common::effects::definition(
+        "Twice",
+        vec![
+            input("Size", LaneType::Dmx8, 0.0),
+            input("size", LaneType::Dmx8, 0.0),
+        ],
+        Vec::new(),
+        &[],
+    );
+    assert!(engine.set_effect_definition(twice).is_err());
+}

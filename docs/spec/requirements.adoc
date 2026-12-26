@@ -6409,7 +6409,7 @@ a name that no other lane of the definition has and a type, DMX 8, DMX 16,
 Number (with a lowest and highest value), Time (seconds or beats) or Switch
 (on or off), and make the input a lane that every step reads on request.
 
-Source:: Q-480, Q-481
+Source:: Q-480, Q-481; Time lane full range 0 to 64 s or beats when scaled onto a non-time setting
 
 [#FR-802]
 === FR-802: A new definition passes its one input through
@@ -6607,7 +6607,7 @@ Source:: drjost, 2026-12-25 (chat: integrating effects into the current design w
 
 [#FR-816]
 === FR-816: A definition that reads the value before it acts after the mix
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6621,7 +6621,7 @@ Source:: Q-491
 
 [#FR-817]
 === FR-817: Feed one instance into another
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
@@ -6635,7 +6635,8 @@ Source:: Q-487
 
 [#FR-818]
 === FR-818: Start and stop an instance like a clip
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-050>>, <<NEED-009>>
 Priority:: should
 
@@ -6647,7 +6648,8 @@ Source:: Q-492
 
 [#FR-819]
 === FR-819: Scenes crossfade their instances
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-003>>
 Priority:: should
 
@@ -6659,7 +6661,8 @@ Source:: Q-492; takes the place of FR-108 and FR-109 (Q-500)
 
 [#FR-820]
 === FR-820: The speed master scales the effects
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-009>>
 Priority:: should
 
@@ -6781,7 +6784,7 @@ Source:: Q-489, Q-490 (Range and Curve stay as shortcuts of Map); prototype docs
 
 [#FR-829]
 === FR-829: Pattern step
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
@@ -6795,7 +6798,7 @@ Source:: Q-489
 
 [#FR-830]
 === FR-830: Spread step
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-004>>
 Priority:: should
@@ -6809,7 +6812,7 @@ Source:: Q-482
 
 [#FR-831]
 === FR-831: Steps that act over time
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-009>>
 Priority:: should
@@ -6850,7 +6853,7 @@ not equal with the result 1 or
 0, and the function if(condition, a, b) that gives a when the condition is
 not 0 and b otherwise.
 
-Source:: Q-489, ADR-0111
+Source:: Q-489, ADR-0111; comparisons pass:[&lt;, &gt;, &lt;=, &gt;=, ==, !=]
 
 [#FR-834]
 === FR-834: Curve thumbnails on steps
@@ -6867,7 +6870,7 @@ Source:: Q-499; prototype docs/prototypes/effects/Map.dc.html and Editor.dc.html
 
 [#FR-835]
 === FR-835: Show and stop the running instances
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-006>>
 Priority:: should
@@ -6879,7 +6882,7 @@ Source:: takes the place of FR-141 and FR-142 (Q-500); prototype docs/prototypes
 
 [#FR-836]
 === FR-836: Built-in inputs added by hand
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6920,7 +6923,8 @@ Source:: takes the place of NFR-054 (Q-500)
 
 [#FR-837]
 === FR-837: Clips in the cells of the session grid hold instances
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-050>>, <<NEED-070>>, <<NEED-003>>
 Priority:: should
 

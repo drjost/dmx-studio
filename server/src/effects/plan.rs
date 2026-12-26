@@ -39,7 +39,7 @@ struct Op {
 }
 
 /// The moment and the fixture a plan runs for.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug)]
 pub struct Moment {
     /// Seconds since the start and since the last run.
     pub t: f64,
@@ -50,12 +50,30 @@ pub struct Moment {
     /// Index of the fixture among those of the group, and their number.
     pub i: usize,
     pub n: usize,
+    /// The speed of the Clock steps, 1 at a speed master of 100 % (FR-820).
+    pub speed: f64,
     /// The place of the fixture along the stage from the left, from the
     /// front and in the patch; without them it is `i` (FR-830).
     pub ranks: Option<[usize; 3]>,
     /// The beat of the show, on which beats and bars fall; without it they
     /// count from the start (FR-831).
     pub grid: Option<f64>,
+}
+
+impl Default for Moment {
+    fn default() -> Self {
+        Moment {
+            t: 0.0,
+            dt: 0.0,
+            beat: 0.0,
+            dbeat: 0.0,
+            i: 0,
+            n: 0,
+            speed: 1.0,
+            ranks: None,
+            grid: None,
+        }
+    }
 }
 
 /// A compiled definition.
@@ -76,6 +94,7 @@ impl Plan {
     /// Compiles `definition`, which is checked first.
     pub fn compile(definition: &EffectDefinition) -> Result<Plan, EffectError> {
         definition.check()?;
+        let definition = &definition.spelled();
         let lanes = definition.lanes_at(definition.steps.len());
         let slot = |name: &str| lanes.iter().position(|l| l.0 == name);
         let mut ops = Vec::new();
@@ -246,7 +265,8 @@ impl Plan {
         for &(slot, source) in &self.builtins {
             values[slot] = match source {
                 // Before any time has passed the value of the input stays.
-                BuiltIn::Tempo if at.dt > 0.0 => (at.dbeat / at.dt * 60.0) as f32,
+                // The speed master scales it too (FR-820).
+                BuiltIn::Tempo if at.dt > 0.0 => (at.dbeat / at.dt * 60.0 * at.speed) as f32,
                 BuiltIn::Tempo => values[slot],
                 BuiltIn::Fixture => at.i as f32,
                 BuiltIn::Count => at.n as f32,
@@ -381,7 +401,12 @@ fn compute(
     match op.kind {
         // cycle, clock, direction, offset
         StepKind::Clock => {
-            let rounds = count(memory.first_mut(), b < 0.5, 1.0 / f64::from(a.max(0.001)));
+            // @req FR-820
+            let rounds = count(
+                memory.first_mut(),
+                b < 0.5,
+                at.speed / f64::from(a.max(0.001)),
+            );
             // A little ahead, so that whole cycles do not fall short by the
             // error of adding up.
             let rounds = rounds + 1e-9;

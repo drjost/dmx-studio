@@ -1,6 +1,6 @@
 [#US-506]
 = US-506: Spread an effect over the fixtures and pick some of them
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-829>>, <<FR-830>>
 
 As a lighting operator, I want each fixture to get its own phase and to pick
