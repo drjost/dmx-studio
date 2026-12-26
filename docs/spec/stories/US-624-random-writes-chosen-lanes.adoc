@@ -1,6 +1,6 @@
 [#US-624]
 = US-624: Let a Random step write the lanes I choose
-Status:: approved
+Status:: implemented
 Traces to:: <<FR-918>>
 
 As a lighting operator, I want to choose which lanes a Random step writes, one

@@ -18,7 +18,7 @@ function random(): EffectDefinition {
   return addStep(newDefinition("Sparkle"), "Random");
 }
 
-const written = (d: EffectDefinition, place = 0) => d.steps![place]!.writes;
+const written = (d: EffectDefinition, place = 0) => d.steps?.[place]?.writes;
 
 /** A Random step whose lane a Wave reads and an output publishes. */
 function used(): EffectDefinition {
@@ -63,7 +63,7 @@ describe("the lanes of a Random step", () => {
       chooseWrite(used(), 0, 0, "Value"),
       removeWrite(addWrite(used(), 0), 0, 0),
     ]) {
-      expect(next.steps![1]!.settings?.phase).toMatchObject({ unset: true });
+      expect(next.steps?.[1]?.settings?.phase).toMatchObject({ unset: true });
       expect(next.outputs.find((o) => o.name === "Intensity")?.lane).toBeNull();
     }
   });
@@ -77,7 +77,7 @@ describe("the lanes of a Random step", () => {
 
   it("shows every written lane in the lanes area", () => {
     const d = addWrite(chooseWrite(random(), 0, 0, "Value"), 0);
-    const cells = Object.fromEntries(laneGrid(d).map((r) => [r.lane, r.cells[1]!.kind]));
+    const cells = Object.fromEntries(laneGrid(d).map((r) => [r.lane, r.cells[1]?.kind]));
     expect(cells).toEqual({ Value: "mod", Random: "new" });
   });
 });

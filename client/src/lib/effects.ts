@@ -24,6 +24,8 @@ import type { StepKind } from "../protocol/StepKind";
 
 export const MAX_STEPS = 16;
 export const MAX_LANES = 24;
+/** The most lanes a Random step writes. */
+export const MAX_RANDOM_WRITES = 8;
 
 export type Result<T> = { value: T } | { error: string };
 
@@ -139,6 +141,8 @@ export const STEPS: Record<StepKind, StepInfo> = {
       share("smooth"),
       { name: "per_fixture", label: "Per fixture", range: "Switch", default: 1 },
     ],
+    // One lane when it is added; more can be chosen (FR-918).
+    null,
   ),
   ColourList: info(
     "Colour list",
@@ -784,6 +788,63 @@ export function setWrite(
       return add ? { ...next, new: true } : next;
     }),
   }));
+}
+
+// ---- the lanes a Random step writes (FR-918) ------------------------------
+
+/** The name of the new lane that the write at `index` adds, if it adds one. */
+export function addedByWrite(d: EffectDefinition, place: number, index: number): string | null {
+  const write = steps(d)[place]?.writes[index];
+  return write?.new ? write.lane : null;
+}
+
+/** The lanes before the step that no other write of it takes. */
+export function writeOptions(d: EffectDefinition, place: number, index: number): string[] {
+  const others = steps(d)[place]?.writes.filter((_, k) => k !== index) ?? [];
+  return lanesAt(d, place)
+    .map((l) => l.name)
+    .filter((name) => !others.some((w) => !w.new && w.lane === name));
+}
+
+/** A free name for another lane that a Random step adds. */
+function randomName(d: EffectDefinition): string {
+  return freeName([...allLanes(d).map((l) => l.name), ...RESERVED], "Random");
+}
+
+/** One more new lane for a Random step, while it has room. */
+// @req FR-918
+export function addWrite(d: EffectDefinition, place: number): EffectDefinition {
+  const step = steps(d)[place];
+  if (!step || step.writes.length >= MAX_RANDOM_WRITES) return d;
+  const writes = [...step.writes, { lane: randomName(d), new: true }];
+  return patchStep(d, place, { writes });
+}
+
+/** Writes `choice`, a lane before the step or "+new", at `index`. A lane that
+ *  the write added before is gone, and its uses are unset (FR-808). */
+// @req FR-918
+export function chooseWrite(
+  d: EffectDefinition,
+  place: number,
+  index: number,
+  choice: string,
+): EffectDefinition {
+  const gone = addedByWrite(d, place, index);
+  if (choice === "+new") {
+    return gone === null ? setWrite(d, place, index, randomName(d), true) : d;
+  }
+  const next = setWrite(d, place, index, choice, false);
+  return gone === null ? next : unsetLane(next, gone);
+}
+
+/** Stops writing one lane; a step keeps at least one. */
+// @req FR-918
+export function removeWrite(d: EffectDefinition, place: number, index: number): EffectDefinition {
+  const step = steps(d)[place];
+  if (!step || step.writes.length < 2) return d;
+  const gone = addedByWrite(d, place, index);
+  const next = patchStep(d, place, { writes: step.writes.filter((_, k) => k !== index) });
+  return gone === null ? next : unsetLane(next, gone);
 }
 
 /** Renames the lane a step adds, and everything that reads it. */

@@ -72,9 +72,10 @@ fn several_lanes_differ_per_fixture_and_with_smooth() {
         vec![random(&[add("A"), add("B")])],
         &["A", "B"],
     );
-    definition.steps[0]
-        .settings
-        .insert("smooth".into(), dmx_studio::effects::EffectSetting::fixed(1.0));
+    definition.steps[0].settings.insert(
+        "smooth".into(),
+        dmx_studio::effects::EffectSetting::fixed(1.0),
+    );
     let values = run(&definition, 2, 4);
     for frame in values {
         assert_ne!(frame[0][0], frame[0][1]);
@@ -134,7 +135,7 @@ fn an_existing_lane_is_overwritten_from_the_step_onward_in_its_range() {
         vec![
             // Reads In before it is overwritten.
             read(
-                step(1, StepKind::Value, &[], &[add("Before")]),
+                step(2, StepKind::Value, &[], &[add("Before")]),
                 "value",
                 "In",
             ),

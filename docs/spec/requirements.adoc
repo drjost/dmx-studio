@@ -6911,7 +6911,7 @@ Source:: Q-489; canvas artboard "Step library", group Make; prototype docs/proto
 
 [#FR-918]
 === FR-918: Random writes chosen lanes, one or several
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-070>>
 Priority:: should
