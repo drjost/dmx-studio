@@ -25,6 +25,7 @@ use crate::engine::{
     FixtureKey, FixtureType, MuteSolo, Percent, Scene, SceneTiming, SceneValue, Source, State,
 };
 use crate::hotspot::HotspotSettings;
+use crate::effects::EffectDefinition;
 use crate::library;
 use crate::mdns::{DEFAULT_HOST_NAME, check_host_name};
 use crate::network::NetworkSettings;
@@ -157,7 +158,15 @@ fn open(path: &Path) -> Result<Connection, ProjectError> {
             "the show file was written by a newer version of dmx-studio (layout {version})"
         )));
     }
+    // The effect library (ADR-0113) came within layout 2: an older server
+    // opens the file as before and leaves the table alone.
+    // @req FR-821
+    let effects = "CREATE TABLE IF NOT EXISTS effect_library (
+                       name TEXT PRIMARY KEY,
+                       data TEXT NOT NULL
+                   );";
     if version == SCHEMA_VERSION {
+        connection.execute_batch(effects).map_err(db)?;
         return Ok(connection);
     }
     let transaction = connection.transaction().map_err(db)?;
@@ -213,6 +222,7 @@ fn open(path: &Path) -> Result<Connection, ProjectError> {
              PRAGMA user_version = 2;",
         )
         .map_err(db)?;
+    transaction.execute_batch(effects).map_err(db)?;
     transaction
         .execute(
             "INSERT INTO projects (name, data, changed_ms) VALUES (?1, ?2, ?3)",
@@ -573,6 +583,57 @@ impl ProjectStore {
             )
             .map_err(db)?;
         Ok(())
+    }
+
+    /// The names of the effect definitions of the library, in alphabetical
+    /// order.
+    // @req FR-821
+    pub fn effect_library(&self) -> Result<Vec<String>, ProjectError> {
+        self.connection
+            .prepare("SELECT name FROM effect_library ORDER BY name")
+            .and_then(|mut statement| {
+                statement
+                    .query_map([], |row| row.get(0))?
+                    .collect::<Result<Vec<_>, _>>()
+            })
+            .map_err(db)
+    }
+
+    /// Stores a definition in the library, replacing the one of its name.
+    // @req FR-821
+    pub fn save_effect(&mut self, definition: &EffectDefinition) -> Result<(), ProjectError> {
+        let data =
+            serde_json::to_string(definition).map_err(|e| ProjectError::Io(e.to_string()))?;
+        self.connection
+            .execute(
+                "INSERT INTO effect_library (name, data) VALUES (?1, ?2)
+                 ON CONFLICT (name) DO UPDATE SET data = excluded.data",
+                params![definition.name, data],
+            )
+            .map_err(db)?;
+        Ok(())
+    }
+
+    /// The definition of the library with this name; a damaged one is refused.
+    // @req FR-821
+    pub fn library_effect(&self, name: &str) -> Result<EffectDefinition, ProjectError> {
+        let data: String = self
+            .connection
+            .query_row(
+                "SELECT data FROM effect_library WHERE name = ?1",
+                params![name],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(db)?
+            .ok_or_else(|| ProjectError::Unknown { name: name.into() })?;
+        let refused = |why: String| {
+            ProjectError::Refused(format!("the library effect '{name}' is damaged: {why}"))
+        };
+        let definition: EffectDefinition =
+            serde_json::from_str(&data).map_err(|e| refused(e.to_string()))?;
+        definition.check().map_err(|e| refused(e.0))?;
+        Ok(definition)
     }
 
     /// Copies a fixture type of a project to the library.
