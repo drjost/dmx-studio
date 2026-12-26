@@ -123,7 +123,7 @@ pub fn convert(value: f32, lane: LaneType, to: SettingRange) -> f32 {
     }
 }
 
-/// An input that the show fills for every fixture, not a connection (FR-836).
+/// An input that the show fills for every fixture, not a connection (FR-979).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub enum BuiltIn {
@@ -146,7 +146,7 @@ pub struct EffectInput {
     /// The value while nothing is connected, in lane units.
     #[serde(default)]
     pub default: f32,
-    /// Filled from the show (FR-836).
+    /// Filled from the show (FR-979).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub builtin: Option<BuiltIn>,

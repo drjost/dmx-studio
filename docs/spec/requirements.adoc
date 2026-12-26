@@ -6990,7 +6990,8 @@ Source:: Q-489, Q-490 (Range and Curve stay as shortcuts of Map); prototype docs
 
 [#FR-829]
 === FR-829: Pattern step
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-978>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
@@ -7091,7 +7092,8 @@ Source:: takes the place of FR-141 and FR-142 (Q-500), Q-502; prototype docs/pro
 
 [#FR-836]
 === FR-836: Built-in inputs added by hand
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-979>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8068,7 +8070,8 @@ Source:: drjost, 2026-12-26 (decision 17: "saved instances convert automatically
 
 [#FR-968]
 === FR-968: Run a definition once per fixture in the instance order
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-004>>
 Priority:: should
 
@@ -8082,7 +8085,8 @@ Source:: orchestrator with drjost, 2026-12-26 (agreed in principle: "the instanc
 
 [#FR-969]
 === FR-969: A lane that does not differ per fixture is sent to all
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -8094,7 +8098,8 @@ Source:: orchestrator with drjost, 2026-12-26 (agreed in principle: "single-valu
 
 [#FR-970]
 === FR-970: Built-in input Position
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -8107,7 +8112,8 @@ Source:: orchestrator with drjost, 2026-12-26 (agreed in principle: "a built-in 
 
 [#FR-971]
 === FR-971: Direction of a phased instance
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-004>>
 Priority:: should
 
@@ -8123,7 +8129,8 @@ Source:: drjost, 2026-12-26 (chat: "effect instances that use steps that enable 
 
 [#FR-972]
 === FR-972: Direction only for phased effects
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -8135,7 +8142,8 @@ Source:: drjost, 2026-12-26 (decision 5: "shown only for phased effects"); proto
 
 [#FR-973]
 === FR-973: A per-fixture output lane is found from the definition
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -8149,7 +8157,8 @@ Source:: drjost, 2026-12-26 (answer "yes" to: phased is derived from the definit
 
 [#FR-974]
 === FR-974: Each target on its own
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -8163,7 +8172,8 @@ Source:: drjost, 2026-12-26 (decision 7: one continuous line by default, "each t
 
 [#FR-975]
 === FR-975: A per-fixture lane on a group channel is an error
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-044>>
 Priority:: should
 
@@ -8176,7 +8186,8 @@ Source:: drjost, 2026-12-26 (decision 10; answer to the error scope: "yes only o
 
 [#FR-976]
 === FR-976: An instance on a group channel mixes with its fader
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
 
@@ -8202,7 +8213,8 @@ Source:: drjost, 2026-12-26 (decision 6: Spread loses its order choices but keep
 
 [#FR-978]
 === FR-978: Pattern step along the instance order
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
 
@@ -8215,7 +8227,8 @@ Source:: drjost, 2026-12-26 (decision 6: Pattern counts in the instance order); 
 
 [#FR-979]
 === FR-979: Built-in inputs added by hand
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -8448,7 +8461,8 @@ Source:: drjost, 2026-12-26 (answer "ok to your recommendation": a fixture in tw
 
 [#FR-997]
 === FR-997: Direction Same for all
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 

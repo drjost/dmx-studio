@@ -4,8 +4,8 @@
 // the DOM; the server checks every definition again.
 //
 // @req FR-800, FR-801, FR-805, FR-807, FR-808, FR-809, FR-810, FR-811
-// @req FR-812, FR-813, FR-960, FR-961, FR-816, FR-823, FR-824, FR-825, FR-827, FR-829
-// @req FR-977, FR-831, FR-834, FR-835, FR-836
+// @req FR-812, FR-813, FR-960, FR-961, FR-816, FR-823, FR-824, FR-825, FR-827, FR-978
+// @req FR-977, FR-831, FR-834, FR-835, FR-979
 import { channelChoice, drivesGroupChannel, instanceChannels, instanceLanes } from "./mixing";
 import type { Attribute } from "../protocol/Attribute";
 import type { ClientMessage } from "../protocol/ClientMessage";
@@ -626,7 +626,7 @@ export function addInput(
 
 export type BuiltInChoice = "Tempo" | "Fixture" | "Before";
 
-/** The built-in inputs, added by hand; Fixture brings index and count (FR-836). */
+/** The built-in inputs, added by hand; Fixture brings index and count (FR-979). */
 export function addBuiltin(d: EffectDefinition, which: BuiltInChoice): Result<EffectDefinition> {
   const inputs =
     which === "Tempo"

@@ -80,7 +80,7 @@ pub struct Plan {
     /// The lanes: inputs first, then those the steps add, in order.
     lanes: Vec<(String, LaneType)>,
     inputs: usize,
-    /// The input slots that the show fills (FR-836).
+    /// The input slots that the show fills (FR-979).
     builtins: Vec<(usize, BuiltIn)>,
     /// The bypassed steps are left out (FR-810).
     ops: Vec<Op>,
@@ -251,7 +251,7 @@ impl Plan {
         at: &Moment,
         mut wrote: impl FnMut(u32, usize, f32),
     ) {
-        // @req FR-836
+        // @req FR-979
         for &(slot, source) in &self.builtins {
             values[slot] = match source {
                 // Before any time has passed the value of the input stays.
@@ -268,7 +268,7 @@ impl Plan {
             *value = lane.1.range().0;
         }
         // The index of the fixture counts over the fixtures, so that a
-        // setting reading it is index / count (FR-836).
+        // setting reading it is index / count (FR-979).
         let index = self
             .builtins
             .iter()
@@ -371,7 +371,7 @@ fn results<const N: usize>(values: [f32; N]) -> Results {
 }
 
 /// What the step computes, 0 to 1 of the range of each lane it writes.
-// @req FR-826, FR-828, FR-829, FR-831, FR-977, FR-918
+// @req FR-826, FR-828, FR-978, FR-831, FR-977, FR-918
 fn compute(
     op: &Op,
     set: &[f32; MAX_SETTINGS],

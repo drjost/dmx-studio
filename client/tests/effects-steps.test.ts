@@ -26,7 +26,7 @@ const added = (kind: StepKind) => {
 };
 
 describe("the steps per fixture and over time", () => {
-  // @req FR-829
+  // @req FR-978
   it("adds a Switch lane for a Pattern", () => {
     expect(STEPS.Pattern.group).toBe("Distribute");
     expect(added("Pattern")).toEqual({ name: "Mask", kind: { type: "Switch" } });
@@ -54,7 +54,7 @@ describe("the steps per fixture and over time", () => {
     expect(added("Envelope")?.name).toBe("Envelope");
   });
 
-  // @req FR-816, FR-836
+  // @req FR-816, FR-979
   it("adds the value before the effect as an input once", () => {
     const d = ok(addBuiltin(newDefinition("B"), "Before"));
     expect(d.inputs.at(-1)).toEqual({
@@ -64,6 +64,19 @@ describe("the steps per fixture and over time", () => {
       builtin: "Before",
     });
     expect("error" in addBuiltin(d, "Before")).toBe(true);
+  });
+
+  // @req FR-979
+  it("adds the position along the order as an input from 0 to 1", () => {
+    const d = ok(addBuiltin(newDefinition("B"), "Position"));
+    expect(d.inputs.at(-1)).toEqual({
+      name: "Position",
+      kind: { type: "Number", low: 0, high: 1 },
+      default: 0,
+      builtin: "Position",
+    });
+    // Its value differs from fixture to fixture.
+    expect(laneGrid(d).find((r) => r.lane === "Position")?.spreadFrom).toBe(0);
   });
 });
 

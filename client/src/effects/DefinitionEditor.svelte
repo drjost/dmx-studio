@@ -246,7 +246,7 @@
         <div class="t">Input</div>
         <div class="kv">
           <button type="button" class="v dashed" onclick={() => (adding = true)}>+ Channel</button>
-          <!-- @req FR-836 -->
+          <!-- @req FR-979 -->
           <button
             type="button"
             class="v dashed"
