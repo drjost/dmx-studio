@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>More ideas for the effect chain</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+a{color:#8ab8ff}a:hover{color:#b8d4ff}
+.op{height:26px;padding:0 9px;border-radius:7px;border:1px solid #333b47;background:#161a20;color:#c4cad3;font-size:12px;display:inline-flex;align-items:center}
+.op.rec{border-color:#4c9aff;background:#1c2b44;color:#e6e9ee}
+</style>
+</helmet>
+<div style="width:1280px;height:920px;box-sizing:border-box;padding:44px 64px;display:flex;flex-direction:column;gap:18px;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:14px">
+<div>
+<h1 style="margin:0;font-size:26px;font-weight:700">More ideas to choose from</h1>
+<p style="margin:6px 0 0;font-size:14px;color:#a0a8b4">Each idea has alternatives; ★ marks my suggestion. Tell me the numbers you want and which alternative, e.g. "1 ★, 4 refuse, skip 7".</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+<sc-for list="{{ideas}}" as="i" hint-placeholder-count="12">
+<div style="box-sizing:border-box;padding:14px 16px;border:1px solid #262c35;border-radius:12px;background:#12151b;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12px;font-weight:700;color:#7f8896">{{i.n}}</span><b style="font-size:15px">{{i.t}}</b></div>
+<div style="font-size:13px;line-height:1.45;color:#a0a8b4">{{i.d}}</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{i.o}}" as="o" hint-placeholder-count="3"><span class="op {{o.cls}}">{{o.l}}</span></sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":920}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const I = [
+      ['Live values on lanes', 'See the effect work while you build it: the current value of each lane at each step.', ['★ Value at each port', 'Mini meter per lane', 'Only on hover']],
+      ['Bypass and solo', 'Switch a step off to compare, as in Ableton. A bypassed step passes every lane unchanged.', ['★ Bypass per step', 'Bypass and solo', 'None']],
+      ['Fold unused lanes', 'Lanes that no later step reads and that are not published shrink to a thin line.', ['★ Fold automatically', 'Fold by hand', 'Always show']],
+      ['Reorder steps', 'Dragging a step before the step that adds a lane it reads breaks that link.', ['★ Allow, set to <unset> and warn', 'Refuse the move', 'Move the needed step along']],
+      ['Presets', 'Reuse what you built: one step, a few steps, or whole definitions.', ['Step presets', '★ Snippets of several steps', 'Whole definitions only']],
+      ['Try without an instance', 'Test sliders for the inputs inside the editor, so you can design before you connect anything.', ['★ Sliders and stage preview', 'Sliders only', 'Only through an instance']],
+      ['Mix per step', 'A dry/wet amount, like Ableton\u2019s Mix knob: blend what a step writes with what came in.', ['★ Mix % per written lane', 'One Mix per step', 'None']],
+      ['Connect by name', 'Outputs named Intensity, Red or Pan offer the matching fixture channels when you make an instance.', ['★ Suggest, you confirm', 'Connect automatically', 'Always by hand']],
+      ['Lane groups', 'Show Red, Green and Blue as one foldable group; they stay separate channels.', ['★ Group by hand', 'Group by the step that writes them', 'No groups']],
+      ['Where used', 'Which instances use this definition and what they connect, with a jump to each.', ['★ Panel in the definition', 'Only in the remove warning']],
+      ['Step library', 'How you find a step when you press + Add step.', ['★ Make · Change · Distribute · Time, with search', 'Search only', 'Favourites first']],
+      ['Editing a definition in use', 'What happens to running instances when the definition changes.', ['★ All follow at once', 'Follow after you confirm', 'Keep the old version until updated']]
+    ];
+    return { ideas: I.map((x, k) => ({ n: String(k + 1), t: x[0], d: x[1], o: x[2].map((l) => ({ l, cls: l.startsWith('★') ? 'rec' : '' })) })) };
+  }
+}
+</script>
+</body>
+</html>

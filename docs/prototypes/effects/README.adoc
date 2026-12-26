@@ -1,0 +1,27 @@
+= Effects prototype (design canvas "Effects as inputs, concept")
+
+Reference design for the effects UI (ADR-0110, Q-488). Made 2026-12-25 with
+drjost on a Design canvas; the live canvas is the private artifact
+https://claude.ai/artifact/XABoqmNV6DqYTPSLAbdpuU (slug
+f43a839f-4e5f-4ca3-a092-8a91082df51f).
+
+[cols="2,1,4",options="header"]
+|===
+|File |Status |Content
+|Editor.dc.html |final |"Chosen: lanes + starred ideas (try it)", 1440×1160: definition editor of layout A Lanes with every starred idea (example: Ballyhoo with colour). Steps Clock, Spread, Shape, Colour list; source pickers per setting; draggable lane ports; Output block with Publish and rename; remove input to <unset>; collapse lanes; bypass; live values of fixture 1; test sliders and preview of 6 movers; Add step panel; Where used.
+|Map.dc.html |final |"Map step (try it)", 1000×760: XY curve editor, smooth/linear/steps, presets, points table.
+|Library.dc.html |final |"Step library", 1440×1500: all 23 steps with settings (← = can come from a lane), Script step, formula language, recipes.
+|ChainRail.dc.html |reference |"A · Lanes (recommended)": the chosen layout before the starred ideas were added.
+|Ideas.dc.html |reference |The 12 ideas; the starred ones are in Editor.dc.html (except no. 3, ready-made definitions).
+|canvas.json |- |Positions of the artboards on the canvas.
+|===
+
+The files are canvas artboards (`<x-dc>` markup with `{{…}}` bindings and a
+`DCLogic` class); they need the canvas runtime (`support.js`, not in this
+repository) to render, so view them through the artifact link. The markup,
+colours (ADR-0090 tokens) and the behaviour in the script are readable as
+plain text.
+
+There is no phone artboard for effects: on a phone the system shows
+instance cards only (FR-823, Q-497); follow the instance cards of the
+Session page phone view and the tokens of ADR-0090.

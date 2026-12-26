@@ -1,0 +1,20 @@
+[#US-504]
+= US-504: Make colour and movement lanes with steps
+Status:: draft
+Traces to:: <<FR-826>>
+
+As a lighting operator, I want ready steps that make phases, waves, colours
+and movement figures, so that a colour chase or a circle takes three steps.
+
+== Acceptance criteria
+
+* Given a Clock step with Cycle 2 beats at 120 beats per minute, when it runs,
+then Phase rises from 0 to 1 in 1 second and starts again.
+* Given a Colour list of red and blue with Blend Cut, when Phase is 0.25, then
+the Colour lanes are red; at 0.75 blue.
+* Given a Colour list holding a palette colour, when the palette colour
+changes, then the step uses the new colour.
+* Given a Shape step with Figure Circle and Size 100 %, when Phase is 0 and
+0.5, then Pan is at opposite ends of its range.
+* Given a Wave step with Shape square and Duty 25 %, when Phase is 0.1, then
+Wave is 1; at 0.5 it is 0.

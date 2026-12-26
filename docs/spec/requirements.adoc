@@ -6357,7 +6357,8 @@ Source:: drjost, 2026-12-25 (chat: "take the channel name from the fixture defin
 
 [#FR-727]
 === FR-727: Open the shutter of located fixtures
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-037>>, <<NEED-057>>
 Priority:: should
 
@@ -6369,3 +6370,550 @@ the fixture type names no such range, the starting value the file gives, and
 output the value of the other sources again when locate ends (FR-215).
 
 Source:: drjost, 2026-12-25 (chat), after FR-701: a shutter the file starts closed (Q-452) left located fixtures dark; refines the "open shutter" of FR-214
+
+== Effects as inputs: definitions, steps and instances
+
+These requirements follow ADR-0110 and ADR-0111 (both proposed) and the
+design canvas "Effects as inputs, concept" (layout A, Lanes). A *definition*
+is a reusable effect: an Input block of named lanes, ordered steps and an
+Output block. An *instance* connects a definition to controls, values and a
+group and runs it. A *lane* is a named channel inside a definition.
+
+[#FR-800]
+=== FR-800: An effect definition of inputs, steps and outputs
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-052>>
+Priority:: should
+
+The system shall let the operator create, name, copy and delete effect
+definitions, each made of one Input block of named lanes, an ordered list of
+up to 16 steps, and one Output block, shown left to right in that order
+with one horizontal row per lane below the steps.
+
+Source:: drjost, 2026-12-25 (chat: Ableton device view as example), Q-488; prototype docs/prototypes/effects/Editor.dc.html
+
+[#FR-801]
+=== FR-801: Declare the inputs of a definition
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator adds an input to the Input block, the system shall ask for
+a name that no other lane of the definition has and a type, DMX 8, DMX 16,
+Number (with a lowest and highest value), Time (seconds or beats) or Switch
+(on or off), and make the input a lane that every step reads on request.
+
+Source:: Q-480, Q-481
+
+[#FR-802]
+=== FR-802: A new definition passes its one input through
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator creates an effect definition, the system shall give it one
+DMX 8 input named Value, no steps, and an Output block that publishes that
+lane under the same name, so that the definition passes its input through
+unchanged.
+
+Source:: Q-485
+
+[#FR-803]
+=== FR-803: A step reads lanes, writes declared lanes and passes the rest
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+While a definition runs, each step in turn shall read any lane that exists
+at its place in the order, write only the lanes it declares (one or more),
+and pass every other lane unchanged to the next step.
+
+Source:: Q-483, Q-485
+
+[#FR-804]
+=== FR-804: A step can add a lane
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When a step declares a new lane (marked + in the editor), the system shall
+add that lane with the step's type from that step onward, readable only by
+the steps to its right and by the Output block.
+
+Source:: drjost, 2026-12-25 (chat: a step adds a new channel for the following steps)
+
+[#FR-805]
+=== FR-805: A setting is a fixed value or a lane
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator opens the source picker of a step setting, the system shall
+offer a fixed value, every lane that exists at that step, and a new input,
+and apply the choice while keeping the fixed value, so that switching back
+to the fixed value restores it.
+
+Source:: Q-484; canvas artboard "Chosen: lanes + starred ideas"; prototype docs/prototypes/effects/Editor.dc.html
+
+[#FR-806]
+=== FR-806: Convert a lane to the range of a setting
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When a setting reads a lane of another type or resolution, the system shall
+scale the lane's full range linearly onto the range the setting declares,
+treat a Switch as the lowest or highest value, and treat any value above the
+middle of the range as on for a Switch setting.
+
+Source:: Q-480, Q-481
+
+[#FR-807]
+=== FR-807: Connect a setting by dragging a lane port
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: could
+
+While the operator drags the port of a lane in the lanes area, the system
+shall highlight every setting able to read the lane at its place and, on
+drop on one of them, connect that setting to the lane as FR-805 does.
+
+Source:: drjost, 2026-12-25 (chat: "maybe drag n drop?"); prototype docs/prototypes/effects/Editor.dc.html
+
+[#FR-808]
+=== FR-808: Remove a lane that is in use
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator removes a lane that a setting, a later step or the Output
+block reads, the system shall list every such use and, on confirmation,
+remove the lane, mark each use as <unset>, let each <unset> setting use its
+fixed value and each <unset> output publish nothing, and show a warning on
+the step, on the collapsed lanes summary and on every instance of the
+definition until a source is picked.
+
+Source:: Q-486, Q-501
+
+[#FR-809]
+=== FR-809: Choose and name the outputs
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator switches Publish on for a lane in the Output block and
+gives it a name, the system shall make the lane an output of the definition
+under that name, and refuse a name that another output of the
+definition has with a message that names the other output.
+
+Source:: drjost, 2026-12-25 (chat: "the final output block selects which internal channels are published and under what name", "renaming output channel names"); prototype docs/prototypes/effects/Editor.dc.html
+
+[#FR-810]
+=== FR-810: Bypass a step
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+While a step is bypassed, the system shall pass every lane unchanged past it
+and treat lanes it adds as their fixed starting value.
+
+Source:: canvas idea "bypass per step" (starred), Q-488; prototype docs/prototypes/effects/Editor.dc.html
+
+[#FR-811]
+=== FR-811: Collapse the lanes area
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator collapses the lanes area, the system shall show instead one
+line per step with the lanes it reads and writes, and the warnings of
+FR-808, and keep the choice per definition.
+
+Source:: drjost, 2026-12-25 (chat: "make the lanes view below collapsible"); prototype docs/prototypes/effects/Editor.dc.html
+
+[#FR-812]
+=== FR-812: Test a definition while editing
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+While the operator edits a definition, the system shall offer a test slider
+for each input, run the definition on a preview of six fixtures in stage
+order, and show the live value of every lane for the first of them, without
+sending anything to the lights.
+
+Source:: canvas ideas "live values" and "preview" (starred), Q-488; prototype docs/prototypes/effects/Editor.dc.html
+
+[#FR-813]
+=== FR-813: Show where a definition is used
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator opens a definition, the system shall list its instances
+with the group each acts across and what each input is connected to, and
+open an instance on selection.
+
+Source:: canvas idea "where used" (starred), Q-488; prototype docs/prototypes/effects/Editor.dc.html
+
+[#FR-814]
+=== FR-814: Make an instance of a definition
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-018>>
+Priority:: should
+
+When the operator makes an instance of a definition, the system shall ask for
+one group it acts across, let the operator connect each input to a fixed
+value, a control of a Live page, a group channel or an output of another
+instance, and connect each output to a channel or attribute of the fixtures
+of that group.
+
+Source:: drjost, 2026-12-25 (chat: "input and output agnostic … reused and instantiated multiple times"), Q-493
+
+[#FR-815]
+=== FR-815: An instance output is a source of the channels
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-044>>
+Priority:: should
+
+While an instance runs, the system shall add each connected output as a
+source of every channel it targets, mix it with the channel's other sources,
+the channel value of FR-721 included, by the fixed rule of ADR-0060, and list
+it in Signal flow (FR-715) under the instance name as the input kind Effect
+instances, in the place of the kinds animations and Session clips and
+devices.
+
+Source:: drjost, 2026-12-25 (chat: integrating effects into the current design without changing the mix logic), Q-491; fits FR-715, FR-716 and FR-721 (orchestrator note, 2026-12-25)
+
+[#FR-816]
+=== FR-816: A definition that reads the value before it acts after the mix
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+Where a definition reads the built-in input "Value before the effect", the
+system shall apply each instance of it after the mix of the channels it
+targets, giving the definition the mixed value as that input and outputting
+the result in its place.
+
+Source:: Q-491
+
+[#FR-817]
+=== FR-817: Feed one instance into another
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-052>>
+Priority:: should
+
+When the operator connects an input of an instance to an output of another
+instance, the system shall use that output's value of the same frame and
+refuse a connection that would make a loop with a message naming the
+instances of the loop.
+
+Source:: Q-487
+
+[#FR-818]
+=== FR-818: Start and stop an instance like a clip
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-050>>, <<NEED-009>>
+Priority:: should
+
+The system shall start and stop an instance from a Live button, a scene or a
+Session cell, at the next beat or bar where launch quantise is set (FR-445),
+and fade it in or out over the fade time of the instance.
+
+Source:: Q-492
+
+[#FR-819]
+=== FR-819: Scenes crossfade their instances
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-003>>
+Priority:: should
+
+When the operator recalls a scene, the system shall fade out the instances
+that only the scene it replaces contains, fade in those that only the new
+scene contains, and keep running, without a jump, those that both contain.
+
+Source:: Q-492; takes the place of FR-108 and FR-109 (Q-500)
+
+[#FR-820]
+=== FR-820: The speed master scales the effects
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-009>>
+Priority:: should
+
+While the speed master (FR-106) is not at 100 %, the system shall multiply
+the built-in input Tempo and the speed of every Clock step of every running
+instance by its value.
+
+Source:: Q-495
+
+[#FR-821]
+=== FR-821: Keep definitions in the show and in a shared library
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-007>>
+Priority:: should
+
+The system shall save each definition used by a show in its show file, and
+let the operator store a definition in a library on the server from which
+every show copies it.
+
+Source:: Q-494
+
+[#FR-822]
+=== FR-822: Limits of definitions and instances
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+The system shall refuse a 17th step or a 25th lane in a definition, and a
+33rd running instance, with a message that names the limit.
+
+Source:: Q-498 (values to be checked by the benchmark of NFR-070)
+
+[#FR-823]
+=== FR-823: Instance cards on a phone
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-002>>
+Priority:: should
+
+While the screen is phone-sized, the system shall show effects as instance
+cards with start, stop and the inputs connected to fixed values, without the
+definition editor.
+
+Source:: Q-497; prototype docs/prototypes/effects/README.adoc (no phone artboard; instance cards)
+
+[#FR-824]
+=== FR-824: Make controls from an instance
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-015>>
+Priority:: could
+
+When the operator chooses Make controls on an instance, the system shall add
+a Live page with a start and stop button and one fader per input of the
+instance, each linked to that input.
+
+Source:: Q-499; prototype docs/prototypes/effects/Editor.dc.html (instance strip)
+
+[#FR-825]
+=== FR-825: MIDI learn for test sliders
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-012>>
+Priority:: could
+
+When the operator chooses MIDI learn on a test slider of the definition
+editor and moves a control of a connected MIDI device, the system shall link
+that control to the slider for the rest of the editing session.
+
+Source:: Q-499
+
+[#FR-826]
+=== FR-826: Steps that make a lane
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-004>>
+Priority:: should
+
+The system shall offer the steps Clock (a repeating phase 0 to 1 from Cycle,
+Clock, Direction and Offset), Wave (sine, triangle, ramp up, ramp down,
+square or pulse of a phase), Steps (a list of values over a phase, with
+Glide), Random (a new value per beat or cycle, per fixture), Colour list
+(colours or palette colours, with the current colour of each palette colour,
+over a phase, cut or faded, writing red, green and blue), Hue (a
+colour from hue, saturation and brightness), Shape (circle, eight, line,
+square or triangle, writing pan and tilt) and Value (a fixed value as a new
+lane).
+
+Source:: Q-489; canvas artboard "Step library", group Make; prototype docs/prototypes/effects/Library.dc.html
+
+[#FR-827]
+=== FR-827: Map step with a curve editor
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+The system shall offer a Map step that shows its input on the X axis and its
+output on the Y axis of a square plane, lets the operator add, drag and
+remove points with a smooth, linear or stepped line between them, offers
+presets (straight, invert, ease in, ease out, S-curve, steps), and writes
+the input lane or a new lane.
+
+Source:: Q-490, Q-499; canvas artboard "Map step"; prototype docs/prototypes/effects/Map.dc.html
+
+[#FR-828]
+=== FR-828: Steps that change a lane
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+The system shall offer the steps Range (0 to 1 onto Low to High, inverted
+when Low is above High), Curve (ease in, ease out, S-curve or exponential
+with a strength), Math (add, subtract, multiply, minimum, maximum or average
+of two lanes), Smooth (glide with an up and a down time), Blend (crossfade
+of two lanes), Limit (keep between a lowest and a highest value) and Snap
+(round to a number of levels).
+
+Source:: Q-489, Q-490 (Range and Curve stay as shortcuts of Map); prototype docs/prototypes/effects/Library.dc.html
+
+[#FR-829]
+=== FR-829: Pattern step
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-018>>
+Priority:: should
+
+The system shall offer a Pattern step that adds a Switch lane per fixture
+which is on for the fixtures the pattern picks (odd, even, every n-th,
+halves or blocks of a size), and off for the others, or the reverse when
+Invert is set.
+
+Source:: Q-489
+
+[#FR-830]
+=== FR-830: Spread step
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-004>>
+Priority:: should
+
+The system shall offer a Spread step that turns a phase lane into one phase
+per fixture of the instance's group, offset by Amount along the chosen
+order (stage left to right, front to back, patch order or mirrored) and
+repeated over the set number of wings.
+
+Source:: Q-482
+
+[#FR-831]
+=== FR-831: Steps that act over time
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-009>>
+Priority:: should
+
+The system shall offer the steps Hold (keep a value until a trigger or the
+next beat or bar), Delay (delay a lane by beats or seconds), Trigger (a
+Switch on each beat or bar, or when a lane passes a level) and Envelope (a
+rise, hold and fall each time a Switch turns on).
+
+Source:: Q-489
+
+[#FR-832]
+=== FR-832: Script step with one formula per lane
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-054>>
+Priority:: should
+
+The system shall offer a Script step that holds one formula for each lane it
+writes, evaluates each formula per fixture and frame by ADR-0077 as amended
+by ADR-0111, maps a result from 0 to 1 onto the lane's range, refuses an
+invalid formula with a plain message, keeps the last valid formula running
+while the text is invalid, and keeps the refused text in the project.
+
+Source:: Q-489
+
+[#FR-833]
+=== FR-833: Lanes, pi, comparisons and if in formulas
+Status:: draft
+Traces to:: <<NEED-054>>, <<NEED-070>>
+Priority:: should
+
+While the system evaluates a formula of a Script step, the system shall
+provide every lane that exists at that step as a variable by its name, the
+constant pi, the comparisons <, >, <=, >=, == and != with the result 1 or
+0, and the function if(condition, a, b) that gives a when the condition is
+not 0 and b otherwise.
+
+Source:: Q-489, ADR-0111
+
+[#FR-834]
+=== FR-834: Curve thumbnails on steps
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: could
+
+The system shall show on the header of every Map, Curve, Range and Wave step
+a small drawing of its response from input 0 to 1, updated as the settings
+change.
+
+Source:: Q-499; prototype docs/prototypes/effects/Map.dc.html and Editor.dc.html
+
+[#FR-835]
+=== FR-835: Show and stop the running instances
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-006>>
+Priority:: should
+
+The system shall list the running instances with their group and a stop
+button each, and stop them all with one Stop all effects button.
+
+Source:: takes the place of FR-141 and FR-142 (Q-500); prototype docs/prototypes/effects/Editor.dc.html (instance strip)
+
+[#FR-836]
+=== FR-836: Built-in inputs added by hand
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator adds a built-in input to the Input block, the system shall
+offer Tempo (the show tempo in beats per minute), Fixture (index and count
+of the fixture in the instance's group) and Value before the effect (FR-816),
+and fill it from the show for every instance.
+
+Source:: Q-485 (internal channels are added by hand, only where needed); prototype docs/prototypes/effects/Editor.dc.html
+
+[#NFR-070]
+=== NFR-070: Steady output with running effects
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-070>>, <<NEED-001>>, <<NEED-004>>
+
+While 32 instances of definitions with 16 steps and 24 lanes each act on the
+fixtures of 4 universes on a Raspberry Pi 4, the system shall send each
+universe 40 times per second with no gap longer than 50 ms.
+
+Source:: Q-498, values from NFR-001
+
+[#NFR-071]
+=== NFR-071: Formulas of a Script step cannot reach outside their inputs
+Status:: draft
+Quality:: security
+Traces to:: <<NEED-054>>, <<NEED-070>>
+
+The system shall evaluate a formula of a Script step with access only to
+the variables, functions and constants of FR-833 and ADR-0077, so that a
+formula cannot read or write files, use the network, start programs or
+change other parts of the system.
+
+Source:: takes the place of NFR-054 (Q-500)
+
+[#FR-837]
+=== FR-837: Clips in the cells of the session grid hold instances
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-070>>, <<NEED-003>>
+Priority:: should
+
+The system shall let each cell of the session grid hold either nothing or one
+clip, where a clip is an effect instance (FR-814) or a look of static values.
+
+Source:: Q-230, Q-492, Q-500; takes the place of FR-442
+
+[#FR-838]
+=== FR-838: Warn about flashing effects
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-070>>
+Priority:: should
+
+When an effect instance or the test preview of a definition changes an
+intensity or colour output more than 3 times per second between low and
+high, the system shall show a warning about photosensitive people next to
+the instance or the preview.
+
+Source:: risk R-06; takes the place of FR-043 for effects (Q-500)
+
+[#NFR-072]
+=== NFR-072: Damaged effect definitions are refused one by one
+Status:: draft
+Quality:: reliability
+Traces to:: <<NEED-070>>, <<NEED-030>>
+
+When a project file or the shared library holds an effect definition that
+breaks the limits of FR-822 or contains a loop, the system shall refuse
+that definition with a message that names it, load the rest within the
+time of NFR-027, and keep the output at 40 frames per second.
+
+Source:: risk R-41, ADR-0113

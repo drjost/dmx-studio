@@ -131,3 +131,11 @@ include::0090-the-look-of-ui-prototype-2-replaces-the-dense-style.adoc[leveloffs
 include::0093-channels-signal-flow-and-animations-follow-the-boards.adoc[leveloffset=+1]
 
 include::0094-build-the-built-in-library-with-the-server-importers.adoc[leveloffset=+1]
+
+include::0110-effects-are-reusable-definitions-of-lanes-and-steps-run-as-instances.adoc[leveloffset=+1]
+
+include::0111-formulas-of-a-script-step-read-lanes-and-gain-pi-comparisons-and-if.adoc[leveloffset=+1]
+
+include::0112-the-engine-runs-effects-as-compiled-step-plans-in-dependency-order.adoc[leveloffset=+1]
+
+include::0113-effect-definitions-are-copied-into-the-project-file-and-a-shared-library-table.adoc[leveloffset=+1]

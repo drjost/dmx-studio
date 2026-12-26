@@ -1,0 +1,47 @@
+[#ADR-0111]
+= ADR-0111: Formulas of a Script step read lanes by name and gain pi, comparisons and if
+:status: accepted
+:date: 2026-12-25
+:decision-makers: drjost (accepted 2026-12-25), proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-832>>, <<FR-833>>, <<NEED-054>>, <<ADR-0077>>, <<ADR-0110>>, Q-489
+
+== Context and problem statement
+
+The expression language of ADR-0077 knows t, beat, i, n and value and no
+choices. A Script step (ADR-0110) writes one formula per lane and must read
+the other lanes and decide, for example "flash on every beat" (Q-489).
+
+== Decision drivers
+
+* NFR-054: formulas cannot reach outside their inputs; no loops, no state.
+* Keep the parser of ADR-0077 (MAX_LENGTH 256, MAX_DEPTH 32, last valid kept).
+
+== Considered options
+
+. *Do nothing*: only the variables of ADR-0077.
+. *A full script language* with variables, loops and state.
+. *Small additions*: lanes at the step as variables by name, the constant
+  pi, comparisons < > <= >= == != giving 1 or 0, and if(condition, a, b).
+
+== Decision outcome
+
+Chosen option 3, because it covers the recipes of the step library while
+evaluation stays bounded and stateless. A lane name that equals a built-in
+variable or function is refused when the lane is named. Both branches of
+if are parsed; only the chosen one counts.
+
+=== Consequences
+
+* Good, because existing formulas keep their meaning.
+* Bad, because lane names now share the name space of the language.
+
+=== Confirmation
+
+Unit tests in server/src/expression.rs and client/src/lib/expression.ts
+with `@req FR-833`.
+
+== More information
+
+Accepted by drjost, 2026-12-25, together with ADR-0110.

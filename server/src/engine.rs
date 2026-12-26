@@ -2702,8 +2702,8 @@ impl Engine {
     /// gobo and prism, with pan and tilt at their centre; this wins over
     /// every other source (Q-188). "No gobo" is the range named "open" of the
     /// gobo channel, otherwise DMX 0 (Q-190); the colour wheel and the prism
-    /// follow the same rule.
-    // @req FR-214
+    /// follow the same rule. Each shutter channel is opened (FR-727).
+    // @req FR-214, FR-727
     fn light_located(&self, frame: &mut Frame) {
         for fixture in self
             .fixtures
@@ -2740,6 +2740,12 @@ impl Engine {
             for (offset, out) in render(fixture, details, &levels).into_iter().enumerate() {
                 if let Some((value, _)) = out {
                     data[usize::from(fixture.address) - 1 + offset] = value;
+                }
+            }
+            // @req FR-727
+            for (offset, &attribute) in fixture.channels.iter().enumerate() {
+                if attribute == Attribute::Shutter {
+                    data[usize::from(fixture.address) - 1 + offset] = open_shutter(details, offset);
                 }
             }
         }
@@ -4171,6 +4177,39 @@ fn render(
             Some((value, order))
         })
         .collect()
+}
+
+/// Whether a range name says that the shutter is open, such as "Open",
+/// "Shutter open" or "Open (LED on)".
+// @req FR-727
+pub(crate) fn names_open_shutter(name: &str) -> bool {
+    let name = name.split(" (").next().unwrap_or_default().trim();
+    ["open", "shutter open", "open shutter", "shutteropen"]
+        .iter()
+        .any(|open| name.eq_ignore_ascii_case(open))
+}
+
+/// The DMX value that opens the shutter channel at `offset`: the start of
+/// its first range named open, otherwise its starting value. The fine part
+/// of such a range start is 0.
+// @req FR-727
+fn open_shutter(details: &[ChannelDetail], offset: usize) -> u8 {
+    let Some(detail) = details.get(offset) else {
+        return 0;
+    };
+    let coarse = detail
+        .fine_of
+        .and_then(|coarse| details.get(usize::from(coarse)));
+    let open = coarse
+        .unwrap_or(detail)
+        .ranges
+        .iter()
+        .find(|r| names_open_shutter(&r.name));
+    match open {
+        Some(_) if coarse.is_some() => 0,
+        Some(range) => u8::try_from(range.low).unwrap_or(u8::MAX),
+        None => detail.default,
+    }
 }
 
 /// The level that outputs the middle of the first range of a coarse
