@@ -371,3 +371,15 @@ include::US-510-start-effects-like-clips.adoc[leveloffset=+1]
 include::US-511-keep-and-share-effect-definitions.adoc[leveloffset=+1]
 
 include::US-512-effects-on-a-phone-and-as-controls.adoc[leveloffset=+1]
+
+include::US-600-see-on-each-fader-the-colour-it-drives.adoc[leveloffset=+1]
+
+include::US-601-choose-what-a-fader-knob-shows.adoc[leveloffset=+1]
+
+include::US-602-watch-the-colours-of-a-group-on-the-live-page.adoc[leveloffset=+1]
+
+include::US-603-see-a-group-on-a-plan-of-the-stage.adoc[leveloffset=+1]
+
+include::US-604-meter-levels-and-read-the-show-status.adoc[leveloffset=+1]
+
+include::US-605-see-displays-on-a-phone.adoc[leveloffset=+1]

@@ -1,0 +1,23 @@
+[#US-604]
+= US-604: Meter levels and read the show status
+Status:: draft
+Traces to:: <<FR-912>>, <<FR-913>>
+
+As a lighting operator, I want read-only level bars and a status panel on
+my Live page, so that I see levels, tempo, scene and running effects at a
+glance.
+
+== Acceptance criteria
+
+* Given a Level meter display of the group channels Wash Dimmer and Spots
+Dimmer and the fixture channel Haze, when Haze is at 30 %, then the bar
+Haze stands at 30 % and has no handle, and touching it changes nothing.
+* Given a meter of Wash Dimmer and one fixture of Wash at 100 % while the
+others are at 40 %, when it is shown, then the bar stands at 100 %.
+* Given a Status display at 124 BPM in 4/4, when beat 3 plays, then it shows
+"124", the third of 4 marks lit, the bar number and the scene Verse 2.
+* Given the effects Rainbow chase on Wash and Ballyhoo on Spots running,
+when I stop Ballyhoo, then the Status display lists only Rainbow chase with
+Wash; with none running it shows "None".
+* Given the speed master at 150 % and the grand master at 80 %, when the
+Status display is shown, then it shows "Speed 150 %" and "Grand master 80 %".

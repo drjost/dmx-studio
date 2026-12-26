@@ -1,0 +1,18 @@
+[#US-605]
+= US-605: See displays on a phone
+Status:: draft
+Traces to:: <<FR-914>>, <<FR-902>>
+
+As a lighting operator, I want the displays of my Live page on my phone,
+so that I see the light while I walk the venue.
+
+== Acceptance criteria
+
+* Given a page with a Fixture colours display of 12 fixtures, when I open
+it on a phone, then the tiles stand across the full width in 2 rows of 6.
+* Given a page with a Status display, when I open it on a phone, then the
+tempo and beat show in the top bar and the running effects as a card.
+* Given a fader with a stripe on that page, when the phone shows it, then
+its knob carries the same stripe as on the desktop.
+* Given the colour display on the phone, when I tap a tile, then its
+values open in a sheet from the bottom.
