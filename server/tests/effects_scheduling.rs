@@ -191,6 +191,49 @@ fn a_cell_holds_one_instance_that_starts_and_stops_with_its_column() {
     assert!(!engine.scenes()[0].clips.contains_key("FX"));
 }
 
+// @req FR-835, FR-837
+#[test]
+fn a_column_release_keeps_what_a_live_button_started_and_stop_all_does_not() {
+    let start = Instant::now();
+    let (mut engine, ids) = rig(start);
+    engine.set_quantise(Quantise::None);
+    for (name, attribute) in [("A", Attribute::Red), ("B", Attribute::Intensity)] {
+        engine
+            .set_effect_instance(instance(name, "Level", attribute, 0))
+            .unwrap();
+    }
+    engine.save_scene("One", &ids, Duration::ZERO).unwrap();
+    engine.add_column("FX").unwrap();
+    engine.set_clip("One", "FX", holding("A")).unwrap();
+
+    // The button started it, then the column took it too.
+    engine.launch_effect("A", start).unwrap();
+    engine.launch_clip("FX", "One", at(start, 0.5)).unwrap();
+    engine.stop_column("FX", at(start, 1.0)).unwrap();
+    assert_eq!(engine.running_effects(), ["A"]);
+    // The column took it first, then the button.
+    engine.release_effect("A", at(start, 1.5)).unwrap();
+    assert!(
+        engine.running_effects().is_empty(),
+        "its button releases it"
+    );
+    engine.launch_clip("FX", "One", at(start, 2.0)).unwrap();
+    engine.launch_effect("A", at(start, 2.5)).unwrap();
+    engine.stop_column("FX", at(start, 3.0)).unwrap();
+    assert_eq!(engine.running_effects(), ["A"]);
+
+    // What only the column started goes with it.
+    engine.release_effect("A", at(start, 3.5)).unwrap();
+    engine.launch_clip("FX", "One", at(start, 4.0)).unwrap();
+    engine.stop_column("FX", at(start, 4.5)).unwrap();
+    assert!(engine.running_effects().is_empty());
+
+    // Stop all stops what a button started as well.
+    engine.launch_effect("B", at(start, 5.0)).unwrap();
+    engine.stop_all(at(start, 5.5));
+    assert!(engine.running_effects().is_empty());
+}
+
 // @req FR-819
 #[test]
 fn recalling_a_scene_crossfades_the_instances_and_keeps_those_of_both() {

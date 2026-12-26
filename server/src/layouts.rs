@@ -318,7 +318,8 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(optional, as = "Option<bool>")]
     pub linked: bool,
-    /// What the knob stripe of a fader shows (FR-904, FR-905, FR-915).
+    /// What the knob stripe of a fader shows (FR-904, FR-905).
+    // @req FR-915
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub indicator: Option<Indicator>,

@@ -4,7 +4,7 @@
   import DefinitionEditor from "../effects/DefinitionEditor.svelte";
   import Dialog from "../effects/Dialog.svelte";
   import { untrack } from "svelte";
-  import { freeName } from "../lib/effects";
+  import { freeName, runningInstances } from "../lib/effects";
   import type { ScreenContext } from "./context";
   import "../effects/effects.css";
 
@@ -14,6 +14,8 @@
   let selected = $state("");
   const definition = $derived(definitions.find((d) => d.name === selected) ?? definitions[0]);
   const names = $derived(definitions.map((d) => d.name));
+  // @req FR-835
+  const running = $derived(runningInstances(ctx.show));
 
   // A definition renamed on the server takes the choice and the test sliders
   // with it; a deleted one is told.
@@ -117,6 +119,30 @@
     <p class="told" role="status">{told}</p>
   {/if}
 
+  <!-- @req FR-835 -->
+  <section class="running" aria-label="Running effects">
+    <b>Running effects</b>
+    {#each running as r (r.name)}
+      <span class="one">
+        {r.name} <em>{r.group}</em>
+        <button
+          type="button"
+          class="fx-sb"
+          aria-label={`Stop ${r.name}`}
+          onclick={() => ctx.send({ type: "StopEffect", name: r.name })}
+        >
+          Stop
+        </button>
+      </span>
+    {:else}
+      <span class="none">none</span>
+    {/each}
+    <span class="fx-grow"></span>
+    <button type="button" class="fx-sb" onclick={() => ctx.send({ type: "StopAllEffects" })}>
+      Stop all effects
+    </button>
+  </section>
+
   {#if definition}
     {#key definition.name}
       {const values = $derived(tested[definition.name] ?? {})}
@@ -193,6 +219,23 @@
     align-items: center;
     gap: 6px;
     width: min(1320px, 100%);
+  }
+  .running {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    width: min(1320px, 100%);
+  }
+  .one {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .running em,
+  .none {
+    color: var(--muted);
+    font-style: normal;
   }
   form {
     display: flex;

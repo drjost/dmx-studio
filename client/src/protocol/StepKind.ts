@@ -3,4 +3,4 @@
 /**
  * The steps of the first set (FR-826, FR-828, FR-832).
  */
-export type StepKind = "Clock" | "Wave" | "Steps" | "Random" | "ColourList" | "Hue" | "Shape" | "Value" | "Map" | "Range" | "Curve" | "Math" | "Smooth" | "Blend" | "Limit" | "Snap" | "Script";
+export type StepKind = "Clock" | "Wave" | "Steps" | "Random" | "ColourList" | "Hue" | "Shape" | "Value" | "Map" | "Range" | "Curve" | "Math" | "Smooth" | "Blend" | "Limit" | "Snap" | "Script" | "Pattern" | "Spread" | "Hold" | "Delay" | "Trigger" | "Envelope";

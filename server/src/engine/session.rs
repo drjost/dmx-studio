@@ -404,6 +404,11 @@ impl Engine {
         self.show_tempo.beat_one.or(self.clock.anchor)
     }
 
+    /// Whether the show counts beats yet.
+    pub(super) fn has_beat(&self) -> bool {
+        self.count_from().is_some()
+    }
+
     /// The beat at `now`, counted from 0 at a beat 1 (FR-445, FR-455).
     // @req FR-445, FR-455
     pub fn beat_at(&self, now: Instant) -> f64 {
@@ -708,6 +713,9 @@ impl Engine {
             }
             self.end_clip(&column, now, true);
         }
+        // Stop all also stops what a button started (Q-502).
+        // @req FR-835
+        self.fade_out_all_effects(now);
         self.prune_animations(now);
         for running in &mut self.animations {
             if !running.stopping {
@@ -783,7 +791,7 @@ impl Engine {
                 .values()
                 .any(|r| r.instance.as_deref() == Some(before.as_str()))
         {
-            self.fade_out_effect(&before, at);
+            self.drop_effect(&before, at);
         }
         if let Some(instance) = instance {
             // A full engine refuses it; the clip then plays without it.
@@ -1044,7 +1052,7 @@ impl Engine {
         }
         self.prune_animations(now);
         for name in before.iter().filter(|n| !after.contains(n)) {
-            self.fade_out_effect(name, now);
+            self.drop_effect(name, now);
         }
         // Those of both scenes go on; they count as changed now, so that
         // they win over the values the scene sets.
