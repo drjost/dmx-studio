@@ -157,14 +157,19 @@
 
   // @req FR-808
   let removing = $state("");
+  // What is saved instead of removing the lane, when a step stops adding it.
+  let without: EffectDefinition | undefined = $state();
   const uses = $derived(removing ? usesOf(definition, removing) : []);
   function removeLane(lane: string) {
     open = "";
+    without = undefined;
     if (usesOf(definition, lane).length) removing = lane;
     else confirmRemove(lane);
   }
   function confirmRemove(lane: string) {
-    ctx.send({ type: "RemoveEffectLane", definition: definition.name, lane, confirmed: true });
+    if (without) save(without);
+    else ctx.send({ type: "RemoveEffectLane", definition: definition.name, lane, confirmed: true });
+    without = undefined;
     removing = "";
   }
 
@@ -277,6 +282,11 @@
           {setDrag}
           {save}
           onmap={() => (mapStep = place)}
+          confirm={(lane, next) => {
+            open = "";
+            without = next;
+            removing = lane;
+          }}
         />
       {/each}
       <div class="hdc output">

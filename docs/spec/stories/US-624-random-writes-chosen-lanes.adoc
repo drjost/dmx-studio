@@ -1,0 +1,22 @@
+[#US-624]
+= US-624: Let a Random step write the lanes I choose
+Status:: implemented
+Traces to:: <<FR-918>>
+
+As a lighting operator, I want to choose which lanes a Random step writes, one
+or several, so that one step gives different random values to several lanes
+with the same timing.
+
+== Acceptance criteria
+
+* Given a Random step that writes three lanes, when it runs, then all three
+change at the same moments and each has its own value.
+* Given a Random step that writes an existing lane, when it runs, then the
+steps after it and the outputs read the random value, scaled onto the range of
+the lane, and the steps before it read the old value.
+* Given a Random step with the one lane it had before, when it runs, then its
+values are the same as before.
+* Given a Random step, when it is given a ninth lane or the same lane twice,
+then the definition is refused with a message.
+* Given a Random step in the editor, when the operator adds, changes or removes
+a lane it writes, then the lanes area shows a port for every lane written.

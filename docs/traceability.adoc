@@ -48,7 +48,7 @@
 |<<NEED-054,NEED-054>> |Make own patterns with a formula |<<STK-001,STK-001>> |<<FR-490,FR-490>>, <<FR-491,FR-491>>, <<FR-492,FR-492>>, <<FR-493,FR-493>>, <<FR-494,FR-494>>, <<FR-495,FR-495>>, <<FR-496,FR-496>>, <<FR-497,FR-497>>, <<FR-498,FR-498>>, <<FR-499,FR-499>>, <<FR-551,FR-551>>, <<FR-832,FR-832>>, <<FR-833,FR-833>>, <<NFR-054,NFR-054>>, <<NFR-055,NFR-055>>, <<NFR-071,NFR-071>>
 |<<NEED-056,NEED-056>> |Use the screen in a dark venue |<<STK-001,STK-001>> |<<NFR-056,NFR-056>>, <<NFR-057,NFR-057>>
 |<<NEED-057,NEED-057>> |Use every function of common fixtures |<<STK-001,STK-001>> |<<FR-701,FR-701>>, <<FR-702,FR-702>>, <<FR-703,FR-703>>, <<FR-704,FR-704>>, <<FR-705,FR-705>>, <<FR-706,FR-706>>, <<FR-707,FR-707>>, <<FR-708,FR-708>>, <<FR-709,FR-709>>, <<FR-710,FR-710>>, <<FR-711,FR-711>>, <<FR-727,FR-727>>
-|<<NEED-070,NEED-070>> |Design an effect once and use it on any lights |<<STK-001,STK-001>> |<<FR-800,FR-800>>, <<FR-801,FR-801>>, <<FR-802,FR-802>>, <<FR-803,FR-803>>, <<FR-804,FR-804>>, <<FR-805,FR-805>>, <<FR-806,FR-806>>, <<FR-807,FR-807>>, <<FR-808,FR-808>>, <<FR-809,FR-809>>, <<FR-810,FR-810>>, <<FR-811,FR-811>>, <<FR-812,FR-812>>, <<FR-813,FR-813>>, <<FR-814,FR-814>>, <<FR-815,FR-815>>, <<FR-816,FR-816>>, <<FR-817,FR-817>>, <<FR-818,FR-818>>, <<FR-819,FR-819>>, <<FR-820,FR-820>>, <<FR-821,FR-821>>, <<FR-822,FR-822>>, <<FR-823,FR-823>>, <<FR-824,FR-824>>, <<FR-825,FR-825>>, <<FR-826,FR-826>>, <<FR-827,FR-827>>, <<FR-828,FR-828>>, <<FR-829,FR-829>>, <<FR-830,FR-830>>, <<FR-831,FR-831>>, <<FR-832,FR-832>>, <<FR-833,FR-833>>, <<FR-834,FR-834>>, <<FR-835,FR-835>>, <<FR-836,FR-836>>, <<FR-837,FR-837>>, <<FR-838,FR-838>>, <<FR-839,FR-839>>, <<FR-840,FR-840>>, <<FR-845,FR-845>>, <<FR-846,FR-846>>, <<FR-916,FR-916>>, <<FR-917,FR-917>>, <<FR-932,FR-932>>, <<NFR-070,NFR-070>>, <<NFR-071,NFR-071>>, <<NFR-072,NFR-072>>
+|<<NEED-070,NEED-070>> |Design an effect once and use it on any lights |<<STK-001,STK-001>> |<<FR-800,FR-800>>, <<FR-801,FR-801>>, <<FR-802,FR-802>>, <<FR-803,FR-803>>, <<FR-804,FR-804>>, <<FR-805,FR-805>>, <<FR-806,FR-806>>, <<FR-807,FR-807>>, <<FR-808,FR-808>>, <<FR-809,FR-809>>, <<FR-810,FR-810>>, <<FR-811,FR-811>>, <<FR-812,FR-812>>, <<FR-813,FR-813>>, <<FR-814,FR-814>>, <<FR-815,FR-815>>, <<FR-816,FR-816>>, <<FR-817,FR-817>>, <<FR-818,FR-818>>, <<FR-819,FR-819>>, <<FR-820,FR-820>>, <<FR-821,FR-821>>, <<FR-822,FR-822>>, <<FR-823,FR-823>>, <<FR-824,FR-824>>, <<FR-825,FR-825>>, <<FR-826,FR-826>>, <<FR-827,FR-827>>, <<FR-828,FR-828>>, <<FR-829,FR-829>>, <<FR-830,FR-830>>, <<FR-831,FR-831>>, <<FR-832,FR-832>>, <<FR-833,FR-833>>, <<FR-834,FR-834>>, <<FR-835,FR-835>>, <<FR-836,FR-836>>, <<FR-837,FR-837>>, <<FR-838,FR-838>>, <<FR-839,FR-839>>, <<FR-840,FR-840>>, <<FR-845,FR-845>>, <<FR-846,FR-846>>, <<FR-916,FR-916>>, <<FR-917,FR-917>>, <<FR-918,FR-918>>, <<FR-932,FR-932>>, <<NFR-070,NFR-070>>, <<NFR-071,NFR-071>>, <<NFR-072,NFR-072>>
 |<<NEED-075,NEED-075>> |See on the Live page what the lights do |<<STK-001,STK-001>> |<<FR-900,FR-900>>, <<FR-901,FR-901>>, <<FR-906,FR-906>>, <<FR-907,FR-907>>, <<FR-908,FR-908>>, <<FR-909,FR-909>>, <<FR-910,FR-910>>, <<FR-911,FR-911>>, <<FR-912,FR-912>>, <<FR-913,FR-913>>, <<FR-914,FR-914>>, <<FR-915,FR-915>>, <<NFR-090,NFR-090>>
 |<<NEED-076,NEED-076>> |See on each fader what it drives |<<STK-001,STK-001>> |<<FR-900,FR-900>>, <<FR-902,FR-902>>, <<FR-903,FR-903>>, <<FR-904,FR-904>>, <<FR-905,FR-905>>, <<FR-915,FR-915>>, <<NFR-090,NFR-090>>
 |<<NEED-077,NEED-077>> |Switch the whole colour look with one master palette |<<STK-001,STK-001>> |<<FR-930,FR-930>>, <<FR-931,FR-931>>, <<FR-932,FR-932>>, <<FR-933,FR-933>>, <<FR-934,FR-934>>, <<FR-935,FR-935>>, <<FR-936,FR-936>>, <<FR-937,FR-937>>, <<FR-938,FR-938>>, <<FR-939,FR-939>>, <<FR-940,FR-940>>, <<FR-941,FR-941>>, <<FR-942,FR-942>>, <<FR-943,FR-943>>, <<FR-944,FR-944>>, <<FR-945,FR-945>>, <<FR-946,FR-946>>, <<FR-947,FR-947>>, <<FR-948,FR-948>>, <<FR-949,FR-949>>, <<FR-950,FR-950>>, <<FR-951,FR-951>>, <<FR-952,FR-952>>, <<NFR-091,NFR-091>>
@@ -1813,7 +1813,8 @@
 `+server/src/web.rs+`
 |<<FR-822,FR-822>> |Limits of definitions and instances |implemented |<<NEED-070,NEED-070>> |<<US-511,US-511>> |– |`+server/tests/it/effects_instances.rs+` +
 `+server/tests/it/effects_model.rs+` +
-`+server/tests/it/effects_project.rs+` |`+server/src/effects.rs+` +
+`+server/tests/it/effects_project.rs+` +
+`+server/tests/it/effects_random.rs+` |`+server/src/effects.rs+` +
 `+server/src/engine/effects.rs+`
 |<<FR-823,FR-823>> |Instance cards on a phone |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-512,US-512>> |– |`+client/tests/effects-phone-controls.test.ts+` |`+client/src/lib/effects.ts+` +
 `+client/src/phone/PhoneEffects.svelte+`
@@ -2011,6 +2012,12 @@
 `+server/src/engine/effects.rs+`
 |<<FR-917,FR-917>> |Show effect instances in the connection matrix |implemented |<<NEED-048,NEED-048>>, <<NEED-070,NEED-070>> |<<US-611,US-611>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
 `+client/src/screens/ConnectionsScreen.svelte+`
+|<<FR-918,FR-918>> |Random writes chosen lanes, one or several |implemented |<<NEED-070,NEED-070>> |<<US-624,US-624>> |– |`+client/tests/effects-random.test.ts+` +
+`+server/tests/it/effects_random.rs+` |`+client/src/effects/StepHeader.svelte+` +
+`+client/src/lib/effects.ts+` +
+`+server/src/effects.rs+` +
+`+server/src/effects/plan.rs+` +
+`+server/src/effects/steps.rs+`
 |<<FR-930,FR-930>> |Colour names shared by all palettes |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |– |–
 |<<FR-931,FR-931>> |One master palette per show |draft |<<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |– |–
 |<<FR-932,FR-932>> |Output a colour name by the master palette |draft |<<NEED-019,NEED-019>>, <<NEED-070,NEED-070>>, <<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |– |–

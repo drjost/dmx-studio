@@ -6925,6 +6925,23 @@ lane).
 
 Source:: Q-489; canvas artboard "Step library", group Make; prototype docs/prototypes/effects/Library.dc.html
 
+[#FR-918]
+=== FR-918: Random writes chosen lanes, one or several
+Status:: implemented
+Approved by:: drjost, 2026-12-26
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator chooses one or more lanes for a Random step to write (each a
+new lane or an existing lane of the definition, which the step then overwrites
+from its place onward), the system shall write a value to every chosen lane
+from the same settings (rate, clock, smooth, per fixture), with each lane
+following its own random sequence.
+
+Source:: drjost, 2026-12-26 (chat: "user can define which lane to output even
+overwriting existing lane ... more than one output lane ... each lane outputs a
+different value"); at most 8 lanes per Random step (within FR-822).
+
 [#FR-827]
 === FR-827: Map step with a curve editor
 Status:: implemented

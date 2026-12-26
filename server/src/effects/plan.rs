@@ -8,7 +8,9 @@ use std::collections::HashMap;
 
 use super::steps::{self, SettingRange};
 use super::timed;
-use super::{BuiltIn, EffectDefinition, EffectError, LaneType, StepKind, convert};
+use super::{
+    BuiltIn, EffectDefinition, EffectError, LaneType, MAX_RANDOM_WRITES, StepKind, convert,
+};
 use crate::engine::{DEFAULT_TEMPO, Palette, Rgb, Step};
 use crate::expression::{self, Formula, Vars};
 
@@ -370,16 +372,26 @@ impl Plan {
     }
 }
 
+/// The values of the lanes a step writes, in the order of its writes.
+type Results = [f32; MAX_RANDOM_WRITES];
+
+/// `values` as the first results.
+fn results<const N: usize>(values: [f32; N]) -> Results {
+    let mut results = [0.0; MAX_RANDOM_WRITES];
+    results[..N].copy_from_slice(&values);
+    results
+}
+
 /// What the step computes, 0 to 1 of the range of each lane it writes.
-// @req FR-826, FR-828, FR-829, FR-830, FR-831
+// @req FR-826, FR-828, FR-829, FR-830, FR-831, FR-918
 fn compute(
     op: &Op,
     set: &[f32; MAX_SETTINGS],
     memory: &mut [f64],
     colours: &HashMap<u32, Vec<Rgb>>,
     at: &Moment,
-) -> [f32; 3] {
-    let one = |value: f32| [value, 0.0, 0.0];
+) -> Results {
+    let one = |value: f32| results([value]);
     // What the memory has counted after this run, at `rate` per second or beat.
     let count = |memory: Option<&mut f64>, beats: bool, rate: f64| {
         let Some(memory) = memory else {
@@ -431,15 +443,22 @@ fn compute(
             let fixture = if d > 0.5 { at.i as u64 } else { 0 };
             let seed = (u64::from(op.id) << 32) | fixture;
             let k = rounds.floor();
-            let here = steps::random(seed, k as u64);
-            let next = steps::random(seed, k as u64 + 1);
-            one(here + (next - here) * steps::blend_share((rounds - k) as f32, c))
+            let share = steps::blend_share((rounds - k) as f32, c);
+            // @req FR-918
+            std::array::from_fn(|write| {
+                // Each write has its own sequence over the same time; that of
+                // the first is the one of a step with a single lane.
+                let seed = seed ^ ((write as u64) << 24);
+                let here = steps::random(seed, k as u64);
+                let next = steps::random(seed, k as u64 + 1);
+                here + (next - here) * share
+            })
         }
         // phase, blend, mix
         StepKind::ColourList => {
             let list = colours.get(&op.id).map_or(&[][..], Vec::as_slice);
             if list.is_empty() {
-                return [0.0; 3];
+                return results([]);
             }
             let at = a.rem_euclid(1.0) * list.len() as f32;
             let index = (at as usize).min(list.len() - 1);
@@ -450,20 +469,20 @@ fn compute(
                 0.0
             };
             let mix = |from: f32, to: f32| (from + (to - from) * share) / 100.0;
-            [
+            results([
                 mix(from.red, to.red),
                 mix(from.green, to.green),
                 mix(from.blue, to.blue),
-            ]
+            ])
         }
         // hue, saturation, brightness
-        StepKind::Hue => steps::hsv(a, b, c),
+        StepKind::Hue => results(steps::hsv(a, b, c)),
         // phase, figure, size, centre_pan, centre_tilt, rotation
         StepKind::Shape => {
             let (x, y) = steps::figure(b as u8, a);
             let (sin, cos) = (f * std::f32::consts::TAU).sin_cos();
             let (x, y) = (x * cos - y * sin, x * sin + y * cos);
-            [d + c / 2.0 * x, e + c / 2.0 * y, 0.0]
+            results([d + c / 2.0 * x, e + c / 2.0 * y])
         }
         StepKind::Value => one(a),
         // in, mode
@@ -509,7 +528,7 @@ fn compute(
             let parts = (b.round() - 1.0).max(1.0);
             one((a * parts).round() / parts)
         }
-        StepKind::Script => [0.0; 3],
+        StepKind::Script => results([]),
         StepKind::Pattern => one(timed::pattern(a as u8, b, c > 0.5, at)),
         StepKind::Spread => one(timed::spread(a, b > 0.5, c as usize, d, e, at)),
         StepKind::Hold => one(timed::hold(memory, a, b as u8, c > 0.5, at)),
