@@ -7,6 +7,7 @@ import type { MixRule } from "../protocol/MixRule";
 import type { State } from "../protocol/State";
 import type { MoreItem, PhoneTab, View } from "./shell";
 import { buttonState } from "./controls";
+import { isLinked } from "./livecard";
 import { targetsOf } from "./pages";
 
 /** The page the Live tab shows; the header reads it as its subtitle. */
@@ -61,7 +62,8 @@ export const MORE_LIST: { item: MoreItem; name: string; sub: string }[] = [
 // @req FR-504
 export function buttonSub(control: Control, show: State, held = false): string {
   const first = targetsOf(control)[0];
-  if (!first) return "not linked";
+  // @req FR-846
+  if (!first) return isLinked(control, show) ? "switch" : "not linked";
   const status = buttonState(control, show, held);
   if (status === "Flashing") return "flashing";
   switch (first.type) {

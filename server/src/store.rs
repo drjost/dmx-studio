@@ -614,6 +614,20 @@ impl ProjectStore {
         Ok(())
     }
 
+    /// Removes a definition from the library; the shows that copied it keep
+    /// theirs.
+    // @req FR-845
+    pub fn delete_effect(&mut self, name: &str) -> Result<(), ProjectError> {
+        let removed = self
+            .connection
+            .execute("DELETE FROM effect_library WHERE name = ?1", params![name])
+            .map_err(db)?;
+        if removed == 0 {
+            return Err(ProjectError::Unknown { name: name.into() });
+        }
+        Ok(())
+    }
+
     /// The definition of the library with this name; a damaged one is refused.
     // @req FR-821
     pub fn library_effect(&self, name: &str) -> Result<EffectDefinition, ProjectError> {

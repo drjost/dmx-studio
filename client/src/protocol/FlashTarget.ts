@@ -4,4 +4,4 @@ import type { FixtureId } from "./FixtureId";
 /**
  * What a flash button brings while it is held.
  */
-export type FlashTarget = { "type": "Scene", name: string, } | { "type": "Fixtures", fixtures: Array<FixtureId>, };
+export type FlashTarget = { "type": "Scene", name: string, } | { "type": "Fixtures", fixtures: Array<FixtureId>, } | { "type": "Control", control: string, };

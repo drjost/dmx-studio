@@ -62,6 +62,7 @@
   import { cssColour, rgbOf } from "../lib/palettes";
   import TargetPicker from "./TargetPicker.svelte";
   import { chainOf, mapColumnOfLink } from "../lib/chains";
+  import { fedSwitches, linkSwitch, switchInputs, unlinkSwitch } from "../lib/effects";
   import { cellOf, columnsOf, launchable } from "../lib/session";
   import ChainView from "../ChainView.svelte";
   import Panel from "../screens/Panel.svelte";
@@ -189,6 +190,22 @@
       onedit(updateControl(layout, page, index, { link: undefined, targets: [...targets, link] }));
   }
 
+  // @req FR-846
+  const fed = $derived(control.kind === "Button" ? fedSwitches(show, control.name) : []);
+  const free = $derived(
+    control.kind === "Button"
+      ? switchInputs(show).filter(
+          (s) => !fed.some((f) => f.instance === s.instance && f.input === s.input),
+        )
+      : [],
+  );
+  function addSwitch(at: string) {
+    const chosen = free[Number(at)];
+    if (chosen) {
+      for (const m of linkSwitch(show, control.name, chosen.instance, chosen.input)) send(m);
+    }
+  }
+
   /** The Session column whose chain "Map" shows (FR-489). */
   // @req FR-489
   const mapColumn = $derived(
@@ -269,6 +286,43 @@
             </button>
           </div>
         {/each}
+        <!-- @req FR-846 -->
+        {#each fed as s (`${s.instance}|${s.input}`)}
+          <div class="row">
+            <span class="mark" style:background={targetColour({ type: "Effect", name: s.instance })}
+            ></span>
+            <div class="what">
+              <strong>{s.instance} · {s.input}</strong>
+              <small>Switch input</small>
+            </div>
+            <button
+              type="button"
+              class="plain x"
+              aria-label={`Remove ${s.instance} · ${s.input}`}
+              onclick={() => {
+                for (const m of unlinkSwitch(show, s.instance, s.input)) send(m);
+              }}
+            >
+              ×
+            </button>
+          </div>
+        {/each}
+        {#if free.length > 0}
+          <select
+            class="add"
+            aria-label="Add a Switch input"
+            value=""
+            onchange={(e) => {
+              addSwitch((e.target as HTMLSelectElement).value);
+              (e.target as HTMLSelectElement).value = "";
+            }}
+          >
+            <option value="">+ Switch input of an effect (Flash or Toggle)</option>
+            {#each free as s, i (`${s.instance}|${s.input}`)}
+              <option value={String(i)}>{s.instance} · {s.input}</option>
+            {/each}
+          </select>
+        {/if}
         <select
           class="add"
           aria-label="Add a target"
