@@ -1,7 +1,7 @@
 [#US-512]
 = US-512: Play effects from a phone and from generated controls
 Status:: implemented
-Traces to:: <<FR-823>>, <<FR-824>>
+Traces to:: <<FR-823>>, <<FR-824>>, <<FR-846>>
 
 As a lighting operator, I want instance cards on my phone and a ready Live
 page per instance, so that I play effects without building controls by hand.
@@ -14,3 +14,6 @@ editor.
 * Given an instance with inputs Speed and Size, when I choose Make controls,
 then a new Live page has a start and stop button and the faders Speed and
 Size, and moving Size changes the instance.
+* Given a Toggle button linked to the Switch input On of an instance, when I
+press it, then On is on and the button lights, and the next press switches
+it off.

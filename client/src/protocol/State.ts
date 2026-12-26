@@ -144,6 +144,10 @@ effects?: Effects,
  */
 running_effects?: Array<string>, 
 /**
+ * The buttons whose Switch input of an effect instance is on (FR-846).
+ */
+switched_on?: Array<string>, 
+/**
  * The starts and stops of instances that wait for their beat (FR-818).
  */
 queued_effects?: Array<QueuedEffect>, };
