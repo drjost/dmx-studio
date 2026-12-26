@@ -595,3 +595,29 @@ a compact form they can read at a glance, and then use it many times on
 different fixtures, steered by different controls, so that a new venue or a
 new look needs no new effect, and an effect behaves like any other input of
 a channel.
+
+[#NEED-075]
+=== NEED-075: See on the Live page what the lights do
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: drjost, 2026-12-26 (chat: "Maybe not controls, but displays? Eh the current colour of outputs or fixtures?", "add the live displays to the spec and derive req"); prototype docs/prototypes/live-displays (design canvas "Live view displays")
+
+The lighting operator wants to see on the Live page, on a desktop and on a
+phone, what the lights send right now -- the colour and brightness of each
+fixture of a group, also in its place on the stage, the levels of chosen
+channels, and the tempo, scene, running effects and masters of the show --
+next to the controls they play, so that they can run a show without a view
+of the stage and without switching to the Channels view or Signal flow.
+
+[#NEED-076]
+=== NEED-076: See on each fader what it drives
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: drjost, 2026-12-26 (chat: "I like the faders with colour indication in the knob", "implement faders with an optional colour or intensity input the user can connect"); prototype docs/prototypes/live-displays
+
+The lighting operator wants each fader to show in its knob the live colour
+and brightness of what it drives, or of a source they choose, so that they
+find the right fader at a glance in the dark and see at once when a master,
+blackout or an effect changes what it sends.

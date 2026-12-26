@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live page on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+button{font-family:inherit}
+.btn:focus-visible{outline:2px solid #4c9aff;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:14px;display:flex;flex-direction:column">
+<div style="height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #262c35;background:#12151b">
+<div style="font-weight:700">Live</div>
+<div style="color:#8ab8ff;font-size:13px">Front</div>
+<div style="flex:1"></div>
+<div style="font-size:13px;color:#c4cad3;font-variant-numeric:tabular-nums">124 BPM</div>
+<div style="display:flex;gap:4px">
+<sc-for list="{{beats}}" as="b" hint-placeholder-count="4">
+<div style="width:10px;height:10px;border-radius:5px;background:{{b.bg}};border:1px solid #333b47"></div>
+</sc-for>
+</div>
+</div>
+
+<div style="flex:1;padding:12px;display:flex;flex-direction:column;gap:12px">
+<div style="background:#12151b;border:1px solid #262c35;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:baseline;gap:8px">
+<div style="font-weight:600">Wash</div>
+<div style="color:#7f8896;font-size:12px">12 fixtures</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
+<div role="img" aria-label="{{t.aria}}" style="height:40px;border-radius:4px;background:{{t.bg}};border:1px solid #262c35"></div>
+</sc-for>
+</div>
+<div style="color:#a0a8b4;font-size:12px">{{sourceLine}}</div>
+</div>
+
+<div style="background:#12151b;border:1px solid #262c35;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px">
+<div style="color:#7f8896;font-size:12px">Running effects</div>
+<sc-for list="{{running}}" as="r" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;gap:8px;font-size:13px">
+<div style="width:8px;height:8px;border-radius:4px;background:#3fcf8e"></div>
+<div style="font-weight:600">{{r.name}}</div>
+<div style="color:#a0a8b4">{{r.group}}</div>
+</div>
+</sc-for>
+<sc-if value="{{noneRunning}}" hint-placeholder-val="{{ false }}">
+<div style="color:#7f8896;font-size:13px">None</div>
+</sc-if>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<button class="btn" onClick="{{toggleChase}}" style="height:64px;border-radius:8px;border:1px solid {{chaseLine}};background:{{chaseBg}};color:#e6e9ee;font-size:14px;font-weight:600;cursor:pointer">Rainbow chase</button>
+<button class="btn" style="height:64px;border-radius:8px;border:1px solid #262c35;background:#161a20;color:#e6e9ee;font-size:14px;font-weight:600">Verse 2</button>
+</div>
+
+<div style="background:#12151b;border:1px solid #262c35;border-radius:8px;padding:12px;display:flex;gap:14px;align-items:center">
+<div style="font-size:13px;font-weight:600;width:52px">Wash</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px">
+<div style="position:relative;height:28px">
+<div style="position:absolute;left:0;right:0;top:12px;height:4px;background:#1b2028;border-radius:2px"></div>
+<div style="position:absolute;left:{{capLeft}};top:0;width:26px;height:28px;margin-left:-13px;border-radius:3px;background:#c4cad3;border:1px solid #6b717c;box-sizing:border-box;overflow:hidden"><div style="width:6px;height:28px;background:{{capColour}}"></div></div>
+</div>
+<div style="height:6px;background:#1b2028;border-radius:2px;overflow:hidden" role="img" aria-label="{{meterAria}}"><div style="height:6px;width:{{outPct}};background:#8ab8ff"></div></div>
+</div>
+<div style="font-size:11px;color:#a0a8b4;width:46px;text-align:right;line-height:1.4">set 80<br>out {{out}}</div>
+</div>
+
+<div style="color:#7f8896;font-size:12px;line-height:1.5">On a phone the colour display folds into a 6-wide grid, and the status shrinks to the tempo and beat in the top bar.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { t: 0, chase: true }; }
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.run = () => { clearInterval(this.iv); if (!this.mq.matches) this.iv = setInterval(() => this.setState({ t: this.state.t + 1 }), 100); };
+    this.mq.addEventListener('change', this.run); this.run();
+  }
+  componentWillUnmount() { clearInterval(this.iv); this.mq && this.mq.removeEventListener('change', this.run); }
+  hsl(h, s, l) { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return [f(0), f(8), f(4)].map(v => Math.round(v * 255)); }
+  rgb(c, k) { return 'rgb(' + c.map(v => Math.round(v * k)).join(',') + ')'; }
+  renderVals() {
+    const { t, chase } = this.state;
+    const warm = [255, 214, 165];
+    const fx = i => chase ? { c: this.hsl((t * 12 + i * 30) % 360, 95, 55), d: 0.55 + 0.45 * Math.sin(t / 4 - i / 2) } : { c: warm, d: 0.8 };
+    const out = chase ? Math.round(80 * (0.55 + 0.45 * Math.sin(t / 4))) : 80;
+    const beat = Math.floor(t / 5) % 4;
+    const running = [chase && { name: 'Rainbow chase', group: 'Wash' }, { name: 'Ballyhoo', group: 'Spots' }].filter(Boolean);
+    return {
+      tiles: Array.from({ length: 12 }, (_, i) => { const { c, d } = fx(i); return { bg: this.rgb(c, d), aria: 'Wash ' + (i + 1) }; }),
+      beats: [0, 1, 2, 3].map(i => ({ bg: i === beat ? (i === 0 ? '#f5a524' : '#4c9aff') : '#161a20' })),
+      running, noneRunning: running.length === 0,
+      sourceLine: chase ? 'Rainbow chase running' : 'Scene Verse 2',
+      capLeft: '80%', capColour: this.rgb(fx(0).c, 1), out, outPct: out + '%', meterAria: 'Wash output ' + out + ' percent',
+      toggleChase: () => this.setState({ chase: !chase }),
+      chaseBg: chase ? '#12301f' : '#161a20', chaseLine: chase ? '#3fcf8e' : '#262c35'
+    };
+  }
+}
+</script>
+</body>
+</html>

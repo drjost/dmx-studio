@@ -2872,3 +2872,59 @@ Status:: open
 Traces to:: <<FR-835>>
 Asked:: 2026-12-26, agent (review of PR #103)
 Recommended:: A column release leaves an instance running that a Live button started; Stop all stops every instance, however it was started. Today it is the other way round: the release stops it, and Stop all leaves button-started instances running.
+
+[#Q-520]
+== Q-520: Which fixture does the automatic stripe of a fader show when its targets reach several fixtures?
+Status:: open
+Traces to:: <<FR-902>>
+Asked:: 2026-12-26, agent (spec drafts for Live displays)
+Recommended:: The first fixture, in patch order, of the first target that reaches a fixture, as a control without a chosen colour takes the colour of its first target (FR-396) and a colour picker shows its first group (FR-726). A mean of different colours (red and blue give purple) would show a colour no fixture sends; an operator who wants another fixture sets it as the indicator (FR-904).
+
+[#Q-521]
+== Q-521: Does the light of a fixture include amber, lime, UV, CMY and colour wheel slots?
+Status:: open
+Traces to:: <<FR-900>>
+Asked:: 2026-12-26, agent (spec drafts for Live displays)
+Recommended:: Yes, for the stage plan, the tiles and the stripes alike: amber and lime added in their colours, cyan, magenta and yellow subtracted from white, the colour of the colour wheel slot where the fixture file names one, and UV as a violet tint. Today the stage plan counts red, green, blue and white only (FR-034), so fixtures with the attributes of FR-701 to FR-710 show a wrong colour or white.
+
+[#Q-522]
+== Q-522: Do a group colour, a group channel or an effect output chosen as fader indicator darken with the masters?
+Status:: open
+Traces to:: <<FR-904>>
+Asked:: 2026-12-26, agent (spec drafts for Live displays)
+Recommended:: Yes: these sources are values before the mix, so the stripe scales them by the grand master and shows them dark at blackout, so that every stripe reads the same as the automatic one, which shows the output after the masters. A fixture or fixture channel as indicator shows its output after the masters anyway.
+
+[#Q-523]
+== Q-523: Which part of the stage does a Fixture plan display show, and where do fixtures go that are not on the stage plan?
+Status:: open
+Traces to:: <<FR-911>>
+Asked:: 2026-12-26, agent (spec drafts for Live displays)
+Recommended:: The area around the placed fixtures of the group with a margin of one tile, so a group on one side of the stage fills the display; fixtures of the group that are not on the stage plan as tiles in a row below, marked "not on the plan"; with no fixture placed, the text "Place these fixtures on the stage plan in Setup" with a link to it. Fixture places exist already (FR-034, set in the Stage plan view of Setup, FR-527), so no new position field is needed.
+
+[#Q-524]
+== Q-524: What value does a Level meter show for a group channel?
+Status:: open
+Traces to:: <<FR-912>>
+Asked:: 2026-12-26, agent (spec drafts for Live displays)
+Recommended:: The highest value among the fixture channels the group channel reaches (output or before the masters, by FR-901), so the meter shows full while any of its fixtures is at full. Alternatives: the mean of these channels, or the value of the group channel itself before the mix.
+
+[#Q-525]
+== Q-525: What is "the current scene" in a Status display?
+Status:: open
+Traces to:: <<FR-913>>
+Asked:: 2026-12-26, agent (spec drafts for Live displays)
+Recommended:: The scene recalled last, by a button, a Session row or the Scenes panel, while its recall is still on; "+2" after the name when two more scenes are up on scene faders; "None" after a release or Stop all.
+
+[#Q-526]
+== Q-526: How does a phone show a Fixture plan and a Status display?
+Status:: open
+Traces to:: <<FR-914>>
+Asked:: 2026-12-26, agent (spec drafts for Live displays)
+Recommended:: A Fixture plan across the full width with the proportions of the stage plan; tempo and beat of the first Status display in the top bar of the phone page, its scene and running effects as a card at its place in the grid. The phone artboard shows only the colour grid, the tempo and beat in the top bar and the running effects.
+
+[#Q-527]
+== Q-527: Does each fader also get a thin output meter beside its track, as in the prototype?
+Status:: open
+Traces to:: <<NEED-076>>, <<FR-902>>
+Asked:: 2026-12-26, agent (spec drafts for Live displays)
+Recommended:: Not in this change: the stripe already darkens with the output, and a Level meter display can sit beside a fader. The desktop artboard shows a thin bar beside each fader with "set 80 out 62"; it was not part of the decisions of 2026-12-26.

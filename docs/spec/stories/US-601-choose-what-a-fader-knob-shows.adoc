@@ -1,0 +1,24 @@
+[#US-601]
+= US-601: Choose what a fader knob shows
+Status:: draft
+Traces to:: <<FR-904>>, <<FR-905>>, <<FR-915>>
+
+As a lighting operator, I want to connect a colour or a level of my choice
+to the knob of a fader, or turn its stripe off, so that a fader shows what
+matters to me even when it drives something else.
+
+== Acceptance criteria
+
+* Given a fader "FX size" that sets the size of the effect Ballyhoo on the
+group Spots, when I set its indicator to the colour of the group Spots,
+then its knob shows the colour of Spots and moving the fader still sets
+only the size.
+* Given a fader whose indicator is the output "Level" of an effect
+instance, when that output is at 30 %, then the stripe is white at 30 %
+brightness.
+* Given a fader with a stripe, when I set its indicator to None, then its
+knob shows no stripe on every device.
+* Given a fader whose indicator is the fixture Wash 3, when I delete Wash 3,
+then the indicator returns to Automatic.
+* Given a project saved before this change, when I load it, then every
+fader has the indicator Automatic and the project loads without a message.

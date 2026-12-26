@@ -1,0 +1,26 @@
+[#US-602]
+= US-602: Watch the colours of a group on the Live page
+Status:: draft
+Traces to:: <<FR-900>>, <<FR-901>>, <<FR-906>>, <<FR-907>>, <<FR-908>>, <<FR-909>>, <<FR-910>>
+
+As a lighting operator, I want a display with one tile per fixture of a
+group on my Live page, so that I see what each light sends without seeing
+the stage.
+
+== Acceptance criteria
+
+* Given a control page in edit mode, when I drop the kind Fixture colours
+from Displays on an empty cell and choose the group Wash with 12 fixtures,
+then the display shows 12 tiles in one row in the colours the fixtures
+send, and its properties offer no targets, behaviour or MIDI link.
+* Given that display with the layout Grid, when it is shown, then the
+tiles stand in 2 rows of 6, with an intensity bar under each tile while
+that option is on.
+* Given that display showing Output, when the grand master goes to 0 %,
+then all tiles go dark; given Before masters, then the tiles keep their
+colours.
+* Given the effect "Rainbow chase" on Wash, when I tap the tile of Wash 4,
+then I see R, G, B and dimmer of Wash 4 from 0 to 255, "from effect Rainbow
+chase", and a link that opens Signal flow of Wash 4; a second tap hides it.
+* Given the display, when I drag across its tiles outside edit mode, then
+no value of the output changes.
