@@ -7,6 +7,7 @@ import type { NetworkStatus } from "../protocol/NetworkStatus";
 import type { NodeList } from "../protocol/NodeList";
 import type { ServerMessage } from "../protocol/ServerMessage";
 import type { State } from "../protocol/State";
+import type { ValuesReport } from "../protocol/ValuesReport";
 import type { MasterStatus } from "./master";
 
 /** connecting: first attempt; connected: state is current; outdated: connection lost. */
@@ -32,6 +33,8 @@ export interface Handlers {
   flow?: (report: FlowReport) => void;
   /** The live values of the universe this device watches (FR-337). */
   channels?: (report: ChannelsReport) => void;
+  /** The values this device watches for its Live page (ADR-0120). */
+  values?: (report: ValuesReport) => void;
   /** A frame of the effect test run this device watches (FR-812). */
   effectPreview?: (report: EffectPreviewReport) => void;
   /** The watched definition was renamed, or deleted (`to` is null). */
@@ -94,6 +97,8 @@ export class Connection {
       else if (message.type === "Projects") this.handlers.projects?.(message);
       else if (message.type === "Flow") this.handlers.flow?.(message.report);
       else if (message.type === "Channels") this.handlers.channels?.(message.report);
+      // @req FR-902
+      else if (message.type === "Values") this.handlers.values?.(message.report);
       // @req FR-812
       else if (message.type === "EffectPreview") this.handlers.effectPreview?.(message.report);
       else if (message.type === "EffectPreviewMoved")
