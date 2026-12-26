@@ -1896,8 +1896,11 @@
 `+server/tests/effects_protocol.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+`
 |<<FR-816,FR-816>> |A definition that reads the value before it acts after the mix |draft |<<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |– |–
-|<<FR-817,FR-817>> |Feed one instance into another |draft |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |– |–
-|<<FR-818,FR-818>> |Start and stop an instance like a clip |draft |<<NEED-009,NEED-009>>, <<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |<<ADR-0110,ADR-0110>> |– |–
+|<<FR-817,FR-817>> |Feed one instance into another |draft |<<NEED-052,NEED-052>>, <<NEED-070,NEED-070>> |<<US-509,US-509>> |<<ADR-0110,ADR-0110>>, <<ADR-0112,ADR-0112>> |– |`+server/src/engine/effects.rs+`
+|<<FR-818,FR-818>> |Start and stop an instance like a clip |draft |<<NEED-009,NEED-009>>, <<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |<<ADR-0110,ADR-0110>> |– |`+client/src/Session.svelte+` +
+`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/pages.ts+`
 |<<FR-819,FR-819>> |Scenes crossfade their instances |draft |<<NEED-003,NEED-003>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |– |–
 |<<FR-820,FR-820>> |The speed master scales the effects |draft |<<NEED-009,NEED-009>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |– |–
 |<<FR-821,FR-821>> |Keep definitions in the show and in a shared library |draft |<<NEED-007,NEED-007>>, <<NEED-070,NEED-070>> |<<US-511,US-511>> |<<ADR-0113,ADR-0113>> |– |–
@@ -1922,12 +1925,16 @@
 `+server/src/effects/plan.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/expression.rs+`
-|<<FR-833,FR-833>> |Lanes, pi, comparisons and if in formulas |approved |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |<<ADR-0111,ADR-0111>> |`+server/tests/effects_script.rs+` |`+server/src/effects/plan.rs+` +
+|<<FR-833,FR-833>> |Lanes, pi, comparisons and if in formulas |approved |<<NEED-054,NEED-054>>, <<NEED-070,NEED-070>> |<<US-508,US-508>> |<<ADR-0111,ADR-0111>> |`+server/tests/effects_instances.rs+` +
+`+server/tests/effects_script.rs+` |`+server/src/effects.rs+` +
+`+server/src/effects/plan.rs+` +
 `+server/src/expression.rs+`
 |<<FR-834,FR-834>> |Curve thumbnails on steps |draft |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |– |–
 |<<FR-835,FR-835>> |Show and stop the running instances |draft |<<NEED-006,NEED-006>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |– |–
 |<<FR-836,FR-836>> |Built-in inputs added by hand |draft |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |– |–
-|<<FR-837,FR-837>> |Clips in the cells of the session grid hold instances |draft |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |– |–
+|<<FR-837,FR-837>> |Clips in the cells of the session grid hold instances |draft |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |– |`+client/src/Session.svelte+` +
+`+client/src/lib/session.ts+` +
+`+client/src/phone/PhoneSession.svelte+`
 |<<FR-838,FR-838>> |Warn about flashing effects |draft |<<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |– |– |– |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/large_patch.rs+` +

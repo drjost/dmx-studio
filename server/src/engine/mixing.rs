@@ -1544,7 +1544,7 @@ impl Engine {
         // Effects are sources of the frame only, never of the levels a
         // project saves (FR-815).
         if mode == Mode::Frame {
-            for source in self.effect_sources(&routing, now) {
+            self.effect_sources(&routing, now, &mut |source| {
                 table
                     .entry((source.fixture, source.attribute))
                     .or_default()
@@ -1561,7 +1561,7 @@ impl Engine {
                         order: source.order,
                         hand: false,
                     });
-            }
+            });
         }
         let plans = self
             .animations

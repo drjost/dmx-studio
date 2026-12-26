@@ -5198,7 +5198,9 @@ impl Worker {
             if self.engine.tick(Instant::now()) {
                 changed = true;
             }
-            let frame = self.engine.frame();
+            let now = Instant::now();
+            self.engine.set_frame_time(now);
+            let frame = self.engine.frame_at(now);
             // A failed send is repeated with the next frame; nothing to do here.
             let _ = self.output.send(&frame);
             let _ = self.updates.send(watchdog::Update::Frame(frame));

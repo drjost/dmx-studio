@@ -66,6 +66,7 @@ impl Plan {
     /// Compiles `definition`, which is checked first.
     pub fn compile(definition: &EffectDefinition) -> Result<Plan, EffectError> {
         definition.check()?;
+        let definition = &definition.spelled();
         let lanes = definition.lanes_at(definition.steps.len());
         let slot = |name: &str| lanes.iter().position(|l| l.0 == name);
         let mut ops = Vec::new();

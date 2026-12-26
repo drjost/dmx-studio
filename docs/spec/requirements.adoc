@@ -6402,7 +6402,7 @@ a name that no other lane of the definition has and a type, DMX 8, DMX 16,
 Number (with a lowest and highest value), Time (seconds or beats) or Switch
 (on or off), and make the input a lane that every step reads on request.
 
-Source:: Q-480, Q-481
+Source:: Q-480, Q-481; Time lane full range 0 to 64 s or beats when scaled onto a non-time setting
 
 [#FR-802]
 === FR-802: A new definition passes its one input through
@@ -6833,7 +6833,7 @@ not equal with the result 1 or
 0, and the function if(condition, a, b) that gives a when the condition is
 not 0 and b otherwise.
 
-Source:: Q-489, ADR-0111
+Source:: Q-489, ADR-0111; comparisons pass:[&lt;, &gt;, &lt;=, &gt;=, ==, !=]
 
 [#FR-834]
 === FR-834: Curve thumbnails on steps
