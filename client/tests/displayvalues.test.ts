@@ -1,0 +1,80 @@
+// What the displays ask the value watch for and read from its reports
+// (ADR-0120).
+import { describe, expect, it } from "vitest";
+import { displayNeeds, levelsOf, readingOf } from "../src/lib/displayvalues";
+import type { Control } from "../src/protocol/Control";
+import type { ControlKind } from "../src/protocol/ControlKind";
+import type { ValuesReport } from "../src/protocol/ValuesReport";
+import { show } from "./fixtures/show";
+
+function display(kind: ControlKind, settings: Partial<NonNullable<Control["display"]>>): Control {
+  return { name: "D", kind, x: 1, y: 1, w: 4, h: 1, display: settings as Control["display"] };
+}
+
+const wash = () => show({ groups: [{ name: "Wash", fixtures: [2, 1] }] });
+
+// Par 1: Intensity, Red, Green, Blue.
+const report: ValuesReport = {
+  fixtures: [
+    {
+      fixture: 1,
+      before: [255, 255, 128, 0],
+      output: [0, 255, 128, 0],
+      sources: [{ address: 2, kind: "Effect", name: "Rainbow chase", group: null }],
+    },
+  ],
+  channels: [{ universe: 1, channel: 1, before: 255, output: 51, source: null }],
+  group_channels: [{ group: "Wash", channel: "Dimmer", before: 255, output: 102 }],
+  outputs: [{ instance: "Chase", output: "Level", level: 40 }],
+};
+
+describe("what a display needs", () => {
+  // @req FR-909, FR-910
+  it("asks for the fixtures of its group, with sources only while a tile is open", () => {
+    const control = display("FixtureColours", { group: "Wash" });
+    expect(displayNeeds(control, wash(), false)).toEqual({ fixtures: [2, 1], sources: false });
+    expect(displayNeeds(control, wash(), true)).toEqual({ fixtures: [2, 1], sources: true });
+    expect(displayNeeds(display("Status", {}), wash(), false)).toEqual({});
+  });
+
+  // @req FR-912
+  it("asks for the channels, group channels and outputs of a meter", () => {
+    const control = display("LevelMeter", {
+      meters: [
+        { type: "Channel", universe: 1, channel: 1 },
+        { type: "GroupChannel", group: "Wash", channel: "Dimmer" },
+        { type: "Output", instance: "Chase", output: "Level" },
+      ],
+    });
+    expect(displayNeeds(control, wash(), false)).toEqual({
+      channels: [{ universe: 1, channel: 1 }],
+      group_channels: [{ group: "Wash", channel: "Dimmer" }],
+      outputs: [{ instance: "Chase", output: "Level" }],
+    });
+  });
+});
+
+describe("what a display reads", () => {
+  // @req FR-901, FR-910
+  it("takes the output or the values before the masters and names the source", () => {
+    const output = readingOf(wash(), report, 1, "Output");
+    expect(output).toMatchObject({ intensity: 0, red: 255, green: 128, blue: 0, dimmer: 0 });
+    expect(output?.source).toBe("effect Rainbow chase");
+    const before = readingOf(wash(), report, 1, "BeforeMasters");
+    expect(before).toMatchObject({ intensity: 1, dimmer: 255, colour: "#ff8000" });
+    expect(readingOf(wash(), report, 2, "Output")).toBeUndefined();
+    expect(readingOf(wash(), undefined, 1, "Output")).toBeUndefined();
+  });
+
+  // @req FR-901, FR-912
+  it("gives each bar its percent; masters do not act on an effect output", () => {
+    const meters: NonNullable<Control["display"]>["meters"] = [
+      { type: "Channel", universe: 1, channel: 1 },
+      { type: "GroupChannel", group: "Wash", channel: "Dimmer" },
+      { type: "Output", instance: "Chase", output: "Level" },
+      { type: "Channel", universe: 1, channel: 9 },
+    ];
+    expect(levelsOf(report, meters, "Output")).toEqual([20, 40, 40, undefined]);
+    expect(levelsOf(report, meters, "BeforeMasters")).toEqual([100, 100, 40, undefined]);
+  });
+});

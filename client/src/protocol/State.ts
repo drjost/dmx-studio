@@ -108,6 +108,14 @@ show_tempo?: number,
  */
 current_scene?: string, 
 /**
+ * The scene a Status display names (FR-913).
+ */
+status_scene?: string, 
+/**
+ * The other scenes up on a scene fader (FR-913).
+ */
+raised_scenes?: Array<string>, 
+/**
  * The groups and fixtures that are muted or soloed (FR-366, FR-367).
  */
 mute_solo?: MuteSolo, 

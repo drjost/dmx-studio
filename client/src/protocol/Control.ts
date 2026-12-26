@@ -3,6 +3,7 @@ import type { Attribute } from "./Attribute";
 import type { Behaviour } from "./Behaviour";
 import type { ControlColour } from "./ControlColour";
 import type { ControlKind } from "./ControlKind";
+import type { Display } from "./Display";
 import type { Link } from "./Link";
 import type { MixerMode } from "./MixerMode";
 import type { PaletteColour } from "./PaletteColour";
@@ -48,4 +49,9 @@ sends?: Array<TargetSend>,
  * One placement of a control: the linked controls with the same name,
  * in this or another layout, are the same control (FR-717, FR-718).
  */
-linked?: boolean, };
+linked?: boolean, 
+/**
+ * The source and options of a display (FR-915); absent for every other
+ * control and for a display that keeps the defaults.
+ */
+display?: Display, };
