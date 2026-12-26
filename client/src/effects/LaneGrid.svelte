@@ -588,7 +588,8 @@
   }
   .midi {
     width: auto;
-    font-size: 10px;
+    padding: 0 2px;
+    font-size: 9px;
     color: var(--faint);
   }
   .midi.on {
@@ -596,5 +597,9 @@
   }
   .midi[aria-pressed="true"] {
     color: var(--accent-text);
+  }
+  /* Narrow, so that the name stays readable beside the MIDI button. */
+  .input input[type="range"].fx-range {
+    width: 48px;
   }
 </style>

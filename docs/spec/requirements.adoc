@@ -6672,7 +6672,7 @@ Source:: Q-495
 
 [#FR-821]
 === FR-821: Keep definitions in the show and in a shared library
-Status:: implemented
+Status:: approved
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-007>>
 Priority:: should

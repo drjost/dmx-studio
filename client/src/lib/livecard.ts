@@ -8,11 +8,32 @@ import type { State } from "../protocol/State";
 import { behaviourOf, type MixerChannel } from "./controls";
 import { COLOURS, colourOf, targetName, targetsOf, type DrawerTab } from "./pages";
 
+/** The inputs of effect instances that read the position of a control ("Glow · Speed"). */
+// @req FR-824
+function fedInputs(control: Control, show?: State): string[] {
+  return (show?.effects?.instances ?? []).flatMap((instance) =>
+    Object.entries(instance.inputs ?? {}).flatMap(([input, from]) =>
+      from?.from === "Control" && from.control === control.name
+        ? [`${instance.name} · ${input}`]
+        : [],
+    ),
+  );
+}
+
+/** Whether a fader or knob operates anything: a target, or an input of an instance. */
+// @req FR-824
+export function isLinked(control: Control, show?: State): boolean {
+  return targetsOf(control).length > 0 || fedInputs(control, show).length > 0;
+}
+
 /** The targets of a control in one line ("Back chase + Strobe"); "Not linked" without targets. */
 // @req FR-393, FR-400
 export function subText(control: Control, show?: State): string {
   const targets = targetsOf(control);
-  if (targets.length === 0) return control.kind === "Label" ? "" : "Not linked";
+  if (targets.length === 0) {
+    if (control.kind === "Label") return "";
+    return fedInputs(control, show).join(" + ") || "Not linked";
+  }
   return targets.map((t) => targetName(t, show)).join(" + ");
 }
 

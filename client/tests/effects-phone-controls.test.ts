@@ -10,6 +10,7 @@ import {
   setFixedInput,
   testValue,
 } from "../src/lib/effects";
+import { isLinked, subText } from "../src/lib/livecard";
 import { MidiRouter } from "../src/lib/midi";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { Control } from "../src/protocol/Control";
@@ -197,5 +198,21 @@ describe("MIDI learn of a test slider", () => {
     expect(testValue({ type: "Dmx8" }, 1)).toBe(255);
     expect(testValue({ type: "Switch" }, 0.4)).toBe(0);
     expect(testValue({ type: "Switch" }, 0.6)).toBe(1);
+  });
+});
+
+describe("a made fader on the Live page", () => {
+  // @req FR-824
+  it("is linked to the input it feeds, so it can be moved", () => {
+    const messages = makeControls(show(), "Glow");
+    const layout = messages.flatMap((m) => (m.type === "SetLayout" ? [m.layout] : []));
+    const instances = messages.flatMap((m) => (m.type === "SetEffectInstance" ? [m.instance] : []));
+    const after = show(layout);
+    after.effects = { ...after.effects, instances };
+    const fader = layout[0]?.pages[0]?.controls.find((c) => c.label === "Speed") as Control;
+    expect(isLinked(fader, after)).toBe(true);
+    expect(subText(fader, after)).toBe("Glow · Speed");
+    expect(isLinked(fader, show(layout))).toBe(false);
+    expect(subText(fader, show(layout))).toBe("Not linked");
   });
 });
