@@ -11,7 +11,7 @@ use common::{fixture_type, temp_path};
 use dmx_studio::effects::preview::Preview;
 use dmx_studio::effects::{EffectDefinition, EffectInstance, EffectTarget, LaneType, StepKind};
 use dmx_studio::engine::{Attribute, Engine};
-use dmx_studio::projects::Project;
+use dmx_studio::projects::{Project, to_file};
 use dmx_studio::store::ProjectStore;
 
 /// An output "Value" that follows `text`, from 0 to 1.
@@ -191,6 +191,26 @@ fn each_damaged_definition_of_a_project_is_refused_by_name_and_the_rest_loads() 
     }
     load(&mut engine, vec![EffectDefinition::new("Good")]);
     assert!(engine.refused_effects().is_empty());
+}
+
+// @req US-607, NFR-072
+#[test]
+fn a_save_after_a_refused_load_no_longer_holds_the_refused_definitions() {
+    let mut definitions = damaged();
+    definitions.push(EffectDefinition::new("Good"));
+    let mut engine = Engine::new();
+    load(&mut engine, definitions);
+    assert_eq!(engine.refused_effects().len(), 3);
+    let saved = Project {
+        name: "Show".into(),
+        effects: engine.effects().clone(),
+        ..Project::default()
+    };
+    let file = String::from_utf8(to_file(&saved).unwrap()).unwrap();
+    assert!(file.contains("\"Good\""));
+    for name in ["Long", "Wide", "Looped"] {
+        assert!(!file.contains(&format!("\"{name}\"")), "{name}");
+    }
 }
 
 // @req US-607, NFR-072, NFR-027

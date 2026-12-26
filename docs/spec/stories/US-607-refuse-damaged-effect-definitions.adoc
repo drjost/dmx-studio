@@ -20,3 +20,5 @@ show, then a message names it, and the other definitions of the library can
 still be copied.
 * Given a show loaded with refused definitions, when I load a show without
 damage, then the messages are gone.
+* Given a show loaded with refused definitions, when it is saved, then the
+file holds none of them.

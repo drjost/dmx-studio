@@ -935,6 +935,7 @@
 `+server/src/engine/mixing.rs+`
 |<<FR-354,FR-354>> |Create an own group channel |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
+`+server/src/engine.rs+` +
 `+server/src/engine/mixing.rs+`
 |<<FR-355,FR-355>> |Delete an added or own group channel |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
@@ -1907,12 +1908,15 @@
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
 |<<FR-846,FR-846>> |A button feeds a Switch input of an instance |implemented |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>> |<<US-512,US-512>> |– |`+client/tests/effects-buttons.test.ts+` +
+`+client/tests/signalflow.test.ts+` +
 `+server/tests/it/effects_buttons.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/effects/InstanceDialog.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/effects.ts+` +
+`+client/src/lib/flowidle.ts+` +
 `+client/src/lib/livecard.ts+` +
+`+client/src/lib/mixing.ts+` +
 `+client/src/lib/phone.ts+` +
 `+server/src/engine/effects.rs+`
 |<<FR-900,FR-900>> |The light of a fixture in displays and fader knobs |implemented |<<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-600,US-600>>, <<US-602,US-602>> |<<ADR-0120,ADR-0120>> |`+client/tests/knobstripe.test.ts+` +
