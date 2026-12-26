@@ -1,0 +1,21 @@
+[#US-631]
+= US-631: Rename, duplicate and make controls for an effect
+Status:: draft
+Traces to:: <<FR-988>>, <<FR-989>>, <<FR-990>>, <<FR-991>>
+
+As a lighting operator, I want the actions of an instance behind its name,
+so that the row stays compact and the controls are made in one step.
+
+== Acceptance criteria
+
+* Given an instance "Wash chase", when I select its name and Duplicate, then
+a stopped "Wash chase copy" with the same targets and order is added.
+* Given inputs Speed (Fixed 90) and Width (Fader Width) and a Switch input On
+connected to the button Flash, when I choose Make controls, then a Live page
+has a start and stop button, the faders "Wash chase Speed" at 90 and "Wash
+chase Width" at the value of Width, the inputs now read these faders, and
+On stays on the button Flash.
+* Given a definition with two instances on different targets, when I open
+it, then both are listed with their targets.
+* Given two running instances, then the running list names their targets and
+Stop all effects stops both.

@@ -1,0 +1,23 @@
+[#US-625]
+= US-625: Apply one effect to groups, fixtures and group channels
+Status:: draft
+Traces to:: <<FR-960>>, <<FR-961>>, <<FR-962>>, <<FR-963>>, <<FR-994>>
+
+As a lighting operator, I want one effect instance on several groups, single
+fixtures and group channels, with its lanes on the channels of the same name
+unless I choose others, so that one effect covers the rig I mean.
+
+== Acceptance criteria
+
+* Given an instance of a Chase with lane Intensity, when I tick the group
+Wash and the fixture PAR 1, then the instance drives Intensity on the four
+washes and PAR 1.
+* Given that instance, when I set Intensity to Intensity and White for the
+group Wash, then every wash drives both channels and PAR 1 still drives
+Intensity only.
+* Given a fixture without a channel Intensity among the targets, then its
+cell is marked and the lane drives nothing on it.
+* Given I set Nothing for Intensity on Wash 2, then Wash 2 gets nothing from
+the instance, and setting Intensity again for Wash clears that choice.
+* Given an input Speed, when I connect it to the output Intensity of an
+instance that already reads this instance, then the connection is refused.

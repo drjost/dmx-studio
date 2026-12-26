@@ -1,0 +1,27 @@
+[#US-629]
+= US-629: Work with effects in one list
+Status:: draft
+Traces to:: <<FR-981>>, <<FR-982>>, <<FR-983>>, <<FR-986>>, <<FR-987>>, <<FR-993>>
+
+As a lighting operator, I want all instances in one list with their inputs,
+start and stop and outputs side by side, so that I see and change the whole
+effect show in one place.
+
+== Acceptance criteria
+
+* Given twelve instances, when I open the effects screen on a computer, then
+I scroll through one row each with the input table left, start and stop,
+name and type at the top of the middle panel, and the matrix on the right.
+* Given an input Speed on the fader Speed at 50 %, then its line reads
+"Fader Speed", a half-full bar and "Speed"; a fixed input reads "Fixed 90",
+an instance output "Mover sweep:Intensity".
+* Given a running instance, then only the input bars move; the matrix shows
+no live values.
+* Given I choose "+ Effect" and the definition Chase, then a stopped
+instance "Chase" without targets is at the top with the choice of targets
+open; a second one is named "Chase 2".
+* Given I drop the group Movers from the side list on an instance, then
+Movers becomes one of its targets; selecting Movers shows only the
+instances that use it.
+* Given the Session page, when I fill a cell with an effect, then I choose
+among the existing instances and cannot make a new one there.

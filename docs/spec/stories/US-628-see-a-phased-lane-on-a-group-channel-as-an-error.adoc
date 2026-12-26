@@ -1,0 +1,22 @@
+[#US-628]
+= US-628: See a phased lane on a group channel as an error
+Status:: draft
+Traces to:: <<FR-975>>, <<FR-976>>, <<FR-997>>
+
+As a lighting operator, I want a per-fixture lane that targets a group
+channel flagged instead of silently getting one fixture's value, so that I
+see the mistake and the rest of the effect keeps running.
+
+== Acceptance criteria
+
+* Given a phased instance on Blinder and the group channel Wash › Level, when
+its Intensity lane drives Level, then the cell shows Error, the message
+"Phased lane on a group channel" shows under the name, Level gets nothing
+from it and the Blinder still runs.
+* Given a definition with a per-fixture lane Red and a single-valued lane
+Level, when both target group channels, then only the Red cell is an error.
+* Given that phased instance with Direction Same for all, then there is no
+error and Level gets the one value of the lane.
+* Given a single-valued instance on Wash › Level and the Level fader at 50 %,
+when it runs, then the group channel mixes both by ADR-0060 and the fader
+stays at 50 %.

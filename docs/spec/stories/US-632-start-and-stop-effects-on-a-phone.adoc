@@ -1,0 +1,18 @@
+[#US-632]
+= US-632: Start and stop effects on a phone
+Status:: draft
+Traces to:: <<FR-992>>
+
+As a lighting operator, I want a plain list of effects on my phone, so that
+I start and stop them with one tap and nothing else in the way.
+
+== Acceptance criteria
+
+* Given a phone-sized screen, when I open effects, then I see one row per
+instance with its name, its effect type below and a Start or Stop button,
+and no way to edit inputs, outputs, targets, order or the definition.
+* Given three running instances, when I tap Stop all, then all three stop.
+* Given a stopped instance, when I tap Start, then it runs and the button
+reads Stop.
+* Given twelve instances, then the list scrolls and every button is at least
+44 px high.

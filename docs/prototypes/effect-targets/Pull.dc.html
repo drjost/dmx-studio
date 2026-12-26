@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Effect lanes as sources for any input</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+button,input{font-family:inherit;color:#e6e9ee}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #4c9aff;outline-offset:1px}
+input[type=range]{accent-color:#4c9aff;margin:0;min-width:0}
+.b{min-height:34px;padding:0 11px;border:1px solid #333b47;border-radius:7px;background:transparent;font-size:13px;font-weight:600;white-space:nowrap}
+.lb{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#a0a8b4}
+.dev{position:relative;box-sizing:border-box;min-width:0;border:1px solid #333b47;border-radius:10px;background:#161a20}
+.lane{position:relative;overflow:hidden;min-height:28px;padding:0 8px;display:inline-flex;align-items:center;gap:6px;border:1px solid #2f9e6b;border-radius:6px;background:#0e1014;font-size:12px;font-weight:500;white-space:nowrap;cursor:grab}
+.lane.held{background:#12301f;border-color:#3fcf8e;color:#8ff0c0}
+.from{flex:1 1 0;min-width:0;min-height:28px;padding:0 8px;display:flex;align-items:center;gap:6px;border:1px solid #333b47;border-radius:6px;background:#0e1014;font-size:12px;text-align:left}
+.from.set{border-color:#2f9e6b}
+.from.open{border-color:#4c9aff;background:#1c2b44}
+.from.can{border:1px dashed #3fcf8e}
+.from.no{opacity:.45}
+.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pop{position:absolute;left:8px;right:8px;top:calc(100% + 3px);z-index:20;box-sizing:border-box;padding:8px;border:1px solid #4c9aff;border-radius:10px;background:#1b2028;box-shadow:0 10px 28px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:6px}
+.it{width:100%;box-sizing:border-box;min-height:30px;padding:2px 7px;display:flex;align-items:center;gap:6px;border:0;border-radius:5px;background:transparent;font-size:12px;text-align:left}
+.it:hover{background:#262c35}
+.it.on{background:#1c2b44}
+</style>
+</helmet>
+<div style="min-height:960px;box-sizing:border-box;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:14px;display:flex;flex-direction:column">
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid #262c35;background:#12151b">
+<h1 style="margin:0;font-size:20px;font-weight:700">Effects</h1>
+<p role="status" style="margin:0;flex:1 1 300px;font-size:13px;color:#c4cad3">{{status}}</p>
+<sc-if value="{{holding}}" hint-placeholder-val="{{ false }}"><button type="button" class="b" onClick="{{release}}">Put down</button></sc-if>
+<button type="button" class="b" onClick="{{reset}}">Reset demo</button>
+</header>
+<div style="display:flex;flex-wrap:wrap;flex:1;align-items:stretch">
+
+<section aria-label="Effect instances" style="flex:1 1 320px;min-width:0;box-sizing:border-box;padding:16px 16px 320px 20px;display:flex;flex-direction:column;gap:10px;border-right:1px solid #262c35">
+<div class="lb">Effects give lanes</div>
+<sc-for list="{{effects}}" as="e" hint-placeholder-count="4">
+<article class="dev">
+<div style="display:flex;align-items:center;gap:8px;padding:7px 8px">
+<button type="button" onClick="{{e.toggle}}" aria-label="{{e.runAria}}" style="flex:none;width:32px;height:32px;padding:0;border:1px solid {{e.runLine}};border-radius:16px;background:{{e.runBg}};display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="{{e.icon}}" fill="{{e.ink}}"></path></svg></button>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+<input aria-label="Instance name" value="{{e.name}}" onInput="{{e.rename}}" style="width:100%;box-sizing:border-box;height:24px;padding:0 4px;border:1px solid transparent;border-radius:4px;background:transparent;font-size:14px;font-weight:600">
+<span class="cut" style="padding-left:5px;font-size:12px;color:#a0a8b4">{{e.def}}</span>
+</div>
+<span style="font-size:12px;color:#a0a8b4;white-space:nowrap">{{e.used}}</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px;padding:0 10px 8px"><sc-for list="{{e.lanes}}" as="l" hint-placeholder-count="3">
+<button type="button" class="{{l.cls}}" draggable="true" onDragStart="{{l.drag}}" onDragEnd="{{release}}" onClick="{{l.hold}}" aria-pressed="{{l.on}}" aria-label="{{l.aria}}"><span>{{l.name}}</span><span style="position:absolute;left:0;bottom:0;height:2px;width:{{l.pct}};background:#3fcf8e"></span></button>
+</sc-for></div>
+<div style="padding:6px 10px 10px;border-top:1px solid #262c35;display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{e.ins}}" as="r" hint-placeholder-count="2">
+<div style="position:relative;display:flex;align-items:center;gap:8px" onDragOver="{{r.over}}" onDrop="{{r.drop}}">
+<span style="width:62px;font-size:12px;color:#c4cad3">{{r.name}}</span>
+<button type="button" class="{{r.cls}}" onClick="{{r.pick}}" aria-expanded="{{r.open}}" aria-label="{{r.aria}}"><span class="cut" style="flex:1">{{r.text}}</span><span aria-hidden="true" style="color:#a0a8b4">▾</span></button>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}"><div class="pop"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><div style="display:flex;flex-direction:column;gap:1px"><span class="lb" style="padding:2px 7px">From</span><sc-for list="{{chooser.sources}}" as="x" hint-placeholder-count="4"><button type="button" class="{{x.cls}}" onClick="{{x.pick}}" aria-pressed="{{x.on}}"><span class="cut">{{x.name}}</span></button></sc-for></div><div style="display:flex;flex-direction:column;gap:1px"><span class="lb" style="padding:2px 7px">Lane</span><sc-for list="{{chooser.lanes}}" as="x" hint-placeholder-count="4"><button type="button" class="{{x.cls}}" onClick="{{x.pick}}" aria-pressed="{{x.on}}"><span class="cut" style="flex:1">{{x.name}}</span><span style="color:#a0a8b4;white-space:nowrap">{{x.note}}</span></button></sc-for><sc-if value="{{chooser.isFixed}}" hint-placeholder-val="{{ false }}"><input type="range" aria-label="Fixed value" min="0" max="255" value="{{chooser.fixed}}" onInput="{{chooser.onFixed}}" style="width:100%;height:30px"></sc-if></div></div><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-size:12px;color:#a0a8b4">{{chooser.hint}}</span><button type="button" class="b" style="min-height:28px" onClick="{{chooser.close}}">Done</button></div></div></sc-if>
+</div>
+</sc-for>
+</div>
+</article>
+</sc-for>
+</section>
+
+<section aria-label="Inputs" style="flex:3 1 560px;min-width:0;box-sizing:border-box;padding:16px 20px 320px 16px;display:flex;flex-direction:column;gap:10px">
+<div class="lb">Every input takes a lane</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start">
+<sc-for list="{{devices}}" as="d" hint-placeholder-count="5">
+<article class="dev">
+<div style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid #262c35"><h2 style="margin:0;font-size:14px;font-weight:600;flex:1">{{d.name}}</h2><span style="font-size:12px;color:#a0a8b4">{{d.info}}</span></div>
+<div style="padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{d.rows}}" as="r" hint-placeholder-count="5">
+<div style="position:relative;display:flex;align-items:center;gap:8px" onDragOver="{{r.over}}" onDrop="{{r.drop}}">
+<span style="width:78px;font-size:12px;color:#c4cad3;font-weight:{{r.weight}}">{{r.name}}</span>
+<button type="button" class="{{r.cls}}" onClick="{{r.pick}}" aria-expanded="{{r.open}}" aria-label="{{r.aria}}"><span class="cut" style="flex:1;color:{{r.ink}}">{{r.text}}</span><span aria-hidden="true" style="color:#a0a8b4">▾</span></button>
+<sc-if value="{{r.meter}}" hint-placeholder-val="{{ true }}"><span style="width:30px;height:5px;border-radius:3px;background:#262c35;overflow:hidden"><span style="display:block;height:5px;width:{{r.pct}};background:#4c9aff"></span></span></sc-if>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}"><div class="pop"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><div style="display:flex;flex-direction:column;gap:1px"><span class="lb" style="padding:2px 7px">From</span><sc-for list="{{chooser.sources}}" as="x" hint-placeholder-count="4"><button type="button" class="{{x.cls}}" onClick="{{x.pick}}" aria-pressed="{{x.on}}"><span class="cut">{{x.name}}</span></button></sc-for></div><div style="display:flex;flex-direction:column;gap:1px"><span class="lb" style="padding:2px 7px">Lane</span><sc-for list="{{chooser.lanes}}" as="x" hint-placeholder-count="4"><button type="button" class="{{x.cls}}" onClick="{{x.pick}}" aria-pressed="{{x.on}}"><span class="cut" style="flex:1">{{x.name}}</span><span style="color:#a0a8b4;white-space:nowrap">{{x.note}}</span></button></sc-for><sc-if value="{{chooser.isFixed}}" hint-placeholder-val="{{ false }}"><input type="range" aria-label="Fixed value" min="0" max="255" value="{{chooser.fixed}}" onInput="{{chooser.onFixed}}" style="width:100%;height:30px"></sc-if></div></div><div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-size:12px;color:#a0a8b4">{{chooser.hint}}</span><button type="button" class="b" style="min-height:28px" onClick="{{chooser.close}}">Done</button></div></div></sc-if>
+</div>
+</sc-for>
+</div>
+</article>
+</sc-for>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.D = {
+      'Ballyhoo with colour': { ins: ['Speed', 'Size'], outs: ['Pan', 'Tilt', 'Red', 'Green', 'Blue'] },
+      'Chase': { ins: ['Speed', 'Width'], outs: ['Intensity'] },
+      'Rainbow': { ins: ['Speed'], outs: ['Red', 'Green', 'Blue'] },
+      'LFO': { ins: ['Speed'], outs: ['Wave', 'Inverted'] }
+    };
+    this.T = [
+      { name: 'Movers', info: 'group · 4', all: true, ch: ['Intensity', 'Pan', 'Tilt', 'Red', 'Green', 'Blue', 'Shutter'] },
+      { name: 'Wash', info: 'group · 4', all: true, ch: ['Intensity', 'Red', 'Green', 'Blue', 'White'] },
+      { name: 'Front', info: 'group · 3', all: true, ch: ['Intensity', 'Red', 'Green', 'Blue', 'Amber'] },
+      { name: 'Blinder', info: 'fixture', all: true, ch: ['Intensity'] },
+      { name: 'Fader Energy', info: 'Live control', ch: ['Indicator'] },
+      { name: 'Masters', info: 'show', ch: ['Speed'] }
+    ];
+    this.state = this.start();
+  }
+  start() {
+    return { t: 0, held: null, open: null, src: null, faders: { Speed: 120, Size: 180, Energy: 90 },
+      fx: [
+        { id: 'a', name: 'Mover sweep', def: 'Ballyhoo with colour', run: true },
+        { id: 'b', name: 'Wash chase', def: 'Chase', run: true },
+        { id: 'c', name: 'Rainbow', def: 'Rainbow', run: false },
+        { id: 'd', name: 'Slow wave', def: 'LFO', run: true }
+      ],
+      // One map for every input of the show: a list of "source:lane", or a fixed number.
+      w: { 'a.Speed': ['fader:Speed'], 'a.Size': ['d:Wave'], 'b.Speed': ['fader:Speed'], 'b.Width': 90, 'c.Speed': 60, 'd.Speed': 20,
+        'Movers.Pan': ['a:Pan'], 'Movers.Tilt': ['a:Tilt'], 'Movers.Red': ['a:Red'], 'Movers.Green': ['a:Green'], 'Movers.Blue': ['a:Blue'], 'Movers.Intensity': ['d:Inverted'],
+        'Wash.Intensity': ['b:Intensity'], 'Wash.White': ['b:Intensity'], 'Front.Red': ['c:Red'], 'Front.Green': ['c:Green'], 'Front.Blue': ['c:Blue'], 'Fader Energy.Indicator': ['d:Wave'] } };
+  }
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.motion = () => { clearInterval(this.timer); if (!this.mq.matches) this.timer = setInterval(() => this.setState((s) => ({ t: s.t + 0.15 })), 150); };
+    this.mq.addEventListener('change', this.motion);
+    this.motion();
+  }
+  componentWillUnmount() { clearInterval(this.timer); this.mq.removeEventListener('change', this.motion); }
+  fx(id) { return this.state.fx.find((e) => e.id === id); }
+  label(ref) { const [s, l] = ref.split(':'), e = this.fx(s); return (e ? e.name : 'Fader') + ':' + l; }
+  ref(ref, d = 0) {
+    const [s, l] = ref.split(':'), e = this.fx(s);
+    if (!e) return this.state.faders[l] || 0;
+    if (!e.run || d > 4) return 0;
+    let v = (Math.sin(this.state.t * (0.3 + this.val(e.id + '.Speed', d + 1) / 70) + ({ Tilt: 1.6, Green: 2.1, Blue: 4.2, Inverted: Math.PI }[l] || 0)) + 1) / 2;
+    if (e.def === 'Chase') v = v > 0.9 - this.val(e.id + '.Width', d + 1) / 300 ? 1 : 0;
+    if (l === 'Pan' || l === 'Tilt') v = 0.5 + (v - 0.5) * this.val(e.id + '.Size', d + 1) / 255;
+    return v * 255;
+  }
+  val(key, d = 0) { const v = this.state.w[key]; return typeof v === 'number' ? v : v && v.length ? Math.max(...v.map((r) => this.ref(r, d))) : 0; }
+  // Would plugging this lane into the key feed an effect from itself?
+  loops(key, ref) {
+    const target = key.split('.')[0], from = ref.split(':')[0];
+    if (!this.fx(target) || !this.fx(from)) return false;
+    const seen = [], reach = (id) => id === target || (!seen.includes(id) && !!seen.push(id) && Object.keys(this.state.w).some((k) => k.startsWith(id + '.') && Array.isArray(this.state.w[k]) && this.state.w[k].some((r) => this.fx(r.split(':')[0]) && reach(r.split(':')[0]))));
+    return reach(from);
+  }
+  single(key) { return !!this.fx(key.split('.')[0]) || key === 'Masters.Speed' || key.endsWith('.Indicator'); }
+  put(key, v) { this.setState((s) => ({ w: { ...s.w, [key]: v } })); }
+  plug(key, ref) {
+    if (this.loops(key, ref)) return;
+    if (key.endsWith('.*')) return this.byName(key.slice(0, -2), ref.split(':')[0]);
+    const now = Array.isArray(this.state.w[key]) ? this.state.w[key] : [];
+    this.put(key, now.includes(ref) ? now.filter((r) => r !== ref) : this.single(key) ? [ref] : [...now, ref]);
+  }
+  byName(name, id) {
+    const e = this.fx(id), t = this.T.find((x) => x.name === name);
+    this.setState((s) => { const w = { ...s.w }; if (!e) t.ch.forEach((c) => { delete w[name + '.' + c]; }); else t.ch.filter((c) => this.D[e.def].outs.includes(c)).forEach((c) => { w[name + '.' + c] = [id + ':' + c]; }); return { w }; });
+  }
+  row(key, name) {
+    const s = this.state, star = key.endsWith('.*'), v = s.w[key], open = s.open === key, fixed = typeof v === 'number';
+    let text = fixed ? 'Fixed ' + v : v && v.length ? v.map((r) => this.label(r)).join(' + ') : 'None', set = !!(v && v.length);
+    if (star) {
+      const t = this.T.find((x) => x.name === name), used = [...new Set(t.ch.flatMap((c) => s.w[name + '.' + c] || []).map((r) => r.split(':')[0]))].filter((x) => this.fx(x));
+      text = used.length ? used.map((x) => this.fx(x).name + ':*').join(' + ') : 'Take all by name'; set = used.length > 0;
+    }
+    const can = s.held && !this.loops(key, s.held) && (!star || this.fx(s.held.split(':')[0]));
+    return { name: star ? 'All' : name, weight: star ? 700 : 400, meter: !star, text, open, ink: set || fixed ? '#e6e9ee' : '#a0a8b4', pct: star ? '0%' : Math.round(this.val(key) / 2.55) + '%', aria: 'Source of ' + key.replace('.*', ', all channels') + ': ' + text,
+      cls: 'from' + (open ? ' open' : s.held ? (can ? ' can' : ' no') : set ? ' set' : ''),
+      pick: () => { if (s.held) { if (can) { this.plug(key, s.held); this.setState({ held: null }); } return; } const first = set && !star ? v[0].split(':')[0] : star && set ? s.fx.find((e) => text.startsWith(e.name + ':*')).id : fixed ? 'fixed' : s.fx[0].id; this.setState({ open: open ? null : key, src: first }); },
+      over: (e) => { if (can) e.preventDefault(); }, drop: (e) => { e.preventDefault(); if (can) this.plug(key, s.held); this.setState({ held: null }); } };
+  }
+  chooser() {
+    const s = this.state, key = s.open;
+    if (!key) return { sources: [], lanes: [] };
+    const star = key.endsWith('.*'), v = s.w[key], effect = !!this.fx(key.split('.')[0]), name = key.slice(0, -2), e = this.fx(s.src);
+    const it = (n, on, pick, note) => ({ name: n, on, note: note || '', pick, cls: on ? 'it on' : 'it' });
+    const sources = [it('None', false, () => { if (star) this.byName(name, null); else this.put(key, effect ? 0 : []); this.setState({ open: null }); }),
+      ...(effect ? [it('Fixed value', s.src === 'fixed', () => { this.setState({ src: 'fixed' }); this.put(key, Math.round(this.val(key))); })] : []),
+      ...s.fx.filter((x) => !this.loops(key, x.id + ':')).map((x) => it(x.name, s.src === x.id, () => this.setState({ src: x.id }))),
+      ...(star ? [] : [it('Fader', s.src === 'fader', () => this.setState({ src: 'fader' }))])];
+    let lanes = [];
+    if (star && e) { const ch = this.T.find((x) => x.name === name).ch, m = this.D[e.def].outs.filter((o) => ch.includes(o)); lanes = m.length ? [it('Take ' + m.length + ' by name', false, () => { this.byName(name, e.id); this.setState({ open: null }); }, ''), ...this.D[e.def].outs.map((o) => ({ ...it(o, false, () => {}, m.includes(o) ? '→ ' + o : 'no match'), cls: 'it' }))] : [it('No name matches', false, () => {})]; }
+    else if (e && !this.loops(key, e.id + ':')) lanes = this.D[e.def].outs.map((o) => it(o, Array.isArray(v) && v.includes(e.id + ':' + o), () => this.plug(key, e.id + ':' + o)));
+    else if (s.src === 'fader') lanes = Object.keys(s.faders).map((f) => it(f, Array.isArray(v) && v.includes('fader:' + f), () => this.plug(key, 'fader:' + f)));
+    return { sources, lanes, isFixed: s.src === 'fixed', fixed: typeof v === 'number' ? v : 0, onFixed: (ev) => this.put(key, +ev.target.value), hint: star || this.single(key) ? '' : 'Tick several to mix them.', close: () => this.setState({ open: null }) };
+  }
+  renderVals() {
+    const s = this.state, refs = Object.values(s.w).filter(Array.isArray).flat();
+    return {
+      status: s.held ? 'Holding ' + this.label(s.held) + '. Click or drop on a highlighted input.' : 'Open any input and choose effect, then lane. Or click a green lane and then the input.',
+      holding: !!s.held, release: () => this.setState({ held: null }), reset: () => this.setState(this.start()), chooser: this.chooser(),
+      effects: s.fx.map((e) => { const n = refs.filter((r) => r.startsWith(e.id + ':')).length; return { name: e.name, def: e.def, used: n ? 'used ' + n + '×' : 'unused', rename: (ev) => { const name = ev.target.value; this.setState((x) => ({ fx: x.fx.map((y) => y.id === e.id ? { ...y, name } : y) })); },
+        toggle: () => this.setState((x) => ({ fx: x.fx.map((y) => y.id === e.id ? { ...y, run: !y.run } : y) })), runAria: (e.run ? 'Stop ' : 'Start ') + e.name, runLine: e.run ? '#2f9e6b' : '#333b47', runBg: e.run ? '#12301f' : '#0e1014', ink: e.run ? '#3fcf8e' : '#e6e9ee', icon: e.run ? 'M2 2H10V10H2Z' : 'M3 1L11 6L3 11Z',
+        lanes: this.D[e.def].outs.map((o) => { const r = e.id + ':' + o, on = s.held === r; return { name: ':' + o, on, aria: 'Take lane ' + this.label(r), cls: on ? 'lane held' : 'lane', pct: Math.round(this.ref(r) / 2.55) + '%', hold: () => this.setState({ held: on ? null : r, open: null }), drag: (ev) => { ev.dataTransfer.setData('text/plain', this.label(r)); this.setState({ held: r, open: null }); } }; }),
+        ins: this.D[e.def].ins.map((n) => this.row(e.id + '.' + n, n)) }; }),
+      devices: this.T.map((t) => ({ name: t.name, info: t.info, rows: [...(t.all ? [this.row(t.name + '.*', t.name)] : []), ...t.ch.map((c) => this.row(t.name + '.' + c, c))] }))
+    };
+  }
+}
+</script>
+</body>
+</html>
