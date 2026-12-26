@@ -46,6 +46,7 @@
     moreTarget,
     notices,
     outputState,
+    outputStateShort,
     panelMode,
     runningCount,
     type MoreItem,
@@ -369,11 +370,13 @@
               aria-haspopup="menu"
               aria-expanded={showMenu}
               aria-label={`${show?.project ?? "Show"}, show menu`}
+              title={`${show?.project ?? "Show"} · ${statusText}`}
               onclick={() => (showMenu = !showMenu)}
             >
               <strong class="title">dmx-studio</strong>
               <span class={["sub", status]} role="status">
-                <span class="dot" aria-hidden="true"></span>{show?.project ?? "Show"} · {statusText}
+                <span class="dot" aria-hidden="true"></span>
+                <span class="subtext">{show?.project ?? "Show"} · {statusText}</span>
                 <span aria-hidden="true">▾</span>
               </span>
             </button>
@@ -407,9 +410,11 @@
           <button
             type="button"
             class={["plain", "output", { off: !show.output_enabled }]}
+            title={outputState(show)}
+            aria-label={outputState(show)}
             onclick={() => open(OUTPUT_TARGET.view, OUTPUT_TARGET.section)}
           >
-            {outputState(show)}
+            {outputStateShort(show, width)}
           </button>
           <span class="running" title="Running effects">▶ {runningCount(show)}</span>
           {#if placed.masters === "top"}
@@ -588,8 +593,10 @@
     display: flex;
     flex-direction: column;
   }
+  /* The name gives way to the navigation and the masters: long names end in an ellipsis. */
   .name {
-    min-width: 200px;
+    min-width: 180px;
+    max-width: 320px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -617,6 +624,7 @@
     display: flex;
   }
   button.brand {
+    max-width: 100%;
     min-height: var(--live-h);
   }
   .title {
@@ -624,8 +632,18 @@
     font-size: 15px;
     white-space: nowrap;
   }
+  .title,
+  .subtext {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .subtext {
+    min-width: 0;
+  }
   .showmenu {
     position: relative;
+    min-width: 0;
   }
   .dropdown {
     position: absolute;
@@ -648,6 +666,7 @@
   }
   .sub {
     min-width: 0;
+    max-width: 100%;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -655,8 +674,6 @@
     font-weight: 400;
     color: var(--muted);
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .sub.connected .dot {
     color: var(--ok);
@@ -673,6 +690,10 @@
     height: 7px;
     border-radius: 50%;
     background: currentColor;
+  }
+  .nav,
+  .state {
+    flex-shrink: 0;
   }
   .state {
     margin-left: auto;
