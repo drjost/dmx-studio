@@ -6,6 +6,7 @@ import type { Animation } from "../protocol/Animation";
 import type { Attribute } from "../protocol/Attribute";
 import type { ChainTarget } from "../protocol/ChainTarget";
 import type { Control } from "../protocol/Control";
+import type { EffectInstance } from "../protocol/EffectInstance";
 import type { EffectTarget } from "../protocol/EffectTarget";
 import type { FixtureFlow } from "../protocol/FixtureFlow";
 import type { FixtureState } from "../protocol/FixtureState";
@@ -26,16 +27,19 @@ import { targetsOf } from "./pages";
 import { pageNames } from "./placements";
 
 /** The kinds of input, in the order they are listed. */
-// @req FR-815: effect instances follow the group channels; the animations and
-// Session clips and devices stay after them until they are removed (Q-500).
+// @req FR-815, FR-839: effect instances follow the group channels; the animations
+// and Session clips and devices stay after them until they are removed (Q-500).
+// Instances that act after the mix come last.
 const RANK = {
   hand: 0,
   scene: 1,
   control: 2,
-  groupChannel: 3,
-  effect: 4,
-  animation: 5,
-  session: 6,
+  channelValue: 3,
+  groupChannel: 4,
+  effect: 5,
+  animation: 6,
+  session: 7,
+  afterMix: 8,
 } as const;
 
 /** One input connected to a channel, whether it sends or not. */
@@ -248,18 +252,35 @@ function effectChannel(
   return fixture.channels.includes(target.attribute) ? target.attribute : null;
 }
 
+/** The channels of `fixture` that the outputs of `instance` drive. */
+// @req FR-815, FR-840
+function instanceChannels(
+  show: State,
+  instance: EffectInstance,
+  fixture: FixtureState,
+): Attribute[] {
+  return Object.values(instance.outputs ?? {}).flatMap((target) => {
+    const found = target ? effectChannel(show, instance.group, target, fixture) : null;
+    return found === null ? [] : [found];
+  });
+}
+
+/** Whether the instance reads the value before it, so that it acts after the mix. */
+// @req FR-839
+function actsAfterMix(show: State, instance: EffectInstance): boolean {
+  return (show.effects?.definitions ?? []).some(
+    (d) => d.name === instance.definition && d.inputs.some((i) => i.builtin === "Before"),
+  );
+}
+
 /** The effect instances whose outputs drive the channel, running or not. */
-// @req FR-815
+// @req FR-815, FR-839
 function effectInputs(show: State, fixture: FixtureState, attribute: Attribute): Input[] {
   return (show.effects?.instances ?? [])
-    .filter((instance) =>
-      Object.values(instance.outputs ?? {}).some(
-        (target) => target && effectChannel(show, instance.group, target, fixture) === attribute,
-      ),
-    )
+    .filter((instance) => instanceChannels(show, instance, fixture).includes(attribute))
     .map((instance) =>
       input(
-        RANK.effect,
+        actsAfterMix(show, instance) ? RANK.afterMix : RANK.effect,
         instance.name,
         instance.name,
         SOURCE_COLOURS.animation,
@@ -300,14 +321,14 @@ function connected(show: State, fixture: FixtureState, attribute: Attribute): In
       ),
     );
   }
-  // @req FR-723: one input for the channel value faders that reach the channel.
+  // @req FR-723, FR-839: one input for the channel value faders that reach the channel.
   const faders = channelFaders(show).filter((c) =>
     controlChannels(show, c, fixture).includes(attribute),
   );
   if (faders.length > 0) {
     inputs.push(
       input(
-        RANK.control,
+        RANK.channelValue,
         CHANNEL_VALUE,
         channelInputName(faders),
         SOURCE_COLOURS.control,
@@ -405,6 +426,8 @@ export function inputChips(show: State, fixture: number, channel: FlowChannel): 
   const listed = new Set<FlowSource>();
   return inputs.flatMap((i): SourceChip[] => {
     const own = channel.sources.filter((s) => i.sends(s));
+    // @req FR-839
+    const place = i.rank === RANK.afterMix ? { afterMix: true } : {};
     if (i.rank === RANK.groupChannel) {
       const through = own.find((s) => s.counts) ?? own.at(-1);
       if (!through) return [silent(i, false)];
@@ -413,9 +436,9 @@ export function inputChips(show: State, fixture: number, channel: FlowChannel): 
     }
     const fresh = own.filter((s) => !listed.has(s));
     fresh.forEach((s) => listed.add(s));
-    if (fresh.length > 0) return fresh.map((s) => sending(show, channel, s));
+    if (fresh.length > 0) return fresh.map((s) => ({ ...sending(show, channel, s), ...place }));
     const acting = own.length > 0 || i.modifies.some((m) => channel.modifiers.includes(m));
-    return [silent(i, acting)];
+    return [{ ...silent(i, acting), ...place }];
   });
 }
 
@@ -426,45 +449,59 @@ export interface ControlRow {
   name: string;
   channel: FlowChannel;
   chips: SourceChip[];
-  /** Whether the control or animation sends nothing to the channel now. */
+  /** Whether the control, animation or instance sends nothing to the channel now. */
   idle: boolean;
 }
 
 /**
- * The channels the control or animation `source` is connected to, in patch
- * order and then channel order, with what it sends there. `flows` are the
- * reports of the fixtures.
+ * The channels the control, animation or effect instance `source` is
+ * connected to, in patch order and then channel order, with what it sends
+ * there. `flows` are the reports of the fixtures; `kind` tells a control and
+ * an instance of the same name apart.
  */
-// @req FR-716
-export function controlRows(show: State, flows: FixtureFlow[], source: string): ControlRow[] {
-  const controls =
-    source === CHANNEL_VALUE
+// @req FR-716, FR-840
+export function controlRows(
+  show: State,
+  flows: FixtureFlow[],
+  source: string,
+  kind: "control" | "animation" | "effect" = "control",
+): ControlRow[] {
+  const isEffect = kind === "effect";
+  const controls = isEffect
+    ? []
+    : source === CHANNEL_VALUE
       ? channelFaders(show)
       : allControls(show).filter((c) => c.name === source);
-  const animation = show.animations?.find((a) => a.name === source);
-  // A control that starts an animation sends through it.
-  const names = [
-    ...new Set([
-      source,
-      ...controls
-        .flatMap((c) => targetsOf(c))
-        .flatMap((t) => (t.type === "Animation" ? [t.name] : [])),
-    ]),
-  ];
-  return show.fixtures.flatMap((fixture): ControlRow[] => {
+  const animation = isEffect ? undefined : show.animations?.find((a) => a.name === source);
+  // A control that starts an animation or an instance sends through it.
+  const started = controls.flatMap((c) => targetsOf(c));
+  const effects = new Set(
+    isEffect ? [source] : started.flatMap((t) => (t.type === "Effect" ? [t.name] : [])),
+  );
+  const others = new Set(
+    isEffect ? [] : [source, ...started.flatMap((t) => (t.type === "Animation" ? [t.name] : []))],
+  );
+  const names = [...new Set([...others, ...effects])];
+  const instances = (show.effects?.instances ?? []).filter((i) => effects.has(i.name));
+  // A scene or an instance may have the same name; their sources are not meant.
+  const meant = (s: FlowSource) =>
+    s.kind === "Effect" ? effects.has(s.name) : s.kind !== "Scene" && others.has(s.name);
+  // The sort is stable: the channels of a fixture keep their order.
+  const patched = [...show.fixtures].sort(
+    (a, b) => a.universe - b.universe || a.address - b.address || a.id - b.id,
+  );
+  return patched.flatMap((fixture): ControlRow[] => {
     const flow = flows.find((f) => f.fixture === fixture.id);
     if (!flow) return [];
     const linked = new Set([
       ...controls.flatMap((c) => controlChannels(show, c, fixture)),
       ...(animation ? animated(show, animation, fixture) : []),
+      ...instances.flatMap((i) => instanceChannels(show, i, fixture)),
     ]);
     return flow.channels.flatMap((channel): ControlRow[] => {
       const sent = names.flatMap((n) =>
         flowSourceChips(
-          {
-            ...channel,
-            sources: channel.sources.filter((s) => s.name !== n || s.kind !== "Scene"),
-          },
+          { ...channel, sources: channel.sources.filter((s) => s.name !== n || meant(s)) },
           n,
           (s) => sourceName(show, channel, s),
         ),
@@ -482,9 +519,11 @@ export function controlRows(show: State, flows: FixtureFlow[], source: string): 
                   controlChannels(show, c, fixture).includes(channel.attribute),
                 ),
               )
-            : withPages(show, source),
+            : isEffect
+              ? source
+              : withPages(show, source),
         via: via ?? "",
-        colour: animation ? SOURCE_COLOURS.animation : SOURCE_COLOURS.control,
+        colour: animation || isEffect ? SOURCE_COLOURS.animation : SOURCE_COLOURS.control,
         level: 0,
         winner: false,
         ...(acting ? { noValue: true } : { idle: true }),

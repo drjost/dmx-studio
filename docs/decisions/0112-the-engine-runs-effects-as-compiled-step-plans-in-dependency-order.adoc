@@ -30,9 +30,15 @@ Raspberry Pi 4 (NFR-070), inside the engine thread that does no waiting
 
 Chosen option 2, because names are resolved once, a frame touches only
 flat buffers, and sorting instances by connection makes FR-817 a single
-pass. Plans are compiled outside the engine thread and swapped in whole;
+pass. Plans are compiled in the engine thread when a command saves a
+definition or renames its colours, never per frame, and replace the old
+plan whole;
 a loop is found while sorting and refused (FR-817). Source instances run
 before the mix, modifier instances after it (FR-816).
+
+Corrected 2026-12-26 (drjost): the first text said plans compile outside
+the engine thread; the code compiles them in the engine thread while it
+handles the saving command, which is short next to the 25 ms frame.
 
 === Consequences
 

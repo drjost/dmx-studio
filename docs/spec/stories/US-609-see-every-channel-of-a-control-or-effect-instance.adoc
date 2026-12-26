@@ -1,0 +1,15 @@
+// One story per file: docs/spec/stories/US-NNN-short-title.adoc
+[#US-609]
+= US-609: See every channel of a control or an effect instance
+Status:: implemented
+Traces to:: <<FR-840>>
+
+As an operator, I want to pick a control or an effect instance and see every channel it is connected to, so that I know what it will change before it sends.
+
+== Acceptance criteria
+
+* Given effect instances in the show, when the view By control is opened, then each can be picked, also one that does not run or has the name of a control.
+* Given an instance that does not run, when it is picked, then every channel its outputs target is listed greyed and marked "not sending".
+* Given fixtures added in another order than their addresses, when a control or an instance is picked, then the rows are in patch order and then channel order.
+* Given a button that starts an instance, when the button is picked, then the channels of the instance are listed, and they show its value while it sends.
+* Given an instance that drives no channel, when it is picked, then the view says that it reaches none.
