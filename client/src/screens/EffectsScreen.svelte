@@ -56,6 +56,14 @@
     browsing = false;
   }
 
+  // @req FR-845
+  let discard: string | undefined = $state();
+  function remove() {
+    if (discard === undefined) return;
+    ctx.send({ type: "DeleteEffectFromLibrary", name: discard, confirmed: true });
+    discard = undefined;
+  }
+
   // ---- create, copy, rename, delete (FR-800)
   type Action = "New" | "Copy" | "Rename" | "Delete";
   let action: Action | undefined = $state();
@@ -164,7 +172,13 @@
 
 {#if browsing}
   <!-- @req FR-821 -->
-  <Dialog title="Effect library" close={() => (browsing = false)}>
+  <Dialog
+    title="Effect library"
+    close={() => {
+      browsing = false;
+      discard = undefined;
+    }}
+  >
     <p>
       Effects stored on this server, for every show. A copy belongs to the show and changes on its
       own.
@@ -179,7 +193,18 @@
         >
           Copy into show
         </button>
+        <!-- @req FR-845 -->
+        <button type="button" aria-label={`Delete ${entry}`} onclick={() => (discard = entry)}>
+          Delete
+        </button>
       </div>
+      {#if discard === entry}
+        <div class="fx-row" role="alert">
+          <span class="fx-grow">Delete “{entry}” from the library? Shows keep their copies.</span>
+          <button type="button" class="danger" onclick={remove}>Delete from library</button>
+          <button type="button" onclick={() => (discard = undefined)}>Keep</button>
+        </div>
+      {/if}
     {:else}
       <p class="empty">The library is empty. “Store in library” adds the chosen effect.</p>
     {/each}

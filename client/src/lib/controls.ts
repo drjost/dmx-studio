@@ -14,6 +14,7 @@ import type { PositionPreset } from "../protocol/PositionPreset";
 import type { Rgb } from "../protocol/Rgb";
 import type { State } from "../protocol/State";
 import { channelLink, channelValue } from "./channelvalue";
+import { fedSwitches } from "./effects";
 import { colourLinks, colourValueMessages } from "./groupcolour";
 import { fixtureSend, sendOf, shapedLevel } from "./linking";
 import { slotNames } from "./show";
@@ -170,7 +171,12 @@ export function pressMessages(control: Control, show: State, selection: number[]
   const behaviour = behaviourOf(control);
   const targets = targetsOf(control);
   const messages: ClientMessage[] = [];
+  // @req FR-846
+  const switches = control.kind === "Button" && fedSwitches(show, control.name).length > 0;
   if (behaviour === "Flash") {
+    if (switches) {
+      messages.push({ type: "PressFlash", target: { type: "Control", control: control.name } });
+    }
     for (const t of targets) {
       if (t.type === "Scene")
         messages.push({ type: "PressFlash", target: { type: "Scene", name: t.name } });
@@ -200,6 +206,13 @@ export function pressMessages(control: Control, show: State, selection: number[]
   }
   const stopping =
     behaviour === "Toggle" && allRunning(control, show, (name) => effectStarted(show, name));
+  // @req FR-846
+  if (behaviour === "Toggle" && switches) {
+    // With something to start, the input goes with it; else it has its own state.
+    const startable = animationTargets(control).length + effectTargets(control).length > 0;
+    const on = startable ? !stopping : !switchedOn(control, show);
+    messages.push({ type: "SetControlLevel", control: control.name, level: on ? 100 : 0 });
+  }
   for (const t of targets) {
     switch (t.type) {
       case "Scene":
@@ -263,6 +276,12 @@ export function releaseMessages(
   });
 }
 
+/** Whether the Switch input the button feeds is on, on any device. */
+// @req FR-846
+function switchedOn(control: Control, show: State): boolean {
+  return control.kind === "Button" && (show.switched_on?.includes(control.name) ?? false);
+}
+
 /** The state a button shows on every device (FR-400). */
 // @req FR-400
 export function buttonState(
@@ -271,12 +290,14 @@ export function buttonState(
   held: boolean,
 ): "Running" | "Active" | "Flashing" | "Off" | "Go" {
   const behaviour = behaviourOf(control);
-  if (held && behaviour === "Flash") return "Flashing";
+  if (behaviour === "Flash" && (held || switchedOn(control, show))) return "Flashing";
   if (allRunning(control, show, (name) => show.running_effects?.includes(name) ?? false)) {
     return "Running";
   }
   const scenes = targetsOf(control).flatMap((t) => (t.type === "Scene" ? [t.name] : []));
   if (show.current_scene !== undefined && scenes.includes(show.current_scene)) return "Active";
+  // @req FR-846
+  if (switchedOn(control, show)) return "Active";
   return behaviour === "Toggle" ? "Off" : "Go";
 }
 

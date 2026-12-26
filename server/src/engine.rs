@@ -759,6 +759,9 @@ pub enum FlashTarget {
     Scene { name: String },
     /// Fixtures at full intensity.
     Fixtures { fixtures: Vec<FixtureId> },
+    /// The Switch inputs of effect instances that the button `control`
+    /// feeds (FR-846).
+    Control { control: String },
 }
 
 /// Consecutive address ranges for a selection: the first fixture starts at
@@ -2623,6 +2626,8 @@ impl Engine {
                         }
                     }
                 }
+                // It sets no channel itself: the instances read it (FR-846).
+                FlashTarget::Control { .. } => {}
                 FlashTarget::Fixtures { fixtures } => {
                     for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
                         for &attribute in fixture.channels.iter().filter(|&&a| lights(fixture, a)) {
@@ -4995,6 +5000,10 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub running_effects: Vec<String>,
+    /// The buttons whose Switch input of an effect instance is on (FR-846).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub switched_on: Vec<String>,
     /// The starts and stops of instances that wait for their beat (FR-818).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<QueuedEffect>>")]
@@ -5893,6 +5902,7 @@ impl Worker {
             effects: self.engine.effects().clone(),
             running_effects: self.engine.running_effects(),
             queued_effects: self.engine.queued_effects(),
+            switched_on: self.engine.switched_on(),
         }
     }
 }

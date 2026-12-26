@@ -385,6 +385,7 @@ export function functionName(link: Link, show: State): string {
     case "Flash": {
       const target = link.target;
       if (target.type === "Fixtures") return `Flash ${target.fixtures.length} fixtures`;
+      if (target.type === "Control") return `Flash ${target.control}`;
       const gone = !show.scenes.some((s) => s.name === target.name);
       return `Flash ${target.name}${gone ? " (deleted)" : ""}`;
     }

@@ -6983,6 +6983,32 @@ moment, each of these greyed and marked "not sending" in its place.
 
 Source:: Q-456, Q-500, ADR-0110; replaces FR-716 when the animations are removed
 
+[#FR-845]
+=== FR-845: Delete a definition from the effect library
+Status:: implemented
+Approved by:: drjost, 2026-12-26
+Traces to:: <<NEED-070>>, <<NEED-007>>
+Priority:: could
+
+When the operator chooses Delete on a definition in the effect library and
+confirms, the system shall remove it from the library and leave the shows
+that copied it unchanged.
+
+Source:: drjost, 2026-12-26 (open point of PR #106)
+
+[#FR-846]
+=== FR-846: A button feeds a Switch input of an instance
+Status:: implemented
+Approved by:: drjost, 2026-12-26
+Traces to:: <<NEED-070>>, <<NEED-015>>
+Priority:: could
+
+Where a Live button with the behaviour Flash or Toggle is linked to a Switch
+input of an effect instance, the system shall set that input on while the
+button is held (Flash) or toggled on (Toggle), and off otherwise.
+
+Source:: drjost, 2026-12-26 (open point of PR #107; recipe "Hit on a button")
+
 [#NFR-072]
 === NFR-072: Damaged effect definitions are refused one by one
 Status:: draft

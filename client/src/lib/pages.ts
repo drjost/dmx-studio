@@ -157,10 +157,12 @@ export function targetName(link: Link, show?: State): string {
       return `Stop ${link.column}`;
     case "Macro":
       return `${link.name} · ${link.column}`;
-    case "Flash":
-      return link.target.type === "Scene"
-        ? `Flash ${link.target.name}`
-        : `Flash ${link.target.fixtures.length} fixture${link.target.fixtures.length === 1 ? "" : "s"}`;
+    case "Flash": {
+      const target = link.target;
+      if (target.type === "Scene") return `Flash ${target.name}`;
+      if (target.type === "Control") return `Flash ${target.control}`;
+      return `Flash ${target.fixtures.length} fixture${target.fixtures.length === 1 ? "" : "s"}`;
+    }
     case "Blackout":
     case "Freeze":
       return link.type;

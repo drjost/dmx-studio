@@ -161,7 +161,7 @@
       type="button"
       class="press"
       aria-pressed={on}
-      aria-disabled={missing || targets.length === 0}
+      aria-disabled={missing || !isLinked(control, show)}
       onclick={press}
       onpointerdown={hold}
       onpointerup={letGo}
