@@ -7,6 +7,10 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 == [Unreleased]
 
+=== Added
+
+* The connection matrix shows one row per effect instance below the controls; the cells of an instance, and of the controls that start or feed it, name what it drives (Colour, Level, Move or the attribute), and the details of a fixture or a control list the instances (US-611: FR-917).
+
 === Changed
 
 * One master palette per show (NEED-077, US-620, US-621; FR-930 to FR-936, FR-941, FR-950, FR-952): all palettes share the colour names; scenes, effects and fixtures refer to a name and follow a switch of the master palette with a cut or a fade, also from a Session cell. Older shows open with unchanged output; references that cannot stay become fixed colours and are listed. The new Palettes panel follows.
@@ -16,6 +20,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* The top bar no longer overlaps on a narrow wide layout such as 1024 px: below 1280 px the output state shows only "On" and the number of universes, or "Off", and a long project name is cut with an ellipsis and shown in full as a tooltip (FR-501, FR-526, FR-553).
 * Renaming an own group channel now updates the control targets that name it (FR-354).
 * Renaming an own group channel now updates the outputs and inputs of effect instances that name it; running instances keep driving and reading the channel (FR-354, FR-814, FR-815).
 

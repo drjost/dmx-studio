@@ -4661,11 +4661,11 @@ Priority:: should
 
 While the connection matrix is shown, the system shall name in each cell what
 the control drives on the fixture (such as Dim, Colour, RGBW, P/T, Pan, Zoom,
-Gobo, Anim, or the channel function for a raw or group channel target), show
+Gobo, Effect, or the channel function for a raw or group channel target), show
 a dash where the fixture is a target but has no such channel or route, and
 leave the cell empty where the fixture is not a target.
 
-Source:: prototype board Connections (cells Dim, Colour, RGBW, P/T, Pan, Zoom, Gobo, Anim, raw function; dash)
+Source:: prototype board Connections (cells Dim, Colour, RGBW, P/T, Pan, Zoom, Gobo, Effect, raw function; dash)
 
 [#FR-437]
 === FR-437: Show everything that affects a fixture
@@ -4708,6 +4708,22 @@ address and function of each channel the control drives on it, or "no
 matching channel – left alone".
 
 Source:: prototype board Connections (row header)
+
+[#FR-917]
+=== FR-917: Show effect instances in the connection matrix
+Status:: implemented
+Approved by:: drjost, 2026-12-26
+Traces to:: <<NEED-048>>, <<NEED-070>>
+Priority:: should
+
+While the connection matrix is shown, the system shall show one row per effect
+instance below the controls, and name in each cell of an instance, and of every
+control that starts it or feeds one of its inputs, what the instance drives on
+the fixture (Colour, Level, Move, or the attribute of the output); and the
+details of a fixture or a control (FR-437, FR-439) shall list the instances
+that reach it.
+
+Source:: drjost, 2026-12-26 (the Effect legend entry had no cells after PR #121)
 
 [#NFR-048]
 === NFR-048: Time to search the target picker

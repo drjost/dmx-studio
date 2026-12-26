@@ -122,7 +122,7 @@ export function functionMessages(fn: ControlFunction, show: State): ClientMessag
 }
 
 /** The names of the effect instances a control operates. */
-function effectTargets(control: Control): string[] {
+export function effectTargets(control: Control): string[] {
   return targetsOf(control).flatMap((t) => (t.type === "Effect" ? [t.name] : []));
 }
 

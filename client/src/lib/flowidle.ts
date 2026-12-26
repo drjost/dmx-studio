@@ -5,7 +5,6 @@
 import type { Attribute } from "../protocol/Attribute";
 import type { Control } from "../protocol/Control";
 import type { EffectInstance } from "../protocol/EffectInstance";
-import type { EffectTarget } from "../protocol/EffectTarget";
 import type { FixtureFlow } from "../protocol/FixtureFlow";
 import type { FixtureState } from "../protocol/FixtureState";
 import type { FlowChannel } from "../protocol/FlowChannel";
@@ -20,7 +19,7 @@ import {
 } from "./channelvalue";
 import { flowSourceChips, SOURCE_COLOURS, type SourceChip } from "./flowboard";
 import { reaches } from "./linking";
-import { fedInstances, groupChannelLabel } from "./mixing";
+import { fedInstances, groupChannelLabel, instanceChannels, routed } from "./mixing";
 import { targetsOf } from "./pages";
 import { pageNames } from "./placements";
 
@@ -66,17 +65,6 @@ function viaText(show: State, group: string, channel: string): string {
   return `→ ${group} · ${groupChannelLabel(show, group, channel)}`;
 }
 
-/** The route of the group channel `channel` of `group` to `fixture`, if any. */
-function routed(show: State, group: string, channel: string, fixture: number): Attribute | null {
-  const state = show.group_channels
-    ?.find((g) => g.group === group)
-    ?.channels.find((c) => c.name === channel);
-  return state?.routes.find((r) => r.fixture === fixture)?.attribute ?? null;
-}
-
-const members = (show: State, group: string) =>
-  show.groups.find((g) => g.name === group)?.fixtures ?? [];
-
 const allControls = (show: State) =>
   show.layouts.flatMap((l) => l.pages).flatMap((p) => p.controls);
 
@@ -108,37 +96,6 @@ const withPages = (show: State, name: string) =>
 
 const byName = (kind: FlowSource["kind"], name: string) => (s: FlowSource) =>
   s.kind === kind && s.name === name;
-
-/** The channel of `fixture` an output of an instance on `group` drives, as the engine routes it. */
-// @req FR-815
-function effectChannel(
-  show: State,
-  group: string,
-  target: EffectTarget,
-  fixture: FixtureState,
-): Attribute | null {
-  if (!members(show, group).includes(fixture.id)) return null;
-  if (target.to === "Channel") return routed(show, group, target.channel, fixture.id);
-  // An attribute goes through the group channel of that attribute, if the group has one.
-  const channel = show.group_channels
-    ?.find((g) => g.group === group)
-    ?.channels.find((c) => c.attribute === target.attribute);
-  if (channel) return channel.routes.find((r) => r.fixture === fixture.id)?.attribute ?? null;
-  return fixture.channels.includes(target.attribute) ? target.attribute : null;
-}
-
-/** The channels of `fixture` that the outputs of `instance` drive. */
-// @req FR-815, FR-840
-function instanceChannels(
-  show: State,
-  instance: EffectInstance,
-  fixture: FixtureState,
-): Attribute[] {
-  return Object.values(instance.outputs ?? {}).flatMap((target) => {
-    const found = target ? effectChannel(show, instance.group, target, fixture) : null;
-    return found === null ? [] : [found];
-  });
-}
 
 /** Whether the instance reads the value before it, so that it acts after the mix. */
 // @req FR-839
