@@ -6427,7 +6427,7 @@ Source:: Q-485
 
 [#FR-803]
 === FR-803: A step reads lanes, writes declared lanes and passes the rest
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6591,7 +6591,7 @@ Source:: drjost, 2026-12-25 (chat: "input and output agnostic … reused and ins
 
 [#FR-815]
 === FR-815: An instance output is a source of the channels
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-044>>
 Priority:: should
@@ -6607,7 +6607,7 @@ Source:: drjost, 2026-12-25 (chat: integrating effects into the current design w
 
 [#FR-816]
 === FR-816: A definition that reads the value before it acts after the mix
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6621,7 +6621,7 @@ Source:: Q-491
 
 [#FR-817]
 === FR-817: Feed one instance into another
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
@@ -6635,7 +6635,7 @@ Source:: Q-487
 
 [#FR-818]
 === FR-818: Start and stop an instance like a clip
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-050>>, <<NEED-009>>
 Priority:: should
@@ -6648,7 +6648,7 @@ Source:: Q-492
 
 [#FR-819]
 === FR-819: Scenes crossfade their instances
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-003>>
 Priority:: should
@@ -6674,7 +6674,8 @@ Source:: Q-495
 
 [#FR-821]
 === FR-821: Keep definitions in the show and in a shared library
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-007>>
 Priority:: should
 
@@ -6698,7 +6699,8 @@ Source:: Q-498 (values to be checked by the benchmark of NFR-070)
 
 [#FR-823]
 === FR-823: Instance cards on a phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
 
@@ -6710,7 +6712,8 @@ Source:: Q-497; prototype docs/prototypes/effects/README.adoc (no phone artboard
 
 [#FR-824]
 === FR-824: Make controls from an instance
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-015>>
 Priority:: could
 
@@ -6722,7 +6725,8 @@ Source:: Q-499; prototype docs/prototypes/effects/Editor.dc.html (instance strip
 
 [#FR-825]
 === FR-825: MIDI learn for test sliders
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-012>>
 Priority:: could
 
@@ -6870,15 +6874,17 @@ Source:: Q-499; prototype docs/prototypes/effects/Map.dc.html and Editor.dc.html
 
 [#FR-835]
 === FR-835: Show and stop the running instances
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-006>>
 Priority:: should
 
 The system shall list the running instances with their group and a stop
-button each, and stop them all with one Stop all effects button.
+button each, stop every one of them, however it was started, with one Stop
+all effects button, and keep an instance that a Live button started running
+when a Session column is released.
 
-Source:: takes the place of FR-141 and FR-142 (Q-500); prototype docs/prototypes/effects/Editor.dc.html (instance strip)
+Source:: takes the place of FR-141 and FR-142 (Q-500), Q-502; prototype docs/prototypes/effects/Editor.dc.html (instance strip)
 
 [#FR-836]
 === FR-836: Built-in inputs added by hand

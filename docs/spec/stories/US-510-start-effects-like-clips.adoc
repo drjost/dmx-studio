@@ -1,6 +1,6 @@
 [#US-510]
 = US-510: Start and stop effects like clips
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-818>>, <<FR-819>>, <<FR-820>>, <<FR-835>>, <<FR-837>>
 
 As a lighting operator, I want to start effects from buttons, scenes and

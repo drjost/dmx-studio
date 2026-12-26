@@ -2868,10 +2868,13 @@ Applied in:: <<FR-808>>
 
 [#Q-502]
 == Q-502: Do a column release and Stop all stop instances that a Live button started?
-Status:: open
+Status:: answered
 Traces to:: <<FR-835>>
 Asked:: 2026-12-26, agent (review of PR #103)
 Recommended:: A column release leaves an instance running that a Live button started; Stop all stops every instance, however it was started. Today it is the other way round: the release stops it, and Stop all leaves button-started instances running.
+Answer:: As recommended: a column release stops only what that column started, and an instance that a Live button started runs on until its button releases it; Stop all and Stop all effects stop every running instance.
+Answered by:: drjost, 2026-12-26
+Applied in:: <<FR-835>>
 
 [#Q-520]
 == Q-520: Which fixture does the automatic stripe of a fader show when its targets reach several fixtures?

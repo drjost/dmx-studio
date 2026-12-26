@@ -294,6 +294,10 @@ pub struct EffectDefinition {
     #[ts(optional, as = "Option<Vec<EffectStep>>")]
     pub steps: Vec<EffectStep>,
     pub outputs: Vec<EffectOutput>,
+    /// The editor shows the lanes area collapsed (FR-811).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub collapsed: bool,
 }
 
 /// One place that reads or writes a lane.
@@ -396,6 +400,7 @@ impl EffectDefinition {
                 name: "Value".into(),
                 lane: Some("Value".into()),
             }],
+            collapsed: false,
         }
     }
 

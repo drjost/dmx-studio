@@ -6,4 +6,8 @@ import type { EffectStep } from "./EffectStep";
 /**
  * An effect definition (FR-800).
  */
-export type EffectDefinition = { name: string, inputs: Array<EffectInput>, steps?: Array<EffectStep>, outputs: Array<EffectOutput>, };
+export type EffectDefinition = { name: string, inputs: Array<EffectInput>, steps?: Array<EffectStep>, outputs: Array<EffectOutput>, 
+/**
+ * The editor shows the lanes area collapsed (FR-811).
+ */
+collapsed?: boolean, };

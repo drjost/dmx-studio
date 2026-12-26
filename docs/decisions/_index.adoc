@@ -140,6 +140,8 @@ include::0112-the-engine-runs-effects-as-compiled-step-plans-in-dependency-order
 
 include::0113-effect-definitions-are-copied-into-the-project-file-and-a-shared-library-table.adoc[leveloffset=+1]
 
+include::0114-effect-test-preview-phone-tab-order-and-map-step.adoc[leveloffset=+1]
+
 include::0115-a-fading-effect-blends-like-a-scene-fade-and-controls-are-looked-up-by-name.adoc[leveloffset=+1]
 
 include::0120-live-pages-watch-the-values-their-displays-and-faders-show.adoc[leveloffset=+1]

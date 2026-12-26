@@ -21,6 +21,7 @@
   } from "../lib/controls";
   import { channelMark } from "../lib/channelvalue";
   import { linkMissing } from "../lib/controlpages";
+  import { isLinked } from "../lib/livecard";
   import { colourOf, labelOf, targetsOf } from "../lib/pages";
   import { buttonOn, buttonSub, padText } from "../lib/phone";
   import { cssColour } from "../lib/palettes";
@@ -143,7 +144,7 @@
       max={travelOf(control)}
       step="1"
       value={level}
-      disabled={missing || targets.length === 0}
+      disabled={missing || !isLinked(control, show)}
       aria-label={label}
       style:accent-color={colour}
       style:background-image={markLine}
@@ -151,7 +152,7 @@
       oninput={fade}
     />
     <span class="mono value" style:color={colour}>
-      {missing ? "missing" : targets.length === 0 ? "not linked" : `${Math.round(level)}%`}
+      {missing ? "missing" : !isLinked(control, show) ? "not linked" : `${Math.round(level)}%`}
       {#if mark !== undefined}<small>out&nbsp;{Math.round(mark)}%</small>{/if}
     </span>
   {:else if kind === "button"}

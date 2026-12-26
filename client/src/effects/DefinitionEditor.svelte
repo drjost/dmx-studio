@@ -17,17 +17,18 @@
     addStep,
     dropSettings,
     instancesOf,
-    lanesCollapsed,
     newInstance,
     previewMovers,
     removeOutput,
     setCollapsed,
     summaries,
+    testValue,
     unsetCount,
     usesOf,
     type BuiltInChoice,
     type Result,
   } from "../lib/effects";
+  import { openMidi } from "../lib/midi";
   import type { ScreenContext } from "../screens/context";
   import type { EffectDefinition } from "../protocol/EffectDefinition";
   import type { LaneType } from "../protocol/LaneType";
@@ -35,7 +36,18 @@
   import type { Drag } from "./drag";
   import "./effects.css";
 
-  let { ctx, definition }: { ctx: ScreenContext; definition: EffectDefinition } = $props();
+  let {
+    ctx,
+    definition,
+    values,
+    setValue,
+  }: {
+    ctx: ScreenContext;
+    definition: EffectDefinition;
+    /** The values of the test sliders, kept over a rename. */
+    values: Record<string, number>;
+    setValue: (input: string, value: number) => void;
+  } = $props();
 
   const show = $derived(ctx.show);
   const steps = $derived(definition.steps ?? []);
@@ -70,37 +82,40 @@
   const setDrag = (next: Drag) => (drag = next);
 
   // @req FR-811
-  function storage(): Storage | undefined {
-    try {
-      return window.localStorage;
-    } catch {
-      return undefined;
-    }
-  }
-  const kept = storage();
-  let collapsedNow: boolean | undefined = $state();
-  let collapsedFor = $state("");
-  const collapsed = $derived(
-    collapsedFor === definition.name && collapsedNow !== undefined
-      ? collapsedNow
-      : kept
-        ? lanesCollapsed(kept, definition.name)
-        : false,
-  );
+  const collapsed = $derived(definition.collapsed ?? false);
   function toggleLanes() {
-    const next = !collapsed;
-    collapsedFor = definition.name;
-    collapsedNow = next;
     open = "";
-    if (kept) setCollapsed(kept, definition.name, next);
+    save(setCollapsed(definition, !collapsed));
   }
   const lines = $derived(summaries(definition));
 
   // ---- the test run (FR-812)
-  let tested: Record<string, Record<string, number>> = $state({});
-  const values = $derived(tested[definition.name] ?? {});
-  const setValue = (input: string, value: number) =>
-    (tested = { ...tested, [definition.name]: { ...values, [input]: value } });
+  // @req FR-825
+  const router = $derived(ctx.midi?.router);
+  const learning = $derived.by(() => {
+    void ctx.midi?.version;
+    return router?.learning ?? null;
+  });
+  const learned = $derived.by(() => {
+    void ctx.midi?.version;
+    return router?.learned() ?? [];
+  });
+  async function learn(input: string) {
+    if (!router) return refuse("This device has no MIDI.");
+    if (!router.attached) {
+      const error = await openMidi(
+        navigator as Navigator & { requestMIDIAccess?: () => Promise<unknown> },
+        router,
+      );
+      if (error) return refuse(error);
+    }
+    router.learn(input, (share) => {
+      const kind = definition.inputs.find((i) => i.name === input)?.kind;
+      if (kind) setValue(input, testValue(kind, share));
+    });
+  }
+  // The links last as long as this editing session.
+  $effect(() => () => ctx.midi?.router.forget());
   // Only a change of what is watched is sent, not every report that comes back.
   const connected = $derived(ctx.connected);
   const watched = $derived(JSON.stringify({ definition: definition.name, inputs: values }));
@@ -318,6 +333,9 @@
         {report}
         {values}
         {setValue}
+        {learn}
+        {learning}
+        {learned}
         {open}
         {setOpen}
         {drag}

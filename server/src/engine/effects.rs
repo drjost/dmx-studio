@@ -33,6 +33,8 @@ struct Running {
     level: Ramp,
     /// It fades out and is then removed.
     stopping: bool,
+    /// A button started it, so a column release leaves it running (FR-837).
+    held: bool,
     /// What the instance is linked to; none while something is missing.
     bound: Option<Bound>,
     memory: Option<Memory>,
@@ -612,10 +614,11 @@ impl Engine {
     // @req FR-815, FR-822
     pub fn start_effect(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
         self.instance_index(name)?;
-        if self.runs(name) {
-            return Ok(());
+        if !self.runs(name) {
+            self.run_effect(name, false, now)?;
         }
-        self.run_effect(name, false, now)
+        self.hold_by_button(name);
+        Ok(())
     }
 
     /// Lets the instance run from `at`: a new one fades in, one that fades
@@ -642,6 +645,7 @@ impl Engine {
         if let Some(running) = running.iter_mut().find(|r| r.name == name) {
             running.order = order;
             if running.stopping {
+                running.held = false;
                 running.level = running.level.towards(1.0, at, fade);
                 running.stopping = false;
                 running.started = started;
@@ -665,12 +669,36 @@ impl Engine {
             start: at,
             level,
             stopping: false,
+            held: false,
             bound: None,
             memory: None,
             after: Vec::new(),
         });
         self.relink();
         Ok(())
+    }
+
+    /// Marks the running instance as started by a button.
+    // @req FR-837
+    fn hold_by_button(&mut self, name: &str) {
+        let running = &mut self.runtime_mut().running;
+        if let Some(running) = running.iter_mut().find(|r| r.name == name) {
+            running.held = true;
+        }
+    }
+
+    /// Ends what a column or a scene started: an instance that a button
+    /// started goes on until its button releases it.
+    // @req FR-835, FR-837
+    pub(super) fn drop_effect(&mut self, name: &str, at: Instant) {
+        if !self
+            .runtime()
+            .running
+            .iter()
+            .any(|r| r.name == name && r.held)
+        {
+            self.fade_out_effect(name, at);
+        }
     }
 
     fn fade_of(&self, instance: usize) -> Duration {
@@ -711,9 +739,13 @@ impl Engine {
     // @req FR-835
     pub fn stop_all_effects(&mut self) {
         self.effects.queued.clear();
-        let now = Instant::now();
+        self.fade_out_all_effects(Instant::now());
+    }
+
+    /// Fades out every running instance from `at`.
+    pub(super) fn fade_out_all_effects(&mut self, at: Instant) {
         for name in self.running_effects() {
-            self.fade_out_effect(&name, now);
+            self.fade_out_effect(&name, at);
         }
     }
 
@@ -779,7 +811,9 @@ impl Engine {
             let (name, start, at) = self.effects.queued.remove(place);
             if start {
                 // Refused only if the limit was reached meanwhile.
-                let _ = self.run_effect(&name, false, at);
+                if self.run_effect(&name, false, at).is_ok() {
+                    self.hold_by_button(&name);
+                }
             } else {
                 self.fade_out_effect(&name, at);
             }

@@ -4837,6 +4837,11 @@ pub enum Command {
         name: String,
         confirmed: bool,
     },
+    /// Adds a definition under a name that no definition of the show has
+    /// (FR-821).
+    AddEffectDefinition {
+        definition: Box<EffectDefinition>,
+    },
     RemoveEffectLane {
         definition: String,
         lane: String,
@@ -5726,6 +5731,21 @@ impl Worker {
             }
             Command::DeleteEffectDefinition { name, confirmed } => {
                 self.engine.delete_effect_definition(&name, confirmed)
+            }
+            // @req FR-821
+            Command::AddEffectDefinition { definition } => {
+                let name = &definition.name;
+                if self
+                    .engine
+                    .effects()
+                    .definitions
+                    .iter()
+                    .any(|d| &d.name == name)
+                {
+                    Err(EngineError(format!("there is already an effect '{name}'")))
+                } else {
+                    self.engine.set_effect_definition(*definition)
+                }
             }
             Command::RemoveEffectLane {
                 definition,
