@@ -117,6 +117,8 @@ export function targetName(link: Link, show?: State): string {
       return link.name;
     case "Palette":
       return link.group === undefined ? link.palette : `${link.palette} · ${link.group}`;
+    case "MasterPalette":
+      return `Palette ${link.palette}`;
     case "Attribute":
       return link.group === undefined ? link.attribute : `${link.attribute} · ${link.group}`;
     case "Fixture":
@@ -177,6 +179,7 @@ const TARGET_COLOURS: Record<Link["type"], string> = {
   Fixture: COLOURS.Teal,
   Attribute: COLOURS.Teal,
   Palette: COLOURS.Pink,
+  MasterPalette: COLOURS.Pink,
   Function: "#A0A8B4",
   Blackout: "#A0A8B4",
   Freeze: "#A0A8B4",

@@ -13,8 +13,8 @@ export type Scene = { name: string,
  */
 fade_ms: number, values: Array<SceneValue>, 
 /**
- * The fixtures that showed a palette colour when the scene was saved;
- * their colour follows the palette colour (FR-060, ADR-0047).
+ * The fixtures that showed a colour name when the scene was saved;
+ * their colour follows the master palette (FR-932, ADR-0121).
  */
 colours?: Array<SceneColour>, 
 /**

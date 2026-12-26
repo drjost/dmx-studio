@@ -21,11 +21,11 @@
 |<<NEED-012,NEED-012>> |Operate without looking at a screen |<<STK-001,STK-001>> |<<FR-031,FR-031>>, <<FR-032,FR-032>>, <<FR-033,FR-033>>, <<FR-213,FR-213>>, <<FR-825,FR-825>>, <<NFR-002,NFR-002>>
 |<<NEED-013,NEED-013>> |Prepare a show away from the rig |<<STK-001,STK-001>> |<<FR-034,FR-034>>, <<FR-035,FR-035>>, <<FR-136,FR-136>>, <<FR-911,FR-911>>
 |<<NEED-014,NEED-014>> |Aim and move the moving parts of fixtures |<<STK-001,STK-001>> |<<FR-004,FR-004>>, <<FR-014,FR-014>>, <<FR-017,FR-017>>, <<FR-036,FR-036>>, <<FR-037,FR-037>>, <<FR-038,FR-038>>, <<FR-112,FR-112>>, <<FR-225,FR-225>>, <<FR-336,FR-336>>, <<FR-402,FR-402>>, <<FR-403,FR-403>>, <<FR-405,FR-405>>, <<FR-408,FR-408>>, <<FR-409,FR-409>>, <<FR-470,FR-470>>, <<FR-550,FR-550>>
-|<<NEED-015,NEED-015>> |Arrange the controls to suit the event |<<STK-001,STK-001>> |<<FR-039,FR-039>>, <<FR-040,FR-040>>, <<FR-041,FR-041>>, <<FR-042,FR-042>>, <<FR-054,FR-054>>, <<FR-059,FR-059>>, <<FR-116,FR-116>>, <<FR-117,FR-117>>, <<FR-130,FR-130>>, <<FR-131,FR-131>>, <<FR-140,FR-140>>, <<FR-145,FR-145>>, <<FR-206,FR-206>>, <<FR-207,FR-207>>, <<FR-228,FR-228>>, <<FR-378,FR-378>>, <<FR-380,FR-380>>, <<FR-382,FR-382>>, <<FR-383,FR-383>>, <<FR-384,FR-384>>, <<FR-385,FR-385>>, <<FR-386,FR-386>>, <<FR-387,FR-387>>, <<FR-388,FR-388>>, <<FR-389,FR-389>>, <<FR-390,FR-390>>, <<FR-391,FR-391>>, <<FR-392,FR-392>>, <<FR-393,FR-393>>, <<FR-394,FR-394>>, <<FR-395,FR-395>>, <<FR-396,FR-396>>, <<FR-397,FR-397>>, <<FR-398,FR-398>>, <<FR-399,FR-399>>, <<FR-400,FR-400>>, <<FR-401,FR-401>>, <<FR-402,FR-402>>, <<FR-403,FR-403>>, <<FR-404,FR-404>>, <<FR-405,FR-405>>, <<FR-406,FR-406>>, <<FR-407,FR-407>>, <<FR-408,FR-408>>, <<FR-409,FR-409>>, <<FR-410,FR-410>>, <<FR-411,FR-411>>, <<FR-414,FR-414>>, <<FR-415,FR-415>>, <<FR-416,FR-416>>, <<FR-417,FR-417>>, <<FR-418,FR-418>>, <<FR-419,FR-419>>, <<FR-422,FR-422>>, <<FR-424,FR-424>>, <<FR-425,FR-425>>, <<FR-426,FR-426>>, <<FR-431,FR-431>>, <<FR-433,FR-433>>, <<FR-434,FR-434>>, <<FR-435,FR-435>>, <<FR-440,FR-440>>, <<FR-458,FR-458>>, <<FR-487,FR-487>>, <<FR-489,FR-489>>, <<FR-504,FR-504>>, <<FR-505,FR-505>>, <<FR-512,FR-512>>, <<FR-544,FR-544>>, <<FR-545,FR-545>>, <<FR-717,FR-717>>, <<FR-718,FR-718>>, <<FR-719,FR-719>>, <<FR-721,FR-721>>, <<FR-722,FR-722>>, <<FR-726,FR-726>>, <<FR-824,FR-824>>, <<FR-846,FR-846>>, <<FR-906,FR-906>>, <<FR-916,FR-916>>, <<FR-950,FR-950>>, <<FR-951,FR-951>>, <<NFR-006,NFR-006>>, <<NFR-009,NFR-009>>, <<NFR-020,NFR-020>>, <<NFR-048,NFR-048>>, <<NFR-049,NFR-049>>
+|<<NEED-015,NEED-015>> |Arrange the controls to suit the event |<<STK-001,STK-001>> |<<FR-039,FR-039>>, <<FR-040,FR-040>>, <<FR-041,FR-041>>, <<FR-042,FR-042>>, <<FR-054,FR-054>>, <<FR-059,FR-059>>, <<FR-116,FR-116>>, <<FR-117,FR-117>>, <<FR-130,FR-130>>, <<FR-131,FR-131>>, <<FR-140,FR-140>>, <<FR-145,FR-145>>, <<FR-206,FR-206>>, <<FR-207,FR-207>>, <<FR-228,FR-228>>, <<FR-378,FR-378>>, <<FR-380,FR-380>>, <<FR-382,FR-382>>, <<FR-383,FR-383>>, <<FR-384,FR-384>>, <<FR-385,FR-385>>, <<FR-386,FR-386>>, <<FR-387,FR-387>>, <<FR-388,FR-388>>, <<FR-389,FR-389>>, <<FR-390,FR-390>>, <<FR-391,FR-391>>, <<FR-392,FR-392>>, <<FR-393,FR-393>>, <<FR-394,FR-394>>, <<FR-395,FR-395>>, <<FR-396,FR-396>>, <<FR-397,FR-397>>, <<FR-398,FR-398>>, <<FR-399,FR-399>>, <<FR-400,FR-400>>, <<FR-401,FR-401>>, <<FR-402,FR-402>>, <<FR-403,FR-403>>, <<FR-404,FR-404>>, <<FR-405,FR-405>>, <<FR-406,FR-406>>, <<FR-407,FR-407>>, <<FR-408,FR-408>>, <<FR-409,FR-409>>, <<FR-410,FR-410>>, <<FR-411,FR-411>>, <<FR-414,FR-414>>, <<FR-415,FR-415>>, <<FR-416,FR-416>>, <<FR-417,FR-417>>, <<FR-418,FR-418>>, <<FR-419,FR-419>>, <<FR-422,FR-422>>, <<FR-424,FR-424>>, <<FR-425,FR-425>>, <<FR-426,FR-426>>, <<FR-431,FR-431>>, <<FR-433,FR-433>>, <<FR-434,FR-434>>, <<FR-435,FR-435>>, <<FR-440,FR-440>>, <<FR-458,FR-458>>, <<FR-487,FR-487>>, <<FR-489,FR-489>>, <<FR-504,FR-504>>, <<FR-505,FR-505>>, <<FR-512,FR-512>>, <<FR-544,FR-544>>, <<FR-545,FR-545>>, <<FR-717,FR-717>>, <<FR-718,FR-718>>, <<FR-719,FR-719>>, <<FR-721,FR-721>>, <<FR-722,FR-722>>, <<FR-726,FR-726>>, <<FR-824,FR-824>>, <<FR-846,FR-846>>, <<FR-906,FR-906>>, <<FR-916,FR-916>>, <<FR-950,FR-950>>, <<FR-951,FR-951>>, <<FR-954,FR-954>>, <<NFR-006,NFR-006>>, <<NFR-009,NFR-009>>, <<NFR-020,NFR-020>>, <<NFR-048,NFR-048>>, <<NFR-049,NFR-049>>
 |<<NEED-016,NEED-016>> |Configure the system from any device |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-044,FR-044>>, <<FR-045,FR-045>>, <<FR-046,FR-046>>, <<FR-047,FR-047>>, <<FR-048,FR-048>>, <<FR-068,FR-068>>, <<FR-089,FR-089>>, <<FR-132,FR-132>>, <<FR-133,FR-133>>, <<FR-134,FR-134>>, <<FR-135,FR-135>>, <<FR-136,FR-136>>, <<FR-137,FR-137>>, <<FR-139,FR-139>>, <<FR-511,FR-511>>, <<FR-526,FR-526>>
 |<<NEED-017,NEED-017>> |Run the server without a screen |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-046,FR-046>>, <<FR-049,FR-049>>, <<FR-050,FR-050>>, <<FR-138,FR-138>>, <<FR-139,FR-139>>
 |<<NEED-018,NEED-018>> |Work with groups of fixtures |<<STK-001,STK-001>> |<<FR-051,FR-051>>, <<FR-052,FR-052>>, <<FR-053,FR-053>>, <<FR-054,FR-054>>, <<FR-055,FR-055>>, <<FR-056,FR-056>>, <<FR-226,FR-226>>, <<FR-310,FR-310>>, <<FR-312,FR-312>>, <<FR-313,FR-313>>, <<FR-314,FR-314>>, <<FR-315,FR-315>>, <<FR-316,FR-316>>, <<FR-317,FR-317>>, <<FR-318,FR-318>>, <<FR-319,FR-319>>, <<FR-344,FR-344>>, <<FR-345,FR-345>>, <<FR-350,FR-350>>, <<FR-351,FR-351>>, <<FR-352,FR-352>>, <<FR-353,FR-353>>, <<FR-354,FR-354>>, <<FR-355,FR-355>>, <<FR-356,FR-356>>, <<FR-357,FR-357>>, <<FR-358,FR-358>>, <<FR-359,FR-359>>, <<FR-360,FR-360>>, <<FR-361,FR-361>>, <<FR-362,FR-362>>, <<FR-363,FR-363>>, <<FR-364,FR-364>>, <<FR-365,FR-365>>, <<FR-366,FR-366>>, <<FR-367,FR-367>>, <<FR-372,FR-372>>, <<FR-373,FR-373>>, <<FR-379,FR-379>>, <<FR-390,FR-390>>, <<FR-401,FR-401>>, <<FR-410,FR-410>>, <<FR-411,FR-411>>, <<FR-412,FR-412>>, <<FR-413,FR-413>>, <<FR-419,FR-419>>, <<FR-422,FR-422>>, <<FR-423,FR-423>>, <<FR-424,FR-424>>, <<FR-426,FR-426>>, <<FR-427,FR-427>>, <<FR-428,FR-428>>, <<FR-429,FR-429>>, <<FR-430,FR-430>>, <<FR-432,FR-432>>, <<FR-433,FR-433>>, <<FR-441,FR-441>>, <<FR-460,FR-460>>, <<FR-474,FR-474>>, <<FR-475,FR-475>>, <<FR-508,FR-508>>, <<FR-510,FR-510>>, <<FR-513,FR-513>>, <<FR-531,FR-531>>, <<FR-532,FR-532>>, <<FR-533,FR-533>>, <<FR-541,FR-541>>, <<FR-543,FR-543>>, <<FR-714,FR-714>>, <<FR-721,FR-721>>, <<FR-725,FR-725>>, <<FR-726,FR-726>>, <<FR-814,FR-814>>, <<FR-829,FR-829>>, <<FR-916,FR-916>>, <<NFR-045,NFR-045>>, <<NFR-048,NFR-048>>
-|<<NEED-019,NEED-019>> |Define colour palettes |<<STK-001,STK-001>> |<<FR-057,FR-057>>, <<FR-058,FR-058>>, <<FR-059,FR-059>>, <<FR-060,FR-060>>, <<FR-061,FR-061>>, <<FR-062,FR-062>>, <<FR-063,FR-063>>, <<FR-101,FR-101>>, <<FR-119,FR-119>>, <<FR-226,FR-226>>, <<FR-390,FR-390>>, <<FR-406,FR-406>>, <<FR-930,FR-930>>, <<FR-932,FR-932>>, <<FR-936,FR-936>>, <<FR-937,FR-937>>, <<FR-939,FR-939>>, <<FR-940,FR-940>>, <<FR-942,FR-942>>, <<FR-943,FR-943>>, <<FR-944,FR-944>>, <<FR-945,FR-945>>, <<FR-946,FR-946>>, <<FR-947,FR-947>>, <<FR-948,FR-948>>, <<FR-951,FR-951>>, <<FR-952,FR-952>>
+|<<NEED-019,NEED-019>> |Define colour palettes |<<STK-001,STK-001>> |<<FR-057,FR-057>>, <<FR-058,FR-058>>, <<FR-059,FR-059>>, <<FR-060,FR-060>>, <<FR-061,FR-061>>, <<FR-062,FR-062>>, <<FR-063,FR-063>>, <<FR-101,FR-101>>, <<FR-119,FR-119>>, <<FR-226,FR-226>>, <<FR-390,FR-390>>, <<FR-406,FR-406>>, <<FR-930,FR-930>>, <<FR-932,FR-932>>, <<FR-936,FR-936>>, <<FR-937,FR-937>>, <<FR-939,FR-939>>, <<FR-940,FR-940>>, <<FR-942,FR-942>>, <<FR-943,FR-943>>, <<FR-944,FR-944>>, <<FR-945,FR-945>>, <<FR-946,FR-946>>, <<FR-947,FR-947>>, <<FR-948,FR-948>>, <<FR-951,FR-951>>, <<FR-952,FR-952>>, <<FR-953,FR-953>>, <<FR-954,FR-954>>
 |<<NEED-020,NEED-020>> |Check and set single channels |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-065,FR-065>>, <<FR-066,FR-066>>, <<FR-067,FR-067>>, <<FR-326,FR-326>>, <<FR-330,FR-330>>, <<FR-331,FR-331>>, <<FR-332,FR-332>>, <<FR-333,FR-333>>, <<FR-334,FR-334>>, <<FR-335,FR-335>>, <<FR-336,FR-336>>, <<FR-337,FR-337>>, <<FR-338,FR-338>>, <<FR-339,FR-339>>, <<FR-341,FR-341>>, <<FR-342,FR-342>>, <<FR-343,FR-343>>, <<FR-344,FR-344>>, <<FR-345,FR-345>>, <<FR-346,FR-346>>, <<FR-347,FR-347>>, <<FR-348,FR-348>>, <<FR-349,FR-349>>, <<FR-371,FR-371>>, <<FR-374,FR-374>>, <<FR-377,FR-377>>, <<FR-379,FR-379>>, <<FR-410,FR-410>>, <<FR-420,FR-420>>, <<FR-421,FR-421>>, <<FR-427,FR-427>>, <<FR-428,FR-428>>, <<FR-437,FR-437>>, <<FR-474,FR-474>>, <<FR-535,FR-535>>, <<FR-536,FR-536>>, <<FR-640,FR-640>>, <<FR-641,FR-641>>, <<FR-660,FR-660>>, <<FR-700,FR-700>>, <<FR-715,FR-715>>, <<FR-721,FR-721>>, <<FR-722,FR-722>>, <<FR-724,FR-724>>, <<FR-839,FR-839>>, <<NFR-042,NFR-042>>, <<NFR-043,NFR-043>>, <<NFR-044,NFR-044>>
 |<<NEED-021,NEED-021>> |Let other software use the lights |<<STK-003,STK-003>> |–
 |<<NEED-022,NEED-022>> |Connect a device without typing the address |<<STK-001,STK-001>> |–
@@ -51,7 +51,7 @@
 |<<NEED-070,NEED-070>> |Design an effect once and use it on any lights |<<STK-001,STK-001>> |<<FR-800,FR-800>>, <<FR-801,FR-801>>, <<FR-802,FR-802>>, <<FR-803,FR-803>>, <<FR-804,FR-804>>, <<FR-805,FR-805>>, <<FR-806,FR-806>>, <<FR-807,FR-807>>, <<FR-808,FR-808>>, <<FR-809,FR-809>>, <<FR-810,FR-810>>, <<FR-811,FR-811>>, <<FR-812,FR-812>>, <<FR-813,FR-813>>, <<FR-814,FR-814>>, <<FR-815,FR-815>>, <<FR-816,FR-816>>, <<FR-817,FR-817>>, <<FR-818,FR-818>>, <<FR-819,FR-819>>, <<FR-820,FR-820>>, <<FR-821,FR-821>>, <<FR-822,FR-822>>, <<FR-823,FR-823>>, <<FR-824,FR-824>>, <<FR-825,FR-825>>, <<FR-826,FR-826>>, <<FR-827,FR-827>>, <<FR-828,FR-828>>, <<FR-829,FR-829>>, <<FR-830,FR-830>>, <<FR-831,FR-831>>, <<FR-832,FR-832>>, <<FR-833,FR-833>>, <<FR-834,FR-834>>, <<FR-835,FR-835>>, <<FR-836,FR-836>>, <<FR-837,FR-837>>, <<FR-838,FR-838>>, <<FR-839,FR-839>>, <<FR-840,FR-840>>, <<FR-845,FR-845>>, <<FR-846,FR-846>>, <<FR-916,FR-916>>, <<FR-917,FR-917>>, <<FR-932,FR-932>>, <<NFR-070,NFR-070>>, <<NFR-071,NFR-071>>, <<NFR-072,NFR-072>>
 |<<NEED-075,NEED-075>> |See on the Live page what the lights do |<<STK-001,STK-001>> |<<FR-900,FR-900>>, <<FR-901,FR-901>>, <<FR-906,FR-906>>, <<FR-907,FR-907>>, <<FR-908,FR-908>>, <<FR-909,FR-909>>, <<FR-910,FR-910>>, <<FR-911,FR-911>>, <<FR-912,FR-912>>, <<FR-913,FR-913>>, <<FR-914,FR-914>>, <<FR-915,FR-915>>, <<NFR-090,NFR-090>>
 |<<NEED-076,NEED-076>> |See on each fader what it drives |<<STK-001,STK-001>> |<<FR-900,FR-900>>, <<FR-902,FR-902>>, <<FR-903,FR-903>>, <<FR-904,FR-904>>, <<FR-905,FR-905>>, <<FR-915,FR-915>>, <<NFR-090,NFR-090>>
-|<<NEED-077,NEED-077>> |Switch the whole colour look with one master palette |<<STK-001,STK-001>> |<<FR-930,FR-930>>, <<FR-931,FR-931>>, <<FR-932,FR-932>>, <<FR-933,FR-933>>, <<FR-934,FR-934>>, <<FR-935,FR-935>>, <<FR-936,FR-936>>, <<FR-937,FR-937>>, <<FR-938,FR-938>>, <<FR-939,FR-939>>, <<FR-940,FR-940>>, <<FR-941,FR-941>>, <<FR-942,FR-942>>, <<FR-943,FR-943>>, <<FR-944,FR-944>>, <<FR-945,FR-945>>, <<FR-946,FR-946>>, <<FR-947,FR-947>>, <<FR-948,FR-948>>, <<FR-949,FR-949>>, <<FR-950,FR-950>>, <<FR-951,FR-951>>, <<FR-952,FR-952>>, <<NFR-091,NFR-091>>
+|<<NEED-077,NEED-077>> |Switch the whole colour look with one master palette |<<STK-001,STK-001>> |<<FR-930,FR-930>>, <<FR-931,FR-931>>, <<FR-932,FR-932>>, <<FR-933,FR-933>>, <<FR-934,FR-934>>, <<FR-935,FR-935>>, <<FR-936,FR-936>>, <<FR-937,FR-937>>, <<FR-938,FR-938>>, <<FR-939,FR-939>>, <<FR-940,FR-940>>, <<FR-941,FR-941>>, <<FR-942,FR-942>>, <<FR-943,FR-943>>, <<FR-944,FR-944>>, <<FR-945,FR-945>>, <<FR-946,FR-946>>, <<FR-947,FR-947>>, <<FR-948,FR-948>>, <<FR-949,FR-949>>, <<FR-950,FR-950>>, <<FR-951,FR-951>>, <<FR-952,FR-952>>, <<FR-953,FR-953>>, <<FR-954,FR-954>>, <<NFR-091,NFR-091>>
 |===
 
 == Requirements
@@ -299,33 +299,17 @@
 |<<FR-056,FR-056>> |Confirm deleting a group in use |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` +
 `+server/tests/it/groups.rs+` |`+client/src/lib/groups.ts+` +
 `+server/src/engine.rs+`
-|<<FR-057,FR-057>> |Save a colour palette |implemented |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |`+client/tests/palettes.test.ts+` +
-`+server/tests/it/palettes.rs+` |`+client/src/Palettes.svelte+` +
-`+client/src/lib/palettes.ts+` +
-`+client/src/screens/LiveScreen.svelte+` +
-`+server/src/engine.rs+` +
-`+server/src/web.rs+`
+|<<FR-057,FR-057>> |Save a colour palette |obsolete |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |– |–
 |<<FR-058,FR-058>> |Apply a palette colour |implemented |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0050,ADR-0050>> |`+client/tests/palettes.test.ts+` +
 `+server/tests/it/palettes.rs+` |`+client/src/Palettes.svelte+` +
 `+client/src/lib/palettes.ts+` +
 `+client/src/screens/LiveScreen.svelte+` +
 `+server/src/engine.rs+`
-|<<FR-059,FR-059>> |Show a palette on a control page |implemented |<<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0050,ADR-0050>> |`+client/tests/palettes.test.ts+` +
-`+server/tests/it/palettes.rs+` |`+client/src/Palettes.svelte+` +
-`+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+` +
-`+client/src/lib/palettes.ts+` +
-`+server/src/engine.rs+`
-|<<FR-060,FR-060>> |Refer to palette colours in scenes |implemented |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |`+server/tests/it/palettes.rs+` |`+server/src/engine.rs+`
-|<<FR-061,FR-061>> |Follow a changed palette colour |implemented |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |`+server/tests/it/palettes.rs+` |`+server/src/engine.rs+`
-|<<FR-062,FR-062>> |Keep the colour of a deleted palette colour |implemented |<<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |`+server/tests/it/palettes.rs+` |`+server/src/engine.rs+`
-|<<FR-063,FR-063>> |Maintain palettes |implemented |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0050,ADR-0050>> |`+client/tests/palettes.test.ts+` +
-`+server/tests/it/effect_sources.rs+` +
-`+server/tests/it/palettes.rs+` |`+client/src/Palettes.svelte+` +
-`+client/src/lib/palettes.ts+` +
-`+client/src/screens/LiveScreen.svelte+` +
-`+server/src/engine.rs+` +
-`+server/src/web.rs+`
+|<<FR-059,FR-059>> |Show a palette on a control page |obsolete |<<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-060,FR-060>> |Refer to palette colours in scenes |obsolete |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-061,FR-061>> |Follow a changed palette colour |obsolete |<<NEED-003,NEED-003>>, <<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-062,FR-062>> |Keep the colour of a deleted palette colour |obsolete |<<NEED-019,NEED-019>> |<<US-027,US-027>> |<<ADR-0050,ADR-0050>> |– |–
+|<<FR-063,FR-063>> |Maintain palettes |obsolete |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0050,ADR-0050>> |– |–
 |<<FR-064,FR-064>> |Built-in generic fixture types |implemented |<<NEED-001,NEED-001>>, <<NEED-005,NEED-005>> |<<US-001,US-001>> |– |`+server/tests/it/device.rs+` +
 `+server/tests/it/library.rs+` |`+server/src/library.rs+`
 |<<FR-065,FR-065>> |Show the channels of a universe |implemented |<<NEED-020,NEED-020>> |<<US-028,US-028>> |– |`+client/tests/channels.test.ts+` +
@@ -738,7 +722,8 @@
 `+server/src/projects.rs+` +
 `+server/src/web.rs+`
 |<<FR-226,FR-226>> |Refuse empty or duplicate names of groups and palettes |implemented |<<NEED-018,NEED-018>>, <<NEED-019,NEED-019>> |<<US-024,US-024>>, <<US-026,US-026>> |– |`+server/tests/it/groups.rs+` +
-`+server/tests/it/palettes.rs+` |`+server/src/engine.rs+`
+`+server/tests/it/palettes.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/palettes.rs+`
 |<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |implemented |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/it/fixture_correction.rs+` |`+server/src/engine.rs+`
 |<<FR-228,FR-228>> |Start and stop an animation from a control |obsolete |<<NEED-004,NEED-004>>, <<NEED-015,NEED-015>> |– |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-300,FR-300>> |Browse the library as a tree of manufacturer, fixture type and mode |implemented |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |<<US-130,US-130>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
@@ -1182,11 +1167,7 @@
 `+client/src/lib/livecard.ts+`
 |<<FR-405,FR-405>> |Choose a wheel slot with a gobo wheel control |implemented |<<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-162,US-162>> |– |`+client/tests/controls.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+`
-|<<FR-406,FR-406>> |Edit the colours of a colour row control |implemented |<<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-162,US-162>> |– |`+client/tests/attributes.test.ts+` +
-`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
-`+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+` +
-`+client/src/phone/PhoneControl.svelte+`
+|<<FR-406,FR-406>> |Edit the colours of a colour row control |obsolete |<<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |– |– |– |–
 |<<FR-407,FR-407>> |Mix colour channels with a colour mixer control |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>> |<<US-162,US-162>> |– |`+client/tests/attributes.test.ts+` +
 `+client/tests/controls.test.ts+` +
 `+client/tests/livecard.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
@@ -2011,29 +1992,76 @@
 `+server/src/engine/effects.rs+`
 |<<FR-917,FR-917>> |Show effect instances in the connection matrix |implemented |<<NEED-048,NEED-048>>, <<NEED-070,NEED-070>> |<<US-611,US-611>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
 `+client/src/screens/ConnectionsScreen.svelte+`
-|<<FR-930,FR-930>> |Colour names shared by all palettes |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |– |–
-|<<FR-931,FR-931>> |One master palette per show |draft |<<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |– |–
-|<<FR-932,FR-932>> |Output a colour name by the master palette |draft |<<NEED-019,NEED-019>>, <<NEED-070,NEED-070>>, <<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |– |–
-|<<FR-933,FR-933>> |Switch the master palette |draft |<<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |– |–
-|<<FR-934,FR-934>> |Cut or fade a switch of the master palette |draft |<<NEED-077,NEED-077>> |<<US-620,US-620>> |– |– |–
-|<<FR-935,FR-935>> |A colour name missing in the master palette |draft |<<NEED-077,NEED-077>> |<<US-620,US-620>> |– |– |–
-|<<FR-936,FR-936>> |Apply a colour name to fixtures |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-621,US-621>> |<<ADR-0121,ADR-0121>> |– |–
+|<<FR-930,FR-930>> |Colour names shared by all palettes |implemented |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |`+client/tests/palettes.test.ts+` +
+`+server/tests/it/palettes.rs+` +
+`+server/tests/it/palettes_master.rs+` |`+client/src/Palettes.svelte+` +
+`+client/src/lib/palettes.ts+` +
+`+client/src/screens/LiveScreen.svelte+` +
+`+server/src/engine/palettes.rs+` +
+`+server/src/web.rs+`
+|<<FR-931,FR-931>> |One master palette per show |implemented |<<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |`+server/tests/it/palettes.rs+` +
+`+server/tests/it/palettes_master.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/palettes.rs+`
+|<<FR-932,FR-932>> |Output a colour name by the master palette |implemented |<<NEED-019,NEED-019>>, <<NEED-070,NEED-070>>, <<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |`+server/tests/it/palettes.rs+` +
+`+server/tests/it/palettes_master.rs+` |`+client/src/effects/StepHeader.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/palettes.rs+`
+|<<FR-933,FR-933>> |Switch the master palette |implemented |<<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |`+server/tests/it/palettes.rs+` +
+`+server/tests/it/palettes_master.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/palettes.rs+`
+|<<FR-934,FR-934>> |Cut or fade a switch of the master palette |implemented |<<NEED-077,NEED-077>> |<<US-620,US-620>> |– |`+server/tests/it/palettes_master.rs+` |`+server/src/engine/effects.rs+` +
+`+server/src/engine/palettes.rs+`
+|<<FR-935,FR-935>> |A colour name missing in the master palette |approved |<<NEED-077,NEED-077>> |<<US-620,US-620>> |– |`+server/tests/it/palettes.rs+` +
+`+server/tests/it/palettes_master.rs+` |`+server/src/engine/palettes.rs+`
+|<<FR-936,FR-936>> |Apply a colour name to fixtures |implemented |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-621,US-621>> |<<ADR-0121,ADR-0121>> |`+server/tests/it/palettes.rs+` +
+`+server/tests/it/palettes_master.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/palettes.rs+`
 |<<FR-937,FR-937>> |A Palettes panel of its own on Live |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-620,US-620>> |– |– |–
 |<<FR-938,FR-938>> |Choose the master palette in Apply |draft |<<NEED-077,NEED-077>> |<<US-620,US-620>>, <<US-623,US-623>> |– |– |–
 |<<FR-939,FR-939>> |Targets and swatches in Apply |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-621,US-621>>, <<US-623,US-623>> |– |– |–
-|<<FR-940,FR-940>> |Rename palettes and colour names in place |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |– |–
-|<<FR-941,FR-941>> |Renaming a colour name renames every use |draft |<<NEED-077,NEED-077>> |<<US-622,US-622>> |<<ADR-0121,ADR-0121>> |– |–
-|<<FR-942,FR-942>> |Colour editor in Edit |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |– |–
-|<<FR-943,FR-943>> |Drag colour names into another order |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |– |–
-|<<FR-944,FR-944>> |Add a colour name with a tile |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |– |–
-|<<FR-945,FR-945>> |Delete a colour of a palette |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |– |–
-|<<FR-946,FR-946>> |New palette without a form |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |– |–
-|<<FR-947,FR-947>> |Duplicate a palette |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |– |–
-|<<FR-948,FR-948>> |Confirm deleting a palette in use |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |– |–
+|<<FR-940,FR-940>> |Rename palettes and colour names in place |approved |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |`+client/tests/palettes.test.ts+` +
+`+server/tests/it/palettes.rs+` +
+`+server/tests/it/palettes_master.rs+` |`+client/src/Palettes.svelte+` +
+`+client/src/lib/palettes.ts+` +
+`+client/src/screens/LiveScreen.svelte+` +
+`+server/src/engine/palettes.rs+` +
+`+server/src/web.rs+`
+|<<FR-941,FR-941>> |Renaming a colour name renames every use |implemented |<<NEED-077,NEED-077>> |<<US-622,US-622>> |<<ADR-0121,ADR-0121>> |`+server/tests/it/effect_sources.rs+` +
+`+server/tests/it/palettes.rs+` +
+`+server/tests/it/palettes_master.rs+` |`+server/src/engine/palettes.rs+`
+|<<FR-942,FR-942>> |Colour editor in Edit |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |`+server/tests/it/palettes.rs+` +
+`+server/tests/it/palettes_master.rs+` |–
+|<<FR-943,FR-943>> |Drag colour names into another order |approved |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |`+server/tests/it/palettes.rs+` +
+`+server/tests/it/palettes_master.rs+` |`+server/src/engine/palettes.rs+`
+|<<FR-944,FR-944>> |Add a colour name with a tile |approved |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |`+server/tests/it/palettes_master.rs+` |`+server/src/engine/palettes.rs+`
+|<<FR-945,FR-945>> |Delete a colour of a palette |approved |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |`+server/tests/it/palettes.rs+` +
+`+server/tests/it/palettes_master.rs+` |`+server/src/engine/palettes.rs+`
+|<<FR-946,FR-946>> |New palette without a form |approved |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |`+server/tests/it/palettes.rs+` +
+`+server/tests/it/palettes_master.rs+` |`+server/src/engine/palettes.rs+`
+|<<FR-947,FR-947>> |Duplicate a palette |approved |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |`+server/tests/it/palettes_master.rs+` |`+server/src/engine/palettes.rs+`
+|<<FR-948,FR-948>> |Confirm deleting a palette in use |approved |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |`+server/tests/it/palettes_master.rs+` |`+server/src/engine/palettes.rs+`
 |<<FR-949,FR-949>> |Palettes on a phone |draft |<<NEED-002,NEED-002>>, <<NEED-077,NEED-077>> |<<US-623,US-623>> |– |– |–
-|<<FR-950,FR-950>> |Switch the master palette from a button or a Session cell |draft |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>>, <<NEED-077,NEED-077>> |<<US-620,US-620>> |– |– |–
-|<<FR-951,FR-951>> |Colour rows show the colour names |draft |<<NEED-015,NEED-015>>, <<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-621,US-621>> |– |– |–
-|<<FR-952,FR-952>> |Open older shows with palette references |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |– |–
+|<<FR-950,FR-950>> |Switch the master palette from a button or a Session cell |approved |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>>, <<NEED-077,NEED-077>> |<<US-620,US-620>> |– |`+client/tests/livecard.test.ts+` +
+`+server/tests/it/palettes_master.rs+` |`+server/src/engine/palettes.rs+` +
+`+server/src/engine/session.rs+`
+|<<FR-951,FR-951>> |Colour rows show the colour names |approved |<<NEED-015,NEED-015>>, <<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-621,US-621>> |– |`+client/tests/palettes.test.ts+` +
+`+server/tests/it/palettes.rs+` +
+`+server/tests/it/palettes_master.rs+` |`+client/src/Palettes.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/palettes.ts+` +
+`+server/src/engine/palettes.rs+`
+|<<FR-952,FR-952>> |Open older shows with palette references |implemented |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |`+server/tests/it/palettes_master.rs+` |`+server/src/engine.rs+` +
+`+server/src/projects.rs+` +
+`+server/src/projects/colours.rs+`
+|<<FR-953,FR-953>> |Remove a colour name from all palettes |approved |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-622,US-622>> |– |`+server/tests/it/palettes_master.rs+` |`+server/src/engine/palettes.rs+`
+|<<FR-954,FR-954>> |Edit the colours of a colour row control with colour names |approved |<<NEED-015,NEED-015>>, <<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-162,US-162>> |– |`+client/tests/attributes.test.ts+` +
+`+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/phone/PhoneControl.svelte+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`
@@ -2149,7 +2177,7 @@
 `+server/tests/it/live_values.rs+` +
 `+server/tests/it/live_values_timing.rs+` |`+server/src/engine/values.rs+` +
 `+server/src/web.rs+`
-|<<NFR-091,NFR-091>> |A switch of the master palette reaches every output in time |draft |<<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |– |–
+|<<NFR-091,NFR-091>> |A switch of the master palette reaches every output in time |approved |<<NEED-077,NEED-077>> |<<US-620,US-620>> |<<ADR-0121,ADR-0121>> |`+server/tests/it/palettes_timing.rs+` |–
 |===
 
 == Questions
@@ -2452,14 +2480,14 @@
 |<<Q-525,Q-525>> |What is "the current scene" in a Status display? |answered |<<FR-913,FR-913>> |<<FR-913,FR-913>> |drjost, 2026-12-26
 |<<Q-526,Q-526>> |How does a phone show a Fixture plan and a Status display? |answered |<<FR-914,FR-914>> |<<FR-914,FR-914>> |drjost, 2026-12-26
 |<<Q-527,Q-527>> |Does each fader also get a thin output meter beside its track, as in the prototype? |answered |<<NEED-076,NEED-076>>, <<FR-902,FR-902>> |<<FR-902,FR-902>> |drjost, 2026-12-26
-|<<Q-528,Q-528>> |Which colour does a colour name show when the new master palette has no colour for it? |open |<<NEED-077,NEED-077>>, <<FR-935,FR-935>> |– |–
-|<<Q-529,Q-529>> |Does a switch of the master palette cut or fade, and with which fade time? |open |<<FR-934,FR-934>>, <<NFR-091,NFR-091>> |– |–
-|<<Q-530,Q-530>> |Is there one master palette per show, or one per group? |open |<<NEED-077,NEED-077>>, <<FR-931,FR-931>> |– |–
-|<<Q-531,Q-531>> |Are the six colour names fixed, or free names that all palettes share? |open |<<FR-930,FR-930>>, <<FR-941,FR-941>>, <<FR-944,FR-944>> |– |–
-|<<Q-532,Q-532>> |How is the master palette switched besides the Palettes panel? |open |<<FR-950,FR-950>> |– |–
-|<<Q-533,Q-533>> |How are existing shows with "palette + colour" references opened? |open |<<FR-952,FR-952>>, <<ADR-0121,ADR-0121>> |– |–
-|<<Q-534,Q-534>> |What becomes of FR-059 to FR-062 and FR-406: reworded, or obsolete and replaced? |open |<<NEED-077,NEED-077>>, <<FR-932,FR-932>>, <<FR-936,FR-936>>, <<FR-951,FR-951>> |– |–
-|<<Q-535,Q-535>> |What does Apply store on a fixture: the colour value, the colour name, or both? |open |<<FR-936,FR-936>> |– |–
-|<<Q-536,Q-536>> |Does "Delete colour" remove the colour from one palette or the colour name from all palettes? |open |<<NEED-077,NEED-077>>, <<FR-945,FR-945>> |– |–
-|<<Q-537,Q-537>> |Where does the position pad go when palettes get their own panel? |open |<<FR-937,FR-937>> |– |–
+|<<Q-528,Q-528>> |Which colour does a colour name show when the new master palette has no colour for it? |answered |<<NEED-077,NEED-077>>, <<FR-935,FR-935>> |<<FR-935,FR-935>> |drjost, 2026-12-26
+|<<Q-529,Q-529>> |Does a switch of the master palette cut or fade, and with which fade time? |answered |<<FR-934,FR-934>>, <<NFR-091,NFR-091>> |<<FR-934,FR-934>>, <<FR-950,FR-950>>, <<NFR-091,NFR-091>> |drjost, 2026-12-26
+|<<Q-530,Q-530>> |Is there one master palette per show, or one per group? |answered |<<NEED-077,NEED-077>>, <<FR-931,FR-931>> |<<FR-931,FR-931>> |drjost, 2026-12-26
+|<<Q-531,Q-531>> |Are the six colour names fixed, or free names that all palettes share? |answered |<<FR-930,FR-930>>, <<FR-941,FR-941>>, <<FR-944,FR-944>> |<<FR-930,FR-930>>, <<FR-941,FR-941>>, <<FR-944,FR-944>> |drjost, 2026-12-26
+|<<Q-532,Q-532>> |How is the master palette switched besides the Palettes panel? |answered |<<FR-950,FR-950>> |<<FR-950,FR-950>> |drjost, 2026-12-26
+|<<Q-533,Q-533>> |How are existing shows with "palette + colour" references opened? |answered |<<FR-952,FR-952>>, <<ADR-0121,ADR-0121>> |<<FR-952,FR-952>>, <<ADR-0121,ADR-0121>> |drjost, 2026-12-26
+|<<Q-534,Q-534>> |What becomes of FR-059 to FR-062 and FR-406: reworded, or obsolete and replaced? |answered |<<NEED-077,NEED-077>>, <<FR-932,FR-932>>, <<FR-936,FR-936>>, <<FR-951,FR-951>> |<<FR-951,FR-951>>, <<FR-953,FR-953>>, <<FR-954,FR-954>> |drjost, 2026-12-26
+|<<Q-535,Q-535>> |What does Apply store on a fixture: the colour value, the colour name, or both? |answered |<<FR-936,FR-936>> |<<FR-936,FR-936>> |drjost, 2026-12-26
+|<<Q-536,Q-536>> |Does "Delete colour" remove the colour from one palette or the colour name from all palettes? |answered |<<NEED-077,NEED-077>>, <<FR-945,FR-945>> |<<FR-945,FR-945>>, <<FR-953,FR-953>> |drjost, 2026-12-26
+|<<Q-537,Q-537>> |Where does the position pad go when palettes get their own panel? |answered |<<FR-937,FR-937>> |<<FR-937,FR-937>> |drjost, 2026-12-26
 |===

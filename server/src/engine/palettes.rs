@@ -697,7 +697,7 @@ impl Engine {
 
     /// Changes the colour of the name `colour` in the palette `palette`, or
     /// gives it one; in the master palette it is output at once.
-    // @req FR-942, FR-932
+    // @req FR-932, FR-933
     pub fn set_palette_colour(
         &mut self,
         palette: &str,

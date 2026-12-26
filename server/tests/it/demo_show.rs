@@ -383,9 +383,7 @@ fn colour_wave() -> EffectDefinition {
         "Spread",
     );
     list.colours = ["Red", "Magenta", "Blue", "Cyan"]
-        .map(|colour| {
-            Step::Name(colour.into())
-        })
+        .map(|colour| Step::Name(colour.into()))
         .to_vec();
     definition(
         "Colour wave",

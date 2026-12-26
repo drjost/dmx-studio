@@ -128,6 +128,7 @@ export const BEHAVIOUR_HELP: Record<Behaviour, string> = {
   Attribute: "Sets one attribute of the group, e.g. red, white or zoom.",
   Speed: "Speed of the running effects, 0–200 %.",
   Size: "How strongly the running effects count, 0–100 %.",
+  Palette: "Makes the palette the master palette.",
   ChannelValue: "Shows and sets the value of its one channel, like every such fader of it.",
 };
 
@@ -141,6 +142,8 @@ export function typeName(link: Link): string {
       return "Effect";
     case "Palette":
       return "Palette";
+    case "MasterPalette":
+      return "Master palette";
     case "Function":
       return "Function";
     case "Group":

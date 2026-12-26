@@ -1,7 +1,7 @@
 [#US-162]
 = US-162: Pick colours and gobos with dedicated controls
 Status:: draft
-Traces to:: <<FR-404>>, <<FR-405>>, <<FR-406>>, <<FR-407>>
+Traces to:: <<FR-404>>, <<FR-405>>, <<FR-954>>, <<FR-407>>
 
 As a lighting operator, I want a colour wheel, a colour row, a colour mixer
 and a gobo wheel on my pages, so that I set colour and beam without opening
