@@ -1,7 +1,7 @@
 // Mute, solo, group masters, group channels, values set by hand and the
 // Signal flow report (US-113 to US-122; ADR-0060). The engine mixes; this
 // module only builds messages and words.
-import { CHANNEL_VALUE, isChannelFader } from "./channelvalue";
+import { CHANNEL_VALUE, isChannelRemote } from "./channelvalue";
 import type { Attribute } from "../protocol/Attribute";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { FlowChannel } from "../protocol/FlowChannel";
@@ -236,7 +236,7 @@ export function flowSources(show: State): { kind: "control" | "animation"; name:
     .flatMap((p) => p.controls)
     .filter((c) => (c.link !== null && c.link !== undefined) || (c.targets?.length ?? 0) > 0)
     // @req FR-723: the channel value faders are one input.
-    .map((c) => ({ kind: "control" as const, name: isChannelFader(c) ? CHANNEL_VALUE : c.name }));
+    .map((c) => ({ kind: "control" as const, name: isChannelRemote(c) ? CHANNEL_VALUE : c.name }));
   const animations = (show.animations ?? []).map((a) => ({
     kind: "animation" as const,
     name: a.name,

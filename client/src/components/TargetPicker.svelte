@@ -32,6 +32,7 @@
     title = "Choose targets",
     onapply,
     onclose,
+    colour = false,
   }: {
     show: State;
     /** The targets chosen when the picker opens. */
@@ -39,6 +40,8 @@
     title?: string;
     onapply: (links: Link[]) => void;
     onclose: () => void;
+    /** Whether the colour of a group can be chosen: for a colour picker (FR-726). */
+    colour?: boolean;
   } = $props();
 
   // A working copy; the caller's list changes only on Apply.
@@ -46,15 +49,15 @@
   let picked: Link[] = $state([...chosen]);
   let query = $state("");
   let tab: PickerTab = $state("Tree");
-  const tree = $derived(buildTree(show));
+  const tree = $derived(buildTree(show, colour));
   const shownTree = $derived(filterTree(tree, query));
   // svelte-ignore state_referenced_locally
-  let opened: Set<string> = $state(expandedFor(buildTree(show), chosen));
+  let opened: Set<string> = $state(expandedFor(buildTree(show, colour), chosen));
   /** While searching, every branch above a match is open (FR-428). */
   const open = $derived(query.trim() === "" ? opened : openAll(shownTree));
   const rows = $derived(visibleRows(shownTree, open));
   const flat = $derived(tab === "Tree" ? [] : flatEntries(show, tab, query, tree));
-  const counts = $derived(tabCounts(show));
+  const counts = $derived(tabCounts(show, colour));
   const keys = $derived(new Set(picked.map(linkKey)));
   const summary = $derived(summaryOf(picked, show));
   let focus: string | undefined = $state();

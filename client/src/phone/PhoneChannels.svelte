@@ -14,12 +14,16 @@
     handCount,
     isByHand,
     parseFilter,
+    pickColourMessages,
+    pickerHex,
     releaseAllMessages,
     releaseMessages,
     setByHandMessages,
+    swatch,
     whyWatch,
     type Fader,
   } from "../lib/channelsview";
+  import ColourSwatch from "../components/ColourSwatch.svelte";
   import { fixtureColour } from "../lib/groupcolours";
   import { channelRange, functionColour, ruleWords } from "../lib/phone";
   import type { ScreenContext } from "../screens/context";
@@ -70,6 +74,8 @@
           universe,
           band,
           colour: fixtureColour(ctx.show, band.fixtures[0]?.id ?? -1),
+          light: swatch(band, values),
+          picker: pickerHex(band, values),
           rows: band.faders.map((fader) => {
             const kind = channelKind(fader.attribute, fader.name ?? null);
             return {
@@ -145,7 +151,7 @@
         : "No channel matches the filter."}
     </p>
   {/if}
-  {#each groups as { universe, band, colour, rows } (`${universe}-${band.first}`)}
+  {#each groups as { universe, band, colour, light, picker, rows } (`${universe}-${band.first}`)}
     <!-- @req FR-331, FR-332 -->
     <div class="head">
       <span class="swatch" style:background={colour}></span>
@@ -153,6 +159,26 @@
       <span class="mono range">
         {channelRange(universe, band.first, band.last - band.first + 1)}
       </span>
+      {#if light}
+        <!-- @req FR-333, FR-724 -->
+        <span class="pick">
+          <ColourSwatch
+            colour={light}
+            value={picker}
+            label={`Colour of ${band.fixtures.map((f) => f.name).join(", ")}`}
+            size={36}
+            onpick={(c) =>
+              sendAll(
+                pickColourMessages(
+                  ctx.show,
+                  band.fixtures.map((f) => f.id),
+                  ctx.selection,
+                  c,
+                ),
+              )}
+          />
+        </span>
+      {/if}
     </div>
     {#each rows as { fader, kind, value, hand, colour: fn } (fader.addresses.join("/"))}
       <div class="row">
@@ -299,6 +325,9 @@
     width: 10px;
     height: 10px;
     border-radius: 3px;
+  }
+  .pick {
+    margin-left: auto;
   }
   .range {
     font-size: 11px;
