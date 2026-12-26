@@ -12,6 +12,7 @@ pub fn input(name: &str, kind: LaneType, default: f32) -> EffectInput {
         name: name.into(),
         kind,
         default,
+        builtin: None,
     }
 }
 
@@ -33,6 +34,7 @@ pub fn step(
         bypass: false,
         values: Vec::new(),
         colours: Vec::new(),
+        points: Vec::new(),
     }
 }
 

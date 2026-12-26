@@ -4,6 +4,10 @@
 // without a library, without eval and without new Function. Both sides run
 // tests/data/expression-cases.json, so the live plot shows what the engine
 // sends. Messages are plain operator words and equal on both sides.
+//
+// A formula of a Script step of an effect (ADR-0111) is compiled with the
+// lanes of the step: they are variables, and pi, the comparisons and `if`
+// join the language.
 
 /** The longest formula in characters and the deepest bracket nesting (FR-494). */
 export const MAX_LENGTH = 256;
@@ -21,14 +25,19 @@ export interface Vars {
 type Node =
   | { k: "num"; v: number }
   | { k: "var"; v: keyof Vars }
+  | { k: "lane"; at: number }
+  | { k: "cmp"; op: string; a: Node; b: Node }
   | { k: "neg"; a: Node }
   | { k: "bin"; op: string; a: Node; b: Node }
   | { k: "call"; f: string; args: Node[] };
 
 /** A compiled formula. */
 export interface Formula {
-  /** The result for `vars`; may be NaN or infinite where there is no number. */
-  eval(vars: Vars): number;
+  /**
+   * The result for `vars`; may be NaN or infinite where there is no number.
+   * `lanes` are the values of the lanes the formula was compiled for.
+   */
+  eval(vars: Vars, lanes?: readonly number[]): number;
   /** The result limited to 0 … 1, or null where the formula gives no number (FR-496). */
   level(vars: Vars): number | null;
 }
@@ -77,17 +86,40 @@ export function noise(x: number): number {
   return h / 4294967296;
 }
 
-function run(node: Node, v: Vars): number {
+function compare(op: string, a: number, b: number): boolean {
+  switch (op) {
+    case "<":
+      return a < b;
+    case ">":
+      return a > b;
+    case "<=":
+      return a <= b;
+    case ">=":
+      return a >= b;
+    case "==":
+      return a === b;
+    default:
+      return a !== b;
+  }
+}
+
+const NO_LANES: readonly number[] = [];
+
+function run(node: Node, v: Vars, lanes: readonly number[] = NO_LANES): number {
   switch (node.k) {
     case "num":
       return node.v;
     case "var":
       return v[node.v];
+    case "lane":
+      return lanes[node.at] ?? NaN;
+    case "cmp":
+      return compare(node.op, run(node.a, v, lanes), run(node.b, v, lanes)) ? 1 : 0;
     case "neg":
-      return -run(node.a, v);
+      return -run(node.a, v, lanes);
     case "bin": {
-      const a = run(node.a, v);
-      const b = run(node.b, v);
+      const a = run(node.a, v, lanes);
+      const b = run(node.b, v, lanes);
       switch (node.op) {
         case "+":
           return a + b;
@@ -106,7 +138,7 @@ function run(node: Node, v: Vars): number {
     case "call": {
       const arg = (k: number) => {
         const a = node.args[k];
-        return a ? run(a, v) : NaN;
+        return a ? run(a, v, lanes) : NaN;
       };
       switch (node.f) {
         case "sin":
@@ -125,6 +157,9 @@ function run(node: Node, v: Vars): number {
           return Math.sqrt(arg(0));
         case "pow":
           return power(arg(0), arg(1));
+        // Only the chosen branch is computed.
+        case "if":
+          return arg(0) !== 0 ? arg(1) : arg(2);
         case "clamp":
           return smaller(larger(arg(0), arg(1)), arg(2));
         default:
@@ -140,6 +175,7 @@ type Token =
   | { type: "num"; v: number }
   | { type: "word"; v: string }
   | { type: "sign"; v: string }
+  | { type: "cmp"; v: string }
   | { type: "end" };
 
 class Parser {
@@ -148,7 +184,11 @@ class Parser {
   private from = 0;
   private depth = 0;
 
-  constructor(private readonly chars: string[]) {
+  constructor(
+    private readonly chars: string[],
+    /** The lanes of a Script step; none for the expression device. */
+    private readonly lanes?: readonly string[],
+  ) {
     this.advance();
   }
 
@@ -183,6 +223,12 @@ class Parser {
         end++;
       this.token = { type: "word", v: chars.slice(this.at, end).join("") };
       this.at = end;
+    } else if (this.lanes && "<>=!".includes(c)) {
+      const equals = chars[this.at + 1] === "=";
+      if (!equals && c !== "<" && c !== ">")
+        throw new Refused(`The sign "${c}" is not allowed here.`);
+      this.token = { type: "cmp", v: equals ? `${c}=` : c };
+      this.at += equals ? 2 : 1;
     } else if ("+-*/%^(),".includes(c)) {
       this.token = { type: "sign", v: c };
       this.at++;
@@ -204,7 +250,18 @@ class Parser {
     return this.token.type === "sign" && this.token.v === c;
   }
 
+  /** Sums, compared from the left (ADR-0111). */
   expr(): Node {
+    let left = this.sum();
+    while (this.token.type === "cmp") {
+      const op = this.token.v;
+      this.advance();
+      left = { k: "cmp", op, a: left, b: this.sum() };
+    }
+    return left;
+  }
+
+  private sum(): Node {
     let left = this.term();
     while (this.sign("+") || this.sign("-")) {
       const op = (this.token as { v: string }).v;
@@ -279,11 +336,16 @@ class Parser {
     }
     if (token.type === "word") {
       const word = token.v;
-      const isFunction = Object.prototype.hasOwnProperty.call(FUNCTIONS, word);
+      const script = this.lanes !== undefined;
+      const isFunction =
+        Object.prototype.hasOwnProperty.call(FUNCTIONS, word) || (script && word === "if");
+      const lane = this.lanes?.indexOf(word) ?? -1;
       let node: Node | undefined;
       if (isFunction) node = undefined;
       else if ((VARIABLES as readonly string[]).includes(word))
         node = { k: "var", v: word as keyof Vars };
+      else if (lane >= 0) node = { k: "lane", at: lane };
+      else if (script && word === "pi") node = { k: "num", v: Math.PI };
       else if (word === "PI") node = { k: "num", v: Math.PI };
       else if (word === "TAU") node = { k: "num", v: 2 * Math.PI };
       else throw new Refused(`"${word}" is not known here.`);
@@ -293,7 +355,7 @@ class Parser {
       const call = this.sign("(");
       if (isFunction) {
         if (!call) throw new Refused(`"${word}" needs brackets with its values.`);
-        return this.call(word, FUNCTIONS[word] ?? 0);
+        return this.call(word, FUNCTIONS[word] ?? 3);
       }
       if (call) throw new Refused(`"${word}" is not a function.`);
       return node as Node;
@@ -316,19 +378,22 @@ class Parser {
   }
 }
 
-/** Compiles `text` once; the result is evaluated per point of a plot
- * (FR-494). */
-export function compile(text: string): Compiled {
+/**
+ * Compiles `text` once; the result is evaluated per point of a plot (FR-494).
+ * With `lanes` it is the formula of a Script step, which reads them by name.
+ */
+// @req FR-833
+export function compile(text: string, lanes?: readonly string[]): Compiled {
   const chars = Array.from(text);
   if (chars.length > MAX_LENGTH)
     return { ok: false, error: `The formula is longer than ${MAX_LENGTH} characters.` };
   try {
-    const parser = new Parser(chars);
+    const parser = new Parser(chars, lanes);
     if (parser.token.type === "end") return { ok: false, error: "The formula is empty." };
     const root = parser.expr();
     if (!parser.atEnd()) throw parser.unexpected();
     const formula: Formula = {
-      eval: (vars) => run(root, vars),
+      eval: (vars, values) => run(root, vars, values),
       level: (vars) => {
         const result = run(root, vars);
         return Number.isFinite(result) ? Math.min(1, Math.max(0, result)) : null;

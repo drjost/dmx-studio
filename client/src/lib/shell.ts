@@ -9,7 +9,7 @@ import type { ClientMessage } from "../protocol/ClientMessage";
 import type { State } from "../protocol/State";
 
 /** The screens of the wide navigation, in its order. */
-export type Screen = "Setup" | "Live" | "Channels" | "Signal flow" | "Animations";
+export type Screen = "Setup" | "Live" | "Channels" | "Signal flow" | "Effects" | "Animations";
 
 /** Everything the shell can show: the screens and the views behind the menus. */
 export type View = Screen | "Settings" | "Projects" | "Connections";
@@ -20,6 +20,7 @@ export type PhoneTab = "Live" | "Channels" | "Setup" | "More";
 /** The entries of More on the phone. */
 export type MoreItem =
   | "Signal flow"
+  | "Effects"
   | "Animations"
   | "Connections"
   | "Page editor"
@@ -28,7 +29,14 @@ export type MoreItem =
   | "Settings";
 
 // @req FR-501
-export const WIDE_SCREENS: Screen[] = ["Setup", "Live", "Channels", "Signal flow", "Animations"];
+export const WIDE_SCREENS: Screen[] = [
+  "Setup",
+  "Live",
+  "Channels",
+  "Signal flow",
+  "Effects",
+  "Animations",
+];
 
 // @req FR-500
 export const PHONE_TABS: PhoneTab[] = ["Live", "Channels", "Setup", "More"];
@@ -36,6 +44,7 @@ export const PHONE_TABS: PhoneTab[] = ["Live", "Channels", "Setup", "More"];
 // @req FR-511, FR-526
 export const MORE_ITEMS: MoreItem[] = [
   "Signal flow",
+  "Effects",
   "Animations",
   "Connections",
   "Page editor",

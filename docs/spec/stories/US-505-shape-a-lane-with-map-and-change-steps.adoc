@@ -1,6 +1,6 @@
 [#US-505]
 = US-505: Shape a lane with Map and the change steps
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-827>>, <<FR-828>>
 
 As a lighting operator, I want to draw the response of a lane as a curve and
