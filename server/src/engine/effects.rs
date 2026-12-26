@@ -23,7 +23,7 @@ use crate::effects::{
     MAX_RUNNING, Plan, spelling,
 };
 use crate::fade::Ramp;
-use crate::layouts::{Behaviour, ControlKind};
+use crate::layouts::{Behaviour, ControlKind, Link};
 
 /// A running instance.
 #[derive(Debug)]
@@ -36,6 +36,11 @@ struct Running {
     start: Instant,
     /// The share it has faded in, 0 to 1 (FR-818).
     level: Ramp,
+    /// What a Speed fader multiplies its Clock steps and Tempo by, 0 to 2,
+    /// and the share a Size fader lets its outputs count with, 0 to 1; both
+    /// for as long as it runs (FR-916).
+    speed: f32,
+    size: f32,
     /// It fades out and is then removed.
     stopping: bool,
     /// A button started it, so a column release leaves it running (FR-837).
@@ -713,6 +718,8 @@ impl Engine {
             started,
             start: at,
             level,
+            speed: 1.0,
+            size: 1.0,
             stopping: false,
             held: false,
             bound: None,
@@ -791,6 +798,36 @@ impl Engine {
     pub(super) fn fade_out_all_effects(&mut self, at: Instant) {
         for name in self.running_effects() {
             self.fade_out_effect(&name, at);
+        }
+    }
+
+    /// Gives the position of a Speed or Size fader or knob to the running
+    /// instances among its targets; they go on from where they are.
+    // @req FR-916
+    pub(super) fn drive_effects(&mut self, control: &str, level: f32) {
+        let faders: Vec<(Behaviour, String)> = self
+            .layouts
+            .iter()
+            .flat_map(|l| &l.pages)
+            .flat_map(|p| &p.controls)
+            .filter(|c| c.name == control)
+            .filter(|c| matches!(c.kind, ControlKind::Fader | ControlKind::Knob))
+            .filter_map(|c| Some((c.behaviour?, &c.targets)))
+            .flat_map(|(behaviour, targets)| {
+                targets.iter().filter_map(move |t| match t {
+                    Link::Effect { name } => Some((behaviour, name.clone())),
+                    _ => None,
+                })
+            })
+            .collect();
+        for running in &mut self.runtime_mut().running {
+            for (behaviour, _) in faders.iter().filter(|f| f.1 == running.name) {
+                match behaviour {
+                    Behaviour::Speed => running.speed = level.clamp(0.0, 200.0) / 100.0,
+                    Behaviour::Size => running.size = level.clamp(0.0, 100.0) / 100.0,
+                    _ => {}
+                }
+            }
         }
     }
 
@@ -1114,7 +1151,8 @@ impl Engine {
                         dbeat: dt * tempo / 60.0,
                         i,
                         n,
-                        speed,
+                        // @req FR-916
+                        speed: speed * f64::from(running.speed),
                         ranks: memory.places.ranks.get(i).copied(),
                         grid,
                     };
@@ -1127,7 +1165,8 @@ impl Engine {
                 }
                 *runs += 1;
             }
-            let weight = running.level.at(now);
+            // @req FR-916
+            let weight = running.level.at(now) * running.size;
             if running.stopping && weight <= 0.0 {
                 continue;
             }
@@ -1252,7 +1291,8 @@ impl Engine {
             let Some(i) = group.fixtures.iter().position(|&f| f == fixture.id) else {
                 continue;
             };
-            let weight = running.level.at(now);
+            // @req FR-916
+            let weight = running.level.at(now) * running.size;
             if running.stopping && weight <= 0.0 {
                 continue;
             }
@@ -1324,7 +1364,8 @@ impl Engine {
                         dbeat: dt * tempo / 60.0,
                         i,
                         n,
-                        speed,
+                        // @req FR-916
+                        speed: speed * f64::from(running.speed),
                         ranks: memory.places.ranks.get(i).copied(),
                         grid: self.show_grid(frame),
                     };

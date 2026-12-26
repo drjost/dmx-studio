@@ -9,7 +9,7 @@ checks that it still opens without loss.
 
 * 24 fixtures on 2 universes: 8 LED PARs (group "Front PARs"), 6 moving heads
   (Spot 60 and Beam 7, group "Movers"), 4 wash bars (group "Back bars"), 2
-  dimmers (group "Stage wash", master at 85 %), 2 strobes imported with a raw
+  dimmers (group "Stage wash", master at 85 %), 2 strobes imported with a shutter
   channel (group "Strobes"), 2 Par 12 without a group; all on the stage plan.
 * Group channels: the automatic ones, an own channel "Warmth" on the PARs and a
   processed Intensity channel.

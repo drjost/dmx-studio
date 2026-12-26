@@ -194,9 +194,9 @@ describe("faders and knobs", () => {
   it("shows a Speed or Size control at 100 % until it was moved", () => {
     const speed = control("Fader", [{ type: "Effect", name: "Strobe" }], { behaviour: "Speed" });
     const size = control("Knob", [{ type: "Effect", name: "Strobe" }], { behaviour: "Size" });
-    expect(levelOf(speed, show, [])).toBe(100);
-    expect(levelOf(size, show, [])).toBe(100);
-    const moved = { ...show, control_levels: [{ control: speed.name, level: 150 }] };
+    expect(levelOf(speed, show(), [])).toBe(100);
+    expect(levelOf(size, show(), [])).toBe(100);
+    const moved = show({ control_levels: [{ control: speed.name, level: 150 }] });
     expect(levelOf(speed, moved, [])).toBe(150);
   });
 

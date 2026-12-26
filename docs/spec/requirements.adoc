@@ -7471,7 +7471,7 @@ Source:: ADR-0047; as shaping and send amounts of a control (FR-414 to FR-439)
 [#FR-916]
 === FR-916: Speed and Size faders drive effect instances
 
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-015>>, <<NEED-003>>, <<NEED-004>>, <<NEED-018>>, <<NEED-070>>
 Priority:: should

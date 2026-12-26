@@ -9,10 +9,11 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Removed
 
-* Device chains, the expression device and the earlier animations (also scene animations, script clips and their controls) are gone, replaced by effects; an older project file still loads and names what was left out (FR-225, FR-814, FR-837; FR-016 to FR-020, FR-043, FR-053, FR-100 to FR-104, FR-108, FR-109, FR-113, FR-115, FR-118, FR-119, FR-141, FR-142, FR-144, FR-146 to FR-149, FR-228, FR-442, FR-457, FR-460 to FR-499, FR-524, FR-546 to FR-551, FR-554, NFR-053 to NFR-055 are obsolete). Speed and Size faders keep their place but do nothing until they drive effects (FR-916, draft).
+* Device chains, the expression device and the earlier animations (also scene animations, script clips and their controls) are gone, replaced by effects; an older project file still loads and names what was left out (FR-225, FR-814, FR-837; FR-016 to FR-020, FR-043, FR-053, FR-100 to FR-104, FR-108, FR-109, FR-113, FR-115, FR-118, FR-119, FR-141, FR-142, FR-144, FR-146 to FR-149, FR-228, FR-442, FR-457, FR-460 to FR-499, FR-524, FR-546 to FR-551, FR-554, NFR-053 to NFR-055 are obsolete).
 
 === Added
 
+* Speed and Size faders and knobs drive the running effect instances among their targets: Speed from 0 to 200 % on top of the speed master without a restart, Size the share with which the outputs count (US-610: FR-916).
 * Effects warn next to an instance, in its dialog, on its phone card and under the test preview when an intensity or colour output flashes more than 3 times per second; a damaged effect definition of a project or the library is refused alone with a message that names it, and the rest loads (US-606, US-607: FR-838, NFR-072).
 * Signal flow and effect instances: the view By control lists every effect instance and the channels it drives, greyed while it sends nothing, also the channels of an instance that a button starts, with rows in patch order; on a fixture, the channel value has its own place after the controls and the instances that act after the mix are shown after the mix (US-608, US-609: FR-839, FR-840).
 * Live displays on a control page, from the drawer group Displays: Fixture colours, Fixture plan, Level meter and Status show what the lights send or the values before the masters and set nothing; a tap on a tile names its values and source and opens its Signal flow; on a phone the colours and the plan take the full width and tempo and beat stand in the top bar (US-602, US-603, US-604, US-605: FR-901, FR-906, FR-907, FR-908, FR-909, FR-910, FR-911, FR-912, FR-913, FR-914, FR-915).
@@ -107,6 +108,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* Effects editor: the type of an input is readable again beside its test slider (FR-825).
 * Live displays: renaming an own group channel keeps the fader stripes and level meter bars that show it, instead of returning the stripe to Automatic (FR-904, FR-915).
 * Live displays: on a phone the Status card is as high as what it shows; in the narrow preview of a display's properties fixture names wrap instead of being cut off; the hint about the standard controls names the displays (FR-906, FR-908, FR-909, FR-914).
 * The route dropdowns of the group panel and the group mixer, the channel entries of the target picker, what a chain device acts on and the connection matrix show a raw channel of a fixture by its name from the fixture definition, such as "Strobe", instead of "Raw:5", with the channel number in brackets where two channels of the fixture share the name; stored and sent values are unchanged (FR-714, FR-357).

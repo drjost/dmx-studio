@@ -280,8 +280,8 @@ export function travelOf(control: Control): number {
  * intensity of groups and fixtures, Attribute sets the chosen attribute on
  * every fixture of its targets (the engine leaves fixtures without it alone,
  * FR-413, and writes both channels of 16-bit attributes, FR-412); single DMX
- * channels take the level as 0 to 255. Speed and Size only keep their position
- * until they drive the effect instances (FR-916).
+ * channels take the level as 0 to 255. Speed and Size send only their
+ * position, which the server applies to the effect instances (FR-916).
  */
 // @req FR-401, FR-402, FR-410, FR-412, FR-413
 export function levelMessages(
@@ -298,7 +298,7 @@ export function levelMessages(
     const target = channelLink(control);
     return target ? [{ type: "SetChannelValue", target, level }] : [];
   }
-  // Speed and Size wait for FR-916; the position is kept by positionMessage.
+  // The server drives the effects from the position (FR-916).
   if (behaviour === "Speed" || behaviour === "Size") return messages;
   const source = control.name;
   // Range, invert and curve for a single value; fan and send amount per target (ADR-0074).
@@ -404,7 +404,11 @@ export function positionMessage(control: Control, level: number): ClientMessage 
 export function rememberedLevel(control: Control, show: State): number | undefined {
   // The faders of a channel share its value, not their own positions (FR-722).
   if (behaviourOf(control) === "ChannelValue") return undefined;
-  return show.control_levels?.find((c) => c.control === control.name)?.level;
+  const kept = show.control_levels?.find((c) => c.control === control.name)?.level;
+  // Effects run at 100 % until a Speed or Size control is moved.
+  // @req FR-916
+  const behaviour = behaviourOf(control);
+  return kept ?? (behaviour === "Speed" || behaviour === "Size" ? 100 : undefined);
 }
 
 /**

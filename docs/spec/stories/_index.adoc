@@ -391,3 +391,5 @@ include::US-607-refuse-damaged-effect-definitions.adoc[leveloffset=+1]
 include::US-608-see-effect-instances-among-the-inputs-of-a-fixture.adoc[leveloffset=+1]
 
 include::US-609-see-every-channel-of-a-control-or-effect-instance.adoc[leveloffset=+1]
+
+include::US-610-change-the-speed-and-size-of-chosen-effects.adoc[leveloffset=+1]

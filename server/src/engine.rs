@@ -1636,10 +1636,11 @@ impl Engine {
     }
 
     /// Remembers the position `level` of the fader or knob `control`.
-    // @req FR-401, FR-009
+    // @req FR-401, FR-009, FR-916
     pub fn set_control_level(&mut self, control: &str, level: f32) {
         self.control_levels
             .insert(control.to_string(), level.clamp(0.0, 200.0));
+        self.drive_effects(control, level);
     }
 
     /// The last position of each fader and knob.

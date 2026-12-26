@@ -126,8 +126,8 @@ export const BEHAVIOUR_HELP: Record<Behaviour, string> = {
   Flash: "Active only while held down.",
   Level: "Scales the intensity of the targets (scene, group).",
   Attribute: "Sets one attribute of the group, e.g. red, white or zoom.",
-  Speed: "For the speed of effects, 0–200 %; does nothing yet.",
-  Size: "For the strength of effects; does nothing yet.",
+  Speed: "Speed of the running effects, 0–200 %.",
+  Size: "How strongly the running effects count, 0–100 %.",
   ChannelValue: "Shows and sets the value of its one channel, like every such fader of it.",
 };
 
