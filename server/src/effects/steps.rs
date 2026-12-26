@@ -115,6 +115,10 @@ const SHAPE: &[SettingSpec] = &[
     number("rotation", 0.0),
 ];
 const VALUE: &[SettingSpec] = &[number("value", 0.0)];
+const MAP: &[SettingSpec] = &[
+    number("in", 0.0),
+    choice("mode", &["Smooth", "Linear", "Steps"], 0.0),
+];
 const RANGE: &[SettingSpec] = &[number("in", 0.0), number("low", 0.0), number("high", 1.0)];
 const CURVE: &[SettingSpec] = &[
     number("in", 0.0),
@@ -160,6 +164,7 @@ pub fn settings(kind: StepKind) -> &'static [SettingSpec] {
         StepKind::Hue => HUE,
         StepKind::Shape => SHAPE,
         StepKind::Value => VALUE,
+        StepKind::Map => MAP,
         StepKind::Range => RANGE,
         StepKind::Curve => CURVE,
         StepKind::Math => MATH,
@@ -198,9 +203,12 @@ pub(super) fn added_type(
         StepKind::Steps | StepKind::ColourList | StepKind::Hue | StepKind::Value => LaneType::Dmx8,
         StepKind::Shape => LaneType::Dmx16,
         StepKind::Clock | StepKind::Wave | StepKind::Random | StepKind::Script => LaneType::UNIT,
-        StepKind::Range | StepKind::Curve | StepKind::Smooth | StepKind::Limit | StepKind::Snap => {
-            read("in").unwrap_or(LaneType::UNIT)
-        }
+        StepKind::Map
+        | StepKind::Range
+        | StepKind::Curve
+        | StepKind::Smooth
+        | StepKind::Limit
+        | StepKind::Snap => read("in").unwrap_or(LaneType::UNIT),
         StepKind::Math | StepKind::Blend => read("a").unwrap_or(LaneType::UNIT),
     }
 }
@@ -302,6 +310,99 @@ pub(super) fn curve(kind: u8, x: f32, strength: f32) -> f32 {
             }
         }
     }
+}
+
+/// The most points of a Map step.
+const MAX_POINTS: usize = 32;
+
+/// Whether the points of a Map step are a curve: on the plane, from input 0
+/// to input 1, each further right than the one before (FR-827).
+pub(super) fn points_hold(points: &[[f32; 2]]) -> bool {
+    let inside = |v: f32| (0.0..=1.0).contains(&v);
+    (2..=MAX_POINTS).contains(&points.len())
+        && points.iter().all(|p| inside(p[0]) && inside(p[1]))
+        && points.windows(2).all(|p| p[0][0] < p[1][0])
+        && points.first().is_some_and(|p| p[0] == 0.0)
+        && points.last().is_some_and(|p| p[0] == 1.0)
+}
+
+/// The slope of the part of the curve that starts at point `k`.
+fn slope(points: &[[f32; 2]], k: usize) -> f32 {
+    let (from, to) = (points[k], points[k + 1]);
+    (to[1] - from[1]) / (to[0] - from[0]).max(1e-6)
+}
+
+/// The tangent of the smooth curve at point `k` before it is limited.
+fn tangent(points: &[[f32; 2]], k: usize) -> f32 {
+    let last = points.len() - 1;
+    if k == 0 {
+        return slope(points, 0);
+    }
+    if k == last {
+        return slope(points, last - 1);
+    }
+    let (before, after) = (slope(points, k - 1), slope(points, k));
+    if before * after <= 0.0 {
+        0.0
+    } else {
+        (before + after) / 2.0
+    }
+}
+
+/// The output of a Map step at input `x`: a smooth curve that does not
+/// overshoot (mode 0), straight lines (1) or steps (2) between the points.
+/// Without points the input passes as it is. No allocation (NFR-070).
+// @req FR-827
+pub fn map(points: &[[f32; 2]], mode: u8, x: f32) -> f32 {
+    if points.len() < 2 {
+        return x.clamp(0.0, 1.0);
+    }
+    // The tangents, limited part by part from the left.
+    let mut m = [0.0f32; MAX_POINTS];
+    let n = points.len().min(MAX_POINTS);
+    for (k, value) in m.iter_mut().enumerate().take(n) {
+        *value = tangent(&points[..n], k);
+    }
+    for k in 0..n - 1 {
+        let d = slope(points, k);
+        if d == 0.0 {
+            m[k] = 0.0;
+            m[k + 1] = 0.0;
+            continue;
+        }
+        let (a, b) = (m[k] / d, m[k + 1] / d);
+        let sum = a * a + b * b;
+        if sum > 9.0 {
+            let tau = 3.0 / sum.sqrt();
+            m[k] = tau * a * d;
+            m[k + 1] = tau * b * d;
+        }
+    }
+    let mut k = 0;
+    while k < n - 2 && x > points[k + 1][0] {
+        k += 1;
+    }
+    let ([x0, y0], [x1, y1]) = (points[k], points[k + 1]);
+    let h = (x1 - x0).max(1e-6);
+    let t = ((x - x0) / h).clamp(0.0, 1.0);
+    let y = match mode {
+        2 => {
+            if x >= x1 {
+                y1
+            } else {
+                y0
+            }
+        }
+        1 => y0 + (y1 - y0) * t,
+        _ => {
+            let (t2, t3) = (t * t, t * t * t);
+            (2.0 * t3 - 3.0 * t2 + 1.0) * y0
+                + (t3 - 2.0 * t2 + t) * h * m[k]
+                + (-2.0 * t3 + 3.0 * t2) * y1
+                + (t3 - t2) * h * m[k + 1]
+        }
+    };
+    y.clamp(0.0, 1.0)
 }
 
 /// A fixed hash of two numbers, 0 up to 1.

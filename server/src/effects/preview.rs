@@ -1,0 +1,125 @@
+//! The test run of the definition editor: a definition on six fixtures with
+//! the values of the test sliders. It reads the show and writes nothing, so
+//! no value reaches a light.
+//!
+//! @req FR-812
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use super::plan::Moment;
+use super::{EffectDefinition, EffectError, Plan};
+use crate::engine::Palette;
+
+/// The fixtures of a test run, in stage order.
+pub const PREVIEW_FIXTURES: usize = 6;
+
+/// What a device watches: a definition and the values of its test sliders.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct EffectPreviewQuery {
+    pub definition: String,
+    /// By input name, in lane units; an input without one has its default.
+    #[serde(default)]
+    pub inputs: BTreeMap<String, f32>,
+}
+
+/// The value a step wrote for the first fixture.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct EffectPreviewWrite {
+    pub step: u32,
+    pub lane: String,
+    pub value: f32,
+}
+
+/// One frame of a test run.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct EffectPreviewReport {
+    pub definition: String,
+    pub lanes: Vec<String>,
+    /// Per fixture a value per lane, in lane units, after the last step.
+    pub values: Vec<Vec<f32>>,
+    /// What each step wrote for the first fixture, in the order of the steps.
+    pub writes: Vec<EffectPreviewWrite>,
+}
+
+/// The memory of a running test, kept while the definition is edited.
+#[derive(Debug, Default)]
+pub struct Preview {
+    compiled: Option<(EffectDefinition, Arc<Plan>)>,
+    memory: Vec<f64>,
+    t: f64,
+    beat: f64,
+}
+
+impl Preview {
+    /// Lets `dt` seconds pass at `tempo` beats per minute and runs the
+    /// definition; an edit of it keeps the time.
+    pub fn report(
+        &mut self,
+        definition: &EffectDefinition,
+        palettes: &[Palette],
+        tempo: f32,
+        inputs: &BTreeMap<String, f32>,
+        dt: f64,
+    ) -> Result<EffectPreviewReport, EffectError> {
+        let plan = match &self.compiled {
+            Some((compiled, plan)) if compiled == definition => plan.clone(),
+            _ => {
+                let plan = Arc::new(Plan::compile(definition)?);
+                // Steps and lanes may have moved, so the memories start anew.
+                self.memory = vec![f64::NAN; PREVIEW_FIXTURES * plan.states()];
+                self.compiled = Some((definition.clone(), plan.clone()));
+                plan
+            }
+        };
+        let colours = plan.colours(palettes);
+        let dbeat = dt * f64::from(tempo) / 60.0;
+        self.t += dt;
+        self.beat += dbeat;
+        let lanes: Vec<String> = definition
+            .lanes_at(definition.steps.len())
+            .into_iter()
+            .map(|l| l.0)
+            .collect();
+        let states = plan.states();
+        let mut writes = Vec::new();
+        let mut all = Vec::with_capacity(PREVIEW_FIXTURES);
+        for i in 0..PREVIEW_FIXTURES {
+            let mut values = vec![0.0; plan.slots()];
+            for (value, input) in values.iter_mut().zip(&definition.inputs) {
+                *value = inputs.get(&input.name).copied().unwrap_or(input.default);
+            }
+            let at = Moment {
+                t: self.t,
+                dt,
+                beat: self.beat,
+                dbeat,
+                i,
+                n: PREVIEW_FIXTURES,
+            };
+            let memory = &mut self.memory[i * states..(i + 1) * states];
+            plan.run_traced(&mut values, memory, &colours, &at, |step, slot, value| {
+                if i == 0 {
+                    writes.push(EffectPreviewWrite {
+                        step,
+                        lane: lanes[slot].clone(),
+                        value,
+                    });
+                }
+            });
+            all.push(values);
+        }
+        Ok(EffectPreviewReport {
+            definition: definition.name.clone(),
+            lanes,
+            values: all,
+            writes,
+        })
+    }
+}

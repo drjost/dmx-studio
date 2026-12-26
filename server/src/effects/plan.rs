@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 
 use super::steps::{self, SettingRange};
-use super::{EffectDefinition, EffectError, LaneType, StepKind, convert};
+use super::{BuiltIn, EffectDefinition, EffectError, LaneType, StepKind, convert};
 use crate::engine::{DEFAULT_TEMPO, Palette, Rgb, Step};
 use crate::expression::{self, Formula, Vars};
 
@@ -32,6 +32,7 @@ struct Op {
     lanes: usize,
     values: Vec<f32>,
     colours: Vec<Step>,
+    points: Vec<[f32; 2]>,
     /// Where the memory of this step lies, if it keeps one.
     state: Option<usize>,
 }
@@ -56,6 +57,8 @@ pub struct Plan {
     /// The lanes: inputs first, then those the steps add, in order.
     lanes: Vec<(String, LaneType)>,
     inputs: usize,
+    /// The input slots that the show fills (FR-836).
+    builtins: Vec<(usize, BuiltIn)>,
     /// The bypassed steps are left out (FR-810).
     ops: Vec<Op>,
     outputs: Vec<(String, Option<usize>)>,
@@ -119,11 +122,18 @@ impl Plan {
                 lanes: count,
                 values: step.values.clone(),
                 colours: step.colours.clone(),
+                points: step.points.clone(),
                 state,
             });
         }
         Ok(Plan {
             inputs: definition.inputs.len(),
+            builtins: definition
+                .inputs
+                .iter()
+                .enumerate()
+                .filter_map(|(slot, input)| Some((slot, input.builtin?)))
+                .collect(),
             outputs: definition
                 .outputs
                 .iter()
@@ -209,6 +219,29 @@ impl Plan {
         colours: &HashMap<u32, Vec<Rgb>>,
         at: &Moment,
     ) {
+        self.run_traced(values, memory, colours, at, |_, _, _| {});
+    }
+
+    /// As [`Plan::run`], and tells `wrote` the step id, the slot and the
+    /// value after each write, for the live values of the editor (FR-812).
+    pub fn run_traced(
+        &self,
+        values: &mut [f32],
+        memory: &mut [f64],
+        colours: &HashMap<u32, Vec<Rgb>>,
+        at: &Moment,
+        mut wrote: impl FnMut(u32, usize, f32),
+    ) {
+        // @req FR-836
+        for &(slot, source) in &self.builtins {
+            values[slot] = match source {
+                // Before any time has passed the value of the input stays.
+                BuiltIn::Tempo if at.dt > 0.0 => (at.dbeat / at.dt * 60.0) as f32,
+                BuiltIn::Tempo => values[slot],
+                BuiltIn::Fixture => at.i as f32,
+                BuiltIn::Count => at.n as f32,
+            };
+        }
         for (value, lane) in values.iter_mut().zip(&self.lanes).skip(self.inputs) {
             *value = lane.1.range().0;
         }
@@ -226,6 +259,9 @@ impl Plan {
                     *lane = self.read(slot, values[slot]);
                 }
                 self.script(op, &lanes[..op.lanes], values, at);
+                for slot in op.writes.iter().flatten() {
+                    wrote(op.id, *slot, values[*slot]);
+                }
                 continue;
             }
             let memory = op.state.map(|i| &mut memory[i]);
@@ -239,6 +275,7 @@ impl Plan {
                         result
                     };
                     values[slot] = kind.denormalise(share);
+                    wrote(op.id, slot, values[slot]);
                 }
             }
         }
@@ -371,6 +408,8 @@ fn compute(
             [d + c / 2.0 * x, e + c / 2.0 * y, 0.0]
         }
         StepKind::Value => one(a),
+        // in, mode
+        StepKind::Map => one(steps::map(&op.points, b as u8, a)),
         // in, low, high
         StepKind::Range => one(b + a * (c - b)),
         // in, curve, strength

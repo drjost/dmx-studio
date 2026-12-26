@@ -1,6 +1,6 @@
 [#US-502]
 = US-502: Remove a lane that is in use without breaking the effect
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-808>>
 
 As a lighting operator, I want to see every use of a lane before I remove it
@@ -11,9 +11,9 @@ never leaves lights dark without warning.
 
 * Given the lane Size read by the Shape step and published as an output, when
 I remove Size, then a dialog lists the Shape setting Size and the output.
-* Given I confirm, then the Shape setting shows <unset> and uses its fixed
+* Given I confirm, then the Shape setting shows "unset" and uses its fixed
 value, the output publishes nothing, and a warning shows on the step header,
 the collapsed summary and every instance.
 * Given I cancel, then nothing changes.
-* Given an <unset> setting, when I pick a lane for it, then the warnings
+* Given an "unset" setting, when I pick a lane for it, then the warnings
 disappear.

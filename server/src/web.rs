@@ -23,6 +23,7 @@ use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
 use crate::discovery::{DiscoveryHandle, NodeId, NodeList};
+use crate::effects::preview::{EffectPreviewQuery, EffectPreviewReport, Preview};
 use crate::effects::{EffectDefinition, EffectInstance};
 use crate::engine::{
     Animation, Attribute, Cell, Chain, ChannelRoute, ChannelsReport, Command, Device, EngineError,
@@ -704,6 +705,12 @@ pub enum ClientMessage {
     WatchChannels {
         universe: Option<u16>,
     },
+    /// Test runs a definition on six preview fixtures, or stops with `null`;
+    /// the device gets `EffectPreview` up to 20 times per second and nothing
+    /// reaches a light (FR-812).
+    WatchEffect {
+        preview: Option<EffectPreviewQuery>,
+    },
     /// The device is still there; it sends this every second (FR-210).
     Ping,
     /// Adds a node by its IPv4 address (FR-086).
@@ -1181,7 +1188,9 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::Ping => {
                 return Err(EngineError("a ping is not an engine command".into()));
             }
-            ClientMessage::WatchFlow { .. } | ClientMessage::WatchChannels { .. } => {
+            ClientMessage::WatchFlow { .. }
+            | ClientMessage::WatchChannels { .. }
+            | ClientMessage::WatchEffect { .. } => {
                 return Err(EngineError("watching is not an engine command".into()));
             }
             ClientMessage::AddNode { .. }
@@ -1238,6 +1247,10 @@ pub enum ServerMessage {
     /// FR-338).
     Channels {
         report: ChannelsReport,
+    },
+    /// One frame of the test run the device watches (FR-812).
+    EffectPreview {
+        report: EffectPreviewReport,
     },
     /// The node list, sent on every change (FR-085 to FR-090).
     Nodes {
@@ -1928,6 +1941,8 @@ fn accepted_host(host: &str) -> bool {
 
 /// How often a device that watches Signal flow gets its report, at most.
 const REPORT_EVERY: Duration = Duration::from_millis(100);
+/// The frames of a test run of an effect (FR-812).
+const PREVIEW_EVERY: Duration = Duration::from_millis(50);
 
 /// How often the server checks whether a device has gone silent.
 const CHECK_EVERY: Duration = Duration::from_millis(250);
@@ -2014,6 +2029,12 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut channels_of: Option<u16> = None;
     let mut last_channels: Option<ChannelsReport> = None;
     let mut channel_reports = tokio::time::interval(REPORT_EVERY);
+    // The definition the device test runs, and the memory of that run.
+    // @req FR-812
+    let mut tested: Option<EffectPreviewQuery> = None;
+    let mut preview = Preview::default();
+    let mut previewed = tokio::time::Instant::now();
+    let mut preview_frames = tokio::time::interval(PREVIEW_EVERY);
     // @req FR-073, FR-076
     // The device ID this device named itself with, and the master status it
     // was sent last.
@@ -2030,6 +2051,37 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     if send(&mut socket, &ServerMessage::Flow { report }).await.is_err() {
                         return;
                     }
+                }
+            }
+            // @req FR-812
+            _ = preview_frames.tick(), if tested.is_some() => {
+                let Some(query) = &tested else { continue };
+                let dt = previewed.elapsed().as_secs_f64().min(1.0);
+                previewed = tokio::time::Instant::now();
+                // A copy, so that the state is not held while sending.
+                let report = {
+                    let current = state.borrow();
+                    current
+                        .effects
+                        .definitions
+                        .iter()
+                        .find(|d| d.name == query.definition)
+                        .and_then(|definition| {
+                            preview
+                                .report(
+                                    definition,
+                                    &current.palettes,
+                                    current.show_tempo,
+                                    &query.inputs,
+                                    dt,
+                                )
+                                .ok()
+                        })
+                };
+                if let Some(report) = report
+                    && send(&mut socket, &ServerMessage::EffectPreview { report }).await.is_err()
+                {
+                    return;
                 }
             }
             // @req FR-337, NFR-042
@@ -2145,6 +2197,18 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                         channels_of = universe;
                         last_channels = None;
                         channel_reports.reset_immediately();
+                        continue;
+                    }
+                    // @req FR-812
+                    Ok(ClientMessage::WatchEffect { preview: query }) => {
+                        if tested.as_ref().map(|t| &t.definition)
+                            != query.as_ref().map(|q| &q.definition)
+                        {
+                            preview = Preview::default();
+                            previewed = tokio::time::Instant::now();
+                            preview_frames.reset_immediately();
+                        }
+                        tested = query;
                         continue;
                     }
                     // @req FR-072, FR-079

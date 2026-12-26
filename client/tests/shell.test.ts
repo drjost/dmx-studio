@@ -81,7 +81,14 @@ describe("phone and wide layout", () => {
 
   // @req US-104, FR-501
   it("offers the screens Setup, Live, Channels, Signal flow and Animations on wide screens", () => {
-    expect(WIDE_SCREENS).toEqual(["Setup", "Live", "Channels", "Signal flow", "Animations"]);
+    expect(WIDE_SCREENS).toEqual([
+      "Setup",
+      "Live",
+      "Channels",
+      "Signal flow",
+      "Effects",
+      "Animations",
+    ]);
   });
 
   // @req US-104, FR-502
@@ -175,6 +182,7 @@ describe("show-name menu and More", () => {
   it("offers every other screen under More on the phone", () => {
     expect(MORE_ITEMS).toEqual([
       "Signal flow",
+      "Effects",
       "Animations",
       "Connections",
       "Page editor",

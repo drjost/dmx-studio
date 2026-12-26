@@ -1,6 +1,6 @@
 [#US-508]
 = US-508: Write a formula for a lane when no step fits
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-832>>, <<FR-833>>, <<NFR-071>>
 
 As a lighting operator, I want a Script step with one formula per lane that
@@ -9,7 +9,7 @@ program version.
 
 == Acceptance criteria
 
-* Given a Script step writing Dimmer with if(beat % 1 < 0.1, 1, 0), when it
+* Given a Script step writing Dimmer with if(beat % 1 &lt; 0.1, 1, 0), when it
 runs, then Dimmer is full for the first tenth of each beat and 0 otherwise.
 * Given the lanes phase and size, when the formula for Pan is
 0.5 + size * 0.25 * cos(phase * 2 * pi), then it is accepted and Pan follows

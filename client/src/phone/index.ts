@@ -5,6 +5,7 @@ import type { View } from "../lib/shell";
 import type { ScreenContext } from "../screens/context";
 import "./phone.css";
 import PhoneChannels from "./PhoneChannels.svelte";
+import PhoneEffects from "./PhoneEffects.svelte";
 import PhoneLive from "./PhoneLive.svelte";
 import PhoneSetup from "./PhoneSetup.svelte";
 
@@ -12,4 +13,5 @@ export const PHONE_SCREENS: Partial<Record<View, Component<{ ctx: ScreenContext 
   Live: PhoneLive,
   Channels: PhoneChannels,
   Setup: PhoneSetup,
+  Effects: PhoneEffects,
 };

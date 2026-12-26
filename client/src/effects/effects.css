@@ -1,0 +1,156 @@
+/* The pieces of the effect editor, after docs/prototypes/effects with the
+   tokens of ADR-0090. Loaded by the effect screens only. */
+.fx-sb {
+  min-height: 30px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fx-sb.solid {
+  border-style: solid;
+  color: var(--text);
+}
+.fx-sb.on {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--text);
+}
+.fx-x {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--line);
+  color: var(--muted);
+  font-size: 10px;
+}
+.fx-wb {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.fx-lb {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.fx-pn {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+/* A small field of the editor, lower than the fields of the other screens. */
+input.fx-field.fx-field,
+select.fx-field.fx-field {
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: none;
+  font-size: 12px;
+}
+input[type="range"].fx-range {
+  width: 72px;
+  height: 28px;
+}
+.fx-menu {
+  position: absolute;
+  z-index: 30;
+  box-sizing: border-box;
+  width: 196px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface-3);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  color: var(--text);
+  text-align: left;
+}
+.fx-mi {
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+.fx-mi.cur {
+  background: var(--accent-bg);
+}
+.fx-mh {
+  padding: 4px 8px 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.fx-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: auto;
+  padding: 72px 16px 16px;
+  background: rgba(5, 7, 10, 0.65);
+}
+.fx-dialog {
+  box-sizing: border-box;
+  width: min(480px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.fx-dialog h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.fx-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fx-grow {
+  flex: 1;
+}
