@@ -7,6 +7,7 @@
 use std::collections::HashMap;
 
 use super::steps::{self, SettingRange};
+use super::timed;
 use super::{BuiltIn, EffectDefinition, EffectError, LaneType, StepKind, convert};
 use crate::engine::{DEFAULT_TEMPO, Palette, Rgb, Step};
 use crate::expression::{self, Formula, Vars};
@@ -49,6 +50,12 @@ pub struct Moment {
     /// Index of the fixture among those of the group, and their number.
     pub i: usize,
     pub n: usize,
+    /// The place of the fixture along the stage from the left, from the
+    /// front and in the patch; without them it is `i` (FR-830).
+    pub ranks: Option<[usize; 3]>,
+    /// The beat of the show, on which beats and bars fall; without it they
+    /// count from the start (FR-831).
+    pub grid: Option<f64>,
 }
 
 /// A compiled definition.
@@ -92,13 +99,10 @@ impl Plan {
                 })
                 .collect();
             let names: Vec<String> = lanes[..count].iter().map(|l| l.0.clone()).collect();
-            let state = matches!(
-                step.kind,
-                StepKind::Clock | StepKind::Random | StepKind::Smooth
-            )
-            .then(|| {
-                states += 1;
-                states - 1
+            let size = timed::memories(step.kind);
+            let state = (size > 0).then(|| {
+                states += size;
+                states - size
             });
             ops.push(Op {
                 id: step.id,
@@ -174,11 +178,17 @@ impl Plan {
         self.outputs.iter().find(|o| o.0 == name)?.1
     }
 
-    /// The step ids that keep a memory, with its place.
-    pub fn memories(&self) -> impl Iterator<Item = (u32, usize)> + '_ {
-        self.ops
-            .iter()
-            .filter_map(|op| op.state.map(|at| (op.id, at)))
+    /// Every memory value, as its step id and part, with its place.
+    pub fn memories(&self) -> impl Iterator<Item = ((u32, usize), usize)> + '_ {
+        self.ops.iter().flat_map(|op| {
+            let at = op.state.unwrap_or_default();
+            (0..timed::memories(op.kind)).map(move |part| ((op.id, part), at + part))
+        })
+    }
+
+    /// Whether a step needs the place of each fixture (FR-830).
+    pub fn uses_ranks(&self) -> bool {
+        self.ops.iter().any(|op| op.kind == StepKind::Spread)
     }
 
     /// The current colours of the Colour list steps, by step id, so that a
@@ -240,18 +250,38 @@ impl Plan {
                 BuiltIn::Tempo => values[slot],
                 BuiltIn::Fixture => at.i as f32,
                 BuiltIn::Count => at.n as f32,
+                // The caller sets it from the mix (FR-816).
+                BuiltIn::Before => values[slot],
             };
         }
         for (value, lane) in values.iter_mut().zip(&self.lanes).skip(self.inputs) {
             *value = lane.1.range().0;
         }
+        // The index of the fixture counts over the fixtures, so that a
+        // setting reading it is index / count (FR-836).
+        let index = self
+            .builtins
+            .iter()
+            .find(|b| b.1 == BuiltIn::Fixture)
+            .map(|b| b.0);
+        let over = LaneType::Number {
+            low: 0.0,
+            high: at.n.max(1) as f32,
+        };
         let mut lanes = [0.0f64; super::MAX_LANES];
         for op in &self.ops {
             let mut set = [0.0f32; MAX_SETTINGS];
             for (value, source) in set.iter_mut().zip(&op.settings) {
                 *value = match *source {
                     Source::Fixed(fixed) => fixed,
-                    Source::Lane(slot, range) => convert(values[slot], self.lanes[slot].1, range),
+                    Source::Lane(slot, range) => {
+                        let lane = if index == Some(slot) {
+                            over
+                        } else {
+                            self.lanes[slot].1
+                        };
+                        convert(values[slot], lane, range)
+                    }
                 };
             }
             if op.kind == StepKind::Script {
@@ -264,7 +294,10 @@ impl Plan {
                 }
                 continue;
             }
-            let memory = op.state.map(|i| &mut memory[i]);
+            let memory = match op.state {
+                Some(i) => &mut memory[i..i + timed::memories(op.kind)],
+                None => &mut [],
+            };
             let results = compute(op, &set, memory, colours, at);
             for (write, result) in op.writes.iter().zip(results) {
                 if let Some(slot) = *write {
@@ -318,11 +351,11 @@ impl Plan {
 }
 
 /// What the step computes, 0 to 1 of the range of each lane it writes.
-// @req FR-826, FR-828
+// @req FR-826, FR-828, FR-829, FR-830, FR-831
 fn compute(
     op: &Op,
     set: &[f32; MAX_SETTINGS],
-    memory: Option<&mut f64>,
+    memory: &mut [f64],
     colours: &HashMap<u32, Vec<Rgb>>,
     at: &Moment,
 ) -> [f32; 3] {
@@ -348,7 +381,7 @@ fn compute(
     match op.kind {
         // cycle, clock, direction, offset
         StepKind::Clock => {
-            let rounds = count(memory, b < 0.5, 1.0 / f64::from(a.max(0.001)));
+            let rounds = count(memory.first_mut(), b < 0.5, 1.0 / f64::from(a.max(0.001)));
             // A little ahead, so that whole cycles do not fall short by the
             // error of adding up.
             let rounds = rounds + 1e-9;
@@ -369,7 +402,7 @@ fn compute(
         StepKind::Steps => one(steps::step_value(&op.values, a, b)),
         // rate, clock, smooth, per_fixture
         StepKind::Random => {
-            let rounds = count(memory, b < 0.5, f64::from(a)) + 1e-9;
+            let rounds = count(memory.first_mut(), b < 0.5, f64::from(a)) + 1e-9;
             let fixture = if d > 0.5 { at.i as u64 } else { 0 };
             let seed = (u64::from(op.id) << 32) | fixture;
             let k = rounds.floor();
@@ -425,7 +458,7 @@ fn compute(
         }),
         // in, up, down: at most the full range per up or down time
         StepKind::Smooth => {
-            let Some(memory) = memory else {
+            let Some(memory) = memory.first_mut() else {
                 return one(a);
             };
             let target = f64::from(a);
@@ -452,6 +485,12 @@ fn compute(
             one((a * parts).round() / parts)
         }
         StepKind::Script => [0.0; 3],
+        StepKind::Pattern => one(timed::pattern(a as u8, b, c > 0.5, at)),
+        StepKind::Spread => one(timed::spread(a, b > 0.5, c as usize, d, e, at)),
+        StepKind::Hold => one(timed::hold(memory, a, b as u8, c > 0.5, at)),
+        StepKind::Delay => one(timed::delay(memory, a, f64::from(b), c < 0.5, at)),
+        StepKind::Trigger => one(timed::trigger(memory, a, b as u8, c, at)),
+        StepKind::Envelope => one(timed::envelope(memory, a > 0.5, [b, c, d], at)),
     }
 }
 

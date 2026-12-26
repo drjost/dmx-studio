@@ -4,7 +4,8 @@
 // the DOM; the server checks every definition again.
 //
 // @req FR-800, FR-801, FR-805, FR-807, FR-808, FR-809, FR-810, FR-811
-// @req FR-812, FR-813, FR-814, FR-827, FR-834, FR-836
+// @req FR-812, FR-813, FR-814, FR-816, FR-827, FR-829, FR-830, FR-831, FR-834
+// @req FR-835, FR-836
 import type { Attribute } from "../protocol/Attribute";
 import type { EffectConnection } from "../protocol/EffectConnection";
 import type { EffectDefinition } from "../protocol/EffectDefinition";
@@ -35,7 +36,7 @@ export interface SettingSpec {
   choices?: string[];
 }
 
-export type StepGroup = "Make" | "Change" | "Script";
+export type StepGroup = "Make" | "Change" | "Distribute" | "Time" | "Script";
 
 export interface StepInfo {
   title: string;
@@ -69,6 +70,12 @@ const choice = (name: string, choices: string[]): SettingSpec => ({
   label: label(name),
   range: "Choice",
   choices,
+  default: 0,
+});
+const toggle = (name: string): SettingSpec => ({
+  name,
+  label: label(name),
+  range: "Switch",
   default: 0,
 });
 const CLOCKS = ["Beats", "Seconds"];
@@ -241,6 +248,69 @@ export const STEPS: Record<StepKind, StepInfo> = {
     ["Snap"],
     [share("in"), span("levels", 2, 256, 4)],
   ),
+  Pattern: info(
+    "Pattern",
+    "Distribute",
+    "Picks fixtures: odd or even, every n-th, halves, blocks.",
+    "+ Mask · Switch per fixture",
+    ["Mask"],
+    [
+      choice("pattern", ["Odd", "Even", "Every n-th", "Halves", "Blocks"]),
+      span("size", 1, 32, 2),
+      toggle("invert"),
+    ],
+  ),
+  Spread: info(
+    "Spread",
+    "Distribute",
+    "Gives each fixture its own phase offset.",
+    "Phase per fixture",
+    ["Spread"],
+    [
+      share("phase"),
+      choice("order", ["Forward", "Mirrored"]),
+      choice("along", ["Stage left to right", "Front to back", "Patch order"]),
+      share("amount", 1),
+      span("wings", 1, 8, 1),
+    ],
+  ),
+  Hold: info(
+    "Hold",
+    "Time",
+    "Keeps a value until a trigger or the next beat or bar.",
+    "changes In, or + new lane",
+    ["Hold"],
+    [share("in"), choice("when", ["Next beat", "Next bar", "Trigger"]), toggle("trigger")],
+  ),
+  Delay: info(
+    "Delay",
+    "Time",
+    "Delays a lane by beats or seconds; with Spread it echoes.",
+    "changes In, or + new lane",
+    ["Delay"],
+    [share("in"), time("time", 0, 16, 1), choice("clock", CLOCKS)],
+  ),
+  Trigger: info(
+    "Trigger",
+    "Time",
+    "A Switch on each beat or bar, or when a lane passes a level.",
+    "+ Trigger · Switch",
+    ["Trigger"],
+    [share("in"), choice("every", ["Beat", "Bar", "Level"]), share("level", 0.5)],
+  ),
+  Envelope: info(
+    "Envelope",
+    "Time",
+    "A hit that rises and falls when a Switch fires, e.g. a button.",
+    "+ Envelope · Number",
+    ["Envelope"],
+    [
+      toggle("trigger"),
+      time("attack", 0, 60, 0.1),
+      time("hold", 0, 60, 0.2),
+      time("release", 0, 60, 0.5),
+    ],
+  ),
   Script: info(
     "Script",
     "Script",
@@ -251,20 +321,6 @@ export const STEPS: Record<StepKind, StepInfo> = {
     null,
   ),
 };
-
-/** Steps of the library that a later version adds (FR-829 to FR-831). */
-export const LATER_STEPS: { group: "Distribute" | "Time"; title: string; what: string }[] = [
-  { group: "Distribute", title: "Spread", what: "Gives each fixture its own phase offset." },
-  {
-    group: "Distribute",
-    title: "Pattern",
-    what: "Picks fixtures: odd or even, every n-th, halves, blocks.",
-  },
-  { group: "Time", title: "Hold", what: "Keeps a value until a trigger or the next beat or bar." },
-  { group: "Time", title: "Delay", what: "Delays a lane by beats or seconds." },
-  { group: "Time", title: "Trigger", what: "A Switch on each beat or bar, or at a level." },
-  { group: "Time", title: "Envelope", what: "A hit that rises and falls when a Switch fires." },
-];
 
 // ---- lanes --------------------------------------------------------------
 
@@ -289,12 +345,19 @@ export function addedType(step: EffectStep, lanes: Lane[]): LaneType {
       return { type: "Dmx8" };
     case "Shape":
       return { type: "Dmx16" };
+    case "Pattern":
+    case "Trigger":
+      return { type: "Switch" };
+    case "Spread":
+      return read("phase") ?? UNIT;
     case "Map":
     case "Range":
     case "Curve":
     case "Smooth":
     case "Limit":
     case "Snap":
+    case "Hold":
+    case "Delay":
       return read("in") ?? UNIT;
     case "Math":
     case "Blend":
@@ -396,7 +459,7 @@ export function fixedText(step: EffectStep, spec: SettingSpec): string {
   if (spec.range === "Switch") return value > 0.5 ? "on" : "off";
   if (spec.range === "Time") {
     const clock = STEPS[step.kind].settings.find((s) => s.name === "clock");
-    const beats = step.kind === "Clock" && clock && Math.round(fixedValue(step, clock)) === 0;
+    const beats = (step.kind === "Clock" || step.kind === "Delay") && clock && Math.round(fixedValue(step, clock)) === 0;
     return `${value} ${beats ? "beats" : "s"}`;
   }
   if (spec.low === 0 && spec.high === 1) return `${Math.round(value * 100)} %`;
@@ -554,7 +617,7 @@ export function addInput(
   return { value: { ...d, inputs: [...d.inputs, input] } };
 }
 
-export type BuiltInChoice = "Tempo" | "Fixture";
+export type BuiltInChoice = "Tempo" | "Fixture" | "Before";
 
 /** The built-in inputs, added by hand; Fixture brings index and count (FR-836). */
 export function addBuiltin(d: EffectDefinition, which: BuiltInChoice): Result<EffectDefinition> {
@@ -568,7 +631,9 @@ export function addBuiltin(d: EffectDefinition, which: BuiltInChoice): Result<Ef
             builtin: "Tempo" as const,
           },
         ]
-      : (["Fixture", "Count"] as const).map((name) => ({
+      : which === "Before"
+        ? [{ name: "Before", kind: { type: "Dmx8" as const }, default: 0, builtin: "Before" as const }]
+        : (["Fixture", "Count"] as const).map((name) => ({
           name,
           kind: { type: "Number" as const, low: 0, high: 255 },
           default: 0,
@@ -861,7 +926,7 @@ export function laneGrid(d: EffectDefinition): LaneRow[] {
   const list = steps(d);
   const perFixture = new Map<string, number>();
   d.inputs.forEach((i) => {
-    if (i.builtin === "Fixture") perFixture.set(i.name, 0);
+    if (i.builtin === "Fixture" || i.builtin === "Before") perFixture.set(i.name, 0);
   });
   list.forEach((step, k) => {
     const random = step.kind === "Random" && (step.settings?.per_fixture?.value ?? 1) > 0.5;
@@ -870,7 +935,7 @@ export function laneGrid(d: EffectDefinition): LaneRow[] {
         Object.values(step.settings ?? {}).some((s) => s?.lane === name) ||
         step.writes.some((w) => formulaReads(w, name)),
     );
-    if (random || reads) {
+    if (random || reads || step.kind === "Spread" || step.kind === "Pattern") {
       for (const w of step.writes) {
         if (w.lane !== null && !perFixture.has(w.lane)) perFixture.set(w.lane, k + 1);
       }
@@ -1345,6 +1410,14 @@ export function instancesOf(show: State, definition: string): Used[] {
         instance,
       };
     });
+}
+
+/** The running instances with their group, in the order they started. */
+export function runningInstances(show: State): { name: string; group: string }[] {
+  return (show.running_effects ?? []).map((name) => ({
+    name,
+    group: show.effects?.instances?.find((i) => i.name === name)?.group ?? "",
+  }));
 }
 
 /** The attributes and group channels of a group that an output can drive. */

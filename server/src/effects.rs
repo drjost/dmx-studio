@@ -16,6 +16,7 @@ use crate::expression;
 pub mod plan;
 pub mod preview;
 pub mod steps;
+mod timed;
 
 pub use plan::{Plan, Runner};
 pub use steps::{SettingRange, SettingSpec};
@@ -129,6 +130,8 @@ pub enum BuiltIn {
     Fixture,
     /// The number of fixtures of the group.
     Count,
+    /// The mixed value of the channel the instance acts on (FR-816).
+    Before,
 }
 
 /// An input of a definition (FR-801).
@@ -167,6 +170,12 @@ pub enum StepKind {
     Limit,
     Snap,
     Script,
+    Pattern,
+    Spread,
+    Hold,
+    Delay,
+    Trigger,
+    Envelope,
 }
 
 /// A setting of a step: its fixed value, or the lane it reads (FR-805).
@@ -381,6 +390,14 @@ impl EffectDefinition {
             }
         }
         lanes
+    }
+
+    /// Whether it reads the value before it, and so acts after the mix.
+    // @req FR-816
+    pub fn reads_before(&self) -> bool {
+        self.inputs
+            .iter()
+            .any(|i| i.builtin == Some(BuiltIn::Before))
     }
 
     /// Whether a removed lane left something without a source (FR-808).
