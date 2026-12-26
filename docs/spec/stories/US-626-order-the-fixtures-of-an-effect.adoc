@@ -1,0 +1,23 @@
+[#US-626]
+= US-626: Order the fixtures of an effect
+Status:: draft
+Traces to:: <<FR-964>>, <<FR-965>>, <<FR-966>>, <<FR-996>>
+
+As a lighting operator, I want an order of fixtures per effect, with groups
+in their own order and single fixtures where I put them, so that a chase runs
+the way the lights hang without changing the groups.
+
+== Acceptance criteria
+
+* Given an instance on Wash (Wash 1 to 4) and PAR 1, when I drag PAR 1
+between Wash 2 and Wash 3, then the order is Wash 1, Wash 2, PAR 1, Wash 3,
+Wash 4, and another instance on Wash keeps its own order.
+* Given that instance, then Wash 3 cannot be moved on its own; adding Wash 1
+to 4 one by one instead of the group lets me put them in any order.
+* Given the targets Wash and Front, when I move the block Front before Wash,
+then the order starts with the fixtures of Front in their group order.
+* Given a fixture Wash 5 is added to the group Wash, then it appears right
+after Wash 4 in the order and the instance drives it.
+* Given the targets Wash and All PARs, both containing PAR 1, then PAR 1
+appears once, in the block of the first of them, with a note in the matrix.
+* Given the show is saved and opened again, then the order is the same.

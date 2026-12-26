@@ -1,0 +1,30 @@
+[#US-627]
+= US-627: Run an effect along its order with a direction
+Status:: draft
+Traces to:: <<FR-968>>, <<FR-969>>, <<FR-970>>, <<FR-971>>, <<FR-972>>, <<FR-973>>, <<FR-974>>, <<FR-977>>, <<FR-978>>, <<FR-979>>, <<FR-980>>, <<FR-997>>
+
+As a lighting operator, I want the instance to number its fixtures from its
+order and a Direction, so that Spread, Pattern, Fixture and Position all run
+the same way and I change the look without editing the definition.
+
+== Acceptance criteria
+
+* Given a definition with a Spread step and six fixtures in the order, when
+Direction is Left to right, then the phases rise from the first to the sixth
+fixture; with Right to left they rise from the sixth.
+* Given Mirror, then the first and sixth fixture get the same number, and so
+do the second and fifth; with Centre out the third and fourth get number 1.
+* Given Mirror and Spread with 2 wings, then the wings repeat within the
+mirrored numbers.
+* Given the targets Movers and Wash and Each target on its own, then each
+group counts its fixtures from 1 with its own count, and Position runs 0 to 1
+within each group.
+* Given a definition whose outputs read none of Fixture, Position, Spread,
+Pattern or a per-fixture Random, then the instance shows no Direction and
+every fixture gets the same value.
+* Given Direction Same for all, then every fixture gets the same value,
+also from a Random step set to per fixture.
+* Given Each target on its own with the targets Wash, PAR 1 and PAR 2, then
+PAR 1 and PAR 2 count together as one target.
+* Given a Pattern step Odd, then it picks the 1st, 3rd and 5th fixture of
+the order, not of the patch.

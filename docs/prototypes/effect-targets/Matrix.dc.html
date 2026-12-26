@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Effect list with output matrix</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+button,input{font-family:inherit;color:#e6e9ee}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #4c9aff;outline-offset:1px}
+input[type=range]{accent-color:#4c9aff;margin:0;min-width:0}
+.b{min-height:34px;padding:0 11px;border:1px solid #333b47;border-radius:7px;background:transparent;font-size:13px;font-weight:600;white-space:nowrap}
+.b.on{border-color:#4c9aff;background:#1c2b44;color:#d6e6ff}
+.lb{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#a0a8b4}
+.row{width:100%;box-sizing:border-box;min-height:32px;padding:3px 8px;display:flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:6px;background:transparent;font-size:13px;text-align:left}
+.row:hover{background:#262c35}
+.row.on{background:#1c2b44;border-color:#2b4a7a}
+.p{position:relative;overflow:hidden;min-height:28px;padding:0 8px;display:inline-flex;align-items:center;gap:6px;border:1px solid #333b47;border-radius:6px;background:#0e1014;font-size:12px;font-weight:500;white-space:nowrap;max-width:100%;box-sizing:border-box}
+.p.sel{border-color:#4c9aff;background:#1c2b44}
+.p.bad{border:1px dashed #f5a524;color:#f5c26b}
+.p.tg{border-color:#2b4a7a;background:#1c2b44;color:#d6e6ff}
+.p.add{border-style:dashed;color:#c4cad3;background:transparent}
+button:disabled{opacity:.35;cursor:default}
+.pop{position:absolute;width:320px;max-width:calc(100% - 16px);top:calc(100% - 4px);z-index:20;box-sizing:border-box;max-height:440px;overflow:auto;padding:10px;border:1px solid #4c9aff;border-radius:10px;background:#1b2028;box-shadow:0 10px 28px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:4px}
+.st{min-height:30px;padding:3px 8px 3px 4px;display:flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:6px;background:transparent;font-size:12px;max-width:100%}
+.st:hover,.st.sel{border-color:#4c9aff}
+.mx{display:grid;align-items:stretch;gap:2px;width:max-content}
+.hd{min-height:22px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:4px;border:0;border-radius:4px;background:transparent;font-size:12px;white-space:nowrap;overflow:hidden}
+.hd.g{background:#1c2b44;color:#d6e6ff;font-weight:600}
+.ln{position:sticky;left:0;z-index:2;min-height:26px;padding:0 6px;display:flex;align-items:center;gap:5px;border:0;border-radius:4px;background:#161a20;font-size:12px;font-weight:600;text-align:left;overflow:hidden}
+.c{min-height:26px;padding:0 2px;border:1px solid #262c35;border-radius:4px;background:#0e1014;color:#c4cad3;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c:hover,.ln:hover{background:#262c35}
+.c.own{border-color:#4c9aff;color:#d6e6ff}
+.c.bad{border:1px dashed #f5a524;color:#f5c26b}
+.c.err{border-color:#c8484d;background:#2a1515;color:#ff8a80;font-weight:600}
+.c.sel{background:#1c2b44;border-color:#4c9aff;color:#fff}
+.gr{display:grid;grid-template-columns:290px 230px minmax(0,1fr);gap:14px;align-items:stretch}
+</style>
+</helmet>
+<div style="height:100vh;min-height:600px;box-sizing:border-box;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:14px;display:flex;align-items:stretch">
+
+<nav aria-label="Groups and fixtures" style="flex:0 0 200px;overflow:auto;box-sizing:border-box;padding:16px 10px;display:flex;flex-direction:column;gap:2px;border-right:1px solid #262c35;background:#12151b">
+<div class="lb" style="padding:0 8px 4px">Groups and fixtures</div>
+<p style="margin:0;padding:0 8px 8px;font-size:12px;line-height:1.4;color:#a0a8b4">Drag one onto an effect to apply it. Click to show only its effects.</p>
+<sc-for list="{{tree}}" as="n" hint-placeholder-count="12">
+<button type="button" class="{{n.cls}}" draggable="true" onDragStart="{{n.drag}}" onDragEnd="{{n.end}}" onClick="{{n.pick}}" aria-pressed="{{n.on}}" style="padding-left:{{n.pad}};font-weight:{{n.weight}}"><span style="flex:1">{{n.name}}</span><span style="font-size:12px;font-weight:400;color:#a0a8b4">{{n.count}}</span></button>
+</sc-for>
+</nav>
+
+<main style="flex:1;min-width:0;display:flex;flex-direction:column">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 20px">
+<h1 style="margin:0 8px 0 0;font-size:20px;font-weight:700">Effects</h1>
+<span style="font-size:13px;color:#a0a8b4">{{heading}}</span>
+<div style="flex:1"></div>
+<input type="search" aria-label="Find an effect" placeholder="Find…" value="{{find}}" onInput="{{onFind}}" style="width:180px;height:34px;box-sizing:border-box;padding:0 10px;border:1px solid #333b47;border-radius:7px;background:#0e1014;font-size:13px">
+<button type="button" class="b" onClick="{{reset}}">Reset demo</button>
+<div style="position:relative" onDragOver="{{overNew}}" onDrop="{{dropNew}}">
+<button type="button" class="b on" onClick="{{newEffect}}" aria-expanded="{{picking}}">{{newText}}</button>
+<sc-if value="{{picking}}" hint-placeholder-val="{{ false }}">
+<div class="pop" style="right:0;top:calc(100% + 4px);width:260px;max-width:none"><sc-for list="{{types}}" as="d" hint-placeholder-count="5"><button type="button" class="row" onClick="{{d.pick}}" style="min-height:44px;flex:none"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">{{d.name}}</span><span style="font-size:12px;color:#a0a8b4">{{d.outs}}</span></span></button></sc-for></div>
+</sc-if>
+</div>
+</div>
+<div style="flex:1;min-height:0;overflow:auto;border-top:1px solid #262c35">
+<div style="min-width:860px;padding-bottom:460px">
+<div class="lb gr" style="position:sticky;top:0;z-index:10;padding:8px 20px;background:#12151b;border-bottom:1px solid #262c35"><span style="display:flex;justify-content:space-between;padding:0 8px"><span>Source</span><span>Input</span></span><span style="text-align:center">Effect</span><span>Output lane × fixture, in order</span></div>
+<sc-for list="{{blocks}}" as="c" hint-placeholder-count="8">
+<article class="gr" onDragOver="{{c.over}}" onDrop="{{c.drop}}" style="position:relative;padding:6px 20px;border-bottom:1px solid #1e232b;background:{{c.bg}};outline:{{c.outline}};outline-offset:-2px">
+<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><sc-for list="{{c.ins}}" as="i" hint-placeholder-count="3">
+<button type="button" class="{{i.cls}}" onClick="{{i.pick}}" aria-expanded="{{i.on}}" style="display:grid;grid-template-columns:minmax(0,1fr) 32px 60px;align-items:center;gap:8px;width:100%;padding:0 8px;text-align:left"><span style="overflow:hidden;text-overflow:ellipsis">{{i.source}}</span><span aria-hidden="true" style="height:4px;border-radius:2px;background:#262c35;overflow:hidden"><span style="display:block;height:4px;width:{{i.pct}};background:#4c9aff"></span></span><span style="font-weight:600;color:#e6e9ee;text-align:right">{{i.name}}</span></button>
+</sc-for></div>
+<div style="min-width:0;padding:4px 6px;border:1px solid {{c.runLine}};border-radius:8px;background:#161a20;display:flex;flex-direction:column;justify-content:flex-start;gap:8px">
+<div style="display:flex;align-items:center;gap:8px">
+<button type="button" onClick="{{c.toggleRun}}" aria-label="{{c.runAria}}" style="flex:none;width:32px;height:32px;padding:0;border:1px solid {{c.runLine}};border-radius:16px;background:{{c.runBg}};display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="{{c.runIcon}}" fill="{{c.runInk}}"></path></svg></button>
+<button type="button" onClick="{{c.more}}" aria-label="{{c.moreAria}}" style="flex:1;min-width:0;min-height:34px;padding:0;border:0;background:transparent;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px">
+<span style="max-width:100%;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{c.name}}</span>
+<span style="max-width:100%;font-size:12px;color:#a0a8b4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{c.type}}</span>
+</button>
+</div>
+<sc-if value="{{c.phased}}" hint-placeholder-val="{{ true }}"><label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#a0a8b4">Direction<select value="{{c.dir}}" onChange="{{c.setDir}}" style="flex:1;min-width:0;height:28px;padding:0 6px;border:1px solid #333b47;border-radius:6px;background:#0e1014;color:#e6e9ee;font-family:inherit;font-size:12px"><option value="lr">Left to right</option><option value="rl">Right to left</option><option value="mirror">Mirror</option><option value="out">Center out</option></select></label></sc-if>
+<sc-if value="{{c.error}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:12px;line-height:1.35;color:#ff8a80">{{c.error}}</span></sc-if>
+</div>
+<div style="display:flex;align-items:flex-start;gap:4px;min-width:0">
+<div style="min-width:0;overflow-x:auto;display:flex;flex-direction:column;gap:2px">
+<div class="mx" style="grid-template-columns:{{c.cols}}"><button type="button" class="ln" style="font-weight:400;color:#8ab8ff" onClick="{{c.order}}" aria-expanded="{{c.ordering}}">Order</button><sc-for list="{{c.heads}}" as="h" hint-placeholder-count="1"><button type="button" class="hd g" style="grid-column:span {{h.span}}" onClick="{{h.fold}}" aria-expanded="{{h.open}}">{{h.name}}</button></sc-for></div>
+<sc-if value="{{c.expanded}}" hint-placeholder-val="{{ true }}"><div class="mx" style="grid-template-columns:{{c.cols}}"><span class="ln"></span><sc-for list="{{c.columns}}" as="k" hint-placeholder-count="4"><button type="button" class="hd" title="{{k.title}}" draggable="{{k.movable}}" onDragStart="{{k.drag}}" onDragEnd="{{k.end}}" onDragOver="{{k.over}}" onDrop="{{k.drop}}" onClick="{{k.pick}}" style="background:{{k.bg}}"><sc-if value="{{k.no}}" hint-placeholder-val="{{ true }}"><span style="font-weight:700;color:#8ab8ff">{{k.no}}</span></sc-if><span>{{k.name}}</span></button></sc-for></div></sc-if>
+<sc-for list="{{c.lanes}}" as="l" hint-placeholder-count="3"><div class="mx" style="grid-template-columns:{{c.cols}}"><button type="button" class="ln" onClick="{{l.pick}}" aria-label="{{l.aria}}"><sc-if value="{{l.dot}}" hint-placeholder-val="{{ false }}"><span style="flex:none;width:8px;height:8px;border-radius:4px;background:{{l.dot}}"></span></sc-if>{{l.name}}</button><sc-for list="{{l.cells}}" as="k" hint-placeholder-count="4"><button type="button" class="{{k.cls}}" onClick="{{k.pick}}" aria-label="{{k.aria}}">{{k.text}}</button></sc-for></div></sc-for>
+</div>
+<button type="button" class="{{c.addCls}}" style="flex:none" onClick="{{c.addTarget}}" aria-label="{{c.addAria}}">{{c.addText}}</button></div>
+<sc-if value="{{c.pop}}" hint-placeholder-val="{{ false }}">
+<div class="pop" style="left:{{c.popLeft}};right:{{c.popRight}};width:{{c.popWidth}}">
+<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-size:13px;font-weight:700">{{pop.title}}</span><button type="button" class="b" style="min-height:28px" onClick="{{close}}">Done</button></div>
+<sc-if value="{{pop.hint}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;line-height:1.4;color:#c4cad3">{{pop.hint}}</span></sc-if>
+<sc-if value="{{pop.isInput}}" hint-placeholder-val="{{ false }}"><label style="display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px">Fixed<input type="range" min="0" max="255" value="{{pop.fixed}}" onInput="{{pop.onFixed}}" style="flex:1"><span style="width:28px;text-align:right">{{pop.fixed}}</span></label></sc-if>
+<sc-if value="{{pop.isMore}}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#c4cad3">Name<input value="{{c.name}}" onInput="{{pop.rename}}" style="height:34px;box-sizing:border-box;padding:0 8px;border:1px solid #333b47;border-radius:6px;background:#0e1014;font-size:13px"></label></sc-if>
+<sc-if value="{{pop.isCell}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding-bottom:4px"><span style="font-size:12px;color:#a0a8b4">Set for</span><sc-for list="{{pop.scopes}}" as="x" hint-placeholder-count="3"><button type="button" class="{{x.cls}}" onClick="{{x.pick}}" aria-pressed="{{x.on}}">{{x.name}}</button></sc-for></div></sc-if>
+<sc-if value="{{pop.isPage}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid #333b47;border-radius:8px;background:#0e1014"><button type="button" class="{{pop.runCls}}" style="min-height:44px" onClick="{{pop.toggle}}">{{pop.runText}}</button>
+<sc-for list="{{pop.controls}}" as="x" hint-placeholder-count="2"><label style="display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px"><span style="width:56px">{{x.name}}</span><sc-if value="{{x.fader}}" hint-placeholder-val="{{ true }}"><input type="range" min="0" max="255" value="{{x.value}}" onInput="{{x.move}}" style="flex:1"><span style="width:28px;text-align:right">{{x.value}}</span></sc-if><sc-if value="{{x.button}}" hint-placeholder-val="{{ false }}"><span style="color:#a0a8b4">{{x.source}}</span></sc-if></label></sc-for></div></sc-if>
+<sc-if value="{{pop.isOrder}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{pop.entries}}" as="x" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:6px;min-height:32px;flex:none;padding-left:{{x.pad}};border-radius:6px;background:{{x.bg}}"><span style="width:20px;font-size:12px;font-weight:700;color:#8ab8ff">{{x.no}}</span><span style="flex:1;min-width:0;font-size:13px;font-weight:{{x.weight}}">{{x.name}}</span><sc-if value="{{x.free}}" hint-placeholder-val="{{ true }}"><button type="button" class="b" style="min-height:28px;padding:0 9px" onClick="{{x.up}}" disabled="{{x.first}}" aria-label="{{x.upAria}}">↑</button><button type="button" class="b" style="min-height:28px;padding:0 9px" onClick="{{x.down}}" disabled="{{x.last}}" aria-label="{{x.downAria}}">↓</button></sc-if></div></sc-for>
+</sc-if>
+<sc-for list="{{pop.items}}" as="x" hint-placeholder-count="4">
+<button type="button" class="{{x.cls}}" onClick="{{x.pick}}" aria-pressed="{{x.on}}" style="padding-left:{{x.pad}};flex:none"><span style="width:12px;color:#8ab8ff;font-weight:700">{{x.mark}}</span><span style="flex:1;color:{{x.ink}}">{{x.name}}</span><span style="font-size:12px;color:#a0a8b4">{{x.note}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+</article>
+</sc-for>
+<sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:24px 20px;color:#a0a8b4">No effect here yet.</p></sc-if>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const head = ['Intensity', 'Pan', 'Tilt', 'Red', 'Green', 'Blue', 'Shutter'], rgbw = ['Intensity', 'Red', 'Green', 'Blue', 'White'];
+    this.G = { Movers: ['Spot 1', 'Spot 2', 'Spot 3', 'Spot 4'], Wash: ['Wash 1', 'Wash 2', 'Wash 3', 'Wash 4'], 'Front': ['PAR 1', 'PAR 2', 'Blinder'] };
+    this.C = {};
+    this.G.Movers.forEach((f) => { this.C[f] = head; });
+    this.G.Wash.forEach((f) => { this.C[f] = rgbw; });
+    this.C['PAR 1'] = this.C['PAR 2'] = ['Intensity', 'Red', 'Green', 'Blue', 'Amber'];
+    this.C.Blinder = ['Intensity'];
+    // Channels a group has of its own: one value for the whole group.
+    this.K = { Movers: ['Movers › Energy'], Wash: ['Wash › Level'], Front: [] };
+    this.C['Movers › Energy'] = ['Energy'];
+    this.C['Wash › Level'] = ['Level'];
+    this.D = {
+      'Ballyhoo with colour': { phased: true, ins: ['Speed', 'Size'], outs: ['Pan', 'Tilt', 'Red', 'Green', 'Blue'] },
+      'Chase': { phased: true, ins: ['Speed', 'Width'], outs: ['Intensity'] },
+      'Breathe': { phased: true, ins: ['Speed', 'Low', 'High'], outs: ['Intensity'] },
+      'Rainbow': { phased: true, ins: ['Speed'], outs: ['Red', 'Green', 'Blue'] },
+      'Strobe hits': { ins: ['Speed', 'On'], outs: ['Shutter'] },
+      'Old pulse': { ins: ['Speed'], outs: ['Level'] }
+    };
+    this.DOT = { Red: '#ff5a5a', Green: '#3fcf6e', Blue: '#5a8cff' };
+    this.X = [...this.G.Movers, ...this.G.Wash, ...this.G.Front];
+    this.state = this.start();
+  }
+  start() {
+    return { t: 0, pages: {}, folds: {}, dragCol: null, find: '', filter: null, open: null, dragging: null, picking: null, next: 13, faders: { Speed: 120, Size: 180, Energy: 90 },
+      list: [
+        { id: 1, name: 'Mover sweep', def: 'Ballyhoo with colour', run: true, each: false, ins: { Speed: 'f:Speed', Size: 'f:Size' }, to: ['Movers'], map: {} },
+        { id: 2, name: 'Wash chase', def: 'Chase', run: true, each: false, dir: 'out', ins: { Speed: 'f:Speed', Width: 90 }, to: ['Wash', 'PAR 1'], seq: ['Wash 1', 'Wash 2', 'PAR 1', 'Wash 3', 'Wash 4'], map: { Intensity: { Wash: ['Intensity', 'White'] } } },
+        { id: 3, name: 'Rainbow front', def: 'Rainbow', run: false, each: false, ins: { Speed: 60 }, to: ['Front'], map: {} },
+        { id: 4, name: 'Hits', def: 'Strobe hits', run: false, each: false, ins: { Speed: 200, On: 'b:Flash' }, to: ['Spot 1', 'Spot 4'], map: {} },
+        { id: 5, name: 'Slow pulse', def: 'Old pulse', run: true, each: false, ins: { Speed: 30 }, to: ['Movers', 'Wash › Level'], map: {} },
+        { id: 6, name: 'Front breathe', def: 'Breathe', run: true, each: false, ins: { Speed: 40, Low: 30, High: 'f:Energy' }, to: ['PAR 1', 'PAR 2'], map: {} },
+        { id: 7, name: 'Wash rainbow', def: 'Rainbow', run: true, each: false, dir: 'mirror', ins: { Speed: 'e:6/Intensity' }, to: ['Wash 1', 'Wash 2', 'Wash 3'], map: {} },
+        { id: 8, name: 'Audience sweep', def: 'Ballyhoo with colour', run: false, each: false, ins: { Speed: 45, Size: 255 }, to: ['Spot 2', 'Spot 3'], map: {} },
+        { id: 9, name: 'Everything chase', def: 'Chase', run: false, each: false, ins: { Speed: 'f:Speed', Width: 60 }, to: ['Movers', 'Wash', 'Front'], map: {} },
+        { id: 10, name: 'Blinder pulse', def: 'Breathe', run: false, each: false, ins: { Speed: 90, Low: 0, High: 'f:Energy' }, to: ['Blinder', 'Wash › Level'], map: { Intensity: { 'Wash › Level': ['Level'] } } },
+        { id: 11, name: 'Slow colours', def: 'Rainbow', run: false, each: true, dir: 'rl', ins: { Speed: 10 }, to: ['Movers', 'Wash'], map: {} },
+        { id: 12, name: 'Spare strobe', def: 'Strobe hits', run: false, each: false, ins: { Speed: 220, On: 'b:Flash' }, to: [], map: {} }
+      ] };
+  }
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.motion = () => { clearInterval(this.timer); if (!this.mq.matches) this.timer = setInterval(() => this.setState((s) => ({ t: s.t + 0.15 })), 150); };
+    this.mq.addEventListener('change', this.motion);
+    this.motion();
+  }
+  componentWillUnmount() { clearInterval(this.timer); this.mq.removeEventListener('change', this.motion); }
+  inst(id) { return this.state.list.find((i) => i.id === id); }
+  change(id, fn) { this.setState((s) => ({ list: s.list.map((i) => i.id === id ? { ...i, ...fn(i) } : i) })); }
+  fixtures(target) { return this.G[target] || [target]; }
+  all(i) { return [...new Set(i.to.flatMap((t) => this.fixtures(t)))]; }
+  // The channels an output drives on one fixture: set for the fixture, else
+  // for its group or for all, else the channel of the same name.
+  names(i, o, f) { const m = i.map[o] || {}, g = this.groupOf(f); return m[f] || (i.to.includes(g) && m[g]) || [o]; }
+  channelsOf(t) { return [...new Set(this.fixtures(t).flatMap((f) => this.C[f]))]; }
+  // Sets the channels of an output for some targets; what was set for their single fixtures goes.
+  assign(id, o, targets, list) { this.change(id, (i) => { const m = { ...(i.map[o] || {}) }; targets.forEach((t) => { (this.G[t] || []).forEach((f) => { delete m[f]; }); delete m[t]; if (list) m[t] = list; }); return { map: { ...i.map, [o]: m } }; }); }
+  // How many of these fixtures have a channel this output drives.
+  hits(i, o, fixtures) { return fixtures.filter((f) => this.names(i, o, f).some((n) => this.C[f].includes(n))).length; }
+  match(i, list) { const outs = this.D[i.def].outs; return outs.filter((o) => this.hits(i, o, list)).length + '/' + outs.length; }
+  input(i, n, d = 0) {
+    const v = i.ins[n];
+    if (typeof v === 'number') return v;
+    if (!v || d > 4 || v[0] === 'b') return 0;
+    if (v[0] === 'f') return this.state.faders[v.slice(2)];
+    const [id, out] = v.slice(2).split('/'), o = this.inst(+id);
+    return o ? this.output(o, out, d + 1) : 0;
+  }
+  output(i, out, d = 0, phase = 0) {
+    const move = out === 'Pan' || out === 'Tilt';
+    if (!i.run) return move ? 128 : 0;
+    let v = (Math.sin(this.state.t * (0.3 + this.input(i, 'Speed', d) / 70) + ({ Tilt: 1.6, Green: 2.1, Blue: 4.2 }[out] || 0) - phase * 6.283) + 1) / 2;
+    if (i.def === 'Chase') v = v > 0.9 - this.input(i, 'Width', d) / 300 ? 1 : 0;
+    if (i.def === 'Strobe hits') v = 0;
+    if (i.def === 'Breathe') v = (this.input(i, 'Low', d) + v * (this.input(i, 'High', d) - this.input(i, 'Low', d))) / 255;
+    return move ? 128 + (v - 0.5) * this.input(i, 'Size', d) : v * 255;
+  }
+  reaches(from, id, seen = []) {
+    if (from === id) return true;
+    const i = this.inst(from);
+    return !!i && !seen.includes(from) && Object.values(i.ins).some((v) => typeof v === 'string' && v[0] === 'e' && this.reaches(+v.slice(2).split('/')[0], id, [...seen, from]));
+  }
+  source(v) {
+    if (typeof v === 'number') return 'Fixed ' + v;
+    if (v[0] !== 'e') return (v[0] === 'b' ? 'Button ' : 'Fader ') + v.slice(2);
+    const [id, out] = v.slice(2).split('/'), o = this.inst(+id);
+    return o ? o.name + ':' + out : 'Fixed 0';
+  }
+  groupOf(f) { return Object.keys(this.G).find((g) => this.G[g].includes(f)); }
+  // A group replaces its single fixtures; a fixture of a chosen group is already in.
+  // One Live page per instance: start and stop, a fader per input, a button for a switch.
+  makeControls(i) {
+    const faders = {}, ins = {};
+    this.D[i.def].ins.forEach((n) => { const c = i.name + ' ' + n; if (n === 'On') { ins[n] = typeof i.ins[n] === 'string' ? i.ins[n] : 'b:' + c; return; } faders[c] = Math.round(this.input(i, n)); ins[n] = 'f:' + c; });
+    this.setState((s) => ({ faders: { ...s.faders, ...faders }, pages: { ...s.pages, [i.id]: i.name } }));
+    this.change(i.id, () => ({ ins }));
+  }
+  apply(id, t) { this.change(id, (i) => ({ to: i.to.includes(t) || i.to.includes(this.groupOf(t)) ? i.to : [...i.to.filter((x) => !(this.G[t] || []).includes(x)), t] })); }
+  // Taking one fixture out of a chosen group leaves the others as fixtures.
+  drop(id, t) { this.change(id, (i) => { const g = this.groupOf(t); return { to: !this.G[t] && i.to.includes(g) ? i.to.flatMap((x) => x === g ? this.G[g].filter((f) => f !== t) : [x]) : i.to.filter((x) => x !== t) }; }); }
+  isControl(t) { return t.includes(' › '); }
+  // A phased lane has a value per fixture, a group channel takes only one.
+  clash(i, o, t) { return !!this.D[i.def].phased && this.isControl(t) && this.names(i, o, t).some((c) => this.C[t].includes(c)); }
+  // All fixtures of an effect in the order it runs through them. Without an
+  // order of its own it takes the targets and the order of each group; a
+  // fixture added to a group later comes after the last one of that group.
+  seq(i) {
+    const base = this.all(i).filter((t) => !this.isControl(t)), out = (i.seq || base).filter((f) => base.includes(f));
+    base.forEach((f) => { if (out.includes(f)) return; const g = this.groupOf(f), last = out.reduce((n, x, k) => this.groupOf(x) === g ? k : n, -1); if (last < 0) out.push(f); else out.splice(last + 1, 0, f); });
+    return out;
+  }
+  // The runs of fixtures that belong to the same target.
+  chips(i) {
+    const out = [];
+    this.seq(i).forEach((f) => { const g = this.groupOf(f), key = i.to.includes(g) ? g : 'Fixtures', last = out[out.length - 1]; if (last && last.name === key) last.list.push(f); else out.push({ name: key, loose: key === 'Fixtures', list: [f] }); });
+    return out;
+  }
+  place(id, f, to) { this.change(id, (i) => { const seq = this.seq(i).filter((x) => x !== f); seq.splice(to, 0, f); return { seq }; }); }
+  moveRun(id, k, by) { this.change(id, (i) => { const r = this.chips(i); [r[k], r[k + by]] = [r[k + by], r[k]]; return { seq: r.flatMap((x) => x.list) }; }); }
+  // The matrix of one effect: a column per fixture in order, a folded group as
+  // one column, and per output lane the channel it drives there.
+  matrix(i, d, open) {
+    const parts = this.chips(i), folds = this.state.folds[i.id] || {}, many = this.all(i).length > 6, columns = [], heads = [], seq = this.seq(i), dc = this.state.dragCol;
+    let n = 0;
+    const count = {};
+    parts.forEach((p) => {
+      if (i.each) n = count[p.name] || 0;
+      const shut = !p.loose && (folds[p.name] === undefined ? many : folds[p.name]), first = n + 1;
+      if (shut) { n += p.list.length; columns.push({ t: p.name, list: p.list, no: d.phased ? first + '–' + n : '', name: d.phased ? '' : p.list.length + '×', title: p.list.join(', '), movable: false, bg: 'transparent', pick: () => open(i.id, d.phased ? 'order' : 'to') }); }
+      else p.list.forEach((f) => { n += 1; columns.push({ t: f, list: [f], no: d.phased ? String(n) : '', name: f, title: !d.phased ? f : p.loose ? f + ': drag to move, click for the order' : f + ': keeps its place in ' + p.name, movable: !!d.phased && p.loose, bg: dc && dc.id === i.id ? (dc.f === f ? '#1c2b44' : '#1b2028') : 'transparent',
+        drag: (e) => { e.dataTransfer.setData('text/plain', f); this.setState({ dragCol: { id: i.id, f }, open: null }); }, end: () => this.setState({ dragCol: null }),
+        over: (e) => { if (dc && dc.id === i.id) e.preventDefault(); }, drop: (e) => { if (!dc || dc.id !== i.id) return; e.preventDefault(); e.stopPropagation(); this.place(i.id, dc.f, seq.indexOf(f)); this.setState({ dragCol: null }); }, pick: () => open(i.id, d.phased ? 'order' : 'to', undefined, d.phased ? f : undefined) }); });
+      count[p.name] = n;
+      heads.push({ name: (p.loose ? '' : shut ? '▸ ' : '▾ ') + (p.loose && p.list.length === 1 ? 'Fixture' : p.name), span: shut ? 1 : p.list.length, open: !shut, fold: () => p.loose ? open(i.id, 'to') : this.setState((s) => ({ folds: { ...s.folds, [i.id]: { ...folds, [p.name]: !shut } }, open: null })) });
+    });
+    const controls = i.to.filter((t) => this.isControl(t));
+    controls.forEach((t) => columns.push({ t, list: [t], no: '', name: t.split(' › ')[0], title: t + ': one value for the group', movable: false, bg: 'transparent', pick: () => open(i.id, 'to') }));
+    if (controls.length) heads.push({ name: controls.length > 1 ? 'Group channels' : 'Group ch.', span: controls.length, open: true, fold: () => open(i.id, 'to') });
+    const o1 = this.state.open, at = (o, t) => !!o1 && o1.id === i.id && o1.kind === 'cell' && o1.name === o && (o1.t === t || !o1.t || o1.scope === 'All' || o1.scope === this.groupOf(t));
+    const lanes = d.outs.map((o) => ({ name: o, dot: this.DOT[o] || '', aria: 'Channels of ' + o + ' for all targets', pick: () => open(i.id, 'cell', o, null), cells: columns.map((c) => {
+      const own = i.map[o] || {}, texts = [...new Set(c.list.map((f) => { const l = this.names(i, o, f), has = l.filter((x) => this.C[f].includes(x)); return !l.length ? 'off' : !has.length ? '?' : has.length > 1 ? has[0] + ' +' + (has.length - 1) : has[0]; }))];
+      const text = texts.length > 1 ? 'mixed' : texts[0], set = c.list.some((f) => own[f] || (i.to.includes(this.groupOf(f)) && own[this.groupOf(f)]));
+      const err = this.clash(i, o, c.t);
+      return { text: err ? 'Error' : text, aria: (err ? 'Error, a phased lane cannot drive a group channel: ' : '') + o + ' on ' + c.title + ': ' + (text === '?' ? 'no channel, choose one' : text), cls: 'c' + (at(o, c.t) ? ' sel' : err ? ' err' : texts.includes('?') ? ' bad' : set ? ' own' : ''), pick: () => open(i.id, 'cell', o, c.t) };
+    }) }));
+    return { heads, columns, lanes, expanded: columns.length > 0, cols: '72px ' + (columns.length ? 'repeat(' + columns.length + ',78px)' : '') };
+  }
+  move(id, k, by) { this.change(id, (i) => { const to = [...i.to]; [to[k], to[k + by]] = [to[k + by], to[k]]; return { to }; }); }
+  create(def, target) {
+    const id = this.state.next, names = this.state.list.map((i) => i.name), ins = {};
+    this.D[def].ins.forEach((n) => { ins[n] = n === 'Speed' || n === 'Size' ? 'f:' + n : n === 'High' ? 255 : n === 'Width' ? 90 : 0; });
+    const base = target ? def + ' ' + target : def;
+    let name = base;
+    for (let n = 2; names.includes(name); n++) name = base + ' ' + n;
+    this.setState((s) => ({ list: [{ id, name, def, run: false, each: false, ins, to: target ? [target] : [], map: {} }, ...s.list], next: id + 1, picking: null, find: '', open: { id, kind: 'to' } }));
+  }
+  popup() {
+    const s = this.state, p = s.open, i = p && this.inst(p.id), none = { title: '', hint: '', items: [], isInput: false, isMore: false, isOrder: false, entries: [], isCell: false, scopes: [], isPage: false, controls: [], runText: '', runCls: 'b', toggle: null, fixed: 0 };
+    if (!i) return none;
+    const item = (name, on, note, pick, extra) => ({ name, on, note, pick, mark: on ? '✓' : '', cls: on ? 'row on' : 'row', pad: '8px', ink: '#e6e9ee', ...extra });
+    if (p.kind === 'to') return { ...none, title: 'Apply to', hint: 'Tick a whole group or any fixtures. Channels connect by name.', items: Object.keys(this.G).flatMap((g) => [g, ...this.G[g], ...this.K[g]].map((t) => {
+      const whole = t === g, on = i.to.includes(t) || !whole && i.to.includes(g), some = whole && !on ? this.G[g].filter((f) => i.to.includes(f)).length : 0;
+      return item(t, on, some ? some + ' of ' + this.G[g].length : this.match(i, this.fixtures(t)), () => on ? this.drop(i.id, t) : this.apply(i.id, t), { pad: whole ? '8px' : '26px', ...(some ? { mark: '–' } : {}) });
+    })) };
+    if (p.kind === 'cell') {
+      const o = p.name, g = p.t && this.groupOf(p.t), scopes = [...(p.t ? [p.t] : []), ...(p.t && i.to.includes(g) ? [g] : []), ...(!p.t || i.to.length > 1 ? ['All'] : [])], scope = scopes.includes(p.scope) ? p.scope : scopes[0];
+      const targets = scope === 'All' ? i.to : [scope], fx = [...new Set(targets.flatMap((t) => this.fixtures(t)))], channels = [...new Set(fx.flatMap((f) => this.C[f]))];
+      const each = fx.map((f) => this.names(i, o, f)), now = each.length ? each[0].filter((c) => each.every((l) => l.includes(c))) : [], custom = targets.some((t) => [t, ...this.fixtures(t)].some((x) => (i.map[o] || {})[x])), off = each.length > 0 && each.every((l) => !l.length);
+      return { ...none, title: o + ' drives', isCell: true, hint: !fx.length ? 'Choose a group or fixtures first.' : targets.some((t) => this.clash(i, o, t)) ? 'Error: ' + o + ' has a different value for each fixture, but a group channel takes only one. It drives nothing there. Choose Nothing, or apply the group itself.' : '', scopes: scopes.map((x) => ({ name: x, on: x === scope, cls: x === scope ? 'p sel' : 'p', pick: () => this.setState({ open: { ...p, scope: x } }) })),
+        items: !fx.length ? [] : [item('Same name', !custom, channels.includes(o) ? o : 'no channel ' + o, () => this.assign(i.id, o, targets, null)),
+          ...channels.map((c) => { const on = now.includes(c); return item(c, on, fx.length > 1 ? fx.filter((f) => this.C[f].includes(c)).length + ' of ' + fx.length : '', () => this.assign(i.id, o, targets, on ? now.filter((x) => x !== c) : [...now.filter((x) => channels.includes(x)), c])); }),
+          item('Nothing', off, '', () => this.assign(i.id, o, targets, []))] };
+    }
+    if (p.kind === 'in') {
+      const v = i.ins[p.name], set = (x) => this.change(i.id, (y) => ({ ins: { ...y.ins, [p.name]: x } })), src = (x, name, note) => item(name, v === x, note, () => set(x));
+      return { ...none, title: p.name + ' comes from', isInput: true, fixed: typeof v === 'number' ? v : Math.round(this.input(i, p.name)), onFixed: (e) => set(+e.target.value),
+        items: [...Object.keys(s.faders).map((f) => src('f:' + f, f, 'fader')), ...(p.name === 'On' ? [src('b:Flash', 'Flash', 'button')] : []), ...s.list.filter((o) => !this.reaches(o.id, i.id)).flatMap((o) => this.D[o.def].outs.map((x) => src('e:' + o.id + '/' + x, o.name + ':' + x, 'effect')))] };
+    }
+    if (p.kind === 'page') return { ...none, title: 'Live page “' + s.pages[i.id] + '”', isPage: true, running: i.run, hint: 'Added to Live. Every input is now connected to its own control.', toggle: () => this.change(i.id, (x) => ({ run: !x.run })), runText: i.run ? 'Stop' : 'Start', runCls: i.run ? 'b on' : 'b',
+      controls: this.D[i.def].ins.map((n) => { const v = i.ins[n], f = typeof v === 'string' && v[0] === 'f' ? v.slice(2) : null; return { name: n, fader: !!f, button: !f, value: f ? s.faders[f] : 0, source: this.source(v), move: (e) => { const value = +e.target.value; this.setState((x) => ({ faders: { ...x.faders, [f]: value } })); } }; }) };
+    if (p.kind === 'order') {
+      const set = (o) => this.change(i.id, () => o);
+      return { ...none, title: 'Order of ' + i.name, isOrder: true,
+        hint: 'A group keeps its own order. Single fixtures can go anywhere, also in between. For another order inside a group, apply its fixtures one by one.',
+        entries: (() => { const runs = this.chips(i), all = this.seq(i), rows = [], count = {}; let k = 0, n = 0;
+          runs.forEach((r, x) => {
+            if (i.each) n = count[r.name] || 0;
+            if (runs.length > 1 && !r.loose) rows.push({ free: true, no: '', name: r.name, weight: 700, pad: '4px', bg: 'transparent', first: x === 0, last: x === runs.length - 1, up: () => this.moveRun(i.id, x, -1), down: () => this.moveRun(i.id, x, 1), upAria: 'Move ' + r.name + ' earlier', downAria: 'Move ' + r.name + ' later' });
+            r.list.forEach((f) => { const at = k; k += 1; n += 1; rows.push({ free: r.loose && all.length > 1, no: String(n), name: f, weight: 400, pad: r.loose || runs.length < 2 ? '4px' : '20px', bg: p.t === f ? '#1c2b44' : 'transparent', first: at === 0, last: at === all.length - 1, up: () => this.place(i.id, f, at - 1), down: () => this.place(i.id, f, at + 1), upAria: 'Move ' + f + ' earlier', downAria: 'Move ' + f + ' later' }); });
+            count[r.name] = n;
+          });
+          return rows; })(),
+        items: [...(i.seq ? [item('Back to the order of the targets', false, '', () => set({ seq: undefined }))] : []), item('Sort by stage position', false, 'left to right', () => set({ seq: undefined, to: [...i.to].sort((a, b) => this.X.indexOf(this.fixtures(a)[0]) - this.X.indexOf(this.fixtures(b)[0])) })),
+          ...(i.to.filter((t) => !this.isControl(t)).length > 1 ? [item('One run through all', !i.each, '', () => set({ each: false })), item('Each target on its own', !!i.each, '', () => set({ each: true }))] : [])] };
+    }
+    return { ...none, title: 'Effect', isMore: true, rename: (e) => { const name = e.target.value; this.change(i.id, () => ({ name })); }, items: [
+      item(s.pages[i.id] ? 'Show controls' : 'Make controls', false, 'Live page', () => { if (!s.pages[i.id]) this.makeControls(i); this.setState({ open: { id: i.id, kind: 'page' } }); }),
+      item('Duplicate', false, '', () => this.setState((x) => ({ list: [...x.list, { ...i, id: x.next, name: i.name + ' copy', run: false }], next: x.next + 1, open: null }))),
+      item('Remove', false, '', () => this.setState((x) => ({ open: null, list: x.list.filter((y) => y.id !== i.id).map((y) => ({ ...y, ins: Object.fromEntries(Object.entries(y.ins).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('e:' + i.id + '/') ? 128 : v])) })) })), { ink: '#ff8a80' })
+    ] };
+  }
+  renderVals() {
+    const s = this.state, pct = (v) => Math.round(v / 2.55) + '%', open = (id, kind, name, t) => { const o = s.open; this.setState({ picking: null, open: o && o.id === id && o.kind === kind && o.name === name && o.t === t ? null : { id, kind, name, t } }); };
+    const uses = (i, t) => { const f = this.all(i); return this.fixtures(t).some((x) => f.includes(x)); };
+    const allow = (e) => { if (s.dragging) e.preventDefault(); };
+    const shown = s.list.filter((i) => (s.open && s.open.id === i.id) || (!s.filter || uses(i, s.filter)) && (i.name + ' ' + i.def).toLowerCase().includes(s.find.toLowerCase()));
+    const blocks = shown.map((i) => {
+      const d = this.D[i.def], fx = this.all(i), is = (kind, name) => !!s.open && s.open.id === i.id && s.open.kind === kind && s.open.name === name;
+      const kind = s.open && s.open.id === i.id ? s.open.kind : '';
+      return { name: i.name, type: i.def, pop: !!kind, popLeft: kind === 'in' ? '20px' : kind === 'more' || kind === 'page' ? '324px' : 'auto', popWidth: '320px', popRight: kind === 'cell' || kind === 'to' || kind === 'order' ? '20px' : 'auto',
+        outline: s.dragging ? '1px dashed #4c9aff' : 'none', bg: kind ? '#161a20' : 'transparent',
+        runAria: (i.run ? 'Stop ' : 'Start ') + i.name, runLine: i.run ? '#2f9e6b' : '#333b47', runBg: i.run ? '#12301f' : '#0e1014', runInk: i.run ? '#3fcf8e' : '#e6e9ee', runIcon: i.run ? 'M2 2H10V10H2Z' : 'M3 1L11 6L3 11Z',
+        toggleRun: () => this.change(i.id, (x) => ({ run: !x.run })),
+        more: () => open(i.id, 'more'), moreAria: i.name + ', ' + i.def + ': rename and more',
+        ins: d.ins.map((n) => ({ name: n, source: this.source(i.ins[n]), on: is('in', n), cls: is('in', n) ? 'c sel' : 'c', pct: pct(this.input(i, n)), pick: () => open(i.id, 'in', n) })),
+        ...this.matrix(i, d, open), error: d.outs.some((o) => i.to.some((t) => this.clash(i, o, t))) ? 'Phased lane on a group channel' : '',
+        phased: !!d.phased && i.to.length > 0, ordering: kind === 'order', stripCls: kind === 'order' ? 'st sel' : 'st', order: () => open(i.id, 'order'), dir: i.dir || 'lr', setDir: (e) => { const dir = e.target.value; this.change(i.id, () => ({ dir })); },
+        addAria: 'Choose targets of ' + i.name,
+        addCls: is('to') ? 'p sel' : i.to.length ? 'p add' : 'p bad', addText: i.to.length ? '+' : '+ Group or fixtures', addTarget: () => open(i.id, 'to'),
+        over: allow, drop: (e) => { e.preventDefault(); if (s.dragging) this.apply(i.id, s.dragging); this.setState({ dragging: null }); } };
+    });
+    return {
+      tree: Object.keys(this.G).flatMap((g) => [g, ...this.G[g], ...this.K[g]].map((t) => { const n = s.list.filter((i) => uses(i, t)).length; return { name: t, on: s.filter === t, cls: s.filter === t ? 'row on' : 'row', pad: t === g ? '8px' : '22px', weight: t === g ? 600 : 400, count: n || '', pick: () => this.setState({ filter: s.filter === t ? null : t, open: null, picking: null }),
+        drag: (e) => { e.dataTransfer.setData('text/plain', t); e.dataTransfer.effectAllowed = 'copyMove'; this.setState({ dragging: t, open: null, picking: null }); }, end: () => this.setState({ dragging: null }) }; })),
+heading: shown.length + (s.filter ? ' on ' + s.filter : ' in this show'), none: !shown.length, find: s.find, onFind: (e) => this.setState({ find: e.target.value, open: null }),
+      reset: () => this.setState(this.start()),
+      blocks, pop: this.popup(), close: () => this.setState({ open: null }),
+      newText: s.dragging ? '+ New effect on ' + s.dragging : s.filter ? '+ Effect on ' + s.filter : '+ Effect',
+      newEffect: () => this.setState({ picking: s.picking ? null : { target: s.filter }, open: null }), picking: !!s.picking,
+      overNew: allow, dropNew: (e) => { e.preventDefault(); this.setState({ picking: { target: s.dragging }, dragging: null }); },
+      types: Object.keys(this.D).map((n) => ({ name: n, outs: this.D[n].outs.join(', '), pick: () => this.create(n, s.picking && s.picking.target) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+[#ADR-0122]
+= ADR-0122: Effect instances have several targets and one fixture order that every step counts in
+:status: proposed
+:date: 2026-12-26
+:decision-makers: drjost (decisions in chat 2026-12-26), proposed by agent
+
+Status:: {status}
+Traces to:: <<NEED-070>>, <<FR-960>>, <<FR-962>>, <<FR-963>>, <<FR-964>>, <<FR-966>>, <<FR-967>>, <<FR-968>>, <<FR-971>>, <<FR-973>>, <<FR-974>>, <<FR-975>>, <<FR-977>>, <<FR-996>>, <<FR-997>>, <<FR-992>>, <<ADR-0110>>, <<ADR-0060>>
+
+== Context and problem statement
+
+ADR-0110 lets an instance act across exactly one group, maps each output to
+one attribute or group channel of it, and leaves the fixture order to the
+Spread step (stage L→R, front→back, patch, mirrored). drjost wants one effect
+on several groups, fixtures and group channels, outputs that drive several
+channels, a fixed order with the direction set on the instance, and a list
+screen with an output matrix (prototype docs/prototypes/effect-targets).
+Where do targets, channel mapping and order live, and who numbers fixtures?
+
+== Considered options
+
+* Do nothing: one group per instance; several groups need several instances
+* Several targets, mapping per lane and fixture, order and Direction on the
+  instance; the engine numbers fixtures once for every step
+* Several targets, but the order stays a choice of each Spread and Pattern step
+
+== Decision outcome
+
+Chosen option: "order and Direction on the instance", because drjost decided
+it (2026-12-26) and one numbering for Fixture, Position, Spread and Pattern
+makes all steps of a definition agree.
+
+* An instance stores `targets` (groups, fixtures, group channels), `order`
+  (fixture list; group blocks in group order, single fixtures anywhere),
+  `direction`, `each_target` and per output lane a map fixture / group / all
+  to a list of channels (empty = Nothing); without a map entry a lane drives
+  the channel of its name (FR-960 to FR-966). `group` and `outputs` of
+  ADR-0110 go; projects convert on load (FR-967); Spread loses its order
+  field, which is dropped on load (no release has shipped).
+* The engine runs a definition once per fixture of the order (as today with
+  Moment {i, n}); Direction and Each target on its own map the order to
+  numbers first, Spread wings repeat within them (FR-968 to FR-974, FR-977);
+  Same for all makes every fixture number 1 of 1 (FR-997). A fixture in two
+  targeted groups appears once, in the first (FR-996).
+* "Phased" is derived, not stored: a lane whose value can differ per fixture
+  (FR-973). Only such a lane on a group channel is an error (not with Same
+  for all); it drives nothing
+  there, the rest runs (FR-975). Group channels mix by ADR-0060 (FR-976).
+* Not in this change: Stage X and Y built-ins (drjost: "later"), a built-in
+  Amount (the Size fader of FR-916 covers it), a fixture limit (FR-994).
+
+=== Consequences
+
+* Good, because one instance covers a whole rig in any order, and the order
+  is visible in the matrix columns instead of hidden in a step.
+* Bad, because the project format of instances changes and FR-813, FR-814,
+  FR-823, FR-824, FR-829, FR-830, FR-835 and FR-836 become obsolete, each
+  in the slice that moves its tests and `@req` markers to the new IDs.
+
+=== Confirmation
+
+Engine tests per Direction and Each target check Fixture, Position, Spread and
+Pattern on the same order; a load test converts a one-group show with an
+unchanged frame; review rejects fixture numbering outside the engine.
+
+== More information
+
+Amends ADR-0110 in its instance part (one group, one target per output, order
+in Spread); its definitions, steps and source mixing stay. Slices, one PR
+each: S1 model, migration, server commands (US-625, US-626, US-633); S2
+engine order, Direction, Each target, error (US-627, US-628); S3 effects
+screen (US-629, US-630, US-631); S4 phone list (US-632).

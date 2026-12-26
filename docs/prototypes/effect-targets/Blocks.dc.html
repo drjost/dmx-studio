@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Effect blocks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+button,input{font-family:inherit;color:#e6e9ee}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #4c9aff;outline-offset:1px}
+input[type=range]{accent-color:#4c9aff;margin:0;min-width:0}
+.b{min-height:34px;padding:0 11px;border:1px solid #333b47;border-radius:7px;background:transparent;font-size:13px;font-weight:600;white-space:nowrap}
+.b.on{border-color:#4c9aff;background:#1c2b44;color:#d6e6ff}
+.lb{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#a0a8b4}
+.row{width:100%;box-sizing:border-box;min-height:32px;padding:3px 8px;display:flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:6px;background:transparent;font-size:13px;text-align:left}
+.row:hover{background:#262c35}
+.row.on{background:#1c2b44;border-color:#2b4a7a}
+.p{position:relative;overflow:hidden;min-height:28px;padding:0 8px;display:inline-flex;align-items:center;gap:6px;border:1px solid #333b47;border-radius:6px;background:#0e1014;font-size:12px;font-weight:500;white-space:nowrap;max-width:100%;box-sizing:border-box}
+.p.sel{border-color:#4c9aff;background:#1c2b44}
+.p.bad{border:1px dashed #f5a524;color:#f5c26b}
+.p.tg{border-color:#2b4a7a;background:#1c2b44;color:#d6e6ff}
+.p.add{border-style:dashed;color:#c4cad3;background:transparent}
+.pop{position:absolute;left:-1px;right:-1px;top:calc(100% + 4px);z-index:20;box-sizing:border-box;max-height:340px;overflow:auto;padding:10px;border:1px solid #4c9aff;border-radius:10px;background:#1b2028;box-shadow:0 10px 28px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:4px}
+</style>
+</helmet>
+<div style="min-height:960px;box-sizing:border-box;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:14px;display:flex;flex-wrap:wrap;align-items:stretch">
+
+<nav aria-label="Groups and fixtures" style="flex:1 1 200px;max-width:230px;box-sizing:border-box;padding:16px 10px;display:flex;flex-direction:column;gap:2px;border-right:1px solid #262c35;background:#12151b">
+<div class="lb" style="padding:0 8px 4px">Groups and fixtures</div>
+<p style="margin:0;padding:0 8px 8px;font-size:12px;line-height:1.4;color:#a0a8b4">Drag one onto a block to apply it. Click to show only its effects.</p>
+<sc-for list="{{tree}}" as="n" hint-placeholder-count="12">
+<button type="button" class="{{n.cls}}" draggable="true" onDragStart="{{n.drag}}" onDragEnd="{{n.end}}" onClick="{{n.pick}}" aria-pressed="{{n.on}}" style="padding-left:{{n.pad}};font-weight:{{n.weight}}"><span style="flex:1">{{n.name}}</span><span style="font-size:12px;font-weight:400;color:#a0a8b4">{{n.count}}</span></button>
+</sc-for>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:16px 20px 360px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<h1 style="margin:0 8px 0 0;font-size:20px;font-weight:700">Effects</h1>
+<span style="font-size:13px;color:#a0a8b4">{{heading}}</span>
+<div style="flex:1"></div>
+<button type="button" class="{{portsCls}}" onClick="{{showPorts}}">Blocks</button>
+<button type="button" class="{{namesCls}}" onClick="{{showNames}}">Names only</button>
+<button type="button" class="b" onClick="{{reset}}">Reset demo</button>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:start">
+<sc-for list="{{blocks}}" as="c" hint-placeholder-count="5">
+<article onDragOver="{{c.over}}" onDrop="{{c.drop}}" style="position:relative;box-sizing:border-box;min-width:0;border:1px {{c.line}};border-radius:10px;background:#161a20">
+<div style="display:flex;align-items:center;gap:8px;padding:7px 8px">
+<button type="button" onClick="{{c.toggleRun}}" aria-label="{{c.runAria}}" style="flex:none;width:32px;height:32px;padding:0;border:1px solid {{c.runLine}};border-radius:16px;background:{{c.runBg}};display:flex;align-items:center;justify-content:center">
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="{{c.runIcon}}" fill="{{c.runInk}}"></path></svg></button>
+<button type="button" onClick="{{c.fold}}" aria-expanded="{{c.ports}}" style="flex:1;min-width:0;min-height:36px;padding:0;border:0;background:transparent;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px">
+<span style="max-width:100%;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{c.name}}</span>
+<span style="max-width:100%;font-size:12px;color:#a0a8b4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{c.type}}</span>
+</button>
+<sc-if value="{{c.warn}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;color:#f5c26b;white-space:nowrap">{{c.warn}}</span></sc-if>
+<button type="button" onClick="{{c.more}}" aria-label="{{c.moreAria}}" style="flex:none;width:32px;height:32px;padding:0;border:0;border-radius:6px;background:transparent;color:#a0a8b4;font-size:18px;line-height:1">⋯</button>
+</div>
+<sc-if value="{{c.ports}}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px 6px;align-items:start;padding:8px 10px 10px;border-top:1px solid #262c35">
+<span class="lb" style="line-height:28px">In</span>
+<div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{c.ins}}" as="i" hint-placeholder-count="3">
+<button type="button" class="{{i.cls}}" onClick="{{i.pick}}" aria-expanded="{{i.on}}"><span style="color:#a0a8b4">{{i.name}}</span><span style="overflow:hidden;text-overflow:ellipsis">{{i.source}}</span><span style="position:absolute;left:0;bottom:0;height:2px;width:{{i.pct}};background:#4c9aff"></span></button>
+</sc-for></div>
+<span class="lb" style="line-height:28px">Out</span>
+<div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{c.outs}}" as="o" hint-placeholder-count="5">
+<button type="button" class="{{o.cls}}" onClick="{{o.pick}}" aria-expanded="{{o.on}}" aria-label="{{o.aria}}"><sc-if value="{{o.dot}}" hint-placeholder-val="{{ false }}"><span style="width:8px;height:8px;border-radius:4px;background:{{o.dot}}"></span></sc-if><span>{{o.name}}</span><span style="position:absolute;left:0;bottom:0;height:2px;width:{{o.pct}};background:#3fcf8e"></span></button>
+</sc-for></div>
+<span class="lb" style="line-height:28px">To</span>
+<div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{c.targets}}" as="t" hint-placeholder-count="1">
+<button type="button" class="p tg" onClick="{{t.remove}}" aria-label="{{t.aria}}"><span>{{t.name}}</span><span style="color:#8ab8ff">{{t.match}}</span><span aria-hidden="true">×</span></button>
+</sc-for><button type="button" class="{{c.addCls}}" onClick="{{c.addTarget}}">{{c.addText}}</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{c.pop}}" hint-placeholder-val="{{ false }}">
+<div class="pop">
+<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-size:13px;font-weight:700">{{pop.title}}</span><button type="button" class="b" style="min-height:28px" onClick="{{close}}">Done</button></div>
+<sc-if value="{{pop.hint}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;line-height:1.4;color:#c4cad3">{{pop.hint}}</span></sc-if>
+<sc-if value="{{pop.isInput}}" hint-placeholder-val="{{ false }}"><label style="display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px">Fixed<input type="range" min="0" max="255" value="{{pop.fixed}}" onInput="{{pop.onFixed}}" style="flex:1"><span style="width:28px;text-align:right">{{pop.fixed}}</span></label></sc-if>
+<sc-if value="{{pop.isMore}}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#c4cad3">Name<input value="{{c.name}}" onInput="{{pop.rename}}" style="height:34px;box-sizing:border-box;padding:0 8px;border:1px solid #333b47;border-radius:6px;background:#0e1014;font-size:13px"></label></sc-if>
+<sc-for list="{{pop.items}}" as="x" hint-placeholder-count="4">
+<button type="button" class="{{x.cls}}" onClick="{{x.pick}}" aria-pressed="{{x.on}}" style="padding-left:{{x.pad}};flex:none"><span style="width:12px;color:#8ab8ff;font-weight:700">{{x.mark}}</span><span style="flex:1;color:{{x.ink}}">{{x.name}}</span><span style="font-size:12px;color:#a0a8b4">{{x.note}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+</article>
+</sc-for>
+
+<div onDragOver="{{overNew}}" onDrop="{{dropNew}}" style="position:relative">
+<button type="button" onClick="{{newEffect}}" aria-expanded="{{picking}}" style="width:100%;min-height:48px;border:1px dashed {{newLine}};border-radius:10px;background:transparent;color:#c4cad3;font-size:13px;font-weight:600">{{newText}}</button>
+<sc-if value="{{picking}}" hint-placeholder-val="{{ false }}">
+<div class="pop"><sc-for list="{{types}}" as="d" hint-placeholder-count="5"><button type="button" class="row" onClick="{{d.pick}}" style="min-height:44px;flex:none"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">{{d.name}}</span><span style="font-size:12px;color:#a0a8b4">{{d.outs}}</span></span></button></sc-for></div>
+</sc-if>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const head = ['Intensity', 'Pan', 'Tilt', 'Red', 'Green', 'Blue', 'Shutter'], rgbw = ['Intensity', 'Red', 'Green', 'Blue', 'White'];
+    this.G = { Movers: ['Spot 1', 'Spot 2', 'Spot 3', 'Spot 4'], Wash: ['Wash 1', 'Wash 2', 'Wash 3', 'Wash 4'], 'Front': ['PAR 1', 'PAR 2', 'Blinder'] };
+    this.C = {};
+    this.G.Movers.forEach((f) => { this.C[f] = head; });
+    this.G.Wash.forEach((f) => { this.C[f] = rgbw; });
+    this.C['PAR 1'] = this.C['PAR 2'] = ['Intensity', 'Red', 'Green', 'Blue', 'Amber'];
+    this.C.Blinder = ['Intensity'];
+    this.D = {
+      'Ballyhoo with colour': { ins: ['Speed', 'Size'], outs: ['Pan', 'Tilt', 'Red', 'Green', 'Blue'] },
+      'Chase': { ins: ['Speed', 'Width'], outs: ['Intensity'] },
+      'Breathe': { ins: ['Speed', 'Low', 'High'], outs: ['Intensity'] },
+      'Rainbow': { ins: ['Speed'], outs: ['Red', 'Green', 'Blue'] },
+      'Strobe hits': { ins: ['Speed', 'On'], outs: ['Shutter'] },
+      'Old pulse': { ins: ['Speed'], outs: ['Level'] }
+    };
+    this.DOT = { Red: '#ff5a5a', Green: '#3fcf6e', Blue: '#5a8cff' };
+    this.state = this.start();
+  }
+  start() {
+    return { t: 0, ports: true, folded: {}, filter: null, open: null, dragging: null, picking: null, next: 6, faders: { Speed: 120, Size: 180, 'FX amount': 230, Energy: 90 },
+      list: [
+        { id: 1, name: 'Mover sweep', def: 'Ballyhoo with colour', run: true, each: false, ins: { Speed: 'f:Speed', Size: 'f:Size', Amount: 'f:FX amount' }, to: ['Movers'], map: {} },
+        { id: 2, name: 'Wash chase', def: 'Chase', run: true, each: false, ins: { Speed: 'f:Speed', Width: 90, Amount: 255 }, to: ['Wash', 'PAR 1'], map: { Intensity: ['Intensity', 'White'] } },
+        { id: 3, name: 'Rainbow front', def: 'Rainbow', run: false, each: false, ins: { Speed: 60, Amount: 255 }, to: ['Front'], map: {} },
+        { id: 4, name: 'Hits', def: 'Strobe hits', run: false, each: false, ins: { Speed: 200, On: 'b:Flash', Amount: 255 }, to: ['Spot 1', 'Spot 4'], map: {} },
+        { id: 5, name: 'Slow pulse', def: 'Old pulse', run: true, each: false, ins: { Speed: 30, Amount: 200 }, to: ['Wash'], map: {} }
+      ] };
+  }
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.motion = () => { clearInterval(this.timer); if (!this.mq.matches) this.timer = setInterval(() => this.setState((s) => ({ t: s.t + 0.15 })), 150); };
+    this.mq.addEventListener('change', this.motion);
+    this.motion();
+  }
+  componentWillUnmount() { clearInterval(this.timer); this.mq.removeEventListener('change', this.motion); }
+  inst(id) { return this.state.list.find((i) => i.id === id); }
+  change(id, fn) { this.setState((s) => ({ list: s.list.map((i) => i.id === id ? { ...i, ...fn(i) } : i) })); }
+  fixtures(target) { return this.G[target] || [target]; }
+  all(i) { return [...new Set(i.to.flatMap((t) => this.fixtures(t)))]; }
+  names(i, o) { return i.map[o] || [o]; }
+  // How many of these fixtures have a channel this output drives.
+  hits(i, o, fixtures) { return fixtures.filter((f) => this.names(i, o).some((n) => this.C[f].includes(n))).length; }
+  match(i, target) { const outs = this.D[i.def].outs; return outs.filter((o) => this.hits(i, o, this.fixtures(target))).length + '/' + outs.length; }
+  input(i, n, d = 0) {
+    const v = i.ins[n];
+    if (typeof v === 'number') return v;
+    if (!v || d > 4 || v[0] === 'b') return 0;
+    if (v[0] === 'f') return this.state.faders[v.slice(2)];
+    const [id, out] = v.slice(2).split('/'), o = this.inst(+id);
+    return o ? this.output(o, out, d + 1) : 0;
+  }
+  output(i, out, d = 0) {
+    const move = out === 'Pan' || out === 'Tilt', amount = this.input(i, 'Amount', d) / 255;
+    if (!i.run) return move ? 128 : 0;
+    let v = (Math.sin(this.state.t * (0.3 + this.input(i, 'Speed', d) / 70) + ({ Tilt: 1.6, Green: 2.1, Blue: 4.2 }[out] || 0)) + 1) / 2;
+    if (i.def === 'Chase') v = v > 0.9 - this.input(i, 'Width', d) / 300 ? 1 : 0;
+    if (i.def === 'Strobe hits') v = 0;
+    if (i.def === 'Breathe') v = (this.input(i, 'Low', d) + v * (this.input(i, 'High', d) - this.input(i, 'Low', d))) / 255;
+    // Amount shrinks a movement around its centre and dims everything else.
+    return move ? 128 + (v - 0.5) * 255 * amount * this.input(i, 'Size', d) / 255 : v * 255 * amount;
+  }
+  reaches(from, id, seen = []) {
+    if (from === id) return true;
+    const i = this.inst(from);
+    return !!i && !seen.includes(from) && Object.values(i.ins).some((v) => typeof v === 'string' && v[0] === 'e' && this.reaches(+v.slice(2).split('/')[0], id, [...seen, from]));
+  }
+  source(v) {
+    if (typeof v === 'number') return String(v);
+    if (v[0] !== 'e') return '← ' + v.slice(2);
+    const [id, out] = v.slice(2).split('/'), o = this.inst(+id);
+    return '← ' + (o ? o.name + ' ' + out : '');
+  }
+  apply(id, t) { this.change(id, (i) => ({ to: i.to.includes(t) ? i.to : [...i.to, t] })); }
+  create(def, target) {
+    const id = this.state.next, names = this.state.list.map((i) => i.name), ins = { Amount: 255 };
+    this.D[def].ins.forEach((n) => { ins[n] = n === 'Speed' || n === 'Size' ? 'f:' + n : n === 'High' ? 255 : n === 'Width' ? 90 : 0; });
+    const base = target ? def + ' ' + target : def;
+    let name = base;
+    for (let n = 2; names.includes(name); n++) name = base + ' ' + n;
+    this.setState((s) => ({ list: [...s.list, { id, name, def, run: false, each: false, ins, to: target ? [target] : [], map: {} }], next: id + 1, picking: null, folded: { ...s.folded, [id]: false }, open: target ? null : { id, kind: 'to' } }));
+  }
+  popup() {
+    const s = this.state, p = s.open, i = p && this.inst(p.id), none = { title: '', hint: '', items: [], isInput: false, isMore: false, fixed: 0 };
+    if (!i) return none;
+    const item = (name, on, note, pick, extra) => ({ name, on, note, pick, mark: on ? '✓' : '', cls: on ? 'row on' : 'row', pad: '8px', ink: '#e6e9ee', ...extra });
+    if (p.kind === 'to') return { ...none, title: 'Apply to', hint: 'Channels connect by name.', items: Object.keys(this.G).flatMap((g) => [g, ...this.G[g]].map((t) => {
+      const on = i.to.includes(t), via = t !== g && i.to.includes(g);
+      return item(t, on, via ? 'in ' + g : this.match(i, t), () => on ? this.change(i.id, (x) => ({ to: x.to.filter((y) => y !== t) })) : this.apply(i.id, t), { pad: t === g ? '8px' : '26px' });
+    })) };
+    if (p.kind === 'out') {
+      const now = this.names(i, p.name), fx = this.all(i), channels = [...new Set(fx.flatMap((f) => this.C[f]))], byName = !i.map[p.name], known = channels.includes(p.name);
+      const set = (l) => this.change(i.id, (x) => { const map = { ...x.map }; if (l) map[p.name] = l; else delete map[p.name]; return { map }; });
+      return { ...none, title: p.name + ' drives', hint: !fx.length ? 'Apply the effect to a group or fixture first.' : known ? '' : 'No target has a channel named ' + p.name + '. Pick one here, or rename the output in the effect.',
+        items: [item('By name', byName, p.name, () => set(null)), ...channels.map((c) => { const on = now.includes(c); return item(c, on, fx.filter((f) => this.C[f].includes(c)).length + ' of ' + fx.length + ' fixtures', () => set(on ? now.filter((x) => x !== c) : [...now.filter((x) => channels.includes(x)), c])); })] };
+    }
+    if (p.kind === 'in') {
+      const v = i.ins[p.name], set = (x) => this.change(i.id, (y) => ({ ins: { ...y.ins, [p.name]: x } })), src = (x, name, note) => item(name, v === x, note, () => set(x));
+      return { ...none, title: p.name + ' comes from', isInput: true, fixed: typeof v === 'number' ? v : Math.round(this.input(i, p.name)), onFixed: (e) => set(+e.target.value),
+        items: [...Object.keys(s.faders).map((f) => src('f:' + f, f, 'fader')), ...(p.name === 'On' ? [src('b:Flash', 'Flash', 'button')] : []), ...s.list.filter((o) => !this.reaches(o.id, i.id)).flatMap((o) => this.D[o.def].outs.map((x) => src('e:' + o.id + '/' + x, o.name + ' ' + x, 'effect')))] };
+    }
+    return { ...none, title: 'Effect', isMore: true, rename: (e) => { const name = e.target.value; this.change(i.id, () => ({ name })); }, items: [
+      item('One run through all targets', !i.each, '', () => this.change(i.id, () => ({ each: false }))),
+      item('Each target on its own', i.each, '', () => this.change(i.id, () => ({ each: true }))),
+      item('Duplicate', false, '', () => this.setState((x) => ({ list: [...x.list, { ...i, id: x.next, name: i.name + ' copy', run: false }], next: x.next + 1, open: null }))),
+      item('Remove', false, '', () => this.setState((x) => ({ open: null, list: x.list.filter((y) => y.id !== i.id).map((y) => ({ ...y, ins: Object.fromEntries(Object.entries(y.ins).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('e:' + i.id + '/') ? 128 : v])) })) })), { ink: '#ff8a80' })
+    ] };
+  }
+  renderVals() {
+    const s = this.state, pct = (v) => Math.round(v / 2.55) + '%', open = (id, kind, name) => { const o = s.open; this.setState({ picking: null, open: o && o.id === id && o.kind === kind && o.name === name ? null : { id, kind, name } }); };
+    const uses = (i, t) => { const f = this.all(i); return this.fixtures(t).some((x) => f.includes(x)); };
+    const allow = (e) => { if (s.dragging) e.preventDefault(); };
+    const shown = s.list.filter((i) => !s.filter || uses(i, s.filter) || (s.open && s.open.id === i.id));
+    const blocks = shown.map((i) => {
+      const d = this.D[i.def], fx = this.all(i), is = (kind, name) => !!s.open && s.open.id === i.id && s.open.kind === kind && s.open.name === name;
+      const loose = d.outs.filter((o) => !this.hits(i, o, fx)).length, folded = s.folded[i.id] === undefined ? !s.ports : s.folded[i.id];
+      return { name: i.name, type: folded && i.to.length ? i.def + ' → ' + i.to.join(', ') : i.def, ports: !folded, pop: !!s.open && s.open.id === i.id,
+        line: s.dragging ? 'dashed #4c9aff' : i.run ? 'solid #2f9e6b' : 'solid #333b47',
+        runAria: (i.run ? 'Stop ' : 'Start ') + i.name, runLine: i.run ? '#2f9e6b' : '#333b47', runBg: i.run ? '#12301f' : '#0e1014', runInk: i.run ? '#3fcf8e' : '#e6e9ee', runIcon: i.run ? 'M2 2H10V10H2Z' : 'M3 1L11 6L3 11Z',
+        toggleRun: () => this.change(i.id, (x) => ({ run: !x.run })), fold: () => this.setState({ folded: { ...s.folded, [i.id]: !folded }, open: null }),
+        more: () => open(i.id, 'more'), moreAria: 'More for ' + i.name, warn: !i.to.length ? 'no target' : loose ? loose + ' unmatched' : '',
+        ins: [...d.ins, 'Amount'].map((n) => ({ name: n, source: this.source(i.ins[n]), on: is('in', n), cls: is('in', n) ? 'p sel' : 'p', pct: pct(this.input(i, n)), pick: () => open(i.id, 'in', n) })),
+        outs: d.outs.map((o) => { const h = this.hits(i, o, fx), m = i.map[o]; return { name: (m ? o + ' → ' + (m.join(', ') || 'nothing') : o) + (h && h < fx.length ? ' ' + h + '/' + fx.length : ''), dot: this.DOT[o] || '', on: is('out', o), aria: o + ', drives ' + h + ' of ' + fx.length + ' fixtures', cls: is('out', o) ? 'p sel' : h ? 'p' : 'p bad', pct: pct(this.output(i, o)), pick: () => open(i.id, 'out', o) }; }),
+        targets: i.to.map((t) => ({ name: t, match: this.match(i, t), aria: 'Remove target ' + t, remove: () => this.change(i.id, (x) => ({ to: x.to.filter((y) => y !== t) })) })),
+        addCls: is('to') ? 'p sel' : i.to.length ? 'p add' : 'p bad', addText: i.to.length ? '+' : '+ Group or fixture', addTarget: () => open(i.id, 'to'),
+        over: allow, drop: (e) => { e.preventDefault(); if (s.dragging) this.apply(i.id, s.dragging); this.setState({ dragging: null }); } };
+    });
+    return {
+      tree: Object.keys(this.G).flatMap((g) => [g, ...this.G[g]].map((t) => { const n = s.list.filter((i) => uses(i, t)).length; return { name: t, on: s.filter === t, cls: s.filter === t ? 'row on' : 'row', pad: t === g ? '8px' : '22px', weight: t === g ? 600 : 400, count: n || '', pick: () => this.setState({ filter: s.filter === t ? null : t, open: null, picking: null }),
+        drag: (e) => { e.dataTransfer.setData('text/plain', t); e.dataTransfer.effectAllowed = 'copyMove'; this.setState({ dragging: t, open: null, picking: null }); }, end: () => this.setState({ dragging: null }) }; })),
+      heading: s.filter ? 'on ' + s.filter : 'all', portsCls: s.ports ? 'b on' : 'b', namesCls: s.ports ? 'b' : 'b on',
+      showPorts: () => this.setState({ ports: true, folded: {}, open: null }), showNames: () => this.setState({ ports: false, folded: {}, open: null }), reset: () => this.setState(this.start()),
+      blocks, pop: this.popup(), close: () => this.setState({ open: null }),
+      newLine: s.dragging || s.picking ? '#4c9aff' : '#4b5563', newText: s.dragging ? '+ New effect on ' + s.dragging : s.filter ? '+ Effect on ' + s.filter : '+ Effect',
+      newEffect: () => this.setState({ picking: s.picking ? null : { target: s.filter }, open: null }), picking: !!s.picking,
+      overNew: allow, dropNew: (e) => { e.preventDefault(); this.setState({ picking: { target: s.dragging }, dragging: null }); },
+      types: Object.keys(this.D).map((n) => ({ name: n, outs: this.D[n].outs.join(', '), pick: () => this.create(n, s.picking && s.picking.target) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
