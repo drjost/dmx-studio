@@ -182,12 +182,22 @@ describe("faders and knobs", () => {
   });
 
   // @req US-161, FR-401, FR-402
-  it("sends nothing with Speed and Size until they drive effect instances (FR-916)", () => {
+  it("sends nothing with Speed and Size besides the position, which the server applies (FR-916)", () => {
     const running = show({ running_effects: ["Strobe"] });
     const speed = control("Knob", [{ type: "Effect", name: "Strobe" }], { behaviour: "Speed" });
     expect(levelMessages(speed, running, [], 200)).toEqual([]);
     const size = control("Fader", [{ type: "Effect", name: "Strobe" }], { behaviour: "Size" });
     expect(levelMessages(size, running, [], 40)).toEqual([]);
+  });
+
+  // @req FR-916
+  it("shows a Speed or Size control at 100 % until it was moved", () => {
+    const speed = control("Fader", [{ type: "Effect", name: "Strobe" }], { behaviour: "Speed" });
+    const size = control("Knob", [{ type: "Effect", name: "Strobe" }], { behaviour: "Size" });
+    expect(levelOf(speed, show, [])).toBe(100);
+    expect(levelOf(size, show, [])).toBe(100);
+    const moved = { ...show, control_levels: [{ control: speed.name, level: 150 }] };
+    expect(levelOf(speed, moved, [])).toBe(150);
   });
 
   // @req US-164, FR-411, FR-402
