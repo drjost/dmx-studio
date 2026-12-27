@@ -50,7 +50,7 @@ function type(input: Element, value: string) {
 }
 
 describe("the view By control", () => {
-  // @req US-638, FR-1025, FR-1026
+  // @req US-638, FR-1045, FR-1026
   it("watches every fixture and shows one card per control with its counts", () => {
     const { sent } = view();
     expect(sent).toContainEqual({ type: "WatchFlow", query });
@@ -64,7 +64,7 @@ describe("the view By control", () => {
     expect(document.querySelector("aside")).toBeNull();
   });
 
-  // @req US-638, FR-1025
+  // @req US-638, FR-1045
   it("keeps one watch while reports arrive and ends it when it is left", async () => {
     const { sent, props } = view();
     props.report = { query, fixtures: flows() };
@@ -76,7 +76,7 @@ describe("the view By control", () => {
     expect(sent.at(-1)).toEqual({ type: "WatchFlow", query: null });
   });
 
-  // @req US-638, FR-1025
+  // @req US-638, FR-1045
   it("operates a fader as the Live page does", () => {
     const { sent } = view();
     type(card(0).querySelector('input[type="range"]') as Element, "40");
@@ -126,7 +126,7 @@ describe("the view By control", () => {
 });
 
 describe("the view switch of Signal flow", () => {
-  // @req US-638, FR-1025, FR-1028
+  // @req US-638, FR-1045, FR-1028
   it("shows the cards of By control and returns to By fixture by their link", () => {
     const sent: ClientMessage[] = [];
     mounted = mount(SignalFlow, {

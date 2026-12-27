@@ -1,7 +1,7 @@
 [#US-638]
 = US-638: See what each control drives now and what it could drive
 Status:: draft
-Traces to:: <<FR-1025>>, <<FR-1026>>, <<FR-1027>>, <<FR-1028>>, <<FR-1029>>, <<FR-1030>>
+Traces to:: <<FR-1045>>, <<FR-1026>>, <<FR-1027>>, <<FR-1028>>, <<FR-1029>>, <<FR-1030>>
 
 As a lighting operator, I want one card per control, like the channel cards
 of By fixture, listing every output channel it is connected to with what it

@@ -202,7 +202,7 @@ function pagesOf(show: State, name: string): string {
   return [...new Set(found)].join(", ");
 }
 
-// @req FR-846, FR-1025, FR-1026
+// @req FR-846, FR-1045, FR-1026
 function controlMember(show: State, control: Control): Member {
   const remote = isChannelRemote(control);
   // A Level fader on a scene sends through the fader of that scene.
@@ -240,7 +240,7 @@ export function scenePlaying(show: State, name: string): boolean {
   );
 }
 
-// @req FR-1025, FR-1027
+// @req FR-1045, FR-1027
 function sceneMember(show: State, scene: State["scenes"][number]): Member {
   const columns = Object.keys(scene.clips ?? {});
   const on = scenePlaying(show, scene.name);
@@ -269,7 +269,7 @@ function sceneMember(show: State, scene: State["scenes"][number]): Member {
   };
 }
 
-// @req FR-1025
+// @req FR-1045
 function effectMember(show: State, name: string): Member {
   const targets = show.effects?.instances?.find((i) => i.name === name)?.targets ?? [];
   const on = targets
@@ -362,7 +362,7 @@ function output(
  * The cards of every control, scene and effect instance that is connected to
  * at least one output channel of the report, its channels in patch order.
  */
-// @req FR-1025, FR-1026
+// @req FR-1045, FR-1026
 export function controlCards(show: State, flows: FixtureFlow[]): Card[] {
   const patched = [...show.fixtures].sort(
     (a, b) => a.universe - b.universe || a.address - b.address || a.id - b.id,

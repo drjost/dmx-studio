@@ -1,5 +1,5 @@
 // Signal flow By control: one card per control with the output channels it
-// drives now or could drive (US-638, FR-1025 to FR-1030).
+// drives now or could drive (US-638, FR-1045 to FR-1030).
 import { describe, expect, it } from "vitest";
 import { controlCards, searchCards, type Card, type Output } from "../src/lib/bycontrol";
 import type { FlowChannel } from "../src/protocol/FlowChannel";
@@ -27,7 +27,7 @@ function only(sources: FlowSource[], rule: "Highest" | "Latest" | "Top" | "Lowes
 }
 
 describe("cards of the view By control", () => {
-  // @req US-638, FR-1025
+  // @req US-638, FR-1045
   it("has a card per fader and scene that is connected to an output channel", () => {
     const cards = controlCards(desk(), flows());
     expect(cards.map((c) => [c.name, c.where])).toEqual([
@@ -37,7 +37,7 @@ describe("cards of the view By control", () => {
     ]);
   });
 
-  // @req US-638, FR-1025
+  // @req US-638, FR-1045
   it("has a card per effect instance, also a stopped one", () => {
     const s = desk({
       effects: {

@@ -244,7 +244,7 @@ export function fedInstances(show: State, control: string): EffectInstance[] {
 }
 
 /** Asks the server for Signal flow reports of `query`, or stops them with `null`. */
-// @req FR-374, FR-1025
+// @req FR-374, FR-1045
 export function watchMessage(query: FlowQuery | null): ClientMessage {
   return { type: "WatchFlow", query };
 }
