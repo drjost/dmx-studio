@@ -7959,7 +7959,7 @@ obsolete item.
 
 [#FR-960]
 === FR-960: Several targets of an instance
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
@@ -7973,7 +7973,7 @@ Source:: drjost, 2026-12-26 (chat: "outputs may drive multiple chanels." and "fo
 
 [#FR-961]
 === FR-961: Connect the inputs of an instance
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-015>>
 Priority:: should
@@ -7987,7 +7987,7 @@ Source:: prototype docs/prototypes/effect-targets/Matrix.dc.html ("(input) comes
 
 [#FR-962]
 === FR-962: An output lane drives the channel of the same name
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8001,7 +8001,7 @@ Source:: drjost, 2026-12-26 (decision 3 of the brainstorm: default is the channe
 
 [#FR-963]
 === FR-963: Set the channels of an output lane by hand
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8031,7 +8031,7 @@ Source:: drjost, 2026-12-26 (chat: "outputs must be ordered [...] if a group is 
 
 [#FR-965]
 === FR-965: Change the order of an instance
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8465,7 +8465,7 @@ Source:: check of FR-917, FR-839 and FR-840 against FR-960 (agent, 2026-12-26)
 
 [#FR-996]
 === FR-996: A fixture in several targeted groups
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should

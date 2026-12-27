@@ -2071,7 +2071,7 @@
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/palettes.ts+` +
 `+client/src/phone/PhoneControl.svelte+`
-|<<FR-960,FR-960>> |Several targets of an instance |approved |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-625,US-625>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-editor.test.ts+` +
+|<<FR-960,FR-960>> |Several targets of an instance |implemented |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-625,US-625>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-editor.test.ts+` +
 `+client/tests/effects-screen.test.ts+` +
 `+client/tests/effects-targets.test.ts+` +
 `+server/tests/it/effects_protocol.rs+` +
@@ -2081,19 +2081,19 @@
 `+client/src/lib/mixing.ts+` +
 `+server/src/engine/effect_targets.rs+` +
 `+server/src/engine/effects.rs+`
-|<<FR-961,FR-961>> |Connect the inputs of an instance |approved |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>> |<<US-625,US-625>> |– |`+client/tests/effects-editor.test.ts+` +
+|<<FR-961,FR-961>> |Connect the inputs of an instance |implemented |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>> |<<US-625,US-625>> |– |`+client/tests/effects-editor.test.ts+` +
 `+client/tests/effects-screen.test.ts+` +
 `+server/tests/it/effects_targets.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+client/src/lib/effectscreen.ts+` +
 `+server/src/engine/effects.rs+`
-|<<FR-962,FR-962>> |An output lane drives the channel of the same name |approved |<<NEED-070,NEED-070>> |<<US-625,US-625>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-screen.test.ts+` +
+|<<FR-962,FR-962>> |An output lane drives the channel of the same name |implemented |<<NEED-070,NEED-070>> |<<US-625,US-625>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-screen.test.ts+` +
 `+client/tests/effects-targets.test.ts+` +
 `+server/tests/it/effects_targets.rs+` |`+client/src/lib/effectscreen.ts+` +
 `+client/src/lib/mixing.ts+` +
 `+server/src/engine/effect_targets.rs+` +
 `+server/src/engine/effects.rs+`
-|<<FR-963,FR-963>> |Set the channels of an output lane by hand |approved |<<NEED-070,NEED-070>> |<<US-625,US-625>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-screen.test.ts+` +
+|<<FR-963,FR-963>> |Set the channels of an output lane by hand |implemented |<<NEED-070,NEED-070>> |<<US-625,US-625>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-screen.test.ts+` +
 `+client/tests/effects-targets.test.ts+` +
 `+server/tests/it/effects_protocol.rs+` +
 `+server/tests/it/effects_targets.rs+` |`+client/src/lib/effectscreen.ts+` +
@@ -2102,7 +2102,7 @@
 `+server/src/engine/effects.rs+`
 |<<FR-964,FR-964>> |One fixture order per instance |implemented |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-626,US-626>> |<<ADR-0122,ADR-0122>> |`+server/tests/it/effects_targets.rs+` |`+server/src/engine/effect_targets.rs+` +
 `+server/src/engine/effects.rs+`
-|<<FR-965,FR-965>> |Change the order of an instance |approved |<<NEED-070,NEED-070>> |<<US-626,US-626>> |– |`+client/tests/effects-screen.test.ts+` +
+|<<FR-965,FR-965>> |Change the order of an instance |implemented |<<NEED-070,NEED-070>> |<<US-626,US-626>> |– |`+client/tests/effects-screen.test.ts+` +
 `+server/tests/it/effects_protocol.rs+` +
 `+server/tests/it/effects_targets.rs+` |`+client/src/effects/InstancePopup.svelte+` +
 `+client/src/lib/effectscreen.ts+` +
@@ -2115,7 +2115,8 @@
 `+server/src/engine/effects.rs+`
 |<<FR-969,FR-969>> |A lane that does not differ per fixture is sent to all |implemented |<<NEED-070,NEED-070>> |<<US-627,US-627>> |– |`+server/tests/it/effects_direction.rs+` |`+server/src/engine/effects.rs+`
 |<<FR-970,FR-970>> |Built-in input Position |implemented |<<NEED-070,NEED-070>> |<<US-627,US-627>> |– |`+server/tests/it/effects_direction.rs+` |`+server/src/effects/plan.rs+`
-|<<FR-971,FR-971>> |Direction of a phased instance |approved |<<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |<<US-627,US-627>> |<<ADR-0122,ADR-0122>> |`+server/tests/it/effects_direction.rs+` +
+|<<FR-971,FR-971>> |Direction of a phased instance |implemented |<<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |<<US-627,US-627>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-screen.test.ts+` +
+`+server/tests/it/effects_direction.rs+` +
 `+server/tests/it/effects_protocol.rs+` |`+server/src/effects.rs+` +
 `+server/src/engine/effect_targets.rs+`
 |<<FR-972,FR-972>> |Direction only for phased effects |implemented |<<NEED-070,NEED-070>> |<<US-627,US-627>> |– |`+client/tests/effects-screen.test.ts+` +
@@ -2129,7 +2130,7 @@
 `+server/src/engine/effects.rs+`
 |<<FR-974,FR-974>> |Each target on its own |implemented |<<NEED-070,NEED-070>> |<<US-627,US-627>> |<<ADR-0122,ADR-0122>> |`+server/tests/it/effects_direction.rs+` +
 `+server/tests/it/effects_protocol.rs+` |`+server/src/engine/effect_targets.rs+`
-|<<FR-975,FR-975>> |A per-fixture lane on a group channel is an error |approved |<<NEED-044,NEED-044>>, <<NEED-070,NEED-070>> |<<US-628,US-628>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-screen.test.ts+` +
+|<<FR-975,FR-975>> |A per-fixture lane on a group channel is an error |implemented |<<NEED-044,NEED-044>>, <<NEED-070,NEED-070>> |<<US-628,US-628>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-screen.test.ts+` +
 `+server/tests/it/effects_direction.rs+` |`+client/src/effects/InstanceRow.svelte+` +
 `+client/src/lib/effectscreen.ts+` +
 `+server/src/engine/effects.rs+`
@@ -2156,7 +2157,7 @@
 `+server/tests/it/effects_time.rs+` |`+client/src/effects/DefinitionEditor.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+server/src/effects/plan.rs+`
-|<<FR-980,FR-980>> |Fixture and Position in the lane menu of every setting |approved |<<NEED-070,NEED-070>> |<<US-627,US-627>> |– |`+client/tests/effects-screen.test.ts+` |`+client/src/effects/StepHeader.svelte+` +
+|<<FR-980,FR-980>> |Fixture and Position in the lane menu of every setting |implemented |<<NEED-070,NEED-070>> |<<US-627,US-627>> |– |`+client/tests/effects-screen.test.ts+` |`+client/src/effects/StepHeader.svelte+` +
 `+client/src/lib/effectscreen.ts+`
 |<<FR-981,FR-981>> |Effects screen as a list of instances |implemented |<<NEED-070,NEED-070>> |<<US-629,US-629>> |– |`+client/tests/effects-screen-render.test.ts+` |`+client/src/effects/InstanceRow.svelte+` +
 `+client/src/screens/EffectsScreen.svelte+`
@@ -2204,7 +2205,7 @@
 |<<FR-993,FR-993>> |The Session page starts and stops instances only |implemented |<<NEED-050,NEED-050>>, <<NEED-070,NEED-070>> |<<US-629,US-629>> |– |`+client/tests/effects-screen.test.ts+` |`+client/src/Session.svelte+`
 |<<FR-994,FR-994>> |No limit on the fixtures of an instance |implemented |<<NEED-070,NEED-070>> |<<US-625,US-625>> |– |`+server/tests/it/effects_targets.rs+` |`+server/src/engine/effect_targets.rs+`
 |<<FR-995,FR-995>> |Connection matrix and Signal flow with more than one target |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>>, <<NEED-070,NEED-070>> |<<US-630,US-630>> |– |`+client/tests/effects-screen.test.ts+` |`+client/src/lib/mixing.ts+`
-|<<FR-996,FR-996>> |A fixture in several targeted groups |approved |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-626,US-626>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-screen.test.ts+` +
+|<<FR-996,FR-996>> |A fixture in several targeted groups |implemented |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-626,US-626>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-screen.test.ts+` +
 `+server/tests/it/effects_targets.rs+` |`+client/src/effects/InstanceRow.svelte+` +
 `+client/src/lib/effectscreen.ts+` +
 `+client/src/lib/mixing.ts+` +
