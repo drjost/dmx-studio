@@ -63,6 +63,7 @@ mod headless;
 mod hotspot;
 mod large_patch;
 mod layouts;
+mod licences;
 mod library;
 mod library_build;
 mod linking;
