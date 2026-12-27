@@ -498,6 +498,13 @@ export function functionName(link: Link, show: State): string {
     }
     case "Button":
       return `Button ${link.control} (deleted)`;
+    // @req FR-1262: offered to no one, but still carried out and removable.
+    case "Clip":
+      return `Session clip ${link.scene} · ${link.column}`;
+    case "Row":
+      return `Session row ${link.scene}`;
+    case "StopColumn":
+      return `Session stop ${link.column}`;
     case "Attribute":
       return link.group ? `${link.group} ${link.attribute.toLowerCase()}` : link.attribute;
     default:

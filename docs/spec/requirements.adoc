@@ -4842,7 +4842,7 @@ Source:: prototype board Live (target picker: role tree, multi-select, Escape)
 
 [#FR-440]
 === FR-440: Session page among the control pages
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-015>>
 Priority:: should
@@ -6069,7 +6069,7 @@ Source:: Q-236, prototype board Phone
 
 [#FR-506]
 === FR-506: Scene rows as launch buttons on the phone
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-003>>, <<NEED-004>>, <<NEED-002>>
 To be replaced by:: FR-1260 (no Session page on the phone); becomes obsolete when FR-1260 is implemented (review 2026-12-27, ADR-0137)
@@ -6082,7 +6082,7 @@ Source:: Q-236, prototype board Phone
 
 [#FR-507]
 === FR-507: One Session column at a time on the phone
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-002>>
 To be replaced by:: FR-1260 (no Session page on the phone); becomes obsolete when FR-1260 is implemented (review 2026-12-27, ADR-0137)
@@ -11346,7 +11346,7 @@ again if the page comes back (Q-642).
 
 [#FR-1260]
 === FR-1260: No way to open the Session page
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-050>>, <<NEED-002>>
 Priority:: should
@@ -11364,7 +11364,7 @@ Source:: drjost, 2026-12-27 (review remark 2: "remove session view from ui, but 
 
 [#FR-1261]
 === FR-1261: No Session targets offered
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-050>>
 Priority:: should
@@ -11379,7 +11379,7 @@ Source:: drjost, 2026-12-27 (review remark 2); refines FR-458, FR-950, FR-1062
 
 [#FR-1262]
 === FR-1262: Session targets a show already holds
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-050>>, <<NEED-003>>
 Priority:: should
@@ -11395,7 +11395,7 @@ Source:: drjost, 2026-12-27 (review remark 2: "keep code"); Q-640; refines FR-45
 
 [#FR-1263]
 === FR-1263: Tempo and launch quantisation without the Session bar
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-009>>, <<NEED-004>>
 Priority:: should

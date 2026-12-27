@@ -51,11 +51,9 @@
     selection,
     send,
     phone = false,
-    session = $bindable(false),
     toggles = [],
     panel,
-    sessionBar,
-    sessionBody,
+    ontempo,
     onconnections,
   }: {
     show: State;
@@ -63,16 +61,12 @@
     send: (message: ClientMessage) => void;
     /** The phone layout: controls in 4 columns in page order (FR-504). */
     phone?: boolean;
-    /** Whether the Session page is shown: it is the last tab of the page bar (FR-440). */
-    session?: boolean;
     /** The toggles of the right panels (Scenes, Palettes, Position). */
     toggles?: PanelToggle[];
     /** The open right panel, beside the page. */
     panel?: Snippet | undefined;
-    /** What the bar shows on the right while the Session page is shown. */
-    sessionBar?: Snippet;
-    /** The Session page, shown instead of the control pages. */
-    sessionBody?: Snippet;
+    /** Opens "Tempo and launch" (FR-1263); without it the menu has no such entry. */
+    ontempo?: (() => void) | undefined;
     /** Opens the connection matrix (FR-435). */
     onconnections?: () => void;
   } = $props();
@@ -108,16 +102,12 @@
   // @req FR-1062: a button of this device asks for a page.
   $effect(() =>
     onPageRequest((request) => {
+      // @req FR-1260: an old request for the Session page shows nothing.
+      if (request.page === undefined) return;
       // @req FR-1082
-      if (request.page === undefined) {
-        storeTab("Live", "session");
-        session = true;
-        return;
-      }
       const found = layout?.pages.findIndex((p) => p.name === request.page) ?? -1;
       if (found < 0) return;
       storeTab("Live", `page:${request.page}`);
-      session = false;
       page = found;
       selected = undefined;
     }),
@@ -232,20 +222,13 @@
     };
   }
 
-  // @req FR-1094: the page tabs and the Session tab.
-  const tabs = $derived([
-    ...(layout ? pageTabs(layout).map((t) => ({ id: `page:${t.name}`, label: t.name })) : []),
-    { id: "session", label: "Session", title: "Session page: launch clips per group" },
-  ]);
-  const chosenTab = $derived(session ? "session" : `page:${shownPage?.name}`);
+  // @req FR-1094, FR-1260: the page tabs; the Session page has none.
+  const tabs = $derived(
+    layout ? pageTabs(layout).map((t) => ({ id: `page:${t.name}`, label: t.name })) : [],
+  );
+  const chosenTab = $derived(`page:${shownPage?.name}`);
   function pickTab(id: string) {
     storeTab("Live", id);
-    if (id === "session") {
-      stopEditing();
-      session = true;
-      return;
-    }
-    session = false;
     page = pageTabs(layout!).find((t) => `page:${t.name}` === id)?.index ?? 0;
     selected = undefined;
     confirmDelete = false;
@@ -387,7 +370,7 @@
 </script>
 
 {#snippet addPageTab()}
-  {#if editing && layout && !session}
+  {#if editing && layout}
     <!-- @req FR-383 -->
     <button
       type="button"
@@ -402,10 +385,7 @@
 {/snippet}
 
 {#snippet status()}
-  {#if session}
-    <!-- Narrow bars scroll the session's controls instead of cutting them off. -->
-    <div class="sessionbar">{@render sessionBar?.()}</div>
-  {:else if editing}
+  {#if editing}
     <!-- @req FR-545, FR-1094 -->
     <span role="status">Editing page</span>
   {:else if holdHint}
@@ -422,7 +402,7 @@
 {/snippet}
 
 <div class="cp">
-  <!-- @req FR-505, FR-386, FR-440, FR-1080, FR-1090, FR-1094 -->
+  <!-- @req FR-505, FR-386, FR-1080, FR-1090, FR-1094 -->
   <ViewBar
     label="Live"
     tabs={{
@@ -432,10 +412,9 @@
       onPick: pickTab,
       trailing: addPageTab,
     }}
-    status={session || editing || holdHint ? status : undefined}
-    stretch={session}
-    help={editing && !session ? editHint : undefined}
-    actions={layout && !session && !editing
+    status={editing || holdHint ? status : undefined}
+    help={editing ? editHint : undefined}
+    actions={layout && !editing
       ? [
           {
             label: "Edit page",
@@ -446,16 +425,18 @@
           },
         ]
       : []}
-    primary={editing && !session ? { label: "Done", run: stopEditing } : undefined}
-    menu={[{ label: "Connections", run: () => onconnections?.() }]}
+    primary={editing ? { label: "Done", run: stopEditing } : undefined}
+    menu={[
+      // @req FR-1263
+      ...(ontempo ? [{ label: "Tempo and launch", run: ontempo }] : []),
+      { label: "Connections", run: () => onconnections?.() },
+    ]}
     right={toggles}
   />
 
   <div class="under">
     <div class="body">
-      {#if session}
-        <div class="area">{@render sessionBody?.()}</div>
-      {:else if show.layouts.length === 0}
+      {#if show.layouts.length === 0}
         <section class="empty">
           <h2>Control pages</h2>
           <p>
@@ -772,17 +753,6 @@
   }
   .empty p {
     color: var(--muted);
-  }
-  .sessionbar {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    overflow-x: auto;
-  }
-  .sessionbar > :global(*) {
-    flex: none;
   }
   .under {
     flex: 1;

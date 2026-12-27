@@ -1,7 +1,7 @@
 // "Go to page" of a button (FR-1062): the page is shown on the device on
 // which the button was pressed. The screen that shows pages listens here.
 
-/** A page of the shown layout by name; without one the Session page. */
+/** A page of the shown layout by name; without one the hidden Session page (FR-1260). */
 export interface PageRequest {
   page?: string;
 }

@@ -184,7 +184,7 @@ describe("Launching on the beat (US-173)", () => {
     expect(clipState(column("Front", { playing: "Verse" }), "Chorus")).toBe("stopped");
   });
 
-  // @req US-173, FR-440
+  // @req US-173, FR-451
   it("lets Stop all of the fixed strip act on the Session page", () => {
     expect(sessionActive(state([front]))).toBe(false);
     expect(sessionActive(state([column("Front", { playing: "Verse" })]))).toBe(true);
@@ -291,7 +291,7 @@ describe("Session clips from controls (US-194)", () => {
 });
 
 describe("Session on the phone (US-106)", () => {
-  // @req US-106, FR-507
+  // @req US-106
   it("steps through the columns one at a time", () => {
     expect(stepColumn(0, 3, 1)).toBe(1);
     expect(stepColumn(2, 3, 1)).toBe(2);
@@ -302,7 +302,7 @@ describe("Session on the phone (US-106)", () => {
     expect(swipeStep(10)).toBe(0);
   });
 
-  // @req US-106, FR-506
+  // @req US-106
   it("launches a whole row from its full-width button as on the wide layout", () => {
     expect(launchRowMessage("Verse")).toEqual(launchRowMessage("Verse"));
     expect(rowState(state([front, back, fx]), verse)).toBe("2 clips");

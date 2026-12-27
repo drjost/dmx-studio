@@ -130,17 +130,8 @@ describe("the view bar of Live", () => {
   });
 
   // @req US-644, FR-1082, FR-1094
-  it("shows bar, beat, BPM and Launch on the Session page and keeps the sub-view", async () => {
+  it("keeps the sub-view", async () => {
     open(LiveScreen);
-    click("Session", bar());
-    const status = zone("status");
-    expect(status.querySelector('[aria-label^="Bar "]')).not.toBeNull();
-    expect(status.querySelector('[aria-label="Tempo in beats per minute"]')).not.toBeNull();
-    expect(status.querySelector('[aria-label="Launch quantisation"]')).not.toBeNull();
-    expect(zones()).not.toContain("actions");
-    await leave();
-    open(LiveScreen);
-    expect(button("Session").getAttribute("aria-selected")).toBe("true");
     click("Page 2", bar());
     await leave();
     open(LiveScreen);
@@ -159,7 +150,7 @@ describe("the view bar of Live", () => {
     vi.advanceTimersByTime(700);
     flushSync();
     expect(text(zone("status"))).toBe("Editing page");
-    expect(names("tabs")).toEqual(["Show", "Page 2", "Session", "+"]);
+    expect(names("tabs")).toEqual(["Show", "Page 2", "+"]);
     expect(names("primary")).toEqual(["Done"]);
     expect(help()).toContain("Drag from the drawer onto an empty cell to add a control");
     expect(document.querySelector('[aria-label="Drawer"]')).not.toBeNull();
