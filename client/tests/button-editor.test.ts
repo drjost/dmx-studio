@@ -62,7 +62,7 @@ const strobeOn: Action = { type: "StartEffect", name: "Strobe" };
 const strobeOff: Action = { type: "StopEffect", name: "Strobe" };
 
 const edited = (control: Control, next: Control): Control =>
-  updateControl(layoutOf(control), 0, 0, listsChange(next)).layout.pages[0]!.controls[0]!;
+  updateControl(layoutOf(control), 0, 0, listsChange(next)).layout.pages[0]?.controls[0] as Control;
 
 describe("editing the lists", () => {
   // @req US-642, FR-1070
@@ -213,7 +213,7 @@ describe("nothing the old editor set is lost", () => {
         const start = kind.make(context);
         expect(start, action.type).not.toBeNull();
         // Every value of the action has a field that sets it.
-        let now: Action = start!;
+        let now = start as Action;
         for (const field of kind.fields) {
           if (field.when && !field.when(action)) continue;
           if (field.input === "number") now = field.set(now, field.get(action));

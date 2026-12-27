@@ -2,7 +2,6 @@
   // The properties of the control selected in edit mode (FR-389): label,
   // targets or the actions of a button, behaviour, colour and size, and the
   // settings of its kind.
-  import type { Behaviour } from "../protocol/Behaviour";
   import type { Attribute } from "../protocol/Attribute";
   import type { ClientMessage } from "../protocol/ClientMessage";
   import type { Control } from "../protocol/Control";

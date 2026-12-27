@@ -192,6 +192,7 @@
         hold(e);
       }}
       onpointerup={letGo}
+      onpointerleave={() => (touched = false)}
       onpointercancel={letGo}
       onlostpointercapture={letGo}
     >
