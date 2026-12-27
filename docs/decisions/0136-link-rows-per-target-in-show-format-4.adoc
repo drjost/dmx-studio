@@ -1,8 +1,8 @@
 [#ADR-0136]
 = ADR-0136: Keep what a control drives on each link row, not on the control, in show format 4
-:status: proposed
+:status: accepted
 :date: 2026-12-27
-:decision-makers: drjost (to decide), proposed by agent
+:decision-makers: drjost (accepted 2026-12-27), proposed by agent
 
 Status:: {status}
 Traces to:: <<FR-1220>>, <<FR-1224>>, <<FR-1227>>, <<FR-1228>>, <<FR-1232>>, <<FR-1239>>, <<FR-1246>>, <<ADR-0074>>, <<ADR-0127>>
@@ -26,7 +26,7 @@ they stored?
 == Considered options
 
 . *Do nothing*: keep `behaviour` and `attribute` on the control and add per-target attributes in `sends`. Two places say what a target does.
-. *Rows on the control*: `Control.rows`, each `{target: Link, drive, send}`, where `drive` is one of `Attribute(a)`, `Output(o, a)`, `Value`, `ChannelValue`, `Speed`, `Size`, `Input(name)` or `Level`; `behaviour`, `attribute` and `sends` go for faders, knobs, XY pads and colour mixers. Format 4, older files refused.
+. *Rows on the control*: `Control.rows`, each `{target: Link, drive, send}`, where `drive` is one of `Attribute(a)`, `Output(o, a)`, `Value`, `ChannelValue`, `Speed`, `Size`, `Input(name)` or `GroupMaster` (Q-632; no scene rows, Q-631); `behaviour`, `attribute` and `sends` go for faders, knobs, XY pads and colour mixers. Format 4, older files refused.
 . *Rows inside each `Link` variant* (an attribute field on Group, Fixture, …): the same target twice means two equal links, and buttons and actions would carry fields they never use.
 
 == Decision outcome

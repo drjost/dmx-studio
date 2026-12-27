@@ -14,4 +14,4 @@ or drives two inputs the same way.
 * Given a target whose rows already drive every attribute its fixtures have, when I look at its rows, then Duplicate is disabled on each of them.
 * Given a row whose attribute I change to one another row of the same target already drives, then the change is refused and the other row is named.
 * Given a target with two rows, when I remove one, then the other stays; when I remove the last one, then the target leaves the panel.
-* Given a fader with rows Red and Blue, when I look at it on the Live page, then it shows "Red +1" in front of its value (as decided in Q-635).
+* Given a fader with rows Red and Blue, when I look at it on the Live page, then it shows "Red +1" in front of its value, and its label stays as I wrote it.

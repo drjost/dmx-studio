@@ -2674,9 +2674,9 @@
 |<<FR-1230,FR-1230>> |Rows of a DMX channel or a group channel |draft |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>>, <<NEED-082,NEED-082>> |<<US-695,US-695>> |– |– |–
 |<<FR-1231,FR-1231>> |Speed and Size rows of an effect |draft |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-693,US-693>> |– |– |–
 |<<FR-1232,FR-1232>> |A row that feeds an input of an effect |draft |<<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-693,US-693>> |<<ADR-0136,ADR-0136>> |– |–
-|<<FR-1233,FR-1233>> |The Level row of a scene |draft |<<NEED-081,NEED-081>>, <<NEED-082,NEED-082>> |<<US-693,US-693>> |– |– |–
+|<<FR-1233,FR-1233>> |The Level row of a scene |obsolete |<<NEED-081,NEED-081>>, <<NEED-082,NEED-082>> |– |– |– |–
 |<<FR-1234,FR-1234>> |Two lists, filled by the picker or by a drop |draft |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-694,US-694>> |– |– |–
-|<<FR-1235,FR-1235>> |Choose effects and scenes in the target picker |draft |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-694,US-694>> |– |– |–
+|<<FR-1235,FR-1235>> |Choose effects in the target picker |draft |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-694,US-694>> |– |– |–
 |<<FR-1236,FR-1236>> |Apply the picker to the rows |draft |<<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-082,NEED-082>> |<<US-694,US-694>> |– |– |–
 |<<FR-1237,FR-1237>> |No behaviour switch on faders and knobs |draft |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-690,US-690>> |– |– |–
 |<<FR-1238,FR-1238>> |What a fader shows with several rows |draft |<<NEED-015,NEED-015>>, <<NEED-082,NEED-082>> |<<US-691,US-691>> |– |– |–
@@ -3169,14 +3169,14 @@
 |<<Q-620,Q-620>> |Is Settings on the phone a list of sections or one long page? |answered |<<FR-1200,FR-1200>>, <<ADR-0135,ADR-0135>> |<<FR-1200,FR-1200>>, <<ADR-0135,ADR-0135>> |drjost, 2026-12-27
 |<<Q-621,Q-621>> |May a project be deleted from the phone? |answered |<<FR-1206,FR-1206>> |<<FR-1206,FR-1206>> |drjost, 2026-12-27
 |<<Q-622,Q-622>> |Does every view opened from More get the back button and the name that was tapped? |answered |<<FR-1208,FR-1208>> |<<FR-1208,FR-1208>> |drjost, 2026-12-27
-|<<Q-630,Q-630>> |What does the first row of a group or fixture without any Intensity channel drive? |open |<<FR-1221,FR-1221>> |– |–
-|<<Q-631,Q-631>> |Does a fader still get a Level row for a scene, although scene faders were dropped? |open |<<FR-1233,FR-1233>>, <<ADR-0127,ADR-0127>> |– |–
-|<<Q-632,Q-632>> |Where does the group master fader go, now that a group row drives Intensity? |open |<<FR-1228,FR-1228>> |– |–
-|<<Q-633,Q-633>> |How does a Channel value fader (FR-721) appear without the behaviour switch? |open |<<FR-1230,FR-1230>> |– |–
-|<<Q-634,Q-634>> |What travel does a fader have with a Speed row and other rows? |open |<<FR-1231,FR-1231>> |– |–
-|<<Q-635,Q-635>> |What does a fader show on its face when it has several rows? |open |<<FR-1238,FR-1238>> |– |–
-|<<Q-636,Q-636>> |Does the colour wheel still mix white and amber while their slider is shown? |open |<<FR-1244,FR-1244>> |– |–
-|<<Q-637,Q-637>> |Can the white, amber and UV rows of a colour picker be changed, duplicated and removed like the rows of a colour mixer? |open |<<FR-1242,FR-1242>>, <<FR-1245,FR-1245>> |– |–
-|<<Q-638,Q-638>> |What does an effect input get when its row on a control is removed? |open |<<FR-1232,FR-1232>> |– |–
-|<<Q-639,Q-639>> |Do the rows of a colour mixer get a send amount? |open |<<FR-1227,FR-1227>>, <<FR-1239,FR-1239>> |– |–
+|<<Q-630,Q-630>> |What does the first row of a group or fixture without any Intensity channel drive? |answered |<<FR-1221,FR-1221>> |<<FR-1221,FR-1221>> |drjost, 2026-12-27
+|<<Q-631,Q-631>> |Does a fader still get a Level row for a scene, although scene faders were dropped? |answered |<<FR-1233,FR-1233>>, <<ADR-0127,ADR-0127>> |<<FR-1233,FR-1233>>, <<FR-1234,FR-1234>>, <<FR-1235,FR-1235>>, <<US-693,US-693>>, <<US-694,US-694>>, <<ADR-0136,ADR-0136>> |drjost, 2026-12-27
+|<<Q-632,Q-632>> |Where does the group master fader go, now that a group row drives Intensity? |answered |<<FR-1228,FR-1228>> |<<FR-1222,FR-1222>>, <<FR-1228,FR-1228>> |drjost, 2026-12-27
+|<<Q-633,Q-633>> |How does a Channel value fader (FR-721) appear without the behaviour switch? |answered |<<FR-1230,FR-1230>> |<<FR-1230,FR-1230>> |drjost, 2026-12-27
+|<<Q-634,Q-634>> |What travel does a fader have with a Speed row and other rows? |answered |<<FR-1231,FR-1231>> |<<FR-1231,FR-1231>> |drjost, 2026-12-27
+|<<Q-635,Q-635>> |What does a fader show on its face when it has several rows? |answered |<<FR-1238,FR-1238>> |<<FR-1238,FR-1238>> |drjost, 2026-12-27
+|<<Q-636,Q-636>> |Does the colour wheel still mix white and amber while their slider is shown? |answered |<<FR-1244,FR-1244>> |<<FR-1244,FR-1244>> |drjost, 2026-12-27
+|<<Q-637,Q-637>> |Can the white, amber and UV rows of a colour picker be changed, duplicated and removed like the rows of a colour mixer? |answered |<<FR-1242,FR-1242>>, <<FR-1245,FR-1245>> |<<FR-1225,FR-1225>>, <<FR-1245,FR-1245>> |drjost, 2026-12-27
+|<<Q-638,Q-638>> |What does an effect input get when its row on a control is removed? |answered |<<FR-1232,FR-1232>> |<<FR-1232,FR-1232>> |drjost, 2026-12-27
+|<<Q-639,Q-639>> |Do the rows of a colour mixer get a send amount? |answered |<<FR-1227,FR-1227>>, <<FR-1239,FR-1239>> |<<FR-1227,FR-1227>> |drjost, 2026-12-27
 |===

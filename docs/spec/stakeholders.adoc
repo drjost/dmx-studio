@@ -686,7 +686,8 @@ desk still shows the scene as saved.
 
 [#NEED-082]
 === NEED-082: Say for each target what a Live control drives on it
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: drjost, 2026-12-27 (chat: "lets rework the linking properties when setting up live controls. review the current state: does it make sense? how does it know to connect intensity with the fader? maybe i want all red when clicking the group?"; interview of 2026-12-27; "add possibility to duplicate an entry but then choose the next unused attribute of the group/fixture/effect/channel as set. user maybe needs to have more than one input driven by a control the same way. group those who belong to the same entity together. make them individually deleteable"; "how about the x-y or position controls?"); prototype claude.ai artifact EZ6nSGZAHGWTVfotpNutb5

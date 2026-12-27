@@ -3449,70 +3449,100 @@ Applied in:: <<FR-1208>>
 
 [#Q-630]
 == Q-630: What does the first row of a group or fixture without any Intensity channel drive?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1221>>
 Asked:: 2026-12-27, agent (spec of the Link panel rows)
 Recommended:: Intensity all the same, with every fixture named as left alone (FR-1223), so the rule stays one sentence and the operator sees at once why nothing happens. Alternative: the first attribute the target has in the order of the attribute list (Red for an RGB par without dimmer), which works at once but surprises when the same drop gives different rows.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1221>>
 
 [#Q-631]
 == Q-631: Does a fader still get a Level row for a scene, although scene faders were dropped?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1233>>, <<ADR-0127>>
 Asked:: 2026-12-27, agent (spec of the Link panel rows)
 Recommended:: No: offer only effects in the list "Effects & scenes" of a fader or knob (and name it "Effects"), and set FR-1233 obsolete. Scene faders were dropped on 2026-12-27 (ADR-0127, FR-1142) and the engine has no scene level any more; scenes are recalled by buttons, the scene list and the crossfader. If a Level row of a scene is wanted, it needs a new meaning first (for example recall the scene when the fader passes 50 %).
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1233>>, <<FR-1234>>, <<FR-1235>>, <<US-693>>, <<US-694>>, <<ADR-0136>>
 
 [#Q-632]
 == Q-632: Where does the group master fader go, now that a group row drives Intensity?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1228>>
 Asked:: 2026-12-27, agent (spec of the Link panel rows)
 Recommended:: Offer "Group master" as the last entry of the attribute choice of a group row, below a separator. It scales the group after the mix (FR-541) as a Level fader does today, but only when chosen; a new row stays Intensity. The group master stays in Channels and on the group mixer as well.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1222>>, <<FR-1228>>
 
 [#Q-633]
 == Q-633: How does a Channel value fader (FR-721) appear without the behaviour switch?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1230>>
 Asked:: 2026-12-27, agent (spec of the Link panel rows)
 Recommended:: As the choice "Channel value" on the row of a DMX channel or group channel, next to "Value"; offered only while that row is the only row of a fader. Adding a second row to such a fader turns the first row back to Value with a short note on the row. Alternative: keep a separate control kind "Channel remote".
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1230>>
 
 [#Q-634]
 == Q-634: What travel does a fader have with a Speed row and other rows?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1231>>
 Asked:: 2026-12-27, agent (spec of the Link panel rows)
 Recommended:: The travel stays 0 to 100 % for every control; a Speed row maps 0 to 100 % of the fader to 0 to 200 % speed (100 % speed at the middle), so rows with different ranges share one fader. Today a Speed fader alone has a travel of 200 %.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1231>>
 
 [#Q-635]
 == Q-635: What does a fader show on its face when it has several rows?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1238>>
 Asked:: 2026-12-27, agent (spec of the Link panel rows)
 Recommended:: The attribute or effect setting of the first row and "+n" for the further rows ("Red +1"), the value as today; the label of the control stays as the operator wrote it. On a phone only the label and the value.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1238>>
 
 [#Q-636]
 == Q-636: Does the colour wheel still mix white and amber while their slider is shown?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1244>>
 Asked:: 2026-12-27, agent (spec of the Link panel rows)
 Recommended:: No: while the slider of a part is shown, the wheel leaves that part to the slider and mixes only the parts that have none; with RGB alone the wheel keeps mixing as FR-404 says. So the operator sees one control per channel and nothing fights over it.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1244>>
 
 [#Q-637]
 == Q-637: Can the white, amber and UV rows of a colour picker be changed, duplicated and removed like the rows of a colour mixer?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1245>>, <<FR-1242>>
 Asked:: 2026-12-27, agent (spec of the Link panel rows)
 Recommended:: Yes, the same rows as on the colour mixer (attribute choice, Duplicate, Remove, send amount), since drjost called them outputs; the wheel stays one line with a fixed meaning. Switching the part off in "Colour channels" removes its rows.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1225>>, <<FR-1245>>
 
 [#Q-638]
 == Q-638: What does an effect input get when its row on a control is removed?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1232>>
 Asked:: 2026-12-27, agent (spec of the Link panel rows)
 Recommended:: Its fixed value, the last value the control sent; the previous source is not remembered. An input has one source (FR-961), and remembering old sources would keep a hidden second link.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1232>>
 
 [#Q-639]
 == Q-639: Do the rows of a colour mixer get a send amount?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1227>>, <<FR-1239>>
 Asked:: 2026-12-27, agent (spec of the Link panel rows)
 Recommended:: Yes, every row has one, as on the XY pad, so that one group gets less blue than another from the same mixer; the prototype showed none only for space. 100 % is shown dimmed so that the rows stay calm.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1227>>
