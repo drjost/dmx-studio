@@ -130,8 +130,8 @@ function named(show: State, channel: FlowChannel, source: FlowSource) {
     const latest = source.name === "Scenes" ? "" : source.name;
     return { name: latest ? `Scenes · ${latest}` : "Scenes", short: "Scenes", kind: "scenes" };
   }
-  if (source.kind === "Fader" || source.kind === "Scene") {
-    return { name: source.name, short: source.name, kind: "scene fader" };
+  if (source.kind === "Scene") {
+    return { name: source.name, short: source.name, kind: "scene" };
   }
   if (source.kind === "Effect") {
     const kind = source.after_mix ? "effect · after the mix" : "effect";

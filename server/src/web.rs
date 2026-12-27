@@ -31,8 +31,8 @@ use crate::engine::{
     Attribute, Cell, ChannelRoute, ChannelRule, ChannelType, ChannelsReport, Command, EffectRate,
     EngineError, EngineHandle, FixtureCopy, FixtureEdit, FixtureId, FixtureKey, FixtureType,
     FlashTarget, FlowQuery, FlowReport, HangOutput, MuteTarget, NewFixture, Orientation,
-    PROGRAMMER, PaletteChange, Percent, Processing, Quantise, Rgb, RowKey, SceneTiming, State,
-    ValuesQuery, ValuesReport,
+    PROGRAMMER, PaletteChange, Percent, Processing, Quantise, Rgb, RowKey, ScenePart, SceneTiming,
+    State, ValuesQuery, ValuesReport,
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
@@ -308,10 +308,39 @@ pub enum ClientMessage {
     RemoveMidiLink {
         input: MidiInput,
     },
-    /// Moves the on-screen fader of a scene, in percent.
-    SetSceneFader {
-        name: String,
-        level: f32,
+    /// Stores the parts of the current scene and the ticked changed ones
+    /// (FR-1129); `button` for the button action, which the show may forbid.
+    SaveCurrentScene {
+        #[serde(default)]
+        #[ts(optional, as = "Option<Vec<ScenePart>>")]
+        include: Vec<ScenePart>,
+        #[serde(default)]
+        #[ts(optional, as = "Option<bool>")]
+        button: bool,
+    },
+    /// Stores every part as a new scene (FR-1131).
+    SaveSceneAsNew,
+    /// Adds a part to a scene or removes it (FR-1134).
+    SetScenePart {
+        scene: String,
+        part: ScenePart,
+        on: bool,
+    },
+    /// The fade time of a scene (FR-1134).
+    SetSceneFade {
+        scene: String,
+        fade_ms: u32,
+    },
+    /// Keeps only the looks of these fixtures in a scene (FR-1147).
+    KeepOnlyFixtures {
+        scene: String,
+        fixtures: Vec<FixtureId>,
+    },
+    /// Recalls the scene that was current before (FR-1063).
+    RecallPreviousScene,
+    /// The show setting "Buttons may save scenes" (FR-1065).
+    SetButtonsSave {
+        on: bool,
     },
     /// Saves fixtures in the order of selection as a group.
     SaveGroup {
@@ -963,10 +992,22 @@ impl TryFrom<ClientMessage> for Command {
             // @req FR-031
             ClientMessage::SetMidiLink { link } => Command::SetMidiLink { link },
             ClientMessage::RemoveMidiLink { input } => Command::RemoveMidiLink { input },
-            ClientMessage::SetSceneFader { name, level } => Command::SetSceneFader {
-                name,
-                level: Percent(level),
+            ClientMessage::SaveCurrentScene { include, button } => {
+                Command::SaveCurrentScene { include, button }
+            }
+            ClientMessage::SaveSceneAsNew => Command::SaveSceneAsNew,
+            ClientMessage::SetScenePart { scene, part, on } => {
+                Command::SetScenePart { scene, part, on }
+            }
+            ClientMessage::SetSceneFade { scene, fade_ms } => Command::SetSceneFade {
+                scene,
+                fade: Duration::from_millis(u64::from(fade_ms)),
             },
+            ClientMessage::KeepOnlyFixtures { scene, fixtures } => {
+                Command::KeepOnlyFixtures { scene, fixtures }
+            }
+            ClientMessage::RecallPreviousScene => Command::RecallPreviousScene,
+            ClientMessage::SetButtonsSave { on } => Command::SetButtonsSave { on },
             // @req FR-051, FR-055, FR-930, FR-940
             ClientMessage::SaveGroup { name, fixtures } => Command::SaveGroup { name, fixtures },
             ClientMessage::SetGroupFixtures { name, fixtures } => {

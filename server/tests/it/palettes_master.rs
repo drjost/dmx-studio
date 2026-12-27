@@ -287,13 +287,13 @@ fn a_fade_blends_from_the_old_to_the_new_colour() {
 
 // @req FR-934
 #[test]
-fn a_fade_also_blends_a_scene_on_its_fader() {
+fn a_fade_also_blends_a_recalled_scene() {
     let (mut engine, ids) = rig();
     engine.apply_colour_name(&ids[..1], "Primary 1").unwrap();
     engine.save_scene("Look", &ids[..1], NO_FADE).unwrap();
     engine.set(&ids[..1], Attribute::Red, Percent(0.0));
-    engine.set_scene_fader("Look", Percent(100.0)).unwrap();
     let start = Instant::now();
+    engine.recall_scene("Look", start).unwrap();
 
     engine.switch_master("Cold", fade(1000), start).unwrap();
 
@@ -650,13 +650,13 @@ fn a_cell_of_a_missing_palette_is_refused_and_buttons_follow_a_rename() {
 
     engine.rename_palette("Cold", "Ice").unwrap();
 
-    assert_eq!(engine.scenes()[0].clips["Look"], cell("Ice").unwrap());
+    assert_eq!(scene(&engine, "Night").clips["Look"], cell("Ice").unwrap());
     let again = loaded(&saved(&engine));
     assert_eq!(
         again.layouts()[0].pages[0].controls[0].targets,
         palette_button("Ice").targets
     );
-    assert_eq!(again.scenes()[0].clips["Look"], cell("Ice").unwrap());
+    assert_eq!(scene(&again, "Night").clips["Look"], cell("Ice").unwrap());
 }
 
 // --- The state and the commands of devices ---
@@ -690,6 +690,10 @@ fn devices_see_names_master_and_missing_names() {
         .find(|c| c.name == "Background")
         .expect("kept");
     assert_eq!(background.colour, WARM_B);
+}
+
+fn scene<'a>(engine: &'a Engine, name: &str) -> &'a dmx_studio::engine::Scene {
+    engine.scenes().iter().find(|s| s.name == name).unwrap()
 }
 
 // --- Older shows ---
@@ -742,7 +746,7 @@ fn a_show_with_one_palette_keeps_its_references_and_its_output() {
         .unwrap();
     again.recall_scene("Look", Instant::now()).unwrap();
     assert_eq!(shown(&again, 1), dmx(WARM_A));
-    assert_eq!(again.scenes()[0].colours[0].colour, "Accent");
+    assert_eq!(scene(&again, "Look").colours[0].colour, "Accent");
 }
 
 // @req US-620, FR-952
@@ -778,7 +782,7 @@ fn a_show_with_two_palettes_turns_differing_references_into_values() {
     assert_eq!(shown(&again, 1), dmx(COLD_A));
     assert_eq!(shown(&again, 5), dmx(COLD_1));
     assert_eq!(shown(&again, 9), dmx(WARM_A), "as before");
-    assert_eq!(again.scenes()[0].colours.len(), 2);
+    assert_eq!(scene(&again, "Look").colours.len(), 2);
 }
 
 // @req FR-952

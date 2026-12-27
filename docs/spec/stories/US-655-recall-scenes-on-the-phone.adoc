@@ -1,6 +1,6 @@
 [#US-655]
 = US-655: Recall scenes on the phone
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1139>>
 
 As a lighting operator, I want to recall scenes from my phone and see the

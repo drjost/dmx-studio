@@ -101,6 +101,15 @@ describe("the view bar of Live", () => {
     expect(opened).toEqual(["Connections"]);
   });
 
+  // @req US-652, FR-1132
+  it("names the current scene on the Scenes toggle", () => {
+    open(LiveScreen, { show: show({ layouts: [layout(2)], current_scene: "Chorus" }) });
+    click("Scenes · Chorus", bar());
+    expect(dialog("Scenes")).toBeTruthy();
+    click("Scenes · Chorus", bar());
+    expect(dialog("Scenes")).toBeUndefined();
+  });
+
   // @req US-644, FR-1087, FR-1094
   it("opens one right panel at a time and remembers it", async () => {
     open(LiveScreen);

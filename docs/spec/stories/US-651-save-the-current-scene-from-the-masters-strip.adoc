@@ -1,6 +1,6 @@
 [#US-651]
 = US-651: Save the current scene from the masters strip
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1125>>, <<FR-1128>>, <<FR-1129>>, <<FR-1130>>, <<FR-1131>>, <<FR-1141>>
 
 As a lighting operator, I want to see in the fixed strip which scene is

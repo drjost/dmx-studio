@@ -163,7 +163,7 @@ describe("acting on MIDI input (US-013)", () => {
   });
 
   // @req FR-032
-  it("recalls a scene with a note and fades it with a control change", () => {
+  it("recalls a scene with a note and with a control change", () => {
     const scene = { type: "Scene", name: "Warm wash" } as const;
     const { r, sent } = router(show({ midi_links: [note(1, scene), control(1, scene)] }));
 
@@ -172,7 +172,7 @@ describe("acting on MIDI input (US-013)", () => {
 
     expect(sent).toEqual([
       { type: "RecallScene", name: "Warm wash" },
-      { type: "SetSceneFader", name: "Warm wash", level: 100 },
+      { type: "RecallScene", name: "Warm wash" },
     ]);
   });
 

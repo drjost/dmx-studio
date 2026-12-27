@@ -581,7 +581,7 @@ fn reopen(engine: &Engine, ids: &[FixtureId]) -> Engine {
 }
 
 /// A show as older versions wrote it, without orders and rules: a scene and
-/// its fader, two controls (one through the group channel) and an effect.
+/// two controls (one through the group channel) and an effect.
 fn older_show() -> (Engine, Vec<FixtureId>) {
     let (mut engine, ids) = rig();
     engine.set(&ids[..2], INTENSITY, Percent(35.0));
@@ -597,7 +597,6 @@ fn older_show() -> (Engine, Vec<FixtureId>) {
         .set_layout(layout(&[
             ("zeta", on_fixture(ids[0])),
             ("Beta", on_front("Intensity")),
-            ("Look fader", json!({"type": "Scene", "name": "Look"})),
         ]))
         .unwrap();
     (engine, ids)
@@ -628,10 +627,6 @@ fn an_older_show_gets_the_order_of_kind_and_name_with_default_rules() {
         .load_project(&project, Instant::now(), Duration::ZERO)
         .unwrap();
 
-    let fader = RowKey {
-        kind: RowKind::Fader,
-        ..row("Look")
-    };
     let through_group = RowKey {
         kind: RowKind::Effect,
         ..row_via("Breathe", "Intensity")
@@ -640,7 +635,6 @@ fn an_older_show_gets_the_order_of_kind_and_name_with_default_rules() {
         keys(&opened, ids[0], INTENSITY),
         [
             scenes_row(),
-            fader,
             row_via("Beta", "Intensity"),
             row("zeta"),
             through_group,
@@ -663,7 +657,6 @@ fn an_older_show_keeps_its_output() {
             .send_group_channel("Beta", "Front", "Intensity", Percent(20.0), start)
             .unwrap();
         engine.set_from("zeta", &ids[..1], RED, Percent(10.0));
-        engine.set_scene_fader("Look", Percent(50.0)).unwrap();
         engine.start_effect("Breathe", start).unwrap();
     };
     // The values that the fixed rule of ADR-0060 gives: the highest
@@ -678,7 +671,7 @@ fn an_older_show_keeps_its_output() {
         assert_eq!(engine.frame_at(now), frame, "at {millis}");
         if millis == 0 {
             assert_eq!(frame.universe(1)[0], byte(35.0), "the highest intensity");
-            assert_eq!(frame.universe(1)[1], byte(80.0), "the fader changed last");
+            assert_eq!(frame.universe(1)[1], byte(10.0), "the control changed last");
         }
     }
 }

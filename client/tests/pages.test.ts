@@ -132,6 +132,7 @@ describe("the drawer of the edit mode", () => {
       "XY pad",
       "Knob",
       "Crossfader",
+      "Scene list",
       "Gobo wheel",
       "Label",
       "Colour mixer",

@@ -1,6 +1,6 @@
 [#US-654]
 = US-654: Place scene buttons and scene lists on Live pages
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1137>>, <<FR-1138>>
 
 As a lighting operator, I want scene buttons and a scene list on my Live

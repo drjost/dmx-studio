@@ -191,16 +191,13 @@ describe("linked controls", () => {
     expect(pressMessage(freeze, show())).toEqual({ type: "SetFreeze", active: true });
   });
 
-  // @req US-014, FR-040, FR-130, FR-378
-  it("fades the linked scene or sets the linked attribute of the selection with a fader", () => {
+  // @req US-014, FR-040, FR-378
+  it("sends nothing for a scene, which has no fader, and sets the linked attribute of the selection with a fader", () => {
     const scene: Control = { ...fader, link: { type: "Scene", name: "Warm wash" } };
     const intensity: Control = { ...fader, link: { type: "Attribute", attribute: "Intensity" } };
 
-    expect(faderMessage(scene, show(), [], 50)).toEqual({
-      type: "SetSceneFader",
-      name: "Warm wash",
-      level: 50,
-    });
+    // ADR-0127: scene faders are dropped.
+    expect(faderMessage(scene, show(), [], 50)).toBeNull();
     expect(faderMessage(intensity, show(), [1, 2], 30)).toEqual({
       type: "Set",
       fixtures: [1, 2],

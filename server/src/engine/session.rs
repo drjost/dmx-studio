@@ -532,6 +532,8 @@ impl Engine {
             self.next_instant = false;
         }
         changed |= self.tick_effects(now);
+        // @req FR-1122
+        changed |= self.tick_controls(now);
         changed
     }
 
@@ -550,14 +552,6 @@ impl Engine {
             Some(Cell::Effect { instance }) => Some(instance.clone()),
             _ => None,
         }
-    }
-
-    /// The effect instances of the row of `scene`.
-    fn row_effects(&self, scene: &Scene) -> Vec<String> {
-        self.session_columns()
-            .iter()
-            .filter_map(|(column, _)| Self::cell_effect(scene, column))
-            .collect()
     }
 
     /// Lets the clip of `column` hold `instance`: it starts, or goes on, and
@@ -629,7 +623,7 @@ impl Engine {
     /// Starts the clip of `scene` in `column` at `at`: its look fades in over
     /// the fade time of the scene, and a clip that already plays restarts (FR-443,
     /// FR-523).
-    // @req FR-443, FR-523, FR-819
+    // @req FR-443, FR-523, FR-1123
     fn start_clip(&mut self, column: &str, scene: &str, at: Instant) {
         let Ok(index) = self.scene_index(scene) else {
             return;
@@ -741,53 +735,32 @@ impl Engine {
         }
     }
 
-    /// The clips of a scene recalled from a scene button or crossfader:
-    /// each column with a clip takes it over, and what only the scene
-    /// before holds stops (FR-521, FR-819).
-    // @req FR-521, FR-819
+    /// The clips of a recalled scene (FR-443): each column with a clip takes
+    /// it over, a stop mark stops its column, and every other column goes on
+    /// (FR-1121).
+    // @req FR-443, FR-1121, FR-1123
     pub(super) fn recall_clips(&mut self, scene: &Scene, now: Instant) {
-        // The instances of the scene that is replaced and those of the clips
-        // that play; `current_scene` is still the one before.
-        // @req FR-819
-        let mut before: Vec<String> = self
-            .columns
-            .values()
-            .filter_map(|r| r.instance.clone())
-            .collect();
-        if let Some(current) = &self.current_scene
-            && let Ok(index) = self.scene_index(current)
-        {
-            before.extend(self.row_effects(&self.scenes[index]));
-        }
-        let after = self.row_effects(scene);
         for (column, _) in self.session_columns() {
-            let instance = Self::cell_effect(scene, &column);
-            self.columns.entry(column.clone()).or_default().instance = instance;
-            let found = self.content(scene, &column);
-            if let Content::Clip = found {
-                let run = self.columns.entry(column.clone()).or_default();
-                run.playing = Some(scene.name.clone());
-                run.start = Some(now);
-                run.restore.clear();
-                run.names.clear();
-                run.orders.clear();
-                // @req FR-950
-                self.switch_by_cell(scene, &column, now);
-            } else if let Some(run) = self.columns.get_mut(&column) {
-                run.playing = None;
-                run.start = None;
-                run.restore.clear();
-                run.names.clear();
-                run.orders.clear();
+            match self.content(scene, &column) {
+                Content::Stop => self.end_clip(&column, now, false),
+                Content::Clip => {
+                    let instance = Self::cell_effect(scene, &column);
+                    let run = self.columns.entry(column.clone()).or_default();
+                    run.playing = Some(scene.name.clone());
+                    run.start = Some(now);
+                    run.restore.clear();
+                    run.names.clear();
+                    run.orders.clear();
+                    if let Some(name) = instance {
+                        run.instance = Some(name.clone());
+                        // A full engine refuses it.
+                        let _ = self.run_effect(&name, false, now);
+                    }
+                    // @req FR-950
+                    self.switch_by_cell(scene, &column, now);
+                }
+                Content::Empty => {}
             }
-        }
-        for name in before.iter().filter(|n| !after.contains(n)) {
-            self.drop_effect(name, now);
-        }
-        // Those of both scenes go on; they count as changed now, so that
-        // they win over the values the scene sets.
-        for name in &after {
-            let _ = self.run_effect(name, false, now);
         }
     }
 

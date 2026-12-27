@@ -33,8 +33,10 @@ mod effects;
 pub use effects::{EffectCellError, EffectRate, QueuedEffect};
 mod mixing;
 mod palettes;
+mod scenes;
 mod session;
 mod values;
+pub use scenes::{DEFAULT_SCENE, SceneEffect, ScenePart};
 pub use values::{
     ChannelLevel, FixtureValues, GroupChannelLevel, OutputLevel, ValuesQuery, ValuesReport,
     WatchedChannel, WatchedGroupChannel, WatchedOutput,
@@ -409,7 +411,7 @@ pub struct SceneValue {
 }
 
 /// A named look that is recalled with a fade.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Scene {
     pub name: String,
@@ -432,6 +434,23 @@ pub struct Scene {
     #[serde(default, skip_serializing_if = "is_default")]
     #[ts(as = "Option<SceneTiming>", optional)]
     pub timing: SceneTiming,
+    /// The levels of faders and knobs the scene holds, by name (FR-1120).
+    // @req FR-1120
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[ts(as = "Option<BTreeMap<String, f32>>", optional)]
+    pub controls: BTreeMap<String, f32>,
+    /// The effect instances the scene holds, by name.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[ts(as = "Option<BTreeMap<String, SceneEffect>>", optional)]
+    pub effects: BTreeMap<String, SceneEffect>,
+    /// The master palette, if the scene holds it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub palette: Option<String>,
+    /// The fixtures whose look the scene holds, also those without a value.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<FixtureId>>", optional)]
+    pub looks: Vec<FixtureId>,
 }
 
 /// Whether `value` equals the default of its type; such fields are left out.
@@ -830,6 +849,8 @@ struct Crossfader {
     next: String,
     /// The levels of the attributes of the next scene when it was picked.
     from: HashMap<(FixtureId, Attribute), f32>,
+    /// The positions of the controls of the next scene then.
+    controls: BTreeMap<String, f32>,
 }
 
 /// The attribute types that a scene can time on their own (FR-110).
@@ -984,8 +1005,8 @@ pub struct Engine {
     channel_controls: BTreeMap<(u16, u16, String), Override>,
     fades: HashMap<(FixtureId, Attribute), Fade>,
     scenes: Vec<Scene>,
-    /// On-screen faders linked to scenes, by scene name; only those above zero.
-    scene_faders: HashMap<String, Value>,
+    /// Recalled levels on their way, the current scene's baseline (ADR-0127).
+    scene_state: scenes::SceneState,
     /// Whether blackout is active.
     blackout: bool,
     /// The output held while freeze is active.
@@ -1152,6 +1173,8 @@ impl Engine {
             invert_tilt: false,
             swap: false,
         });
+        // @req FR-1126
+        self.sync_default();
         Ok(id)
     }
 
@@ -1700,14 +1723,6 @@ impl Engine {
             .map(|&l| Percent(l))
     }
 
-    /// Remembers the position `level` of the fader or knob `control`.
-    // @req FR-401, FR-009, FR-916
-    pub fn set_control_level(&mut self, control: &str, level: f32) {
-        self.control_levels
-            .insert(control.to_string(), level.clamp(0.0, 200.0));
-        self.drive_effects(control, level);
-    }
-
     /// The last position of each fader and knob.
     pub fn control_levels(&self) -> Vec<ControlLevel> {
         self.control_levels
@@ -1807,13 +1822,14 @@ impl Engine {
 
     /// Stores the current values of `fixtures` as the scene `name`; a scene
     /// of the same name is replaced.
-    // @req FR-012, FR-015, FR-560
+    // @req FR-015, FR-560, FR-1147
     pub fn save_scene(
         &mut self,
         name: &str,
         fixtures: &[FixtureId],
         fade: Duration,
     ) -> Result<(), EngineError> {
+        Self::check_not_default(name)?;
         let name = scene_name(name)?;
         // @req FR-837
         let (clips, timing) = self
@@ -1879,6 +1895,8 @@ impl Engine {
             colours,
             clips,
             timing,
+            looks: fixtures.to_vec(),
+            ..Scene::default()
         };
         match self.scenes.iter_mut().find(|s| s.name == scene.name) {
             Some(existing) => *existing = scene,
@@ -1893,15 +1911,15 @@ impl Engine {
     // @req FR-015
     pub fn rename_scene(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
         let to = scene_name(to)?;
+        if to != from {
+            Self::check_not_default(from)?;
+        }
         if to != from && self.scenes.iter().any(|s| s.name == to) {
             return Err(EngineError(format!("a scene named '{to}' already exists")));
         }
         let index = self.scene_index(from)?;
         if self.fallback.as_deref() == Some(from) {
             self.fallback = Some(to.clone());
-        }
-        if let Some(fader) = self.scene_faders.remove(from) {
-            self.scene_faders.insert(to.clone(), fader);
         }
         for fader in self.crossfaders.values_mut() {
             if fader.next == from {
@@ -1915,11 +1933,6 @@ impl Engine {
         if self.status_recall.as_deref() == Some(from) {
             self.status_recall = Some(to.clone());
         }
-        self.rename_rows(|row| {
-            if row.kind == RowKind::Fader && row.name == from {
-                row.name.clone_from(&to);
-            }
-        });
         // @req FR-1074
         let rename = |name: &mut String| {
             if name == from {
@@ -1942,6 +1955,17 @@ impl Engine {
                 _ => {}
             }
         }
+        // @req FR-1138
+        for control in self
+            .layouts
+            .iter_mut()
+            .flat_map(|l| &mut l.pages)
+            .flat_map(|p| &mut p.controls)
+        {
+            for scene in control.scenes.iter_mut().filter(|s| *s == from) {
+                scene.clone_from(&to);
+            }
+        }
         self.scenes[index].name = to;
         Ok(())
     }
@@ -1950,38 +1974,12 @@ impl Engine {
     // @req FR-015, FR-084
     pub fn delete_scene(&mut self, name: &str) -> Result<(), EngineError> {
         let index = self.scene_index(name)?;
+        Self::check_not_default(name)?;
         self.scenes.remove(index);
-        self.scene_faders.remove(name);
-        self.forget_rows(|row| row.kind == RowKind::Fader && row.name == name);
         if self.fallback.as_deref() == Some(name) {
             self.fallback = None;
         }
         self.crossfaders.retain(|_, c| c.next != name);
-        Ok(())
-    }
-
-    /// Sets the on-screen fader linked to the scene `name` to `level`: above
-    /// zero the intensities of the scene are output scaled by `level` and its
-    /// other attributes at their stored values, as the newest source; at zero
-    /// the fader adds nothing.
-    // @req FR-130
-    pub fn set_scene_fader(&mut self, name: &str, level: Percent) -> Result<(), EngineError> {
-        self.scene_index(name)?;
-        if level.0 <= 0.0 {
-            self.scene_faders.remove(name);
-        } else {
-            self.order += 1;
-            self.end_fallback();
-            self.end_fallback();
-            let fader = Value {
-                level: Percent(level.0.min(100.0)),
-                order: self.order,
-            };
-            // @req FR-1034
-            if self.scene_faders.insert(name.to_string(), fader).is_none() {
-                self.settle_rows();
-            }
-        }
         Ok(())
     }
 
@@ -2440,7 +2438,7 @@ impl Engine {
     /// one pressed last. A scene brings its stored values on every attribute
     /// of its fixtures, zero where it stores none; fixtures bring full
     /// intensity, or full colour if they have no intensity channel.
-    // @req FR-206, FR-207, FR-209
+    // @req FR-206, FR-207, FR-209, FR-1144
     fn flash_values(&self, now: Instant) -> HashMap<(FixtureId, Attribute), Value> {
         let mut values = HashMap::new();
         for flash in &self.flashes {
@@ -2730,6 +2728,8 @@ impl Engine {
             Some(existing) => *existing = layout,
             None => self.layouts.push(layout),
         }
+        // @req FR-1126
+        self.sync_default();
         // @req FR-1034
         self.settle_rows();
         Ok(())
@@ -2743,6 +2743,7 @@ impl Engine {
         if self.layouts.len() == before {
             return Err(EngineError(format!("there is no layout '{name}'")));
         }
+        self.sync_default();
         Ok(())
     }
 
@@ -2836,13 +2837,12 @@ impl Engine {
     /// Replaces the scenes, for example with the scenes of a saved show.
     pub fn restore_scenes(&mut self, scenes: Vec<Scene>) {
         self.scenes = scenes;
-        self.scene_faders.clear();
     }
 
     /// Starts the fade to the scene `name` at `now`: continuous attributes
     /// change linearly over the fade time, stepped ones switch at once.
     // @req FR-1037, FR-013, FR-014
-    // @req FR-110, FR-111, FR-112, FR-521
+    // @req FR-110, FR-111, FR-112
     pub fn recall_scene(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
         self.recall(name, now, false)?;
         // @req FR-1061
@@ -2880,21 +2880,6 @@ impl Engine {
     /// Whether the next scene recall cuts.
     pub fn next_instant(&self) -> bool {
         self.next_instant
-    }
-
-    /// Recalls the scene `name` at `now`, with its fades or, if `at_once`,
-    /// without them. Each attribute fades over the time of its type after
-    /// its delay, with the curve of the scene; dark fixtures take colour,
-    /// position and beam at once (move in black).
-    fn recall(&mut self, name: &str, now: Instant, at_once: bool) -> Result<(), EngineError> {
-        let scene = self.scenes[self.scene_index(name)?].clone();
-        self.apply_values(&scene, |_| true, now, at_once);
-        self.recall_clips(&scene, now);
-        // @req FR-400
-        self.current_scene = Some(scene.name.clone());
-        // @req FR-913
-        self.status_recall = Some(scene.name.clone());
-        Ok(())
     }
 
     /// Fades the values and palette colours of `scene` on the fixtures that
@@ -2974,23 +2959,12 @@ impl Engine {
     pub fn status_scene(&self) -> Option<&str> {
         let name = self.status_recall.as_deref()?;
         let on = self.origins.values().any(|o| o == name)
-            || self.columns.values().any(|run| run.playing() == Some(name));
+            || self.columns.values().any(|run| run.playing() == Some(name))
+            || self.scenes.iter().any(|s| {
+                s.name == name
+                    && !(s.controls.is_empty() && s.effects.is_empty() && s.palette.is_none())
+            });
         on.then_some(name)
-    }
-
-    /// The scenes that are up on a scene fader besides the status scene, by
-    /// name (FR-913, Q-525).
-    // @req FR-913
-    pub fn raised_scenes(&self) -> Vec<String> {
-        let status = self.status_scene();
-        let mut raised: Vec<String> = self
-            .scene_faders
-            .keys()
-            .filter(|name| Some(name.as_str()) != status)
-            .cloned()
-            .collect();
-        raised.sort();
-        raised
     }
 
     /// Sets the one show tempo, limited to 40 to 240 beats per minute; with
@@ -3129,7 +3103,6 @@ impl Engine {
             }
         }
         self.scenes = project.scenes.clone();
-        self.scene_faders.clear();
         // @req FR-051, FR-931, FR-952
         self.groups = project.groups.clone();
         self.palettes = palettes::Palettes::load(
@@ -3189,6 +3162,8 @@ impl Engine {
             start: now,
             duration: fade,
         });
+        // @req FR-1126
+        self.load_scene_state(project.buttons_save);
         Ok(())
     }
 
@@ -3356,7 +3331,7 @@ impl Engine {
     /// The values of the sources at `now` after the mix rule, the
     /// animations, the channels set by hand, the flashes and the masters
     /// (ADR-0060).
-    // @req FR-004, FR-013, FR-130, FR-036, FR-037, FR-200, FR-206
+    // @req FR-004, FR-013, FR-036, FR-037, FR-200, FR-206
     // @req FR-339, FR-371, FR-1036, FR-1037, FR-1040, FR-537, FR-538, FR-539
     fn live_frame(&self, now: Instant) -> Frame {
         self.mastered_frame(self.mixed_frame(now), now)
@@ -3685,11 +3660,13 @@ impl Engine {
                 (key, self.current(key, now))
             })
             .collect();
+        let controls = self.control_positions(&scene);
         self.crossfaders.insert(
             crossfader,
             Crossfader {
                 next: scene.name,
                 from,
+                controls,
             },
         );
         Ok(())
@@ -3755,6 +3732,8 @@ impl Engine {
             );
             self.put(&SceneValue { level, ..*value }, order, &scene.name);
         }
+        // @req FR-1145
+        self.crossfade_controls(&scene, &fader.controls, share, now);
         Ok(())
     }
 
@@ -4208,10 +4187,35 @@ pub enum Command {
     RemovePlacement {
         fixture: FixtureId,
     },
-    /// Moves the on-screen fader of a scene.
-    SetSceneFader {
-        name: String,
-        level: Percent,
+    /// Stores the parts of the current scene and those of `include`
+    /// (FR-1129); from a button only where the show allows it (FR-1065).
+    SaveCurrentScene {
+        include: Vec<ScenePart>,
+        button: bool,
+    },
+    /// Stores every part as a new scene (FR-1131).
+    SaveSceneAsNew,
+    /// Adds a part to a scene or removes it (FR-1134).
+    SetScenePart {
+        scene: String,
+        part: ScenePart,
+        on: bool,
+    },
+    /// The fade time of a scene (FR-1134).
+    SetSceneFade {
+        scene: String,
+        fade: Duration,
+    },
+    /// Keeps only the looks of these fixtures in a scene (FR-1147).
+    KeepOnlyFixtures {
+        scene: String,
+        fixtures: Vec<FixtureId>,
+    },
+    /// Recalls the scene that was current before the last recall (FR-1063).
+    RecallPreviousScene,
+    /// The show setting "Buttons may save scenes" (Q-563).
+    SetButtonsSave {
+        on: bool,
     },
     SetGrandMaster {
         level: Percent,
@@ -4674,10 +4678,27 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub status_scene: Option<String>,
-    /// The other scenes up on a scene fader (FR-913).
+    /// Whether a part of the current scene was changed (FR-1125).
+    // @req FR-1125
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub scene_modified: bool,
+    /// The parts changed since the current scene was recalled (FR-1130).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<ScenePart>>")]
+    pub changed_parts: Vec<ScenePart>,
+    /// The time the latest recall still fades (FR-1128).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub scene_fading_ms: Option<u32>,
+    /// The controls a recall set that nobody has moved since (FR-1124).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
-    pub raised_scenes: Vec<String>,
+    pub recalled_controls: Vec<String>,
+    /// The show setting "Buttons may save scenes" (FR-1065).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub buttons_save: bool,
     /// The groups and fixtures that are muted or soloed (FR-366, FR-367).
     #[serde(default, skip_serializing_if = "is_default")]
     #[ts(optional, as = "Option<MuteSolo>")]
@@ -5303,7 +5324,8 @@ impl Worker {
                 channels,
             } => self.engine.set_channel_order(&fixture_type, channels),
             Command::LoadProject { project, fade } => {
-                self.engine.load_project(&project, Instant::now(), fade)?;
+                // @req FR-1127
+                self.engine.open_project(&project, Instant::now(), fade)?;
                 let assigned: Vec<u16> = self.output.routes().keys().copied().collect();
                 for universe in assigned {
                     self.output.unassign(universe);
@@ -5381,8 +5403,33 @@ impl Worker {
             // @req FR-031
             Command::SetMidiLink { link } => self.engine.set_midi_link(link),
             Command::RemoveMidiLink { input } => self.engine.remove_midi_link(&input),
-            // @req FR-040, FR-130
-            Command::SetSceneFader { name, level } => self.engine.set_scene_fader(&name, level),
+            // @req FR-1129, FR-1065
+            Command::SaveCurrentScene { include, button } => {
+                if button {
+                    self.engine.save_current_scene_from_button(Instant::now())
+                } else {
+                    self.engine.save_current_scene(&include, Instant::now())
+                }
+            }
+            // @req FR-1131
+            Command::SaveSceneAsNew => self.engine.save_scene_as_new(Instant::now()).map(|_| ()),
+            // @req FR-1134
+            Command::SetScenePart { scene, part, on } => {
+                self.engine
+                    .set_scene_part(&scene, &part, on, Instant::now())
+            }
+            Command::SetSceneFade { scene, fade } => self.engine.set_scene_fade(&scene, fade),
+            // @req FR-1147
+            Command::KeepOnlyFixtures { scene, fixtures } => {
+                self.engine.keep_only_fixtures(&scene, &fixtures)
+            }
+            // @req FR-1063
+            Command::RecallPreviousScene => self.engine.recall_previous_scene(Instant::now()),
+            // @req FR-1065
+            Command::SetButtonsSave { on } => {
+                self.engine.set_buttons_save(on);
+                Ok(())
+            }
             Command::SetGrandMaster { level } => {
                 self.engine.set_grand_master(level);
                 Ok(())
@@ -5645,6 +5692,8 @@ impl Worker {
                 set_channels: self.engine.set_channels(universe),
             })
             .collect();
+        // @req FR-1125
+        let (scene_modified, changed_parts) = self.engine.scene_changes();
         State {
             // @req NFR-030
             fixture_types: self.engine.fixture_types().to_vec(),
@@ -5693,7 +5742,14 @@ impl Worker {
             show_tempo: self.engine.show_tempo(),
             current_scene: self.engine.current_scene().map(str::to_string),
             status_scene: self.engine.status_scene().map(str::to_string),
-            raised_scenes: self.engine.raised_scenes(),
+            scene_modified,
+            changed_parts,
+            scene_fading_ms: self
+                .engine
+                .scene_fading(Instant::now())
+                .map(|d| u32::try_from(d.as_millis()).unwrap_or(u32::MAX)),
+            recalled_controls: self.engine.recalled_controls(),
+            buttons_save: self.engine.buttons_save(),
             move_in_black: self.engine.move_in_black(),
             crossfaders: self
                 .engine

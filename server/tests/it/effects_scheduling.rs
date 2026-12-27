@@ -233,9 +233,9 @@ fn a_column_release_keeps_what_a_live_button_started_and_stop_all_does_not() {
     assert!(engine.running_effects().is_empty());
 }
 
-// @req FR-819
+// @req FR-1121, FR-1123
 #[test]
-fn recalling_a_scene_crossfades_the_instances_and_keeps_those_of_both() {
+fn recalling_a_scene_starts_its_instances_and_leaves_the_others_running() {
     let start = Instant::now();
     let (mut engine, ids) = rig(start);
     engine.set_quantise(Quantise::None);
@@ -264,12 +264,11 @@ fn recalling_a_scene_crossfades_the_instances_and_keeps_those_of_both() {
     engine.recall_scene("B", at(start, 2.0)).unwrap();
     assert_near(&mut engine, at(start, 2.0), 2, 128, "X does not jump");
     assert_near(&mut engine, at(start, 2.5), 2, 159, "X runs on");
-    assert_near(&mut engine, at(start, 2.5), 1, 100, "Y fades out");
-    assert_eq!(engine.running_effects(), ["X"]);
-    assert_near(&mut engine, at(start, 3.0), 1, 0, "Y is gone");
+    assert_near(&mut engine, at(start, 2.5), 1, 200, "Y runs on");
+    assert_eq!(engine.running_effects(), ["X", "Y"]);
 
     engine.recall_scene("C", at(start, 3.0)).unwrap();
-    assert!(engine.running_effects().is_empty());
+    assert_eq!(engine.running_effects(), ["X", "Y"], "C holds no effect");
 }
 
 // @req FR-820

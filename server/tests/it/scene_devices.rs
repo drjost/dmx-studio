@@ -78,7 +78,7 @@ async fn scene_names_become(socket: &mut Socket, names: &[&str]) -> bool {
     .unwrap_or(false)
 }
 
-// @req US-006, FR-012, FR-015
+// @req US-006, FR-015, FR-1147
 #[tokio::test(flavor = "multi_thread")]
 async fn every_device_shows_the_changed_list_of_scenes() {
     let (engine, id) = engine_with_full_dimmer();

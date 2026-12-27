@@ -83,4 +83,9 @@ display?: Display,
 /**
  * What the knob stripe of a fader shows (FR-904, FR-905).
  */
-indicator?: Indicator, };
+indicator?: Indicator, 
+/**
+ * The scenes a scene list shows, in their order; without them every
+ * scene of the show (FR-1138).
+ */
+scenes?: Array<string>, };

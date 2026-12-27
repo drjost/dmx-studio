@@ -512,9 +512,9 @@ fn the_beat_counts_from_the_last_beat_one_at_the_show_tempo() {
     );
 }
 
-// @req US-178, FR-521, FR-819
+// @req US-650, FR-1121, FR-1123
 #[test]
-fn a_scene_button_fades_in_the_clips_and_out_what_only_the_old_scene_holds() {
+fn a_scene_button_starts_its_clips_and_leaves_what_it_does_not_hold() {
     let start = Instant::now();
     let (mut engine, _) = rig(start);
     wave(&mut engine, "Wave", "Back");
@@ -528,6 +528,6 @@ fn a_scene_button_fades_in_the_clips_and_out_what_only_the_old_scene_holds() {
 
     assert_eq!(engine.playing("Front"), Some("Chorus"));
     assert_eq!(engine.playing("Back"), Some("Chorus"));
-    assert_eq!(engine.playing("FX"), None, "only Verse holds the wave");
-    assert!(engine.running_effects().is_empty());
+    assert_eq!(engine.playing("FX"), Some("Verse"), "Chorus has no FX cell");
+    assert_eq!(engine.running_effects(), ["Wave"]);
 }
