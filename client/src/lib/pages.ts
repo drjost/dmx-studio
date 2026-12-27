@@ -2,7 +2,6 @@
 // pages, the drawer, dropping items, moving, resizing and styling controls.
 // Free of the DOM so that it can be tested; every function returns the new
 // layout, which the page sends with SetLayout while in edit mode.
-import type { Action } from "../protocol/Action";
 import type { Control } from "../protocol/Control";
 import type { ControlColour } from "../protocol/ControlColour";
 import type { ControlKind } from "../protocol/ControlKind";
@@ -14,7 +13,8 @@ import type { State } from "../protocol/State";
 import { defaultGrid } from "./colourgrid";
 import { DISPLAY_KINDS, displayLabel, isDisplay } from "./displays";
 import { groupChannelLabel } from "./mixing";
-import { hasActions, isPlain, legacyView, withTargets } from "./actions";
+import { actionLink, actionTargets, hasActions, toActions, withTargets } from "./actions";
+import type { Action } from "../protocol/Action";
 
 /** Columns and rows of every page on the wide layout (FR-382). */
 export const COLUMNS = 8;
@@ -110,7 +110,7 @@ export function drawerItems(show: State, tab: DrawerTab): { name: string; item: 
 /** The targets of a control; a control of ADR-0022 has its one link (FR-544). */
 export function targetsOf(control: Control): Link[] {
   // @req FR-1050: the targets that the press list of a button names.
-  if (hasActions(control)) return legacyView(control).targets ?? [];
+  if (hasActions(control)) return actionTargets(control);
   if (control.targets && control.targets.length > 0) return control.targets;
   return control.link ? [control.link] : [];
 }
@@ -165,8 +165,58 @@ export function labelOf(control: Control, show?: State): string {
   if (control.label !== undefined && control.label.trim() !== "") return control.label;
   // @req FR-906
   if (isDisplay(control)) return displayLabel(control);
+  // @req FR-1073
+  const lists = control.kind === "Button" ? toActions(control) : control;
+  // The hold of a Switch input is no action the operator counts.
+  const actions = [...(lists.press ?? []), ...(lists.release ?? [])].filter(
+    (a) => a.type !== "FlashSwitch",
+  );
+  if (actions[0]) {
+    const name = actionName(actions[0], show);
+    return actions.length > 1 ? `${name} +${actions.length - 1}` : name;
+  }
   const first = targetsOf(control)[0];
   return first ? targetName(first, show) : kindInfo(control.kind).name;
+}
+
+/** The name of what an action works on; of an action without a target, its own. */
+// @req FR-1073
+export function actionName(action: Action, show?: State): string {
+  const link = actionLink(action);
+  if (link) return targetName(link, show);
+  switch (action.type) {
+    case "StopEffect":
+    case "RestartEffect":
+    case "EffectSpeed":
+    case "EffectSize":
+      return action.name;
+    case "SetChannel":
+      return targetName(action.target, show);
+    case "GoToPage":
+      return action.page ?? "Session page";
+    case "FlashSwitch":
+      return "Switch input";
+    case "NextPalette":
+      return "Next palette";
+    case "PreviousPalette":
+      return "Previous palette";
+    case "GrandMaster":
+      return "Grand master";
+    case "TapTempo":
+      return "Tap tempo";
+    case "DoubleTempo":
+      return "Double tempo";
+    case "HalveTempo":
+      return "Halve tempo";
+    case "SetTempo":
+      return "Tempo";
+    case "FadeTime":
+      return "Fade time";
+    case "NextRecallInstantly":
+      return "Instant recall";
+    default:
+      return action.type;
+  }
 }
 
 /** The CSS colours of the six control colours (prototype board Live). */
@@ -569,7 +619,7 @@ export function resizeControlBy(
   return replaceControl(layout, index, at, { ...control, w: control.w + dw, h: control.h + dh });
 }
 
-/** The control with these targets, whichever way it is written. */
+/** The control with these targets; those of a button with lists change its actions. */
 function withLinks(control: Control, targets: Link[]): Control {
   return hasActions(control)
     ? withTargets(control, targets)
@@ -577,17 +627,15 @@ function withLinks(control: Control, targets: Link[]): Control {
 }
 
 /**
- * The control with a change applied. Targets, behaviour and send amounts of a
- * button with action lists change the lists where they say all of them, else
- * only the actions concerned.
+ * The control with a change applied. Targets and send amounts of a button
+ * with action lists change the actions concerned.
  */
 // @req FR-1054
 function changed(control: Control, change: Partial<Control>): Control {
-  const operates = "targets" in change || "behaviour" in change || "sends" in change;
-  if (!hasActions(control) || !operates) return { ...control, ...change };
-  if (isPlain(control)) return { ...legacyView(control), ...change };
-  const { targets, behaviour: _behaviour, link: _link, sends, ...rest } = change;
-  void _behaviour;
+  const operates = "targets" in change || "sends" in change;
+  // The lists themselves are written as they are (FR-1070).
+  if ("press" in change || !hasActions(control) || !operates) return { ...control, ...change };
+  const { targets, link: _link, sends, ...rest } = change;
   void _link;
   const next = { ...(targets ? withTargets(control, targets) : control), ...rest };
   if (!("sends" in change) || !next.press) return next;

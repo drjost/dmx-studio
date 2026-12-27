@@ -10076,7 +10076,8 @@ Source:: drjost, 2026-12-27 (item 9 of the agent's list: "master palette: next /
 
 [#FR-1068]
 === FR-1068: Lit state of a button with several actions
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: should
 
@@ -10113,7 +10114,8 @@ Source:: drjost, 2026-12-27 (task: "MIDI-mapped buttons should run the same acti
 
 [#FR-1070]
 === FR-1070: Edit the action list of a button in edit mode
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: should
 
@@ -10152,7 +10154,8 @@ Source:: drjost, 2026-12-27 (task: "list of actions must load older single-link 
 
 [#FR-1072]
 === FR-1072: Buttons with actions on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-002>>
 Priority:: should
 
@@ -10164,7 +10167,8 @@ Source:: drjost, 2026-12-26 ("phone: no editinng on the phone"), applied to butt
 
 [#FR-1073]
 === FR-1073: Label of a button with several actions
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: should
 
