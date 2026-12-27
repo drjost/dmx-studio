@@ -28,62 +28,64 @@ select{font-family:inherit}
 </div>
 </div>
 
-<div style="display: flex; flex-wrap: wrap">
-<div style="flex: 1 1 260px; max-width: 280px; border-right: 1px solid #1d2535; padding: 14px 12px; box-sizing: border-box; min-height: 1180px; display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; gap: 6px; margin-bottom: 8px">
-<a href="Main.dc.html" style="flex: 1; padding: 10px; text-align: center; text-decoration: none; background: transparent; color: #aab4c6; border: 1px solid #2a3346; border-radius: 8px">By fixture</a>
-<button class="btn" style="flex: 1; padding: 10px; background: #1a2338; color: #fff; border: 1px solid #3a4a6a; border-radius: 8px; font-weight: 600">By control</button>
+<div style="max-width: 1440px; padding: 18px 24px 40px; box-sizing: border-box">
+<div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div style="flex: 1 1 500px">
+<h1 style="margin: 0; font-size: 22px; font-weight: 700">Signal flow · by control</h1>
+<p style="margin: 4px 0 0; color: #aab4c6">One row per control: every output channel it is connected to, what it drives now and what it could drive but does not, with the reason.</p>
 </div>
-<div style="color: #8a96ab; font-size: 12px; padding: 4px 4px 2px">FADERS</div>
-<div style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 8px; background: #1a2338; color: #fff; font-weight: 600; box-sizing: border-box"><span style="width: 9px; height: 9px; border-radius: 2px; background: #6aa5ff"></span>Fader 1 · Front<span style="flex: 1"></span><span style="font-size: 11px; color: #aab4c6; font-weight: 400">fader</span></div>
-
-<button class="btn" onClick="{{ pickA }}" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid transparent; background: none; color: #aab4c6; text-align: left; font-size: 14px"><span style="width: 9px; height: 9px; border-radius: 2px; background: #6aa5ff"></span>Fader 9 · Wash 2 solo<span style="flex: 1"></span><span style="font-size: 11px; color: #6b7890">fader</span></button>
-<div style="color: #8a96ab; font-size: 12px; padding: 10px 4px 2px">SCENES</div>
-<button class="btn" onClick="{{ pickB }}" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid transparent; background: none; color: #aab4c6; text-align: left; font-size: 14px"><span style="width: 9px; height: 9px; border-radius: 2px; background: #f0a24a"></span>Warm look<span style="flex: 1"></span><span style="font-size: 11px; color: #6b7890">scene</span></button><button class="btn" onClick="{{ pickC }}" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid transparent; background: none; color: #aab4c6; text-align: left; font-size: 14px"><span style="width: 9px; height: 9px; border-radius: 2px; background: #f0a24a"></span>Haze low<span style="flex: 1"></span><span style="font-size: 11px; color: #6b7890">scene</span></button>
-<div style="color: #8a96ab; font-size: 12px; padding: 10px 4px 2px">EFFECTS</div>
-<button class="btn" onClick="{{ pickD }}" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid transparent; background: none; color: #aab4c6; text-align: left; font-size: 14px"><span style="width: 9px; height: 9px; border-radius: 2px; background: #3cc9b4"></span>Breathe<span style="flex: 1"></span><span style="font-size: 11px; color: #6b7890">effect</span></button>
-<div style="color: #8a96ab; font-size: 12px; padding: 10px 4px 2px">PALETTES</div>
-<button class="btn" onClick="{{ pickE }}" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid transparent; background: none; color: #aab4c6; text-align: left; font-size: 14px"><span style="width: 9px; height: 9px; border-radius: 2px; background: #6aa5ff"></span>Primary 1<span style="flex: 1"></span><span style="font-size: 11px; color: #6b7890">palette</span></button>
+<div style="display: flex; gap: 6px">
+<a href="Main.dc.html" style="padding: 10px 16px; text-decoration: none; background: transparent; color: #aab4c6; border: 1px solid #2a3346; border-radius: 8px">By fixture</a>
+<span style="padding: 10px 16px; background: #1a2338; color: #fff; border: 1px solid #3a4a6a; border-radius: 8px; font-weight: 600">By control</span>
+</div>
 </div>
 
-<div style="flex: 999 1 760px; min-width: 0; padding: 18px 24px 40px; box-sizing: border-box">
-<h1 style="margin: 0; font-size: 22px; font-weight: 700">Outputs of Fader 1 · Front</h1>
-<p style="margin: 4px 0 0; color: #aab4c6">Every output channel this control is connected to: what it drives now, and what it could drive but does not, with the reason.</p>
-
-<div style="display: flex; gap: 16px; margin-top: 18px; align-items: flex-start; flex-wrap: wrap">
-<div style="flex: 0 0 260px; align-self: flex-start; position: relative; padding: 16px; border-radius: 12px; background: #13213b; border: 1px solid #3d5c8f; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
-<div style="color: #8a96ab; font-size: 11px; font-weight: 600; letter-spacing: 0.06em">CONTROL</div>
-<div style="display: flex; flex-direction: column; gap: 2px"><div style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #6aa5ff"></span><b style="font-size: 16px">Fader 1 · Front</b></div><span style="font-size: 12px; color: #aab4c6">fader · Live page 1</span></div>
-<div style="display: flex; align-items: center; gap: 12px">
-<input type="range" min="0" max="100" value="{{ level }}" onInput="{{ setLevel }}" aria-label="Level of Fader 1" style="flex: 1; min-width: 0; accent-color: #6aa5ff">
-<span style="font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 600; width: 52px; text-align: right; flex: none">{{ level }}%</span>
-</div>
-<div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px">
-<span style="padding: 5px 9px; border-radius: 6px; background: #0e1320; border: 1px solid #222b3c"><b>{{ total }}</b> outputs</span>
-<span style="padding: 5px 9px; border-radius: 6px; background: #102a22; border: 1px solid #1f5a45; color: #5fe0b0"><b>{{ counting }}</b> drives now</span>
-<span style="padding: 5px 9px; border-radius: 6px; background: #2a2010; border: 1px solid #5a4320; color: #f0b56a"><b>{{ could }}</b> could drive</span>
-</div>
-<div style="font-size: 12px; color: #aab4c6; line-height: 1.45">Connected to: Front wash · Dimmer (group channel), Spot 1 · Dimmer, Hazer · Fan</div>
-</div>
-<div aria-hidden="true" style="flex: 0 0 auto; align-self: flex-start; margin-top: 60px; color: #6b7890; font-size: 22px">→</div>
-<div style="flex: 1 1 640px; min-width: 0">
-<div style="display: flex; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; align-items: center">
-<label style="display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px; background: #0e1320; border: 1px solid #2f3a50; border-radius: 8px; flex: 0 1 300px">
+<div style="display: flex; gap: 8px; margin: 16px 0 14px; flex-wrap: wrap; align-items: center">
+<button class="btn" onClick="{{ collapseAll }}" style="padding: 8px 14px; background: #151b28; color: #e6ebf5; border: 1px solid #2f3a50; border-radius: 8px; font-size: 13px">Collapse all</button>
+<button class="btn" onClick="{{ expandAll }}" style="padding: 8px 14px; background: #151b28; color: #e6ebf5; border: 1px solid #2f3a50; border-radius: 8px; font-size: 13px">Expand all</button>
+<label style="display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px; background: #0e1320; border: 1px solid #2f3a50; border-radius: 8px; flex: 0 1 320px">
 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8a96ab" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-<input type="search" value="{{ query }}" onInput="{{ search }}" placeholder="Search fixture, channel or address" aria-label="Search output channels by fixture, channel number or DMX address" style="flex: 1; min-width: 0; background: none; border: none; outline: none; color: #e6ebf5; font-family: inherit; font-size: 13px">
+<input type="search" value="{{ query }}" onInput="{{ search }}" placeholder="Search control, fixture, channel or address" aria-label="Search controls and output channels" style="flex: 1; min-width: 0; background: none; border: none; outline: none; color: #e6ebf5; font-family: inherit; font-size: 13px">
 </label>
 <sc-for list="{{ filters }}" as="f" hint-placeholder-count="3">
 <button class="btn" onClick="{{ f.pick }}" style="padding: 8px 12px; border-radius: 8px; font-size: 13px; background: {{ f.bg }}; color: {{ f.fg }}; border: 1px solid {{ f.border }}">{{ f.label }}</button>
 </sc-for>
 </div>
 
-<div style="background: #111725; border: 1px solid #222b3c; border-radius: 12px; overflow: hidden">
-<div style="display: grid; grid-template-columns: 30px minmax(0, 1.2fr) 110px minmax(0, 1.8fr) 52px 110px; gap: 12px; padding: 10px 16px; color: #8a96ab; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; border-bottom: 1px solid #1d2535">
+<sc-for list="{{ controls }}" as="c" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 14px; padding: 12px 16px; margin-bottom: 10px; background: #111725; border: 1px solid {{ c.border }}; border-radius: 12px; align-items: start">
+<button class="btn" onClick="{{ c.fold }}" aria-expanded="{{ c.open }}" aria-label="{{ c.foldLabel }}" title="{{ c.foldLabel }}" style="width: 28px; height: 28px; padding: 0; background: #1a2232; border: 1px solid #2a3346; border-radius: 6px; color: #cdd5e3; font-size: 12px">{{ c.caret }}</button>
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 260px minmax(0, 1fr); gap: 16px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px"><span style="flex: none; width: 10px; height: 10px; border-radius: 2px; background: {{ c.colour }}"></span><b style="font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ c.name }}</b></div>
+<span style="font-size: 12px; color: #8a96ab; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ c.where }}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<button class="btn" onClick="{{ c.toggle }}" style="flex: none; width: 70px; padding: 5px 0; border-radius: 6px; font-size: 12px; background: {{ c.onBg }}; color: {{ c.onFg }}; border: 1px solid #2f3a50">{{ c.onLabel }}</button>
+<input type="range" min="0" max="100" value="{{ c.level }}" onInput="{{ c.setLevel }}" aria-label="Level of {{ c.name }}" style="flex: 1; min-width: 0; accent-color: {{ c.colour }}">
+<span style="flex: none; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; width: 40px; text-align: right">{{ c.level }}%</span>
+</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; font-size: 12px">
+<span style="padding: 4px 9px; border-radius: 6px; background: #0e1320; border: 1px solid #222b3c"><b>{{ c.total }}</b> outputs</span>
+<span style="padding: 4px 9px; border-radius: 6px; background: #102a22; border: 1px solid #1f5a45; color: #5fe0b0"><b>{{ c.now }}</b> drives now</span>
+<span style="padding: 4px 9px; border-radius: 6px; background: #2a2010; border: 1px solid #5a4320; color: #f0b56a"><b>{{ c.could }}</b> could drive</span>
+</div>
+</div>
+
+<sc-if value="{{ c.closed }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 12px; color: #aab4c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ c.summary }}</div>
+</sc-if>
+
+<sc-if value="{{ c.open }}" hint-placeholder-val="{{ true }}">
+<div style="background: #0e1320; border: 1px solid #1d2535; border-radius: 10px; overflow: hidden">
+<div style="display: grid; grid-template-columns: 30px minmax(0, 1.2fr) 110px minmax(0, 1.8fr) 52px 120px; gap: 12px; padding: 8px 14px; color: #8a96ab; font-size: 11px; font-weight: 600; letter-spacing: 0.06em">
 <span></span><span>OUTPUT CHANNEL · VIA</span><span>ADDRESS</span><span>STATUS</span><span>SENDS</span><span>OUTPUT</span>
 </div>
-<sc-for list="{{ outs }}" as="o" hint-placeholder-count="5">
+<sc-for list="{{ c.outs }}" as="o" hint-placeholder-count="3">
 <div style="border-top: 1px solid #182030">
-<div style="display: grid; grid-template-columns: 30px minmax(0, 1.2fr) 110px minmax(0, 1.8fr) 52px 110px; gap: 12px; padding: 9px 16px; align-items: center; background: {{ o.bg }}">
+<div style="display: grid; grid-template-columns: 30px minmax(0, 1.2fr) 110px minmax(0, 1.8fr) 52px 120px; gap: 12px; padding: 7px 14px; align-items: center; background: {{ o.bg }}">
 <button class="btn" onClick="{{ o.fold }}" aria-expanded="{{ o.open }}" aria-label="Show the whole stack of {{ o.name }}" style="width: 24px; height: 24px; padding: 0; background: none; border: 1px solid #2a3346; border-radius: 6px; color: #aab4c6; font-size: 11px">{{ o.caret }}</button>
 <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ o.name }}</span><span style="font-size: 12px; color: #8a96ab; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ o.via }}</span></span>
 <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8a96ab">{{ o.label }}</span>
@@ -98,7 +100,7 @@ select{font-family:inherit}
 </span>
 </div>
 <sc-if value="{{ o.open }}" hint-placeholder-val="{{ false }}">
-<div style="margin: 0 16px 10px 58px; padding: 8px 10px; border-left: 2px solid #34405a; background: #0c1019; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px">
+<div style="margin: 0 14px 10px 56px; padding: 8px 10px; border-left: 2px solid #34405a; background: #0b0f17; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px">
 <span style="color: #8a96ab">Stack of {{ o.name }} · {{ o.mode }} · <a href="Main.dc.html">change the order in By fixture</a></span>
 <sc-for list="{{ o.stack }}" as="x" hint-placeholder-count="3">
 <span style="display: flex; gap: 10px; align-items: center; padding: 3px 6px; border-radius: 6px; border: 1px solid {{ x.border }}">
@@ -112,17 +114,39 @@ select{font-family:inherit}
 </sc-if>
 </div>
 </sc-for>
-<sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><p style="color: #aab4c6; padding: 14px 16px; margin: 0">No output channel matches.</p></sc-if>
+</div>
+</sc-if>
 </div>
 </div>
-</div>
-</div>
+</sc-for>
+<sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><p style="color: #aab4c6; padding: 14px 16px; margin: 0">No control or output channel matches.</p></sc-if>
 </div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
-var COLOUR = { Scene: '#f0a24a', Control: '#6aa5ff', Effect: '#3cc9b4', Group: '#a58cff', Hand: '#f5c84b' };
+var COLOUR = { Scene: '#f0a24a', Control: '#6aa5ff', Effect: '#3cc9b4', Palette: '#8ab8ff', Group: '#a58cff', Hand: '#f5c84b' };
+var KIND = { Scene: 'scene', Control: 'fader', Effect: 'effect', Palette: 'palette' };
 var LABEL = { Top: 'Top of list wins', Latest: 'Last changed wins', Highest: 'Highest wins', Lowest: 'Lowest wins' };
+// What each control sends at full level, per attribute (percent).
+var SOURCES = [
+  { id: 'f1', name: 'Fader 1 · Front', kind: 'Control', where: 'fader · Live page 1', sends: { Dimmer: 100, Fan: 100 } },
+  { id: 'f9', name: 'Fader 9 · Wash 2 solo', kind: 'Control', where: 'fader · Live page 1', sends: { Dimmer: 100 } },
+  { id: 'wl', name: 'Warm look', kind: 'Scene', where: 'scene · Session column 2', sends: { Dimmer: 60, Red: 100, Green: 70, Blue: 30, Fan: 30 } },
+  { id: 'hl', name: 'Haze low', kind: 'Scene', where: 'scene · Session column 4', sends: { Fan: 40 } },
+  { id: 'br', name: 'Breathe', kind: 'Effect', where: 'effect instance · on Front wash', sends: { Dimmer: 35 } },
+  { id: 'p1', name: 'Primary 1', kind: 'Palette', where: 'palette · Colour', sends: { Red: 0, Green: 40, Blue: 100 } }
+];
+var GROUPS = {
+  gD: { name: 'Front wash · Dimmer', mode: 'Highest', ids: ['f1', 'wl', 'br'] },
+  gC: { name: 'Front wash · Colour', mode: 'Latest', ids: ['wl', 'p1'] }
+};
+var CHANNELS = [];
+[['Wash 1', 21], ['Wash 2', 41], ['Wash 3', 61]].forEach(function (f) {
+  CHANNELS.push({ name: f[0] + ' · Dimmer', no: 1, addr: 'U1 · ' + f[1], attr: 'Dimmer', type: 'Intensity', group: 'gD', direct: f[0] === 'Wash 2' ? ['f9'] : [], hand: f[0] === 'Wash 3' ? 20 : undefined });
+  ['Red', 'Green', 'Blue'].forEach(function (a, i) { CHANNELS.push({ name: f[0] + ' · ' + a, no: i + 2, addr: 'U1 · ' + (f[1] + i + 1), attr: a, type: 'Colour', group: 'gC', direct: [] }); });
+});
+CHANNELS.push({ name: 'Spot 1 · Dimmer', no: 1, addr: 'U1 · 81', attr: 'Dimmer', type: 'Intensity', group: null, direct: ['f1'] });
+CHANNELS.push({ name: 'Hazer · Fan', no: 2, addr: 'U1 · 102', attr: 'Fan', type: 'Other', group: null, direct: ['hl', 'f1', 'wl'] });
 
 function mix(mode, rows) {
   var best = -1;
@@ -136,68 +160,107 @@ function mix(mode, rows) {
   return { on: best >= 0, value: best >= 0 ? rows[best].value : 0, win: best };
 }
 function because(mode, w) {
-  return { Highest: w.name + ' is higher (' + w.value + '%)', Lowest: w.name + ' is lower (' + w.value + '%)',
-    Latest: w.name + ' changed later', Top: w.name + ' is above it' }[mode];
+  return { Highest: w.name + ' is higher (' + w.value + '%)', Lowest: w.name + ' is lower (' + w.value + '%)', Latest: w.name + ' changed later', Top: w.name + ' is above it' }[mode];
 }
 
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { level: 80, changed: 5, seq: 20, query: '', filter: 'all', open: {} }; }
+  constructor(props) {
+    super(props);
+    this.state = { seq: 20, query: '', filter: 'all', open: {}, closed: { hl: true, br: true, p1: true },
+      live: { f1: { on: true, level: 80, changed: 5 }, f9: { on: true, level: 95, changed: 9 }, wl: { on: true, level: 100, changed: 7 },
+        hl: { on: true, level: 100, changed: 11 }, br: { on: false, level: 100, changed: 2 }, p1: { on: true, level: 100, changed: 4 } } };
+  }
+  setLive(id, patch) { var live = JSON.parse(JSON.stringify(this.state.live)); var seq = this.state.seq + 1; Object.assign(live[id], patch, { changed: seq }); this.setState({ live: live, seq: seq }); }
   renderVals() {
-    var self = this, st = this.state, L = st.level;
-    var me = { name: 'Fader 1 · Front', kind: 'Control', on: true, value: L, changed: st.changed, self: true };
-    var group = { name: 'Front wash · Dimmer', mode: 'Highest', rows: [ me, { name: 'Warm look', kind: 'Scene', on: true, value: 60, changed: 7 }, { name: 'Breathe', kind: 'Effect', on: false, value: 35, changed: 2 } ] };
-    var defs = [
-      { name: 'Wash 1 · Dimmer', no: 1, addr: 'U1 · 21', type: 'Intensity', group: true, extra: [] },
-      { name: 'Wash 2 · Dimmer', no: 1, addr: 'U1 · 41', type: 'Intensity', group: true, extra: [ { name: 'Fader 9 · Wash 2 solo', kind: 'Control', on: true, value: 95, changed: 9 } ] },
-      { name: 'Wash 3 · Dimmer', no: 1, addr: 'U1 · 61', type: 'Intensity', group: true, extra: [], hand: 20 },
-      { name: 'Spot 1 · Dimmer', no: 1, addr: 'U1 · 81', type: 'Intensity', group: false, extra: [ me ] },
-      { name: 'Hazer · Fan', no: 2, addr: 'U1 · 102', type: 'Other', group: false, extra: [ { name: 'Haze low', kind: 'Scene', on: true, value: 40, changed: 11 }, me ] }
-    ];
-    var q = st.query.trim().toLowerCase();
-    var counting = 0, could = 0;
-    var all = defs.map(function (d) {
-      var mode = d.type === 'Intensity' ? 'Highest' : 'Latest';
-      var g = d.group ? mix(group.mode, group.rows) : null;
-      var rows = (d.group ? [ { name: group.name, kind: 'Group', on: g.on, value: g.value, changed: 0, isGroup: true } ] : []).concat(d.extra);
-      var top = d.hand !== undefined ? { on: true, value: d.hand, win: -2 } : mix(mode, rows);
-      var ok, why;
-      if (d.hand !== undefined) { ok = false; why = 'Set by hand on this channel'; }
-      else if (d.group && !group.rows[g.win].self) { ok = false; why = 'In the group: ' + because(group.mode, group.rows[g.win]); }
-      else if (!rows[top.win].self && !rows[top.win].isGroup) { ok = false; why = because(mode, rows[top.win]); }
-      else { ok = true; why = d.group ? 'wins in the group and on the fixture' : 'wins on the fixture'; }
-      if (ok) counting++; else could++;
-      var stack = [];
-      if (d.hand !== undefined) stack.push({ name: 'Set by hand', colour: COLOUR.Hand, value: d.hand + '%', state: 'counts', stateFg: '#e6ebf5', border: COLOUR.Hand, weight: 600 });
-      rows.forEach(function (r, i) {
-        var w = d.hand === undefined && i === top.win;
-        var nm = r.isGroup ? r.name + '  ›  ' + group.rows[g.win].name : r.name;
-        stack.push({ name: nm, colour: COLOUR[r.kind], value: r.value + '%', state: !r.on ? 'off' : (w ? 'counts' : 'overruled'), stateFg: w ? '#e6ebf5' : '#7d889c', border: w ? COLOUR[r.kind] : '#1f2737', weight: r.self || (r.isGroup && group.rows[g.win].self) ? 700 : 500 });
+    var self = this, st = this.state;
+    var byId = {}; SOURCES.forEach(function (s) { byId[s.id] = s; });
+    var row = function (id, attr) { var s = byId[id], l = st.live[id]; return { id: id, name: s.name, kind: s.kind, on: l.on, value: Math.round(s.sends[attr] * l.level / 100), changed: l.changed }; };
+    // Mix every output channel once and note, per control, its status there.
+    var per = {}; SOURCES.forEach(function (s) { per[s.id] = []; });
+    CHANNELS.forEach(function (ch) {
+      var mode = ch.type === 'Intensity' ? 'Highest' : 'Latest';
+      var g = ch.group ? GROUPS[ch.group] : null;
+      var gRows = g ? g.ids.filter(function (id) { return byId[id].sends[ch.attr] !== undefined; }).map(function (id) { return row(id, ch.attr); }) : [];
+      var gRes = g ? mix(g.mode, gRows) : null;
+      var rows = (g ? [{ id: 'group', name: g.name, kind: 'Group', on: gRes.on, value: gRes.value, changed: gRes.on ? gRows[gRes.win].changed : 0 }] : [])
+        .concat(ch.direct.map(function (id) { return row(id, ch.attr); }));
+      var top = ch.hand !== undefined ? { on: true, value: ch.hand, win: -2 } : mix(mode, rows);
+      var stackOf = function (meId) {
+        var out = [];
+        if (ch.hand !== undefined) out.push({ name: 'Set by hand', colour: COLOUR.Hand, value: ch.hand + '%', state: 'counts', stateFg: '#e6ebf5', border: COLOUR.Hand, weight: 600 });
+        rows.forEach(function (r, i) {
+          var w = ch.hand === undefined && i === top.win;
+          var mine = r.id === meId || (r.id === 'group' && gRows.some(function (x) { return x.id === meId; }));
+          out.push({ name: r.id === 'group' ? r.name + '  ›  ' + (gRes.on ? gRows[gRes.win].name : 'nothing') : r.name, colour: COLOUR[r.kind], value: r.value + '%',
+            state: !r.on ? 'off' : (w ? 'counts' : 'overruled'), stateFg: w ? '#e6ebf5' : '#7d889c', border: w ? COLOUR[r.kind] : '#1f2737', weight: mine ? 700 : 500 });
+        });
+        return out;
+      };
+      var ids = gRows.map(function (r) { return r.id; }).concat(ch.direct);
+      ids.forEach(function (id) {
+        var me = row(id, ch.attr), inGroup = gRows.some(function (r) { return r.id === id; });
+        var ok = false, why;
+        if (!me.on) why = 'This control is not sending';
+        else if (ch.hand !== undefined) why = 'Set by hand on this channel';
+        else if (inGroup && gRows[gRes.win].id !== id) why = 'In the group: ' + because(g.mode, gRows[gRes.win]);
+        else if (inGroup && rows[top.win].id !== 'group') why = 'Group channel lost: ' + because(mode, rows[top.win]);
+        else if (!inGroup && rows[top.win].id !== id) why = because(mode, rows[top.win]);
+        else { ok = true; why = inGroup ? 'wins in the group and on the fixture' : 'wins on the fixture'; }
+        per[id].push({ ch: ch, ok: ok, why: why, sends: me.value, top: top, mode: mode, via: inGroup ? 'via ' + g.name : 'direct', stack: stackOf(id) });
       });
-      var addr = d.addr.replace(/\s/g, '').toLowerCase();
-      var hit = !q || d.name.toLowerCase().indexOf(q) >= 0 || String(d.no) === q || addr.split('·')[1] === q || q.replace(/[\s.:]/g, '·').replace(/·+/g, '·') === addr;
-      var key = d.name;
+    });
+    var q = st.query.trim().toLowerCase();
+    var num = function (ch) { var a = ch.addr.replace(/\s/g, '').toLowerCase(); return String(ch.no) === q || a.split('·')[1] === q || q.replace(/[\s.:]/g, '·').replace(/·+/g, '·') === a; };
+    var allNow = 0, allCould = 0;
+    var controls = SOURCES.map(function (s) {
+      var l = st.live[s.id], list = per[s.id];
+      var nameHit = !!q && s.name.toLowerCase().indexOf(q) >= 0;
+      var outs = list.map(function (p) {
+        var hit = !!q && (p.ch.name.toLowerCase().indexOf(q) >= 0 || num(p.ch));
+        var key = s.id + '|' + p.ch.name;
+        return {
+          name: p.ch.name, via: p.via, label: 'Ch ' + p.ch.no + ' · ' + p.ch.addr,
+          tag: p.ok ? 'drives now' : 'could drive', tagBg: p.ok ? '#102a22' : '#2a2010', tagFg: p.ok ? '#5fe0b0' : '#f0b56a', why: p.why, ok: p.ok,
+          sends: p.sends + '%', dmx: Math.round(p.top.value * 2.55), bar: p.top.value + '%',
+          barColour: { Red: '#ff5a5a', Green: '#5fd47a', Blue: '#5a8cff', Fan: '#aab4c6' }[p.ch.attr] || '#f5c84b',
+          open: !!st.open[key], caret: st.open[key] ? '▾' : '▸', mode: LABEL[p.mode] + ' (default)', stack: p.stack,
+          fold: function () { var o = Object.assign({}, self.state.open); o[key] = !o[key]; self.setState({ open: o }); },
+          bg: hit ? '#2a2412' : 'transparent', hit: hit,
+          pass: st.filter === 'all' || (st.filter === 'now') === p.ok
+        };
+      });
+      var now = outs.filter(function (o) { return o.ok; }).length;
+      allNow += now; allCould += outs.length - now;
+      var anyHit = outs.some(function (o) { return o.hit; });
+      var shown = outs.filter(function (o) { return o.pass && (!q || nameHit || o.hit); });
+      var visible = (!q || nameHit || anyHit) && shown.length > 0;
+      var closed = !!st.closed[s.id] && !anyHit;
+      var drives = outs.filter(function (o) { return o.ok; }).map(function (o) { return o.name; });
       return {
-        name: d.name, label: 'Ch ' + d.no + ' · ' + d.addr, via: d.group ? 'via ' + group.name : 'direct',
-        tag: ok ? 'drives now' : 'could drive', tagBg: ok ? '#102a22' : '#2a2010', tagFg: ok ? '#5fe0b0' : '#f0b56a', why: why, ok: ok,
-        sends: L + '%', dmx: Math.round(top.value * 2.55), bar: top.value + '%', barColour: d.type === 'Intensity' ? '#f5c84b' : '#aab4c6',
-        open: !!st.open[key], caret: st.open[key] ? '▾' : '▸', mode: LABEL[mode] + ' (default)', stack: stack,
-        fold: function () { var o = Object.assign({}, self.state.open); o[key] = !o[key]; self.setState({ open: o }); },
-        bg: q && hit ? '#2a2412' : 'transparent',
-        visible: hit && (st.filter === 'all' || (st.filter === 'now') === ok)
+        name: s.name, where: s.where, colour: COLOUR[s.kind], level: l.level,
+        onLabel: l.on ? (s.kind === 'Scene' || s.kind === 'Effect' ? 'playing' : 'on') : (s.kind === 'Scene' || s.kind === 'Effect' ? 'stopped' : 'off'),
+        onBg: l.on ? '#17352c' : '#151b28', onFg: l.on ? '#5fe0b0' : '#7d889c',
+        toggle: function () { self.setLive(s.id, { on: !l.on }); },
+        setLevel: function (e) { self.setLive(s.id, { level: Number(e.target.value) }); },
+        total: outs.length, now: now, could: outs.length - now, outs: shown,
+        border: nameHit ? '#f5c84b' : '#222b3c', visible: visible,
+        open: !closed, closed: closed, caret: closed ? '▸' : '▾',
+        foldLabel: (closed ? 'Show the outputs of ' : 'Collapse ') + s.name,
+        fold: function () { var c = Object.assign({}, self.state.closed); c[s.id] = !c[s.id]; self.setState({ closed: c }); },
+        summary: drives.length ? 'Drives now: ' + drives.join(', ') : 'Drives nothing right now'
       };
     });
-    var outs = all.filter(function (o) { return o.visible; });
+    var shownC = controls.filter(function (c) { return c.visible; });
     var f = function (id, text) {
       var on = st.filter === id;
       return { label: text, bg: on ? '#1a2338' : '#111725', fg: on ? '#fff' : '#aab4c6', border: on ? '#3a4a6a' : '#2a3346', pick: function () { self.setState({ filter: id }); } };
     };
-    var noop = function () {};
+    var all = function (c) { return function () { var m = {}; SOURCES.forEach(function (s) { m[s.id] = c; }); self.setState({ closed: m }); }; };
     return {
-      level: L, setLevel: function (e) { var v = Number(e.target.value); self.setState({ level: v, seq: self.state.seq + 1, changed: self.state.seq + 1 }); },
-      total: all.length, counting: counting, could: could, outs: outs, none: outs.length === 0,
-      filters: [ f('all', 'All ' + all.length), f('now', 'Drives now ' + counting), f('could', 'Could drive ' + could) ],
+      controls: shownC, none: shownC.length === 0,
+      filters: [f('all', 'All outputs'), f('now', 'Drives now ' + allNow), f('could', 'Could drive ' + allCould)],
       query: st.query, search: function (e) { self.setState({ query: e.target.value }); },
-      pickA: noop, pickB: noop, pickC: noop, pickD: noop, pickE: noop
+      collapseAll: all(true), expandAll: all(false)
     };
   }
 }

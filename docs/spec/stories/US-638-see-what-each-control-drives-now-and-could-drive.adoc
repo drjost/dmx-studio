@@ -1,0 +1,17 @@
+[#US-638]
+= US-638: See what each control drives now and what it could drive
+Status:: draft
+Traces to:: <<FR-1025>>, <<FR-1026>>, <<FR-1027>>, <<FR-1028>>, <<FR-1029>>, <<FR-1030>>
+
+As a lighting operator, I want one card per control, like the channel cards
+of By fixture, listing every output channel it is connected to with what it
+drives now and what it could drive and why not, so that I understand at
+once what moving a fader or starting an effect will do.
+
+== Acceptance criteria
+
+* Given Fader 1 on Live page 1 connected to the group channel Front wash · Dimmer of Wash 1, 2 and 3, to Spot 1 · Dimmer and to Hazer · Fan, when the operator switches to By control in the header, then there is no control sidebar and Fader 1 has a card "fader · Live page 1" with its switch, level slider and "5 outputs" with the numbers that drive now and could drive, and 5 rows, three "via Front wash · Dimmer" and two "direct".
+* Given Wash 2's Dimmer at Highest wins where Fader 9 sends 95 % and Fader 1 sends 80 %, then its row is tagged "could drive" with "Fader 9 is higher (95%)"; a channel set by hand reads "Set by hand on this channel"; a stopped effect reads "This control is not sending" on every row.
+* Given an output row, when the operator opens it, then the whole stack of that channel is shown read-only with its default mode, the control's row in bold and a link "change the order in By fixture".
+* Given Collapse all, then every card shows one line such as "Drives now: Wash 1 · Dimmer, Spot 1 · Dimmer" or "Drives nothing right now"; Expand all opens them again.
+* Given the search "U1.42", then only cards with an output at that address stay, opened and showing only that output; searching "Fader 1" shows its card with all outputs; with "Could drive" only such rows stay and cards without one are hidden.

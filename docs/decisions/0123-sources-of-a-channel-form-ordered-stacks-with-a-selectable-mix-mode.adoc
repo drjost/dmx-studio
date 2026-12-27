@@ -56,9 +56,9 @@ same group sources once per fixture. The undecided play/scale/shift/hold
 "signal path" concept is set aside.
 
 The Signal flow view shows the stacks By fixture, where rows and channels
-are reordered, and By control as one flat list of every output channel a
-control is connected to, each tagged "drives now" or "could drive" with the
-reason, read-only: priority is changed only in By fixture (group channel
+are reordered, and By control as one foldable card per control listing
+every output channel it is connected to, each tagged "drives now" or "could
+drive" with the reason, read-only for the order: priority is changed only in By fixture (group channel
 stacks there too). Both come from the report of FR-1023, so ADR-0060's "By
 control is the report filtered to one control" still holds.
 

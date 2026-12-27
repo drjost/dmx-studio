@@ -8283,52 +8283,51 @@ modes when the show is next saved.
 Source:: ADR-0123 (migration); the defaults reproduce FR-372 and FR-373
 
 [#FR-1025]
-=== FR-1025: Signal flow of a control: the control card
+=== FR-1025: Signal flow of controls: one card per control
 Status:: draft
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 
-When the operator picks a control from the side list of Faders, Scenes,
-Effects and Palettes in the Signal flow view, the system shall highlight it
-in the list and show, left of its outputs, a card with its name, kind and
-place, its level as a slider, the counts "N outputs · K drives now · J could
-drive" and "Connected to" followed by every group channel and fixture
-channel it is connected to.
+When the operator switches the Signal flow view to By control with the view
+switch in its header, the system shall show one card for each fader, scene,
+effect instance and palette connected to at least one output channel, each
+with a fold button in a first column and a header with its name, kind and
+place such as "fader · Live page 1", its on or playing switch with its level
+slider, and the counts "N outputs · K drives now · J could drive".
 
-Source:: drjost, 2026-12-27 ("i want to see a control, like a fader and see what it curretly drives, and could possibly drive"; "put the control not in the left sidebar, make a row with the outputs on the right"); prototype ByControl.dc.html (control card, arrow, outputs); takes the place of FR-378, FR-716 and FR-840
+Source:: drjost, 2026-12-27 ("make rows for each control like a row per output channel in the fixture view. also collapsible. and therefore we dont need the left list with controls anymore"); prototype ByControl.dc.html; switch and level are the control's own state, as on the Live page; takes the place of FR-378, FR-716 and FR-840
 
 [#FR-1026]
-=== FR-1026: Signal flow of a control: one flat list of its outputs
+=== FR-1026: Signal flow of controls: the output list of a card
 Status:: draft
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 
-While the Signal flow view shows a control, the system shall list every
-fixture channel the control is connected to as one row of a single list,
-each row with fixture and channel name and below it "via" and the group
-channel or "direct", the channel number and DMX address, the status of the
-control there, the value the control sends and the output value with a DMX
-bar.
+While a control card is open in the By control view, the system shall list
+every fixture channel the control is connected to as one row, each with
+fixture and channel name and below it "via" and the group channel or
+"direct", the channel number and DMX address, the status of the control
+there, the value the control sends and the output value with a DMX bar.
 
-Source:: drjost, 2026-12-27 (answer: "left colum: control, right column with list all output affected by that control"); prototype ByControl.dc.html (columns OUTPUT CHANNEL · VIA, ADDRESS, STATUS, SENDS, OUTPUT); no sections and no stack editing in this view
+Source:: drjost, 2026-12-27 ("i want to see a control, like a fader and see what it curretly drives, and could possibly drive"); prototype ByControl.dc.html (columns OUTPUT CHANNEL · VIA, ADDRESS, STATUS, SENDS, OUTPUT); no stack editing in this view
 
 [#FR-1027]
-=== FR-1027: Signal flow of a control: drives now or could drive, with the reason
+=== FR-1027: Signal flow of controls: drives now or could drive, with the reason
 Status:: draft
 Traces to:: <<NEED-044>>
 Priority:: should
 
-While the Signal flow view shows a control, the system shall tag each output
-row "drives now" where the control's row counts in the stack of that
-channel, and otherwise "could drive" followed by the reason named by the
-mix mode, such as "X is higher (95%)", "X is lower", "X changed later", "X
-is above it", "In the group:" followed by such a reason, "Set by hand on
-this channel" or "Not sending" when the control itself sends nothing.
+While the By control view shows an output row, the system shall tag it
+"drives now" where the control's row counts in the stack of that channel,
+and otherwise "could drive" followed by the reason named by the mix mode,
+such as "X is higher (95%)", "X is lower", "X changed later", "X is above
+it", "In the group:" followed by such a reason, "Set by hand on this
+channel" or "This control is not sending".
 
-Source:: drjost, 2026-12-27; prototype ByControl.dc.html (tags "drives now", "could drive" and the reasons per mode); "Not sending" for a stopped effect or a scene not recalled follows Q-546
+Source:: drjost, 2026-12-27; prototype ByControl.dc.html (tags and reasons per mode; "This control is not sending" for a stopped effect or a scene not recalled, Q-546)
 
 [#FR-1028]
-=== FR-1028: Signal flow of a control: open the whole stack of an output
+=== FR-1028: Signal flow of controls: open the stack of an output
 Status:: draft
 Traces to:: <<NEED-044>>
 Priority:: should
@@ -8338,34 +8337,36 @@ shall show the whole stack of that fixture channel read-only, with its mix
 mode marked as the default, the control's row in bold and a link "change the
 order in By fixture" that opens the fixture in By fixture.
 
-Source:: drjost, 2026-12-27; prototype ByControl.dc.html ("Stack of … · change the order in By fixture"); priority is changed only in By fixture (FR-1015)
+Source:: drjost, 2026-12-27; prototype ByControl.dc.html; priority is changed only in By fixture (FR-1015)
 
 [#FR-1029]
-=== FR-1029: Signal flow of a control: search the outputs
+=== FR-1029: Signal flow of controls: fold cards
 Status:: draft
 Traces to:: <<NEED-044>>
 Priority:: should
 
-When the operator types into the search field of the By control view, the
-system shall keep only the output rows whose fixture name, channel name,
-channel number or DMX address match by the rules of FR-1021, a number also
-matching every name that contains it, and show "No output channel matches"
-when none does.
+When the operator folds a control card with its fold button, or all cards
+with Collapse all, the system shall show in place of its output list one
+line "Drives now:" followed by the output channels it drives now, or
+"Drives nothing right now", and Expand all opens every card again.
 
-Source:: drjost, 2026-12-27; prototype ByControl.dc.html (search field, no-match message)
+Source:: drjost, 2026-12-27 ("also collapsible"); prototype ByControl.dc.html
 
 [#FR-1030]
-=== FR-1030: Signal flow of a control: filter by status
+=== FR-1030: Signal flow of controls: search and filter
 Status:: draft
 Traces to:: <<NEED-044>>
 Priority:: should
 
-When the operator chooses one of the filter buttons "All", "Drives now" or
-"Could drive", each showing its number of rows, the system shall show all
-output rows, only those tagged "drives now" or only those tagged "could
-drive" respectively.
+While the operator searches or filters in the By control view, the system
+shall match control names, output channel names, channel numbers and DMX
+addresses by the rules of FR-1021, hide cards without a match, open a card
+whose outputs match showing only these outputs, show all outputs of a card
+whose control name matches, filter the rows of every card with the buttons
+"All outputs", "Drives now" and "Could drive" with their numbers, and hide
+cards left without rows.
 
-Source:: drjost, 2026-12-27; prototype ByControl.dc.html (filters "All N / Drives now K / Could drive J"); no Collapse all and no channel reordering in this view
+Source:: drjost, 2026-12-27; prototype ByControl.dc.html (search field, filters "All outputs / Drives now K / Could drive J")
 
 [#FR-1031]
 === FR-1031: Signal flow on a phone
