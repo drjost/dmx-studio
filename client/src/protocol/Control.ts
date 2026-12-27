@@ -8,6 +8,7 @@ import type { Display } from "./Display";
 import type { GridColour } from "./GridColour";
 import type { Indicator } from "./Indicator";
 import type { Link } from "./Link";
+import type { LinkRow } from "./LinkRow";
 import type { MixerMode } from "./MixerMode";
 import type { PaletteColour } from "./PaletteColour";
 import type { PositionPreset } from "./PositionPreset";
@@ -25,7 +26,9 @@ export type Control = { name: string, kind: ControlKind, x: number, y: number, w
  */
 link?: Link, 
 /**
- * What the control operates, all with the same behaviour (FR-393).
+ * What a button, positions control or colour picker operates (FR-393).
+ * On a fader, knob, XY pad or colour mixer this is the short form of
+ * `rows`, which `convert` turns into rows.
  */
 targets?: Array<Link>, 
 /**
@@ -70,6 +73,11 @@ shape?: Shaping,
  * The send amounts of the targets; a target without one sends 100 %.
  */
 sends?: Array<TargetSend>, 
+/**
+ * The link rows of a fader, knob, XY pad, colour mixer or colour picker,
+ * in the order they were added (FR-1220).
+ */
+rows?: Array<LinkRow>, 
 /**
  * One placement of a control: the linked controls with the same name,
  * in this or another layout, are the same control (FR-717, FR-718).

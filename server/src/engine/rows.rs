@@ -270,7 +270,8 @@ impl Engine {
                     },
                 )
             })
-            .collect();
+            .collect::<BTreeMap<_, _>>()
+            .into();
         self.settle_rows();
     }
 

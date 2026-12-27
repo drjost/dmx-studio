@@ -521,9 +521,7 @@ impl Engine {
     ) -> Result<(), EngineError> {
         let mut control = self.row_control(layout, name)?.clone();
         if index >= control.rows.len() {
-            return Err(EngineError(format!(
-                "the control '{name}' has no such row"
-            )));
+            return Err(EngineError(format!("the control '{name}' has no such row")));
         }
         self.check_row(&control, &row)?;
         if let Some((_, other)) = control
@@ -587,9 +585,7 @@ impl Engine {
     ) -> Result<(), EngineError> {
         let mut control = self.row_control(layout, name)?.clone();
         if index >= control.rows.len() {
-            return Err(EngineError(format!(
-                "the control '{name}' has no such row"
-            )));
+            return Err(EngineError(format!("the control '{name}' has no such row")));
         }
         control.rows.remove(index);
         self.edit_rows(layout, control);
@@ -699,10 +695,7 @@ impl Engine {
             RowDrive::Output { output, attribute } => {
                 let part = control.outputs().contains(output)
                     || (control.kind == ControlKind::ColourMixer
-                        && matches!(
-                            output,
-                            RowOutput::White | RowOutput::Amber | RowOutput::Uv
-                        ));
+                        && matches!(output, RowOutput::White | RowOutput::Amber | RowOutput::Uv));
                 part && fixtures && self.row_attributes(&row.target).contains(attribute)
                     || part && fixtures && *attribute == output.usual()
             }

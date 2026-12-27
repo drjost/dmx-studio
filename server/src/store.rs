@@ -29,6 +29,7 @@ use crate::hotspot::HotspotSettings;
 use crate::library;
 use crate::mdns::{DEFAULT_HOST_NAME, check_host_name};
 use crate::network::NetworkSettings;
+use crate::output::OutputSettings;
 use crate::projects::{self, DEFAULT_SWITCH_FADE, OnClash, Outputs, Project, ProjectError};
 
 /// Time between two commits.
@@ -44,6 +45,7 @@ const FIRST_PROJECT: &str = "Show";
 const ACTIVE: &str = "active";
 const SWITCH_FADE_MS: &str = "switch_fade_ms";
 const HOTSPOT_PASSWORD: &str = "hotspot_password";
+const OUTPUT: &str = "output";
 const GRAND_MASTER: &str = "grand_master";
 const MUTE_SOLO: &str = "mute_solo";
 const MASTER_DEVICE: &str = "master_device";
@@ -72,6 +74,8 @@ impl Saver {
         let mut store = ProjectStore::open(path).map_err(|e| io::Error::other(e.to_string()))?;
         let (stop, stopped) = mpsc::channel::<()>();
         let thread = thread::Builder::new().name("store".into()).spawn(move || {
+            // @req NFR-106
+            crate::threads::lower_priority();
             let mut written: Option<Arc<State>> = None;
             loop {
                 let stopping = !matches!(
@@ -812,6 +816,21 @@ impl ProjectStore {
     pub fn set_nodes(&mut self, nodes: &SavedNodes) -> Result<(), ProjectError> {
         let value = serde_json::to_string(nodes).map_err(|e| ProjectError::Io(e.to_string()))?;
         self.set_setting(NODES, &value)
+    }
+
+    /// How the frames are sent; 40 per second and every universe until the
+    /// operator changes it.
+    // @req FR-1180, FR-1182
+    pub fn output_settings(&self) -> OutputSettings {
+        self.setting(OUTPUT)
+            .and_then(|value| serde_json::from_str(&value).ok())
+            .unwrap_or_default()
+    }
+
+    // @req FR-1180, FR-1182
+    pub fn set_output_settings(&mut self, settings: &OutputSettings) -> Result<(), ProjectError> {
+        let value = serde_json::to_string(settings).map_err(|e| ProjectError::Io(e.to_string()))?;
+        self.set_setting(OUTPUT, &value)
     }
 
     /// The network settings that were kept; the defaults if none were.

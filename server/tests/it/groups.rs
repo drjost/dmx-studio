@@ -80,8 +80,12 @@ fn linked_groups(layouts: &[Layout]) -> Vec<Option<String>> {
         .iter()
         .flat_map(|l| &l.pages)
         .flat_map(|p| &p.controls)
-        .flat_map(|c| c.link.iter().chain(&c.targets))
+        .flat_map(|c| {
+            let rows = c.rows.iter().map(|r| &r.target);
+            c.link.iter().chain(&c.targets).chain(rows)
+        })
         .filter_map(|link| match link {
+            Link::Group { name } => Some(Some(name.clone())),
             Link::Attribute { group, .. } | Link::Palette { group, .. } => Some(group.clone()),
             _ => None,
         })

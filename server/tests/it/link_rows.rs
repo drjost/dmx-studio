@@ -8,12 +8,10 @@ use crate::common;
 use common::effects::{add, definition, group as effect_group, input, read, step};
 use common::fixture_type;
 use dmx_studio::effects::{EffectConnection, EffectInstance, LaneType, StepKind};
-use dmx_studio::engine::{
-    Attribute, Engine, FixtureId, FlowQuery, RowKind, SourceKind,
-};
+use dmx_studio::engine::{Attribute, Engine, FixtureId, FlowQuery, RowKind, SourceKind};
 use dmx_studio::layouts::{
-    Behaviour, COLUMNS, Control, ControlKind, Drive, Layout, Link, LinkRow, MixerMode, OutputValue,
-    Page, ROWS, RowOutput, TargetSend,
+    Behaviour, COLUMNS, Control, ControlKind, Layout, Link, LinkRow, MixerMode, OutputValue, Page,
+    ROWS, RowDrive, RowOutput, TargetSend,
 };
 use dmx_studio::projects::{self, FORMAT_VERSION, ProjectError};
 
@@ -33,7 +31,9 @@ fn rig() -> (Engine, Vec<FixtureId>) {
     let ids = vec![
         engine.add_fixture("Par 1", &par, "Standard", 1, 1).unwrap(),
         engine.add_fixture("Par 2", &par, "Standard", 1, 5).unwrap(),
-        engine.add_fixture("Dim", &dimmer, "Standard", 1, 9).unwrap(),
+        engine
+            .add_fixture("Dim", &dimmer, "Standard", 1, 9)
+            .unwrap(),
     ];
     engine.save_group("Front", &ids).unwrap();
     (engine, ids)
@@ -45,7 +45,7 @@ fn front() -> Link {
     }
 }
 
-fn row(target: Link, drive: Drive) -> LinkRow {
+fn row(target: Link, drive: RowDrive) -> LinkRow {
     LinkRow {
         target,
         drive,
@@ -54,7 +54,7 @@ fn row(target: Link, drive: Drive) -> LinkRow {
 }
 
 fn attribute(target: Link, attribute: Attribute) -> LinkRow {
-    row(target, Drive::Attribute { attribute })
+    row(target, RowDrive::Attribute { attribute })
 }
 
 fn layout(control: Control) -> Layout {
@@ -97,15 +97,15 @@ fn a_group_row_intensity_drives_the_intensity_channels_and_is_a_source_of_them()
     with(&mut engine, vec![attribute(front(), Attribute::Intensity)]);
 
     // Connected before the fader was ever moved.
-    let flow = engine.flow(
-        &FlowQuery::Source { name: "F".into() },
-        Instant::now(),
-    );
+    let flow = engine.flow(&FlowQuery::Source { name: "F".into() }, Instant::now());
     assert_eq!(flow.fixtures.len(), 3);
 
     engine.set_control_level("F", 60.0);
 
-    assert_eq!([dmx(&engine, 1), dmx(&engine, 5), dmx(&engine, 9)], [153; 3]);
+    assert_eq!(
+        [dmx(&engine, 1), dmx(&engine, 5), dmx(&engine, 9)],
+        [153; 3]
+    );
     let flow = engine.flow(
         &FlowQuery::Fixtures {
             fixtures: vec![ids[0]],
@@ -115,7 +115,10 @@ fn a_group_row_intensity_drives_the_intensity_channels_and_is_a_source_of_them()
     let channel = &flow.fixtures[0].channels[0];
     assert_eq!(channel.attribute, Attribute::Intensity);
     let source = &channel.sources[0];
-    assert_eq!((source.kind, source.name.as_str()), (SourceKind::Control, "F"));
+    assert_eq!(
+        (source.kind, source.name.as_str()),
+        (SourceKind::Control, "F")
+    );
     assert_eq!(source.key.as_ref().map(|k| k.kind), Some(RowKind::Control));
 }
 
@@ -157,6 +160,7 @@ fn one_target_on_two_rows_drives_both_and_the_same_attribute_is_refused() {
 #[test]
 fn a_new_target_gets_its_first_row() {
     let (mut engine, ids) = rig();
+    wave(&mut engine);
     engine.create_group_channel("Front", "Warmth").unwrap();
     with(&mut engine, Vec::new());
     let targets = [
@@ -170,14 +174,16 @@ fn a_new_target_gets_its_first_row() {
             universe: 1,
             channel: 40,
         },
-        Link::Effect { name: "Wave".into() },
+        Link::Effect {
+            name: "Wave".into(),
+        },
     ];
 
     for target in targets.clone() {
         engine.add_row("Desk", "F", target).unwrap();
     }
 
-    let intensity = Drive::Attribute {
+    let intensity = RowDrive::Attribute {
         attribute: Attribute::Intensity,
     };
     assert_eq!(
@@ -185,9 +191,9 @@ fn a_new_target_gets_its_first_row() {
         [
             row(targets[0].clone(), intensity.clone()),
             row(targets[1].clone(), intensity),
-            row(targets[2].clone(), Drive::Value),
-            row(targets[3].clone(), Drive::Value),
-            row(targets[4].clone(), Drive::Speed),
+            row(targets[2].clone(), RowDrive::Value),
+            row(targets[3].clone(), RowDrive::Value),
+            row(targets[4].clone(), RowDrive::Speed),
         ]
     );
 }
@@ -198,7 +204,12 @@ fn targets_written_without_rows_become_rows() {
     let (mut engine, _) = rig();
     let mut fader = control(ControlKind::Fader, Vec::new());
     fader.behaviour = Some(Behaviour::Level);
-    fader.targets = vec![front(), Link::Effect { name: "Wave".into() }];
+    fader.targets = vec![
+        front(),
+        Link::Effect {
+            name: "Wave".into(),
+        },
+    ];
     fader.sends = vec![TargetSend {
         target: "group:Front".into(),
         amount: 50.0,
@@ -216,7 +227,12 @@ fn targets_written_without_rows_become_rows() {
                 send: 50.0,
                 ..attribute(front(), Attribute::Intensity)
             },
-            row(Link::Effect { name: "Wave".into() }, Drive::Speed),
+            row(
+                Link::Effect {
+                    name: "Wave".into()
+                },
+                RowDrive::Speed
+            ),
         ]
     );
 }
@@ -286,7 +302,7 @@ fn each_row_has_its_send_amount_and_an_own_fixture_row_wins_over_its_group() {
 #[test]
 fn a_group_master_row_scales_the_group_instead_of_driving_channels() {
     let (mut engine, _) = rig();
-    with(&mut engine, vec![row(front(), Drive::GroupMaster)]);
+    with(&mut engine, vec![row(front(), RowDrive::GroupMaster)]);
 
     engine.set_control_level("F", 25.0);
 
@@ -302,14 +318,14 @@ fn a_dmx_channel_row_drives_the_channel_and_channel_value_needs_a_single_row() {
         universe: 1,
         channel: 40,
     };
-    with(&mut engine, vec![row(raw.clone(), Drive::ChannelValue)]);
+    with(&mut engine, vec![row(raw.clone(), RowDrive::ChannelValue)]);
     engine.set_control_level("F", 100.0);
     assert_eq!(dmx(&engine, 40), 255);
     assert_eq!(engine.channel_values(Instant::now())[0].level, 100.0);
 
     engine.add_row("Desk", "F", front()).unwrap();
 
-    assert_eq!(rows_of(&engine)[0], row(raw, Drive::Value));
+    assert_eq!(rows_of(&engine)[0], row(raw, RowDrive::Value));
 }
 
 // @req US-696, FR-1239, FR-1240, FR-1241
@@ -322,7 +338,7 @@ fn an_xy_pad_and_a_colour_mixer_fill_the_usual_pairs_and_drive_them() {
 
     engine.add_row("Desk", "F", front()).unwrap();
 
-    let pair = |output, attribute| row(front(), Drive::Output { output, attribute });
+    let pair = |output, attribute| row(front(), RowDrive::Output { output, attribute });
     assert_eq!(
         rows_of(&engine),
         [
@@ -347,15 +363,15 @@ fn an_xy_pad_and_a_colour_mixer_fill_the_usual_pairs_and_drive_them() {
     engine
         .add_row("Desk", "F", Link::Fixture { fixture: ids[0] })
         .unwrap();
-    let drives: Vec<Drive> = rows_of(&engine).into_iter().map(|r| r.drive).collect();
+    let drives: Vec<RowDrive> = rows_of(&engine).into_iter().map(|r| r.drive).collect();
     assert_eq!(
         drives,
         [
-            Drive::Output {
+            RowDrive::Output {
                 output: RowOutput::X,
                 attribute: Attribute::Pan
             },
-            Drive::Output {
+            RowDrive::Output {
                 output: RowOutput::Y,
                 attribute: Attribute::Tilt
             },
@@ -395,8 +411,10 @@ fn an_input_row_and_the_input_of_the_instance_stay_the_same() {
     let (mut engine, _) = rig();
     wave(&mut engine);
     let feed = row(
-        Link::Effect { name: "Wave".into() },
-        Drive::Input {
+        Link::Effect {
+            name: "Wave".into(),
+        },
+        RowDrive::Input {
             name: "Level".into(),
         },
     );
@@ -441,7 +459,12 @@ fn a_speed_row_maps_the_travel_to_0_to_200_percent() {
     wave(&mut engine);
     with(
         &mut engine,
-        vec![row(Link::Effect { name: "Wave".into() }, Drive::Speed)],
+        vec![row(
+            Link::Effect {
+                name: "Wave".into(),
+            },
+            RowDrive::Speed,
+        )],
     );
 
     engine

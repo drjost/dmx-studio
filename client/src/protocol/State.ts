@@ -69,6 +69,14 @@ fallback: string | null, hang_output: HangOutput,
  */
 output_enabled: boolean, 
 /**
+ * Frames per second (FR-1180).
+ */
+frame_rate: number, 
+/**
+ * Whether unchanged universes are sent less often (FR-1182).
+ */
+sparse_send: boolean, 
+/**
  * Whether blackout is active (FR-026).
  */
 blackout: boolean, 

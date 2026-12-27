@@ -1,6 +1,6 @@
 {
   "format": "dmx-studio-project",
-  "version": 3,
+  "version": 4,
   "name": "Demo Venue",
   "fixture_types": [
     {
@@ -1090,7 +1090,7 @@
         "Front PARs": 100.0,
         "Movers": 100.0,
         "Size": 100.0,
-        "Speed": 100.0,
+        "Speed": 50.0,
         "Stage wash": 85.0,
         "Wash and PARs": 85.0,
         "White fan": 18.0,
@@ -4533,15 +4533,19 @@
               "y": 1,
               "w": 1,
               "h": 3,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Front PARs"
-                }
-              ],
               "label": "Front PARs",
               "colour": "Amber",
-              "behaviour": "Level"
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Front PARs"
+                  },
+                  "drive": {
+                    "to": "GroupMaster"
+                  }
+                }
+              ]
             },
             {
               "name": "Back bars",
@@ -4550,22 +4554,26 @@
               "y": 1,
               "w": 1,
               "h": 3,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Back bars"
-                }
-              ],
               "label": "Back bars",
               "colour": "Blue",
-              "behaviour": "Level",
               "shape": {
                 "low": 0.0,
                 "high": 100.0,
                 "curve": "SCurve",
                 "strength": 50.0,
                 "fan": 0.0
-              }
+              },
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Back bars"
+                  },
+                  "drive": {
+                    "to": "GroupMaster"
+                  }
+                }
+              ]
             },
             {
               "name": "Movers",
@@ -4574,15 +4582,19 @@
               "y": 1,
               "w": 1,
               "h": 3,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Movers"
-                }
-              ],
               "label": "Movers",
               "colour": "Purple",
-              "behaviour": "Level"
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Movers"
+                  },
+                  "drive": {
+                    "to": "GroupMaster"
+                  }
+                }
+              ]
             },
             {
               "name": "Stage wash",
@@ -4591,15 +4603,19 @@
               "y": 1,
               "w": 1,
               "h": 3,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Stage wash"
-                }
-              ],
               "label": "Wash",
               "colour": "Teal",
-              "behaviour": "Level"
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Stage wash"
+                  },
+                  "drive": {
+                    "to": "GroupMaster"
+                  }
+                }
+              ]
             },
             {
               "name": "Wash and PARs",
@@ -4608,19 +4624,8 @@
               "y": 1,
               "w": 1,
               "h": 3,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Stage wash"
-                },
-                {
-                  "type": "Group",
-                  "name": "Front PARs"
-                }
-              ],
               "label": "Wash + PARs",
               "colour": "Pink",
-              "behaviour": "Level",
               "shape": {
                 "low": 10.0,
                 "high": 90.0,
@@ -4628,10 +4633,25 @@
                 "strength": 40.0,
                 "fan": 0.0
               },
-              "sends": [
+              "rows": [
                 {
-                  "target": "group:Front PARs",
-                  "amount": 50.0
+                  "target": {
+                    "type": "Group",
+                    "name": "Stage wash"
+                  },
+                  "drive": {
+                    "to": "GroupMaster"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Front PARs"
+                  },
+                  "drive": {
+                    "to": "GroupMaster"
+                  },
+                  "send": 50.0
                 }
               ]
             },
@@ -4642,23 +4662,27 @@
               "y": 1,
               "w": 1,
               "h": 3,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Front PARs"
-                }
-              ],
               "label": "White fan",
               "colour": "Grey",
-              "behaviour": "Attribute",
-              "attribute": "White",
               "shape": {
                 "low": 0.0,
                 "high": 100.0,
                 "curve": "Linear",
                 "strength": 0.0,
                 "fan": 60.0
-              }
+              },
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Front PARs"
+                  },
+                  "drive": {
+                    "to": "Attribute",
+                    "attribute": "White"
+                  }
+                }
+              ]
             },
             {
               "name": "Movers XY",
@@ -4667,14 +4691,32 @@
               "y": 1,
               "w": 2,
               "h": 3,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Movers"
-                }
-              ],
               "label": "Movers",
-              "colour": "Purple"
+              "colour": "Purple",
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Movers"
+                  },
+                  "drive": {
+                    "to": "Output",
+                    "output": "X",
+                    "attribute": "Pan"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Movers"
+                  },
+                  "drive": {
+                    "to": "Output",
+                    "output": "Y",
+                    "attribute": "Tilt"
+                  }
+                }
+              ]
             },
             {
               "name": "Colours",
@@ -4752,15 +4794,19 @@
               "y": 4,
               "w": 1,
               "h": 1,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Movers"
-                }
-              ],
               "label": "Zoom",
-              "behaviour": "Attribute",
-              "attribute": "Zoom"
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Movers"
+                  },
+                  "drive": {
+                    "to": "Attribute",
+                    "attribute": "Zoom"
+                  }
+                }
+              ]
             },
             {
               "name": "Flash PARs",
@@ -4797,14 +4843,54 @@
               "y": 4,
               "w": 2,
               "h": 2,
-              "targets": [
-                {
-                  "type": "Group",
-                  "name": "Front PARs"
-                }
-              ],
               "label": "Mixer",
-              "mixer": "Rgbw"
+              "mixer": "Rgbw",
+              "rows": [
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Front PARs"
+                  },
+                  "drive": {
+                    "to": "Output",
+                    "output": "Red",
+                    "attribute": "Red"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Front PARs"
+                  },
+                  "drive": {
+                    "to": "Output",
+                    "output": "Green",
+                    "attribute": "Green"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Front PARs"
+                  },
+                  "drive": {
+                    "to": "Output",
+                    "output": "Blue",
+                    "attribute": "Blue"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Group",
+                    "name": "Front PARs"
+                  },
+                  "drive": {
+                    "to": "Output",
+                    "output": "White",
+                    "attribute": "White"
+                  }
+                }
+              ]
             },
             {
               "name": "Positions",
@@ -5211,26 +5297,45 @@
               "y": 3,
               "w": 1,
               "h": 1,
-              "targets": [
-                {
-                  "type": "Effect",
-                  "name": "PAR chase"
-                },
-                {
-                  "type": "Effect",
-                  "name": "Colour wave"
-                },
-                {
-                  "type": "Effect",
-                  "name": "Mover circle"
-                },
-                {
-                  "type": "Effect",
-                  "name": "Wash pulse"
-                }
-              ],
               "label": "Speed",
-              "behaviour": "Speed"
+              "rows": [
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "PAR chase"
+                  },
+                  "drive": {
+                    "to": "Speed"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "Colour wave"
+                  },
+                  "drive": {
+                    "to": "Speed"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "Mover circle"
+                  },
+                  "drive": {
+                    "to": "Speed"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "Wash pulse"
+                  },
+                  "drive": {
+                    "to": "Speed"
+                  }
+                }
+              ]
             },
             {
               "name": "Size",
@@ -5239,26 +5344,45 @@
               "y": 3,
               "w": 1,
               "h": 1,
-              "targets": [
-                {
-                  "type": "Effect",
-                  "name": "PAR chase"
-                },
-                {
-                  "type": "Effect",
-                  "name": "Colour wave"
-                },
-                {
-                  "type": "Effect",
-                  "name": "Mover circle"
-                },
-                {
-                  "type": "Effect",
-                  "name": "Wash pulse"
-                }
-              ],
               "label": "Size",
-              "behaviour": "Size"
+              "rows": [
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "PAR chase"
+                  },
+                  "drive": {
+                    "to": "Size"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "Colour wave"
+                  },
+                  "drive": {
+                    "to": "Size"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "Mover circle"
+                  },
+                  "drive": {
+                    "to": "Size"
+                  }
+                },
+                {
+                  "target": {
+                    "type": "Effect",
+                    "name": "Wash pulse"
+                  },
+                  "drive": {
+                    "to": "Size"
+                  }
+                }
+              ]
             },
             {
               "name": "Crossfader",
@@ -5689,13 +5813,7 @@
             "id": 2,
             "kind": "Spread",
             "settings": {
-              "along": {
-                "value": 0.0
-              },
               "amount": {
-                "value": 1.0
-              },
-              "order": {
                 "value": 1.0
               },
               "phase": {
@@ -5808,13 +5926,7 @@
             "id": 2,
             "kind": "Spread",
             "settings": {
-              "along": {
-                "value": 0.0
-              },
               "amount": {
-                "value": 1.0
-              },
-              "order": {
                 "value": 1.0
               },
               "phase": {
@@ -5915,14 +6027,8 @@
             "id": 2,
             "kind": "Spread",
             "settings": {
-              "along": {
-                "value": 0.0
-              },
               "amount": {
                 "value": 1.0
-              },
-              "order": {
-                "value": 0.0
               },
               "phase": {
                 "value": 0.0,
@@ -5985,63 +6091,1815 @@
       {
         "name": "PAR chase",
         "definition": "Chase",
-        "group": "Front PARs",
-        "outputs": {
-          "Level": {
-            "to": "Attribute",
-            "attribute": "Intensity"
+        "targets": [
+          {
+            "type": "Group",
+            "group": "Front PARs"
           }
+        ],
+        "order": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "channels": {
+          "Level": [
+            {
+              "channels": [
+                {
+                  "to": "Attribute",
+                  "attribute": "Intensity"
+                }
+              ]
+            }
+          ]
         },
         "fade_ms": 1000
       },
       {
         "name": "Colour wave",
         "definition": "Colour wave",
-        "group": "Back bars",
-        "outputs": {
-          "Blue": {
-            "to": "Attribute",
-            "attribute": "Blue"
-          },
-          "Green": {
-            "to": "Attribute",
-            "attribute": "Green"
-          },
-          "Red": {
-            "to": "Attribute",
-            "attribute": "Red"
+        "targets": [
+          {
+            "type": "Group",
+            "group": "Back bars"
           }
+        ],
+        "order": [
+          15,
+          16,
+          17,
+          18
+        ],
+        "channels": {
+          "Blue": [
+            {
+              "channels": [
+                {
+                  "to": "Attribute",
+                  "attribute": "Blue"
+                }
+              ]
+            }
+          ],
+          "Green": [
+            {
+              "channels": [
+                {
+                  "to": "Attribute",
+                  "attribute": "Green"
+                }
+              ]
+            }
+          ],
+          "Red": [
+            {
+              "channels": [
+                {
+                  "to": "Attribute",
+                  "attribute": "Red"
+                }
+              ]
+            }
+          ]
         },
         "fade_ms": 1000
       },
       {
         "name": "Mover circle",
         "definition": "Mover circle",
-        "group": "Movers",
-        "outputs": {
-          "Pan": {
-            "to": "Attribute",
-            "attribute": "Pan"
-          },
-          "Tilt": {
-            "to": "Attribute",
-            "attribute": "Tilt"
+        "targets": [
+          {
+            "type": "Group",
+            "group": "Movers"
           }
+        ],
+        "order": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "channels": {
+          "Pan": [
+            {
+              "channels": [
+                {
+                  "to": "Attribute",
+                  "attribute": "Pan"
+                }
+              ]
+            }
+          ],
+          "Tilt": [
+            {
+              "channels": [
+                {
+                  "to": "Attribute",
+                  "attribute": "Tilt"
+                }
+              ]
+            }
+          ]
         },
         "fade_ms": 1000
       },
       {
         "name": "Wash pulse",
         "definition": "Chase",
-        "group": "Stage wash",
-        "outputs": {
-          "Level": {
-            "to": "Attribute",
-            "attribute": "Intensity"
+        "targets": [
+          {
+            "type": "Group",
+            "group": "Stage wash"
           }
+        ],
+        "order": [
+          19,
+          20
+        ],
+        "channels": {
+          "Level": [
+            {
+              "channels": [
+                {
+                  "to": "Attribute",
+                  "attribute": "Intensity"
+                }
+              ]
+            }
+          ]
         },
         "fade_ms": 1000
       }
     ]
-  }
+  },
+  "channel_mix": [
+    {
+      "fixture": 1,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 1,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Red"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 1,
+      "attribute": "Green",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Green"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 1,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 1,
+      "attribute": "White",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "White"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        },
+        {
+          "kind": "Control",
+          "name": "White fan"
+        }
+      ]
+    },
+    {
+      "fixture": 2,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 2,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Red"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 2,
+      "attribute": "Green",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Green"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 2,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 2,
+      "attribute": "White",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "White"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        },
+        {
+          "kind": "Control",
+          "name": "White fan"
+        }
+      ]
+    },
+    {
+      "fixture": 3,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 3,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Red"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 3,
+      "attribute": "Green",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Green"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 3,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 3,
+      "attribute": "White",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "White"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        },
+        {
+          "kind": "Control",
+          "name": "White fan"
+        }
+      ]
+    },
+    {
+      "fixture": 4,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 4,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Red"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 4,
+      "attribute": "Green",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Green"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 4,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 4,
+      "attribute": "White",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "White"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        },
+        {
+          "kind": "Control",
+          "name": "White fan"
+        }
+      ]
+    },
+    {
+      "fixture": 5,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 5,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Red"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 5,
+      "attribute": "Green",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Green"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 5,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 5,
+      "attribute": "White",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "White"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        },
+        {
+          "kind": "Control",
+          "name": "White fan"
+        }
+      ]
+    },
+    {
+      "fixture": 6,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 6,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Red"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 6,
+      "attribute": "Green",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Green"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 6,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 6,
+      "attribute": "White",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "White"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        },
+        {
+          "kind": "Control",
+          "name": "White fan"
+        }
+      ]
+    },
+    {
+      "fixture": 7,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 7,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Red"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 7,
+      "attribute": "Green",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Green"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 7,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 7,
+      "attribute": "White",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "White"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        },
+        {
+          "kind": "Control",
+          "name": "White fan"
+        }
+      ]
+    },
+    {
+      "fixture": 8,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 8,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Red"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 8,
+      "attribute": "Green",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Green"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 8,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        }
+      ]
+    },
+    {
+      "fixture": 8,
+      "attribute": "White",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Front PARs",
+          "channel": "White"
+        },
+        {
+          "kind": "Control",
+          "name": "RGBW mixer"
+        },
+        {
+          "kind": "Control",
+          "name": "White fan"
+        }
+      ]
+    },
+    {
+      "fixture": 9,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Movers",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 9,
+      "attribute": "Zoom",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Zoom"
+        }
+      ]
+    },
+    {
+      "fixture": 9,
+      "attribute": "Pan",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Mover circle"
+        },
+        {
+          "kind": "Control",
+          "name": "Movers XY"
+        }
+      ]
+    },
+    {
+      "fixture": 9,
+      "attribute": "Tilt",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Mover circle"
+        },
+        {
+          "kind": "Control",
+          "name": "Movers XY"
+        }
+      ]
+    },
+    {
+      "fixture": 10,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Movers",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 10,
+      "attribute": "Zoom",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Zoom"
+        }
+      ]
+    },
+    {
+      "fixture": 10,
+      "attribute": "Pan",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Mover circle"
+        },
+        {
+          "kind": "Control",
+          "name": "Movers XY"
+        }
+      ]
+    },
+    {
+      "fixture": 10,
+      "attribute": "Tilt",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Mover circle"
+        },
+        {
+          "kind": "Control",
+          "name": "Movers XY"
+        }
+      ]
+    },
+    {
+      "fixture": 11,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Movers",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 11,
+      "attribute": "Zoom",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Zoom"
+        }
+      ]
+    },
+    {
+      "fixture": 11,
+      "attribute": "Pan",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Mover circle"
+        },
+        {
+          "kind": "Control",
+          "name": "Movers XY"
+        }
+      ]
+    },
+    {
+      "fixture": 11,
+      "attribute": "Tilt",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Mover circle"
+        },
+        {
+          "kind": "Control",
+          "name": "Movers XY"
+        }
+      ]
+    },
+    {
+      "fixture": 12,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Movers",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 12,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Movers",
+          "channel": "Red"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 12,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Movers",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 12,
+      "attribute": "Zoom",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Zoom"
+        }
+      ]
+    },
+    {
+      "fixture": 12,
+      "attribute": "Pan",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Mover circle"
+        },
+        {
+          "kind": "Control",
+          "name": "Movers XY"
+        }
+      ]
+    },
+    {
+      "fixture": 12,
+      "attribute": "Tilt",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Mover circle"
+        },
+        {
+          "kind": "Control",
+          "name": "Movers XY"
+        }
+      ]
+    },
+    {
+      "fixture": 13,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Movers",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 13,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Movers",
+          "channel": "Red"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 13,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Movers",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 13,
+      "attribute": "Zoom",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Zoom"
+        }
+      ]
+    },
+    {
+      "fixture": 13,
+      "attribute": "Pan",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Mover circle"
+        },
+        {
+          "kind": "Control",
+          "name": "Movers XY"
+        }
+      ]
+    },
+    {
+      "fixture": 13,
+      "attribute": "Tilt",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Mover circle"
+        },
+        {
+          "kind": "Control",
+          "name": "Movers XY"
+        }
+      ]
+    },
+    {
+      "fixture": 14,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Movers",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 14,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Movers",
+          "channel": "Red"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 14,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Movers",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 14,
+      "attribute": "Zoom",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Zoom"
+        }
+      ]
+    },
+    {
+      "fixture": 14,
+      "attribute": "Pan",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Mover circle"
+        },
+        {
+          "kind": "Control",
+          "name": "Movers XY"
+        }
+      ]
+    },
+    {
+      "fixture": 14,
+      "attribute": "Tilt",
+      "order": [
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Mover circle"
+        },
+        {
+          "kind": "Control",
+          "name": "Movers XY"
+        }
+      ]
+    },
+    {
+      "fixture": 15,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 15,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Red"
+        },
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Colour wave"
+        }
+      ]
+    },
+    {
+      "fixture": 15,
+      "attribute": "Green",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Green"
+        },
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Colour wave"
+        }
+      ]
+    },
+    {
+      "fixture": 15,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Colour wave"
+        }
+      ]
+    },
+    {
+      "fixture": 15,
+      "attribute": "White",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "White"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 16,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 16,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Red"
+        },
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Colour wave"
+        }
+      ]
+    },
+    {
+      "fixture": 16,
+      "attribute": "Green",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Green"
+        },
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Colour wave"
+        }
+      ]
+    },
+    {
+      "fixture": 16,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Colour wave"
+        }
+      ]
+    },
+    {
+      "fixture": 16,
+      "attribute": "White",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "White"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 17,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 17,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Red"
+        },
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Colour wave"
+        }
+      ]
+    },
+    {
+      "fixture": 17,
+      "attribute": "Green",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Green"
+        },
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Colour wave"
+        }
+      ]
+    },
+    {
+      "fixture": 17,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Colour wave"
+        }
+      ]
+    },
+    {
+      "fixture": 17,
+      "attribute": "White",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "White"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 18,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 18,
+      "attribute": "Red",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Red"
+        },
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Colour wave"
+        }
+      ]
+    },
+    {
+      "fixture": 18,
+      "attribute": "Green",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Green"
+        },
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Colour wave"
+        }
+      ]
+    },
+    {
+      "fixture": 18,
+      "attribute": "Blue",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "Blue"
+        },
+        {
+          "kind": "Scenes"
+        },
+        {
+          "kind": "Effect",
+          "name": "Colour wave"
+        }
+      ]
+    },
+    {
+      "fixture": 18,
+      "attribute": "White",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Back bars",
+          "channel": "White"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 19,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Stage wash",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 20,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Stage wash",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 21,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Strobes",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 21,
+      "attribute": "Shutter",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Strobes",
+          "channel": "Shutter"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 22,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Strobes",
+          "channel": "Intensity"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 22,
+      "attribute": "Shutter",
+      "order": [
+        {
+          "kind": "Control",
+          "name": "Programmer",
+          "group": "Strobes",
+          "channel": "Shutter"
+        },
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 23,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Scenes"
+        }
+      ]
+    },
+    {
+      "fixture": 24,
+      "attribute": "Intensity",
+      "order": [
+        {
+          "kind": "Scenes"
+        }
+      ]
+    }
+  ]
 }

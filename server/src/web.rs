@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::io;
 use std::net::SocketAddr;
 use std::path::PathBuf;
+use std::pin::Pin;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 use std::thread::{self, JoinHandle};
@@ -45,6 +46,7 @@ use crate::output::RouteSetting;
 use crate::projects::{self, Folder, MAX_FILE_BYTES, OnClash, Outputs, ProjectError, ProjectRow};
 use crate::stageplan::Placement;
 use crate::store::ProjectStore;
+use crate::threads;
 
 /// The built client, compiled into the program.
 #[derive(RustEmbed)]
@@ -227,6 +229,14 @@ pub enum ClientMessage {
     /// Switches the DMX output off (`false`) or on (`true`).
     SetOutputEnabled {
         enabled: bool,
+    },
+    /// Sets how many frames are computed and sent per second (FR-1180).
+    SetFrameRate {
+        frame_rate: u16,
+    },
+    /// Switches Sparse send on or off (FR-1182).
+    SetSparseSend {
+        on: bool,
     },
     /// Activates or releases blackout.
     SetBlackout {
@@ -988,6 +998,8 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetFallback { scene } => Command::SetFallback { scene },
             ClientMessage::SetHangOutput { output } => Command::SetHangOutput { output },
             ClientMessage::SetOutputEnabled { enabled } => Command::SetOutputEnabled { enabled },
+            ClientMessage::SetFrameRate { frame_rate } => Command::SetFrameRate { frame_rate },
+            ClientMessage::SetSparseSend { on } => Command::SetSparseSend { on },
             ClientMessage::SetBlackout { active } => Command::SetBlackout { active },
             ClientMessage::SetFreeze { active } => Command::SetFreeze { active },
             ClientMessage::Hello { .. } | ClientMessage::TakeMaster => {
@@ -1721,7 +1733,10 @@ impl WebServer {
         listener.set_nonblocking(true)?;
         let addr = listener.local_addr()?;
         let runtime = tokio::runtime::Builder::new_multi_thread()
-            .worker_threads(2)
+            // @req NFR-106
+            .worker_threads(threads::budget(threads::cores()).web_workers)
+            .max_blocking_threads(threads::budget(threads::cores()).blocking_threads)
+            .on_thread_start(threads::lower_priority)
             .enable_all()
             .build()?;
         let (shutdown, stopped) = oneshot::channel::<()>();
@@ -2268,6 +2283,47 @@ async fn session(socket: WebSocket, app: App, port: Option<u16>) {
     master.leave(device);
 }
 
+/// Has the engine apply `command` and keeps a changed output setting in the
+/// show file.
+// @req FR-1180, FR-1182
+async fn execute(app: &App, command: Command) -> Result<(), String> {
+    let frame_rate = match command {
+        Command::SetFrameRate { frame_rate } => Some(frame_rate),
+        _ => None,
+    };
+    let sparse_send = match command {
+        Command::SetSparseSend { on } => Some(on),
+        _ => None,
+    };
+    app.engine.execute(command).await.map_err(|e| e.0)?;
+    if frame_rate.is_none() && sparse_send.is_none() {
+        return Ok(());
+    }
+    let Some(projects) = app.projects.clone() else {
+        return Ok(());
+    };
+    blocking(move || {
+        let mut store = projects.store();
+        let mut settings = store.output_settings();
+        settings.frame_rate = frame_rate.unwrap_or(settings.frame_rate);
+        settings.sparse_send = sparse_send.unwrap_or(settings.sparse_send);
+        store.set_output_settings(&settings)
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// A report that was asked for and is not finished yet.
+type Pending<T> = Option<Pin<Box<dyn Future<Output = Result<T, EngineError>> + Send>>>;
+
+/// Waits for the pending report; never finishes while none is pending.
+async fn finished<T>(pending: &mut Pending<T>) -> Result<T, EngineError> {
+    match pending {
+        Some(report) => report.as_mut().await,
+        None => std::future::pending().await,
+    }
+}
+
 /// Sends the state on every change and forwards the device's commands.
 // @req FR-001, FR-004, FR-009, FR-048, FR-065, NFR-004
 async fn serve(mut socket: WebSocket, app: App, device: u64) {
@@ -2321,11 +2377,15 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut watching: Option<FlowQuery> = None;
     let mut last_report: Option<FlowReport> = None;
     let mut reports = tokio::time::interval(REPORT_EVERY);
+    reports.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    let mut flow_due: Pending<FlowReport> = None;
     // The universe the device watches in the Channels view, and the report
     // it got last (ADR-0072).
     let mut channels_of: Option<u16> = None;
     let mut last_channels: Option<ChannelsReport> = None;
     let mut channel_reports = tokio::time::interval(REPORT_EVERY);
+    channel_reports.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    let mut channels_due: Pending<ChannelsReport> = None;
     // The values the device watches for its Live page, and the report it got
     // last (ADR-0120: at most 10 reports per second, only on change).
     // @req FR-902, NFR-090
@@ -2333,6 +2393,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut last_values: Option<ValuesReport> = None;
     let mut value_reports = tokio::time::interval(REPORT_EVERY);
     value_reports.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    let mut values_due: Pending<ValuesReport> = None;
     // The definition the device test runs, and the memory of that run.
     // @req FR-999
     let mut tested: Option<EffectPreviewQuery> = None;
@@ -2348,9 +2409,18 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut shown: Option<Shown> = None;
     loop {
         tokio::select! {
-            _ = reports.tick(), if watching.is_some() => {
+            // Reports are built on the report thread (ADR-0128); the device
+            // is served while one is being built, and a cycle that passes
+            // meanwhile is left out.
+            // @req FR-1184, FR-1185
+            _ = reports.tick(), if watching.is_some() && flow_due.is_none() => {
                 let Some(query) = watching.clone() else { continue };
-                let Ok(report) = app.engine.report(query).await else { return };
+                let engine = app.engine.clone();
+                flow_due = Some(Box::pin(async move { engine.report(query).await }));
+            }
+            report = finished(&mut flow_due), if flow_due.is_some() => {
+                flow_due = None;
+                let Ok(report) = report else { return };
                 if last_report.as_ref() != Some(&report) {
                     last_report = Some(report.clone());
                     if send(&mut socket, &ServerMessage::Flow { report }).await.is_err() {
@@ -2358,9 +2428,14 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     }
                 }
             }
-            _ = value_reports.tick(), if watched.is_some() => {
+            _ = value_reports.tick(), if watched.is_some() && values_due.is_none() => {
                 let Some(query) = watched.clone() else { continue };
-                let Ok(report) = app.engine.values(query).await else { return };
+                let engine = app.engine.clone();
+                values_due = Some(Box::pin(async move { engine.values(query).await }));
+            }
+            report = finished(&mut values_due), if values_due.is_some() => {
+                values_due = None;
+                let Ok(report) = report else { return };
                 if last_values.as_ref() != Some(&report) {
                     last_values = Some(report.clone());
                     if send(&mut socket, &ServerMessage::Values { report }).await.is_err() {
@@ -2400,9 +2475,14 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                 }
             }
             // @req FR-337, NFR-042
-            _ = channel_reports.tick(), if channels_of.is_some() => {
+            _ = channel_reports.tick(), if channels_of.is_some() && channels_due.is_none() => {
                 let Some(universe) = channels_of else { continue };
-                let Ok(report) = app.engine.channels(universe).await else { return };
+                let engine = app.engine.clone();
+                channels_due = Some(Box::pin(async move { engine.channels(universe).await }));
+            }
+            report = finished(&mut channels_due), if channels_due.is_some() => {
+                channels_due = None;
+                let Ok(report) = report else { return };
                 if last_channels.as_ref() != Some(&report) {
                     last_channels = Some(report.clone());
                     if send(&mut socket, &ServerMessage::Channels { report }).await.is_err() {
@@ -2520,12 +2600,14 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     // @req FR-374
                     Ok(ClientMessage::WatchFlow { query }) => {
                         watching = query;
+                        flow_due = None;
                         last_report = None;
                         continue;
                     }
                     // @req FR-337
                     Ok(ClientMessage::WatchChannels { universe }) => {
                         channels_of = universe;
+                        channels_due = None;
                         last_channels = None;
                         channel_reports.reset_immediately();
                         continue;
@@ -2536,6 +2618,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                         // yet no oftener than every interval.
                         let first = watched.is_none();
                         watched = query;
+                        values_due = None;
                         last_values = None;
                         if first {
                             value_reports.reset_immediately();
@@ -2607,7 +2690,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                         Ok(mut command) => {
                             // @req FR-210
                             command.held_by(device);
-                            app.engine.execute(command).await.map(|()| None).map_err(|e| e.0)
+                            execute(&app, command).await.map(|()| None)
                         }
                         Err(error) => Err(error.0),
                     },

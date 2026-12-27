@@ -226,6 +226,8 @@ fn start_discovery(
     let _ = std::thread::Builder::new()
         .name("keep-nodes".into())
         .spawn(move || {
+            // @req NFR-106
+            dmx_studio::threads::lower_priority();
             let runtime = tokio::runtime::Builder::new_current_thread().build();
             let Ok(runtime) = runtime else { return };
             while runtime.block_on(changes.changed()).is_ok() {

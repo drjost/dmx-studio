@@ -86,7 +86,7 @@ struct Glide {
 }
 
 /// What the engine keeps for scenes besides the scenes themselves.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(super) struct SceneState {
     /// The settings when the current scene was recalled or saved.
     baseline: Option<Snapshot>,

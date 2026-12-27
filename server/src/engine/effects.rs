@@ -5,6 +5,7 @@
 //! @req FR-815, FR-816, FR-817, FR-822, FR-991, FR-960, FR-961, FR-968, FR-975
 //! @req FR-977
 
+use crate::shared::Shared;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
@@ -29,7 +30,7 @@ use crate::fade::Ramp;
 use crate::layouts::{ControlKind, Link, RowDrive, Shaping};
 
 /// A running instance.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct Running {
     name: String,
     /// When it was started, for the latest change wins of the mix.
@@ -58,7 +59,7 @@ struct Running {
 }
 
 /// An instance with its names resolved, once per change (ADR-0112).
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct Bound {
     /// The place of the instance in the show.
     instance: usize,
@@ -116,7 +117,7 @@ enum DriveTo {
     Channel { target: usize },
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct Input {
     kind: LaneType,
     default: f32,
@@ -128,7 +129,7 @@ struct Input {
 }
 
 /// Where an input gets its value.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 enum From {
     Connection(EffectConnection),
     /// The lane `slot` of the running instance at `at`, which runs before.
@@ -141,7 +142,7 @@ enum From {
 }
 
 /// The phase and the values of a running instance.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct Memory {
     plan: Arc<Plan>,
     last: Instant,
@@ -164,7 +165,7 @@ struct Memory {
     flashing: bool,
 }
 
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 struct Runtime {
     /// The running instances, each after those that feed it.
     running: Vec<Running>,
@@ -177,7 +178,7 @@ struct Runtime {
 /// The effects of the engine.
 #[derive(Debug, Default)]
 pub(super) struct EffectEngine {
-    pub(super) show: Effects,
+    pub(super) show: Shared<Effects>,
     /// The compiled plan of each definition, by name.
     plans: HashMap<String, Arc<Plan>>,
     runtime: Mutex<Runtime>,
@@ -197,6 +198,24 @@ pub(super) struct EffectEngine {
     /// The time of the frame that is being sent, so that reports between
     /// two frames do not run the steps again.
     frame_time: Option<Instant>,
+}
+
+impl Clone for EffectEngine {
+    fn clone(&self) -> Self {
+        let runtime = self.runtime.lock().unwrap_or_else(PoisonError::into_inner);
+        EffectEngine {
+            show: self.show.clone(),
+            plans: self.plans.clone(),
+            runtime: Mutex::new(runtime.clone()),
+            refused: self.refused.clone(),
+            flashing_told: self.flashing_told.clone(),
+            starts: self.starts,
+            queued: self.queued.clone(),
+            restarts: self.restarts.clone(),
+            waiting_rates: self.waiting_rates.clone(),
+            frame_time: self.frame_time,
+        }
+    }
 }
 
 /// A lane of an instance that drives nothing on a group channel because its
@@ -1355,8 +1374,7 @@ impl Engine {
             .filter(|c| c.is_level())
             .filter_map(|c| {
                 let row = c.rows.iter().find(|r| {
-                    r.drive == drive
-                        && matches!(&r.target, Link::Effect { name: n } if n == name)
+                    r.drive == drive && matches!(&r.target, Link::Effect { name: n } if n == name)
                 })?;
                 let position = level * 100.0 / max * 100.0 / row.send.max(1.0);
                 Some((c.name.clone(), position.clamp(0.0, 100.0)))
@@ -1491,10 +1509,9 @@ impl Engine {
             self.effects.refused.push(format!("and {more} more"));
         }
         self.effects.show.instances = effects.instances.clone();
-        for instance in &mut self.effects.show.instances {
-            let definition = self
-                .effects
-                .show
+        let show = &mut *self.effects.show;
+        for instance in &mut show.instances {
+            let definition = show
                 .definitions
                 .iter()
                 .find(|d| d.name == instance.definition);
@@ -1704,7 +1721,7 @@ impl Engine {
     // @req FR-815, FR-822, FR-960
     pub(super) fn effect_sources<'a>(
         &'a self,
-        routing: &Routing<'a>,
+        routing: &Routing,
         now: Instant,
         add: &mut dyn FnMut(EffectSource<'a>),
     ) {
@@ -1879,7 +1896,7 @@ impl Engine {
         fixture: FixtureId,
         to: DriveTo,
         sent: f32,
-        routing: &Routing<'a>,
+        routing: &Routing,
     ) -> Option<(Attribute, f32, Via<'a>)> {
         match to {
             DriveTo::Fixture { attribute, group } => {
@@ -1963,7 +1980,7 @@ impl Engine {
         &'a self,
         fixture: &Fixture,
         channels: &mut [ChannelMix<'a>],
-        routing: &Routing<'a>,
+        routing: &Routing,
         now: Instant,
     ) {
         let mut runtime = self.runtime();

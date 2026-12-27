@@ -16,9 +16,12 @@ pub mod midi;
 pub mod network;
 pub mod output;
 pub mod projects;
+mod sender;
+mod shared;
 pub mod stageplan;
 pub mod startup;
 pub mod store;
+pub mod threads;
 pub mod watchdog;
 pub mod web;
 

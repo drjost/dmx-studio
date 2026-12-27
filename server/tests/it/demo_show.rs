@@ -450,6 +450,31 @@ fn rgb(red: f64, green: f64, blue: f64) -> Value {
     json!({ "red": red, "green": green, "blue": blue })
 }
 
+/// A link row of `target` that drives `drive` (FR-1220).
+fn row(target: Value, to: &str) -> Value {
+    json!({ "target": target, "drive": { "to": to } })
+}
+
+fn attribute_rows(group_name: &str, attribute: &str) -> Value {
+    json!([{ "target": group(group_name), "drive": { "to": "Attribute", "attribute": attribute } }])
+}
+
+/// The output rows of `group_name`, one for each (output, attribute).
+fn output_rows(group_name: &str, pairs: &[(&str, &str)]) -> Vec<Value> {
+    pairs
+        .iter()
+        .map(|(output, attribute)| {
+            json!({ "target": group(group_name),
+                "drive": { "to": "Output", "output": output, "attribute": attribute } })
+        })
+        .collect()
+}
+
+/// The row of a fader that is the group master of `group_name`.
+fn master(group_name: &str) -> Value {
+    row(group(group_name), "GroupMaster")
+}
+
 async fn build(d: &mut Device) {
     // --- Patch: 24 fixtures on 2 universes ---
     let par = json!({ "manufacturer": "Generic", "name": "LED PAR RGBW", "version": null, "changed": false });
@@ -784,49 +809,47 @@ async fn build(d: &mut Device) {
             "Front PARs",
             "Fader",
             (1, 1, 1, 3),
-            json!({ "label": "Front PARs", "colour": "Amber", "behaviour": "Level", "targets": [group("Front PARs")] }),
+            json!({ "label": "Front PARs", "colour": "Amber", "rows": [master("Front PARs")] }),
         ),
         ctl(
             "Back bars",
             "Fader",
             (2, 1, 1, 3),
-            json!({ "label": "Back bars", "colour": "Blue", "behaviour": "Level", "targets": [group("Back bars")],
+            json!({ "label": "Back bars", "colour": "Blue", "rows": [master("Back bars")],
             "shape": { "low": 0, "high": 100, "curve": "SCurve", "strength": 50, "fan": 0 } }),
         ),
         ctl(
             "Movers",
             "Fader",
             (3, 1, 1, 3),
-            json!({ "label": "Movers", "colour": "Purple", "behaviour": "Level", "targets": [group("Movers")] }),
+            json!({ "label": "Movers", "colour": "Purple", "rows": [master("Movers")] }),
         ),
         ctl(
             "Stage wash",
             "Fader",
             (4, 1, 1, 3),
-            json!({ "label": "Wash", "colour": "Teal", "behaviour": "Level", "targets": [group("Stage wash")] }),
+            json!({ "label": "Wash", "colour": "Teal", "rows": [master("Stage wash")] }),
         ),
         ctl(
             "Wash and PARs",
             "Fader",
             (5, 1, 1, 3),
-            json!({ "label": "Wash + PARs", "colour": "Pink", "behaviour": "Level",
-            "targets": [group("Stage wash"), group("Front PARs")],
-            "shape": { "low": 10, "high": 90, "invert": false, "curve": "Square", "strength": 40, "fan": 0 },
-            "sends": [{ "target": "group:Front PARs", "amount": 50 }] }),
+            json!({ "label": "Wash + PARs", "colour": "Pink",
+            "rows": [master("Stage wash"), { "target": group("Front PARs"), "drive": { "to": "GroupMaster" }, "send": 50 }],
+            "shape": { "low": 10, "high": 90, "invert": false, "curve": "Square", "strength": 40, "fan": 0 } }),
         ),
         ctl(
             "White fan",
             "Fader",
             (6, 1, 1, 3),
-            json!({ "label": "White fan", "colour": "Grey", "behaviour": "Attribute", "attribute": "White",
-            "targets": [group("Front PARs")],
+            json!({ "label": "White fan", "colour": "Grey", "rows": attribute_rows("Front PARs", "White"),
             "shape": { "low": 0, "high": 100, "curve": "Linear", "strength": 0, "fan": 60 } }),
         ),
         ctl(
             "Movers XY",
             "PositionPad",
             (7, 1, 2, 3),
-            json!({ "label": "Movers", "colour": "Purple", "targets": [group("Movers")] }),
+            json!({ "label": "Movers", "colour": "Purple", "rows": output_rows("Movers", &[("X", "Pan"), ("Y", "Tilt")]) }),
         ),
         ctl(
             "Colours",
@@ -838,7 +861,7 @@ async fn build(d: &mut Device) {
             "Zoom",
             "Knob",
             (5, 4, 1, 1),
-            json!({ "label": "Zoom", "behaviour": "Attribute", "attribute": "Zoom", "targets": [group("Movers")] }),
+            json!({ "label": "Zoom", "rows": attribute_rows("Movers", "Zoom") }),
         ),
         ctl(
             "Flash PARs",
@@ -851,7 +874,8 @@ async fn build(d: &mut Device) {
             "RGBW mixer",
             "ColourMixer",
             (7, 4, 2, 2),
-            json!({ "label": "Mixer", "mixer": "Rgbw", "targets": [group("Front PARs")] }),
+            json!({ "label": "Mixer", "mixer": "Rgbw", "rows": output_rows("Front PARs",
+                &[("Red", "Red"), ("Green", "Green"), ("Blue", "Blue"), ("White", "White")]) }),
         ),
         ctl(
             "Positions",
@@ -949,13 +973,13 @@ async fn build(d: &mut Device) {
             "Speed",
             "Knob",
             (1, 3, 1, 1),
-            json!({ "label": "Speed", "behaviour": "Speed", "targets": all_effects.clone() }),
+            json!({ "label": "Speed", "rows": all_effects.iter().map(|e| row(e.clone(), "Speed")).collect::<Vec<_>>() }),
         ),
         ctl(
             "Size",
             "Knob",
             (2, 3, 1, 1),
-            json!({ "label": "Size", "behaviour": "Size", "targets": all_effects.clone() }),
+            json!({ "label": "Size", "rows": all_effects.iter().map(|e| row(e.clone(), "Size")).collect::<Vec<_>>() }),
         ),
         ctl(
             "Crossfader",
