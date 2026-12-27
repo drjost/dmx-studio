@@ -1,0 +1,17 @@
+[#US-697]
+= US-697: Targets of positions and a colour picker with white, amber and UV
+Status:: draft
+Traces to:: <<FR-1242>>, <<FR-1243>>, <<FR-1244>>, <<FR-1245>>
+
+As a lighting operator, I want positions and colour pickers to link targets
+with their fixed meaning, and a colour picker to drive white, amber and UV
+when I switch them on, so that presets stay simple and a picker reaches
+every colour channel of my fixtures.
+
+== Acceptance criteria
+
+* Given a positions control, when I add Moving heads and Spot 1, then each is one line with a remove button and neither an attribute choice nor Duplicate.
+* Given a new colour picker, when I open its properties, then "Colour channels" offers RGB, RGBW, RGBA, RGBAW and RGBAW+UV and is set to RGB.
+* Given a colour picker set to RGBAW+UV, when I look at it, then three small sliders W, A and UV sit under the wheel.
+* Given that picker linked to Bühne MITTE, when I move the slider UV to 100 %, then every fixture of the group with a UV channel outputs 255 there and the others keep their values.
+* Given that picker, when I open its Link panel, then Bühne MITTE shows rows W → White, A → Amber and UV → UV under its line.

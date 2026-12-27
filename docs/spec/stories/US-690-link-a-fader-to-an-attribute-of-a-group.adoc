@@ -1,0 +1,16 @@
+[#US-690]
+= US-690: Link a fader to an attribute of a group
+Status:: draft
+Traces to:: <<FR-1220>>, <<FR-1221>>, <<FR-1222>>, <<FR-1223>>, <<FR-1237>>
+
+As a lighting operator, I want to drop a group on a fader and see on its row
+that it drives Intensity, and change that row to Red, so that I know what
+the fader does and get "all red" for the group with one choice.
+
+== Acceptance criteria
+
+* Given an empty fader, when I drop the group Bühne MITTE on it, then the Link panel shows Bühne MITTE with one row "Intensity" at 100 % and no choice "How it behaves".
+* Given that row, when I open its attribute choice, then it lists every attribute a fixture of the group has, partial ones marked like "Intensity · 3 of 4".
+* Given the row set to Red, when I move the fader to 50 %, then the red channel of every fixture of the group is at 50 %.
+* Given a group in which LED PAR RGBW 3 has no intensity channel, when its row drives Intensity, then the row says "Intensity: LED PAR RGBW 3 has none – left alone" and that fixture keeps its values.
+* Given a knob, when I open its Link panel, then it has the same rows and choices as a fader.

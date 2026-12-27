@@ -1,0 +1,17 @@
+[#US-691]
+= US-691: Drive several attributes of one target from one fader
+Status:: draft
+Traces to:: <<FR-1224>>, <<FR-1225>>, <<FR-1226>>, <<FR-1227>>, <<FR-1238>>
+
+As a lighting operator, I want to duplicate a row with the next unused
+attribute and remove single rows, so that one fader fades a group to magenta
+or drives two inputs the same way.
+
+== Acceptance criteria
+
+* Given Bühne MITTE with a row "Red", when I choose Duplicate on it, then a row "Green" at the same send amount appears under Bühne MITTE.
+* Given rows Red and Blue on one fader with Blue at 60 %, when I move the fader to 100 %, then red is at 100 % and blue at 60 % on every fixture of the group.
+* Given a target whose rows already drive every attribute its fixtures have, when I look at its rows, then Duplicate is disabled on each of them.
+* Given a row whose attribute I change to one another row of the same target already drives, then the change is refused and the other row is named.
+* Given a target with two rows, when I remove one, then the other stays; when I remove the last one, then the target leaves the panel.
+* Given a fader with rows Red and Blue, when I look at it on the Live page, then it shows "Red +1" in front of its value (as decided in Q-635).

@@ -683,3 +683,18 @@ scene they are in, and to recall scenes from the Live screen, so that a
 recall changes exactly what the scene holds, faders moved by hand that the
 scene does not hold stay where they are, and they always see whether the
 desk still shows the scene as saved.
+
+[#NEED-082]
+=== NEED-082: Say for each target what a Live control drives on it
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: drjost, 2026-12-27 (chat: "lets rework the linking properties when setting up live controls. review the current state: does it make sense? how does it know to connect intensity with the fader? maybe i want all red when clicking the group?"; interview of 2026-12-27; "add possibility to duplicate an entry but then choose the next unused attribute of the group/fixture/effect/channel as set. user maybe needs to have more than one input driven by a control the same way. group those who belong to the same entity together. make them individually deleteable"; "how about the x-y or position controls?"); prototype claude.ai artifact EZ6nSGZAHGWTVfotpNutb5
+
+The lighting operator wants to link a fader, knob, XY pad or colour mixer
+first to where it acts (groups, fixtures, channels, effects) and then say
+on each of these targets what it drives (Intensity, Red, Pan, the speed or
+an input of an effect), several things per target if needed, so that a
+fader dropped on a group visibly drives the group's intensity, "all red"
+for a group is one choice on the row, and every link shows up where the
+operator checks why a light has its value.
