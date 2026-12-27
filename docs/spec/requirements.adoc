@@ -8853,6 +8853,23 @@ source that counts, such as "Dimmer 80% from Fader 1 · Red 100% from Scenes".
 
 Source:: drjost, 2026-12-27 ("for the by fixture view we also dont need the left sidebar"); prototype Main.dc.html (fixture cards, M and S as today, folded summary)
 
+[#FR-1046]
+=== FR-1046: Signal flow by fixture: hide channels without a source
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-044>>, <<NEED-020>>
+Priority:: should
+
+While the option "Hide channels without a source" of the By fixture view is
+on, which it is until the operator turns it off and which the device
+remembers, the system shall hide, also on a phone, every output channel that
+has no connected source, not even a value set by hand, from the channel
+cards, the folded line and the search results, and shall show on each fixture
+card with hidden channels, which stays visible, how many are hidden, such as
+"5 channels without a source hidden".
+
+Source:: drjost, 2026-12-27 ("signal flow per fixture: add an option to hide unassigned output channels to declutter the ui. this option is default on")
+
 [#FR-1033]
 === FR-1033: Each output channel keeps a priority order of its sources
 Status:: implemented
