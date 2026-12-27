@@ -6747,7 +6747,8 @@ Source:: canvas ideas "live values" and "preview" (starred), Q-488; prototype do
 
 [#FR-813]
 === FR-813: Show where a definition is used
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-990>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6897,7 +6898,8 @@ Source:: Q-497; prototype docs/prototypes/effects/README.adoc (no phone artboard
 
 [#FR-824]
 === FR-824: Make controls from an instance
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-989>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-015>>
 Priority:: could
@@ -7077,7 +7079,8 @@ Source:: Q-499; prototype docs/prototypes/effects/Map.dc.html and Editor.dc.html
 
 [#FR-835]
 === FR-835: Show and stop the running instances
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-991>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-006>>
 Priority:: should
@@ -8123,7 +8126,7 @@ Source:: drjost, 2026-12-26 (chat: "effect instances that use steps that enable 
 
 [#FR-972]
 === FR-972: Direction only for phased effects
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8243,7 +8246,7 @@ Source:: orchestrator with drjost, 2026-12-26 (agreed in principle: "Fixture off
 
 [#FR-981]
 === FR-981: Effects screen as a list of instances
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8272,7 +8275,7 @@ Source:: drjost, 2026-12-26 (chat: "also input -> source seems odd, shouldnt it 
 
 [#FR-983]
 === FR-983: Live values only beside the inputs
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8285,7 +8288,7 @@ Source:: drjost, 2026-12-26 (decision 15: "only the small level bars beside the 
 
 [#FR-984]
 === FR-984: Output matrix of an instance
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-048>>
 Priority:: should
@@ -8300,7 +8303,7 @@ Source:: drjost, 2026-12-26 (decision 3: "rows = output lanes, columns = fixture
 
 [#FR-985]
 === FR-985: Groups start folded above six fixtures
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8313,7 +8316,7 @@ Source:: drjost, 2026-12-26 (decision 16: "groups start folded to one column abo
 
 [#FR-986]
 === FR-986: Make an instance with + Effect
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8328,7 +8331,7 @@ Source:: drjost, 2026-12-26 (decision 13: "+ Effect" on the effects screen creat
 
 [#FR-987]
 === FR-987: Groups and fixtures beside the effect list
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: could
@@ -8342,7 +8345,7 @@ Source:: prototype docs/prototypes/effect-targets/Matrix.dc.html ("Groups and fi
 
 [#FR-988]
 === FR-988: Menu on the name of an instance
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8355,7 +8358,7 @@ Source:: drjost, 2026-12-26 (decision 13: "Make controls" is in the menu opened 
 
 [#FR-989]
 === FR-989: Make controls from an instance
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-015>>
 Priority:: could
@@ -8370,7 +8373,7 @@ Source:: drjost, 2026-12-26 (decision 13; no objection to replacing the previous
 
 [#FR-990]
 === FR-990: Show where a definition is used
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8383,7 +8386,7 @@ Source:: as FR-813, with the targets of FR-960 in place of the group; takes the 
 
 [#FR-991]
 === FR-991: Show and stop the running instances
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-006>>
 Priority:: should
@@ -8411,7 +8414,7 @@ Source:: drjost, 2026-12-26 (chat: "simple effect list with start stop button no
 
 [#FR-993]
 === FR-993: The Session page starts and stops instances only
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-050>>
 Priority:: should
@@ -8435,7 +8438,7 @@ Source:: drjost, 2026-12-26 (decision 16: "no limit on fixtures per instance unt
 
 [#FR-995]
 === FR-995: Connection matrix and Signal flow with more than one target
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-048>>, <<NEED-044>>, <<NEED-070>>
 Priority:: should

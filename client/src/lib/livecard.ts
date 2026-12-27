@@ -10,7 +10,7 @@ import { fedSwitches } from "./effects";
 import { COLOURS, colourOf, targetName, targetsOf, type DrawerTab } from "./pages";
 
 /** The inputs of effect instances that read the position of a control ("Glow · Speed"). */
-// @req FR-824
+// @req FR-989
 function fedInputs(control: Control, show?: State): string[] {
   // A button feeds only Switch inputs.
   // @req FR-846
@@ -27,7 +27,7 @@ function fedInputs(control: Control, show?: State): string[] {
 }
 
 /** Whether a control operates anything: a target, or an input of an instance. */
-// @req FR-824
+// @req FR-989
 export function isLinked(control: Control, show?: State): boolean {
   return targetsOf(control).length > 0 || fedInputs(control, show).length > 0;
 }

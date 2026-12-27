@@ -565,7 +565,11 @@ fn a_renamed_instance_keeps_running_and_what_points_at_it_follows() {
     let wash = EffectTarget::Group {
         group: "Wash".into(),
     };
-    run(&mut r.engine, instance("Old", "Level", vec![wash.clone()]), start);
+    run(
+        &mut r.engine,
+        instance("Old", "Level", vec![wash.clone()]),
+        start,
+    );
     let mut reader = instance("Reader", "Level", vec![wash]);
     reader.inputs.insert(
         "In".into(),
@@ -586,9 +590,7 @@ fn a_renamed_instance_keeps_running_and_what_points_at_it_follows() {
         )
         .unwrap();
     r.engine.add_column("FX").unwrap();
-    r.engine
-        .save_scene("One", &r.wash, Duration::ZERO)
-        .unwrap();
+    r.engine.save_scene("One", &r.wash, Duration::ZERO).unwrap();
     r.engine
         .set_clip(
             "One",
@@ -603,7 +605,13 @@ fn a_renamed_instance_keeps_running_and_what_points_at_it_follows() {
     assert!(r.engine.rename_effect_instance("Old", "  ").is_err());
     r.engine.rename_effect_instance("Old", "New").unwrap();
 
-    let names: Vec<&str> = r.engine.effects().instances.iter().map(|i| i.name.as_str()).collect();
+    let names: Vec<&str> = r
+        .engine
+        .effects()
+        .instances
+        .iter()
+        .map(|i| i.name.as_str())
+        .collect();
     assert_eq!(names, ["New", "Reader"], "it keeps its place");
     assert_eq!(r.engine.running_effects(), ["New"]);
     assert_eq!(
@@ -614,8 +622,8 @@ fn a_renamed_instance_keeps_running_and_what_points_at_it_follows() {
         }
     );
     assert_eq!(
-        serde_json::to_value(r.engine.layouts()).unwrap()[0]["pages"][0]["controls"][0]["targets"][0]
-            ["name"],
+        serde_json::to_value(r.engine.layouts()).unwrap()[0]["pages"][0]["controls"][0]["targets"]
+            [0]["name"],
         "New"
     );
     assert_eq!(

@@ -232,8 +232,8 @@
   const forcedWide = $derived(
     layout === "phone" && phoneMore !== undefined && phoneMore !== "Effects",
   );
-  /** Setup is drawn edge to edge in the wide layout: its panels reach the top bar (board Setup). */
-  const flush = $derived(layout === "wide" && view === "Setup");
+  /** Setup and Effects are drawn edge to edge in the wide layout: their panels reach the top bar. */
+  const flush = $derived(layout === "wide" && (view === "Setup" || view === "Effects"));
   /** The phone's own screens fill the page themselves (board Phone). */
   const phoned = $derived(layout === "phone" && !forcedWide);
   const Screen = $derived(SCREENS[view]);

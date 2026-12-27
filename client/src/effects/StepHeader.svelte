@@ -28,6 +28,7 @@
     writeOptions,
     type SettingSpec,
   } from "../lib/effects";
+  import { laneMenuBuiltins, withBuiltinSource } from "../lib/effectscreen";
   import type { EffectDefinition } from "../protocol/EffectDefinition";
   import type { PaletteColour } from "../protocol/PaletteColour";
   import type { Step } from "../protocol/Step";
@@ -341,6 +342,17 @@
               <span class="line" style:background={o.colour}></span>
               <span class="fx-grow">{o.lane}</span>
               <span class="type">{o.type}</span>
+            </button>
+          {/each}
+          <!-- @req FR-980 -->
+          {#each laneMenuBuiltins(definition) as which (which)}
+            <button
+              type="button"
+              class="fx-mi"
+              onclick={() => change(withBuiltinSource(definition, place, spec.name, which))}
+            >
+              <span class="fx-grow">{which}</span>
+              <span class="type">adds the input</span>
             </button>
           {/each}
           <div class="fx-mh">Or</div>

@@ -2,7 +2,7 @@
 //! instances give the mix (ADR-0110, ADR-0112): each connected output is one
 //! more source of the channels it targets.
 //!
-//! @req FR-815, FR-816, FR-817, FR-822, FR-835, FR-960, FR-961, FR-977
+//! @req FR-815, FR-816, FR-817, FR-822, FR-991, FR-960, FR-961, FR-977
 
 use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -483,6 +483,47 @@ impl Engine {
             .ok_or_else(|| EngineError(format!("'{definition}' has no output '{name}'")))
     }
 
+    /// Gives an instance another name. It keeps its place and goes on
+    /// running, and the controls, displays, MIDI links, Session clips and
+    /// inputs that name it follow.
+    // @req FR-988
+    pub fn rename_effect_instance(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
+        let index = self.instance_index(from)?;
+        let to = to.trim().to_string();
+        if to.is_empty() {
+            return Err(EngineError("an instance needs a name".into()));
+        }
+        if to == from {
+            return Ok(());
+        }
+        if self.instance_index(&to).is_ok() {
+            return Err(EngineError(format!("there is already an instance '{to}'")));
+        }
+        self.effects.show.instances[index].name.clone_from(&to);
+        for instance in &mut self.effects.show.instances {
+            for connection in instance.inputs.values_mut() {
+                if let EffectConnection::Output { instance, .. } = connection
+                    && instance == from
+                {
+                    instance.clone_from(&to);
+                }
+            }
+        }
+        for queued in &mut self.effects.queued {
+            if queued.0 == from {
+                queued.0.clone_from(&to);
+            }
+        }
+        for running in &mut self.runtime_mut().running {
+            if running.name == from {
+                running.name.clone_from(&to);
+            }
+        }
+        self.rename_effect_uses(from, &to);
+        self.relink();
+        Ok(())
+    }
+
     /// Creates the instance, or changes the one of the same name; a running
     /// one keeps running. Targets it had are kept even if their group is
     /// gone.
@@ -937,7 +978,7 @@ impl Engine {
 
     /// Ends what a column or a scene started: an instance that a button
     /// started goes on until its button releases it.
-    // @req FR-835, FR-837
+    // @req FR-991, FR-837
     pub(super) fn drop_effect(&mut self, name: &str, at: Instant) {
         if !self
             .runtime()
@@ -984,7 +1025,7 @@ impl Engine {
 
     /// Stops every running instance, over its fade time, and drops the
     /// starts that wait, however they were started.
-    // @req FR-835
+    // @req FR-991
     pub fn stop_all_effects(&mut self) {
         self.effects.queued.clear();
         self.fade_out_all_effects(Instant::now());

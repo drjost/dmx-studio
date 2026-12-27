@@ -108,7 +108,7 @@
   }
   const status = $derived(buttonState(control, show, held));
   const sub = $derived(subText(control, show));
-  // @req FR-824, FR-846: a control may feed an effect input without a target.
+  // @req FR-989, FR-846: a control may feed an effect input without a target.
   const idle = $derived(!isLinked(control, show));
   const lit = $derived(status !== "Go" && status !== "Off");
   /** The colour of the button state text and dot. */

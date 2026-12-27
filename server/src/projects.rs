@@ -1378,7 +1378,7 @@ fn drop_removed(file: &mut serde_json::Value) -> Vec<String> {
             }
         }
     }
-    // "Stop all animations" is now "Stop all effects" (FR-835).
+    // "Stop all animations" is now "Stop all effects" (FR-991).
     rename_stop_all(file);
     if let Some(Value::Array(midi)) = file.get_mut("midi_links") {
         let before = midi.len();

@@ -2076,6 +2076,46 @@ impl Engine {
             .filter_map(|c| c.display.as_mut())
     }
 
+    /// Follows a renamed effect instance in the control targets, the fader
+    /// indicators, the meters of the displays, the MIDI links and the
+    /// Session clips.
+    // @req FR-988
+    fn rename_effect_uses(&mut self, from: &str, to: &str) {
+        let rename = |name: &mut String| {
+            if name == from {
+                *name = to.to_string();
+            }
+        };
+        for link in self.links_mut() {
+            if let Link::Effect { name } = link {
+                rename(name);
+            }
+        }
+        for link in &mut self.midi_links {
+            if let Link::Effect { name } = &mut link.link {
+                rename(name);
+            }
+        }
+        for display in self.displays_mut() {
+            for meter in &mut display.meters {
+                if let MeterSource::Output { instance, .. } = meter {
+                    rename(instance);
+                }
+            }
+        }
+        for control in self
+            .layouts
+            .iter_mut()
+            .flat_map(|l| &mut l.pages)
+            .flat_map(|p| &mut p.controls)
+        {
+            if let Some(Indicator::Output { instance, .. }) = &mut control.indicator {
+                rename(instance);
+            }
+        }
+        self.rename_effect_clips(from, to);
+    }
+
     /// Follows a renamed group channel in the control targets, the fader
     /// indicators and the meters of the displays.
     // @req FR-354, FR-904, FR-915
@@ -4192,6 +4232,10 @@ pub enum Command {
     SortEffectByStage {
         name: String,
     },
+    RenameEffectInstance {
+        from: String,
+        to: String,
+    },
     RemoveEffectInstance {
         name: String,
     },
@@ -4208,7 +4252,7 @@ pub enum Command {
     StopEffect {
         name: String,
     },
-    /// Stops every running effect instance (FR-835).
+    /// Stops every running effect instance (FR-991).
     StopAllEffects,
 }
 
@@ -5120,6 +5164,9 @@ impl Worker {
                 after,
             } => self.engine.move_effect_group(&name, &group, &other, after),
             Command::SortEffectByStage { name } => self.engine.sort_effect_by_stage(&name),
+            Command::RenameEffectInstance { from, to } => {
+                self.engine.rename_effect_instance(&from, &to)
+            }
             Command::RemoveEffectInstance { name } => self.engine.remove_effect_instance(&name),
             Command::LaunchEffect { name } => self.engine.launch_effect(&name, Instant::now()),
             Command::ReleaseEffect { name } => self.engine.release_effect(&name, Instant::now()),
