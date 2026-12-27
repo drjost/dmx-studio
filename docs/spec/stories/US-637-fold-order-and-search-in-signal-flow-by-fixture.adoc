@@ -1,0 +1,16 @@
+[#US-637]
+= US-637: Fold, order and search in Signal flow By fixture
+Status:: draft
+Traces to:: <<FR-1018>>, <<FR-1019>>, <<FR-1020>>, <<FR-1021>>, <<FR-1022>>
+
+As a lighting operator, I want to fold fixtures and channels, put the
+channels of a fixture type in my order and search, so that I find the
+channel I need fast in a show with many fixtures.
+
+== Acceptance criteria
+
+* Given a Dimmer whose counting source is Fader 1 via Front wash · Dimmer with two other sources, when the operator folds its card, then it shows Fader 1 with "via Front wash · Dimmer", its value and "+2 more".
+* Given Collapse all, when chosen, then every fixture card is folded; Expand all unfolds every fixture card.
+* Given a fixture type, when the operator moves Pan above Dimmer on one fixture with ⠿ or ▲, then every fixture of that type shows Pan first after saving and reopening, and the output does not change.
+* Given a Red channel at U1 address 42 and a source named "Fader 42", when the operator types "42", "U1.42", "U1 42" or "u1:42", then the Red channel is shown, and "42" also shows the channel with Fader 42 highlighted.
+* Given a folded fixture with a source via "Front wash · Colour", when the operator types "front", then the fixture and the channel open, the match is highlighted and the count is shown; "xyz" shows "No fixture, channel or source matches".

@@ -1,0 +1,105 @@
+[#ADR-0123]
+= ADR-0123: Sources of a channel form ordered stacks with a selectable mix mode
+:status: rejected
+:date: 2026-12-27
+:decision-makers: drjost (decided and then dropped on 2026-12-27), written by agent
+
+Status:: {status}
+Traces to:: <<ADR-0060>>, <<ADR-0115>>, <<FR-1003>>, <<FR-1004>>, <<FR-1007>>, <<FR-1008>>, <<FR-1009>>, <<FR-1010>>, <<FR-1011>>, <<FR-1012>>, <<FR-1013>>, <<FR-1023>>, <<FR-1024>>, <<FR-1025>>, <<FR-1027>>, <<NFR-092>>
+Affects existing items:: none (rejected)
+
+Rejected 2026-12-27: the UI follows the current engine (drjost: "the engine
+should not change because we overhaul the ui atm", "the ui should follow
+whats implemented in the engine"). Later the same day drjost chose an order
+and a rule per output channel with pass-through groups instead (ADR-0124);
+this record stays as the earlier analysis.
+
+== Context and problem statement
+
+ADR-0060 mixes every fixture channel by one fixed rule: by hand wins, the
+highest intensity wins, otherwise the latest change wins; a group channel is
+a bus that passes each source on without mixing. The Signal flow view shows
+the sources as wrapping chips without an order. drjost wants the sources
+listed as rows whose order from top to bottom is priority, and a choice of
+how they combine ("last changed value", "highest wins", "lowest wins", ...),
+prototype docs/prototypes/signal-flow-stacks.
+
+== Decision drivers
+
+* One rule per channel that the operator can read top to bottom and change.
+* Group channels drive many fixtures; their sources should be ordered once.
+* Existing shows must keep their output (FR-372, FR-373).
+* NFR-001: the engine mixes every frame on a Raspberry Pi 4.
+
+== Considered options
+
+. *Do nothing*: keep the fixed rule and the chips.
+. *Mode per layer*: by hand, group, direct as fixed layers, each with its own mode.
+. *One mode per stack*, every stack ordered, in one of three places for the order:
+.. one show-wide order of source kinds;
+.. a stack per group channel plus one per fixture channel (two levels);
+.. only per fixture channel (each member fixture ordered on its own).
+. Mode override levels: per channel type only; type default plus group
+  channel override; any stack may override.
+
+== Decision outcome
+
+Chosen (drjost, 2026-12-27): one mode per stack (3), two levels (3b) and
+"type default plus group channel override". A group channel has a stack
+stored on it and applied to all its members; it is mixed, then processed
+and routed (FR-360), and enters each member fixture channel stack as one
+row directly below Set by hand, added and removed automatically (one group
+per fixture, FR-313). A fixture channel stack holds Set by hand (pinned,
+always wins, FR-371), the group channel row and the direct sources. Modes:
+Top of list wins, Last changed wins, Highest wins, Lowest wins (order breaks
+ties), Add up (capped at 100 %) and Average (order irrelevant). Defaults per
+channel type live in the show settings (Intensity Highest wins, others Last
+changed wins); only group channel stacks override. New rows join at the
+bottom. Effects that read the mixed value (FR-816), modifiers, flash and
+masters stay after the mix. Option 2 was rejected as harder to explain, 3a
+cannot order two faders of the same kind, 3c makes the operator order the
+same group sources once per fixture. The undecided play/scale/shift/hold
+"signal path" concept is set aside.
+
+The Signal flow view shows the stacks By fixture, where rows and channels
+are reordered, and By control as one foldable card per control listing
+every output channel it is connected to, each tagged "drives now" or "could
+drive" with the reason, read-only for the order: priority is changed only in By fixture (group channel
+stacks there too). Both come from the report of FR-1023, so ADR-0060's "By
+control is the report filtered to one control" still holds.
+
+This amends ADR-0060 in its steps Routing (a group channel mixes its own
+stack before its processing; it is no longer a pure bus) and Mix (the mode
+of the stack replaces the fixed HTP/LTP rule); the other steps stay.
+Fades follow ADR-0115, extended to all modes by FR-1013.
+
+=== Consequences
+
+* Good, because the stack shows exactly what decides a value, and the
+  report (FR-1023) comes from the same mix as the frame.
+* Good, because the defaults reproduce today's output: Highest of (group
+  result, direct sources) equals the highest of all sources, and Last
+  changed with the group row carrying the change time of its winner equals
+  today's latest change.
+* Bad, because the group processing now acts on the mixed value, not on
+  each source: with a curve or limit this is the same for Highest wins, but
+  an inverting route or a non-rising curve can give another value than
+  today; migration keeps the order and modes, not such edge values.
+* Bad, because Lowest wins and Average make "off" rows matter (Q-546).
+* Show file: each group channel stores its stack order and its mode, or
+  none for the default; each fixture channel stores the order of its direct
+  rows; the show settings store the mix defaults; each fixture type stores a
+  display order of its channels (FR-1020). Older shows: stacks are built on
+  opening, group channel row below Set by hand, other rows in the order of
+  FR-839 (by kind, then name), all with the defaults (FR-1024).
+* Performance: a stack is a small flat array per channel, built when the
+  show or a link changes; a frame mixes at most 2048 fixture channels and
+  their group channel stacks once each, the same order of work as ADR-0060
+  (about 16,000 steps per frame), with no allocation per frame (NFR-092).
+
+=== Confirmation
+
+Engine tests per mode with ties, with off rows and with fades; a test that
+old shows give the same output before and after migration with the
+defaults; a property test that the report's states equal the frame; the
+NFR-001 measurement repeated for NFR-092.

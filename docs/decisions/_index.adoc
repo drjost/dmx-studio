@@ -149,3 +149,7 @@ include::0120-live-pages-watch-the-values-their-displays-and-faders-show.adoc[le
 include::0121-colours-are-referred-to-by-colour-name-resolved-through-the-master-palette.adoc[leveloffset=+1]
 
 include::0122-effect-instances-have-several-targets-and-one-fixture-order-that-steps-count-in.adoc[leveloffset=+1]
+
+include::0123-sources-of-a-channel-form-ordered-stacks-with-a-selectable-mix-mode.adoc[leveloffset=+1]
+
+include::0124-each-output-channel-has-a-source-priority-order-and-a-selectable-mix-rule.adoc[leveloffset=+1]

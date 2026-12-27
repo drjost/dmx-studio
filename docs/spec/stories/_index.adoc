@@ -423,3 +423,17 @@ include::US-631-rename-duplicate-and-make-controls-for-an-effect.adoc[leveloffse
 include::US-632-start-and-stop-effects-on-a-phone.adoc[leveloffset=+1]
 
 include::US-633-open-shows-made-with-one-group-per-effect.adoc[leveloffset=+1]
+
+include::US-634-mix-each-channel-by-an-ordered-stack.adoc[leveloffset=+1]
+
+include::US-635-choose-how-a-stack-mixes.adoc[leveloffset=+1]
+
+include::US-636-read-and-order-the-sources-of-every-fixture.adoc[leveloffset=+1]
+
+include::US-637-fold-order-and-search-in-signal-flow-by-fixture.adoc[leveloffset=+1]
+
+include::US-638-see-what-each-control-drives-now-and-could-drive.adoc[leveloffset=+1]
+
+include::US-639-mix-each-output-channel-by-its-order-and-rule.adoc[leveloffset=+1]
+
+include::US-640-choose-the-mix-rule-of-a-channel.adoc[leveloffset=+1]

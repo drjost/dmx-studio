@@ -1,0 +1,35 @@
+= Signal flow prototype (design canvas "Signal flow stacks")
+
+Reference design for the Signal flow view By fixture and By control and the
+Mix defaults in Settings, with a priority order and a mix rule per output
+channel (FR-1016 to FR-1044, NFR-092, US-636 to US-640, ADR-0124, all
+drafts). Made 2026-12-27 with drjost on a Design canvas; the live canvas is
+the private artifact https://claude.ai/artifact/FxkuLAGSHD2u2eFsLLYkNU.
+
+The canvas went through stacks on group channels (ADR-0123, rejected) and a
+view of today's rules only; drjost then chose "Per output channel, defaults
+per type" with groups "Pass-through as today", engine and UI specified
+together and built after the UI overhaul (Q-549).
+
+[cols="2,1,4",options="header"]
+|===
+|File |Status |Content
+|Main.dc.html |reference |"Signal flow · by fixture", 1440×1240: no sidebar; the view switch By fixture / By control sits in the header, with Collapse all, Expand all and a search field with a count. One collapsible card per fixture with name, type, group, address range, number of channels and M and S buttons; folded it shows one line such as "Dimmer 80% from Fader 1 · Red 100% from Scenes · …". Inside, one card per channel: a first column with the fold button, ⠿ and ▲ ▼ for the channel order (per fixture type, display only); SOURCES · TOP = HIGHER PRIORITY as rows with ⠿ ▲ ▼ (Set by hand pinned on top with a lock), each with kind colour, name, kind, "via" group channel, sent % and level %, and the state counts, below, older change, lower, higher, adds, in average, not sending or by hand wins; then MIX RULE (a choice of the six rules, one line of explanation, "Default for Intensity · Settings" or "Set on this channel", "Back to default", "Apply to all LED PAR RGBW · Dimmer"), PROCESSING, MASTERS and DMX OUTPUT (channel name, "Ch n · address", bar). A folded channel shows the source that counts with its value and "+N more".
+|ByControl.dc.html |reference |"Signal flow · by control", 1440×1240: no sidebar; one card per fader, scene, effect instance and palette with outputs: a first column with the fold button; a header with name, kind and place ("fader · Live page 1"), on/playing switch with level slider and "N outputs · K drives now · J could drive"; open, one row per output channel with OUTPUT CHANNEL · VIA, ADDRESS, STATUS ("drives now" with "highest of N sources", "changed last" or "only source"; "could drive" with "X is higher (95%)", "X is lower", "X changed later", "X is above it", "Set by hand on this channel" or "This control is not sending"), SENDS and OUTPUT with a DMX bar; a row opens to all sources of that channel read-only with the rule and "change order or rule in By fixture". Folded: "Drives now: …" or "Drives nothing right now". Tools: Collapse all, Expand all, search and the filters "All outputs / Drives now K / Could drive J".
+|Defaults.dc.html |reference |"Settings · mix defaults", 560×560: one mix rule per channel type (Intensity, Colour, Position, Beam/gobo/focus, Everything else) and the note that a new source joins the bottom.
+|canvas.json |- |Positions and titles of the artboards on the canvas and the "Try it" note.
+|===
+
+The files are canvas artboards (`<x-dc>` markup with `{{…}}` bindings and a
+`DCLogic` class); they need the canvas runtime (`support.js`, not in this
+repository) to render, so view them through the artifact link. The markup
+and the behaviour in the script, including the six rules, the row states
+and the search matcher, are readable as plain text. Fixtures, sources and
+values in the artboards are examples; scenes shown as single rows stand for
+the one row Scenes of all recalled scenes (Q-547). The on/off switches and
+sliders only simulate sources.
+
+Decided beside the artboards (drjost, 2026-12-27): the channel order is
+saved per fixture type and does not affect the output; a number in the
+search also matches names; on a phone the view is folded and read-only
+(Q-543); running effects are not changes for Last changed wins (Q-544).
