@@ -8116,7 +8116,7 @@ Source:: orchestrator with drjost, 2026-12-26 (agreed in principle: "a built-in 
 
 [#FR-971]
 === FR-971: Direction of a phased instance
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-004>>
 Priority:: should
@@ -8176,7 +8176,7 @@ Source:: drjost, 2026-12-26 (decision 7: one continuous line by default, "each t
 
 [#FR-975]
 === FR-975: A per-fixture lane on a group channel is an error
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-044>>
 Priority:: should
@@ -8245,7 +8245,7 @@ Source:: Q-485; orchestrator with drjost, 2026-12-26 (Position added); drjost, 2
 
 [#FR-980]
 === FR-980: Fixture and Position in the lane menu of every setting
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should

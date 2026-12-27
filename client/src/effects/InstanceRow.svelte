@@ -8,13 +8,13 @@
     inputRows,
     matrix,
     orderOf,
-    phasedError,
+    errorsOf,
     showDirection,
     startsFolded,
-    type Direction,
-    type Instance,
     type LiveLevels,
   } from "../lib/effectscreen";
+  import type { EffectDirection } from "../protocol/EffectDirection";
+  import type { EffectInstance } from "../protocol/EffectInstance";
   import { FLASH_WARNING, unsetCount } from "../lib/effects";
   import type { ScreenContext } from "../screens/context";
   import InstancePopup from "./InstancePopup.svelte";
@@ -33,7 +33,7 @@
     onDropTarget,
   }: {
     ctx: ScreenContext;
-    instance: Instance;
+    instance: EffectInstance;
     live: LiveLevels;
     /** The open panel of this row. */
     popup: Popup | undefined;
@@ -169,8 +169,8 @@
             ctx.send({
               type: "SetEffectDirection",
               name: instance.name,
-              direction: e.currentTarget.value as Direction,
-            } as never)}
+              direction: e.currentTarget.value as EffectDirection,
+            })}
         >
           {#each DIRECTIONS as d (d.value)}
             <option value={d.value}>{d.label}</option>
@@ -179,9 +179,9 @@
       </label>
     {/if}
     <!-- @req FR-975 -->
-    {#if phasedError(show, instance)}
-      <span class="error" role="alert">Phased lane on a group channel</span>
-    {/if}
+    {#each [...new Set(errorsOf(show, instance).map((e) => e.message))] as message (message)}
+      <span class="error" role="alert">{message}</span>
+    {/each}
     {#if flashing}
       <span class="warn" role="alert" title={FLASH_WARNING}>⚠ Flashes fast: seizure risk</span>
     {/if}

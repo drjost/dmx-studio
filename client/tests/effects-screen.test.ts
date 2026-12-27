@@ -12,13 +12,14 @@ import {
   makeControls,
   matrix,
   orderRows,
-  phasedError,
+  errorsOf,
   showDirection,
   sourceChoices,
   targetItems,
   treeNodes,
   usesTarget,
   withBuiltinSource,
+  DIRECTIONS,
 } from "../src/lib/effectscreen";
 import { instanceChannels } from "../src/lib/mixing";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
@@ -205,17 +206,23 @@ describe("the output matrix", () => {
   });
 
   // @req FR-975
-  it("shows Error for a per-fixture lane on a group channel, unless Same for all", () => {
+  it("shows Error in the cell that the server reports for a phased lane", () => {
     const channels = {
       Intensity: [{ for: level, channels: [{ to: "Channel", channel: "Level" } as const] }],
     };
     const i = make({ targets: [wash, level], channels });
-    const s = state([i]);
-    expect(phasedError(s, i)).toBe(true);
+    const error = {
+      instance: i.name,
+      output: "Intensity",
+      group: "Wash",
+      channel: "Level",
+      message: "Phased lane on a group channel",
+    };
+    const s = state([i], { effect_errors: [error] });
+    expect(errorsOf(s, i)).toEqual([error]);
     expect(cells(s, i, "Intensity")?.at(-1)).toBe("Error");
-    const same = { ...i, direction: "SameForAll" } as EffectInstance;
-    expect(phasedError(state([same]), same)).toBe(false);
-    expect(cells(state([same]), same, "Intensity")?.at(-1)).toBe("Level");
+    expect(cells(state([i]), i, "Intensity")?.at(-1)).toBe("Level");
+    expect(errorsOf(s, make({ name: "Other" }))).toEqual([]);
   });
 });
 
@@ -380,10 +387,21 @@ describe("the order", () => {
 });
 
 describe("Direction", () => {
+  // @req FR-971, US-627
+  it("offers the five directions", () => {
+    expect(DIRECTIONS.map((d) => d.value)).toEqual([
+      "LeftToRight",
+      "RightToLeft",
+      "Mirror",
+      "CentreOut",
+      "SameForAll",
+    ]);
+  });
+
   // @req FR-972, US-627
   it("is shown only for a definition with a per-fixture output lane", () => {
-    expect(isPhased(chase)).toBe(true);
-    expect(isPhased(flat)).toBe(false);
+    expect(isPhased(state(), "Chase")).toBe(true);
+    expect(isPhased(state(), "Flat")).toBe(false);
     expect(showDirection(state(), make())).toBe(true);
     expect(showDirection(state(), make({ definition: "Flat" }))).toBe(false);
   });
@@ -515,7 +533,10 @@ describe("Fixture in the lane menu of a setting", () => {
 
   // @req FR-980
   it("is offered when the Input block lacks it and is added to it", () => {
-    expect(laneMenuBuiltins(d)).toContain("Fixture");
+    expect(laneMenuBuiltins(d)).toEqual(["Fixture", "Position"]);
+    const placed = withBuiltinSource(d, 0, "in", "Position");
+    expect(placed.steps?.[0]?.settings?.in?.lane).toBe("Position");
+    expect(laneMenuBuiltins(placed)).toEqual(["Fixture"]);
     const next = withBuiltinSource(d, 0, "in", "Fixture");
     expect(next.inputs.map((x) => x.builtin)).toContain("Fixture");
     expect(next.steps?.[0]?.settings?.in?.lane).toBe("Fixture");

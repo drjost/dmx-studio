@@ -62,6 +62,7 @@ export function state(instances: EffectInstance[] = [], patch: Partial<State> = 
       },
     ] as never,
     effects: { definitions: [chase, flat], instances },
+    per_fixture_outputs: { Chase: ["Intensity"] },
     ...patch,
   });
 }

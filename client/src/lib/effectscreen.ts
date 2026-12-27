@@ -5,7 +5,6 @@
 // @req FR-960, FR-961, FR-962, FR-963, FR-965, FR-972, FR-975, FR-980
 // @req FR-982, FR-984, FR-985, FR-986, FR-987, FR-988, FR-989, FR-996
 import {
-  STEPS,
   addBuiltin,
   buttonNames,
   faderNames,
@@ -20,6 +19,7 @@ import type { Control } from "../protocol/Control";
 import type { EffectChannel } from "../protocol/EffectChannel";
 import type { EffectConnection } from "../protocol/EffectConnection";
 import type { EffectDefinition } from "../protocol/EffectDefinition";
+import type { EffectDirection } from "../protocol/EffectDirection";
 import type { EffectInput } from "../protocol/EffectInput";
 import type { EffectInstance } from "../protocol/EffectInstance";
 import type { EffectTarget } from "../protocol/EffectTarget";
@@ -27,9 +27,7 @@ import type { FixtureState } from "../protocol/FixtureState";
 import type { Layout } from "../protocol/Layout";
 import type { State } from "../protocol/State";
 
-export type Direction = "LeftToRight" | "RightToLeft" | "Mirror" | "CentreOut" | "SameForAll";
-
-export const DIRECTIONS: { value: Direction; label: string }[] = [
+export const DIRECTIONS: { value: EffectDirection; label: string }[] = [
   { value: "LeftToRight", label: "Left to right" },
   { value: "RightToLeft", label: "Right to left" },
   { value: "Mirror", label: "Mirror" },
@@ -37,12 +35,9 @@ export const DIRECTIONS: { value: Direction; label: string }[] = [
   { value: "SameForAll", label: "Same for all" },
 ];
 
-/** An instance with the fields of FR-971 and FR-974. */
-export type Instance = EffectInstance & { direction?: Direction; each_target?: boolean };
+export const directionOf = (i: EffectInstance): EffectDirection => i.direction ?? "LeftToRight";
 
-export const directionOf = (i: Instance): Direction => i.direction ?? "LeftToRight";
-
-export const instancesIn = (show: State): Instance[] => show.effects?.instances ?? [];
+export const instancesIn = (show: State): EffectInstance[] => show.effects?.instances ?? [];
 
 export const definitionOf = (show: State, i: EffectInstance): EffectDefinition | undefined =>
   show.effects?.definitions?.find((d) => d.name === i.definition);
@@ -114,65 +109,22 @@ export function usesTarget(show: State, i: EffectInstance, target: EffectTarget)
   return orderOf(show, i).some((f) => of.includes(f));
 }
 
-// ---- per-fixture lanes and Direction --------------------------------------
+// ---- Direction and lanes in error ------------------------------------------
 
 /**
- * The outputs of a definition whose value can differ per fixture: a step
- * before them reads Fixture or Position, is a Spread or Pattern, or draws a
- * Random value per fixture (FR-973).
+ * Whether an output of the definition differs between fixtures, as the server
+ * reports it (FR-972, FR-973).
  */
-export function perFixtureOutputs(d: EffectDefinition): Set<string> {
-  const differs = new Set(
-    d.inputs
-      .filter((i) => i.builtin !== undefined && !["Tempo", "Before"].includes(i.builtin))
-      .map((i) => i.name),
-  );
-  for (const step of d.steps ?? []) {
-    if (step.bypass) continue;
-    const own =
-      step.kind === "Spread" ||
-      step.kind === "Pattern" ||
-      (step.kind === "Random" && (step.settings?.per_fixture?.value ?? 1) >= 0.5) ||
-      STEPS[step.kind].settings.some((s) => {
-        const setting = step.settings?.[s.name];
-        return setting?.lane !== undefined && !setting.unset && differs.has(setting.lane);
-      });
-    for (const write of step.writes) {
-      if (write.lane === null) continue;
-      const formula = write.formula?.text ?? "";
-      const words: string[] = formula.match(/[A-Za-z_][A-Za-z0-9_]*/g) ?? [];
-      if (own || words.some((w) => w === "i" || w === "n" || differs.has(w))) {
-        differs.add(write.lane);
-      }
-    }
-  }
-  return new Set(
-    d.outputs.filter((o) => o.lane !== null && differs.has(o.lane)).map((o) => o.name),
-  );
-}
-
-export const isPhased = (d: EffectDefinition): boolean => perFixtureOutputs(d).size > 0;
+export const isPhased = (show: State, definition: string): boolean =>
+  (show.per_fixture_outputs?.[definition]?.length ?? 0) > 0;
 
 /** Whether the row of the instance offers Direction (FR-972). */
-export function showDirection(show: State, i: EffectInstance): boolean {
-  const d = definitionOf(show, i);
-  return d !== undefined && isPhased(d) && (i.targets ?? []).length > 0;
-}
+export const showDirection = (show: State, i: EffectInstance): boolean =>
+  isPhased(show, i.definition);
 
-/** Whether the lane is per fixture and the instance has not made all the same. */
-function varies(show: State, i: Instance, lane: string): boolean {
-  const d = definitionOf(show, i);
-  return d !== undefined && directionOf(i) !== "SameForAll" && perFixtureOutputs(d).has(lane);
-}
-
-/** Whether a per-fixture lane would drive a group channel target (FR-975). */
-export function phasedError(show: State, i: Instance): boolean {
-  return instanceLanes(show, i).some(
-    (lane) =>
-      varies(show, i, lane) &&
-      (i.targets ?? []).filter(isChannel).some((t) => drivesGroupChannel(i, lane, t)),
-  );
-}
+/** The cells of the instance's matrix that are in error (FR-975). */
+export const errorsOf = (show: State, i: EffectInstance) =>
+  (show.effect_errors ?? []).filter((e) => e.instance === i.name);
 
 // ---- the input table -------------------------------------------------------
 
@@ -248,7 +200,7 @@ export const connectable = (d: EffectDefinition | undefined) =>
   (d?.inputs ?? []).filter((i) => !i.builtin);
 
 /** Each input of an instance as source, level and name (FR-982). */
-export function inputRows(show: State, i: Instance, live: LiveLevels = {}): InputRow[] {
+export function inputRows(show: State, i: EffectInstance, live: LiveLevels = {}): InputRow[] {
   return connectable(definitionOf(show, i)).map((input) => {
     const c = i.inputs?.[input.name];
     return {
@@ -286,7 +238,7 @@ function reaches(show: State, from: string, to: string, seen: string[] = []): bo
 
 export function connectMessages(
   show: State,
-  i: Instance,
+  i: EffectInstance,
   input: string,
   value: EffectConnection,
 ): ClientMessage[] {
@@ -314,7 +266,7 @@ export function connectMessages(
 }
 
 /** What an input can be connected to besides a fixed value (FR-961). */
-export function sourceChoices(show: State, i: Instance, input: string): Choice[] {
+export function sourceChoices(show: State, i: EffectInstance, input: string): Choice[] {
   const found = connectable(definitionOf(show, i)).find((x) => x.name === input);
   if (!found) return [];
   const now = i.inputs?.[input];
@@ -403,7 +355,7 @@ export interface Matrix {
 }
 
 /** The fixtures that follow each other in the order for the same target. */
-function runs(show: State, i: Instance): { group: string | null; fixtures: number[] }[] {
+function runs(show: State, i: EffectInstance): { group: string | null; fixtures: number[] }[] {
   const out: { group: string | null; fixtures: number[] }[] = [];
   for (const f of orderOf(show, i)) {
     const group = ownerOf(show, i, f);
@@ -420,7 +372,7 @@ const fixtureChannels = (fixture: FixtureState, channels: EffectChannel[]) =>
   );
 
 /** The channels a lane drives on a targeted fixture: set by hand, else by name. */
-function chosenFor(show: State, i: Instance, lane: string, fixture: number) {
+function chosenFor(show: State, i: EffectInstance, lane: string, fixture: number) {
   const group = ownerOf(show, i, fixture);
   return (
     channelChoice(i, lane, { type: "Fixture", fixture }) ??
@@ -430,7 +382,7 @@ function chosenFor(show: State, i: Instance, lane: string, fixture: number) {
 }
 
 /** What one cell says of one fixture. */
-function textFor(show: State, i: Instance, lane: string, fixture: number): string {
+function textFor(show: State, i: EffectInstance, lane: string, fixture: number): string {
   const found = fixtureById(show, fixture);
   const set = chosenFor(show, i, lane, fixture);
   if (set && !set.length) return "off";
@@ -444,15 +396,17 @@ function textFor(show: State, i: Instance, lane: string, fixture: number): strin
   return has.length > 1 ? `${first} +${has.length - 1}` : first;
 }
 
-function channelCell(show: State, i: Instance, lane: string, t: ChannelTarget): Cell {
+function channelCell(show: State, i: EffectInstance, lane: string, t: ChannelTarget): Cell {
   const set = channelChoice(i, lane, t) ?? channelChoice(i, lane);
   const drives = drivesGroupChannel(i, lane, t);
-  const error = drives && varies(show, i, lane);
+  const error = errorsOf(show, i).some(
+    (e) => e.output === lane && e.group === t.group && e.channel === t.channel,
+  );
   const text = error ? "Error" : drives ? channelLabel(show, t) : set && !set.length ? "off" : "?";
   return { text, hand: set !== undefined, missing: text === "?", error };
 }
 
-function fixtureCell(show: State, i: Instance, lane: string, fixtures: number[]): Cell {
+function fixtureCell(show: State, i: EffectInstance, lane: string, fixtures: number[]): Cell {
   const texts = [...new Set(fixtures.map((f) => textFor(show, i, lane, f)))];
   const text = texts.length > 1 ? "mixed" : (texts[0] ?? "off");
   const hand = fixtures.some((f) => chosenFor(show, i, lane, f) !== undefined);
@@ -460,16 +414,15 @@ function fixtureCell(show: State, i: Instance, lane: string, fixtures: number[])
 }
 
 /** Whether the groups of an instance start folded (FR-985). */
-export const startsFolded = (show: State, i: Instance) => orderOf(show, i).length > 6;
+export const startsFolded = (show: State, i: EffectInstance) => orderOf(show, i).length > 6;
 
 /**
  * The matrix of an instance (FR-984): a column per fixture in order, then per
  * group channel, and a row per output lane. `folds` says what the operator
  * folded or unfolded.
  */
-export function matrix(show: State, i: Instance, folds: Record<string, boolean>): Matrix {
-  const d = definitionOf(show, i);
-  const phased = d !== undefined && isPhased(d);
+export function matrix(show: State, i: EffectInstance, folds: Record<string, boolean>): Matrix {
+  const phased = isPhased(show, i.definition);
   const targets = i.targets ?? [];
   const all: Scope[] = targets.length > 1 ? [{ label: "All" }] : [];
   const channels = targets.filter(isChannel);
@@ -580,7 +533,7 @@ export function matrix(show: State, i: Instance, folds: Record<string, boolean>)
 // ---- the channels of a lane ------------------------------------------------
 
 /** The fixtures and group channels a choice for `target` covers. */
-function covered(show: State, i: Instance, target: EffectTarget | undefined) {
+function covered(show: State, i: EffectInstance, target: EffectTarget | undefined) {
   const channels = (i.targets ?? []).filter(isChannel);
   if (!target) return { fixtures: orderOf(show, i), channels };
   if (target.type === "Fixture") return { fixtures: [target.fixture], channels: [] };
@@ -600,7 +553,7 @@ const sameChannel = (a: EffectChannel, b: EffectChannel) => a.to === b.to && lab
  */
 export function channelItems(
   show: State,
-  i: Instance,
+  i: EffectInstance,
   lane: string,
   target: EffectTarget | undefined,
 ): Choice[] {
@@ -750,7 +703,7 @@ export interface TargetItem extends TreeNode {
 }
 
 /** How many of the lanes drive a channel of the target. */
-function matched(show: State, i: Instance, target: EffectTarget): string {
+function matched(show: State, i: EffectInstance, target: EffectTarget): string {
   const lanes = instanceLanes(show, i);
   const hit = lanes.filter((lane) => {
     if (target.type === "GroupChannel") return drivesGroupChannel(i, lane, target);
@@ -760,12 +713,12 @@ function matched(show: State, i: Instance, target: EffectTarget): string {
   return `${hit.length}/${lanes.length}`;
 }
 
-export function targetMessage(i: Instance, target: EffectTarget, on: boolean): ClientMessage {
+export function targetMessage(i: EffectInstance, target: EffectTarget, on: boolean): ClientMessage {
   return { type: "SetEffectTarget", name: i.name, target, on };
 }
 
 /** Adds a target, unless the instance has it already (FR-987). */
-export function addTarget(show: State, i: Instance, target: EffectTarget): ClientMessage[] {
+export function addTarget(show: State, i: EffectInstance, target: EffectTarget): ClientMessage[] {
   const held =
     (i.targets ?? []).some((t) => sameTarget(t, target)) ||
     (target.type === "Fixture" && ownerOf(show, i, target.fixture) !== null);
@@ -773,7 +726,7 @@ export function addTarget(show: State, i: Instance, target: EffectTarget): Clien
 }
 
 /** The ticks of "Apply to" (FR-960). */
-export function targetItems(show: State, i: Instance): TargetItem[] {
+export function targetItems(show: State, i: EffectInstance): TargetItem[] {
   return treeNodes(show).map((node) => {
     const t = node.target;
     const ticked =
@@ -805,7 +758,7 @@ export interface OrderRow {
 }
 
 /** The rows of the Order panel: group blocks and single fixtures (FR-965). */
-export function orderRows(show: State, i: Instance): OrderRow[] {
+export function orderRows(show: State, i: EffectInstance): OrderRow[] {
   const order = orderOf(show, i);
   const owner = order.map((f) => ownerOf(show, i, f));
   const rows: OrderRow[] = [];
@@ -985,7 +938,7 @@ export function makeControls(show: State, name: string, live: LiveLevels = {}): 
 
 /** The built-ins a lane menu offers because the Input block lacks them (FR-980). */
 export function laneMenuBuiltins(d: EffectDefinition): BuiltInChoice[] {
-  return (["Fixture"] as BuiltInChoice[]).filter(
+  return (["Fixture", "Position"] as BuiltInChoice[]).filter(
     (which) => !d.inputs.some((i) => i.builtin === which),
   );
 }

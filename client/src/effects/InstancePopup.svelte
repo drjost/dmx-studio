@@ -11,16 +11,16 @@
     inputRows,
     makeControls,
     orderRows,
-    phasedError,
+    errorsOf,
     sourceChoices,
     targetItems,
-    type Instance,
     type LiveLevels,
     type Matrix,
   } from "../lib/effectscreen";
   import { range, withFade } from "../lib/effects";
   import { instanceLanes } from "../lib/mixing";
   import type { ClientMessage } from "../protocol/ClientMessage";
+  import type { EffectInstance } from "../protocol/EffectInstance";
   import type { ScreenContext } from "../screens/context";
   import type { Popup } from "./popup";
 
@@ -33,7 +33,7 @@
     grid,
   }: {
     ctx: ScreenContext;
-    instance: Instance;
+    instance: EffectInstance;
     popup: Popup;
     setPopup: (popup: Popup | undefined) => void;
     live: LiveLevels;
@@ -126,7 +126,11 @@
       return "Tick a whole group or any fixtures. Channels connect by name.";
     if (popup.kind === "cell") {
       if (!(instance.targets ?? []).length) return "Choose a group or fixtures first.";
-      return phasedError(show, instance) && scope?.target?.type === "GroupChannel"
+      const channel = scope?.target?.type === "GroupChannel" ? scope.target : undefined;
+      return errorsOf(show, instance).some(
+        (e) =>
+          e.output === popup.lane && e.group === channel?.group && e.channel === channel.channel,
+      )
         ? `Error: ${popup.lane} has a different value for each fixture, but a group channel takes only one. It drives nothing there. Choose Nothing, or apply the group itself.`
         : "";
     }
@@ -282,8 +286,7 @@
           type="button"
           class={["item", { on: (instance.each_target ?? false) === each }]}
           aria-pressed={(instance.each_target ?? false) === each}
-          onclick={() =>
-            ctx.send({ type: "SetEffectEachTarget", name: instance.name, on: each } as never)}
+          onclick={() => ctx.send({ type: "SetEffectEachTarget", name: instance.name, on: each })}
         >
           <span class="mark">{(instance.each_target ?? false) === each ? "✓" : ""}</span>
           <span class="grow">{each ? "Each target on its own" : "One run through all"}</span>

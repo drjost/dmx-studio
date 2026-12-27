@@ -10,6 +10,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 === Added
 
 * The effects screen is a list of the instances: each row has its inputs as source, level and name, start and stop with name, type and Direction, and a matrix of output lanes against fixtures in order, where a cell chooses the channels and a fixture is dragged to another place. Groups and fixtures beside the list filter it and are dragged onto an effect; "+ Effect" makes a new one (US-629, US-630: FR-981 to FR-987, FR-996, FR-972, FR-975).
+* The lane menu of every setting of a step offers Fixture and Position and adds the chosen one to the Input block (FR-980).
 * The menu on the name of an effect renames, duplicates and removes it and makes or shows its controls; "Make controls" also adds a button per Switch input. The running effects are listed with their targets (US-631: FR-988 to FR-991).
 * An effect instance has a Direction (Left to right, Right to left, Mirror, Centre out, Same for all) and can number each target on its own; Fixture, the new built-in Position, Spread and Pattern all count in the order of the instance (US-627: FR-968 to FR-974, FR-978, FR-979, FR-997).
 * A lane with a value per fixture no longer drives a group channel: the channel gets nothing from it and the server reports "Phased lane on a group channel", the rest of the effect keeps running (US-628: FR-975, FR-976).

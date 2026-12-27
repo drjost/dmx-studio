@@ -1,13 +1,7 @@
 // The effects on a phone, the controls made from an instance, collapsed
 // lanes kept in the definition and MIDI learn of the test sliders.
 import { describe, expect, it } from "vitest";
-import {
-  addInput,
-  newDefinition,
-  phoneRows,
-  setCollapsed,
-  testValue,
-} from "../src/lib/effects";
+import { addInput, newDefinition, phoneRows, setCollapsed, testValue } from "../src/lib/effects";
 import { makeControls } from "../src/lib/effectscreen";
 import phoneRaw from "../src/phone/PhoneEffects.svelte?raw";
 import { isLinked, subText } from "../src/lib/livecard";
