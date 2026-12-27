@@ -198,6 +198,26 @@ export function moveSourceMessage(
   };
 }
 
+const HIDE_UNASSIGNED_KEY = "dmxstudio.flow.hideUnassigned";
+
+/** Whether this device hides the channels without a source; on until turned off. */
+// @req FR-1046
+export const hidesUnassigned = (storage: Pick<Storage, "getItem">) =>
+  storage.getItem(HIDE_UNASSIGNED_KEY) !== "off";
+
+export function storeHidesUnassigned(storage: Pick<Storage, "setItem">, hide: boolean): void {
+  storage.setItem(HIDE_UNASSIGNED_KEY, hide ? "on" : "off");
+}
+
+/** Whether a source is connected to the channel; a value set by hand is one. */
+// @req FR-1046
+export const isAssigned = (channel: FlowChannel) => channel.sources.length > 0;
+
+/** The line of a fixture card for the channels it hides. */
+// @req FR-1046
+export const hiddenLine = (hidden: number) =>
+  `${hidden === 1 ? "1 channel" : `${hidden} channels`} without a source hidden`;
+
 /** The channels in the order stored for the fixture type, unlisted ones last. */
 // @req FR-1020
 export function orderedChannels(

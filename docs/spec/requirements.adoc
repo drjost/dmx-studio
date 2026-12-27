@@ -8476,7 +8476,7 @@ Source:: drjost, 2026-12-27 ("for the by fixture view we also dont need the left
 
 [#FR-1046]
 === FR-1046: Signal flow by fixture: hide channels without a source
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should

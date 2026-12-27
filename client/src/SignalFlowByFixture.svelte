@@ -11,9 +11,13 @@
     channelOrderMessage,
     channelTitle,
     fixtureSummary,
+    hiddenLine,
+    hidesUnassigned,
+    isAssigned,
     orderedChannels,
     searchFlow,
     searchNeedle,
+    storeHidesUnassigned,
   } from "./lib/flowfixture";
   import {
     fixtureDarkness,
@@ -71,9 +75,15 @@
     report && JSON.stringify(report.query) === asked ? report.fixtures : undefined,
   );
 
+  // @req FR-1046
+  let hideUnassigned = $state(hidesUnassigned(localStorage));
+  const listed = (channels: FlowChannel[]) =>
+    hideUnassigned ? channels.filter(isAssigned) : channels;
+
   let text = $state("");
   const needle = $derived(searchNeedle(text));
-  const hits = $derived(needle ? searchFlow(show, flows ?? [], text) : undefined);
+  const searched = $derived((flows ?? []).map((f) => ({ ...f, channels: listed(f.channels) })));
+  const hits = $derived(needle ? searchFlow(show, searched, text) : undefined);
   const fixtures = $derived(show.fixtures.filter((f) => !hits || hits.has(f.id)));
 
   /** The folded fixtures by id, and the folded channels as "id:attribute". */
@@ -90,9 +100,19 @@
 
   // @req FR-1020
   function moveChannel(fixture: FixtureState, attribute: Attribute, to: number) {
-    const order = channelsOf(fixture).map((c) => c.attribute);
+    const all = channelsOf(fixture);
+    const order = all.map((c) => c.attribute);
     const from = order.indexOf(attribute);
-    const message = channelOrderMessage(show, fixture.type_name, order, from, to);
+    // `to` is a place among the shown channels; hidden ones keep theirs.
+    const target = listed(all)[to]?.attribute;
+    if (!target) return;
+    const message = channelOrderMessage(
+      show,
+      fixture.type_name,
+      order,
+      from,
+      order.indexOf(target),
+    );
     if (message) send(message);
   }
 
@@ -112,6 +132,15 @@
   <!-- @req FR-1019 -->
   <button type="button" onclick={() => foldAll(true)}>Collapse all</button>
   <button type="button" onclick={() => foldAll(false)}>Expand all</button>
+  <!-- @req FR-1046 -->
+  <label class="option">
+    <input
+      type="checkbox"
+      bind:checked={hideUnassigned}
+      onchange={() => storeHidesUnassigned(localStorage, hideUnassigned)}
+    />
+    Hide channels without a source
+  </label>
   <!-- @req FR-1021 -->
   <input
     type="search"
@@ -135,8 +164,11 @@
 <div class={["cards", { phone }]}>
   {#each fixtures as f (f.id)}
     {const hit = $derived(hits?.get(f.id))}
-    {const isOpen = $derived((hit?.channels.size ?? 0) > 0 || !folded[f.id])}
-    {const channels = $derived(channelsOf(f))}
+    {const every = $derived(channelsOf(f))}
+    {const channels = $derived(listed(every))}
+    {const hidden = $derived(every.length - channels.length)}
+    {const bare = $derived(hidden > 0 && channels.length === 0)}
+    {const isOpen = $derived(!bare && ((hit?.channels.size ?? 0) > 0 || !folded[f.id]))}
     {const dark = $derived(fixtureDarkness(show, f.id))}
     <!-- @req FR-1032 -->
     <article
@@ -151,6 +183,7 @@
           class="fold"
           aria-expanded={isOpen}
           aria-label={isOpen ? `Collapse ${f.name}` : `Show the channels of ${f.name}`}
+          disabled={bare}
           onclick={() => (folded[f.id] = isOpen)}
         >
           {isOpen ? "▾" : "▸"}
@@ -187,8 +220,12 @@
       </header>
       {#if !flows}
         <p class="where">Loading …</p>
+      {:else if bare}
+        <p class="summaryline">{hiddenLine(hidden)}</p>
       {:else if !isOpen}
-        <p class="summaryline">{fixtureSummary(show, f.id, channels)}</p>
+        <p class="summaryline">
+          {fixtureSummary(show, f.id, channels)}{hidden ? ` · ${hiddenLine(hidden)}` : ""}
+        </p>
       {:else}
         {#if !phone}
           <div class="columns" aria-hidden="true">
@@ -234,6 +271,9 @@
             {/if}
           {/if}
         {/each}
+        {#if hidden}
+          <p class="summaryline">{hiddenLine(hidden)}</p>
+        {/if}
       {/if}
     </article>
   {:else}
@@ -254,7 +294,13 @@
     gap: 8px;
     padding: 8px 16px;
   }
-  .tools input {
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .tools input[type="search"] {
     flex: 0 1 320px;
     min-width: 0;
   }
