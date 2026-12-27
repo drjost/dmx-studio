@@ -11411,7 +11411,8 @@ Source:: drjost, 2026-12-27 (review remark 2); FR-1090 (no function removed with
 
 [#FR-1264]
 === FR-1264: Rename a group in place
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-018>>, <<NEED-040>>
 Priority:: should
 
@@ -11427,7 +11428,8 @@ Source:: drjost, 2026-12-27 (review remark 3: "setup view: make group renaming m
 
 [#FR-1265]
 === FR-1265: Finish or cancel a rename in place
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-018>>
 Priority:: should
 
@@ -11439,7 +11441,8 @@ Source:: drjost, 2026-12-27 (review remark 3); Q-643 (focus away renames); refin
 
 [#FR-1266]
 === FR-1266: Refuse an empty or taken name in place
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-018>>
 Priority:: should
 
