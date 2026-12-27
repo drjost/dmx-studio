@@ -1,7 +1,11 @@
 <script lang="ts">
   // The effects screen of a tablet or computer (FR-981): the groups and
   // fixtures, then one row per instance.
-  import { untrack } from "svelte";
+  import { untrack, type Snippet } from "svelte";
+  import ViewBar, { type ViewTabs } from "../components/ViewBar.svelte";
+  import { keepSearch, panelOpen, searchText, storePanel } from "../lib/viewbar";
+  import Panel from "../screens/Panel.svelte";
+  import RunningChips from "./RunningChips.svelte";
   import {
     addTarget,
     definitionOf,
@@ -25,12 +29,18 @@
     ctx,
     focus,
     focused,
+    tabs,
+    warnings,
   }: {
     ctx: ScreenContext;
     /** A panel to open when the list is shown, e.g. from the definitions. */
     focus?: { name: string; popup: Popup } | undefined;
     /** Told when `focus` was taken. */
     focused?: () => void;
+    /** The sub-views of Effects, for the view bar. */
+    tabs?: ViewTabs;
+    /** The warnings below the view bar. */
+    warnings?: Snippet;
   } = $props();
 
   const show = $derived(ctx.show);
@@ -39,7 +49,24 @@
   const running = $derived(runningInstances(show));
   const nodes = $derived(treeNodes(show));
 
-  let find = $state("");
+  // @req FR-1083
+  let find = $state(searchText("Effects"));
+  function search(value: string) {
+    find = value;
+    keepSearch("Effects", value);
+  }
+
+  // @req FR-987, FR-1087
+  const side = $derived(ctx.panels === "side");
+  let beside = $state(panelOpen("Effects", "left", true));
+  let drawer = $state(false);
+  const listShown = $derived(side ? beside : drawer);
+  function showList(shown: boolean) {
+    if (side) {
+      beside = shown;
+      storePanel("Effects", "left", shown);
+    } else drawer = shown;
+  }
   let filter: TreeNode | undefined = $state();
   let open: { name: string; popup: Popup } | undefined = $state();
   let folds: Record<string, Record<string, boolean>> = $state({});
@@ -52,7 +79,7 @@
     untrack(() => {
       open = next;
       filter = undefined;
-      find = "";
+      search("");
       focused?.();
     });
   });
@@ -106,7 +133,7 @@
     const made = newInstance(show, definition, picking?.target);
     ctx.send({ type: "SetEffectInstance", instance: made });
     picking = undefined;
-    find = "";
+    search("");
     filter = undefined;
     open = { name: made.name, popup: { kind: "targets" } };
   }
@@ -127,12 +154,13 @@
 
 <svelte:window onpointerdown={outside} onkeydown={escape} />
 
-<div class="list">
+{#snippet targets()}
   <!-- @req FR-987 -->
   <nav aria-label="Groups and fixtures">
     <div class="lb">Groups and fixtures</div>
     <p>Drag one onto an effect to apply it. Click to show only its effects.</p>
-    {#each nodes as node (node.key)}
+    <!-- A fixture stands under each of its groups: the key has the place in the list. -->
+    {#each nodes as node, place (`${place}:${node.key}`)}
       <button
         type="button"
         class={["node", { child: node.depth === 1, on: filter?.key === node.key }]}
@@ -157,74 +185,86 @@
       <p>No fixtures yet. Add them in Setup.</p>
     {/each}
   </nav>
+{/snippet}
 
-  <section class="main">
-    <div class="bar">
-      <span class="heading">{heading}</span>
-      <span class="grow"></span>
-      <input type="search" aria-label="Find an effect" placeholder="Find…" bind:value={find} />
-      <div
-        class="picker"
-        role="presentation"
-        ondragover={(e) => dragged && e.preventDefault()}
-        ondrop={(e) => {
-          e.preventDefault();
-          picking = { target: dragged?.target };
-          drag = undefined;
-        }}
-      >
-        <button
-          type="button"
-          class="new"
-          aria-expanded={picking !== undefined}
-          onclick={() => {
-            open = undefined;
-            picking = picking ? undefined : {};
-          }}
-        >
-          {dragged ? `+ New effect on ${dragged.label}` : "+ Effect"}
-        </button>
-        {#if picking}
-          <div class="types" role="menu" aria-label="Definitions">
-            {#each definitions as d (d.name)}
-              <button type="button" class="type" role="menuitem" onclick={() => create(d)}>
-                <b>{d.name}</b>
-                <span>{d.outputs.map((o) => o.name).join(", ") || "no output yet"}</span>
-              </button>
-            {:else}
-              <p>No definition yet. Make one under Definitions.</p>
-            {/each}
-          </div>
-        {/if}
-      </div>
-    </div>
+{#snippet status()}
+  <span>{heading}</span>
+  <!-- @req FR-991 -->
+  <RunningChips {running} stop={(name) => ctx.send({ type: "StopEffect", name })} />
+{/snippet}
 
-    <!-- @req FR-991 -->
-    <div class="running" role="region" aria-label="Running effects">
-      <b>Running</b>
-      <div class="chips">
-        {#each running as r (r.name)}
-          <span class="chip">
-            <span class="dot" aria-hidden="true"></span>
-            {r.name}
-            <em title={r.group}>{r.group}</em>
-            <button
-              type="button"
-              aria-label={`Stop ${r.name} (running list)`}
-              onclick={() => ctx.send({ type: "StopEffect", name: r.name })}
-            >
-              ■
-            </button>
-          </span>
+<!-- @req FR-986 -->
+{#snippet newEffect()}
+  <div
+    class="picker"
+    role="presentation"
+    ondragover={(e) => dragged && e.preventDefault()}
+    ondrop={(e) => {
+      e.preventDefault();
+      picking = { target: dragged?.target };
+      drag = undefined;
+    }}
+  >
+    <button
+      type="button"
+      class="vb-btn vb-primary new"
+      aria-expanded={picking !== undefined}
+      onclick={() => {
+        open = undefined;
+        picking = picking ? undefined : {};
+      }}
+    >
+      {dragged ? `+ New effect on ${dragged.label}` : "+ Effect"}
+    </button>
+    {#if picking}
+      <div class="types" role="menu" aria-label="Definitions">
+        {#each definitions as d (d.name)}
+          <button type="button" class="type" role="menuitem" onclick={() => create(d)}>
+            <b>{d.name}</b>
+            <span>{d.outputs.map((o) => o.name).join(", ") || "no output yet"}</span>
+          </button>
         {:else}
-          <span class="none">none</span>
+          <p>No definition yet. Make one under Definitions.</p>
         {/each}
       </div>
-      <button type="button" class="all" onclick={() => ctx.send({ type: "StopAllEffects" })}>
-        Stop all effects
-      </button>
-    </div>
+    {/if}
+  </div>
+{/snippet}
 
+<!-- @req FR-1090, FR-1099 -->
+<ViewBar
+  label="Effects"
+  left={{
+    label: "Groups and fixtures",
+    pressed: listShown,
+    onToggle: () => showList(!listShown),
+  }}
+  {tabs}
+  search={{ label: "Find an effect", placeholder: "Find an effect", value: find, oninput: search }}
+  {status}
+  stretch
+  actions={[{ label: "Stop all effects", run: () => ctx.send({ type: "StopAllEffects" }) }]}
+  primary={newEffect}
+/>
+{@render warnings?.()}
+
+<div class={["list", { dragging: drag !== undefined }]}>
+  {#if listShown}
+    {#if side}
+      {@render targets()}
+    {:else}
+      <Panel
+        title="Groups and fixtures"
+        mode={ctx.panels}
+        edge="left"
+        onclose={() => (drawer = false)}
+      >
+        {@render targets()}
+      </Panel>
+    {/if}
+  {/if}
+
+  <section class="main">
     <div class="scroll">
       <div class="inner">
         <div class="columns" aria-hidden="true">
@@ -346,40 +386,29 @@
     font-weight: 400;
     color: var(--muted);
   }
+  /* A drag out of the drawer reaches the rows and "+ Effect". */
+  .list.dragging :global(.backdrop) {
+    pointer-events: none;
+  }
+  :global(.list .sheet) nav {
+    flex: 1;
+    border: 0;
+    padding: 0;
+  }
+  :global(.list .sheet) .lb {
+    display: none;
+  }
+  :global(.list .sheet) nav p {
+    display: block;
+  }
   .main {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
   }
-  .bar,
-  .running {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-  }
-  .heading {
-    font-size: 13px;
-    color: var(--muted);
-  }
-  input[type="search"] {
-    width: 180px;
-    height: 34px;
-    padding: 0 10px;
-    font-size: 13px;
-  }
   .picker {
     position: relative;
-  }
-  .new {
-    min-height: 34px;
-    padding: 0 14px;
-    border-color: var(--accent);
-    background: var(--accent-bg);
-    color: #d6e6ff;
-    font-weight: 600;
-    white-space: nowrap;
   }
   .types {
     position: absolute;
@@ -419,66 +448,10 @@
     font-size: 12px;
     color: var(--muted);
   }
-  .running {
-    padding-top: 0;
-    font-size: 12px;
-  }
-  .chips {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-  }
-  .chip {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 28px;
-    padding: 0 3px 0 10px;
-    border: 1px solid var(--ok-line);
-    border-radius: 14px;
-    background: var(--ok-bg);
-    white-space: nowrap;
-  }
-  .chip .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--ok);
-  }
-  .chip em {
-    max-width: 180px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-style: normal;
-    color: var(--muted);
-  }
-  .chip button {
-    width: 22px;
-    height: 22px;
-    padding: 0;
-    border: 0;
-    border-radius: 11px;
-    background: transparent;
-    font-size: 11px;
-  }
-  .none {
-    color: var(--muted);
-  }
-  .all {
-    min-height: 30px;
-    padding: 0 12px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
   .scroll {
     flex: 1;
     min-height: 0;
     overflow: auto;
-    border-top: 1px solid var(--line);
   }
   /* Room below the last row for its panels. */
   .inner {
@@ -521,9 +494,6 @@
     }
     nav p {
       display: none;
-    }
-    input[type="search"] {
-      width: 140px;
     }
   }
 </style>

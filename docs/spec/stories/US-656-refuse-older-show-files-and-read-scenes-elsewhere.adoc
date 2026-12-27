@@ -1,6 +1,6 @@
 [#US-656]
 = US-656: Refuse older show files and read scenes elsewhere as before
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1142>>, <<FR-1140>>, <<FR-1144>>, <<FR-1145>>, <<FR-1146>>
 
 As a lighting operator, I want a clear message when I open a show file of

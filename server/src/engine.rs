@@ -1822,7 +1822,7 @@ impl Engine {
 
     /// Stores the current values of `fixtures` as the scene `name`; a scene
     /// of the same name is replaced.
-    // @req FR-012, FR-015, FR-560
+    // @req FR-015, FR-560, FR-1147
     pub fn save_scene(
         &mut self,
         name: &str,
@@ -2438,7 +2438,7 @@ impl Engine {
     /// one pressed last. A scene brings its stored values on every attribute
     /// of its fixtures, zero where it stores none; fixtures bring full
     /// intensity, or full colour if they have no intensity channel.
-    // @req FR-206, FR-207, FR-209
+    // @req FR-206, FR-207, FR-209, FR-1144
     fn flash_values(&self, now: Instant) -> HashMap<(FixtureId, Attribute), Value> {
         let mut values = HashMap::new();
         for flash in &self.flashes {
@@ -2842,7 +2842,7 @@ impl Engine {
     /// Starts the fade to the scene `name` at `now`: continuous attributes
     /// change linearly over the fade time, stepped ones switch at once.
     // @req FR-1037, FR-013, FR-014
-    // @req FR-110, FR-111, FR-112, FR-521
+    // @req FR-110, FR-111, FR-112
     pub fn recall_scene(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
         self.recall(name, now, false)?;
         // @req FR-1061
@@ -3331,7 +3331,7 @@ impl Engine {
     /// The values of the sources at `now` after the mix rule, the
     /// animations, the channels set by hand, the flashes and the masters
     /// (ADR-0060).
-    // @req FR-004, FR-013, FR-130, FR-036, FR-037, FR-200, FR-206
+    // @req FR-004, FR-013, FR-036, FR-037, FR-200, FR-206
     // @req FR-339, FR-371, FR-1036, FR-1037, FR-1040, FR-537, FR-538, FR-539
     fn live_frame(&self, now: Instant) -> Frame {
         self.mastered_frame(self.mixed_frame(now), now)

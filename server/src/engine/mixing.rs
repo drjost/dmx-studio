@@ -662,7 +662,7 @@ impl<'a> ChannelMix<'a> {
     /// The rules that pick one source. Where it fades in or out, the fading
     /// sources that win over the best full one blend from that one's value,
     /// the strongest last.
-    // @req FR-818, FR-819, FR-1035, FR-1041
+    // @req FR-818, FR-1035, FR-1041, FR-1123
     fn pick(&mut self) {
         self.winner = self.strongest(|_| true);
         let Some(winner) = self.winner.map(|w| &self.sources[w]) else {
@@ -1808,7 +1808,7 @@ impl Engine {
 
     /// The report of the fixture channels that `query` asks for at `now`
     /// (FR-374 to FR-378); its DMX values are those of the frame.
-    // @req FR-374, FR-375, FR-376, FR-377, FR-1023, NFR-044
+    // @req FR-374, FR-375, FR-376, FR-377, FR-1023, FR-1140, NFR-044
     pub fn flow(&self, query: &FlowQuery, now: Instant) -> FlowReport {
         let frame = self.frame_at(now);
         let mut tables = self.prepare(Mode::Frame, now);

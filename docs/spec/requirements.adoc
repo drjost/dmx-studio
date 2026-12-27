@@ -125,7 +125,7 @@ on that device that the displayed state is outdated.
 
 [#FR-012]
 === FR-012: Save a scene
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>
 Priority:: must
@@ -133,7 +133,7 @@ Priority:: must
 When the operator saves a scene under a name, the system shall store the
 current attribute values of the selected fixtures in that scene.
 
-To be replaced by:: FR-1129, FR-1131 and FR-1134 (a scene holds parts; Save, Save as new and unticking parts; storing chosen fixtures only by FR-1147; ADR-0127); becomes obsolete when they are implemented
+Replaced by:: FR-1129, FR-1131 and FR-1134 (a scene holds parts; Save, Save as new and unticking parts; storing chosen fixtures only by FR-1147; ADR-0127)
 
 [#FR-013]
 === FR-013: Recall a scene
@@ -2031,7 +2031,7 @@ Replaced by:: <<FR-826>>
 
 [#FR-130]
 === FR-130: Fade a scene with a fader
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-003>>, <<NEED-015>>
 Priority:: should
@@ -2040,7 +2040,7 @@ While an on-screen fader linked to a scene is above zero, the system shall
 output the intensities of the scene scaled by the position of the fader and
 the other attributes of the scene at their stored values.
 
-To be replaced by:: FR-1120 and FR-1142 (scene faders are dropped, drjost 2026-12-27; a scene holds no scene fader and show files of the older format are not loaded, Q-581; ADR-0127); becomes obsolete when they are implemented
+Replaced by:: FR-1120 and FR-1142 (scene faders are dropped, drjost 2026-12-27; a scene holds no scene fader and show files of the older format are not loaded, Q-581; ADR-0127)
 
 [#FR-131]
 === FR-131: Choose the column count of a layout
@@ -5080,7 +5080,7 @@ Source:: Q-230, prototype board Session; follows FR-020 and FR-113
 
 [#FR-521]
 === FR-521: Recall a scene from a button or crossfader as before
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-003>>, <<NEED-050>>
 Priority:: should
@@ -5090,7 +5090,7 @@ a control page, the system shall fade in the clips of that scene and fade out
 what only the scene it replaces holds, over the fade time of the new scene, as
 FR-108 does today.
 
-To be replaced by:: FR-1121 and FR-1123 (a recall sets only the parts of the scene; what only the replaced scene holds is not faded out; ADR-0127); becomes obsolete when they are implemented
+Replaced by:: FR-1121 and FR-1123 (a recall sets only the parts of the scene; what only the replaced scene holds is not faded out; ADR-0127)
 
 Source:: Q-239
 
@@ -6208,10 +6208,10 @@ Source:: prototype board Channels (toolbar: "115 faders shown . 2 set by hand", 
 
 [#FR-641]
 === FR-641: Title, hint and legend of the Signal flow view
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1104>>, <<FR-1097>>, <<FR-1103>>
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Approved by:: drjost, 2026-12-24
-To be replaced by:: FR-1104, FR-1097 and FR-1103 (description, mute and solo hint and legend in the ? popover of the view bar, column headings inside each card, the view named by the top-bar tab and the sub-view; ADR-0126); becomes obsolete when they are implemented (drjost, 2026-12-27)
 
 While the operator views the Signal flow view, the system shall show the name
 of the fixture or control it traces as a title with its group and address, a
@@ -6830,7 +6830,8 @@ Source:: ADR-0126 (wide layout from 1024 px, FR-501)
 
 [#FR-1089]
 === FR-1089: The view bar on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6884,7 +6885,8 @@ Source:: ADR-0126; refines FR-303, FR-502, FR-322
 
 [#FR-1094]
 === FR-1094: View bar of Live
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-050>>, <<NEED-002>>
 Priority:: should
 
@@ -6916,7 +6918,8 @@ Source:: ADR-0126; refines FR-331, FR-332, FR-349 (properties beside the faders)
 
 [#FR-1097]
 === FR-1097: View bar of Signal flow
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-002>>
 Priority:: should
 
@@ -6926,7 +6929,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Signal flow); the content
 
 [#FR-1098]
 === FR-1098: Mix defaults as the right panel of Signal flow
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-078>>
 Priority:: could
 
@@ -6936,7 +6940,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (right panel "Mix defaults
 
 [#FR-1099]
 === FR-1099: View bar of Effects, In the show
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
 
@@ -6946,7 +6951,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Effects: "The second tool
 
 [#FR-1100]
 === FR-1100: View bar of Effects, Definitions
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
 
@@ -6978,17 +6984,19 @@ Source:: ADR-0126 (no sub-views, panels or selection to put into a view bar); FR
 
 [#FR-1103]
 === FR-1103: No page title inside Signal flow and Effects
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: could
 
 While the wide layout shows Signal flow or Effects, the system shall show no page title inside the view, the selected tab of the top bar and the selected sub-view naming what is shown.
 
-Source:: prototype docs/prototypes/view-bar ("page titles and descriptions inside content go"); waits for Q-567
+Source:: prototype docs/prototypes/view-bar ("page titles and descriptions inside content go"); Q-567
 
 [#FR-1104]
 === FR-1104: Description, hint, legend and column headings of Signal flow
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
 
@@ -7273,7 +7281,7 @@ Source:: Q-492
 
 [#FR-819]
 === FR-819: Scenes crossfade their instances
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-003>>
 Priority:: should
@@ -7282,7 +7290,7 @@ When the operator recalls a scene, the system shall fade out the instances
 that only the scene it replaces contains, fade in those that only the new
 scene contains, and keep running, without a jump, those that both contain.
 
-To be replaced by:: FR-1121 and FR-1123 (a recall starts and stops only the effect instances the scene holds; an instance that is running and that the scene holds as running keeps running without a jump; ADR-0127); becomes obsolete when they are implemented
+Replaced by:: FR-1121 and FR-1123 (a recall starts and stops only the effect instances the scene holds; an instance that is running and that the scene holds as running keeps running without a jump; ADR-0127)
 
 Source:: Q-492; takes the place of FR-108 and FR-109 (Q-500)
 
@@ -9986,7 +9994,7 @@ Source:: drjost, 2026-12-27 (item 7 of the agent's list: "jump to a Live page; o
 
 [#FR-1063]
 === FR-1063: Back to the previous scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-003>>
 Priority:: should
@@ -10003,7 +10011,7 @@ Source:: drjost, 2026-12-27 (item 3 of the agent's list); needs the scene rework
 
 [#FR-1064]
 === FR-1064: Back to the Default scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-003>>
 Priority:: should
@@ -10018,7 +10026,7 @@ Source:: drjost, 2026-12-27 (item 3 of the agent's list); needs the scene rework
 
 [#FR-1065]
 === FR-1065: Save the current scene from a button only when allowed
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-003>>
 Priority:: could
@@ -10304,7 +10312,7 @@ wait for (Q-561).
 
 [#FR-1120]
 === FR-1120: The parts of a scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-003>>
 Priority:: should
@@ -10327,7 +10335,7 @@ Source:: drjost, 2026-12-27 ("they describe a predefined state of everything: fa
 
 [#FR-1121]
 === FR-1121: A recall sets only the parts of the scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-003>>
 Priority:: should
@@ -10345,7 +10353,7 @@ Source:: drjost, 2026-12-27 ("it should only affect the parts that are saved wit
 
 [#FR-1122]
 === FR-1122: Faders fade to their recalled level
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-003>>, <<NEED-015>>
 Priority:: should
@@ -10363,7 +10371,7 @@ Source:: drjost, 2026-12-27 ("faders fade to their level over the scene fade tim
 
 [#FR-1123]
 === FR-1123: Palette and effects switch by their own timing on a recall
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-003>>, <<NEED-077>>, <<NEED-070>>
 Priority:: should
@@ -10377,7 +10385,7 @@ Source:: drjost, 2026-12-27 ("palette/effects/look switch per existing timing ru
 
 [#FR-1124]
 === FR-1124: MIDI faders without motor pick up the recalled level
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-012>>
 Priority:: should
@@ -10391,7 +10399,7 @@ Source:: drjost, 2026-12-27 ("physical MIDI faders without motor pick up when mo
 
 [#FR-1125]
 === FR-1125: Current scene and modified marker
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-003>>
 Priority:: should
@@ -10409,7 +10417,7 @@ Source:: drjost, 2026-12-27 ("moving a control that is part of the last recalled
 
 [#FR-1126]
 === FR-1126: A Default scene in every show
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-003>>
 Priority:: should
@@ -10423,7 +10431,7 @@ Source:: drjost, 2026-12-27 ("Lets have a standard scene"); agreed suggestion (a
 
 [#FR-1127]
 === FR-1127: Opening a show recalls the Default scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-003>>
 Priority:: should
@@ -10440,7 +10448,7 @@ Source:: drjost, 2026-12-27, agreed suggestion (a) ("recalled when the show open
 
 [#FR-1128]
 === FR-1128: SCENE block in the fixed strip of Live
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-015>>
 Priority:: should
@@ -10458,7 +10466,7 @@ Source:: drjost, 2026-12-27 ("a button to save to current scene"; "use the curre
 
 [#FR-1129]
 === FR-1129: Save into the current scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-003>>
 Priority:: should
@@ -10476,7 +10484,7 @@ Source:: drjost, 2026-12-27 ("a button to save to current scene"); agreed sugges
 
 [#FR-1130]
 === FR-1130: Offer changed controls that are not in the scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-003>>
 Priority:: should
@@ -10484,13 +10492,13 @@ Priority:: should
 While controls, effect instances, the master palette or fixture looks that
 the current scene does not hold have been changed since its recall, the
 system shall list each of them in the Scenes panel under "Changed, not in
-<scene>. Include on Save?" as a chip that a tap ticks and unticks.
+_scene_. Include on Save?" as a chip that a tap ticks and unticks.
 
 Source:: drjost, 2026-12-27, agreed suggestion (b) ("changed controls not in the scene are offered to add"); prototype (chips in the Scenes panel)
 
 [#FR-1131]
 === FR-1131: Save as new scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-003>>
 Priority:: should
@@ -10505,7 +10513,7 @@ Source:: drjost, 2026-12-27 ("a possibility to save the current state as a new s
 
 [#FR-1132]
 === FR-1132: The Scenes toggle shows the current scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-015>>
 Priority:: should
@@ -10522,7 +10530,7 @@ Source:: drjost, 2026-12-27 ("the page bar's Scenes button shows the current sce
 
 [#FR-1133]
 === FR-1133: List and recall scenes in the Scenes panel
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-003>>
 Priority:: should
@@ -10538,7 +10546,7 @@ Source:: prototype Main.dc.html (Scenes panel); refines FR-525
 
 [#FR-1134]
 === FR-1134: Contents of the selected scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-003>>
 Priority:: should
@@ -10556,7 +10564,7 @@ Source:: drjost, 2026-12-27 ("the selected scene's contents (ticked parts, store
 
 [#FR-1135]
 === FR-1135: Mark the parts of the selected scene on the Live page
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-015>>
 Priority:: could
@@ -10564,14 +10572,14 @@ Priority:: could
 While the Scenes panel shows the contents of a scene, the system shall
 frame each control of the shown Live page that the scene holds and show on
 it the stored setting, and mark each control that changed since the recall
-of the current scene with "changed since <scene>" if the scene holds it and
-"changed · not in <scene>" otherwise.
+of the current scene with "changed since _scene_" if the scene holds it and
+"changed · not in _scene_" otherwise.
 
 Source:: prototype Main.dc.html (blue frame and tags on the controls)
 
 [#FR-1136]
 === FR-1136: Keep the scene functions of today in the Scenes panel
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-003>>, <<NEED-023>>
 Priority:: should
@@ -10589,7 +10597,7 @@ Source:: drjost, 2026-12-27 (rule: "no functionality is removed without asking")
 
 [#FR-1137]
 === FR-1137: Scene buttons lit while active and blinking while modified
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-015>>
 Priority:: should
@@ -10606,7 +10614,7 @@ Source:: drjost, 2026-12-27, agreed suggestion (c) ("Scene button (lit while act
 
 [#FR-1138]
 === FR-1138: Scene list control on a Live page
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-015>>
 Priority:: should
@@ -10620,7 +10628,7 @@ Source:: drjost, 2026-12-27, agreed suggestion (c) ("Scene list"); prototype Mai
 
 [#FR-1139]
 === FR-1139: Recall scenes on the phone, no saving there
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-002>>
 Priority:: should
@@ -10634,7 +10642,7 @@ Source:: drjost, 2026-12-26 ("phone: no editinng on the phone"), applied to scen
 
 [#FR-1140]
 === FR-1140: Recalled scenes in Signal flow
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-078>>, <<NEED-044>>
 Priority:: should
@@ -10652,7 +10660,7 @@ Source:: task (signal flow priority model ADR-0124, row "Scenes"); ADR-0127
 
 [#FR-1141]
 === FR-1141: Values set by hand go into the look
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-020>>
 Priority:: should
@@ -10669,7 +10677,7 @@ Source:: drjost, 2026-12-27 ("values set by hand on the Channels page ARE part o
 
 [#FR-1142]
 === FR-1142: Refuse show files of the format before scene parts
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-030>>
 Priority:: must
@@ -10707,7 +10715,7 @@ Source:: drjost, 2026-12-27 ("scene faders (scaling a scene's intensity) are dro
 
 [#FR-1144]
 === FR-1144: Flash and fallback use the look of a scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-036>>, <<NEED-023>>
 Priority:: should
@@ -10722,7 +10730,7 @@ Source:: agent proposal, 2026-12-27 (keeps FR-206 and FR-069 unchanged)
 
 [#FR-1145]
 === FR-1145: Crossfade to a scene with parts
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-015>>
 Priority:: should
@@ -10737,7 +10745,7 @@ Source:: agent proposal, 2026-12-27 (keeps FR-116 and FR-117)
 
 [#FR-1146]
 === FR-1146: Status display names the current scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-075>>
 Priority:: could
@@ -10752,7 +10760,7 @@ Source:: task (status FR-913); refines FR-913
 
 [#FR-1147]
 === FR-1147: Keep only the selected fixtures in a scene
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-003>>
 Priority:: should
@@ -10769,7 +10777,7 @@ Source:: drjost, 2026-12-27 (answer to Q-583: as recommended)
 
 [#FR-1148]
 === FR-1148: A recall releases the hand-set hold on the channels of its look
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-020>>
 Priority:: should

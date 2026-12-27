@@ -7,7 +7,9 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::fixture_type;
 use dmx_studio::effects::EffectInstance;
-use dmx_studio::engine::{Attribute, Engine, FixtureId, Percent, Quantise, Scene, ScenePart};
+use dmx_studio::engine::{
+    Attribute, Engine, FixtureId, FlowQuery, Percent, Quantise, Scene, ScenePart, SourceKind,
+};
 use dmx_studio::layouts::{Behaviour, COLUMNS, Control, ControlKind, Layout, Link, Page, ROWS};
 use dmx_studio::projects::{self, FORMAT_VERSION, Project, ProjectError};
 
@@ -429,4 +431,35 @@ fn a_button_saves_only_where_the_show_allows_it() {
     rig.engine.set_buttons_save(true);
     rig.engine.save_current_scene_from_button(now).unwrap();
     assert_eq!(scene(&rig.engine, "Chorus").controls["Front"], 5.0);
+}
+
+// @req US-656, FR-1140
+#[test]
+fn a_recalled_level_is_the_row_of_its_control_and_the_look_the_row_scenes() {
+    let mut rig = rig();
+    let now = Instant::now();
+    rig.engine.set(&[rig.other], Attribute::Red, Percent(40.0));
+    rig.engine.set_control_level("Front", 80.0);
+    rig.engine.save_scene_as_new(now).unwrap();
+    rig.engine.set_control_level("Front", 10.0);
+    rig.engine.recall_scene("Scene 1", now).unwrap();
+    rig.engine.tick(now + 3 * SEC);
+
+    let report = rig.engine.flow(
+        &FlowQuery::Fixtures {
+            fixtures: vec![rig.other],
+        },
+        now + 3 * SEC,
+    );
+
+    let red = report.fixtures[0]
+        .channels
+        .iter()
+        .find(|c| c.attribute == Attribute::Red)
+        .unwrap();
+    assert!(
+        red.sources.iter().any(|s| s.kind == SourceKind::Scene),
+        "the look: {:?}",
+        red.sources
+    );
 }

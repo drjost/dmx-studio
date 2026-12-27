@@ -1,6 +1,6 @@
 [#US-650]
 = US-650: Recall a scene that sets only its parts
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1120>>, <<FR-1121>>, <<FR-1122>>, <<FR-1123>>, <<FR-1124>>, <<FR-1148>>
 
 As a lighting operator, I want a recall to set exactly the controls,

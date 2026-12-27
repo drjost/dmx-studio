@@ -47,7 +47,7 @@ fn output(engine: &Engine, at: Instant, channel: usize) -> u8 {
     engine.frame_at(at).universe(1)[channel - 1]
 }
 
-// @req US-006, FR-012
+// @req US-006, FR-1147
 #[test]
 fn a_saved_scene_holds_the_values_of_exactly_the_selected_fixtures() {
     let (mut engine, ids) = rig();
@@ -64,7 +64,7 @@ fn a_saved_scene_holds_the_values_of_exactly_the_selected_fixtures() {
     assert!(ballad.values.iter().all(|v| v.fixture != ids[3]));
 }
 
-// @req FR-012
+// @req FR-1147
 #[test]
 fn a_scene_stores_its_fade_time() {
     let (mut engine, ids) = rig();
@@ -77,7 +77,7 @@ fn a_scene_stores_its_fade_time() {
     assert_eq!(scene(&engine, "Slow").fade_ms, 4000);
 }
 
-// @req FR-012
+// @req FR-1147
 #[test]
 fn saving_a_scene_without_selected_fixtures_is_refused() {
     let (mut engine, _) = rig();
@@ -88,7 +88,7 @@ fn saving_a_scene_without_selected_fixtures_is_refused() {
     assert!(engine.scenes().is_empty());
 }
 
-// @req FR-012
+// @req FR-1147
 #[test]
 fn saving_a_scene_without_a_name_is_refused() {
     let (mut engine, ids) = rig();

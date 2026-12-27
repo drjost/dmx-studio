@@ -39,6 +39,13 @@ export function panelOpen(view: string, side: "left" | "right", fallback: boolea
 export const storePanel = (view: string, side: "left" | "right", open: boolean) =>
   set(`dmx.viewbar.${view}.${side}`, open ? "open" : "closed");
 
+/** The panel open at the right where a view has several, or `""`. */
+// @req FR-1087, FR-1094
+export const storedRight = (view: string): string => get(`dmx.viewbar.${view}.right`) ?? "";
+
+// @req FR-1087, FR-1094
+export const storeRight = (view: string, panel: string) => set(`dmx.viewbar.${view}.right`, panel);
+
 const searches = new Map<string, string>();
 
 /** The search text of a sub-view, kept until the operator clears it. */

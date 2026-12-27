@@ -623,7 +623,7 @@ impl Engine {
     /// Starts the clip of `scene` in `column` at `at`: its look fades in over
     /// the fade time of the scene, and a clip that already plays restarts (FR-443,
     /// FR-523).
-    // @req FR-443, FR-523, FR-819
+    // @req FR-443, FR-523, FR-1123
     fn start_clip(&mut self, column: &str, scene: &str, at: Instant) {
         let Ok(index) = self.scene_index(scene) else {
             return;
