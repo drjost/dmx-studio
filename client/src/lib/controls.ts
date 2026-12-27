@@ -6,7 +6,6 @@ import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
 import type { FixtureState } from "../protocol/FixtureState";
 import type { Function as ControlFunction } from "../protocol/Function";
-import type { Link } from "../protocol/Link";
 import type { MixerMode } from "../protocol/MixerMode";
 import type { PaletteColour } from "../protocol/PaletteColour";
 import type { PositionPreset } from "../protocol/PositionPreset";
@@ -19,6 +18,11 @@ import { colourLinks, colourValueMessages } from "./groupcolour";
 import { fixtureSend, sendOf, shapedLevel } from "./linking";
 import { slotNames } from "./show";
 import { targetsOf } from "./pages";
+import { buttonBehaviour, hasActions, isFlashAction, toActions } from "./actions";
+import { requestPage, type PageRequest } from "./navigate";
+import { DEFAULT_CHANGE } from "./palettes";
+import { clampTempo, createShowTap, tapTempoMessage } from "./tempo";
+import type { Action } from "../protocol/Action";
 
 /** The behaviour of a control: the one set, else the one its kind and first target suggest. */
 // @req FR-393, FR-399, FR-401
@@ -27,17 +31,9 @@ export function behaviourOf(control: Control): Behaviour {
   if (control.behaviour === "ChannelValue") {
     return control.kind === "Fader" && channelLink(control) ? "ChannelValue" : "Level";
   }
+  // @req FR-1050: a button may be written as action lists.
+  if (control.kind === "Button") return buttonBehaviour(control);
   if (control.behaviour) return control.behaviour;
-  const targets = targetsOf(control);
-  if (control.kind === "Button") {
-    if (targets[0]?.type === "Flash") return "Flash";
-    // @req FR-950
-    if (targets[0]?.type === "MasterPalette") return "Palette";
-    // @req FR-818
-    const startable = (t: Link) => t.type === "Effect";
-    if (targets.length > 0 && targets.every(startable)) return "Toggle";
-    return "Go";
-  }
   if (control.kind === "Fader" || control.kind === "Knob") {
     if (control.attribute) return "Attribute";
     return control.kind === "Knob" ? "Attribute" : "Level";
@@ -142,113 +138,416 @@ function allRunning(control: Control, ran: (name: string) => boolean): boolean {
   return effects.length > 0 && effects.every(ran);
 }
 
+// ---- Buttons: press and release lists (FR-1050 to FR-1067, ADR-0125) ----
+
+/** The taps of the "Tap tempo" actions of this device (FR-381). */
+const tempoTaps = createShowTap();
+
+/** The effect instances a held or latched button launched by a Flash action. */
+const launched = new Map<string, string[]>();
+
+const instanceExists = (show: State, name: string) =>
+  show.effects?.instances?.some((i) => i.name === name) ?? false;
+
 /**
- * The messages a press on a button sends for all of its targets (FR-393,
- * FR-399): Go recalls scenes, starts effect instances and runs functions; Toggle
- * starts its targets, or stops them if all its instances run; Flash
- * applies its targets while held (see releaseMessages).
+ * Whether the target of an action is gone, so that the action is skipped
+ * (FR-1074). A button that still has targets and one behaviour sends as it
+ * did and leaves the refusal to the server.
  */
-// @req FR-393, FR-399
-export function pressMessages(control: Control, show: State, selection: number[]): ClientMessage[] {
-  const behaviour = behaviourOf(control);
-  const targets = targetsOf(control);
+// @req FR-1074
+function isMissing(action: Action, show: State): boolean {
+  switch (action.type) {
+    case "RecallScene":
+    case "FlashScene":
+      return !show.scenes.some((s) => s.name === action.name);
+    case "LaunchRow":
+    case "LaunchClip":
+      return !show.scenes.some((s) => s.name === action.scene);
+    case "StartEffect":
+    case "StopEffect":
+    case "ToggleEffect":
+    case "FlashEffect":
+    case "RestartEffect":
+    case "EffectSpeed":
+    case "EffectSize":
+      return !instanceExists(show, action.name);
+    case "FlashGroup":
+      return !show.groups.some((g) => g.name === action.group);
+    case "MasterPalette":
+      return !show.palettes.some((p) => p.name === action.palette);
+    case "SetChannel": {
+      const target = action.target;
+      if (target.type !== "GroupChannel") return false;
+      const group = show.group_channels?.find((g) => g.group === target.group);
+      return !group?.channels.some((c) => c.name === target.channel);
+    }
+    default:
+      return false;
+  }
+}
+
+/** The fixtures the Flash actions of a list name, each once. */
+function flashedFixtures(list: Action[], show: State): number[] {
+  const ids: number[] = [];
+  for (const a of list) {
+    const found =
+      a.type === "FlashGroup"
+        ? groupMembers(show, a.group)
+        : a.type === "FlashFixture"
+          ? [a.fixture]
+          : a.type === "FlashFixtures"
+            ? a.fixtures
+            : [];
+    for (const id of found) if (!ids.includes(id)) ids.push(id);
+  }
+  return ids;
+}
+
+const feedsSwitch = (control: Control, show: State) =>
+  control.kind === "Button" && fedSwitches(show, control.name).length > 0;
+
+/**
+ * The messages of a list of actions, one after another; what a later action
+ * reads (tempo, palette, blackout, running effects) follows the earlier ones.
+ */
+// @req FR-1050, FR-1054, FR-1055, FR-1056, FR-1057, FR-1058, FR-1059, FR-1060, FR-1061, FR-1066, FR-1067
+function listMessages(
+  control: Control,
+  show: State,
+  list: Action[],
+  skips: boolean,
+): ClientMessage[] {
   const messages: ClientMessage[] = [];
-  // @req FR-846
-  const switches = control.kind === "Button" && fedSwitches(show, control.name).length > 0;
-  if (behaviour === "Flash") {
-    if (switches) {
-      messages.push({ type: "PressFlash", target: { type: "Control", control: control.name } });
-    }
-    for (const t of targets) {
-      if (t.type === "Scene")
-        messages.push({ type: "PressFlash", target: { type: "Scene", name: t.name } });
-      else if (t.type === "Flash") messages.push({ type: "PressFlash", target: t.target });
-      else if (t.type === "Channel") {
-        // @req FR-421
-        messages.push({
-          type: "SetChannel",
-          universe: t.universe,
-          channel: t.channel,
-          value: 255,
-          source: control.name,
-        });
-      } else if (t.type === "Effect" && !effectStarted(show, t.name)) {
-        // @req FR-818
-        messages.push({ type: "LaunchEffect", name: t.name });
-      }
-    }
-    const fixtures = hasFixtureTargets(control) ? fixturesOf(control, show, selection) : [];
-    if (fixtures.length > 0) {
-      messages.push({ type: "PressFlash", target: { type: "Fixtures", fixtures } });
-    }
-    return messages;
-  }
-  const stopping =
-    behaviour === "Toggle" && allRunning(control, (name) => effectStarted(show, name));
-  // @req FR-846
-  if (behaviour === "Toggle" && switches) {
-    // With something to start, the input goes with it; else it has its own state.
-    const startable = effectTargets(control).length > 0;
-    const on = startable ? !stopping : !switchedOn(control, show);
-    messages.push({ type: "SetControlLevel", control: control.name, level: on ? 100 : 0 });
-  }
-  for (const t of targets) {
-    switch (t.type) {
-      case "Scene":
-        if (!stopping) messages.push({ type: "RecallScene", name: t.name });
+  const running = new Map<string, boolean>();
+  const started = (name: string) => running.get(name) ?? effectStarted(show, name);
+  const effect = (name: string, on: boolean) => {
+    running.set(name, on);
+    messages.push({ type: on ? "LaunchEffect" : "ReleaseEffect", name });
+  };
+  let blackout = show.blackout;
+  let frozen = show.frozen;
+  let palette = show.master_palette;
+  let tempo = show.show_tempo ?? 120;
+  let scene = show.current_scene;
+  const setTempo = (bpm: number) => {
+    tempo = clampTempo(bpm);
+    messages.push({ type: "SetShowTempo", bpm: tempo, beat_one: false });
+  };
+  const flashed: string[] = [];
+  for (const a of list) {
+    if (skips && isMissing(a, show)) continue;
+    switch (a.type) {
+      case "RecallScene":
+        scene = a.name;
+        messages.push({ type: "RecallScene", name: a.name });
+        break;
+      case "FlashScene":
+        messages.push({ type: "PressFlash", target: { type: "Scene", name: a.name } });
+        break;
+      case "StartEffect":
+        effect(a.name, true);
+        break;
+      case "StopEffect":
+        effect(a.name, false);
+        break;
+      case "ToggleEffect":
+        effect(a.name, !started(a.name));
         break;
       // @req FR-818
-      case "Effect":
-        messages.push({ type: stopping ? "ReleaseEffect" : "LaunchEffect", name: t.name });
+      case "FlashEffect":
+        if (!started(a.name)) {
+          flashed.push(a.name);
+          effect(a.name, true);
+        }
         break;
-      case "Function":
-        if (!stopping) messages.push(...functionMessages(t.function, show));
+      case "RestartEffect":
+        running.set(a.name, true);
+        messages.push({ type: "RestartEffect", name: a.name });
         break;
-      case "Blackout":
-        messages.push({ type: "SetBlackout", active: !show.blackout });
+      case "EffectSpeed":
+        messages.push({ type: "SetEffectRate", name: a.name, rate: "Speed", level: a.level });
         break;
-      case "Freeze":
-        messages.push({ type: "SetFreeze", active: !show.frozen });
+      case "EffectSize":
+        messages.push({ type: "SetEffectRate", name: a.name, rate: "Size", level: a.level });
+        break;
+      // @req FR-421, FR-1056
+      case "FlashChannel":
+        messages.push({
+          type: "SetChannel",
+          universe: a.universe,
+          channel: a.channel,
+          value: Math.round((Math.min(100, Math.max(0, a.level)) / 100) * 255),
+          source: control.name,
+        });
+        break;
+      case "FlashSwitch":
+        if (feedsSwitch(control, show)) {
+          messages.push({
+            type: "PressFlash",
+            target: { type: "Control", control: control.name },
+          });
+        }
+        break;
+      case "SetChannel":
+        messages.push({ type: "SetChannelValue", target: a.target, level: a.level });
         break;
       // @req FR-950
       case "MasterPalette":
-        messages.push({ type: "SwitchMasterPalette", palette: t.palette, change: t.change });
+        palette = a.palette;
+        messages.push({ type: "SwitchMasterPalette", palette: a.palette, change: a.change });
+        break;
+      case "NextPalette":
+      case "PreviousPalette": {
+        const names = show.palettes.map((p) => p.name);
+        if (names.length === 0) break;
+        const at = names.indexOf(palette ?? "");
+        const step = a.type === "NextPalette" ? 1 : -1;
+        const from = at < 0 && step < 0 ? 0 : at;
+        palette = names[(from + step + names.length) % names.length] ?? "";
+        messages.push({
+          type: "SwitchMasterPalette",
+          palette,
+          change: show.palette_change ?? DEFAULT_CHANGE,
+        });
+        break;
+      }
+      case "Blackout":
+        blackout = a.mode === "Toggle" ? !blackout : a.mode === "On";
+        messages.push({ type: "SetBlackout", active: blackout });
+        break;
+      case "Freeze":
+        frozen = a.mode === "Toggle" ? !frozen : a.mode === "On";
+        messages.push({ type: "SetFreeze", active: frozen });
         break;
       // @req FR-458
-      case "Clip":
-        if (!stopping) messages.push({ type: "Launch", column: t.column, scene: t.scene });
+      case "LaunchClip":
+        messages.push({ type: "Launch", column: a.column, scene: a.scene });
         break;
-      case "Row":
-        if (!stopping) messages.push({ type: "LaunchRow", scene: t.scene });
+      case "LaunchRow":
+        messages.push({ type: "LaunchRow", scene: a.scene });
         break;
       case "StopColumn":
-        messages.push({ type: "StopColumn", column: t.column });
+        messages.push({ type: "StopColumn", column: a.column });
         break;
+      case "Function":
+        messages.push(...functionMessages(a.function, { ...show, current_scene: scene }));
+        break;
+      case "GrandMaster":
+        messages.push({ type: "SetGrandMaster", level: a.level });
+        break;
+      case "TapTempo": {
+        const message = tapTempoMessage(tempoTaps.tap(performance.now()), tempo);
+        if (message?.type === "SetShowTempo") tempo = message.bpm;
+        if (message) messages.push(message);
+        break;
+      }
+      case "DoubleTempo":
+        setTempo(tempo * 2);
+        break;
+      case "HalveTempo":
+        setTempo(tempo / 2);
+        break;
+      case "SetTempo":
+        setTempo(a.bpm);
+        break;
+      case "FadeTime":
+        messages.push(
+          a.seconds === undefined
+            ? { type: "SetRecallFade" }
+            : {
+                type: "SetRecallFade",
+                fade_ms: Math.round(Math.min(60, Math.max(0, a.seconds)) * 1000),
+              },
+        );
+        break;
+      case "NextRecallInstantly":
+        messages.push({ type: "ToggleNextInstant" });
+        break;
+      // The fixtures are flashed together below; a page is shown by the device.
       default:
         break;
     }
   }
+  const fixtures = flashedFixtures(list, show);
+  if (fixtures.length > 0) {
+    messages.push({ type: "PressFlash", target: { type: "Fixtures", fixtures } });
+  }
+  if (list.some(isFlashAction)) launched.set(control.name, flashed);
   return messages;
 }
 
-/** The messages the release of a held Flash button sends; none for other buttons (FR-399, FR-208). */
-// @req FR-399
+/** A release list without Flash actions, which nothing would end. */
+const lasting = (list: Action[]) => list.filter((a) => !isFlashAction(a));
+
+/** The messages that end the Flash actions of a press list (FR-1052). */
+// @req FR-1052, FR-208
+function endFlashes(control: Control, show: State, list: Action[]): ClientMessage[] {
+  const messages: ClientMessage[] = [];
+  // Without a press on this device: what a press would have started.
+  const effects =
+    launched.get(control.name) ??
+    list.flatMap((a) =>
+      a.type === "FlashEffect" && (control.latch || !effectStarted(show, a.name)) ? [a.name] : [],
+    );
+  for (const a of list) {
+    if (a.type === "FlashScene") {
+      messages.push({ type: "ReleaseFlash", target: { type: "Scene", name: a.name } });
+    } else if (a.type === "FlashSwitch" && feedsSwitch(control, show)) {
+      messages.push({ type: "ReleaseFlash", target: { type: "Control", control: control.name } });
+    } else if (a.type === "FlashChannel") {
+      messages.push({
+        type: "ReleaseChannel",
+        universe: a.universe,
+        channel: a.channel,
+        source: control.name,
+      });
+    } else if (a.type === "FlashEffect" && effects.includes(a.name)) {
+      messages.push({ type: "ReleaseEffect", name: a.name });
+    }
+  }
+  const fixtures = flashedFixtures(list, show);
+  if (fixtures.length > 0) {
+    messages.push({ type: "ReleaseFlash", target: { type: "Fixtures", fixtures } });
+  }
+  return messages;
+}
+
+/** The effect instances the press list of a button starts. */
+const startedBy = (control: Control, show: State, skips: boolean) =>
+  (control.press ?? []).flatMap((a) =>
+    a.type === "StartEffect" && (!skips || instanceExists(show, a.name)) ? [a.name] : [],
+  );
+
+/** Whether the server has to keep that a Latch button is on. */
+function keepsOn(control: Control, show: State, skips: boolean): boolean {
+  if (feedsSwitch(control, show)) return true;
+  return (
+    startedBy(control, show, skips).length === 0 &&
+    JSON.stringify(control.press ?? []) !== JSON.stringify(control.release ?? [])
+  );
+}
+
+const levelOn = (control: Control, show: State) =>
+  (show.control_levels?.find((c) => c.control === control.name)?.level ?? 0) > 50;
+
+/**
+ * Whether a Latch button is on: all the effects its press list starts run,
+ * or, without any, it was pressed on (FR-1053).
+ */
+// @req FR-1053
+function latchOn(control: Control, show: State, skips: boolean): boolean {
+  const effects = startedBy(control, show, skips);
+  if (effects.length > 0) return effects.every((name) => effectStarted(show, name));
+  return switchedOn(control, show) || (keepsOn(control, show, skips) && levelOn(control, show));
+}
+
+/** Whether a button acts when it is let go, so that it is operated by holding it. */
+// @req FR-1051, FR-1052
+export function isHeld(control: Control): boolean {
+  const c = toActions(control);
+  return !c.latch && ((c.press?.some(isFlashAction) ?? false) || (c.release?.length ?? 0) > 0);
+}
+
+/**
+ * The messages a press on a button sends: its press list; a Latch button that
+ * is on ends its Flash actions and runs its release list instead.
+ */
+// @req FR-1050, FR-1053, FR-393
+export function pressMessages(
+  control: Control,
+  show: State,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _selection: number[],
+): ClientMessage[] {
+  const c = toActions(control);
+  const skips = hasActions(control);
+  if (!c.latch) return listMessages(c, show, c.press ?? [], skips);
+  const on = latchOn(c, show, skips);
+  const messages: ClientMessage[] = [];
+  // @req FR-846
+  if (keepsOn(c, show, skips)) {
+    messages.push({ type: "SetControlLevel", control: c.name, level: on ? 0 : 100 });
+  }
+  if (!on) return [...messages, ...listMessages(c, show, c.press ?? [], skips)];
+  return [
+    ...messages,
+    ...endFlashes(c, show, c.press ?? []),
+    ...listMessages(c, show, lasting(c.release ?? []), skips),
+  ];
+}
+
+/**
+ * The messages the release of a button sends: the end of its Flash actions,
+ * then its release list; none for a Latch button.
+ */
+// @req FR-1051, FR-1052
 export function releaseMessages(
   control: Control,
   show: State,
-  selection: number[],
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _selection: number[],
 ): ClientMessage[] {
-  if (behaviourOf(control) !== "Flash") return [];
-  return pressMessages(control, show, selection).flatMap((m): ClientMessage[] => {
-    if (m.type === "PressFlash") return [{ type: "ReleaseFlash", target: m.target }];
-    if (m.type === "SetChannel") {
-      return [
-        { type: "ReleaseChannel", universe: m.universe, channel: m.channel, source: m.source },
-      ];
-    }
-    if (m.type === "LaunchEffect") return [{ type: "ReleaseEffect", name: m.name }];
-    return [];
-  });
+  const c = toActions(control);
+  if (c.latch) return [];
+  return [
+    ...endFlashes(c, show, c.press ?? []),
+    ...listMessages(c, show, lasting(c.release ?? []), hasActions(control)),
+  ];
+}
+
+/** The messages of one press or release as the server carries them out in one frame. */
+// @req FR-1050
+export function batched(messages: ClientMessage[]): ClientMessage[] {
+  const [first] = messages;
+  // Alone, a stop of an effect that does not run would be an error.
+  if (!first || (messages.length === 1 && first.type !== "ReleaseEffect")) return messages;
+  return [{ type: "Batch", messages }];
+}
+
+/** The page the list that is about to run shows, if it shows one. */
+// @req FR-1062
+export function pageOf(control: Control, show: State, down: boolean): PageRequest | null {
+  const c = toActions(control);
+  let list = down ? c.press : c.release;
+  if (c.latch) {
+    list = down ? (latchOn(c, show, hasActions(control)) ? c.release : c.press) : undefined;
+  }
+  const found = list?.findLast((a) => a.type === "GoToPage");
+  if (found?.type !== "GoToPage") return null;
+  return found.page === undefined ? {} : { page: found.page };
+}
+
+/** Presses (`down`) or releases a button: sends its messages and shows its page. */
+// @req FR-1050, FR-1051, FR-1062
+export function operateButton(
+  control: Control,
+  show: State,
+  selection: number[],
+  down: boolean,
+  send: (message: ClientMessage) => void,
+): void {
+  const page = pageOf(control, show, down);
+  const messages = down
+    ? pressMessages(control, show, selection)
+    : releaseMessages(control, show, selection);
+  for (const message of batched(messages)) send(message);
+  if (page) requestPage(page);
+}
+
+/** Releases a held button that left the screen, when the finger or key is let go. */
+// @req FR-1051, FR-1052
+export function releaseLater(
+  control: Control,
+  show: State,
+  selection: number[],
+  send: (message: ClientMessage) => void,
+): void {
+  const events = ["pointerup", "pointercancel", "keyup"];
+  const release = () => {
+    for (const event of events) window.removeEventListener(event, release);
+    operateButton(control, show, selection, false, send);
+  };
+  for (const event of events) window.addEventListener(event, release);
 }
 
 /** Whether the Switch input the button feeds is on, on any device. */
@@ -273,6 +572,11 @@ export function buttonState(
   if (show.current_scene !== undefined && scenes.includes(show.current_scene)) return "Active";
   // @req FR-846
   if (switchedOn(control, show)) return "Active";
+  // @req FR-1053
+  const lists = toActions(control);
+  if (lists.latch && keepsOn(lists, show, hasActions(control)) && levelOn(control, show)) {
+    return "Active";
+  }
   // @req FR-950
   const palettes = targetsOf(control).flatMap((t) =>
     t.type === "MasterPalette" ? [t.palette] : [],

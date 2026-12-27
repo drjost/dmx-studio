@@ -31,7 +31,7 @@
 |<<NEED-022,NEED-022>> |Connect a device without typing the address |<<STK-001,STK-001>> |–
 |<<NEED-023,NEED-023>> |Keep people able to see when control fails |<<STK-001,STK-001>> |<<FR-069,FR-069>>, <<FR-070,FR-070>>, <<FR-071,FR-071>>, <<FR-072,FR-072>>, <<FR-073,FR-073>>, <<FR-074,FR-074>>, <<FR-075,FR-075>>, <<FR-076,FR-076>>, <<FR-077,FR-077>>, <<FR-078,FR-078>>, <<FR-079,FR-079>>, <<FR-080,FR-080>>, <<FR-081,FR-081>>, <<FR-082,FR-082>>, <<FR-083,FR-083>>, <<FR-084,FR-084>>, <<FR-092,FR-092>>, <<FR-093,FR-093>>, <<FR-1136,FR-1136>>, <<FR-1144,FR-1144>>, <<NFR-005,NFR-005>>, <<NFR-013,NFR-013>>
 |<<NEED-024,NEED-024>> |See the network nodes of the rig |<<STK-001,STK-001>> |<<FR-085,FR-085>>, <<FR-086,FR-086>>, <<FR-087,FR-087>>, <<FR-088,FR-088>>, <<FR-089,FR-089>>, <<FR-090,FR-090>>, <<FR-091,FR-091>>, <<FR-133,FR-133>>, <<FR-528,FR-528>>, <<NFR-014,NFR-014>>
-|<<NEED-030,NEED-030>> |Take a project to another server |<<STK-001,STK-001>> |<<FR-150,FR-150>>, <<FR-151,FR-151>>, <<FR-152,FR-152>>, <<FR-153,FR-153>>, <<FR-154,FR-154>>, <<FR-155,FR-155>>, <<FR-156,FR-156>>, <<FR-157,FR-157>>, <<FR-158,FR-158>>, <<FR-163,FR-163>>, <<FR-164,FR-164>>, <<FR-225,FR-225>>, <<FR-522,FR-522>>, <<FR-915,FR-915>>, <<FR-1142,FR-1142>>, <<FR-1143,FR-1143>>, <<NFR-011,NFR-011>>, <<NFR-025,NFR-025>>, <<NFR-026,NFR-026>>, <<NFR-027,NFR-027>>, <<NFR-028,NFR-028>>, <<NFR-072,NFR-072>>
+|<<NEED-030,NEED-030>> |Take a project to another server |<<STK-001,STK-001>> |<<FR-150,FR-150>>, <<FR-151,FR-151>>, <<FR-152,FR-152>>, <<FR-153,FR-153>>, <<FR-154,FR-154>>, <<FR-155,FR-155>>, <<FR-156,FR-156>>, <<FR-157,FR-157>>, <<FR-158,FR-158>>, <<FR-163,FR-163>>, <<FR-164,FR-164>>, <<FR-225,FR-225>>, <<FR-522,FR-522>>, <<FR-915,FR-915>>, <<FR-1075,FR-1075>>, <<FR-1142,FR-1142>>, <<FR-1143,FR-1143>>, <<NFR-011,NFR-011>>, <<NFR-025,NFR-025>>, <<NFR-026,NFR-026>>, <<NFR-027,NFR-027>>, <<NFR-028,NFR-028>>, <<NFR-072,NFR-072>>
 |<<NEED-031,NEED-031>> |Keep several projects on one server |<<STK-001,STK-001>> |<<FR-152,FR-152>>, <<FR-155,FR-155>>, <<FR-159,FR-159>>, <<FR-160,FR-160>>, <<FR-161,FR-161>>, <<FR-162,FR-162>>, <<FR-163,FR-163>>, <<FR-165,FR-165>>, <<FR-526,FR-526>>, <<FR-536,FR-536>>, <<FR-1102,FR-1102>>, <<NFR-028,NFR-028>>
 |<<NEED-032,NEED-032>> |Choose common fixtures from a built-in library |<<STK-001,STK-001>> |<<FR-170,FR-170>>, <<FR-171,FR-171>>, <<FR-172,FR-172>>, <<FR-173,FR-173>>, <<FR-174,FR-174>>, <<FR-175,FR-175>>, <<FR-176,FR-176>>, <<FR-300,FR-300>>, <<FR-301,FR-301>>, <<FR-302,FR-302>>, <<FR-305,FR-305>>, <<NFR-030,NFR-030>>, <<NFR-031,NFR-031>>
 |<<NEED-033,NEED-033>> |Describe or correct a fixture in the user interface |<<STK-001,STK-001>> |<<FR-177,FR-177>>, <<FR-178,FR-178>>, <<FR-179,FR-179>>, <<FR-180,FR-180>>, <<FR-181,FR-181>>, <<FR-182,FR-182>>, <<FR-183,FR-183>>, <<FR-184,FR-184>>, <<FR-227,FR-227>>
@@ -53,7 +53,7 @@
 |<<NEED-076,NEED-076>> |See on each fader what it drives |<<STK-001,STK-001>> |<<FR-900,FR-900>>, <<FR-902,FR-902>>, <<FR-903,FR-903>>, <<FR-904,FR-904>>, <<FR-905,FR-905>>, <<FR-915,FR-915>>, <<NFR-090,NFR-090>>
 |<<NEED-077,NEED-077>> |Switch the whole colour look with one master palette |<<STK-001,STK-001>> |<<FR-930,FR-930>>, <<FR-931,FR-931>>, <<FR-932,FR-932>>, <<FR-933,FR-933>>, <<FR-934,FR-934>>, <<FR-935,FR-935>>, <<FR-936,FR-936>>, <<FR-937,FR-937>>, <<FR-938,FR-938>>, <<FR-939,FR-939>>, <<FR-940,FR-940>>, <<FR-941,FR-941>>, <<FR-942,FR-942>>, <<FR-943,FR-943>>, <<FR-944,FR-944>>, <<FR-945,FR-945>>, <<FR-946,FR-946>>, <<FR-947,FR-947>>, <<FR-948,FR-948>>, <<FR-949,FR-949>>, <<FR-950,FR-950>>, <<FR-951,FR-951>>, <<FR-952,FR-952>>, <<FR-953,FR-953>>, <<FR-954,FR-954>>, <<FR-1067,FR-1067>>, <<FR-1123,FR-1123>>, <<NFR-091,NFR-091>>
 |<<NEED-078,NEED-078>> |Decide which source wins on a channel by a priority order and a mix rule |<<STK-001,STK-001>> |<<FR-1016,FR-1016>>, <<FR-1017,FR-1017>>, <<FR-1023,FR-1023>>, <<FR-1033,FR-1033>>, <<FR-1034,FR-1034>>, <<FR-1035,FR-1035>>, <<FR-1036,FR-1036>>, <<FR-1037,FR-1037>>, <<FR-1038,FR-1038>>, <<FR-1039,FR-1039>>, <<FR-1040,FR-1040>>, <<FR-1041,FR-1041>>, <<FR-1042,FR-1042>>, <<FR-1043,FR-1043>>, <<FR-1044,FR-1044>>, <<FR-1098,FR-1098>>, <<FR-1140,FR-1140>>, <<NFR-092,NFR-092>>
-|<<NEED-079,NEED-079>> |Run several actions from one button, on press and on release |<<STK-001,STK-001>> |<<FR-1050,FR-1050>>, <<FR-1051,FR-1051>>, <<FR-1052,FR-1052>>, <<FR-1053,FR-1053>>, <<FR-1054,FR-1054>>, <<FR-1055,FR-1055>>, <<FR-1056,FR-1056>>, <<FR-1057,FR-1057>>, <<FR-1058,FR-1058>>, <<FR-1059,FR-1059>>, <<FR-1060,FR-1060>>, <<FR-1061,FR-1061>>, <<FR-1062,FR-1062>>, <<FR-1063,FR-1063>>, <<FR-1064,FR-1064>>, <<FR-1065,FR-1065>>, <<FR-1066,FR-1066>>, <<FR-1067,FR-1067>>, <<FR-1068,FR-1068>>, <<FR-1069,FR-1069>>, <<FR-1070,FR-1070>>, <<FR-1071,FR-1071>>, <<FR-1072,FR-1072>>, <<FR-1073,FR-1073>>, <<FR-1074,FR-1074>>
+|<<NEED-079,NEED-079>> |Run several actions from one button, on press and on release |<<STK-001,STK-001>> |<<FR-1050,FR-1050>>, <<FR-1051,FR-1051>>, <<FR-1052,FR-1052>>, <<FR-1053,FR-1053>>, <<FR-1054,FR-1054>>, <<FR-1055,FR-1055>>, <<FR-1056,FR-1056>>, <<FR-1057,FR-1057>>, <<FR-1058,FR-1058>>, <<FR-1059,FR-1059>>, <<FR-1060,FR-1060>>, <<FR-1061,FR-1061>>, <<FR-1062,FR-1062>>, <<FR-1063,FR-1063>>, <<FR-1064,FR-1064>>, <<FR-1065,FR-1065>>, <<FR-1066,FR-1066>>, <<FR-1067,FR-1067>>, <<FR-1068,FR-1068>>, <<FR-1069,FR-1069>>, <<FR-1070,FR-1070>>, <<FR-1071,FR-1071>>, <<FR-1072,FR-1072>>, <<FR-1073,FR-1073>>, <<FR-1074,FR-1074>>, <<FR-1075,FR-1075>>
 |<<NEED-081,NEED-081>> |Keep the whole state of the desk as scenes and recall it from Live |<<STK-001,STK-001>> |<<FR-1120,FR-1120>>, <<FR-1121,FR-1121>>, <<FR-1122,FR-1122>>, <<FR-1123,FR-1123>>, <<FR-1124,FR-1124>>, <<FR-1125,FR-1125>>, <<FR-1126,FR-1126>>, <<FR-1127,FR-1127>>, <<FR-1128,FR-1128>>, <<FR-1129,FR-1129>>, <<FR-1130,FR-1130>>, <<FR-1131,FR-1131>>, <<FR-1132,FR-1132>>, <<FR-1133,FR-1133>>, <<FR-1134,FR-1134>>, <<FR-1135,FR-1135>>, <<FR-1136,FR-1136>>, <<FR-1137,FR-1137>>, <<FR-1138,FR-1138>>, <<FR-1139,FR-1139>>, <<FR-1140,FR-1140>>, <<FR-1141,FR-1141>>, <<FR-1142,FR-1142>>, <<FR-1143,FR-1143>>, <<FR-1144,FR-1144>>, <<FR-1145,FR-1145>>, <<FR-1146,FR-1146>>, <<FR-1147,FR-1147>>, <<FR-1148,FR-1148>>
 |===
 
@@ -556,7 +556,7 @@
 `+client/src/lib/projects.ts+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-156,FR-156>> |Upgrade older project files |implemented |<<NEED-030,NEED-030>> |<<US-072,US-072>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/it/projects.rs+` |`+server/src/projects.rs+`
+|<<FR-156,FR-156>> |Upgrade older project files |obsolete |<<NEED-030,NEED-030>> |– |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |– |–
 |<<FR-157,FR-157>> |Refuse newer project files |implemented |<<NEED-030,NEED-030>> |<<US-072,US-072>> |<<ADR-0035,ADR-0035>>, <<ADR-0036,ADR-0036>> |`+server/tests/it/projects.rs+` |`+server/src/projects.rs+`
 |<<FR-158,FR-158>> |Refuse unreadable project files |implemented |<<NEED-030,NEED-030>> |<<US-072,US-072>> |<<ADR-0036,ADR-0036>> |`+client/tests/projects.test.ts+` +
 `+server/tests/it/projects.rs+` |`+server/src/projects.rs+`
@@ -665,6 +665,7 @@
 `+server/src/engine.rs+`
 |<<FR-208,FR-208>> |Release a flash |implemented |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+client/tests/controlpages.test.ts+` +
 `+server/tests/it/flash.rs+` |`+client/src/lib/controlpages.ts+` +
+`+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+`
 |<<FR-209,FR-209>> |Hold several flash buttons |implemented |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |`+server/tests/it/flash.rs+` |`+server/src/engine.rs+`
 |<<FR-210,FR-210>> |End a flash when the device is lost |implemented |<<NEED-036,NEED-036>> |<<US-091,US-091>> |– |<<TC-066,TC-066>> +
@@ -1125,6 +1126,7 @@
 |<<FR-399,FR-399>> |Behaviours of a button |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` +
 `+client/tests/livecard.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/actions.ts+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/livecard.ts+` +
 `+client/src/phone/PhoneControl.svelte+`
@@ -1747,6 +1749,7 @@
 `+server/tests/it/effects_scheduling.rs+` |`+client/src/Session.svelte+` +
 `+client/src/components/ControlProperties.svelte+` +
 `+client/src/effects/InstancePopup.svelte+` +
+`+client/src/lib/actions.ts+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/midi.ts+` +
 `+client/src/lib/pages.ts+` +
@@ -1837,6 +1840,7 @@
 `+server/src/web.rs+`
 |<<FR-846,FR-846>> |A button feeds a Switch input of an instance |implemented |<<NEED-015,NEED-015>>, <<NEED-070,NEED-070>> |<<US-512,US-512>> |– |`+client/tests/bycontrol.test.ts+` +
 `+client/tests/effects-buttons.test.ts+` +
+`+server/tests/it/button_actions.rs+` +
 `+server/tests/it/effects_buttons.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/bycontrol.ts+` +
@@ -2024,6 +2028,7 @@
 `+client/tests/session.test.ts+` +
 `+server/tests/it/palettes_master.rs+` |`+client/src/Session.svelte+` +
 `+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/actions.ts+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/midi.ts+` +
 `+client/src/lib/session.ts+` +
@@ -2345,31 +2350,67 @@
 `+client/src/lib/mixing.ts+`
 |<<FR-1046,FR-1046>> |Signal flow by fixture: hide channels without a source |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-636,US-636>> |– |`+client/tests/flowbyfixture.test.ts+` |`+client/src/SignalFlowByFixture.svelte+` +
 `+client/src/lib/flowfixture.ts+`
-|<<FR-1050,FR-1050>> |A button holds an ordered list of actions |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |– |–
-|<<FR-1051,FR-1051>> |Separate actions on press and on release |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |– |–
-|<<FR-1052,FR-1052>> |Hold actions end on release |draft |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |– |–
-|<<FR-1053,FR-1053>> |Latching buttons run the release list on the next press |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |<<ADR-0125,ADR-0125>> |– |–
-|<<FR-1054,FR-1054>> |The links and behaviours of today as actions |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |– |–
-|<<FR-1055,FR-1055>> |Set a channel to a value from a button |draft |<<NEED-020,NEED-020>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |– |–
-|<<FR-1056,FR-1056>> |Flash a channel at a chosen level |draft |<<NEED-020,NEED-020>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |– |–
-|<<FR-1057,FR-1057>> |Restart an effect instance at its first step |draft |<<NEED-070,NEED-070>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |– |–
-|<<FR-1058,FR-1058>> |Set the speed or size of an effect instance to a value |draft |<<NEED-070,NEED-070>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |– |–
-|<<FR-1059,FR-1059>> |Tempo actions |draft |<<NEED-050,NEED-050>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |– |–
-|<<FR-1060,FR-1060>> |Override the fade time of scene recalls |draft |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |– |–
-|<<FR-1061,FR-1061>> |Recall the next scene at once |draft |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |– |–
-|<<FR-1062,FR-1062>> |Jump to a Live page |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |– |–
+|<<FR-1050,FR-1050>> |A button holds an ordered list of actions |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` +
+`+server/tests/it/button_actions.rs+` |`+client/src/lib/controls.ts+` +
+`+client/src/lib/pages.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/layouts.rs+` +
+`+server/src/web.rs+`
+|<<FR-1051,FR-1051>> |Separate actions on press and on release |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+` +
+`+client/src/phone/PhoneControl.svelte+` +
+`+server/src/layouts.rs+`
+|<<FR-1052,FR-1052>> |Hold actions end on release |implemented |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` |`+client/src/lib/actions.ts+` +
+`+client/src/lib/controls.ts+`
+|<<FR-1053,FR-1053>> |Latching buttons run the release list on the next press |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+`
+|<<FR-1054,FR-1054>> |The links and behaviours of today as actions |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/actions.ts+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/pages.ts+` +
+`+server/src/layouts.rs+`
+|<<FR-1055,FR-1055>> |Set a channel to a value from a button |implemented |<<NEED-020,NEED-020>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+`
+|<<FR-1056,FR-1056>> |Flash a channel at a chosen level |implemented |<<NEED-020,NEED-020>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` +
+`+server/tests/it/button_actions.rs+` |`+client/src/lib/controls.ts+` +
+`+server/src/engine/rows.rs+`
+|<<FR-1057,FR-1057>> |Restart an effect instance at its first step |implemented |<<NEED-070,NEED-070>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` +
+`+server/tests/it/button_actions.rs+` |`+client/src/lib/controls.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/effects.rs+`
+|<<FR-1058,FR-1058>> |Set the speed or size of an effect instance to a value |implemented |<<NEED-070,NEED-070>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` +
+`+server/tests/it/button_actions.rs+` |`+client/src/lib/controls.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/effects.rs+`
+|<<FR-1059,FR-1059>> |Tempo actions |implemented |<<NEED-050,NEED-050>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+`
+|<<FR-1060,FR-1060>> |Override the fade time of scene recalls |implemented |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` +
+`+server/tests/it/button_actions.rs+` |`+client/src/lib/controls.ts+` +
+`+server/src/engine.rs+`
+|<<FR-1061,FR-1061>> |Recall the next scene at once |implemented |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` +
+`+server/tests/it/button_actions.rs+` |`+client/src/lib/controls.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/session.rs+`
+|<<FR-1062,FR-1062>> |Jump to a Live page |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/midi.ts+` +
+`+client/src/lib/navigate.ts+` +
+`+client/src/phone/PhoneLive.svelte+`
 |<<FR-1063,FR-1063>> |Back to the previous scene |draft |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |– |– |– |–
 |<<FR-1064,FR-1064>> |Back to the Default scene |draft |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |– |– |– |–
 |<<FR-1065,FR-1065>> |Save the current scene from a button only when allowed |draft |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |– |– |– |–
-|<<FR-1066,FR-1066>> |Set the grand master to a level |draft |<<NEED-035,NEED-035>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |– |–
-|<<FR-1067,FR-1067>> |Next and previous master palette |draft |<<NEED-077,NEED-077>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |– |–
+|<<FR-1066,FR-1066>> |Set the grand master to a level |implemented |<<NEED-035,NEED-035>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+`
+|<<FR-1067,FR-1067>> |Next and previous master palette |implemented |<<NEED-077,NEED-077>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+`
 |<<FR-1068,FR-1068>> |Lit state of a button with several actions |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |– |–
-|<<FR-1069,FR-1069>> |MIDI buttons run the action lists of a Live button |draft |<<NEED-012,NEED-012>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |– |–
+|<<FR-1069,FR-1069>> |MIDI buttons run the action lists of a Live button |implemented |<<NEED-012,NEED-012>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` |`+client/src/lib/midi.ts+`
 |<<FR-1070,FR-1070>> |Edit the action list of a button in edit mode |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |– |–
-|<<FR-1071,FR-1071>> |Open older shows with buttons of one behaviour |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |<<ADR-0125,ADR-0125>> |– |–
+|<<FR-1071,FR-1071>> |Open older shows with buttons of one behaviour |obsolete |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |– |<<ADR-0125,ADR-0125>> |– |–
 |<<FR-1072,FR-1072>> |Buttons with actions on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-079,NEED-079>> |<<US-641,US-641>>, <<US-642,US-642>> |– |– |–
 |<<FR-1073,FR-1073>> |Label of a button with several actions |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |– |–
-|<<FR-1074,FR-1074>> |An action on a deleted target |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |– |–
+|<<FR-1074,FR-1074>> |An action on a deleted target |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |`+client/tests/actions.test.ts+` +
+`+server/tests/it/button_actions.rs+` |`+client/src/lib/controls.ts+` +
+`+client/src/lib/pages.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/palettes.rs+` +
+`+server/src/engine/session.rs+` +
+`+server/src/layouts.rs+`
+|<<FR-1075,FR-1075>> |Refuse show files of the format before button action lists |implemented |<<NEED-030,NEED-030>>, <<NEED-079,NEED-079>> |<<US-072,US-072>>, <<US-642,US-642>> |– |`+server/tests/it/projects.rs+` |`+server/src/projects.rs+`
 |<<FR-1080,FR-1080>> |One view bar below the top bar |draft |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
 |<<FR-1081,FR-1081>> |Fixed order of the zones of the view bar |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
 |<<FR-1082,FR-1082>> |Sub-views as one segmented control |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–

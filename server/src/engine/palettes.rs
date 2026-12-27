@@ -458,6 +458,14 @@ impl Engine {
                 palette.clone_from(&to);
             }
         }
+        // @req FR-1074
+        self.action_names(|named| {
+            if let crate::layouts::Named::Palette(palette) = named
+                && palette == from
+            {
+                palette.clone_from(&to);
+            }
+        });
         for cell in self.scenes.iter_mut().flat_map(|s| s.clips.values_mut()) {
             if let Cell::Palette { palette, .. } = cell
                 && palette == from
@@ -479,6 +487,10 @@ impl Engine {
                 .iter()
                 .chain(&c.targets)
                 .any(|l| matches!(l, Link::MasterPalette { palette, .. } if palette == name))
+                // @req FR-1074
+                || c.press.iter().chain(&c.release).any(|a| {
+                    matches!(a, crate::layouts::Action::MasterPalette { palette, .. } if palette == name)
+                })
         };
         let controls = self
             .layouts

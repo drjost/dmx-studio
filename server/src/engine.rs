@@ -17,7 +17,9 @@ use crate::effects::{
     EffectChannel, EffectDefinition, EffectDirection, EffectInstance, EffectTarget, Effects,
 };
 use crate::fade::fade_point;
-use crate::layouts::{self, Display, Indicator, Layout, Link, MeterSource, StoredPosition};
+use crate::layouts::{
+    self, Action, ControlKind, Display, Indicator, Layout, Link, MeterSource, Named, StoredPosition,
+};
 use crate::library;
 use crate::midi::{self, MidiInput, MidiLink};
 use crate::output::{ListeningNode, Output, Route, RouteSetting};
@@ -28,7 +30,7 @@ use crate::watchdog::{self, Watchdog};
 mod channel_value;
 mod effect_targets;
 mod effects;
-pub use effects::{EffectCellError, QueuedEffect};
+pub use effects::{EffectCellError, EffectRate, QueuedEffect};
 mod mixing;
 mod palettes;
 mod session;
@@ -665,6 +667,25 @@ fn free_name(
     Ok(name.to_string())
 }
 
+/// The actions of both lists of a button.
+fn actions_of(control: &layouts::Control) -> impl Iterator<Item = &Action> {
+    control.press.iter().chain(&control.release)
+}
+
+impl Command {
+    /// Names `device` as the one that holds or releases the flashes.
+    // @req FR-210
+    pub(crate) fn held_by(&mut self, device: u64) {
+        match self {
+            Command::PressFlash { holder, .. } | Command::ReleaseFlash { holder, .. } => {
+                *holder = device;
+            }
+            Command::Batch(commands) => commands.iter_mut().for_each(|c| c.held_by(device)),
+            _ => {}
+        }
+    }
+}
+
 /// What a flash button brings while it is held.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "type")]
@@ -1023,6 +1044,11 @@ pub struct Engine {
     status_recall: Option<String>,
     /// The one show tempo of the project (FR-381).
     show_tempo: ShowTempo,
+    /// The fade time of every scene recall while a button set one; not saved
+    /// (FR-1060, Q-565).
+    recall_fade: Option<Duration>,
+    /// Whether the next scene recall cuts (FR-1061).
+    next_instant: bool,
     /// The effect definitions and instances (ADR-0110).
     effects: effects::EffectEngine,
     /// The source order and own rule of the fixture channels (ADR-0124).
@@ -1341,10 +1367,15 @@ impl Engine {
             .flat_map(|l| &l.pages)
             .flat_map(|p| &p.controls)
         {
-            if let Some(Link::Flash {
-                target: FlashTarget::Fixtures { fixtures: list },
-            }) = &control.link
-                && uses(list)
+            let in_actions = actions_of(control).any(|a| match a {
+                Action::FlashFixtures { fixtures: list } => uses(list),
+                Action::FlashFixture { fixture } => fixtures.contains(fixture),
+                _ => false,
+            });
+            if in_actions
+                || matches!(&control.link, Some(Link::Flash {
+                    target: FlashTarget::Fixtures { fixtures: list },
+                }) if uses(list))
             {
                 users.push(format!("control '{}'", control.name));
             }
@@ -1401,6 +1432,17 @@ impl Engine {
                 target: FlashTarget::Fixtures { fixtures: list },
             } = link
             {
+                list.retain(|id| !gone(id));
+            }
+        }
+        for action in self
+            .layouts
+            .iter_mut()
+            .flat_map(|l| &mut l.pages)
+            .flat_map(|p| &mut p.controls)
+            .flat_map(|c| c.press.iter_mut().chain(&mut c.release))
+        {
+            if let Action::FlashFixtures { fixtures: list } = action {
                 list.retain(|id| !gone(id));
             }
         }
@@ -1878,6 +1920,28 @@ impl Engine {
                 row.name.clone_from(&to);
             }
         });
+        // @req FR-1074
+        let rename = |name: &mut String| {
+            if name == from {
+                name.clone_from(&to);
+            }
+        };
+        self.action_names(|named| {
+            if let Named::Scene(name) = named {
+                rename(name);
+            }
+        });
+        // A button that is not yet written as actions follows too.
+        for link in self.button_links_mut() {
+            match link {
+                Link::Scene { name }
+                | Link::Flash {
+                    target: FlashTarget::Scene { name },
+                } => rename(name),
+                Link::Row { scene } | Link::Clip { scene, .. } => rename(scene),
+                _ => {}
+            }
+        }
         self.scenes[index].name = to;
         Ok(())
     }
@@ -1969,6 +2033,14 @@ impl Engine {
                 group.clone_from(&to);
             }
         }
+        // @req FR-1074
+        self.action_names(|named| {
+            if let Named::Group(group) = named
+                && group == from
+            {
+                group.clone_from(&to);
+            }
+        });
         // @req FR-906
         for display in self.displays_mut() {
             if display.group.as_deref() == Some(from) {
@@ -2044,6 +2116,13 @@ impl Engine {
                         || d.meters.iter().any(|m| {
                             matches!(m, MeterSource::GroupChannel { group, .. } if group == name)
                         })
+                }) || actions_of(c).any(|a| match a {
+                    Action::FlashGroup { group }
+                    | Action::SetChannel {
+                        target: Link::GroupChannel { group, .. },
+                        ..
+                    } => group == name,
+                    _ => false,
                 }) || c.link.iter().chain(&c.targets).any(|link| match link {
                     Link::Attribute { group, .. } | Link::Palette { group, .. } => {
                         group.as_deref() == Some(name)
@@ -2149,6 +2228,12 @@ impl Engine {
                 rename(name);
             }
         }
+        // @req FR-1074
+        self.action_names(|named| {
+            if let Named::Effect(name) = named {
+                rename(name);
+            }
+        });
         for link in &mut self.midi_links {
             if let Link::Effect { name } = &mut link.link {
                 rename(name);
@@ -2178,6 +2263,18 @@ impl Engine {
     /// indicators and the meters of the displays.
     // @req FR-354, FR-904, FR-915
     fn rename_channel_in_layouts(&mut self, group: &str, from: &str, to: &str) {
+        // @req FR-1074
+        self.action_names(|named| {
+            if let Named::Channel {
+                group: g,
+                channel: c,
+            } = named
+                && g == group
+                && c == from
+            {
+                *c = to.to_string();
+            }
+        });
         for link in self.links_mut() {
             if let Link::GroupChannel {
                 group: g,
@@ -2216,6 +2313,30 @@ impl Engine {
                 }
             }
         }
+    }
+
+    /// Hands every name in an action of every button to `f` (FR-1074).
+    fn action_names(&mut self, mut f: impl FnMut(Named<'_>)) {
+        for control in self
+            .layouts
+            .iter_mut()
+            .flat_map(|l| &mut l.pages)
+            .flat_map(|p| &mut p.controls)
+        {
+            for action in control.press.iter_mut().chain(&mut control.release) {
+                action.names(&mut f);
+            }
+        }
+    }
+
+    /// The links of every button.
+    fn button_links_mut(&mut self) -> impl Iterator<Item = &mut Link> {
+        self.layouts
+            .iter_mut()
+            .flat_map(|l| &mut l.pages)
+            .flat_map(|p| &mut p.controls)
+            .filter(|c| c.kind == ControlKind::Button)
+            .flat_map(|c| c.link.iter_mut().chain(c.targets.iter_mut()))
     }
 
     /// The links of every control of every layout.
@@ -2723,7 +2844,42 @@ impl Engine {
     // @req FR-1037, FR-013, FR-014
     // @req FR-110, FR-111, FR-112, FR-521
     pub fn recall_scene(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
-        self.recall(name, now, false)
+        self.recall(name, now, false)?;
+        // @req FR-1061
+        self.next_instant = false;
+        Ok(())
+    }
+
+    /// The fade that replaces the fade times of a recall, if one does.
+    fn recall_override(&self) -> Option<Duration> {
+        if self.next_instant {
+            Some(Duration::ZERO)
+        } else {
+            self.recall_fade
+        }
+    }
+
+    /// Recalls every later scene over `fade` instead of its own fade time,
+    /// or over its own again with `None`.
+    // @req FR-1060
+    pub fn set_recall_fade(&mut self, fade: Option<Duration>) {
+        self.recall_fade = fade.map(|f| f.min(Duration::from_secs(60)));
+    }
+
+    /// The fade time override, if one is set.
+    pub fn recall_fade(&self) -> Option<Duration> {
+        self.recall_fade
+    }
+
+    /// Lets the next scene recall cut, or takes that back.
+    // @req FR-1061
+    pub fn toggle_next_instant(&mut self) {
+        self.next_instant = !self.next_instant;
+    }
+
+    /// Whether the next scene recall cuts.
+    pub fn next_instant(&self) -> bool {
+        self.next_instant
     }
 
     /// Recalls the scene `name` at `now`, with its fades or, if `at_once`,
@@ -2750,6 +2906,16 @@ impl Engine {
         now: Instant,
         at_once: bool,
     ) -> u64 {
+        // @req FR-1060, FR-1061
+        let overridden = self.recall_override().map(|fade| Scene {
+            fade_ms: u32::try_from(fade.as_millis()).unwrap_or(u32::MAX),
+            timing: SceneTiming {
+                curve: scene.timing.curve,
+                ..SceneTiming::default()
+            },
+            ..scene.clone()
+        });
+        let scene = overridden.as_ref().unwrap_or(scene);
         let dark = self.dark_fixtures(scene, now);
         self.order += 1;
         self.end_fallback();
@@ -2990,6 +3156,9 @@ impl Engine {
         }
         self.current_scene = None;
         self.status_recall = None;
+        // @req FR-1060, FR-1061
+        self.recall_fade = None;
+        self.next_instant = false;
         // @req FR-381
         self.show_tempo = ShowTempo {
             bpm: project.show_tempo.clamp(TEMPO_RANGE.0, TEMPO_RANGE.1),
@@ -4354,6 +4523,25 @@ pub enum Command {
     ReleaseEffect {
         name: String,
     },
+    /// Runs an instance from its first step, on the beat (FR-1057).
+    RestartEffect {
+        name: String,
+    },
+    /// Sets the speed or size of an instance (FR-1058).
+    SetEffectRate {
+        name: String,
+        rate: EffectRate,
+        level: f32,
+    },
+    /// Sets or ends the fade time override of scene recalls (FR-1060).
+    SetRecallFade {
+        fade: Option<Duration>,
+    },
+    /// Lets the next recall cut, or takes that back (FR-1061).
+    ToggleNextInstant,
+    /// Commands of one button press, carried out before the next frame; one
+    /// that fails does not stop the others (FR-1050, FR-1074).
+    Batch(Vec<Command>),
     StartEffect {
         name: String,
     },
@@ -4473,6 +4661,15 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub current_scene: Option<String>,
+    /// The fade time that every recall takes instead of its scene's, while a
+    /// button set one (FR-1060).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub recall_fade_ms: Option<u32>,
+    /// Whether the next recall cuts (FR-1061).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub next_instant: bool,
     /// The scene a Status display names (FR-913).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -4767,8 +4964,10 @@ impl Worker {
             loop {
                 match inbox.try_recv() {
                     Ok(Message::Command(command, reply)) => {
+                        // A batch that failed in part has changed something.
+                        let batch = matches!(command, Command::Batch(_));
                         let result = self.apply(command);
-                        if result.is_ok() {
+                        if result.is_ok() || batch {
                             // @req FR-904
                             self.engine.drop_dead_indicators();
                             changed = true;
@@ -5336,6 +5535,37 @@ impl Worker {
             Command::RemoveEffectInstance { name } => self.engine.remove_effect_instance(&name),
             Command::LaunchEffect { name } => self.engine.launch_effect(&name, Instant::now()),
             Command::ReleaseEffect { name } => self.engine.release_effect(&name, Instant::now()),
+            // @req FR-1057
+            Command::RestartEffect { name } => self.engine.restart_effect(&name, Instant::now()),
+            // @req FR-1058
+            Command::SetEffectRate { name, rate, level } => {
+                self.engine.set_effect_rate(&name, rate, level)
+            }
+            Command::SetRecallFade { fade } => {
+                self.engine.set_recall_fade(fade);
+                Ok(())
+            }
+            Command::ToggleNextInstant => {
+                self.engine.toggle_next_instant();
+                Ok(())
+            }
+            // @req FR-1050, FR-1074
+            Command::Batch(commands) => {
+                let mut first = Ok(());
+                for command in commands {
+                    // Stopping what does not run is no error of a button.
+                    if let Command::ReleaseEffect { name } = &command
+                        && self.engine.effect_is_off(name)
+                    {
+                        continue;
+                    }
+                    let result = self.apply(command);
+                    if first.is_ok() {
+                        first = result;
+                    }
+                }
+                first
+            }
             Command::StartEffect { name } => self.engine.start_effect(&name, Instant::now()),
             Command::StopEffect { name } => self.engine.stop_effect(&name),
             Command::StopAllEffects => {
@@ -5492,6 +5722,11 @@ impl Worker {
             effects: self.engine.effects().clone(),
             running_effects: self.engine.running_effects(),
             queued_effects: self.engine.queued_effects(),
+            recall_fade_ms: self
+                .engine
+                .recall_fade()
+                .map(|f| u32::try_from(f.as_millis()).unwrap_or(u32::MAX)),
+            next_instant: self.engine.next_instant(),
             switched_on: self.engine.switched_on(),
             flashing_effects: self.engine.flashing_effects(),
             refused_effects: self.engine.refused_effects().to_vec(),

@@ -2,6 +2,7 @@
   // Live on the phone (board Phone, FR-504 to FR-507): a row of page tabs, the
   // controls of the page in four columns in the page order of the wide layout,
   // and the Session page after the last tab. The masters stay in the bar of the shell.
+  import { onPageRequest } from "../lib/navigate";
   import { setContext } from "svelte";
   import type { Layout } from "../protocol/Layout";
   import { OPEN_VIEW, type OpenView, type ScreenContext } from "../screens/context";
@@ -30,6 +31,20 @@
   let session = $state(false);
   /** Whether the Palettes sheet is open (FR-949). */
   let palettes = $state(false);
+
+  // @req FR-1062: a button of this device asks for a page.
+  $effect(() =>
+    onPageRequest((request) => {
+      if (request.page === undefined) {
+        session = true;
+        return;
+      }
+      const found = layout?.pages.findIndex((p) => p.name === request.page) ?? -1;
+      if (found < 0) return;
+      session = false;
+      page = found;
+    }),
+  );
 
   const current = $derived(layout ? Math.min(page, Math.max(layout.pages.length - 1, 0)) : 0);
   const shown = $derived(layout?.pages[current]);

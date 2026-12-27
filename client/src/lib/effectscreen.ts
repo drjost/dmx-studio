@@ -26,6 +26,7 @@ import type { EffectTarget } from "../protocol/EffectTarget";
 import type { FixtureState } from "../protocol/FixtureState";
 import type { Layout } from "../protocol/Layout";
 import type { State } from "../protocol/State";
+import { usedLinks, asToggle, takesToggle } from "./actions";
 
 export const DIRECTIONS: { value: EffectDirection; label: string }[] = [
   { value: "LeftToRight", label: "Left to right" },
@@ -244,11 +245,7 @@ export function connectMessages(
 ): ClientMessage[] {
   const inputs = { ...i.inputs, [input]: value };
   const plain = (c: Control) =>
-    value.from === "Control" &&
-    c.name === value.control &&
-    c.kind === "Button" &&
-    c.behaviour !== "Flash" &&
-    c.behaviour !== "Toggle";
+    value.from === "Control" && c.name === value.control && takesToggle(c);
   // A button that is neither Flash nor Toggle becomes a Toggle (FR-846).
   const layouts = show.layouts
     .filter((l) => l.pages.some((p) => p.controls.some(plain)))
@@ -258,7 +255,7 @@ export function connectMessages(
         ...layout,
         pages: layout.pages.map((p) => ({
           ...p,
-          controls: p.controls.map((c) => (plain(c) ? { ...c, behaviour: "Toggle" } : c)),
+          controls: p.controls.map((c) => (plain(c) ? asToggle(c) : c)),
         })),
       },
     }));
@@ -835,9 +832,7 @@ export function duplicateInstance(show: State, name: string): ClientMessage | un
 }
 
 const operates = (c: Control, name: string) =>
-  [...(c.link ? [c.link] : []), ...(c.targets ?? [])].some(
-    (l) => l.type === "Effect" && l.name === name,
-  );
+  usedLinks(c).some((l) => l.type === "Effect" && l.name === name);
 
 /** The page with a button that starts and stops the instance. */
 export function controlsPage(show: State, name: string): string | undefined {

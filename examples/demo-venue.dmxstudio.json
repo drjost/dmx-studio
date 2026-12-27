@@ -1,6 +1,6 @@
 {
   "format": "dmx-studio-project",
-  "version": 1,
+  "version": 2,
   "name": "Demo Venue",
   "fixture_types": [
     {
@@ -4079,27 +4079,26 @@
               "y": 4,
               "w": 1,
               "h": 1,
-              "targets": [
+              "press": [
                 {
-                  "type": "Flash",
-                  "target": {
-                    "type": "Fixtures",
-                    "fixtures": [
-                      1,
-                      2,
-                      3,
-                      4,
-                      5,
-                      6,
-                      7,
-                      8
-                    ]
-                  }
+                  "type": "FlashSwitch"
+                },
+                {
+                  "type": "FlashFixtures",
+                  "fixtures": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8
+                  ]
                 }
               ],
               "label": "Flash PARs",
-              "colour": "Amber",
-              "behaviour": "Flash"
+              "colour": "Amber"
             },
             {
               "name": "RGBW mixer",
@@ -4282,21 +4281,20 @@
               "y": 5,
               "w": 1,
               "h": 1,
-              "targets": [
+              "press": [
                 {
-                  "type": "Flash",
-                  "target": {
-                    "type": "Fixtures",
-                    "fixtures": [
-                      21,
-                      22
-                    ]
-                  }
+                  "type": "FlashSwitch"
+                },
+                {
+                  "type": "FlashFixtures",
+                  "fixtures": [
+                    21,
+                    22
+                  ]
                 }
               ],
               "label": "Strobes",
-              "colour": "Pink",
-              "behaviour": "Flash"
+              "colour": "Pink"
             },
             {
               "name": "Blackout",
@@ -4305,9 +4303,10 @@
               "y": 5,
               "w": 1,
               "h": 1,
-              "targets": [
+              "press": [
                 {
-                  "type": "Blackout"
+                  "type": "Blackout",
+                  "mode": "Toggle"
                 }
               ],
               "label": "Blackout",
@@ -4320,15 +4319,14 @@
               "y": 6,
               "w": 1,
               "h": 1,
-              "targets": [
+              "press": [
                 {
-                  "type": "Scene",
+                  "type": "RecallScene",
                   "name": "Walk-in"
                 }
               ],
               "label": "Walk-in",
-              "colour": "Amber",
-              "behaviour": "Go"
+              "colour": "Amber"
             },
             {
               "name": "Scene Warm stage",
@@ -4337,15 +4335,14 @@
               "y": 6,
               "w": 1,
               "h": 1,
-              "targets": [
+              "press": [
                 {
-                  "type": "Scene",
+                  "type": "RecallScene",
                   "name": "Warm stage"
                 }
               ],
               "label": "Warm stage",
-              "colour": "Amber",
-              "behaviour": "Go"
+              "colour": "Amber"
             },
             {
               "name": "Scene Blue mood",
@@ -4354,15 +4351,14 @@
               "y": 6,
               "w": 1,
               "h": 1,
-              "targets": [
+              "press": [
                 {
-                  "type": "Scene",
+                  "type": "RecallScene",
                   "name": "Blue mood"
                 }
               ],
               "label": "Blue mood",
-              "colour": "Blue",
-              "behaviour": "Go"
+              "colour": "Blue"
             },
             {
               "name": "Scene Party",
@@ -4371,15 +4367,14 @@
               "y": 6,
               "w": 1,
               "h": 1,
-              "targets": [
+              "press": [
                 {
-                  "type": "Scene",
+                  "type": "RecallScene",
                   "name": "Party"
                 }
               ],
               "label": "Party",
-              "colour": "Pink",
-              "behaviour": "Go"
+              "colour": "Pink"
             },
             {
               "name": "Scene Blackout",
@@ -4388,15 +4383,14 @@
               "y": 6,
               "w": 1,
               "h": 1,
-              "targets": [
+              "press": [
                 {
-                  "type": "Scene",
+                  "type": "RecallScene",
                   "name": "Blackout"
                 }
               ],
               "label": "Blackout",
-              "colour": "Grey",
-              "behaviour": "Go"
+              "colour": "Grey"
             },
             {
               "name": "Next scene",
@@ -4405,7 +4399,7 @@
               "y": 6,
               "w": 1,
               "h": 1,
-              "targets": [
+              "press": [
                 {
                   "type": "Function",
                   "function": "NextScene"
@@ -4435,15 +4429,21 @@
               "y": 1,
               "w": 2,
               "h": 2,
-              "targets": [
+              "press": [
                 {
-                  "type": "Effect",
+                  "type": "StartEffect",
                   "name": "PAR chase"
                 }
               ],
+              "release": [
+                {
+                  "type": "StopEffect",
+                  "name": "PAR chase"
+                }
+              ],
+              "latch": true,
               "label": "PAR chase",
-              "colour": "Amber",
-              "behaviour": "Toggle"
+              "colour": "Amber"
             },
             {
               "name": "Colour wave",
@@ -4452,15 +4452,21 @@
               "y": 1,
               "w": 2,
               "h": 2,
-              "targets": [
+              "press": [
                 {
-                  "type": "Effect",
+                  "type": "StartEffect",
                   "name": "Colour wave"
                 }
               ],
+              "release": [
+                {
+                  "type": "StopEffect",
+                  "name": "Colour wave"
+                }
+              ],
+              "latch": true,
               "label": "Colour wave",
-              "colour": "Blue",
-              "behaviour": "Toggle"
+              "colour": "Blue"
             },
             {
               "name": "Mover circle",
@@ -4469,15 +4475,21 @@
               "y": 1,
               "w": 2,
               "h": 2,
-              "targets": [
+              "press": [
                 {
-                  "type": "Effect",
+                  "type": "StartEffect",
                   "name": "Mover circle"
                 }
               ],
+              "release": [
+                {
+                  "type": "StopEffect",
+                  "name": "Mover circle"
+                }
+              ],
+              "latch": true,
               "label": "Mover circle",
-              "colour": "Purple",
-              "behaviour": "Toggle"
+              "colour": "Purple"
             },
             {
               "name": "Wash pulse",
@@ -4486,15 +4498,21 @@
               "y": 1,
               "w": 2,
               "h": 2,
-              "targets": [
+              "press": [
                 {
-                  "type": "Effect",
+                  "type": "StartEffect",
                   "name": "Wash pulse"
                 }
               ],
+              "release": [
+                {
+                  "type": "StopEffect",
+                  "name": "Wash pulse"
+                }
+              ],
+              "latch": true,
               "label": "Wash pulse",
-              "colour": "Teal",
-              "behaviour": "Toggle"
+              "colour": "Teal"
             },
             {
               "name": "Speed",
@@ -4574,7 +4592,7 @@
               "y": 3,
               "w": 1,
               "h": 1,
-              "targets": [
+              "press": [
                 {
                   "type": "Function",
                   "function": "StopAllEffects"
@@ -4590,7 +4608,7 @@
               "y": 3,
               "w": 1,
               "h": 1,
-              "targets": [
+              "press": [
                 {
                   "type": "Function",
                   "function": "NextScene"
