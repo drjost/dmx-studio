@@ -403,7 +403,7 @@
           </button>
         {/each}
       </div>
-      <!-- @req FR-837, FR-818 -->
+      <!-- @req FR-837, FR-818, FR-993 -->
       {#if instances.length > 0}
         <details class="script">
           <summary>Effect clip</summary>

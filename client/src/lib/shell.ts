@@ -127,13 +127,13 @@ export function outputStateShort(state: State, width: number): string {
 }
 
 /** The number of running effect instances, shown beside the output state. */
-// @req FR-553, FR-835
+// @req FR-553, FR-991
 export function runningCount(state: State): number {
   return state.running_effects?.length ?? 0;
 }
 
 /** Stop all of the masters: one stop for the running effect instances. */
-// @req FR-503, FR-835
+// @req FR-503, FR-991
 export function stopAllMessages(state: State): ClientMessage[] {
   return runningCount(state) > 0 ? [{ type: "StopAllEffects" }] : [];
 }

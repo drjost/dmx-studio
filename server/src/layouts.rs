@@ -182,7 +182,7 @@ pub enum Function {
     NextScene,
     /// Returns every channel set by hand to the value the fixtures give it.
     ReleaseAllChannels,
-    /// Stops every running effect instance (FR-835). Files of before the
+    /// Stops every running effect instance (FR-991). Files of before the
     /// effects call it "Stop all animations".
     StopAllEffects,
 }

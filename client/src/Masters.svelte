@@ -29,7 +29,7 @@
     send(grandMasterMessage(Number((event.target as HTMLInputElement).value)));
   }
 
-  // @req FR-503, FR-835, FR-451
+  // @req FR-503, FR-991, FR-451
   function stopAll() {
     for (const message of stopAllMessages(show)) send(message);
     if (sessionActive(show)) send(stopAllMessage());

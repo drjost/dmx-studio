@@ -365,7 +365,7 @@ export function drivesGroupChannel(
 }
 
 /** The channels of `fixture` that the outputs of `instance` drive. */
-// @req FR-815, FR-840
+// @req FR-815, FR-840, FR-995
 export function instanceChannels(
   show: State,
   instance: EffectInstance,

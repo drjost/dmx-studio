@@ -557,6 +557,11 @@ pub enum ClientMessage {
     RemoveEffectInstance {
         name: String,
     },
+    /// Renames an effect instance; what names it follows (FR-988).
+    RenameEffectInstance {
+        from: String,
+        to: String,
+    },
     /// Starts an effect instance like a clip, on the beat (FR-818).
     LaunchEffect {
         name: String,
@@ -737,7 +742,7 @@ pub enum ClientMessage {
     SetHostName {
         name: String,
     },
-    /// Stops every running effect instance (FR-835).
+    /// Stops every running effect instance (FR-991).
     StopAllEffects,
 }
 
@@ -1132,6 +1137,9 @@ impl TryFrom<ClientMessage> for Command {
                 Command::SetEffectEachTarget { name, on }
             }
             ClientMessage::SortEffectByStage { name } => Command::SortEffectByStage { name },
+            ClientMessage::RenameEffectInstance { from, to } => {
+                Command::RenameEffectInstance { from, to }
+            }
             ClientMessage::RemoveEffectInstance { name } => Command::RemoveEffectInstance { name },
             ClientMessage::LaunchEffect { name } => Command::LaunchEffect { name },
             ClientMessage::ReleaseEffect { name } => Command::ReleaseEffect { name },

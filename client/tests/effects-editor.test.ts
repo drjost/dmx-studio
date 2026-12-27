@@ -223,8 +223,8 @@ describe("test run and where used", () => {
     expect(movers[0]?.dx).toBeGreaterThan(0);
   });
 
-  // @req FR-813, FR-960, FR-961
-  it("lists the instances with their group and connections", () => {
+  // @req FR-990, FR-960, FR-961
+  it("lists the instances with their targets and connections", () => {
     const show = {
       groups: [{ name: "Left", fixtures: [] }],
       effects: {

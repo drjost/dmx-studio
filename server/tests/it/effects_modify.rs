@@ -200,7 +200,7 @@ fn spread_runs_along_the_instance_order_and_not_the_places_on_the_stage() {
     assert_eq!([2, 4, 6].map(|c| dmx(&engine, now, c)), [85, 0, 170]);
 }
 
-// @req FR-835
+// @req FR-991
 #[test]
 fn stop_all_effects_stops_every_instance_however_it_was_started() {
     let now = Instant::now();

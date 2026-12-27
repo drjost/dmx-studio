@@ -4,21 +4,17 @@
 // the DOM; the server checks every definition again.
 //
 // @req FR-800, FR-801, FR-805, FR-807, FR-808, FR-809, FR-810, FR-811
-// @req FR-812, FR-813, FR-960, FR-961, FR-816, FR-992, FR-824, FR-825, FR-827, FR-978
-// @req FR-977, FR-831, FR-834, FR-835, FR-979
-import { channelChoice, drivesGroupChannel, instanceChannels, instanceLanes } from "./mixing";
-import type { Attribute } from "../protocol/Attribute";
+// @req FR-812, FR-960, FR-961, FR-816, FR-992, FR-825, FR-827, FR-978, FR-986, FR-990
+// @req FR-977, FR-831, FR-834, FR-979, FR-991
+import { instanceChannels, instanceLanes } from "./mixing";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
-import type { Layout } from "../protocol/Layout";
 import type { EffectConnection } from "../protocol/EffectConnection";
 import type { EffectDefinition } from "../protocol/EffectDefinition";
 import type { EffectInstance } from "../protocol/EffectInstance";
 import type { EffectPreviewReport } from "../protocol/EffectPreviewReport";
 import type { EffectSetting } from "../protocol/EffectSetting";
 import type { EffectStep } from "../protocol/EffectStep";
-import type { EffectChannel } from "../protocol/EffectChannel";
-import type { EffectChoice } from "../protocol/EffectChoice";
 import type { EffectTarget } from "../protocol/EffectTarget";
 import type { EffectWrite } from "../protocol/EffectWrite";
 import type { LaneType } from "../protocol/LaneType";
@@ -1509,12 +1505,6 @@ export function targetsText(show: State, instance: EffectInstance): string {
     .join(", ");
 }
 
-/** The group of the first target that has one. */
-export function instanceGroup(instance: EffectInstance): string {
-  for (const t of instance.targets ?? []) if (t.type !== "Fixture") return t.group;
-  return "";
-}
-
 /** Whether a lane drives anything by a choice or, without one, by its name. */
 function connected(show: State, instance: EffectInstance, lane: string): boolean {
   const choices = instance.channels?.[lane];
@@ -1526,7 +1516,7 @@ function connected(show: State, instance: EffectInstance, lane: string): boolean
   );
 }
 
-/** The instances of a definition and what each is connected to (FR-813). */
+/** The instances of a definition and what each is connected to (FR-990). */
 export function instancesOf(show: State, definition: string): Used[] {
   const found = show.effects?.definitions?.find((d) => d.name === definition);
   return (show.effects?.instances ?? [])
@@ -1550,36 +1540,12 @@ export function instancesOf(show: State, definition: string): Used[] {
     });
 }
 
-/** The running instances with their targets, in the order they started. */
+/** The running instances with their targets, in the order they started (FR-991). */
 export function runningInstances(show: State): { name: string; group: string }[] {
   return (show.running_effects ?? []).map((name) => {
     const found = show.effects?.instances?.find((i) => i.name === name);
     return { name, group: found ? targetsText(show, found) : "" };
   });
-}
-
-/** The attributes and group channels of a group that an output can drive. */
-export function targetsOfGroup(
-  show: State,
-  group: string,
-): { label: string; target: EffectChannel }[] {
-  const found = show.groups.find((g) => g.name === group);
-  if (!found) return [];
-  const attributes: Attribute[] = [];
-  for (const fixture of show.fixtures) {
-    if (!found.fixtures.includes(fixture.id)) continue;
-    for (const a of fixture.channels) if (!attributes.includes(a)) attributes.push(a);
-  }
-  return [
-    ...attributes.map((attribute) => ({
-      label: attribute,
-      target: { to: "Attribute" as const, attribute },
-    })),
-    ...(found.channels ?? []).map((c) => ({
-      label: `Group channel ${c.name}`,
-      target: { to: "Channel" as const, channel: c.name },
-    })),
-  ];
 }
 
 /**
@@ -1613,100 +1579,24 @@ export function buttonNames(show: State): string[] {
   return [...new Set(names)];
 }
 
-const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-
-/** The channel of the instance's group that an output drives, or none. */
-// @req FR-962
-export function outputOf(
-  show: State,
-  instance: EffectInstance,
-  output: string,
-): EffectChannel | undefined {
-  const group = instanceGroup(instance);
-  for (const t of instance.targets ?? []) {
-    if (t.type === "GroupChannel" && drivesGroupChannel(instance, output, t)) {
-      return { to: "Channel", channel: t.channel };
-    }
-  }
-  const set = channelChoice(instance, output);
-  if (set) return set[0];
-  return targetsOfGroup(show, group)
-    .map((t) => t.target)
-    .find((t) => t.to === "Attribute" && t.attribute.toLowerCase() === output.toLowerCase());
-}
-
 /**
- * The instance with the output set to one channel of its group for all
- * targets, or to nothing; a group channel becomes a further target that the
- * other outputs leave alone.
+ * A new instance of a definition, stopped and named after it, with a number
+ * where the name is taken (FR-986).
  */
-// @req FR-960, FR-963
-export function withOutput(
+// @req FR-986
+export function newInstance(
   show: State,
-  instance: EffectInstance,
-  output: string,
-  channel: EffectChannel | undefined,
+  d: EffectDefinition,
+  target?: EffectTarget,
 ): EffectInstance {
-  const group = instanceGroup(instance);
-  const channels: Record<string, EffectChoice[]> = {};
-  for (const [lane, choices] of Object.entries(instance.channels ?? {})) {
-    if (choices) channels[lane] = choices;
-  }
-  let targets = [...(instance.targets ?? [])];
-  const further: EffectTarget | undefined =
-    channel?.to === "Channel"
-      ? { type: "GroupChannel", group, channel: channel.channel }
-      : undefined;
-  if (further && !targets.some((t) => sameJson(t, further))) targets = [...targets, further];
-  channels[output] = [{ channels: channel?.to === "Attribute" ? [channel] : [] }];
-  if (further && channel) channels[output].push({ for: further, channels: [channel] });
-  // A group channel target is there only for the outputs that drive it.
-  const next = { ...instance, targets, channels };
-  const lanes = instanceLanes(show, next);
-  for (const t of targets) {
-    if (t.type !== "GroupChannel") continue;
-    for (const lane of lanes) {
-      const own = channels[lane]?.some((c) => sameJson(c.for, t));
-      if (!own && lane !== output && drivesGroupChannel(next, lane, t)) {
-        // Only what was chosen for the group channel keeps driving it.
-        channels[lane] = [...(channels[lane] ?? []), { for: t, channels: [] }];
-      }
-    }
-  }
-  const used = targets.filter(
-    (t) => t.type !== "GroupChannel" || lanes.some((l) => drivesGroupChannel(next, l, t)),
-  );
-  for (const [lane, choices] of Object.entries(channels)) {
-    channels[lane] = choices.filter((c) => !c.for || used.some((t) => sameJson(t, c.for)));
-  }
-  return { ...next, targets: used };
-}
-
-/**
- * A new instance on a group (FR-960): its lanes drive the channels of the
- * same name, or else the group channel of that name.
- */
-export function newInstance(show: State, d: EffectDefinition, group: string): EffectInstance {
-  const offered = targetsOfGroup(show, group);
-  let instance: EffectInstance = {
+  return {
     name: freeName(
       (show.effects?.instances ?? []).map((i) => i.name),
-      `${d.name} · ${group}`,
+      d.name,
     ),
     definition: d.name,
-    targets: [{ type: "Group", group }],
+    targets: target ? [target] : [],
   };
-  for (const output of d.outputs) {
-    const name = output.name.toLowerCase();
-    if (offered.some((t) => t.target.to === "Attribute" && t.label.toLowerCase() === name)) {
-      continue;
-    }
-    const own = offered.find(
-      (t) => t.target.to === "Channel" && t.target.channel.toLowerCase() === name,
-    );
-    if (own) instance = withOutput(show, instance, output.name, own.target);
-  }
-  return instance;
 }
 
 // ---- the list of effects on a phone ---------------------------------------
@@ -1806,77 +1696,4 @@ export function unlinkSwitch(show: State, instance: string, input: string): Clie
     Object.entries(found.inputs ?? {}).filter(([name]) => name !== input),
   );
   return [{ type: "SetEffectInstance", instance: { ...found, inputs } }];
-}
-
-// ---- controls made from an instance -------------------------------------
-
-/**
- * What "Make controls" sends (FR-824): a new page of the first layout with a
- * start and stop button and one fader per input of the instance, the faders
- * where the inputs are now, and the instance connected to them.
- */
-// @req FR-824
-export function makeControls(show: State, name: string): ClientMessage[] {
-  const instance = show.effects?.instances?.find((i) => i.name === name);
-  const definition = show.effects?.definitions?.find((d) => d.name === instance?.definition);
-  if (!instance || !definition) return [];
-  const layout: Layout = show.layouts[0] ?? { name: "Live", columns: 8, rows: 6, pages: [] };
-  // Fader positions are kept by control name, over all layouts.
-  const taken = show.layouts.flatMap((l) => l.pages.flatMap((p) => p.controls.map((c) => c.name)));
-  const unique = (base: string) => {
-    const free = freeName(taken, base);
-    taken.push(free);
-    return free;
-  };
-  const button: Control = {
-    name: unique(`${name} · start`),
-    label: name,
-    kind: "Button",
-    behaviour: "Toggle",
-    targets: [{ type: "Effect", name }],
-    x: 1,
-    y: 1,
-    w: 2,
-    h: 1,
-  };
-  const inputs: NonNullable<EffectInstance["inputs"]> = {};
-  const levels: ClientMessage[] = [];
-  const faders = definition.inputs
-    .filter((input) => !input.builtin)
-    .map((input, i): Control => {
-      const connection = instance.inputs?.[input.name];
-      const now =
-        connection?.from === "Control"
-          ? show.control_levels?.find((c) => c.control === connection.control)?.level
-          : undefined;
-      const value = connection?.from === "Fixed" ? connection.value : input.default;
-      const control = unique(`${name} · ${input.name}`);
-      levels.push({
-        type: "SetControlLevel",
-        control,
-        level: now ?? Math.round(normalise(input.kind, value) * 1000) / 10,
-      });
-      inputs[input.name] = { from: "Control", control };
-      return {
-        name: control,
-        label: input.name,
-        kind: "Fader",
-        x: (i % 8) + 1,
-        y: 2,
-        w: 1,
-        h: 5,
-      };
-    });
-  const pageNames = layout.pages.map((p) => p.name);
-  const pages = Array.from({ length: Math.max(1, Math.ceil(faders.length / 8)) }, (_, i) => {
-    const title = freeName(pageNames, name);
-    pageNames.push(title);
-    const onPage = faders.slice(i * 8, i * 8 + 8);
-    return { name: title, controls: i === 0 ? [button, ...onPage] : onPage };
-  });
-  return [
-    { type: "SetLayout", layout: { ...layout, pages: [...layout.pages, ...pages] } },
-    ...levels,
-    { type: "SetEffectInstance", instance: { ...instance, inputs } },
-  ];
 }

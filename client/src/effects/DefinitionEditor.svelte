@@ -4,7 +4,6 @@
   // the test preview, the steps to add and the instances underneath.
   import { untrack } from "svelte";
   import Dialog from "./Dialog.svelte";
-  import InstanceDialog from "./InstanceDialog.svelte";
   import LaneGrid from "./LaneGrid.svelte";
   import MapDialog from "./MapDialog.svelte";
   import StepHeader from "./StepHeader.svelte";
@@ -43,12 +42,14 @@
     definition,
     values,
     setValue,
+    openInstance,
   }: {
     ctx: ScreenContext;
     definition: EffectDefinition;
     /** The values of the test sliders, kept over a rename. */
     values: Record<string, number>;
     setValue: (input: string, value: number) => void;
+    openInstance: (name: string, panel: "menu" | "targets") => void;
   } = $props();
 
   const show = $derived(ctx.show);
@@ -191,17 +192,13 @@
     );
   let mapStep: number | undefined = $state();
 
-  // ---- instances (FR-813, FR-960, FR-961)
+  // ---- instances (FR-986, FR-990)
   const used = $derived(instancesOf(show, definition.name));
-  let group = $state("");
-  const chosenGroup = $derived(group || (show.groups[0]?.name ?? ""));
-  let opened = $state("");
-  const instance = $derived(used.find((u) => u.name === opened)?.instance);
+  // @req FR-986
   function makeInstance() {
-    if (!chosenGroup) return;
-    const made = newInstance(show, definition, chosenGroup);
+    const made = newInstance(show, definition);
     ctx.send({ type: "SetEffectInstance", instance: made });
-    opened = made.name;
+    openInstance(made.name, "targets");
   }
   const published = $derived(definition.outputs.filter((o) => o.lane !== null).map((o) => o.name));
 
@@ -424,38 +421,25 @@
       </div>
     </section>
 
-    <!-- @req FR-813, FR-960, FR-961 -->
+    <!-- @req FR-990, FR-960, FR-961 -->
     <section class="fx-pn used" aria-label="Where used">
       <div class="fx-lb">Where used · edits apply to all at once</div>
       {#each used as u (u.name)}
-        <button type="button" class="instance" onclick={() => (opened = u.name)}>
+        <button type="button" class="instance" onclick={() => openInstance(u.name, "menu")}>
           <span>
             <b>{u.name}</b>
             {#if u.warn}<span class="fx-wb">⚠ {u.warn}</span>{/if}
             {#if u.running}<span class="running">running</span>{/if}
           </span>
           {#if u.flashing}<span class="flash">⚠ {FLASH_WARNING}</span>{/if}
-          <span>{u.group}: {u.inputs}</span>
+          <span>{u.group || "no targets"}: {u.inputs}</span>
           <span class="to">{u.outputs}</span>
         </button>
       {:else}
-        <p class="caption">No instance yet. Make one to use the effect on a group.</p>
+        <p class="caption">No instance yet. Make one, then choose its targets.</p>
       {/each}
       <div class="fx-row">
-        <select
-          class="fx-field"
-          aria-label="Group of the new instance"
-          value={chosenGroup}
-          onchange={(e) => (group = e.currentTarget.value)}
-        >
-          {#each show.groups as g (g.name)}
-            <option value={g.name}>{g.name}</option>
-          {/each}
-        </select>
-        <button type="button" class="fx-sb" disabled={!chosenGroup} onclick={makeInstance}>
-          + Instance
-        </button>
-        {#if !chosenGroup}<span class="caption">Make a group in Setup first.</span>{/if}
+        <button type="button" class="fx-sb" onclick={makeInstance}>Make instance</button>
       </div>
     </section>
   </div>
@@ -519,10 +503,6 @@
 
 {#if mapStep !== undefined && steps[mapStep]?.kind === "Map"}
   <MapDialog {definition} place={mapStep} {save} close={() => (mapStep = undefined)} />
-{/if}
-
-{#if instance}
-  <InstanceDialog {ctx} {definition} {instance} close={() => (opened = "")} />
 {/if}
 
 {#if unsetCount(definition)}
