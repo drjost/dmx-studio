@@ -1545,7 +1545,7 @@ impl Engine {
     /// Where a drive puts `sent` on `fixture`: the attribute of the fixture,
     /// the value there and the group channel it passes; none while the
     /// channel does not reach the fixture.
-    // @req FR-360, FR-815
+    // @req FR-360, FR-815, FR-976
     fn passed<'a>(
         &'a self,
         instance: &'a EffectInstance,

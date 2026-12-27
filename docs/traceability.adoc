@@ -2136,7 +2136,7 @@
 |<<FR-974,FR-974>> |Each target on its own |implemented |<<NEED-070,NEED-070>> |<<US-627,US-627>> |<<ADR-0122,ADR-0122>> |`+server/tests/it/effects_direction.rs+` +
 `+server/tests/it/effects_protocol.rs+` |`+server/src/engine/effect_targets.rs+`
 |<<FR-975,FR-975>> |A per-fixture lane on a group channel is an error |approved |<<NEED-044,NEED-044>>, <<NEED-070,NEED-070>> |<<US-628,US-628>> |<<ADR-0122,ADR-0122>> |`+server/tests/it/effects_direction.rs+` |`+server/src/engine/effects.rs+`
-|<<FR-976,FR-976>> |An instance on a group channel mixes with its fader |implemented |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-628,US-628>> |– |`+server/tests/it/effects_direction.rs+` |–
+|<<FR-976,FR-976>> |An instance on a group channel mixes with its fader |implemented |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-628,US-628>> |– |`+server/tests/it/effects_direction.rs+` |`+server/src/engine/effects.rs+`
 |<<FR-977,FR-977>> |Spread step along the instance order |implemented |<<NEED-004,NEED-004>>, <<NEED-070,NEED-070>> |<<US-627,US-627>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-steps.test.ts+` +
 `+server/tests/it/effects_direction.rs+` +
 `+server/tests/it/effects_modify.rs+` +
