@@ -17,8 +17,11 @@ import type { ScreenContext } from "../src/screens/context";
 import type { EffectDefinition } from "../src/protocol/EffectDefinition";
 import type { EffectPreviewReport } from "../src/protocol/EffectPreviewReport";
 
-// The tests run without the browser condition; `mount` is in the client entry.
-vi.mock("svelte", async () => await import("../node_modules/svelte/src/index-client.js"));
+/** The value, which the test expects to be there. */
+function need<T>(value: T | null | undefined): T {
+  expect(value).toBeTruthy();
+  return value as T;
+}
 
 /** A Clock that feeds the phase of a Wave. */
 function chase(): EffectDefinition {
@@ -59,8 +62,7 @@ const button = (name: string, within: ParentNode = document.body) =>
     (b) => (b.getAttribute("aria-label") ?? b.textContent?.trim()) === name,
   );
 function click(element: Element | null | undefined) {
-  expect(element).toBeTruthy();
-  element!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  need(element).dispatchEvent(new MouseEvent("click", { bubbles: true }));
   flushSync();
 }
 const list = () => find('[role="dialog"][aria-label="Add step"]');
@@ -68,7 +70,7 @@ const sentSteps = () =>
   send.mock.calls
     .map(([m]) => m as { type: string; definition?: EffectDefinition })
     .filter((m) => m.type === "SetEffectDefinition")
-    .map((m) => m.definition!.steps!.map((s) => s.kind));
+    .map((m) => need(m.definition?.steps).map((s) => s.kind));
 
 beforeEach(() => {
   localStorage.clear();
@@ -99,8 +101,10 @@ describe("the bottom of the definition editor", () => {
     show(chase(), { flashing: true });
     const warning = find('[role="alert"]');
     expect(warning?.textContent).toContain("photosensitive");
-    const board = find(".board")!;
-    expect(warning!.compareDocumentPosition(board) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const board = need(find(".board"));
+    expect(
+      need(warning).compareDocumentPosition(board) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   // @req FR-1000
@@ -117,7 +121,7 @@ describe("the short list of steps", () => {
   it("opens at the button with the search focused and the names by group", () => {
     show(chase());
     click(button("+ Add step"));
-    const names = list()!.textContent!;
+    const names = need(list()).textContent ?? "";
     for (const group of ["Make", "Change", "Distribute", "Time", "Script"]) {
       expect(names).toContain(group);
     }
@@ -130,12 +134,12 @@ describe("the short list of steps", () => {
   it("filters by the search, adds with one click and closes", () => {
     show(chase());
     click(button("+ Add step"));
-    const search = find<HTMLInputElement>('[aria-label="Search steps"]')!;
+    const search = need(find<HTMLInputElement>('[aria-label="Search steps"]'));
     search.value = "shap";
     search.dispatchEvent(new Event("input", { bubbles: true }));
     flushSync();
-    expect(button("Wave", list()!)).toBeUndefined();
-    click(button("Shape", list()!));
+    expect(button("Wave", need(list()))).toBeUndefined();
+    click(button("Shape", need(list())));
     expect(sentSteps()).toEqual([["Clock", "Wave", "Shape"]]);
     expect(list()).toBeNull();
   });
@@ -149,7 +153,7 @@ describe("the short list of steps", () => {
     expect(list()).toBeNull();
     click(button("+ Add step"));
     // A click on another menu button is outside too.
-    find('[aria-label^="Source of"]')!.dispatchEvent(
+    need(find('[aria-label^="Source of"]')).dispatchEvent(
       new MouseEvent("pointerdown", { bubbles: true }),
     );
     flushSync();
@@ -162,16 +166,16 @@ describe("the short list of steps", () => {
     for (let k = 0; k < MAX_STEPS; k++) d = addStep(d, "Value");
     show(d);
     click(button("+ Add step"));
-    expect(button("Wave", list()!)!.disabled).toBe(true);
+    expect(need(button("Wave", need(list()))).disabled).toBe(true);
   });
 
   // @req FR-1000
   it("opens the full library from its link and from Step library", () => {
     show(chase());
     click(button("+ Add step"));
-    click(button("Step library…", list()!));
+    click(button("Step library…", need(list())));
     expect(list()).toBeNull();
-    expect(find('[aria-label="Step library"]')!.textContent).toContain("The language");
+    expect(need(find('[aria-label="Step library"]')).textContent).toContain("The language");
     show(chase());
     click(button("Step library"));
     expect(find('[aria-label="Step library"]')).toBeTruthy();
@@ -195,17 +199,17 @@ describe("a folded step", () => {
   it("is a narrow column with number, name and state, and opens again", () => {
     show(chase());
     click(button("Fold step 2 Wave"));
-    expect(strip()!.textContent).toContain("2");
-    expect(strip()!.textContent).toContain("Wave");
-    expect(strip()!.textContent).toContain("on");
+    expect(need(strip()).textContent).toContain("2");
+    expect(need(strip()).textContent).toContain("Wave");
+    expect(need(strip()).textContent).toContain("on");
     expect(button("Remove step 2")).toBeUndefined();
-    expect(find<HTMLElement>(".board .grid")!.style.gridTemplateColumns).toBe(
-      "210px 200px 36px 210px",
+    expect(need(find<HTMLElement>(".board .grid")).style.gridTemplateColumns).toBe(
+      "210px 220px 36px 210px",
     );
     // The lanes pass through; the chips of the settings are gone.
     const cells = [...document.querySelectorAll('[aria-label$=", step 2"]')];
     expect(cells.length).toBeGreaterThan(0);
-    expect(cells.map((c) => c.textContent!.trim())).toEqual(cells.map(() => ""));
+    expect(cells.map((c) => c.textContent?.trim())).toEqual(cells.map(() => ""));
     expect(cells.some((c) => c.querySelector(".line"))).toBe(true);
     expect(cells.some((c) => c.querySelector(".pt"))).toBe(true);
     // Nothing is sent to the server: the fold stays on the device.

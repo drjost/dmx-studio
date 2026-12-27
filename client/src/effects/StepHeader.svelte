@@ -37,6 +37,8 @@
   let {
     definition,
     place,
+    folded,
+    onfold,
     names,
     open,
     setOpen,
@@ -48,6 +50,9 @@
   }: {
     definition: EffectDefinition;
     place: number;
+    /** Shown as a narrow column (FR-1002). */
+    folded: boolean;
+    onfold: () => void;
     /** Each colour name with the colour it shows. */
     names: PaletteColour[];
     /** The menu that is open anywhere in the editor. */
@@ -135,6 +140,10 @@
   }
 
   // @req FR-800
+  function startMove(event: DragEvent) {
+    event.dataTransfer?.setData("text/plain", "step");
+    setDrag({ move: place });
+  }
   function dragOver(event: DragEvent) {
     if (drag && "move" in drag) event.preventDefault();
   }
@@ -152,13 +161,45 @@
   }
 </script>
 
+{#snippet warned()}
+  {#if warnings.length}
+    <!-- @req FR-808 -->
+    <span class="fx-wb" title={warnings.join(", ")}>⚠ {warnings.length}</span>
+  {/if}
+{/snippet}
+
 <div
-  class={["hdc", { off: step.bypass }]}
+  class={["hdc", { off: step.bypass && !folded, slim: folded }]}
   role="group"
   aria-label={`Step ${place + 1} ${info.title}`}
   ondragover={dragOver}
   ondrop={drop}
 >
+  {#if folded}
+    <!-- @req FR-1002 -->
+    <button
+      type="button"
+      class="strip"
+      draggable="true"
+      aria-expanded="false"
+      aria-label={`Open step ${place + 1} ${info.title}`}
+      title={`${info.title}: open`}
+      onclick={onfold}
+      onkeydown={nudge}
+      ondragstart={startMove}
+      ondragend={() => setDrag(undefined)}
+    >
+      <b>{place + 1}</b>
+      <span class={["pw", { off: step.bypass }]}>{step.bypass ? "off" : "on"}</span>
+      {@render warned()}
+      <span class="name">{info.title}</span>
+    </button>
+  {:else}
+    {@render card()}
+  {/if}
+</div>
+
+{#snippet card()}
   <div class="t">
     <button
       type="button"
@@ -166,20 +207,14 @@
       draggable="true"
       aria-label={`Move step ${place + 1}, drag or use the arrow keys`}
       onkeydown={nudge}
-      ondragstart={(e) => {
-        e.dataTransfer?.setData("text/plain", "step");
-        setDrag({ move: place });
-      }}
+      ondragstart={startMove}
       ondragend={() => setDrag(undefined)}
     >
       ⋮⋮
     </button>
     <span class="title">{place + 1} · {info.title}</span>
     <span class="fx-grow"></span>
-    {#if warnings.length}
-      <!-- @req FR-808 -->
-      <span class="fx-wb" title={warnings.join(", ")}>⚠ {warnings.length}</span>
-    {/if}
+    {@render warned()}
     <!-- @req FR-810 -->
     <button
       type="button"
@@ -189,6 +224,16 @@
       onclick={() => save(toggleBypass(definition, place))}
     >
       {step.bypass ? "off" : "on"}
+    </button>
+    <!-- @req FR-1002 -->
+    <button
+      type="button"
+      class="fx-x"
+      aria-label={`Fold step ${place + 1} ${info.title}`}
+      title="Fold this step"
+      onclick={onfold}
+    >
+      ⇤
     </button>
     <button
       type="button"
@@ -514,7 +559,7 @@
     {/each}
     <button type="button" class="fx-sb" onclick={addFormula}>+ Lane</button>
   {/if}
-</div>
+{/snippet}
 
 <style>
   .hdc {
@@ -533,10 +578,41 @@
   .hdc.off > :not(.t) {
     opacity: 0.55;
   }
+  .hdc.slim {
+    padding: 0;
+  }
+  .strip {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    height: auto;
+    padding: 10px 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font-size: 12px;
+  }
+  .strip .pw {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 5px;
+  }
+  .strip .fx-wb {
+    padding: 0 2px;
+  }
+  .name {
+    writing-mode: vertical-rl;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
   .t {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     height: 24px;
     font-size: 14px;
     font-weight: 700;

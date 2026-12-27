@@ -25,6 +25,7 @@
 
   let {
     definition,
+    folded,
     columns,
     report,
     values,
@@ -41,6 +42,8 @@
     remove,
   }: {
     definition: EffectDefinition;
+    /** The ids of the steps shown as narrow columns (FR-1002). */
+    folded: number[];
     /** The grid template of the step headers. */
     columns: string;
     report: EffectPreviewReport | undefined;
@@ -136,6 +139,8 @@
     <div class={["row", size]} style:grid-template-columns={columns}>
       {#each row.cells as cell, i (i)}
         {const thick = $derived(row.spreadFrom !== null && i >= row.spreadFrom)}
+        <!-- A folded step shows the lines and ports only (FR-1002). -->
+        {const slim = $derived(i > 0 && i < last && folded.includes(steps[i - 1]?.id ?? -1))}
         <div
           class={["cl", { fold, last: r === rows.length - 1 }]}
           style:border-color={column(i)}
@@ -193,7 +198,9 @@
               ></div>
             {/if}
 
-            {#if cell.kind === "in"}
+            {#if slim}
+              <!-- Nothing but the line and the ports. -->
+            {:else if cell.kind === "in"}
               <div class={["input", { noslider: row.builtin }]}>
                 <span class="who">
                   <b>{row.lane}<em>{inputLive(row)}</em></b>

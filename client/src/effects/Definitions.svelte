@@ -5,6 +5,7 @@
   import Dialog from "./Dialog.svelte";
   import { untrack } from "svelte";
   import { freeName } from "../lib/effects";
+  import { moveFolded } from "../lib/stepfold";
   import type { ScreenContext } from "../screens/context";
   import "./effects.css";
 
@@ -34,6 +35,8 @@
     handled = moved;
     untrack(() => {
       const { from, to } = moved;
+      // @req FR-1002
+      moveFolded(localStorage, from, to);
       if (to === null) told = `“${from}” was deleted.`;
       else {
         if (tested[from]) tested = { ...tested, [to]: tested[from] };

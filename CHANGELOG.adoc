@@ -19,6 +19,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Changed
 
+* Effect definition editor: the test preview picture and the step catalogue at the bottom are gone, the test sliders and live values stay; "+ Add step" opens a short list with a search, "Step library" the full descriptions; only the step columns scroll sideways; a single step folds to a narrow column, remembered on the device (US-500, US-503: FR-999, FR-1000, FR-1001, FR-1002).
 * The connection matrix, the details of a fixture and Signal flow count every fixture an effect instance reaches through its groups, single fixtures and group channels; the Session page puts only existing instances into a cell (FR-995, FR-993).
 * **Breaking:** the dialog of an effect instance is gone; the definitions are under "Definitions" on the effects screen, and "Make instance" there adds an instance without targets (FR-986, FR-990).
 * **Breaking:** on a phone, effects are a plain list with the name, the effect below it, one Start or Stop button per row and Stop all; the fixed values can no longer be changed there (US-632: FR-992).

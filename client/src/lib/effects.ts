@@ -12,7 +12,6 @@ import type { Control } from "../protocol/Control";
 import type { EffectConnection } from "../protocol/EffectConnection";
 import type { EffectDefinition } from "../protocol/EffectDefinition";
 import type { EffectInstance } from "../protocol/EffectInstance";
-import type { EffectPreviewReport } from "../protocol/EffectPreviewReport";
 import type { EffectSetting } from "../protocol/EffectSetting";
 import type { EffectStep } from "../protocol/EffectStep";
 import type { EffectTarget } from "../protocol/EffectTarget";
@@ -1411,48 +1410,6 @@ export function curvePath(at: (x: number) => number, w: number, h: number, sampl
     path += `${k ? " L" : "M"}${(x * w).toFixed(1)} ${((1 - at(x)) * h).toFixed(1)}`;
   }
   return path;
-}
-
-// ---- test run -----------------------------------------------------------
-
-export interface Mover {
-  /** The offsets from the resting place, -1 to 1. */
-  dx: number;
-  dy: number;
-  colour: string;
-}
-
-/** The six movers of the preview, from the published outputs (FR-999). */
-export function previewMovers(report: EffectPreviewReport, d: EffectDefinition): Mover[] {
-  const lanes = allLanes(d);
-  const read = (values: number[], ...names: string[]): number | undefined => {
-    const output = d.outputs.find((o) => names.includes(o.name.toLowerCase()) && o.lane !== null);
-    if (!output) return undefined;
-    const at = report.lanes.indexOf(output.lane ?? "");
-    const kind = lanes.find((l) => l.name === output.lane)?.kind;
-    return at < 0 || !kind ? undefined : normalise(kind, values[at] ?? 0);
-  };
-  return report.values.map((values) => {
-    const pan = read(values, "pan");
-    const tilt = read(values, "tilt");
-    const rgb = [read(values, "red"), read(values, "green"), read(values, "blue")];
-    let level = read(values, "intensity", "dimmer", "white");
-    let base = rgb.map((c) => (c ?? 0) * 255);
-    if (rgb.every((c) => c === undefined)) {
-      base = [200, 200, 200];
-      // Another single output shows as brightness.
-      if (level === undefined && pan === undefined && tilt === undefined) {
-        const first = d.outputs.find((o) => o.lane !== null);
-        level = first ? read(values, first.name.toLowerCase()) : undefined;
-      }
-    }
-    const colour = base.map((c) => Math.round(c * (level ?? 1))).join(",");
-    return {
-      dx: pan === undefined ? 0 : (pan - 0.5) * 2,
-      dy: tilt === undefined ? 0 : (tilt - 0.5) * 2,
-      colour: `rgb(${colour})`,
-    };
-  });
 }
 
 // ---- instances ----------------------------------------------------------

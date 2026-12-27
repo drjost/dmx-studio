@@ -4,6 +4,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   // Renders components to text, in test files of the node environment.
   plugins: [svelte()],
+  // Components can be mounted in the DOM: the browser build of Svelte.
+  resolve: { conditions: ["browser"] },
   test: {
     environment: "jsdom",
     include: ["tests/**/*.test.ts"],

@@ -8510,7 +8510,7 @@ Source:: drjost, 2026-12-27 (chat: "Deleted groups should also be removed at eff
 
 [#FR-999]
 === FR-999: Test a definition while editing, without a preview picture
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8521,7 +8521,7 @@ Source:: drjost, 2026-12-27 (chat: "effect definition has left over ui elements 
 
 [#FR-1000]
 === FR-1000: Short list to add a step
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8532,7 +8532,7 @@ Source:: drjost, 2026-12-27 (chat: "effect definition has left over ui elements 
 
 [#FR-1001]
 === FR-1001: Only the step columns scroll sideways
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8543,7 +8543,7 @@ Source:: drjost, 2026-12-27 (chat: "also in the effects definiton: if we have al
 
 [#FR-1002]
 === FR-1002: Fold a single step
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should

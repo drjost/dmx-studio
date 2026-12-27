@@ -1,17 +1,17 @@
 <script lang="ts">
   // The editor of one definition after docs/prototypes/effects/Editor.dc.html:
   // Input, the steps and Output as columns, one lane per row below them, and
-  // the test preview, the steps to add and the instances underneath.
+  // the instances underneath. Only the step columns scroll sideways.
   import { untrack } from "svelte";
   import Dialog from "./Dialog.svelte";
   import LaneGrid from "./LaneGrid.svelte";
   import MapDialog from "./MapDialog.svelte";
   import StepHeader from "./StepHeader.svelte";
   import StepLibrary from "./StepLibrary.svelte";
+  import StepList from "./StepList.svelte";
   import {
     FLASH_WARNING,
     MAX_STEPS,
-    STEPS,
     addBuiltin,
     addInput,
     addStep,
@@ -19,7 +19,6 @@
     dropSettings,
     instancesOf,
     newInstance,
-    previewMovers,
     removeOutput,
     setCollapsed,
     summaries,
@@ -30,6 +29,7 @@
     type Result,
   } from "../lib/effects";
   import { openMidi } from "../lib/midi";
+  import { foldedSteps, storeFolded } from "../lib/stepfold";
   import type { ScreenContext } from "../screens/context";
   import type { EffectDefinition } from "../protocol/EffectDefinition";
   import type { LaneType } from "../protocol/LaneType";
@@ -54,14 +54,33 @@
 
   const show = $derived(ctx.show);
   const steps = $derived(definition.steps ?? []);
-  const widths: Partial<Record<StepKind, number>> = {
-    Shape: 220,
-    ColourList: 220,
-    Map: 220,
-    Script: 200,
-  };
+  // ---- folded steps, a choice of this device
+  // @req FR-1002
+  let choices = $state(0);
+  const folded = $derived.by(() => {
+    void choices;
+    // A renamed definition brings its choice along.
+    void ctx.effectMoved;
+    return foldedSteps(localStorage, definition.name);
+  });
+  function fold(ids: number[]) {
+    storeFolded(localStorage, definition.name, ids);
+    choices += 1;
+  }
+  function toggleFold(id: number) {
+    open = "";
+    fold(folded.includes(id) ? folded.filter((other) => other !== id) : [...folded, id]);
+  }
+  // A deleted step takes its choice with it: its number is used again.
+  $effect(() => {
+    const ids = steps.map((s) => s.id);
+    untrack(() => {
+      const kept = folded.filter((id) => ids.includes(id));
+      if (kept.length < folded.length) fold(kept);
+    });
+  });
   const columns = $derived(
-    ["210px", ...steps.map((s) => `${widths[s.kind] ?? 200}px`), "210px"].join(" "),
+    ["210px", ...steps.map((s) => (folded.includes(s.id) ? "36px" : "220px")), "210px"].join(" "),
   );
 
   let message = $state("");
@@ -92,7 +111,8 @@
   }
   const lines = $derived(summaries(definition));
 
-  // ---- the test run (FR-999)
+  // ---- the test run
+  // @req FR-999
   // @req FR-825
   const router = $derived(ctx.midi?.router);
   const learning = $derived.by(() => {
@@ -131,7 +151,6 @@
   const report = $derived(
     ctx.effectPreview?.definition === definition.name ? ctx.effectPreview : undefined,
   );
-  const movers = $derived(report ? previewMovers(report, definition) : []);
 
   // ---- inputs
   let adding = $state(false);
@@ -177,19 +196,13 @@
 
   // ---- steps
   let library = $state(false);
-  let search = $state("");
   const full = $derived(steps.length >= MAX_STEPS);
   function add(kind: StepKind) {
+    open = "";
     library = false;
     if (full) refuse(`an effect has at most ${MAX_STEPS} steps`);
     else save(addStep(definition, kind));
   }
-  const kinds = Object.keys(STEPS) as StepKind[];
-  const found = (group: string) =>
-    kinds.filter(
-      (k) =>
-        STEPS[k].group === group && STEPS[k].title.toLowerCase().includes(search.toLowerCase()),
-    );
   let mapStep: number | undefined = $state();
 
   // ---- instances (FR-986, FR-990)
@@ -205,7 +218,8 @@
   // A click outside closes the open menu.
   function outside(event: PointerEvent) {
     const target = event.target as Element;
-    if (open && !target.closest(".fx-menu, [aria-expanded]")) open = "";
+    const inside = open === "add" ? ".add-step" : ".fx-menu, [aria-expanded]";
+    if (open && !target.closest(inside)) open = "";
   }
 </script>
 
@@ -224,9 +238,44 @@
     <button type="button" class="fx-sb solid" aria-expanded={!collapsed} onclick={toggleLanes}>
       {collapsed ? "Show lanes" : "Collapse lanes"}
     </button>
-    <button type="button" class="fx-sb" onclick={() => (library = true)}>Step library</button>
-    <button type="button" class="fx-sb" onclick={() => (library = true)}>+ Add step</button>
+    <button
+      type="button"
+      class="fx-sb"
+      onclick={() => {
+        open = "";
+        library = true;
+      }}
+    >
+      Step library
+    </button>
+    <!-- @req FR-1000 -->
+    <span class="add-step">
+      <button
+        type="button"
+        class="fx-sb"
+        aria-haspopup="dialog"
+        aria-expanded={open === "add"}
+        onclick={() => setOpen(open === "add" ? "" : "add")}
+      >
+        + Add step
+      </button>
+      {#if open === "add"}
+        <StepList
+          {add}
+          {full}
+          library={() => {
+            open = "";
+            library = true;
+          }}
+        />
+      {/if}
+    </span>
   </div>
+
+  <!-- @req FR-838 -->
+  {#if report?.flashing}
+    <p class="flash" role="alert">⚠ {FLASH_WARNING}</p>
+  {/if}
 
   {#if message}
     <p class="refused" role="alert">
@@ -237,7 +286,8 @@
     </p>
   {/if}
 
-  <div class="board">
+  <!-- @req FR-1001 -->
+  <div class={["board", { "menu-open": open !== "" && open !== "add" }]}>
     <div class={["grid", { bare: bareBoard(definition) }]} style:grid-template-columns={columns}>
       <div class="hdc input">
         <div class="t">Input</div>
@@ -270,12 +320,14 @@
             </div>
           {/if}
         </div>
-        <div class="note">The test sliders move the preview below, without an instance.</div>
+        <div class="note">The test sliders drive the grey live values, without an instance.</div>
       </div>
       {#each steps as step, place (step.id)}
         <StepHeader
           {definition}
           {place}
+          folded={folded.includes(step.id)}
+          onfold={() => toggleFold(step.id)}
           names={show.shown_colours ?? []}
           {open}
           {setOpen}
@@ -316,8 +368,11 @@
       <!-- @req FR-811 -->
       <div class="grid sums" style:grid-template-columns={columns}>
         {#each lines as line, i (i)}
+          {const slim = $derived(
+            i > 0 && i < lines.length - 1 && folded.includes(steps[i - 1]?.id ?? -1),
+          )}
           <div
-            class="sum"
+            class={["sum", { slim }]}
             style:border-color={i === 0
               ? "#2b4a7a"
               : i === lines.length - 1
@@ -325,22 +380,27 @@
                 : "#333b47"}
             style:opacity={line.bypass ? 0.5 : 1}
           >
-            <span><em>{line.firstLabel}</em> <span class="first">{line.first}</span></span>
-            <span>
-              <em>{line.secondLabel}</em>
-              <span
-                style:color={i === 0 ? "#a0a8b4" : i === lines.length - 1 ? "#f5c26b" : "#3fcf8e"}
-              >
-                {line.second}
+            {#if slim}
+              {#if line.warn}<span class="warn" title={line.warn}>⚠</span>{/if}
+            {:else}
+              <span><em>{line.firstLabel}</em> <span class="first">{line.first}</span></span>
+              <span>
+                <em>{line.secondLabel}</em>
+                <span
+                  style:color={i === 0 ? "#a0a8b4" : i === lines.length - 1 ? "#f5c26b" : "#3fcf8e"}
+                >
+                  {line.second}
+                </span>
               </span>
-            </span>
-            {#if line.warn}<span class="warn">⚠ {line.warn}</span>{/if}
+              {#if line.warn}<span class="warn">⚠ {line.warn}</span>{/if}
+            {/if}
           </div>
         {/each}
       </div>
     {:else}
       <LaneGrid
         {definition}
+        {folded}
         {columns}
         {report}
         {values}
@@ -357,10 +417,10 @@
         remove={removeLane}
       />
     {/if}
-    {#if drag && "lane" in drag && dropSettings(definition, drag.lane).length}
-      <p class="hint" role="status">Drop on a highlighted setting to read {drag.lane}.</p>
-    {/if}
   </div>
+  {#if drag && "lane" in drag && dropSettings(definition, drag.lane).length}
+    <p class="hint" role="status">Drop on a highlighted setting to read {drag.lane}.</p>
+  {/if}
 
   <div class="legend">
     <span><i style:background="#8ab8ff"></i>DMX</span>
@@ -374,53 +434,6 @@
   </div>
 
   <div class="below">
-    <!-- @req FR-999 -->
-    <section class="fx-pn preview" aria-label="Test preview">
-      <div class="fx-lb">Test preview · 6 movers, in stage order</div>
-      <div class="stage">
-        <div class="truss"></div>
-        <span class="side left">stage left</span><span class="side right">stage right</span>
-        {#each movers as m, i (i)}
-          <div
-            class="mover"
-            style:left={`${24 + i * 66 + m.dx * 22}px`}
-            style:top={`${66 + m.dy * 44}px`}
-            style:background={m.colour}
-            style:box-shadow={`0 0 14px ${m.colour}`}
-          ></div>
-        {/each}
-      </div>
-      <!-- @req FR-838 -->
-      {#if report?.flashing}
-        <p class="flash" role="alert">⚠ {FLASH_WARNING}</p>
-      {/if}
-      <div class="caption">
-        Driven by the test sliders and the sources you pick. Nothing is sent to the lights.
-      </div>
-    </section>
-
-    <section class="fx-pn steps" aria-label="Add step">
-      <div class="fx-lb">+ Add step</div>
-      <input
-        class="fx-field"
-        placeholder="Search steps"
-        bind:value={search}
-        aria-label="Search steps"
-      />
-      <div class="catalogue">
-        {#each ["Make", "Change", "Distribute", "Time", "Script"] as group (group)}
-          <b>{group}</b>
-          <span>
-            {#each found(group) as kind (kind)}
-              <button type="button" class="kind" disabled={full} onclick={() => add(kind)}>
-                {STEPS[kind].title}{kind === "Script" ? " (formulas)" : ""}
-              </button>
-            {/each}
-          </span>
-        {/each}
-      </div>
-    </section>
-
     <!-- @req FR-990, FR-960, FR-961 -->
     <section class="fx-pn used" aria-label="Where used">
       <div class="fx-lb">Where used · edits apply to all at once</div>
@@ -514,7 +527,7 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-    min-width: max-content;
+    min-width: 0;
   }
   .heading {
     display: flex;
@@ -540,9 +553,38 @@
     color: var(--warn-text);
     font-size: 13px;
   }
+  .add-step {
+    position: relative;
+  }
+  /* The steps scroll; Input and Output stay at the two sides. */
   .board {
     display: flex;
     flex-direction: column;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scroll-padding-inline: 222px;
+  }
+  /* Room for a menu, which the scrolling area would cut off. */
+  .board.menu-open {
+    min-height: 480px;
+  }
+  .board :global(:is(.grid, .row)) {
+    width: max-content;
+  }
+  .board :global(:is(.grid, .row) > :first-child) {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+  }
+  .board :global(:is(.grid, .row) > :last-child) {
+    position: sticky;
+    right: 0;
+    z-index: 10;
+  }
+  /* The menu of the built-in inputs hangs over the lanes. */
+  .board .grid > :global(.hdc.input),
+  .board .grid > :global(.hdc.output) {
+    z-index: 12;
   }
   .grid {
     display: grid;
@@ -629,6 +671,10 @@
     font-size: 12px;
     line-height: 1.4;
   }
+  .sum.slim {
+    padding-inline: 0;
+    align-items: center;
+  }
   .sum em {
     font-style: normal;
     color: var(--faint);
@@ -670,88 +716,15 @@
     color: var(--warn-text);
   }
   .below {
-    display: flex;
-    align-items: stretch;
-    gap: 16px;
-    width: 1320px;
-  }
-  .preview {
-    width: 440px;
-  }
-  .steps {
-    width: 400px;
+    max-width: 1320px;
   }
   .used {
-    flex: 1;
-    min-width: 0;
-  }
-  .stage {
-    position: relative;
-    height: 150px;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--bg);
-  }
-  .truss {
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    top: 14px;
-    height: 3px;
-    background: var(--line);
-  }
-  .side {
-    position: absolute;
-    bottom: 6px;
-    font-size: 10px;
-    color: #5e6673;
-  }
-  .side.left {
-    left: 12px;
-  }
-  .side.right {
-    right: 12px;
-  }
-  .mover {
-    position: absolute;
-    width: 16px;
-    height: 16px;
-    border-radius: 8px;
+    width: 100%;
   }
   .caption {
     margin: 0;
     font-size: 12px;
     color: var(--faint);
-  }
-  .catalogue {
-    display: grid;
-    grid-template-columns: 84px minmax(0, 1fr);
-    row-gap: 6px;
-    font-size: 12px;
-  }
-  .catalogue b {
-    color: var(--muted);
-    line-height: 24px;
-  }
-  .catalogue span {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
-  }
-  .kind {
-    height: 24px;
-    min-height: 24px;
-    padding: 0 5px;
-    border: 0;
-    border-radius: 5px;
-    background: none;
-    color: var(--label);
-    font-size: 12px;
-    font-weight: 500;
-  }
-  .kind:hover:not(:disabled) {
-    background: var(--accent-bg);
   }
   .instance {
     height: auto;
