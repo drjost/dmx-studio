@@ -1,6 +1,6 @@
 [#US-633]
 = US-633: Open shows made with one group per effect
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-967>>
 
 As a lighting operator, I want my saved effects to open in the new form

@@ -1,6 +1,6 @@
 [#US-626]
 = US-626: Order the fixtures of an effect
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-964>>, <<FR-965>>, <<FR-966>>, <<FR-996>>
 
 As a lighting operator, I want an order of fixtures per effect, with groups
