@@ -327,6 +327,22 @@ impl Engine {
 
     /// Moves the cells and what runs from column `from` to `to`.
     pub(super) fn rename_column_data(&mut self, from: &str, to: &str) {
+        // @req FR-1074
+        self.action_names(|named| {
+            if let crate::layouts::Named::Column(column) = named
+                && column == from
+            {
+                *column = to.to_string();
+            }
+        });
+        for link in self.button_links_mut() {
+            if let crate::layouts::Link::Clip { column, .. }
+            | crate::layouts::Link::StopColumn { column } = link
+                && column == from
+            {
+                *column = to.to_string();
+            }
+        }
         for scene in &mut self.scenes {
             if let Some(cell) = scene.clips.remove(from) {
                 scene.clips.insert(to.to_string(), cell);
@@ -497,15 +513,23 @@ impl Engine {
                 _ => None,
             })
             .collect();
+        let mut recalled = changed;
         for (column, action, at) in due {
             if let Some(run) = self.columns.get_mut(&column) {
                 run.queued = None;
             }
             match action {
-                Action::Launch(scene) => self.start_clip(&column, &scene, at),
+                Action::Launch(scene) => {
+                    self.start_clip(&column, &scene, at);
+                    recalled = true;
+                }
                 Action::Stop => self.end_clip(&column, at, true),
             }
             changed = true;
+        }
+        // @req FR-1061: the row or clips that just started were the recall.
+        if recalled {
+            self.next_instant = false;
         }
         changed |= self.tick_effects(now);
         changed

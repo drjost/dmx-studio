@@ -11,13 +11,12 @@
   import "./screens/board.css";
   import { controlCards, scenePlaying, searchCards, type Card, type Filter } from "./lib/bycontrol";
   import {
-    behaviourOf,
     buttonState,
     levelMessages,
     levelOf,
     positionMessage,
-    pressMessages,
-    releaseMessages,
+    isHeld,
+    operateButton,
     travelOf,
   } from "./lib/controls";
   import { watchMessage } from "./lib/mixing";
@@ -153,19 +152,17 @@
   // Buttons: a flash button is held, any other is pressed.
   let held: string | undefined = $state();
   function hold(card: Card) {
-    if (behaviourOf(card.control!) !== "Flash" || held) return;
+    if (!isHeld(card.control!) || held) return;
     held = card.id;
-    pressMessages(card.control!, show, []).forEach(send);
+    operateButton(card.control!, show, [], true, send);
   }
   function letGo(card: Card) {
     if (held !== card.id) return;
     held = undefined;
-    releaseMessages(card.control!, show, []).forEach(send);
+    operateButton(card.control!, show, [], false, send);
   }
   function press(card: Card) {
-    if (behaviourOf(card.control!) !== "Flash") {
-      pressMessages(card.control!, show, []).forEach(send);
-    }
+    if (!isHeld(card.control!)) operateButton(card.control!, show, [], true, send);
   }
   function key(card: Card, event: KeyboardEvent, down: boolean) {
     if (event.key !== " " && event.key !== "Enter") return;

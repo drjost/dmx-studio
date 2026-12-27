@@ -3,6 +3,7 @@
 import type { Group } from "../protocol/Group";
 import type { Layout } from "../protocol/Layout";
 import type { EffectInstance } from "../protocol/EffectInstance";
+import { usedLinks } from "./actions";
 
 /** The fixtures that selecting the group `name` selects, in their order. */
 // @req FR-052
@@ -21,7 +22,7 @@ export function groupUsers(
     .flatMap((l) => l.pages)
     .flatMap((p) => p.controls)
     .filter((c) =>
-      [...(c.link ? [c.link] : []), ...(c.targets ?? [])].some(
+      usedLinks(c).some(
         (link) =>
           ((link.type === "Attribute" || link.type === "Palette") && link.group === group) ||
           (link.type === "Group" && link.name === group),

@@ -11,6 +11,7 @@ mod art_net_targets;
 mod artnet;
 mod autostart;
 mod blackout;
+mod button_actions;
 mod channel_value;
 mod channels;
 mod channels_view;

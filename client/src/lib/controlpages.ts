@@ -6,6 +6,7 @@ import type { ControlKind } from "../protocol/ControlKind";
 import type { Layout } from "../protocol/Layout";
 import type { Link } from "../protocol/Link";
 import type { State } from "../protocol/State";
+import { targetsOf } from "./pages";
 
 /** Rows and columns of every page (FR-382, ADR-0064). */
 export const ROWS = 6;
@@ -33,7 +34,7 @@ export const DEFAULT_SIZE: Record<ControlKind, { w: number; h: number }> = {
 
 /** The first target of a control, or its one link of ADR-0022. */
 export function firstLink(control: Control): Link | null {
-  return control.targets?.[0] ?? control.link ?? null;
+  return targetsOf(control)[0] ?? null;
 }
 
 /** A layout after an edit; with `error`, the layout is the one before it. */

@@ -8,6 +8,7 @@ import type { State } from "../protocol/State";
 import { behaviourOf, type MixerChannel } from "./controls";
 import { fedSwitches } from "./effects";
 import { COLOURS, colourOf, targetName, targetsOf, type DrawerTab } from "./pages";
+import { hasActions } from "./actions";
 
 /** The inputs of effect instances that read the position of a control ("Glow · Speed"). */
 // @req FR-989
@@ -29,7 +30,9 @@ function fedInputs(control: Control, show?: State): string[] {
 /** Whether a control operates anything: a target, or an input of an instance. */
 // @req FR-989
 export function isLinked(control: Control, show?: State): boolean {
-  return targetsOf(control).length > 0 || fedInputs(control, show).length > 0;
+  return (
+    targetsOf(control).length > 0 || hasActions(control) || fedInputs(control, show).length > 0
+  );
 }
 
 /** The targets of a control in one line ("Back chase + Strobe"); "Not linked" without targets. */
@@ -39,7 +42,10 @@ export function subText(control: Control, show?: State): string {
   if (control.kind === "Label" && targets.length === 0) return "";
   // A fader with targets shows them alone; a button also the inputs it switches.
   const fed = targets.length === 0 || control.kind === "Button" ? fedInputs(control, show) : [];
-  return [...targets.map((t) => targetName(t, show)), ...fed].join(" + ") || "Not linked";
+  const named = [...targets.map((t) => targetName(t, show)), ...fed].join(" + ");
+  if (named) return named;
+  // A button whose actions name nothing, such as "Tap tempo".
+  return hasActions(control) ? "Actions" : "Not linked";
 }
 
 /** The value a fader shows: the attribute in front for the behaviour Attribute (FR-401). */
@@ -162,6 +168,8 @@ export function typeName(link: Link): string {
       return "Freeze";
     case "Flash":
       return "Flash";
+    case "Button":
+      return "Live button";
     case "Crossfader":
       return "Crossfader";
     case "Clip":

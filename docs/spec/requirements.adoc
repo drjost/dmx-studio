@@ -1153,7 +1153,8 @@ copy under a new name.
 
 [#FR-156]
 === FR-156: Upgrade older project files
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1075>>
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-030>>
 Priority:: should
@@ -4077,6 +4078,7 @@ apply the one behaviour of the control to all of its targets at the same time.
 For example, a Go button with scene "Chorus" and animation "Strobe" recalls the
 scene and starts the animation with one press.
 
+To be replaced by:: for buttons: FR-1050 and FR-1054 (an ordered list of actions, ADR-0125); becomes obsolete for buttons when the editor of FR-1070 is implemented (decided by drjost, 2026-12-27)
 Source:: Q-221, prototype board Live
 
 [#FR-394]
@@ -4157,6 +4159,7 @@ stops them on the next; Flash applies its targets only while the button is held
 If some but not all animations of a Toggle button run, then a press starts all
 of them.
 
+To be replaced by:: FR-1050, FR-1052 and FR-1053 (press and release lists and Latch, ADR-0125); becomes obsolete for buttons when the editor of FR-1070 is implemented (decided by drjost, 2026-12-27)
 Source:: Q-221, prototype board Live
 
 [#FR-400]
@@ -9737,7 +9740,8 @@ ADR-0127), and are built with it (Q-561).
 
 [#FR-1050]
 === FR-1050: A button holds an ordered list of actions
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: should
 
@@ -9754,7 +9758,8 @@ Source:: drjost, 2026-12-27 (item 1 of the agent's list: "several actions per bu
 
 [#FR-1051]
 === FR-1051: Separate actions on press and on release
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: should
 
@@ -9770,7 +9775,8 @@ Source:: drjost, 2026-12-27 (item 2 of the agent's list: "separate actions on pr
 
 [#FR-1052]
 === FR-1052: Hold actions end on release
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>, <<NEED-036>>
 Priority:: should
 
@@ -9787,7 +9793,8 @@ Source:: drjost, 2026-12-27 ("relate to the existing Flash behaviour"); ADR-0125
 
 [#FR-1053]
 === FR-1053: Latching buttons run the release list on the next press
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: could
 
@@ -9806,7 +9813,8 @@ Source:: agent proposal, 2026-12-27 (Q-566)
 
 [#FR-1054]
 === FR-1054: The links and behaviours of today as actions
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: should
 
@@ -9827,7 +9835,8 @@ Source:: drjost, 2026-12-27 (start/stop effects and switch scenes, asked in the 
 
 [#FR-1055]
 === FR-1055: Set a channel to a value from a button
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-020>>
 Priority:: should
 
@@ -9846,7 +9855,8 @@ Source:: drjost, 2026-12-27 ("send output values to channel")
 
 [#FR-1056]
 === FR-1056: Flash a channel at a chosen level
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-020>>
 Priority:: could
 
@@ -9861,7 +9871,8 @@ Source:: drjost, 2026-12-27 ("send output values to channel"); extends FR-421
 
 [#FR-1057]
 === FR-1057: Restart an effect instance at its first step
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-070>>
 Priority:: should
 
@@ -9874,7 +9885,8 @@ Source:: drjost, 2026-12-27 (item 5 of the agent's list: "restart an effect at i
 
 [#FR-1058]
 === FR-1058: Set the speed or size of an effect instance to a value
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-070>>
 Priority:: should
 
@@ -9890,7 +9902,8 @@ Source:: drjost, 2026-12-27 (item 5 of the agent's list: "set an effect instance
 
 [#FR-1059]
 === FR-1059: Tempo actions
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-050>>
 Priority:: should
 
@@ -9908,7 +9921,8 @@ Source:: drjost, 2026-12-27 (item 4 of the agent's list: "tap tempo, ×2 / ÷2, 
 
 [#FR-1060]
 === FR-1060: Override the fade time of scene recalls
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-003>>
 Priority:: could
 
@@ -9923,7 +9937,8 @@ Source:: drjost, 2026-12-27 (item 6 of the agent's list: "set a global fade time
 
 [#FR-1061]
 === FR-1061: Recall the next scene at once
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-003>>
 Priority:: could
 
@@ -9937,7 +9952,8 @@ Source:: drjost, 2026-12-27 (item 6 of the agent's list: "next recall instantly"
 
 [#FR-1062]
 === FR-1062: Jump to a Live page
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: could
 
@@ -10002,7 +10018,8 @@ Source:: drjost, 2026-12-27 (item 3 of the agent's list: "save current scene, of
 
 [#FR-1066]
 === FR-1066: Set the grand master to a level
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-035>>
 Priority:: should
 
@@ -10017,7 +10034,8 @@ Source:: drjost, 2026-12-27 (item 8 of the agent's list: "grand master to a leve
 
 [#FR-1067]
 === FR-1067: Next and previous master palette
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-077>>
 Priority:: should
 
@@ -10049,7 +10067,8 @@ Source:: agent proposal, 2026-12-27 (Q-562)
 
 [#FR-1069]
 === FR-1069: MIDI buttons run the action lists of a Live button
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-012>>
 Priority:: should
 
@@ -10085,7 +10104,9 @@ Source:: drjost, 2026-12-27 (task: "editing UI for the action list in Edit page 
 
 [#FR-1071]
 === FR-1071: Open older shows with buttons of one behaviour
-Status:: draft
+Status:: obsolete
+Replaced by:: <<FR-1075>>
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: must
 
@@ -10129,7 +10150,8 @@ Source:: agent proposal, 2026-12-27
 
 [#FR-1074]
 === FR-1074: An action on a deleted target
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: should
 
@@ -10140,6 +10162,19 @@ marked as missing in edit mode and skip that action when the button runs,
 and carry out the other actions.
 
 Source:: agent proposal, 2026-12-27; as FR-998 does for effect instances
+
+[#FR-1075]
+=== FR-1075: Refuse show files of the format before button action lists
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-079>>, <<NEED-030>>
+Priority:: must
+
+When the operator opens a show file or stored project of an older format
+version, the system shall refuse it with a message naming its format version
+and the supported one, leaving the file unchanged.
+
+Source:: drjost, 2026-12-27 ("drop the conversion for now, just update the example project"; "do nothing for older shows, just update the example, discard old file versions")
 
 == Colour grid control: fixed channel values as coloured buttons
 
