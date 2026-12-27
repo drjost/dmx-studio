@@ -1,0 +1,16 @@
+[#US-695]
+= US-695: A fader on a single channel
+Status:: draft
+Traces to:: <<FR-1230>>
+
+As a lighting operator, I want a DMX channel or a group channel on a fader
+to show its function on the row and let me choose Value or Channel value,
+so that a remote fader of a channel keeps working without the behaviour
+switch.
+
+== Acceptance criteria
+
+* Given an empty fader, when I add the channel 1.40 (Haze), then its row shows "Haze" with the choice Value.
+* Given that fader at 50 %, when the row is Value, then channel 1.40 outputs 128 after shaping and send amount.
+* Given that row as the only row, when I choose Channel value, then the fader sets the channel value of 1.40 as FR-721 says.
+* Given a fader with two rows, when I open the choice of a channel row, then Channel value is not offered.

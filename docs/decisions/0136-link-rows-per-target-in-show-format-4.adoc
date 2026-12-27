@@ -1,0 +1,53 @@
+[#ADR-0136]
+= ADR-0136: Keep what a control drives on each link row, not on the control, in show format 4
+:status: accepted
+:date: 2026-12-27
+:decision-makers: drjost (accepted 2026-12-27), proposed by agent
+
+Status:: {status}
+Traces to:: <<FR-1220>>, <<FR-1224>>, <<FR-1227>>, <<FR-1228>>, <<FR-1232>>, <<FR-1239>>, <<FR-1246>>, <<ADR-0074>>, <<ADR-0127>>
+
+== Context and problem statement
+
+A control keeps one `behaviour`, one `attribute` and a list `targets`, with
+send amounts in `sends` keyed by target (ADR-0074). One fader therefore
+drives one thing on all targets, a Level fader on a group drives the group
+master instead of the intensity channels, and the engine cannot tell which
+channel a target feeds. The Link panel now gives each target rows with their
+own attribute, output, effect setting and send amount (FR-1220). How are
+they stored?
+
+== Decision drivers
+
+* One row is one source of the channels it drives (FR-1228, FR-1229).
+* Several rows per target, also with the same target (FR-1224).
+* No conversion of older shows (FR-1075, drjost's standing rule).
+
+== Considered options
+
+. *Do nothing*: keep `behaviour` and `attribute` on the control and add per-target attributes in `sends`. Two places say what a target does.
+. *Rows on the control*: `Control.rows`, each `{target: Link, drive, send}`, where `drive` is one of `Attribute(a)`, `Output(o, a)`, `Value`, `ChannelValue`, `Speed`, `Size`, `Input(name)` or `GroupMaster` (Q-632; no scene rows, Q-631); `behaviour`, `attribute` and `sends` go for faders, knobs, XY pads and colour mixers. Format 4, older files refused.
+. *Rows inside each `Link` variant* (an attribute field on Group, Fixture, …): the same target twice means two equal links, and buttons and actions would carry fields they never use.
+
+== Decision outcome
+
+Chosen option 2. `targets` stays for buttons, positions, colour pickers and
+the other kinds. The engine builds the sources of each fixture channel from
+the rows (one source per control, the row decides the channel); the client
+still shapes the value once for the control (ADR-0074) and sends it, and the
+send amount of each row is applied where the row is resolved. A row with
+`Input(name)` is kept on the effect instance as its input source (FR-961)
+and only shown on the control, so an input keeps one source.
+
+=== Consequences
+
+* Good, because each row names exactly the channels it reaches, which Signal flow and the connection matrix read directly.
+* Good, because duplicate and remove act on one list entry.
+* Bad, because every older show is refused and the example project and its builder are rewritten (FR-1246).
+* Bad, because effect input rows live in two views of one link (control and instance) and need a test that both stay the same.
+
+=== Confirmation
+
+Server tests load and save format 4 and refuse format 3; engine tests check
+that a group row "Intensity" is a source of each member's intensity channel;
+client tests cover duplicate, remove and the attribute choice.

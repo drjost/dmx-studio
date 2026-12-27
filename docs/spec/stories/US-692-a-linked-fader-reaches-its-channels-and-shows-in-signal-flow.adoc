@@ -1,0 +1,16 @@
+[#US-692]
+= US-692: A linked fader reaches its channels and shows in Signal flow
+Status:: draft
+Traces to:: <<FR-1228>>, <<FR-1229>>
+
+As a lighting operator, I want a fader linked to a group to drive the
+channels of its fixtures and to appear in Signal flow, so that I can trust
+the fader and see why a light has its value.
+
+== Acceptance criteria
+
+* Given a fader with the row Bühne MITTE · Intensity and nothing else lit, when I move it to 80 %, then the intensity channel of every fixture of the group that has one is at 80 % (204), fine channels included.
+* Given that fader, when I open Signal flow By control, then its card lists Bühne MITTE · Intensity with the channels of each fixture.
+* Given that fader, when I open Signal flow By fixture for a member, then its intensity channel lists the fader as a source in the priority order.
+* Given a fixture reached for Red on its own at 50 % and through its group at 100 %, when the fader is at 100 %, then that fixture's red is at 50 %.
+* Given the connection matrix, when the fader has rows Intensity and Red, then the cells of the group's fixtures name both.

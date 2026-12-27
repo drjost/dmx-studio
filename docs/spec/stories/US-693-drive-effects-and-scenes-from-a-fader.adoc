@@ -1,0 +1,16 @@
+[#US-693]
+= US-693: Drive effects from a fader
+Status:: draft
+Traces to:: <<FR-1231>>, <<FR-1232>>
+
+As a lighting operator, I want an effect on a fader to get rows for Speed,
+Size or its inputs, so that one fader drives the speed and the hue of an
+effect together.
+
+== Acceptance criteria
+
+* Given an empty fader, when I add the effect Rainbow, then the list "Effects" shows Rainbow with one row "Speed".
+* Given that row, when I open its choice, then it lists Speed, Size and every input of Rainbow that is not a Switch input.
+* Given the row "Input · Hue", when I move the fader, then the Hue input of Rainbow follows it and the row names the source the input had before; when I remove the row, Hue keeps the last value the fader sent.
+* Given rows for every input of Rainbow plus Speed and Size, then Duplicate is disabled on its rows.
+* Given a scene dragged onto a fader, then it is not added and the fader has no scene rows.

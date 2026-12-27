@@ -166,4 +166,6 @@ include::0129-incremental-mixing-from-a-channel-table-built-on-show-changes.adoc
 
 include::0135-settings-on-the-phone-as-a-list-of-sections.adoc[leveloffset=+1]
 
+include::0136-link-rows-per-target-in-show-format-4.adoc[leveloffset=+1]
+
 include::0137-review-connections-and-effects-tree-in-their-views-session-hidden-one-live-panel-source-mute.adoc[leveloffset=+1]

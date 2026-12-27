@@ -4067,6 +4067,8 @@ When the operator drops a scene, animation, group, palette or function from the
 drawer on a control, the system shall add it to the targets of that control,
 unless the control has it already, and select the control.
 
+Refined by:: FR-1234 (a drop adds the target to the list of its kind with its first row)
+
 Source:: Q-220, Q-221, prototype board Live
 
 [#FR-393]
@@ -4081,7 +4083,7 @@ apply the one behaviour of the control to all of its targets at the same time.
 For example, a Go button with scene "Chorus" and animation "Strobe" recalls the
 scene and starts the animation with one press.
 
-To be replaced by:: for buttons: FR-1050 and FR-1054 (an ordered list of actions, ADR-0125); becomes obsolete for buttons when the editor of FR-1070 is implemented (decided by drjost, 2026-12-27)
+To be replaced by:: for buttons: FR-1050 and FR-1054 (an ordered list of actions, ADR-0125); becomes obsolete for buttons when the editor of FR-1070 is implemented (decided by drjost, 2026-12-27); for faders, knobs, XY pads and colour mixers: FR-1220, FR-1227 and FR-1237 (one row per target and attribute, ADR-0136), obsolete for them when these are implemented
 Source:: Q-221, prototype board Live
 
 [#FR-394]
@@ -4192,6 +4194,8 @@ scenes and groups (FR-130), Attribute sets the one attribute chosen for the
 fader on its fixtures, and Speed and Size drive its effect instances as FR-916
 says.
 
+To be replaced by:: FR-1220, FR-1221, FR-1222, FR-1228, FR-1231 and FR-1237 (rows per target, no behaviour switch; ADR-0136); becomes obsolete when they are implemented
+
 Source:: prototype board Live
 
 [#FR-402]
@@ -4206,6 +4210,8 @@ its targets by the behaviour of the knob as for a fader (FR-401): Attribute
 for one of zoom, focus, iris, gobo rotation, prism rotation or hue, Speed or
 Size.
 
+To be replaced by:: FR-1220 and FR-1237 (a knob gets the same rows as a fader; ADR-0136); becomes obsolete when they are implemented
+
 Source:: prototype board Live
 
 [#FR-403]
@@ -4218,6 +4224,8 @@ When the operator moves the point of an XY pad control, the system shall set pan
 from the horizontal and tilt from the vertical position of the point on every
 fixture of its targets that has pan and tilt.
 
+Refined by:: FR-1239, FR-1240 and FR-1241 (X → Pan and Y → Tilt are rows that can be changed)
+
 Source:: prototype board Live
 
 [#FR-404]
@@ -4229,6 +4237,8 @@ Traces to:: <<NEED-001>>, <<NEED-015>>
 When the operator picks a point on the colour wheel of a colour picker control,
 the system shall set the hue and saturation of that point on every fixture of
 its targets, mixed into the colour channels each fixture has.
+
+Refined by:: FR-1242, FR-1243, FR-1244 and FR-1245 (targets only; colour channels with sliders for white, amber and UV)
 
 Source:: prototype board Live
 
@@ -4273,6 +4283,8 @@ When the operator moves a part of a colour mixer control in the mode RGB, RGBW,
 RGBA, RGBAW or RGBAW+UV, the system shall set that colour channel from 0 to 255
 on every fixture of its targets, and mix white and amber from red, green and
 blue on fixtures that have no white or amber channel.
+
+Refined by:: FR-1239, FR-1240 and FR-1241 (the parts of the mixer reach the fixtures through output rows)
 
 Source:: prototype board Live
 
@@ -4336,6 +4348,8 @@ When the operator links an on-screen control to any mix of groups, group
 channels, fixtures and single DMX channels, the system shall operate every
 one of these targets through the control.
 
+Refined by:: FR-1220, FR-1234 and FR-1236 (every link is a row of a target; two lists filled by picker or drop; ADR-0136)
+
 Source:: Q-224, prototype board Live (Link panel, "Fixtures & channels")
 
 [#FR-411]
@@ -4349,6 +4363,8 @@ While the operator chooses the attribute of a fader or knob that is linked to
 groups or fixtures, the system shall offer only the attributes that at least
 one linked fixture has, each with the count of linked fixtures that have it
 in the form "3 of 4 fixtures".
+
+To be replaced by:: FR-1222 (the attribute is chosen on each row; ADR-0136); becomes obsolete when it is implemented
 
 Source:: Q-224, prototype board Live (Link panel, "Attribute · only those the fixtures have")
 
@@ -4364,6 +4380,8 @@ its value, the system shall output the value on the channel or channels that
 each linked fixture uses for this attribute, at the full resolution of the
 channel (both channels of a 16-bit attribute).
 
+Refined by:: FR-1228 (each row is a source of the channels of its attribute)
+
 Source:: Q-224, prototype board Live (Link panel table)
 
 [#FR-413]
@@ -4376,6 +4394,8 @@ Priority:: must
 If a fixture linked to a control has no channel for the control's attribute,
 then the system shall leave every channel of this fixture unchanged by the
 control and name the fixture in the Link panel as left alone.
+
+To be replaced by:: FR-1223 (fixtures left alone are named per row); becomes obsolete when it is implemented
 
 Source:: Q-224, prototype board Live (Link panel, "… has no … channel and is left alone")
 
@@ -4405,6 +4425,8 @@ Where the kind of a control fixes the attribute it drives (XY pad and
 positions: pan and tilt; colour picker and colour row: colour channels;
 gobo wheel: gobo; fader set to level: intensity), the system shall show this
 attribute in the Link panel in place of an attribute choice.
+
+To be replaced by:: FR-1230, FR-1239 and FR-1242 (what a row or a target with a fixed meaning drives is shown on it; ADR-0136); becomes obsolete when they are implemented
 
 Source:: prototype board Live (Link panel, "Attribute: …")
 
@@ -4545,6 +4567,8 @@ amount.
 A new target starts at 100 %. A fixture reached both on its own and through a
 group takes the send amount of its own target.
 
+To be replaced by:: FR-1227 (a send amount per row; ADR-0136); becomes obsolete when it is implemented
+
 Source:: Q-226 (sends with amounts in the Link panel), prototype board Live (page Ambient: Front soft, Back at 40 %)
 
 [#FR-425]
@@ -4557,6 +4581,8 @@ Priority:: should
 While the operator edits the links of a control, the system shall show the
 send amount on every target, let the operator change it, and mark every
 amount below 100 % so that it stands out.
+
+To be replaced by:: FR-1227 (a send amount shown on each row); becomes obsolete when it is implemented
 
 Source:: Q-226, prototype board Live (target chips with "send … %")
 
@@ -4674,6 +4700,8 @@ entries, keep the send amount of every target that stays, give new targets
 100 % and leave the control's other targets (scenes, animations, functions)
 unchanged.
 
+To be replaced by:: FR-1236 for faders, knobs, XY pads and colour mixers (Apply keeps, adds and removes rows); becomes obsolete for them when it is implemented
+
 Source:: prototype board Live (target picker "Apply")
 
 [#FR-434]
@@ -4719,6 +4747,8 @@ Gobo, Effect, or the channel function for a raw or group channel target), show
 a dash where the fixture is a target but has no such channel or route, and
 leave the cell empty where the fixture is not a target.
 
+Refined by:: FR-1229 (a cell names the attributes of all rows of the control)
+
 Source:: prototype board Connections (cells Dim, Colour, RGBW, P/T, Pan, Zoom, Gobo, Effect, raw function; dash)
 
 [#FR-437]
@@ -4760,6 +4790,8 @@ When the operator chooses a control in the connection matrix, the system
 shall list every fixture the control reaches with its address and the
 address and function of each channel the control drives on it, or "no
 matching channel – left alone".
+
+Refined by:: FR-1229 (the list names the row of each channel)
 
 Source:: prototype board Connections (row header)
 
@@ -6525,6 +6557,8 @@ one plain value per channel that every fader with this behaviour on that
 channel shares, that is not set by hand (FR-371) and that competes with the
 other sources of the channel by FR-372 and FR-373.
 
+Refined by:: FR-1230 (Channel value is a choice of the only row of a fader; Q-633)
+
 Source:: Q-457
 
 [#FR-722]
@@ -8021,6 +8055,8 @@ of every Clock step of the instance by 0 to 200 %, on top of the speed master
 (FR-820), and Size sets from 0 to 100 % the share with which each output of the
 instance counts, on top of its fade share.
 
+Refined by:: FR-1231 (Speed and Size are rows of an effect target, not behaviours)
+
 Source:: Q-500 (extended 2026-12-26 by drjost); takes over the Speed and Size
 clauses of FR-401
 
@@ -8837,6 +8873,8 @@ and effect instance connected to at least one output channel, each with a
 fold button in a first column and a header with its name, kind and place
 such as "fader · Live page 1", its on or playing switch with its level
 slider, and the counts "N outputs · K drives now · J could drive".
+
+Refined by:: FR-1229 (each row of a control is listed with its target and attribute)
 
 Source:: drjost, 2026-12-27 ("palettes are global, scenes and effetcs use a palette directly or indirectly over the current master palette"); Q-560; a palette is no source of a channel and has no card; replaces FR-1025
 
@@ -11931,3 +11969,471 @@ instances whose name or target holds it, each under its effect and expanded,
 and limit the instance rows in the main area to the matching instances.
 
 Source:: drjost, 2026-12-27 (review remark 8: "the bar search finds effects and instances"); refines FR-1099
+
+== Link panel: one row per target and attribute
+
+Draft for NEED-082 (drjost, interview of 2026-12-27; ADR-0136). The Link
+panel of a fader or knob lists its targets, and under each target one row
+for each thing the control drives on it: an attribute of a group or fixture,
+the value of a channel, or the speed, size or an input of an effect. A new
+row of a group or fixture drives Intensity; a
+dropdown on the row changes it. The global behaviour switch (Level,
+Attribute, Speed, Size) goes. The XY pad and the colour mixer get rows
+"output → attribute"; positions and the colour picker keep targets with a
+fixed meaning. Buttons keep their action lists (FR-1050 and following) and
+the crossfader its A and B scenes: both are out of scope. The links move
+into the rows, so the show format goes to version 4 and older files are
+refused. Reference design: prototype "Fader Link panel – today vs new" and
+"Multi-output and preset controls" (claude.ai artifact
+EZ6nSGZAHGWTVfotpNutb5).
+
+[#FR-1220]
+=== FR-1220: Link rows of a fader or knob
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-018>>
+Priority:: must
+
+The system shall keep for every fader and knob control a list of link rows,
+each naming one target (a group, group channel, fixture, DMX channel or
+effect instance), what the control drives on that target and a
+send amount from 0 to 100 %, and show the rows in the Link panel grouped
+under their target.
+
+Knobs get exactly the same rows and panel as faders; FR-402 limited a knob
+to six attributes, this drops that limit. Each target appears once in the
+panel, with its name and type ("group · 4 fixtures"), and its rows under it
+in the order they were added.
+
+Source:: drjost, 2026-12-27 (interview: "Where first, then what"; "One per target"; knobs "Same as faders"; "group those who belong to the same entity together")
+
+[#FR-1221]
+=== FR-1221: A new row of a group or fixture drives Intensity
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-018>>
+Priority:: must
+
+When the operator adds a group or fixture to a fader or knob, by the target
+picker or by a drop on the control, the system shall add one row for it
+that drives Intensity with a send amount of 100 %.
+
+A group or fixture without any Intensity channel also gets a row
+"Intensity", and FR-1223 names each of its fixtures as left alone (Q-630).
+
+Source:: drjost, 2026-12-27 (interview: "Intensity (Recommended)"; "Intensity, change on the row")
+
+[#FR-1222]
+=== FR-1222: Choose the attribute on the row
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-018>>
+Priority:: must
+
+When the operator opens the attribute choice of a row of a group or
+fixture, the system shall offer every attribute that at least one fixture of
+the target has, in the order of the attribute list, followed for a group
+by Group master, and mark each attribute that not every fixture of the
+target has with the count in the form "3 of 4".
+
+Group master stands below a separator and scales the group after the mix
+as FR-541 says (Q-632); a new row stays Intensity.
+
+Takes the place of FR-411, which offered one attribute for the whole
+control.
+
+Source:: drjost, 2026-12-27 (interview: "All, mark partial ones"); prototype "New · choosing"
+
+[#FR-1223]
+=== FR-1223: Leave fixtures without the row's attribute alone
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-001>>, <<NEED-018>>
+Priority:: must
+
+If a fixture of a row's target has no channel for the attribute of that
+row, then the system shall leave the channels of this fixture unchanged by
+that row and name the fixture on the row as left alone.
+
+Example: "Intensity: LED PAR RGBW 3 has none – left alone". Takes the place
+of FR-413 per row.
+
+Source:: drjost, 2026-12-27 (interview: "the row names the fixtures left alone")
+
+[#FR-1224]
+=== FR-1224: The same target on several rows
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-018>>
+Priority:: should
+
+The system shall let one target of a fader or knob have more than one row,
+each driving another attribute, and drive all of them from the one position of
+the control.
+
+Example: Bühne MITTE · Red and Bühne MITTE · Blue on one fader fade the
+group to magenta. Two rows of one target with the same attribute are not
+kept: choosing an attribute that another row of the target already drives
+is refused with the name of that row.
+
+Source:: drjost, 2026-12-27 (interview: "Yes, allowed")
+
+[#FR-1225]
+=== FR-1225: Duplicate a row with the next unused attribute
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-015>>
+Priority:: should
+
+When the operator chooses Duplicate on a row, the system shall add a row
+for the same target, with the same send amount, that drives the next
+attribute, effect input or output pair in the order of the row's choice
+that no row of this target drives yet, and disable Duplicate on every row of
+a target for which none is left.
+
+"Next" counts from the row's own choice onward and then from the start of
+the list. On an XY pad or colour mixer the new row keeps the output of the
+row it was made from (FR-1241). Duplicate is not offered on the line of a positions or colour picker target
+(FR-1242); the white, amber and UV rows of a colour picker have it
+(FR-1245).
+
+Source:: drjost, 2026-12-27 ("add possibility to duplicate an entry but then choose the next unused attribute of the group/fixture/effect/channel as set. user maybe needs to have more than one input driver by a control the same way")
+
+[#FR-1226]
+=== FR-1226: Remove one row
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-015>>
+Priority:: must
+
+When the operator removes a row, the system shall remove that row only, and
+remove the target from the control together with its last row.
+
+Source:: drjost, 2026-12-27 ("make them individually deleteable")
+
+[#FR-1227]
+=== FR-1227: A send amount on each row
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-018>>, <<NEED-048>>
+Priority:: should
+
+The system shall show on every row of a fader, knob, XY pad or colour mixer
+its send amount from 0 to 100 %, let the operator change it, mark every
+amount below 100 % so that it stands out, and output on that row the shaped
+value of the control multiplied by the send amount.
+
+A new row starts at 100 %, a duplicated row at the amount of its original.
+A fixture reached for the same attribute both on its own and through a group
+takes the row of its own target, as FR-424 says for targets. The shaping of
+the control (FR-416 to FR-419) stays one for all rows. Takes the place of
+FR-424 and FR-425 per row. The rows of a colour mixer have a send amount as
+well, and 100 % is shown dimmed (Q-639).
+
+Source:: drjost, 2026-12-27 (interview; each row keeps its send %)
+
+[#FR-1228]
+=== FR-1228: Each row is a source of the channels it drives
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-001>>, <<NEED-078>>
+Priority:: must
+
+While a fader or knob has a row for an attribute of a group or fixture, the
+system shall connect the control as a source to the channel or channels
+that each fixture of the target uses for this attribute (fine channels
+included, FR-412), in the priority order of each channel (FR-1033), and
+output there the value of the row by the mix rule of the channel.
+
+Fixes: a fader linked to a group whose fixtures have Intensity reaches no
+channel today, since Level drives the group master (FR-541) and not the
+intensity channels. A row "Intensity" drives the intensity channels
+themselves; the group master is the separate choice Group master on a
+group row (FR-1222, Q-632).
+
+Source:: drjost, 2026-12-27 (bug: "how does it know to connect intensity with the fader?"; a group fader does not reach its fixtures and is missing in Signal flow)
+
+[#FR-1229]
+=== FR-1229: Rows in Signal flow and the connection matrix
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-048>>, <<NEED-044>>
+Priority:: must
+
+While Signal flow By control, Signal flow By fixture or the connection
+matrix is shown, the system shall list every row of a control with its
+target, its attribute, effect setting or input and its send amount, under
+that control, and in every fixture channel the row drives.
+
+Refines FR-436, FR-439 and FR-1045: a cell names the attributes of all rows
+that reach the fixture, for example "Dim, Red".
+
+Source:: drjost, 2026-12-27 (bug: the group fader does not appear in Signal flow > By control)
+
+[#FR-1230]
+=== FR-1230: Rows of a DMX channel or a group channel
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-020>>, <<NEED-018>>
+Priority:: should
+
+When the operator adds a DMX channel or a group channel to a fader or knob,
+the system shall add one row for it that drives the value of that channel
+(FR-420, FR-422) and offer on the row the choice of Value or Channel value
+(FR-721), Channel value only on a fader whose single row this is.
+
+The function of the channel is shown on the row in place of an attribute
+choice. Adding a second row to a fader whose channel row is Channel value
+turns that row back to Value and says so on the row (Q-633).
+
+Source:: drjost, 2026-12-27 (interview: channel value faders keep their meaning)
+
+[#FR-1231]
+=== FR-1231: Speed and Size rows of an effect
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-070>>, <<NEED-015>>
+Priority:: must
+
+When the operator adds an effect instance to a fader or knob, the system
+shall add one row for it that drives the speed of the instance, offer on the
+row Speed, Size and each input of the instance that is not a Switch input,
+and apply Speed and Size to the instance as FR-916 says.
+
+The travel of every fader and knob is 0 to 100 %; a Speed row maps it to 0
+to 200 % speed, 100 % speed at the middle, so rows of different ranges
+share one control (Q-634). Today a Speed fader has a travel of 200 %.
+
+Source:: drjost, 2026-12-27 (interview: Speed and Size "On the effect/scene row"); Q-634
+
+[#FR-1232]
+=== FR-1232: A row that feeds an input of an effect
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-070>>
+Priority:: should
+
+When the operator sets a row of an effect instance to one of its inputs,
+the system shall connect that input to the control in place of its previous
+source (FR-961), name the previous source on the row, and feed the input
+with the value of the row.
+
+Two or more inputs of one instance each get a row of the same control;
+Duplicate gives the next unused input (FR-1225). When the row is removed the input keeps the last value the
+control sent as its fixed value; the earlier source is not restored
+(Q-638).
+
+Source:: drjost, 2026-12-27 ("user maybe needs to have more than one input driven by a control the same way"); prototype row "Input · Hue"
+
+[#FR-1233]
+=== FR-1233: The Level row of a scene
+Status:: obsolete
+Traces to:: <<NEED-082>>, <<NEED-081>>
+Priority:: could
+
+When the operator adds a scene to a fader or knob, the system shall add one
+row for it with the choice Level.
+
+Dropped by Q-631 (drjost, 2026-12-27): scene faders were dropped by
+ADR-0127, so a fader or knob gets no scene rows; its second list offers
+effects only (FR-1234, FR-1235).
+
+Source:: drjost, 2026-12-27 (interview: scene level "On the effect/scene row")
+
+[#FR-1234]
+=== FR-1234: Two lists, filled by the picker or by a drop
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-015>>
+Priority:: must
+
+The system shall show the targets of a fader, knob, XY pad or colour mixer
+in two lists, "Fixtures & channels" with the button "Choose groups,
+fixtures, channels…" and "Effects" with the button "Choose effects…",
+add a target dropped on the control to the list of its kind, and
+offer no other way to add a target in the Link panel.
+
+The list "+ Add a target (or drag one onto the control)" goes. A scene
+dropped on a fader or knob is not added (Q-631). Positions
+and the colour picker show "Fixtures & channels" only. Refines FR-392.
+
+Source:: drjost, 2026-12-27 (interview: "Keep picker + drag only")
+
+[#FR-1235]
+=== FR-1235: Choose effects in the target picker
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-070>>
+Priority:: should
+
+When the operator chooses "Choose effects…", the system shall open the
+target picker with the effect instances of the show, search and ticks as
+FR-426 to FR-434 say, with every effect instance ticked that has a row of
+the control.
+
+Source:: drjost, 2026-12-27 (interview; Q-631: effects only); prototype button "Choose effects, scenes…"
+
+[#FR-1236]
+=== FR-1236: Apply the picker to the rows
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-018>>
+Priority:: must
+
+When the operator chooses Apply in the target picker, the system shall keep
+every row of each target that stays ticked, add the first row of FR-1221,
+FR-1230 or FR-1231 for each newly ticked target, remove all rows of
+each target that is no longer ticked, and leave the other list of the panel
+unchanged.
+
+Entries that another ticked entry includes are dropped as FR-433 says.
+Takes the place of FR-433 for faders, knobs, XY pads and colour mixers.
+
+Source:: drjost, 2026-12-27 (interview)
+
+[#FR-1237]
+=== FR-1237: No behaviour switch on faders and knobs
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-015>>
+Priority:: must
+
+The system shall show no choice "How it behaves" in the Link panel of a
+fader or knob, and take what each row does from the row alone.
+
+Level, Attribute, Speed and Size become choices of rows (FR-1221, FR-1222,
+FR-1231; a group master is the choice Group master), Channel value a choice of a channel row (FR-1230).
+Buttons keep their own settings (FR-1050).
+
+Source:: drjost, 2026-12-27 (interview: the global switch disappears for faders and knobs)
+
+[#FR-1238]
+=== FR-1238: What a fader shows with several rows
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-015>>
+Priority:: could
+
+While a fader or knob has rows, the system shall show on the control the
+attribute or effect setting of its first row in front of its value, followed
+by "+" and the number of further rows when it has more than one.
+
+Example: "Red +1 · 60 %". The label stays as the operator wrote it; on a
+phone the control shows only its label and value (Q-635).
+
+Source:: agent, 2026-12-27 (follows from FR-1237: the caption of FR-401 named the one attribute)
+
+[#FR-1239]
+=== FR-1239: Output rows of an XY pad and a colour mixer
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-014>>, <<NEED-001>>
+Priority:: must
+
+The system shall give each target of an XY pad or colour mixer rows of the
+form "output → attribute", each feeding one attribute of the target from
+one output of the control (X and Y of the pad; R, G, B, W, A and UV of the
+mixer as far as its colour channels mode has them), grouped under the target
+as FR-1220 says.
+
+Each row is a source as FR-1228 says. Refines FR-403 and FR-407.
+
+Source:: drjost, 2026-12-27 (interview: "Output → attribute rows")
+
+[#FR-1240]
+=== FR-1240: Linking a target fills the usual pairs
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-014>>, <<NEED-001>>
+Priority:: must
+
+When the operator adds a group or fixture to an XY pad or colour mixer, the
+system shall add one row for each output with its usual attribute: X → Pan
+and Y → Tilt, their fine channels included, on an XY pad, and R → Red,
+G → Green, B → Blue, W → White, A → Amber and UV → UV on a colour mixer for
+the outputs of its mode.
+
+Rows are added even where no fixture has the attribute; FR-1223 names the
+fixtures left alone. Mixing white and amber from red, green and blue on
+fixtures without them stays as FR-407 says.
+
+Source:: drjost, 2026-12-27 (interview); prototype "XY pad", "Colour mixer"
+
+[#FR-1241]
+=== FR-1241: Change the output and the attribute of a row
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-014>>
+Priority:: should
+
+When the operator changes the output or the attribute of a row of an XY pad
+or colour mixer, the system shall feed the chosen attribute of the target
+from the chosen output, offering the attributes as FR-1222 says.
+
+Example: X → Zoom on "Wash zoom 1". Duplicate (FR-1225) adds a row for the
+same output with the next unused attribute; Remove (FR-1226) removes one
+row.
+
+Source:: drjost, 2026-12-27 (interview: the output is also chosen on the row)
+
+[#FR-1242]
+=== FR-1242: Positions and colour picker link targets only
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-014>>, <<NEED-001>>
+Priority:: must
+
+The system shall show each target of a positions control or colour picker in
+the Link panel as one line with its name, type, fixed meaning and a remove
+button, without an attribute choice, a send amount or Duplicate.
+
+The fixed meaning: positions set pan and tilt with their fine channels
+(FR-408), the colour wheel of a colour picker the colour channels (FR-404).
+Refines FR-415 for these kinds. The extra parts of a colour picker:
+FR-1245.
+
+Source:: drjost, 2026-12-27 (interview: "Targets only")
+
+[#FR-1243]
+=== FR-1243: Colour channels of a colour picker
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-001>>
+Priority:: should
+
+The system shall offer in the properties of a colour picker the choice
+"Colour channels" with RGB, RGBW, RGBA, RGBAW and RGBAW+UV, as for the
+colour mixer (FR-407), with RGB for a new colour picker.
+
+Source:: drjost, 2026-12-27 ("for color control add a remark to also allow (via option in properties) to set amber and uv, which - when enabled - are outputs too"; "keep the dropdown"; "oh i meant color picker then")
+
+[#FR-1244]
+=== FR-1244: Sliders for white, amber and UV under the colour wheel
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-001>>
+Priority:: should
+
+While the colour channels of a colour picker include White, Amber or UV, the
+system shall show one small slider for each of these parts under the colour
+wheel, and when the operator moves one, set that part from 0 to 255 on every
+fixture of the picker's targets that has the channel.
+
+While the slider of a part is shown, the wheel leaves that part to the
+slider and mixes only the parts without one; with RGB alone the wheel mixes
+as FR-404 says (Q-636).
+
+Source:: drjost, 2026-12-27 (as FR-1243)
+
+[#FR-1245]
+=== FR-1245: Extra parts of a colour picker are output rows
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-001>>
+Priority:: should
+
+While the colour channels of a colour picker include White, Amber or UV, the
+system shall show under each of its targets one row "output → attribute"
+for each of these parts (W → White, A → Amber, UV → UV), each a source as
+FR-1228 says.
+
+The wheel itself stays a fixed meaning (FR-1242). These rows offer the
+attribute choice, Duplicate, Remove and the send amount like the rows of the
+colour mixer; switching a part off in "Colour channels" removes its rows
+(Q-637).
+
+Source:: drjost, 2026-12-27 ("which - when enabled - are outputs too")
+
+[#FR-1246]
+=== FR-1246: Refuse show files of the format before link rows
+Status:: draft
+Traces to:: <<NEED-082>>, <<NEED-030>>
+Priority:: must
+
+If a project file or a stored project has a format version older than the
+one with link rows, then the system shall refuse to open or import it, say
+that its format version is no longer supported, name its version and the
+version the server reads, and leave the file and all projects unchanged.
+
+Link rows make format version 4 (today 3, `FORMAT_VERSION` in
+server/src/projects.rs); the attribute, behaviour and send amounts move from
+the control onto each row (ADR-0136). Nothing is converted. Only the example
+show examples/demo-venue.dmxstudio.json and its builder are rewritten in the
+new format when this is built. FR-1075 and FR-1142 refuse the same way.
+
+Source:: drjost, 2026-12-27 (interview: "Yes, v4, refuse older"; standing rule: no conversion, update the example project only)
