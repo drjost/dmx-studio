@@ -1,17 +1,17 @@
 [#US-642]
 = US-642: Set up the actions of a button
 Status:: draft
-Traces to:: <<FR-1070>>, <<FR-1053>>, <<FR-1071>>, <<FR-1073>>, <<FR-1074>>, <<FR-1072>>
+Traces to:: <<FR-1070>>, <<FR-1053>>, <<FR-1075>>, <<FR-1073>>, <<FR-1074>>, <<FR-1072>>
 
 As a lighting operator, I want to add, order and remove the press and
-release actions of a button in edit mode and find my older buttons working
-as before, so that I can build richer buttons without redoing my show.
+release actions of a button in edit mode so that I can build richer buttons.
 
 == Acceptance criteria
 
 * Given a selected button in edit mode, when the operator adds "Recall scene Chorus" to Press and drags "Stop effect Strobe" from Press to Release, then the properties list them in these sections and order, and the button acts so after leaving edit mode.
-* Given a show saved before action lists with a Go button on scene Chorus and effect Strobe, when it is opened, then the button has the press list "Recall scene Chorus", "Start effect Strobe" and an empty release list, and a press does what it did before.
-* Given an older Toggle button on effect Strobe, when it is opened, then it is a Latch button that starts Strobe on one press and stops it on the next, and turns off when Strobe is stopped elsewhere.
+* Given a show file of an older format version, when it is opened, then it is
+  refused with a message that names its version and the supported one, and the
+  file is unchanged.
 * Given a button without a label whose lists hold three actions, the first "Recall scene Chorus", then it shows "Chorus +2".
 * Given the effect instance Strobe is deleted, then the action "Start effect Strobe" is marked missing in edit mode and a press carries out the other actions.
 * Given the phone layout, when the operator long-presses a button, then no action editor opens and a tap runs the press list.
