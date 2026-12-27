@@ -68,6 +68,16 @@ describe("groups", () => {
     expect(groupUsers("Front", layouts, instances)).toEqual(["Front fader", "Rainbow"]);
   });
 
+  // @req FR-998
+  it("names an effect instance whose input reads a channel of the group", () => {
+    const reading: EffectInstance = {
+      ...instance("Chase", "Back"),
+      inputs: { Speed: { from: "GroupChannel", group: "Front", channel: "Intensity" } },
+    };
+
+    expect(groupUsers("Front", [], [reading])).toEqual(["Chase"]);
+  });
+
   // @req US-024, FR-056
   it("asks before deleting a group in use and names its users, but not for an unused group", () => {
     const instances = [instance("Rainbow", "Front")];

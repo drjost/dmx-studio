@@ -9,6 +9,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Deleting a group or a group channel also removes it from every effect instance: targets, fixture order, channel choices and inputs; the question before deleting a group names the instances (US-625: FR-998).
 * The effects screen is a list of the instances: each row has its inputs as source, level and name, start and stop with name, type and Direction, and a matrix of output lanes against fixtures in order, where a cell chooses the channels and a fixture is dragged to another place. Groups and fixtures beside the list filter it and are dragged onto an effect; "+ Effect" makes a new one (US-629, US-630: FR-981 to FR-987, FR-996, FR-972, FR-975).
 * The lane menu of every setting of a step offers Fixture and Position and adds the chosen one to the Input block (FR-980).
 * The menu on the name of an effect renames, duplicates and removes it and makes or shows its controls; "Make controls" also adds a button per Switch input. The running effects are listed with their targets (US-631: FR-988 to FR-991).

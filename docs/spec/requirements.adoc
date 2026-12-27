@@ -8491,3 +8491,18 @@ Spread, Pattern and a Random step set to per fixture give every fixture the
 same value.
 
 Source:: drjost, 2026-12-26 (chat: "i just wand to appyl the effect for all fixtures the same ... more or like a new entry inn the dropdown "same for all"?", and "yes" to the proposal including Random per fixture)
+
+[#FR-998]
+=== FR-998: A deleted group leaves the effect instances
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator deletes a group or one of its group channels, the system
+shall remove it from every effect instance, with the targets on it and its
+group channels, the places of its fixtures in the fixture order (except those
+that another target holds), the channel choices set for these targets and the
+inputs connected to its group channels.
+
+Source:: drjost, 2026-12-27 (chat: "Deleted groups should also be removed at effects")
