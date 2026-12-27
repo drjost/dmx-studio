@@ -12,11 +12,11 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::rows::{ChannelSettings, Connected, default_order};
-use crate::shared::KeyMap;
 use super::{
     Attribute, ChannelRule, ChannelType, Engine, EngineError, Fixture, FixtureId, Group, Percent,
     RowKey, RowKind, is_default, lights,
 };
+use crate::shared::KeyMap;
 
 /// Name of the source of changes that no control names: the property panel
 /// for several fixtures, palettes and older clients (Q-280).
@@ -1370,11 +1370,13 @@ impl Engine {
 
     /// Where a value sent to the group channel `channel` of `group` goes.
     pub(super) fn send_routes(&self, group: &str, channel: &str) -> Vec<ChannelRoute> {
-        self.groups
-            .iter()
-            .find(|g| g.name == group)
-            .and_then(|g| self.channels_of(g).into_iter().find(|c| c.name == channel))
-            .map_or_else(|| self.implicit_routes(group, channel), |c| c.routes)
+        self.routing()
+            .get(group)
+            .and_then(|channels| channels.iter().find(|c| c.name == channel))
+            .map_or_else(
+                || self.implicit_routes(group, channel),
+                |c| c.routes.clone(),
+            )
     }
 
     /// The attribute a channel name stands for when the group has no channel

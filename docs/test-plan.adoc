@@ -717,6 +717,7 @@ within 5 ms of the period and none longer than two periods; frame time at
 most 8 ms on average and 15 ms at the 99th percentile; shown values follow
 within 250 ms at the 95th percentile; skipped report cycles stay below 1 %; 99 % of the frames start within 2 ms of
 their due time, also during the import and with 2 cores.
+Result:: not run yet (manual, open). The automatic tests on the build machine do not prove the Raspberry Pi targets.
 
 [#TC-131]
 === TC-131: Only changed universes and a slow node

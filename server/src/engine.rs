@@ -26,8 +26,8 @@ use crate::midi::{self, MidiInput, MidiLink};
 use crate::output::{
     self, FRAME_RATES, ListeningNode, Output, OutputSettings, Route, RouteSetting,
 };
-use crate::sender::{Change, Sender};
 use crate::projects::Project;
+use crate::sender::{Change, Sender};
 use crate::shared::{KeyMap, Shared};
 use crate::stageplan::Placement;
 use crate::watchdog::{self, Watchdog};
@@ -5882,6 +5882,24 @@ impl Worker {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // @req NFR-102
+    #[test]
+    fn the_group_channels_are_built_once_while_the_show_does_not_change() {
+        let mut engine = Engine::new();
+        let dimmer = engine.fixture_types()[0].clone();
+        let mode = dimmer.modes[0].name.clone();
+        let id = engine.add_fixture("D", &dimmer, &mode, 1, 1).unwrap();
+        engine.save_group("All", &[id]).unwrap();
+        let built = engine.routing();
+
+        engine.tick(Instant::now());
+        engine.frame_at(Instant::now());
+
+        assert!(Arc::ptr_eq(&built, &engine.routing()));
+        engine.save_group("Other", &[id]).unwrap();
+        assert!(!Arc::ptr_eq(&built, &engine.routing()));
+    }
 
     /// Sends frames for two seconds while every fifth wake-up comes 40 ms
     /// late, as on a busy computer, and counts the frames sent.

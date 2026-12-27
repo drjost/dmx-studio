@@ -24,6 +24,8 @@ function show(changes: Partial<State> = {}): State {
     fallback: null,
     hang_output: "Hold",
     output_enabled: true,
+    frame_rate: 40,
+    sparse_send: false,
     blackout: false,
     frozen: false,
     master_timeout_s: 30,

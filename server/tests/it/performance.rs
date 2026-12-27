@@ -169,9 +169,7 @@ fn effect_rig() -> (Engine, Vec<FixtureId>) {
         })
         .collect();
     engine.save_group("All", &ids).unwrap();
-    engine
-        .set_effect_definition(sawtooth("Ramp", 2.0))
-        .unwrap();
+    engine.set_effect_definition(sawtooth("Ramp", 2.0)).unwrap();
     engine
         .set_effect_instance(on_group("Run", "Ramp", "All", Attribute::Intensity))
         .unwrap();
@@ -215,9 +213,7 @@ async fn timing(frame_rate: u16) -> (Duration, Duration) {
         .unwrap();
     engine.set(&[id], Attribute::Intensity, Percent(0.0));
     engine.save_group("Ramped", &[other]).unwrap();
-    engine
-        .set_effect_definition(sawtooth("Ramp", 2.0))
-        .unwrap();
+    engine.set_effect_definition(sawtooth("Ramp", 2.0)).unwrap();
     engine
         .set_effect_instance(on_group("Run", "Ramp", "Ramped", Attribute::Intensity))
         .unwrap();
@@ -246,7 +242,10 @@ async fn timing(frame_rate: u16) -> (Duration, Duration) {
             wraps.push(Instant::now());
         }
         last = value;
-        assert!(start.elapsed() < Duration::from_secs(10), "the ramp repeats");
+        assert!(
+            start.elapsed() < Duration::from_secs(10),
+            "the ramp repeats"
+        );
     }
     running.stop();
     (fade, wraps[1] - wraps[0])

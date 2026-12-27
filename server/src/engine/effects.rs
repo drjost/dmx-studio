@@ -5,9 +5,9 @@
 //! @req FR-815, FR-816, FR-817, FR-822, FR-991, FR-960, FR-961, FR-968, FR-975
 //! @req FR-977
 
+use crate::shared::Shared;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use crate::shared::Shared;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};

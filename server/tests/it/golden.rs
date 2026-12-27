@@ -15,8 +15,8 @@ use std::time::{Duration, Instant};
 use common::effects::{drives, group, on_group, sawtooth};
 use common::fixture_type;
 use dmx_studio::engine::{
-    Attribute, ChannelRule, Engine, FixtureId, FlashTarget, Frame, MuteTarget, Percent,
-    Processing, ResponseCurve,
+    Attribute, ChannelRule, Engine, FixtureId, FlashTarget, Frame, MuteTarget, Percent, Processing,
+    ResponseCurve,
 };
 use dmx_studio::projects;
 use flate2::Compression;
@@ -104,7 +104,7 @@ fn play(
     out
 }
 
-// @req US-670, NFR-102
+// @req US-670
 #[test]
 fn the_demo_show_gives_the_recorded_frames() {
     let bytes = std::fs::read(data("demo-venue.dmxstudio.json")).unwrap();
@@ -169,9 +169,7 @@ fn the_demo_show_gives_the_recorded_frames() {
         1320 => e.set_freeze(true, now),
         1380 => e.recall_scene("Warm stage", now).unwrap(),
         1420 => e.set_freeze(false, now),
-        1500 => e
-            .set_next_scene(1, Some("Blue mood"), now)
-            .unwrap(),
+        1500 => e.set_next_scene(1, Some("Blue mood"), now).unwrap(),
         1520..1600 => e
             .move_crossfader(1, Percent((i - 1520) as f32 * 1.25), now)
             .unwrap(),
@@ -217,9 +215,7 @@ fn rig(base: Instant) -> (Engine, Vec<FixtureId>) {
             );
         }
     }
-    engine
-        .set_effect_definition(sawtooth("Ramp", 1.7))
-        .unwrap();
+    engine.set_effect_definition(sawtooth("Ramp", 1.7)).unwrap();
     for (g, members) in ids.chunks(16).enumerate() {
         let name = format!("G{g}");
         engine.save_group(&name, members).unwrap();
@@ -262,7 +258,7 @@ fn rig(base: Instant) -> (Engine, Vec<FixtureId>) {
     (engine, ids)
 }
 
-// @req US-670, NFR-102
+// @req US-670
 #[test]
 fn a_rig_with_effects_groups_and_mix_rules_gives_the_recorded_frames() {
     let base = Instant::now();
@@ -285,7 +281,10 @@ fn a_rig_with_effects_groups_and_mix_rules_gives_the_recorded_frames() {
             .set_group_channel_by_hand("G3", "Blue", Percent(75.0), now)
             .unwrap(),
         160 => e.set_by_hand(&ids[10..30], Attribute::Pan, Percent(33.0)),
-        200 => e.save_scene("Look", &ids[..40], Duration::from_secs(3)).map(|_| ()).unwrap(),
+        200 => e
+            .save_scene("Look", &ids[..40], Duration::from_secs(3))
+            .map(|_| ())
+            .unwrap(),
         220 => e.set(&ids, Attribute::Blue, Percent(90.0)),
         260 => e.recall_scene("Look", now).unwrap(),
         300 => e.set_group_master("G1", Percent(50.0)).unwrap(),

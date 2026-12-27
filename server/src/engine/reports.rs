@@ -15,6 +15,10 @@ use super::{ChannelsReport, Engine, FlowQuery, FlowReport, ValuesQuery, ValuesRe
 /// (ADR-0060).
 pub const REPORT_CYCLE: Duration = Duration::from_millis(100);
 
+/// How early a frame may start the next cycle, so that a frame due exactly one
+/// cycle later is not passed over for waking a moment early.
+const CYCLE_SLACK: Duration = Duration::from_millis(5);
+
 /// A report a device asks for.
 #[derive(Debug)]
 pub(super) enum Request {
@@ -37,6 +41,8 @@ struct Waiting {
     /// When the job that is being worked on was handed over, and how many
     /// cycles it has cost so far.
     busy: Option<(Instant, u32)>,
+    /// When the last hand-over was.
+    last: Option<Instant>,
     stop: bool,
 }
 
@@ -75,8 +81,8 @@ impl Board {
         self.skipped.load(Ordering::Relaxed)
     }
 
-    /// Whether the engine should hand a copy over after the frame at `now`.
-    /// While the reports of an earlier hand-over are not finished, every
+    /// Whether the engine should hand a copy over after the frame at `now`:
+    /// somebody asks and the last hand-over is a report cycle old. While the reports of an earlier hand-over are not finished, every
     /// cycle that passes is counted as skipped.
     // @req FR-1184, FR-1185
     pub(super) fn wants(&self, now: Instant) -> bool {
@@ -84,8 +90,10 @@ impl Board {
         if waiting.requests.is_empty() {
             return false;
         }
+        let last = waiting.last;
         let Some((since, counted)) = &mut waiting.busy else {
-            return true;
+            return last
+                .is_none_or(|at| now.saturating_duration_since(at) + CYCLE_SLACK >= REPORT_CYCLE);
         };
         let due = now.saturating_duration_since(*since).as_millis() / REPORT_CYCLE.as_millis();
         let due = u32::try_from(due).unwrap_or(u32::MAX);
@@ -107,6 +115,7 @@ impl Board {
             requests,
         });
         waiting.busy = Some((at, 0));
+        waiting.last = Some(at);
         drop(waiting);
         self.ready.notify_one();
     }
@@ -256,5 +265,26 @@ mod tests {
         answer(job);
         board.done();
         assert!(board.wants(start + Duration::from_millis(225)));
+    }
+
+    // @req FR-1184
+    #[test]
+    fn copies_are_handed_over_at_most_ten_times_a_second() {
+        let board = Board::default();
+        let start = Instant::now();
+        let mut handed = 0;
+        // A request waits at every one of 40 frames of one second.
+        let mut replies = Vec::new();
+        for frame in 0..40 {
+            let now = start + Duration::from_millis(25) * frame;
+            replies.push(ask(&board));
+            if board.wants(now) {
+                board.hand_over(Engine::new(), now);
+                answer(board.next().unwrap());
+                board.done();
+                handed += 1;
+            }
+        }
+        assert_eq!(handed, 10);
     }
 }
