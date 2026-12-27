@@ -223,7 +223,13 @@
           {#each grid.columns as c, i (c.key)}
             <button
               type="button"
-              class={["hd", { movable: c.movable, dragging: dragged?.fixture === c.fixtures[0] }]}
+              class={[
+                "hd",
+                {
+                  movable: c.movable,
+                  dragging: dragged !== undefined && dragged.fixture === c.fixtures[0],
+                },
+              ]}
               title={c.also.length ? `${c.title}. Also in ${c.also.join(", ")}` : c.title}
               draggable={c.movable}
               ondragstart={(e) => {
@@ -458,6 +464,7 @@
   }
   .direction {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 8px;
     font-size: 12px;
@@ -473,6 +480,10 @@
     color: var(--text);
   }
   .error {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
     font-size: 12px;
     line-height: 1.35;
     color: var(--danger);

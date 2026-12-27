@@ -69,7 +69,9 @@
     if (connection?.from === "Fixed") return connection.value;
     const row = inputRows(show, instance, live).find((r) => r.name === input.name);
     const [low, high] = range(input.kind);
-    return Math.round((low + (row?.share ?? 0) * (high - low)) * 100) / 100;
+    const value = low + (row?.share ?? 0) * (high - low);
+    const whole = input.kind.type === "Dmx8" || input.kind.type === "Dmx16";
+    return whole ? Math.round(value) : Math.round(value * 100) / 100;
   });
   const bounds = $derived(input ? range(input.kind) : ([0, 1] as [number, number]));
   const setFixed = (value: number) =>
@@ -445,6 +447,7 @@
   }
   .fixed {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 8px;
     min-height: 34px;

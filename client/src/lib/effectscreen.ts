@@ -54,6 +54,9 @@ const sameTarget = (a: EffectTarget | undefined, b: EffectTarget | undefined) =>
 type ChannelTarget = EffectTarget & { type: "GroupChannel" };
 const isChannel = (t: EffectTarget): t is ChannelTarget => t.type === "GroupChannel";
 
+/** The attributes of a fixture, each once; a fine channel repeats one. */
+const attributesOf = (f: FixtureState) => [...new Set(f.channels)];
+
 const fixtureById = (show: State, id: number) => show.fixtures.find((f) => f.id === id);
 export const fixtureName = (show: State, id: number) =>
   fixtureById(show, id)?.name ?? `Fixture ${id}`;
@@ -413,7 +416,7 @@ function runs(show: State, i: Instance): { group: string | null; fixtures: numbe
 
 const fixtureChannels = (fixture: FixtureState, channels: EffectChannel[]) =>
   channels.flatMap((c) =>
-    c.to === "Attribute" ? fixture.channels.filter((a) => a === c.attribute) : [],
+    c.to === "Attribute" ? attributesOf(fixture).filter((a) => a === c.attribute) : [],
   );
 
 /** The channels a lane drives on a targeted fixture: set by hand, else by name. */
@@ -434,7 +437,7 @@ function textFor(show: State, i: Instance, lane: string, fixture: number): strin
   const has = found
     ? set
       ? fixtureChannels(found, set)
-      : found.channels.filter((a) => sameName(a, lane))
+      : attributesOf(found).filter((a) => sameName(a, lane))
     : [];
   const [first] = has;
   if (first === undefined) return "?";
@@ -617,7 +620,7 @@ export function channelItems(
     ...found.map(
       (f) =>
         chosenFor(show, i, lane, f.id) ??
-        byName(f.channels.map((attribute): EffectChannel => ({ to: "Attribute", attribute }))),
+        byName(attributesOf(f).map((attribute): EffectChannel => ({ to: "Attribute", attribute }))),
     ),
     ...channels.map(
       (t) =>
