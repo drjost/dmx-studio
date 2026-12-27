@@ -3169,42 +3169,60 @@ Applied in:: <<FR-1045>>
 
 [#Q-561]
 == Q-561: Are the scene actions of buttons built before or with the scene rework?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1063>>, <<FR-1064>>, <<FR-1065>>
 Asked:: 2026-12-27, agent (spec drafts for button actions)
 Recommended:: With the scene rework. "Previous scene", "Default scene" and "Save current scene" need the reworked scenes (snapshots of Live controls with a Default scene), which are not specified yet; built before it, they would have to be built twice. The other button actions (FR-1050 to FR-1062, FR-1066 to FR-1074) do not wait. Alternative: build "Previous scene" now on today's scenes and the other two with the rework.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1063>>, <<FR-1064>>, <<FR-1065>>
 
 [#Q-562]
 == Q-562: When is a button with several actions shown lit?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1068>>
 Asked:: 2026-12-27, agent (spec drafts for button actions)
 Recommended:: Lit while the first action of the press list that has a state is active (scene current, effect running, blackout or freeze on, palette chosen, channel at the action's value); lit while held if no action has a state; a Latch button lit while it is on. It is predictable and lets the operator decide by the order which action the light tells about. Alternatives: lit only while all actions with a state are active; or a choice per button of the action it shows.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1068>>
 
 [#Q-563]
 == Q-563: How is saving a scene from a button allowed?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1065>>
 Asked:: 2026-12-27, agent (spec drafts for button actions)
 Recommended:: A show setting "Buttons may save scenes" in Settings, off in every show until the operator turns it on, and a hold of 1 second on the button to save, with a short flash on the button when the scene is saved. Both guard against an accidental save during a show. Alternatives: a switch on each Save action, off when the action is added; or the setting alone without the hold.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1065>>
 
 [#Q-564]
 == Q-564: How does a MIDI button get an action list?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1069>>, <<FR-1062>>
 Asked:: 2026-12-27, agent (spec drafts for button actions)
 Recommended:: A MIDI button links to a Live button and runs its press and release lists, whether its page is shown or not; the actions are edited in one place, and a page of buttons only for MIDI is possible. The present links of a MIDI button to one target stay. "Go to page" from MIDI acts on the device that reads the controller. Alternative: MIDI links hold an action list of their own, edited in the MIDI settings, which duplicates the editor.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1069>>
 
 [#Q-565]
 == Q-565: What does the fade time override of a button cover?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1060>>
 Asked:: 2026-12-27, agent (spec drafts for button actions)
 Recommended:: Every scene recall from any device, Session rows and MIDI included, but not master palette switches, effect fades or crossfaders moved by hand; it lasts until a button sets Off and is not kept over a restart or a show switch, so that a show always opens with the fade times of its scenes. Alternatives: also palette switches and effect fade-ins; or kept in the show like the grand master (FR-204).
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1060>>
 
 [#Q-566]
 == Q-566: Should a button be able to latch, running its release list on the next press?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1053>>, <<FR-1071>>
 Asked:: 2026-12-27, agent (spec drafts for button actions)
 Recommended:: Yes. A Latch button runs the press list on one press and the release list on the next, so that "on" and "off" of a button with several actions are both under the operator's control; it takes the place of the Toggle behaviour of a whole button, and older Toggle buttons open as Latch buttons that act as before (FR-1071). Alternative: no Latch; only Toggle actions per target, and older Toggle buttons become one Toggle action per target, which changes what a press does when only some of the effects run (FR-399).
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1053>>, <<FR-1071>>

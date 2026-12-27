@@ -1,8 +1,8 @@
 [#ADR-0125]
 = ADR-0125: A button holds an ordered list of actions for press and for release
-:status: proposed
+:status: accepted
 :date: 2026-12-27
-:decision-makers: proposed by agent (spec drafts for button actions); awaits drjost
+:decision-makers: drjost (accepted 2026-12-27), agent (spec drafts for button actions)
 
 Status:: {status}
 Traces to:: <<FR-1050>>, <<FR-1051>>, <<FR-1052>>, <<FR-1053>>, <<FR-1069>>, <<FR-1071>>

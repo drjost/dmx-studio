@@ -655,7 +655,8 @@ wins when several send at once.
 
 [#NEED-079]
 === NEED-079: Run several actions from one button, on press and on release
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: drjost, 2026-12-27 (chat: "live view button control: add the possibility to send output values to channel, start/stop effects and switch scenes. other things a button can send/control?"; answer "all" to the agent's list: several actions per button, press and release, scene actions of the reworked scenes, tempo, effect speed, size and restart, fade time, page navigation, grand master, next and previous master palette)

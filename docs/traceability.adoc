@@ -2809,10 +2809,10 @@
 |<<Q-548,Q-548>> |Does a group channel set by hand show as a row of the group channel stack? |obsolete |<<FR-1004,FR-1004>>, <<FR-1016,FR-1016>> |– |–
 |<<Q-549,Q-549>> |How does a user-set priority per output channel combine with today's rules? |answered |<<NEED-078,NEED-078>> |<<FR-1033,FR-1033>>, <<FR-1035,FR-1035>>, <<FR-1036,FR-1036>>, <<FR-1037,FR-1037>>, <<FR-1038,FR-1038>>, <<FR-1039,FR-1039>>, <<ADR-0124,ADR-0124>> |drjost, 2026-12-27
 |<<Q-560,Q-560>> |Which outputs does a palette card of By control list? |answered |<<US-638,US-638>> |<<FR-1045,FR-1045>> |drjost, 2026-12-27
-|<<Q-561,Q-561>> |Are the scene actions of buttons built before or with the scene rework? |open |<<FR-1063,FR-1063>>, <<FR-1064,FR-1064>>, <<FR-1065,FR-1065>> |– |–
-|<<Q-562,Q-562>> |When is a button with several actions shown lit? |open |<<FR-1068,FR-1068>> |– |–
-|<<Q-563,Q-563>> |How is saving a scene from a button allowed? |open |<<FR-1065,FR-1065>> |– |–
-|<<Q-564,Q-564>> |How does a MIDI button get an action list? |open |<<FR-1062,FR-1062>>, <<FR-1069,FR-1069>> |– |–
-|<<Q-565,Q-565>> |What does the fade time override of a button cover? |open |<<FR-1060,FR-1060>> |– |–
-|<<Q-566,Q-566>> |Should a button be able to latch, running its release list on the next press? |open |<<FR-1053,FR-1053>>, <<FR-1071,FR-1071>> |– |–
+|<<Q-561,Q-561>> |Are the scene actions of buttons built before or with the scene rework? |answered |<<FR-1063,FR-1063>>, <<FR-1064,FR-1064>>, <<FR-1065,FR-1065>> |<<FR-1063,FR-1063>>, <<FR-1064,FR-1064>>, <<FR-1065,FR-1065>> |drjost, 2026-12-27
+|<<Q-562,Q-562>> |When is a button with several actions shown lit? |answered |<<FR-1068,FR-1068>> |<<FR-1068,FR-1068>> |drjost, 2026-12-27
+|<<Q-563,Q-563>> |How is saving a scene from a button allowed? |answered |<<FR-1065,FR-1065>> |<<FR-1065,FR-1065>> |drjost, 2026-12-27
+|<<Q-564,Q-564>> |How does a MIDI button get an action list? |answered |<<FR-1062,FR-1062>>, <<FR-1069,FR-1069>> |<<FR-1069,FR-1069>> |drjost, 2026-12-27
+|<<Q-565,Q-565>> |What does the fade time override of a button cover? |answered |<<FR-1060,FR-1060>> |<<FR-1060,FR-1060>> |drjost, 2026-12-27
+|<<Q-566,Q-566>> |Should a button be able to latch, running its release list on the next press? |answered |<<FR-1053,FR-1053>>, <<FR-1071,FR-1071>> |<<FR-1053,FR-1053>>, <<FR-1071,FR-1071>> |drjost, 2026-12-27
 |===
