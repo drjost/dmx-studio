@@ -3226,3 +3226,13 @@ Recommended:: Yes. A Latch button runs the press list on one press and the relea
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-27
 Applied in:: <<FR-1053>>, <<FR-1071>>
+
+[#Q-590]
+== Q-590: Is the lit cell of a colour grid the same on every device?
+Status:: answered
+Traces to:: <<FR-1163>>
+Asked:: 2026-12-27, agent (colour grid control)
+Recommended:: No. Each device marks the colour it sent last, as the colour row, the gobo wheel and the positions controls do; the value itself is on every device in the output. Alternative: the server keeps the last colour of each grid and every device lights it, which needs a new command and stored state.
+Answer:: As recommended.
+Answered by:: agent, 2026-12-27, on the task's instruction to take the recommendation; drjost may change it
+Applied in:: <<FR-1163>>
