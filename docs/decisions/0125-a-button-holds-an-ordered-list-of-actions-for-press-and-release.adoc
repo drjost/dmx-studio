@@ -1,0 +1,57 @@
+[#ADR-0125]
+= ADR-0125: A button holds an ordered list of actions for press and for release
+:status: accepted
+:date: 2026-12-27
+:decision-makers: drjost (accepted 2026-12-27), agent (spec drafts for button actions)
+
+Status:: {status}
+Traces to:: <<FR-1050>>, <<FR-1051>>, <<FR-1052>>, <<FR-1053>>, <<FR-1069>>, <<FR-1071>>
+
+== Context and problem statement
+
+A button control has a list of targets and one behaviour for all of them
+(FR-393, FR-399, send amounts by ADR-0074); a MIDI button has one link
+(ADR-0078). For buttons, this decision replaces the one behaviour of FR-393
+and FR-399; those requirements are replaced once FR-1050 is approved. drjost wants a
+button to set a channel to 40 %, start an effect and switch a scene at once,
+and to do other things on release (NEED-079). Where do these actions live?
+
+== Decision drivers
+
+* One press, several kinds of action, each with its own value.
+* Different actions on press and on release; Flash keeps working.
+* Older shows open and act as before (FR-1071).
+* MIDI buttons run the same actions without a second editor.
+
+== Considered options
+
+* Do nothing: keep targets plus one behaviour per button.
+* Macro objects: named action lists in the show, which buttons and MIDI
+  links reference.
+* Keep one link per button and add a link type Macro that names such a list.
+* An ordered list of actions in the button itself, one for press and one
+  for release.
+
+== Decision outcome
+
+Chosen option: "an ordered list of actions in the button itself", because
+the operator sees and edits what a button does where the button is, no
+second kind of object has to be named, kept and deleted, and the old
+targets map one to one onto actions. MIDI reuses the lists by linking to a
+Live button (FR-1069, Q-564), which gives the reuse a macro would.
+
+=== Consequences
+
+* Good, because one editor in the button properties (FR-1070) and one rule
+  for screen, phone and MIDI.
+* Good, because each action carries its own value; send amounts become values.
+* Bad, because the same list on two buttons is two copies; a linked copy of
+  the control (FR-717) is the way to share it.
+* Bad, because the show file changes form and older versions of the app
+  cannot read shows saved with action lists.
+* Faders, knobs and other kinds keep targets and behaviour.
+
+=== Confirmation
+
+Tests for FR-1050 to FR-1053 and FR-1071: every button of the demo show
+sends the same messages after loading as before.

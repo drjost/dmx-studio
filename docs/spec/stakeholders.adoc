@@ -652,3 +652,17 @@ priority among the sources that drive it and how they combine (highest,
 lowest, latest, top of the list, added up or averaged), and see and drag
 the sources in that order in Signal flow, so that the source they choose
 wins when several send at once.
+
+[#NEED-079]
+=== NEED-079: Run several actions from one button, on press and on release
+Status:: approved
+Approved by:: drjost, 2026-12-27
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: drjost, 2026-12-27 (chat: "live view button control: add the possibility to send output values to channel, start/stop effects and switch scenes. other things a button can send/control?"; answer "all" to the agent's list: several actions per button, press and release, scene actions of the reworked scenes, tempo, effect speed, size and restart, fade time, page navigation, grand master, next and previous master palette)
+
+The lighting operator wants one Live button, or one button of a MIDI
+controller, to do several things at once in an order they choose, such as
+recalling a scene, starting an effect and setting the haze to 40 %, and to
+do something else when the button is let go, so that a song cue, a strobe
+hit or a jump back to the previous look takes one finger during the show.
