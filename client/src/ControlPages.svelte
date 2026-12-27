@@ -39,6 +39,7 @@
   import { displayItems, standardControlsHint } from "./lib/displays";
   import { linkedCopy, placementCount, shareEdit } from "./lib/placements";
   import { rememberedLevel } from "./lib/controls";
+  import { onPageRequest } from "./lib/navigate";
   import PlacementMark from "./components/PlacementMark.svelte";
   import ControlProperties from "./components/ControlProperties.svelte";
   import LiveControl from "./components/LiveControl.svelte";
@@ -103,6 +104,24 @@
   // A drawer item chosen by a tap; the next tap on a cell drops it there.
   let armed: DrawerItem | undefined = $state();
   let confirmDelete = $state(false);
+
+  // @req FR-1062: a button of this device asks for a page.
+  $effect(() =>
+    onPageRequest((request) => {
+      // @req FR-1082
+      if (request.page === undefined) {
+        storeTab("Live", "session");
+        session = true;
+        return;
+      }
+      const found = layout?.pages.findIndex((p) => p.name === request.page) ?? -1;
+      if (found < 0) return;
+      storeTab("Live", `page:${request.page}`);
+      session = false;
+      page = found;
+      selected = undefined;
+    }),
+  );
 
   const current = $derived(layout ? Math.min(page, Math.max(layout.pages.length - 1, 0)) : 0);
   const shownPage = $derived(layout?.pages[current]);

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
   // One control card of a page on the phone (board Phone, FR-504): a card with
   // a state line for buttons, a vertical fader with its value, a palette of
   // swatches and a position pad. Other kinds sit in a card as on the wide layout.
@@ -8,13 +9,13 @@
   import type { Control } from "../protocol/Control";
   import type { State } from "../protocol/State";
   import {
-    behaviourOf,
     levelMessages,
     positionMessage,
     derivedLevel,
     rememberedLevel,
-    pressMessages,
-    releaseMessages,
+    isHeld,
+    operateButton,
+    releaseLater,
     rowColours,
     rowPressMessages,
     travelOf,
@@ -80,22 +81,27 @@
 
   // Buttons: a tap goes, a Flash button holds while it is pressed (FR-399, FR-400).
   let held = $state(false);
-  const behaviour = $derived(behaviourOf(control));
   const on = $derived(buttonOn(control, show, held));
+  // @req FR-1051: a button that acts when it is let go is held.
+  const holds = $derived(isHeld(control));
   function press() {
-    if (behaviour !== "Flash") sendAll(pressMessages(control, show, selection));
+    if (!holds) operateButton(control, show, selection, true, send);
   }
   function hold(event: PointerEvent) {
-    if (behaviour !== "Flash" || held) return;
+    if (!holds || held) return;
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     held = true;
-    sendAll(pressMessages(control, show, selection));
+    operateButton(control, show, selection, true, send);
   }
   function letGo() {
     if (!held) return;
     held = false;
-    sendAll(releaseMessages(control, show, selection));
+    operateButton(control, show, selection, false, send);
   }
+  onDestroy(() => {
+    if (!held) return;
+    releaseLater(control, show, selection, send);
+  });
 
   // Faders (FR-401).
   let moved: number | undefined = $state();

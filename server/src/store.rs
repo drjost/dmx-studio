@@ -478,9 +478,10 @@ impl ProjectStore {
             }
         };
         if outputs == Outputs::FromActive {
-            project.outputs = match self.active() {
-                Some(active) => self.load(&active)?.outputs,
-                None => Default::default(),
+            project.outputs = match self.active().map(|active| self.load(&active)) {
+                // An active project of an older format has no say (FR-1075).
+                None | Some(Err(ProjectError::OlderVersion { .. })) => Default::default(),
+                Some(active) => active?.outputs,
             };
         }
         self.write(&project)?;
@@ -523,7 +524,9 @@ impl ProjectStore {
             )
             .optional()
             .map_err(db)?;
-        if stored.is_none_or(|stored| stored == data) {
+        // A project the server cannot open for its format version stays as
+        // it is (FR-1075).
+        if stored.is_none_or(|stored| stored == data || projects::of_other_version(&stored)) {
             return Ok(());
         }
         self.connection
@@ -723,7 +726,11 @@ impl ProjectStore {
                 key.name
             )));
         };
-        if let Some(active) = self.active() {
+        if let Some(active) = self.active()
+            // A project of an older format cannot be opened any more, so it
+            // holds no type back (FR-1075).
+            && !matches!(self.load(&active), Err(ProjectError::OlderVersion { .. }))
+        {
             let project = self.load(&active)?;
             let used = project
                 .fixture_types

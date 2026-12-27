@@ -6,6 +6,7 @@ import type { ControlKind } from "../protocol/ControlKind";
 import type { Layout } from "../protocol/Layout";
 import type { Link } from "../protocol/Link";
 import type { State } from "../protocol/State";
+import { targetsOf } from "./pages";
 
 /** Rows and columns of every page (FR-382, ADR-0064). */
 export const ROWS = 6;
@@ -24,6 +25,7 @@ export const DEFAULT_SIZE: Record<ControlKind, { w: number; h: number }> = {
   ColourMixer: { w: 3, h: 2 },
   Positions: { w: 4, h: 1 },
   ColourRow: { w: 3, h: 1 },
+  ColourGrid: { w: 3, h: 2 },
   FixtureColours: { w: 4, h: 1 },
   FixturePlan: { w: 3, h: 2 },
   LevelMeter: { w: 2, h: 2 },
@@ -32,7 +34,7 @@ export const DEFAULT_SIZE: Record<ControlKind, { w: number; h: number }> = {
 
 /** The first target of a control, or its one link of ADR-0022. */
 export function firstLink(control: Control): Link | null {
-  return control.targets?.[0] ?? control.link ?? null;
+  return targetsOf(control)[0] ?? null;
 }
 
 /** A layout after an edit; with `error`, the layout is the one before it. */
@@ -56,6 +58,7 @@ const NAMES: Record<ControlKind, string> = {
   ColourMixer: "Mixer",
   Positions: "Positions",
   ColourRow: "Colour row",
+  ColourGrid: "Colour grid",
   FixtureColours: "Fixture colours",
   FixturePlan: "Fixture plan",
   LevelMeter: "Level meter",

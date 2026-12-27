@@ -134,6 +134,15 @@ show_tempo?: number,
  */
 current_scene?: string, 
 /**
+ * The fade time that every recall takes instead of its scene's, while a
+ * button set one (FR-1060).
+ */
+recall_fade_ms?: number, 
+/**
+ * Whether the next recall cuts (FR-1061).
+ */
+next_instant?: boolean, 
+/**
  * The scene a Status display names (FR-913).
  */
 status_scene?: string, 

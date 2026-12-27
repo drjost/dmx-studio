@@ -3,6 +3,7 @@
 // target, what a control reaches per fixture, and the connection matrix.
 // Free of the DOM.
 import type { Attribute } from "../protocol/Attribute";
+import { GRID_CHANNELS } from "./colourgrid";
 import type { Control } from "../protocol/Control";
 import type { FixtureState } from "../protocol/FixtureState";
 import type { Layout } from "../protocol/Layout";
@@ -162,6 +163,12 @@ export function drivenAttributes(control: Control): Attribute[] {
     case "ColourPicker":
     case "ColourRow":
       return ["Red", "Green", "Blue", ...COLOUR_EXTRAS];
+    // Its own values only, nothing is mixed (FR-1161).
+    case "ColourGrid":
+      return [
+        ...GRID_CHANNELS.map(([attribute]) => attribute),
+        ...(control.grid_intensity === undefined ? [] : ["Intensity" as const]),
+      ];
     case "ColourMixer":
       return [...mixerChannels(control.mixer ?? "Rgb"), ...COLOUR_EXTRAS].filter(
         (c, i, all) => all.indexOf(c) === i,
@@ -190,6 +197,7 @@ export function fixedAttribute(control: Control): string | null {
       return "Pan and tilt";
     case "ColourPicker":
     case "ColourRow":
+    case "ColourGrid":
     case "ColourMixer":
       return "Colour channels";
     case "GoboWheel":
