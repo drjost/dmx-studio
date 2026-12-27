@@ -455,6 +455,34 @@ describe("the position of a fader", () => {
   });
 });
 
+describe("the position of a Level fader on a group", () => {
+  const fader = (extra: Partial<Control> = {}) =>
+    control("Fader", [{ type: "Group", name: "Spots" }], { name: "Spots fader", ...extra });
+  const mastered = (master: number | undefined, levels = {}) => {
+    const state = show({ control_levels: [{ control: "Spots fader", level: 30 }] });
+    for (const g of state.groups) if (g.name === "Spots") g.master = master;
+    for (const f of state.fixtures) f.levels = levels;
+    return state;
+  };
+
+  // The fader drives the group master (Q-302), not the intensity of the fixtures.
+  // @req FR-401, FR-541, FR-009
+  it("is the group master it drives, not the intensity of the fixtures", () => {
+    expect(levelOf(fader(), mastered(60), [])).toBe(60);
+    expect(levelOf(fader(), mastered(60, { Intensity: 10 }), [])).toBe(60);
+    // A group whose master was never set is at 100 %.
+    expect(levelOf(fader(), mastered(undefined), [])).toBe(100);
+  });
+
+  // @req FR-401, FR-416, FR-009
+  it("is the kept position where the fader is shaped, as the master does not tell it", () => {
+    const shaped = fader({
+      shape: { low: 0, high: 50, invert: false, curve: "Linear", strength: 0, fan: 0 },
+    });
+    expect(levelOf(shaped, mastered(15), [])).toBe(30);
+  });
+});
+
 describe("a control on a raw channel", () => {
   // @req FR-420, FR-421, FR-371
   it("sends as a control named after it, not as a value set by hand", () => {

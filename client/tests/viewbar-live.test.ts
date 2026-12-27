@@ -421,6 +421,44 @@ describe("the view bar of Effects, Definitions", () => {
     expect(sent).toContainEqual({ type: "ListEffectLibrary" });
   });
 
+  // Switching the sub-view moves neither the sub-views nor the left column.
+  // @req US-644, FR-1081, FR-1087, FR-1100
+  it("keeps the zone before the sub-views and the left column of In the show", () => {
+    open(EffectsScreen, { show: running() });
+    const start = () => [zones().slice(0, 2), names("left"), names("tabs")];
+    const before = start();
+    click("Definitions", bar());
+    expect(start()).toEqual(before);
+    const held = must(zone("left").querySelector("button"));
+    expect(held.disabled).toBe(true);
+    expect(held.getAttribute("aria-hidden")).toBe("true");
+    expect(held.classList.contains("vb-reserved")).toBe(true);
+    // The definitions are the left column, the editor stands beside it.
+    expect(document.querySelector('.defs > nav[aria-label="Effects"] + .scroll')).not.toBeNull();
+    expect(document.querySelector('.scroll nav[aria-label="Effects"]')).toBeNull();
+  });
+
+  // The hint names only buttons that the editor has.
+  // @req FR-1100, FR-1000
+  it("describes the editor by the names of its buttons", () => {
+    open(EffectsScreen, { show: running() });
+    click("Definitions", bar());
+    const hint = text(must(document.querySelector(".editor .heading p")));
+    const buttons = all(".editor button").map(text);
+    for (const name of ["+ Channel", "+ Built-in", "+ Add step", "Publish"]) {
+      expect(hint).toContain(name);
+    }
+    for (const name of ["+ Channel", "+ Built-in", "+ Add step"]) expect(buttons).toContain(name);
+  });
+
+  // @req FR-821, FR-1085, FR-1100
+  it("says where Store in library is when the library is empty", () => {
+    open(EffectsScreen, { show: running(), effectLibrary: [] });
+    click("Definitions", bar());
+    click("From library", bar());
+    expect(document.body.textContent).toContain("Store in library” in the ⋯ menu");
+  });
+
   // @req US-644, FR-1085, FR-1100
   it("disables the rare actions without a definition", () => {
     open(EffectsScreen, { show: show() });

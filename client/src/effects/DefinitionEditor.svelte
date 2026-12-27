@@ -229,9 +229,12 @@
   <div class="heading">
     <div class="fx-grow">
       <h1>{definition.name} · effect definition</h1>
+      <!-- @req FR-1100: names only what the editor shows today. -->
       <p>
-        Change a setting's channel with its ▾ menu, or drag its port chip on the lanes to another
-        lane. A lane nobody uses folds away. Output names can be renamed in place.
+        Each row is a lane, from Input through the steps to Output. Add an input with + Channel or +
+        Built-in and a step with + Add step. Choose what a setting reads with its ▾ menu, drag the
+        dot of a lane onto a setting, or drag a → label to another lane. Publish gives a lane to the
+        fixtures; its name can be changed in place. A lane nobody uses folds away.
       </p>
     </div>
     <!-- @req FR-811 -->
@@ -358,9 +361,7 @@
             </button>
           </div>
         {/each}
-        <div class="note">
-          The names match fixture channels, so a new instance offers to connect them.
-        </div>
+        <div class="note">An instance connects a name to the fixture channel of the same name.</div>
       </div>
     </div>
 

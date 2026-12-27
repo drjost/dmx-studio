@@ -1187,6 +1187,7 @@
 |<<FR-415,FR-415>> |Show the attribute a control kind fixes |implemented |<<NEED-015,NEED-015>> |<<US-165,US-165>> |– |`+client/tests/linking.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
 |<<FR-416,FR-416>> |Limit a control to a range |implemented |<<NEED-015,NEED-015>> |<<US-166,US-166>> |<<ADR-0074,ADR-0074>> |<<TC-107,TC-107>> +
+`+client/tests/controls.test.ts+` +
 `+client/tests/linking.test.ts+` +
 `+server/tests/it/linking.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/linking.ts+`
@@ -1499,8 +1500,10 @@
 `+server/src/engine/mixing.rs+` +
 `+server/src/main.rs+` +
 `+server/src/store.rs+`
-|<<FR-541,FR-541>> |Group master |implemented |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-118,US-118>> |<<ADR-0060,ADR-0060>> |`+client/tests/mixing.test.ts+` +
+|<<FR-541,FR-541>> |Group master |implemented |<<NEED-018,NEED-018>>, <<NEED-035,NEED-035>> |<<US-118,US-118>> |<<ADR-0060,ADR-0060>> |`+client/tests/controls.test.ts+` +
+`+client/tests/mixing.test.ts+` +
 `+server/tests/it/mute_solo.rs+` |`+client/src/GroupMixer.svelte+` +
+`+client/src/lib/controls.ts+` +
 `+client/src/lib/mixing.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+server/src/engine.rs+` +
@@ -1759,7 +1762,8 @@
 `+server/tests/it/effect_sources.rs+` +
 `+server/tests/it/effects_scheduling.rs+` |`+server/src/effects/plan.rs+` +
 `+server/src/engine/effects.rs+`
-|<<FR-821,FR-821>> |Keep definitions in the show and in a shared library |implemented |<<NEED-007,NEED-007>>, <<NEED-070,NEED-070>> |<<US-511,US-511>> |<<ADR-0113,ADR-0113>> |`+server/tests/it/effects_library.rs+` +
+|<<FR-821,FR-821>> |Keep definitions in the show and in a shared library |implemented |<<NEED-007,NEED-007>>, <<NEED-070,NEED-070>> |<<US-511,US-511>> |<<ADR-0113,ADR-0113>> |`+client/tests/viewbar-live.test.ts+` +
+`+server/tests/it/effects_library.rs+` +
 `+server/tests/it/effects_project.rs+` |`+client/src/effects/Definitions.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/store.rs+` +
@@ -2211,7 +2215,8 @@
 `+client/src/lib/effects.ts+` +
 `+server/src/effects/preview.rs+` +
 `+server/src/web.rs+`
-|<<FR-1000,FR-1000>> |Short list to add a step |implemented |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |`+client/tests/effects-editor-layout.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+` +
+|<<FR-1000,FR-1000>> |Short list to add a step |implemented |<<NEED-070,NEED-070>> |<<US-500,US-500>> |– |`+client/tests/effects-editor-layout.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+` +
 `+client/src/effects/StepList.svelte+`
 |<<FR-1001,FR-1001>> |Only the step columns scroll sideways |implemented |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |`+client/tests/effects-editor-layout.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+`
 |<<FR-1002,FR-1002>> |Fold a single step |implemented |<<NEED-070,NEED-070>> |<<US-503,US-503>> |– |`+client/tests/effects-editor-layout.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+` +
@@ -2446,7 +2451,8 @@
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-1081,FR-1081>> |Fixed order of the zones of the view bar |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
-`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+`
+`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
+`+client/src/effects/Definitions.svelte+`
 |<<FR-1082,FR-1082>> |Sub-views as one segmented control |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/phone-touch.test.ts+` +
 `+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
@@ -2506,7 +2512,8 @@
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/ConnectionsScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
-|<<FR-1091,FR-1091>> |View bar of Setup |implemented |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
+|<<FR-1091,FR-1091>> |View bar of Setup |implemented |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/stageplan-place.test.ts+` +
+`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
 |<<FR-1092,FR-1092>> |Search the patch list in Setup |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-1093,FR-1093>> |Panels of Setup |implemented |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
@@ -2522,7 +2529,8 @@
 |<<FR-1099,FR-1099>> |View bar of Effects, In the show |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/InstanceList.svelte+` +
 `+client/src/effects/RunningChips.svelte+` +
 `+client/src/screens/EffectsScreen.svelte+`
-|<<FR-1100,FR-1100>> |View bar of Effects, Definitions |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/Definitions.svelte+` +
+|<<FR-1100,FR-1100>> |View bar of Effects, Definitions |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+client/src/effects/Definitions.svelte+` +
 `+client/src/screens/EffectsScreen.svelte+`
 |<<FR-1101,FR-1101>> |View bar of Connections |implemented |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ConnectionsScreen.svelte+`
 |<<FR-1102,FR-1102>> |Settings and Projects without a view bar |implemented |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ProjectsScreen.svelte+` +
