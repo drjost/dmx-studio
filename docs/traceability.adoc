@@ -1271,11 +1271,13 @@
 `+server/tests/it/projects.rs+` +
 `+server/tests/it/session.rs+` |–
 |<<FR-443,FR-443>> |One clip plays per column |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+server/tests/it/session.rs+` |`+server/src/engine/session.rs+`
-|<<FR-444,FR-444>> |Choose the launch quantisation |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |– |`+client/tests/session.test.ts+` +
+|<<FR-444,FR-444>> |Choose the launch quantisation |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |– |`+client/tests/session-hidden.test.ts+` +
+`+client/tests/session.test.ts+` +
 `+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/SessionBar.svelte+` +
 `+client/src/components/TempoLaunch.svelte+` +
 `+client/src/lib/session.ts+` +
+`+client/src/phone/PhoneLive.svelte+` +
 `+client/src/phone/PhoneSession.svelte+` +
 `+server/src/engine/session.rs+` +
 `+server/src/projects.rs+`
@@ -2498,12 +2500,14 @@
 `+client/tests/viewbar.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
 `+client/src/SignalFlowByFixture.svelte+` +
 `+client/src/components/ViewBar.svelte+`
-|<<FR-1090,FR-1090>> |No item of a view is removed |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
+|<<FR-1090,FR-1090>> |No item of a view is removed |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/session-hidden.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/SignalFlowByControl.svelte+` +
 `+client/src/SignalFlowByFixture.svelte+` +
 `+client/src/effects/Definitions.svelte+` +
 `+client/src/effects/InstanceList.svelte+` +
+`+client/src/phone/PhoneLive.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/ConnectionsScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
