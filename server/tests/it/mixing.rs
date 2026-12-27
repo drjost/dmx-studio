@@ -51,20 +51,26 @@ fn dmx(level: f32) -> u8 {
     Percent(level).to_dmx()
 }
 
-// @req US-119, FR-339, FR-371
+// @req US-119, FR-339, FR-371, FR-1148
 #[test]
-fn a_channel_set_by_hand_wins_over_a_later_scene_until_it_is_released() {
-    let (mut engine, _) = rig();
+fn a_channel_set_by_hand_wins_until_it_is_released_or_a_recall_sets_it() {
+    let (mut engine, ids) = rig();
     let now = Instant::now();
     engine.recall_scene("Look", now).unwrap();
 
     engine.set_channel(1, 1, dmx(20.0)).unwrap();
-    engine.recall_scene("Look", now).unwrap();
+    engine.set(&ids[..1], Attribute::Intensity, Percent(50.0));
 
     assert_eq!(output(&engine, 1), dmx(20.0), "set by hand stays");
     assert_eq!(engine.set_channels(1), vec![1], "marked as set by hand");
     engine.release_channel(1, 1).unwrap();
-    assert_eq!(output(&engine, 1), dmx(80.0), "follows the scene again");
+    assert_eq!(output(&engine, 1), dmx(50.0), "follows the sources again");
+
+    engine.set_channel(1, 1, dmx(20.0)).unwrap();
+    engine.recall_scene("Look", now).unwrap();
+
+    assert_eq!(output(&engine, 1), dmx(80.0), "the recall releases the hold");
+    assert!(engine.set_channels(1).is_empty());
 }
 
 // @req US-119, FR-371
@@ -93,8 +99,8 @@ fn a_value_set_by_hand_on_one_fixture_wins_over_scenes_and_controls() {
     let (mut engine, ids) = rig();
     let now = Instant::now();
 
-    engine.set_by_hand(&ids[..1], Attribute::Red, Percent(10.0));
     engine.recall_scene("Look", now).unwrap();
+    engine.set_by_hand(&ids[..1], Attribute::Red, Percent(10.0));
     engine.set_from("Red fader", &ids, Attribute::Red, Percent(50.0));
 
     assert_eq!(output(&engine, 2), dmx(10.0), "set by hand");
@@ -132,12 +138,12 @@ fn opening_a_project_releases_every_channel_set_by_hand() {
 fn a_group_channel_set_in_the_channels_view_counts_as_set_by_hand() {
     let (mut engine, ids) = rig();
     let now = Instant::now();
+    engine.recall_scene("Look", now).unwrap();
     engine.set_by_hand(&ids[..1], Attribute::Intensity, Percent(10.0));
 
     engine
         .set_group_channel_by_hand("Front", "Intensity", Percent(60.0), now)
         .unwrap();
-    engine.recall_scene("Look", now).unwrap();
 
     assert_eq!(output(&engine, 1), dmx(10.0), "fixture set by hand itself");
     for channel in [5, 9, 13] {
@@ -167,17 +173,12 @@ fn the_highest_intensity_of_a_scene_and_a_control_wins() {
 
 // @req US-120, FR-1037
 #[test]
-fn the_latest_scene_wins_inside_the_scenes_and_a_scene_fader_counts_on_its_own() {
+fn the_latest_scene_wins_inside_the_scenes() {
     let (mut engine, _) = rig();
     let now = Instant::now();
     engine.recall_scene("Look", now).unwrap();
     engine.recall_scene("Dim", now).unwrap();
     assert_eq!(output(&engine, 1), dmx(20.0), "latest scene");
-
-    engine.set_scene_fader("Look", Percent(50.0)).unwrap();
-    assert_eq!(output(&engine, 1), dmx(40.0), "fader is higher");
-    engine.set_scene_fader("Look", Percent(10.0)).unwrap();
-    assert_eq!(output(&engine, 1), dmx(20.0), "scenes are higher");
 }
 
 // @req US-120, FR-1037

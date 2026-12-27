@@ -264,36 +264,17 @@ fn a_launched_row_is_the_status_scene() {
 
 // @req FR-913
 #[test]
-fn scenes_up_on_scene_faders_are_named() {
-    let (mut engine, _) = rig();
-    engine.recall_scene("Warm", Instant::now()).unwrap();
-    assert!(engine.raised_scenes().is_empty());
-
-    engine.set_scene_fader("Warm", Percent(50.0)).unwrap();
-    engine.set_scene_fader("Cold", Percent(50.0)).unwrap();
-    engine.set_scene_fader("Blue", Percent(50.0)).unwrap();
-
-    // The status scene itself is not counted.
-    assert_eq!(engine.raised_scenes(), vec!["Blue", "Cold"]);
-}
-
-// @req FR-913
-#[test]
 fn the_status_reaches_every_device() {
     let (engine, _) = rig();
     let running = engine::spawn(engine, Output::new().unwrap());
     running.send(Command::RecallScene {
         name: "Warm".into(),
     });
-    running.send(Command::SetSceneFader {
-        name: "Cold".into(),
-        level: Percent(30.0),
-    });
     let state = running.handle().state();
     let deadline = Instant::now() + Duration::from_secs(2);
     loop {
         let s = state.borrow().clone();
-        if s.status_scene.as_deref() == Some("Warm") && s.raised_scenes == ["Cold"] {
+        if s.status_scene.as_deref() == Some("Warm") && !s.scene_modified {
             break;
         }
         assert!(Instant::now() < deadline, "no status in the state");

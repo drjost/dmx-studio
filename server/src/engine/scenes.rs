@@ -863,7 +863,7 @@ impl Engine {
         if scene == DEFAULT_SCENE && !on {
             return Err(EngineError("the Default scene holds every part".into()));
         }
-        if !self.all_parts().contains(part) {
+        if on && !self.all_parts().contains(part) {
             return Err(EngineError("the show has no such part".into()));
         }
         let mut changed = self.scenes[index].clone();

@@ -225,7 +225,7 @@ fn the_report_shows_exactly_the_values_of_the_frame() {
             1 => engine
                 .send_group_channel("B", "Front", "Red", level, now)
                 .unwrap(),
-            2 => engine.set_scene_fader("Look", level).unwrap(),
+            2 => engine.recall_scene("Look", now).unwrap(),
             _ => engine.set(&ids[1..], Attribute::Red, level),
         }
         let frame = engine.frame_at(now).universe(1);
@@ -260,7 +260,6 @@ fn a_control_lists_every_fixture_channel_it_reaches_and_who_overrules_it() {
         .send_group_channel("Master", "Front", "Intensity", Percent(50.0), now)
         .unwrap();
     engine.set_from("Par 2 up", &ids[1..2], Attribute::Intensity, Percent(20.0));
-    engine.set_scene_fader("Look", Percent(0.0)).unwrap();
     engine.recall_scene("Look", now).unwrap();
 
     let report = engine.flow(

@@ -72,15 +72,14 @@ fn the_grand_master_at_half_halves_the_intensity_of_an_active_scene() {
 
 // @req US-090, FR-200
 #[test]
-fn the_grand_master_scales_scene_faders_and_manual_changes() {
+fn the_grand_master_scales_scenes_and_manual_changes() {
     let (mut engine, ids) = front();
-    engine.set_scene_fader("Front", Percent(100.0)).unwrap();
-    // Above the fader, as the highest intensity wins (FR-1037).
+    engine.recall_scene("Front", Instant::now()).unwrap();
     engine.set(&ids[1..], Attribute::Intensity, Percent(90.0));
 
     engine.set_grand_master(Percent(50.0));
 
-    assert_eq!(channel(&engine, 1), Percent(40.0).to_dmx(), "fader");
+    assert_eq!(channel(&engine, 1), Percent(40.0).to_dmx(), "scene");
     assert_eq!(channel(&engine, 3), Percent(45.0).to_dmx(), "manual change");
 }
 

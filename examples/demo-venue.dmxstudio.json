@@ -1,6 +1,6 @@
 {
   "format": "dmx-studio-project",
-  "version": 2,
+  "version": 3,
   "name": "Demo Venue",
   "fixture_types": [
     {
@@ -587,6 +587,566 @@
   ],
   "scenes": [
     {
+      "name": "Default",
+      "fade_ms": 2000,
+      "values": [
+        {
+          "fixture": 1,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 1,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 1,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 2,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 2,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 3,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 3,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 4,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 4,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 5,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 5,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 6,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 6,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 7,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 7,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Intensity",
+          "level": 44.01
+        },
+        {
+          "fixture": 8,
+          "attribute": "Red",
+          "level": 82.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Green",
+          "level": 40.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "Blue",
+          "level": 0.0
+        },
+        {
+          "fixture": 8,
+          "attribute": "White",
+          "level": 18.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Intensity",
+          "level": 15.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Pan",
+          "level": 20.0
+        },
+        {
+          "fixture": 9,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Intensity",
+          "level": 15.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Pan",
+          "level": 35.0
+        },
+        {
+          "fixture": 10,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Intensity",
+          "level": 15.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Pan",
+          "level": 50.0
+        },
+        {
+          "fixture": 11,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Intensity",
+          "level": 15.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Blue",
+          "level": 30.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Pan",
+          "level": 50.0
+        },
+        {
+          "fixture": 12,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Intensity",
+          "level": 15.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Blue",
+          "level": 30.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Pan",
+          "level": 65.0
+        },
+        {
+          "fixture": 13,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Intensity",
+          "level": 15.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Blue",
+          "level": 30.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Pan",
+          "level": 80.0
+        },
+        {
+          "fixture": 14,
+          "attribute": "Tilt",
+          "level": 40.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Intensity",
+          "level": 30.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "Blue",
+          "level": 15.0
+        },
+        {
+          "fixture": 15,
+          "attribute": "White",
+          "level": 35.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Intensity",
+          "level": 30.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "Blue",
+          "level": 15.0
+        },
+        {
+          "fixture": 16,
+          "attribute": "White",
+          "level": 35.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Intensity",
+          "level": 30.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "Blue",
+          "level": 15.0
+        },
+        {
+          "fixture": 17,
+          "attribute": "White",
+          "level": 35.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Intensity",
+          "level": 30.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Red",
+          "level": 100.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Green",
+          "level": 55.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "Blue",
+          "level": 15.0
+        },
+        {
+          "fixture": 18,
+          "attribute": "White",
+          "level": 35.0
+        },
+        {
+          "fixture": 19,
+          "attribute": "Intensity",
+          "level": 60.0
+        },
+        {
+          "fixture": 20,
+          "attribute": "Intensity",
+          "level": 60.0
+        },
+        {
+          "fixture": 21,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 21,
+          "attribute": "Shutter",
+          "level": 0.0
+        },
+        {
+          "fixture": 22,
+          "attribute": "Intensity",
+          "level": 0.0
+        },
+        {
+          "fixture": 22,
+          "attribute": "Shutter",
+          "level": 0.0
+        },
+        {
+          "fixture": 23,
+          "attribute": "Intensity",
+          "level": 30.0
+        },
+        {
+          "fixture": 24,
+          "attribute": "Intensity",
+          "level": 30.0
+        }
+      ],
+      "colours": [
+        {
+          "fixture": 1,
+          "colour": "Warm"
+        },
+        {
+          "fixture": 2,
+          "colour": "Warm"
+        },
+        {
+          "fixture": 3,
+          "colour": "Warm"
+        },
+        {
+          "fixture": 4,
+          "colour": "Warm"
+        },
+        {
+          "fixture": 5,
+          "colour": "Warm"
+        },
+        {
+          "fixture": 6,
+          "colour": "Warm"
+        },
+        {
+          "fixture": 7,
+          "colour": "Warm"
+        },
+        {
+          "fixture": 8,
+          "colour": "Warm"
+        }
+      ],
+      "controls": {
+        "Back bars": 100.0,
+        "Front PARs": 100.0,
+        "Movers": 100.0,
+        "Size": 100.0,
+        "Speed": 100.0,
+        "Stage wash": 85.0,
+        "Wash and PARs": 85.0,
+        "White fan": 18.0,
+        "Zoom": 0.0
+      },
+      "effects": {
+        "Colour wave": {
+          "running": false,
+          "speed": 100.0,
+          "size": 100.0
+        },
+        "Mover circle": {
+          "running": false,
+          "speed": 100.0,
+          "size": 100.0
+        },
+        "PAR chase": {
+          "running": false,
+          "speed": 100.0,
+          "size": 100.0
+        },
+        "Wash pulse": {
+          "running": false,
+          "speed": 100.0,
+          "size": 100.0
+        }
+      },
+      "palette": "Venue",
+      "looks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    {
       "name": "Walk-in",
       "fade_ms": 3000,
       "values": [
@@ -1109,6 +1669,32 @@
           "fixture": 8,
           "colour": "Warm"
         }
+      ],
+      "looks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
       ]
     },
     {
@@ -1640,7 +2226,33 @@
           "type": "Effect",
           "instance": "Wash pulse"
         }
-      }
+      },
+      "looks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
     },
     {
       "name": "Blue mood",
@@ -2212,7 +2824,33 @@
         "beam": null,
         "curve": "SCurve",
         "no_move_in_black": false
-      }
+      },
+      "looks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
     },
     {
       "name": "Party",
@@ -2789,7 +3427,33 @@
         "beam": null,
         "curve": "Linear",
         "no_move_in_black": true
-      }
+      },
+      "looks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
     },
     {
       "name": "Blackout",
@@ -3361,7 +4025,33 @@
         "Strobes": {
           "type": "Stop"
         }
-      }
+      },
+      "looks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
     }
   ],
   "outputs": [],

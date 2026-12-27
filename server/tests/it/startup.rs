@@ -84,6 +84,7 @@ fn gala(fallback: Option<&str>) -> Project {
             colours: Vec::new(),
             clips: BTreeMap::new(),
             timing: SceneTiming::default(),
+            ..Scene::default()
         }],
         outputs: BTreeMap::from([
             (1, art_net("127.0.0.1:6454".parse().unwrap(), 0)),
@@ -95,6 +96,7 @@ fn gala(fallback: Option<&str>) -> Project {
         placements: Vec::new(),
         midi_links: Vec::new(),
         master_timeout_s: Some(30),
+        buttons_save: false,
         show_tempo: 120.0,
         session: Default::default(),
         effects: Default::default(),
@@ -228,6 +230,7 @@ fn full_rig(target: SocketAddr) -> Project {
             colours: Vec::new(),
             clips: BTreeMap::new(),
             timing: SceneTiming::default(),
+            ..Scene::default()
         })
         .collect();
     Project {
@@ -244,6 +247,7 @@ fn full_rig(target: SocketAddr) -> Project {
         placements: Vec::new(),
         midi_links: Vec::new(),
         master_timeout_s: Some(30),
+        buttons_save: false,
         show_tempo: 120.0,
         session: Default::default(),
         effects: Default::default(),
