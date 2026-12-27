@@ -1,0 +1,18 @@
+[#US-643]
+= US-643: Find the controls of every view in the same place
+Status:: draft
+Traces to:: <<FR-1080>>, <<FR-1081>>, <<FR-1082>>, <<FR-1083>>, <<FR-1084>>, <<FR-1085>>, <<FR-1086>>, <<FR-1087>>, <<FR-1088>>, <<FR-1089>>, <<FR-1090>>, <<FR-1091>>, <<FR-1092>>, <<FR-1093>>, <<FR-1095>>, <<FR-1096>>, <<FR-1097>>, <<FR-1098>>, <<FR-1101>>, <<FR-1102>>, <<FR-1103>>, <<FR-1104>>
+
+As a lighting operator, I want one view bar below the top bar in which the
+sub-views, the search, the actions and the panel toggles of every view sit
+in the same order, so that I find a control without searching each view for
+its own toolbar.
+
+== Acceptance criteria
+
+* Given Setup, Channels, Signal flow and Connections on a 1440 px screen, when the operator switches between them, then each shows one view bar below the top bar with the sub-views first, the search field 260 px wide at the same place after the filters, and the panel toggles at the far left and far right.
+* Given Channels, when the operator presses ?, then the legend of "set by hand" and of a 16-bit fader opens in a popover, and Escape closes it; the toolbar shows no legend.
+* Given Setup with the Properties panel closed, when the operator opens Live and comes back, then Properties is still closed, and after a reload it is still closed.
+* Given Signal flow By fixture, when the operator opens ⋯ and chooses Collapse all, then every fixture card folds as before (FR-1019).
+* Given a 1100 px wide screen and Setup with fixtures selected, when the view bar does not fit, then Locate and "New group from N" move into ⋯ while the sub-views, the search field and "+ Add fixtures" stay in the row.
+* Given the inventory of the view bar, when a reviewer checks Setup, Channels, Signal flow and Connections, then every listed item is found at its new place and none is missing.
