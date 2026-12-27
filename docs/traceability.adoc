@@ -2840,8 +2840,8 @@
 |<<Q-564,Q-564>> |How does a MIDI button get an action list? |answered |<<FR-1062,FR-1062>>, <<FR-1069,FR-1069>> |<<FR-1069,FR-1069>> |drjost, 2026-12-27
 |<<Q-565,Q-565>> |What does the fade time override of a button cover? |answered |<<FR-1060,FR-1060>> |<<FR-1060,FR-1060>> |drjost, 2026-12-27
 |<<Q-566,Q-566>> |Should a button be able to latch, running its release list on the next press? |answered |<<FR-1053,FR-1053>>, <<FR-1071,FR-1071>> |<<FR-1053,FR-1053>>, <<FR-1071,FR-1071>> |drjost, 2026-12-27
-|<<Q-567,Q-567>> |May the page titles inside Signal flow and Effects go? |open |<<FR-1103,FR-1103>> |– |–
-|<<Q-568,Q-568>> |Should the settings of an effect instance move into a right panel? |open |<<ADR-0126,ADR-0126>> |– |–
-|<<Q-569,Q-569>> |Add the search on Live and the All / Running filter on Effects from the prototype? |open |<<ADR-0126,ADR-0126>> |– |–
-|<<Q-570,Q-570>> |Should the drawer of the Live edit mode become the left panel? |open |<<ADR-0126,ADR-0126>> |– |–
+|<<Q-567,Q-567>> |May the page titles inside Signal flow and Effects go? |answered |<<FR-1103,FR-1103>> |<<FR-1103,FR-1103>> |drjost, 2026-12-27
+|<<Q-568,Q-568>> |Should the settings of an effect instance move into a right panel? |answered |<<ADR-0126,ADR-0126>> |<<ADR-0126,ADR-0126>> |drjost, 2026-12-27
+|<<Q-569,Q-569>> |Add the search on Live and the All / Running filter on Effects from the prototype? |answered |<<ADR-0126,ADR-0126>> |<<ADR-0126,ADR-0126>> |drjost, 2026-12-27
+|<<Q-570,Q-570>> |Should the drawer of the Live edit mode become the left panel? |answered |<<ADR-0126,ADR-0126>> |<<ADR-0126,ADR-0126>> |drjost, 2026-12-27
 |===

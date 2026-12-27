@@ -3229,28 +3229,40 @@ Applied in:: <<FR-1053>>, <<FR-1071>>
 
 [#Q-567]
 == Q-567: May the page titles inside Signal flow and Effects go?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1103>>
 Asked:: 2026-12-27, agent (spec of the view bar)
 Recommended:: Yes. "Signal flow · by fixture" and "Effects" repeat what the selected tab of the top bar and the selected sub-view already show, and the prototype drops them. The description of Signal flow is not dropped: it moves into the ? popover (FR-1097). Until you answer, FR-1103 waits and both titles stay.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1103>>
 
 [#Q-568]
 == Q-568: Should the settings of an effect instance move into a right panel?
-Status:: open
+Status:: answered
 Traces to:: <<ADR-0126>>
 Asked:: 2026-12-27, agent (spec of the view bar)
 Recommended:: Not now. The prototype shows a right panel "Effect" with the selected instance, but today the settings of an instance open as popups at its row (Apply to, a lane's drives, an input's source, the order, the name menu: FR-984, FR-988), each pointing at the cell it changes. FR-1099 keeps the popups and gives Effects no right panel; a later change can move them once the row popups are compared with a panel on the device.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<ADR-0126>>
 
 [#Q-569]
 == Q-569: Add the search on Live and the All / Running filter on Effects from the prototype?
-Status:: open
+Status:: answered
 Traces to:: <<ADR-0126>>
 Asked:: 2026-12-27, agent (spec of the view bar)
 Recommended:: Not now. The prototype shows a field "Find a control" on Live and a filter All / Running on Effects; neither exists today and neither has a rule yet (what a found control looks like on a page; whether Running hides stopped rows). The running instances stay visible as chips with their stop buttons (FR-1099). The search on Setup (FR-1092) is taken over because the phone list already has the same rule (FR-510).
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<ADR-0126>>
 
 [#Q-570]
 == Q-570: Should the drawer of the Live edit mode become the left panel?
-Status:: open
+Status:: answered
 Traces to:: <<ADR-0126>>
 Asked:: 2026-12-27, agent (spec of the view bar)
 Recommended:: Not now. By the rule "the left panel is what one drags from" the drawer (FR-388) belongs at the left, but on Live the left side holds the fixed strip with the masters, which stays always shown (FR-380). FR-1094 keeps the drawer below the page as today.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<ADR-0126>>
