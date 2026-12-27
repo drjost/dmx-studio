@@ -8261,15 +8261,15 @@ Source:: drjost, 2026-12-26 (chat: "the left input columnn is wider than it need
 
 [#FR-982]
 === FR-982: Input table reads source, level, input
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
 The system shall show each input of an instance as one line of its source,
 a small bar of its current level and its name, in this order, writing the
-source as "Fader <name>", "Button <name>", "Fixed <value>" or
-"<instance>:<lane>".
+source as "Fader _name_", "Button _name_", "Fixed _value_" or
+"_instance_:_lane_".
 
 Source:: drjost, 2026-12-26 (chat: "also input -> source seems odd, shouldnt it be source -> input?"); prototype Matrix.dc.html (input table)
 
