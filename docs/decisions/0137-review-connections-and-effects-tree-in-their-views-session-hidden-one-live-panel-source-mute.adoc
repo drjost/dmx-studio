@@ -1,0 +1,48 @@
+[#ADR-0137]
+= ADR-0137: Review 2026-12-27: Connections and the effects tree inside their views, Session hidden, one right panel in Live, mute removes a source before the mix
+:status: accepted
+:date: 2026-12-27
+:decision-makers: drjost (accepted 2026-12-27), written by agent
+
+Status:: {status}
+Traces to:: <<ADR-0126>>, <<ADR-0061>>, <<ADR-0063>>, <<FR-1260>>, <<FR-1267>>, <<FR-1268>>, <<FR-1273>>, <<FR-1277>>, <<FR-1278>>, <<FR-1285>>, <<FR-1291>>, <<FR-1300>>
+Affects existing items:: <<FR-440>>, <<FR-506>>, <<FR-507>>, <<FR-1099>>, <<FR-1100>>, <<FR-1101>> (implemented; marked "To be replaced by", obsolete once the new items are implemented); <<FR-1094>>, <<FR-1097>>, <<FR-1082>>, <<FR-1087>>, <<FR-1090>>, <<FR-525>>, <<FR-937>>, <<FR-981>>, <<FR-987>> (marked "Refined by", they stay valid)
+
+== Context and problem statement
+
+drjost's review of 2026-12-27 changes the view structure of ADR-0126 in four
+places: the Session page goes out of the UI but its code stays; Connections
+stops being a view of its own; the three Live panels behave differently from
+each other and from Setup; Effects switches between two tabs whose bars
+differ. A new mute per source also has to fit into the mix of ADR-0124.
+
+== Considered options
+
+. *Do nothing*: keep the views and panels of ADR-0126.
+. *Remove* the Session page and the Connections view with their code.
+. *Fold them into existing views*: hide the Session entry points and keep its code; Connections as a sub-view of Signal flow; Scenes, Palettes and Position as one docked right panel like Setup; Effects as a tree (left) beside an unchanged main area, Groups and fixtures to the right.
+. For mute: *a level of zero* for the muted source, or *leaving the source out* of the order and mix.
+
+== Decision outcome
+
+Option 3, as drjost asked ("remove session view from ui, but keep code";
+"connections view should be in signal flow"; "use the right side bar for
+all, like the other panel (setup)"; effects tree prototype approved). The
+left panel stays what one navigates or drags from, the right panel the
+details. Effects keeps its definition editor and instance rows unchanged;
+only the shell around them changes. A muted source is left out of the order
+and mix before the mix, as if not linked; a level of zero would still win
+under Last changed wins. The mute is stored on the control or instance in the
+show, outside scenes; fixture mute and solo stay after the mix (ADR-0060).
+
+=== Consequences
+
+* Good, because each view has one bar and one right panel that behave alike, and Live keeps only pages in use.
+* Good, because the Session code can come back without rework.
+* Bad, because hidden code and its tests stay to be maintained (Q-642), and existing Session links need a rule (Q-640).
+* Bad, because the mix must skip muted sources, one more condition per source in the channel table (ADR-0129).
+
+=== Confirmation
+
+Component tests of the view bars and panels (FR-1268, FR-1275, FR-1300);
+engine tests that a muted source drops out under every mix rule (FR-1278).

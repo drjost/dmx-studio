@@ -487,3 +487,21 @@ include::US-696-xy-pad-and-colour-mixer-rows.adoc[leveloffset=+1]
 include::US-697-positions-and-colour-picker-targets.adoc[leveloffset=+1]
 
 include::US-698-open-only-shows-with-link-rows.adoc[leveloffset=+1]
+
+include::US-700-hide-the-session-page.adoc[leveloffset=+1]
+
+include::US-701-rename-a-group-in-place.adoc[leveloffset=+1]
+
+include::US-702-open-live-panels-as-one-right-panel.adoc[leveloffset=+1]
+
+include::US-703-step-through-live-pages-in-a-circle.adoc[leveloffset=+1]
+
+include::US-704-see-connections-in-signal-flow.adoc[leveloffset=+1]
+
+include::US-705-mute-a-control-or-an-effect.adoc[leveloffset=+1]
+
+include::US-706-keep-the-mute-of-sources.adoc[leveloffset=+1]
+
+include::US-707-turn-a-knob-by-dragging.adoc[leveloffset=+1]
+
+include::US-708-find-effects-in-a-tree.adoc[leveloffset=+1]

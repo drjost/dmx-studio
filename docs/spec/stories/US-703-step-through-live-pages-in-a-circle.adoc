@@ -1,0 +1,17 @@
+[#US-703]
+= US-703: Step through the Live pages in a circle
+Status:: draft
+Traces to:: <<FR-1269>>, <<FR-1270>>, <<FR-1271>>, <<FR-1272>>
+
+As a lighting operator, I want next and previous page buttons that wrap
+around, also from a Live button and a MIDI button, so that a control surface
+can change pages without looking at the screen.
+
+== Acceptance criteria
+
+* Given a layout with pages A, B and C and page C shown, when the operator presses Next page, then page A is shown on this device and the other devices stay on their pages.
+* Given page A shown, when the operator presses Previous page, then page C is shown.
+* Given a layout with one page, when the operator presses Next page, then the page stays.
+* Given a Live button with the press action "Next page", when it is pressed on a tablet, then the tablet shows the next page.
+* Given a MIDI button assigned to "Previous page", when it is pressed, then the device that reads the controller shows the previous page.
+* Given the phone layout, then the page tabs have a Previous and a Next button at their ends that work as on the wide layout.

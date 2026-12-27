@@ -1,0 +1,14 @@
+[#US-704]
+= US-704: See the connections as a tab of Signal flow
+Status:: draft
+Traces to:: <<FR-1273>>, <<FR-1274>>, <<FR-1275>>, <<FR-1276>>, <<FR-1277>>
+
+As a lighting operator, I want the connection matrix as a tab of Signal flow,
+so that every overview of what drives what is in one place.
+
+== Acceptance criteria
+
+* Given Signal flow, then its view bar offers By fixture, By control and Connections, and Connections shows the matrix with the same rows, columns, cells, warnings and details as the Connections view today.
+* Given Connections, then the view bar offers All or one page as a drop-down, the layout choice where there are several, the legend in ? and the toggle Details, and nothing in the sub-view changes the show.
+* Given Live or Setup, when the operator chooses Connections in the ⋯ menu, then Signal flow opens with Connections chosen.
+* Given the wide navigation and More on the phone, then neither lists Connections as a view of its own.

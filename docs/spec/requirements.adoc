@@ -372,6 +372,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-012>>
 Priority:: must
+Refined by:: FR-1272 (Next page and Previous page as functions) (review 2026-12-27)
 
 While the operator assigns a function, when a button or fader of a MIDI
 controller connected to the server is moved, the system shall link that
@@ -2835,6 +2836,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-018>>
 Priority:: must
+Refined by:: FR-1264 to FR-1266 (rename in place by double-click or F2) (review 2026-12-27)
 
 When the operator renames a group in its header in the patch tree, the system
 shall show and use the group under the new name everywhere.
@@ -3574,6 +3576,7 @@ Source:: Q-251
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-045>>, <<NEED-018>>
+Refined by:: FR-1286 (relation to the mute of a source, FR-1278) (review 2026-12-27)
 
 While a group or a fixture is muted, the system shall output zero intensity on
 the muted fixtures, or zero on their colour channels where they have no
@@ -4200,6 +4203,7 @@ Source:: prototype board Live
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-014>>, <<NEED-004>>
+Refined by:: FR-1287 to FR-1290 (no fader below the dial; vertical drag; keys) (review 2026-12-27)
 
 When the operator turns a knob control, the system shall apply its position to
 its targets by the behaviour of the knob as for a fader (FR-401): Attribute
@@ -4318,6 +4322,7 @@ Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-003>>
 Priority:: should
 Refined by:: FR-1094 (Scenes is one of the right-panel toggles of the Live view bar; ADR-0126)
+Refined by:: FR-1267 and FR-1268 (docked right panel like Setup) (review 2026-12-27)
 
 When the operator opens the Scenes panel from the Live screen, the system
 shall list the scenes of the project there for editing, with no separate
@@ -4720,6 +4725,7 @@ Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-048>>, <<NEED-015>>
 Priority:: should
 Refined by:: FR-1091, FR-1094, FR-1101 (Connections opens from ⋯ of Setup and Live; the matrix has its own view bar; ADR-0126)
+Refined by:: FR-1273 (the matrix is the Connections sub-view of Signal flow) (review 2026-12-27)
 
 When the operator opens the connection matrix, the system shall show one row
 per control with its name, kind and page and one column per fixture with its
@@ -4841,6 +4847,7 @@ Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-015>>
 Priority:: should
 Refined by:: FR-1094 (the Session tab is a sub-view of the Live view bar; ADR-0126)
+To be replaced by:: FR-1260 (the Session page is hidden, its code stays); becomes obsolete when FR-1260 is implemented (review 2026-12-27, ADR-0137)
 
 The system shall offer a Session page as a kind of Live page, listed with the
 control pages and shown beside the fixed strip of masters, blackout, freeze,
@@ -4896,6 +4903,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-004>>, <<NEED-009>>
 Priority:: should
+Refined by:: FR-1263 (set from Tempo and launch in the ⋯ menu of Live) (review 2026-12-27)
 
 The system shall let the operator set the launch quantisation of the Session
 page to at once, next beat, next bar, or next 2 bars.
@@ -5091,6 +5099,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-015>>
 Priority:: should
+Refined by:: FR-1261 and FR-1262 (no new Session targets; existing ones kept) (review 2026-12-27)
 
 When the operator links an on-screen control on another Live page to a clip,
 a row or the stop of a column of the Session page, the system shall launch or
@@ -6050,6 +6059,7 @@ Source:: Q-236, prototype board Phone, Q-252
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>, <<NEED-002>>
+Refined by:: FR-1260 (no Session tab) and FR-1269 (Previous and Next page at the ends of the tabs) (review 2026-12-27)
 
 While the phone layout shows the Live tab, the system shall offer one page
 tab for every page of the layout, Session pages included, in page order, and
@@ -6062,6 +6072,7 @@ Source:: Q-236, prototype board Phone
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-003>>, <<NEED-004>>, <<NEED-002>>
+To be replaced by:: FR-1260 (no Session page on the phone); becomes obsolete when FR-1260 is implemented (review 2026-12-27, ADR-0137)
 
 When the phone layout shows a Session page, the system shall show every
 scene row of that page as a launch button across the full width of the
@@ -6074,6 +6085,7 @@ Source:: Q-236, prototype board Phone
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-004>>, <<NEED-002>>
+To be replaced by:: FR-1260 (no Session page on the phone); becomes obsolete when FR-1260 is implemented (review 2026-12-27, ADR-0137)
 
 When the phone layout shows a Session page, the system shall show the clips
 of one column at a time, show the next or previous column when the operator
@@ -6112,6 +6124,7 @@ Source:: Q-234, prototype board Phone
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>, <<NEED-016>>
+Refined by:: FR-1277 (no Connections entry in More) (review 2026-12-27)
 
 When the operator opens More in the phone layout, the system shall offer
 Signal flow, Animations, the connection matrix, the page editor and the
@@ -6792,6 +6805,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
+Refined by:: FR-1273 (Signal flow: Connections) and FR-1300 (Effects without sub-views) (review 2026-12-27)
 
 When the operator picks a sub-view in the segmented control of the view bar, the system shall show that sub-view, mark it as chosen and show it again the next time the view opens on this device.
 
@@ -6847,6 +6861,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
+Refined by:: FR-1268 (Live panels), FR-1275 (Details with Connections), FR-1291 and FR-1301 (Effects tree left, Groups and fixtures right) (review 2026-12-27)
 
 When the operator presses the left-panel or the right-panel toggle of a view bar, the system shall open or close that panel beside the content from 1280 CSS pixels and as a drawer below 1280 CSS pixels (FR-502), show the toggle as pressed while the panel is open, and from 1280 CSS pixels open each panel again as it was left the next time the view opens on this device, starting with the panels open that are shown beside the content today.
 
@@ -6880,6 +6895,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: must
+Refined by:: FR-1260, FR-1277 and FR-1300 (Session tab, Connections view and the Effects tabs go at drjost's request; their functions stay reachable) (review 2026-12-27)
 
 The system shall keep every control, filter, count, hint, legend and panel that Setup, Live, Channels, Signal flow, Effects and Connections offered before the view bar reachable in the view bar, its ⋯ menu, its ? popover, a panel or its old place in the content, as the inventory of this section lists it.
 
@@ -6891,6 +6907,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-040>>, <<NEED-002>>
 Priority:: should
+Refined by:: FR-1276 (Connections opens Signal flow) (review 2026-12-27)
 
 While the wide layout shows Setup, the system shall show in its view bar the toggle "Library (n)", the sub-views Fixtures, Addresses and Stage plan, the count "N fixtures · M selected", the actions "New group from N" while fixtures are selected and Locate, the primary "+ Add fixtures", a ⋯ menu with Duplicate (Ctrl+D), Select none and Connections, and the toggle "Properties (n)", and keep the notice of universes without a node, the drop error and the banner of a move by touch below the view bar.
 
@@ -6924,6 +6941,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-050>>, <<NEED-002>>
 Priority:: should
+Refined by:: FR-1260 (no Session tab), FR-1263 (Tempo and launch in ⋯), FR-1267 and FR-1268 (one docked right panel like Setup), FR-1269 (Previous and Next page), FR-1276 (Connections opens Signal flow) (review 2026-12-27, ADR-0137)
 
 While the wide layout shows Live, the system shall show in its view bar the page tabs and the Session tab with "+" in edit mode, on the Session page the bar and beat, BPM and Launch, in edit mode the status "Editing page" with the hint of the edit mode in the ? popover, the action "Edit page" held to edit or Done, a ⋯ menu with Connections, and the toggles Scenes, "Palettes · name" and Position that open one right panel at a time, and keep the fixed strip of FR-380 at the left without a toggle and the drawer and the page or control properties of the edit mode at their places.
 
@@ -6957,6 +6975,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-002>>
 Priority:: should
+Refined by:: FR-1273 and FR-1275 (third sub-view Connections) (review 2026-12-27)
 
 While the wide layout shows Signal flow, the system shall show in its view bar the sub-views By fixture and By control, the three output filters of By control (FR-1030) while By control is shown, the search field of the chosen sub-view, the count of matches, a ⋯ menu with Collapse all and Expand all, the ? popover with the description of the sub-view and the legend of the source colours, and the toggle "Mix defaults".
 
@@ -6979,6 +6998,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
+To be replaced by:: FR-1300 to FR-1302 (one bar for Effects, tree, search of effects and instances); becomes obsolete when they are implemented (review 2026-12-27, ADR-0137)
 
 While the wide layout shows the sub-view In the show of Effects, the system shall show in its view bar the toggle "Groups and fixtures", the sub-views In the show and Definitions, the search field "Find an effect", the count of shown instances, the running instances as chips with a stop button each and "+N" opening the chips that do not fit, the action Stop all effects and the primary "+ Effect" with its menu of definitions and its drop target, and keep the warnings of refused and flashing effects below the view bar.
 
@@ -6990,6 +7010,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
+To be replaced by:: FR-1295, FR-1296 and FR-1300 (tree with + New effect, From library and a ⋯ menu per effect); becomes obsolete when they are implemented (review 2026-12-27, ADR-0137)
 
 While the wide layout shows the sub-view Definitions of Effects, the system shall show in its view bar the sub-views, the action "From library", the primary "+ New effect" and a ⋯ menu with Store in library, Rename, Copy and Delete for the chosen definition, and keep the list of definitions as the left column.
 
@@ -7001,6 +7022,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-048>>, <<NEED-002>>
 Priority:: should
+To be replaced by:: FR-1273 to FR-1277 (Connections as a sub-view of Signal flow); becomes obsolete when they are implemented (review 2026-12-27, ADR-0137)
 
 While the wide layout shows Connections, the system shall show in its view bar the name Connections, All and the page tabs of the layout as sub-views, the choice of the layout where the show has more than one, the ? popover with the legend of the chip colours and the toggle "Details" of the right panel with the details of the chosen fixture or control.
 
@@ -7055,6 +7077,7 @@ Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
 Refined by:: FR-1100 (+ New effect, Rename, Copy and Delete sit in the view bar of Definitions; ADR-0126)
+Refined by:: FR-1296 and FR-1297 (opened from the effects tree, its menu on the node; editor unchanged) (review 2026-12-27)
 
 The system shall let the operator create, name, copy and delete effect
 definitions, each made of one Input block of named lanes, an ordered list of
@@ -8170,6 +8193,7 @@ Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
 Refined by:: FR-1094 ("Palettes · name" is one of the right-panel toggles of the Live view bar; ADR-0126)
+Refined by:: FR-1267 and FR-1268 (docked right panel with the head of Setup) (review 2026-12-27)
 
 When the operator opens Palettes from the top bar of the Live screen, whose
 button shows "Palettes" and the name of the master palette, the system
@@ -8349,6 +8373,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-015>>, <<NEED-050>>
 Priority:: should
+Refined by:: FR-1261 and FR-1262 (no new Session cells; existing ones kept) (review 2026-12-27)
 
 When the operator presses a button with the behaviour Palette, or launches a
 Session cell that holds a palette switch, the system shall make the palette
@@ -8676,6 +8701,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-078>>
 Priority:: should
+Refined by:: FR-1281 and FR-1284 (Mute toggle and the state muted on source rows) (review 2026-12-27)
 
 While the By fixture view shows a channel, the system shall list its sources
 as rows in the priority order of that output channel (FR-1033), Set by hand
@@ -8839,6 +8865,7 @@ Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 Refined by:: FR-1097 (the view switch is the sub-view control of the view bar; ADR-0126)
+Refined by:: FR-1281 (Mute toggle in the head of a card) (review 2026-12-27)
 
 When the operator switches the Signal flow view to By control with the view
 switch in its header, the system shall show one card for each fader, scene
@@ -9501,6 +9528,7 @@ Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 Refined by:: FR-1099 (the screen gets the view bar of Effects; ADR-0126)
+Refined by:: FR-1283 (Mute in the middle panel), FR-1291 and FR-1297 to FR-1299 (rows shown through the effects tree; rows unchanged) (review 2026-12-27)
 
 While the effects screen is shown on a tablet or computer, the system shall
 show a scrollable list with one row per instance, each with a narrow input
@@ -9572,6 +9600,7 @@ Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 Refined by:: FR-1099 ("+ Effect" is the primary button of the view bar; ADR-0126)
+Refined by:: FR-1294 (+ on an effect node) (review 2026-12-27)
 
 When the operator chooses "+ Effect" on the effects screen and picks a
 definition, the system shall add an instance of it named after the
@@ -9588,6 +9617,7 @@ Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: could
 Refined by:: FR-1099 (Groups and fixtures is the left panel with a toggle; ADR-0126)
+Refined by:: FR-1301 (the right panel of Effects) (review 2026-12-27)
 
 The system shall show beside the effect list the groups with their fixtures
 and group channels, each with the number of instances that use it, show only
@@ -9630,6 +9660,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
+Refined by:: FR-1297 and FR-1298 (Where used selects in the effects tree) (review 2026-12-27)
 
 When the operator opens a definition, the system shall list its instances
 with the targets of each and what each input is connected to, and open an
@@ -9673,6 +9704,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-050>>
 Priority:: should
+Refined by:: FR-1260 (the Session page is hidden; this stays in the code) (review 2026-12-27)
 
 When the operator puts an effect into a Session cell, the system shall offer
 only the existing instances and make no instance from the Session page.
@@ -10021,6 +10053,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: could
+Refined by:: FR-1261 (control pages only) and FR-1271 (Next and Previous page beside it) (review 2026-12-27)
 
 When a button runs an action "Go to page" with a page of the layout, a
 Session page included, the system shall show that page on the device on
@@ -10561,6 +10594,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-081>>, <<NEED-015>>
 Priority:: should
+Refined by:: FR-1267 and FR-1268 (docked right panel like Setup) (review 2026-12-27)
 
 While the wide layout shows Live, the system shall label the Scenes toggle
 of the view bar with "Scenes ·" and the name of the current scene, and open
@@ -11294,6 +11328,647 @@ the system shall show a back button at the left of the header that returns to
 the list it was opened from, and the name of that list entry as the title.
 
 Source:: UI review on the phone, 2026-12-27 (no way back is visible; "Live page editor" is headed "Live"); refines FR-660; Q-622
+
+== Review changes of 2026-12-27: Session hidden, group rename, Live panels, page wrap, Connections tab, source mute, knob drag, effects tree
+
+These requirements come from drjost's review of 2026-12-27 (remarks 2 to
+8 and 10). They are drafts until drjost approves them. Implemented items
+that they take over keep their status and get "To be replaced by::"; each
+becomes obsolete in the slice that moves its tests and `@req` markers to the
+new items, so that the code never points to an obsolete item. Items marked
+"Refined by::" stay valid. ADR-0137 records the changes of the view
+structure and of the mix.
+
+The Session page is hidden, not removed: FR-441, FR-443, FR-445 to FR-448,
+FR-451 to FR-453, FR-459, FR-520, FR-523, FR-837 and FR-993 describe the
+hidden page; they stay implemented, with their code and tests, and apply
+again if the page comes back (Q-642).
+
+[#FR-1260]
+=== FR-1260: No way to open the Session page
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-050>>, <<NEED-002>>
+Priority:: should
+
+The system shall show no Session tab and no "+ Session" in the Live view bar,
+no Session tab in the page tabs of the phone, and no menu entry, link or page
+choice that opens the Session page, in the wide and the phone layout.
+
+The Session page, its components, its client library and its server code
+stay in the code base unchanged, so that it comes back without rework.
+A show that holds Session pages still loads; they are not listed among the
+pages (FR-382, FR-505).
+
+Source:: drjost, 2026-12-27 (review remark 2: "remove session view from ui, but keep code"); takes the place of FR-440, FR-506 and FR-507; refines FR-505, FR-1094, FR-993
+
+[#FR-1261]
+=== FR-1261: No Session targets offered
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-050>>
+Priority:: should
+
+When the operator picks a target for a control link, a button action or a
+MIDI link, the system shall offer no Session page, Session cell, scene row or
+column stop of a Session page.
+
+"Go to page" (FR-1062) offers the control pages only.
+
+Source:: drjost, 2026-12-27 (review remark 2); refines FR-458, FR-950, FR-1062
+
+[#FR-1262]
+=== FR-1262: Session targets a show already holds
+Status:: draft
+Traces to:: <<NEED-050>>, <<NEED-003>>
+Priority:: should
+
+Where a show holds links or actions to a Session cell, row, column stop or
+Session page, the system shall keep them in the show, carry them out as
+before and list them in the properties of their control marked "Session",
+each with a Remove button.
+
+The pickers offer no new ones (FR-1261); shows that use them keep running (Q-640).
+
+Source:: drjost, 2026-12-27 (review remark 2: "keep code"); Q-640; refines FR-458, FR-950
+
+[#FR-1263]
+=== FR-1263: Tempo and launch quantisation without the Session bar
+Status:: draft
+Traces to:: <<NEED-009>>, <<NEED-004>>
+Priority:: should
+
+While the wide layout shows Live, the system shall offer in the ⋯ menu of its
+view bar an entry "Tempo and launch" that opens the BPM with tap tempo and
+the launch quantisation (FR-444), which the Session bar showed so far.
+
+Effect instances still start on the beat or bar the launch quantisation sets
+(FR-818), so the setting stays reachable (FR-1090).
+
+Source:: drjost, 2026-12-27 (review remark 2); FR-1090 (no function removed without asking); Q-641; refines FR-444, FR-1094
+
+[#FR-1264]
+=== FR-1264: Rename a group in place
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-040>>
+Priority:: should
+
+When the operator double-clicks or double-taps the name of a group in its
+header in the Setup patch tree, or presses F2 or Enter while that header has
+the keyboard focus, the system shall turn the name into a text field in its
+place that holds the name, all of it selected.
+
+The double-click neither folds nor unfolds the group. Rename in the ⋯ menu
+of the header stays as it is.
+
+Source:: drjost, 2026-12-27 (review remark 3: "setup view: make group renaming more accessible. maybe double click name?"); refines FR-531
+
+[#FR-1265]
+=== FR-1265: Finish or cancel a rename in place
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: should
+
+While the name of a group is edited in place, the system shall rename the
+group when the operator presses Enter or moves the focus away from the field,
+and keep the old name when the operator presses Escape.
+
+Source:: drjost, 2026-12-27 (review remark 3); Q-643 (focus away renames); refines FR-531
+
+[#FR-1266]
+=== FR-1266: Refuse an empty or taken name in place
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: should
+
+If the operator finishes a rename in place with an empty name or the name of
+another group, then the system shall keep the field open with the entered
+name, say why below it as FR-226 does, and keep the old name until the
+operator enters a valid name or presses Escape.
+
+Source:: FR-226; drjost, 2026-12-27 (review remark 3)
+
+[#FR-1267]
+=== FR-1267: Scenes, Palettes and Position as the right panel of Live
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Live from 1280 CSS pixels, the system shall show
+the Scenes, Palettes and Position panels as the right panel docked beside the
+page over its full height, in the width of the right panel of Setup and with
+the head of the right panel of Setup -- title, subtitle and Close -- with
+their contents unchanged.
+
+Today Palettes draws a head of its own and a wider panel, and Scenes and
+Position float as a card; all three get the one head and place. The modes
+Apply and Edit of Palettes move below the head. Below 1280 CSS pixels the
+panel is a drawer and on the phone a sheet, as FR-502 says.
+
+Source:: drjost, 2026-12-27 (review remark 4: "scene, position, palettes all behave differently when opening the details. lets just use the right side bar for all, like the other panel (setup)"); refines FR-1094, FR-525, FR-937, FR-1132
+
+[#FR-1268]
+=== FR-1268: Open and close the right panel of Live like Setup
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-002>>
+Priority:: should
+
+When the operator presses the Scenes, Palettes or Position toggle of the Live
+view bar or Close in the head of the panel, the system shall open that panel
+in place of the one that is open, or close it when it is open, show only the
+toggle of the open panel as pressed, and open the panel again as it was left
+the next time Live opens on this device, as Setup does (FR-1087).
+
+In edit mode the properties of the selected page or control are the same
+right panel, one panel at a time with Scenes, Palettes and Position;
+selecting a control in edit mode shows its properties in place of an open
+panel (Q-644).
+
+Source:: drjost, 2026-12-27 (review remark 4); FR-1087; refines FR-1094
+
+[#FR-1269]
+=== FR-1269: Next and previous page buttons in Live
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-012>>
+Priority:: should
+
+The system shall show a Previous page button before and a Next page button
+after the page tabs of the Live view bar, and the same two buttons at the
+ends of the page tabs of the phone layout.
+
+Source:: drjost, 2026-12-27 (review remark 5: "add next/prev live control panel with circular motion for later midi mappable control surface change"); refines FR-1094, FR-505
+
+[#FR-1270]
+=== FR-1270: Step through the pages in a circle
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-012>>
+Priority:: should
+
+When the operator presses Next page or Previous page, the system shall show
+on this device the page after or before the shown page in the page order of
+the layout, the first page after the last and the last page before the first.
+
+The other devices stay on their pages. With one page, the page stays. Hidden
+Session pages are skipped (FR-1260). In edit mode the buttons change the page
+being edited.
+
+Source:: drjost, 2026-12-27 (review remark 5: "circular motion")
+
+[#FR-1271]
+=== FR-1271: Next and previous page as button actions
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-015>>
+Priority:: should
+
+When a button runs the action "Next page" or "Previous page", the system
+shall show the page after or before as FR-1270 says on the device on which
+the button was pressed and leave the other devices on their pages.
+
+The actions sit beside "Go to page" (FR-1062) in the action list of a
+button (FR-1070). For a Live button run by a MIDI button (FR-1069) the device
+is the one that reads the controller, as for FR-1062.
+
+Source:: drjost, 2026-12-27 (review remark 5); refines FR-1062, FR-1070
+
+[#FR-1272]
+=== FR-1272: Next and previous page from a MIDI button
+Status:: draft
+Traces to:: <<NEED-012>>, <<NEED-015>>
+Priority:: should
+
+When a MIDI button linked to Next page or Previous page is pressed, the
+system shall show the page after or before as FR-1270 says on the device
+that reads the MIDI controller.
+
+The assignment of a MIDI control (FR-031) offers Next page and Previous page
+as functions, so a control surface changes pages without a Live button.
+
+Source:: drjost, 2026-12-27 (review remark 5: "for later midi mappable control surface change"); refines FR-031, FR-032
+
+[#FR-1273]
+=== FR-1273: Connections as a sub-view of Signal flow
+Status:: draft
+Traces to:: <<NEED-048>>, <<NEED-044>>
+Priority:: should
+
+While the wide layout shows Signal flow, the system shall offer Connections
+as a third sub-view after By fixture and By control and show in it the
+connection matrix with every row, column, cell, warning and detail it shows
+today (FR-435 to FR-439, FR-723, FR-917, FR-995).
+
+Source:: drjost, 2026-12-27 (review remark 6: "connections view should be in signal flow as a separate view like per fixture or per control. its just a quick overview without any edit func"); refines FR-435, FR-1082, FR-1097
+
+[#FR-1274]
+=== FR-1274: Connections changes nothing
+Status:: draft
+Traces to:: <<NEED-048>>
+Priority:: should
+
+While the Connections sub-view is shown, the system shall offer only the
+choice of the page and the layout and the picking of a fixture or a control
+to see its details, and no function that changes the show.
+
+Source:: drjost, 2026-12-27 (review remark 6: "without any edit func")
+
+[#FR-1275]
+=== FR-1275: View bar of Signal flow while Connections is shown
+Status:: draft
+Traces to:: <<NEED-048>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows the Connections sub-view of Signal flow, the
+system shall show in its view bar the sub-views, the choice All or one page
+as a drop-down, the choice of the layout where the show has more than one,
+the ? popover with the legend of the chip colours and the toggle "Details"
+of the right panel in place of "Mix defaults".
+
+The page choice was the sub-view row of the Connections view (FR-1101); the
+sub-view row now holds the three sub-views of Signal flow.
+
+Source:: drjost, 2026-12-27 (review remark 6); Q-645; takes the place of FR-1101; refines FR-1097, FR-1087
+
+[#FR-1276]
+=== FR-1276: Open Connections in Signal flow
+Status:: draft
+Traces to:: <<NEED-048>>
+Priority:: should
+
+When the operator chooses Connections in the ⋯ menu of Live or of Setup or
+the Connections link of Setup, the system shall open Signal flow with the
+Connections sub-view chosen.
+
+Source:: drjost, 2026-12-27 (review remark 6: "the Live 'Connections' button opens that tab"); refines FR-1091, FR-1094
+
+[#FR-1277]
+=== FR-1277: No view of its own for Connections
+Status:: draft
+Traces to:: <<NEED-048>>, <<NEED-002>>
+Priority:: should
+
+The system shall show Connections as no view of its own, neither in the wide
+layout nor as an entry of More on the phone.
+
+On the phone Connections is reached in Signal flow (Q-646).
+
+Source:: drjost, 2026-12-27 (review remark 6: "it is no longer its own view"); takes the place of FR-1101; refines FR-511
+
+[#FR-1278]
+=== FR-1278: A muted source contributes nothing
+Status:: draft
+Traces to:: <<NEED-045>>, <<NEED-044>>
+Priority:: should
+
+While a Live control or an effect instance is muted, the system shall leave
+it out of the priority order and the mix of every output channel and of
+every input of an effect instance it feeds, as if it were not linked to them.
+
+A source is a Live control that sends values to output channels or effect
+inputs (fader, knob, crossfader, XY pad, colour mixer, colour picker,
+positions, gobo wheel, colour grid; Q-648 for buttons) or an effect instance.
+Because the source drops out, the next source in the order counts, which a
+level of zero would not do under Last changed wins.
+
+Source:: drjost, 2026-12-27 (review remark 7: "a muted source contributes nothing: it drops out of every channel stack as if not linked"); ADR-0137
+
+[#FR-1279]
+=== FR-1279: A muted source keeps its state
+Status:: draft
+Traces to:: <<NEED-045>>
+Priority:: should
+
+While a Live control or an effect instance is muted, the system shall keep
+its position, its value and its running state, follow the operator's moves of
+the control and keep a running instance stepping.
+
+Source:: drjost, 2026-12-27 (review remark 7: "its position or running state stays and comes back on unmute"; "the control still moves")
+
+[#FR-1280]
+=== FR-1280: Unmute a source
+Status:: draft
+Traces to:: <<NEED-045>>
+Priority:: should
+
+When the operator unmutes a Live control or an effect instance, the system
+shall put it back in its place in the priority order of every output channel
+it feeds with the value it has at that moment, at once.
+
+Source:: drjost, 2026-12-27 (review remark 7); Q-649 (at once, no fade)
+
+[#FR-1281]
+=== FR-1281: Mute in the Signal flow
+Status:: draft
+Traces to:: <<NEED-045>>, <<NEED-044>>
+Priority:: should
+
+The system shall show a Mute toggle on every source row of a Live control or
+an effect instance in By fixture and in the head of every card of a control
+or an effect instance in By control, and mute or unmute that source when the
+operator presses it.
+
+The phone shows the Mute toggle on the source rows it opens (FR-1031).
+
+Source:: drjost, 2026-12-27 (review remark 7: "on Signal flow source rows (By fixture and By control)"); refines FR-1016, FR-1045
+
+[#FR-1282]
+=== FR-1282: Mute on the Live control
+Status:: draft
+Traces to:: <<NEED-045>>, <<NEED-015>>
+Priority:: should
+
+While a control page is not in edit mode, the system shall show a small "M"
+button in the top right corner of every Live control that is a source
+(FR-1278), and mute or unmute the control when the operator presses it.
+
+A long press is not used: on touch it opens the menu of an item (FR-515) and
+it would clash with moving a fader. The control properties offer no mute.
+
+Source:: drjost, 2026-12-27 (review remark 7: "on the Live control itself (e.g. a corner button or long-press)", "NOT in control properties"); Q-647
+
+[#FR-1283]
+=== FR-1283: Mute on an effect instance
+Status:: draft
+Traces to:: <<NEED-045>>, <<NEED-070>>
+Priority:: should
+
+The system shall show a Mute toggle in the middle panel of every instance
+row of the Effects view, beside its start and stop, and mute or unmute the
+instance when the operator presses it.
+
+This is the only change to the instance rows; remark 8 leaves them as they
+are otherwise (FR-1299).
+
+Source:: drjost, 2026-12-27 (review remark 7: "on each instance row in the Effects list"); refines FR-981
+
+[#FR-1284]
+=== FR-1284: Show a muted source
+Status:: draft
+Traces to:: <<NEED-045>>, <<NEED-044>>
+Priority:: should
+
+While a Live control or an effect instance is muted, the system shall show
+its Live card, its source rows and card in the Signal flow, its instance row
+and its entry in the effects tree dimmed with an "M" badge, list it in its
+place in By fixture with the state "muted", and still show the moves and the
+value of the control.
+
+Source:: drjost, 2026-12-27 (review remark 7: "dimmed plus an 'M' badge on the Live card, the Signal flow row and the effect row; the control still moves"); refines FR-1016
+
+[#FR-1285]
+=== FR-1285: Keep the mute of a source in the show
+Status:: draft
+Traces to:: <<NEED-045>>, <<NEED-011>>
+Priority:: should
+
+The system shall store the mute of every Live control and effect instance in
+the show, restore it when the show is opened or the server restarts, and
+neither store it in a scene nor change it on a scene recall.
+
+The mute is an optional field of a control and an instance; a source
+without it is not muted and the show format does not change for it; if the
+show format v4 of the Link panel (ADR-0136) lands first, the field joins v4
+(Q-650). This differs from the
+mute of a fixture, which is cleared when a project is opened (FR-540).
+
+Source:: drjost, 2026-12-27 (review remark 7: "saved in the show, not in scenes"); Q-650
+
+[#FR-1286]
+=== FR-1286: Source mute and fixture mute together
+Status:: draft
+Traces to:: <<NEED-045>>
+Priority:: should
+
+While a fixture is muted or kept dark by a solo (FR-366, FR-367), the system
+shall output zero intensity on it whatever the mute of its sources, so that
+unmuting a source does not light a muted fixture.
+
+The mute of a source acts before the mix of each output channel, the mute
+and solo of a fixture after it. Sources have no solo (Q-648).
+
+Source:: drjost, 2026-12-27 (review remark 7: "keep that and relate the two"); refines FR-366
+
+[#FR-1287]
+=== FR-1287: A knob without a fader
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-002>>
+Priority:: should
+
+The system shall show a knob control as its dial with its name and its value,
+without a fader below the dial.
+
+Source:: drjost, 2026-12-27 (review remark 10: "knob control does not need a fader below"); refines FR-402
+
+[#FR-1288]
+=== FR-1288: Drag a knob up and down
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-002>>
+Priority:: should
+
+While the operator holds the mouse button or a finger pressed on a knob, the
+system shall raise its value as the pointer moves up and lower it as the
+pointer moves down, by the full travel over 200 CSS pixels of vertical
+movement, and ignore sideways movement.
+
+A press without movement leaves the value as it is; there is no circular
+drag. With Shift held the change is a tenth (Q-651). In edit mode a drag
+moves the control as before.
+
+Source:: drjost, 2026-12-27 (review remark 10: "interaction should be clicking and holding the mouse/touch and then moving up/down changes value"); Q-651; refines FR-402
+
+[#FR-1289]
+=== FR-1289: A knob drag holds the pointer
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+While the operator drags a knob, the system shall neither scroll nor move the
+page and keep changing the knob when the pointer leaves it, until the mouse
+button or the finger is released.
+
+Source:: drjost, 2026-12-27 (review remark 10); a touch drag on a page would scroll it otherwise
+
+[#FR-1290]
+=== FR-1290: Change a knob with the keyboard
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-015>>
+Priority:: should
+
+While a knob has the keyboard focus, when the operator presses Up, Right,
+Down, Left, Page Up, Page Down, Home or End, the system shall raise or lower
+its value by 1 percent of its travel for an arrow key, by 10 percent for Page
+Up and Page Down, and set it to the end of its travel for Home and End.
+
+These are the keys of the fader below the dial today, so nothing is lost.
+
+Source:: drjost, 2026-12-27 (review remark 10: arrow keys and the value display stay); refines FR-402
+
+[#FR-1291]
+=== FR-1291: Effects tree as the left panel of Effects
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Effects, the system shall show as the left panel,
+opened and closed by the toggle "Effects" of the view bar, a tree with one
+node per effect definition showing its name and its number of instances,
+which the operator expands to list its instances and collapses, each
+instance indented further and in smaller text than the effect nodes.
+
+Only the shell of the Effects page changes: the definition editor and the
+instance rows stay as they are today.
+
+Source:: drjost, 2026-12-27 (review remark 8, prototype "Effects tree" approved: https://claude.ai/artifact/1w8Lj2XswVqcrBvixJYWaZ; "move the effect instances in the treeview slightly to the right and make the text smaller"; "do not change effect definition ui and effect instance/input/output view"); ADR-0137; refines FR-981, FR-1087
+
+[#FR-1292]
+=== FR-1292: Start and stop an instance in the effects tree
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-050>>
+Priority:: should
+
+When the operator presses the play/pause button before the name of an
+instance in the effects tree, the system shall start the instance when it is
+stopped and stop it when it runs, as its start and stop button does
+(FR-818), and show play while it is stopped and pause while it runs.
+
+Source:: drjost, 2026-12-27 (review remark 8: "play/pause buttons in the treeview as prefixes to the instance names for easy starting/stopping")
+
+[#FR-1293]
+=== FR-1293: Start and stop all instances of an effect
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-050>>
+Priority:: should
+
+When the operator presses the play/pause button of an effect node in the
+effects tree, the system shall stop every running instance of that effect
+when at least one runs, and otherwise start all its instances.
+
+The button shows pause while at least one instance of the effect runs
+(Q-652).
+
+Source:: drjost, 2026-12-27 (review remark 8: "also at the definition to start/stop all instances at once"); Q-652
+
+[#FR-1294]
+=== FR-1294: New instance from the effects tree
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator presses "+" on an effect node in the effects tree, the
+system shall make a new instance of that effect as "+ Effect" does (FR-986),
+list it under the node and show it selected in the main area.
+
+Source:: drjost, 2026-12-27 (review remark 8: "a plus symbol in the treeview to add a new instance for the effect"); refines FR-986
+
+[#FR-1295]
+=== FR-1295: New effect and library at the foot of the tree
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-052>>
+Priority:: should
+
+The system shall show "+ New effect" and "From library" at the bottom of the
+effects tree and carry them out as they are carried out from the view bar of
+Definitions today (FR-1100).
+
+Source:: drjost, 2026-12-27 (review remark 8, prototype); takes the place of FR-1100
+
+[#FR-1296]
+=== FR-1296: Menu of an effect node
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-052>>
+Priority:: should
+
+When the operator opens the ⋯ menu of an effect node in the effects tree, the
+system shall offer Rename, Copy, Store in library and Delete for that effect,
+carried out as from the ⋯ menu of the Definitions view bar today (FR-1100).
+
+The heading of the definition editor stays as it is today.
+
+Source:: drjost, 2026-12-27 (review remark 8: "Rename, Copy, Delete and Save to library for an effect sit in a ⋯ menu on the effect node in the tree, not in the editor heading"); takes the place of FR-1100; refines FR-800, FR-821, FR-845
+
+[#FR-1297]
+=== FR-1297: An effect node opens its definition
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator selects an effect node in the effects tree, the system
+shall show its definition in the main area in the definition editor as it is
+built today, with its heading, step lanes, legend and "Where used".
+
+The editor is the one of FR-800 and FR-990, not the placeholder of the
+prototype. Selecting an instance in "Where used" selects it in the tree
+(FR-1298).
+
+Source:: drjost, 2026-12-27 (review remark 8: "make sure that effect definition page gets used the same as built today - not the placeholder"); refines FR-800, FR-990
+
+[#FR-1298]
+=== FR-1298: An instance node shows the instances of its effect
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator selects an instance in the effects tree, the system shall
+show in the main area the instance rows (FR-981) of every instance of its
+effect, mark the selected one and scroll it into view.
+
+Source:: drjost, 2026-12-27 (review remark 8, prototype); refines FR-981, FR-990
+
+[#FR-1299]
+=== FR-1299: All instances
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator chooses "All instances" in the effects tree, the system
+shall show the instance rows of every instance in the main area as the
+sub-view In the show does today.
+
+Effects opens with the selection it was left with on this device, at first
+with All instances (Q-653).
+
+Source:: drjost, 2026-12-27 (review remark 8, prototype); Q-653; refines FR-981
+
+[#FR-1300]
+=== FR-1300: One view bar for Effects
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Effects, the system shall show the same view bar
+whatever the main area shows, with the toggle "Effects" of the tree, the
+search field, the count of shown instances, the running instances as chips
+with a stop button each and "+N", the action Stop all effects, the primary
+"+ Effect" with its menu of definitions and its drop target, and the toggle
+"Groups and fixtures" of the right panel, and without sub-views.
+
+The tabs In the show and Definitions go: the tree decides what the main area
+shows, so the bar no longer jumps between two layouts (review remark 9). The
+warnings of refused and flashing effects stay below the view bar. The phone
+layout of Effects does not change.
+
+Source:: drjost, 2026-12-27 (review remarks 8 and 9, prototype); Q-654; takes the place of FR-1099 and FR-1100; refines FR-1082, FR-1090
+
+[#FR-1301]
+=== FR-1301: Groups and fixtures as the right panel of Effects
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-018>>
+Priority:: could
+
+While the wide layout shows Effects, the system shall show "Groups and
+fixtures" (FR-987) as the right panel, opened and closed by its toggle, with
+its content, its filter and its dragging onto instances unchanged.
+
+Source:: drjost, 2026-12-27 (review remark 8: the drag source for targets moves from the left to the right panel); refines FR-987, FR-1087
+
+[#FR-1302]
+=== FR-1302: Search effects and instances
+Status:: draft
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator types into the search field of Effects, the system shall
+show in the effects tree only the effects whose name holds the text and the
+instances whose name or target holds it, each under its effect and expanded,
+and limit the instance rows in the main area to the matching instances.
+
+Source:: drjost, 2026-12-27 (review remark 8: "the bar search finds effects and instances"); refines FR-1099
 
 == Link panel: one row per target and attribute
 
