@@ -51,6 +51,9 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* A Level fader on a group shows the group master that it drives, not the intensity of the fixtures; before, it jumped back to 0 while it was moved (FR-401, FR-541, FR-009).
+* Effects: switching between "In the show" and "Definitions" no longer moves the sub-views of the view bar, and the list of definitions is the left column (FR-1081, FR-1100).
+* The hints of the effect definition editor, the effect library and the empty stage plan name the buttons and places that exist today (FR-1100, FR-034).
 * Phone: the scene choice has a row of its own in the masters bar, so that the grand master fader keeps its width (it was down to 16 px), and fits the masters strip of a sideways phone (FR-503, FR-1139).
 * Phone: a sheet no longer covers the top edge of the masters bar on touch (FR-503).
 * Phone held sideways: sheets end at the masters strip instead of running under it (FR-552, FR-503).

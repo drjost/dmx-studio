@@ -125,7 +125,7 @@
       {/each}
     </ul>
   {:else if show.fixtures.length === 0}
-    <p class="hint">No fixtures yet. Add them under Patch.</p>
+    <p class="hint">No fixtures yet. Add them with “+ Add fixtures”.</p>
   {/if}
 </section>
 

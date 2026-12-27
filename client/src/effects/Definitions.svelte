@@ -124,9 +124,10 @@
   );
 </script>
 
-<!-- @req FR-1090, FR-1100 -->
+<!-- @req FR-1081, FR-1090, FR-1100: the sub-views stand where In the show has them. -->
 <ViewBar
   label="Effects"
+  left={{ label: "Groups and fixtures", pressed: false, onToggle: () => {}, reserved: true }}
   {tabs}
   actions={[{ label: "From library", run: browse }]}
   primary={{ label: "+ New effect", run: () => start("New") }}
@@ -134,48 +135,50 @@
 />
 {@render warnings?.()}
 
-<!-- @req FR-800 -->
-<div class="scroll">
-  <div class="effects">
-    <nav aria-label="Effects">
-      {#each definitions as d (d.name)}
-        <button
-          type="button"
-          class={["fx-sb", "solid", { on: d.name === definition?.name }]}
-          aria-current={d.name === definition?.name ? "true" : undefined}
-          onclick={() => (selected = d.name)}
-        >
-          {d.name}
-        </button>
-      {/each}
-    </nav>
-    {#if told}
-      <p class="told" role="status">{told}</p>
-    {/if}
-
-    <!-- @req NFR-072 -->
-    {#each ctx.show.refused_effects ?? [] as message, i (i)}
-      <p class="warning" role="alert">⚠ {message}</p>
+<!-- @req FR-800, FR-1100: the list of definitions is the left column. -->
+<div class="defs">
+  <nav aria-label="Effects">
+    {#each definitions as d (d.name)}
+      <button
+        type="button"
+        class={["fx-sb", "solid", { on: d.name === definition?.name }]}
+        aria-current={d.name === definition?.name ? "true" : undefined}
+        onclick={() => (selected = d.name)}
+      >
+        {d.name}
+      </button>
     {/each}
+  </nav>
+  <div class="scroll">
+    <div class="effects">
+      {#if told}
+        <p class="told" role="status">{told}</p>
+      {/if}
 
-    {#if definition}
-      {#key definition.name}
-        {const values = $derived(tested[definition.name] ?? {})}
-        <DefinitionEditor
-          {ctx}
-          {definition}
-          {values}
-          {openInstance}
-          setValue={(input, value) =>
-            (tested = { ...tested, [definition.name]: { ...values, [input]: value } })}
-        />
-      {/key}
-    {:else}
-      <p class="empty">
-        No effect yet. An effect is built once from inputs, steps and outputs and then used on any
-        group. Start with “+ New effect”.
-      </p>
-    {/if}
+      <!-- @req NFR-072 -->
+      {#each ctx.show.refused_effects ?? [] as message, i (i)}
+        <p class="warning" role="alert">⚠ {message}</p>
+      {/each}
+
+      {#if definition}
+        {#key definition.name}
+          {const values = $derived(tested[definition.name] ?? {})}
+          <DefinitionEditor
+            {ctx}
+            {definition}
+            {values}
+            {openInstance}
+            setValue={(input, value) =>
+              (tested = { ...tested, [definition.name]: { ...values, [input]: value } })}
+          />
+        {/key}
+      {:else}
+        <p class="empty">
+          No effect yet. An effect is built once from inputs, steps and outputs and then used on any
+          group. Start with “+ New effect”.
+        </p>
+      {/if}
+    </div>
   </div>
 </div>
 
@@ -215,7 +218,9 @@
         </div>
       {/if}
     {:else}
-      <p class="empty">The library is empty. “Store in library” adds the chosen effect.</p>
+      <p class="empty">
+        The library is empty. “Store in library” in the ⋯ menu adds the chosen effect.
+      </p>
     {/each}
   </Dialog>
 {/if}
@@ -241,8 +246,14 @@
 {/if}
 
 <style>
+  .defs {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
   .scroll {
     flex: 1;
+    min-width: 0;
     min-height: 0;
     overflow: auto;
     padding: 16px 0;
@@ -253,12 +264,23 @@
     gap: 16px;
     padding: 4px 44px 24px;
   }
+  /* As wide as Groups and fixtures of In the show, so nothing jumps. */
   nav {
+    flex: 0 0 200px;
+    box-sizing: border-box;
+    overflow: auto;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-direction: column;
     gap: 6px;
-    width: min(1320px, 100%);
+    padding: 12px 10px 24px;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+  }
+  nav button {
+    flex: none;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
   }
   form {
     display: flex;
@@ -282,7 +304,22 @@
   /* The editor keeps its columns; a narrower window scrolls sideways. */
   @media (max-width: 1439px) {
     .effects {
-      padding: 0;
+      padding: 0 16px;
+    }
+  }
+  /* Below the width of the side panels (FR-502) the list stands on top. */
+  @media (max-width: 1279px) {
+    .defs {
+      flex-direction: column;
+    }
+    nav {
+      flex: none;
+      flex-direction: row;
+      flex-wrap: wrap;
+      max-height: 30%;
+      padding: 8px 16px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
     }
   }
 </style>

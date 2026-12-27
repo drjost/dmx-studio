@@ -1,5 +1,7 @@
+import { flushSync, mount, unmount } from "svelte";
 import { describe, expect, it } from "vitest";
 import type { State } from "../src/protocol/State";
+import StagePlan from "../src/StagePlan.svelte";
 import { placeMessage, removeMessage, snap, unplaced } from "../src/lib/stageplan";
 
 function show(changes: Partial<State> = {}): State {
@@ -61,5 +63,20 @@ describe("placing fixtures on the stage plan", () => {
       placement: { fixture: 2, x: 0.25, y: 0.75 },
     });
     expect(removeMessage(2)).toEqual({ type: "RemovePlacement", fixture: 2 });
+  });
+});
+
+describe("the hint of an empty stage plan", () => {
+  // Setup has the sub-view Fixtures with "+ Add fixtures", no place Patch.
+  // @req FR-034, FR-1091
+  it("sends the operator to where fixtures are added", () => {
+    const target = document.body.appendChild(document.createElement("div"));
+    const props = { show: show({ fixtures: [] }), send: () => {} };
+    const mounted = mount(StagePlan, { target, props });
+    flushSync();
+    expect(target.textContent).toContain("“+ Add fixtures”");
+    expect(target.textContent).not.toContain("Patch");
+    void unmount(mounted);
+    target.remove();
   });
 });
