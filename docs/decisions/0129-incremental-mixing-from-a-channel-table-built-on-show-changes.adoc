@@ -1,8 +1,8 @@
 [#ADR-0129]
 = ADR-0129: Incremental mixing from a channel table built on show changes
-:status: proposed
+:status: accepted
 :date: 2026-12-27
-:decision-makers: drjost (to decide), written by agent
+:decision-makers: drjost (accepted 2026-12-27), written by agent
 
 Status:: {status}
 Traces to:: <<ADR-0060>>, <<ADR-0112>>, <<ADR-0115>>, <<ADR-0124>>, <<NFR-100>>, <<NFR-101>>, <<NFR-102>>

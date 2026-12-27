@@ -292,7 +292,7 @@ sequenceDiagram
   loop every frame period (FR-1180)
     E->>E: commands, dirty channels, frame
     E-->>S: newest universes (latest wins)
-    S->>S: send changed universes, keep-alives
+    S->>S: send universes (Sparse send: changed ones, keep-alives)
   end
   loop every 4th frame at 40 fps
     E-->>R: snapshot of the last frame and its mix (latest wins)
@@ -415,8 +415,8 @@ thread) and <<ADR-0017>> (trusted network).
 |R-43 |Removing device chains, the expression device and today's animations (Q-500) breaks the demo show and tests that rely on them, or leaves the operator without animations between the two changes |medium |medium |Done 2026-12-26: effects came first; the removal marked the items obsolete, rewrote the tests that used animations with effect instances, rebuilt the demo show with effects, and loads older project files with a message that names what was left out |drjost
 |R-44 |A modifier instance after the mix overrides freeze or blackout |low |high |Order of <<ADR-0060>> (modifiers before flash, masters, freeze and blackout); test with <<FR-816>> under blackout |drjost
 |R-45 |Incremental mixing misses a dirty mark, so a channel keeps a stale value on stage |medium |high |<<NFR-100>> golden-frame test; property test incremental against every channel marked (<<ADR-0129>>) |drjost
-|R-46 |The new threads on the 4 cores of a Raspberry Pi 4 compete with the web runtime, or a hand-over holds the frame, so the output jitters |medium |high |<<ADR-0128>>: latest-wins slots held only for a pointer swap, 2 web worker threads; <<NFR-103>>, <<TC-130>> |drjost
-|R-47 |A node or fixture needs a steady stream and drops to its own hold or blackout when unchanged universes are sent only as keep-alives |medium |high |<<FR-1182>> keep-alive every 800 ms to 1 s and "Send every frame" per route; <<TC-131>> with nodes of other makers; default by drjost (<<Q-601>>) |drjost
+|R-46 |The threads on the 4 cores of a Raspberry Pi 4 (shared L2 cache and memory bandwidth) compete with the frame thread, or a hand-over holds the frame, so the output jitters; worse with 2 cores |medium |high |<<ADR-0128>> thread budget: at most as many busy threads as cores, frame thread alone on a core, web workers and blocking pool capped by core count, other threads lowered with `renice` on Linux, latest-wins slots held only for a pointer swap, hot frame data under 256 KB; <<NFR-106>>, <<NFR-103>>, <<TC-130>> with 4 and 2 cores |drjost
+|R-47 |After the operator switches on Sparse send, a node or fixture that needs a steady stream drops to its own hold or blackout when unchanged universes are sent only as keep-alives |low |high |<<FR-1182>>: Sparse send is off at the start (<<Q-601>>), keep-alive every 800 ms to 1 s; <<TC-131>> with nodes of other makers |drjost
 |R-48 |Reordered arithmetic in the faster mix or effects changes a value by one step, so shows look slightly different |medium |medium |<<NFR-100>>; ADR-0129 keeps the order of operations where the golden test shows a difference |drjost
 |R-49 |A differential report is applied to a different base, so a view shows wrong values until the next change |low |medium |<<FR-1186>>: full report on a new watch and after reconnecting; websocket keeps the order |drjost
 |R-28 |On a universe sent as sACN, receivers keep the silent stream of the hung engine for 2.5 s; with the watchdog's stream at the same priority they merge both or switch between them, so the fallback look flickers or comes late |medium |high |<<FR-093>>: the watchdog sends one priority level higher; a test reads the priority of its packets |drjost

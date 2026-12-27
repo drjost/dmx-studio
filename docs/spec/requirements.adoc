@@ -10746,8 +10746,8 @@ builds every Signal flow, Channels and Live values report between frames
 of 100 fixtures 19 to 43 ms, which is longer than a frame period of 25 ms.
 The design is in ADR-0128 (threads and snapshot) and ADR-0129 (incremental
 mixing). The work comes in two parts: *part 1* engine and output (FR-1180 to
-FR-1185, NFR-100 to NFR-104), *part 2* clients and measuring (FR-1186 to
-FR-1191, NFR-105). The output stays byte-identical to today for the same
+FR-1185, NFR-100 to NFR-104, NFR-106), *part 2* clients and measuring
+(FR-1186 to FR-1191 without FR-1189, NFR-105). The output stays byte-identical to today for the same
 inputs at the same frame times (NFR-100).
 
 [#FR-1180]
@@ -10785,23 +10785,26 @@ steps of a movement that are sent, not how long it takes.
 Source:: idea list item 1 ("output and effects use it")
 
 [#FR-1182]
-=== FR-1182: Send a universe only when it changed, with a keep-alive
+=== FR-1182: Sparse send as an option
 Status:: draft
 Traces to:: <<NEED-001>>, <<NEED-017>>
 Priority:: should
 
-While a universe's values are the same as in its last three sends, the
-system shall send that universe again every 800 ms to 1 s instead of every
-frame, send it in the first frame in which a value changes, and send it in
-every frame on a route set to "Send every frame".
+Where the operator has switched on "Sparse send" in Settings > Output, the
+system shall send a universe whose values are the same as in its last three
+sends again every 800 ms to 1 s instead of every frame, and send it in the
+first frame in which a value changes.
 
-Part 1. The repeat follows E1.31 (sACN), which lets a source stop after three
-unchanged packets if it keeps sending every 800 ms to 1 s; Art-Net nodes keep
-their last values for at least that long. The route switch serves nodes that
-need a steady stream. Default of the switch and the interval: Q-601. How
-NFR-001, NFR-070 and NFR-092 read with this: Q-602.
+Part 1. The option is off at the start, so every universe is sent in every
+frame as today (drjost, answer to Q-601). It is one switch for the server,
+beside the frame rate of FR-1180, not one per route: the operator who turns
+it on checks the nodes once, and TC-131 covers nodes of other makers. The
+repeat follows E1.31 (sACN), which lets a source stop after three unchanged
+packets if it keeps sending every 800 ms to 1 s; Art-Net nodes keep their
+last values for at least that long. How NFR-001, NFR-070 and NFR-092 read:
+Q-602.
 
-Source:: idea list item 9 ("send only changed universes, with the keep-alive repeat Art-Net/sACN need")
+Source:: idea list item 9; drjost, 2026-12-27 (answer to Q-601: "add an option to use sparse send, default is send every frame")
 
 [#FR-1183]
 === FR-1183: A slow node never holds a frame
@@ -10906,8 +10909,10 @@ Priority:: could
 Where a device announces that it accepts compressed messages, the system shall
 send each report message longer than 4 KiB compressed with deflate.
 
-Part 2. Waits for the measurement of Q-605; it uses `flate2`, which the server
-already has, and the browser's own DecompressionStream, so no new dependency.
+Not built now: part 2 skips it (drjost, answer to Q-605: "no build for pi
+atm"). It waits for a measurement on a Raspberry Pi 4 later; it would use
+`flate2`, which the server already has, and the browser's own
+DecompressionStream, so no new dependency.
 
 Source:: idea list item 12 ("measure whether compression helps on a Pi")
 
@@ -11043,3 +11048,19 @@ Part 2. Measured with the browser's performance tools in the screenshot
 setup of the client tests.
 
 Source:: idea list items 11 and 13; NFR-058 (500 fixtures)
+
+[#NFR-106]
+=== NFR-106: Frames keep their core on a Raspberry Pi 4
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-001>>, <<NEED-017>>
+
+While the load of NFR-102 runs on a Raspberry Pi 4 and a 50 MB project file
+is imported, the system shall start 99 % of the frames within 2 ms of their
+due time and meet NFR-103, both with 4 cores and with only 2 cores enabled.
+
+Part 1. Checks the thread budget of ADR-0128: the frame thread never waits
+for a core behind the web, report, project or library work. 2 cores are set
+with the boot option `maxcpus=2`. Measured with TC-130.
+
+Source:: drjost, 2026-12-27 ("maybe design threads an split work to coform with pi sepcs?"); NFR-027 (import while the output runs)

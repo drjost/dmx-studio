@@ -1,11 +1,11 @@
 [#ADR-0128]
 = ADR-0128: Frames on the engine thread, sending and reports on threads of their own from a snapshot of the last frame
-:status: proposed
+:status: accepted
 :date: 2026-12-27
-:decision-makers: drjost (to decide), written by agent
+:decision-makers: drjost (accepted 2026-12-27), written by agent
 
 Status:: {status}
-Traces to:: <<ADR-0012>>, <<ADR-0024>>, <<ADR-0060>>, <<ADR-0072>>, <<ADR-0120>>, <<FR-1180>>, <<FR-1181>>, <<FR-1182>>, <<FR-1183>>, <<FR-1184>>, <<FR-1185>>, <<FR-1186>>, <<FR-1191>>, <<NFR-102>>, <<NFR-103>>, <<NFR-104>>
+Traces to:: <<ADR-0012>>, <<ADR-0024>>, <<ADR-0060>>, <<ADR-0072>>, <<ADR-0120>>, <<FR-1180>>, <<FR-1181>>, <<FR-1182>>, <<FR-1183>>, <<FR-1184>>, <<FR-1185>>, <<FR-1186>>, <<FR-1191>>, <<NFR-102>>, <<NFR-106>>, <<NFR-103>>, <<NFR-104>>
 Affects existing items:: <<ADR-0012>> (amended: the engine thread still owns the show, but no longer sends packets or builds reports)
 
 == Context and problem statement
@@ -21,7 +21,8 @@ should not stall the animation engine".
 
 * NFR-103: no gap over two frame periods, also with 5 devices watching.
 * NFR-100: the frames stay byte-identical; commands are applied as today.
-* A Raspberry Pi 4 has 4 cores, shared with the web runtime and the system.
+* A Raspberry Pi 4 has 4 Cortex-A72 cores at 1.5 to 1.8 GHz, 1 MB of
+  shared L2 cache and memory bandwidth shared by all cores (NFR-106).
 * No new dependency; `unsafe_code` is forbidden.
 
 == Considered options
@@ -44,14 +45,49 @@ levels, winner) of the channels any device watches, and shared pointers to
 the cached tables of ADR-0129 (connected sources, names). A slot is a
 `Mutex<Option<Arc<_>>>` held only to swap a pointer; an unread item is
 replaced by the newer one, which counts as a skipped cycle (FR-1185).
-The *sender thread* owns the sockets, non-blocking: it sends each changed
-universe and the keep-alives (FR-1182), counts refused packets and drops
+The *sender thread* owns the sockets, non-blocking: it sends every universe
+in every frame, or with Sparse send only the changed ones and the
+keep-alives (FR-1182), counts refused packets and drops
 them (FR-1183). The *report thread* builds the report of each device from
 the snapshot, compares it with what that device got last (FR-1186) and hands
-the message to the device's websocket task. The web runtime runs on 2 worker
-threads on a computer with at most 4 cores, so engine, sender and reports
-each find a core. Option 2 lets a long report hold the write lock and so the
+the message to the device's websocket task. Option 2 lets a long report hold the write lock and so the
 frame; option 4 shares the runtime's threads with HTTP and websockets.
+
+=== Thread budget
+
+Sized for a Raspberry Pi 4 (drjost: "design threads an split work to coform
+with pi sepcs"); `n` is `std::thread::available_parallelism()` at start.
+
+[cols="2,1,4",options="header"]
+|===
+|Thread |Count |Work
+|engine (frame) |1 |Commands, clips, mix, frame; nothing else. The only thread with work every period.
+|sender |1 |Packets of the newest frame and keep-alives; under 1 ms per frame, sleeps otherwise.
+|report |1 |Reports of every device from the snapshot, differences, JSON; 10 times per second.
+|web workers |1 if n ≤ 2, else 2 |HTTP, websockets, commands into the engine queue (today fixed at 2).
+|blocking pool |1 if n ≤ 4, else 2 |Project import and export, library search (`max_blocking_threads`; today up to 512).
+|sleeping |as today |watchdog, store, discovery (2), mDNS, keep-nodes, hotspot; MIDI runs in the browser (ADR-0078).
+|===
+
+* Threads with steady work at most `n`: on 4 cores the engine thread has
+  one core to itself; sender and report share one, the web workers one,
+  the blocking pool and the system the last. On 2 cores the engine has one
+  core and everything else shares the other; reports then skip cycles
+  (FR-1185) before a frame is late. On 6 or more cores (desktops) the
+  counts stay as listed: more threads would not make frames faster.
+* No thread pinning: Linux moves the engine thread to a free core better
+  than a fixed choice, and pinning needs a library or unsafe code.
+* Priorities without unsafe code: raising one needs privileges and a
+  system call, so the others are lowered instead. On Linux each thread but
+  engine and sender reads its thread id from `/proc/thread-self` and the
+  server runs `renice -n 10 -p <id>` once at start; where `renice` is
+  missing or refused, nothing changes. Windows and macOS keep normal
+  priorities.
+* Memory: the hot data of a frame (channel table, levels, 4 × 512 bytes of
+  output, ADR-0129) stays under 256 KB so it fits the shared L2 cache; the
+  snapshot copies only the watched channels.
+* The performance display (FR-1191) shows how often frames started late,
+  so a budget that does not hold shows up on the Pi.
 
 === Consequences
 
@@ -60,7 +96,7 @@ frame; option 4 shares the runtime's threads with HTTP and websockets.
 * Good, because reports no longer mix a second time (today `flow` and
   `channels` call `frame_at` and `prepare` again).
 * Bad, because a report is up to one report cycle old (100 ms), as today.
-* Bad, because three more threads; a panic in one must end the server as a
+* Bad, because two more threads (sender, report); a panic in one must end the server as a
   panic in the engine does, so the watchdog (ADR-0024) takes over.
 * Watchdog: the heartbeat counts frames handed to the sender; the sender's
   own last-send time is part of the performance numbers (FR-1191).
@@ -70,4 +106,6 @@ frame; option 4 shares the runtime's threads with HTTP and websockets.
 NFR-103 and NFR-104 tests with 5 simulated devices (the existing
 `mix_timing` and `effects_timing` set-ups plus clients); a test that a
 report thread that sleeps 200 ms leaves every frame on time; a test with a
-socket that refuses packets; TC-130 and TC-131 on a Raspberry Pi 4.
+socket that refuses packets; a test that the thread counts follow the
+table for `n` of 2, 4 and 8; NFR-106 with TC-130 and TC-131 on a Raspberry
+Pi 4, with 4 and with 2 cores.
