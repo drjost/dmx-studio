@@ -1,0 +1,15 @@
+[#US-694]
+= US-694: Add targets by the picker or a drop
+Status:: draft
+Traces to:: <<FR-1234>>, <<FR-1235>>, <<FR-1236>>
+
+As a lighting operator, I want two lists, each with its picker, and drops on
+the control, so that there is one clear way to add what a control drives.
+
+== Acceptance criteria
+
+* Given a fader, when I open its Link panel, then it shows "Fixtures & channels" with "Choose groups, fixtures, channels…", "Effects" with "Choose effects…", and no list "+ Add a target".
+* Given the picker of effects, when I tick Rainbow and Apply, then Rainbow appears with one row "Speed" and the rows of "Fixtures & channels" stay unchanged.
+* Given a target with rows Red and Blue at 60 %, when I Apply the picker with it still ticked, then both rows keep their attribute and send amount.
+* Given a ticked target, when I untick it and Apply, then all its rows are removed.
+* Given a group dragged from the drawer onto the fader, then it appears under "Fixtures & channels" with one row "Intensity".

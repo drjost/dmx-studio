@@ -732,3 +732,20 @@ then every 800 ms to 1 s, and the fixtures keep their values without a
 flicker. With the effect running,
 universes 1, 2 and 4 are sent in every frame with no gap longer than two
 periods, whatever happens on universe 3.
+
+[#TC-132]
+=== TC-132: A group fader reaches its fixtures and shows in Signal flow
+Traces to:: <<FR-1228>>, <<FR-1229>>, <<FR-1221>>, <<US-692>>
+
+Steps:: Open the example show in the preview build. On an empty Live cell
+make a fader and drop the group Bühne MITTE on it. With no scene recalled
+and the grand master at full, move the fader to 0, 50 % and 100 %, and
+watch the Channels view of the group's fixtures and an Art-Net monitor.
+Open Signal flow By control and By fixture for one member. Change the row
+to Red, duplicate it, set the new row to Blue at 60 %.
+Expected:: The new row reads Intensity at 100 %. The intensity channels of
+the fixtures that have one follow the fader (0, about 128, 255); a fixture
+without one is named as left alone and keeps its values. By control lists
+the fader with Bühne MITTE · Intensity and its channels; By fixture lists
+the fader in the order of the intensity channel. With Red and Blue at 60 %
+the fixtures show magenta, blue at 60 % of red.
