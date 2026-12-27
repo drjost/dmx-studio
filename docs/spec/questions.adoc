@@ -3449,105 +3449,150 @@ Applied in:: <<FR-1208>>
 
 [#Q-640]
 == Q-640: What do links and actions to Session targets that a show already holds do once the Session page is hidden?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1262>>
 Asked:: 2026-12-27, agent (review changes, remark 2)
 Recommended:: They keep working as before and stay listed in the properties of their control, marked "Session", so that the operator can remove them; no new ones can be made (FR-1261). This keeps shows that use them running and matches "keep code". Alternative: they do nothing until the page comes back, which silently breaks buttons in existing shows.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1262>>
 
 [#Q-641]
 == Q-641: Where do BPM, tap tempo and launch quantisation go once the Session bar is hidden?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1263>>
 Asked:: 2026-12-27, agent (review changes, remark 2)
 Recommended:: An entry "Tempo and launch" in the ⋯ menu of the Live view bar that opens a small popover with BPM, tap and launch quantisation. Effect instances still start on the launch quantisation (FR-818) and FR-1090 forbids removing a function without asking. Alternatives: a BPM field in the fixed strip (always visible, but takes room beside the masters), or in Settings (far away during a show).
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1263>>
 
 [#Q-642]
 == Q-642: Do the requirements of the hidden Session page stay implemented or become obsolete?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1260>>
 Asked:: 2026-12-27, agent (review changes, remark 2)
 Recommended:: They stay implemented with their code and tests, because the code is kept on purpose and they apply again if the page comes back; only the entry points (FR-440, FR-506, FR-507) are taken over by FR-1260. Making them obsolete would force removing their `@req` markers from code that stays.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1260>>
 
 [#Q-643]
 == Q-643: Does moving the focus away from a group name being edited in place rename the group or cancel?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1265>>
 Asked:: 2026-12-27, agent (review changes, remark 3)
 Recommended:: It renames, as in file managers and as the Live page tabs do; Escape is the way to cancel. Cancel on focus loss would throw away a typed name when the operator clicks elsewhere.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1265>>
 
 [#Q-644]
 == Q-644: Do the page and control properties of the Live edit mode also become the one right panel?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1268>>
 Asked:: 2026-12-27, agent (review changes, remark 4)
 Recommended:: Yes: in edit mode the properties of the selected control or page are the right panel as in Setup, one panel at a time with Scenes, Palettes and Position; selecting a control in edit mode shows its properties in place of an open panel. Alternative: leave the edit mode as it is and only change the three panels, which keeps two kinds of right-hand areas in Live.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1268>>
 
 [#Q-645]
 == Q-645: Which right panel does Signal flow show while Connections is chosen?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1275>>
 Asked:: 2026-12-27, agent (review changes, remark 6)
 Recommended:: The right-panel toggle follows the sub-view: "Details" (the fixture or control details of the matrix) with Connections, "Mix defaults" with By fixture and By control, each remembered on its own. Mix defaults edits the show, which Connections must not (FR-1274).
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1275>>
 
 [#Q-646]
 == Q-646: How is Connections reached on the phone?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1277>>
 Asked:: 2026-12-27, agent (review changes, remark 6)
 Recommended:: As the third sub-view of Signal flow on the phone too, drawn as the matrix is drawn on the phone today (wide, scrolling sideways); the More entry "Connection matrix" goes. Alternative: keep the More entry, now opening Signal flow on the Connections sub-view.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1277>>
 
 [#Q-647]
 == Q-647: How is a Live control muted on the control itself?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1282>>
 Asked:: 2026-12-27, agent (review changes, remark 7)
 Recommended:: A small "M" button in the top right corner of the card, shown outside edit mode, the same with mouse and touch. A long press is taken on touch for menus (FR-515) and would clash with moving a fader; a hidden gesture is easy to trigger by accident during a show.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1282>>
 
 [#Q-648]
 == Q-648: Which sources can be muted, and do they also get Solo, a button action or a MIDI target for Mute?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1278>>, <<FR-1286>>
 Asked:: 2026-12-27, agent (review changes, remark 7)
 Recommended:: Every Live control that sends values to output channels or effect inputs, and every effect instance; buttons not, because their actions are one-off commands; scenes and palettes not. No solo for sources and no Mute action or MIDI target in this round; they can follow as their own change.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1278>>, <<FR-1286>>
 
 [#Q-649]
 == Q-649: Do mute and unmute of a source cut or fade?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1280>>
 Asked:: 2026-12-27, agent (review changes, remark 7)
 Recommended:: Cut, at once, like the mute of a fixture (FR-366, FR-369). A fade would need a time per source and leave a moment where the source counts half.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1280>>
 
 [#Q-650]
 == Q-650: Does storing the mute of a source change the show format?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1285>>
 Asked:: 2026-12-27, agent (review changes, remark 7)
 Recommended:: No version change: an optional field "muted" on a control and an instance, missing meaning not muted, so every show of the present format loads unchanged. If the Link panel change (show format v4) lands first, the field simply joins v4.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1285>>
 
 [#Q-651]
 == Q-651: How fast does a knob change while it is dragged, and is there a fine mode?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1288>>
 Asked:: 2026-12-27, agent (review changes, remark 10)
 Recommended:: The full travel over 200 CSS pixels of vertical movement, about the height of a fader, and a tenth of that with Shift held. No reset on double-click, to avoid jumps during a show.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1288>>
 
 [#Q-652]
 == Q-652: What does the play/pause button of an effect node do when some of its instances run and others do not?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1293>>
 Asked:: 2026-12-27, agent (review changes, remark 8)
 Recommended:: It shows pause and stops every running instance of the effect; a second press then starts all of them. Stopping first is the safe direction during a show.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1293>>
 
 [#Q-653]
 == Q-653: What does Effects show when it opens?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1299>>
 Asked:: 2026-12-27, agent (review changes, remark 8)
 Recommended:: What it showed when it was left on this device, as the view bar remembers sub-views today (FR-1082); the first time All instances, which is what the sub-view In the show shows today.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1299>>
 
 [#Q-654]
 == Q-654: Does the view bar of Effects keep "+ Effect" now that every effect node has a "+"?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1300>>
 Asked:: 2026-12-27, agent (review changes, remark 8)
 Recommended:: Yes. It keeps its drop target for a group or fixture dragged from "Groups and fixtures", and it works while the tree is closed. The "+" on a node is the short way for one effect.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1300>>

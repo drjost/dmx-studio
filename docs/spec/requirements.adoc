@@ -11348,7 +11348,7 @@ Session page, the system shall keep them in the show, carry them out as
 before and list them in the properties of their control marked "Session",
 each with a Remove button.
 
-Open: Q-640 (keep them working or let them do nothing).
+The pickers offer no new ones (FR-1261); shows that use them keep running (Q-640).
 
 Source:: drjost, 2026-12-27 (review remark 2: "keep code"); Q-640; refines FR-458, FR-950
 
@@ -11439,7 +11439,10 @@ in place of the one that is open, or close it when it is open, show only the
 toggle of the open panel as pressed, and open the panel again as it was left
 the next time Live opens on this device, as Setup does (FR-1087).
 
-Open: Q-644 (the page and control properties of edit mode).
+In edit mode the properties of the selected page or control are the same
+right panel, one panel at a time with Scenes, Palettes and Position;
+selecting a control in edit mode shows its properties in place of an open
+panel (Q-644).
 
 Source:: drjost, 2026-12-27 (review remark 4); FR-1087; refines FR-1094
 
@@ -11680,7 +11683,10 @@ The system shall store the mute of every Live control and effect instance in
 the show, restore it when the show is opened or the server restarts, and
 neither store it in a scene nor change it on a scene recall.
 
-A source without a stored mute is not muted (Q-650). This differs from the
+The mute is an optional field of a control and an instance; a source
+without it is not muted and the show format does not change for it; if the
+show format v4 of the Link panel (ADR-0136) lands first, the field joins v4
+(Q-650). This differs from the
 mute of a fixture, which is cleared when a project is opened (FR-540).
 
 Source:: drjost, 2026-12-27 (review remark 7: "saved in the show, not in scenes"); Q-650

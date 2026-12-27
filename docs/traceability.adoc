@@ -3184,19 +3184,19 @@
 |<<Q-620,Q-620>> |Is Settings on the phone a list of sections or one long page? |answered |<<FR-1200,FR-1200>>, <<ADR-0135,ADR-0135>> |<<FR-1200,FR-1200>>, <<ADR-0135,ADR-0135>> |drjost, 2026-12-27
 |<<Q-621,Q-621>> |May a project be deleted from the phone? |answered |<<FR-1206,FR-1206>> |<<FR-1206,FR-1206>> |drjost, 2026-12-27
 |<<Q-622,Q-622>> |Does every view opened from More get the back button and the name that was tapped? |answered |<<FR-1208,FR-1208>> |<<FR-1208,FR-1208>> |drjost, 2026-12-27
-|<<Q-640,Q-640>> |What do links and actions to Session targets that a show already holds do once the Session page is hidden? |open |<<FR-1262,FR-1262>> |– |–
-|<<Q-641,Q-641>> |Where do BPM, tap tempo and launch quantisation go once the Session bar is hidden? |open |<<FR-1263,FR-1263>> |– |–
-|<<Q-642,Q-642>> |Do the requirements of the hidden Session page stay implemented or become obsolete? |open |<<FR-1260,FR-1260>> |– |–
-|<<Q-643,Q-643>> |Does moving the focus away from a group name being edited in place rename the group or cancel? |open |<<FR-1265,FR-1265>> |– |–
-|<<Q-644,Q-644>> |Do the page and control properties of the Live edit mode also become the one right panel? |open |<<FR-1268,FR-1268>> |– |–
-|<<Q-645,Q-645>> |Which right panel does Signal flow show while Connections is chosen? |open |<<FR-1275,FR-1275>> |– |–
-|<<Q-646,Q-646>> |How is Connections reached on the phone? |open |<<FR-1277,FR-1277>> |– |–
-|<<Q-647,Q-647>> |How is a Live control muted on the control itself? |open |<<FR-1282,FR-1282>> |– |–
-|<<Q-648,Q-648>> |Which sources can be muted, and do they also get Solo, a button action or a MIDI target for Mute? |open |<<FR-1278,FR-1278>>, <<FR-1286,FR-1286>> |– |–
-|<<Q-649,Q-649>> |Do mute and unmute of a source cut or fade? |open |<<FR-1280,FR-1280>> |– |–
-|<<Q-650,Q-650>> |Does storing the mute of a source change the show format? |open |<<FR-1285,FR-1285>> |– |–
-|<<Q-651,Q-651>> |How fast does a knob change while it is dragged, and is there a fine mode? |open |<<FR-1288,FR-1288>> |– |–
-|<<Q-652,Q-652>> |What does the play/pause button of an effect node do when some of its instances run and others do not? |open |<<FR-1293,FR-1293>> |– |–
-|<<Q-653,Q-653>> |What does Effects show when it opens? |open |<<FR-1299,FR-1299>> |– |–
-|<<Q-654,Q-654>> |Does the view bar of Effects keep "+ Effect" now that every effect node has a "+"? |open |<<FR-1300,FR-1300>> |– |–
+|<<Q-640,Q-640>> |What do links and actions to Session targets that a show already holds do once the Session page is hidden? |answered |<<FR-1262,FR-1262>> |<<FR-1262,FR-1262>> |drjost, 2026-12-27
+|<<Q-641,Q-641>> |Where do BPM, tap tempo and launch quantisation go once the Session bar is hidden? |answered |<<FR-1263,FR-1263>> |<<FR-1263,FR-1263>> |drjost, 2026-12-27
+|<<Q-642,Q-642>> |Do the requirements of the hidden Session page stay implemented or become obsolete? |answered |<<FR-1260,FR-1260>> |<<FR-1260,FR-1260>> |drjost, 2026-12-27
+|<<Q-643,Q-643>> |Does moving the focus away from a group name being edited in place rename the group or cancel? |answered |<<FR-1265,FR-1265>> |<<FR-1265,FR-1265>> |drjost, 2026-12-27
+|<<Q-644,Q-644>> |Do the page and control properties of the Live edit mode also become the one right panel? |answered |<<FR-1268,FR-1268>> |<<FR-1268,FR-1268>> |drjost, 2026-12-27
+|<<Q-645,Q-645>> |Which right panel does Signal flow show while Connections is chosen? |answered |<<FR-1275,FR-1275>> |<<FR-1275,FR-1275>> |drjost, 2026-12-27
+|<<Q-646,Q-646>> |How is Connections reached on the phone? |answered |<<FR-1277,FR-1277>> |<<FR-1277,FR-1277>> |drjost, 2026-12-27
+|<<Q-647,Q-647>> |How is a Live control muted on the control itself? |answered |<<FR-1282,FR-1282>> |<<FR-1282,FR-1282>> |drjost, 2026-12-27
+|<<Q-648,Q-648>> |Which sources can be muted, and do they also get Solo, a button action or a MIDI target for Mute? |answered |<<FR-1278,FR-1278>>, <<FR-1286,FR-1286>> |<<FR-1278,FR-1278>>, <<FR-1286,FR-1286>> |drjost, 2026-12-27
+|<<Q-649,Q-649>> |Do mute and unmute of a source cut or fade? |answered |<<FR-1280,FR-1280>> |<<FR-1280,FR-1280>> |drjost, 2026-12-27
+|<<Q-650,Q-650>> |Does storing the mute of a source change the show format? |answered |<<FR-1285,FR-1285>> |<<FR-1285,FR-1285>> |drjost, 2026-12-27
+|<<Q-651,Q-651>> |How fast does a knob change while it is dragged, and is there a fine mode? |answered |<<FR-1288,FR-1288>> |<<FR-1288,FR-1288>> |drjost, 2026-12-27
+|<<Q-652,Q-652>> |What does the play/pause button of an effect node do when some of its instances run and others do not? |answered |<<FR-1293,FR-1293>> |<<FR-1293,FR-1293>> |drjost, 2026-12-27
+|<<Q-653,Q-653>> |What does Effects show when it opens? |answered |<<FR-1299,FR-1299>> |<<FR-1299,FR-1299>> |drjost, 2026-12-27
+|<<Q-654,Q-654>> |Does the view bar of Effects keep "+ Effect" now that every effect node has a "+"? |answered |<<FR-1300,FR-1300>> |<<FR-1300,FR-1300>> |drjost, 2026-12-27
 |===

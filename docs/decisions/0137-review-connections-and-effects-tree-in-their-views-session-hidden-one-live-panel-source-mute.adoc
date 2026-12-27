@@ -1,8 +1,8 @@
 [#ADR-0137]
 = ADR-0137: Review 2026-12-27: Connections and the effects tree inside their views, Session hidden, one right panel in Live, mute removes a source before the mix
-:status: proposed
+:status: accepted
 :date: 2026-12-27
-:decision-makers: drjost (review remarks of 2026-12-27; acceptance pending), written by agent
+:decision-makers: drjost (accepted 2026-12-27), written by agent
 
 Status:: {status}
 Traces to:: <<ADR-0126>>, <<ADR-0061>>, <<ADR-0063>>, <<FR-1260>>, <<FR-1267>>, <<FR-1268>>, <<FR-1273>>, <<FR-1277>>, <<FR-1278>>, <<FR-1285>>, <<FR-1291>>, <<FR-1300>>
