@@ -1,8 +1,8 @@
 [#ADR-0138]
 = ADR-0138: Releases ship no converted fixture library; it stays on the maintainer's computer
-:status: proposed
+:status: accepted
 :date: 2026-12-27
-:decision-makers: drjost (answer to Q-656), written by agent
+:decision-makers: drjost (accepted 2026-12-27)
 
 Status:: {status}
 Traces to:: <<FR-1310>>, <<FR-1311>>, <<FR-1312>>, <<FR-1313>>, <<FR-1316>>, <<NEED-083>>, <<ADR-0094>>, <<ADR-0046>>

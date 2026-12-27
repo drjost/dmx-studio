@@ -5,7 +5,7 @@
 :decision-makers: drjost (answer to Q-454; proposed by agent)
 
 Status:: {status}
-Superseded by:: <<ADR-0138>>, decided by drjost, 2026-12-27 (Q-656: release builds ship no converted library; ADR-0138 is proposed until accepted)
+Superseded by:: <<ADR-0138>>, decided by drjost, 2026-12-27 (Q-656: release builds ship no converted library)
 Traces to:: <<FR-170>>, <<FR-175>>, <<FR-021>>, <<FR-023>>, <<FR-560>>, <<NFR-031>>, <<ADR-0046>>
 
 == Context and problem statement

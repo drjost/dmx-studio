@@ -1286,7 +1286,7 @@ universe, and at most 200.
 === FR-170: Built-in fixture library
 Status:: implemented
 Approved by:: drjost, 2026-12-22
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 Priority:: must
 
 The system shall contain, without internet access, a built-in fixture library
@@ -1300,7 +1300,7 @@ To be replaced by:: FR-1310 and ADR-0138 (the built-in library holds only dmx-st
 === FR-171: Search the fixture library
 Status:: implemented
 Approved by:: drjost, 2026-12-22
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 Priority:: must
 
 When the operator enters text in the fixture search, the system shall list
@@ -1311,7 +1311,7 @@ ignoring case.
 === FR-172: Browse the fixture library by manufacturer
 Status:: implemented
 Approved by:: drjost, 2026-12-22
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 Priority:: must
 
 When the operator chooses a manufacturer in the fixture library, the system
@@ -1321,7 +1321,7 @@ shall list the fixture types of that manufacturer in alphabetical order.
 === FR-173: Tell versions of a fixture apart
 Status:: implemented
 Approved by:: drjost, 2026-12-22
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 Priority:: must
 
 While two or more fixture types share manufacturer and name, the system shall
@@ -1331,7 +1331,7 @@ show the version of each wherever they are listed.
 === FR-174: Show the modes of a fixture type
 Status:: implemented
 Approved by:: drjost, 2026-12-22
-Traces to:: <<NEED-032>>, <<NEED-001>>
+Traces to:: <<NEED-084>>, <<NEED-001>>
 Priority:: must
 
 When the operator selects a fixture type to add a fixture, the system shall
@@ -1342,7 +1342,7 @@ channel, for the operator to choose one.
 === FR-175: Show the source of a fixture type
 Status:: implemented
 Approved by:: drjost, 2026-12-22
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 Priority:: must
 
 When the operator opens a fixture type, the system shall show where it comes
@@ -1353,7 +1353,7 @@ in dmx-studio) and whether it was changed in dmx-studio.
 === FR-176: Library updates leave projects unchanged
 Status:: implemented
 Approved by:: drjost, 2026-12-22
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 Priority:: must
 
 If a newer version of the server brings a changed built-in fixture library,
@@ -2434,7 +2434,7 @@ show the change on every connected device within 10 seconds.
 Status:: implemented
 Approved by:: drjost, 2026-12-22
 Quality:: performance efficiency
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 
 When the operator enters text in the fixture search on a server on a
 Raspberry Pi 4 with a library of 10,000 fixture types, the system shall show
@@ -2445,7 +2445,7 @@ the matching fixture types within 300 milliseconds at the 95th percentile.
 Status:: implemented
 Approved by:: drjost, 2026-12-22
 Quality:: performance efficiency
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 
 The built-in fixture library shall add at most 50 MB to the installed server.
 
@@ -2513,7 +2513,7 @@ Q-236 (2026-12-23). All are drafts and wait for the person's approval.
 === FR-300: Browse the library as a tree of manufacturer, fixture type and mode
 Status:: implemented
 Approved by:: drjost, 2026-12-23
-Traces to:: <<NEED-032>>, <<NEED-040>>
+Traces to:: <<NEED-084>>, <<NEED-040>>
 Priority:: must
 
 The system shall show the fixture library as a tree with the manufacturers
@@ -2527,7 +2527,7 @@ Source:: prototype board Setup (library), Q-213
 === FR-301: Filter the library tree by the search text
 Status:: implemented
 Approved by:: drjost, 2026-12-23
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 Priority:: must
 
 While the operator has entered text in the library search, the system shall
@@ -2541,7 +2541,7 @@ Source:: prototype board Setup (library search)
 === FR-302: Queue a fixture per click on a mode
 Status:: implemented
 Approved by:: drjost, 2026-12-23
-Traces to:: <<NEED-040>>, <<NEED-032>>
+Traces to:: <<NEED-040>>, <<NEED-084>>
 Priority:: must
 
 When the operator clicks or taps a mode in the library tree, the system
@@ -2582,7 +2582,7 @@ Source:: Q-217, Q-218, prototype boards Setup and Tablet ("Goes after …, into 
 === FR-305: Add the queued fixtures to the patch
 Status:: implemented
 Approved by:: drjost, 2026-12-23
-Traces to:: <<NEED-040>>, <<NEED-032>>
+Traces to:: <<NEED-040>>, <<NEED-084>>
 Priority:: must
 
 When the operator adds the queued fixtures to the patch, the system shall
@@ -12532,7 +12532,7 @@ third-party notices built into the program, without internet access.
 [#FR-1310]
 === FR-1310: The built-in library holds only dmx-studio's own fixture types
 Status:: draft
-Traces to:: <<NEED-083>>, <<NEED-032>>
+Traces to:: <<NEED-083>>, <<NEED-084>>
 Priority:: must
 
 Where the program is built without a local library file (FR-1313), the

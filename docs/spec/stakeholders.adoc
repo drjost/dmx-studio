@@ -381,7 +381,7 @@ and rehearsals without losing any of them.
 
 [#NEED-032]
 === NEED-032: Choose common fixtures from a built-in library
-Status:: approved
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<STK-001>>
 Priority:: must
@@ -393,7 +393,7 @@ modes, so that they can set up the fixtures of a venue without first
 finding, downloading and importing a description of each one, also where
 there is no internet access.
 
-To be replaced by:: NEED-084 (release builds ship no public fixtures, Q-656, Q-660, ADR-0138); becomes obsolete and its requirements move to NEED-084 when NEED-084 is approved
+Replaced by:: <<NEED-084>> (release builds ship no public fixtures, Q-656, Q-660, ADR-0138; obsolete since drjost approved NEED-084, 2026-12-27)
 
 [#NEED-033]
 === NEED-033: Describe or correct a fixture in the user interface
@@ -704,7 +704,8 @@ operator checks why a light has its value.
 
 [#NEED-083]
 === NEED-083: Pass dmx-studio on within the licences of everything it contains
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<STK-002>>, <<STK-001>>
 Priority:: must
 Source:: drjost, 2026-12-27 (chat: "Let a subagent check if we met the licence or if there are legal problems"; "yes specify the licence fixes, use drjost, remove the converted fixture library from git and keep that local at all times"; "Release builds ship with empty library. We have the import button for that. And yes to the own tool"); licence check of 2026-12-27 (local report, not in git)
@@ -719,7 +720,8 @@ risk, and an operator can read the licences of what runs on their device.
 
 [#NEED-084]
 === NEED-084: Choose fixtures from one library of own types and imported files
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<STK-001>>
 Priority:: must
 Source:: drjost, 2026-12-27 (answer to Q-656: "Release builds ship with empty library. We have the import button for that."; answer to Q-660: "yes accept all recommendations for q-658 to q-662"); replaces NEED-032

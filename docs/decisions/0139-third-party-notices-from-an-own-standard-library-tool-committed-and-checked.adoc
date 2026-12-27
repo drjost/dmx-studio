@@ -1,8 +1,8 @@
 [#ADR-0139]
 = ADR-0139: Third-party notices from an own standard-library tool, committed, checked and built into the program
-:status: proposed
+:status: accepted
 :date: 2026-12-27
-:decision-makers: drjost (answer to Q-655), written by agent
+:decision-makers: drjost (accepted 2026-12-27)
 
 Status:: {status}
 Traces to:: <<FR-1303>>, <<FR-1304>>, <<FR-1305>>, <<FR-1306>>, <<FR-1307>>, <<FR-1308>>, <<FR-1309>>, <<NEED-083>>

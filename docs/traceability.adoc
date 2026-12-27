@@ -33,7 +33,7 @@
 |<<NEED-024,NEED-024>> |See the network nodes of the rig |<<STK-001,STK-001>> |<<FR-085,FR-085>>, <<FR-086,FR-086>>, <<FR-087,FR-087>>, <<FR-088,FR-088>>, <<FR-089,FR-089>>, <<FR-090,FR-090>>, <<FR-091,FR-091>>, <<FR-133,FR-133>>, <<FR-528,FR-528>>, <<NFR-014,NFR-014>>
 |<<NEED-030,NEED-030>> |Take a project to another server |<<STK-001,STK-001>> |<<FR-150,FR-150>>, <<FR-151,FR-151>>, <<FR-152,FR-152>>, <<FR-153,FR-153>>, <<FR-154,FR-154>>, <<FR-155,FR-155>>, <<FR-156,FR-156>>, <<FR-157,FR-157>>, <<FR-158,FR-158>>, <<FR-163,FR-163>>, <<FR-164,FR-164>>, <<FR-225,FR-225>>, <<FR-522,FR-522>>, <<FR-915,FR-915>>, <<FR-1075,FR-1075>>, <<FR-1142,FR-1142>>, <<FR-1143,FR-1143>>, <<FR-1246,FR-1246>>, <<NFR-011,NFR-011>>, <<NFR-025,NFR-025>>, <<NFR-026,NFR-026>>, <<NFR-027,NFR-027>>, <<NFR-028,NFR-028>>, <<NFR-072,NFR-072>>
 |<<NEED-031,NEED-031>> |Keep several projects on one server |<<STK-001,STK-001>> |<<FR-152,FR-152>>, <<FR-155,FR-155>>, <<FR-159,FR-159>>, <<FR-160,FR-160>>, <<FR-161,FR-161>>, <<FR-162,FR-162>>, <<FR-163,FR-163>>, <<FR-165,FR-165>>, <<FR-526,FR-526>>, <<FR-536,FR-536>>, <<FR-1102,FR-1102>>, <<FR-1201,FR-1201>>, <<FR-1205,FR-1205>>, <<FR-1206,FR-1206>>, <<FR-1207,FR-1207>>, <<NFR-028,NFR-028>>
-|<<NEED-032,NEED-032>> |Choose common fixtures from a built-in library |<<STK-001,STK-001>> |<<FR-170,FR-170>>, <<FR-171,FR-171>>, <<FR-172,FR-172>>, <<FR-173,FR-173>>, <<FR-174,FR-174>>, <<FR-175,FR-175>>, <<FR-176,FR-176>>, <<FR-300,FR-300>>, <<FR-301,FR-301>>, <<FR-302,FR-302>>, <<FR-305,FR-305>>, <<FR-1310,FR-1310>>, <<NFR-030,NFR-030>>, <<NFR-031,NFR-031>>
+|<<NEED-032,NEED-032>> |Choose common fixtures from a built-in library |<<STK-001,STK-001>> |–
 |<<NEED-033,NEED-033>> |Describe or correct a fixture in the user interface |<<STK-001,STK-001>> |<<FR-177,FR-177>>, <<FR-178,FR-178>>, <<FR-179,FR-179>>, <<FR-180,FR-180>>, <<FR-181,FR-181>>, <<FR-182,FR-182>>, <<FR-183,FR-183>>, <<FR-184,FR-184>>, <<FR-227,FR-227>>
 |<<NEED-035,NEED-035>> |Dim the whole rig at once |<<STK-001,STK-001>> |<<FR-200,FR-200>>, <<FR-201,FR-201>>, <<FR-202,FR-202>>, <<FR-203,FR-203>>, <<FR-204,FR-204>>, <<FR-205,FR-205>>, <<FR-380,FR-380>>, <<FR-503,FR-503>>, <<FR-541,FR-541>>, <<FR-553,FR-553>>, <<FR-1066,FR-1066>>
 |<<NEED-036,NEED-036>> |Give a short accent with the light |<<STK-001,STK-001>> |<<FR-206,FR-206>>, <<FR-207,FR-207>>, <<FR-208,FR-208>>, <<FR-209,FR-209>>, <<FR-210,FR-210>>, <<FR-211,FR-211>>, <<FR-212,FR-212>>, <<FR-213,FR-213>>, <<FR-399,FR-399>>, <<FR-421,FR-421>>, <<FR-1052,FR-1052>>, <<FR-1144,FR-1144>>
@@ -57,7 +57,7 @@
 |<<NEED-081,NEED-081>> |Keep the whole state of the desk as scenes and recall it from Live |<<STK-001,STK-001>> |<<FR-1120,FR-1120>>, <<FR-1121,FR-1121>>, <<FR-1122,FR-1122>>, <<FR-1123,FR-1123>>, <<FR-1124,FR-1124>>, <<FR-1125,FR-1125>>, <<FR-1126,FR-1126>>, <<FR-1127,FR-1127>>, <<FR-1128,FR-1128>>, <<FR-1129,FR-1129>>, <<FR-1130,FR-1130>>, <<FR-1131,FR-1131>>, <<FR-1132,FR-1132>>, <<FR-1133,FR-1133>>, <<FR-1134,FR-1134>>, <<FR-1135,FR-1135>>, <<FR-1136,FR-1136>>, <<FR-1137,FR-1137>>, <<FR-1138,FR-1138>>, <<FR-1139,FR-1139>>, <<FR-1140,FR-1140>>, <<FR-1141,FR-1141>>, <<FR-1142,FR-1142>>, <<FR-1143,FR-1143>>, <<FR-1144,FR-1144>>, <<FR-1145,FR-1145>>, <<FR-1146,FR-1146>>, <<FR-1147,FR-1147>>, <<FR-1148,FR-1148>>, <<FR-1233,FR-1233>>
 |<<NEED-082,NEED-082>> |Say for each target what a Live control drives on it |<<STK-001,STK-001>> |<<FR-1220,FR-1220>>, <<FR-1221,FR-1221>>, <<FR-1222,FR-1222>>, <<FR-1223,FR-1223>>, <<FR-1224,FR-1224>>, <<FR-1225,FR-1225>>, <<FR-1226,FR-1226>>, <<FR-1227,FR-1227>>, <<FR-1228,FR-1228>>, <<FR-1229,FR-1229>>, <<FR-1230,FR-1230>>, <<FR-1231,FR-1231>>, <<FR-1232,FR-1232>>, <<FR-1233,FR-1233>>, <<FR-1234,FR-1234>>, <<FR-1235,FR-1235>>, <<FR-1236,FR-1236>>, <<FR-1237,FR-1237>>, <<FR-1238,FR-1238>>, <<FR-1239,FR-1239>>, <<FR-1240,FR-1240>>, <<FR-1241,FR-1241>>, <<FR-1242,FR-1242>>, <<FR-1243,FR-1243>>, <<FR-1244,FR-1244>>, <<FR-1245,FR-1245>>, <<FR-1246,FR-1246>>
 |<<NEED-083,NEED-083>> |Pass dmx-studio on within the licences of everything it contains |<<STK-001,STK-001>>, <<STK-002,STK-002>> |<<FR-1303,FR-1303>>, <<FR-1304,FR-1304>>, <<FR-1305,FR-1305>>, <<FR-1306,FR-1306>>, <<FR-1307,FR-1307>>, <<FR-1308,FR-1308>>, <<FR-1309,FR-1309>>, <<FR-1310,FR-1310>>, <<FR-1311,FR-1311>>, <<FR-1312,FR-1312>>, <<FR-1313,FR-1313>>, <<FR-1314,FR-1314>>, <<FR-1315,FR-1315>>, <<FR-1316,FR-1316>>, <<FR-1317,FR-1317>>
-|<<NEED-084,NEED-084>> |Choose fixtures from one library of own types and imported files |<<STK-001,STK-001>> |–
+|<<NEED-084,NEED-084>> |Choose fixtures from one library of own types and imported files |<<STK-001,STK-001>> |<<FR-170,FR-170>>, <<FR-171,FR-171>>, <<FR-172,FR-172>>, <<FR-173,FR-173>>, <<FR-174,FR-174>>, <<FR-175,FR-175>>, <<FR-176,FR-176>>, <<FR-300,FR-300>>, <<FR-301,FR-301>>, <<FR-302,FR-302>>, <<FR-305,FR-305>>, <<FR-1310,FR-1310>>, <<NFR-030,NFR-030>>, <<NFR-031,NFR-031>>
 |===
 
 == Requirements
@@ -588,33 +588,33 @@
 `+client/src/lib/projects.ts+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-170,FR-170>> |Built-in fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |`+server/tests/it/fixture_library.rs+` +
+|<<FR-170,FR-170>> |Built-in fixture library |implemented |<<NEED-084,NEED-084>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |`+server/tests/it/fixture_library.rs+` +
 `+server/tests/it/library_build.rs+` |`+server/src/library.rs+` +
 `+server/src/library_build.rs+`
-|<<FR-171,FR-171>> |Search the fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
+|<<FR-171,FR-171>> |Search the fixture library |implemented |<<NEED-084,NEED-084>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
 `+server/tests/it/fixture_library.rs+` +
 `+server/tests/it/project_files.rs+` |`+client/src/lib/fixtures.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/library.rs+` +
 `+server/src/web.rs+`
-|<<FR-172,FR-172>> |Browse the fixture library by manufacturer |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+server/tests/it/fixture_library.rs+` +
+|<<FR-172,FR-172>> |Browse the fixture library by manufacturer |implemented |<<NEED-084,NEED-084>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+server/tests/it/fixture_library.rs+` +
 `+server/tests/it/project_files.rs+` |`+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/library.rs+` +
 `+server/src/web.rs+`
-|<<FR-173,FR-173>> |Tell versions of a fixture apart |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
+|<<FR-173,FR-173>> |Tell versions of a fixture apart |implemented |<<NEED-084,NEED-084>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
 `+server/tests/it/fixture_library.rs+` |`+client/src/lib/fixtures.ts+` +
 `+server/src/library.rs+`
-|<<FR-174,FR-174>> |Show the modes of a fixture type |implemented |<<NEED-001,NEED-001>>, <<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0044,ADR-0044>>, <<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
+|<<FR-174,FR-174>> |Show the modes of a fixture type |implemented |<<NEED-001,NEED-001>>, <<NEED-084,NEED-084>> |<<US-081,US-081>> |<<ADR-0044,ADR-0044>>, <<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
 `+server/tests/it/fixture_library.rs+` +
 `+server/tests/it/project_files.rs+` |`+client/src/lib/fixtures.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/library.rs+` +
 `+server/src/web.rs+`
-|<<FR-175,FR-175>> |Show the source of a fixture type |implemented |<<NEED-032,NEED-032>> |<<US-081,US-081>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |`+client/tests/fixtures.test.ts+` +
+|<<FR-175,FR-175>> |Show the source of a fixture type |implemented |<<NEED-084,NEED-084>> |<<US-081,US-081>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |`+client/tests/fixtures.test.ts+` +
 `+server/tests/it/library_build.rs+` |`+client/src/lib/fixtures.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/library_build.rs+`
-|<<FR-176,FR-176>> |Library updates leave projects unchanged |implemented |<<NEED-032,NEED-032>> |<<US-082,US-082>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |`+server/tests/it/fixture_library.rs+` |`+server/src/engine.rs+` +
+|<<FR-176,FR-176>> |Library updates leave projects unchanged |implemented |<<NEED-084,NEED-084>> |<<US-082,US-082>> |<<ADR-0043,ADR-0043>>, <<ADR-0046,ADR-0046>> |`+server/tests/it/fixture_library.rs+` |`+server/src/engine.rs+` +
 `+server/src/projects.rs+` +
 `+server/src/store.rs+`
 |<<FR-177,FR-177>> |Create a fixture type |implemented |<<NEED-033,NEED-033>> |<<US-083,US-083>> |– |`+server/tests/it/fixture_editor.rs+` |`+server/src/store.rs+`
@@ -727,20 +727,20 @@
 `+server/src/engine/palettes.rs+`
 |<<FR-227,FR-227>> |Refuse corrections that move addresses beyond channel 512 |implemented |<<NEED-001,NEED-001>>, <<NEED-033,NEED-033>> |<<US-084,US-084>> |– |`+server/tests/it/fixture_correction.rs+` |`+server/src/engine.rs+`
 |<<FR-228,FR-228>> |Start and stop an animation from a control |obsolete |<<NEED-004,NEED-004>>, <<NEED-015,NEED-015>> |– |<<ADR-0061,ADR-0061>> |– |–
-|<<FR-300,FR-300>> |Browse the library as a tree of manufacturer, fixture type and mode |implemented |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |<<US-130,US-130>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
+|<<FR-300,FR-300>> |Browse the library as a tree of manufacturer, fixture type and mode |implemented |<<NEED-040,NEED-040>>, <<NEED-084,NEED-084>> |<<US-130,US-130>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+`
-|<<FR-301,FR-301>> |Filter the library tree by the search text |implemented |<<NEED-032,NEED-032>> |<<US-130,US-130>> |– |`+client/tests/setup.test.ts+` +
+|<<FR-301,FR-301>> |Filter the library tree by the search text |implemented |<<NEED-084,NEED-084>> |<<US-130,US-130>> |– |`+client/tests/setup.test.ts+` +
 `+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+` +
 `+server/src/library.rs+`
-|<<FR-302,FR-302>> |Queue a fixture per click on a mode |implemented |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |<<US-131,US-131>> |– |<<TC-101,TC-101>> +
+|<<FR-302,FR-302>> |Queue a fixture per click on a mode |implemented |<<NEED-040,NEED-040>>, <<NEED-084,NEED-084>> |<<US-131,US-131>> |– |<<TC-101,TC-101>> +
 `+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/LibraryTree.svelte+`
 |<<FR-303,FR-303>> |Show and edit the fixtures to add |implemented |<<NEED-040,NEED-040>> |<<US-131,US-131>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-304,FR-304>> |Show where queued fixtures will go |implemented |<<NEED-040,NEED-040>> |<<US-131,US-131>> |– |`+client/tests/setup.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+`
-|<<FR-305,FR-305>> |Add the queued fixtures to the patch |implemented |<<NEED-032,NEED-032>>, <<NEED-040,NEED-040>> |<<US-132,US-132>> |– |<<TC-101,TC-101>> +
+|<<FR-305,FR-305>> |Add the queued fixtures to the patch |implemented |<<NEED-040,NEED-040>>, <<NEED-084,NEED-084>> |<<US-132,US-132>> |– |<<TC-101,TC-101>> +
 `+client/tests/setup.test.ts+` +
 `+server/tests/it/setup_patch.rs+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/SetupScreen.svelte+` +
@@ -2748,7 +2748,7 @@
 |<<FR-1307,FR-1307>> |Keep the notices current |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
 |<<FR-1308,FR-1308>> |Allow list for dependency licences |draft |<<NEED-083,NEED-083>> |<<US-712,US-712>> |<<ADR-0139,ADR-0139>> |– |–
 |<<FR-1309,FR-1309>> |Show the licences in the app |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
-|<<FR-1310,FR-1310>> |The built-in library holds only dmx-studio's own fixture types |draft |<<NEED-032,NEED-032>>, <<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
+|<<FR-1310,FR-1310>> |The built-in library holds only dmx-studio's own fixture types |draft |<<NEED-083,NEED-083>>, <<NEED-084,NEED-084>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
 |<<FR-1311,FR-1311>> |Guard the repository against converted library data |draft |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
 |<<FR-1312,FR-1312>> |The library build writes outside the repository |draft |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
 |<<FR-1313,FR-1313>> |Embed a local library in a local build |draft |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
@@ -2815,12 +2815,12 @@
 |<<NFR-027,NFR-027>> |Steady output during project transfer |implemented |<<NEED-030,NEED-030>> |– |<<ADR-0037,ADR-0037>> |<<TC-030,TC-030>> +
 `+server/tests/it/effects_warnings.rs+` |`+server/src/web.rs+`
 |<<NFR-028,NFR-028>> |Reject foreign websites for project files |implemented |<<NEED-030,NEED-030>>, <<NEED-031,NEED-031>> |– |<<ADR-0037,ADR-0037>> |`+server/tests/it/project_files.rs+` |`+server/src/web.rs+`
-|<<NFR-030,NFR-030>> |Time to search the fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |<<TC-045,TC-045>> +
+|<<NFR-030,NFR-030>> |Time to search the fixture library |implemented |<<NEED-084,NEED-084>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |<<TC-045,TC-045>> +
 `+server/tests/it/fixture_library.rs+` +
 `+server/tests/it/project_files.rs+` |`+server/src/engine.rs+` +
 `+server/src/library.rs+` +
 `+server/src/web.rs+`
-|<<NFR-031,NFR-031>> |Size of the built-in fixture library |implemented |<<NEED-032,NEED-032>> |<<US-080,US-080>> |<<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |<<TC-046,TC-046>> +
+|<<NFR-031,NFR-031>> |Size of the built-in fixture library |implemented |<<NEED-084,NEED-084>> |<<US-080,US-080>> |<<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |<<TC-046,TC-046>> +
 `+server/tests/it/fixture_library.rs+` |`+server/src/library.rs+` +
 `+server/src/library_build.rs+`
 |<<NFR-040,NFR-040>> |Steps to add fixtures into a group |implemented |<<NEED-040,NEED-040>> |<<US-133,US-133>> |– |<<TC-101,TC-101>> |–
