@@ -6827,7 +6827,8 @@ Source:: ADR-0126 (wide layout from 1024 px, FR-501)
 
 [#FR-1089]
 === FR-1089: The view bar on the phone
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6881,7 +6882,8 @@ Source:: ADR-0126; refines FR-303, FR-502, FR-322
 
 [#FR-1094]
 === FR-1094: View bar of Live
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-050>>, <<NEED-002>>
 Priority:: should
 
@@ -6913,7 +6915,8 @@ Source:: ADR-0126; refines FR-331, FR-332, FR-349 (properties beside the faders)
 
 [#FR-1097]
 === FR-1097: View bar of Signal flow
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-002>>
 Priority:: should
 
@@ -6923,7 +6926,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Signal flow); the content
 
 [#FR-1098]
 === FR-1098: Mix defaults as the right panel of Signal flow
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-078>>
 Priority:: could
 
@@ -6933,7 +6937,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (right panel "Mix defaults
 
 [#FR-1099]
 === FR-1099: View bar of Effects, In the show
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
 
@@ -6943,7 +6948,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Effects: "The second tool
 
 [#FR-1100]
 === FR-1100: View bar of Effects, Definitions
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
 
@@ -6975,17 +6981,19 @@ Source:: ADR-0126 (no sub-views, panels or selection to put into a view bar); FR
 
 [#FR-1103]
 === FR-1103: No page title inside Signal flow and Effects
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: could
 
 While the wide layout shows Signal flow or Effects, the system shall show no page title inside the view, the selected tab of the top bar and the selected sub-view naming what is shown.
 
-Source:: prototype docs/prototypes/view-bar ("page titles and descriptions inside content go"); waits for Q-567
+Source:: prototype docs/prototypes/view-bar ("page titles and descriptions inside content go"); Q-567
 
 [#FR-1104]
 === FR-1104: Description, hint, legend and column headings of Signal flow
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
 
