@@ -64,6 +64,7 @@ mod large_patch;
 mod layouts;
 mod library;
 mod library_build;
+mod link_rows;
 mod linking;
 mod live_values;
 mod live_values_timing;

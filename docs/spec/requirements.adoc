@@ -11989,7 +11989,8 @@ EZ6nSGZAHGWTVfotpNutb5).
 
 [#FR-1220]
 === FR-1220: Link rows of a fader or knob
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-018>>
 Priority:: must
 
@@ -12008,7 +12009,8 @@ Source:: drjost, 2026-12-27 (interview: "Where first, then what"; "One per targe
 
 [#FR-1221]
 === FR-1221: A new row of a group or fixture drives Intensity
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-018>>
 Priority:: must
 
@@ -12023,7 +12025,8 @@ Source:: drjost, 2026-12-27 (interview: "Intensity (Recommended)"; "Intensity, c
 
 [#FR-1222]
 === FR-1222: Choose the attribute on the row
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-018>>
 Priority:: must
 
@@ -12043,7 +12046,8 @@ Source:: drjost, 2026-12-27 (interview: "All, mark partial ones"); prototype "Ne
 
 [#FR-1223]
 === FR-1223: Leave fixtures without the row's attribute alone
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-001>>, <<NEED-018>>
 Priority:: must
 
@@ -12058,7 +12062,8 @@ Source:: drjost, 2026-12-27 (interview: "the row names the fixtures left alone")
 
 [#FR-1224]
 === FR-1224: The same target on several rows
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-018>>
 Priority:: should
 
@@ -12075,7 +12080,8 @@ Source:: drjost, 2026-12-27 (interview: "Yes, allowed")
 
 [#FR-1225]
 === FR-1225: Duplicate a row with the next unused attribute
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>
 Priority:: should
 
@@ -12095,7 +12101,8 @@ Source:: drjost, 2026-12-27 ("add possibility to duplicate an entry but then cho
 
 [#FR-1226]
 === FR-1226: Remove one row
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>
 Priority:: must
 
@@ -12106,7 +12113,8 @@ Source:: drjost, 2026-12-27 ("make them individually deleteable")
 
 [#FR-1227]
 === FR-1227: A send amount on each row
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-018>>, <<NEED-048>>
 Priority:: should
 
@@ -12126,7 +12134,8 @@ Source:: drjost, 2026-12-27 (interview; each row keeps its send %)
 
 [#FR-1228]
 === FR-1228: Each row is a source of the channels it drives
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-001>>, <<NEED-078>>
 Priority:: must
 
@@ -12146,7 +12155,8 @@ Source:: drjost, 2026-12-27 (bug: "how does it know to connect intensity with th
 
 [#FR-1229]
 === FR-1229: Rows in Signal flow and the connection matrix
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-048>>, <<NEED-044>>
 Priority:: must
 
@@ -12162,7 +12172,8 @@ Source:: drjost, 2026-12-27 (bug: the group fader does not appear in Signal flow
 
 [#FR-1230]
 === FR-1230: Rows of a DMX channel or a group channel
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-020>>, <<NEED-018>>
 Priority:: should
 
@@ -12179,7 +12190,8 @@ Source:: drjost, 2026-12-27 (interview: channel value faders keep their meaning)
 
 [#FR-1231]
 === FR-1231: Speed and Size rows of an effect
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-070>>, <<NEED-015>>
 Priority:: must
 
@@ -12196,7 +12208,8 @@ Source:: drjost, 2026-12-27 (interview: Speed and Size "On the effect/scene row"
 
 [#FR-1232]
 === FR-1232: A row that feeds an input of an effect
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-070>>
 Priority:: should
 
@@ -12229,7 +12242,8 @@ Source:: drjost, 2026-12-27 (interview: scene level "On the effect/scene row")
 
 [#FR-1234]
 === FR-1234: Two lists, filled by the picker or by a drop
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>
 Priority:: must
 
@@ -12247,7 +12261,8 @@ Source:: drjost, 2026-12-27 (interview: "Keep picker + drag only")
 
 [#FR-1235]
 === FR-1235: Choose effects in the target picker
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-070>>
 Priority:: should
 
@@ -12260,7 +12275,8 @@ Source:: drjost, 2026-12-27 (interview; Q-631: effects only); prototype button "
 
 [#FR-1236]
 === FR-1236: Apply the picker to the rows
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-018>>
 Priority:: must
 
@@ -12277,7 +12293,8 @@ Source:: drjost, 2026-12-27 (interview)
 
 [#FR-1237]
 === FR-1237: No behaviour switch on faders and knobs
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>
 Priority:: must
 
@@ -12292,7 +12309,8 @@ Source:: drjost, 2026-12-27 (interview: the global switch disappears for faders 
 
 [#FR-1238]
 === FR-1238: What a fader shows with several rows
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-015>>
 Priority:: could
 
@@ -12307,7 +12325,8 @@ Source:: agent, 2026-12-27 (follows from FR-1237: the caption of FR-401 named th
 
 [#FR-1239]
 === FR-1239: Output rows of an XY pad and a colour mixer
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-014>>, <<NEED-001>>
 Priority:: must
 
@@ -12323,7 +12342,8 @@ Source:: drjost, 2026-12-27 (interview: "Output → attribute rows")
 
 [#FR-1240]
 === FR-1240: Linking a target fills the usual pairs
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-014>>, <<NEED-001>>
 Priority:: must
 
@@ -12341,7 +12361,8 @@ Source:: drjost, 2026-12-27 (interview); prototype "XY pad", "Colour mixer"
 
 [#FR-1241]
 === FR-1241: Change the output and the attribute of a row
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-014>>
 Priority:: should
 
@@ -12357,7 +12378,8 @@ Source:: drjost, 2026-12-27 (interview: the output is also chosen on the row)
 
 [#FR-1242]
 === FR-1242: Positions and colour picker link targets only
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-014>>, <<NEED-001>>
 Priority:: must
 
@@ -12374,7 +12396,8 @@ Source:: drjost, 2026-12-27 (interview: "Targets only")
 
 [#FR-1243]
 === FR-1243: Colour channels of a colour picker
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-001>>
 Priority:: should
 
@@ -12386,7 +12409,8 @@ Source:: drjost, 2026-12-27 ("for color control add a remark to also allow (via 
 
 [#FR-1244]
 === FR-1244: Sliders for white, amber and UV under the colour wheel
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-001>>
 Priority:: should
 
@@ -12403,7 +12427,8 @@ Source:: drjost, 2026-12-27 (as FR-1243)
 
 [#FR-1245]
 === FR-1245: Extra parts of a colour picker are output rows
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-001>>
 Priority:: should
 
@@ -12421,7 +12446,8 @@ Source:: drjost, 2026-12-27 ("which - when enabled - are outputs too")
 
 [#FR-1246]
 === FR-1246: Refuse show files of the format before link rows
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-030>>
 Priority:: must
 
