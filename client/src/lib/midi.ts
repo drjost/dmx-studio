@@ -10,7 +10,15 @@ import type { MidiInput } from "../protocol/MidiInput";
 import type { MidiKind } from "../protocol/MidiKind";
 import type { MidiLink } from "../protocol/MidiLink";
 import type { State } from "../protocol/State";
-import { batched, levelMessages, pageOf, pressMessages, releaseMessages } from "./controls";
+import {
+  batched,
+  levelMessages,
+  pageOf,
+  positionMessage,
+  pressMessages,
+  releaseMessages,
+} from "./controls";
+import { drivenByRows } from "./linkrows";
 import { requestPage } from "./navigate";
 import { DEFAULT_CHANGE } from "./palettes";
 import { labelOf, targetsOf } from "./pages";
@@ -154,7 +162,10 @@ export function midiMessages(
   if (scene !== null && !show.scenes.some((s) => s.name === scene)) return [];
   const control = controlFor(target, event, link.input);
   if (control.kind === "Fader") {
-    return levelMessages(control, show, selection, levelOf(event.value));
+    const level = levelOf(event.value);
+    // @req FR-1228
+    if (drivenByRows(control)) return [positionMessage(control, level)];
+    return levelMessages(control, show, selection, level);
   }
   if (down && !wasDown) return pressMessages(control, show, selection);
   if (!down && wasDown) return releaseMessages(control, show, selection);

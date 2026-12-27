@@ -1,5 +1,6 @@
 // Operating the controls of a page (FR-393, FR-399 to FR-413): what each
 // kind and behaviour sends for all of its targets. Free of the DOM.
+import { drivenByRows } from "./linkrows";
 import { DEFAULT_SCENE } from "./scenes";
 import type { Attribute } from "../protocol/Attribute";
 import type { Behaviour } from "../protocol/Behaviour";
@@ -662,6 +663,8 @@ export function buttonState(
 
 /** The top of the travel of a fader or knob: 200 % for Speed, else 100 % (FR-401). */
 export function travelOf(control: Control): number {
+  // A Speed row maps the whole travel to 0 to 200 % (FR-1231).
+  if (drivenByRows(control)) return 100;
   return behaviourOf(control) === "Speed" ? 200 : 100;
 }
 
@@ -681,6 +684,9 @@ export function levelMessages(
   selection: number[],
   level: number,
 ): ClientMessage[] {
+  // The server drives the link rows from the position (FR-1228).
+  // @req FR-1228
+  if (drivenByRows(control)) return [];
   const behaviour = behaviourOf(control);
   const targets = targetsOf(control);
   const messages: ClientMessage[] = [];
@@ -804,7 +810,9 @@ export function rememberedLevel(control: Control, show: State): number | undefin
   // Effects run at 100 % until a Speed or Size control is moved.
   // @req FR-916
   const behaviour = behaviourOf(control);
-  return kept ?? (behaviour === "Speed" || behaviour === "Size" ? 100 : undefined);
+  // With rows, 100 % speed stands at the middle of the travel (FR-1231).
+  const full = behaviour === "Speed" && drivenByRows(control) ? 50 : 100;
+  return kept ?? (behaviour === "Speed" || behaviour === "Size" ? full : undefined);
 }
 
 /**
@@ -813,6 +821,10 @@ export function rememberedLevel(control: Control, show: State): number | undefin
  * server kept (FR-401, FR-009).
  */
 export function levelOf(control: Control, show: State, selection: number[]): number | undefined {
+  // A control with rows is a source of its own: it shows its own position.
+  if (drivenByRows(control)) {
+    return rememberedLevel(control, show) ?? derivedLevel(control, show, selection);
+  }
   return derivedLevel(control, show, selection) ?? rememberedLevel(control, show);
 }
 
