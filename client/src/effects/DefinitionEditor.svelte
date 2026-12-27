@@ -92,7 +92,7 @@
   }
   const lines = $derived(summaries(definition));
 
-  // ---- the test run (FR-812)
+  // ---- the test run (FR-999)
   // @req FR-825
   const router = $derived(ctx.midi?.router);
   const learning = $derived.by(() => {
@@ -374,7 +374,7 @@
   </div>
 
   <div class="below">
-    <!-- @req FR-812 -->
+    <!-- @req FR-999 -->
     <section class="fx-pn preview" aria-label="Test preview">
       <div class="fx-lb">Test preview · 6 movers, in stage order</div>
       <div class="stage">

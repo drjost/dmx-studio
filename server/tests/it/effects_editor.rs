@@ -202,7 +202,7 @@ fn the_script_cases_shared_with_the_client_hold() {
     }
 }
 
-// @req FR-812
+// @req FR-999
 #[test]
 fn a_test_run_gives_six_fixtures_and_the_value_each_step_writes() {
     let definition = definition(
@@ -269,7 +269,7 @@ async fn send(socket: &mut Socket, message: Value) {
         .unwrap();
 }
 
-// @req FR-812
+// @req FR-999
 #[tokio::test(flavor = "multi_thread")]
 async fn a_watched_test_run_reports_without_sending_to_the_lights() {
     let mut engine = Engine::new();

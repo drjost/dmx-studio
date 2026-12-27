@@ -35,7 +35,7 @@ export interface Handlers {
   channels?: (report: ChannelsReport) => void;
   /** The values this device watches for its Live page (ADR-0120). */
   values?: (report: ValuesReport) => void;
-  /** A frame of the effect test run this device watches (FR-812). */
+  /** A frame of the effect test run this device watches (FR-999). */
   effectPreview?: (report: EffectPreviewReport) => void;
   /** The watched definition was renamed, or deleted (`to` is null). */
   effectPreviewMoved?: (from: string, to: string | null) => void;
@@ -99,7 +99,7 @@ export class Connection {
       else if (message.type === "Channels") this.handlers.channels?.(message.report);
       // @req FR-902
       else if (message.type === "Values") this.handlers.values?.(message.report);
-      // @req FR-812
+      // @req FR-999
       else if (message.type === "EffectPreview") this.handlers.effectPreview?.(message.report);
       else if (message.type === "EffectPreviewMoved")
         this.handlers.effectPreviewMoved?.(message.from, message.to);

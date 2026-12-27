@@ -111,7 +111,7 @@
       values: (r) => valueWatch.receive(r),
       // @req FR-337
       channels: (r) => (channelsReport = r),
-      // @req FR-812
+      // @req FR-999
       effectPreview: (r) => (effectPreview = r),
       effectPreviewMoved: (from, to) => (effectMoved = { from, to }),
       effectLibrary: (names) => (effectLibrary = names),

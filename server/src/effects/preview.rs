@@ -2,7 +2,7 @@
 //! the values of the test sliders. It reads the show and writes nothing, so
 //! no value reaches a light.
 //!
-//! @req FR-812
+//! @req FR-999
 
 use std::collections::BTreeMap;
 use std::sync::Arc;

@@ -79,7 +79,7 @@
     return write ? `F1 ${valueText(row.kind, write.value)}` : "";
   }
 
-  /** The value of an input for the first test fixture (FR-812). */
+  /** The value of an input for the first test fixture (FR-999). */
   function inputLive(row: LaneRow): string {
     const value = report?.values[0]?.[report.lanes.indexOf(row.lane)];
     return value === undefined ? "" : `F1 ${valueText(row.kind, value)}`;
@@ -127,7 +127,7 @@
   const column = (i: number) => (i === 0 ? "#2b4a7a" : i === last ? "#f5a524" : "#333b47");
 </script>
 
-<!-- @req FR-800, FR-807, FR-809, FR-812 -->
+<!-- @req FR-800, FR-807, FR-809, FR-999 -->
 <div class="lanes" role="group" aria-label="Lanes">
   {#each rows as row, r (row.lane)}
     {const colour = $derived(laneColour(row.kind))}

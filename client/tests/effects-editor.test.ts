@@ -198,7 +198,7 @@ describe("the lanes area", () => {
 });
 
 describe("test run and where used", () => {
-  // @req FR-812
+  // @req FR-999
   it("places six movers from the published outputs", () => {
     const d: EffectDefinition = {
       name: "M",
@@ -362,7 +362,7 @@ describe("the lanes area without inputs", () => {
     ]);
   });
 
-  // @req FR-801, FR-812
+  // @req FR-801, FR-999
   it("sizes a row by what it holds", () => {
     const d = ok(addInput(chase(), "Spare", { type: "Switch" }));
     // Value is published, Speed is read, nothing uses Spare.

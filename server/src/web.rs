@@ -719,7 +719,7 @@ pub enum ClientMessage {
     },
     /// Test runs a definition on six preview fixtures, or stops with `null`;
     /// the device gets `EffectPreview` up to 20 times per second and nothing
-    /// reaches a light (FR-812).
+    /// reaches a light (FR-999).
     WatchEffect {
         preview: Option<EffectPreviewQuery>,
     },
@@ -1249,13 +1249,13 @@ pub enum ServerMessage {
     Values {
         report: ValuesReport,
     },
-    /// One frame of the test run the device watches (FR-812).
+    /// One frame of the test run the device watches (FR-999).
     /// The definitions of the shared effect library, to the asking device
     /// (FR-821).
     EffectLibrary {
         names: Vec<String>,
     },
-    /// The definition of a test run was renamed to `to`, or deleted (FR-812).
+    /// The definition of a test run was renamed to `to`, or deleted (FR-999).
     EffectPreviewMoved {
         from: String,
         to: Option<String>,
@@ -2012,7 +2012,7 @@ fn accepted_host(host: &str) -> bool {
 
 /// How often a device that watches Signal flow gets its report, at most.
 const REPORT_EVERY: Duration = Duration::from_millis(100);
-/// The frames of a test run of an effect (FR-812).
+/// The frames of a test run of an effect (FR-999).
 const PREVIEW_EVERY: Duration = Duration::from_millis(50);
 
 /// How often the server checks whether a device has gone silent.
@@ -2108,7 +2108,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut value_reports = tokio::time::interval(REPORT_EVERY);
     value_reports.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     // The definition the device test runs, and the memory of that run.
-    // @req FR-812
+    // @req FR-999
     let mut tested: Option<EffectPreviewQuery> = None;
     let mut preview = Preview::default();
     let mut follow = Follow::default();
@@ -2142,7 +2142,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     }
                 }
             }
-            // @req FR-812
+            // @req FR-999
             _ = preview_frames.tick(), if tested.is_some() => {
                 let Some(query) = &tested else { continue };
                 let dt = previewed.elapsed().as_secs_f64().min(1.0);
@@ -2205,7 +2205,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                 }
                 let current = state.borrow_and_update().as_ref().clone();
                 // Told before the state, so that the editor can follow.
-                // @req FR-812
+                // @req FR-999
                 if let Some(query) = &mut tested {
                     let from = query.definition.clone();
                     if let Followed::Moved(to) = follow.find(&current.effects.definitions, &from) {
@@ -2316,7 +2316,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                         }
                         continue;
                     }
-                    // @req FR-812
+                    // @req FR-999
                     Ok(ClientMessage::WatchEffect { preview: query }) => {
                         if tested.as_ref().map(|t| &t.definition)
                             != query.as_ref().map(|q| &q.definition)

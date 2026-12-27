@@ -4,7 +4,7 @@
 // the DOM; the server checks every definition again.
 //
 // @req FR-800, FR-801, FR-805, FR-807, FR-808, FR-809, FR-810, FR-811
-// @req FR-812, FR-960, FR-961, FR-816, FR-992, FR-825, FR-827, FR-978, FR-986, FR-990
+// @req FR-999, FR-960, FR-961, FR-816, FR-992, FR-825, FR-827, FR-978, FR-986, FR-990
 // @req FR-977, FR-831, FR-834, FR-979, FR-991
 import { instanceChannels, instanceLanes } from "./mixing";
 import type { ClientMessage } from "../protocol/ClientMessage";
@@ -1072,7 +1072,7 @@ export function lineEnds(kind: CellKind): { left: boolean; right: boolean } {
 }
 
 /** How high a row is: folded away, holding a test slider or holding ports. */
-// @req FR-801, FR-812
+// @req FR-801, FR-999
 export function rowSize(row: LaneRow): "fold" | "slider" | "ports" {
   if (!row.used) return "fold";
   return row.input && !row.builtin ? "slider" : "ports";
@@ -1422,7 +1422,7 @@ export interface Mover {
   colour: string;
 }
 
-/** The six movers of the preview, from the published outputs (FR-812). */
+/** The six movers of the preview, from the published outputs (FR-999). */
 export function previewMovers(report: EffectPreviewReport, d: EffectDefinition): Mover[] {
   const lanes = allLanes(d);
   const read = (values: number[], ...names: string[]): number | undefined => {
