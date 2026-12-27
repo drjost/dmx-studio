@@ -2594,7 +2594,8 @@
 `+client/src/lib/scenes.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/layouts.rs+`
-|<<FR-1139,FR-1139>> |Recall scenes on the phone, no saving there |implemented |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-655,US-655>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/Masters.svelte+` +
+|<<FR-1139,FR-1139>> |Recall scenes on the phone, no saving there |implemented |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-655,US-655>> |– |`+client/tests/phone-touch.test.ts+` +
+`+client/tests/scenes-live.test.ts+` |`+client/src/Masters.svelte+` +
 `+client/src/components/SceneBlock.svelte+` +
 `+client/src/screens/LiveScreen.svelte+`
 |<<FR-1140,FR-1140>> |Recalled scenes in Signal flow |implemented |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_parts.rs+` |`+server/src/engine/mixing.rs+`
