@@ -638,3 +638,15 @@ fixtures, scenes and effects that use these roles in one step by choosing
 another palette, so that one show can run in a warm, a cold or a festival
 look without reprogramming, and to set and edit palettes quickly by touch
 without pop-up dialogs.
+
+[#NEED-078]
+=== NEED-078: Decide which source wins on a channel by a priority order
+Status:: draft
+Traces to:: <<STK-001>>
+Priority:: could
+Source:: drjost, 2026-12-27 (chat: "we only need priority per output channel"; asked to clarify, "Priority per output channel = engine"; "the engine should not change because we overhaul the ui atm"); waits until the UI overhaul is done
+
+The lighting operator wants to set, per output channel, an order of
+priority among the sources that drive it, and see and drag the sources in
+that order in Signal flow, so that the source they choose wins when several
+send at once.

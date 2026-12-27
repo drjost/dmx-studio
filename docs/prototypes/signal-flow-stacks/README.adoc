@@ -15,7 +15,7 @@ all other channels the latest change; a group channel is a bus.
 [cols="2,1,4",options="header"]
 |===
 |File |Status |Content
-|Main.dc.html |reference |"Signal flow · by fixture", 1440×1240: no sidebar; the view switch By fixture / By control sits in the header, with Collapse all, Expand all and a search field with a count. One collapsible card per fixture with name, type, group, address range, number of channels and M and S buttons; folded it shows one line such as "Dimmer 80% from Fader 1 · Red 100% from Scenes · …". Inside, one card per channel: a first column with the fold button, ⠿ and ▲ ▼ for the channel order (per fixture type, display only); SOURCES · THE ONE THAT COUNTS FIRST as read-only rows (Set by hand pinned on top when set, then the source that counts, the others by value for intensity or by change otherwise, then those not sending), each with kind colour, name, kind, "via" group channel, sent % and level %, and the state counts, lower, older change, by hand wins or not sending; then RULE (Set by hand, Highest wins, Latest change wins, One source, Nothing, with one line of explanation), PROCESSING, MASTERS and DMX OUTPUT (channel name, "Ch n · address", bar). A folded channel shows the source that counts with its value and "+N more".
+|Main.dc.html |reference |"Signal flow · by fixture", 1440×1240: no sidebar; the view switch By fixture / By control sits in the header, with Collapse all, Expand all and a search field with a count. One collapsible card per fixture with name, type, group, address range, number of channels and M and S buttons; folded it shows one line such as "Dimmer 80% from Fader 1 · Red 100% from Scenes · …". Inside, one card per channel: a first column with the fold button, ⠿ and ▲ ▼ for the channel order (per fixture type, display only); the sources as read-only rows in a stable order (as connected, Set by hand pinned on top when set; the one that counts marked by its state and outline, not moved), each with kind colour, name, kind, "via" group channel, sent % and level %, and the state counts, lower, older change, by hand wins or not sending; then RULE (Set by hand, Highest wins, Latest change wins, One source, Nothing, with one line of explanation), PROCESSING, MASTERS and DMX OUTPUT (channel name, "Ch n · address", bar). A folded channel shows the source that counts with its value and "+N more".
 |ByControl.dc.html |reference |"Signal flow · by control", 1440×1240: no sidebar; one card per fader, scene, effect instance and palette with outputs: a first column with the fold button; a header with name, kind and place ("fader · Live page 1"), on/playing switch with level slider and "N outputs · K drives now · J could drive"; open, one row per output channel with OUTPUT CHANNEL · VIA, ADDRESS, STATUS ("drives now" with "highest of N sources", "changed last" or "only source"; "could drive" with "X is higher (95%)", "X changed later", "Set by hand on this channel" or "This control is not sending"), SENDS and OUTPUT with a DMX bar; a row opens to all sources of that channel with the rule and "open in By fixture". Folded: "Drives now: …" or "Drives nothing right now". Tools: Collapse all, Expand all, search and the filters "All outputs / Drives now K / Could drive J".
 |canvas.json |- |Positions and titles of the artboards on the canvas and the "Try it" note.
 |===
@@ -23,14 +23,16 @@ all other channels the latest change; a group channel is a bus.
 The files are canvas artboards (`<x-dc>` markup with `{{…}}` bindings and a
 `DCLogic` class); they need the canvas runtime (`support.js`, not in this
 repository) to render, so view them through the artifact link. The markup
-and the behaviour in the script, including the sorting of sources and the
-search matcher, are readable as plain text. Fixtures, sources and values in
+and the behaviour in the script, including the row states and the search
+matcher, are readable as plain text. Fixtures, sources and values in
 the artboards are examples; scenes shown as single rows stand for the one
 row Scenes of all recalled scenes (FR-372, Q-547). The on/off switches and
 sliders only simulate sources.
 
-Decided beside the artboards (drjost, 2026-12-27): the channel order is
-saved per fixture type and does not affect the output; a number in the
+Decided beside the artboards (drjost, 2026-12-27): source rows are not
+sorted ("sorting makes no sense"); a user-set priority per output channel is
+an engine change for later (NEED-078, Q-549); the channel order is saved per
+fixture type and does not affect the output; a number in the
 search also matches names; on a phone the view is folded and read-only
 (Q-543). The earlier board "Settings · mix defaults" (Defaults.dc.html) was
 removed with the mix modes.

@@ -4,13 +4,13 @@ Status:: draft
 Traces to:: <<FR-1016>>, <<FR-1017>>, <<FR-1023>>, <<FR-1031>>, <<FR-1032>>, <<NFR-092>>
 
 As a lighting operator, I want every fixture as a card whose channels list
-their sources as rows, the one that counts first, so that I see at a glance
+their sources as rows with the one that counts marked, so that I see at a glance
 why each light has its value.
 
 == Acceptance criteria
 
 * Given a show with Wash 1 to 3 and a Hazer, when the operator opens Signal flow By fixture, then there is no sidebar, the view switch is in the header and each fixture has a card with name, type, group, address range, number of channels and M and S buttons.
-* Given Wash 2's Dimmer with Fader 1 at 80 % via Front wash · Dimmer and Fader 9 at 30 %, then the rule is Highest wins, Fader 1 is the first row marked counts and Fader 9 follows marked lower, each with "via" where it applies, sent % and level %.
-* Given a Colour channel where Scenes changed after a palette, then the rule is Latest change wins, Scenes counts and the palette shows older change; a stopped effect is last and shows not sending; a value set by hand is a pinned row on top and all others show by hand wins.
+* Given Wash 2's Dimmer with Fader 1 at 80 % via Front wash · Dimmer and Fader 9 at 30 %, then the rule is Highest wins, Fader 1 is marked counts with an outline and Fader 9 lower, and the rows keep their places when Fader 9 is raised above Fader 1 and takes over, each with "via" where it applies, sent % and level %.
+* Given a Colour channel where Scenes changed after a palette, then the rule is Latest change wins, Scenes counts and the palette shows older change; a stopped effect keeps its place and shows not sending; a value set by hand is a pinned row on top and all others show by hand wins.
 * Given a folded fixture, then one line reads like "Dimmer 80% from Fader 1 · Red 100% from Scenes".
 * Given a phone, when the operator opens the 'Why' sheet of a fixture, then each channel shows only the source that counts, its rule and the number of further rows, a tap opens the rows read-only, and no move buttons are shown.

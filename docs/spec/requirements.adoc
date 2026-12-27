@@ -3724,7 +3724,7 @@ control, animation, set by hand), each with its name, the group channel it
 comes through, if any, and its level, or "nothing sends" if there is none.
 Refined by:: FR-700 (Q-450, drjost 2026-12-24)
 
-Refined by:: FR-1016 (sources as rows with the one that counts first; drjost, 2026-12-27)
+Refined by:: FR-1016 (sources as rows in a stable order, the one that counts marked; drjost, 2026-12-27)
 
 Source:: Q-226, prototype board Flow ("By fixture")
 
@@ -6367,7 +6367,7 @@ when an input starts or stops sending (by kind in this order, then by name),
 with each input that sends nothing at the moment greyed and marked "not
 sending" in its place.
 
-To be replaced by:: FR-1016 (the one that counts first, then by the rule, in place of the order by kind and name); becomes obsolete when it is implemented (Signal flow rework decided by drjost, 2026-12-27)
+To be replaced by:: FR-1016 (sources as rows in the order of the report, the one that counts marked); becomes obsolete when it is implemented (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-456; replaces FR-700 when implemented
 
@@ -7181,7 +7181,7 @@ kind in this order, then by name), with each input that sends nothing at the
 moment greyed and marked "not sending" in its place, and the effect
 instances that act after the mix (FR-816) listed after the mix.
 
-To be replaced by:: FR-1016 (the one that counts first, then by the rule, in place of the order by kind and name); becomes obsolete when it is implemented (Signal flow rework decided by drjost, 2026-12-27)
+To be replaced by:: FR-1016 (sources as rows in the order of the report, the one that counts marked); becomes obsolete when it is implemented (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-456, Q-500, ADR-0110; replaces FR-715 when the animations and Session clips and devices are removed
 
@@ -8179,24 +8179,25 @@ Source:: drjost, 2026-12-27 (decision 7: drag and drop plus keyboard-accessible 
 Dropped 2026-12-27: the UI follows the current engine (drjost).
 
 [#FR-1016]
-=== FR-1016: Signal flow of a fixture: sources as rows with the one that counts first
+=== FR-1016: Signal flow of a fixture: sources as rows in a stable order
 Status:: draft
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
 
 While the By fixture view shows a channel, the system shall list its sources
-as read-only rows, Set by hand pinned on top when set, then the source that
-counts, then the other sending sources by the rule of the channel (highest
-level first for intensity, latest change first otherwise), then the sources
-not sending, each row with the colour of its kind, its name, its kind, "via"
-and the group channel it comes through, if any, the value it sends and its
-level after processing, and its state: counts, lower, older change, by hand
-wins or not sending.
+as read-only rows in the order the Signal flow report gives them, with Set
+by hand pinned on top when set and the sources not sending in their place,
+each row with the colour of its kind, its name, its kind, "via" and the
+group channel it comes through, if any, the value it sends, its level after
+processing and its state (counts, lower, older change, by hand wins or not
+sending), and mark the source that counts by its state and outline without
+moving it.
 
 All recalled scenes form one row Scenes, showing the latest scene, and each
-scene fader is a row of its own, as in FR-372 (Q-547).
+scene fader is a row of its own, as in FR-372 (Q-547). A user-set priority
+order of the rows waits for the engine (Q-549).
 
-Source:: drjost, 2026-12-27 (rows like the effect editor's Input column; the UI follows what the engine does today); prototype Main.dc.html (column SOURCES · THE ONE THAT COUNTS FIRST); refines FR-374 and FR-375 and takes the place of the order by kind and name of FR-715 and FR-839
+Source:: drjost, 2026-12-27 (rows like the effect editor's Input column; the UI follows what the engine does today; "by fixture: sorting makes no sense. we only need priority per output channel, ordering channel in flow only helps usability"); prototype Main.dc.html; refines FR-374 and FR-375
 
 [#FR-1017]
 === FR-1017: Signal flow of a fixture: the rule of each channel

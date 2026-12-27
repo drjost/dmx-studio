@@ -52,6 +52,7 @@
 |<<NEED-075,NEED-075>> |See on the Live page what the lights do |<<STK-001,STK-001>> |<<FR-900,FR-900>>, <<FR-901,FR-901>>, <<FR-906,FR-906>>, <<FR-907,FR-907>>, <<FR-908,FR-908>>, <<FR-909,FR-909>>, <<FR-910,FR-910>>, <<FR-911,FR-911>>, <<FR-912,FR-912>>, <<FR-913,FR-913>>, <<FR-914,FR-914>>, <<FR-915,FR-915>>, <<NFR-090,NFR-090>>
 |<<NEED-076,NEED-076>> |See on each fader what it drives |<<STK-001,STK-001>> |<<FR-900,FR-900>>, <<FR-902,FR-902>>, <<FR-903,FR-903>>, <<FR-904,FR-904>>, <<FR-905,FR-905>>, <<FR-915,FR-915>>, <<NFR-090,NFR-090>>
 |<<NEED-077,NEED-077>> |Switch the whole colour look with one master palette |<<STK-001,STK-001>> |<<FR-930,FR-930>>, <<FR-931,FR-931>>, <<FR-932,FR-932>>, <<FR-933,FR-933>>, <<FR-934,FR-934>>, <<FR-935,FR-935>>, <<FR-936,FR-936>>, <<FR-937,FR-937>>, <<FR-938,FR-938>>, <<FR-939,FR-939>>, <<FR-940,FR-940>>, <<FR-941,FR-941>>, <<FR-942,FR-942>>, <<FR-943,FR-943>>, <<FR-944,FR-944>>, <<FR-945,FR-945>>, <<FR-946,FR-946>>, <<FR-947,FR-947>>, <<FR-948,FR-948>>, <<FR-949,FR-949>>, <<FR-950,FR-950>>, <<FR-951,FR-951>>, <<FR-952,FR-952>>, <<FR-953,FR-953>>, <<FR-954,FR-954>>, <<NFR-091,NFR-091>>
+|<<NEED-078,NEED-078>> |Decide which source wins on a channel by a priority order |<<STK-001,STK-001>> |–
 |===
 
 == Requirements
@@ -2120,7 +2121,7 @@
 |<<FR-1013,FR-1013>> |Fading rows blend in every mix mode |obsolete |<<NEED-001,NEED-001>>, <<NEED-003,NEED-003>>, <<NEED-070,NEED-070>> |<<US-634,US-634>> |<<ADR-0123,ADR-0123>> |– |–
 |<<FR-1014,FR-1014>> |Effects that read the mixed value and masters act after the stack |obsolete |<<NEED-006,NEED-006>>, <<NEED-044,NEED-044>>, <<NEED-070,NEED-070>> |<<US-634,US-634>> |– |– |–
 |<<FR-1015,FR-1015>> |Reorder the rows of a stack |obsolete |<<NEED-001,NEED-001>>, <<NEED-044,NEED-044>> |– |– |– |–
-|<<FR-1016,FR-1016>> |Signal flow of a fixture: sources as rows with the one that counts first |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-636,US-636>> |– |– |–
+|<<FR-1016,FR-1016>> |Signal flow of a fixture: sources as rows in a stable order |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-636,US-636>> |– |– |–
 |<<FR-1017,FR-1017>> |Signal flow of a fixture: the rule of each channel |draft |<<NEED-044,NEED-044>> |<<US-635,US-635>>, <<US-636,US-636>> |– |– |–
 |<<FR-1018,FR-1018>> |Fold a channel to the source that counts |draft |<<NEED-044,NEED-044>> |<<US-637,US-637>> |– |– |–
 |<<FR-1019,FR-1019>> |Collapse all and Expand all fixtures |draft |<<NEED-044,NEED-044>> |<<US-637,US-637>> |– |– |–
@@ -2572,4 +2573,5 @@
 |<<Q-546,Q-546>> |When is a row "off", and may the operator switch a row off? |answered |<<FR-1007,FR-1007>>, <<FR-1008,FR-1008>>, <<FR-1016,FR-1016>> |<<FR-839,FR-839>>, <<FR-1007,FR-1007>>, <<FR-1008,FR-1008>>, <<FR-1016,FR-1016>> |drjost, 2026-12-27
 |<<Q-547,Q-547>> |Are recalled scenes one row or one row per scene? |answered |<<FR-1003,FR-1003>>, <<FR-1024,FR-1024>> |<<FR-372,FR-372>>, <<FR-1016,FR-1016>> |drjost, 2026-12-27
 |<<Q-548,Q-548>> |Does a group channel set by hand show as a row of the group channel stack? |obsolete |<<FR-1004,FR-1004>>, <<FR-1016,FR-1016>> |– |–
+|<<Q-549,Q-549>> |How does a user-set priority per output channel combine with today's rules? |open |<<NEED-078,NEED-078>> |– |–
 |===
