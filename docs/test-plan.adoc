@@ -699,3 +699,32 @@ By fixture with 100 fixtures on one client. Record the Art-Net packets for
 60 s and count the updates of the shown values.
 Expected:: Each universe is sent 40 times per second with no gap longer than
 50 ms, and the view updates the values at least 5 times per second.
+
+[#TC-130]
+=== TC-130: Engine and output performance on a Raspberry Pi 4
+Traces to:: <<NFR-102>>, <<NFR-103>>, <<NFR-104>>, <<FR-1180>>, <<FR-1184>>, <<FR-1185>>, <<US-670>>
+
+Steps:: On a Raspberry Pi 4 open the show of NFR-092 with 32 effect
+instances of NFR-070 on 4 universes. Connect 5 devices: three show Signal
+flow By fixture with 100 fixtures, one Channels of universe 1, one a Live
+page with displays. For each frame rate 25, 30, 40 and 44 record the Art-Net
+packets for 10 minutes, read Settings > Performance every minute and note
+when a changed value appears on each device.
+Expected:: Every universe is sent once per frame period, 99.9 % of the gaps
+within 5 ms of the period and none longer than two periods; frame time at
+most 8 ms on average and 15 ms at the 99th percentile; shown values follow
+within 250 ms at the 95th percentile; skipped report cycles stay below 1 %.
+
+[#TC-131]
+=== TC-131: Only changed universes and a slow node
+Traces to:: <<FR-1182>>, <<FR-1183>>, <<US-670>>
+
+Steps:: Route universe 1 to an Art-Net node of another maker, universe 2 as
+sACN to a receiver, universe 3 to an address where no node answers and
+universe 4 with "Send every frame" on. Hold a standing look for 2 minutes,
+then start an effect on all four. Record the packets and watch the fixtures.
+Expected:: While the look stands, universes 1 and 2 are sent three times and
+then every 800 ms to 1 s, and the fixtures keep their values without a
+flicker; universe 4 is sent in every frame. With the effect running,
+universes 1, 2 and 4 are sent in every frame with no gap longer than two
+periods, whatever happens on universe 3.
