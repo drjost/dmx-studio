@@ -8397,7 +8397,7 @@ Source:: as FR-835, with the targets of FR-960 in place of the group; takes the 
 
 [#FR-992]
 === FR-992: Effects on a phone as a simple list
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should

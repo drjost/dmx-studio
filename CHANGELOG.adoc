@@ -15,6 +15,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Changed
 
+* **Breaking:** on a phone, effects are a plain list with the name, the effect below it, one Start or Stop button per row and Stop all; the fixed values can no longer be changed there (US-632: FR-992).
 * **Breaking:** an effect instance has targets instead of one group: any mix of groups, single fixtures and group channels, with its own fixture order, and output lanes that drive the channels of their name unless others are set for a fixture, its group or all targets. Shows made before open with the group as the only target and unchanged connections (US-625, US-626, US-633: FR-960 to FR-967, FR-994, FR-996). The screen still offers one group per instance.
 * **Breaking:** the Spread step spreads along the fixture order of the instance; its choices of order (mirrored) and direction over the stage are gone and dropped from saved effects (FR-967, FR-977).
 * One master palette per show (NEED-077, US-620, US-621; FR-930 to FR-936, FR-941, FR-950, FR-952): all palettes share the colour names; scenes, effects and fixtures refer to a name and follow a switch of the master palette with a cut or a fade, also from a Session cell. Older shows open with unchanged output; references that cannot stay become fixed colours and are listed.
