@@ -38,8 +38,8 @@ use crate::engine::{
 use crate::hotspot::HotspotSettings;
 use crate::import;
 use crate::layouts::{Layout, Link, StoredPosition};
-use crate::licences::{self, About};
 use crate::library::{self, Found, Library};
+use crate::licences::{self, About};
 use crate::mdns::{HostName, check_host_name};
 use crate::midi::{MidiInput, MidiLink};
 use crate::network::{self, HostSystem, NetworkSettings, NetworkStatus, NetworkTrial, System};

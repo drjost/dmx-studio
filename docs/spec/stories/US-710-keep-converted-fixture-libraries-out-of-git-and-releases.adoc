@@ -1,6 +1,6 @@
 [#US-710]
 = US-710: Keep converted fixture libraries out of git and releases
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1310>>, <<FR-1311>>, <<FR-1312>>, <<FR-1313>>
 
 As a product owner, I want the fixture library converted from Open

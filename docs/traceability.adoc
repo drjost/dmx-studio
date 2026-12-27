@@ -588,9 +588,7 @@
 `+client/src/lib/projects.ts+` +
 `+server/src/store.rs+` +
 `+server/src/web.rs+`
-|<<FR-170,FR-170>> |Built-in fixture library |implemented |<<NEED-084,NEED-084>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |`+server/tests/it/fixture_library.rs+` +
-`+server/tests/it/library_build.rs+` |`+server/src/library.rs+` +
-`+server/src/library_build.rs+`
+|<<FR-170,FR-170>> |Built-in fixture library |obsolete |<<NEED-084,NEED-084>> |<<US-080,US-080>> |<<ADR-0043,ADR-0043>>, <<ADR-0044,ADR-0044>>, <<ADR-0046,ADR-0046>>, <<ADR-0094,ADR-0094>> |– |–
 |<<FR-171,FR-171>> |Search the fixture library |implemented |<<NEED-084,NEED-084>> |<<US-080,US-080>> |<<ADR-0045,ADR-0045>> |`+client/tests/fixtures.test.ts+` +
 `+server/tests/it/fixture_library.rs+` +
 `+server/tests/it/project_files.rs+` |`+client/src/lib/fixtures.ts+` +
@@ -2780,10 +2778,11 @@
 `+client/src/screens/settings/About.svelte+` +
 `+server/src/licences.rs+` +
 `+server/src/web.rs+`
-|<<FR-1310,FR-1310>> |The built-in library holds only dmx-studio's own fixture types |draft |<<NEED-083,NEED-083>>, <<NEED-084,NEED-084>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
-|<<FR-1311,FR-1311>> |Guard the repository against converted library data |draft |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
-|<<FR-1312,FR-1312>> |The library build writes outside the repository |draft |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
-|<<FR-1313,FR-1313>> |Embed a local library in a local build |draft |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
+|<<FR-1310,FR-1310>> |The built-in library holds only dmx-studio's own fixture types |implemented |<<NEED-083,NEED-083>>, <<NEED-084,NEED-084>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |`+server/tests/it/local_library.rs+` |`+server/src/library.rs+`
+|<<FR-1311,FR-1311>> |Guard the repository against converted library data |implemented |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |`+server/tests/it/local_library.rs+` |`+server/src/library.rs+`
+|<<FR-1312,FR-1312>> |The library build writes outside the repository |implemented |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |`+server/tests/it/local_library.rs+` |`+server/src/library_build.rs+`
+|<<FR-1313,FR-1313>> |Embed a local library in a local build |implemented |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |`+server/tests/it/fixture_library.rs+` +
+`+server/tests/it/local_library.rs+` |`+server/src/library.rs+`
 |<<FR-1314,FR-1314>> |Copyright line and licence fields |draft |<<NEED-083,NEED-083>> |<<US-712,US-712>> |– |– |–
 |<<FR-1315,FR-1315>> |Trademark notice in the README |draft |<<NEED-083,NEED-083>> |<<US-712,US-712>> |– |– |–
 |<<FR-1316,FR-1316>> |The README describes fixture libraries as imports |draft |<<NEED-083,NEED-083>> |<<US-712,US-712>> |<<ADR-0138,ADR-0138>> |– |–

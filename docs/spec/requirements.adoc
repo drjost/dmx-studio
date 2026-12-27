@@ -1284,7 +1284,7 @@ the system shall send it with a priority one above the priority of that
 universe, and at most 200.
 [#FR-170]
 === FR-170: Built-in fixture library
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-084>>
 Priority:: must
@@ -1294,7 +1294,7 @@ with the fixture types of Open Fixture Library and QLC+, each with its
 manufacturer, name, version where the source has one, and all its modes with
 their channels and named value ranges.
 
-To be replaced by:: FR-1310 and ADR-0138 (the built-in library holds only dmx-studio's own fixture types; release builds ship no converted library, decided by drjost, 2026-12-27, Q-656); becomes obsolete when FR-1310 is implemented
+Replaced by:: <<FR-1310>> (drjost, 2026-12-27, ADR-0138: the built-in library holds only dmx-studio's own fixture types)
 
 [#FR-171]
 === FR-171: Search the fixture library
@@ -12547,7 +12547,7 @@ third-party notices built into the program, without internet access.
 
 [#FR-1310]
 === FR-1310: The built-in library holds only dmx-studio's own fixture types
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>, <<NEED-084>>
 Priority:: must
@@ -12560,7 +12560,7 @@ FR-024).
 
 [#FR-1311]
 === FR-1311: Guard the repository against converted library data
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
@@ -12572,7 +12572,7 @@ fixture type.
 
 [#FR-1312]
 === FR-1312: The library build writes outside the repository
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
@@ -12583,7 +12583,7 @@ library build shall stop with an error and write no file.
 
 [#FR-1313]
 === FR-1313: Embed a local library in a local build
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: should

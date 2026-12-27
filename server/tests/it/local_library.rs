@@ -105,13 +105,15 @@ fn the_library_build_writes_only_outside_the_repository() {
 fn the_build_embeds_the_file_the_variable_names_else_the_committed_one() {
     let server = Path::new("repo/server");
     let committed = server.join("library/builtin.json.gz");
-    let chosen = |value: Option<&str>| {
-        library_source::library_file(value.map(OsString::from), server)
-    };
+    let chosen =
+        |value: Option<&str>| library_source::library_file(value.map(OsString::from), server);
 
     assert_eq!(chosen(None), committed);
     assert_eq!(chosen(Some("")), committed);
-    assert_eq!(chosen(Some("/elsewhere/full.json.gz")), Path::new("/elsewhere/full.json.gz"));
+    assert_eq!(
+        chosen(Some("/elsewhere/full.json.gz")),
+        Path::new("/elsewhere/full.json.gz")
+    );
 }
 
 // @req US-710, FR-1313
@@ -122,7 +124,10 @@ fn the_program_holds_the_library_its_build_was_given() {
         Path::new(env!("CARGO_MANIFEST_DIR")),
     );
 
-    assert!(library::BUILTIN_LIBRARY == std::fs::read(&file).unwrap(), "{file:?}");
+    assert!(
+        library::BUILTIN_LIBRARY == std::fs::read(&file).unwrap(),
+        "{file:?}"
+    );
 }
 
 // @req FR-1313
