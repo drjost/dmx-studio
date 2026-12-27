@@ -6731,7 +6731,8 @@ buttons and are not listed one by one.
 
 [#FR-1080]
 === FR-1080: One view bar below the top bar
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>, <<NEED-016>>
 Priority:: should
 
@@ -6741,7 +6742,8 @@ Source:: drjost, 2026-12-27 (asked for "a harmonized layout for all using an ext
 
 [#FR-1081]
 === FR-1081: Fixed order of the zones of the view bar
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6751,7 +6753,8 @@ Source:: prototype docs/prototypes/view-bar/Main.dc.html; ADR-0126
 
 [#FR-1082]
 === FR-1082: Sub-views as one segmented control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6761,7 +6764,8 @@ Source:: ADR-0126 (Setup Fixtures, Addresses, Stage plan; Live pages and Session
 
 [#FR-1083]
 === FR-1083: One search field in the same place and width
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6771,7 +6775,8 @@ Source:: ADR-0126; the matching rules of each search stay as in FR-346, FR-1021,
 
 [#FR-1084]
 === FR-1084: At most one filled primary button
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6781,7 +6786,8 @@ Source:: ADR-0126 (primary: Setup "+ Add fixtures", Effects "+ Effect", Definiti
 
 [#FR-1085]
 === FR-1085: Rare actions in the ⋯ menu
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6791,7 +6797,8 @@ Source:: ADR-0126; the entries per view are in FR-1091 to FR-1101
 
 [#FR-1086]
 === FR-1086: Legends and long hints in a ? popover
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6801,7 +6808,8 @@ Source:: ADR-0126; drjost, 2026-12-27 (legends and long hints move out of the ba
 
 [#FR-1087]
 === FR-1087: Panel toggles remembered per view
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6811,7 +6819,8 @@ Source:: ADR-0126; panels shown beside the content today from 1280 px: Setup Lib
 
 [#FR-1088]
 === FR-1088: The view bar stays one row
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6831,7 +6840,8 @@ Source:: ADR-0126; drjost, 2026-12-27 ("Phone: view bar shrinks to sub-views, a 
 
 [#FR-1090]
 === FR-1090: No item of a view is removed
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: must
 
@@ -6841,7 +6851,8 @@ Source:: drjost, 2026-12-27 ("make sure no functionality get removed without me 
 
 [#FR-1091]
 === FR-1091: View bar of Setup
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-040>>, <<NEED-002>>
 Priority:: should
 
@@ -6851,7 +6862,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Setup); refines FR-322, F
 
 [#FR-1092]
 === FR-1092: Search the patch list in Setup
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-040>>, <<NEED-018>>
 Priority:: could
 
@@ -6861,7 +6873,8 @@ Source:: prototype docs/prototypes/view-bar ("Search fixtures or groups"); same 
 
 [#FR-1093]
 === FR-1093: Panels of Setup
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-040>>, <<NEED-002>>
 Priority:: should
 
@@ -6881,7 +6894,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Live); refines FR-505, FR
 
 [#FR-1095]
 === FR-1095: View bar of Channels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-020>>, <<NEED-002>>
 Priority:: should
 
@@ -6891,7 +6905,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Channels); refines FR-334
 
 [#FR-1096]
 === FR-1096: Fixture properties as the right panel of Channels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-020>>, <<NEED-002>>
 Priority:: should
 
@@ -6941,7 +6956,8 @@ Source:: ADR-0126; refines FR-800, FR-821, FR-845
 
 [#FR-1101]
 === FR-1101: View bar of Connections
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-048>>, <<NEED-002>>
 Priority:: should
 
@@ -6951,7 +6967,8 @@ Source:: ADR-0126; Connections has no tab in the top bar, so its name stays at t
 
 [#FR-1102]
 === FR-1102: Settings and Projects without a view bar
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-016>>, <<NEED-031>>
 Priority:: should
 
