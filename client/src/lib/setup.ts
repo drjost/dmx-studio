@@ -606,6 +606,22 @@ function sectionFixtures(show: State, group: string | null): FixtureState[] {
   return show.fixtures.filter((f) => ids.includes(f.id)).sort(byAddress);
 }
 
+/**
+ * The fixtures whose name, fixture type or group contains `text`, ignoring
+ * case; `null` without a search text, when every fixture is listed.
+ */
+// @req FR-1092
+export function matchingFixtures(show: State, text: string): Set<number> | null {
+  const needle = text.trim().toLowerCase();
+  if (needle === "") return null;
+  const has = (s: string) => s.toLowerCase().includes(needle);
+  const grouped = show.groups.filter((g) => has(g.name)).flatMap((g) => g.fixtures);
+  return new Set([
+    ...grouped,
+    ...show.fixtures.filter((f) => has(f.name) || has(f.type_name)).map((f) => f.id),
+  ]);
+}
+
 /** The patch as one section per group and one for the fixtures in no group. */
 // @req FR-314, FR-316, FR-320
 export function patchTree(show: State, selection: number[]): TreeSection[] {

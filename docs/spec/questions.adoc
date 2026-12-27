@@ -3347,6 +3347,76 @@ Answer:: As recommended.
 Answered by:: drjost, 2026-12-27
 Applied in:: <<ADR-0126>>
 
+[#Q-600]
+== Q-600: Is the frame rate a setting of the server or of the show?
+Status:: answered
+Traces to:: <<FR-1180>>
+Asked:: 2026-12-27, agent (spec of the engine performance package)
+Recommended:: A setting of the server, in Settings > Output beside the routes. The right rate depends on the computer and the nodes, not on the show: effects and fades follow the clock (FR-1181), so a show looks the same at every rate, and a show taken to a venue with a slower server should not bring its rate along. The choices 25, 30, 40 and 44 with 40 as start; please confirm the list. Alternative: in the show settings beside the mix defaults (FR-1037), which travels with the project file.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1180>>
+
+[#Q-601]
+== Q-601: Send unchanged universes every frame or only on change by default?
+Status:: answered
+Traces to:: <<FR-1182>>
+Asked:: 2026-12-27, agent (spec of the engine performance package)
+Recommended:: Only on change for every route, with the keep-alive after three unchanged sends every 800 ms to 1 s (the E1.31 rule, used for Art-Net too), and a switch "Send every frame" on each route for a node that needs a steady stream. It saves network and CPU on a Pi when the look stands still. Alternative: keep "Send every frame" as the start for every route and let the operator switch to "only on change" per route; safest for unknown nodes, but the saving then needs a step by the operator.
+Answer:: "add an option to use sparse send, default is send every frame": an option Sparse send (only changes plus the keep-alive), off at the start, so every universe is sent in every frame.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1182>>
+
+[#Q-602]
+== Q-602: How do NFR-001, NFR-070 and NFR-092 read with a frame rate setting and sending only changes?
+Status:: answered
+Traces to:: <<NFR-103>>, <<FR-1180>>, <<FR-1182>>
+Asked:: 2026-12-27, agent (spec of the engine performance package)
+Recommended:: Keep their approved wording and read "send each universe 40 times per second" as "at the start rate of 40 frames per second, send every universe whose values change in every frame"; NFR-103 states this and adds the other rates. Their tests keep running at 40 frames per second with changing values (effects run in every frame), so nothing measured changes. Alternative: set the three to obsolete and write new items with the new wording (sdd-change), which is cleaner for the record but makes three approved items obsolete.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<NFR-103>>
+
+[#Q-603]
+== Q-603: Report 10 or 15 times per second?
+Status:: answered
+Traces to:: <<FR-1184>>
+Asked:: 2026-12-27, agent (spec of the engine performance package)
+Recommended:: 10 per second, as today (ADR-0060). It is twice what NFR-092 asks (5) and leaves the most room on a Pi; with reports off the frame loop the rate can be raised later to 15 once TC-130 shows room. Alternative: 15 per second from the start; smoother faders and stripes, 50 % more report work.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1184>>
+
+[#Q-604]
+== Q-604: What does "load" in the performance display show?
+Status:: answered
+Traces to:: <<FR-1191>>
+Asked:: 2026-12-27, agent (spec of the engine performance package)
+Recommended:: The busy share of the engine thread (frame time over frame period) on every system, and the CPU load of the server process on Linux, read from `/proc`, which covers the Raspberry Pi; on Windows and macOS that line shows "–". Reading the CPU load there needs a new library or unsafe code, which the server forbids (`unsafe_code = "forbid"`). Alternative: add a library such as `sysinfo` for the CPU load on every system (a new dependency).
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1191>>
+
+[#Q-605]
+== Q-605: Compress report messages?
+Status:: answered
+Traces to:: <<FR-1189>>
+Asked:: 2026-12-27, agent (spec of the engine performance package)
+Recommended:: Measure first, on a Raspberry Pi 4 with the load of NFR-102: build FR-1189 only if deflate (`flate2`, already a dependency) makes the report messages at least half as long at no more than 1 ms CPU per message, after differential reports (FR-1186) are in; otherwise set FR-1189 to obsolete. On a wired or good Wi-Fi network the bytes rarely limit, the CPU of the Pi does. Alternative: build it now, behind the device's announcement.
+Answer:: "no build for pi atm": compression is not built now; FR-1189 stays a draft for a later measurement on a Raspberry Pi 4.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1189>>
+
+[#Q-606]
+== Q-606: How should the benchmark fail tests without failing on a slow machine?
+Status:: answered
+Traces to:: <<NFR-101>>, <<NFR-102>>
+Asked:: 2026-12-27, agent (spec of the engine performance package)
+Recommended:: Three layers. (a) An always-run test that compares times on the same machine: a frame with nothing changing takes at most a fifth of a frame with everything marked changed, and the incremental mix gives the same bytes as the full one (machine-independent, like mix_timing). (b) An ignored real-time test in release with the absolute budgets of NFR-101, run on the dev PC before every merge that touches the engine, as the timing tests are run today. (c) TC-130 on the Pi. A test that counts allocations per frame is not possible without unsafe code (a counting allocator), which the server forbids. Alternative: run (b) also in the nightly workflow, where the shared runners' speed varies and the budget would need a margin.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<NFR-101>>
+
 [#Q-620]
 == Q-620: Is Settings on the phone a list of sections or one long page?
 Status:: open

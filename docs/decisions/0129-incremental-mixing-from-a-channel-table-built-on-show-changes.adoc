@@ -1,0 +1,71 @@
+[#ADR-0129]
+= ADR-0129: Incremental mixing from a channel table built on show changes
+:status: accepted
+:date: 2026-12-27
+:decision-makers: drjost (accepted 2026-12-27), written by agent
+
+Status:: {status}
+Traces to:: <<ADR-0060>>, <<ADR-0112>>, <<ADR-0115>>, <<ADR-0124>>, <<NFR-100>>, <<NFR-101>>, <<NFR-102>>
+
+== Context and problem statement
+
+Each frame builds the routing, a hash map of every contribution, a hash map
+of levels per fixture and a `BTreeMap` of universes, and mixes every channel,
+also those that have not changed; names are compared as strings. Rebuilding
+the connected-sources list costs 4 to 5 ms of every report. drjost:
+"caculating only chainging channels sees like a good idea".
+
+== Decision drivers
+
+* NFR-100: byte-identical output at the same frame times.
+* NFR-101, NFR-102: frame time budgets on the dev PC and the Pi 4.
+* ADR-0124: order and rule per channel stay the model.
+
+== Considered options
+
+. *Do nothing*: full mix with maps every frame.
+. *Channel table, full mix every frame*: flat tables, no allocation, but
+  every channel mixed.
+. *Channel table plus dirty marking*: mix only the channels marked changed
+  and those with something running.
+
+== Decision outcome
+
+Chosen option 3, built in this order so each step is checked by NFR-100:
+(a) *Buffers*: the frame is a `Vec` of universes indexed by route, scratch
+lists live in the engine and are cleared, not dropped; no allocation per
+frame. (b) *Channel table*, rebuilt when the show changes (patch, groups,
+links, orders, rules, masters, routes): per fixture channel its sources in
+priority order, its rule, its group-channel routes, its masters and its
+render data; names become numeric ids, used as names only in reports.
+(c) *Connected-sources cache*, rebuilt on show changes and when a source
+sends to a channel it never sent to (that list includes "what controls have
+sent since the show was opened"). (d) *Dirty marking*: a command marks the
+channels it reaches through the table (controls, scene recall, palette
+switch, set by hand, links); a channel with a running fade, effect, flash or
+transition is mixed every frame until it ends, then once more; all other
+channels keep their last mixed value. The steps after the mix (masters,
+transition, locate, blackout, fallback) stay cheap and run on every channel.
+(e) *Effects*: per instance and frame the parts of a step plan that do not
+depend on the fixture run once; only what depends on the fixture's number
+in the order runs per fixture. (f) *Fades*: a fade's value is computed from
+start, end and duration only when its channel is mixed. No value is
+approximated by a lookup table, and arithmetic keeps its order of operations
+where the golden test shows that a new order changes a byte.
+
+=== Consequences
+
+* Good, because a standing look costs almost nothing; a full effect load
+  costs the mix without maps and string compares.
+* Bad, because a missed mark leaves a channel stale (R-45); every command
+  needs its marks, and new features must add them.
+* Bad, because the table must be rebuilt on every show change; a change of
+  a large patch costs one rebuild (milliseconds, between frames).
+
+=== Confirmation
+
+A golden-frame test plays the recorded scenario of NFR-100 (frames recorded
+from main before step (a), kept compressed with `flate2` as test data) and
+compares every byte. A property test runs random command sequences once
+with dirty marking and once with every channel marked, and compares every
+frame. The benchmark of Q-606 checks NFR-101.

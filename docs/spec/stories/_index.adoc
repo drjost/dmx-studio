@@ -462,6 +462,10 @@ include::US-656-refuse-older-show-files-and-read-scenes-elsewhere.adoc[leveloffs
 
 include::US-660-set-colours-with-one-press-in-a-colour-grid.adoc[leveloffset=+1]
 
+include::US-670-keep-the-output-steady-on-a-raspberry-pi-while-views-are-open.adoc[leveloffset=+1]
+
+include::US-671-fast-views-and-a-performance-display.adoc[leveloffset=+1]
+
 include::US-680-change-settings-on-a-phone.adoc[leveloffset=+1]
 
 include::US-681-switch-projects-on-a-phone.adoc[leveloffset=+1]
