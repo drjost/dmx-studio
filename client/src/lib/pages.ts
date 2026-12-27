@@ -10,6 +10,7 @@ import type { Layout } from "../protocol/Layout";
 import type { Link } from "../protocol/Link";
 import type { Page } from "../protocol/Page";
 import type { State } from "../protocol/State";
+import { defaultGrid } from "./colourgrid";
 import { DISPLAY_KINDS, displayLabel, isDisplay } from "./displays";
 import { groupChannelLabel } from "./mixing";
 
@@ -60,6 +61,8 @@ export const KINDS: { kind: ControlKind; name: string; w: number; h: number }[] 
   { kind: "Label", name: "Label", w: 2, h: 1 },
   { kind: "ColourMixer", name: "Colour mixer", w: 3, h: 2 },
   { kind: "Positions", name: "Positions", w: 4, h: 1 },
+  // @req FR-1160
+  { kind: "ColourGrid", name: "Colour grid", w: 3, h: 2 },
 ];
 
 /** Name and size of a kind; the colour row comes from a palette (FR-390). */
@@ -480,6 +483,8 @@ export function dropItem(
     ...size,
     ...(base.behaviour ? { behaviour: base.behaviour } : {}),
     ...(item.type === "Kind" ? {} : { targets: [linkOf(item)] }),
+    // @req FR-1160
+    ...(base.kind === "ColourGrid" ? { grid: defaultGrid() } : {}),
   };
   const controls = [...page.controls, control];
   return {

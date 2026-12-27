@@ -117,6 +117,7 @@ const CONTROL_KINDS: Partial<Record<ControlKind, string>> = {
   Knob: "knob",
   Button: "button",
   ColourPicker: "colour picker",
+  ColourGrid: "colour grid",
 };
 
 /** The kind and the name of a source, in full and as a summary names it. */
