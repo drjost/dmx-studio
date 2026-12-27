@@ -570,6 +570,11 @@ mod v1 {
         pub mixer: Option<crate::layouts::MixerMode>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub colours: Option<Vec<crate::engine::PaletteColour>>,
+        /// The colours and intensity of a colour grid (FR-1167).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub grid: Option<Vec<crate::layouts::GridColour>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub grid_intensity: Option<u8>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub presets: Vec<crate::layouts::PositionPreset>,
         #[serde(default, skip_serializing_if = "is_zero_u32")]
@@ -771,6 +776,8 @@ fn from_v1_layout(layout: v1::Layout) -> Layout {
                         attribute: c.attribute,
                         mixer: c.mixer,
                         colours: c.colours,
+                        grid: c.grid,
+                        grid_intensity: c.grid_intensity,
                         presets: c.presets,
                         move_ms: c.move_ms,
                         shape: c.shape,
@@ -1018,6 +1025,8 @@ fn to_v1(project: &Project) -> v1::File {
                                 attribute: c.attribute,
                                 mixer: c.mixer,
                                 colours: c.colours.clone(),
+                                grid: c.grid.clone(),
+                                grid_intensity: c.grid_intensity,
                                 presets: c.presets.clone(),
                                 move_ms: c.move_ms,
                                 shape: c.shape.clone(),

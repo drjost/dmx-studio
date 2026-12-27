@@ -136,6 +136,7 @@ describe("the drawer of the edit mode", () => {
       "Label",
       "Colour mixer",
       "Positions",
+      "Colour grid",
     ]);
     expect(drawerItems(s, "Scenes").map((i) => i.name)).toEqual(["Intro", "Chorus"]);
     expect(drawerItems(s, "Effects").map((i) => i.name)).toEqual(["Strobe"]);

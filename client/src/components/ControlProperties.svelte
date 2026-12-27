@@ -64,6 +64,7 @@
   import TargetPicker from "./TargetPicker.svelte";
   import { isPlain, legacyView } from "../lib/actions";
   import DisplayProperties from "./DisplayProperties.svelte";
+  import ColourGridProperties from "./ColourGridProperties.svelte";
   import { isDisplay, setDisplay } from "../lib/displays";
   import IndicatorPicker from "./IndicatorPicker.svelte";
   import { indicatorText } from "../lib/knobstripe";
@@ -419,7 +420,7 @@
             <span class="chip">
               <span class="mark small" style:background={targetColour(t)}></span>
               {targetName(t, show)}
-              {#if behaviour !== "ChannelValue"}
+              {#if behaviour !== "ChannelValue" && control.kind !== "ColourGrid"}
                 <label
                   class={["send", { reduced: amountOf(t) < 100 }]}
                   title="Send: how much of this control reaches this target"
@@ -706,6 +707,21 @@
           </label>
         {/if}
       </div>
+    {/if}
+
+    {#if control.kind === "ColourGrid"}
+      <!-- @req FR-1165, FR-1166 -->
+      <!-- Both fields, so that switching the intensity off removes it. -->
+      <ColourGridProperties
+        {control}
+        onchange={(next) =>
+          onedit(
+            updateControl(layout, page, index, {
+              grid: next.grid,
+              grid_intensity: next.grid_intensity,
+            }),
+          )}
+      />
     {/if}
 
     {#if control.kind === "Fader" && targets[0]?.type !== "Crossfader"}

@@ -10176,6 +10176,99 @@ and the supported one, leaving the file unchanged.
 
 Source:: drjost, 2026-12-27 ("drop the conversion for now, just update the example project"; "do nothing for older shows, just update the example, discard old file versions")
 
+== Colour grid control: fixed channel values as coloured buttons
+
+A Live control with one cell per colour. It is only an input to colour channels:
+it converts and mixes nothing (drjost, 2026-12-27).
+
+[#FR-1160]
+=== FR-1160: Create a colour grid control
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
+Priority:: should
+
+When the operator drops the control kind Colour grid from the Controls tab of the drawer on an empty cell, the system shall create there a control of 3 × 2 cells without targets that holds the named colours red, orange, amber, yellow, green, cyan, blue, magenta, pink, warm white, cold white and full white, each with a value from 0 to 255 for Red, Green, Blue, Amber, White and UV.
+
+Source:: drjost, 2026-12-27 ("new control for live view: colored buttons for fast setting of outputs (rgb/a/w). like the button control butt it autom. makes a matrix and colors the buttons with the color it would send")
+
+[#FR-1161]
+=== FR-1161: Send the values of a pressed colour
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
+Priority:: should
+
+When the operator presses a cell of a colour grid, the system shall send, as a control source named after the control, exactly the values of that colour to the channels Red, Green, Blue, Amber, White and UV that the fixtures of its targets have (without targets, the selected fixtures), and shall send nothing in place of a channel that a fixture does not have.
+
+Source:: drjost, 2026-12-27 ("1. fixed values 2. only color, optional dimmer, but settable in the controls settings 3. allow user to set rgbw, but if a fixture does not have it, it will ont be connected. the controls are just inputs to channels")
+
+[#FR-1162]
+=== FR-1162: A colour grid is a connected source
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
+Priority:: should
+
+While a colour grid targets a group or fixtures, the system shall list it as a connected source of every channel of them that a press sends to, so that its priority and the mix rule of the channel apply (FR-1033, FR-1037).
+
+Source:: drjost, 2026-12-27 ("1. fixed values 2. only color, optional dimmer, but settable in the controls settings 3. allow user to set rgbw, but if a fixture does not have it, it will ont be connected. the controls are just inputs to channels")
+
+[#FR-1163]
+=== FR-1163: Colour of the cells and the lit cell
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
+Priority:: should
+
+While a colour grid is shown, the system shall fill each cell with a screen colour that approximates its Red, Green, Blue, Amber, White and UV values, and mark as lit the cell of the colour last sent from this device.
+
+Source:: drjost, 2026-12-27 ("new control for live view: colored buttons for fast setting of outputs (rgb/a/w). like the button control butt it autom. makes a matrix and colors the buttons with the color it would send")
+
+[#FR-1164]
+=== FR-1164: Lay the cells out as a matrix
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
+Priority:: should
+
+While a colour grid is shown, the system shall arrange its colours in as many columns and rows as make the cells largest within the size of the control.
+
+Source:: drjost, 2026-12-27 ("new control for live view: colored buttons for fast setting of outputs (rgb/a/w). like the button control butt it autom. makes a matrix and colors the buttons with the color it would send")
+
+[#FR-1165]
+=== FR-1165: Optional intensity of a colour grid
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
+Priority:: should
+
+Where the property "Also set intensity to N %" of a colour grid is on (off by default), the system shall set on a press also the intensity of N percent on the fixtures of its targets that have an Intensity channel.
+
+Source:: drjost, 2026-12-27 ("1. fixed values 2. only color, optional dimmer, but settable in the controls settings 3. allow user to set rgbw, but if a fixture does not have it, it will ont be connected. the controls are just inputs to channels")
+
+[#FR-1166]
+=== FR-1166: Edit the colours of a colour grid
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
+Priority:: should
+
+While a colour grid is selected in edit mode, the system shall let the operator add, remove, reorder and rename its colours and set each of their six channel values in the properties of the control.
+
+Source:: drjost, 2026-12-27 ("1. fixed values 2. only color, optional dimmer, but settable in the controls settings 3. allow user to set rgbw, but if a fixture does not have it, it will ont be connected. the controls are just inputs to channels")
+
+[#FR-1167]
+=== FR-1167: Keep a colour grid in the show
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
+Priority:: should
+
+The system shall keep the colours and the intensity setting of every colour grid in the show file, and open shows without a colour grid unchanged.
+
+Source:: drjost, 2026-12-27 ("new control for live view: colored buttons for fast setting of outputs (rgb/a/w). like the button control butt it autom. makes a matrix and colors the buttons with the color it would send")
+
 == Scenes as snapshots of the Live controls
 
 Draft for NEED-081 (drjost, 2026-12-27; ADR-0127). A scene holds parts: the

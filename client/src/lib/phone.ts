@@ -202,6 +202,7 @@ export function functionColour(attribute: string | null, light: string | null): 
 export function cardMinHeight(control: Control): number {
   const palette =
     control.kind === "ColourRow" ||
+    control.kind === "ColourGrid" ||
     control.kind === "ColourMixer" ||
     control.kind === "ColourPicker" ||
     (control.kind === "Button" && targetsOf(control)[0]?.type === "Palette");

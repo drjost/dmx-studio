@@ -32,6 +32,8 @@ pub enum ControlKind {
     Positions,
     /// The colours of a palette or its own colours as buttons (FR-954).
     ColourRow,
+    /// Fixed channel values as coloured buttons (FR-1160).
+    ColourGrid,
     /// A display of one tile per fixture of a group (FR-906, FR-909).
     FixtureColours,
     /// A display of those tiles placed by stage position (FR-911).
@@ -202,6 +204,21 @@ pub struct StoredPosition {
 pub struct PositionPreset {
     pub name: String,
     pub positions: Vec<StoredPosition>,
+}
+
+/// One colour of a colour grid: the fixed values it sends to the channels
+/// of the same names, each 0 to 255 (FR-1161).
+// @req FR-1160, FR-1167
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct GridColour {
+    pub name: String,
+    pub red: u8,
+    pub green: u8,
+    pub blue: u8,
+    pub amber: u8,
+    pub white: u8,
+    pub uv: u8,
 }
 
 /// What a control operates (FR-040, FR-390, FR-410).
@@ -602,6 +619,15 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub colours: Option<Vec<PaletteColour>>,
+    /// The colours of a colour grid; without them it has the default ones.
+    // @req FR-1167
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub grid: Option<Vec<GridColour>>,
+    /// The intensity in percent a press on a colour grid also sends (FR-1165).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub grid_intensity: Option<u8>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<PositionPreset>>")]
     pub presets: Vec<PositionPreset>,
@@ -650,6 +676,8 @@ impl Control {
         self.attribute = None;
         self.mixer = None;
         self.colours = None;
+        self.grid = None;
+        self.grid_intensity = None;
         self.presets.clear();
         self.move_ms = 0;
         self.shape = None;
@@ -692,6 +720,8 @@ impl Control {
             attribute: None,
             mixer: None,
             colours: None,
+            grid: None,
+            grid_intensity: None,
             presets: Vec::new(),
             move_ms: 0,
             shape: None,
