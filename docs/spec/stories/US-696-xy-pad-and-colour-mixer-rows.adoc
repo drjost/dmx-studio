@@ -1,0 +1,15 @@
+[#US-696]
+= US-696: Output rows of an XY pad and a colour mixer
+Status:: draft
+Traces to:: <<FR-1239>>, <<FR-1240>>, <<FR-1241>>
+
+As a lighting operator, I want an XY pad or colour mixer to fill the usual
+pairs when I link a target, and to change them on the row, so that X → Pan
+works at once and X → Zoom is one choice away.
+
+== Acceptance criteria
+
+* Given an XY pad, when I drop the group Moving heads on it, then the group shows the rows X → Pan and Y → Tilt, and moving the point moves pan and tilt with their fine channels.
+* Given a colour mixer in RGBW, when I add Bühne MITTE, then it shows R → Red, G → Green, B → Blue and W → White.
+* Given the fixture Wash zoom 1 on an XY pad, when I set its row to X → Zoom, then moving the point sideways changes its zoom.
+* Given rows X → Pan and Y → Tilt, when I choose Duplicate on X → Pan, then a row X with the next unused attribute appears; when I remove it, X → Pan and Y → Tilt stay.

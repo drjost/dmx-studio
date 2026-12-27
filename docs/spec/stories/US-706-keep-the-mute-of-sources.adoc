@@ -1,0 +1,14 @@
+[#US-706]
+= US-706: Keep the mute of sources in the show
+Status:: draft
+Traces to:: <<FR-1285>>, <<FR-1286>>
+
+As a lighting operator, I want muted sources to stay muted until I unmute
+them, whatever scenes I recall, so that a muted part stays out.
+
+== Acceptance criteria
+
+* Given a muted fader, when the show is saved and opened again or the server restarts, then the fader is still muted.
+* Given a muted effect instance, when the operator recalls a scene that holds the instance running, then it stays muted, and saving the scene stores no mute.
+* Given a show file without any mute, when it is opened, then no source is muted.
+* Given the fixture "Spot 1" muted and a muted fader linked to it, when the operator unmutes the fader, then Spot 1 stays dark until its own mute ends.

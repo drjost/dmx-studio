@@ -1,0 +1,13 @@
+[#US-698]
+= US-698: Open only shows with link rows
+Status:: draft
+Traces to:: <<FR-1246>>
+
+As a lighting operator, I want an older show to be refused with a clear
+message, so that I never run a show whose controls lost what they drive.
+
+== Acceptance criteria
+
+* Given a show file of format version 3, when I open it, then it is refused with a message naming version 3 and version 4, and the file and the projects are unchanged.
+* Given the example show examples/demo-venue.dmxstudio.json, when I open it, then it loads, and its faders show their rows.
+* Given a show saved after this change, when I open the file in a text editor, then its version is 4 and each fader keeps its rows with attribute and send amount.
