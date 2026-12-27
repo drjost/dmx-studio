@@ -1,6 +1,6 @@
 [#US-629]
 = US-629: Work with effects in one list
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-981>>, <<FR-982>>, <<FR-983>>, <<FR-986>>, <<FR-987>>, <<FR-993>>
 
 As a lighting operator, I want all instances in one list with their inputs,

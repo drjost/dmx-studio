@@ -1,6 +1,6 @@
 [#US-625]
 = US-625: Apply one effect to groups, fixtures and group channels
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-960>>, <<FR-961>>, <<FR-962>>, <<FR-963>>, <<FR-994>>
 
 As a lighting operator, I want one effect instance on several groups, single

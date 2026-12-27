@@ -1,6 +1,6 @@
 [#US-632]
 = US-632: Start and stop effects on a phone
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-992>>
 
 As a lighting operator, I want a plain list of effects on my phone, so that

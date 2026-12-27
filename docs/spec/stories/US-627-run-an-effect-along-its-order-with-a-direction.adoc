@@ -1,6 +1,6 @@
 [#US-627]
 = US-627: Run an effect along its order with a direction
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-968>>, <<FR-969>>, <<FR-970>>, <<FR-971>>, <<FR-972>>, <<FR-973>>, <<FR-974>>, <<FR-977>>, <<FR-978>>, <<FR-979>>, <<FR-980>>, <<FR-997>>
 
 As a lighting operator, I want the instance to number its fixtures from its

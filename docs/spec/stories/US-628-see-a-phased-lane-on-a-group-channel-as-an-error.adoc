@@ -1,6 +1,6 @@
 [#US-628]
 = US-628: See a phased lane on a group channel as an error
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-975>>, <<FR-976>>, <<FR-997>>
 
 As a lighting operator, I want a per-fixture lane that targets a group

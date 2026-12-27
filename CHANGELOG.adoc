@@ -18,6 +18,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Changed
 
+* The connection matrix, the details of a fixture and Signal flow count every fixture an effect instance reaches through its groups, single fixtures and group channels; the Session page puts only existing instances into a cell (FR-995, FR-993).
 * **Breaking:** the dialog of an effect instance is gone; the definitions are under "Definitions" on the effects screen, and "Make instance" there adds an instance without targets (FR-986, FR-990).
 * **Breaking:** on a phone, effects are a plain list with the name, the effect below it, one Start or Stop button per row and Stop all; the fixed values can no longer be changed there (US-632: FR-992).
 * **Breaking:** an effect instance has targets instead of one group: any mix of groups, single fixtures and group channels, with its own fixture order, and output lanes that drive the channels of their name unless others are set for a fixture, its group or all targets. Shows made before open with the group as the only target and unchanged connections (US-625, US-626, US-633: FR-960 to FR-967, FR-994, FR-996).
