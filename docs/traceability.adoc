@@ -2024,7 +2024,6 @@
 `+client/tests/livecard.test.ts+` +
 `+client/tests/session.test.ts+` +
 `+server/tests/it/palettes_master.rs+` |`+client/src/Session.svelte+` +
-`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/actions.ts+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/midi.ts+` +
@@ -2352,7 +2351,8 @@
 |<<FR-1046,FR-1046>> |Signal flow by fixture: hide channels without a source |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-636,US-636>> |– |`+client/tests/flowbyfixture.test.ts+` |`+client/src/SignalFlowByFixture.svelte+` +
 `+client/src/lib/flowfixture.ts+`
 |<<FR-1050,FR-1050>> |A button holds an ordered list of actions |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` +
-`+server/tests/it/button_actions.rs+` |`+client/src/lib/controls.ts+` +
+`+server/tests/it/button_actions.rs+` |`+client/src/lib/actions.ts+` +
+`+client/src/lib/controls.ts+` +
 `+client/src/lib/pages.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/layouts.rs+` +
@@ -2362,10 +2362,15 @@
 `+server/src/layouts.rs+`
 |<<FR-1052,FR-1052>> |Hold actions end on release |implemented |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` |`+client/src/lib/actions.ts+` +
 `+client/src/lib/controls.ts+`
-|<<FR-1053,FR-1053>> |Latching buttons run the release list on the next press |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+`
-|<<FR-1054,FR-1054>> |The links and behaviours of today as actions |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
-`+client/src/lib/actions.ts+` +
+|<<FR-1053,FR-1053>> |Latching buttons run the release list on the next press |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` +
+`+client/tests/button-editor.test.ts+` |`+client/src/components/ButtonActions.svelte+` +
+`+client/src/lib/buttonactions.ts+` +
+`+client/src/lib/controls.ts+`
+|<<FR-1054,FR-1054>> |The links and behaviours of today as actions |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` +
+`+client/tests/button-editor.test.ts+` |`+client/src/lib/actions.ts+` +
+`+client/src/lib/buttonactions.ts+` +
 `+client/src/lib/controls.ts+` +
+`+client/src/lib/linking.ts+` +
 `+client/src/lib/pages.ts+` +
 `+server/src/layouts.rs+`
 |<<FR-1055,FR-1055>> |Set a channel to a value from a button |implemented |<<NEED-020,NEED-020>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+`
@@ -2398,14 +2403,22 @@
 |<<FR-1065,FR-1065>> |Save the current scene from a button only when allowed |draft |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |– |– |– |–
 |<<FR-1066,FR-1066>> |Set the grand master to a level |implemented |<<NEED-035,NEED-035>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+`
 |<<FR-1067,FR-1067>> |Next and previous master palette |implemented |<<NEED-077,NEED-077>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+`
-|<<FR-1068,FR-1068>> |Lit state of a button with several actions |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |– |–
+|<<FR-1068,FR-1068>> |Lit state of a button with several actions |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/button-editor.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/phone/PhoneControl.svelte+`
 |<<FR-1069,FR-1069>> |MIDI buttons run the action lists of a Live button |implemented |<<NEED-012,NEED-012>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` |`+client/src/lib/midi.ts+`
-|<<FR-1070,FR-1070>> |Edit the action list of a button in edit mode |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |– |–
+|<<FR-1070,FR-1070>> |Edit the action list of a button in edit mode |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |`+client/tests/button-editor.test.ts+` |`+client/src/components/ButtonActions.svelte+` +
+`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/actions.ts+` +
+`+client/src/lib/buttonactions.ts+`
 |<<FR-1071,FR-1071>> |Open older shows with buttons of one behaviour |obsolete |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |– |<<ADR-0125,ADR-0125>> |– |–
-|<<FR-1072,FR-1072>> |Buttons with actions on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-079,NEED-079>> |<<US-641,US-641>>, <<US-642,US-642>> |– |– |–
-|<<FR-1073,FR-1073>> |Label of a button with several actions |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |– |–
+|<<FR-1072,FR-1072>> |Buttons with actions on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-079,NEED-079>> |<<US-641,US-641>>, <<US-642,US-642>> |– |`+client/tests/button-editor.test.ts+` |`+client/src/phone/PhoneControl.svelte+`
+|<<FR-1073,FR-1073>> |Label of a button with several actions |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |`+client/tests/actions.test.ts+` +
+`+client/tests/button-editor.test.ts+` |`+client/src/lib/pages.ts+`
 |<<FR-1074,FR-1074>> |An action on a deleted target |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |`+client/tests/actions.test.ts+` +
-`+server/tests/it/button_actions.rs+` |`+client/src/lib/controls.ts+` +
+`+client/tests/button-editor.test.ts+` +
+`+server/tests/it/button_actions.rs+` |`+client/src/components/ButtonActions.svelte+` +
+`+client/src/lib/controls.ts+` +
 `+client/src/lib/pages.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/palettes.rs+` +
