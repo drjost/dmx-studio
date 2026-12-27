@@ -5,6 +5,7 @@ import type { Palette } from "../protocol/Palette";
 import type { PaletteChange } from "../protocol/PaletteChange";
 import type { Rgb } from "../protocol/Rgb";
 import type { State } from "../protocol/State";
+import { usedLinks } from "./actions";
 
 /** The CSS colour `#rrggbb` of red, green and blue in percent. */
 export function cssColour(colour: Rgb): string {
@@ -232,7 +233,7 @@ export interface Deletion {
 export function paletteDeletion(show: State, name: string): Deletion {
   const users = show.master_palette === name ? ["the show as its master palette"] : [];
   for (const control of show.layouts.flatMap((l) => l.pages).flatMap((p) => p.controls)) {
-    const links = [...(control.link ? [control.link] : []), ...(control.targets ?? [])];
+    const links = usedLinks(control);
     if (links.some((l) => l.type === "MasterPalette" && l.palette === name)) {
       users.push(`the control '${control.name}'`);
     }

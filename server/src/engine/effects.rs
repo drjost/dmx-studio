@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::effect_targets::{attributes, drives_channel, numbers, owner, settle};
@@ -186,6 +186,11 @@ pub(super) struct EffectEngine {
     starts: u64,
     /// The starts (true) and stops that wait for their beat.
     queued: Vec<(String, bool, Instant)>,
+    /// Those of the waiting starts that run the instance from its first step
+    /// (FR-1057).
+    restarts: BTreeSet<String>,
+    /// Speed and size for instances that wait to start (FR-1058).
+    waiting_rates: Vec<(String, EffectRate, f32)>,
     /// The time of the frame that is being sent, so that reports between
     /// two frames do not run the steps again.
     frame_time: Option<Instant>,
@@ -254,6 +259,14 @@ fn is_light(attribute: Attribute) -> bool {
         super::attribute_type(attribute),
         super::AttributeType::Intensity | super::AttributeType::Colour
     )
+}
+
+/// What `set_effect_rate` sets.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum EffectRate {
+    Speed,
+    Size,
 }
 
 impl Engine {
@@ -1232,8 +1245,91 @@ impl Engine {
         let at = self.boundary(now);
         self.effects.queued.retain(|q| q.0 != name);
         self.effects.queued.push((name.to_string(), true, at));
+        self.effects.restarts.remove(name);
         self.tick(now);
         Ok(())
+    }
+
+    /// Runs an instance from its first step, with every Clock and phase at
+    /// its start, starting it if it is stopped, at the next moment the launch
+    /// quantisation allows.
+    // @req FR-1057
+    pub fn restart_effect(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
+        self.instance_index(name)?;
+        if !self.runs(name) {
+            self.check_room()?;
+        }
+        let at = self.boundary(now);
+        self.effects.queued.retain(|q| q.0 != name);
+        self.effects.queued.push((name.to_string(), true, at));
+        self.effects.restarts.insert(name.to_string());
+        self.tick(now);
+        Ok(())
+    }
+
+    /// Whether the instance neither runs nor waits to start.
+    pub(super) fn effect_is_off(&self, name: &str) -> bool {
+        self.instance_index(name).is_ok()
+            && !self.runs(name)
+            && !self.effects.queued.iter().any(|q| q.0 == name && q.1)
+    }
+
+    /// Sets the speed (0 to 200 %) or size (0 to 100 %) of an instance as a
+    /// fader at that position does, and moves its Speed or Size faders there.
+    // @req FR-1058, FR-916
+    pub fn set_effect_rate(
+        &mut self,
+        name: &str,
+        rate: EffectRate,
+        level: f32,
+    ) -> Result<(), EngineError> {
+        self.instance_index(name)?;
+        let (behaviour, max) = match rate {
+            EffectRate::Speed => (Behaviour::Speed, 200.0),
+            EffectRate::Size => (Behaviour::Size, 100.0),
+        };
+        let level = level.clamp(0.0, max);
+        let faders: Vec<String> = self
+            .layouts
+            .iter()
+            .flat_map(|l| &l.pages)
+            .flat_map(|p| &p.controls)
+            .filter(|c| matches!(c.kind, ControlKind::Fader | ControlKind::Knob))
+            .filter(|c| c.behaviour == Some(behaviour))
+            .filter(|c| {
+                c.targets
+                    .iter()
+                    .any(|t| matches!(t, Link::Effect { name: n } if n == name))
+            })
+            .map(|c| c.name.clone())
+            .collect();
+        for fader in faders {
+            self.control_levels.insert(fader, level);
+        }
+        self.effects
+            .waiting_rates
+            .retain(|(n, r, _)| n != name || *r != rate);
+        if self.effects.queued.iter().any(|q| q.0 == name && q.1) {
+            self.effects
+                .waiting_rates
+                .push((name.to_string(), rate, level));
+        }
+        self.apply_rate(name, rate, level);
+        Ok(())
+    }
+
+    fn apply_rate(&mut self, name: &str, rate: EffectRate, level: f32) {
+        if let Some(running) = self
+            .runtime_mut()
+            .running
+            .iter_mut()
+            .find(|r| r.name == name)
+        {
+            match rate {
+                EffectRate::Speed => running.speed = level / 100.0,
+                EffectRate::Size => running.size = level / 100.0,
+            }
+        }
     }
 
     /// Stops an instance like a clip: at the next moment the launch
@@ -1282,9 +1378,17 @@ impl Engine {
         while let Some(place) = self.effects.queued.iter().position(|q| q.2 <= now) {
             let (name, start, at) = self.effects.queued.remove(place);
             if start {
+                let restart = self.effects.restarts.remove(&name);
                 // Refused only if the limit was reached meanwhile.
-                if self.run_effect(&name, false, at).is_ok() {
+                if self.run_effect(&name, restart, at).is_ok() {
                     self.hold_by_button(&name);
+                    for (n, rate, level) in std::mem::take(&mut self.effects.waiting_rates) {
+                        if n == name {
+                            self.apply_rate(&n, rate, level);
+                        } else {
+                            self.effects.waiting_rates.push((n, rate, level));
+                        }
+                    }
                 }
             } else {
                 self.fade_out_effect(&name, at);
@@ -1492,8 +1596,8 @@ impl Engine {
             .flashes
             .iter()
             .any(|f| matches!(&f.target, FlashTarget::Control { control } if control == name));
-        let toggled = button.behaviour != Some(Behaviour::Flash)
-            && self.control_levels.get(name).is_some_and(|&l| l > 50.0);
+        let toggled =
+            !button.is_flash_button() && self.control_levels.get(name).is_some_and(|&l| l > 50.0);
         Some(held || toggled)
     }
 
