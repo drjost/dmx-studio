@@ -1,8 +1,8 @@
 [#ADR-0124]
 = ADR-0124: Each output channel has a source priority order and a selectable mix rule
-:status: proposed
+:status: accepted
 :date: 2026-12-27
-:decision-makers: drjost (decisions of 2026-12-27), written by agent
+:decision-makers: drjost (accepted 2026-12-27), written by agent
 
 Status:: {status}
 Traces to:: <<ADR-0060>>, <<ADR-0115>>, <<ADR-0123>>, <<FR-1033>>, <<FR-1034>>, <<FR-1035>>, <<FR-1036>>, <<FR-1037>>, <<FR-1038>>, <<FR-1039>>, <<FR-1040>>, <<FR-1041>>, <<FR-1042>>, <<FR-1043>>, <<FR-1044>>, <<FR-1023>>, <<NFR-092>>
@@ -52,8 +52,9 @@ dropped for group stacks that drjost does not want.
 This amends ADR-0060 in its step Mix only: the rule of each fixture channel
 replaces the fixed HTP/LTP; routing, buses and the steps after the mix stay.
 
-*Timing:* "Spec all now, build all after the UI overhaul". Engine and UI
-(FR-1016 to FR-1044) are built together on one branch after the UI overhaul.
+*Timing:* first "Spec all now, build all after the UI overhaul"; then drjost
+approved on 2026-12-27 with "approve, and start implementing the ui with
+engine changes", so engine and UI (FR-1016 to FR-1044) are built now, together.
 
 === Consequences
 

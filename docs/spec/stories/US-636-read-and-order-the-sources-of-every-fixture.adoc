@@ -7,7 +7,7 @@ As a lighting operator, I want every fixture as a card whose channels list
 their sources as rows in priority order that I can drag, so that I see at
 a glance why each light has its value and change which source wins.
 
-Engine and UI are built together after the UI overhaul (ADR-0124).
+Engine and UI are built together (ADR-0124; started 2026-12-27).
 
 == Acceptance criteria
 

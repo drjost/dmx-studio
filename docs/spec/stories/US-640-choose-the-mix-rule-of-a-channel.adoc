@@ -8,7 +8,7 @@ Settings and a rule of its own for any channel, copied to all fixtures of a
 type in one step, so that each channel combines its sources the way the
 show needs.
 
-Engine and UI are built together after the UI overhaul (ADR-0124).
+Engine and UI are built together (ADR-0124; started 2026-12-27).
 
 == Acceptance criteria
 

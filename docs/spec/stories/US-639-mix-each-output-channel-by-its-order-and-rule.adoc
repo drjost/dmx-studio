@@ -7,7 +7,7 @@ As a lighting operator, I want each output channel to mix its sources by an
 order I set and a rule, with today's behaviour as the default, so that I
 decide which source wins without breaking my existing shows.
 
-Engine and UI are built together after the UI overhaul (ADR-0124).
+Engine and UI are built together (ADR-0124; started 2026-12-27).
 
 == Acceptance criteria
 

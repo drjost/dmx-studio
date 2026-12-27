@@ -641,10 +641,11 @@ without pop-up dialogs.
 
 [#NEED-078]
 === NEED-078: Decide which source wins on a channel by a priority order and a mix rule
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<STK-001>>
 Priority:: should
-Source:: drjost, 2026-12-27 (chat: "we only need priority per output channel"; "Priority per output channel = engine"; "in the prototype i cant change the mixing rule"; "yes, add it but let's spec engine and UI changes together"); to be built together with the Signal flow UI after the UI overhaul (ADR-0124)
+Source:: drjost, 2026-12-27 (chat: "we only need priority per output channel"; "Priority per output channel = engine"; "in the prototype i cant change the mixing rule"; "yes, add it but let's spec engine and UI changes together"); built together with the Signal flow UI ("approve, and start implementing the ui with engine changes", 2026-12-27; ADR-0124)
 
 The lighting operator wants to set, per output channel, an order of
 priority among the sources that drive it and how they combine (highest,
