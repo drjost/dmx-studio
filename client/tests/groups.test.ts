@@ -72,7 +72,7 @@ describe("groups", () => {
   it("names an effect instance whose input reads a channel of the group", () => {
     const reading: EffectInstance = {
       ...instance("Chase", "Back"),
-      inputs: { Speed: { type: "GroupChannel", group: "Front", channel: "Intensity" } },
+      inputs: { Speed: { from: "GroupChannel", group: "Front", channel: "Intensity" } },
     };
 
     expect(groupUsers("Front", [], [reading])).toEqual(["Chase"]);

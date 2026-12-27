@@ -545,8 +545,7 @@ impl Engine {
     }
 
     /// Creates the instance, or changes the one of the same name; a running
-    /// one keeps running. Targets it had are kept even if their group is
-    /// gone.
+    /// one keeps running.
     // @req FR-960, FR-961
     pub fn set_effect_instance(&mut self, mut instance: EffectInstance) -> Result<(), EngineError> {
         instance.name = instance.name.trim().to_string();
@@ -554,11 +553,8 @@ impl Engine {
             return Err(EngineError("an instance needs a name".into()));
         }
         let index = self.definition_index(&instance.definition)?;
-        let had = self.instance(&instance.name).ok().map(|i| &i.targets);
         for target in &instance.targets {
-            if !had.is_some_and(|had| had.contains(target)) {
-                self.check_target(target)?;
-            }
+            self.check_target(target)?;
         }
         let definition = &self.effects.show.definitions[index];
         spell_connections(&mut instance, definition);
@@ -622,6 +618,54 @@ impl Engine {
             instance.channels.retain(|_, c| !c.is_empty());
         }
         self.settle_effects();
+    }
+
+    /// The names of the instances that target the group `group` or one of
+    /// its group channels, or read one.
+    // @req FR-056, FR-998
+    pub(super) fn effect_users_of_group<'a>(
+        &'a self,
+        group: &'a str,
+    ) -> impl Iterator<Item = &'a str> {
+        self.effects
+            .show
+            .instances
+            .iter()
+            .filter(move |i| {
+                i.targets.iter().any(|t| {
+                    matches!(t, EffectTarget::Group { group: g }
+                        | EffectTarget::GroupChannel { group: g, .. } if g == group)
+                }) || i.inputs.values().any(
+                    |c| matches!(c, EffectConnection::GroupChannel { group: g, .. } if g == group),
+                )
+            })
+            .map(|i| i.name.as_str())
+    }
+
+    /// Takes a deleted group, or with `channel` one of its group channels,
+    /// out of the targets, channel choices and inputs of the instances; the
+    /// caller brings their order up to date.
+    // @req FR-998
+    pub(super) fn forget_effect_group(&mut self, group: &str, channel: Option<&str>) {
+        let gone = |t: &EffectTarget| match t {
+            EffectTarget::Group { group: g } => channel.is_none() && g == group,
+            EffectTarget::GroupChannel {
+                group: g,
+                channel: c,
+            } => g == group && channel.is_none_or(|x| x == c),
+            EffectTarget::Fixture { .. } => false,
+        };
+        for instance in &mut self.effects.show.instances {
+            instance.targets.retain(|t| !gone(t));
+            for choices in instance.channels.values_mut() {
+                choices.retain(|c| !c.target.as_ref().is_some_and(gone));
+            }
+            instance.channels.retain(|_, c| !c.is_empty());
+            instance.inputs.retain(|_, connection| {
+                !matches!(connection, EffectConnection::GroupChannel { group: g, channel: c }
+                    if g == group && channel.is_none_or(|x| x == c))
+            });
+        }
     }
 
     /// Whether `to` may read `output` of `from`: the output must exist and
@@ -1281,6 +1325,23 @@ impl Engine {
             if let Some(definition) = definition {
                 spell_connections(instance, definition);
             }
+        }
+        // @req FR-998
+        let gone: Vec<String> = self
+            .effects
+            .show
+            .instances
+            .iter()
+            .flat_map(|i| &i.targets)
+            .filter_map(|t| match t {
+                EffectTarget::Group { group } | EffectTarget::GroupChannel { group, .. } => {
+                    self.group_index(group).is_err().then(|| group.clone())
+                }
+                EffectTarget::Fixture { .. } => None,
+            })
+            .collect();
+        for group in gone {
+            self.forget_effect_group(&group, None);
         }
         self.settle_effects();
     }

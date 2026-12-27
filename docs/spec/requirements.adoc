@@ -8494,7 +8494,7 @@ Source:: drjost, 2026-12-26 (chat: "i just wand to appyl the effect for all fixt
 
 [#FR-998]
 === FR-998: A deleted group leaves the effect instances
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should

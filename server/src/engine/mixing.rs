@@ -915,6 +915,9 @@ impl Engine {
         self.sends
             .retain(|s| !(s.group == group && s.channel == channel));
         self.forget_value_group(group, Some(channel));
+        // @req FR-998
+        self.forget_effect_group(group, Some(channel));
+        self.settle_effects();
         Ok(())
     }
 

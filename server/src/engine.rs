@@ -1986,7 +1986,7 @@ impl Engine {
     // @req FR-056
     pub fn delete_group(&mut self, name: &str, confirmed: bool) -> Result<(), EngineError> {
         let index = self.group_index(name)?;
-        let users: Vec<&str> = self
+        let mut users: Vec<&str> = self
             .layouts
             .iter()
             .flat_map(|l| &l.pages)
@@ -2008,6 +2008,8 @@ impl Engine {
             })
             .map(|c| c.name.as_str())
             .collect();
+        // @req FR-056, FR-998
+        users.extend(self.effect_users_of_group(name));
         if !users.is_empty() && !confirmed {
             return Err(EngineError(format!(
                 "group '{name}' is used by {}; confirm to delete it",
@@ -2015,6 +2017,8 @@ impl Engine {
             )));
         }
         self.groups.remove(index);
+        // @req FR-998
+        self.forget_effect_group(name, None);
         self.settle_effects();
         self.forget_group_uses(name);
         self.forget_value_group(name, None);
