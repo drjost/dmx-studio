@@ -1,3 +1,4 @@
+// @vitest-environment node
 // The editor, lit state and label of buttons with action lists (NEED-079).
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
@@ -35,6 +36,7 @@ const rig = (patch: Partial<State> = {}): State =>
     grand_master: 100,
     show_tempo: 100,
     palettes: ["Warm", "Cold"].map((name) => ({ name, colours: [] })),
+    session: { columns: [{ name: "Pars" }] } as unknown as State["session"],
     ...patch,
   });
 
@@ -126,49 +128,77 @@ describe("editing the lists", () => {
 // What the editor of one behaviour could set, and drops and links still write.
 const OLD: [string, Partial<Control>][] = [
   ["Go: scene", { behaviour: "Go", targets: [{ type: "Scene", name: "Chorus" }] }],
-  ["Go: effect and scene", {
-    behaviour: "Go",
-    targets: [{ type: "Effect", name: "Strobe" }, { type: "Scene", name: "Chorus" }],
-  }],
-  ["Go: functions", {
-    behaviour: "Go",
-    targets: (["NextScene", "ReleaseAllChannels", "StopAllEffects"] as const).map(
-      (f): Link => ({ type: "Function", function: f }),
-    ),
-  }],
-  ["Go: blackout and freeze", { behaviour: "Go", targets: [{ type: "Blackout" }, { type: "Freeze" }] }],
-  ["Go: session", {
-    behaviour: "Go",
-    targets: [
-      { type: "Row", scene: "Chorus" },
-      { type: "Clip", column: "Pars", scene: "Chorus" },
-      { type: "StopColumn", column: "Pars" },
-    ],
-  }],
+  [
+    "Go: effect and scene",
+    {
+      behaviour: "Go",
+      targets: [
+        { type: "Effect", name: "Strobe" },
+        { type: "Scene", name: "Chorus" },
+      ],
+    },
+  ],
+  [
+    "Go: functions",
+    {
+      behaviour: "Go",
+      targets: (["NextScene", "ReleaseAllChannels", "StopAllEffects"] as const).map((f): Link => ({
+        type: "Function",
+        function: f,
+      })),
+    },
+  ],
+  [
+    "Go: blackout and freeze",
+    { behaviour: "Go", targets: [{ type: "Blackout" }, { type: "Freeze" }] },
+  ],
+  [
+    "Go: session",
+    {
+      behaviour: "Go",
+      targets: [
+        { type: "Row", scene: "Chorus" },
+        { type: "Clip", column: "Pars", scene: "Chorus" },
+        { type: "StopColumn", column: "Pars" },
+      ],
+    },
+  ],
   ["Toggle: effect", { behaviour: "Toggle", targets: [{ type: "Effect", name: "Strobe" }] }],
   ["Toggle: blackout", { behaviour: "Toggle", targets: [{ type: "Blackout" }] }],
-  ["Flash: scene, group, fixture, effect", {
-    behaviour: "Flash",
-    targets: [
-      { type: "Scene", name: "Chorus" },
-      { type: "Group", name: "Front" },
-      { type: "Fixture", fixture: 1 },
-      { type: "Effect", name: "Strobe" },
-    ],
-  }],
-  ["Flash: channel with a send amount", {
-    behaviour: "Flash",
-    targets: [{ type: "Channel", universe: 1, channel: 9 }],
-    sends: [{ target: "channel:1.9", amount: 60 }],
-  }],
-  ["Flash: fixtures", {
-    behaviour: "Flash",
-    targets: [{ type: "Flash", target: { type: "Fixtures", fixtures: [2, 1] } }],
-  }],
-  ["Palette: fade", {
-    behaviour: "Palette",
-    targets: [{ type: "MasterPalette", palette: "Cold", change: { fade: true, fade_ms: 2000 } }],
-  }],
+  [
+    "Flash: scene, group, fixture, effect",
+    {
+      behaviour: "Flash",
+      targets: [
+        { type: "Scene", name: "Chorus" },
+        { type: "Group", name: "Front" },
+        { type: "Fixture", fixture: 1 },
+        { type: "Effect", name: "Strobe" },
+      ],
+    },
+  ],
+  [
+    "Flash: channel with a send amount",
+    {
+      behaviour: "Flash",
+      targets: [{ type: "Channel", universe: 1, channel: 9 }],
+      sends: [{ target: "channel:1.9", amount: 60 }],
+    },
+  ],
+  [
+    "Flash: fixtures",
+    {
+      behaviour: "Flash",
+      targets: [{ type: "Flash", target: { type: "Fixtures", fixtures: [2, 1] } }],
+    },
+  ],
+  [
+    "Palette: fade",
+    {
+      behaviour: "Palette",
+      targets: [{ type: "MasterPalette", palette: "Cold", change: { fade: true, fade_ms: 2000 } }],
+    },
+  ],
 ];
 
 describe("nothing the old editor set is lost", () => {
@@ -251,7 +281,9 @@ describe("lit state", () => {
     expect(lit(more, rig({ control_levels: [{ control: "Cue", level: 100 }] }))).toBe("Active");
     // Nothing keeps that it is on: the state of its action tells.
     const same: Action[] = [{ type: "Blackout", mode: "Toggle" }];
-    expect(lit({ latch: true, press: same, release: same }, rig({ blackout: true }))).toBe("Active");
+    expect(lit({ latch: true, press: same, release: same }, rig({ blackout: true }))).toBe(
+      "Active",
+    );
   });
 });
 
@@ -286,7 +318,14 @@ describe("the properties and the phone", () => {
   // @req US-642, FR-1070, FR-1074
   it("shows Latch, Press and Release with the actions and marks a missing target", () => {
     const html = render(ControlProperties, { props }).body;
-    for (const text of ["Latch", "Press", "Release", "Recall scene", "Start effect", "Add action"]) {
+    for (const text of [
+      "Latch",
+      "Press",
+      "Release",
+      "Recall scene",
+      "Start effect",
+      "Add action",
+    ]) {
       expect(html).toContain(text);
     }
     expect(html.indexOf("Latch")).toBeLessThan(html.indexOf("Recall scene"));
@@ -299,7 +338,12 @@ describe("the properties and the phone", () => {
     const context = { show: rig(), layout: layoutOf(button()), control: button() };
     const all = Object.values(ACTION_KINDS).flatMap((k) => k.make(context) ?? []);
     const html = render(ButtonActions, {
-      props: { control: button({ press: all }), layout: context.layout, show: rig(), onchange() {} },
+      props: {
+        control: button({ press: all }),
+        layout: context.layout,
+        show: rig(),
+        onchange() {},
+      },
     }).body;
     for (const kind of Object.values(ACTION_KINDS)) expect(html).toContain(kind.name);
   });

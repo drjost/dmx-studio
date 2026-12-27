@@ -1,8 +1,8 @@
 <script lang="ts">
   // The properties of the control selected in edit mode (FR-389): label,
-  // targets, behaviour, colour and size, and the settings of its kind.
+  // targets or the actions of a button, behaviour, colour and size, and the
+  // settings of its kind.
   import type { Behaviour } from "../protocol/Behaviour";
-  import type { PaletteChange } from "../protocol/PaletteChange";
   import type { Attribute } from "../protocol/Attribute";
   import type { ClientMessage } from "../protocol/ClientMessage";
   import type { Control } from "../protocol/Control";
@@ -60,16 +60,16 @@
     shapeOf,
     type Shape,
   } from "../lib/linking";
-  import { DEFAULT_CHANGE, changeOf, cssColour, nameRemoval, rgbOf } from "../lib/palettes";
+  import { cssColour, nameRemoval, rgbOf } from "../lib/palettes";
   import TargetPicker from "./TargetPicker.svelte";
-  import { isPlain, legacyView } from "../lib/actions";
+  import ButtonActions from "./ButtonActions.svelte";
+  import { listsChange } from "../lib/buttonactions";
   import DisplayProperties from "./DisplayProperties.svelte";
   import ColourGridProperties from "./ColourGridProperties.svelte";
   import { isDisplay, setDisplay } from "../lib/displays";
   import IndicatorPicker from "./IndicatorPicker.svelte";
   import { indicatorText } from "../lib/knobstripe";
   import { fedSwitches, linkSwitch, switchInputs, unlinkSwitch } from "../lib/effects";
-  import { cellOf, columnsOf, launchable } from "../lib/session";
 
   let {
     layout,
@@ -97,38 +97,7 @@
     onmatrix?: () => void;
   } = $props();
 
-  const written: Control = $derived(layout.pages[page]!.controls[index]!);
-  // @req FR-1054: a button with action lists shows as targets and behaviour.
-  const control: Control = $derived(legacyView(written));
-  // Lists that say more than one behaviour keep their behaviour.
-  const mixed = $derived(!isPlain(written));
-  // @req FR-950
-  const switching = $derived(targetsOf(control).find((t) => t.type === "MasterPalette"));
-  /** A button that switches the master palette operates nothing else. */
-  function setSwitch(palette: string, change: PaletteChange) {
-    onedit(
-      updateControl(layout, page, index, {
-        behaviour: "Palette",
-        link: undefined,
-        targets: [{ type: "MasterPalette", palette, change }],
-      }),
-    );
-  }
-  function setBehaviour(b: Behaviour) {
-    const first = show.master_palette ?? show.palettes[0]?.name;
-    if (b === "Palette") {
-      if (first !== undefined) setSwitch(first, show.palette_change ?? DEFAULT_CHANGE);
-      return;
-    }
-    onedit(
-      updateControl(layout, page, index, {
-        behaviour: b,
-        ...(switching
-          ? { link: undefined, targets: targets.filter((t) => t.type !== "MasterPalette") }
-          : {}),
-      }),
-    );
-  }
+  const control: Control = $derived(layout.pages[page]!.controls[index]!);
   const targets = $derived(targetsOf(control));
   const behaviour = $derived(behaviourOf(control));
   const behaviours = $derived(behavioursOf(control));
@@ -205,36 +174,6 @@
   }
   let newColour = $state("");
 
-  /** Session targets a button can take: launches and stops (FR-458). */
-  // @req FR-458
-  const sessionTargets = $derived.by((): { label: string; link: Link }[] => {
-    const columns = columnsOf(show);
-    if (control.kind === "Button") {
-      return [
-        ...show.scenes.flatMap((scene) => [
-          { label: `Launch row ${scene.name}`, link: { type: "Row", scene: scene.name } as Link },
-          ...columns
-            .filter((c) => launchable(cellOf(show, scene, c)))
-            .map((c) => ({
-              label: `Launch ${scene.name} in ${c.name}`,
-              link: { type: "Clip", column: c.name, scene: scene.name } as Link,
-            })),
-        ]),
-        ...columns.map((c) => ({
-          label: `Stop ${c.name}`,
-          link: { type: "StopColumn", column: c.name } as Link,
-        })),
-      ];
-    }
-    return [];
-  });
-
-  function addSessionTarget(at: string) {
-    const link = sessionTargets[Number(at)]?.link;
-    if (link)
-      onedit(updateControl(layout, page, index, { link: undefined, targets: [...targets, link] }));
-  }
-
   // @req FR-846
   const fed = $derived(control.kind === "Button" ? fedSwitches(show, control.name) : []);
   const free = $derived(
@@ -273,6 +212,14 @@
   const hasRow = $derived(
     control.kind === "ColourRow" || (control.kind === "Button" && targets[0]?.type === "Palette"),
   );
+  // A button that is not a row of colour buttons runs press and release lists.
+  const hasLists = $derived(control.kind === "Button" && !hasRow);
+  /** A button without anything to do can still become a row of colour buttons (FR-954). */
+  const rowChoices = $derived(
+    hasLists && targets.length === 0 && !control.latch
+      ? addChoices.filter((c) => c.tab === "Palettes")
+      : [],
+  );
 </script>
 
 <aside class="side" aria-label="Link">
@@ -310,8 +257,31 @@
     {:else if control.kind !== "Label"}
       <!-- @req FR-392, FR-393, FR-458 -->
       <div class="field">
-        <span>What it operates</span>
-        {#each operated as { t, i } (i)}
+        {#if hasLists}
+          <!-- @req FR-1070 -->
+          <ButtonActions
+            {control}
+            {layout}
+            {show}
+            onchange={(next) => onedit(updateControl(layout, page, index, listsChange(next)))}
+          />
+          {#if rowChoices.length > 0}
+            <select
+              class="add"
+              aria-label="Make colour buttons"
+              value=""
+              onchange={(e) => addChosen((e.target as HTMLSelectElement).value)}
+            >
+              <option value="">+ Colour buttons of a palette instead</option>
+              {#each rowChoices as c (c.value)}
+                <option value={c.value}>{c.name}</option>
+              {/each}
+            </select>
+          {/if}
+        {:else}
+          <span>What it operates</span>
+        {/if}
+        {#each hasLists ? [] : operated as { t, i } (i)}
           <div class="row">
             <span class="mark" style:background={targetColour(t)}></span>
             <div class="what">
@@ -365,48 +335,33 @@
             {/each}
           </select>
         {/if}
-        <select
-          class="add"
-          aria-label="Add a target"
-          value=""
-          onchange={(e) => {
-            addChosen((e.target as HTMLSelectElement).value);
-            (e.target as HTMLSelectElement).value = "";
-          }}
-        >
-          <option value="">+ Add a target (or drag one onto the control)</option>
-          {#each ADD_TABS as tab (tab)}
-            {const group = $derived(addChoices.filter((c) => c.tab === tab))}
-            {#if group.length > 0}
-              <optgroup label={tab}>
-                {#each group as c (c.value)}
-                  <option value={c.value}>{c.name}</option>
-                {/each}
-              </optgroup>
-            {/if}
-          {/each}
-        </select>
-        {#if sessionTargets.length > 0}
-          <!-- @req FR-458 -->
+        {#if !hasLists}
           <select
             class="add"
-            aria-label="Add a Session target"
+            aria-label="Add a target"
             value=""
             onchange={(e) => {
-              addSessionTarget((e.target as HTMLSelectElement).value);
+              addChosen((e.target as HTMLSelectElement).value);
               (e.target as HTMLSelectElement).value = "";
             }}
           >
-            <option value="">+ Session …</option>
-            {#each sessionTargets as t, i (i)}
-              <option value={String(i)}>{t.label}</option>
+            <option value="">+ Add a target (or drag one onto the control)</option>
+            {#each ADD_TABS as tab (tab)}
+              {const group = $derived(addChoices.filter((c) => c.tab === tab))}
+              {#if group.length > 0}
+                <optgroup label={tab}>
+                  {#each group as c (c.value)}
+                    <option value={c.value}>{c.name}</option>
+                  {/each}
+                </optgroup>
+              {/if}
             {/each}
           </select>
         {/if}
       </div>
     {/if}
 
-    {#if reaching && behaviour !== "Palette"}
+    {#if reaching && !(control.kind === "Button" && hasRow)}
       <div class="box">
         <div class="boxhead">
           <span class="caption">Fixtures &amp; channels</span>
@@ -420,7 +375,8 @@
             <span class="chip">
               <span class="mark small" style:background={targetColour(t)}></span>
               {targetName(t, show)}
-              {#if behaviour !== "ChannelValue" && control.kind !== "ColourGrid"}
+              <!-- The send amount of a button is the level of its Flash channel action. -->
+              {#if behaviour !== "ChannelValue" && control.kind !== "ColourGrid" && !hasLists}
                 <label
                   class={["send", { reduced: amountOf(t) < 100 }]}
                   title="Send: how much of this control reaches this target"
@@ -623,9 +579,7 @@
     {#if behaviours.length > 0 || control.kind === "ColourMixer"}
       <div class="field">
         <span>How it behaves</span>
-        {#if mixed}
-          <span class="help">This button runs a list of actions on press and on release.</span>
-        {:else if behaviours.length > 0}
+        {#if behaviours.length > 0}
           <!-- @req FR-399, FR-401, FR-402 -->
           <div class="segment" role="group" aria-label="Behaviour">
             {#each behaviours as b (b)}
@@ -634,58 +588,13 @@
                 class={{ on: behaviour === b }}
                 aria-pressed={behaviour === b}
                 title={BEHAVIOUR_HELP[b]}
-                onclick={() => setBehaviour(b)}
+                onclick={() => onedit(updateControl(layout, page, index, { behaviour: b }))}
               >
                 {b === "ChannelValue" ? "Channel value" : b}
               </button>
             {/each}
           </div>
           <span class="help">{BEHAVIOUR_HELP[behaviour]}</span>
-        {/if}
-        {#if behaviour === "Palette" && switching}
-          <!-- @req FR-950 -->
-          <label class="field">
-            Master palette
-            <select
-              value={switching.palette}
-              onchange={(e) => setSwitch((e.target as HTMLSelectElement).value, switching.change)}
-            >
-              {#each show.palettes as p (p.name)}
-                <option value={p.name}>{p.name}</option>
-              {/each}
-            </select>
-          </label>
-          <label class="field">
-            Change
-            <select
-              value={switching.change.fade ? "Fade" : "Cut"}
-              onchange={(e) =>
-                setSwitch(
-                  switching.palette,
-                  changeOf(
-                    (e.target as HTMLSelectElement).value === "Fade",
-                    switching.change.fade_ms / 1000,
-                  ),
-                )}
-            >
-              <option value="Cut">Cut</option>
-              <option value="Fade">Fade</option>
-            </select>
-          </label>
-          {#if switching.change.fade}
-            <label class="field">
-              Fade time in seconds
-              <input
-                type="number"
-                min="0.1"
-                max="30"
-                step="0.1"
-                value={switching.change.fade_ms / 1000}
-                onchange={(e) =>
-                  setSwitch(switching.palette, changeOf(true, Number(e.currentTarget.value)))}
-              />
-            </label>
-          {/if}
         {/if}
         {#if control.kind === "ColourMixer"}
           <!-- @req FR-407 -->

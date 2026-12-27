@@ -81,7 +81,9 @@
 
   // Buttons: a tap goes, a Flash button holds while it is pressed (FR-399, FR-400).
   let held = $state(false);
-  const on = $derived(buttonOn(control, show, held));
+  // @req FR-1068, FR-1072
+  let touched = $state(false);
+  const on = $derived(buttonOn(control, show, held || touched));
   // @req FR-1051: a button that acts when it is let go is held.
   const holds = $derived(isHeld(control));
   function press() {
@@ -94,6 +96,7 @@
     operateButton(control, show, selection, true, send);
   }
   function letGo() {
+    touched = false;
     if (!held) return;
     held = false;
     operateButton(control, show, selection, false, send);
@@ -184,14 +187,19 @@
       aria-pressed={on}
       aria-disabled={missing || !isLinked(control, show)}
       onclick={press}
-      onpointerdown={hold}
+      onpointerdown={(e) => {
+        touched = true;
+        hold(e);
+      }}
       onpointerup={letGo}
       onpointercancel={letGo}
       onlostpointercapture={letGo}
     >
       <span class="dot" style:background={on ? colour : "var(--line-strong)"}></span>
       <span class="name">{label}</span>
-      <span class="state">{missing ? "scene missing" : buttonSub(control, show, held)}</span>
+      <span class="state">
+        {missing ? "scene missing" : buttonSub(control, show, held || touched)}
+      </span>
     </button>
   {:else if kind === "palette"}
     <!-- @req FR-954, FR-504 -->
