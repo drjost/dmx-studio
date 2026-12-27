@@ -2,7 +2,9 @@
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { EffectPreviewReport } from "../protocol/EffectPreviewReport";
 import type { ChannelsReport } from "../protocol/ChannelsReport";
+import type { FlowChannel } from "../protocol/FlowChannel";
 import type { FlowReport } from "../protocol/FlowReport";
+import type { FlowSource } from "../protocol/FlowSource";
 import type { NetworkStatus } from "../protocol/NetworkStatus";
 import type { NodeList } from "../protocol/NodeList";
 import type { ServerMessage } from "../protocol/ServerMessage";
@@ -24,9 +26,16 @@ export function sendingSources(report: FlowReport): FlowReport {
       channels: f.channels.map((c) => ({
         ...c,
         sources: c.sources.filter((s) => s.state !== "NotSending"),
+        connected: c.sources,
       })),
     })),
   };
+}
+
+/** Every source of a channel of a report, also those that send nothing. */
+// @req FR-1027
+export function connectedSources(channel: FlowChannel): FlowSource[] {
+  return (channel as FlowChannel & { connected?: FlowSource[] }).connected ?? channel.sources;
 }
 
 /** connecting: first attempt; connected: state is current; outdated: connection lost. */

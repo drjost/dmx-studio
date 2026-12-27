@@ -3156,3 +3156,10 @@ Recommended:: Yes, as a one-time action as in Matrix.dc.html: it sorts the targe
 Answer:: As recommended: yes, as a one-time sort only.
 Answered by:: drjost, 2026-12-27
 Applied in:: <<FR-965>>
+
+[#Q-560]
+== Q-560: Which outputs does a palette card of By control list?
+Status:: open
+Traces to:: <<US-638>>
+Asked:: 2026-12-27, agent (implementing Signal flow By control)
+Recommended:: No palette cards. FR-1025 (approved, not yet implemented for this part) names palettes, but a palette is no source of a channel: applying a colour sets values that the report lists under Scenes (FR-936, FR-1023), so neither the engine nor the report knows which outputs a palette drives or could drive. Drop palettes from FR-1025 (a new requirement replaces it). Alternative: make palettes a source of their own with a row in every order, which changes the engine, ADR-0124 and the show file.

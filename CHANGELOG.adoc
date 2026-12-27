@@ -9,6 +9,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Client: the Signal flow view By control shows one card per control, scene and effect instance with every output channel it is connected to, whether it drives it now or could drive it and why, all sources of an output, folding, search and the filters Drives now and Could drive (US-638: FR-1025 to FR-1030; palette cards are open, Q-560). It appears with the view switch of the Signal flow header.
 * Server: every output channel has a priority order of its sources and a mix rule (Top of list wins, Last changed wins, Highest wins, Lowest wins, Add up, Average), with mix defaults per channel type in the show, Back to default and Apply to all for a fixture type; commands `MoveSource`, `SetChannelRule`, `ApplyRuleToType` and `SetMixDefault` (NEED-078, US-639, US-640: FR-1033 to FR-1044). The controls for them in the view follow.
 * Server: the Signal flow report carries the order, the rule, the change order and the state of every row, including connected sources that send nothing (US-636, US-637: FR-1023); a display order of the channels per fixture type is stored in the show and set with `SetChannelOrder` (FR-1020).
 * Deleting a group or a group channel also removes it from every effect instance: targets, fixture order, channel choices and inputs; the question before deleting a group names the instances (US-625: FR-998).

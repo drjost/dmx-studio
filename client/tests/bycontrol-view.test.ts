@@ -5,6 +5,7 @@ import SignalFlowByControl from "../src/SignalFlowByControl.svelte";
 import { SCREEN_CONTEXT, type ScreenContext } from "../src/screens/context";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
 import { desk, flows } from "./fixtures/bycontrol";
+import { liveShell } from "./fixtures/shell.svelte";
 
 const query = { Fixtures: { fixtures: [1, 2, 3] } };
 let mounted: ReturnType<typeof mount> | undefined;
@@ -25,15 +26,17 @@ function view() {
     flow: { query, fixtures: flows() },
     open: (...args: unknown[]) => opened.push(args),
   } as unknown as ScreenContext;
+  const shell = liveShell(ctx);
   mounted = mount(SignalFlowByControl, {
     target: document.body,
-    context: new Map([[SCREEN_CONTEXT, () => ctx]]),
+    context: new Map([[SCREEN_CONTEXT, shell.get]]),
   });
   flushSync();
-  return { sent, opened };
+  return { sent, opened, shell };
 }
 
 const cards = () => [...document.querySelectorAll("article")];
+const card = (i: number) => cards()[i] as HTMLElement;
 const names = () => cards().map((c) => c.getAttribute("aria-label"));
 const text = (e: Element | undefined | null) => (e?.textContent ?? "").replace(/\s+/g, " ").trim();
 function click(label: string, within: ParentNode = document.body) {
@@ -66,9 +69,20 @@ describe("the view By control", () => {
   });
 
   // @req US-638, FR-1025
+  it("keeps one watch while reports arrive and ends it when it is left", async () => {
+    const { sent, shell } = view();
+    shell.change({ flow: { query, fixtures: flows() } });
+    flushSync();
+    expect(sent).toEqual([{ type: "WatchFlow", query }]);
+    await unmount(mounted as object);
+    mounted = undefined;
+    expect(sent.at(-1)).toEqual({ type: "WatchFlow", query: null });
+  });
+
+  // @req US-638, FR-1025
   it("operates a fader as the Live page does", () => {
     const { sent } = view();
-    type(cards()[0]!.querySelector('input[type="range"]')!, "40");
+    type(card(0).querySelector('input[type="range"]') as Element, "40");
     expect(sent).toContainEqual({ type: "SetControlLevel", control: "Fader 1", level: 40 });
     expect(sent).toContainEqual(expect.objectContaining({ type: "SetGroup", level: 40 }));
     click("Play Warm", cards()[2]);
@@ -78,9 +92,9 @@ describe("the view By control", () => {
   // @req US-638, FR-1028
   it("opens the sources of an output and goes to the fixture in By fixture", () => {
     const { opened } = view();
-    click("Show all sources of Wash 2 · Dimmer", cards()[0]);
-    expect(text(cards()[0])).toContain("All sources of Wash 2 · Dimmer · Highest wins");
-    expect(text(cards()[0]!.querySelector("li.mine"))).toContain("Fader 1");
+    click("Show all sources of Wash 2 · Intensity", cards()[0]);
+    expect(text(cards()[0])).toContain("All sources of Wash 2 · Intensity · Highest wins");
+    expect(text(card(0).querySelector("li.mine"))).toContain("Fader 1");
     click("change order or rule in By fixture", cards()[0]);
     expect(opened).toEqual([["Signal flow", "2"]]);
   });
@@ -89,8 +103,8 @@ describe("the view By control", () => {
   it("folds one card or all of them to the line of what they drive", () => {
     view();
     click("Collapse Fader 9");
-    expect(text(cards()[1])).toContain("Drives now: Wash 2 · Dimmer");
-    expect(cards()[0]!.querySelector(".outputs")).not.toBeNull();
+    expect(text(cards()[1])).toContain("Drives now: Wash 2 · Intensity");
+    expect(card(0).querySelector(".outputs")).not.toBeNull();
     click("Collapse all");
     expect(document.querySelector(".outputs")).toBeNull();
     expect(text(cards()[2])).toContain("Drives nothing right now");
@@ -102,10 +116,10 @@ describe("the view By control", () => {
   it("searches folded cards and filters their rows", () => {
     view();
     click("Collapse all");
-    const search = document.querySelector('input[type="search"]')!;
+    const search = document.querySelector('input[type="search"]') as Element;
     type(search, "U1.41");
     expect(names()).toEqual(["Fader 1", "Fader 9"]);
-    expect(cards()[0]!.querySelectorAll(".out")).toHaveLength(1);
+    expect(card(0).querySelectorAll(".out")).toHaveLength(1);
     type(search, "xyz");
     expect(text(document.body)).toContain("No control or output channel matches");
     type(search, "");

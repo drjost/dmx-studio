@@ -29,7 +29,8 @@
   } from "./lib/phone";
   import { MidiRouter, resumeMidi } from "./lib/midi";
   import { SCREENS } from "./screens";
-  import type { ScreenContext } from "./screens/context";
+  import { SCREEN_CONTEXT, type ScreenContext } from "./screens/context";
+  import { setContext } from "svelte";
   import type { ChannelsReport } from "./protocol/ChannelsReport";
   import type { EffectPreviewReport } from "./protocol/EffectPreviewReport";
   import type { FlowReport } from "./protocol/FlowReport";
@@ -267,6 +268,9 @@
         }
       : undefined,
   );
+
+  // @req FR-1025: for components that take no props, e.g. Signal flow By control.
+  setContext(SCREEN_CONTEXT, () => ctx);
 
   const statusText = $derived(
     status === "connected"
