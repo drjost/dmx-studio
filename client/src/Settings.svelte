@@ -216,7 +216,9 @@
       <!-- @req FR-1319 -->
       <p>Password: <code>{current}</code></p>
     {:else if current === null}
-      <p class="hint">This server has no hotspot password yet: it makes one on a device with Wi-Fi.</p>
+      <p class="hint">
+        This server has no hotspot password yet: it makes one on a device with Wi-Fi.
+      </p>
     {/if}
     <form onsubmit={setPassword}>
       <label>

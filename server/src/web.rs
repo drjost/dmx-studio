@@ -1759,7 +1759,7 @@ pub struct HotspotPassword {
 // @req FR-1319
 async fn hotspot_password(Shared(app): Shared<App>) -> axum::Json<HotspotPassword> {
     let password = match app.projects {
-        Some(projects) => blocking(move || projects.store().hotspot())
+        Some(projects) => blocking(move || Ok::<_, ProjectError>(projects.store().hotspot()))
             .await
             .ok()
             .flatten()

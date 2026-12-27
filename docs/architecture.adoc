@@ -1,8 +1,13 @@
 [#architecture]
 = Architecture
 
-Structured after https://arc42.org[arc42] (CC BY-SA 4.0) and the
-architecture description concepts of ISO/IEC/IEEE 42010. Fill in only the
+The section structure follows the https://arc42.org[arc42] template (https://arc42.org)
+by Gernot Starke and Peter Hruschka, licensed
+https://creativecommons.org/licenses/by-sa/4.0/[CC BY-SA 4.0]
+(https://creativecommons.org/licenses/by-sa/4.0/). Only its section headings
+are used; all content is original and licensed under the repository's MIT
+licence. It also follows the architecture description concepts of
+ISO/IEC/IEEE 42010. Fill in only the
 sections the project needs; keep the headings so the structure stays stable.
 Reference requirement IDs wherever a section answers one, e.g. `<<FR-003>>`.
 

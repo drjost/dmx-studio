@@ -5,6 +5,11 @@
 //! The file is written by `tools/third_party_licences.py`; CI and the release
 //! workflow check it, and the release workflow packs it.
 
+// Met outside the code, checked by the tests of US-712: the allow list of the
+// dependency review (ci.yml), LICENSE and the manifests, the README and the
+// architecture description.
+// @req FR-1308, FR-1314, FR-1315, FR-1316, FR-1317
+
 use serde::Serialize;
 use ts_rs::TS;
 

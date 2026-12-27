@@ -11,7 +11,7 @@
 //! Each project row holds the project in the project file format, so the
 //! database and the files share one mapping and one upgrade path.
 
-use std::io;
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, mpsc};
 use std::thread::{self, JoinHandle};
@@ -785,7 +785,7 @@ impl ProjectStore {
         if let Some(settings) = self.hotspot() {
             return Ok(settings);
         }
-        let failed = |e: String| ProjectError(format!("no hotspot password: {e}"));
+        let failed = |e: String| ProjectError::Io(format!("no hotspot password: {e}"));
         let password = hotspot::generate_password(random).map_err(|e| failed(e.to_string()))?;
         let settings = HotspotSettings::new(&password).map_err(|e| failed(e.0))?;
         self.set_hotspot(&settings)?;

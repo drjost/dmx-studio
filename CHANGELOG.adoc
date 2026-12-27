@@ -35,6 +35,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Changed
 
+* The licence file names drjost as copyright holder and the manifests declare MIT; the README credits the trademarks and describes fixture libraries as imports, the architecture description credits arc42, and the dependency review allows only the listed licences and refuses unknown ones (US-712: FR-1308, FR-1314, FR-1315, FR-1316, FR-1317).
+* The licence file names drjost as copyright holder and the manifests declare MIT; the README credits the trademarks and describes fixture libraries as imports, the architecture description credits arc42, and the dependency review allows only the listed licences and refuses unknown ones (US-712: FR-1308, FR-1314, FR-1315, FR-1316, FR-1317).
 * BREAKING: the fallback hotspot no longer has the password `dmx-studio`; each device with Wi-Fi generates a password of its own, shows it under Settings > Fallback Wi-Fi and on the console, and writes it to `dmx-studio-hotspot.txt` on the boot partition of a Raspberry Pi. A password set by the operator stays (US-711: FR-1318, FR-1319, FR-1320; ADR-0140; replaces FR-139).
 * BREAKING: the built-in fixture library holds only the fixture types of dmx-studio; fixtures of Open Fixture Library, QLC+ and other sources come in through Import. The library build needs `--out` outside the repository, a local build may embed that file with `DMX_STUDIO_LIBRARY`, and the tests refuse a committed library with other types (US-710: FR-1310, FR-1311, FR-1312, FR-1313; ADR-0138; replaces FR-170).
 * **Breaking:** the show file format is version 2. Show files and stored projects of version 1 are refused with a message and left unchanged; they are not converted. The example show is updated (FR-1075).
