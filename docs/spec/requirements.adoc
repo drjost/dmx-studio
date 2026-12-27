@@ -6976,6 +6976,7 @@ Source:: ADR-0126; Connections has no tab in the top bar, so its name stays at t
 Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-016>>, <<NEED-031>>
+Refined by:: FR-1200 to FR-1208 (phone layout; ADR-0135)
 Priority:: should
 
 The system shall show Settings and Projects without a view bar, each as one scrolling page with its section headings and controls as today.
@@ -11093,3 +11094,125 @@ for a core behind the web, report, project or library work. 2 cores are set
 with the boot option `maxcpus=2`. Measured with TC-130.
 
 Source:: drjost, 2026-12-27 ("maybe design threads an split work to coform with pi sepcs?"); NFR-027 (import while the output runs)
+
+== Settings and Projects on the phone
+
+From the review of the phone pages on 2026-12-27 (ADR-0135). drjost approved
+FR-1200 to FR-1208 as written on 2026-12-27; the status approved is set together
+with the failing tests of each. Today both
+are drawn in the wide layout on a phone and run out of the screen. The wide
+layout stays as it is (FR-1102). Patch from the library, Connections and the
+Live page editor stay wide on the phone (FR-511).
+
+[#FR-1200]
+=== FR-1200: Settings on the phone as a list of sections
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-016>>
+Priority:: should
+
+When the operator opens Settings in the phone layout, the system shall list
+every section that the wide layout offers in Settings, in the same order, one
+row per section with its name and its current state in one line, and open a
+section as a page of its own when its row is tapped.
+
+The sections today are Output, Master device, Universes, Fallback Wi-Fi, Mix
+defaults, Nodes, Network and MIDI; Performance (draft on branch docs/engine-performance) becomes one more row
+and the frame rate belongs to the page Output. Example of a state: "On · 2
+universes".
+
+Source:: UI review on the phone, 2026-12-27; drjost, 2026-12-27 ("draft the phone layouts"); Q-620; refines FR-1102 for the phone
+
+[#FR-1201]
+=== FR-1201: Settings and Projects fit the width of the phone
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-016>>, <<NEED-031>>
+Priority:: must
+
+While the phone layout shows Settings or Projects, the system shall show all
+text and controls in one column inside the width of the screen from 360 CSS
+pixels, without scrolling sideways, and wrap long text.
+
+Source:: UI review on the phone, 2026-12-27; drjost, 2026-12-27 ("draft the phone layouts"); NFR-020
+
+[#FR-1202]
+=== FR-1202: All settings stay available on the phone
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-016>>
+Priority:: must
+
+While the phone layout shows a section of Settings, the system shall offer
+every control, notice and warning that the wide layout offers in that section.
+
+Source:: NFR-008; drjost, 2026-12-27 ("make sure no functionality get removed without me asking")
+
+[#FR-1203]
+=== FR-1203: Open the output settings from the phone header
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-016>>
+Priority:: should
+
+When the operator taps the output state in the header of the phone layout, the
+system shall open the page Output of Settings.
+
+Source:: FR-526, FR-660; the target stays as today
+
+[#FR-1204]
+=== FR-1204: Edit a universe in a sheet on the phone
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-016>>
+Priority:: should
+
+When the operator taps a universe in Settings of the phone layout, the system
+shall open its settings in a sheet from the bottom that ends above the masters
+bar, or beside the masters strip when the phone is held sideways.
+
+Source:: FR-503, FR-552; the sheet of the wide layout, placed for the phone
+
+[#FR-1205]
+=== FR-1205: Projects on the phone as a list
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-031>>
+Priority:: should
+
+When the operator opens Projects in the phone layout, the system shall list the
+projects of the server and the project files of the project folder, one row
+each with its name and where it is kept, and mark the active project.
+
+Source:: UI review on the phone, 2026-12-27; drjost, 2026-12-27 ("draft the phone layouts"); FR-152
+
+[#FR-1206]
+=== FR-1206: Actions of a project in a sheet on the phone
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-031>>
+Priority:: should
+
+When the operator taps a row of the project list in the phone layout, the
+system shall open a sheet with the actions the wide layout offers for that row
+(switch, import, export, rename, delete), with the same questions before
+switching, replacing and deleting.
+
+Source:: UI review on the phone, 2026-12-27; drjost, 2026-12-27 ("draft the phone layouts"); FR-150, FR-159, FR-160, FR-161; Q-621
+
+[#FR-1207]
+=== FR-1207: Upload, new project, fade time and library on the phone
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-031>>
+Priority:: should
+
+While the phone layout shows Projects, the system shall offer below the list
+the upload of a project file, a new project, the fade time of a switch and
+adding the fixture types of the project to the library.
+
+Source:: NFR-008; the controls of the wide layout (FR-151, FR-161)
+
+[#FR-1208]
+=== FR-1208: Back from a view opened under More
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+While the phone layout shows a view opened from More or a page of Settings,
+the system shall show a back button at the left of the header that returns to
+the list it was opened from, and the name of that list entry as the title.
+
+Source:: UI review on the phone, 2026-12-27 (no way back is visible; "Live page editor" is headed "Live"); refines FR-660; Q-622
