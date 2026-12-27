@@ -502,11 +502,7 @@
 `+server/src/output.rs+`
 |<<FR-138,FR-138>> |Open a fallback hotspot |implemented |<<NEED-017,NEED-017>> |<<US-056,US-056>> |– |<<TC-021,TC-021>> +
 `+server/tests/it/hotspot.rs+` |`+server/src/hotspot.rs+`
-|<<FR-139,FR-139>> |Set the hotspot password |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-056,US-056>> |– |<<TC-021,TC-021>> +
-`+server/tests/it/hotspot.rs+` |`+client/src/Settings.svelte+` +
-`+server/src/hotspot.rs+` +
-`+server/src/store.rs+` +
-`+server/src/web.rs+`
+|<<FR-139,FR-139>> |Set the hotspot password |obsolete |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |– |– |– |–
 |<<FR-140,FR-140>> |Keep controls when columns are reduced |obsolete |<<NEED-015,NEED-015>> |<<US-052,US-052>> |– |– |–
 |<<FR-141,FR-141>> |Show the running animations |obsolete |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>> |<<US-057,US-057>> |– |– |–
 |<<FR-142,FR-142>> |Stop all animations |obsolete |<<NEED-004,NEED-004>>, <<NEED-006,NEED-006>> |<<US-057,US-057>> |– |– |–
@@ -2787,9 +2783,22 @@
 |<<FR-1315,FR-1315>> |Trademark notice in the README |draft |<<NEED-083,NEED-083>> |<<US-712,US-712>> |– |– |–
 |<<FR-1316,FR-1316>> |The README describes fixture libraries as imports |draft |<<NEED-083,NEED-083>> |<<US-712,US-712>> |<<ADR-0138,ADR-0138>> |– |–
 |<<FR-1317,FR-1317>> |Credit arc42 in the architecture description |draft |<<NEED-083,NEED-083>> |<<US-712,US-712>> |– |– |–
-|<<FR-1318,FR-1318>> |A random hotspot password per device |draft |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-711,US-711>> |<<ADR-0140,ADR-0140>> |– |–
-|<<FR-1319,FR-1319>> |Show the hotspot password |draft |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-711,US-711>> |<<ADR-0140,ADR-0140>> |– |–
-|<<FR-1320,FR-1320>> |Hotspot password on the boot partition |draft |<<NEED-017,NEED-017>> |<<US-711,US-711>> |<<ADR-0140,ADR-0140>> |– |–
+|<<FR-1318,FR-1318>> |A random hotspot password per device |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-056,US-056>>, <<US-711,US-711>> |<<ADR-0140,ADR-0140>> |<<TC-021,TC-021>> +
+`+server/tests/it/hotspot.rs+` |`+client/src/Settings.svelte+` +
+`+server/src/hotspot.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-1319,FR-1319>> |Show the hotspot password |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-711,US-711>> |<<ADR-0140,ADR-0140>> |<<TC-021,TC-021>> +
+`+client/tests/hotspot.test.ts+` +
+`+server/tests/it/hotspot.rs+` |`+client/src/Settings.svelte+` +
+`+server/src/hotspot.rs+` +
+`+server/src/main.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-1320,FR-1320>> |Hotspot password on the boot partition |implemented |<<NEED-017,NEED-017>> |<<US-711,US-711>> |<<ADR-0140,ADR-0140>> |<<TC-021,TC-021>> +
+`+server/tests/it/hotspot.rs+` |`+server/src/hotspot.rs+` +
+`+server/src/main.rs+` +
+`+server/src/web.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`

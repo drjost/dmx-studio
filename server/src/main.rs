@@ -8,6 +8,7 @@ use std::sync::Arc;
 use dmx_studio::autostart::{self, Action};
 use dmx_studio::discovery::{self, Config, IcmpPinger, NoPinger, Pinger};
 use dmx_studio::engine::{self, Command};
+use dmx_studio::hotspot;
 use dmx_studio::mdns::{self, HostName};
 use dmx_studio::network::{DEFAULT_WEB_PORT, HostSystem, NetworkSettings, System};
 use dmx_studio::projects::Folder;
@@ -56,7 +57,7 @@ fn main() -> std::io::Result<()> {
             return Ok(());
         }
     }
-    let store = ProjectStore::open(&show_file)
+    let mut store = ProjectStore::open(&show_file)
         .map_err(|e| std::io::Error::other(format!("show file {}: {e}", show_file.display())))?;
     let Start {
         mut engine,
@@ -80,11 +81,22 @@ fn main() -> std::io::Result<()> {
     engine.set_grand_master(store.grand_master());
     // @req FR-540
     engine.restore_mute_solo(store.mute_solo());
+    // @req FR-1319, FR-1320
+    let random = || std::fs::File::open(hotspot::RANDOM_SOURCE);
+    match random()
+        .map_err(|e| e.to_string())
+        .and_then(|mut random| hotspot::at_start(&mut store, Path::new("/"), &mut random))
+    {
+        Ok(Some(line)) => println!("{line}"),
+        Ok(None) => {}
+        // Computers without /dev/urandom open no hotspot either.
+        Err(error) if cfg!(target_os = "linux") => eprintln!("Wi-Fi hotspot password: {error}"),
+        Err(_) => {}
+    }
     let hotspot_file = show_file.clone();
-    dmx_studio::hotspot::watch(move || {
-        ProjectStore::open(&hotspot_file)
-            .map(|store| store.hotspot())
-            .unwrap_or_default()
+    hotspot::watch(move || {
+        let mut store = ProjectStore::open(&hotspot_file).ok()?;
+        store.hotspot_or_generate(&mut random().ok()?).ok()
     });
     let running = engine::spawn(engine, output);
     // Unpacked after the output started, so that light does not wait

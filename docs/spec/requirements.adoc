@@ -2138,7 +2138,7 @@ with the hotspot password, and offer the user interface through it.
 
 [#FR-139]
 === FR-139: Set the hotspot password
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-017>>, <<NEED-016>>
 Priority:: should
@@ -2147,7 +2147,7 @@ When the operator changes the hotspot password on a device, the system shall
 protect the fallback hotspot with the new password from the next time it
 opens; until the first change the password is `dmx-studio`.
 
-To be replaced by:: FR-1318, FR-1319 and ADR-0140 (a random password per device instead of `dmx-studio`, drafted 2026-12-27, waits for drjost); becomes obsolete when they are implemented
+Replaced by:: <<FR-1318>> and <<FR-1319>> (drjost, 2026-12-27, ADR-0140: a random hotspot password per device instead of `dmx-studio`)
 
 [#FR-140]
 === FR-140: Keep controls when columns are reduced
@@ -12639,7 +12639,7 @@ content is original and licensed under the repository's MIT licence.
 
 [#FR-1318]
 === FR-1318: A random hotspot password per device
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-017>>, <<NEED-016>>
 Priority:: should
@@ -12652,7 +12652,7 @@ on every device.
 
 [#FR-1319]
 === FR-1319: Show the hotspot password
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-017>>, <<NEED-016>>
 Priority:: should
@@ -12664,7 +12664,7 @@ adapter.
 
 [#FR-1320]
 === FR-1320: Hotspot password on the boot partition
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-017>>
 Priority:: should

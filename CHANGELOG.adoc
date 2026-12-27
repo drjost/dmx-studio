@@ -35,6 +35,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Changed
 
+* BREAKING: the fallback hotspot no longer has the password `dmx-studio`; each device with Wi-Fi generates a password of its own, shows it under Settings > Fallback Wi-Fi and on the console, and writes it to `dmx-studio-hotspot.txt` on the boot partition of a Raspberry Pi. A password set by the operator stays (US-711: FR-1318, FR-1319, FR-1320; ADR-0140; replaces FR-139).
 * BREAKING: the built-in fixture library holds only the fixture types of dmx-studio; fixtures of Open Fixture Library, QLC+ and other sources come in through Import. The library build needs `--out` outside the repository, a local build may embed that file with `DMX_STUDIO_LIBRARY`, and the tests refuse a committed library with other types (US-710: FR-1310, FR-1311, FR-1312, FR-1313; ADR-0138; replaces FR-170).
 * **Breaking:** the show file format is version 2. Show files and stored projects of version 1 are refused with a message and left unchanged; they are not converted. The example show is updated (FR-1075).
 * Server: the fixed rules (highest intensity, latest change otherwise) are now the default mix rules; older shows open with the same output. While a source fades in or out under Highest wins, the value now blends from the value without it, and reading a Flow report no longer counts sources that send nothing as sources of a control (FR-1037, FR-1041, FR-1044, FR-715).
