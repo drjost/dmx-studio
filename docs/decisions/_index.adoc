@@ -155,3 +155,5 @@ include::0123-sources-of-a-channel-form-ordered-stacks-with-a-selectable-mix-mod
 include::0124-each-output-channel-has-a-source-priority-order-and-a-selectable-mix-rule.adoc[leveloffset=+1]
 
 include::0125-a-button-holds-an-ordered-list-of-actions-for-press-and-release.adoc[leveloffset=+1]
+
+include::0127-scenes-are-snapshots-of-controls-and-the-look-and-a-recall-sets-only-stored-parts.adoc[leveloffset=+1]

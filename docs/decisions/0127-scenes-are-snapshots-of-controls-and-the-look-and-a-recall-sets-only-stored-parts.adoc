@@ -1,0 +1,56 @@
+[#ADR-0127]
+= ADR-0127: Scenes are snapshots of the Live controls and the look, and a recall sets only the stored parts
+:status: proposed
+:date: 2026-12-27
+:decision-makers: drjost (to decide), written by agent (spec drafts for scenes in Live)
+
+Status:: {status}
+Traces to:: <<FR-1120>>, <<FR-1121>>, <<FR-1125>>, <<FR-1126>>, <<FR-1128>>, <<FR-1129>>, <<FR-1131>>, <<FR-1140>>, <<FR-1142>>, <<FR-1143>>, <<ADR-0124>>, <<ADR-0125>>, <<ADR-0061>>, <<ADR-0063>>
+Affects existing items:: <<FR-012>>, <<FR-013>>, <<FR-130>>, <<FR-380>>, <<FR-400>>, <<FR-521>>, <<FR-525>>, <<FR-819>>, <<FR-913>>, <<FR-1016>>, <<FR-1063>>, <<FR-1064>>, <<FR-1065>>
+
+== Context and problem statement
+
+Today a scene stores the attribute values of the selected fixtures (FR-012),
+a recall fades every stored value and the effects of the row (FR-013,
+FR-521, FR-819), and a fader can scale a scene (FR-130). drjost (2026-12-27):
+scenes "describe a predefined state of everything: fader settings, color
+palettes, effect status", a recall "should only affect the parts that are
+saved within a scene", and Live and scenes are combined. What is a scene, and
+what does a recall touch?
+
+== Decision drivers
+
+* A recall changes exactly what the scene holds; faders moved by hand that it does not hold stay (drjost).
+* The operator sees on the desk whether it still shows the scene as saved.
+* One priority model: Signal flow keeps controls as sources (ADR-0124, Q-547).
+* Older shows open and recall as before; nothing is lost silently.
+
+== Considered options
+
+. *Do nothing*: scenes stay fixture values; controls stay outside them.
+. *Scenes as output snapshots*: a scene stores the DMX output of every channel and plays it back as one source above the controls.
+. *Scenes as snapshots of controls and the look*: a scene holds chosen parts, the settings of controls, effect instances and the master palette, and the look of each fixture (channel values no control owns); a recall sets those parts and nothing else.
+
+== Decision outcome
+
+Chosen option 3, as in the prototype docs/prototypes/scenes-live. A recall
+moves the controls themselves, so faders show the recalled level, the
+priority order of each channel stays meaningful and a control moved later
+simply takes over; the look keeps the one row Scenes. Option 2 would hide
+the controls behind a frozen output, make "modified" impossible to show per
+control and leave the faders where they were.
+
+=== Consequences
+
+* Good, because what the operator sees on the faders is what is recalled.
+* Good, because Save, Save as new and the modified marker work per part, and the Default scene gives every show a known start.
+* Good, because FR-1063 to FR-1065 get the scene model they wait for (Q-561).
+* Bad, because scene faders go (drjost, 2026-12-27); older shows need a migration (Q-581) and older scenes a rule for their effects (Q-582).
+* Bad, because the show file changes form; older versions of the app cannot read shows saved with scene parts.
+* Bad, because MIDI faders without motor need pick-up (FR-1124).
+
+=== Confirmation
+
+Tests for FR-1121 (a fader that the scene does not hold keeps its level) and
+FR-1142: every scene of the demo show sets the same output after loading as
+before.

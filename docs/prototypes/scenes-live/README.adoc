@@ -1,0 +1,28 @@
+= Scenes in Live prototype (design canvas "Scenes as desk snapshots")
+
+Reference design for scenes as snapshots of the Live controls and the look,
+integrated into the present Live layout (NEED-081, FR-1120 to FR-1146,
+US-650 to US-656, ADR-0127, all drafts). Made 2026-12-27 with drjost on a
+Design canvas. Earlier variants with a separate scene screen were dropped:
+"puh, lets use the current live layout and integrate scenes in there".
+
+[cols="2,1,4",options="header"]
+|===
+|File |Status |Content
+|Main.dc.html |reference |"Live with scenes", 1600×1000: the unchanged top bar; at the left the fixed strip with GRAND MASTER, then the SCENE block (picker of all scenes that recalls the chosen one, the status "as saved", "● modified" blinking or "fading n s", Save, enabled only when something changed, and Save as new), BLACKOUT, FREEZE and TAP. The page bar with Page 1, an effect page, Session, "Scenes · <current scene>", "Palettes · <palette>", Position and Edit page. The page holds four faders (Front wash, Back light, House lights, Haze), four SCENE buttons (lit green while active, orange and blinking while modified, otherwise "N parts · n s"), three effect buttons, a Scene list control, a Look row that simulates channel values set by hand ("Simulate: set a channel by hand") and the master palette. Each control carries a tag: "in <scene>: value", "not in <scene>", "changed since <scene>" or "changed · not in <scene>", and a blue frame when the scene open in the panel holds it. The Scenes side panel lists the scenes with parts, fade time and Recall; the chips "Changed, not in <scene>. Include on Save?"; and the contents of the selected scene: fade time, one row per part with tick, kind and stored value. Default's ticks are locked with the note "Default holds every part. It is recalled when the show opens and cannot be deleted." A button "Reopen show (recalls Default)" simulates opening the show.
+|canvas.json |- |Position and title of the artboard on the canvas.
+|===
+
+The file is a canvas artboard (`<x-dc>` markup with `{{…}}` bindings and a
+`DCLogic` class); it needs the canvas runtime (`support.js`, not in this
+repository) to render. The markup and the behaviour in the script, recall
+with a fade of the fader parts while palette, effects and look switch at
+once, Save of the existing parts plus ticked chips, Save as new of every
+part and the modified rule, are readable as plain text. Faders, scenes and
+values are examples; the Look row stands for the per-fixture look parts
+(FR-1120), which are channel values and not a control.
+
+Decided beside the artboard (drjost, 2026-12-27): a scene does not store
+the shown Live page; values set by hand on the Channels page belong to the
+look; scene faders are dropped; physical MIDI faders without motor pick up
+the recalled level. Open: Q-580 to Q-586.

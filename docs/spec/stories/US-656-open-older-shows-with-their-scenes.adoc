@@ -1,0 +1,16 @@
+[#US-656]
+= US-656: Open older shows with their scenes
+Status:: draft
+Traces to:: <<FR-1142>>, <<FR-1143>>, <<FR-1140>>, <<FR-1144>>, <<FR-1145>>, <<FR-1146>>
+
+As a lighting operator, I want my older shows to open with their scenes
+recalling the same look, and to be told about anything that changed, so
+that no show breaks and nothing disappears silently.
+
+== Acceptance criteria
+
+* Given an older show with the scene Verse holding values for six fixtures, a fade time, split timing and Session row cells, when it is opened, then Verse holds the looks of these six fixtures with the same timing and cells, a Default scene exists, and recalling Verse outputs the same values as before.
+* Given an older show with a fader linked to a scene, when it is opened, then the fader is replaced as Q-581 decides and a notice lists it until the operator closes it.
+* Given a recalled scene, then Signal flow shows values set through faders as the rows of those faders and the look values in the one row Scenes with the name of the latest scene.
+* Given a scene chosen as fallback look or flashed from a button, then its look values are output as before and no control moves.
+* Given a Status display, then it names the current scene and shows "modified" while it is modified.
