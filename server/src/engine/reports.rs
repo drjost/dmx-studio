@@ -1,0 +1,260 @@
+//! The report thread (ADR-0128): builds the Signal flow, Channels and Live
+//! value reports from a copy of the engine taken after a frame, so that no
+//! report holds a frame.
+
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
+
+use tokio::sync::oneshot;
+
+use super::{ChannelsReport, Engine, FlowQuery, FlowReport, ValuesQuery, ValuesReport};
+
+/// The report cycle: each device gets at most one report of a kind per cycle
+/// (ADR-0060).
+pub const REPORT_CYCLE: Duration = Duration::from_millis(100);
+
+/// A report a device asks for.
+#[derive(Debug)]
+pub(super) enum Request {
+    Flow(FlowQuery, oneshot::Sender<FlowReport>),
+    Channels(u16, oneshot::Sender<ChannelsReport>),
+    Values(Box<ValuesQuery>, oneshot::Sender<ValuesReport>),
+}
+
+/// The requests of one hand-over, with the frame they are answered from.
+struct Job {
+    engine: Box<Engine>,
+    at: Instant,
+    requests: Vec<Request>,
+}
+
+#[derive(Default)]
+struct Waiting {
+    requests: Vec<Request>,
+    job: Option<Job>,
+    /// When the job that is being worked on was handed over, and how many
+    /// cycles it has cost so far.
+    busy: Option<(Instant, u32)>,
+    stop: bool,
+}
+
+/// What the engine, the report thread and the devices share.
+#[derive(Default)]
+pub(super) struct Board {
+    waiting: Mutex<Waiting>,
+    ready: Condvar,
+    skipped: AtomicU64,
+}
+
+impl std::fmt::Debug for Board {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Board")
+    }
+}
+
+impl Board {
+    fn lock(&self) -> MutexGuard<'_, Waiting> {
+        self.waiting.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Queues a request for the next finished frame.
+    pub(super) fn ask(&self, request: Request) {
+        let mut waiting = self.lock();
+        // After the stop the request is dropped, which tells the caller.
+        if !waiting.stop {
+            waiting.requests.push(request);
+        }
+    }
+
+    /// How many report cycles were skipped because the reports of an earlier
+    /// one were not finished.
+    // @req FR-1185
+    pub(super) fn skipped(&self) -> u64 {
+        self.skipped.load(Ordering::Relaxed)
+    }
+
+    /// Whether the engine should hand a copy over after the frame at `now`.
+    /// While the reports of an earlier hand-over are not finished, every
+    /// cycle that passes is counted as skipped.
+    // @req FR-1184, FR-1185
+    pub(super) fn wants(&self, now: Instant) -> bool {
+        let mut waiting = self.lock();
+        if waiting.requests.is_empty() {
+            return false;
+        }
+        let Some((since, counted)) = &mut waiting.busy else {
+            return true;
+        };
+        let due = now.saturating_duration_since(*since).as_millis() / REPORT_CYCLE.as_millis();
+        let due = u32::try_from(due).unwrap_or(u32::MAX);
+        if due > *counted {
+            self.skipped
+                .fetch_add(u64::from(due - *counted), Ordering::Relaxed);
+            *counted = due;
+        }
+        false
+    }
+
+    /// Hands over `engine` as it was after the frame at `at`.
+    pub(super) fn hand_over(&self, engine: Engine, at: Instant) {
+        let mut waiting = self.lock();
+        let requests = std::mem::take(&mut waiting.requests);
+        waiting.job = Some(Job {
+            engine: Box::new(engine),
+            at,
+            requests,
+        });
+        waiting.busy = Some((at, 0));
+        drop(waiting);
+        self.ready.notify_one();
+    }
+
+    fn next(&self) -> Option<Job> {
+        let mut waiting = self.lock();
+        loop {
+            if waiting.stop {
+                return None;
+            }
+            if let Some(job) = waiting.job.take() {
+                return Some(job);
+            }
+            waiting = self
+                .ready
+                .wait(waiting)
+                .unwrap_or_else(PoisonError::into_inner);
+        }
+    }
+
+    fn done(&self) {
+        self.lock().busy = None;
+    }
+
+    fn stop(&self) {
+        let mut waiting = self.lock();
+        waiting.stop = true;
+        waiting.requests.clear();
+        waiting.job = None;
+        drop(waiting);
+        self.ready.notify_one();
+    }
+}
+
+/// Answers every request of a job; devices that watch the same are answered
+/// from one report.
+// @req FR-1184
+fn answer(job: Job) {
+    let Job {
+        engine,
+        at,
+        requests,
+    } = job;
+    let mut flows: Vec<FlowReport> = Vec::new();
+    let mut channels: Vec<ChannelsReport> = Vec::new();
+    for request in requests {
+        match request {
+            Request::Flow(query, reply) => {
+                let report = match flows.iter().find(|r| r.query == query) {
+                    Some(report) => report.clone(),
+                    None => {
+                        let report = engine.flow(&query, at);
+                        flows.push(report.clone());
+                        report
+                    }
+                };
+                let _ = reply.send(report);
+            }
+            Request::Channels(universe, reply) => {
+                let report = match channels.iter().find(|r| r.universe == universe) {
+                    Some(report) => report.clone(),
+                    None => {
+                        let report = engine.channels(universe, at);
+                        channels.push(report.clone());
+                        report
+                    }
+                };
+                let _ = reply.send(report);
+            }
+            Request::Values(query, reply) => {
+                let _ = reply.send(engine.values(&query, at));
+            }
+        }
+    }
+}
+
+/// A running report thread; stops when dropped.
+#[derive(Debug)]
+pub(super) struct Reporter {
+    pub(super) board: Arc<Board>,
+    thread: Option<JoinHandle<()>>,
+}
+
+impl Reporter {
+    pub(super) fn start(board: Arc<Board>) -> Self {
+        let work = board.clone();
+        let thread = thread::Builder::new()
+            .name("report".into())
+            .spawn(move || {
+                crate::threads::lower_priority();
+                while let Some(job) = work.next() {
+                    answer(job);
+                    work.done();
+                }
+            })
+            .expect("start the report thread");
+        Reporter {
+            board,
+            thread: Some(thread),
+        }
+    }
+
+    /// Whether the thread still runs; it ends early only if it failed.
+    pub(super) fn runs(&self) -> bool {
+        self.thread.as_ref().is_some_and(|t| !t.is_finished())
+    }
+}
+
+impl Drop for Reporter {
+    fn drop(&mut self) {
+        self.board.stop();
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ask(board: &Board) -> oneshot::Receiver<ChannelsReport> {
+        let (reply, result) = oneshot::channel();
+        board.ask(Request::Channels(1, reply));
+        result
+    }
+
+    // @req FR-1184, FR-1185
+    #[test]
+    fn a_report_that_takes_long_skips_cycles_and_the_next_uses_the_newest_frame() {
+        let board = Board::default();
+        let start = Instant::now();
+        assert!(!board.wants(start), "nobody asks");
+
+        let _first = ask(&board);
+        assert!(board.wants(start));
+        board.hand_over(Engine::new(), start);
+        let job = board.next().unwrap();
+
+        // The report thread is still busy while two more cycles pass.
+        let _second = ask(&board);
+        for ms in [25, 75, 110, 150, 205] {
+            assert!(!board.wants(start + Duration::from_millis(ms)));
+        }
+        assert_eq!(board.skipped(), 2);
+
+        answer(job);
+        board.done();
+        assert!(board.wants(start + Duration::from_millis(225)));
+    }
+}

@@ -150,6 +150,8 @@ pub fn spawn(config: Config) -> io::Result<Responder> {
     let stop = Arc::new(AtomicBool::new(false));
     let stopping = stop.clone();
     let thread = thread::Builder::new().name("mdns".into()).spawn(move || {
+        // @req NFR-106
+        crate::threads::lower_priority();
         let mut buffer = [0u8; 1500];
         while !stopping.load(Ordering::Relaxed) {
             let Ok((length, from)) = socket.recv_from(&mut buffer) else {

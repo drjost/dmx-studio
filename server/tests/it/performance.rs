@@ -130,8 +130,9 @@ async fn sparse_send_repeats_a_standing_look_about_once_a_second() {
 async fn a_node_that_takes_no_packets_does_not_hold_the_others() {
     let (socket, target) = node();
     let (engine, mut output, _) = dimmer(target);
-    // Port 0 is refused by every system.
-    output.assign(2, art_net("127.0.0.1:0".parse().unwrap(), 1));
+    // An IPv6 address cannot be reached from the IPv4 socket, so every
+    // system refuses the packet.
+    output.assign(2, art_net("[::1]:6454".parse().unwrap(), 1));
     let running = engine::spawn(engine, output);
     let seen = packets(&socket, Duration::from_secs(2));
     assert!((74..=84).contains(&seen.len()), "{} packets", seen.len());
@@ -199,45 +200,53 @@ fn a_copy_of_the_engine_reports_the_values_its_frame_sent() {
     assert_eq!(copy.channels(1, at).output, sent.universe(1).to_vec());
 }
 
-/// How long a fade of 2 s and one cycle of an effect of 2 s take at
-/// `frame_rate`.
+/// How long a fade of 2 s on channel 1 and one cycle of an effect of 2 s on
+/// channel 2 take at `frame_rate`.
 async fn timing(frame_rate: u16) -> (Duration, Duration) {
     let (socket, target) = node();
-    let (mut engine, mut output, id) = dimmer(target);
+    let (mut engine, output, id) = dimmer(target);
+    let kind = fixture_type("Dimmer", &[Attribute::Intensity]);
+    let other = engine
+        .add_fixture("Other", &kind, "Standard", 1, 2)
+        .unwrap();
     engine.set(&[id], Attribute::Intensity, Percent(100.0));
     engine
         .save_scene("Up", &[id], Duration::from_secs(2))
         .unwrap();
     engine.set(&[id], Attribute::Intensity, Percent(0.0));
-    engine.save_group("All", &[id]).unwrap();
+    engine.save_group("Ramped", &[other]).unwrap();
     engine
         .set_effect_definition(sawtooth("Ramp", 2.0))
         .unwrap();
     engine
-        .set_effect_instance(on_group("Run", "Ramp", "All", Attribute::Intensity))
+        .set_effect_instance(on_group("Run", "Ramp", "Ramped", Attribute::Intensity))
         .unwrap();
-    output.assign(1, art_net(target, 0));
     let running = engine::spawn(engine, output);
     assert!(set_rate(&running, frame_rate).await);
     std::thread::sleep(Duration::from_millis(100));
+    let receive = || receive_art_dmx(&socket).expect("sent").1;
 
     drain(&socket);
     let start = Instant::now();
     running.send(Command::RecallScene { name: "Up".into() });
-    while receive_art_dmx(&socket).expect("sent").1[0] != 255 {}
+    while receive()[0] != 255 {
+        assert!(start.elapsed() < Duration::from_secs(5), "the fade ends");
+    }
     let fade = start.elapsed();
 
     running.send(Command::StartEffect { name: "Run".into() });
     // The times at which the ramp starts again.
     let mut wraps = Vec::new();
     let mut last = 0u8;
+    let start = Instant::now();
     drain(&socket);
     while wraps.len() < 2 {
-        let value = receive_art_dmx(&socket).expect("sent").1[0];
+        let value = receive()[1];
         if last > 200 && value < 50 {
             wraps.push(Instant::now());
         }
         last = value;
+        assert!(start.elapsed() < Duration::from_secs(10), "the ramp repeats");
     }
     running.stop();
     (fade, wraps[1] - wraps[0])

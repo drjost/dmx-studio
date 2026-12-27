@@ -682,6 +682,8 @@ pub fn spawn(
         thread::Builder::new()
             .name("discovery-receive".into())
             .spawn(move || {
+                // @req NFR-106
+                crate::threads::lower_priority();
                 let mut buffer = [0u8; 1024];
                 while !stop.load(Ordering::Relaxed) {
                     let Ok((length, _)) = receiver.recv_from(&mut buffer) else {
@@ -701,6 +703,7 @@ pub fn spawn(
         thread::Builder::new()
             .name("discovery-poll".into())
             .spawn(move || {
+                crate::threads::lower_priority();
                 let poll = art_poll();
                 let timeout = config.interval.min(Duration::from_secs(1));
                 let mut next = Instant::now();

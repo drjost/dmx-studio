@@ -126,6 +126,8 @@ pub fn watch(settings: impl FnOnce() -> HotspotSettings + Send + 'static) {
     let _ = thread::Builder::new()
         .name("hotspot".into())
         .spawn(move || {
+            // @req NFR-106
+            crate::threads::lower_priority();
             thread::sleep(WAIT);
             let Some(found) = network_found() else {
                 return;

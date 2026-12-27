@@ -2,14 +2,17 @@
 //! by the rule of the channel (ADR-0060, ADR-0124), with the report that the
 //! Signal flow view shows.
 
+use std::borrow::Cow;
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashMap};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::rows::{ChannelSettings, Connected, default_order};
+use crate::shared::KeyMap;
 use super::{
     Attribute, ChannelRule, ChannelType, Engine, EngineError, Fixture, FixtureId, Group, Percent,
     RowKey, RowKind, is_default, lights,
@@ -765,12 +768,24 @@ impl<'a> ChannelMix<'a> {
 }
 
 /// Group channels of every group, as the routing of one frame uses them.
-pub(super) type Routing<'a> = HashMap<&'a str, Vec<GroupChannelState>>;
+pub(super) type Routing = HashMap<String, Vec<GroupChannelState>>;
+
+/// The routing as it was built last, with the generations of the groups,
+/// fixtures and channel details it was built from (ADR-0129).
+#[derive(Debug, Default)]
+pub(super) struct RoutingCache(Mutex<Option<([u64; 3], Arc<Routing>)>>);
+
+impl Clone for RoutingCache {
+    fn clone(&self) -> Self {
+        let built = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        RoutingCache(Mutex::new(built.clone()))
+    }
+}
 
 /// The tables one frame or report needs.
 pub(super) struct Tables<'a> {
-    pub(super) routing: Routing<'a>,
-    table: HashMap<(FixtureId, Attribute), Vec<Contribution<'a>>>,
+    pub(super) routing: Arc<Routing>,
+    table: KeyMap<(FixtureId, Attribute), Vec<Contribution<'a>>>,
 }
 
 /// The attribute name that is the name of an automatic or added channel.
@@ -1532,16 +1547,37 @@ impl Engine {
         groups * self.grand_master.0 / 100.0
     }
 
-    /// The group channels of every group for one frame.
-    pub(super) fn routing(&self) -> Routing<'_> {
+    /// The group channels of every group for one frame, built once per
+    /// change of the groups or the patch.
+    // @req NFR-102
+    pub(super) fn routing(&self) -> Arc<Routing> {
+        let key = [
+            self.groups.generation(),
+            self.fixtures.generation(),
+            self.details.generation(),
+        ];
+        let mut built = self
+            .routing_cache
+            .0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if let Some((from, routing)) = built.as_ref()
+            && *from == key
+        {
+            return routing.clone();
+        }
         let index = self.fixture_index();
-        self.groups
+        let routing: Routing = self
+            .groups
             .iter()
             .map(|g| {
                 let members = Self::members_in(g, &index);
-                (g.name.as_str(), Self::channels_in(g, &members))
+                (g.name.clone(), Self::channels_in(g, &members))
             })
-            .collect()
+            .collect();
+        let routing = Arc::new(routing);
+        *built = Some((key, routing.clone()));
+        routing
     }
 
     /// The fixture and attribute of the channel `channel` of `universe`, if a fixture has it.
@@ -1563,11 +1599,11 @@ impl Engine {
     /// at `now`.
     fn contributions<'a>(
         &'a self,
-        routing: &Routing<'a>,
+        routing: &Routing,
         mode: Mode,
         now: Instant,
-    ) -> HashMap<(FixtureId, Attribute), Vec<Contribution<'a>>> {
-        let mut table: HashMap<(FixtureId, Attribute), Vec<Contribution<'a>>> = HashMap::new();
+    ) -> KeyMap<(FixtureId, Attribute), Vec<Contribution<'a>>> {
+        let mut table: KeyMap<(FixtureId, Attribute), Vec<Contribution<'a>>> = KeyMap::default();
         let mut add = |key, contribution| table.entry(key).or_default().push(contribution);
         for (&key, &(level, order)) in &self.hand {
             add(
@@ -1634,16 +1670,16 @@ impl Engine {
                 Mode::Frame => glide(send, processing, now),
                 Mode::Programmed => processing.shape(send.level),
             };
-            let routes: Vec<ChannelRoute> = match channel {
-                Some(channel) => channel.routes.clone(),
-                None => self.implicit_routes(&send.group, &send.channel),
+            let routes: Cow<'_, [ChannelRoute]> = match channel {
+                Some(channel) => Cow::Borrowed(&channel.routes),
+                None => Cow::Owned(self.implicit_routes(&send.group, &send.channel)),
             };
             let via = Via {
                 group: &send.group,
                 channel: &send.channel,
                 processing,
             };
-            for route in routes {
+            for route in routes.iter() {
                 let Some(attribute) = route.attribute else {
                     continue;
                 };
@@ -1676,7 +1712,7 @@ impl Engine {
     fn mix_sources<'a>(
         &'a self,
         fixture: &Fixture,
-        table: &mut HashMap<(FixtureId, Attribute), Vec<Contribution<'a>>>,
+        table: &mut KeyMap<(FixtureId, Attribute), Vec<Contribution<'a>>>,
         mode: Mode,
         now: Instant,
     ) -> Vec<ChannelMix<'a>> {
