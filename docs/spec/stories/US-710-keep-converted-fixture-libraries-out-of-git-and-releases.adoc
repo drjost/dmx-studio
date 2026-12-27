@@ -1,0 +1,21 @@
+[#US-710]
+= US-710: Keep converted fixture libraries out of git and releases
+Status:: draft
+Traces to:: <<FR-1310>>, <<FR-1311>>, <<FR-1312>>, <<FR-1313>>
+
+As a product owner, I want the fixture library converted from Open
+Fixture Library and QLC+ to stay on my computer only, so that no copy of
+dmx-studio passes on third-party fixture data.
+
+== Acceptance criteria
+
+* Given a release build, when I open the fixture library, then it holds only
+the fixture types made in dmx-studio, and an imported QLC+ file adds its
+fixture.
+* Given a `builtin.json.gz` with one type from Open Fixture Library, when
+`cargo test` runs, then it fails and names the file and the type.
+* Given I run `build_library` without `--out`, or with `--out` inside the
+repository, when it starts, then it stops with an error and writes no file.
+* Given `DMX_STUDIO_LIBRARY` names a library file outside the repository,
+when I build the server, then the program offers the fixture types of that
+file, and `git status` shows no change.

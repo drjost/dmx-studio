@@ -381,7 +381,7 @@ and rehearsals without losing any of them.
 
 [#NEED-032]
 === NEED-032: Choose common fixtures from a built-in library
-Status:: approved
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<STK-001>>
 Priority:: must
@@ -392,6 +392,8 @@ dmx-studio, found by manufacturer, name and version and with all their
 modes, so that they can set up the fixtures of a venue without first
 finding, downloading and importing a description of each one, also where
 there is no internet access.
+
+Replaced by:: <<NEED-084>> (release builds ship no public fixtures, Q-656, Q-660, ADR-0138; obsolete since drjost approved NEED-084, 2026-12-27)
 
 [#NEED-033]
 === NEED-033: Describe or correct a fixture in the user interface
@@ -699,3 +701,33 @@ an input of an effect), several things per target if needed, so that a
 fader dropped on a group visibly drives the group's intensity, "all red"
 for a group is one choice on the row, and every link shows up where the
 operator checks why a light has its value.
+
+[#NEED-083]
+=== NEED-083: Pass dmx-studio on within the licences of everything it contains
+Status:: approved
+Approved by:: drjost, 2026-12-27
+Traces to:: <<STK-002>>, <<STK-001>>
+Priority:: must
+Source:: drjost, 2026-12-27 (chat: "Let a subagent check if we met the licence or if there are legal problems"; "yes specify the licence fixes, use drjost, remove the converted fixture library from git and keep that local at all times"; "Release builds ship with empty library. We have the import button for that. And yes to the own tool"); licence check of 2026-12-27 (local report, not in git)
+
+The product owner needs every copy of dmx-studio that is passed on, as
+source or as a release, to meet the licence conditions of the code, fonts
+and data it contains and to name its copyright holder correctly, and needs
+the fixture libraries converted from Open Fixture Library and QLC+ to stay
+on the maintainer's computer and out of git and releases, so that anyone
+may use, copy and pass on dmx-studio under its MIT licence without legal
+risk, and an operator can read the licences of what runs on their device.
+
+[#NEED-084]
+=== NEED-084: Choose fixtures from one library of own types and imported files
+Status:: approved
+Approved by:: drjost, 2026-12-27
+Traces to:: <<STK-001>>
+Priority:: must
+Source:: drjost, 2026-12-27 (answer to Q-656: "Release builds ship with empty library. We have the import button for that."; answer to Q-660: "yes accept all recommendations for q-658 to q-662"); replaces NEED-032
+
+The lighting operator needs one fixture library that holds dmx-studio's own
+fixture types and every fixture file they imported once, found by
+manufacturer, name and version and with all modes, also where there is no
+internet access, so that a fixture imported once is ready for every project
+on that server.

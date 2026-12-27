@@ -1,0 +1,24 @@
+[#US-709]
+= US-709: Read the licences of everything dmx-studio contains
+Status:: draft
+Traces to:: <<FR-1303>>, <<FR-1304>>, <<FR-1305>>, <<FR-1306>>, <<FR-1307>>, <<FR-1309>>
+
+As a product owner, I want every release and the app itself to carry the
+licence texts and copyright lines of all third-party code and fonts in it,
+so that anyone may pass dmx-studio on within those licences.
+
+== Acceptance criteria
+
+* Given a release tag, when the release workflow packs the archive, then the
+archive holds `THIRD_PARTY_LICENSES.txt` next to the program, `README.adoc`
+and `LICENSE`.
+* Given the current lock files, when I run `python tools/third_party_licences.py`,
+then the file lists axum, matchit with the BSD-3-Clause text, svelte and the
+Inter font with the SIL OFL 1.1 text, and says that SQLite is public domain.
+* Given a crate whose only licence is GPL-3.0-only in `Cargo.lock`, when I
+run the tool, then it stops with an error naming the crate and the file stays
+unchanged.
+* Given a changed `Cargo.lock` and an old `THIRD_PARTY_LICENSES.txt`, when
+the CI check runs, then it fails and says to regenerate the file.
+* Given a device without internet access, when I open Settings > About, then
+I see the version, "MIT, copyright drjost" and the third-party notices.
