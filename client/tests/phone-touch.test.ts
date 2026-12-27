@@ -49,7 +49,7 @@ describe("phone layout", () => {
   it("gives the scene choice a row of its own, so that the grand master keeps its width", () => {
     view = mount(Masters, {
       target: document.body,
-      props: { show: show({}), send: () => {}, place: "bar", full: true },
+      props: { show: show({}), send: () => {}, place: "bar" },
     });
     flushSync();
     const bar = document.querySelector(".masters.bar") as HTMLElement;
