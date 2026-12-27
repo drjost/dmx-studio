@@ -889,8 +889,7 @@
 `+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-346,FR-346>> |Filter the Channels view |implemented |<<NEED-020,NEED-020>> |<<US-148,US-148>> |– |`+client/tests/channelsview.test.ts+` |`+client/src/lib/channelsview.ts+` +
-`+client/src/phone/PhoneChannels.svelte+` +
-`+client/src/screens/ChannelsScreen.svelte+`
+`+client/src/phone/PhoneChannels.svelte+`
 |<<FR-347,FR-347>> |Explain why a channel has its value |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-149,US-149>> |– |<<TC-104,TC-104>> +
 `+client/tests/channelsview.test.ts+` +
 `+client/tests/flowbyfixture.test.ts+` +
@@ -934,6 +933,7 @@
 |<<FR-356,FR-356>> |Show the group channels of a group |implemented |<<NEED-018,NEED-018>> |<<US-113,US-113>> |– |`+client/tests/mixing.test.ts+` +
 `+server/tests/it/group_channels.rs+` |`+client/src/GroupMixer.svelte+` +
 `+client/src/lib/mixing.ts+` +
+`+client/src/screens/SetupScreen.svelte+` +
 `+client/src/screens/setup/GroupPanel.svelte+` +
 `+client/src/screens/setup/PatchTree.svelte+` +
 `+server/src/engine/mixing.rs+`
@@ -2367,29 +2367,57 @@
 |<<FR-1072,FR-1072>> |Buttons with actions on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-079,NEED-079>> |<<US-641,US-641>>, <<US-642,US-642>> |– |– |–
 |<<FR-1073,FR-1073>> |Label of a button with several actions |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |– |–
 |<<FR-1074,FR-1074>> |An action on a deleted target |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |– |–
-|<<FR-1080,FR-1080>> |One view bar below the top bar |draft |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1081,FR-1081>> |Fixed order of the zones of the view bar |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1082,FR-1082>> |Sub-views as one segmented control |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1083,FR-1083>> |One search field in the same place and width |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1084,FR-1084>> |At most one filled primary button |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1085,FR-1085>> |Rare actions in the ⋯ menu |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1086,FR-1086>> |Legends and long hints in a ? popover |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1087,FR-1087>> |Panel toggles remembered per view |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1088,FR-1088>> |The view bar stays one row |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
+|<<FR-1080,FR-1080>> |One view bar below the top bar |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
+`+client/src/screens/ConnectionsScreen.svelte+` +
+`+client/src/screens/SetupScreen.svelte+`
+|<<FR-1081,FR-1081>> |Fixed order of the zones of the view bar |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+`
+|<<FR-1082,FR-1082>> |Sub-views as one segmented control |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
+`+client/src/lib/viewbar.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
+`+client/src/screens/ConnectionsScreen.svelte+` +
+`+client/src/screens/SetupScreen.svelte+`
+|<<FR-1083,FR-1083>> |One search field in the same place and width |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
+`+client/src/lib/viewbar.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-1084,FR-1084>> |At most one filled primary button |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+`
+|<<FR-1085,FR-1085>> |Rare actions in the ⋯ menu |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
+`+client/src/screens/SetupScreen.svelte+`
+|<<FR-1086,FR-1086>> |Legends and long hints in a ? popover |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
+`+client/src/screens/ConnectionsScreen.svelte+`
+|<<FR-1087,FR-1087>> |Panel toggles remembered per view |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
+`+client/src/lib/viewbar.ts+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
+`+client/src/screens/ConnectionsScreen.svelte+` +
+`+client/src/screens/SetupScreen.svelte+`
+|<<FR-1088,FR-1088>> |The view bar stays one row |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+`
 |<<FR-1089,FR-1089>> |The view bar on the phone |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1090,FR-1090>> |No item of a view is removed |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1091,FR-1091>> |View bar of Setup |draft |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1092,FR-1092>> |Search the patch list in Setup |draft |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1093,FR-1093>> |Panels of Setup |draft |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
+|<<FR-1090,FR-1090>> |No item of a view is removed |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ChannelsScreen.svelte+` +
+`+client/src/screens/ConnectionsScreen.svelte+` +
+`+client/src/screens/SetupScreen.svelte+`
+|<<FR-1091,FR-1091>> |View bar of Setup |implemented |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
+|<<FR-1092,FR-1092>> |Search the patch list in Setup |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/lib/setup.ts+` +
+`+client/src/screens/setup/PatchTree.svelte+`
+|<<FR-1093,FR-1093>> |Panels of Setup |implemented |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
 |<<FR-1094,FR-1094>> |View bar of Live |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1095,FR-1095>> |View bar of Channels |draft |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1096,FR-1096>> |Fixture properties as the right panel of Channels |draft |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
+|<<FR-1095,FR-1095>> |View bar of Channels |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ChannelsScreen.svelte+`
+|<<FR-1096,FR-1096>> |Fixture properties as the right panel of Channels |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-1097,FR-1097>> |View bar of Signal flow |draft |<<NEED-002,NEED-002>>, <<NEED-044,NEED-044>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
 |<<FR-1098,FR-1098>> |Mix defaults as the right panel of Signal flow |draft |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
 |<<FR-1099,FR-1099>> |View bar of Effects, In the show |draft |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |– |–
 |<<FR-1100,FR-1100>> |View bar of Effects, Definitions |draft |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1101,FR-1101>> |View bar of Connections |draft |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1102,FR-1102>> |Settings and Projects without a view bar |draft |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
+|<<FR-1101,FR-1101>> |View bar of Connections |implemented |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ConnectionsScreen.svelte+`
+|<<FR-1102,FR-1102>> |Settings and Projects without a view bar |implemented |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ProjectsScreen.svelte+` +
+`+client/src/screens/SettingsScreen.svelte+`
 |<<FR-1103,FR-1103>> |No page title inside Signal flow and Effects |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
 |<<FR-1104,FR-1104>> |Description, hint, legend and column headings of Signal flow |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +

@@ -8,7 +8,16 @@
   import FixtureProperties from "../FixtureProperties.svelte";
   import ColourSwatch from "../components/ColourSwatch.svelte";
   import GroupMixer from "../GroupMixer.svelte";
+  import ViewBar from "../components/ViewBar.svelte";
   import WhySheet from "../WhySheet.svelte";
+  import {
+    keepSearch,
+    panelOpen,
+    searchText,
+    storePanel,
+    storeTab,
+    storedTab,
+  } from "../lib/viewbar";
   import Panel from "./Panel.svelte";
   import "./board.css";
   import type { Attribute } from "../protocol/Attribute";
@@ -66,15 +75,24 @@
       ]),
     ].sort((a, b) => a - b),
   );
-  let chosen: number | undefined = $state();
-  const universe = $derived(chosen ?? universes[0] ?? 1);
+  // @req FR-1082
+  let chosen = $state(Number(storedTab("Channels")));
+  const universe = $derived(universes.includes(chosen) ? chosen : (universes[0] ?? 1));
 
-  let filterText = $state("");
+  // @req FR-1083
+  let filterText = $state(searchText("Channels"));
+  function filterBy(text: string) {
+    filterText = text;
+    keepSearch("Channels", text);
+  }
   let usedOnly = $state(true);
   let view = $state<"Both" | "Groups" | "Fixtures">("Both");
   let why: Fader | undefined = $state();
-  /** The fixture whose properties are open; `null` closed, `undefined` not chosen yet. */
-  let opened: number | null | undefined = $state();
+  /** The fixture whose properties were asked for last; until then the first one shown. */
+  let opened: number | undefined = $state();
+  /** The properties beside the faders as left on this device, and the drawer (FR-1087). */
+  let besideOpen = $state(panelOpen("Channels", "right", true));
+  let drawerOpen = $state(false);
   let mixer = $state(false);
 
   // @req FR-337, NFR-042
@@ -139,8 +157,24 @@
 
   // The property panel of the board is open from the start for the first fixture.
   const firstFixture = $derived(shown.find((b) => b.kind === "fixtures")?.fixtures[0]?.id ?? null);
-  const current = $derived(opened === undefined ? firstFixture : opened);
+  const current = $derived(opened ?? firstFixture);
   const side = $derived(ctx.panels === "side");
+  const propertiesShown = $derived(current !== null && (side ? besideOpen : drawerOpen));
+
+  // @req FR-1087, FR-1096
+  function showProperties(open: boolean) {
+    if (side) {
+      besideOpen = open;
+      storePanel("Channels", "right", open);
+    } else drawerOpen = open;
+  }
+
+  // @req FR-331, FR-1096
+  function properties(id: number | undefined) {
+    if (id === undefined) return;
+    opened = id;
+    showProperties(true);
+  }
 
   function sendAll(messages: ClientMessage[]) {
     for (const m of messages) ctx.send(m);
@@ -166,84 +200,79 @@
   }
 </script>
 
+{#snippet filters()}
+  <!-- @req FR-334 -->
+  <div class="seg" role="group" aria-label="Show channels">
+    <button type="button" aria-pressed={usedOnly} onclick={() => (usedOnly = true)}>
+      Used only
+    </button>
+    <button type="button" aria-pressed={!usedOnly} onclick={() => (usedOnly = false)}>
+      All 512
+    </button>
+  </div>
+  <!-- @req FR-344 -->
+  <div class="seg" role="group" aria-label="Show">
+    {#each ["Both", "Groups", "Fixtures"] as const as v (v)}
+      <button type="button" aria-pressed={view === v} onclick={() => (view = v)}>{v}</button>
+    {/each}
+  </div>
+{/snippet}
+
+{#snippet count()}
+  <!-- @req FR-343, FR-640 -->
+  <span aria-live="polite">{channelsCountText(fadersShown, handSet)}</span>
+{/snippet}
+
+{#snippet legend()}
+  <!-- @req FR-640, FR-1086 -->
+  <span class="legend"><span class="hdot"></span>{CHANNELS_LEGEND.hand}</span>
+  <span class="legend"><span class="mono chip16">16</span>{CHANNELS_LEGEND.wide}</span>
+{/snippet}
+
 <div class="board-root channels">
   <div class="body">
-    <div class="tbar">
-      <div role="tablist" aria-label="Universe" class="unis">
-        {#each universes.length > 0 ? universes : [1] as u (u)}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={universe === u}
-            onclick={() => (chosen = u)}
-          >
-            Universe {u}
-          </button>
-        {/each}
-      </div>
-      <!-- @req FR-334 -->
-      <div class="seg" role="group" aria-label="Show channels">
-        <button type="button" aria-pressed={usedOnly} onclick={() => (usedOnly = true)}>
-          Used only
-        </button>
-        <button type="button" aria-pressed={!usedOnly} onclick={() => (usedOnly = false)}>
-          All 512
-        </button>
-      </div>
-      <!-- @req FR-344 -->
-      <div class="seg" role="group" aria-label="Show">
-        {#each ["Both", "Groups", "Fixtures"] as const as v (v)}
-          <button type="button" aria-pressed={view === v} onclick={() => (view = v)}>{v}</button>
-        {/each}
-      </div>
-      <!-- @req FR-346 -->
-      <label class="filter">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#a0a8b4"
-          stroke-width="2"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path>
-        </svg>
-        <input
-          aria-label="Filter fixtures"
-          placeholder="Name, type, group or channels 1-24"
-          bind:value={filterText}
-        />
-        {#if filterText}
-          <button
-            type="button"
-            class="clear"
-            aria-label="Clear filter"
-            onclick={() => (filterText = "")}
-          >
-            ×
-          </button>
-        {/if}
-      </label>
-      <!-- @req FR-343, FR-640 -->
-      <span class="count" aria-live="polite">
-        {channelsCountText(fadersShown, handSet)}
-      </span>
-      <div class="grow"></div>
-      <span class="legend"><span class="hdot"></span>{CHANNELS_LEGEND.hand}</span>
-      <span class="legend">
-        <span class="mono chip16">16</span>{CHANNELS_LEGEND.wide}
-      </span>
-      <button type="button" class="bbtn small" onclick={() => (mixer = true)}>Group mixer</button>
-      <button
-        type="button"
-        class="bbtn small"
-        disabled={handSet === 0}
-        onclick={() => sendAll(releaseAllMessages(ctx.show))}
-      >
-        Release all
-      </button>
-    </div>
+    <!-- @req FR-1080, FR-1090, FR-1095 -->
+    <ViewBar
+      label="Channels"
+      tabs={{
+        label: "Universe",
+        items: (universes.length > 0 ? universes : [1]).map((u) => ({
+          id: String(u),
+          label: `Universe ${u}`,
+        })),
+        chosen: String(universe),
+        onPick: (id) => {
+          chosen = Number(id);
+          storeTab("Channels", id);
+        },
+      }}
+      {filters}
+      search={{
+        label: "Filter fixtures",
+        placeholder: "Name, type, group or channels 1-24",
+        value: filterText,
+        oninput: filterBy,
+        clearLabel: "Clear filter",
+      }}
+      status={count}
+      actions={[
+        { label: "Group mixer", run: () => (mixer = true) },
+        {
+          label: "Release all",
+          disabled: handSet === 0,
+          run: () => sendAll(releaseAllMessages(ctx.show)),
+        },
+      ]}
+      help={legend}
+      right={[
+        {
+          label: "Properties",
+          pressed: propertiesShown,
+          disabled: current === null,
+          onToggle: () => showProperties(!propertiesShown),
+        },
+      ]}
+    />
 
     <div class="work">
       <section class="blocks" aria-label="Faders">
@@ -382,10 +411,10 @@
                       class="head"
                       style={`border-bottom-color: ${band.colour}`}
                       title="Click or right-click for properties"
-                      onclick={() => (opened = band.fixtures[0]?.id ?? null)}
+                      onclick={() => properties(band.fixtures[0]?.id)}
                       oncontextmenu={(e) => {
                         e.preventDefault();
-                        opened = band.fixtures[0]?.id ?? null;
+                        properties(band.fixtures[0]?.id);
                       }}
                     >
                       <span class="line">
@@ -520,14 +549,14 @@
         </div>
       </section>
 
-      {#if current !== null && current !== undefined && side}
+      {#if current !== null && side && besideOpen}
         <FixtureProperties
           show={ctx.show}
           id={current}
           mode="side"
           send={ctx.send}
           onsetup={() => ctx.open("Setup")}
-          onclose={() => (opened = null)}
+          onclose={() => showProperties(false)}
         />
       {/if}
     </div>
@@ -567,17 +596,17 @@
   />
 {/if}
 
-{#if !side && current !== null && current !== undefined && opened !== undefined}
+{#if !side && current !== null && drawerOpen}
   <FixtureProperties
     show={ctx.show}
     id={current}
     mode={ctx.panels}
     send={ctx.send}
     onsetup={() => {
-      opened = null;
+      drawerOpen = false;
       ctx.open("Setup");
     }}
-    onclose={() => (opened = null)}
+    onclose={() => showProperties(false)}
   />
 {/if}
 
@@ -619,76 +648,6 @@
     display: flex;
     flex-direction: column;
   }
-  .tbar {
-    min-height: 56px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 16px;
-    border-bottom: 1px solid var(--b-line);
-    box-sizing: border-box;
-  }
-  .unis {
-    display: flex;
-    gap: 6px;
-  }
-  .unis button {
-    min-height: 0;
-    height: 36px;
-    padding: 0 14px;
-    border-radius: 8px;
-    border: 1px solid var(--b-line-2);
-    background: var(--b-card);
-    color: var(--b-muted);
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .unis button[aria-selected="true"] {
-    background: var(--b-sel);
-    color: var(--b-text);
-  }
-  .filter {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    height: 40px;
-    width: 240px;
-    padding: 0 10px;
-    border: 1px solid var(--b-line-2);
-    border-radius: 8px;
-    background: var(--b-bg);
-    box-sizing: border-box;
-  }
-  .filter input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: var(--b-text);
-    font-size: 13px;
-    padding: 0;
-  }
-  .clear {
-    min-height: 0;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--b-muted);
-    font-size: 16px;
-  }
-  .count {
-    font-size: 13px;
-    color: var(--b-muted);
-  }
-  .grow {
-    flex: 1;
-  }
   .legend {
     display: flex;
     align-items: center;
@@ -707,10 +666,6 @@
     border-radius: 4px;
     border: 1px solid var(--b-line-2);
     color: #c4cad3;
-  }
-  .small {
-    height: 40px;
-    font-weight: 400;
   }
   .work {
     flex: 1;

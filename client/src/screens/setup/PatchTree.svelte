@@ -7,6 +7,7 @@
   import { groupDarkness, isMuted, isSoloed, muteMessage, soloMessage } from "../../lib/mixing";
   import {
     deleteGroupMessages,
+    matchingFixtures,
     moveMessages,
     patchTree,
     renameGroupMessage,
@@ -31,6 +32,7 @@
     onstartmove,
     ondrop,
     onduplicate,
+    filter = "",
   }: {
     show: State;
     selection: number[];
@@ -52,9 +54,17 @@
     ondrop?: (group: string) => void;
     /** Duplicate in the menu of a fixture row: the row, or the selection it belongs to (FR-712). */
     onduplicate?: (ids: number[]) => void;
+    /** The search text of the view bar: only matching fixtures are listed (FR-1092). */
+    filter?: string;
   } = $props();
 
   const tree = $derived(patchTree(show, selection));
+  const found = $derived(matchingFixtures(show, filter));
+  /** The sections with a listed fixture; without a search every section. */
+  // @req FR-1092
+  const listed = $derived(
+    found === null ? tree : tree.filter((s) => s.fixtures.some((f) => found.has(f.fixture.id))),
+  );
   let renaming: { group: string; name: string } | undefined = $state();
   let over: string | undefined = $state();
   /** Groups folded in, and the group whose menu is open. */
@@ -137,7 +147,10 @@
     <span></span><span>Name</span><span>Type</span><span>Mode</span><span>Address</span>
     <span>Note</span>
   </div>
-  {#each tree as section (section.group ?? "")}
+  {#if found !== null && listed.length === 0}
+    <p class="nomatch">No fixture matches “{filter.trim()}”.</p>
+  {/if}
+  {#each listed as section (section.group ?? "")}
     {const key = $derived(section.group ?? "")}
     {const ids = $derived(section.fixtures.map((f) => f.fixture.id))}
     {const away = $derived(outside(ids))}
@@ -338,7 +351,7 @@
         </p>
       {:else if open}
         <ul class="rows">
-          {#each section.fixtures as row (row.fixture.id)}
+          {#each section.fixtures.filter((r) => found?.has(r.fixture.id) ?? true) as row (row.fixture.id)}
             {const f = $derived(row.fixture)}
             <li class={{ selected: selection.includes(f.id) }}>
               {#if compact}
@@ -450,6 +463,12 @@
 </div>
 
 <style>
+  .nomatch {
+    margin: 0;
+    padding: 16px;
+    color: var(--muted);
+    font-size: 13px;
+  }
   .tree {
     display: flex;
     flex-direction: column;

@@ -1,11 +1,11 @@
 // The view bar as a component: zones, sub-views, search, menu, popover,
 // panel toggles and what happens when it does not fit (US-643).
-import { createRawSnippet, flushSync, mount, unmount } from "svelte";
+import { createRawSnippet, flushSync, mount, tick, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ViewBar from "../src/components/ViewBar.svelte";
 import { panelOpen, storePanel, storedTab, storeTab } from "../src/lib/viewbar";
 import { liveProps } from "./fixtures/props.svelte";
-import { all, button, click, key, text } from "./fixtures/dom";
+import { all, button, click, key, text, must } from "./fixtures/dom";
 
 let mounted: ReturnType<typeof mount> | undefined;
 
@@ -110,7 +110,7 @@ describe("sub-views and search", () => {
   // @req US-643, FR-1083
   it("has one search field with a clear button and Escape", () => {
     const { done, props } = bar();
-    const input = document.querySelector<HTMLInputElement>('[aria-label="Search things"]')!;
+    const input = must(document.querySelector<HTMLInputElement>('[aria-label="Search things"]'));
     expect(input.placeholder).toBe("Name");
     expect(document.querySelector('[aria-label="Clear search"]')).toBeNull();
     input.value = "par";
@@ -214,9 +214,10 @@ describe("a bar that does not fit", () => {
   };
 
   // @req US-643, FR-1088
-  it("moves the actions other than the primary into the menu first", () => {
+  it("moves the actions other than the primary into the menu first", async () => {
     narrow(300);
     const { done } = bar();
+    await tick();
     expect(zones()).toContain("filters");
     expect(zones()).not.toContain("actions");
     kept();
@@ -231,9 +232,10 @@ describe("a bar that does not fit", () => {
   });
 
   // @req US-643, FR-1088
-  it("moves the filters next", () => {
+  it("moves the filters next", async () => {
     narrow(450);
     bar();
+    await tick();
     expect(zones()).not.toContain("filters");
     kept();
     click("More actions");

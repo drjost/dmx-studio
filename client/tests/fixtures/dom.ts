@@ -26,3 +26,9 @@ export function key(target: Element, name: string) {
   target.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true }));
   flushSync();
 }
+
+/** The value, where the test expects one to be there. */
+export function must<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("nothing there");
+  return value;
+}

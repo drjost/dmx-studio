@@ -1,6 +1,7 @@
 <script lang="ts">
   // Settings: output, network, universes and nodes, from the show-name menu,
-  // the output state in the top bar or More (FR-526).
+  // the output state in the top bar or More (FR-526), without a view bar
+  // (@req FR-1102).
   import MasterDevice from "../MasterDevice.svelte";
   import MidiLinks from "../MidiLinks.svelte";
   import Settings from "../Settings.svelte";

@@ -1,7 +1,6 @@
 // The view bar of Setup, Channels and Connections, and the views without one
 // (US-643).
 import { flushSync, mount, tick, unmount, type Component } from "svelte";
-import { render } from "svelte/server";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import ChannelsScreen from "../src/screens/ChannelsScreen.svelte";
 import ConnectionsScreen from "../src/screens/ConnectionsScreen.svelte";
@@ -14,7 +13,7 @@ import type { State } from "../src/protocol/State";
 import { forgetSearches } from "../src/lib/viewbar";
 import { liveProps } from "./fixtures/props.svelte";
 import { fixture, layout, show } from "./fixtures/show";
-import { all, button, click, key, text } from "./fixtures/dom";
+import { all, button, click, key, text, must } from "./fixtures/dom";
 
 let mounted: ReturnType<typeof mount> | undefined;
 
@@ -90,7 +89,7 @@ const press = (b: HTMLElement) => {
   flushSync();
 };
 const field = (label: string) =>
-  document.querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!;
+  must(document.querySelector<HTMLInputElement>(`[aria-label="${label}"]`));
 const type = (label: string, value: string) => {
   const input = field(label);
   input.value = value;
@@ -124,7 +123,7 @@ describe("the view bar of Setup", () => {
       "right",
     ]);
     expect(names("tabs")).toEqual(["Fixtures", "Addresses", "Stage plan"]);
-    expect(text(zone("status"))).toBe("4 fixtures · 0 selected");
+    expect(text(zone("status"))).toBe("5 fixtures · 0 selected");
     expect(names("actions")).toEqual(["Locate"]);
     expect(names("primary")).toEqual(["+ Add fixtures"]);
     expect(text(toggle("left"))).toBe("Library");
@@ -134,11 +133,11 @@ describe("the view bar of Setup", () => {
   // @req US-643, FR-1090, FR-1093
   it("keeps the library, the queue, the hint and the patch", () => {
     open(SetupScreen);
-    const lib = panel("Library")!;
+    const lib = must(panel("Library"));
     expect(lib.textContent).toContain("Click to queue · drag to a group");
     expect(lib.textContent).toContain("To add · 0 fixtures");
     expect(lib.textContent).toContain("Add to patch");
-    expect(panel("Properties")!.textContent).toContain("Select one or more fixtures");
+    expect(must(panel("Properties")).textContent).toContain("Select one or more fixtures");
     expect(tree().textContent).toContain("for a new group");
   });
 
@@ -148,7 +147,7 @@ describe("the view bar of Setup", () => {
     const items = menu();
     expect(items.map(text)).toEqual(["Duplicate Ctrl+D", "Select none", "Connections"]);
     expect(items.map((i) => i.disabled)).toEqual([true, true, false]);
-    press(items[2]!);
+    press(must(items[2]));
     expect(opened).toEqual(["Connections"]);
   });
 
@@ -163,9 +162,9 @@ describe("the view bar of Setup", () => {
     expect(sent).toContainEqual({ type: "Locate", fixtures: [1, 2] });
     expect(sent).toContainEqual({ type: "SaveGroup", name: "Group 1", fixtures: [1, 2] });
     const before = sent.length;
-    press(menu()[0]!);
+    press(must(menu()[0]));
     expect(sent.length).toBeGreaterThan(before);
-    press(menu()[1]!);
+    press(must(menu()[1]));
     expect(props.ctx.selection).toEqual([]);
   });
 
@@ -173,7 +172,7 @@ describe("the view bar of Setup", () => {
   it("lists only the fixtures whose name, type or group matches", () => {
     open(SetupScreen);
     const input = type(search, "spot");
-    expect(groups()).toEqual(["Movers"]);
+    expect(groups()).toEqual(["Movers", "No group"]);
     expect(tree().textContent).toContain("Spot 1");
     expect(tree().textContent).not.toContain("Par 1");
     type(search, "FRONT");
@@ -226,11 +225,13 @@ describe("the view bar of Setup", () => {
     open(SetupScreen, { panels: "drawer" });
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     press(toggle("left"));
-    expect(document.querySelector('[role="dialog"]')!.textContent).toContain("To add");
+    expect(must(document.querySelector('[role="dialog"]')).textContent).toContain("To add");
     expect(toggle("left").getAttribute("aria-pressed")).toBe("true");
     press(toggle("left"));
     press(toggle("right"));
-    expect(document.querySelector('[role="dialog"]')!.textContent).toContain("Select fixtures");
+    expect(must(document.querySelector('[role="dialog"]')).textContent).toContain(
+      "Select fixtures",
+    );
   });
 
   // @req US-643, FR-1093
@@ -238,6 +239,7 @@ describe("the view bar of Setup", () => {
     open(SetupScreen);
     press(toggle("left"));
     click("+ Add fixtures", bar());
+    await tick();
     await tick();
     expect(panel("Library")).not.toBeNull();
     expect(document.activeElement?.getAttribute("aria-label")).toBe("Search the library");
@@ -261,18 +263,20 @@ describe("the view bar of Channels", () => {
 
   // @req US-643, FR-1080, FR-1081, FR-1090, FR-1095
   it("holds universes, filters, search, count, actions, ? and the toggle", () => {
-    open(ChannelsScreen);
+    const { sent } = open(ChannelsScreen);
     expect(all(".viewbar")).toHaveLength(1);
     expect(document.querySelector(".tbar")).toBeNull();
     expect(zones()).toEqual(["tabs", "filters", "search", "status", "actions", "help", "right"]);
     expect(names("tabs")).toEqual(["Universe 1", "Universe 2"]);
     expect(names("filters")).toEqual(["Used only", "All 512", "Both", "Groups", "Fixtures"]);
-    expect(text(zone("status"))).toMatch(/^\d+ faders shown · 0 set by hand$/);
+    expect(text(zone("status"))).toMatch(/^\d+ faders shown · 2 set by hand$/);
     expect(names("actions")).toEqual(["Group mixer", "Release all"]);
-    expect(button("Release all", bar()).disabled).toBe(true);
+    const before = sent.length;
+    click("Release all", bar());
+    expect(sent.length).toBeGreaterThan(before);
     expect(field("Filter fixtures").placeholder).toBe("Name, type, group or channels 1-24");
     click("Group mixer", bar());
-    expect(document.querySelector('[role="dialog"]')!.textContent).toContain("Group mixer");
+    expect(must(document.querySelector('[role="dialog"]')).textContent).toContain("Group mixer");
   });
 
   // @req US-643, FR-1086, FR-1090, FR-1095
@@ -280,8 +284,8 @@ describe("the view bar of Channels", () => {
     open(ChannelsScreen);
     expect(bar().textContent).not.toContain("16-bit");
     click("Help", bar());
-    expect(bar().querySelector(".vb-pop")!.textContent).toContain("set by hand");
-    expect(bar().querySelector(".vb-pop")!.textContent).toContain(
+    expect(must(bar().querySelector(".vb-pop")).textContent).toContain("set by hand");
+    expect(must(bar().querySelector(".vb-pop")).textContent).toContain(
       "16-bit: one fader for coarse and fine",
     );
     key(document.body, "Escape");
@@ -305,20 +309,20 @@ describe("the view bar of Channels", () => {
   // @req US-643, FR-1087, FR-1096
   it("shows the properties of the clicked fixture and reopens them", () => {
     open(ChannelsScreen);
-    expect(properties()!.textContent).toContain("Par 1");
+    expect(must(properties()).textContent).toContain("Par 1");
     expect(toggle("right").getAttribute("aria-pressed")).toBe("true");
     press(header("Spot 1"));
-    expect(properties()!.textContent).toContain("Spot 1");
+    expect(must(properties()).textContent).toContain("Spot 1");
     click("Close properties");
     expect(properties()).toBeNull();
     expect(toggle("right").getAttribute("aria-pressed")).toBe("false");
     press(toggle("right"));
-    expect(properties()!.textContent).toContain("Spot 1");
+    expect(must(properties()).textContent).toContain("Spot 1");
     press(toggle("right"));
     press(header("Par 2"));
-    expect(properties()!.textContent).toContain("Par 2");
+    expect(must(properties()).textContent).toContain("Par 2");
     for (const label of ["Change patch in Setup", "Release this fixture", "Locate"]) {
-      expect(properties()!.textContent).toContain(label);
+      expect(must(properties()).textContent).toContain(label);
     }
   });
 
@@ -338,14 +342,14 @@ describe("the view bar of Channels", () => {
     open(ChannelsScreen, { panels: "drawer" });
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     press(toggle("right"));
-    expect(document.querySelector('[role="dialog"]')!.textContent).toContain(
+    expect(must(document.querySelector('[role="dialog"]')).textContent).toContain(
       "Release this fixture",
     );
   });
 });
 
 describe("the view bar of Connections", () => {
-  const patched = () => ({ show: rig({ layouts: [layout, { ...layout, name: "Second" }] }) });
+  const patched = () => ({ show: rig({ layouts: [layout(2), { ...layout(2), name: "Second" }] }) });
   const details = () => panel("Details");
 
   // @req US-643, FR-1080, FR-1081, FR-1101
@@ -354,7 +358,7 @@ describe("the view bar of Connections", () => {
     expect(all(".viewbar")).toHaveLength(1);
     expect(zones()).toEqual(["name", "tabs", "filters", "help", "right"]);
     expect(text(zone("name"))).toBe("Connections");
-    expect(names("tabs")).toEqual(["All", ...layout.pages.map((p) => p.name)]);
+    expect(names("tabs")).toEqual(["All", ...layout(2).pages.map((p) => p.name)]);
     expect(zone("filters").querySelector("select")).not.toBeNull();
     expect(text(toggle("right"))).toBe("Details");
   });
@@ -364,20 +368,20 @@ describe("the view bar of Connections", () => {
     open(ConnectionsScreen, patched());
     expect(document.querySelector('[aria-label="Legend"]')).toBeNull();
     click("Help", bar());
-    expect(bar().querySelector('[aria-label="Legend"]')!.textContent).toContain("Effect");
+    expect(must(bar().querySelector('[aria-label="Legend"]')).textContent).toContain("Effect");
   });
 
   // @req US-643, FR-1087, FR-1090, FR-1101
   it("closes the details, remembers that and opens them for a choice", async () => {
     open(ConnectionsScreen, patched());
-    expect(details()!.textContent).toContain("Click a fixture");
+    expect(must(details()).textContent).toContain("Click a fixture");
     press(toggle("right"));
     expect(details()).toBeNull();
     await leave();
     open(ConnectionsScreen, patched());
     expect(details()).toBeNull();
     press(document.querySelector('[title="What affects Par 1?"]') as HTMLElement);
-    expect(details()!.textContent).toContain("What affects Par 1");
+    expect(must(details()).textContent).toContain("What affects Par 1");
   });
 
   // @req US-643, FR-1087
@@ -385,7 +389,9 @@ describe("the view bar of Connections", () => {
     open(ConnectionsScreen, { ...patched(), panels: "drawer" });
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     press(toggle("right"));
-    expect(document.querySelector('[role="dialog"]')!.textContent).toContain("Click a fixture");
+    expect(must(document.querySelector('[role="dialog"]')).textContent).toContain(
+      "Click a fixture",
+    );
     press(toggle("right"));
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
@@ -393,19 +399,12 @@ describe("the view bar of Connections", () => {
 
 describe("Settings and Projects", () => {
   // @req US-643, FR-1102
-  it("have no view bar", () => {
-    for (const screen of [SettingsScreen, ProjectsScreen] as Component<{ ctx: ScreenContext }>[]) {
-      const ctx = {
-        show: rig(),
-        send: () => {},
-        layout: "wide",
-        width: 1440,
-        panels: "side",
-        master: { status: undefined, previous: null },
-        network: { status: undefined, at: 0, unreachable: false },
-        connected: true,
-      } as unknown as ScreenContext;
-      expect(render(screen, { props: { ctx } }).body).not.toContain("viewbar");
+  it("have no view bar", async () => {
+    for (const screen of [SettingsScreen, ProjectsScreen]) {
+      open(screen);
+      expect(document.querySelector(".viewbar")).toBeNull();
+      expect(document.querySelector("h1, h2")).not.toBeNull();
+      await leave();
     }
   });
 });
