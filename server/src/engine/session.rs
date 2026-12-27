@@ -456,8 +456,8 @@ impl Engine {
     }
 
     /// Stops every clip and every effect at once and drops every
-    /// waiting launch (FR-451, FR-835).
-    // @req FR-451, FR-835
+    /// waiting launch (FR-451, FR-991).
+    // @req FR-451, FR-991
     pub fn stop_all(&mut self, now: Instant) {
         self.pending_row = None;
         // @req FR-913
@@ -471,7 +471,7 @@ impl Engine {
             self.end_clip(&column, now, true);
         }
         // Stop all also stops what a button started (Q-502).
-        // @req FR-835
+        // @req FR-991
         self.fade_out_all_effects(now);
     }
 
@@ -555,6 +555,22 @@ impl Engine {
         if let Some(instance) = instance {
             // A full engine refuses it; the clip then plays without it.
             let _ = self.run_effect(&instance, restart, at);
+        }
+    }
+
+    /// Keeps the clips and the columns' hold of a renamed instance.
+    pub(super) fn rename_effect_clips(&mut self, from: &str, to: &str) {
+        for cell in self.scenes.iter_mut().flat_map(|s| s.clips.values_mut()) {
+            if let Cell::Effect { instance } = cell
+                && instance == from
+            {
+                *instance = to.to_string();
+            }
+        }
+        for run in self.columns.values_mut() {
+            if run.instance.as_deref() == Some(from) {
+                run.instance = Some(to.to_string());
+            }
         }
     }
 

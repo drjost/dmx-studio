@@ -11,6 +11,6 @@ export type EffectInput = { name: string, kind: LaneType,
  */
 default: number, 
 /**
- * Filled from the show (FR-836).
+ * Filled from the show (FR-979).
  */
 builtin?: BuiltIn, };

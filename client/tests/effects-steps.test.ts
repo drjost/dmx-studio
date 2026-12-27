@@ -26,13 +26,13 @@ const added = (kind: StepKind) => {
 };
 
 describe("the steps per fixture and over time", () => {
-  // @req FR-829
+  // @req FR-978
   it("adds a Switch lane for a Pattern", () => {
     expect(STEPS.Pattern.group).toBe("Distribute");
     expect(added("Pattern")).toEqual({ name: "Mask", kind: { type: "Switch" } });
   });
 
-  // @req FR-830
+  // @req FR-977
   it("draws the lane a Spread adds as one value per fixture", () => {
     expect(STEPS.Spread.group).toBe("Distribute");
     const d = setSource(
@@ -54,7 +54,7 @@ describe("the steps per fixture and over time", () => {
     expect(added("Envelope")?.name).toBe("Envelope");
   });
 
-  // @req FR-816, FR-836
+  // @req FR-816, FR-979
   it("adds the value before the effect as an input once", () => {
     const d = ok(addBuiltin(newDefinition("B"), "Before"));
     expect(d.inputs.at(-1)).toEqual({
@@ -65,12 +65,29 @@ describe("the steps per fixture and over time", () => {
     });
     expect("error" in addBuiltin(d, "Before")).toBe(true);
   });
+
+  // @req FR-979
+  it("adds the position along the order as an input from 0 to 1", () => {
+    const d = ok(addBuiltin(newDefinition("B"), "Position"));
+    expect(d.inputs.at(-1)).toEqual({
+      name: "Position",
+      kind: { type: "Number", low: 0, high: 1 },
+      default: 0,
+      builtin: "Position",
+    });
+    // Its value differs from fixture to fixture.
+    expect(laneGrid(d).find((r) => r.lane === "Position")?.spreadFrom).toBe(0);
+  });
 });
 
 describe("the running instances", () => {
-  // @req FR-835
+  // @req FR-991
   it("lists them with their group in the order they started", () => {
-    const instance = (name: string, group: string) => ({ name, definition: "A", group });
+    const instance = (name: string, group: string) => ({
+      name,
+      definition: "A",
+      targets: [{ type: "Group", group }],
+    });
     const show = {
       effects: { instances: [instance("Chase", "Front"), instance("Wave", "Back")] },
       running_effects: ["Wave", "Chase"],

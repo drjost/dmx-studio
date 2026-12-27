@@ -24,7 +24,9 @@ use ts_rs::TS;
 
 use crate::discovery::{DiscoveryHandle, NodeId, NodeList};
 use crate::effects::preview::{EffectPreviewQuery, EffectPreviewReport, Follow, Followed, Preview};
-use crate::effects::{EffectDefinition, EffectInstance};
+use crate::effects::{
+    EffectChannel, EffectDefinition, EffectDirection, EffectInstance, EffectTarget,
+};
 use crate::engine::{
     Attribute, Cell, ChannelRoute, ChannelsReport, Command, EngineError, EngineHandle, FixtureCopy,
     FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery, FlowReport,
@@ -502,12 +504,63 @@ pub enum ClientMessage {
         #[serde(default)]
         confirmed: bool,
     },
-    /// Creates the instance, or changes the one of the same name (FR-814).
+    /// Creates the instance, or changes the one of the same name (FR-960).
     SetEffectInstance {
         instance: EffectInstance,
     },
+    /// Ticks or unticks a target of an instance (FR-960).
+    SetEffectTarget {
+        name: String,
+        target: EffectTarget,
+        on: bool,
+    },
+    /// Sets the channels of an output lane for one target, or for all of
+    /// them without one; an empty list is Nothing, and without `channels`
+    /// the choice is taken away (FR-963).
+    SetEffectChannels {
+        name: String,
+        output: String,
+        #[serde(default)]
+        #[ts(optional)]
+        target: Option<EffectTarget>,
+        #[serde(default)]
+        #[ts(optional)]
+        channels: Option<Vec<EffectChannel>>,
+    },
+    /// Moves a single fixture to the place `to` of the order (FR-965).
+    MoveEffectFixture {
+        name: String,
+        fixture: FixtureId,
+        to: u32,
+    },
+    /// Moves the block of a targeted group before or after another target.
+    MoveEffectGroup {
+        name: String,
+        group: String,
+        other: EffectTarget,
+        after: bool,
+    },
+    /// Sets the Direction of an instance (FR-971).
+    SetEffectDirection {
+        name: String,
+        direction: EffectDirection,
+    },
+    /// Numbers each target of an instance on its own, or not (FR-974).
+    SetEffectEachTarget {
+        name: String,
+        on: bool,
+    },
+    /// Sorts the targets once by stage position, left to right (FR-965).
+    SortEffectByStage {
+        name: String,
+    },
     RemoveEffectInstance {
         name: String,
+    },
+    /// Renames an effect instance; what names it follows (FR-988).
+    RenameEffectInstance {
+        from: String,
+        to: String,
     },
     /// Starts an effect instance like a clip, on the beat (FR-818).
     LaunchEffect {
@@ -666,7 +719,7 @@ pub enum ClientMessage {
     },
     /// Test runs a definition on six preview fixtures, or stops with `null`;
     /// the device gets `EffectPreview` up to 20 times per second and nothing
-    /// reaches a light (FR-812).
+    /// reaches a light (FR-999).
     WatchEffect {
         preview: Option<EffectPreviewQuery>,
     },
@@ -689,7 +742,7 @@ pub enum ClientMessage {
     SetHostName {
         name: String,
     },
-    /// Stops every running effect instance (FR-835).
+    /// Stops every running effect instance (FR-991).
     StopAllEffects,
 }
 
@@ -1047,6 +1100,46 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetEffectInstance { instance } => {
                 Command::SetEffectInstance { instance }
             }
+            ClientMessage::SetEffectTarget { name, target, on } => {
+                Command::SetEffectTarget { name, target, on }
+            }
+            ClientMessage::SetEffectChannels {
+                name,
+                output,
+                target,
+                channels,
+            } => Command::SetEffectChannels {
+                name,
+                output,
+                target,
+                channels,
+            },
+            ClientMessage::MoveEffectFixture { name, fixture, to } => Command::MoveEffectFixture {
+                name,
+                fixture,
+                to: to as usize,
+            },
+            ClientMessage::MoveEffectGroup {
+                name,
+                group,
+                other,
+                after,
+            } => Command::MoveEffectGroup {
+                name,
+                group,
+                other,
+                after,
+            },
+            ClientMessage::SetEffectDirection { name, direction } => {
+                Command::SetEffectDirection { name, direction }
+            }
+            ClientMessage::SetEffectEachTarget { name, on } => {
+                Command::SetEffectEachTarget { name, on }
+            }
+            ClientMessage::SortEffectByStage { name } => Command::SortEffectByStage { name },
+            ClientMessage::RenameEffectInstance { from, to } => {
+                Command::RenameEffectInstance { from, to }
+            }
             ClientMessage::RemoveEffectInstance { name } => Command::RemoveEffectInstance { name },
             ClientMessage::LaunchEffect { name } => Command::LaunchEffect { name },
             ClientMessage::ReleaseEffect { name } => Command::ReleaseEffect { name },
@@ -1156,13 +1249,13 @@ pub enum ServerMessage {
     Values {
         report: ValuesReport,
     },
-    /// One frame of the test run the device watches (FR-812).
+    /// One frame of the test run the device watches (FR-999).
     /// The definitions of the shared effect library, to the asking device
     /// (FR-821).
     EffectLibrary {
         names: Vec<String>,
     },
-    /// The definition of a test run was renamed to `to`, or deleted (FR-812).
+    /// The definition of a test run was renamed to `to`, or deleted (FR-999).
     EffectPreviewMoved {
         from: String,
         to: Option<String>,
@@ -1919,7 +2012,7 @@ fn accepted_host(host: &str) -> bool {
 
 /// How often a device that watches Signal flow gets its report, at most.
 const REPORT_EVERY: Duration = Duration::from_millis(100);
-/// The frames of a test run of an effect (FR-812).
+/// The frames of a test run of an effect (FR-999).
 const PREVIEW_EVERY: Duration = Duration::from_millis(50);
 
 /// How often the server checks whether a device has gone silent.
@@ -2015,7 +2108,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut value_reports = tokio::time::interval(REPORT_EVERY);
     value_reports.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     // The definition the device test runs, and the memory of that run.
-    // @req FR-812
+    // @req FR-999
     let mut tested: Option<EffectPreviewQuery> = None;
     let mut preview = Preview::default();
     let mut follow = Follow::default();
@@ -2049,7 +2142,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     }
                 }
             }
-            // @req FR-812
+            // @req FR-999
             _ = preview_frames.tick(), if tested.is_some() => {
                 let Some(query) = &tested else { continue };
                 let dt = previewed.elapsed().as_secs_f64().min(1.0);
@@ -2112,7 +2205,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                 }
                 let current = state.borrow_and_update().as_ref().clone();
                 // Told before the state, so that the editor can follow.
-                // @req FR-812
+                // @req FR-999
                 if let Some(query) = &mut tested {
                     let from = query.definition.clone();
                     if let Followed::Moved(to) = follow.find(&current.effects.definitions, &from) {
@@ -2223,7 +2316,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                         }
                         continue;
                     }
-                    // @req FR-812
+                    // @req FR-999
                     Ok(ClientMessage::WatchEffect { preview: query }) => {
                         if tested.as_ref().map(|t| &t.definition)
                             != query.as_ref().map(|q| &q.definition)

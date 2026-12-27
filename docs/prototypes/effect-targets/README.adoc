@@ -1,0 +1,34 @@
+= Effect targets prototype (design canvas "Effect instances and connections")
+
+Reference design for effect instances with several targets, one fixture
+order per instance and an output matrix (FR-960 to FR-997, US-625 to
+US-633, ADR-0122). Made 2026-12-26 with drjost on a Design canvas; the live
+canvas is the private artifact
+https://claude.ai/artifact/W5ngwQFrSkLQrKs3om9Aps.
+
+[cols="2,1,4",options="header"]
+|===
+|File |Status |Content
+|Matrix.dc.html |reference |"Effect list with output matrix", 1440×960: a scrollable list with one row per instance. Left a narrow input table (source → level bar → input name, sources written "Fader Speed", "Button Flash", "Fixed 90", "Mover sweep:Intensity"); middle start/stop, name and type at the top and Direction (Left to right, Right to left, Mirror, Center out) for phased effects; right the output matrix (rows = output lanes, columns = fixtures in the instance order, groups folded above six fixtures, group channels after the fixtures, cells "Error", "?" and channels set by hand marked). Side list "Groups and fixtures" (drag onto an effect to apply, click to filter), "+ Effect", the panels Apply to, "<lane> drives" (Set for fixture, group or All; Same name, channels, Nothing), Order (group blocks, single fixtures anywhere, One run through all or Each target on its own) and the effect menu (rename, Make controls, Duplicate, Remove).
+|Phone.dc.html |reference |"Effects on a phone", 390×844: a simple list of effects with name, type and a Start/Stop button, and Stop all; no inputs or outputs.
+|List.dc.html |earlier version |"Effect list: inputs, effect, outputs", the step before Matrix.
+|Pull.dc.html |earlier version |"Inputs take a lane, like effect:lane".
+|Blocks.dc.html |earlier version |"Compact blocks".
+|Main.dc.html |earlier version |"First version: cards and side panel".
+|canvas.json |- |Positions and titles of the artboards on the canvas.
+|===
+
+The files are canvas artboards (`<x-dc>` markup with `{{…}}` bindings and a
+`DCLogic` class); they need the canvas runtime (`support.js`, not in this
+repository) to render, so view them through the artifact link. The markup
+and the behaviour in the script are readable as plain text. Groups,
+fixtures, definitions and values in the artboards are examples; the
+"phased" flag of the example definitions stands for what FR-973 derives
+from the definition.
+
+Decided after the artboards (drjost, 2026-12-26), not shown in them: the
+Direction "Same for all" (FR-997) and the note on a fixture in two targeted
+groups (FR-996). The phone list as drawn (type under the name, Stop all,
+no editing) is decided (FR-992). Open (Q-540 to Q-542): taking one fixture
+out of a targeted group, "Make instance" in the definition editor, and
+"Sort by stage position" in the Order panel.

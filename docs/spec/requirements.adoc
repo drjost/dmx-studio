@@ -6733,7 +6733,8 @@ Source:: drjost, 2026-12-25 (chat: "make the lanes view below collapsible"); pro
 
 [#FR-812]
 === FR-812: Test a definition while editing
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-999>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6747,7 +6748,8 @@ Source:: canvas ideas "live values" and "preview" (starred), Q-488; prototype do
 
 [#FR-813]
 === FR-813: Show where a definition is used
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-990>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -6760,7 +6762,8 @@ Source:: canvas idea "where used" (starred), Q-488; prototype docs/prototypes/ef
 
 [#FR-814]
 === FR-814: Make an instance of a definition
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-960>>, <<FR-961>>, <<FR-963>>, <<FR-986>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
@@ -6883,7 +6886,8 @@ Source:: Q-498 (values to be checked by the benchmark of NFR-070)
 
 [#FR-823]
 === FR-823: Instance cards on a phone
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-992>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
@@ -6896,7 +6900,8 @@ Source:: Q-497; prototype docs/prototypes/effects/README.adoc (no phone artboard
 
 [#FR-824]
 === FR-824: Make controls from an instance
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-989>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-015>>
 Priority:: could
@@ -6989,7 +6994,8 @@ Source:: Q-489, Q-490 (Range and Curve stay as shortcuts of Map); prototype docs
 
 [#FR-829]
 === FR-829: Pattern step
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-978>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
@@ -7003,7 +7009,8 @@ Source:: Q-489
 
 [#FR-830]
 === FR-830: Spread step
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-977>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-004>>
 Priority:: should
@@ -7075,7 +7082,8 @@ Source:: Q-499; prototype docs/prototypes/effects/Map.dc.html and Editor.dc.html
 
 [#FR-835]
 === FR-835: Show and stop the running instances
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-991>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-006>>
 Priority:: should
@@ -7089,7 +7097,8 @@ Source:: takes the place of FR-141 and FR-142 (Q-500), Q-502; prototype docs/pro
 
 [#FR-836]
 === FR-836: Built-in inputs added by hand
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-979>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -7933,3 +7942,612 @@ one frame, and keep sending each universe 40 times per second with no gap
 longer than 50 ms.
 
 Source:: frame rate and gap from NFR-001; the panel and Live displays of other devices follow within NFR-090
+
+== Effect instances: targets, fixture order and output matrix
+
+These requirements follow the design canvas "Effect instances and
+connections" (prototype docs/prototypes/effect-targets, reference artboards
+Matrix.dc.html and Phone.dc.html) and drjost's decisions of 2026-12-26. An
+instance now has several *targets*: any mix of whole groups, single fixtures
+and group channels. It keeps one *order* of its fixtures, which is the only
+source of the fixture numbers that steps read. An output lane is *per
+fixture* when its value can differ between fixtures (FR-973); a definition
+with such a lane is *phased*. They take over FR-813, FR-814, FR-823, FR-824,
+FR-829, FR-830, FR-835 and FR-836 (ADR-0122); each of these becomes
+obsolete, with "Replaced by::", in the slice that moves its tests and
+`@req` markers to the new items, so that the code never points to an
+obsolete item.
+
+[#FR-960]
+=== FR-960: Several targets of an instance
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-018>>
+Priority:: should
+
+When the operator chooses the targets of an effect instance, the system
+shall let the operator tick any mix of whole groups, single fixtures of any
+group and group channels, keep them on the instance, and treat a single
+fixture of a ticked group as already contained in that group.
+
+Source:: drjost, 2026-12-26 (chat: "outputs may drive multiple chanels." and "for question 3. yes groups channels as well"); prototype docs/prototypes/effect-targets/Matrix.dc.html (Apply to); takes the target part of FR-814
+
+[#FR-961]
+=== FR-961: Connect the inputs of an instance
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-015>>
+Priority:: should
+
+When the operator opens an input of an instance, the system shall let the
+operator connect it to a fixed value, a fader or button of a Live page, a
+group channel or an output lane of another instance (FR-817), and refuse a
+connection that would make a loop.
+
+Source:: prototype docs/prototypes/effect-targets/Matrix.dc.html ("(input) comes from"); drjost, 2026-12-26 ("instance:lane" is a source for effect inputs only, for now); takes the input part of FR-814
+
+[#FR-962]
+=== FR-962: An output lane drives the channel of the same name
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+Where no channel is set by hand for an output lane on a fixture, the system
+shall drive the channel of that fixture whose attribute has the name of the
+lane (such as Intensity, Red or Pan), and mark the cell of a fixture that has
+no such channel.
+
+Source:: drjost, 2026-12-26 (decision 3 of the brainstorm: default is the channel of the same name, a fixture without a matching channel is marked); prototype Matrix.dc.html (cell "?")
+
+[#FR-963]
+=== FR-963: Set the channels of an output lane by hand
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator sets one or more channels, or Nothing, for an output lane
+for one fixture, for its targeted group or for all targets, the system shall
+drive exactly those channels there, let a choice for a fixture take
+precedence over one for its group and one for its group over one for all
+targets, and remove the choices of the single fixtures it covers.
+
+Source:: drjost, 2026-12-26 (decision 3: "by hand: one or more channels, or nothing, set for one fixture, its group or all targets"); prototype Matrix.dc.html ("(lane) drives", Set for)
+
+[#FR-964]
+=== FR-964: One fixture order per instance
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-018>>
+Priority:: should
+
+The system shall keep for each instance one ordered list of its fixtures,
+store it with the instance in the project file, put the fixtures of a
+targeted group in the order of that group, one after the other, and put each
+single fixture at the place the operator chose for it, also between
+fixtures of a group.
+
+Source:: drjost, 2026-12-26 (chat: "outputs must be ordered [...] if a group is used as output the groups ordering may be used" and "group order always stays the same, but a single fixture can be moved in between. if user wants differet order in group he must insert the fixtures one by one"); prototype Matrix.dc.html (Order)
+
+[#FR-965]
+=== FR-965: Change the order of an instance
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator drags a single fixture to another place of the order or
+moves the block of a targeted group before or after another target, the
+system shall change the order of that instance only, and keep the fixtures
+of a targeted group in the order of the group.
+
+Source:: drjost, 2026-12-26 (as FR-964; "affects this effect only"); prototype Matrix.dc.html (drag a column, Order panel with earlier and later)
+
+[#FR-966]
+=== FR-966: A fixture added to a targeted group joins the instance
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-018>>
+Priority:: should
+
+When a fixture is added to a group that an instance targets, the system
+shall add it to the order of that instance right after the last fixture of
+that group, and leave the rest of the order unchanged.
+
+Source:: drjost, 2026-12-26 (chat: "new fixtures in the group are autom. part of the effect"); prototype Matrix.dc.html (seq)
+
+[#FR-967]
+=== FR-967: Open shows with instances on one group
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-007>>
+Priority:: should
+
+When the system opens a show whose instances act across one group, it shall
+make that group the only target of each instance in the order of the group,
+keep every output connection as it was (an attribute on the fixtures of the
+group, a group channel as a further target driven by that lane and nothing
+else, an unconnected lane driving nothing), and drop the order choice of
+every Spread step.
+
+Source:: drjost, 2026-12-26 (decision 17: "saved instances convert automatically on load: the group becomes the target, connections stay as they are"; on the Spread order: "just drop them, we did not release a version yet.")
+
+[#FR-968]
+=== FR-968: Run a definition once per fixture in the instance order
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-004>>
+Priority:: should
+
+While an instance runs, the system shall run its definition once per
+fixture of its order, give each fixture its number and the count of
+fixtures from that order after Direction (FR-971) and Each target on its
+own (FR-974), and use these numbers for Fixture, Position, Spread and
+Pattern alike.
+
+Source:: orchestrator with drjost, 2026-12-26 (agreed in principle: "the instance order is the single source of Fixture/Count, Spread and Pattern"); drjost, 2026-12-26 (chat: "the engine will provide the correct values to the interal effects lanes")
+
+[#FR-969]
+=== FR-969: A lane that does not differ per fixture is sent to all
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+Where an output lane of an instance has the same value for every fixture,
+the system shall send that value to the channels of every fixture and group
+channel the lane drives.
+
+Source:: orchestrator with drjost, 2026-12-26 (agreed in principle: "single-valued lanes are broadcast")
+
+[#FR-970]
+=== FR-970: Built-in input Position
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+Where a definition reads the built-in input Position, the system shall give
+each fixture its place along the instance order as a number from 0 at the
+first to 1 at the last, after Direction and Each target on its own, and 0 to
+an instance of one fixture.
+
+Source:: orchestrator with drjost, 2026-12-26 (agreed in principle: "a built-in Position (0–1 along the order)")
+
+[#FR-971]
+=== FR-971: Direction of a phased instance
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-004>>
+Priority:: should
+
+Where the definition of an instance is phased, the system shall offer the
+Direction Left to right, Right to left, Mirror, Centre out and Same for all,
+and number the fixtures by their place in the order: from the first, from
+the last, from both ends towards the centre, or from the centre towards both
+ends, fixtures at the same distance from the ends getting the same number in
+Mirror and Centre out, and every fixture as number 1 of 1 in Same for all
+(FR-997).
+
+Source:: drjost, 2026-12-26 (chat: "effect instances that use steps that enable phased effects onn multiple fixtures should have a setting in the instance meaning "mirror, left-right, right-left, center out". the engine will provide the correct values to the interal effects lanes."); decision 5: follows the order numbers, not the stage position; shown only for phased effects; Same for all added by drjost, 2026-12-26 (FR-997)
+
+[#FR-972]
+=== FR-972: Direction only for phased effects
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+While the definition of an instance has no per-fixture output lane, the
+system shall hide the Direction of the instance and number its fixtures
+from the first.
+
+Source:: drjost, 2026-12-26 (decision 5: "shown only for phased effects"); prototype Matrix.dc.html (Direction only when phased)
+
+[#FR-973]
+=== FR-973: A per-fixture output lane is found from the definition
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+The system shall treat an output lane of a definition as per fixture when
+its value can differ between fixtures because a step before it reads
+Fixture, Position, a Spread or Pattern step or a per-fixture Random, and a
+definition as phased when it has at least one per-fixture output lane,
+without a setting for it.
+
+Source:: drjost, 2026-12-26 (answer "yes" to: phased is derived from the definition, an output whose value differs per fixture, not a flag)
+
+[#FR-974]
+=== FR-974: Each target on its own
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+Where the operator sets Each target on its own on an instance with more than
+one target, the system shall number its fixtures, count them and apply the
+Direction for each target separately, starting again at the first fixture
+of each target, the single fixtures together counting as one target, and
+otherwise number all fixtures of the order as one line.
+
+Source:: drjost, 2026-12-26 (decision 7: one continuous line by default, "each target on its own" restarts numbering, fixture count and direction for each target; answer "yes": all single fixtures together form one target, as in the mock-up); prototype Matrix.dc.html (One run through all, Each target on its own)
+
+[#FR-975]
+=== FR-975: A per-fixture lane on a group channel is an error
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-044>>
+Priority:: should
+
+When a per-fixture output lane of an instance whose Direction is not Same
+for all would drive a group channel, the system shall drive nothing on that group channel from that lane, keep
+the rest of the instance running, mark the cell Error and show the message
+"Phased lane on a group channel" under the name of the instance.
+
+Source:: drjost, 2026-12-26 (decision 10; answer to the error scope: "yes only outputs that differ"; with Same for all no output differs, so it is no error); prototype Matrix.dc.html (cell Error, message under the name)
+
+[#FR-976]
+=== FR-976: An instance on a group channel mixes with its fader
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-018>>
+Priority:: should
+
+While an output lane of an instance drives a group channel, the system
+shall mix its value with the other sources of that group channel by the
+rule of ADR-0060 and leave the position of the fader of the group channel
+unchanged.
+
+Source:: drjost, 2026-12-26 (decision 11: "mixes with the fader value and does not move the fader (as today, ADR-0060 mix)")
+
+[#FR-977]
+=== FR-977: Spread step along the instance order
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-004>>
+Priority:: should
+
+The system shall offer a Spread step that turns a phase lane into one phase
+per fixture, offset by Amount along the fixture numbers of the instance
+(FR-968) and repeated over the set number of wings within those numbers.
+
+Source:: drjost, 2026-12-26 (decision 6: Spread loses its order choices but keeps wings and amount; answer "ok" to: Direction first maps the order, then wings repeat within it); takes the place of FR-830
+
+[#FR-978]
+=== FR-978: Pattern step along the instance order
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-018>>
+Priority:: should
+
+The system shall offer a Pattern step that adds a Switch lane per fixture
+which is on for the fixtures the pattern picks by their numbers in the
+instance (odd, even, every n-th, halves or blocks of a size), and off for
+the others, or the reverse when Invert is set.
+
+Source:: drjost, 2026-12-26 (decision 6: Pattern counts in the instance order); takes the place of FR-829
+
+[#FR-979]
+=== FR-979: Built-in inputs added by hand
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator adds a built-in input to the Input block, the system shall
+offer Tempo (the show tempo in beats per minute), Fixture (number and count
+of the fixture in the instance, FR-968), Position (FR-970) and Value before
+the effect (FR-816), and fill it from the show for every instance.
+
+Source:: Q-485; orchestrator with drjost, 2026-12-26 (Position added); drjost, 2026-12-26 (decision 12: no built-in Amount, the Size fader of FR-916 covers it; Stage X and Y: "later"); takes the place of FR-836
+
+[#FR-980]
+=== FR-980: Fixture and Position in the lane menu of every setting
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator opens the lane menu of a setting of a step, the system
+shall offer Fixture and Position also when the Input block lacks them, and
+add the chosen one to the Input block.
+
+Source:: orchestrator with drjost, 2026-12-26 (agreed in principle: "Fixture offered in every setting's lane menu")
+
+[#FR-981]
+=== FR-981: Effects screen as a list of instances
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+While the effects screen is shown on a tablet or computer, the system shall
+show a scrollable list with one row per instance, each with a narrow input
+table on the left, a panel with start and stop, name and type at the top
+and Direction below in the middle, as high as the row, and the output matrix
+in the remaining width on the right.
+
+Source:: drjost, 2026-12-26 (chat: "the left input columnn is wider than it needs to be. use the space for the matrix output on the right. also title and start/stop button in middle effect panel should be aligned at the top."); prototype Matrix.dc.html
+
+[#FR-982]
+=== FR-982: Input table reads source, level, input
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+The system shall show each input of an instance as one line of its source,
+a small bar of its current level and its name, in this order, writing the
+source as "Fader _name_", "Button _name_", "Fixed _value_" or
+"_instance_:_lane_".
+
+Source:: drjost, 2026-12-26 (chat: "also input -> source seems odd, shouldnt it be source -> input?"); prototype Matrix.dc.html (input table)
+
+[#FR-983]
+=== FR-983: Live values only beside the inputs
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+While instances run, the system shall show live values on the effects
+screen only as the level bars of the inputs and show none in the output
+matrix.
+
+Source:: drjost, 2026-12-26 (decision 15: "only the small level bars beside the inputs; none in the matrix")
+
+[#FR-984]
+=== FR-984: Output matrix of an instance
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-048>>
+Priority:: should
+
+The system shall show for each instance a matrix with one row per output
+lane and one column per fixture in the instance order, followed by one
+column per targeted group channel, name in each cell the channel or
+channels the lane drives there or "off" for Nothing, mark the cells set by
+hand, and open the choice of FR-963 for a cell or a row on selection.
+
+Source:: drjost, 2026-12-26 (decision 3: "rows = output lanes, columns = fixtures in order, cell = channel(s) driven there"); prototype Matrix.dc.html ("Output lane × fixture, in order")
+
+[#FR-985]
+=== FR-985: Groups start folded above six fixtures
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+Where an instance has more than six fixtures, the system shall first show
+each of its targeted groups as one column with the range of numbers it
+covers, and unfold or fold a group when the operator selects its header.
+
+Source:: drjost, 2026-12-26 (decision 16: "groups start folded to one column above six fixtures"); prototype Matrix.dc.html
+
+[#FR-986]
+=== FR-986: Make an instance with + Effect
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator chooses "+ Effect" on the effects screen and picks a
+definition, the system shall add an instance of it named after the
+definition, with a number added where the name is taken, put it at the top
+of the list, stopped and without targets unless a target was dropped on
+"+ Effect", and open the choice of its targets.
+
+Source:: drjost, 2026-12-26 (decision 13: "+ Effect" on the effects screen creates an instance); prototype Matrix.dc.html (create)
+
+[#FR-987]
+=== FR-987: Groups and fixtures beside the effect list
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-018>>
+Priority:: could
+
+The system shall show beside the effect list the groups with their fixtures
+and group channels, each with the number of instances that use it, show only
+the instances that use one when the operator selects it, and add it as a
+target to the instance or to a new instance on which the operator drops it.
+
+Source:: prototype docs/prototypes/effect-targets/Matrix.dc.html ("Groups and fixtures": "Drag one onto an effect to apply it. Click to show only its effects.")
+
+[#FR-988]
+=== FR-988: Menu on the name of an instance
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator selects the name of an instance, the system shall open a
+menu to rename it, make or show its controls (FR-989), duplicate it stopped
+under the name with " copy" added, and remove it.
+
+Source:: drjost, 2026-12-26 (decision 13: "Make controls" is in the menu opened by clicking the effect name); prototype Matrix.dc.html (Effect menu)
+
+[#FR-989]
+=== FR-989: Make controls from an instance
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-015>>
+Priority:: could
+
+When the operator chooses Make controls on an instance, the system shall add
+a Live page with a start and stop button, a fader for each input that is not
+a Switch and a button for each Switch input, each starting at the current
+value of its input, and connect each input to its new control in place of
+its previous source, except a Switch input already connected to a button.
+
+Source:: drjost, 2026-12-26 (decision 13; no objection to replacing the previous source); prototype Matrix.dc.html (makeControls); takes the place of FR-824
+
+[#FR-990]
+=== FR-990: Show where a definition is used
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator opens a definition, the system shall list its instances
+with the targets of each and what each input is connected to, and open an
+instance on selection.
+
+Source:: as FR-813, with the targets of FR-960 in place of the group; takes the place of FR-813
+
+[#FR-991]
+=== FR-991: Show and stop the running instances
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-006>>
+Priority:: should
+
+The system shall list the running instances with their targets and a stop
+button each, stop every one of them, however it was started, with one Stop
+all effects button, and keep an instance that a Live button started running
+when a Session column is released.
+
+Source:: as FR-835, with the targets of FR-960 in place of the group; takes the place of FR-835
+
+[#FR-992]
+=== FR-992: Effects on a phone as a simple list
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-002>>
+Priority:: should
+
+While the screen is phone-sized, the system shall show effects as a list
+with one row per instance, its name with the name of its definition below
+and a Start or Stop button, and a Stop all button above the list, and offer
+no editing of the targets, order, inputs, outputs or definition of an
+instance.
+
+Source:: drjost, 2026-12-26 (chat: "simple effect list with start stop button no input/outputs" and "phone: no editinng on the phone. stop all may be availbale and show its effect type"); prototype docs/prototypes/effect-targets/Phone.dc.html; takes the place of FR-823
+
+[#FR-993]
+=== FR-993: The Session page starts and stops instances only
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-050>>
+Priority:: should
+
+When the operator puts an effect into a Session cell, the system shall offer
+only the existing instances and make no instance from the Session page.
+
+Source:: drjost, 2026-12-26 (chat: "session view would only start and stop instanciated effects.")
+
+[#FR-994]
+=== FR-994: No limit on the fixtures of an instance
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NFR-070>>
+Priority:: should
+
+The system shall accept any number of targets and fixtures in an instance
+unless the benchmark of NFR-070 shows that a limit is needed.
+
+Source:: drjost, 2026-12-26 (decision 16: "no limit on fixtures per instance until a speed test shows one is needed")
+
+[#FR-995]
+=== FR-995: Connection matrix and Signal flow with more than one target
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-048>>, <<NEED-044>>, <<NEED-070>>
+Priority:: should
+
+Where an instance has more than one target, the system shall count every fixture
+of its targets, and every fixture that one of its targeted group channels is
+routed to, as reached by the instance in the connection matrix (FR-917), in
+the details of a fixture and in Signal flow (FR-839, FR-840).
+
+Source:: check of FR-917, FR-839 and FR-840 against FR-960 (agent, 2026-12-26)
+
+[#FR-996]
+=== FR-996: A fixture in several targeted groups
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>, <<NEED-018>>
+Priority:: should
+
+Where a fixture belongs to more than one targeted group of an instance, the
+system shall put it into the order once, at its place in the first of these
+targets, apply to it a channel choice made for its group only from that
+first target, and mark it in the output matrix with a note naming the other
+groups.
+
+Source:: drjost, 2026-12-26 (answer "ok to your recommendation": a fixture in two targeted groups appears once, at the place of the first target that contains it; a "for its group" channel choice uses that same group; the matrix marks it with a small note)
+
+[#FR-997]
+=== FR-997: Direction Same for all
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+While the Direction of an instance is Same for all, the system shall run
+every fixture as number 1 of 1 with Position 0, so that Fixture, Position,
+Spread, Pattern and a Random step set to per fixture give every fixture the
+same value.
+
+Source:: drjost, 2026-12-26 (chat: "i just wand to appyl the effect for all fixtures the same ... more or like a new entry inn the dropdown "same for all"?", and "yes" to the proposal including Random per fixture)
+
+[#FR-998]
+=== FR-998: A deleted group leaves the effect instances
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator deletes a group or one of its group channels, the system
+shall remove it from every effect instance, with the targets on it and its
+group channels, the places of its fixtures in the fixture order (except those
+that another target holds), the channel choices set for these targets and the
+inputs connected to its group channels.
+
+Source:: drjost, 2026-12-27 (chat: "Deleted groups should also be removed at effects")
+
+[#FR-999]
+=== FR-999: Test a definition while editing, without a preview picture
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+While the operator edits a definition, the system shall offer a test slider for each input, run the definition on six test fixtures in stage order, and show the live value of every lane for the first test fixture, without sending anything to the lights.
+
+Source:: drjost, 2026-12-27 (chat: "effect definition has left over ui elements at the bottom, like the preview and the quick add for steps.. also step library and add step button do the same. lets make a quick short list for add step and the full view for library"); remove the preview panel (answer "Remove it"); replaces FR-812
+
+[#FR-1000]
+=== FR-1000: Short list to add a step
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator chooses "+ Add step" in the definition editor, the system shall show a short list of the step kinds by group with a search field, add the chosen kind and close the list; "Step library" shall open the full descriptions.
+
+Source:: drjost, 2026-12-27 (chat: "effect definition has left over ui elements at the bottom, like the preview and the quick add for steps.. also step library and add step button do the same. lets make a quick short list for add step and the full view for library")
+
+[#FR-1001]
+=== FR-1001: Only the step columns scroll sideways
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+While the steps of a definition are wider than the editor, the system shall scroll only the step columns sideways, keeping the Input and Output columns in place and every lane aligned across all columns.
+
+Source:: drjost, 2026-12-27 (chat: "also in the effects definiton: if we have alot of steps, we have to scroll horizotally. only the steps sections needs to scrool. also make sigle steps collapsible horizontally")
+
+[#FR-1002]
+=== FR-1002: Fold a single step
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-070>>
+Priority:: should
+
+When the operator folds a step in the definition editor, the system shall show it as a narrow column with its number, its name and whether it is on or off, with the lanes passing through, until the operator opens it again, and keep this choice per definition and step on the device.
+
+Source:: drjost, 2026-12-27 (chat: "also in the effects definiton: if we have alot of steps, we have to scroll horizotally. only the steps sections needs to scrool. also make sigle steps collapsible horizontally")

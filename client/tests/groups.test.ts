@@ -13,7 +13,7 @@ const groups: Group[] = [
 ];
 
 function instance(name: string, group: string): EffectInstance {
-  return { name, definition: "Ramp", group };
+  return { name, definition: "Ramp", targets: [{ type: "Group", group }] };
 }
 
 /** A fader on the intensity of the group "Front". */
@@ -66,6 +66,16 @@ describe("groups", () => {
     const instances = [instance("Rainbow", "Front"), instance("Chase", "Back")];
 
     expect(groupUsers("Front", layouts, instances)).toEqual(["Front fader", "Rainbow"]);
+  });
+
+  // @req FR-998
+  it("names an effect instance whose input reads a channel of the group", () => {
+    const reading: EffectInstance = {
+      ...instance("Chase", "Back"),
+      inputs: { Speed: { from: "GroupChannel", group: "Front", channel: "Intensity" } },
+    };
+
+    expect(groupUsers("Front", [], [reading])).toEqual(["Chase"]);
   });
 
   // @req US-024, FR-056

@@ -8,8 +8,7 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::fixture_type;
 use dmx_studio::effects::{
-    BuiltIn, EffectConnection, EffectDefinition, EffectInput, EffectInstance, EffectTarget,
-    LaneType, StepKind,
+    BuiltIn, EffectConnection, EffectDefinition, EffectInput, EffectInstance, LaneType, StepKind,
 };
 use dmx_studio::engine::{Attribute, Cell, Engine, FixtureId, Quantise};
 
@@ -60,8 +59,8 @@ fn instance(name: &str, definition: &str, attribute: Attribute, fade_ms: u32) ->
     EffectInstance {
         name: name.into(),
         definition: definition.into(),
-        group: "Front".into(),
-        outputs: [("Level".into(), EffectTarget::Attribute { attribute })].into(),
+        targets: vec![group("Front")],
+        channels: drives(&[("Level", attribute)]),
         fade_ms,
         ..EffectInstance::default()
     }
@@ -191,7 +190,7 @@ fn a_cell_holds_one_instance_that_starts_and_stops_with_its_column() {
     assert!(!engine.scenes()[0].clips.contains_key("FX"));
 }
 
-// @req FR-835, FR-837
+// @req FR-991, FR-837
 #[test]
 fn a_column_release_keeps_what_a_live_button_started_and_stop_all_does_not() {
     let start = Instant::now();

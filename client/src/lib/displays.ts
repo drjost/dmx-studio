@@ -1,5 +1,6 @@
 // Live displays (FR-906 to FR-915): read-only controls that show what the
 // lights send. Free of the DOM, so that it can be tested.
+import { targetsText } from "./effects";
 import type { Control } from "../protocol/Control";
 import type { ControlKind } from "../protocol/ControlKind";
 import type { Display } from "../protocol/Display";
@@ -325,7 +326,7 @@ export function statusView(show: State, nowMs: number): StatusView {
     scene: show.status_scene ? `${show.status_scene}${raised > 0 ? ` +${raised}` : ""}` : "None",
     effects: (show.effects?.instances ?? [])
       .filter((i) => running.has(i.name))
-      .map((i) => ({ name: i.name, group: i.group })),
+      .map((i) => ({ name: i.name, group: targetsText(show, i) })),
     speed: Math.round(show.speed_master ?? 100),
     grandMaster: Math.round(show.grand_master),
   };

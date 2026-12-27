@@ -1,0 +1,66 @@
+// @vitest-environment node
+// The effects screen as it is drawn: rows, side list and running effects
+// (US-629, US-631).
+import { describe, expect, it } from "vitest";
+import { render } from "svelte/server";
+import EffectsScreen from "../src/screens/EffectsScreen.svelte";
+import type { ScreenContext } from "../src/screens/context";
+import type { State } from "../src/protocol/State";
+import { make, state } from "./fixtures/effectscreen";
+
+describe("the effects screen", () => {
+  const running = make({ inputs: { Speed: { from: "Control", control: "Speed" } } });
+  const still = make({ name: "Still", definition: "Flat", targets: [], order: [] });
+  const page = (patch: Partial<State> = {}) =>
+    render(EffectsScreen, {
+      props: {
+        ctx: {
+          show: state([running, still], { running_effects: ["Wash chase"], ...patch }),
+          send: () => {},
+          connected: false,
+          section: undefined,
+        } as unknown as ScreenContext,
+      },
+    }).body;
+  /** The markup of one row of the list. */
+  const row = (html: string, name: string) =>
+    html.split("<article").find((part) => part.includes(`aria-label="${name}"`)) ?? "";
+
+  // @req FR-981, US-629
+  it("shows one row per instance: inputs, then start, name, type and Direction, then matrix", () => {
+    const html = row(page(), "Wash chase");
+    const places = ['class="ins', 'class="mid', 'class="outputs'].map((c) => html.indexOf(c));
+    expect(places.every((p) => p >= 0)).toBe(true);
+    expect([...places].sort((a, b) => a - b)).toEqual(places);
+    const order = ["Stop Wash chase", "Wash chase", "Chase", "Direction"].map((t) =>
+      html.indexOf(t, places[1]),
+    );
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(row(page(), "Still")).toContain("Start Still");
+    expect(row(page(), "Still")).not.toContain("Direction");
+  });
+
+  // @req FR-983, FR-982
+  it("shows live values only as the level bars of the inputs", () => {
+    const html = row(page({ control_levels: [{ control: "Speed", level: 50 }] }), "Wash chase");
+    const [inputs, matrixPart] = html.split('class="outputs');
+    expect(inputs).toContain("width: 50%");
+    expect(matrixPart).not.toContain("width: 50%");
+  });
+
+  // @req FR-987, US-629
+  it("has the groups and fixtures beside the list", () => {
+    const html = page();
+    expect(html).toContain('aria-label="Groups and fixtures"');
+    expect(html).toContain("PAR 3");
+  });
+
+  // @req FR-986, FR-991, US-631
+  it("offers + Effect, and lists the running instances with targets and Stop all", () => {
+    const html = page();
+    expect(html).toContain("+ Effect");
+    expect(html).toContain("Stop all effects");
+    const list = html.slice(html.indexOf('aria-label="Running effects"'));
+    expect(list).toContain("Wash, PAR 1");
+  });
+});

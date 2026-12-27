@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Effects in use</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+button,input{font-family:inherit}
+button{cursor:pointer;color:#e6e9ee}
+button:focus-visible,input:focus-visible{outline:2px solid #4c9aff;outline-offset:2px}
+input[type=range]{accent-color:#4c9aff;margin:0;min-width:0}
+.b{min-height:36px;padding:0 12px;border:1px solid #333b47;border-radius:7px;background:transparent;font-size:13px;font-weight:600;white-space:nowrap}
+.b.on{border-color:#4c9aff;background:#1c2b44;color:#d6e6ff}
+.b.go{border-color:#2f9e6b;background:#12301f;color:#3fcf8e}
+.b.add{border-style:dashed;color:#c4cad3}
+.lb{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#a0a8b4}
+.row{width:100%;box-sizing:border-box;min-height:44px;padding:4px 8px;display:flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:8px;background:transparent;font-size:13px;text-align:left}
+.row:hover{background:#1b2028}
+.row.on{border-color:#4c9aff;background:#1c2b44}
+.chip{padding:4px 8px;border:1px solid #333b47;border-radius:6px;background:#0e1014;font-size:12px;color:#e6e9ee;white-space:nowrap}
+.chip.none{border:1px dashed #f5a524;color:#f5c26b;background:transparent}
+.dot{width:12px;height:12px;border-radius:6px;box-sizing:border-box;flex:none;border:2px solid #8ab8ff}
+.m{height:6px;border-radius:3px;background:#262c35;overflow:hidden;flex:none}
+.f{height:6px;border-radius:3px;background:#4c9aff}
+</style>
+</helmet>
+<div style="min-height:960px;box-sizing:border-box;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:14px;display:flex;flex-direction:column">
+
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid #262c35;background:#12151b">
+<div style="font-weight:700;font-size:15px;margin-right:16px">dmx-studio</div>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="3">
+<button type="button" class="{{n.cls}}" style="border-color:transparent" onClick="{{n.go}}" aria-pressed="{{n.on}}">{{n.name}}</button>
+</sc-for>
+<div style="flex:1"></div>
+<button type="button" class="b" onClick="{{reset}}">Reset demo</button>
+</header>
+
+<sc-if value="{{isEffects}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;flex:1;align-items:stretch">
+
+<nav aria-label="Groups" style="flex:1 1 180px;max-width:220px;box-sizing:border-box;padding:16px 12px;display:flex;flex-direction:column;gap:4px;border-right:1px solid #262c35">
+<div class="lb" style="padding:0 8px 6px">Groups</div>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<button type="button" class="{{g.cls}}" onClick="{{g.pick}}" aria-pressed="{{g.on}}"><span style="flex:1">{{g.name}}</span><span style="color:#a0a8b4;font-size:12px">{{g.count}}</span></button>
+</sc-for>
+</nav>
+
+<main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:16px 20px 28px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<h1 style="margin:0 12px 0 0;font-size:20px;font-weight:700">Effects</h1>
+<button type="button" class="{{useCls}}" onClick="{{toUse}}">In use</button>
+<button type="button" class="{{libCls}}" onClick="{{toLib}}">Library</button>
+<div style="flex:1"></div>
+<sc-if value="{{canAdd}}" hint-placeholder-val="{{ true }}"><button type="button" class="b on" onClick="{{openChooser}}">{{addLabel}}</button></sc-if>
+</div>
+
+<sc-if value="{{showTiles}}" hint-placeholder-val="{{ false }}">
+<section style="display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #333b47;border-radius:12px;background:#12151b">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<h2 style="margin:0;font-size:15px;flex:1">{{tilesTitle}}</h2>
+<sc-if value="{{choosing}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{chooserGroups}}" as="g" hint-placeholder-count="3"><button type="button" class="{{g.cls}}" onClick="{{g.pick}}">{{g.name}}</button></sc-for>
+<button type="button" class="b" onClick="{{closeChooser}}">Cancel</button>
+</sc-if>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
+<sc-for list="{{tiles}}" as="d" hint-placeholder-count="5">
+<button type="button" onClick="{{d.pick}}" style="display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #333b47;border-radius:10px;background:#0e1014;text-align:left">
+<svg aria-hidden="true" viewBox="0 0 200 50" preserveAspectRatio="none" style="width:100%;height:50px"><path d="{{d.path}}" fill="none" stroke="#4c9aff" stroke-width="2"></path></svg>
+<span style="font-size:14px;font-weight:600">{{d.name}}</span>
+<span style="font-size:12px;color:#a0a8b4;line-height:1.4">{{d.info}}</span>
+<sc-if value="{{d.missing}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#f5c26b;line-height:1.4">{{d.missing}}</span></sc-if>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
+<article style="border:1px solid {{c.line}};border-radius:12px;background:#12151b;display:flex;flex-direction:column">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px">
+<button type="button" class="{{c.runCls}}" style="min-width:72px" onClick="{{c.toggleRun}}" aria-label="{{c.runAria}}">{{c.runText}}</button>
+<button type="button" onClick="{{c.open}}" aria-expanded="{{c.isOpen}}" style="flex:1 1 240px;min-width:0;min-height:44px;border:0;background:transparent;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0">
+<span style="font-size:15px;font-weight:600">{{c.name}}</span>
+<span style="font-size:12px;color:#a0a8b4;line-height:1.4">{{c.summary}}</span>
+</button>
+<sc-if value="{{c.warn}}" hint-placeholder-val="{{ false }}"><span class="chip none">{{c.warn}}</span></sc-if>
+<button type="button" class="b" onClick="{{c.open}}">{{c.openText}}</button>
+</div>
+
+<sc-if value="{{c.isOpen}}" hint-placeholder-val="{{ true }}">
+<div style="border-top:1px solid #262c35;padding:14px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:stretch">
+<div style="flex:1 1 250px;min-width:0;display:flex;flex-direction:column;gap:2px">
+<div class="lb" style="padding:0 8px 4px">Inputs</div>
+<sc-for list="{{c.inputs}}" as="i" hint-placeholder-count="3">
+<button type="button" class="{{i.cls}}" onClick="{{i.pick}}" aria-pressed="{{i.on}}">
+<span class="chip" style="overflow:hidden;text-overflow:ellipsis;min-width:0">{{i.source}}</span>
+<span style="flex:1;min-width:8px;border-top:2px {{i.wire}}"></span>
+<span class="m" style="width:36px"><span class="f" style="display:block;width:{{i.pct}}"></span></span>
+<span style="font-weight:600">{{i.name}}</span><span class="dot" style="background:{{i.fill}}"></span>
+</button>
+</sc-for>
+</div>
+<div style="flex:0 1 130px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px;border:1px solid #333b47;border-radius:10px;background:#161a20;text-align:center">
+<svg aria-hidden="true" viewBox="0 0 200 50" preserveAspectRatio="none" style="width:100%;height:50px"><path d="{{c.path}}" fill="none" stroke="#4c9aff" stroke-width="2"></path></svg>
+<span style="font-size:12px;color:#c4cad3;line-height:1.4">{{c.def}}</span>
+</div>
+<div style="flex:1 1 270px;min-width:0;display:flex;flex-direction:column;gap:2px">
+<div class="lb" style="padding:0 8px 4px">Outputs</div>
+<sc-for list="{{c.outputs}}" as="o" hint-placeholder-count="5">
+<button type="button" class="{{o.cls}}" onClick="{{o.pick}}" aria-pressed="{{o.on}}">
+<span class="dot" style="background:{{o.fill}}"></span><span style="font-weight:600">{{o.name}}</span>
+<span class="m" style="width:36px"><span class="f" style="display:block;width:{{o.pct}}"></span></span>
+<span style="flex:1;min-width:8px;border-top:2px {{o.wire}}"></span>
+<span style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px"><sc-for list="{{o.targets}}" as="t" hint-placeholder-count="1"><span class="{{t.cls}}">{{t.label}}</span></sc-for></span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:12px;border-top:1px solid #262c35">
+<span style="font-size:13px;color:#a0a8b4">Acts on</span>
+<sc-for list="{{c.groups}}" as="g" hint-placeholder-count="3"><button type="button" class="{{g.cls}}" onClick="{{g.toggle}}" aria-pressed="{{g.on}}">{{g.label}}</button></sc-for>
+<div style="flex:1"></div>
+<button type="button" class="b" style="color:#ff8a80" onClick="{{c.remove}}">Remove</button>
+</div>
+<sc-if value="{{c.multi}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span style="font-size:13px;color:#a0a8b4">Spread</span>
+<button type="button" class="{{c.oneCls}}" onClick="{{c.setOne}}">One run through all groups</button>
+<button type="button" class="{{c.eachCls}}" onClick="{{c.setEach}}">Each group on its own</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</article>
+</sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p style="margin:24px 0;color:#a0a8b4">No effect drives this group yet. Add one with the button above.</p></sc-if>
+</main>
+
+<aside aria-label="Connections" style="flex:1 1 310px;box-sizing:border-box;min-width:0;padding:16px;border-left:1px solid #262c35;background:#12151b;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:8px">
+<h2 style="margin:0;font-size:15px;flex:1">{{railTitle}}</h2>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}"><button type="button" class="b" onClick="{{clearSel}}">Done</button></sc-if>
+</div>
+<p style="margin:0;font-size:12px;line-height:1.5;color:#a0a8b4">{{railHint}}</p>
+<input type="search" aria-label="Find a channel or control" placeholder="Find…" value="{{find}}" onInput="{{onFind}}" style="height:38px;box-sizing:border-box;width:100%;padding:0 10px;border:1px solid #333b47;border-radius:7px;background:#0e1014;color:#e6e9ee;font-size:13px">
+
+<sc-if value="{{isInput}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<button type="button" class="{{learnCls}}" onClick="{{toggleLearn}}" aria-pressed="{{learning}}">{{learnText}}</button>
+<label style="display:flex;align-items:center;gap:10px;padding:8px;border:1px solid {{fixedLine}};border-radius:8px;font-size:13px">Fixed value<input type="range" min="0" max="255" value="{{fixedValue}}" onInput="{{onFixed}}" style="flex:1"><span style="width:28px;text-align:right">{{fixedValue}}</span></label>
+</div>
+</sc-if>
+
+<sc-for list="{{rail}}" as="s" hint-placeholder-count="3">
+<section style="display:flex;flex-direction:column;gap:2px">
+<div class="lb" style="padding:4px 8px">{{s.name}}</div>
+<sc-for list="{{s.items}}" as="i" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:8px">
+<button type="button" class="{{i.cls}}" onClick="{{i.pick}}" aria-pressed="{{i.on}}" style="flex:1 1 0;min-width:0;min-height:36px">
+<span style="width:14px;color:#8ab8ff;font-weight:700">{{i.mark}}</span>
+<span style="font-weight:500">{{i.name}}</span>
+<span style="flex:1;min-width:0;font-size:12px;color:#a0a8b4;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{i.note}}</span>
+<span class="m" style="width:32px"><span class="f" style="display:block;width:{{i.pct}}"></span></span>
+</button>
+<sc-if value="{{i.fader}}" hint-placeholder-val="{{ false }}"><input type="range" min="0" max="255" value="{{i.value}}" onInput="{{i.move}}" aria-label="{{i.name}}" style="width:96px"></sc-if>
+</div>
+</sc-for>
+</section>
+</sc-for>
+</aside>
+</div>
+</sc-if>
+
+<sc-if value="{{isSetup}}" hint-placeholder-val="{{ false }}">
+<main style="padding:24px;display:flex;flex-direction:column;gap:16px;max-width:760px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><h1 style="margin:0 12px 0 0;font-size:20px">Group</h1>
+<sc-for list="{{chooserGroups}}" as="g" hint-placeholder-count="3"><button type="button" class="{{g.cls}}" onClick="{{g.pick}}">{{g.name}}</button></sc-for></div>
+<section style="padding:16px;border:1px solid #262c35;border-radius:12px;background:#12151b;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:15px">Effects on {{group}}</h2>
+<sc-for list="{{groupEffects}}" as="e" hint-placeholder-count="2">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><button type="button" class="{{e.runCls}}" style="min-width:72px" onClick="{{e.toggleRun}}" aria-label="{{e.runAria}}">{{e.runText}}</button>
+<span style="flex:1;font-weight:600">{{e.name}}</span><button type="button" class="b" onClick="{{e.show}}">Connections</button></div>
+</sc-for>
+<button type="button" class="b add" onClick="{{addFromSetup}}">+ Effect on {{group}}</button>
+</section>
+</main>
+</sc-if>
+
+<sc-if value="{{isSession}}" hint-placeholder-val="{{ false }}">
+<main style="padding:24px;display:flex;flex-direction:column;gap:16px">
+<h1 style="margin:0;font-size:20px">Session</h1>
+<p style="margin:0;color:#a0a8b4;font-size:13px">Cells start and stop effects that already exist. An empty cell takes one of them.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;max-width:1000px">
+<sc-for list="{{cells}}" as="x" hint-placeholder-count="8">
+<button type="button" onClick="{{x.act}}" aria-label="{{x.aria}}" style="min-height:76px;padding:10px 12px;border:1px {{x.line}};border-radius:8px;background:{{x.bg}};text-align:left;display:flex;flex-direction:column;justify-content:center;gap:6px"><span style="font-size:14px;font-weight:600">{{x.name}}</span><span style="font-size:12px;color:#c4cad3">{{x.info}}</span></button>
+</sc-for>
+</div>
+<sc-if value="{{filling}}" hint-placeholder-val="{{ false }}">
+<section style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="color:#a0a8b4;font-size:13px">Put in the cell:</span>
+<sc-for list="{{fillers}}" as="f" hint-placeholder-count="3"><button type="button" class="b" onClick="{{f.pick}}">{{f.name}}</button></sc-for></section>
+</sc-if>
+</main>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.G = { Movers: ['Dimmer', 'Pan', 'Tilt', 'Red', 'Green', 'Blue', 'Shutter'], Wash: ['Dimmer', 'Red', 'Green', 'Blue', 'White'], 'Front PARs': ['Dimmer', 'Red', 'Green', 'Blue', 'Amber'] };
+    this.N = { Movers: 4, Wash: 12, 'Front PARs': 8 };
+    this.D = {
+      'Ballyhoo with colour': { ins: ['Speed', 'Size'], outs: ['Pan', 'Tilt', 'Red', 'Green', 'Blue'], path: 'M0 25C25 -10 45 -10 60 25S95 60 120 25S160 -10 200 25' },
+      'Dimmer chase': { ins: ['Speed', 'Width'], outs: ['Dimmer'], path: 'M0 44H30V6H60V44H110V6H140V44H200' },
+      'Breathe': { ins: ['Speed', 'Low', 'High'], outs: ['Dimmer'], path: 'M0 44C40 44 60 6 100 6S160 44 200 44' },
+      'Rainbow': { ins: ['Speed', 'Brightness'], outs: ['Red', 'Green', 'Blue'], path: 'M0 44L50 6L100 44L150 6L200 44' },
+      'Strobe hits': { ins: ['Rate', 'On'], outs: ['Shutter'], path: 'M0 44H20V6H26V44H60V6H66V44H100V6H106V44H140V6H146V44H200' }
+    };
+    this.state = this.start();
+  }
+  start() {
+    return { t: 0, view: 'Effects', tab: 'use', filter: 'All', group: 'Movers', choosing: false, open: 1, sel: null, find: '', learn: false, next: 4, fill: null,
+      faders: { Speed: 120, Size: 180, 'FX amount': 230, Energy: 90 },
+      cells: [1, 2, null, null, 3, null, null, null],
+      list: [
+        { id: 1, name: 'Ballyhoo with colour · Movers', def: 'Ballyhoo with colour', run: true, each: false, ins: { Speed: 'f:Speed', Size: 'f:Size', Amount: 'f:FX amount' }, outs: { Pan: ['Movers/Pan'], Tilt: ['Movers/Tilt'], Red: ['Movers/Red'], Green: ['Movers/Green'], Blue: ['Movers/Blue'] } },
+        { id: 2, name: 'Dimmer chase · Wash', def: 'Dimmer chase', run: true, each: false, ins: { Speed: 'f:Speed', Width: 90, Amount: 255 }, outs: { Dimmer: ['Wash/Dimmer', 'Front PARs/Dimmer'] } },
+        { id: 3, name: 'Rainbow · Front PARs', def: 'Rainbow', run: false, each: false, ins: { Speed: 60, Brightness: 200, Amount: 255 }, outs: { Red: ['Front PARs/Red'], Green: ['Front PARs/Green'], Blue: [] } }
+      ] };
+  }
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.motion = () => { clearInterval(this.timer); if (!this.mq.matches) this.timer = setInterval(() => this.setState((s) => ({ t: s.t + 0.12 })), 120); };
+    this.mq.addEventListener('change', this.motion);
+    this.motion();
+  }
+  componentWillUnmount() { clearInterval(this.timer); this.mq.removeEventListener('change', this.motion); }
+  inst(id) { return this.state.list.find((i) => i.id === id); }
+  change(id, fn) { this.setState((s) => ({ list: s.list.map((i) => i.id === id ? { ...i, ...fn(i) } : i) })); }
+  input(i, name, depth = 0) {
+    const v = i.ins[name];
+    if (typeof v === 'number') return v;
+    if (!v || depth > 4) return 0;
+    if (v[0] === 'f') return this.state.faders[v.slice(2)];
+    if (v[0] === 'b') return 0;
+    const [id, out] = v.slice(2).split('/');
+    const o = this.inst(+id);
+    return o ? this.output(o, out, depth + 1) : 0;
+  }
+  output(i, out, depth = 0) {
+    if (!i.run) return 0;
+    const first = this.D[i.def].ins[0];
+    const x = this.state.t * (0.4 + this.input(i, first, depth) / 60);
+    const phase = { Tilt: 1.6, Green: 2.1, Blue: 4.2 }[out] || 0;
+    let v = (Math.sin(x + phase) + 1) / 2;
+    if (i.def === 'Dimmer chase') v = v > 1 - (0.1 + this.input(i, 'Width', depth) / 300) ? 1 : 0;
+    if (i.def === 'Strobe hits') v = v > 0.85 ? 1 : 0;
+    if (i.def === 'Breathe') v = (this.input(i, 'Low', depth) + v * (this.input(i, 'High', depth) - this.input(i, 'Low', depth))) / 255;
+    if (i.def === 'Rainbow') v *= this.input(i, 'Brightness', depth) / 255;
+    if (out === 'Pan' || out === 'Tilt') v = 0.5 + (v - 0.5) * this.input(i, 'Size', depth) / 255;
+    return v * 255 * this.input(i, 'Amount', depth) / 255;
+  }
+  reaches(from, id, seen = []) {
+    if (from === id) return true;
+    if (seen.includes(from)) return false;
+    const i = this.inst(from);
+    return !!i && Object.values(i.ins).some((v) => typeof v === 'string' && v[0] === 'e' && this.reaches(+v.slice(2).split('/')[0], id, [...seen, from]));
+  }
+  source(v) {
+    if (typeof v === 'number') return 'Fixed ' + v;
+    if (v[0] === 'f') return 'Fader ' + v.slice(2);
+    if (v[0] === 'b') return 'Button ' + v.slice(2);
+    const [id, out] = v.slice(2).split('/'), o = this.inst(+id);
+    return o ? o.def + ' › ' + out : 'Fixed 0';
+  }
+  groupsOf(i) { return Object.keys(this.G).filter((g) => Object.values(i.outs).some((l) => l.some((t) => t.split('/')[0] === g))); }
+  create(def, g) {
+    const d = this.D[def], id = this.state.next, ins = { Amount: 255 }, outs = {};
+    d.ins.forEach((n) => { ins[n] = this.state.faders[n] !== undefined ? 'f:' + n : n === 'Low' ? 20 : n === 'On' ? 0 : 128; });
+    d.outs.forEach((o) => { outs[o] = this.G[g].includes(o) ? [g + '/' + o] : []; });
+    const base = def + ' · ' + g, names = this.state.list.map((i) => i.name);
+    let name = base;
+    for (let n = 2; names.includes(name); n++) name = base + ' ' + n;
+    this.setState((s) => ({ list: [{ id, name, def, run: false, each: false, ins, outs }, ...s.list], next: id + 1, open: id, choosing: false, tab: 'use', view: 'Effects', sel: null, filter: s.filter === 'All' ? 'All' : g }));
+  }
+  toggleTarget(id, out, t) { this.change(id, (i) => { const l = i.outs[out]; return { outs: { ...i.outs, [out]: l.includes(t) ? l.filter((x) => x !== t) : [...l, t] } }; }); }
+  toggleGroup(id, g) {
+    this.change(id, (i) => {
+      const on = this.groupsOf(i).includes(g), outs = {};
+      Object.keys(i.outs).forEach((o) => { const rest = i.outs[o].filter((t) => t.split('/')[0] !== g); outs[o] = !on && this.G[g].includes(o) ? [...rest, g + '/' + o] : rest; });
+      return { outs };
+    });
+  }
+  connect(id, name, v) { this.change(id, (i) => ({ ins: { ...i.ins, [name]: v } })); }
+  renderVals() {
+    const s = this.state, pct = (v) => Math.round(v / 2.55) + '%', cls = (on, base = 'b') => base + (on ? ' on' : '');
+    const sel = s.sel, cur = sel && this.inst(sel.id), hit = (x) => x.toLowerCase().includes(s.find.toLowerCase());
+    const run = (i) => ({ runText: i.run ? 'Stop' : 'Start', runCls: i.run ? 'b go' : 'b', runAria: (i.run ? 'Stop ' : 'Start ') + i.name, toggleRun: () => this.change(i.id, (x) => ({ run: !x.run })) });
+    const cards = s.list.filter((i) => s.filter === 'All' || this.groupsOf(i).includes(s.filter) || i.id === s.open && !this.groupsOf(i).length).map((i) => {
+      const d = this.D[i.def], open = s.open === i.id, gs = this.groupsOf(i), loose = d.outs.filter((o) => !i.outs[o].length).length;
+      return { ...run(i), name: i.name, def: i.def, path: d.path, isOpen: open, openText: open ? 'Close' : 'Connections', line: open ? '#2b4a7a' : '#262c35',
+        summary: d.ins.map((n) => n + ' ← ' + this.source(i.ins[n])).join('  ·  ') + '  ·  drives ' + (gs.join(' + ') || 'nothing'),
+        warn: loose ? loose + (loose === 1 ? ' output' : ' outputs') + ' not connected' : '',
+        open: () => this.setState({ open: open ? null : i.id, sel: null, learn: false }),
+        inputs: [...d.ins, 'Amount'].map((n) => { const on = !!sel && sel.id === i.id && sel.in === n, fixed = typeof i.ins[n] === 'number';
+          return { name: n, on, cls: cls(on, 'row'), source: this.source(i.ins[n]), pct: pct(this.input(i, n)), wire: fixed ? 'dashed #4b5563' : 'solid #4c9aff', fill: fixed ? 'transparent' : '#4c9aff', pick: () => this.setState({ sel: on ? null : { id: i.id, in: n }, find: '', learn: false }) }; }),
+        outputs: d.outs.map((o) => { const on = !!sel && sel.id === i.id && sel.out === o, l = i.outs[o];
+          return { name: o, on, cls: cls(on, 'row'), pct: pct(this.output(i, o)), wire: l.length ? 'solid #4c9aff' : 'dashed #f5a524', fill: l.length ? '#4c9aff' : 'transparent', targets: l.length ? l.map((t) => ({ label: t.replace('/', ' › '), cls: 'chip' })) : [{ label: 'Connect', cls: 'chip none' }], pick: () => this.setState({ sel: on ? null : { id: i.id, out: o }, find: '', learn: false }) }; }),
+        groups: Object.keys(this.G).map((g) => { const on = gs.includes(g), any = d.outs.some((o) => this.G[g].includes(o)); return { on, cls: cls(on), label: (on ? '✓ ' : '+ ') + g + (any ? '' : ' (no match)'), toggle: () => this.toggleGroup(i.id, g) }; }),
+        multi: gs.length > 1, oneCls: cls(!i.each), eachCls: cls(i.each), setOne: () => this.change(i.id, () => ({ each: false })), setEach: () => this.change(i.id, () => ({ each: true })),
+        remove: () => this.setState((x) => ({ list: x.list.filter((y) => y.id !== i.id).map((y) => ({ ...y, ins: Object.fromEntries(Object.entries(y.ins).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('e:' + i.id + '/') ? 128 : v])) })), sel: null, cells: x.cells.map((c) => c === i.id ? null : c) })) };
+    });
+    const driven = (t) => s.list.flatMap((i) => Object.keys(i.outs).filter((o) => i.outs[o].includes(t)).map((o) => ({ i, o })));
+    const level = (t) => Math.max(0, ...driven(t).map((x) => this.output(x.i, x.o)));
+    let rail;
+    if (cur && sel.in) {
+      const now = cur.ins[sel.in], item = (v, name, note, val, extra) => ({ name, note, on: now === v, mark: now === v ? '✓' : '', cls: cls(now === v, 'row'), pct: pct(val), fader: false, pick: () => { this.connect(sel.id, sel.in, v); this.setState({ learn: false }); }, ...extra });
+      rail = [
+        { name: 'Faders', items: Object.keys(s.faders).filter(hit).map((f) => item('f:' + f, f, '', s.faders[f], { fader: true, value: s.faders[f], move: (e) => { const v = +e.target.value, learning = s.learn; this.setState((x) => ({ faders: { ...x.faders, [f]: v }, learn: false })); if (learning) this.connect(sel.id, sel.in, 'f:' + f); } })) },
+        { name: 'Buttons', items: sel.in === 'On' ? ['Flash', 'Blackout hit'].filter(hit).map((b) => item('b:' + b, b, 'on while held', 0)) : [] },
+        { name: 'Other effects', items: s.list.filter((o) => !this.reaches(o.id, cur.id)).flatMap((o) => this.D[o.def].outs.map((x) => item('e:' + o.id + '/' + x, x, o.name, this.output(o, x)))).filter((x) => hit(x.name + x.note)) }
+      ];
+    } else {
+      const shown = cur || s.filter === 'All' ? Object.keys(this.G) : [s.filter];
+      rail = shown.map((g) => ({ name: g, items: this.G[g].filter((c) => hit(g + ' ' + c)).map((c) => {
+        const t = g + '/' + c, on = !!cur && cur.outs[sel.out].includes(t), by = driven(t), others = by.filter((x) => !cur || x.i.id !== cur.id || x.o !== sel.out);
+        return { name: c, on, mark: on ? '✓' : '', cls: cls(on, 'row'), pct: pct(level(t)), fader: false, note: others.length ? (cur ? 'also ' : '') + others.map((x) => x.i.def).join(', ') : '',
+          pick: () => cur ? this.toggleTarget(cur.id, sel.out, t) : by.length ? this.setState({ open: by[0].i.id, sel: { id: by[0].i.id, out: by[0].o } }) : this.setState({ choosing: true, group: g, tab: 'use' }) };
+      }) }));
+    }
+    rail = rail.filter((x) => x.items.length);
+    const lib = s.tab === 'lib', fixed = cur && sel.in ? cur.ins[sel.in] : 0;
+    return {
+      nav: ['Setup', 'Effects', 'Session'].map((n) => ({ name: n === 'Session' ? 'Live · Session' : n, on: s.view === n, cls: cls(s.view === n), go: () => this.setState({ view: n, fill: null }) })),
+      reset: () => this.setState(this.start()),
+      isEffects: s.view === 'Effects', isSetup: s.view === 'Setup', isSession: s.view === 'Session',
+      groups: ['All', ...Object.keys(this.G)].map((g) => ({ name: g === 'All' ? 'All groups' : g, on: s.filter === g, cls: cls(s.filter === g, 'row'), count: g === 'All' ? s.list.length : s.list.filter((i) => this.groupsOf(i).includes(g)).length, pick: () => this.setState({ filter: g, group: g === 'All' ? s.group : g, sel: null, tab: 'use' }) })),
+      useCls: cls(!lib), libCls: cls(lib), toUse: () => this.setState({ tab: 'use' }), toLib: () => this.setState({ tab: 'lib', choosing: false, sel: null }),
+      canAdd: !lib && !s.choosing, addLabel: s.filter === 'All' ? '+ Effect' : '+ Effect on ' + s.filter,
+      openChooser: () => this.setState({ choosing: true, sel: null }), closeChooser: () => this.setState({ choosing: false }), choosing: s.choosing && !lib,
+      showTiles: s.choosing || lib, tilesTitle: lib ? 'Definitions: choose one to use it on a group' : 'Add an effect to ' + s.group,
+      chooserGroups: Object.keys(this.G).map((g) => ({ name: g, cls: cls(s.group === g), pick: () => this.setState({ group: g }) })),
+      tiles: Object.keys(this.D).map((n) => { const d = this.D[n], yes = d.outs.filter((o) => this.G[s.group].includes(o)), no = d.outs.filter((o) => !yes.includes(o)), used = s.list.filter((i) => i.def === n).length;
+        return { name: n, path: d.path, info: lib ? 'Outputs ' + d.outs.join(', ') + '. Used ' + used + '×.' : yes.length ? 'Connects ' + yes.join(', ') : 'Nothing matches by name', missing: !lib && no.length ? 'Not on ' + s.group + ': ' + no.join(', ') : '', pick: () => lib ? this.setState({ tab: 'use', choosing: true }) : this.create(n, s.group) }; }),
+      cards: lib ? [] : cards, empty: !lib && !cards.length && !s.choosing,
+      hasSel: !!cur, clearSel: () => this.setState({ sel: null, learn: false }), isInput: !!cur && !!sel.in,
+      railTitle: !cur ? 'What drives each channel' : sel.in ? 'Source of ' + sel.in : sel.out + ' drives',
+      railHint: !cur ? 'Pick an input or output on a card to connect it. Pick a channel here to jump to its effect, or to add one.' : sel.in ? 'Choose one source for ' + cur.name + '.' : 'Tick every channel this output of ' + cur.name + ' should drive.',
+      find: s.find, onFind: (e) => this.setState({ find: e.target.value }), rail,
+      learning: s.learn, learnCls: cls(s.learn), learnText: s.learn ? 'Listening: move a fader below' : 'Learn: move a fader to connect it', toggleLearn: () => this.setState({ learn: !s.learn }),
+      fixedValue: typeof fixed === 'number' ? fixed : cur && sel.in ? Math.round(this.input(cur, sel.in)) : 0, fixedLine: cur && sel.in && typeof fixed === 'number' ? '#4c9aff' : '#333b47', onFixed: (e) => cur && this.connect(sel.id, sel.in, +e.target.value),
+      group: s.group, addFromSetup: () => this.setState({ view: 'Effects', tab: 'use', choosing: true, filter: s.group, sel: null }),
+      groupEffects: s.list.filter((i) => this.groupsOf(i).includes(s.group)).map((i) => ({ ...run(i), name: i.name, show: () => this.setState({ view: 'Effects', tab: 'use', filter: s.group, open: i.id, choosing: false, sel: null }) })),
+      cells: s.cells.map((id, n) => { const i = id && this.inst(id); return i ? { name: i.name, info: i.run ? 'Running, tap to stop' : 'Stopped, tap to start', aria: (i.run ? 'Stop ' : 'Start ') + i.name, line: i.run ? 'solid #2f9e6b' : 'solid #333b47', bg: i.run ? '#12301f' : '#161a20', act: run(i).toggleRun } : { name: '+', info: s.fill === n ? 'Choose an effect below' : 'Empty', aria: 'Fill empty cell ' + (n + 1), line: s.fill === n ? 'dashed #4c9aff' : 'dashed #333b47', bg: 'transparent', act: () => this.setState({ fill: n }) }; }),
+      filling: s.fill !== null, fillers: s.list.map((i) => ({ name: i.name, pick: () => this.setState((x) => ({ cells: x.cells.map((c, n) => n === x.fill ? i.id : c), fill: null })) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

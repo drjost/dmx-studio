@@ -2,25 +2,26 @@
 //! instances give the mix (ADR-0110, ADR-0112): each connected output is one
 //! more source of the channels it targets.
 //!
-//! @req FR-814, FR-815, FR-816, FR-817, FR-822, FR-830, FR-835
+//! @req FR-815, FR-816, FR-817, FR-822, FR-991, FR-960, FR-961, FR-968, FR-975
+//! @req FR-977
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use ts_rs::TS;
 
+use super::effect_targets::{attributes, drives_channel, numbers, owner, settle};
 use super::mixing::{ChannelMix, Routing};
 use super::{
-    Attribute, Engine, EngineError, Fixture, FixtureId, FlashTarget, Group, PaletteColour,
-    Processing, Rgb,
+    Attribute, Engine, EngineError, Fixture, FixtureId, FlashTarget, PaletteColour, Processing, Rgb,
 };
 use crate::effects::flash::FlashWatch;
 use crate::effects::plan::Moment;
 use crate::effects::{
-    BuiltIn, EffectConnection, EffectDefinition, EffectInstance, EffectTarget, Effects, LaneType,
-    MAX_RUNNING, Plan, spelling,
+    BuiltIn, EffectChannel, EffectConnection, EffectDefinition, EffectDirection, EffectInstance,
+    EffectTarget, Effects, LaneType, MAX_RUNNING, Plan, StepKind, spelling,
 };
 use crate::fade::Ramp;
 use crate::layouts::{Behaviour, ControlKind, Link};
@@ -48,9 +49,10 @@ struct Running {
     /// What the instance is linked to; none while something is missing.
     bound: Option<Bound>,
     memory: Option<Memory>,
-    /// For an instance that acts after the mix, a memory per output of its
-    /// definition: each runs with the value before its own channel (FR-816).
-    after: Vec<Option<Memory>>,
+    /// For an instance that acts after the mix, memories per output of its
+    /// definition, one for each channel it drives on a fixture: each runs
+    /// with the value before its own channel (FR-816).
+    after: Vec<Vec<Option<Memory>>>,
 }
 
 /// An instance with its names resolved, once per change (ADR-0112).
@@ -58,16 +60,58 @@ struct Running {
 struct Bound {
     /// The place of the instance in the show.
     instance: usize,
-    /// The place of its group when it was last looked for.
-    group: usize,
     plan: Arc<Plan>,
     inputs: Vec<Input>,
-    /// The slot of each connected output, in the order of the instance.
-    outputs: Vec<Option<usize>>,
+    /// The fixtures it runs for: those of its order, then those that only a
+    /// group channel target reaches.
+    entries: Vec<Entry>,
+    /// The entry of each fixture.
+    places: HashMap<FixtureId, usize>,
+    /// How many of the entries are numbered as one line, which an instance
+    /// that reads this one runs through.
+    ordered: usize,
+    /// The channels it drives, output by output.
+    drives: Vec<Drive>,
+    /// The drives of each entry.
+    by_entry: Vec<Vec<usize>>,
     colours: HashMap<u32, Vec<Rgb>>,
-    /// The slot and target of each output of the definition, for an
-    /// instance that acts after the mix; else none.
-    after: Option<Vec<(Option<usize>, Option<EffectTarget>)>>,
+    /// The slot of each output of the definition, for an instance that acts
+    /// after the mix; else none.
+    after: Option<Vec<Option<usize>>>,
+}
+
+/// A fixture an instance runs for, with its number and their count.
+#[derive(Clone, Copy, Debug)]
+struct Entry {
+    fixture: FixtureId,
+    /// Its place in the order, by which it reads the output of another
+    /// instance.
+    place: usize,
+    i: usize,
+    n: usize,
+}
+
+/// One channel that one output drives on one fixture.
+#[derive(Clone, Copy, Debug)]
+struct Drive {
+    /// The place of the output in the definition.
+    output: usize,
+    /// The lane it publishes.
+    slot: usize,
+    entry: usize,
+    to: DriveTo,
+}
+
+#[derive(Clone, Copy, Debug)]
+enum DriveTo {
+    /// An attribute of the fixture, through the group channel of that
+    /// attribute if its group, at `group` of the show, has one (FR-360).
+    Fixture {
+        attribute: Attribute,
+        group: Option<usize>,
+    },
+    /// The group channel of the target at this place of the instance.
+    Channel { target: usize },
 }
 
 #[derive(Debug)]
@@ -111,19 +155,9 @@ struct Memory {
     /// The fixtures that were run for the current frame, one after another
     /// (FR-816).
     done: Vec<bool>,
-    places: Places,
     /// The intensity and colour values it sends, watched for flashes.
     flashes: Vec<FlashWatch>,
     flashing: bool,
-}
-
-/// The place of each fixture along the stage from the left, from the front
-/// and in the patch (FR-830).
-#[derive(Debug, Default)]
-struct Places {
-    ranks: Vec<[usize; 3]>,
-    keys: Vec<[(f32, u32); 3]>,
-    order: Vec<usize>,
 }
 
 #[derive(Debug, Default)]
@@ -156,6 +190,22 @@ pub(super) struct EffectEngine {
     frame_time: Option<Instant>,
 }
 
+/// A lane of an instance that drives nothing on a group channel because its
+/// value differs between fixtures: a cell of the output matrix in error.
+// @req FR-975
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct EffectCellError {
+    pub instance: String,
+    pub output: String,
+    pub group: String,
+    pub channel: String,
+    /// What is shown under the name of the instance.
+    pub message: String,
+}
+
+const PHASED_ON_CHANNEL: &str = "Phased lane on a group channel";
+
 /// A start or stop of an instance that waits for its beat.
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
 #[ts(export)]
@@ -166,6 +216,9 @@ pub struct QueuedEffect {
     /// The beat at which it happens.
     pub beat: f64,
 }
+
+/// The group and group channel a value passes, with their processing.
+type Via<'a> = Option<(&'a str, &'a str, Processing)>;
 
 /// One value of one output of a running instance.
 pub(super) struct EffectSource<'a> {
@@ -179,7 +232,7 @@ pub(super) struct EffectSource<'a> {
     /// The share the instance has faded in.
     pub(super) weight: f32,
     /// The group and group channel it passes, with their processing.
-    pub(super) via: Option<(&'a str, &'a str, Processing)>,
+    pub(super) via: Via<'a>,
 }
 
 fn no_effect(name: &str) -> EngineError {
@@ -211,7 +264,7 @@ impl Engine {
             .filter(|r| {
                 r.memory
                     .iter()
-                    .chain(r.after.iter().flatten())
+                    .chain(r.after.iter().flatten().flatten())
                     .any(|m| m.flashing)
             })
             .map(|r| r.name.clone())
@@ -304,6 +357,15 @@ impl Engine {
                 *colour = super::Step::Name(std::mem::take(&mut reference.colour));
             }
         }
+        // Spread steps of before chose an order of their own, which the
+        // order of the instance took over.
+        // @req FR-967
+        for step in &mut definition.steps {
+            if step.kind == StepKind::Spread {
+                step.settings.remove("order");
+                step.settings.remove("along");
+            }
+        }
         let index = self.definition_index(&definition.name).ok();
         definition.check().map_err(|e| EngineError(e.0))?;
         definition = definition.spelled();
@@ -321,7 +383,7 @@ impl Engine {
                     .retain(|name, _| inputs.iter().any(|i| &i.name == name));
                 let outputs = &definition.outputs;
                 instance
-                    .outputs
+                    .channels
                     .retain(|name, _| outputs.iter().any(|o| &o.name == name));
             }
         }
@@ -429,16 +491,71 @@ impl Engine {
             .ok_or_else(|| no_instance(name))
     }
 
+    pub(super) fn instance(&self, name: &str) -> Result<&EffectInstance, EngineError> {
+        Ok(&self.effects.show.instances[self.instance_index(name)?])
+    }
+
+    /// The output `name` of the definition, as it spells it (FR-833).
+    pub(super) fn output_of(&self, definition: &str, name: &str) -> Result<String, EngineError> {
+        let found = &self.effects.show.definitions[self.definition_index(definition)?];
+        spelling(name, found.outputs.iter().map(|o| &o.name))
+            .cloned()
+            .ok_or_else(|| EngineError(format!("'{definition}' has no output '{name}'")))
+    }
+
+    /// Gives an instance another name. It keeps its place and goes on
+    /// running, and the controls, displays, MIDI links, Session clips and
+    /// inputs that name it follow.
+    // @req FR-988
+    pub fn rename_effect_instance(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
+        let index = self.instance_index(from)?;
+        let to = to.trim().to_string();
+        if to.is_empty() {
+            return Err(EngineError("an instance needs a name".into()));
+        }
+        if to == from {
+            return Ok(());
+        }
+        if self.instance_index(&to).is_ok() {
+            return Err(EngineError(format!("there is already an instance '{to}'")));
+        }
+        self.effects.show.instances[index].name.clone_from(&to);
+        for instance in &mut self.effects.show.instances {
+            for connection in instance.inputs.values_mut() {
+                if let EffectConnection::Output { instance, .. } = connection
+                    && instance == from
+                {
+                    instance.clone_from(&to);
+                }
+            }
+        }
+        for queued in &mut self.effects.queued {
+            if queued.0 == from {
+                queued.0.clone_from(&to);
+            }
+        }
+        for running in &mut self.runtime_mut().running {
+            if running.name == from {
+                running.name.clone_from(&to);
+            }
+        }
+        self.rename_effect_uses(from, &to);
+        self.relink();
+        Ok(())
+    }
+
     /// Creates the instance, or changes the one of the same name; a running
     /// one keeps running.
-    // @req FR-814
+    // @req FR-960, FR-961
     pub fn set_effect_instance(&mut self, mut instance: EffectInstance) -> Result<(), EngineError> {
         instance.name = instance.name.trim().to_string();
         if instance.name.is_empty() {
             return Err(EngineError("an instance needs a name".into()));
         }
         let index = self.definition_index(&instance.definition)?;
-        self.group_index(&instance.group)?;
+        for target in &instance.targets {
+            self.check_target(target)?;
+        }
         let definition = &self.effects.show.definitions[index];
         spell_connections(&mut instance, definition);
         for input in instance.inputs.keys() {
@@ -449,13 +566,8 @@ impl Engine {
                 )));
             }
         }
-        for output in instance.outputs.keys() {
-            if !definition.outputs.iter().any(|o| &o.name == output) {
-                return Err(EngineError(format!(
-                    "'{}' has no output '{output}'",
-                    definition.name
-                )));
-            }
+        for output in instance.channels.keys() {
+            self.output_of(&instance.definition, output)?;
         }
         for connection in instance.inputs.values_mut() {
             if let EffectConnection::Output {
@@ -467,12 +579,93 @@ impl Engine {
                 *output = self.check_feed(&instance.name, from, output, after)?;
             }
         }
+        self.replace_instance(instance)
+    }
+
+    /// Stores a checked instance with its order brought up to date.
+    pub(super) fn replace_instance(
+        &mut self,
+        mut instance: EffectInstance,
+    ) -> Result<(), EngineError> {
+        settle(&mut instance, &self.groups, &self.fixtures);
         match self.instance_index(&instance.name) {
             Ok(i) => self.effects.show.instances[i] = instance,
             Err(_) => self.effects.show.instances.push(instance),
         }
         self.relink();
         Ok(())
+    }
+
+    /// Brings every instance up to date with the groups and fixtures of the
+    /// show: fixtures that left drop out, new ones of a targeted group join
+    /// (FR-966).
+    // @req FR-966
+    pub(super) fn settle_effects(&mut self) {
+        for instance in &mut self.effects.show.instances {
+            settle(instance, &self.groups, &self.fixtures);
+        }
+        self.relink();
+    }
+
+    /// Takes removed fixtures out of the targets and channel choices.
+    pub(super) fn forget_effect_fixtures(&mut self, gone: &[FixtureId]) {
+        let gone = |t: &EffectTarget| matches!(t, EffectTarget::Fixture { fixture } if gone.contains(fixture));
+        for instance in &mut self.effects.show.instances {
+            instance.targets.retain(|t| !gone(t));
+            for choices in instance.channels.values_mut() {
+                choices.retain(|c| !c.target.as_ref().is_some_and(gone));
+            }
+            instance.channels.retain(|_, c| !c.is_empty());
+        }
+        self.settle_effects();
+    }
+
+    /// The names of the instances that target the group `group` or one of
+    /// its group channels, or read one.
+    // @req FR-056, FR-998
+    pub(super) fn effect_users_of_group<'a>(
+        &'a self,
+        group: &'a str,
+    ) -> impl Iterator<Item = &'a str> {
+        self.effects
+            .show
+            .instances
+            .iter()
+            .filter(move |i| {
+                i.targets.iter().any(|t| {
+                    matches!(t, EffectTarget::Group { group: g }
+                        | EffectTarget::GroupChannel { group: g, .. } if g == group)
+                }) || i.inputs.values().any(
+                    |c| matches!(c, EffectConnection::GroupChannel { group: g, .. } if g == group),
+                )
+            })
+            .map(|i| i.name.as_str())
+    }
+
+    /// Takes a deleted group, or with `channel` one of its group channels,
+    /// out of the targets, channel choices and inputs of the instances; the
+    /// caller brings their order up to date.
+    // @req FR-998
+    pub(super) fn forget_effect_group(&mut self, group: &str, channel: Option<&str>) {
+        let gone = |t: &EffectTarget| match t {
+            EffectTarget::Group { group: g } => channel.is_none() && g == group,
+            EffectTarget::GroupChannel {
+                group: g,
+                channel: c,
+            } => g == group && channel.is_none_or(|x| x == c),
+            EffectTarget::Fixture { .. } => false,
+        };
+        for instance in &mut self.effects.show.instances {
+            instance.targets.retain(|t| !gone(t));
+            for choices in instance.channels.values_mut() {
+                choices.retain(|c| !c.target.as_ref().is_some_and(gone));
+            }
+            instance.channels.retain(|_, c| !c.is_empty());
+            instance.inputs.retain(|_, connection| {
+                !matches!(connection, EffectConnection::GroupChannel { group: g, channel: c }
+                    if g == group && channel.is_none_or(|x| x == c))
+            });
+        }
     }
 
     /// Whether `to` may read `output` of `from`: the output must exist and
@@ -560,6 +753,22 @@ impl Engine {
         }
         for k in 0..running.len() {
             let bound = self.bind(&running[k].name, &running[..k]);
+            // New numbers count at once, not only from the next frame on.
+            let numbers = |b: &Option<Bound>| -> Vec<(usize, usize)> {
+                b.iter()
+                    .flat_map(|b| &b.entries)
+                    .map(|e| (e.i, e.n))
+                    .collect()
+            };
+            if numbers(&running[k].bound) != numbers(&bound) {
+                let Running { memory, after, .. } = &mut running[k];
+                for memory in memory
+                    .iter_mut()
+                    .chain(after.iter_mut().flatten().flatten())
+                {
+                    memory.ran = None;
+                }
+            }
             running[k].bound = bound;
         }
         self.runtime_mut().running = running;
@@ -609,28 +818,190 @@ impl Engine {
                 }
             })
             .collect();
+        let (entries, ordered) = self.entries(instance, !plan.per_fixture_outputs().is_empty());
+        let places: HashMap<FixtureId, usize> = entries
+            .iter()
+            .enumerate()
+            .map(|(k, e)| (e.fixture, k))
+            .collect();
+        let drives = self.drives(instance, definition, &plan, &entries, &places);
+        let mut by_entry = vec![Vec::new(); entries.len()];
+        for (d, drive) in drives.iter().enumerate() {
+            by_entry[drive.entry].push(d);
+        }
         Some(Bound {
             instance: index,
-            group: self
-                .groups
-                .iter()
-                .position(|g| g.name == instance.group)
-                .unwrap_or_default(),
-            outputs: instance.outputs.keys().map(|o| plan.output(o)).collect(),
             colours: plan.colours(&self.table(None)),
             after: definition.reads_before().then(|| {
                 definition
                     .outputs
                     .iter()
-                    .map(|o| (plan.output(&o.name), instance.outputs.get(&o.name).cloned()))
+                    .map(|o| plan.output(&o.name))
                     .collect()
             }),
             inputs,
+            entries,
+            places,
+            ordered,
+            drives,
+            by_entry,
             plan,
         })
     }
 
-    // @req FR-814
+    /// The fixtures the instance runs for and how many of them are in its
+    /// order: those of its order, numbered by it, then those that only a
+    /// group channel target reaches, numbered in their group.
+    // @req FR-964, FR-968, FR-977, FR-997
+    fn entries(&self, instance: &EffectInstance, phased: bool) -> (Vec<Entry>, usize) {
+        let n = instance.order.len();
+        let mut entries: Vec<Entry> = instance
+            .order
+            .iter()
+            .zip(numbers(instance, &self.groups, phased))
+            .enumerate()
+            .map(|(place, (&fixture, (i, n)))| Entry {
+                fixture,
+                place,
+                i,
+                n,
+            })
+            .collect();
+        let same = instance.direction == EffectDirection::SameForAll;
+        let mut seen: BTreeSet<u32> = instance.order.iter().map(|f| f.0).collect();
+        for target in &instance.targets {
+            let EffectTarget::GroupChannel { group, .. } = target else {
+                continue;
+            };
+            if let Some(group) = self.groups.iter().find(|g| &g.name == group) {
+                let n = group.fixtures.len();
+                for (i, &fixture) in group.fixtures.iter().enumerate() {
+                    if seen.insert(fixture.0) {
+                        let place = i;
+                        let (i, n) = if same { (0, 1) } else { (i, n) };
+                        entries.push(Entry {
+                            fixture,
+                            place,
+                            i,
+                            n,
+                        });
+                    }
+                }
+            }
+        }
+        let ordered = if n == 0 { entries.len() } else { n };
+        (entries, ordered)
+    }
+
+    /// The channels that the outputs of `instance` drive on its `entries`.
+    // @req FR-815, FR-962, FR-963
+    fn drives(
+        &self,
+        instance: &EffectInstance,
+        definition: &EffectDefinition,
+        plan: &Plan,
+        entries: &[Entry],
+        places: &HashMap<FixtureId, usize>,
+    ) -> Vec<Drive> {
+        // The targeted group that names the choices, and the group of the
+        // show whose channels the level passes.
+        let groups: Vec<(Option<&str>, Option<usize>)> = instance
+            .order
+            .iter()
+            .map(|&f| {
+                let targeted = owner(instance, &self.groups, f);
+                let home = self.groups.iter().position(|g| match targeted {
+                    Some(name) => g.name == name,
+                    None => g.fixtures.contains(&f),
+                });
+                (targeted, home)
+            })
+            .collect();
+        let mut drives = Vec::new();
+        for (output, published) in definition.outputs.iter().enumerate() {
+            let Some(slot) = plan.output(&published.name) else {
+                continue;
+            };
+            let drive = |entry, to| Drive {
+                output,
+                slot,
+                entry,
+                to,
+            };
+            for (k, (&(targeted, home), entry)) in groups.iter().zip(entries).enumerate() {
+                for attribute in attributes(instance, &published.name, entry.fixture, targeted) {
+                    let to = DriveTo::Fixture {
+                        attribute,
+                        group: home,
+                    };
+                    drives.push(drive(k, to));
+                }
+            }
+            // @req FR-969, FR-975
+            let differs = differs(instance, plan, &published.name);
+            for (target, t) in instance.targets.iter().enumerate() {
+                let EffectTarget::GroupChannel { group, channel } = t else {
+                    continue;
+                };
+                if differs || !drives_channel(instance, &published.name, t, channel) {
+                    continue;
+                }
+                let found = self.groups.iter().find(|g| &g.name == group);
+                for fixture in found.iter().flat_map(|g| &g.fixtures) {
+                    if let Some(&k) = places.get(fixture) {
+                        drives.push(drive(k, DriveTo::Channel { target }));
+                    }
+                }
+            }
+        }
+        drives
+    }
+
+    /// By definition name, the outputs whose value can differ between
+    /// fixtures. A definition that is listed is phased, and only its
+    /// instances have a Direction.
+    // @req FR-972, FR-973
+    pub fn per_fixture_outputs(&self) -> BTreeMap<String, Vec<String>> {
+        self.effects
+            .plans
+            .iter()
+            .filter(|(_, plan)| !plan.per_fixture_outputs().is_empty())
+            .map(|(name, plan)| (name.clone(), plan.per_fixture_outputs().to_vec()))
+            .collect()
+    }
+
+    /// The group channels that a lane would drive with a value per fixture.
+    // @req FR-975, FR-997
+    pub fn effect_errors(&self) -> Vec<EffectCellError> {
+        let mut errors = Vec::new();
+        for instance in &self.effects.show.instances {
+            let Some(plan) = self.effects.plans.get(&instance.definition) else {
+                continue;
+            };
+            for output in plan.per_fixture_outputs() {
+                if !differs(instance, plan, output) {
+                    continue;
+                }
+                for target in &instance.targets {
+                    let EffectTarget::GroupChannel { group, channel } = target else {
+                        continue;
+                    };
+                    if drives_channel(instance, output, target, channel) {
+                        errors.push(EffectCellError {
+                            instance: instance.name.clone(),
+                            output: output.clone(),
+                            group: group.clone(),
+                            channel: channel.clone(),
+                            message: PHASED_ON_CHANNEL.into(),
+                        });
+                    }
+                }
+            }
+        }
+        errors
+    }
+
+    // @req FR-960
     pub fn remove_effect_instance(&mut self, name: &str) -> Result<(), EngineError> {
         let index = self.instance_index(name)?;
         self.effects.show.instances.remove(index);
@@ -747,7 +1118,7 @@ impl Engine {
 
     /// Ends what a column or a scene started: an instance that a button
     /// started goes on until its button releases it.
-    // @req FR-835, FR-837
+    // @req FR-991, FR-837
     pub(super) fn drop_effect(&mut self, name: &str, at: Instant) {
         if !self
             .runtime()
@@ -794,7 +1165,7 @@ impl Engine {
 
     /// Stops every running instance, over its fade time, and drops the
     /// starts that wait, however they were started.
-    // @req FR-835
+    // @req FR-991
     pub fn stop_all_effects(&mut self) {
         self.effects.queued.clear();
         self.fade_out_all_effects(Instant::now());
@@ -955,13 +1326,40 @@ impl Engine {
                 spell_connections(instance, definition);
             }
         }
+        // @req FR-998
+        let gone: Vec<String> = self
+            .effects
+            .show
+            .instances
+            .iter()
+            .flat_map(|i| &i.targets)
+            .filter_map(|t| match t {
+                EffectTarget::Group { group } | EffectTarget::GroupChannel { group, .. } => {
+                    self.group_index(group).is_err().then(|| group.clone())
+                }
+                EffectTarget::Fixture { .. } => None,
+            })
+            .collect();
+        for group in gone {
+            self.forget_effect_group(&group, None);
+        }
+        self.settle_effects();
     }
 
-    /// Keeps the instances of a renamed group with it.
+    /// Keeps the instances of a renamed group with it; the caller links them
+    /// again once the group has its new name.
     pub(super) fn rename_effect_group(&mut self, from: &str, to: &str) {
+        let rename = |target: &mut EffectTarget| {
+            if let EffectTarget::Group { group } | EffectTarget::GroupChannel { group, .. } = target
+                && group == from
+            {
+                *group = to.to_string();
+            }
+        };
         for instance in &mut self.effects.show.instances {
-            if instance.group == from {
-                instance.group = to.to_string();
+            instance.targets.iter_mut().for_each(rename);
+            for choice in instance.channels.values_mut().flatten() {
+                choice.target.iter_mut().for_each(rename);
             }
             for connection in instance.inputs.values_mut() {
                 if let EffectConnection::GroupChannel { group, .. } = connection
@@ -971,20 +1369,35 @@ impl Engine {
                 }
             }
         }
-        self.relink();
     }
 
-    /// Keeps the outputs and inputs of the instances with a renamed group
-    /// channel; running instances go on.
-    // @req FR-354, FR-814, FR-815
+    /// Keeps the targets, choices and inputs of the instances with a renamed
+    /// group channel; running instances go on.
+    // @req FR-354, FR-815, FR-960, FR-961
     pub(super) fn rename_effect_channel(&mut self, group: &str, from: &str, to: &str) {
+        let renamed = |name: &str| EffectTarget::GroupChannel {
+            group: group.to_string(),
+            channel: name.to_string(),
+        };
+        let (old, new) = (renamed(from), renamed(to));
         for instance in &mut self.effects.show.instances {
-            if instance.group == group {
-                for target in instance.outputs.values_mut() {
-                    if let EffectTarget::Channel { channel } = target
-                        && channel == from
-                    {
-                        *channel = to.to_string();
+            if instance.targets.contains(&old) {
+                for target in instance.targets.iter_mut().filter(|t| **t == old) {
+                    target.clone_from(&new);
+                }
+                for choice in instance.channels.values_mut().flatten() {
+                    if choice.target.as_ref().is_some_and(|t| t != &old) {
+                        continue;
+                    }
+                    if choice.target.is_some() {
+                        choice.target = Some(new.clone());
+                    }
+                    for channel in &mut choice.channels {
+                        if let EffectChannel::Channel { channel } = channel
+                            && channel == from
+                        {
+                            *channel = to.to_string();
+                        }
                     }
                 }
             }
@@ -1104,7 +1517,7 @@ impl Engine {
     /// Runs every running instance up to the frame at `now`, once per frame,
     /// and gives `add` what its connected outputs send to each fixture
     /// channel.
-    // @req FR-814, FR-815, FR-822
+    // @req FR-815, FR-822, FR-960
     pub(super) fn effect_sources<'a>(
         &'a self,
         routing: &Routing<'a>,
@@ -1145,18 +1558,10 @@ impl Engine {
                 continue;
             }
             let instance = &self.effects.show.instances[bound.instance];
-            if self
-                .groups
-                .get(bound.group)
-                .is_none_or(|g| g.name != instance.group)
-            {
-                let found = self.groups.iter().position(|g| g.name == instance.group);
-                bound.group = found.unwrap_or(usize::MAX);
-            }
-            let Some(group) = self.groups.get(bound.group) else {
+            let n = bound.entries.len();
+            if n == 0 {
                 continue;
-            };
-            let n = group.fixtures.len();
+            }
             let plan = &bound.plan;
             let start = running.start;
             let memory = running
@@ -1166,8 +1571,8 @@ impl Engine {
                 memory.reshape(plan, n);
             }
             let (slots, states, count) = (plan.slots(), plan.states(), plan.inputs());
-            for i in 0..n {
-                self.gather(&bound.inputs, before, memory, i);
+            for (k, entry) in bound.entries.iter().enumerate() {
+                self.gather(&bound.inputs, before, memory, (k, entry.place));
             }
             // Reading the same frame again runs nothing; a value that changed
             // in between runs it without time passing.
@@ -1178,28 +1583,24 @@ impl Engine {
                 memory.given.copy_from_slice(&memory.inputs);
                 memory.t += dt;
                 memory.beat += dt * tempo / 60.0;
-                if plan.uses_ranks() {
-                    self.places(&group.fixtures, &mut memory.places);
-                }
                 let grid = self.show_grid(frame);
-                for i in 0..n {
-                    let values = &mut memory.values[i * slots..(i + 1) * slots];
-                    values[..count].copy_from_slice(&memory.given[i * count..(i + 1) * count]);
+                for (k, entry) in bound.entries.iter().enumerate() {
+                    let values = &mut memory.values[k * slots..(k + 1) * slots];
+                    values[..count].copy_from_slice(&memory.given[k * count..(k + 1) * count]);
                     let at = Moment {
                         t: memory.t,
                         dt,
                         beat: memory.beat,
                         dbeat: dt * tempo / 60.0,
-                        i,
-                        n,
+                        i: entry.i,
+                        n: entry.n,
                         // @req FR-916
                         speed: speed * f64::from(running.speed),
-                        ranks: memory.places.ranks.get(i).copied(),
                         grid,
                     };
                     plan.run(
                         values,
-                        &mut memory.memory[i * states..(i + 1) * states],
+                        &mut memory.memory[k * states..(k + 1) * states],
                         &bound.colours,
                         &at,
                     );
@@ -1211,31 +1612,91 @@ impl Engine {
             if running.stopping && weight <= 0.0 {
                 continue;
             }
-            let count = group.fixtures.len() * bound.outputs.len();
-            memory.flashes.resize(count, FlashWatch::default());
+            memory
+                .flashes
+                .resize(bound.drives.len(), FlashWatch::default());
             let (flashes, t) = (&mut memory.flashes, memory.t);
-            self.send_outputs(
-                instance,
-                group,
-                &bound.outputs,
-                (running.order, weight),
-                (&memory.values, &memory.plan),
-                routing,
-                &mut |place, source| {
-                    // @req FR-838
-                    if is_light(source.attribute) {
-                        flashes[place].see(t, source.level);
-                    }
-                    add(source);
-                },
-            );
+            for (place, drive) in bound.drives.iter().enumerate() {
+                let value = memory.values[drive.entry * slots + drive.slot];
+                let sent = plan.kind(drive.slot).normalise(value) * 100.0;
+                let fixture = bound.entries[drive.entry].fixture;
+                let Some((attribute, level, via)) =
+                    self.passed(instance, fixture, drive.to, sent, routing)
+                else {
+                    continue;
+                };
+                // @req FR-838
+                if is_light(attribute) {
+                    flashes[place].see(t, level);
+                }
+                add(EffectSource {
+                    fixture,
+                    attribute,
+                    name: &instance.name,
+                    sent,
+                    level,
+                    order: running.order,
+                    weight,
+                    via,
+                });
+            }
             memory.flashing = flashes.iter().any(|f| f.flashing(t));
         }
     }
 
-    /// Writes the inputs of fixture `i` into `memory`.
-    // @req FR-814, FR-817
-    fn gather(&self, inputs: &[Input], before: &[Running], memory: &mut Memory, i: usize) {
+    /// Where a drive puts `sent` on `fixture`: the attribute of the fixture,
+    /// the value there and the group channel it passes; none while the
+    /// channel does not reach the fixture.
+    // @req FR-360, FR-815, FR-976
+    fn passed<'a>(
+        &'a self,
+        instance: &'a EffectInstance,
+        fixture: FixtureId,
+        to: DriveTo,
+        sent: f32,
+        routing: &Routing<'a>,
+    ) -> Option<(Attribute, f32, Via<'a>)> {
+        match to {
+            DriveTo::Fixture { attribute, group } => {
+                let channel = group
+                    .and_then(|g| self.groups.get(g))
+                    .and_then(|g| routing.get(g.name.as_str()))
+                    .and_then(|list| list.iter().find(|c| c.attribute == Some(attribute)));
+                let Some(channel) = channel else {
+                    return Some((attribute, sent, None));
+                };
+                let route = channel.routes.iter().find(|r| r.fixture == fixture)?;
+                let level = route.pass(channel.processing.shape(sent));
+                Some((route.attribute?, level, None))
+            }
+            DriveTo::Channel { target } => {
+                let EffectTarget::GroupChannel { group, channel } = &instance.targets[target]
+                else {
+                    return None;
+                };
+                let found = routing
+                    .get(group.as_str())?
+                    .iter()
+                    .find(|c| &c.name == channel)?;
+                let route = found.routes.iter().find(|r| r.fixture == fixture)?;
+                let level = route.pass(found.processing.shape(sent));
+                // The group channel is named to the report by the target.
+                let via = Some((group.as_str(), channel.as_str(), found.processing));
+                Some((route.attribute?, level, via))
+            }
+        }
+    }
+
+    /// Writes the inputs of the entry `k`, which stands at `place`, into
+    /// `memory`.
+    // @req FR-817, FR-961
+    fn gather(
+        &self,
+        inputs: &[Input],
+        before: &[Running],
+        memory: &mut Memory,
+        (k, place): (usize, usize),
+    ) {
         let count = inputs.len();
         for (slot, input) in inputs.iter().enumerate() {
             let value = match &input.from {
@@ -1248,57 +1709,24 @@ impl Engine {
                     let block = source
                         .memory
                         .as_ref()
-                        .or_else(|| source.after.get(*output)?.as_ref())
+                        .or_else(|| source.after.get(*output)?.first()?.as_ref())
                         .filter(|m| m.n > 0);
                     block.map_or(input.default, |m| {
-                        let value = m.values[(i % m.n) * m.plan.slots() + from];
+                        let line = source.bound.as_ref().map_or(m.n, |b| b.ordered);
+                        let value = m.values[(place % line.clamp(1, m.n)) * m.plan.slots() + from];
                         input.kind.denormalise(m.plan.kind(*from).normalise(value))
                     })
                 }
                 Some(From::Connection(c)) => self.connected(c, input.kind).unwrap_or(input.default),
                 None => input.default,
             };
-            memory.inputs[i * count + slot] = value;
+            memory.inputs[k * count + slot] = value;
         }
     }
 
     /// The beat of the show at `now`, once it has a beat.
     fn show_grid(&self, now: Instant) -> Option<f64> {
         self.has_beat().then(|| self.beat_at(now))
-    }
-
-    /// Where each of `fixtures` comes from the left, from the front and in
-    /// the patch; those off the stage plan come last, in their order.
-    // @req FR-830
-    fn places(&self, fixtures: &[FixtureId], places: &mut Places) {
-        let Places { ranks, keys, order } = places;
-        keys.clear();
-        keys.extend(fixtures.iter().map(|&id| {
-            let place = self.placements().iter().find(|p| p.fixture == id);
-            let patch = self.fixtures().iter().find(|f| f.id == id);
-            let patch = patch.map_or(u32::MAX, |f| {
-                (u32::from(f.universe) << 16) | u32::from(f.address)
-            });
-            [
-                (place.map_or(f32::MAX, |p| p.x), 0),
-                // The plan counts the depth from the back.
-                (place.map_or(f32::MAX, |p| -p.y), 0),
-                (0.0, patch),
-            ]
-        }));
-        ranks.clear();
-        ranks.resize(fixtures.len(), [0; 3]);
-        for along in 0..3 {
-            order.clear();
-            order.extend(0..fixtures.len());
-            order.sort_unstable_by(|&a, &b| {
-                let (x, y) = (keys[a][along], keys[b][along]);
-                x.0.total_cmp(&y.0).then(x.1.cmp(&y.1)).then(a.cmp(&b))
-            });
-            for (rank, &i) in order.iter().enumerate() {
-                ranks[i][along] = rank;
-            }
-        }
     }
 
     /// Lets the instances that read the value before them act on the mixed
@@ -1326,10 +1754,7 @@ impl Engine {
                 continue;
             };
             let instance = &self.effects.show.instances[bound.instance];
-            let Some(group) = self.groups.iter().find(|g| g.name == instance.group) else {
-                continue;
-            };
-            let Some(i) = group.fixtures.iter().position(|&f| f == fixture.id) else {
+            let Some(&k) = bound.places.get(&fixture.id) else {
                 continue;
             };
             // @req FR-916
@@ -1337,162 +1762,104 @@ impl Engine {
             if running.stopping && weight <= 0.0 {
                 continue;
             }
-            let n = group.fixtures.len();
+            let entry = bound.entries[k];
+            let n = bound.entries.len();
             let plan = &bound.plan;
             let (slots, states, count) = (plan.slots(), plan.states(), plan.inputs());
-            let routes = routing.get(group.name.as_str());
-            running.after.resize_with(after.len(), || None);
-            for (memory, (slot, target)) in running.after.iter_mut().zip(after) {
+            running.after.resize_with(after.len(), Vec::new);
+            for (output, (memories, slot)) in running.after.iter_mut().zip(after).enumerate() {
                 let Some(slot) = *slot else {
                     continue;
                 };
-                let start = running.start;
-                let memory = memory.get_or_insert_with(|| Memory::new(plan, n, start));
-                if !Arc::ptr_eq(&memory.plan, plan) || memory.n != n {
-                    memory.reshape(plan, n);
+                // The channels of this fixture that the output acts on; it
+                // runs once even without any, for those that read it.
+                let mut acts: Vec<Option<Attribute>> = bound.by_entry[k]
+                    .iter()
+                    .map(|&d| bound.drives[d])
+                    .filter(|d| d.output == output)
+                    .filter_map(|d| self.passed(instance, fixture.id, d.to, 0.0, routing))
+                    .map(|passed| Some(passed.0))
+                    .collect();
+                if acts.is_empty() {
+                    acts.push(None);
                 }
-                if memory.ran != Some(frame) {
-                    memory.dt = frame.saturating_duration_since(memory.last).as_secs_f64();
-                    memory.last = memory.last.max(frame);
-                    memory.ran = Some(frame);
-                    memory.t += memory.dt;
-                    memory.beat += memory.dt * tempo / 60.0;
-                    memory.done.fill(false);
-                    if plan.uses_ranks() {
-                        self.places(&group.fixtures, &mut memory.places);
+                if memories.len() < acts.len() {
+                    memories.resize_with(acts.len(), || None);
+                }
+                for (memory, attribute) in memories.iter_mut().zip(acts) {
+                    let start = running.start;
+                    let memory = memory.get_or_insert_with(|| Memory::new(plan, n, start));
+                    if !Arc::ptr_eq(&memory.plan, plan) || memory.n != n {
+                        memory.reshape(plan, n);
                     }
-                    *runs += 1;
-                }
-                // The channel of this fixture that the output acts on.
-                let attribute = target.as_ref().and_then(|target| {
-                    let channel = routes.and_then(|list| {
-                        list.iter().find(|c| match target {
-                            EffectTarget::Attribute { attribute } => {
-                                c.attribute == Some(*attribute)
-                            }
-                            EffectTarget::Channel { channel } => &c.name == channel,
-                        })
-                    });
-                    match (channel, target) {
-                        (Some(c), _) => {
-                            c.routes.iter().find(|r| r.fixture == fixture.id)?.attribute
+                    if memory.ran != Some(frame) {
+                        memory.dt = frame.saturating_duration_since(memory.last).as_secs_f64();
+                        memory.last = memory.last.max(frame);
+                        memory.ran = Some(frame);
+                        memory.t += memory.dt;
+                        memory.beat += memory.dt * tempo / 60.0;
+                        memory.done.fill(false);
+                        *runs += 1;
+                    }
+                    let mut mix =
+                        attribute.and_then(|a| channels.iter_mut().find(|c| c.attribute == a));
+                    let under = mix.as_ref().map_or(0.0, |m| m.value());
+                    self.gather(&bound.inputs, before, memory, (k, entry.place));
+                    let inputs = &mut memory.inputs[k * count..(k + 1) * count];
+                    for (value, input) in inputs.iter_mut().zip(&bound.inputs) {
+                        if input.before {
+                            *value = input.kind.denormalise(under / 100.0);
                         }
-                        (None, EffectTarget::Attribute { attribute }) => Some(*attribute),
-                        _ => None,
                     }
-                });
-                let mut mix =
-                    attribute.and_then(|a| channels.iter_mut().find(|c| c.attribute == a));
-                let under = mix.as_ref().map_or(0.0, |m| m.value());
-                self.gather(&bound.inputs, before, memory, i);
-                let inputs = &mut memory.inputs[i * count..(i + 1) * count];
-                for (value, input) in inputs.iter_mut().zip(&bound.inputs) {
-                    if input.before {
-                        *value = input.kind.denormalise(under / 100.0);
+                    let same =
+                        memory.done[k] && *inputs == memory.given[k * count..(k + 1) * count];
+                    if !same {
+                        // Run again in the same frame, no time passes.
+                        let dt = if memory.done[k] { 0.0 } else { memory.dt };
+                        memory.given[k * count..(k + 1) * count].copy_from_slice(inputs);
+                        let values = &mut memory.values[k * slots..(k + 1) * slots];
+                        values[..count].copy_from_slice(inputs);
+                        let at = Moment {
+                            t: memory.t,
+                            dt,
+                            beat: memory.beat,
+                            dbeat: dt * tempo / 60.0,
+                            i: entry.i,
+                            n: entry.n,
+                            // @req FR-916
+                            speed: speed * f64::from(running.speed),
+                            grid: self.show_grid(frame),
+                        };
+                        plan.run(
+                            values,
+                            &mut memory.memory[k * states..(k + 1) * states],
+                            &bound.colours,
+                            &at,
+                        );
+                        memory.done[k] = true;
                     }
-                }
-                let same = memory.done[i] && *inputs == memory.given[i * count..(i + 1) * count];
-                if !same {
-                    // Run again in the same frame, no time passes.
-                    let dt = if memory.done[i] { 0.0 } else { memory.dt };
-                    memory.given[i * count..(i + 1) * count].copy_from_slice(inputs);
-                    let values = &mut memory.values[i * slots..(i + 1) * slots];
-                    values[..count].copy_from_slice(inputs);
-                    let at = Moment {
-                        t: memory.t,
-                        dt,
-                        beat: memory.beat,
-                        dbeat: dt * tempo / 60.0,
-                        i,
-                        n,
-                        // @req FR-916
-                        speed: speed * f64::from(running.speed),
-                        ranks: memory.places.ranks.get(i).copied(),
-                        grid: self.show_grid(frame),
-                    };
-                    plan.run(
-                        values,
-                        &mut memory.memory[i * states..(i + 1) * states],
-                        &bound.colours,
-                        &at,
-                    );
-                    memory.done[i] = true;
-                }
-                if let Some(mix) = &mut mix {
-                    let value = memory.values[i * slots + slot];
-                    let value = plan.kind(slot).normalise(value) * 100.0;
-                    mix.replace(&instance.name, running.order, value, weight);
-                    // @req FR-838
-                    if attribute.is_some_and(is_light) {
-                        memory.flashes.resize(n, FlashWatch::default());
-                        memory.flashes[i].see(memory.t, value);
-                        memory.flashing = memory.flashes.iter().any(|f| f.flashing(memory.t));
+                    if let Some(mix) = &mut mix {
+                        let value = memory.values[k * slots + slot];
+                        let value = plan.kind(slot).normalise(value) * 100.0;
+                        mix.replace(&instance.name, running.order, value, weight);
+                        // @req FR-838
+                        if attribute.is_some_and(is_light) {
+                            memory.flashes.resize(n, FlashWatch::default());
+                            memory.flashes[k].see(memory.t, value);
+                            memory.flashing = memory.flashes.iter().any(|f| f.flashing(memory.t));
+                        }
                     }
                 }
             }
         }
     }
+}
 
-    /// The values of the connected outputs of one instance, through the group
-    /// channel where the target has one (FR-360).
-    #[allow(clippy::too_many_arguments)]
-    fn send_outputs<'a>(
-        &'a self,
-        instance: &'a EffectInstance,
-        group: &'a Group,
-        slots: &[Option<usize>],
-        (order, weight): (u64, f32),
-        (values, plan): (&[f32], &Plan),
-        routing: &Routing<'a>,
-        // Takes the place of the value among all of the instance, too.
-        add: &mut dyn FnMut(usize, EffectSource<'a>),
-    ) {
-        let channels = routing.get(group.name.as_str());
-        for (output, (target, slot)) in instance.outputs.values().zip(slots).enumerate() {
-            let Some(slot) = *slot else {
-                continue;
-            };
-            let channel = channels.and_then(|list| {
-                list.iter().find(|c| match target {
-                    EffectTarget::Attribute { attribute } => c.attribute == Some(*attribute),
-                    EffectTarget::Channel { channel } => &c.name == channel,
-                })
-            });
-            for (i, &fixture) in group.fixtures.iter().enumerate() {
-                let value = values[i * plan.slots() + slot];
-                let sent = plan.kind(slot).normalise(value) * 100.0;
-                let routed = channel.map(|channel| {
-                    let route = channel.routes.iter().find(|r| r.fixture == fixture)?;
-                    Some((route.attribute?, route.pass(channel.processing.shape(sent))))
-                });
-                let (attribute, level) = match (routed, target) {
-                    (Some(Some(routed)), _) => routed,
-                    (None, EffectTarget::Attribute { attribute }) => (*attribute, sent),
-                    _ => continue,
-                };
-                // The group channel is named to the report by the target.
-                let via = match (target, channel) {
-                    (EffectTarget::Channel { channel: name }, Some(c)) => {
-                        Some((group.name.as_str(), name.as_str(), c.processing))
-                    }
-                    _ => None,
-                };
-                add(
-                    i * slots.len() + output,
-                    EffectSource {
-                        fixture,
-                        attribute,
-                        name: &instance.name,
-                        sent,
-                        level,
-                        order,
-                        weight,
-                        via,
-                    },
-                );
-            }
-        }
-    }
+/// Whether the lane `output` of `instance` has a value per fixture.
+// @req FR-975, FR-997
+fn differs(instance: &EffectInstance, plan: &Plan, output: &str) -> bool {
+    instance.direction != EffectDirection::SameForAll
+        && plan.per_fixture_outputs().iter().any(|o| o == output)
 }
 
 /// Spells the names of the connections like the definition does (FR-833).
@@ -1503,9 +1870,9 @@ fn spell_connections(instance: &mut EffectInstance, definition: &EffectDefinitio
         .map(|(name, c)| (spelling(&name, inputs.clone()).cloned().unwrap_or(name), c))
         .collect();
     let outputs = definition.outputs.iter().map(|o| &o.name);
-    instance.outputs = std::mem::take(&mut instance.outputs)
+    instance.channels = std::mem::take(&mut instance.channels)
         .into_iter()
-        .map(|(name, t)| (spelling(&name, outputs.clone()).cloned().unwrap_or(name), t))
+        .map(|(name, c)| (spelling(&name, outputs.clone()).cloned().unwrap_or(name), c))
         .collect();
 }
 
@@ -1524,7 +1891,6 @@ impl Memory {
             memory: vec![f64::NAN; n * plan.states()],
             dt: 0.0,
             done: vec![false; n],
-            places: Places::default(),
             flashes: Vec::new(),
             flashing: false,
         }
@@ -1549,7 +1915,6 @@ impl Memory {
         self.inputs = self.given.clone();
         self.ran = None;
         self.done = vec![false; n];
-        self.places = Places::default();
         self.flashes.clear();
         self.flashing = false;
         self.plan = plan.clone();

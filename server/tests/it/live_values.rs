@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use common::effects::*;
 use common::fixture_type;
-use dmx_studio::effects::{EffectConnection, EffectInstance, EffectTarget, LaneType};
+use dmx_studio::effects::{EffectConnection, EffectInstance, LaneType};
 use dmx_studio::engine::{
     self, Attribute, Command, Engine, FixtureId, Percent, SourceKind, ValuesQuery, ValuesReport,
     WatchedChannel, WatchedGroupChannel, WatchedOutput,
@@ -43,14 +43,8 @@ fn rig() -> (Engine, Vec<FixtureId>) {
     let mut glow = EffectInstance {
         name: "Glow".into(),
         definition: "Level".into(),
-        group: "Front".into(),
-        outputs: [(
-            "Level".into(),
-            EffectTarget::Attribute {
-                attribute: Attribute::Red,
-            },
-        )]
-        .into(),
+        targets: vec![group("Front")],
+        channels: drives(&[("Level", Attribute::Red)]),
         ..EffectInstance::default()
     };
     glow.inputs

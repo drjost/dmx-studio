@@ -11,8 +11,7 @@ use std::time::Duration;
 use common::effects::{add, definition, input, read, step};
 use common::{temp_dir, temp_path};
 use dmx_studio::effects::{
-    BuiltIn, EffectDefinition, EffectInput, EffectInstance, EffectStep, EffectTarget, LaneType,
-    StepKind,
+    BuiltIn, EffectDefinition, EffectInput, EffectInstance, EffectStep, LaneType, StepKind,
 };
 use dmx_studio::engine::{self, Attribute, Cell, Engine, Step};
 use dmx_studio::output::Output;
@@ -306,9 +305,8 @@ fn secs(s: f64) -> Value {
 }
 
 /// A Clock step of `cycle` seconds that writes "Phase", spread over the
-/// fixtures from stage left to right.
-fn spread_clock(cycle: f32, mirrored: bool) -> [EffectStep; 2] {
-    let order = f32::from(u8::from(mirrored));
+/// fixtures in the order of the instance.
+fn spread_clock(cycle: f32) -> [EffectStep; 2] {
     [
         step(
             1,
@@ -317,12 +315,7 @@ fn spread_clock(cycle: f32, mirrored: bool) -> [EffectStep; 2] {
             &[add("Phase")],
         ),
         read(
-            step(
-                2,
-                StepKind::Spread,
-                &[("order", order), ("along", 0.0), ("amount", 1.0)],
-                &[add("Spread")],
-            ),
+            step(2, StepKind::Spread, &[("amount", 1.0)], &[add("Spread")]),
             "phase",
             "Phase",
         ),
@@ -336,7 +329,7 @@ fn breathe(name: &str, cycle: f32, floor: f32) -> EffectDefinition {
         builtin: Some(BuiltIn::Before),
         ..input("Before", LaneType::Dmx8, 0.0)
     };
-    let [clock, spread] = spread_clock(cycle, true);
+    let [clock, spread] = spread_clock(cycle);
     let wave = read(
         step(3, StepKind::Wave, &[("shape", 0.0)], &[add("Wave")]),
         "phase",
@@ -371,7 +364,7 @@ fn breathe(name: &str, cycle: f32, floor: f32) -> EffectDefinition {
 
 /// Fades the fixtures through four colour names of the master palette.
 fn colour_wave() -> EffectDefinition {
-    let [clock, spread] = spread_clock(8.0, true);
+    let [clock, spread] = spread_clock(8.0);
     let mut list = read(
         step(
             3,
@@ -395,7 +388,7 @@ fn colour_wave() -> EffectDefinition {
 
 /// Draws a circle with the moving heads.
 fn mover_circle() -> EffectDefinition {
-    let [clock, spread] = spread_clock(8.0, false);
+    let [clock, spread] = spread_clock(8.0);
     let circle = read(
         step(
             3,
@@ -429,11 +422,8 @@ fn instance(
     EffectInstance {
         name: name.into(),
         definition: definition.into(),
-        group: group.into(),
-        outputs: outputs
-            .iter()
-            .map(|&(output, attribute)| (output.into(), EffectTarget::Attribute { attribute }))
-            .collect(),
+        targets: vec![common::effects::group(group)],
+        channels: common::effects::drives(outputs),
         fade_ms: 1000,
         ..EffectInstance::default()
     }
