@@ -7,6 +7,7 @@ import MixDefaults from "../src/screens/settings/MixDefaults.svelte";
 import SignalFlow from "../src/SignalFlow.svelte";
 import { explain } from "../src/lib/channelsview";
 import { drawnWide } from "../src/lib/phone";
+import { forgetSearches } from "../src/lib/viewbar";
 import type { FlowReport } from "../src/protocol/FlowReport";
 import type { State } from "../src/protocol/State";
 import { channel, flowReport, flowShow } from "./fixtures/flow";
@@ -17,6 +18,7 @@ afterEach(() => {
   mounted = [];
   document.body.innerHTML = "";
   localStorage.clear();
+  forgetSearches();
 });
 
 /** Shows the channels without a source too, as with the option off (FR-1046). */
@@ -64,8 +66,13 @@ function press(element: HTMLElement) {
   element.click();
   flushSync();
 }
+/** Chooses an action of the ⋯ menu of the view bar. */
+function choose(name: string) {
+  press(button("More actions"));
+  press(button(name));
+}
 function search(value: string) {
-  const field = one('input[type="search"]') as HTMLInputElement;
+  const field = one('[data-zone="search"] input') as HTMLInputElement;
   field.value = value;
   field.dispatchEvent(new Event("input", { bubbles: true }));
   flushSync();
@@ -304,9 +311,9 @@ describe("Signal flow By fixture: folding and channel order", () => {
   it("folds and unfolds every fixture card", () => {
     showAll();
     view();
-    press(button("Collapse all"));
+    choose("Collapse all");
     expect(all("article section[aria-label]")).toEqual([]);
-    press(button("Expand all"));
+    choose("Expand all");
     expect(all("article section[aria-label]")).toHaveLength(5);
   });
 
@@ -357,7 +364,7 @@ describe("Signal flow By fixture: search", () => {
   it("opens folded fixtures and channels that match the group channel of a source", () => {
     view();
     press(button("Collapse Wash 2 · Intensity"));
-    press(button("Collapse all"));
+    choose("Collapse all");
     search("front wash · dim");
     expect(cards()).toEqual(["Wash 2"]);
     expect(rows("Wash 2 · Intensity")).toHaveLength(2);

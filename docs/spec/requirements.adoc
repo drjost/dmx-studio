@@ -6208,10 +6208,10 @@ Source:: prototype board Channels (toolbar: "115 faders shown . 2 set by hand", 
 
 [#FR-641]
 === FR-641: Title, hint and legend of the Signal flow view
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1104>>, <<FR-1097>>, <<FR-1103>>
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Approved by:: drjost, 2026-12-24
-To be replaced by:: FR-1104, FR-1097 and FR-1103 (description, mute and solo hint and legend in the ? popover of the view bar, column headings inside each card, the view named by the top-bar tab and the sub-view; ADR-0126); becomes obsolete when they are implemented (drjost, 2026-12-27)
 
 While the operator views the Signal flow view, the system shall show the name
 of the fixture or control it traces as a title with its group and address, a
@@ -6731,7 +6731,8 @@ buttons and are not listed one by one.
 
 [#FR-1080]
 === FR-1080: One view bar below the top bar
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>, <<NEED-016>>
 Priority:: should
 
@@ -6741,7 +6742,8 @@ Source:: drjost, 2026-12-27 (asked for "a harmonized layout for all using an ext
 
 [#FR-1081]
 === FR-1081: Fixed order of the zones of the view bar
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6751,7 +6753,8 @@ Source:: prototype docs/prototypes/view-bar/Main.dc.html; ADR-0126
 
 [#FR-1082]
 === FR-1082: Sub-views as one segmented control
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6761,7 +6764,8 @@ Source:: ADR-0126 (Setup Fixtures, Addresses, Stage plan; Live pages and Session
 
 [#FR-1083]
 === FR-1083: One search field in the same place and width
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6771,7 +6775,8 @@ Source:: ADR-0126; the matching rules of each search stay as in FR-346, FR-1021,
 
 [#FR-1084]
 === FR-1084: At most one filled primary button
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6781,7 +6786,8 @@ Source:: ADR-0126 (primary: Setup "+ Add fixtures", Effects "+ Effect", Definiti
 
 [#FR-1085]
 === FR-1085: Rare actions in the ⋯ menu
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6791,7 +6797,8 @@ Source:: ADR-0126; the entries per view are in FR-1091 to FR-1101
 
 [#FR-1086]
 === FR-1086: Legends and long hints in a ? popover
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6801,7 +6808,8 @@ Source:: ADR-0126; drjost, 2026-12-27 (legends and long hints move out of the ba
 
 [#FR-1087]
 === FR-1087: Panel toggles remembered per view
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6811,7 +6819,8 @@ Source:: ADR-0126; panels shown beside the content today from 1280 px: Setup Lib
 
 [#FR-1088]
 === FR-1088: The view bar stays one row
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6821,7 +6830,8 @@ Source:: ADR-0126 (wide layout from 1024 px, FR-501)
 
 [#FR-1089]
 === FR-1089: The view bar on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 
@@ -6831,7 +6841,8 @@ Source:: ADR-0126; drjost, 2026-12-27 ("Phone: view bar shrinks to sub-views, a 
 
 [#FR-1090]
 === FR-1090: No item of a view is removed
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: must
 
@@ -6841,7 +6852,8 @@ Source:: drjost, 2026-12-27 ("make sure no functionality get removed without me 
 
 [#FR-1091]
 === FR-1091: View bar of Setup
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-040>>, <<NEED-002>>
 Priority:: should
 
@@ -6851,7 +6863,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Setup); refines FR-322, F
 
 [#FR-1092]
 === FR-1092: Search the patch list in Setup
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-040>>, <<NEED-018>>
 Priority:: could
 
@@ -6861,7 +6874,8 @@ Source:: prototype docs/prototypes/view-bar ("Search fixtures or groups"); same 
 
 [#FR-1093]
 === FR-1093: Panels of Setup
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-040>>, <<NEED-002>>
 Priority:: should
 
@@ -6871,7 +6885,8 @@ Source:: ADR-0126; refines FR-303, FR-502, FR-322
 
 [#FR-1094]
 === FR-1094: View bar of Live
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-050>>, <<NEED-002>>
 Priority:: should
 
@@ -6881,7 +6896,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Live); refines FR-505, FR
 
 [#FR-1095]
 === FR-1095: View bar of Channels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-020>>, <<NEED-002>>
 Priority:: should
 
@@ -6891,7 +6907,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Channels); refines FR-334
 
 [#FR-1096]
 === FR-1096: Fixture properties as the right panel of Channels
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-020>>, <<NEED-002>>
 Priority:: should
 
@@ -6901,7 +6918,8 @@ Source:: ADR-0126; refines FR-331, FR-332, FR-349 (properties beside the faders)
 
 [#FR-1097]
 === FR-1097: View bar of Signal flow
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-002>>
 Priority:: should
 
@@ -6911,7 +6929,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Signal flow); the content
 
 [#FR-1098]
 === FR-1098: Mix defaults as the right panel of Signal flow
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-078>>
 Priority:: could
 
@@ -6921,7 +6940,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (right panel "Mix defaults
 
 [#FR-1099]
 === FR-1099: View bar of Effects, In the show
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
 
@@ -6931,7 +6951,8 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Effects: "The second tool
 
 [#FR-1100]
 === FR-1100: View bar of Effects, Definitions
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
 
@@ -6941,7 +6962,8 @@ Source:: ADR-0126; refines FR-800, FR-821, FR-845
 
 [#FR-1101]
 === FR-1101: View bar of Connections
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-048>>, <<NEED-002>>
 Priority:: should
 
@@ -6951,7 +6973,8 @@ Source:: ADR-0126; Connections has no tab in the top bar, so its name stays at t
 
 [#FR-1102]
 === FR-1102: Settings and Projects without a view bar
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-016>>, <<NEED-031>>
 Priority:: should
 
@@ -6961,17 +6984,19 @@ Source:: ADR-0126 (no sub-views, panels or selection to put into a view bar); FR
 
 [#FR-1103]
 === FR-1103: No page title inside Signal flow and Effects
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: could
 
 While the wide layout shows Signal flow or Effects, the system shall show no page title inside the view, the selected tab of the top bar and the selected sub-view naming what is shown.
 
-Source:: prototype docs/prototypes/view-bar ("page titles and descriptions inside content go"); waits for Q-567
+Source:: prototype docs/prototypes/view-bar ("page titles and descriptions inside content go"); Q-567
 
 [#FR-1104]
 === FR-1104: Description, hint, legend and column headings of Signal flow
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
 
@@ -10732,3 +10757,335 @@ channel and fade it to the stored value, and keep the hold on every channel
 set by hand that the scene does not hold.
 
 Source:: drjost, 2026-12-27 (answer to Q-580: as recommended)
+
+== Engine and output performance
+
+Draft for NEED-001, NEED-004, NEED-017, NEED-020 and NEED-044 (drjost,
+2026-12-27: "i would optimise the engine with the points you are
+suggesting. also the framerate may be adjustable in the global setting.
+reporting to web clients should not stall the animation engine and
+caculating only chainging channels sees like a good idea"; then "yes wirte
+spec"). Today the engine thread mixes every channel of every frame and also
+builds every Signal flow, Channels and Live values report between frames
+(ADR-0012); on the dev PC a frame takes 7 to 11 ms and one Signal flow report
+of 100 fixtures 19 to 43 ms, which is longer than a frame period of 25 ms.
+The design is in ADR-0128 (threads and snapshot) and ADR-0129 (incremental
+mixing). The work comes in two parts: *part 1* engine and output (FR-1180 to
+FR-1185, NFR-100 to NFR-104, NFR-106), *part 2* clients and measuring
+(FR-1186 to FR-1191 without FR-1189, NFR-105). The output stays byte-identical to today for the same
+inputs at the same frame times (NFR-100).
+
+[#FR-1180]
+=== FR-1180: Frame rate in the settings
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-017>>
+Priority:: should
+
+The system shall offer in Settings > Output a frame rate of 25, 30, 40 or 44
+frames per second, start with 40, and compute and send the frames at the
+chosen rate.
+
+Part 1. 40 is today's rate (FRAME_PERIOD of 25 ms), so a server that never
+changes the setting behaves as today. 44 is about the highest rate that a full
+DMX universe of 512 channels reaches on the cable. Where the setting is
+kept is Q-600.
+
+Source:: drjost, 2026-12-27 ("the framerate may be adjustable in the global setting"); idea list item 1
+
+[#FR-1181]
+=== FR-1181: Effects and fades keep their timing at every frame rate
+Status:: draft
+Traces to:: <<NEED-004>>, <<NEED-001>>
+Priority:: should
+
+When the operator changes the frame rate, the system shall send the next
+frame at the new rate without a gap longer than the longer of the two frame
+periods, and keep the speed, phase and timing of running effects, fades,
+flashes and transitions as before the change.
+
+Part 1. Effects, fades and transitions already follow the clock, not the
+frame count (ADR-0112, ADR-0115), so a different rate changes only the number of
+steps of a movement that are sent, not how long it takes.
+
+Source:: idea list item 1 ("output and effects use it")
+
+[#FR-1182]
+=== FR-1182: Sparse send as an option
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-017>>
+Priority:: should
+
+Where the operator has switched on "Sparse send" in Settings > Output, the
+system shall send a universe whose values are the same as in its last three
+sends again every 800 ms to 1 s instead of every frame, and send it in the
+first frame in which a value changes.
+
+Part 1. The option is off at the start, so every universe is sent in every
+frame as today (drjost, answer to Q-601). It is one switch for the server,
+beside the frame rate of FR-1180, not one per route: the operator who turns
+it on checks the nodes once, and TC-131 covers nodes of other makers. The
+repeat follows E1.31 (sACN), which lets a source stop after three unchanged
+packets if it keeps sending every 800 ms to 1 s; Art-Net nodes keep their
+last values for at least that long. How NFR-001, NFR-070 and NFR-092 read:
+Q-602.
+
+Source:: idea list item 9; drjost, 2026-12-27 (answer to Q-601: "add an option to use sparse send, default is send every frame")
+
+[#FR-1183]
+=== FR-1183: A slow node never holds a frame
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-017>>
+Priority:: must
+
+If sending to a node has not finished when the next frame is due, then the
+system shall compute that frame on time and send each universe's newest
+values with the next send to that node, without the older frames it missed.
+
+Part 1. Sending runs on a thread of its own with a non-blocking socket
+(ADR-0128); a packet the network refuses is counted and dropped, and the next
+frame carries the newer values.
+
+Source:: idea list item 10 ("network sending on its own thread so a slow node never holds the frame")
+
+[#FR-1184]
+=== FR-1184: Reports from the last finished frame
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-075>>
+Priority:: must
+
+The system shall build the Signal flow, Channels and Live value reports
+outside the frame loop from a copy of the last finished frame and its mix,
+at most 10 times per second, and show in each report the values that frame
+sent.
+
+Part 1. Today the engine thread builds each report between frames, mixing a
+second time (ADR-0060, ADR-0072, ADR-0120). The rate of 10 per second is
+ADR-0060's limit; 15 is Q-603.
+
+Source:: drjost, 2026-12-27 ("reporting to web clients should not stall the animation engine"); idea list items 3 and 4
+
+[#FR-1185]
+=== FR-1185: Skip a report cycle under load
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-044>>
+Priority:: must
+
+If the reports of one cycle are not finished when the next cycle is due,
+then the system shall skip that cycle, build the next reports from the newest
+finished frame, and count the skipped cycle, without delaying any frame.
+
+Part 1. The count shows in the performance display (FR-1191).
+
+Source:: idea list item 3 ("skipped under load")
+
+[#FR-1186]
+=== FR-1186: Send only what changed in a report
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-075>>
+Priority:: should
+
+While a device watches a view whose full report it has received, the system
+shall send it only the channels and rows whose shown values changed since
+the report it sent that device last, send nothing while nothing changed, and
+send a full report again when the device starts to watch something else or
+connects again.
+
+Part 2. Today the whole report goes out whenever any value in it changed
+(ADR-0060).
+
+Source:: idea list item 11 ("send only differences")
+
+[#FR-1187]
+=== FR-1187: Report only what the device shows
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-020>>
+Priority:: should
+
+While a device shows the Signal flow view or the Channels view, the system
+shall report only the fixtures or channels that the device names as being
+in view or within one screen above or below it, and report the others once
+the device scrolls them near the view.
+
+Part 2. The client names the range with its watch message when the scroll
+position changes, at most 10 times per second.
+
+Source:: idea list item 11 ("only for the open view (e.g. visible fixtures in Signal flow)")
+
+[#FR-1188]
+=== FR-1188: One message per device per report cycle
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-075>>
+Priority:: could
+
+When one report cycle has changes for two or more views of the same device,
+the system shall send that device one message with all of them.
+
+Part 2. Today Signal flow, Channels and Live values each have their own timer
+and message (ADR-0060, ADR-0072, ADR-0120).
+
+Source:: idea list item 12 ("batch messages per report cycle")
+
+[#FR-1189]
+=== FR-1189: Compressed report messages
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-017>>
+Priority:: could
+
+Where a device announces that it accepts compressed messages, the system shall
+send each report message longer than 4 KiB compressed with deflate.
+
+Not built now: part 2 skips it (drjost, answer to Q-605: "no build for pi
+atm"). It waits for a measurement on a Raspberry Pi 4 later; it would use
+`flate2`, which the server already has, and the browser's own
+DecompressionStream, so no new dependency.
+
+Source:: idea list item 12 ("measure whether compression helps on a Pi")
+
+[#FR-1190]
+=== FR-1190: Draw only the visible cards and faders
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-020>>
+Priority:: should
+
+While the Signal flow view or the Channels view has more cards or faders than
+fit on the screen, the system shall draw only those in view and within one
+screen above or below, and keep the scroll position, the selection, the
+keyboard focus and the search while the operator scrolls.
+
+Part 2. Keyboard focus on a card scrolled away keeps its place, so Tab and the
+arrow keys still reach every card.
+
+Source:: idea list item 13 ("browser draws only visible cards/faders in Signal flow and Channels")
+
+[#FR-1191]
+=== FR-1191: Performance display in the settings
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-016>>, <<NEED-017>>
+Priority:: should
+
+While a device shows Settings > Performance, the system shall show there,
+once per second, the frame rate, the average and the longest frame time of
+the last 10 seconds, the frames sent late, the skipped report cycles, the
+dropped packets and the load of the server, and send these numbers only to
+devices that show this section.
+
+Part 2. "Load" is the busy share of the engine thread on every system plus
+the process CPU load where the system offers it: Q-604.
+
+Source:: idea list item 14 ("built-in performance display in Settings (frame time average/worst, skipped report cycles, CPU load)")
+
+[#NFR-100]
+=== NFR-100: The same output as before
+Status:: draft
+Quality:: functional suitability
+Traces to:: <<NEED-001>>, <<NEED-004>>
+
+When the recorded scenario of NFR-100 (the demo show and the NFR-092 show,
+60 seconds of commands, effects, fades, scene recalls, palette switches,
+masters, flash, blackout and freeze) is played at the frame times of 40
+frames per second, the system shall produce for every frame the same 512
+bytes of every universe as the version before part 1.
+
+Part 1. Checked by a golden-frame test: before the first engine change the
+frames of the scenario are recorded from main and kept as test data; after
+each change the test plays the scenario and compares every byte (ADR-0129).
+
+Source:: constraint of the package (behaviour unchanged)
+
+[#NFR-101]
+=== NFR-101: Frame time on the dev PC
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-001>>, <<NEED-004>>
+
+While the show of NFR-092 runs with 32 effect instances of NFR-070 on its
+4 universes, a release build on the dev PC shall compute a frame in at most
+2 ms on average and 4 ms at the 99th percentile over 2000 frames, and in at
+most 0.5 ms on average while no value changes.
+
+Part 1. Today 7 to 11 ms on average. Checked by the benchmark test of
+ADR-0129 (Confirmation) and Q-606.
+
+Source:: idea list item 15; measured 2026-12-27 (frame 7 to 11 ms)
+
+[#NFR-102]
+=== NFR-102: Frame time on a Raspberry Pi 4
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-001>>, <<NEED-004>>, <<NEED-017>>
+
+While the show of NFR-101 runs on a Raspberry Pi 4 at 44 frames per second
+and 5 devices show Signal flow with 100 fixtures, Channels and a Live page,
+the system shall compute a frame in at most 8 ms on average and 15 ms at the
+99th percentile over 10 minutes.
+
+Part 1. 15 ms leaves a third of the 22.7 ms period at 44 frames per second
+for sending and the operating system. Measured with TC-130.
+
+Source:: NFR-070, NFR-092 (Raspberry Pi 4 as the reference computer)
+
+[#NFR-103]
+=== NFR-103: Steady sends at the chosen frame rate
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-001>>, <<NEED-004>>, <<NEED-017>>
+
+While the load of NFR-102 runs at any frame rate of FR-1180 and values of
+every universe change in every frame, the system shall send each universe
+once per frame period, with 99.9 % of the gaps between two sends of a
+universe within 5 ms of the period and no gap longer than two periods.
+
+Part 1. At 40 frames per second this is NFR-001, NFR-070 and NFR-092: 40
+sends per second and no gap over 50 ms. At 25 or 30 frames per second fewer
+sends are the operator's choice; how the older items read then: Q-602.
+
+Source:: NFR-001, NFR-070, NFR-092; FR-1180
+
+[#NFR-104]
+=== NFR-104: Shown values follow the output
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-075>>
+
+While the load of NFR-102 runs, the system shall show a changed output value
+in Signal flow, Channels and on a Live page of each of the 5 devices within
+250 ms at the 95th percentile, with no report holding a frame longer than
+1 ms.
+
+Part 1 (reports off the frame loop); part 2 lowers the bytes per report.
+Today a Signal flow report of 100 fixtures holds the engine thread 19 to
+43 ms.
+
+Source:: NFR-042, NFR-090, NFR-092; idea list item 3
+
+[#NFR-105]
+=== NFR-105: Views stay smooth with a large patch
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-040>>
+
+While Signal flow shows 500 fixtures and Channels 512 channels of a universe
+whose values all change in every report, a browser on the dev PC shall apply
+one report in at most 4 ms and scroll at 60 frames per second without a
+dropped frame longer than 50 ms.
+
+Part 2. Measured with the browser's performance tools in the screenshot
+setup of the client tests.
+
+Source:: idea list items 11 and 13; NFR-058 (500 fixtures)
+
+[#NFR-106]
+=== NFR-106: Frames keep their core on a Raspberry Pi 4
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-001>>, <<NEED-017>>
+
+While the load of NFR-102 runs on a Raspberry Pi 4 and a 50 MB project file
+is imported, the system shall start 99 % of the frames within 2 ms of their
+due time and meet NFR-103, both with 4 cores and with only 2 cores enabled.
+
+Part 1. Checks the thread budget of ADR-0128: the frame thread never waits
+for a core behind the web, report, project or library work. 2 cores are set
+with the boot option `maxcpus=2`. Measured with TC-130.
+
+Source:: drjost, 2026-12-27 ("maybe design threads an split work to coform with pi sepcs?"); NFR-027 (import while the output runs)

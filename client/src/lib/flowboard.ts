@@ -19,6 +19,7 @@ export const SOURCE_COLOURS = {
   groupChannel: "#7fd8a8",
 } as const;
 
+// @req FR-1104
 export const FLOW_LEGEND: { name: string; colour: string }[] = [
   { name: "Scene", colour: SOURCE_COLOURS.scene },
   { name: "Control", colour: SOURCE_COLOURS.control },
@@ -43,35 +44,16 @@ export function kindColour(kind: SourceKind): string {
   }
 }
 
-/** The title: the fixture or the control that is traced (FR-641). */
-// @req FR-641
-export function flowTitle(
-  show: State,
-  by: "fixture" | "control",
-  fixture: number | null,
-  control: string | null,
-): string {
-  const name =
-    by === "fixture" ? (show.fixtures.find((f) => f.id === fixture)?.name ?? "") : (control ?? "");
-  return `Signal flow · ${name}`;
-}
-
-/** The hint on how to pick, and on mute and solo (FR-641). */
-// @req FR-641
-export function flowHint(by: "fixture" | "control"): string {
-  return by === "fixture"
-    ? "Pick a fixture to see where each of its values comes from. M mutes a fixture, S solos it."
-    : "Pick a control or an effect instance to see every channel it reaches and whether it counts there.";
-}
-
-/** The five column headings over the rows (FR-641). */
-// @req FR-641
-export function flowColumns(by: "fixture" | "control", kind?: string): string[] {
-  const picked = kind === "effect" ? "THIS EFFECT" : "THIS CONTROL";
-  return by === "fixture"
-    ? ["SOURCES", "MIX", "PROCESSING", "MASTERS", "DMX OUTPUT"]
-    : [picked, "MIX", "GROUP CHANNEL · PROCESSING", "MASTERS", "FIXTURE CHANNEL"];
-}
+/** What each sub-view shows, for the ? popover of the view bar. */
+// @req FR-1104
+export const FLOW_DESCRIPTION = {
+  fixture:
+    "Every fixture channel with its sources in priority order (drag to change) and its mix " +
+    "rule. Set by hand always wins. M mutes a fixture, S solos it.",
+  control:
+    "Each card lists the output channels a fader, scene or effect instance is connected to, " +
+    "with whether it drives each now. A row opens to all sources of that channel.",
+};
 
 /** The line under the title: the group and address of the fixture, or what By control shows. */
 // @req FR-374

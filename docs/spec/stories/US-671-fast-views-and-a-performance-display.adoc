@@ -1,0 +1,16 @@
+[#US-671]
+= US-671: Fast views and a performance display
+Status:: draft
+Traces to:: <<FR-1186>>, <<FR-1187>>, <<FR-1188>>, <<FR-1189>>, <<FR-1190>>, <<FR-1191>>, <<NFR-105>>
+
+As a lighting operator, I want Signal flow and Channels to stay smooth with
+a large patch and to see how busy the server is, so that I can trust the
+views on a phone and find out early when the server is too slow (part 2).
+
+== Acceptance criteria
+
+* Given Signal flow with 500 fixtures, when the operator scrolls, then only the cards near the view are drawn and the scrolling stays smooth.
+* Given a device watching 100 fixtures, when only one channel changes, then the next message carries only that channel; when nothing changes, no message is sent.
+* Given a device that scrolls Signal flow, when new fixtures come near the view, then their values appear within 250 ms.
+* Given a device watching Signal flow and a Live page, when both change in one cycle, then they arrive in one message.
+* Given Settings > Performance is open, when effects run, then the frame rate, average and longest frame time, late frames, skipped report cycles, dropped packets and load update once per second; devices without this section get no such numbers.

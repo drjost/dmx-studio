@@ -25,11 +25,9 @@ import {
   flowOutput,
   flowRule,
   flowSourceChips,
+  FLOW_DESCRIPTION,
   FLOW_LEGEND,
-  flowColumns,
-  flowHint,
   flowSubtitle,
-  flowTitle,
   kindColour,
 } from "../src/lib/flowboard";
 import type { ChannelsReport } from "../src/protocol/ChannelsReport";
@@ -148,7 +146,7 @@ describe("Signal flow rows (prototype board Flow)", () => {
     });
   });
 
-  // @req FR-374, FR-378, FR-641
+  // @req FR-374, FR-378
   it("words the subtitle by fixture and by control", () => {
     const show = {
       fixtures: [{ id: 3, address: 21 }],
@@ -267,45 +265,14 @@ describe("Channels toolbar text and legend (US-345)", () => {
   });
 });
 
-describe("Signal flow title, hint, headings and legend (US-346)", () => {
-  const show = {
-    fixtures: [{ id: 3, name: "Wash 1", address: 101 }],
-    groups: [{ name: "Front", fixtures: [3] }],
-  } as unknown as State;
-
-  // @req FR-641
-  it("names the fixture with its group and address, or the control", () => {
-    expect(flowTitle(show, "fixture", 3, null)).toBe("Signal flow · Wash 1");
-    expect(flowSubtitle(show, "fixture", 3)).toContain("Group Front · address 101");
-    expect(flowTitle(show, "control", null, "Fader 1")).toBe("Signal flow · Fader 1");
+describe("Signal flow description and legend", () => {
+  // @req US-643, FR-1104
+  it("describes each sub-view, with mute and solo by fixture", () => {
+    expect(FLOW_DESCRIPTION.fixture).toContain("M mutes a fixture, S solos it");
+    expect(FLOW_DESCRIPTION.control).toMatch(/^Each card lists the output channels/);
   });
 
-  // @req FR-641
-  it("heads the five columns by fixture and by control", () => {
-    expect(flowColumns("fixture")).toEqual([
-      "SOURCES",
-      "MIX",
-      "PROCESSING",
-      "MASTERS",
-      "DMX OUTPUT",
-    ]);
-    expect(flowColumns("control")).toEqual([
-      "THIS CONTROL",
-      "MIX",
-      "GROUP CHANNEL · PROCESSING",
-      "MASTERS",
-      "FIXTURE CHANNEL",
-    ]);
-  });
-
-  // @req FR-641
-  it("hints how to pick and what mute and solo do", () => {
-    expect(flowHint("fixture")).toMatch(/^Pick a fixture/);
-    expect(flowHint("fixture")).toContain("M mutes a fixture, S solos it");
-    expect(flowHint("control")).toMatch(/^Pick a control/);
-  });
-
-  // @req FR-641
+  // @req US-643, FR-1104
   it("has a legend of scene, control, effect, set by hand and processing", () => {
     expect(FLOW_LEGEND.map((l) => l.name)).toEqual([
       "Scene",
