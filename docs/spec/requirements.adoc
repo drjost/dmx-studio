@@ -8255,7 +8255,8 @@ Source:: drjost, 2026-12-27; prototype Main.dc.html
 
 [#FR-1020]
 === FR-1020: Reorder the channels of a fixture type for display
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8296,7 +8297,8 @@ Source:: drjost, 2026-12-27 (decision 10); prototype Main.dc.html (count, no-mat
 
 [#FR-1023]
 === FR-1023: The Signal flow report carries order, rule and row states
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-078>>
 Priority:: should
 
@@ -8443,7 +8445,8 @@ Source:: drjost, 2026-12-27 ("for the by fixture view we also dont need the left
 
 [#FR-1033]
 === FR-1033: Each output channel keeps a priority order of its sources
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>, <<NEED-001>>
 Priority:: should
 
@@ -8460,7 +8463,8 @@ Source:: drjost, 2026-12-27 ("Priority per output channel = engine"; groups "Pas
 
 [#FR-1034]
 === FR-1034: A new source joins the bottom of each output channel's order
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>
 Priority:: should
 
@@ -8474,7 +8478,8 @@ Source:: drjost, 2026-12-27 (decision 6 of the stack design, kept); prototype De
 
 [#FR-1035]
 === FR-1035: Mix rules that pick one source
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>, <<NEED-001>>
 Priority:: should
 
@@ -8494,7 +8499,8 @@ Source:: drjost, 2026-12-27; prototype Main.dc.html (rule explanations); wording
 
 [#FR-1036]
 === FR-1036: Mix rules that combine all sources
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>, <<NEED-001>>
 Priority:: should
 
@@ -8507,7 +8513,8 @@ Source:: drjost, 2026-12-27; prototype Main.dc.html; wording from FR-1008 (obsol
 
 [#FR-1037]
 === FR-1037: Mix defaults per channel type in the show settings
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>, <<NEED-001>>
 Priority:: should
 
@@ -8522,7 +8529,8 @@ Source:: drjost, 2026-12-27 ("Per output channel, defaults per type"); prototype
 
 [#FR-1038]
 === FR-1038: An output channel with a rule of its own
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>
 Priority:: should
 
@@ -8535,7 +8543,8 @@ Source:: drjost, 2026-12-27; prototype Main.dc.html ("Set on this channel", "Bac
 
 [#FR-1039]
 === FR-1039: Apply a rule to the same channel of every fixture of a type
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>
 Priority:: should
 
@@ -8548,7 +8557,8 @@ Source:: drjost, 2026-12-27; prototype Main.dc.html ("Apply to all LED PAR RGBW 
 
 [#FR-1040]
 === FR-1040: What counts as a change for Last changed wins
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>, <<NEED-001>>
 Priority:: should
 
@@ -8561,7 +8571,8 @@ Source:: Q-544 answered by drjost, 2026-12-27 ("probably yes"); definition of a 
 
 [#FR-1041]
 === FR-1041: Fading sources blend under every rule
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>, <<NEED-070>>, <<NEED-003>>
 Priority:: should
 
@@ -8576,7 +8587,8 @@ Source:: Q-545 (answered "yes" by drjost, 2026-12-27, before the stacks were dro
 
 [#FR-1042]
 === FR-1042: Effects that read the mixed value and masters act after the mix
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>, <<NEED-070>>, <<NEED-006>>
 Priority:: should
 
@@ -8590,7 +8602,8 @@ Source:: drjost, 2026-12-27 (decision 11 of the stack design, kept); order of AD
 
 [#FR-1043]
 === FR-1043: Reorder the sources of an output channel
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>, <<NEED-044>>
 Priority:: should
 
@@ -8604,7 +8617,8 @@ Source:: drjost, 2026-12-27 (drag and drop plus keyboard-accessible move up and 
 
 [#FR-1044]
 === FR-1044: Open older shows with orders and rules that keep their output
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>, <<NEED-001>>
 Priority:: should
 
@@ -8617,7 +8631,8 @@ Source:: ADR-0124 (migration); the defaults reproduce FR-372 and FR-373; wording
 
 [#NFR-092]
 === NFR-092: Mixing by order and rule keeps the output steady
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Quality:: performance efficiency
 Traces to:: <<NEED-001>>, <<NEED-044>>, <<NEED-078>>
 

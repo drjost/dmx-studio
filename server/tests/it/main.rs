@@ -71,6 +71,8 @@ mod master;
 mod master_loss;
 mod mdns;
 mod midi;
+mod mix_order;
+mod mix_timing;
 mod mixing;
 mod mixing_timing;
 mod move_in_black;
