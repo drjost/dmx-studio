@@ -78,7 +78,7 @@ impl PaletteChange {
 }
 
 /// The colour names, the palettes and what each name shows.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(super) struct Palettes {
     /// The colour names all palettes share, in their order (FR-930).
     pub(super) names: Vec<String>,
@@ -95,7 +95,7 @@ pub(super) struct Palettes {
     blend: Option<Blend>,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct Blend {
     start: Instant,
     duration: Duration,

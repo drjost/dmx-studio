@@ -25,6 +25,8 @@ pub struct Start {
 pub fn restore(store: &ProjectStore) -> io::Result<Start> {
     let mut engine = Engine::new();
     let mut output = Output::new()?;
+    // @req FR-1180, FR-1182
+    output.set_settings(store.output_settings());
     if let Some(project) = active_project(store) {
         let _ = engine.load_project(&project, Instant::now(), Duration::ZERO);
         for (&universe, setting) in &project.outputs {

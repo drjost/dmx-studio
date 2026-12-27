@@ -169,3 +169,9 @@ include::0135-settings-on-the-phone-as-a-list-of-sections.adoc[leveloffset=+1]
 include::0136-link-rows-per-target-in-show-format-4.adoc[leveloffset=+1]
 
 include::0137-review-connections-and-effects-tree-in-their-views-session-hidden-one-live-panel-source-mute.adoc[leveloffset=+1]
+
+include::0138-releases-ship-no-converted-fixture-library-it-stays-on-the-maintainers-computer.adoc[leveloffset=+1]
+
+include::0139-third-party-notices-from-an-own-standard-library-tool-committed-and-checked.adoc[leveloffset=+1]
+
+include::0140-a-random-hotspot-password-per-device-replaces-the-shared-default.adoc[leveloffset=+1]

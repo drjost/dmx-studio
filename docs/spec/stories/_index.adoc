@@ -505,3 +505,11 @@ include::US-706-keep-the-mute-of-sources.adoc[leveloffset=+1]
 include::US-707-turn-a-knob-by-dragging.adoc[leveloffset=+1]
 
 include::US-708-find-effects-in-a-tree.adoc[leveloffset=+1]
+
+include::US-709-read-the-licences-of-everything-dmx-studio-contains.adoc[leveloffset=+1]
+
+include::US-710-keep-converted-fixture-libraries-out-of-git-and-releases.adoc[leveloffset=+1]
+
+include::US-711-a-hotspot-password-of-its-own-on-each-device.adoc[leveloffset=+1]
+
+include::US-712-name-the-copyright-holder-and-credit-other-names.adoc[leveloffset=+1]

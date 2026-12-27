@@ -1,0 +1,48 @@
+[#ADR-0138]
+= ADR-0138: Releases ship no converted fixture library; it stays on the maintainer's computer
+:status: accepted
+:date: 2026-12-27
+:decision-makers: drjost (accepted 2026-12-27)
+
+Status:: {status}
+Traces to:: <<FR-1310>>, <<FR-1311>>, <<FR-1312>>, <<FR-1313>>, <<FR-1316>>, <<NEED-083>>, <<ADR-0094>>, <<ADR-0046>>
+Affects existing items:: <<FR-170>> (implemented; marked "To be replaced by" FR-1310, obsolete once FR-1310 is implemented); <<NEED-032>> (Q-660); <<FR-175>>, <<FR-176>>, <<NFR-031>> (stay valid unchanged)
+
+== Context and problem statement
+
+ADR-0094 builds the built-in library from Open Fixture Library (MIT) and
+QLC+ (Apache-2.0) and commits it as `builtin.json.gz` for each release. The
+licence check of 2026-12-27 found that this would oblige every copy to carry
+both licences, the copyright lines and a notice that the files were changed.
+drjost decided that the converted library never goes into git or a release
+(Q-656). Today git holds only the 5 own types (one commit of 432 bytes).
+
+== Considered options
+
+. *Do nothing*: commit the full library at release time with attribution (ADR-0094).
+. *Build it in CI* from pinned tags without committing, and attribute it in the notices.
+. *Empty release library*: release builds embed only dmx-studio's own types; operators import fixture files with the existing import button; the full library is built and kept only locally.
+
+== Decision outcome
+
+Option 3, as drjost decided ("Release builds ship with empty library. We
+have the import button for that."). `server/library/builtin.json.gz` keeps
+only types made in dmx-studio. `build_library` stays for local use and
+refuses to write into the repository (FR-1312); a local build may embed a
+file outside the repository (FR-1313, Q-659). A server test guards the
+committed file (FR-1311, Q-658). FR-175 needs no change: built-in types show
+"dmx-studio (MIT)" and imported types show that they were imported; the
+operator who imports a file gets it from its source under its licence.
+
+=== Consequences
+
+* Good, because no third-party fixture data is ever passed on, so no
+attribution for it is owed and the notices stay short.
+* Good, because the program file stays small.
+* Bad, because a new installation has no common fixtures until the operator
+imports their files (NEED-032 changes, Q-660).
+
+=== Confirmation
+
+The test of FR-1311 runs in `cargo test` locally and in CI; review checks
+that `release.yml` never sets `DMX_STUDIO_LIBRARY`.

@@ -1,0 +1,26 @@
+[#US-712]
+= US-712: Name the copyright holder and credit other names
+Status:: draft
+Traces to:: <<FR-1308>>, <<FR-1314>>, <<FR-1315>>, <<FR-1316>>, <<FR-1317>>
+
+As a product owner, I want the licence files, manifests and documents to
+name me as copyright holder, credit the trademarks and templates we use, and
+refuse dependencies with unsuitable licences, so that dmx-studio's licence
+statements are correct and stay correct.
+
+== Acceptance criteria
+
+* Given the repository, when I read `LICENSE`, then it says
+"Copyright (c) 2026 drjost", and `server/Cargo.toml` and
+`client/package.json` declare MIT.
+* Given the README, when I read it, then it has a "Trademarks" section with
+"Art-Net™ Designed by and Copyright Artistic Licence Holdings Ltd" and the
+"not affiliated" sentence, and says that Open Fixture Library and QLC+
+fixtures are imported, not built in.
+* Given `docs/architecture.adoc`, when I read its opening, then it credits
+arc42 by Gernot Starke and Peter Hruschka with the CC BY-SA 4.0 link and says
+the content is MIT.
+* Given a pull request that adds an npm package licensed LGPL-3.0, when the
+dependency review runs, then it fails.
+* Given a pull request that adds a crate licensed "MIT OR Apache-2.0", when
+the dependency review runs, then it passes.

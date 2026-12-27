@@ -1,10 +1,11 @@
 [#ADR-0094]
 = ADR-0094: Build the built-in fixture library with the server's importers
-:status: accepted
+:status: superseded
 :date: 2026-12-25
 :decision-makers: drjost (answer to Q-454; proposed by agent)
 
 Status:: {status}
+Superseded by:: <<ADR-0138>>, decided by drjost, 2026-12-27 (Q-656: release builds ship no converted library)
 Traces to:: <<FR-170>>, <<FR-175>>, <<FR-021>>, <<FR-023>>, <<FR-560>>, <<NFR-031>>, <<ADR-0046>>
 
 == Context and problem statement

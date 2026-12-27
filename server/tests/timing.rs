@@ -11,7 +11,9 @@ use std::time::{Duration, Instant};
 
 use common::effects::{on_group, sawtooth};
 use common::{drain, fixture_type, node, receive_art_dmx};
-use dmx_studio::engine::{self, Attribute, Command, Engine, Percent, Processing, ResponseCurve};
+use dmx_studio::engine::{
+    self, Attribute, Command, Engine, FlowQuery, Percent, Processing, ResponseCurve,
+};
 use dmx_studio::output::{Output, Route};
 
 const MEASURE: Duration = Duration::from_secs(2);
@@ -354,4 +356,133 @@ fn four_universes_through_group_channels_are_each_sent_40_times_per_second() {
             port_address + 1
         );
     }
+}
+
+// Five devices watching reports on the build machine. The measurement on a
+// Raspberry Pi 4 (TC-130) is manual and still open.
+// @req US-670, NFR-103, NFR-104
+#[test]
+#[ignore = "real-time test: needs an idle CPU; CI runs it with --ignored"]
+fn five_watching_devices_leave_no_gap_and_see_a_change_within_250_ms() {
+    if cfg!(debug_assertions) {
+        eprintln!("skipped: needs an optimised build (cargo test --release)");
+        return;
+    }
+    let (socket, target) = node();
+    let mut engine = Engine::new();
+    let par = fixture_type(
+        "Par",
+        &[
+            Attribute::Intensity,
+            Attribute::Red,
+            Attribute::Green,
+            Attribute::Blue,
+        ],
+    );
+    let mut output = Output::new().unwrap();
+    let now = Instant::now();
+    let mut ids = Vec::new();
+    engine.set_effect_definition(sawtooth("Ramp", 2.0)).unwrap();
+    for universe in 1..=4u16 {
+        let members: Vec<_> = (0..25u16)
+            .map(|i| {
+                engine
+                    .add_fixture(
+                        &format!("Par {universe}.{i}"),
+                        &par,
+                        "Standard",
+                        universe,
+                        1 + i * 4,
+                    )
+                    .unwrap()
+            })
+            .collect();
+        ids.extend_from_slice(&members);
+        let group = format!("Universe {universe}");
+        engine.save_group(&group, &members).unwrap();
+        engine
+            .set_effect_instance(on_group(&group, "Ramp", &group, Attribute::Red))
+            .unwrap();
+        engine.start_effect(&group, now).unwrap();
+        output.assign(
+            universe,
+            Route::ArtNet {
+                target,
+                port_address: universe - 1,
+            },
+        );
+    }
+    let running = engine::spawn(engine, output);
+    let handle = running.handle();
+    let runtime = tokio::runtime::Runtime::new().unwrap();
+    // Three devices in Signal flow and one in Channels, ten times a second.
+    for _ in 0..3 {
+        let (handle, fixtures) = (handle.clone(), ids.clone());
+        runtime.spawn(async move {
+            let query = FlowQuery::Fixtures { fixtures };
+            while handle.report(query.clone()).await.is_ok() {
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+        });
+    }
+    let channels = handle.clone();
+    runtime.spawn(async move {
+        while channels.channels(1).await.is_ok() {
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+    });
+    // The fifth device measures how long a change takes to show.
+    let measured = handle.clone();
+    let id = ids[0];
+    let shown = runtime.spawn(async move {
+        let mut times = Vec::new();
+        for sample in 0..20 {
+            let level = if sample % 2 == 0 { 100.0 } else { 0.0 };
+            let start = Instant::now();
+            measured.send(Command::Set {
+                fixtures: vec![id],
+                attribute: Attribute::Intensity,
+                level: Percent(level),
+            });
+            loop {
+                let report = measured.channels(1).await.unwrap();
+                if (report.output[0] == 255) == (level > 0.0) {
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+            times.push(start.elapsed());
+        }
+        times
+    });
+
+    drain(&socket);
+    let mut arrivals: HashMap<u16, Vec<Instant>> = HashMap::new();
+    let start = Instant::now();
+    while start.elapsed() < MEASURE {
+        if let Some((port_address, _)) = receive_art_dmx(&socket) {
+            arrivals
+                .entry(port_address)
+                .or_default()
+                .push(Instant::now());
+        }
+    }
+    let mut times = runtime.block_on(shown).unwrap();
+    running.stop();
+
+    for (port_address, times) in arrivals {
+        let longest = times
+            .windows(2)
+            .map(|pair| pair[1].duration_since(pair[0]))
+            .max()
+            .unwrap();
+        assert!(
+            longest <= Duration::from_millis(50),
+            "universe {}: gap of {longest:?}",
+            port_address + 1
+        );
+    }
+    times.sort();
+    let p95 = times[times.len() * 95 / 100 - 1];
+    assert!(p95 <= Duration::from_millis(250), "95th percentile {p95:?}");
 }
