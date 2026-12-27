@@ -45,6 +45,9 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* Phone held sideways: sheets end at the masters strip instead of running under it (FR-552, FR-503).
+* Phone, Live: a page starts at its top when another page was scrolled down (FR-505).
+* Touch: the colour of a fixture under Channels, the sliders of a colour mixer and the next scene of a crossfader are 44 pixels large; on a phone a mixer with more than three channels takes the full width (NFR-020, FR-504).
 * The lanes of the effect editor no longer overlap: the text of a folded lane stays in the input column, a folded lane draws no line before the step that adds it, the header cards close when no lane is left, and on a touch screen rows with a test slider are higher (FR-801, FR-804, FR-811, FR-812).
 * The top bar no longer overlaps on a narrow wide layout such as 1024 px: below 1280 px the output state shows only "On" and the number of universes, or "Off", and a long project name is cut with an ellipsis and shown in full as a tooltip (FR-501, FR-526, FR-553).
 * Renaming an own group channel now updates the control targets that name it (FR-354).

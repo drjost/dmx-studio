@@ -846,6 +846,23 @@
     width: 34px;
     height: auto;
   }
+  /* @req NFR-020: touch size for what is not a button; app.css covers buttons. */
+  @media (pointer: coarse) {
+    .channels label {
+      flex: 1;
+    }
+    .channels input {
+      width: min(100%, var(--touch));
+      min-width: 34px;
+    }
+    .ab select {
+      height: var(--touch);
+    }
+    /* Room for the taller choice in a card one cell high. */
+    .cross {
+      padding-block: 4px;
+    }
+  }
   .letter {
     font-size: 12px;
     font-weight: 800;

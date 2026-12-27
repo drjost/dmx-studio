@@ -312,7 +312,11 @@ export function phoneGrid(
   let cursor = 0;
   return ordered.map((control) => {
     // @req FR-914: the colours and the plan of a group take the full width.
-    const full = control.kind === "FixtureColours" || control.kind === "FixturePlan";
+    // @req NFR-020: more than three sliders of 44 pixels need the full width too.
+    const full =
+      control.kind === "FixtureColours" ||
+      control.kind === "FixturePlan" ||
+      (control.kind === "ColourMixer" && (control.mixer ?? "Rgb") !== "Rgb");
     const w = full ? PHONE_COLUMNS : Math.min(Math.max(control.w, 1), PHONE_COLUMNS);
     // The status card holds less than on the wide layout, so it takes only what it shows.
     const wide = control.kind === "Status" ? 0 : control.h;
