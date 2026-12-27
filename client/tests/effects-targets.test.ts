@@ -1,7 +1,7 @@
 // The targets of an instance and the channels of its lanes as the client
 // reads and writes them (US-625).
 import { describe, expect, it } from "vitest";
-import { newInstance, outputOf, targetsText, withOutput } from "../src/lib/effects";
+import { targetsText } from "../src/lib/effects";
 import { instanceChannels } from "../src/lib/mixing";
 import type { EffectDefinition } from "../src/protocol/EffectDefinition";
 import type { EffectInstance } from "../src/protocol/EffectInstance";
@@ -40,24 +40,6 @@ const fixtureOf = (id: number) =>
     0,
   );
 const channels = (i: EffectInstance, id: number) => instanceChannels(state(), i, fixtureOf(id));
-const warm = { to: "Channel", channel: "Warm" } as const;
-
-describe("a new instance", () => {
-  // @req FR-960, FR-962
-  it("targets its group and drives the channels and group channels of its lane names", () => {
-    const made = newInstance(state(), definition, "Pars");
-    expect(made.targets).toEqual([
-      { type: "Group", group: "Pars" },
-      { type: "GroupChannel", group: "Pars", channel: "Warm" },
-    ]);
-    expect(outputOf(state(), made, "intensity")).toEqual({
-      to: "Attribute",
-      attribute: "Intensity",
-    });
-    expect(outputOf(state(), made, "Warm")).toEqual(warm);
-    expect(channels(made, 1)).toEqual(["Intensity", "Red"]);
-  });
-});
 
 describe("the channels of a lane", () => {
   const one = (targets: EffectInstance["targets"]): EffectInstance => ({
@@ -84,18 +66,6 @@ describe("the channels of a lane", () => {
     expect(channels(set, 1)).toEqual(["Red"]);
     expect(channels(set, 2)).toEqual([]);
     expect(channels(set, 3)).toEqual([]);
-  });
-
-  // @req FR-963
-  it("sets one output of the dialog for all targets and takes a group channel as a target", () => {
-    const base = newInstance(state(), definition, "Pars");
-    const none = withOutput(state(), base, "Warm", undefined);
-    expect(none.targets).toEqual([{ type: "Group", group: "Pars" }]);
-    expect(outputOf(state(), none, "Warm")).toBeUndefined();
-    const again = withOutput(state(), none, "Warm", warm);
-    expect(outputOf(state(), again, "Warm")).toEqual(warm);
-    const red = withOutput(state(), again, "intensity", { to: "Attribute", attribute: "Red" });
-    expect(channels(red, 1)).toEqual(["Red"]);
   });
 
   // @req FR-960

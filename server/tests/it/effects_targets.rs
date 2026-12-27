@@ -10,7 +10,7 @@ use common::fixture_type;
 use dmx_studio::effects::{
     EffectConnection, EffectDefinition, EffectInstance, EffectTarget, LaneType, StepKind,
 };
-use dmx_studio::engine::{Attribute, Engine, FixtureId, Group};
+use dmx_studio::engine::{Attribute, Cell, Engine, FixtureId, Group, Quantise};
 use dmx_studio::projects::{Project, from_file, to_file};
 
 /// Washes "W1" to "W4" (intensity, white) at 1 to 8 in the group "Wash", and
@@ -554,4 +554,75 @@ fn the_order_choice_of_an_old_spread_step_is_dropped() {
         .find(|d| d.name == "Fan");
     let settings: Vec<_> = fan.unwrap().steps[0].settings.keys().collect();
     assert_eq!(settings, ["wings"]);
+}
+
+// @req FR-988
+#[test]
+fn a_renamed_instance_keeps_running_and_what_points_at_it_follows() {
+    let start = Instant::now();
+    let mut r = rig();
+    r.engine.set_quantise(Quantise::None);
+    let wash = EffectTarget::Group {
+        group: "Wash".into(),
+    };
+    run(&mut r.engine, instance("Old", "Level", vec![wash.clone()]), start);
+    let mut reader = instance("Reader", "Level", vec![wash]);
+    reader.inputs.insert(
+        "In".into(),
+        EffectConnection::Output {
+            instance: "Old".into(),
+            output: "Intensity".into(),
+        },
+    );
+    r.engine.set_effect_instance(reader).unwrap();
+    r.engine
+        .set_layout(
+            serde_json::from_value(serde_json::json!({
+                "name": "Live", "columns": 8, "rows": 6, "pages": [{"name": "A", "controls": [
+                    {"name": "Go", "kind": "Button", "x": 1, "y": 1, "w": 1, "h": 1,
+                     "targets": [{"type": "Effect", "name": "Old"}]}]}]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+    r.engine.add_column("FX").unwrap();
+    r.engine
+        .save_scene("One", &r.wash, Duration::ZERO)
+        .unwrap();
+    r.engine
+        .set_clip(
+            "One",
+            "FX",
+            Some(Cell::Effect {
+                instance: "Old".into(),
+            }),
+        )
+        .unwrap();
+
+    assert!(r.engine.rename_effect_instance("Old", "Reader").is_err());
+    assert!(r.engine.rename_effect_instance("Old", "  ").is_err());
+    r.engine.rename_effect_instance("Old", "New").unwrap();
+
+    let names: Vec<&str> = r.engine.effects().instances.iter().map(|i| i.name.as_str()).collect();
+    assert_eq!(names, ["New", "Reader"], "it keeps its place");
+    assert_eq!(r.engine.running_effects(), ["New"]);
+    assert_eq!(
+        r.engine.effects().instances[1].inputs["In"],
+        EffectConnection::Output {
+            instance: "New".into(),
+            output: "Intensity".into(),
+        }
+    );
+    assert_eq!(
+        serde_json::to_value(r.engine.layouts()).unwrap()[0]["pages"][0]["controls"][0]["targets"][0]
+            ["name"],
+        "New"
+    );
+    assert_eq!(
+        r.engine.scenes()[0].clips["FX"],
+        Cell::Effect {
+            instance: "New".into()
+        }
+    );
+    assert_eq!(lit(&r.engine, start)[0], 200);
 }

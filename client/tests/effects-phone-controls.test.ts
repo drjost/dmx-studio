@@ -3,13 +3,13 @@
 import { describe, expect, it } from "vitest";
 import {
   addInput,
-  makeControls,
   newDefinition,
   phoneCards,
   setCollapsed,
   setFixedInput,
   testValue,
 } from "../src/lib/effects";
+import { makeControls } from "../src/lib/effectscreen";
 import { isLinked, subText } from "../src/lib/livecard";
 import { MidiRouter } from "../src/lib/midi";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
@@ -81,73 +81,6 @@ describe("instance cards on a phone", () => {
   });
 });
 
-describe("make controls", () => {
-  const made = (messages: ClientMessage[]) => {
-    const set = messages.find((m) => m.type === "SetLayout");
-    if (set?.type !== "SetLayout") throw new Error("no layout");
-    return set.layout;
-  };
-
-  // @req FR-824
-  it("adds a Live page with a start and stop button and a linked fader per input", () => {
-    const messages = makeControls(show(), "Glow");
-    const layout = made(messages);
-    expect(layout.pages).toHaveLength(1);
-    const controls = layout.pages.flatMap((p) => p.controls);
-    const button = controls[0] as Control;
-    expect(button.kind).toBe("Button");
-    expect(button.targets).toEqual([{ type: "Effect", name: "Glow" }]);
-    const faders = controls.slice(1);
-    expect(faders.map((c) => [c.kind, c.label])).toEqual([
-      ["Fader", "Value"],
-      ["Fader", "Speed"],
-      ["Fader", "On"],
-    ]);
-    const instance = messages.find((m) => m.type === "SetEffectInstance");
-    if (instance?.type !== "SetEffectInstance") throw new Error("no instance");
-    expect(Object.values(instance.instance.inputs ?? {})).toEqual(
-      faders.map((c) => ({ from: "Control", control: c.name })),
-    );
-    // Each fader starts where its input was.
-    const levels = messages.flatMap((m) =>
-      m.type === "SetControlLevel" ? [[m.control, m.level]] : [],
-    );
-    expect(levels).toEqual([
-      [faders[0]?.name, 0],
-      [faders[1]?.name, 25],
-      [faders[2]?.name, 0],
-    ]);
-  });
-
-  // @req FR-824
-  it("keeps the pages there are and gives the new controls names of their own", () => {
-    const first = made(makeControls(show(), "Glow"));
-    const second = made(makeControls(show([first]), "Glow"));
-    expect(second.name).toBe(first.name);
-    expect(second.pages).toHaveLength(2);
-    const names = second.pages.flatMap((p) => p.controls.map((c) => c.name));
-    expect(new Set(names).size).toBe(names.length);
-    expect(second.pages[0]?.name).not.toBe(second.pages[1]?.name);
-  });
-
-  // @req FR-824
-  it("spreads many inputs over further pages of the 8 x 6 grid", () => {
-    const many = show();
-    let d = definition();
-    for (let k = 0; k < 9; k++) d = ok(addInput(d, `In ${k}`, { type: "Dmx8" }));
-    many.effects = { ...many.effects, definitions: [d] };
-    const layout = made(makeControls(many, "Glow"));
-    expect(layout.pages.length).toBeGreaterThan(1);
-    for (const page of layout.pages) {
-      for (const c of page.controls) {
-        expect(c.x + c.w - 1).toBeLessThanOrEqual(8);
-        expect(c.y + c.h - 1).toBeLessThanOrEqual(6);
-      }
-    }
-    expect(layout.pages.flatMap((p) => p.controls)).toHaveLength(13);
-  });
-});
-
 describe("collapsed lanes", () => {
   // @req FR-811
   it("is kept in the definition", () => {
@@ -202,7 +135,7 @@ describe("MIDI learn of a test slider", () => {
 });
 
 describe("a made fader on the Live page", () => {
-  // @req FR-824
+  // @req FR-989
   it("is linked to the input it feeds, so it can be moved", () => {
     const messages = makeControls(show(), "Glow");
     const layout = messages.flatMap((m) => (m.type === "SetLayout" ? [m.layout] : []));
