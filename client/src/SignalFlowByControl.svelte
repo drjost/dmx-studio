@@ -41,7 +41,7 @@
     onopenfixture?: (fixture: number) => void;
   } = $props();
 
-  // @req FR-1025: every fixture, to find every channel a control is connected to.
+  // @req FR-1045: every fixture, to find every channel a control is connected to.
   const query: FlowQuery = $derived({ Fixtures: { fixtures: show.fixtures.map((f) => f.id) } });
   const asked = $derived(JSON.stringify(query));
   $effect(() => {
@@ -128,7 +128,7 @@
     return Math.round(levelOf(card.control!, show, []) ?? 0);
   }
 
-  // @req FR-1025: the messages of the Live page.
+  // @req FR-1045: the messages of the Live page.
   function slide(card: Card, event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
     moved[card.id] = value;
@@ -174,7 +174,7 @@
   }
 </script>
 
-<!-- @req FR-1025, FR-1026, FR-1027, FR-1028, FR-1029, FR-1030 -->
+<!-- @req FR-1045, FR-1026, FR-1027, FR-1028, FR-1029, FR-1030 -->
 <div class="bycontrol">
   <div class="tools">
     <button class="tool" onclick={() => foldAll(true)}>Collapse all</button>

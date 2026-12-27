@@ -269,7 +269,7 @@ describe("signal flow", () => {
     expect(addressLabel(pan)).toBe("U2 · 11/12");
   });
 
-  // @req US-121, FR-374, FR-1025
+  // @req US-121, FR-374, FR-1045
   it("asks the server to watch fixtures or a source, or to stop", () => {
     expect(watchMessage({ Fixtures: { fixtures: [1] } })).toEqual({
       type: "WatchFlow",

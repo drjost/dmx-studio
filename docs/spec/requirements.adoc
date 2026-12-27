@@ -3785,7 +3785,7 @@ group channel and processing it passes, its universe and address, the output
 value, and whether its value counts there or which source overrules it, or
 state that it reaches no fixture channel.
 
-Replaced by:: FR-1025 to FR-1030 (one card per control with its outputs) (Signal flow rework decided by drjost, 2026-12-27)
+Replaced by:: FR-1045 and FR-1026 to FR-1030 (one card per control with its outputs) (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-226, prototype board Flow ("By control")
 
@@ -6388,7 +6388,7 @@ the system shall list every fixture channel it is connected to, in patch
 order and then in channel order, also those it sends nothing to at the moment,
 each of these greyed and marked "not sending" in its place.
 
-Replaced by:: FR-1025 to FR-1030 (one card per control with its outputs) (Signal flow rework decided by drjost, 2026-12-27)
+Replaced by:: FR-1045 and FR-1026 to FR-1030 (one card per control with its outputs) (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-456; refines FR-378
 
@@ -7212,7 +7212,7 @@ the channels of that instance, in patch order and then in channel order, also
 those it sends nothing to at the moment, each of these greyed and marked
 "not sending" in its place.
 
-Replaced by:: FR-1025 to FR-1030 (one card per control with its outputs) (Signal flow rework decided by drjost, 2026-12-27)
+Replaced by:: FR-1045 and FR-1026 to FR-1030 (one card per control with its outputs) (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-456, Q-500, ADR-0110; replaces FR-716 when the animations are removed; drjost, 2026-12-26: a control that feeds an input of an instance counts as connected to its channels
 
@@ -8337,10 +8337,11 @@ Dropped 2026-12-27: the UI follows the current engine (drjost).
 
 [#FR-1025]
 === FR-1025: Signal flow of controls: one card per control
-Status:: approved
+Status:: obsolete
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
+Replaced by:: <<FR-1045>>
 
 When the operator switches the Signal flow view to By control with the view
 switch in its header, the system shall show one card for each fader, scene,
@@ -8350,6 +8351,22 @@ place such as "fader · Live page 1", its on or playing switch with its level
 slider, and the counts "N outputs · K drives now · J could drive".
 
 Source:: drjost, 2026-12-27 ("make rows for each control like a row per output channel in the fixture view. also collapsible. and therefore we dont need the left list with controls anymore"); prototype ByControl.dc.html; switch and level are the control's own state, as on the Live page; takes the place of FR-378, FR-716 and FR-840
+
+[#FR-1045]
+=== FR-1045: Signal flow of controls: one card per control, palettes included in their users
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-044>>, <<NEED-048>>
+Priority:: should
+
+When the operator switches the Signal flow view to By control with the view
+switch in its header, the system shall show one card for each fader, scene
+and effect instance connected to at least one output channel, each with a
+fold button in a first column and a header with its name, kind and place
+such as "fader · Live page 1", its on or playing switch with its level
+slider, and the counts "N outputs · K drives now · J could drive".
+
+Source:: drjost, 2026-12-27 ("palettes are global, scenes and effetcs use a palette directly or indirectly over the current master palette"); Q-560; a palette is no source of a channel and has no card; replaces FR-1025
 
 [#FR-1026]
 === FR-1026: Signal flow of controls: the output list of a card
