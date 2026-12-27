@@ -12639,3 +12639,14 @@ When the operator opens the hotspot section of Settings, the system shall
 show the current hotspot password of the device, which the server also
 prints to its console output at every start on a device with a Wi-Fi
 adapter.
+
+[#FR-1320]
+=== FR-1320: Hotspot password on the boot partition
+Status:: draft
+Traces to:: <<NEED-017>>
+Priority:: should
+
+When the server generates or changes the hotspot password on a Raspberry Pi
+with a boot partition, the system shall write the current password to the
+file `dmx-studio-hotspot.txt` on the boot partition, readable from the SD
+card on any computer.

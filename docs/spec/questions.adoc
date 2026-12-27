@@ -3729,35 +3729,50 @@ Applied in:: <<FR-1314>>
 
 [#Q-658]
 == Q-658: How is a commit of converted library data prevented?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1311>>, <<FR-1312>>
 Asked:: 2026-12-27, agent (licence check)
 Recommended:: Two guards that need no new tool: a server test (FR-1311) that fails when the committed `builtin.json.gz` holds a type whose source is not dmx-studio or is over 64 KB, so `cargo test` locally and in CI catches it; and the library build refusing to write into the repository (FR-1312), so the local full library cannot land on the tracked file in the first place. No pre-commit hook, because hooks are not shared through a clone and are easy to skip; no extra check in `sdd_check.py`, which is about the spec.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27 ("yes accept all recommendations for q-658 to q-662")
+Applied in:: <<FR-1311>>, <<FR-1312>>
 
 [#Q-659]
 == Q-659: How does the maintainer's local preview get the full library?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1313>>
 Asked:: 2026-12-27, agent (licence check)
 Recommended:: A build-time variable `DMX_STUDIO_LIBRARY=<file outside the repository>` (FR-1313): a small `build.rs` copies that file, or the committed one when the variable is unset, into the build folder for `include_bytes!`; the release workflow never sets it. Alternative: no full library in local builds at all, only imports through the import button like every operator; simpler, but the preview then loses its 2200 types.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27 ("yes accept all recommendations for q-658 to q-662")
+Applied in:: <<FR-1313>>
 
 [#Q-660]
 == Q-660: Does NEED-032 have to be rewritten now that releases ship no public fixtures?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1310>>
 Asked:: 2026-12-27, agent (licence check)
 Recommended:: Yes. NEED-032 asks for common fixtures "without first finding, downloading and importing" them, which an empty release library no longer meets. Set NEED-032 obsolete and approve a new need "Choose fixtures from one library that holds dmx-studio's own types and the files the operator imported", and move FR-171 to FR-176, FR-300 to FR-305, NFR-030 and NFR-031 to it; until then FR-170 carries "To be replaced by" (FR-1310).
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27 ("yes accept all recommendations for q-658 to q-662")
+Applied in:: <<NEED-084>>, <<NEED-032>>
 
 [#Q-661]
 == Q-661: Where is the random hotspot password shown and stored, and how is it made?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1318>>, <<FR-1319>>
 Asked:: 2026-12-27, agent (licence check)
 Recommended:: Generated once on the first start on a device with a Wi-Fi adapter: 12 characters from 32 letters and digits without look-alikes (0/O, 1/l/I), read from `/dev/urandom` (the hotspot is Linux-only, so no new dependency). Stored in the device settings of the show database like a changed password today. Shown in Settings (hotspot section) and printed on the server console at each start; also written to `dmx-studio-hotspot.txt` on the boot partition of the SD card, so an operator without a screen and without another network can read it on any computer. Changing the password in Settings works as today (FR-139).
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27 ("yes accept all recommendations for q-658 to q-662")
+Applied in:: <<FR-1318>>, <<FR-1319>>, <<FR-1320>>, <<ADR-0140>>
 
 [#Q-662]
 == Q-662: Should CI also run cargo-deny for the licences of the Rust crates?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1308>>, <<FR-1306>>
 Asked:: 2026-12-27, agent (licence check)
 Recommended:: No. cargo-deny would be a new CI tool; the own notices tool already refuses components outside the allow list (FR-1306) and runs on every push and in the release workflow (FR-1307), and the dependency review on pull requests switches from the deny list to `allow-licenses` (FR-1308).
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27 ("yes accept all recommendations for q-658 to q-662")
+Applied in:: <<FR-1308>>, <<ADR-0139>>
