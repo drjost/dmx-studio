@@ -1,0 +1,13 @@
+[#US-655]
+= US-655: Recall scenes on the phone
+Status:: draft
+Traces to:: <<FR-1139>>
+
+As a lighting operator, I want to recall scenes from my phone and see the
+current scene there, so that I can change the look while I walk the room.
+
+== Acceptance criteria
+
+* Given the phone layout, then the masters bar shows the current scene with "as saved", "modified" or "fading", and its picker recalls the chosen scene.
+* Given a page with scene buttons and a scene list on the phone, when the operator taps one, then that scene is recalled as on the wide layout.
+* Given the phone layout, then there is no Save, no Save as new and no editing of scene contents.

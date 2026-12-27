@@ -1,0 +1,34 @@
+= View bar prototype (design canvas "Harmonized view bar")
+
+Reference design for one view bar below the top bar in every view, with
+fixed zones (FR-1080 to FR-1104, US-643, US-644, ADR-0126). Made
+2026-12-27 with drjost on a Design canvas after his question "most views
+have sub panels where the controls are all over the place. can you suggest
+a harmonized layout for all using an extended top bar?"; he agreed: "yes
+... implement the layout change for sub panels. make sure no functionality
+get removed without me asking".
+
+[cols="2,1,4",options="header"]
+|===
+|File |Status |Content
+|Main.dc.html |reference |"Every view with one view bar", 1600×940: the unchanged top bar with Setup, Live, Channels, Signal flow and Effects, the masters and the output state; below it one view bar with (1) the left-panel toggle, (2) the sub-views as one segmented control, (3) filters, a search field 260 px wide and the count, (4) right-aligned actions with at most one filled primary and ⋯, (5) the right-panel toggle. Each view fills the zones with its own items (Setup: Library, Fixtures / Addresses / Stage plan, "8 fixtures · 0 selected", Locate, "+ Add fixtures", Properties; Live: Masters, pages and Session, Scenes; Channels: universes, Used only / All 512, Both / Groups / Fixtures, Group mixer, Properties; Signal flow: By fixture / By control, Mix defaults; Effects: Groups and fixtures, In the show / Definitions, Stop all, "+ Effect", Effect). A legend row at the bottom explains the five zones. The panels and toggles work; content is skeleton only.
+|Setup.png, Live.png, Channels.png, Signal-flow.png, Effects.png |current state |Screenshots of the five views before the change, 1600×1000, with the demo show; the inventory in the requirements (section "View bar") lists every item seen there and its new place.
+|canvas.json |- |Position and title of the artboard on the canvas.
+|===
+
+Main.dc.html is a canvas artboard (`<x-dc>` markup with `{{…}}` bindings
+and a `DCLogic` class) and needs the canvas runtime (`support.js`, not in
+this repository) to render; the markup and the table `VIEWS` in its script
+are readable as plain text.
+
+Taken over with changes, decided while writing the spec (2026-12-27):
+
+* Live keeps its masters strip always shown, without a toggle (FR-380); the prototype noted "always open on Live".
+* Live keeps the three buttons Scenes, "Palettes · name" and Position as the right-panel toggle group, so the master palette name stays visible (FR-937).
+* Channels keeps Release all as a visible action; the prototype put it into ⋯.
+* Signal flow's filter "Hide unassigned / Show all" belongs to other work and is not part of this spec.
+
+Not taken over yet, asked in Q-567 to Q-570: dropping the page titles of
+Signal flow and Effects, a right panel "Effect" for the selected instance,
+the Live search "Find a control" and the Effects filter All / Running, and
+the edit-mode drawer as a left panel.

@@ -133,6 +133,8 @@ Priority:: must
 When the operator saves a scene under a name, the system shall store the
 current attribute values of the selected fixtures in that scene.
 
+To be replaced by:: FR-1129, FR-1131 and FR-1134 (a scene holds parts; Save, Save as new and unticking parts; storing chosen fixtures only by FR-1147; ADR-0127); becomes obsolete when they are implemented
+
 [#FR-013]
 === FR-013: Recall a scene
 Status:: implemented
@@ -143,6 +145,8 @@ Priority:: must
 When the operator recalls a scene, the system shall change every stored
 continuous attribute from its current value to the stored value over the
 fade time of the scene, along the fade curve of the scene.
+
+Refined by:: FR-1121 and FR-1122 (a recall sets only the parts of the scene; faders fade to their stored level; ADR-0127)
 
 [#FR-014]
 === FR-014: Switch stepped attributes at once
@@ -164,6 +168,8 @@ Priority:: must
 
 When the operator renames, overwrites or deletes a scene, the system shall
 apply the change to the stored scenes.
+
+Refined by:: FR-1126 and FR-1136 (Default cannot be renamed or deleted; overwriting is Save, FR-1129)
 
 [#FR-016]
 === FR-016: Animate colour and intensity
@@ -824,6 +830,8 @@ Priority:: must
 When the operator chooses a scene as the fallback look, the system shall
 store that scene as the fallback look of the show.
 
+Refined by:: FR-1144 (the fallback look outputs the look of the scene as today)
+
 [#FR-070]
 === FR-070: Fallback look on a hang
 Status:: implemented
@@ -1152,6 +1160,8 @@ Priority:: should
 
 When the operator imports a project file of an older format version, the
 system shall convert it to the current format version.
+
+Refined by:: FR-1142 (files of the format versions before scene parts are refused, not converted; drjost, 2026-12-27)
 
 [#FR-157]
 === FR-157: Refuse newer project files
@@ -1537,6 +1547,8 @@ Priority:: should
 While the operator holds an on-screen button that is set to flash a scene,
 the system shall output the stored values of that scene in place of the
 values of every other source.
+
+Refined by:: FR-1144 (a flash outputs the look of the scene as today and moves no control)
 
 [#FR-207]
 === FR-207: Flash fixtures at full
@@ -1974,6 +1986,8 @@ scene, the system shall output every attribute at the point of the fade of
 the next scene, with its delays, split times and curve, that corresponds to
 the position of the fader.
 
+Refined by:: FR-1145 (fader parts and the look follow the crossfader; palette and effect parts switch at the end)
+
 [#FR-117]
 === FR-117: Complete a crossfade
 Status:: implemented
@@ -1983,6 +1997,8 @@ Priority:: should
 
 When a crossfader reaches the end of its travel, the system shall treat the
 next scene as recalled and clear the next scene of the crossfader.
+
+Refined by:: FR-1145
 
 [#FR-118]
 === FR-118: Dim below the intensity underneath
@@ -2022,6 +2038,8 @@ Priority:: should
 While an on-screen fader linked to a scene is above zero, the system shall
 output the intensities of the scene scaled by the position of the fader and
 the other attributes of the scene at their stored values.
+
+To be replaced by:: FR-1120 and FR-1142 (scene faders are dropped, drjost 2026-12-27; a scene holds no scene fader and show files of the older format are not loaded, Q-581; ADR-0127); becomes obsolete when they are implemented
 
 [#FR-131]
 === FR-131: Choose the column count of a layout
@@ -2896,6 +2914,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>
 Priority:: must
+Refined by:: FR-1082, FR-1091 (the sub-views sit in the view bar; drjost, 2026-12-27, ADR-0126)
 
 When the operator switches the setup page between the views Fixtures and
 Addresses, the system shall show the same patch with the same selection and
@@ -2911,6 +2930,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>
 Priority:: could
+Refined by:: FR-1082, FR-1091 (Stage plan is a sub-view in the view bar; ADR-0126)
 
 Where the stage plan is built, the system shall offer it as a third view Stage
 plan of the setup page beside Fixtures and Addresses, with the same patch,
@@ -3090,6 +3110,7 @@ Source:: prototype board Channels
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
+Refined by:: FR-1095 (the switch is a filter of the view bar; ADR-0126)
 
 While the "Used only" switch of the Channels view is on, the system shall hide the channels that
 no fixture uses; while it is off, the system shall show all 512 channels, with unused channels in
@@ -3202,6 +3223,7 @@ Source:: prototype board Channels
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-001>>
+Refined by:: FR-1095 (Release all is an action of the Channels view bar; ADR-0126)
 
 When the operator chooses "Release all" in the Channels view, the system shall release every
 channel that is set by hand in every universe and show the number of channels set by hand as 0.
@@ -3225,6 +3247,7 @@ Source:: Q-247
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-018>>
+Refined by:: FR-1095 (the choice is a filter of the view bar; ADR-0126)
 
 When the operator chooses the view "Both", "Groups" or "Fixtures" in the Channels view, the system
 shall show the group strips before the fixture faders, only the group strips, or only the fixture
@@ -3249,6 +3272,7 @@ Source:: Q-225, prototype board Channels
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
+Refined by:: FR-1083, FR-1095 (the filter field is the search field of the view bar; ADR-0126)
 
 When the operator types a filter in the Channels view, the system shall show only the channels
 with these addresses if the filter consists of numbers, ranges and lists (for example "45",
@@ -3683,6 +3707,8 @@ system shall output the hand-set value on that channel in place of the values
 of scenes, controls, group channels and animations, relative animations
 included.
 
+Refined by:: FR-1148 (a recall releases the hand-set hold on the channels the look of the scene holds)
+
 Source:: Q-225, Q-247
 
 [#FR-372]
@@ -3842,6 +3868,8 @@ in edit mode, a fixed strip outside the page grid with exactly these controls:
 grand master, blackout, freeze, stop all animations, tap tempo and speed
 master, and no button that flashes all fixtures.
 
+Refined by:: FR-1128 (SCENE block under the grand master; ADR-0127)
+
 Source:: Q-215, Q-222, prototype board Live
 
 [#FR-381]
@@ -3962,6 +3990,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 Priority:: should
+Refined by:: FR-1094 (Edit page and Done sit in the actions of the view bar, the hint of the edit mode in its status and ? popover; ADR-0126)
 
 When the operator holds the lock of the Live screen, the system shall put the
 shown control page into edit mode and show a bar across the page that names
@@ -4141,6 +4170,8 @@ active: "Running" while all of its animations run, "Active" while one of its
 scenes is the current scene, "Flashing" while it is held as a flash button,
 and otherwise "Off" for a Toggle button and "Go" for a Go button.
 
+Refined by:: FR-1137 (a scene button blinks while its scene is current and modified)
+
 Source:: prototype board Live
 
 [#FR-401]
@@ -4271,6 +4302,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-003>>
 Priority:: should
+Refined by:: FR-1094 (Scenes is one of the right-panel toggles of the Live view bar; ADR-0126)
 
 When the operator opens the Scenes panel from the Live screen, the system
 shall list the scenes of the project there for editing, with no separate
@@ -4278,6 +4310,8 @@ navigation item for scenes.
 
 Scenes are recorded and launched from Live, by controls and by Session rows
 (Q-241).
+
+Refined by:: FR-1132 to FR-1136 (Scenes toggle with the current scene, list with Recall, contents with ticks, marks on the page; ADR-0127)
 
 Source:: Q-241, ADR-0063
 
@@ -4654,6 +4688,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-048>>, <<NEED-015>>
 Priority:: should
+Refined by:: FR-1091, FR-1094, FR-1101 (Connections opens from ⋯ of Setup and Live; the matrix has its own view bar; ADR-0126)
 
 When the operator opens the connection matrix, the system shall show one row
 per control with its name, kind and page and one column per fixture with its
@@ -4770,6 +4805,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-015>>
 Priority:: should
+Refined by:: FR-1094 (the Session tab is a sub-view of the Live view bar; ADR-0126)
 
 The system shall offer a Session page as a kind of Live page, listed with the
 control pages and shown beside the fixed strip of masters, blackout, freeze,
@@ -5051,6 +5087,8 @@ a control page, the system shall fade in the clips of that scene and fade out
 what only the scene it replaces holds, over the fade time of the new scene, as
 FR-108 does today.
 
+To be replaced by:: FR-1121 and FR-1123 (a recall sets only the parts of the scene; what only the replaced scene holds is not faded out; ADR-0127); becomes obsolete when they are implemented
+
 Source:: Q-239
 
 [#FR-522]
@@ -5063,6 +5101,8 @@ Priority:: should
 When the system loads a project whose scenes hold values, the system shall
 make the values of each scene for the fixtures of a group the look clip of
 that group's column, so that recalling the scene behaves as before.
+
+To be replaced by:: FR-1142 (show files of the format before scene parts are refused, not converted; drjost, 2026-12-27, Q-581); becomes obsolete when FR-1142 is implemented
 
 Source:: Q-239, ADR-0061 (persistence and migration)
 
@@ -5910,6 +5950,7 @@ Source:: Q-235, ADR-0023, prototype board Tablet
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
+Refined by:: FR-1087, FR-1089 (panels open and close with the toggles of the view bar; ADR-0126)
 
 While the wide layout is shown on a screen less than 1280 CSS pixels wide,
 the system shall show the fixture library, the property panel, the macros and
@@ -5927,6 +5968,8 @@ Traces to:: <<NEED-006>>, <<NEED-035>>, <<NEED-002>>
 While the phone layout is shown, the system shall keep a masters bar with
 the grand master, blackout, freeze, stop all animations and tap tempo
 visible on every tab, including while a sheet is open.
+
+Refined by:: FR-1139 (current scene with its status and a recall picker in the masters bar)
 
 Source:: Q-236, prototype board Phone, Q-262
 
@@ -6152,6 +6195,7 @@ Source:: Q-264
 Status:: implemented
 Traces to:: <<NEED-020>>
 Approved by:: drjost, 2026-12-24
+Refined by:: FR-1095 (the count stays in the view bar, the legend moves into its ? popover; ADR-0126)
 
 While the operator views the Channels view, the system shall show the number
 of faders shown beside the number of channels set by hand, and a legend that
@@ -6164,6 +6208,7 @@ Source:: prototype board Channels (toolbar: "115 faders shown . 2 set by hand", 
 Status:: implemented
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Approved by:: drjost, 2026-12-24
+To be replaced by:: FR-1104, FR-1097 and FR-1103 (description, mute and solo hint and legend in the ? popover of the view bar, column headings inside each card, the view named by the top-bar tab and the sub-view; ADR-0126); becomes obsolete when they are implemented (drjost, 2026-12-27)
 
 While the operator views the Signal flow view, the system shall show the name
 of the fixture or control it traces as a title with its group and address, a
@@ -6330,6 +6375,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-040>>, <<NEED-038>>
 Priority:: should
+Refined by:: FR-1091 (Duplicate of the selection is in ⋯ of the Setup view bar at every width; ADR-0126)
 
 When the operator chooses Duplicate in the menu of a fixture row or of the
 selection in the patch list in Setup, the system shall add for each chosen
@@ -6573,6 +6619,363 @@ output the value of the other sources again when locate ends (FR-215).
 
 Source:: drjost, 2026-12-25 (chat), after FR-701: a shutter the file starts closed (Q-452) left located fixtures dark; refines the "open shutter" of FR-214
 
+== View bar: one layout for the controls of every view
+
+These requirements follow the design canvas "Harmonized view bar"
+(prototype docs/prototypes/view-bar) and ADR-0126, accepted by drjost on
+2026-12-27: "yes ... implement the layout change for sub panels. make sure
+no functionality get removed without me asking". The global top bar stays
+as it is. Setup, Live, Channels, Signal flow, Effects and Connections get
+one view bar directly below it with fixed zones in this order:
+
+. left-panel toggle: the left panel is always the source one drags from;
+. sub-views as one segmented control;
+. filters, the search field (same width everywhere), the count or status;
+. right-aligned actions, at most one filled primary button, then the ? button (legends and long hints) and the ⋯ button (rare actions);
+. right-panel toggle: the right panel always shows details of the selection.
+
+Settings and Projects get no view bar: each is one scrolling form with
+section headings, without sub-views, panels or a selection (FR-1102).
+
+=== Inventory: every item of the views and its new place
+
+Every control, filter, count, hint, legend and panel the views show today
+(read from client/src/screens and the components they use, 2026-12-27) and
+its place with the view bar. "Stays" means unchanged in the content; no item
+is removed (FR-1090). Rows, cards and cells inside the content (patch rows,
+fader strips, Signal flow cards, effect rows, matrix cells) keep their own
+buttons and are not listed one by one.
+
+[cols="1,3,3,3,1",options="header"]
+|===
+|View |Item |Today |With the view bar |FR
+
+|Setup |Sub-views Fixtures, Addresses, Stage plan |bar of the centre column |zone 2 |FR-1091
+|Setup |Library: manufacturer tree, its search, hint "Click to queue · drag to a group" |left column from 1280 px; button "Library (n)" in the bar below 1280 px |left panel with the toggle "Library (n)" at every width; content unchanged |FR-1093
+|Setup |To add: queue chips with ×, Clear, placement hint, plan error, "Add to patch (n)" |bottom of the Library |stays at the bottom of the left panel |FR-1093
+|Setup |Count "N fixtures · M selected" |bar |zone 3 count |FR-1091
+|Setup |Connections |link in the bar |⋯ |FR-1091
+|Setup |New group from N (with a selection) |bar, filled accent |zone 4 action, outlined |FR-1091
+|Setup |Select none |bar |⋯ |FR-1091
+|Setup |Locate (selection) |bar |zone 4 action |FR-1091
+|Setup |Duplicate of the selection (Ctrl+D) |bar below 1280 px only |⋯ at every width; row menu and Ctrl+D stay |FR-1091
+|Setup |Properties panel, Group channels panel, hint "Select one or more fixtures …" |right column from 1280 px; button "Properties (n)" below 1280 px |right panel with the toggle "Properties (n)" at every width; content unchanged |FR-1093
+|Setup |Notice of universes without a node with "Output settings" and "Dismiss"; drop error; banner "Move N fixtures" with Cancel |below the bar |stay below the view bar |FR-1091
+|Setup |Group headers (M, S, channels, ⋯), rows, area "Drop fixtures … for a new group" |content |stay |-
+|Setup |(new) search field "Search fixtures or groups"; primary "+ Add fixtures" |- |zone 3 search (Fixtures only); zone 4 primary opens the Library |FR-1092, FR-1093
+
+|Live |Fixed strip: grand master, Blackout, Freeze, Stop all, Tap, Speed |left of the page |stays left, always shown, no toggle (FR-380) |FR-1094
+|Live |Page tabs and the Session tab |page bar |zone 2 |FR-1094
+|Live |+ (add a page, edit mode) |end of the page tabs |end of zone 2 |FR-1094
+|Live |Session: bar and beat, BPM, Launch quantisation |page bar on the Session page |zone 3 status on the Session page |FR-1094
+|Live |Hint of the edit mode "Drag from the drawer …" |page bar |zone 3 status "Editing page"; full text in the ? popover |FR-1094
+|Live |Hint "Hold the button to edit this page." |page bar |zone 3 status |FR-1094
+|Live |Scenes, "Palettes · name", Position |page bar |right-panel toggle group in zone 5, one panel at a time |FR-1094
+|Live |Scenes, Palettes and Position panels |side panel, drawer or sheet |right panel, content unchanged |FR-1094
+|Live |Connections |page bar |⋯ |FR-1094
+|Live |Edit page (hold) and Done |page bar, far right |zone 4 action |FR-1094
+|Live |Drawer of the edit mode |below the page |stays below the page (Q-570) |FR-1094
+|Live |Page panel and Control properties of the edit mode |right of the page |stay right of the page |FR-1094
+|Live |Error, notice of left-out controls with Dismiss, "Create a layout" |content |stay |-
+
+|Channels |Universe tabs |toolbar |zone 2 |FR-1095
+|Channels |Used only / All 512; Both / Groups / Fixtures |toolbar |zone 3 filters |FR-1095
+|Channels |Filter field with × "Name, type, group or channels 1-24" |toolbar |zone 3 search |FR-1095
+|Channels |Count "N faders shown · M set by hand" |toolbar |zone 3 count |FR-1095
+|Channels |Legend "set by hand" and "16-bit: one fader for coarse and fine" |toolbar |? popover |FR-1095
+|Channels |Group mixer (drawer with group mixer, sliders of the selected fixtures, Clear selection) |toolbar |zone 4 action, drawer unchanged |FR-1095
+|Channels |Release all |toolbar |zone 4 action |FR-1095
+|Channels |Fixture properties (type, address, Change patch in Setup, quick colours, Release this fixture, Locate) |right column when a fixture header is clicked |right panel with the toggle "Properties" |FR-1096
+|Channels |Why sheet, text "Nothing matches …" |sheet, content |stay |-
+
+|Signal flow |Title "Signal flow · by fixture" or "· by control" |title row |shown by the selected top-bar tab and sub-view (Q-567) |FR-1103
+|Signal flow |Description "Every fixture channel with its sources …" with the mute and solo hint |title row |? popover, with a description for By control too |FR-1104
+|Signal flow |By fixture / By control |title row, right |zone 2 |FR-1097
+|Signal flow |Collapse all, Expand all |tool row |⋯ |FR-1097
+|Signal flow |Search field of each sub-view |tool row |zone 3 search |FR-1097
+|Signal flow |Count "N fixtures match" |tool row |zone 3 count |FR-1097
+|Signal flow |Filters All outputs / Drives now K / Could drive J (By control) |tool row |zone 3 filter |FR-1097
+|Signal flow |Legend Scene, Control, Effect, By hand, Processing |tool row, right |? popover |FR-1104
+|Signal flow |Column headings of By fixture and By control |inside each open card |stay inside each open card |FR-1104
+|Signal flow |Cards, links "Mix defaults" |content |stay |-
+|Signal flow |(new) Mix defaults |Settings only |right panel "Mix defaults"; Settings keeps it |FR-1098
+
+|Effects |Title "Effects" |title row |shown by the selected top-bar tab (Q-567) |FR-1103
+|Effects |In the show / Definitions |title row |zone 2 |FR-1099
+|Effects |Warnings of refused and flashing effects |below the title row |stay below the view bar |FR-1099
+|Effects |Groups and fixtures with its hint, counts, drag and click filter |left column |left panel with the toggle "Groups and fixtures" |FR-1099
+|Effects |Heading "1 of 1 in this show" |bar |zone 3 count |FR-1099
+|Effects |Find… |bar |zone 3 search |FR-1099
+|Effects |+ Effect with the menu of definitions, drop target "+ New effect on …" |bar |zone 4 primary, same menu and drop target |FR-1099
+|Effects |Running: chips with ■ each |second row |zone 3 status; chips that do not fit open from "+N" |FR-1099
+|Effects |Stop all effects |second row |zone 4 action |FR-1099
+|Effects |Rows, popups of a row (Apply to, drives, input, order, menu) |content |stay (Q-568) |-
+|Effects |Definitions list |left column of Definitions |stays as the left column |FR-1100
+|Effects |+ New effect |left column of Definitions |zone 4 primary |FR-1100
+|Effects |From library |left column of Definitions |zone 4 action |FR-1100
+|Effects |Store in library, Rename, Copy, Delete |left column of Definitions |⋯ |FR-1100
+|Effects |Status line, library dialog, rename, copy and delete dialogs |content, dialogs |stay |-
+
+|Connections |Title "Connections" |title row |name at the start of the view bar (the view has no top-bar tab) |FR-1101
+|Connections |All and the page tabs |title row |zone 2 |FR-1101
+|Connections |Layout choice (with more than one layout) |title row |zone 3 filter |FR-1101
+|Connections |Legend of the chip colours |title row, right |? popover |FR-1101
+|Connections |Details of the chosen fixture or control, hint "Click a fixture …" |right column from 1280 px, panel below |right panel with the toggle "Details" |FR-1101
+
+|Settings, Projects |All sections and their controls |one scrolling page |stay; no view bar |FR-1102
+|Phone tabs |Live: page tabs, Session, Palettes; Channels: filter, Release all; Setup: search; Effects: Stop all |own top rows |stay (FR-505, FR-949, FR-346, FR-510, FR-992) |FR-1089
+|===
+
+[#FR-1080]
+=== FR-1080: One view bar below the top bar
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-016>>
+Priority:: should
+
+While the wide layout shows Setup, Live, Channels, Signal flow, Effects or Connections, the system shall show directly below the unchanged top bar one view bar of one row that holds the controls of the view listed for it in the inventory, and no other toolbar row above the content.
+
+Source:: drjost, 2026-12-27 (asked for "a harmonized layout for all using an extended top bar"; after the prototype: "yes ... implement the layout change for sub panels"); ADR-0126
+
+[#FR-1081]
+=== FR-1081: Fixed order of the zones of the view bar
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+The system shall arrange the view bar from left to right as the left-panel toggle, the sub-view switch, the filters, the search field, the count or status, a gap, the actions, the primary action, the ? button, the ⋯ button and the right-panel toggle, and leave out each zone that a view or sub-view does not have without moving the others out of this order.
+
+Source:: prototype docs/prototypes/view-bar/Main.dc.html; ADR-0126
+
+[#FR-1082]
+=== FR-1082: Sub-views as one segmented control
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+When the operator picks a sub-view in the segmented control of the view bar, the system shall show that sub-view, mark it as chosen and show it again the next time the view opens on this device.
+
+Source:: ADR-0126 (Setup Fixtures, Addresses, Stage plan; Live pages and Session; Channels universes; Signal flow By fixture, By control; Effects In the show, Definitions; Connections All and pages)
+
+[#FR-1083]
+=== FR-1083: One search field in the same place and width
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+Where a view or sub-view has a search, the system shall show it in the view bar after the filters as one field 260 CSS pixels wide with a magnifier, a placeholder that names what it searches and a × button that clears it, clear it on Escape, and keep its text per sub-view until the operator clears it.
+
+Source:: ADR-0126; the matching rules of each search stay as in FR-346, FR-1021, FR-1030 and FR-987
+
+[#FR-1084]
+=== FR-1084: At most one filled primary button
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+The system shall show at most one filled primary button in a view bar, right of the other actions, and show every other action as an outlined button.
+
+Source:: ADR-0126 (primary: Setup "+ Add fixtures", Effects "+ Effect", Definitions "+ New effect")
+
+[#FR-1085]
+=== FR-1085: Rare actions in the ⋯ menu
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+When the operator opens the ⋯ menu of a view bar, the system shall list the rare actions of that view with their keyboard shortcut where one exists, show an action that does not apply to the current selection as disabled, run the chosen action and close the menu on a choice, on Escape or on a press outside it.
+
+Source:: ADR-0126; the entries per view are in FR-1091 to FR-1101
+
+[#FR-1086]
+=== FR-1086: Legends and long hints in a ? popover
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+When the operator presses the ? button of a view bar, the system shall show a popover with the legends and the long hints of that view and sub-view, and close it on a second press, on Escape or on a press outside it.
+
+Source:: ADR-0126; drjost, 2026-12-27 (legends and long hints move out of the bars; the description of Signal flow and the legends of Channels, Signal flow and Connections go there)
+
+[#FR-1087]
+=== FR-1087: Panel toggles remembered per view
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+When the operator presses the left-panel or the right-panel toggle of a view bar, the system shall open or close that panel beside the content from 1280 CSS pixels and as a drawer below 1280 CSS pixels (FR-502), show the toggle as pressed while the panel is open, and from 1280 CSS pixels open each panel again as it was left the next time the view opens on this device, starting with the panels open that are shown beside the content today.
+
+Source:: ADR-0126; panels shown beside the content today from 1280 px: Setup Library and Properties, Effects Groups and fixtures, Connections Details
+
+[#FR-1088]
+=== FR-1088: The view bar stays one row
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+If the zones of a view bar do not fit into one row, then the system shall move the actions other than the primary action into the ⋯ menu first and the filters next, keeping the panel toggles, the sub-view switch, the search field and the primary action in the row.
+
+Source:: ADR-0126 (wide layout from 1024 px, FR-501)
+
+[#FR-1089]
+=== FR-1089: The view bar on the phone
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+While the phone layout shows a view with a view bar, the system shall show in the view bar only the sub-view switch, a search button that opens the search field across the row and the ⋯ menu with the primary action first, then the filters, the other actions and the panels, open the panels as sheets from the bottom (FR-502), and keep the phone header (FR-500), the masters bar (FR-503) and the own top rows of the phone tabs Live, Channels, Setup and Effects (FR-505, FR-949, FR-346, FR-510, FR-992) as they are.
+
+Source:: ADR-0126; drjost, 2026-12-27 ("Phone: view bar shrinks to sub-views, a search icon and ⋯; panels open as sheets"); today this applies to Signal flow on the phone (FR-1031): Collapse all, Expand all and the filters of By control go into ⋯
+
+[#FR-1090]
+=== FR-1090: No item of a view is removed
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: must
+
+The system shall keep every control, filter, count, hint, legend and panel that Setup, Live, Channels, Signal flow, Effects and Connections offered before the view bar reachable in the view bar, its ⋯ menu, its ? popover, a panel or its old place in the content, as the inventory of this section lists it.
+
+Source:: drjost, 2026-12-27 ("make sure no functionality get removed without me asking")
+
+[#FR-1091]
+=== FR-1091: View bar of Setup
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Setup, the system shall show in its view bar the toggle "Library (n)", the sub-views Fixtures, Addresses and Stage plan, the count "N fixtures · M selected", the actions "New group from N" while fixtures are selected and Locate, the primary "+ Add fixtures", a ⋯ menu with Duplicate (Ctrl+D), Select none and Connections, and the toggle "Properties (n)", and keep the notice of universes without a node, the drop error and the banner of a move by touch below the view bar.
+
+Source:: ADR-0126; prototype docs/prototypes/view-bar (Setup); refines FR-322, FR-527, FR-319, FR-214, FR-712, FR-435
+
+[#FR-1092]
+=== FR-1092: Search the patch list in Setup
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-018>>
+Priority:: could
+
+While text is in the search field of Setup and the sub-view Fixtures is shown, the system shall list only the fixtures whose name, fixture type or group contains the text, ignoring case, and hide the groups with no such fixture.
+
+Source:: prototype docs/prototypes/view-bar ("Search fixtures or groups"); same rule as the phone list (FR-510); the sub-views Addresses and Stage plan show no search field
+
+[#FR-1093]
+=== FR-1093: Panels of Setup
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Setup, the system shall show the Library with the fixtures to add and "Add to patch" as the left panel and the property panel, the group channels panel or the hint for an empty selection as the right panel, each with unchanged content, and open the left panel with the focus in its search field when the operator chooses "+ Add fixtures".
+
+Source:: ADR-0126; refines FR-303, FR-502, FR-322
+
+[#FR-1094]
+=== FR-1094: View bar of Live
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-050>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Live, the system shall show in its view bar the page tabs and the Session tab with "+" in edit mode, on the Session page the bar and beat, BPM and Launch, in edit mode the status "Editing page" with the hint of the edit mode in the ? popover, the action "Edit page" held to edit or Done, a ⋯ menu with Connections, and the toggles Scenes, "Palettes · name" and Position that open one right panel at a time, and keep the fixed strip of FR-380 at the left without a toggle and the drawer and the page or control properties of the edit mode at their places.
+
+Source:: ADR-0126; prototype docs/prototypes/view-bar (Live); refines FR-505, FR-440, FR-455, FR-444, FR-545, FR-525, FR-937, FR-435; FR-380 unchanged (the masters stay in reach)
+
+[#FR-1095]
+=== FR-1095: View bar of Channels
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Channels, the system shall show in its view bar the universe tabs as sub-views, the filters Used only or All 512 and Both, Groups or Fixtures, the filter field, the count of faders shown and set by hand, the actions Group mixer and Release all, the ? popover with the legend of a channel set by hand and of a 16-bit fader, and the toggle "Properties".
+
+Source:: ADR-0126; prototype docs/prototypes/view-bar (Channels); refines FR-334, FR-344, FR-346, FR-343, FR-640; Release all stays a visible action (it undoes settings by hand at once) where the prototype put it into ⋯
+
+[#FR-1096]
+=== FR-1096: Fixture properties as the right panel of Channels
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-002>>
+Priority:: should
+
+When the operator clicks the header of a fixture in Channels, the system shall show the properties of that fixture in the right panel, mark the toggle "Properties" as pressed and, after the panel is closed with the toggle or its close button, show the same fixture when the toggle opens the panel again.
+
+Source:: ADR-0126; refines FR-331, FR-332, FR-349 (properties beside the faders)
+
+[#FR-1097]
+=== FR-1097: View bar of Signal flow
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Signal flow, the system shall show in its view bar the sub-views By fixture and By control, the three output filters of By control (FR-1030) while By control is shown, the search field of the chosen sub-view, the count of matches, a ⋯ menu with Collapse all and Expand all, the ? popover with the description of the sub-view and the legend of the source colours, and the toggle "Mix defaults".
+
+Source:: ADR-0126; prototype docs/prototypes/view-bar (Signal flow); the content of the ? popover and the column headings: FR-1104; replaces FR-641 with FR-1104 and FR-1103; refines FR-1019, FR-1021, FR-1029, FR-1030, FR-1032, FR-1045
+
+[#FR-1098]
+=== FR-1098: Mix defaults as the right panel of Signal flow
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-078>>
+Priority:: could
+
+While the right panel of Signal flow is open, the system shall show in it the mix rule of each channel type of FR-1037, changeable there with the same effect as in Settings, which keeps its own Mix defaults section.
+
+Source:: ADR-0126; prototype docs/prototypes/view-bar (right panel "Mix defaults"); the links "Mix defaults" of a channel keep opening Settings (FR-1017)
+
+[#FR-1099]
+=== FR-1099: View bar of Effects, In the show
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows the sub-view In the show of Effects, the system shall show in its view bar the toggle "Groups and fixtures", the sub-views In the show and Definitions, the search field "Find an effect", the count of shown instances, the running instances as chips with a stop button each and "+N" opening the chips that do not fit, the action Stop all effects and the primary "+ Effect" with its menu of definitions and its drop target, and keep the warnings of refused and flashing effects below the view bar.
+
+Source:: ADR-0126; prototype docs/prototypes/view-bar (Effects: "The second toolbar row moves up into the view bar"); refines FR-981, FR-986, FR-987, FR-991, FR-838, NFR-072
+
+[#FR-1100]
+=== FR-1100: View bar of Effects, Definitions
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows the sub-view Definitions of Effects, the system shall show in its view bar the sub-views, the action "From library", the primary "+ New effect" and a ⋯ menu with Store in library, Rename, Copy and Delete for the chosen definition, and keep the list of definitions as the left column.
+
+Source:: ADR-0126; refines FR-800, FR-821, FR-845
+
+[#FR-1101]
+=== FR-1101: View bar of Connections
+Status:: draft
+Traces to:: <<NEED-048>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Connections, the system shall show in its view bar the name Connections, All and the page tabs of the layout as sub-views, the choice of the layout where the show has more than one, the ? popover with the legend of the chip colours and the toggle "Details" of the right panel with the details of the chosen fixture or control.
+
+Source:: ADR-0126; Connections has no tab in the top bar, so its name stays at the start of the view bar; refines FR-435, FR-437, FR-439
+
+[#FR-1102]
+=== FR-1102: Settings and Projects without a view bar
+Status:: draft
+Traces to:: <<NEED-016>>, <<NEED-031>>
+Priority:: should
+
+The system shall show Settings and Projects without a view bar, each as one scrolling page with its section headings and controls as today.
+
+Source:: ADR-0126 (no sub-views, panels or selection to put into a view bar); FR-526 unchanged
+
+[#FR-1103]
+=== FR-1103: No page title inside Signal flow and Effects
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: could
+
+While the wide layout shows Signal flow or Effects, the system shall show no page title inside the view, the selected tab of the top bar and the selected sub-view naming what is shown.
+
+Source:: prototype docs/prototypes/view-bar ("page titles and descriptions inside content go"); waits for Q-567
+
+[#FR-1104]
+=== FR-1104: Description, hint, legend and column headings of Signal flow
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-020>>
+Priority:: should
+
+While the wide layout shows Signal flow, the system shall show in the ? popover of the view bar the description of the chosen sub-view, for By fixture "Every fixture channel with its sources in priority order (drag to change) and its mix rule. Set by hand always wins. M mutes a fixture, S solos it." and for By control that each card lists the output channels a fader, scene or effect instance is connected to, with whether it drives each now, and that a row opens to all sources of that channel, together with the legend of the colours of Scene, Control, Effect, By hand and Processing, and show the column headings inside every open card, SOURCES · TOP = HIGHER PRIORITY, MIX RULE, PROCESSING, MASTERS and DMX OUTPUT in By fixture and OUTPUT CHANNEL · VIA, ADDRESS, STATUS, SENDS and OUTPUT in By control.
+
+Source:: drjost, 2026-12-27 (via the coordinator: FR-641 no longer fits the By fixture and By control design; write its replacement, legend and hint into the ? popover, nothing dropped); ADR-0126; replaces FR-641 together with FR-1097 and FR-1103. The title naming the traced fixture or control of FR-641 has no successor since By fixture and By control show all fixtures and controls as cards, each card naming its own fixture or control with group and address (FR-1032, FR-1045); the view itself is named by the top-bar tab and the sub-view (FR-1103, Q-567). The hint "Pick a fixture … / Pick a control …" of FR-641 described the picking of the old design and becomes the description of each sub-view above.
+
 == Effects as inputs: definitions, steps and instances
 
 These requirements follow ADR-0110 and ADR-0111 (both proposed) and the
@@ -6587,6 +6990,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
+Refined by:: FR-1100 (+ New effect, Rename, Copy and Delete sit in the view bar of Definitions; ADR-0126)
 
 The system shall let the operator create, name, copy and delete effect
 definitions, each made of one Input block of named lanes, an ordered list of
@@ -6858,6 +7262,8 @@ When the operator recalls a scene, the system shall fade out the instances
 that only the scene it replaces contains, fade in those that only the new
 scene contains, and keep running, without a jump, those that both contain.
 
+To be replaced by:: FR-1121 and FR-1123 (a recall starts and stops only the effect instances the scene holds; an instance that is running and that the scene holds as running keeps running without a jump; ADR-0127); becomes obsolete when they are implemented
+
 Source:: Q-492; takes the place of FR-108 and FR-109 (Q-500)
 
 [#FR-820]
@@ -6879,6 +7285,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-007>>
 Priority:: should
+Refined by:: FR-1100 (From library and Store in library sit in the view bar of Definitions; ADR-0126)
 
 The system shall save each definition used by a show in its show file, and
 let the operator store a definition in a library on the server from which
@@ -7510,6 +7917,8 @@ the Scenes panel, while its recall is still on, with "+2" after its name
 when two more scenes are up on scene faders, and "None" after a release or
 Stop all (Q-525).
 
+Refined by:: FR-1146 (current scene with modified; the raised scene faders go with the scene faders)
+
 Source:: prototype docs/prototypes/live-displays/Main.dc.html (Status); Q-525
 
 [#FR-914]
@@ -7694,6 +8103,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
+Refined by:: FR-1094 ("Palettes · name" is one of the right-panel toggles of the Live view bar; ADR-0126)
 
 When the operator opens Palettes from the top bar of the Live screen, whose
 button shows "Palettes" and the name of the master palette, the system
@@ -8212,6 +8622,8 @@ lower, higher, adds, in average, not sending or by hand wins.
 All recalled scenes form one row Scenes, showing the latest scene, and each
 scene fader is a row of its own (Q-547).
 
+Refined by:: FR-1140 (values recalled through controls are rows of those controls; scene fader rows go with the scene faders)
+
 Source:: drjost, 2026-12-27 ("we only need priority per output channel"; "yes, add it but let's spec engine and UI changes together"); prototype Main.dc.html (SOURCES · TOP = HIGHER PRIORITY); refines FR-374 and FR-375 and takes the place of the order by kind and name of FR-715 and FR-839
 
 [#FR-1017]
@@ -8251,6 +8663,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
+Refined by:: FR-1097 (Collapse all and Expand all are in ⋯ of the view bar; ADR-0126)
 
 When the operator chooses Collapse all or Expand all in the By fixture view,
 the system shall fold or unfold every fixture card of the view.
@@ -8277,6 +8690,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
+Refined by:: FR-1083, FR-1097 (the search field sits in the view bar; ADR-0126)
 
 When the operator types into the search field of the By fixture view, the
 system shall match the text against fixture names, channel names, source
@@ -8358,6 +8772,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
+Refined by:: FR-1097 (the view switch is the sub-view control of the view bar; ADR-0126)
 
 When the operator switches the Signal flow view to By control with the view
 switch in its header, the system shall show one card for each fader, scene
@@ -8433,6 +8848,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
+Refined by:: FR-1083, FR-1097 (search and filters sit in the view bar; ADR-0126)
 
 While the operator searches or filters in the By control view, the system
 shall match control names, output channel names, channel numbers and DMX
@@ -8464,6 +8880,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
+Refined by:: FR-1097 (the view switch is the sub-view control of the view bar; ADR-0126)
 
 When the operator opens the Signal flow view By fixture, chosen with the
 view switch in its header, the system shall show one card for every patched
@@ -8473,6 +8890,23 @@ and when it is folded one line naming each channel with its value and the
 source that counts, such as "Dimmer 80% from Fader 1 · Red 100% from Scenes".
 
 Source:: drjost, 2026-12-27 ("for the by fixture view we also dont need the left sidebar"); prototype Main.dc.html (fixture cards, M and S as today, folded summary)
+
+[#FR-1046]
+=== FR-1046: Signal flow by fixture: hide channels without a source
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-044>>, <<NEED-020>>
+Priority:: should
+
+While the option "Hide channels without a source" of the By fixture view is
+on, which it is until the operator turns it off and which the device
+remembers, the system shall hide, also on a phone, every output channel that
+has no connected source, not even a value set by hand, from the channel
+cards, the folded line and the search results, and shall show on each fixture
+card with hidden channels, which stays visible, how many are hidden, such as
+"5 channels without a source hidden".
+
+Source:: drjost, 2026-12-27 ("signal flow per fixture: add an option to hide unassigned output channels to declutter the ui. this option is default on")
 
 [#FR-1033]
 === FR-1033: Each output channel keeps a priority order of its sources
@@ -8998,6 +9432,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
+Refined by:: FR-1099 (the screen gets the view bar of Effects; ADR-0126)
 
 While the effects screen is shown on a tablet or computer, the system shall
 show a scrollable list with one row per instance, each with a narrow input
@@ -9068,6 +9503,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
+Refined by:: FR-1099 ("+ Effect" is the primary button of the view bar; ADR-0126)
 
 When the operator chooses "+ Effect" on the effects screen and picks a
 definition, the system shall add an instance of it named after the
@@ -9083,6 +9519,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: could
+Refined by:: FR-1099 (Groups and fixtures is the left panel with a toggle; ADR-0126)
 
 The system shall show beside the effect list the groups with their fixtures
 and group channels, each with the number of instances that use it, show only
@@ -9138,6 +9575,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-006>>
 Priority:: should
+Refined by:: FR-1099 (the running chips and Stop all effects sit in the view bar; ADR-0126)
 
 The system shall list the running instances with their targets and a stop
 button each, stop every one of them, however it was started, with one Stop
@@ -9293,8 +9731,9 @@ Draft for NEED-079 (drjost, 2026-12-27). A button control holds an ordered
 list of actions in place of its targets and its one behaviour (ADR-0125).
 Faders, knobs and the other control kinds keep their targets and behaviour
 (FR-393, FR-401). FR-1063 to FR-1065 depend on the rework of the scene model
-(scenes as snapshots of Live controls with a Default scene), which is not
-specified yet (Q-561).
+(scenes as snapshots of Live controls with a Default scene), drafted in the
+section "Scenes as snapshots of the Live controls" (FR-1120 to FR-1148,
+ADR-0127), and are built with it (Q-561).
 
 [#FR-1050]
 === FR-1050: A button holds an ordered list of actions
@@ -9522,9 +9961,9 @@ When a button runs the action "Previous scene", the system shall recall the
 scene that was current before the last scene recall, over the fade time of
 that scene.
 
-Depends on the scene rework (scenes as snapshots of Live controls with a
-Default scene), not specified yet; to be built with it or before it as
-Q-561 decides. "Next scene" exists today (FR-1054).
+Depends on the scene rework (FR-1120 to FR-1148, ADR-0127) and is built
+with it (Q-561); the scene recalled before is kept with the current scene
+(FR-1125). "Next scene" exists today (FR-1054).
 
 Source:: drjost, 2026-12-27 (item 3 of the agent's list); needs the scene rework (Q-561)
 
@@ -9537,8 +9976,8 @@ Priority:: should
 When a button runs the action "Default scene", the system shall recall the
 Default scene of the show over its fade time.
 
-Depends on the scene rework, which brings the Default scene; not specified
-yet (Q-561).
+Depends on the scene rework, which brings the Default scene (FR-1126,
+ADR-0127), and is built with it (Q-561).
 
 Source:: drjost, 2026-12-27 (item 3 of the agent's list); needs the scene rework (Q-561)
 
@@ -9555,7 +9994,9 @@ it shall do nothing and show on the button that saving is not allowed.
 
 Saving from buttons is not allowed until the operator allows it, so that
 nobody overwrites a scene by accident during a show; how it is allowed is
-open (Q-563). Depends on the scene rework, not specified yet (Q-561).
+answered in Q-563. Saving works as Save in the SCENE block (FR-1129),
+without the changed controls that are not in the scene; built with the
+scene rework (Q-561).
 
 Source:: drjost, 2026-12-27 (item 3 of the agent's list: "save current scene, off by default"); needs the scene rework (Q-561)
 
@@ -9792,3 +10233,467 @@ Priority:: should
 The system shall keep the colours and the intensity setting of every colour grid in the show file, and open shows without a colour grid unchanged.
 
 Source:: drjost, 2026-12-27 ("new control for live view: colored buttons for fast setting of outputs (rgb/a/w). like the button control butt it autom. makes a matrix and colors the buttons with the color it would send")
+
+== Scenes as snapshots of the Live controls
+
+Draft for NEED-081 (drjost, 2026-12-27; ADR-0127). A scene holds parts: the
+settings of chosen Live controls and the look, the channel values that no
+control owns. A recall sets only the parts of the scene. Every show has a
+Default scene. Scenes are saved and recalled from the SCENE block in the
+fixed strip of Live and edited in the Scenes panel, which the view bar work
+places in the right panel of Live (ADR-0126 and FR-1094, specified on the
+branch docs/view-bar). Reference design: docs/prototypes/scenes-live. Scene
+faders are dropped (drjost, 2026-12-27); a scene does not store which Live
+page is shown. This section supplies the scene model that FR-1063 to FR-1065
+wait for (Q-561).
+
+[#FR-1120]
+=== FR-1120: The parts of a scene
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>
+Priority:: should
+
+The system shall keep in each scene a set of parts, each with its stored
+setting: the level of a fader or knob control, the running state with speed
+and size of an effect instance, the master palette, and the look of each
+fixture, being the values of its channels that no control owns, together
+with the fade time, the timing (FR-110 to FR-112) and the Session row cells
+of the scene.
+
+The look of a fixture holds the values set for selected fixtures and the
+values set by hand on the Channels page (FR-1141), with colour names as
+today (FR-932). The grand master, blackout, freeze, the speed master and
+the tempo are not parts, and buttons are not parts: the effect instances,
+palette and channel values they switch are (Q-584). A scene holds no Live
+page and no scene fader.
+
+Source:: drjost, 2026-12-27 ("they describe a predefined state of everything: fader settings, color palettes, effect status, etc."; "values set by hand on the Channels page are part of a scene's look"; "a scene does not store which Live page is shown"); prototype docs/prototypes/scenes-live; one look part per fixture is an agent proposal that keeps storing chosen fixtures only (FR-012, Q-583)
+
+[#FR-1121]
+=== FR-1121: A recall sets only the parts of the scene
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>
+Priority:: should
+
+When the operator recalls a scene, the system shall set each part of the
+scene to its stored setting and leave every control, effect instance,
+palette and fixture channel that the scene does not hold as it is.
+
+For example, the operator raised the fader Haze by hand and recalls Chorus,
+which holds no part for Haze: Haze stays where it is. A recall never
+switches the shown Live page. This refines FR-013 and replaces the fading
+out of what only the replaced scene holds in FR-521 and FR-819.
+
+Source:: drjost, 2026-12-27 ("it should only affect the parts that are saved within a scene ... the fader stays"); ADR-0127
+
+[#FR-1122]
+=== FR-1122: Faders fade to their recalled level
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>, <<NEED-015>>
+Priority:: should
+
+When the operator recalls a scene that holds the level of a fader or knob
+control, the system shall move that control from its present level to the
+stored level over the fade time of the scene along its curve, show the
+movement on every device, and fade the look values as FR-013 and FR-110 to
+FR-112 do today.
+
+If the operator moves such a control during the fade, the fade of that
+control ends at the hand position.
+
+Source:: drjost, 2026-12-27 ("faders fade to their level over the scene fade time"); prototype docs/prototypes/scenes-live
+
+[#FR-1123]
+=== FR-1123: Palette and effects switch by their own timing on a recall
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>, <<NEED-077>>, <<NEED-070>>
+Priority:: should
+
+When the operator recalls a scene that holds the master palette or effect
+instances, the system shall switch the master palette with its Cut or Fade
+(FR-934), start or stop each held effect instance as FR-818 does with its
+fade and launch quantise, and set its speed and size to the stored values.
+
+Source:: drjost, 2026-12-27 ("palette/effects/look switch per existing timing rules")
+
+[#FR-1124]
+=== FR-1124: MIDI faders without motor pick up the recalled level
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-012>>
+Priority:: should
+
+When a recall or a scene fade has moved a control that a MIDI fader or knob
+without a motor is linked to, the system shall ignore that MIDI fader until
+it is moved through the level of the control, and from then on follow it
+again.
+
+Source:: drjost, 2026-12-27 ("physical MIDI faders without motor pick up when moved through the recalled level")
+
+[#FR-1125]
+=== FR-1125: Current scene and modified marker
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>
+Priority:: should
+
+The system shall keep the scene recalled last as the current scene and mark
+it modified while a part it holds differs from its stored setting because
+the operator changed it, until the operator saves the scene or recalls a
+scene.
+
+Changes made by the fade of the recall itself do not mark it modified.
+Changing a control or a channel that the current scene does not hold does
+not mark it modified; it is offered on Save (FR-1130).
+
+Source:: drjost, 2026-12-27 ("moving a control that is part of the last recalled scene marks it modified"); agreed suggestion (b)
+
+[#FR-1126]
+=== FR-1126: A Default scene in every show
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>
+Priority:: should
+
+The system shall keep in every show a scene named Default that holds every
+part of the show, add to it every control, effect instance and fixture
+added to the show with its setting at that moment, and refuse to delete or
+rename it or to remove a part from it.
+
+Source:: drjost, 2026-12-27 ("Lets have a standard scene"); agreed suggestion (a): not deletable, holds every part; not renamable is an agent proposal (button actions name it, FR-1064)
+
+[#FR-1127]
+=== FR-1127: Opening a show recalls the Default scene
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>
+Priority:: should
+
+When the system opens a show, also by switching to it, the system shall
+recall its Default scene at once without a fade, leaving the grand master
+as FR-204 keeps it.
+
+A start of the server after a crash or a power cut is not opening a show:
+it brings back the state before it, as FR-204 does for the grand master,
+so that a show in progress does not jump to Default (Q-585).
+
+Source:: drjost, 2026-12-27, agreed suggestion (a) ("recalled when the show opens"); prototype ("Reopen show (recalls Default)")
+
+[#FR-1128]
+=== FR-1128: SCENE block in the fixed strip of Live
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-015>>
+Priority:: should
+
+The system shall show in the fixed strip of the Live screen, under the
+grand master, a SCENE block with a picker of all scenes that recalls the
+chosen scene, the status of the current scene, "as saved", "● modified"
+blinking or "fading" with the seconds left, and the buttons Save and Save as
+new.
+
+The blinking stops where the device asks for reduced motion. This adds the
+SCENE block to the controls of FR-380.
+
+Source:: drjost, 2026-12-27 ("a button to save to current scene"; "use the current live layout and integrate scenes in there"); prototype Main.dc.html (SCENE block)
+
+[#FR-1129]
+=== FR-1129: Save into the current scene
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>
+Priority:: should
+
+When the operator presses Save in the SCENE block, the system shall store
+the present setting of every part the current scene holds and of every
+changed control or channel the operator ticked to include (FR-1130) into
+the current scene, leave out everything else, and show the scene as saved.
+
+Save is disabled while the current scene is as saved and nothing is ticked
+to include. Saving the Default scene stores every part. This is the "Save
+current scene" of the button action FR-1065.
+
+Source:: drjost, 2026-12-27 ("a button to save to current scene"); agreed suggestion (b) ("updates only the scene's existing parts ... Save alone leaves them out")
+
+[#FR-1130]
+=== FR-1130: Offer changed controls that are not in the scene
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>
+Priority:: should
+
+While controls, effect instances, the master palette or fixture looks that
+the current scene does not hold have been changed since its recall, the
+system shall list each of them in the Scenes panel under "Changed, not in
+<scene>. Include on Save?" as a chip that a tap ticks and unticks.
+
+Source:: drjost, 2026-12-27, agreed suggestion (b) ("changed controls not in the scene are offered to add"); prototype (chips in the Scenes panel)
+
+[#FR-1131]
+=== FR-1131: Save as new scene
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>
+Priority:: should
+
+When the operator presses Save as new in the SCENE block, the system shall
+store every part of the show with its present setting as a new scene named
+"Scene" with the next free number, with the fade time and timing of the
+current scene, make it the current scene and select it in the Scenes panel
+for renaming and unticking parts.
+
+Source:: drjost, 2026-12-27 ("a possibility to save the current state as a new scene"); agreed suggestion (b) ("stores everything, parts can be unticked afterwards"); name and fade time taken over are agent proposals as in the prototype
+
+[#FR-1132]
+=== FR-1132: The Scenes toggle shows the current scene
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-015>>
+Priority:: should
+
+While the wide layout shows Live, the system shall label the Scenes toggle
+of the view bar with "Scenes ·" and the name of the current scene, and open
+and close the Scenes panel with it.
+
+The view bar and the right panel come from ADR-0126 and FR-1094 (branch
+docs/view-bar); until they are built, the Scenes button of the page bar
+does the same.
+
+Source:: drjost, 2026-12-27 ("the page bar's Scenes button shows the current scene and opens the existing side panel"); prototype Main.dc.html
+
+[#FR-1133]
+=== FR-1133: List and recall scenes in the Scenes panel
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>
+Priority:: should
+
+While the Scenes panel is open, the system shall list every scene, Default
+first, with its name, a mark on the current scene, its number of parts, its
+fade time and a Recall button, and show the contents of the scene the
+operator selects in the list (FR-1134).
+
+Selecting a scene does not recall it.
+
+Source:: prototype Main.dc.html (Scenes panel); refines FR-525
+
+[#FR-1134]
+=== FR-1134: Contents of the selected scene
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>
+Priority:: should
+
+While the Scenes panel shows the contents of a scene, the system shall list
+every part of the show with its name, its kind, a tick for whether the
+scene holds it and the stored setting, and the fade time of the scene, and
+when the operator unticks a part, remove it from the scene, and when the
+operator ticks a part, add it with its present setting.
+
+The ticks of the Default scene are locked (FR-1126). The look parts are
+listed per fixture under one foldable heading Look.
+
+Source:: drjost, 2026-12-27 ("the selected scene's contents (ticked parts, stored values, fade time); Default's ticks are locked"); prototype Main.dc.html
+
+[#FR-1135]
+=== FR-1135: Mark the parts of the selected scene on the Live page
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-015>>
+Priority:: could
+
+While the Scenes panel shows the contents of a scene, the system shall
+frame each control of the shown Live page that the scene holds and show on
+it the stored setting, and mark each control that changed since the recall
+of the current scene with "changed since <scene>" if the scene holds it and
+"changed · not in <scene>" otherwise.
+
+Source:: prototype Main.dc.html (blue frame and tags on the controls)
+
+[#FR-1136]
+=== FR-1136: Keep the scene functions of today in the Scenes panel
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>, <<NEED-023>>
+Priority:: should
+
+The system shall offer in the Scenes panel for each scene except Default
+Rename and Delete (FR-015), for each scene the timing editor (FR-110 to
+FR-112), and in the panel the Move in black switch (FR-112) and the
+section "When control fails" with the fallback look and the output on a
+hang (FR-069, FR-083), as today.
+
+"Save selected fixtures" is replaced by "Keep only the selected fixtures"
+in the contents of a scene (FR-1147, Q-583).
+
+Source:: drjost, 2026-12-27 (rule: "no functionality is removed without asking"); client/src/Scenes.svelte today
+
+[#FR-1137]
+=== FR-1137: Scene buttons lit while active and blinking while modified
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-015>>
+Priority:: should
+
+The system shall show a button whose press list recalls a scene (FR-1054)
+lit while that scene is the current scene, blinking while it is current and
+modified, and otherwise with the number of parts and the fade time of the
+scene, on every device.
+
+The blinking stops where the device asks for reduced motion. This refines
+"Active" of FR-400.
+
+Source:: drjost, 2026-12-27, agreed suggestion (c) ("Scene button (lit while active, blinking while modified)")
+
+[#FR-1138]
+=== FR-1138: Scene list control on a Live page
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-015>>
+Priority:: should
+
+When the operator places a Scene list control on a Live page in edit mode,
+the system shall show in it one button for each scene of the show, or for
+the scenes the operator chose in its properties in their order, each
+recalling its scene when pressed and lit and blinking as FR-1137.
+
+Source:: drjost, 2026-12-27, agreed suggestion (c) ("Scene list"); prototype Main.dc.html ("Scene list · control")
+
+[#FR-1139]
+=== FR-1139: Recall scenes on the phone, no saving there
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-002>>
+Priority:: should
+
+While the phone layout is shown, the system shall show the current scene
+with its status in the masters bar with a picker that recalls a scene, let
+scene buttons and scene lists recall scenes as on the wide layout, and
+offer no Save, Save as new or editing of scenes.
+
+Source:: drjost, 2026-12-26 ("phone: no editinng on the phone"), applied to scenes 2026-12-27 by the task ("scenes can be recalled; no saving or editing on the phone")
+
+[#FR-1140]
+=== FR-1140: Recalled scenes in Signal flow
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-078>>, <<NEED-044>>
+Priority:: should
+
+While Signal flow shows a fixture channel, the system shall show a value a
+recall set through a control as the row of that control, and the look
+values of all recalled scenes as the one row Scenes with the name of the
+latest scene (Q-547).
+
+A recall sets controls, so controls stay the sources and keep their places
+in the priority order (FR-1033). Scene fader rows go with the scene faders
+(FR-130).
+
+Source:: task (signal flow priority model ADR-0124, row "Scenes"); ADR-0127
+
+[#FR-1141]
+=== FR-1141: Values set by hand go into the look
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-020>>
+Priority:: should
+
+When the operator saves a scene, the system shall store as the look of each
+fixture the values that are set on its channels by hand on the Channels
+page or set for selected fixtures and that no control owns, raw channels
+with their DMX value (FR-560).
+
+What a recall does on a channel that is set by hand at that moment is
+FR-1148 (Q-580).
+
+Source:: drjost, 2026-12-27 ("values set by hand on the Channels page ARE part of a scene's look (channel values no control owns, together with programmer values)")
+
+[#FR-1142]
+=== FR-1142: Refuse show files of the format before scene parts
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-030>>
+Priority:: must
+
+If a project file or a stored project has a format version older than the
+one with scene parts, then the system shall refuse to open or import it,
+say that its format version is no longer supported and name its version
+and the version the server reads, and leave the file and all projects
+unchanged.
+
+Scenes with parts make a new format version of the project file (today
+version 1, `FORMAT_VERSION` in server/src/projects.rs); its files are
+written with the next version. Nothing is converted: no scenes, no scene
+faders and no effect parts of older files (Q-581, Q-582). Only the example
+show examples/demo-venue.dmxstudio.json is rewritten in the new format when
+this is built. Today the loader refuses only newer versions (FR-157) and
+upgrades older ones (FR-156); this replaces FR-156 for the versions before
+scene parts.
+
+Source:: drjost, 2026-12-27 (answer to Q-581 and Q-582: "do nothing for older shows, just update the example, discard old file versions")
+
+[#FR-1143]
+=== FR-1143: Scene faders of older shows
+Status:: obsolete
+Traces to:: <<NEED-081>>, <<NEED-030>>
+Priority:: must
+
+When the system loads a show with a control linked to a scene as a scene
+fader (FR-130), the system shall replace it as Q-581 decides and list
+every replaced control in a notice that the operator closes.
+
+Replaced by:: <<FR-1142>> (older show files are not loaded, so nothing is replaced; drjost, 2026-12-27, Q-581)
+
+Source:: drjost, 2026-12-27 ("scene faders (scaling a scene's intensity) are dropped"); task ("nothing silently lost")
+
+[#FR-1144]
+=== FR-1144: Flash and fallback use the look of a scene
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-036>>, <<NEED-023>>
+Priority:: should
+
+The system shall flash a scene (FR-206) and output a scene as the fallback
+look (FR-069, FR-070) with the look values of the scene as today, without
+moving any control.
+
+Today scenes hold only look values, so flash and fallback act as before.
+
+Source:: agent proposal, 2026-12-27 (keeps FR-206 and FR-069 unchanged)
+
+[#FR-1145]
+=== FR-1145: Crossfade to a scene with parts
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-015>>
+Priority:: should
+
+While the operator moves a crossfader towards a next scene (FR-116), the
+system shall move the fader and knob parts of that scene and its look to
+the point of the fade that corresponds to the position of the crossfader,
+and switch its palette and effect parts when the crossfader completes the
+crossfade (FR-117).
+
+Source:: agent proposal, 2026-12-27 (keeps FR-116 and FR-117)
+
+[#FR-1146]
+=== FR-1146: Status display names the current scene
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-075>>
+Priority:: could
+
+While a Status display is shown, the system shall name the current scene
+and show "modified" after it while it is modified (FR-1125).
+
+The list of raised scene faders after the name (FR-913, "+2") goes with the
+scene faders (FR-130).
+
+Source:: task (status FR-913); refines FR-913
+
+[#FR-1147]
+=== FR-1147: Keep only the selected fixtures in a scene
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>
+Priority:: should
+
+While fixtures are selected in Setup or Channels and the Scenes panel shows
+the contents of a scene other than Default, the system shall offer "Keep
+only the selected fixtures", which removes from that scene the looks of all
+other fixtures and every control, effect and palette part in one step.
+
+Save as new followed by this step gives the scene that "Save selected
+fixtures" makes today (FR-012).
+
+Source:: drjost, 2026-12-27 (answer to Q-583: as recommended)
+
+[#FR-1148]
+=== FR-1148: A recall releases the hand-set hold on the channels of its look
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-020>>
+Priority:: should
+
+When the operator recalls a scene whose look holds a fixture channel that is
+set by hand, the system shall release the hand-set hold (FR-371) on that
+channel and fade it to the stored value, and keep the hold on every channel
+set by hand that the scene does not hold.
+
+Source:: drjost, 2026-12-27 (answer to Q-580: as recommended)

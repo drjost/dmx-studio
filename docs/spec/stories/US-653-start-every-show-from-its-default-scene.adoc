@@ -1,0 +1,13 @@
+[#US-653]
+= US-653: Start every show from its Default scene
+Status:: draft
+Traces to:: <<FR-1126>>, <<FR-1127>>
+
+As a lighting operator, I want every show to open in its Default scene, so
+that I always start from a known state.
+
+== Acceptance criteria
+
+* Given a new show, then it has a scene Default that holds every part, and adding a fader adds it to Default with its present level.
+* Given a show whose Default holds Front wash 50 %, when the show is opened, then Front wash is at 50 % at once without a fade and the grand master keeps its level.
+* Given the operator tries to delete or rename Default or untick one of its parts, then the system refuses and Default is unchanged.
