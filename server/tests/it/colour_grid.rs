@@ -46,10 +46,7 @@ fn layout(extra: Value) -> Layout {
 }
 
 fn sources(engine: &Engine, id: FixtureId, attribute: Attribute) -> Vec<String> {
-    let report = engine.flow(
-        &FlowQuery::Fixtures { fixtures: vec![id] },
-        Instant::now(),
-    );
+    let report = engine.flow(&FlowQuery::Fixtures { fixtures: vec![id] }, Instant::now());
     report.fixtures[0]
         .channels
         .iter()

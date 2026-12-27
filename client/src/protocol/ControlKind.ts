@@ -3,4 +3,4 @@
 /**
  * What a control looks like and how it is operated (FR-391).
  */
-export type ControlKind = "Button" | "Fader" | "ColourPicker" | "PositionPad" | "Knob" | "Crossfader" | "GoboWheel" | "Label" | "ColourMixer" | "Positions" | "ColourRow" | "FixtureColours" | "FixturePlan" | "LevelMeter" | "Status";
+export type ControlKind = "Button" | "Fader" | "ColourPicker" | "PositionPad" | "Knob" | "Crossfader" | "GoboWheel" | "Label" | "ColourMixer" | "Positions" | "ColourRow" | "ColourGrid" | "FixtureColours" | "FixturePlan" | "LevelMeter" | "Status";

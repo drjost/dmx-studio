@@ -24,7 +24,7 @@ import type { Control } from "../src/protocol/Control";
 import type { GridColour } from "../src/protocol/GridColour";
 import type { Layout } from "../src/protocol/Layout";
 import type { Link } from "../src/protocol/Link";
-import { fixture, show } from "./fixtures/show";
+import { at, fixture, show } from "./fixtures/show";
 
 const amber: GridColour = {
   name: "amber",
@@ -63,8 +63,8 @@ describe("creating a colour grid", () => {
       rows: 6,
       pages: [{ name: "Main", controls: [] }],
     };
-    const made = dropItem(layout, 0, 1, 1, { type: "Kind", kind: "ColourGrid" }).layout.pages[0]!
-      .controls[0]!;
+    const edit = dropItem(layout, 0, 1, 1, { type: "Kind", kind: "ColourGrid" });
+    const made = at(at(edit.layout.pages, 0).controls, 0);
     expect(made).toMatchObject({ kind: "ColourGrid", w: 3, h: 2 });
     expect(targetsOf(made)).toEqual([]);
     expect(made.grid).toEqual(DEFAULT_GRID);
@@ -202,8 +202,8 @@ describe("editing the colours", () => {
     // Names stay unique and not empty.
     expect(names(renameGridColour(two, "amber", "blue"))).toEqual(["amber", "blue"]);
     expect(names(renameGridColour(two, "amber", " "))).toEqual(["amber", "blue"]);
-    expect(gridColours(setGridValue(two, "amber", "white", 300))[0]!.white).toBe(255);
-    expect(gridColours(setGridValue(two, "amber", "red", 12.6))[0]!.red).toBe(13);
+    expect(at(gridColours(setGridValue(two, "amber", "white", 300)), 0).white).toBe(255);
+    expect(at(gridColours(setGridValue(two, "amber", "red", 12.6)), 0).red).toBe(13);
     expect(gridColours(two)[0]).toEqual(amber);
     expect(names(removeGridColour(removeGridColour(two, "amber"), "blue"))).toEqual([]);
   });
@@ -213,7 +213,13 @@ describe("editing the colours", () => {
     const html = render(ColourGridProperties, {
       props: { control: two, onchange: () => {} },
     }).body;
-    for (const text of ["Red of amber", "UV of blue", "Move blue up", "Remove amber", "Add colour"]) {
+    for (const text of [
+      "Red of amber",
+      "UV of blue",
+      "Move blue up",
+      "Remove amber",
+      "Add colour",
+    ]) {
       expect(html).toContain(text);
     }
     expect(html).toContain("Also set intensity to");

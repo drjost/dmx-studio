@@ -44,6 +44,7 @@
   import { useStripe } from "../lib/stripe.svelte";
   import { isDisplay } from "../lib/displays";
   import DisplayControl from "./DisplayControl.svelte";
+  import ColourGrid from "./ColourGrid.svelte";
 
   let {
     control,
@@ -243,6 +244,9 @@
     {#if control.kind === "Label"}
       <!-- @req FR-396 -->
       <div class="label-only">{label}</div>
+    {:else if control.kind === "ColourGrid"}
+      <!-- @req FR-1161, FR-1163 -->
+      <ColourGrid {control} {show} {selection} {send} />
     {:else if isRow}
       <!-- @req FR-954, FR-951 -->
       <div class="card" role="group" aria-label={label}>

@@ -9707,7 +9707,7 @@ it converts and mixes nothing (drjost, 2026-12-27).
 
 [#FR-1160]
 === FR-1160: Create a colour grid control
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
 Priority:: should
@@ -9718,7 +9718,7 @@ Source:: drjost, 2026-12-27 ("new control for live view: colored buttons for fas
 
 [#FR-1161]
 === FR-1161: Send the values of a pressed colour
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
 Priority:: should
@@ -9729,7 +9729,7 @@ Source:: drjost, 2026-12-27 ("1. fixed values 2. only color, optional dimmer, bu
 
 [#FR-1162]
 === FR-1162: A colour grid is a connected source
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
 Priority:: should
@@ -9740,7 +9740,7 @@ Source:: drjost, 2026-12-27 ("1. fixed values 2. only color, optional dimmer, bu
 
 [#FR-1163]
 === FR-1163: Colour of the cells and the lit cell
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
 Priority:: should
@@ -9751,7 +9751,7 @@ Source:: drjost, 2026-12-27 ("new control for live view: colored buttons for fas
 
 [#FR-1164]
 === FR-1164: Lay the cells out as a matrix
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
 Priority:: should
@@ -9762,7 +9762,7 @@ Source:: drjost, 2026-12-27 ("new control for live view: colored buttons for fas
 
 [#FR-1165]
 === FR-1165: Optional intensity of a colour grid
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
 Priority:: should
@@ -9773,7 +9773,7 @@ Source:: drjost, 2026-12-27 ("1. fixed values 2. only color, optional dimmer, bu
 
 [#FR-1166]
 === FR-1166: Edit the colours of a colour grid
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
 Priority:: should
@@ -9784,7 +9784,7 @@ Source:: drjost, 2026-12-27 ("1. fixed values 2. only color, optional dimmer, bu
 
 [#FR-1167]
 === FR-1167: Keep a colour grid in the show
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-019>>, <<NEED-001>>
 Priority:: should

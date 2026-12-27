@@ -441,3 +441,5 @@ include::US-640-choose-the-mix-rule-of-a-channel.adoc[leveloffset=+1]
 include::US-641-run-a-song-cue-from-one-button.adoc[leveloffset=+1]
 
 include::US-642-set-up-the-actions-of-a-button.adoc[leveloffset=+1]
+
+include::US-660-set-colours-with-one-press-in-a-colour-grid.adoc[leveloffset=+1]

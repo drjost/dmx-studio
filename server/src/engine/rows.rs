@@ -373,6 +373,10 @@ impl Engine {
             } else {
                 &control.targets
             };
+            if control.kind == ControlKind::ColourGrid {
+                self.grid_rows(control, targets, add);
+                continue;
+            }
             let behaviour = behaviour_of(control, targets);
             let fader = matches!(control.kind, ControlKind::Fader | ControlKind::Knob);
             let colour = |t: &Link| {
@@ -440,6 +444,45 @@ impl Engine {
                         add((fixture, attribute), row);
                     }
                     _ => {}
+                }
+            }
+        }
+    }
+
+    /// The rows of a colour grid on the channels of its groups and fixtures
+    /// that a press sends to.
+    // @req FR-1162
+    fn grid_rows(
+        &self,
+        control: &Control,
+        targets: &[Link],
+        add: &mut dyn FnMut((FixtureId, Attribute), RowKey),
+    ) {
+        let mut attributes = vec![
+            Attribute::Red,
+            Attribute::Green,
+            Attribute::Blue,
+            Attribute::Amber,
+            Attribute::White,
+            Attribute::UV,
+        ];
+        if control.grid_intensity.is_some() {
+            attributes.push(Attribute::Intensity);
+        }
+        for target in targets {
+            let fixtures: &[FixtureId] = match target {
+                Link::Group { name } => self
+                    .groups
+                    .iter()
+                    .find(|g| &g.name == name)
+                    .map_or(&[], |g| &g.fixtures),
+                Link::Fixture { fixture } => std::slice::from_ref(fixture),
+                _ => &[],
+            };
+            for &fixture in fixtures {
+                for &attribute in &attributes {
+                    let row = RowKey::new(RowKind::Control, &control.name, None);
+                    add((fixture, attribute), row);
                 }
             }
         }

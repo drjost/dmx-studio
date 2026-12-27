@@ -1,6 +1,6 @@
 [#US-660]
 = US-660: Set colours with one press in a colour grid
-Status:: approved
+Status:: implemented
 Traces to:: <<FR-1160>>, <<FR-1161>>, <<FR-1162>>, <<FR-1163>>, <<FR-1164>>, <<FR-1165>>, <<FR-1166>>, <<FR-1167>>
 
 As a lighting operator, I want a matrix of coloured buttons that send my

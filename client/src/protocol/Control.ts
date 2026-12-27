@@ -4,6 +4,7 @@ import type { Behaviour } from "./Behaviour";
 import type { ControlColour } from "./ControlColour";
 import type { ControlKind } from "./ControlKind";
 import type { Display } from "./Display";
+import type { GridColour } from "./GridColour";
 import type { Indicator } from "./Indicator";
 import type { Link } from "./Link";
 import type { MixerMode } from "./MixerMode";
@@ -33,7 +34,15 @@ attribute?: Attribute, mixer?: MixerMode,
 /**
  * The own colours of a colour row; without them it shows its palette.
  */
-colours?: Array<PaletteColour>, presets?: Array<PositionPreset>, 
+colours?: Array<PaletteColour>, 
+/**
+ * The colours of a colour grid; without them it has the default ones.
+ */
+grid?: Array<GridColour>, 
+/**
+ * The intensity in percent a press on a colour grid also sends (FR-1165).
+ */
+grid_intensity?: number, presets?: Array<PositionPreset>, 
 /**
  * The move time of a positions control in milliseconds.
  */
