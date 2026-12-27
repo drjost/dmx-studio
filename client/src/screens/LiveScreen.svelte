@@ -50,7 +50,12 @@
             onclick={() => (panel = panel === p ? undefined : p)}
           >
             <!-- @req FR-937 -->
-            {p === "Palettes" ? paletteButtonLabel(ctx.show) : p}
+            <!-- @req FR-1132 -->
+            {p === "Palettes"
+              ? paletteButtonLabel(ctx.show)
+              : p === "Scenes" && wide && ctx.show.current_scene !== undefined
+                ? `Scenes · ${ctx.show.current_scene}`
+                : p}
           </button>
         {/each}
       {/snippet}
@@ -72,7 +77,8 @@
     >
       {#if panel === "Scenes"}
         <!-- @req FR-525 -->
-        <Scenes show={ctx.show} selection={ctx.selection} send={ctx.send} />
+        <!-- @req FR-1139: no editing of scenes on the phone. -->
+        <Scenes show={ctx.show} selection={ctx.selection} send={ctx.send} editable={wide} />
       {:else if panel === "Palettes"}
         <!-- @req FR-930, FR-937, FR-058, FR-940 -->
         <Palettes

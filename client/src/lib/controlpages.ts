@@ -30,6 +30,7 @@ export const DEFAULT_SIZE: Record<ControlKind, { w: number; h: number }> = {
   FixturePlan: { w: 3, h: 2 },
   LevelMeter: { w: 2, h: 2 },
   Status: { w: 2, h: 2 },
+  SceneList: { w: 2, h: 3 },
 };
 
 /** The first target of a control, or its one link of ADR-0022. */
@@ -63,6 +64,7 @@ const NAMES: Record<ControlKind, string> = {
   FixturePlan: "Fixture plan",
   LevelMeter: "Level meter",
   Status: "Status",
+  SceneList: "Scene list",
 };
 
 const STORAGE_KEY = "dmx-studio.layout";
@@ -239,7 +241,7 @@ export function releaseMessage(control: Control, show: State): ClientMessage | n
 }
 
 /** The message a fader at `level` percent sends; none if its target is missing. */
-// @req FR-040, FR-130
+// @req FR-040
 export function faderMessage(
   control: Control,
   show: State,
@@ -248,7 +250,8 @@ export function faderMessage(
 ): ClientMessage | null {
   const link = firstLink(control);
   if (!link || linkMissing(control, show)) return null;
-  if (link.type === "Scene") return { type: "SetSceneFader", name: link.name, level };
+  // A scene has no fader (ADR-0127).
+  if (link.type === "Scene") return null;
   // @req FR-116, FR-117
   if (link.type === "Crossfader") {
     return { type: "MoveCrossfader", crossfader: link.number, position: level };

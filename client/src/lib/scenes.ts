@@ -217,3 +217,24 @@ export const keepOnlyMessage = (scene: string, fixtures: number[]): ClientMessag
   scene,
   fixtures,
 });
+
+/** The chosen scenes of a scene list with `name` added at the end, or taken out. */
+// @req FR-1138
+export function toggleListed(chosen: string[], name: string): string[] {
+  return chosen.includes(name) ? chosen.filter((n) => n !== name) : [...chosen, name];
+}
+
+/** The chosen scenes with the one at `at` moved by `by` places. */
+// @req FR-1138
+export function moveListed(chosen: string[], at: number, by: number): string[] {
+  const next = [...chosen];
+  const to = at + by;
+  const [name] = next.splice(at, 1);
+  if (name === undefined || to < 0 || to > next.length) return chosen;
+  next.splice(to, 0, name);
+  return next;
+}
+
+/** Allows buttons to save scenes, or not (Q-563). */
+// @req FR-1065
+export const buttonsSaveMessage = (on: boolean): ClientMessage => ({ type: "SetButtonsSave", on });

@@ -311,19 +311,25 @@ export interface StatusView {
   grandMaster: number;
 }
 
+function statusScene(show: State): string {
+  const name = show.status_scene;
+  if (!name) return "None";
+  return show.scene_modified && name === show.current_scene ? `${name} modified` : name;
+}
+
 /** What a Status display shows at `nowMs`. */
 // @req FR-913
 export function statusView(show: State, nowMs: number): StatusView {
   const bpm = tempoOf(show);
   const { bar, beat } = barAndBeat(beatNow(sessionOf(show), bpm, nowMs));
-  const raised = show.raised_scenes?.length ?? 0;
   const running = new Set(show.running_effects ?? []);
   return {
     bpm: Math.round(bpm),
     beat,
     beats: BEATS_PER_BAR,
     bar,
-    scene: show.status_scene ? `${show.status_scene}${raised > 0 ? ` +${raised}` : ""}` : "None",
+    // @req FR-1146
+    scene: statusScene(show),
     effects: (show.effects?.instances ?? [])
       .filter((i) => running.has(i.name))
       .map((i) => ({ name: i.name, group: targetsText(show, i) })),

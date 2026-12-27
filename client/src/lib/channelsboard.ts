@@ -193,7 +193,7 @@ export function channelSource(
       kind: source.group ? "group" : "hand",
     };
   if (source.kind === "Effect") return { text: source.name, kind: "effect" };
-  if (source.kind === "Scene" || source.kind === "Fader") {
+  if (source.kind === "Scene") {
     return { text: `${source.kind} ${source.name}`, kind: "scene" };
   }
   return { text: source.name, kind: "scene" };

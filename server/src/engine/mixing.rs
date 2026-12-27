@@ -1832,10 +1832,7 @@ impl Engine {
                     FlowQuery::Source { name } => {
                         mix.sources.iter().any(|s| {
                             s.name == name
-                                && matches!(
-                                    s.kind,
-                                    SourceKind::Control | SourceKind::Effect
-                                )
+                                && matches!(s.kind, SourceKind::Control | SourceKind::Effect)
                         }) || rows((fixture.id, mix.attribute))
                             .iter()
                             .any(|r| r.name == *name && r.kind != RowKind::Scenes)

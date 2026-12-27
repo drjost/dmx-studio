@@ -197,7 +197,7 @@ export function sourceLabel(source: FlowSource): string {
   const name =
     source.kind === "ByHand"
       ? "Set by hand"
-      : source.kind === "Scene" || source.kind === "Fader"
+      : source.kind === "Scene"
         ? `${source.kind} ${source.name}`
         : source.name;
   const via = source.group && source.channel ? ` via ${source.group} › ${source.channel}` : "";

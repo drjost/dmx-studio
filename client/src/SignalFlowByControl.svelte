@@ -95,35 +95,18 @@
   // Faders and knobs: the position moved here until it is let go.
   let moved: Record<string, number> = $state({});
 
-  /** The level of the fader of a scene, read from what it sends. */
-  function sceneLevel(card: Card): number {
-    const scene = show.scenes.find((s) => s.name === card.source);
-    const levels = (current?.fixtures ?? []).flatMap((f) =>
-      f.channels.flatMap((c) => {
-        const full = scene?.values.find(
-          (v) => v.fixture === f.fixture && v.attribute === c.attribute,
-        )?.level;
-        const sent = c.sources.find((s) => s.kind === "Fader" && s.name === card.source)?.sent;
-        return full && sent !== undefined ? [Math.min(100, (sent / full) * 100)] : [];
-      }),
-    );
-    return Math.round(Math.max(0, ...levels));
-  }
-
   const playing = (card: Card) =>
     card.kind === "effect"
       ? (show.running_effects?.includes(card.source) ?? false)
       : scenePlaying(show, card.source) || card.outputs.some((o) => o.drives);
 
-  /** Whether the card has a level slider: faders, knobs and scene faders. */
+  /** Whether the card has a level slider: faders and knobs. */
   const slides = (card: Card) =>
-    card.kind === "scene" ||
-    (card.control !== undefined && ["Fader", "Knob"].includes(card.control.kind));
+    card.control !== undefined && ["Fader", "Knob"].includes(card.control.kind);
 
   function level(card: Card): number {
     const here = moved[card.id];
     if (here !== undefined) return here;
-    if (card.kind === "scene") return sceneLevel(card);
     return Math.round(levelOf(card.control!, show, []) ?? 0);
   }
 
@@ -131,10 +114,6 @@
   function slide(card: Card, event: Event) {
     const value = Number((event.target as HTMLInputElement).value);
     moved[card.id] = value;
-    if (card.kind === "scene") {
-      send({ type: "SetSceneFader", name: card.source, level: value });
-      return;
-    }
     send(positionMessage(card.control!, value));
     levelMessages(card.control!, show, [], value).forEach(send);
   }
@@ -142,8 +121,6 @@
   function startOrStop(card: Card) {
     if (card.kind === "effect") {
       send({ type: playing(card) ? "StopEffect" : "StartEffect", name: card.source });
-    } else if (show.raised_scenes?.includes(card.source)) {
-      send({ type: "SetSceneFader", name: card.source, level: 0 });
     } else {
       send({ type: "RecallScene", name: card.source });
     }
@@ -228,7 +205,7 @@
               <button
                 class={["switch", { on }]}
                 aria-label={`${on ? "Stop" : "Play"} ${card.name}`}
-                disabled={card.kind === "scene" && on && !show.raised_scenes?.includes(card.source)}
+                disabled={card.kind === "scene" && on}
                 onclick={() => startOrStop(card)}
               >
                 {on ? "playing" : "stopped"}

@@ -65,6 +65,7 @@
   import { isPlain, legacyView } from "../lib/actions";
   import DisplayProperties from "./DisplayProperties.svelte";
   import ColourGridProperties from "./ColourGridProperties.svelte";
+  import SceneListProperties from "./SceneListProperties.svelte";
   import { isDisplay, setDisplay } from "../lib/displays";
   import IndicatorPicker from "./IndicatorPicker.svelte";
   import { indicatorText } from "../lib/knobstripe";
@@ -256,7 +257,10 @@
   const picked = $derived(targets.flatMap((t, i) => (PICKED.includes(t.type) ? [{ t, i }] : [])));
   /** Controls that show the box of fixtures and channels. */
   const reaching = $derived(
-    control.kind !== "Label" && control.kind !== "Crossfader" && !isDisplay(control),
+    control.kind !== "Label" &&
+      control.kind !== "Crossfader" &&
+      control.kind !== "SceneList" &&
+      !isDisplay(control),
   );
   // @req FR-818
   const ADD_TABS: DrawerTab[] = ["Scenes", "Effects", "Groups", "Palettes", "Functions"];
@@ -707,6 +711,15 @@
           </label>
         {/if}
       </div>
+    {/if}
+
+    {#if control.kind === "SceneList"}
+      <!-- @req FR-1138 -->
+      <SceneListProperties
+        {show}
+        chosen={control.scenes ?? []}
+        onchange={(scenes) => onedit(updateControl(layout, page, index, { scenes }))}
+      />
     {/if}
 
     {#if control.kind === "ColourGrid"}

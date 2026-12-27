@@ -189,9 +189,11 @@ impl Engine {
                 .targets
                 .iter()
                 .find_map(|t| match t {
-                    Link::Group { name } => {
-                        self.groups.iter().find(|g| &g.name == name).map(|g| g.master)
-                    }
+                    Link::Group { name } => self
+                        .groups
+                        .iter()
+                        .find(|g| &g.name == name)
+                        .map(|g| g.master),
                     &Link::Fixture { fixture } => set(fixture, Attribute::Intensity),
                     _ => None,
                 })
@@ -572,12 +574,13 @@ impl Engine {
         owned: &HashSet<(FixtureId, Attribute)>,
     ) -> bool {
         match part {
-            ScenePart::Control { name } => match (before.controls.get(name), now.controls.get(name))
-            {
-                (Some(&Some(a)), Some(&Some(b))) => !close(a, b),
-                (Some(None), Some(Some(_))) => true,
-                _ => false,
-            },
+            ScenePart::Control { name } => {
+                match (before.controls.get(name), now.controls.get(name)) {
+                    (Some(&Some(a)), Some(&Some(b))) => !close(a, b),
+                    (Some(None), Some(Some(_))) => true,
+                    _ => false,
+                }
+            }
             ScenePart::Effect { name } => match (before.effects.get(name), now.effects.get(name)) {
                 (Some(a), Some(b)) => {
                     a.running != b.running

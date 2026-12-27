@@ -7,12 +7,8 @@ use std::time::{Duration, Instant};
 use common::effects::*;
 use common::fixture_type;
 use dmx_studio::effects::EffectInstance;
-use dmx_studio::engine::{
-    Attribute, Engine, FixtureId, Percent, Quantise, Scene, ScenePart,
-};
-use dmx_studio::layouts::{
-    Behaviour, COLUMNS, Control, ControlKind, Layout, Link, Page, ROWS,
-};
+use dmx_studio::engine::{Attribute, Engine, FixtureId, Percent, Quantise, Scene, ScenePart};
+use dmx_studio::layouts::{Behaviour, COLUMNS, Control, ControlKind, Layout, Link, Page, ROWS};
 use dmx_studio::projects::{self, FORMAT_VERSION, Project, ProjectError};
 
 const SEC: Duration = Duration::from_secs(1);
@@ -64,7 +60,10 @@ fn rig() -> Rig {
     engine.save_group("Front", &[spot]).unwrap();
     engine.save_group("Back", &[other]).unwrap();
     engine
-        .set_layout(layout(vec![fader("Front", 1, "Front"), fader("Haze", 2, "Back")]))
+        .set_layout(layout(vec![
+            fader("Front", 1, "Front"),
+            fader("Haze", 2, "Back"),
+        ]))
         .unwrap();
     engine.set_effect_definition(sawtooth("Saw", 1.0)).unwrap();
     engine
@@ -167,12 +166,7 @@ fn a_recall_starts_and_stops_only_the_effects_the_scene_holds() {
 
     // A scene without the part leaves it running.
     rig.engine
-        .set_scene_part(
-            "Default",
-            &ScenePart::Palette,
-            false,
-            now,
-        )
+        .set_scene_part("Default", &ScenePart::Palette, false, now)
         .unwrap_err();
     rig.engine
         .set_scene_part(
@@ -193,7 +187,8 @@ fn a_recall_starts_and_stops_only_the_effects_the_scene_holds() {
 fn a_recall_releases_hand_holds_only_on_the_channels_its_look_holds() {
     let mut rig = rig();
     let t0 = Instant::now();
-    rig.engine.set(&[rig.spot], Attribute::Intensity, Percent(100.0));
+    rig.engine
+        .set(&[rig.spot], Attribute::Intensity, Percent(100.0));
     rig.engine
         .save_scene("Verse", &[rig.spot], Duration::ZERO)
         .unwrap();
@@ -233,7 +228,10 @@ fn modified_follows_held_parts_and_save_takes_only_ticked_others() {
     let t0 = Instant::now();
     rig.engine.recall_scene("Chorus", t0).unwrap();
     rig.engine.tick(t0 + 3 * SEC);
-    assert!(!rig.engine.scene_modified(), "the fade itself does not count");
+    assert!(
+        !rig.engine.scene_modified(),
+        "the fade itself does not count"
+    );
 
     rig.engine.set_control_level("Haze", 25.0);
     assert!(!rig.engine.scene_modified(), "not held");
@@ -320,11 +318,7 @@ fn every_show_has_a_default_scene_that_follows_what_is_added_and_is_protected() 
             .keep_only_fixtures("Default", &[rig.spot])
             .is_err()
     );
-    assert!(
-        rig.engine
-            .save_scene("Default", &[rig.spot], SEC)
-            .is_err()
-    );
+    assert!(rig.engine.save_scene("Default", &[rig.spot], SEC).is_err());
 }
 
 // @req US-653, FR-1127
@@ -340,7 +334,10 @@ fn opening_a_show_recalls_its_default_scene_at_once() {
     let mut project = Project {
         name: "Show".into(),
         fixtures: rig.engine.fixtures().to_vec(),
-        fixture_types: vec![fixture_type("Dimmer", &[Attribute::Intensity, Attribute::Red])],
+        fixture_types: vec![fixture_type(
+            "Dimmer",
+            &[Attribute::Intensity, Attribute::Red],
+        )],
         scenes: rig.engine.scenes().to_vec(),
         groups: rig.engine.groups().to_vec(),
         layouts: rig.engine.layouts().to_vec(),
@@ -350,9 +347,7 @@ fn opening_a_show_recalls_its_default_scene_at_once() {
     project.groups[0].master = 90.0;
 
     let mut engine = Engine::new();
-    engine
-        .open_project(&project, now, Duration::ZERO)
-        .unwrap();
+    engine.open_project(&project, now, Duration::ZERO).unwrap();
 
     assert_eq!(engine.current_scene(), Some("Default"));
     assert_eq!(engine.control_level("Front"), Some(50.0));
@@ -367,13 +362,7 @@ fn a_show_file_of_the_format_before_scene_parts_is_refused() {
 
     let error = projects::from_file(old).unwrap_err();
 
-    assert_eq!(
-        error,
-        ProjectError::OlderVersion {
-            file: 2,
-            server: 3
-        }
-    );
+    assert_eq!(error, ProjectError::OlderVersion { file: 2, server: 3 });
 }
 
 // @req US-656, FR-1144
@@ -405,9 +394,7 @@ fn a_crossfader_halfway_moves_the_faders_halfway() {
     let now = Instant::now();
     rig.engine.set_next_scene(1, Some("Chorus"), now).unwrap();
 
-    rig.engine
-        .move_crossfader(1, Percent(50.0), now)
-        .unwrap();
+    rig.engine.move_crossfader(1, Percent(50.0), now).unwrap();
 
     assert_eq!(rig.engine.control_level("Front"), Some(60.0));
 }

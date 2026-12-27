@@ -17,8 +17,8 @@ use ts_rs::TS;
 use crate::effects::Effects;
 use crate::engine::{
     Attribute, Cell, ChannelDetail, ChannelMixSetting, Fixture, FixtureId, FixtureType, Group,
-    MixDefaults, Mode, Palette, PaletteChange, PaletteColour, Rgb, Scene, SceneColour, SceneEffect, SceneTiming,
-    SceneValue, Session, Source, State, ValueRange,
+    MixDefaults, Mode, Palette, PaletteChange, PaletteColour, Rgb, Scene, SceneColour, SceneEffect,
+    SceneTiming, SceneValue, Session, Source, State, ValueRange,
 };
 use crate::layouts::{Control, Layout, Page};
 use crate::midi::MidiLink;

@@ -67,7 +67,6 @@ describe("Signal flow rows (prototype board Flow)", () => {
   // @req FR-374
   it("colours a source by its kind", () => {
     expect(kindColour("Scene")).toBe("#e8a33d");
-    expect(kindColour("Fader")).toBe(kindColour("Control"));
     expect(kindColour("Effect")).toBe("#3fb8af");
     expect(kindColour("ByHand")).toBe(kindColour("Programmer"));
   });
@@ -86,7 +85,7 @@ describe("Signal flow rows (prototype board Flow)", () => {
           counts: false,
         },
         {
-          kind: "Fader",
+          kind: "Control",
           name: "Front warm",
           group: "Front",
           channel: "Warm",
@@ -99,7 +98,7 @@ describe("Signal flow rows (prototype board Flow)", () => {
     const chips = flowSourceChips(c, null);
     expect(chips.map((s) => [s.name, s.via, s.level, s.winner])).toEqual([
       ["Scene Verse", "", 20, false],
-      ["Fader Front warm", "→ Front · Warm", 57, true],
+      ["Front warm", "→ Front · Warm", 57, true],
     ]);
     expect(flowSourceChips(channel(), null)[0]?.name).toBe("nothing sends");
     // By control: only that control, with who overruled it.

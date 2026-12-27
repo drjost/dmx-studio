@@ -150,11 +150,7 @@ export function flowSourceChips(
   }
   return list.map((s) => {
     const base =
-      s.kind === "ByHand"
-        ? "Set by hand"
-        : s.kind === "Scene" || s.kind === "Fader"
-          ? `${s.kind} ${s.name}`
-          : nameOf(s);
+      s.kind === "ByHand" ? "Set by hand" : s.kind === "Scene" ? `${s.kind} ${s.name}` : nameOf(s);
     const overruled =
       only && !s.counts && winner ? ` · overruled by ${winner.name || "set by hand"}` : "";
     return {

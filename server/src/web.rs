@@ -31,8 +31,8 @@ use crate::engine::{
     Attribute, Cell, ChannelRoute, ChannelRule, ChannelType, ChannelsReport, Command, EffectRate,
     EngineError, EngineHandle, FixtureCopy, FixtureEdit, FixtureId, FixtureKey, FixtureType,
     FlashTarget, FlowQuery, FlowReport, HangOutput, MuteTarget, NewFixture, Orientation,
-    PROGRAMMER, PaletteChange, Percent, Processing, Quantise, Rgb, RowKey, ScenePart, SceneTiming, State,
-    ValuesQuery, ValuesReport,
+    PROGRAMMER, PaletteChange, Percent, Processing, Quantise, Rgb, RowKey, ScenePart, SceneTiming,
+    State, ValuesQuery, ValuesReport,
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;

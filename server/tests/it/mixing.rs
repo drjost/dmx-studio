@@ -69,7 +69,11 @@ fn a_channel_set_by_hand_wins_until_it_is_released_or_a_recall_sets_it() {
     engine.set_channel(1, 1, dmx(20.0)).unwrap();
     engine.recall_scene("Look", now).unwrap();
 
-    assert_eq!(output(&engine, 1), dmx(80.0), "the recall releases the hold");
+    assert_eq!(
+        output(&engine, 1),
+        dmx(80.0),
+        "the recall releases the hold"
+    );
     assert!(engine.set_channels(1).is_empty());
 }
 

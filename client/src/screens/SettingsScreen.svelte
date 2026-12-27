@@ -2,6 +2,7 @@
   // Settings: output, network, universes and nodes, from the show-name menu,
   // the output state in the top bar or More (FR-526), without a view bar
   // (@req FR-1102).
+  import { buttonsSaveMessage } from "../lib/scenes";
   import MasterDevice from "../MasterDevice.svelte";
   import MidiLinks from "../MidiLinks.svelte";
   import Settings from "../Settings.svelte";
@@ -50,6 +51,18 @@
 <div bind:this={mix} id="mix">
   <MixDefaults show={ctx.show} send={ctx.send} />
 </div>
+<!-- @req FR-1065 -->
+<section>
+  <h2>Scenes</h2>
+  <label class="check">
+    <input
+      type="checkbox"
+      checked={ctx.show.buttons_save ?? false}
+      onchange={(e) => ctx.send(buttonsSaveMessage((e.target as HTMLInputElement).checked))}
+    />
+    Buttons may save scenes: a button with "Save current scene" saves after a hold of 1 s
+  </label>
+</section>
 <!-- @req FR-085, FR-086, FR-087, FR-088 -->
 <NodeList nodes={ctx.nodes} send={ctx.send} />
 <div bind:this={network} id="network">
@@ -62,6 +75,12 @@
 {/if}
 
 <style>
+  .check {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--pad);
+  }
   .heading {
     display: flex;
     align-items: center;

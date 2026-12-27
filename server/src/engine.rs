@@ -5412,12 +5412,11 @@ impl Worker {
                 }
             }
             // @req FR-1131
-            Command::SaveSceneAsNew => {
-                self.engine.save_scene_as_new(Instant::now()).map(|_| ())
-            }
+            Command::SaveSceneAsNew => self.engine.save_scene_as_new(Instant::now()).map(|_| ()),
             // @req FR-1134
             Command::SetScenePart { scene, part, on } => {
-                self.engine.set_scene_part(&scene, &part, on, Instant::now())
+                self.engine
+                    .set_scene_part(&scene, &part, on, Instant::now())
             }
             Command::SetSceneFade { scene, fade } => self.engine.set_scene_fade(&scene, fade),
             // @req FR-1147

@@ -1,5 +1,6 @@
 // Operating the controls of a page (FR-393, FR-399 to FR-413): what each
 // kind and behaviour sends for all of its targets. Free of the DOM.
+import { DEFAULT_SCENE } from "./scenes";
 import type { Attribute } from "../protocol/Attribute";
 import type { Behaviour } from "../protocol/Behaviour";
 import type { ClientMessage } from "../protocol/ClientMessage";
@@ -329,6 +330,20 @@ function listMessages(
       case "StopColumn":
         messages.push({ type: "StopColumn", column: a.column });
         break;
+      // @req FR-1063, FR-1064, FR-1065
+      case "PreviousScene":
+        messages.push({ type: "RecallPreviousScene" });
+        break;
+      case "DefaultScene":
+        scene = DEFAULT_SCENE;
+        messages.push({ type: "RecallScene", name: DEFAULT_SCENE });
+        break;
+      case "SaveScene":
+        // Where buttons may not save, the button says so and sends nothing.
+        if (show.buttons_save) {
+          messages.push({ type: "SaveCurrentScene", include: [], button: true });
+        }
+        break;
       case "Function":
         messages.push(...functionMessages(a.function, { ...show, current_scene: scene }));
         break;
@@ -556,20 +571,42 @@ function switchedOn(control: Control, show: State): boolean {
   return control.kind === "Button" && (show.switched_on?.includes(control.name) ?? false);
 }
 
+/** Whether a press of the button saves the current scene: it is held 1 s for that (Q-563). */
+// @req FR-1065
+export function savesScene(control: Control): boolean {
+  return toActions(control).press?.some((a) => a.type === "SaveScene") ?? false;
+}
+
+/** How long a button that saves the current scene is held. */
+export const SAVE_HOLD_MS = 1000;
+
+/** The scenes the press of a button recalls (FR-1137). */
+// @req FR-1137
+export function recalledScenes(control: Control): string[] {
+  const press = toActions(control).press ?? [];
+  return press.flatMap((a) => (a.type === "RecallScene" ? [a.name] : []));
+}
+
 /** The state a button shows on every device (FR-400). */
 // @req FR-400
 export function buttonState(
   control: Control,
   show: State,
   held: boolean,
-): "Running" | "Active" | "Flashing" | "Off" | "Go" {
+): "Running" | "Active" | "Modified" | "Flashing" | "Off" | "Go" {
   const behaviour = behaviourOf(control);
   if (behaviour === "Flash" && (held || switchedOn(control, show))) return "Flashing";
   if (allRunning(control, (name) => show.running_effects?.includes(name) ?? false)) {
     return "Running";
   }
-  const scenes = targetsOf(control).flatMap((t) => (t.type === "Scene" ? [t.name] : []));
-  if (show.current_scene !== undefined && scenes.includes(show.current_scene)) return "Active";
+  const scenes = [
+    ...targetsOf(control).flatMap((t) => (t.type === "Scene" ? [t.name] : [])),
+    ...recalledScenes(control),
+  ];
+  // @req FR-1137
+  if (show.current_scene !== undefined && scenes.includes(show.current_scene)) {
+    return show.scene_modified ? "Modified" : "Active";
+  }
   // @req FR-846
   if (switchedOn(control, show)) return "Active";
   // @req FR-1053
@@ -620,9 +657,7 @@ export function levelMessages(
   // Range, invert and curve for a single value; fan and send amount per target (ADR-0074).
   const shaped = (send = 100) => Math.round(shapedLevel(control, level, 0, 1) * send * 1e4) / 1e6;
   for (const t of targets) {
-    if (t.type === "Scene" && behaviour === "Level") {
-      messages.push({ type: "SetSceneFader", name: t.name, level });
-    } else if (t.type === "Group" && behaviour === "Level") {
+    if (t.type === "Group" && behaviour === "Level") {
       // Level scales a group through its group master (FR-541, Q-302); no fan (Q-306).
       messages.push({ type: "SetGroupMaster", group: t.name, level: shaped(sendOf(control, t)) });
     } else if (t.type === "GroupChannel") {
@@ -745,6 +780,8 @@ export function derivedLevel(
   const behaviour = behaviourOf(control);
   if (behaviour === "ChannelValue") return channelValue(control, show)?.level;
   if (behaviour === "Speed" || behaviour === "Size") return undefined;
+  // @req FR-1122: a recall set this control; it shows where the recall put it.
+  if (show.recalled_controls?.includes(control.name)) return undefined;
   if (hasNewFixtureTargets(control)) {
     const attribute = behaviour === "Attribute" ? (control.attribute ?? "Intensity") : "Intensity";
     for (const f of fixtureStates(show, fixturesOf(control, show, selection))) {
