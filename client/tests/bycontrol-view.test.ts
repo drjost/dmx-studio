@@ -2,10 +2,10 @@
 import { flushSync, mount, unmount } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import SignalFlowByControl from "../src/SignalFlowByControl.svelte";
-import { SCREEN_CONTEXT, type ScreenContext } from "../src/screens/context";
+import SignalFlow from "../src/SignalFlow.svelte";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
 import { desk, flows } from "./fixtures/bycontrol";
-import { liveShell } from "./fixtures/shell.svelte";
+import { liveProps } from "./fixtures/props.svelte";
 
 const query = { Fixtures: { fixtures: [1, 2, 3] } };
 let mounted: ReturnType<typeof mount> | undefined;
@@ -19,20 +19,16 @@ afterEach(async () => {
 function view() {
   const sent: ClientMessage[] = [];
   const opened: unknown[] = [];
-  const ctx = {
+  const props = liveProps({
     show: desk(),
     send: (m: ClientMessage) => sent.push(m),
     connected: true,
-    flow: { query, fixtures: flows() },
-    open: (...args: unknown[]) => opened.push(args),
-  } as unknown as ScreenContext;
-  const shell = liveShell(ctx);
-  mounted = mount(SignalFlowByControl, {
-    target: document.body,
-    context: new Map([[SCREEN_CONTEXT, shell.get]]),
+    report: { query, fixtures: flows() },
+    onopenfixture: (fixture: number) => opened.push(fixture),
   });
+  mounted = mount(SignalFlowByControl, { target: document.body, props });
   flushSync();
-  return { sent, opened, shell };
+  return { sent, opened, props };
 }
 
 const cards = () => [...document.querySelectorAll("article")];
@@ -70,8 +66,9 @@ describe("the view By control", () => {
 
   // @req US-638, FR-1025
   it("keeps one watch while reports arrive and ends it when it is left", async () => {
-    const { sent, shell } = view();
-    shell.change({ flow: { query, fixtures: flows() } });
+    const { sent, props } = view();
+    props.report = { query, fixtures: flows() };
+    props.show = desk();
     flushSync();
     expect(sent).toEqual([{ type: "WatchFlow", query }]);
     await unmount(mounted as object);
@@ -96,7 +93,7 @@ describe("the view By control", () => {
     expect(text(cards()[0])).toContain("All sources of Wash 2 · Intensity · Highest wins");
     expect(text(card(0).querySelector("li.mine"))).toContain("Fader 1");
     click("change order or rule in By fixture", cards()[0]);
-    expect(opened).toEqual([["Signal flow", "2"]]);
+    expect(opened).toEqual([2]);
   });
 
   // @req US-638, FR-1029
@@ -125,5 +122,29 @@ describe("the view By control", () => {
     type(search, "");
     click("Could drive 3");
     expect(names()).toEqual(["Fader 1", "Warm"]);
+  });
+});
+
+describe("the view switch of Signal flow", () => {
+  // @req US-638, FR-1025, FR-1028
+  it("shows the cards of By control and returns to By fixture by their link", () => {
+    const sent: ClientMessage[] = [];
+    mounted = mount(SignalFlow, {
+      target: document.body,
+      props: {
+        show: desk(),
+        send: (m: ClientMessage) => sent.push(m),
+        connected: true,
+        report: { query, fixtures: flows() },
+      },
+    });
+    flushSync();
+    click("By control");
+    expect(names()).toEqual(["Fader 1", "Fader 9", "Warm"]);
+    expect(sent.at(-1)).toEqual({ type: "WatchFlow", query });
+    click("Show all sources of Wash 2 · Intensity", card(0));
+    click("change order or rule in By fixture", card(0));
+    expect(text(document.querySelector("h1"))).toBe("Signal flow · by fixture");
+    expect(sent.at(-1)).toEqual({ type: "WatchFlow", query });
   });
 });

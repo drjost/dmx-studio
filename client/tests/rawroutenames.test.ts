@@ -1,7 +1,7 @@
 // Route and link views show a raw channel of a fixture by the name from the
 // fixture definition (FR-714); the stored and sent value stays "Raw:n".
 import { describe as suite, expect, it } from "vitest";
-import { inputChips } from "../src/lib/flowidle";
+import { controlCards } from "../src/lib/bycontrol";
 import { channelName, routeOptions } from "../src/lib/channelnames";
 import { fixtureDetail, matrixCell, matrixRows } from "../src/lib/linking";
 import { buildTree, pickerEntries } from "../src/lib/targetpicker";
@@ -80,7 +80,7 @@ suite("raw channel names in route and link views", () => {
     expect(channel?.detail).toBe("1.2 · Strobe");
   });
 
-  // @req FR-714, FR-715
+  // @req FR-714, FR-1026
   it("name the group channel a control sends through in Signal flow", () => {
     const s = rig();
     const fader: Control = {
@@ -93,18 +93,29 @@ suite("raw channel names in route and link views", () => {
       targets: [{ type: "GroupChannel", group: "Front", channel: "Raw(2)" }],
     };
     s.layouts = [{ name: "L", columns: 8, rows: 6, pages: [{ name: "P", controls: [fader] }] }];
-    const chips = inputChips(s, 1, {
-      attribute: "Raw:2",
-      rule: "Nothing",
-      sources: [],
-      processing: null,
-      masters: [],
-      level: 0,
-      universe: 1,
-      addresses: [2],
-      dmx: [0],
-    });
-    expect(chips.find((c) => c.name === "Strobe fader")?.via).toBe("→ Front · Strobe");
+    const source = { kind: "Control", name: "Strobe fader", sent: 0, level: 0 } as const;
+    const cards = controlCards(s, [
+      {
+        fixture: 1,
+        name: "Spot",
+        channels: [
+          {
+            attribute: "Raw:2",
+            rule: "Nothing",
+            sources: [
+              { ...source, group: "Front", channel: "Raw(2)", counts: false, state: "NotSending" },
+            ],
+            processing: null,
+            masters: [],
+            level: 0,
+            universe: 1,
+            addresses: [2],
+            dmx: [0],
+          },
+        ],
+      },
+    ]);
+    expect(cards[0]?.outputs[0]?.via).toBe("via Front · Strobe");
   });
 
   // @req FR-714, FR-436, FR-437

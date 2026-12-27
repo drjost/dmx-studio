@@ -1,7 +1,6 @@
 // Mute, solo, group masters, group channels, values set by hand and the
 // Signal flow report (US-113 to US-122; ADR-0060). The engine mixes; this
 // module only builds messages and words.
-import { CHANNEL_VALUE, isChannelRemote } from "./channelvalue";
 import type { EffectInstance } from "../protocol/EffectInstance";
 import type { EffectTarget } from "../protocol/EffectTarget";
 import type { FixtureState } from "../protocol/FixtureState";
@@ -237,41 +236,15 @@ export function addressLabel(channel: FlowChannel): string {
 }
 
 /** The effect instances that the control feeds an input of. */
-// @req FR-840, FR-846
+// @req FR-846, FR-1026
 export function fedInstances(show: State, control: string): EffectInstance[] {
   return (show.effects?.instances ?? []).filter((i) =>
     Object.values(i.inputs ?? {}).some((c) => c?.from === "Control" && c.control === control),
   );
 }
 
-/**
- * What can be picked in "By control": controls with a link or feeding an input,
- * and effect instances.
- */
-// @req FR-378
-// @req FR-840: every effect instance can be picked, also one named like a control.
-export function flowSources(show: State): { kind: "control" | "effect"; name: string }[] {
-  const controls = show.layouts
-    .flatMap((l) => l.pages)
-    .flatMap((p) => p.controls)
-    .filter(
-      (c) =>
-        (c.link !== null && c.link !== undefined) ||
-        (c.targets?.length ?? 0) > 0 ||
-        fedInstances(show, c.name).length > 0,
-    )
-    // @req FR-723: the channel value faders are one input.
-    .map((c) => ({ kind: "control" as const, name: isChannelRemote(c) ? CHANNEL_VALUE : c.name }));
-  const seen = new Set<string>();
-  const effects = (show.effects?.instances ?? []).map((i) => ({
-    kind: "effect" as const,
-    name: i.name,
-  }));
-  return [...controls.filter((s) => !seen.has(s.name) && seen.add(s.name)), ...effects];
-}
-
 /** Asks the server for Signal flow reports of `query`, or stops them with `null`. */
-// @req FR-374, FR-378
+// @req FR-374, FR-1025
 export function watchMessage(query: FlowQuery | null): ClientMessage {
   return { type: "WatchFlow", query };
 }
@@ -370,7 +343,7 @@ export function drivesGroupChannel(
 }
 
 /** The channels of `fixture` that the outputs of `instance` drive. */
-// @req FR-815, FR-840, FR-995
+// @req FR-815, FR-995, FR-1026
 export function instanceChannels(
   show: State,
   instance: EffectInstance,

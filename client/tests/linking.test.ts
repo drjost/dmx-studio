@@ -349,7 +349,7 @@ describe("the connection matrix", () => {
         function: "Intensity",
         address: "1.10",
         controls: ["Fader 1", "Dim 2"],
-        rule: "The highest value wins (FR-372).",
+        rule: "The highest value wins, unless the channel has another rule (FR-1037).",
       },
     ]);
     expect(conflicts(m, 4)).toEqual([]);
@@ -359,7 +359,7 @@ describe("the connection matrix", () => {
     dim2.attribute = "Zoom";
     const zoom = conflicts(matrixRows(two, show(), "all"), 3);
     expect(zoom.find((w) => w.function === "Zoom")?.rule).toBe(
-      "The value that changed last wins (FR-373).",
+      "The value that changed last wins, unless the channel has another rule (FR-1037).",
     );
   });
 

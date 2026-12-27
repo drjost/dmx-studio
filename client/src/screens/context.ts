@@ -18,8 +18,6 @@ import type { View } from "../lib/shell";
 export type OpenView = (view: View, section?: string) => void;
 /** The context key under which Live offers its {@link OpenView}. */
 export const OPEN_VIEW = "dmx-studio.open-view";
-/** The context key under which the shell offers the current {@link ScreenContext} as a getter. */
-export const SCREEN_CONTEXT = "dmx-studio.screen-context";
 
 export interface ScreenContext {
   show: State;

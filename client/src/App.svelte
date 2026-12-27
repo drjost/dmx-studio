@@ -22,6 +22,7 @@
   import { PHONE_SCREENS } from "./phone";
   import {
     PHONE_ICONS,
+    drawnWide,
     phoneHeader,
     phoneOutputText,
     phoneSubtitle,
@@ -29,8 +30,7 @@
   } from "./lib/phone";
   import { MidiRouter, resumeMidi } from "./lib/midi";
   import { SCREENS } from "./screens";
-  import { SCREEN_CONTEXT, type ScreenContext } from "./screens/context";
-  import { setContext } from "svelte";
+  import type { ScreenContext } from "./screens/context";
   import type { ChannelsReport } from "./protocol/ChannelsReport";
   import type { EffectPreviewReport } from "./protocol/EffectPreviewReport";
   import type { FlowReport } from "./protocol/FlowReport";
@@ -229,10 +229,8 @@
   );
   // @req FR-503, FR-552, FR-553, NFR-012
   const placed = $derived(frame(width, height, view));
-  // Effects have a phone list of their own: the editor needs a wider screen.
-  const forcedWide = $derived(
-    layout === "phone" && phoneMore !== undefined && phoneMore !== "Effects",
-  );
+  // Effects and Signal flow have a phone layout of their own.
+  const forcedWide = $derived(layout === "phone" && drawnWide(phoneMore));
   /** Setup and Effects are drawn edge to edge in the wide layout: their panels reach the top bar. */
   const flush = $derived(layout === "wide" && (view === "Setup" || view === "Effects"));
   /** The phone's own screens fill the page themselves (board Phone). */
@@ -268,9 +266,6 @@
         }
       : undefined,
   );
-
-  // @req FR-1025: for components that take no props, e.g. Signal flow By control.
-  setContext(SCREEN_CONTEXT, () => ctx);
 
   const statusText = $derived(
     status === "connected"

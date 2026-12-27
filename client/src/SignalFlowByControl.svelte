@@ -1,11 +1,13 @@
 <script lang="ts">
   // Signal flow By control (US-638): one card per control with every output
-  // channel it drives now or could drive. It takes what it needs from the
-  // shell, so the screen places it without properties.
-  import { getContext, untrack } from "svelte";
+  // channel it drives now or could drive. The header view switch of
+  // SignalFlow.svelte places it and passes what it shows.
+  import { untrack } from "svelte";
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { FlowQuery } from "./protocol/FlowQuery";
-  import { SCREEN_CONTEXT, type ScreenContext } from "./screens/context";
+  import type { FlowReport } from "./protocol/FlowReport";
+  import type { State } from "./protocol/State";
+  import type { OpenView } from "./screens/context";
   import "./screens/board.css";
   import { controlCards, scenePlaying, searchCards, type Card, type Filter } from "./lib/bycontrol";
   import {
@@ -21,31 +23,34 @@
   import { watchMessage } from "./lib/mixing";
 
   let {
+    show,
+    send,
+    report,
+    connected,
+    open,
     onopenfixture,
   }: {
+    show: State;
+    send: (message: ClientMessage) => void;
+    report: FlowReport | undefined;
+    connected: boolean;
+    /** Accepted from the screen; the narrow layout follows the width. */
+    phone?: boolean;
+    open?: OpenView;
     /** Shows a fixture in By fixture; without it the view is opened with the fixture. */
     onopenfixture?: (fixture: number) => void;
   } = $props();
 
-  const shell = getContext<() => ScreenContext>(SCREEN_CONTEXT);
-  const ctx = $derived(shell());
-  const show = $derived(ctx.show);
-  const send = (message: ClientMessage) => ctx.send(message);
-
   // @req FR-1025: every fixture, to find every channel a control is connected to.
   const query: FlowQuery = $derived({ Fixtures: { fixtures: show.fixtures.map((f) => f.id) } });
   const asked = $derived(JSON.stringify(query));
-  // The context is new on every report; only these two values start a watch again.
-  const connected = $derived(ctx.connected);
   $effect(() => {
     const wanted = JSON.parse(asked) as FlowQuery;
     if (connected) untrack(() => send(watchMessage(wanted)));
   });
   $effect(() => () => send(watchMessage(null)));
-  const report = $derived(
-    ctx.flow && JSON.stringify(ctx.flow.query) === asked ? ctx.flow : undefined,
-  );
-  const cards = $derived(report ? controlCards(show, report.fixtures) : []);
+  const current = $derived(report && JSON.stringify(report.query) === asked ? report : undefined);
+  const cards = $derived(current ? controlCards(show, current.fixtures) : []);
 
   let search = $state("");
   let filter: Filter = $state("all");
@@ -85,7 +90,7 @@
   function openFixture(event: Event, fixture: number) {
     event.preventDefault();
     if (onopenfixture) onopenfixture(fixture);
-    else ctx.open("Signal flow", String(fixture));
+    else open?.("Signal flow", String(fixture));
   }
 
   // Faders and knobs: the position moved here until it is let go.
@@ -94,7 +99,7 @@
   /** The level of the fader of a scene, read from what it sends. */
   function sceneLevel(card: Card): number {
     const scene = show.scenes.find((s) => s.name === card.source);
-    const levels = (report?.fixtures ?? []).flatMap((f) =>
+    const levels = (current?.fixtures ?? []).flatMap((f) =>
       f.channels.flatMap((c) => {
         const full = scene?.values.find(
           (v) => v.fixture === f.fixture && v.attribute === c.attribute,
@@ -170,7 +175,7 @@
 </script>
 
 <!-- @req FR-1025, FR-1026, FR-1027, FR-1028, FR-1029, FR-1030 -->
-<div class="board-root bycontrol">
+<div class="bycontrol">
   <div class="tools">
     <button class="tool" onclick={() => foldAll(true)}>Collapse all</button>
     <button class="tool" onclick={() => foldAll(false)}>Expand all</button>
@@ -191,7 +196,7 @@
     {/each}
   </div>
 
-  {#if !report}
+  {#if !current}
     <p class="empty">Loading …</p>
   {:else if cards.length === 0}
     <p class="empty">No control, scene or effect instance reaches an output channel.</p>
@@ -347,6 +352,9 @@
 
 <style>
   .bycontrol {
+    flex: 1;
+    min-height: 0;
+    display: flex;
     flex-direction: column;
     gap: 10px;
     overflow: auto;

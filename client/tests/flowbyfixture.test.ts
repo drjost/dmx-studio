@@ -1,0 +1,407 @@
+// The Signal flow view By fixture: cards, source rows, mix rules, folding,
+// channel order, search and the phone (US-636, US-637, US-640).
+import { flushSync, mount, unmount } from "svelte";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import FlowPhoneChannel from "../src/components/FlowPhoneChannel.svelte";
+import MixDefaults from "../src/screens/settings/MixDefaults.svelte";
+import SignalFlow from "../src/SignalFlow.svelte";
+import { explain } from "../src/lib/channelsview";
+import { drawnWide } from "../src/lib/phone";
+import type { State } from "../src/protocol/State";
+import { flowReport, flowShow } from "./fixtures/flow";
+
+let mounted: Record<string, unknown>[] = [];
+afterEach(() => {
+  mounted.forEach((m) => void unmount(m));
+  mounted = [];
+  document.body.innerHTML = "";
+});
+
+function view(props: { show?: State; phone?: boolean; open?: () => void } = {}) {
+  const send = vi.fn();
+  mounted.push(
+    mount(SignalFlow, {
+      target: document.body,
+      props: {
+        show: props.show ?? flowShow(),
+        send,
+        report: flowReport(),
+        connected: true,
+        phone: props.phone ?? false,
+        open: props.open ?? (() => {}),
+      },
+    }),
+  );
+  flushSync();
+  return send;
+}
+
+const text = (e: Element | null | undefined) => (e?.textContent ?? "").replace(/\s+/g, " ").trim();
+const all = (selector: string, within: ParentNode = document.body) => [
+  ...within.querySelectorAll<HTMLElement>(selector),
+];
+function one(selector: string, within: ParentNode = document.body): HTMLElement {
+  const found = within.querySelector<HTMLElement>(selector);
+  if (!found) throw new Error(`nothing matches ${selector}`);
+  return found;
+}
+const labelled = (label: string, within?: ParentNode) => one(`[aria-label="${label}"]`, within);
+function button(name: string, within: ParentNode = document.body): HTMLElement {
+  const found = all("button", within).find(
+    (b) => (b.getAttribute("aria-label") ?? text(b)) === name,
+  );
+  if (!found) throw new Error(`no button ${name}`);
+  return found;
+}
+function press(element: HTMLElement) {
+  element.click();
+  flushSync();
+}
+function search(value: string) {
+  const field = one('input[type="search"]') as HTMLInputElement;
+  field.value = value;
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  flushSync();
+}
+function drag(from: Element, to: Element) {
+  for (const [type, target] of [
+    ["dragstart", from],
+    ["dragover", to],
+    ["drop", to],
+    ["dragend", from],
+  ] as const) {
+    target.dispatchEvent(new Event(type, { bubbles: true, cancelable: true }));
+    flushSync();
+  }
+}
+const cards = () => all("article").map((a) => a.getAttribute("aria-label"));
+const card = (name: string) => labelled(name);
+const rows = (name: string) => all("li.source", card(name));
+const channels = (fixture: string) =>
+  all("section[aria-label]", card(fixture)).map((s) => s.getAttribute("aria-label"));
+
+const commands = (send: ReturnType<typeof view>) =>
+  send.mock.calls.map((c) => c[0]).filter((m) => m.type !== "WatchFlow");
+
+describe("Signal flow By fixture: fixture cards", () => {
+  // @req US-636, FR-1032
+  it("shows one card per patched fixture and no list beside them, watching every fixture", () => {
+    const send = view();
+    expect(send).toHaveBeenCalledWith({
+      type: "WatchFlow",
+      query: { Fixtures: { fixtures: [1, 2, 3] } },
+    });
+    expect(document.querySelector("aside")).toBeNull();
+    expect(cards()).toEqual(["Wash 1", "Wash 2", "Hazer"]);
+    const head = text(one("header", card("Wash 2")));
+    for (const part of ["Wash 2", "LED PAR RGBW", "Front wash", "U1 · 41–42", "2 channels"]) {
+      expect(head).toContain(part);
+    }
+    press(button("Mute Wash 2", card("Wash 2")));
+    press(button("Solo Wash 2", card("Wash 2")));
+    expect(commands(send)).toEqual([
+      { type: "SetMute", target: { kind: "Fixture", id: 2 }, on: true },
+      { type: "SetSolo", target: { kind: "Fixture", id: 2 }, on: true },
+    ]);
+  });
+
+  // @req US-636, FR-1032
+  it("sums up a folded fixture in one line", () => {
+    view();
+    press(button("Collapse Wash 2"));
+    expect(text(card("Wash 2"))).toContain("Intensity 80% from Fader 1 · Red 100% from Scenes");
+    expect(channels("Wash 2")).toEqual([]);
+    press(button("Show the channels of Wash 2"));
+    expect(channels("Wash 2")).toEqual(["Wash 2 · Intensity", "Wash 2 · Red"]);
+  });
+
+  // @req US-636, FR-1032
+  it("switches between By fixture and By control in the header", () => {
+    view();
+    const tab = (name: string) => all('[role="tab"]').find((t) => text(t) === name) as HTMLElement;
+    expect(tab("By fixture").getAttribute("aria-selected")).toBe("true");
+    press(tab("By control"));
+    expect(tab("By control").getAttribute("aria-selected")).toBe("true");
+    expect(all("article").map((a) => a.getAttribute("aria-label"))).not.toContain("Wash 2");
+  });
+});
+
+describe("Signal flow By fixture: source rows", () => {
+  // @req US-636, FR-1016
+  it("lists the sources of a channel as rows with via, sent, level and state", () => {
+    view();
+    const [first, second] = rows("Wash 2 · Intensity").map(text);
+    for (const part of ["Fader 1", "fader", "via Front wash · Dimmer", "90%", "80%", "counts"]) {
+      expect(first).toContain(part);
+    }
+    for (const part of ["Fader 9", "30%", "lower"]) expect(second).toContain(part);
+    const [sceneRow, effect] = rows("Wash 2 · Red").map(text);
+    expect(sceneRow).toContain("Scenes · Warm look");
+    expect(effect).toContain("Breathe");
+    expect(effect).toContain("not sending");
+  });
+
+  // @req US-636, FR-1016
+  it("pins the value set by hand on top, with a lock and without move buttons", () => {
+    view();
+    const [hand, under] = rows("Hazer · Intensity");
+    expect(text(hand as Element)).toContain("Set by hand");
+    expect(hand?.querySelector(".lock")).not.toBeNull();
+    expect(all("button", hand)).toEqual([]);
+    expect(hand?.getAttribute("draggable")).not.toBe("true");
+    expect(text(under as Element)).toContain("by hand wins");
+  });
+
+  // @req US-636, US-639, FR-1043
+  it("moves a row with its move up and move down buttons", () => {
+    const send = view();
+    press(button("Raise the priority of Fader 9", card("Wash 2 · Intensity")));
+    press(button("Lower the priority of Fader 1", card("Wash 2 · Intensity")));
+    const viaKey = { kind: "Control", name: "Fader 1", group: "Front wash", channel: "Dimmer" };
+    const nine = { kind: "Control", name: "Fader 9" };
+    expect(commands(send)).toEqual([
+      { type: "MoveSource", fixture: 2, attribute: "Intensity", source: nine, before: viaKey },
+      { type: "MoveSource", fixture: 2, attribute: "Intensity", source: viaKey },
+    ]);
+  });
+
+  // @req US-636, US-639, FR-1043
+  it("moves a row by dragging it, only within its channel", () => {
+    const send = view();
+    const [first, second] = rows("Wash 2 · Intensity") as [HTMLElement, HTMLElement];
+    drag(second, rows("Wash 2 · Red")[0] as Element);
+    expect(commands(send)).toEqual([]);
+    drag(second, first);
+    expect(commands(send)).toEqual([
+      {
+        type: "MoveSource",
+        fixture: 2,
+        attribute: "Intensity",
+        source: { kind: "Control", name: "Fader 9" },
+        before: { kind: "Control", name: "Fader 1", group: "Front wash", channel: "Dimmer" },
+      },
+    ]);
+  });
+
+  // @req FR-347, FR-1016
+  it("keeps sources that send nothing out of the Why sheet's list of senders", () => {
+    const red = flowReport().fixtures[1]?.channels[1];
+    expect(red && explain(red).sources.map((s) => s.text)).toEqual(["Warm look"]);
+  });
+});
+
+describe("Signal flow By fixture: mix rule", () => {
+  // @req US-640, FR-1017
+  it("offers the six rules with an explanation, the default of the type and the output", () => {
+    const open = vi.fn();
+    view({ open });
+    const dimmer = card("Wash 2 · Intensity");
+    const choice = labelled("Mix rule of Wash 2 · Intensity", dimmer) as HTMLSelectElement;
+    expect([...choice.options].map((o) => o.textContent)).toEqual([
+      "Top of list wins",
+      "Last changed wins",
+      "Highest wins",
+      "Lowest wins",
+      "Add up",
+      "Average",
+    ]);
+    expect(choice.value).toBe("Highest");
+    expect(text(dimmer)).toContain("The highest value wins; a higher row wins a tie.");
+    expect(text(dimmer)).toContain("Default for Intensity");
+    for (const part of ["Ch 1", "U1 · 41", "204", "no processing"]) {
+      expect(text(dimmer)).toContain(part);
+    }
+    press(button("Mix defaults", dimmer));
+    expect(open).toHaveBeenCalledWith("Settings", "Mix");
+  });
+
+  // @req US-640, FR-1038, FR-1039
+  it("sets a rule on the channel and applies it to all fixtures of the type", () => {
+    const send = view();
+    const dimmer = card("Wash 2 · Intensity");
+    const choice = labelled("Mix rule of Wash 2 · Intensity", dimmer) as HTMLSelectElement;
+    choice.value = "Lowest";
+    choice.dispatchEvent(new Event("change", { bubbles: true }));
+    flushSync();
+    press(button("Apply to all LED PAR RGBW · Intensity", dimmer));
+    expect(commands(send)).toEqual([
+      { type: "SetChannelRule", fixture: 2, attribute: "Intensity", rule: "Lowest" },
+      { type: "ApplyRuleToType", fixture: 2, attribute: "Intensity" },
+    ]);
+    expect(all("button", dimmer).map(text)).not.toContain("Back to default");
+  });
+
+  // @req US-640, FR-1017, FR-1038
+  it("offers Back to default on a channel with a rule of its own", () => {
+    const send = vi.fn();
+    const report = flowReport();
+    Object.assign(report.fixtures[1]?.channels[0] ?? {}, {
+      mix_rule: "Lowest",
+      default_rule: false,
+    });
+    mounted.push(
+      mount(SignalFlow, {
+        target: document.body,
+        props: { show: flowShow(), send, report, connected: true },
+      }),
+    );
+    flushSync();
+    const dimmer = card("Wash 2 · Intensity");
+    expect(text(dimmer)).toContain("Set on this channel");
+    press(button("Back to default", dimmer));
+    expect(commands(send)).toEqual([
+      { type: "SetChannelRule", fixture: 2, attribute: "Intensity", rule: null },
+    ]);
+  });
+
+  // @req US-640, FR-1037
+  it("shows the mix default of each channel type in Settings and changes it", () => {
+    const send = vi.fn();
+    mounted.push(mount(MixDefaults, { target: document.body, props: { show: flowShow(), send } }));
+    flushSync();
+    const names = ["Intensity", "Colour", "Position", "Beam, gobo and focus", "Everything else"];
+    const choices = names.map((n) => labelled(`Default rule for ${n}`) as HTMLSelectElement);
+    expect(choices.map((c) => c.value)).toEqual([
+      "Highest",
+      "Latest",
+      "Latest",
+      "Latest",
+      "Latest",
+    ]);
+    const colour = choices[1] as HTMLSelectElement;
+    colour.value = "Top";
+    colour.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(send).toHaveBeenCalledWith({
+      type: "SetMixDefault",
+      channel_type: "Colour",
+      rule: "Top",
+    });
+  });
+});
+
+describe("Signal flow By fixture: folding and channel order", () => {
+  // @req US-637, FR-1018
+  it("folds a channel to the source that counts", () => {
+    view();
+    press(button("Collapse Wash 2 · Intensity"));
+    const dimmer = card("Wash 2 · Intensity");
+    expect(rows("Wash 2 · Intensity")).toEqual([]);
+    for (const part of ["Fader 1", "via Front wash · Dimmer", "80%", "+1 more"]) {
+      expect(text(dimmer)).toContain(part);
+    }
+    press(button("+1 more", dimmer));
+    expect(rows("Wash 2 · Intensity")).toHaveLength(2);
+  });
+
+  // @req US-637, FR-1019
+  it("folds and unfolds every fixture card", () => {
+    view();
+    press(button("Collapse all"));
+    expect(all("article section[aria-label]")).toEqual([]);
+    press(button("Expand all"));
+    expect(all("article section[aria-label]")).toHaveLength(5);
+  });
+
+  // @req US-637, FR-1020
+  it("shows the channels in the order stored for the fixture type", () => {
+    view({ show: flowShow({ channel_orders: { "LED PAR RGBW": ["Red", "Intensity"] } }) });
+    expect(channels("Wash 1")).toEqual(["Wash 1 · Red", "Wash 1 · Intensity"]);
+    expect(channels("Wash 2")).toEqual(["Wash 2 · Red", "Wash 2 · Intensity"]);
+  });
+
+  // @req US-637, FR-1020
+  it("reorders the channels of a fixture type with the buttons and the handle", () => {
+    const send = view();
+    press(button("Move Red up", card("Wash 2 · Red")));
+    drag(one(".handle", card("Wash 1 · Red")), card("Wash 1 · Intensity"));
+    const message = {
+      type: "SetChannelOrder",
+      fixture_type: "LED PAR RGBW",
+      channels: ["Red", "Intensity"],
+    };
+    expect(commands(send)).toEqual([message, message]);
+  });
+});
+
+describe("Signal flow By fixture: search", () => {
+  // @req US-637, FR-1021, FR-1022
+  it.each(["U1.42", "U1 42", "u1:42"])("finds the channel at the address %s", (query) => {
+    view();
+    search(query);
+    expect(cards()).toEqual(["Wash 2"]);
+    expect(channels("Wash 2")).toEqual(["Wash 2 · Red"]);
+    expect(text(one(".count"))).toBe("1 fixture matches");
+  });
+
+  // @req US-637, FR-1021, FR-1022
+  it("finds a number as address and inside names, and highlights it", () => {
+    view();
+    search("42");
+    expect(cards()).toEqual(["Wash 2", "Hazer"]);
+    expect(channels("Wash 2")).toEqual(["Wash 2 · Red"]);
+    expect(all("mark", card("Hazer")).map(text)).toContain("42");
+    expect(text(one(".count"))).toBe("2 fixtures match");
+  });
+
+  // @req US-637, FR-1021, FR-1022
+  it("opens folded fixtures and channels that match the group channel of a source", () => {
+    view();
+    press(button("Collapse Wash 2 · Intensity"));
+    press(button("Collapse all"));
+    search("front wash · dim");
+    expect(cards()).toEqual(["Wash 2"]);
+    expect(rows("Wash 2 · Intensity")).toHaveLength(2);
+    expect(all("mark").length).toBeGreaterThan(0);
+  });
+
+  // @req US-637, FR-1022
+  it("says when nothing matches", () => {
+    view();
+    search("xyz");
+    expect(cards()).toEqual([]);
+    expect(text(document.body)).toContain("No fixture, channel or source matches “xyz”");
+  });
+});
+
+describe("Signal flow on a phone", () => {
+  // @req US-636, FR-1031
+  it("shows each channel folded, read-only, and opens its rows on a tap", () => {
+    view({ phone: true });
+    const dimmer = card("Wash 2 · Intensity");
+    for (const part of ["Fader 1", "80%", "Highest wins", "+1 more"]) {
+      expect(text(dimmer)).toContain(part);
+    }
+    expect(rows("Wash 2 · Intensity")).toEqual([]);
+    press(button("+1 more", dimmer));
+    expect(rows("Wash 2 · Intensity")).toHaveLength(2);
+    expect(document.querySelector("select")).toBeNull();
+    expect(document.querySelector('[draggable="true"]')).toBeNull();
+    const names = all("button").map((b) => b.getAttribute("aria-label") ?? text(b));
+    expect(names.filter((n) => /priority|^Move|Back to default|Apply to all/.test(n))).toEqual([]);
+  });
+
+  // @req US-636, FR-1031
+  it("folds a channel of the Why sheet to the source that counts", () => {
+    const channel = flowReport().fixtures[1]?.channels[0];
+    if (!channel) throw new Error("no channel");
+    mounted.push(
+      mount(FlowPhoneChannel, {
+        target: document.body,
+        props: { show: flowShow(), channel, name: "Intensity" },
+      }),
+    );
+    flushSync();
+    expect(text(document.body)).toContain("Highest wins");
+    press(button("+1 more"));
+    expect(all("li.source")).toHaveLength(2);
+    expect(document.querySelector('[draggable="true"]')).toBeNull();
+  });
+
+  // @req FR-1031
+  it("draws Signal flow in the phone's own layout, not the wide one", () => {
+    expect(drawnWide("Signal flow")).toBe(false);
+    expect(drawnWide("Effects")).toBe(false);
+    expect(drawnWide("Settings")).toBe(true);
+    expect(drawnWide(undefined)).toBe(false);
+  });
+});

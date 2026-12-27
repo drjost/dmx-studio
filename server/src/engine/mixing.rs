@@ -1845,7 +1845,7 @@ impl Engine {
 
     /// The report of the fixture channels that `query` asks for at `now`
     /// (FR-374 to FR-378); its DMX values are those of the frame.
-    // @req FR-374, FR-375, FR-376, FR-377, FR-378, FR-1023, NFR-044
+    // @req FR-374, FR-375, FR-376, FR-377, FR-1023, NFR-044
     pub fn flow(&self, query: &FlowQuery, now: Instant) -> FlowReport {
         let frame = self.frame_at(now);
         let mut tables = self.prepare(Mode::Frame, now);

@@ -456,12 +456,15 @@ export function explain(channel: FlowChannel): Why {
   return {
     function: channelKind(channel.attribute).name,
     address: addressLabel(channel),
-    sources: channel.sources.map((s) => ({
-      text: s.kind === "ByHand" && s.name === "" ? "By hand" : s.name,
-      value: `${Math.round(s.level)} %`,
-      route: s.group && s.channel ? `via ${s.group} › ${s.channel}` : "direct",
-      wins: s.counts,
-    })),
+    // @req FR-1016: rows that send nothing are not senders of the value.
+    sources: channel.sources
+      .filter((s) => s.state !== "NotSending")
+      .map((s) => ({
+        text: s.kind === "ByHand" && s.name === "" ? "By hand" : s.name,
+        value: `${Math.round(s.level)} %`,
+        route: s.group && s.channel ? `via ${s.group} › ${s.channel}` : "direct",
+        wins: s.counts,
+      })),
     rule: ruleLabel(channel.rule),
     masters: channel.masters.map(masterLabel),
     dmx: channel.dmx.join("/"),

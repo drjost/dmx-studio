@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { channelMark, channelSourceName } from "../src/lib/channelvalue";
 import { behaviourOf, behavioursOf, levelMessages, levelOf } from "../src/lib/controls";
-import { inputChips } from "../src/lib/flowidle";
+import { controlCards } from "../src/lib/bycontrol";
 import { flowSourceChips } from "../src/lib/flowboard";
 import { conflicts, matrixRows } from "../src/lib/linking";
-import { flowSources } from "../src/lib/mixing";
 import type { Control } from "../src/protocol/Control";
 import type { FlowChannel } from "../src/protocol/FlowChannel";
 import type { Link } from "../src/protocol/Link";
@@ -80,13 +79,16 @@ describe("the fader behaviour Channel value", () => {
   // @req US-413, FR-723
   it("is one input in Signal flow that names the faders, without a warning", () => {
     const state = withFaders(fader("A"), fader("B", { x: 2, label: "Red rear" }));
-    expect(flowSources(state).map((s) => s.name)).toEqual(["Channel value"]);
     const chips = flowSourceChips(channel(), null, (s) => channelSourceName(state, channel(), s));
     expect(chips.map((c) => c.name)).toEqual(["Channel value (A, Red rear)"]);
-    const idle = inputChips(state, 1, channel({ sources: [], level: null }));
-    expect(idle.map((c) => [c.name, c.idle])).toEqual([
-      ["Set by hand", true],
-      ["Channel value (A, Red rear)", true],
+    const source = { kind: "Control", name: "Channel value", group: null, channel: null } as const;
+    const idle = channel({
+      sources: [{ ...source, sent: 0, level: 0, counts: false, state: "NotSending" }],
+    });
+    const cards = controlCards(state, [{ fixture: 1, name: "Par 1", channels: [idle] }]);
+    expect(cards.map((c) => c.name)).toEqual(["A", "Red rear"]);
+    expect(cards[0]?.outputs[0]?.sources.map((s) => s.name)).toEqual([
+      "Channel value (A, Red rear)",
     ]);
     const matrix = matrixRows(state.layouts[0] ?? layout(), state, "all");
     expect(conflicts(matrix, 1)).toEqual([]);

@@ -39,6 +39,15 @@ export function phoneHeader(
   return { title: tab, subtitle: tab === "Live" ? page : (project ?? "") };
 }
 
+/**
+ * Whether a view opened from More is drawn in the wide layout. Effects and
+ * Signal flow have a layout of their own for the phone.
+ */
+// @req FR-511, FR-992, FR-1031
+export function drawnWide(more: View | undefined): boolean {
+  return more !== undefined && more !== "Effects" && more !== "Signal flow";
+}
+
 /** The output state at the right of the phone header (FR-660). */
 // @req FR-660
 export function phoneOutputText(outputEnabled: boolean): string {

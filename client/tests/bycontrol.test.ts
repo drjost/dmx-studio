@@ -2,7 +2,6 @@
 // drives now or could drive (US-638, FR-1025 to FR-1030).
 import { describe, expect, it } from "vitest";
 import { controlCards, searchCards, type Card, type Output } from "../src/lib/bycontrol";
-import { connectedSources, sendingSources } from "../src/lib/connection";
 import type { FlowChannel } from "../src/protocol/FlowChannel";
 import type { FixtureFlow } from "../src/protocol/FixtureFlow";
 import type { FlowSource } from "../src/protocol/FlowSource";
@@ -100,6 +99,30 @@ describe("cards of the view By control", () => {
     expect(statuses(speed)).toEqual([["Wash 1 · Intensity", false, "Fader 1 is higher (80%)"]]);
   });
 
+  // @req US-638, FR-1026, FR-846
+  it("lists the channels of the instance that a button feeds", () => {
+    const s = desk({
+      effects: {
+        instances: [
+          {
+            name: "Breathe",
+            definition: "Sine",
+            targets: [{ type: "Group", group: "Front" }],
+            inputs: { Gate: { from: "Control", control: "Hit" } },
+          },
+        ],
+      },
+    } as unknown as Partial<State>);
+    s.layouts
+      .flatMap((l) => l.pages)
+      .at(0)
+      ?.controls.push({ name: "Hit", kind: "Button", x: 2, y: 1, w: 1, h: 1, behaviour: "Flash" });
+    const report = flows();
+    first(report).sources.push(row("Effect", "Breathe", "NotSending"));
+    const hit = card(controlCards(s, report), "Hit");
+    expect(statuses(hit)).toEqual([["Wash 1 · Intensity", false, "This control is not sending"]]);
+  });
+
   // @req US-638, FR-1027
   it("says why a control drives or could drive each channel", () => {
     const cards = controlCards(desk(), flows());
@@ -191,19 +214,5 @@ describe("search and filter of the view By control", () => {
       ["Fader 9", ["Wash 2 · Intensity"]],
     ]);
     expect(found("", "could").map(([name]) => name)).toEqual(["Fader 1", "Warm"]);
-  });
-});
-
-describe("the report with every connected source", () => {
-  // @req US-638, FR-1027, FR-1023
-  it("keeps the sources that send nothing beside the filtered ones", () => {
-    const sources = [row("Control", "A", "Counts"), row("Control", "B", "NotSending")];
-    const report = sendingSources({
-      query: { Fixtures: { fixtures: [1] } },
-      fixtures: [{ fixture: 1, name: "Par", channels: [channel(sources)] }],
-    });
-    const found = first(report.fixtures);
-    expect(found.sources).toEqual([sources[0]]);
-    expect(connectedSources(found)).toEqual(sources);
   });
 });

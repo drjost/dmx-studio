@@ -1,0 +1,368 @@
+<script lang="ts">
+  // Signal flow By fixture: one collapsible card per patched fixture with its
+  // channel cards, folding, channel order and search (US-636, US-637). On a
+  // phone the channels are folded and read-only (FR-1031).
+  import FlowChannelCard from "./components/FlowChannelCard.svelte";
+  import FlowMark from "./components/FlowMark.svelte";
+  import FlowPhoneChannel from "./components/FlowPhoneChannel.svelte";
+  import { FLOW_LEGEND } from "./lib/flowboard";
+  import {
+    addressRange,
+    channelOrderMessage,
+    channelTitle,
+    fixtureSummary,
+    orderedChannels,
+    searchFlow,
+    searchNeedle,
+  } from "./lib/flowfixture";
+  import {
+    fixtureDarkness,
+    isMuted,
+    isSoloed,
+    muteMessage,
+    soloMessage,
+    watchMessage,
+  } from "./lib/mixing";
+  import type { Attribute } from "./protocol/Attribute";
+  import type { ClientMessage } from "./protocol/ClientMessage";
+  import type { FixtureState } from "./protocol/FixtureState";
+  import type { FlowChannel } from "./protocol/FlowChannel";
+  import type { FlowQuery } from "./protocol/FlowQuery";
+  import type { FlowReport } from "./protocol/FlowReport";
+  import type { MuteTarget } from "./protocol/MuteTarget";
+  import type { State } from "./protocol/State";
+  import type { OpenView } from "./screens/context";
+
+  let {
+    show,
+    send,
+    report,
+    connected,
+    phone = false,
+    initial = null,
+    open = () => {},
+  }: {
+    show: State;
+    send: (message: ClientMessage) => void;
+    report: FlowReport | undefined;
+    connected: boolean;
+    phone?: boolean;
+    /** The fixture to scroll to, e.g. from a tile of a display (FR-910). */
+    initial?: number | null;
+    open?: OpenView;
+  } = $props();
+
+  // Every fixture is watched: folded cards name values too.
+  const query: FlowQuery | null = $derived(
+    show.fixtures.length === 0 ? null : { Fixtures: { fixtures: show.fixtures.map((f) => f.id) } },
+  );
+  // The text, so that a new show with the same fixtures asks nothing again.
+  const asked = $derived(JSON.stringify(query));
+
+  // @req FR-374, FR-1032
+  $effect(() => {
+    const text = asked;
+    if (!connected) return;
+    send(watchMessage(JSON.parse(text) as FlowQuery | null));
+  });
+  $effect(() => () => send(watchMessage(null)));
+
+  const flows = $derived(
+    report && JSON.stringify(report.query) === asked ? report.fixtures : undefined,
+  );
+
+  let text = $state("");
+  const needle = $derived(searchNeedle(text));
+  const hits = $derived(needle ? searchFlow(show, flows ?? [], text) : undefined);
+  const fixtures = $derived(show.fixtures.filter((f) => !hits || hits.has(f.id)));
+
+  /** The folded fixtures by id, and the folded channels as "id:attribute". */
+  let folded: Record<number, boolean> = $state({});
+  let foldedChannels: Record<string, boolean> = $state({});
+
+  // @req FR-1019
+  function foldAll(fold: boolean) {
+    folded = Object.fromEntries(show.fixtures.map((f) => [f.id, fold]));
+  }
+
+  const channelsOf = (fixture: FixtureState): FlowChannel[] =>
+    orderedChannels(show, fixture, flows?.find((f) => f.fixture === fixture.id)?.channels ?? []);
+
+  // @req FR-1020
+  function moveChannel(fixture: FixtureState, attribute: Attribute, to: number) {
+    const order = channelsOf(fixture).map((c) => c.attribute);
+    const from = order.indexOf(attribute);
+    const message = channelOrderMessage(show, fixture.type_name, order, from, to);
+    if (message) send(message);
+  }
+
+  let dragged: { fixture: number; attribute: Attribute } | null = null;
+
+  function dropOn(fixture: FixtureState, to: number) {
+    if (dragged?.fixture === fixture.id) moveChannel(fixture, dragged.attribute, to);
+    dragged = null;
+  }
+
+  const groupOf = (id: number) =>
+    show.groups.find((g) => g.fixtures.includes(id))?.name ?? "no group";
+  const target = (id: number): MuteTarget => ({ kind: "Fixture", id });
+</script>
+
+<div class="tools">
+  <!-- @req FR-1019 -->
+  <button type="button" onclick={() => foldAll(true)}>Collapse all</button>
+  <button type="button" onclick={() => foldAll(false)}>Expand all</button>
+  <!-- @req FR-1021 -->
+  <input
+    type="search"
+    placeholder="Search fixture, channel, source or address"
+    aria-label="Search fixtures, channels, sources, channel number or DMX address"
+    bind:value={text}
+  />
+  {#if hits}
+    <span class="count" role="status">
+      {hits.size === 1 ? "1 fixture matches" : `${hits.size} fixtures match`}
+    </span>
+  {/if}
+  <span class="grow"></span>
+  <span class="legend">
+    {#each FLOW_LEGEND as l (l.name)}
+      <span><span class="sq" style:background={l.colour}></span> {l.name}</span>
+    {/each}
+  </span>
+</div>
+
+<div class={["cards", { phone }]}>
+  {#each fixtures as f (f.id)}
+    {const hit = $derived(hits?.get(f.id))}
+    {const isOpen = $derived((hit?.channels.size ?? 0) > 0 || !folded[f.id])}
+    {const channels = $derived(channelsOf(f))}
+    {const dark = $derived(fixtureDarkness(show, f.id))}
+    <!-- @req FR-1032 -->
+    <article
+      aria-label={f.name}
+      {@attach (element) => {
+        if (f.id === initial) element.scrollIntoView?.({ block: "start" });
+      }}
+    >
+      <header>
+        <button
+          type="button"
+          class="fold"
+          aria-expanded={isOpen}
+          aria-label={isOpen ? `Collapse ${f.name}` : `Show the channels of ${f.name}`}
+          onclick={() => (folded[f.id] = isOpen)}
+        >
+          {isOpen ? "▾" : "▸"}
+        </button>
+        <!-- @req FR-370 -->
+        <strong class={{ dark: dark !== null }}><FlowMark text={f.name} {needle} /></strong>
+        <span class="where">{f.type_name} · {groupOf(f.id)} · {addressRange(f)}</span>
+        {#if dark}<span class="darkness">{dark}</span>{/if}
+        <span class="grow"></span>
+        <span class="where">
+          {f.channels.length === 1 ? "1 channel" : `${f.channels.length} channels`}
+        </span>
+        <!-- @req FR-366, FR-367 -->
+        <button
+          type="button"
+          class={["ms", { on: isMuted(show, target(f.id)) }]}
+          aria-pressed={isMuted(show, target(f.id))}
+          aria-label={`Mute ${f.name}`}
+          title="Mute: take out of the output"
+          onclick={() => send(muteMessage(target(f.id), !isMuted(show, target(f.id))))}
+        >
+          M
+        </button>
+        <button
+          type="button"
+          class={["ms", "solo", { on: isSoloed(show, target(f.id)) }]}
+          aria-pressed={isSoloed(show, target(f.id))}
+          aria-label={`Solo ${f.name}`}
+          title="Solo: only soloed fixtures give light"
+          onclick={() => send(soloMessage(target(f.id), !isSoloed(show, target(f.id))))}
+        >
+          S
+        </button>
+      </header>
+      {#if !flows}
+        <p class="where">Loading …</p>
+      {:else if !isOpen}
+        <p class="summaryline">{fixtureSummary(show, f.id, channels)}</p>
+      {:else}
+        {#if !phone}
+          <div class="columns" aria-hidden="true">
+            <span></span><span>SOURCES · TOP = HIGHER PRIORITY</span><span>MIX RULE</span>
+            <span>PROCESSING</span><span>MASTERS</span><span>DMX OUTPUT</span>
+          </div>
+        {/if}
+        {#each channels as c, place (c.attribute)}
+          {#if !hit || hit.shown.has(c.attribute)}
+            {#if phone}
+              {const name = $derived(channelTitle(show, f.id, c.attribute))}
+              <!-- @req FR-1031 -->
+              <section class="phonecard" aria-label={`${f.name} · ${name}`}>
+                <h3><FlowMark text={name} {needle} /></h3>
+                <FlowPhoneChannel
+                  {show}
+                  channel={c}
+                  {name}
+                  {needle}
+                  found={hit?.channels.get(c.attribute)?.source ?? false}
+                />
+              </section>
+            {:else}
+              <FlowChannelCard
+                {show}
+                {send}
+                fixture={f}
+                channel={c}
+                {place}
+                count={channels.length}
+                {needle}
+                hit={hit?.channels.get(c.attribute)}
+                folded={foldedChannels[`${f.id}:${c.attribute}`] ?? false}
+                onfold={() => {
+                  const key = `${f.id}:${c.attribute}`;
+                  foldedChannels[key] = !foldedChannels[key];
+                }}
+                onmove={(to) => moveChannel(f, c.attribute, to)}
+                ondraghandle={() => (dragged = { fixture: f.id, attribute: c.attribute })}
+                ondropcard={() => dropOn(f, place)}
+                ondefaults={() => open("Settings", "Mix")}
+              />
+            {/if}
+          {/if}
+        {/each}
+      {/if}
+    </article>
+  {:else}
+    <p class="where">
+      <!-- @req FR-1022 -->
+      {hits
+        ? `No fixture, channel or source matches “${text.trim()}”`
+        : "No fixtures yet. Add them under Setup."}
+    </p>
+  {/each}
+</div>
+
+<style>
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+  }
+  .tools input {
+    flex: 0 1 320px;
+    min-width: 0;
+  }
+  .count,
+  .legend,
+  .where {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .sq {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+  }
+  .grow {
+    flex: 1;
+  }
+  .cards {
+    --flow-columns: 30px minmax(280px, 1fr) 170px 110px 80px 150px;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  article {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .dark {
+    opacity: 0.45;
+  }
+  .darkness {
+    font-size: 11px;
+    color: var(--warn-text);
+  }
+  .fold {
+    min-height: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 6px;
+  }
+  .ms {
+    min-height: 0;
+    width: 34px;
+    height: 30px;
+    padding: 0;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .ms.on {
+    background: var(--warn);
+    color: #1a1200;
+  }
+  .ms.solo.on {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .summaryline {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .phone .summaryline {
+    white-space: normal;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: var(--flow-columns);
+    gap: 12px;
+    padding: 0 13px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .phonecard {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+  }
+  .phonecard h3 {
+    font-size: 13px;
+  }
+</style>

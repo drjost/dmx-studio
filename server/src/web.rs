@@ -830,7 +830,7 @@ impl TryFrom<ClientMessage> for Command {
                 level,
                 source,
             } => match source {
-                // @req FR-1037, FR-378
+                // @req FR-1037
                 Some(source) => Command::SetFrom {
                     source,
                     fixtures,
@@ -1001,7 +1001,7 @@ impl TryFrom<ClientMessage> for Command {
                     attribute,
                     level: Percent(level),
                 },
-                // @req FR-360, FR-378
+                // @req FR-360
                 (source, channel) => Command::SendGroupChannel {
                     source: source.unwrap_or_else(|| PROGRAMMER.to_string()),
                     group,
@@ -2360,7 +2360,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                 let Message::Text(text) = message else { continue };
                 let result = match serde_json::from_str::<ClientMessage>(&text) {
                     Ok(ClientMessage::Ping) => continue,
-                    // @req FR-374, FR-378
+                    // @req FR-374
                     Ok(ClientMessage::WatchFlow { query }) => {
                         watching = query;
                         last_report = None;

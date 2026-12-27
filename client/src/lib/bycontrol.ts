@@ -13,7 +13,6 @@ import type { State } from "../protocol/State";
 import { channelName } from "./channelnames";
 import { channelKind } from "./channelsview";
 import { CHANNEL_VALUE, channelSourceName, feedsChannel, isChannelRemote } from "./channelvalue";
-import { connectedSources } from "./connection";
 import { behaviourOf } from "./controls";
 import { flowOutput, kindColour, SOURCE_COLOURS } from "./flowboard";
 import { fedInstances, groupChannelLabel } from "./mixing";
@@ -115,6 +114,7 @@ const stateOf = (s: FlowSource): RowState => s.state ?? (s.counts ? "Counts" : "
 const sending = (s: FlowSource) => stateOf(s) !== "NotSending";
 
 /** How a source is named. */
+// @req FR-723, FR-726
 function sourceName(show: State, channel: FlowChannel, source: FlowSource): string {
   if (source.kind === "ByHand") return "Set by hand";
   if (source.name === CHANNEL_VALUE) return channelSourceName(show, channel, source);
@@ -192,6 +192,7 @@ const allControls = (show: State) =>
   show.layouts.flatMap((l) => l.pages).flatMap((p) => p.controls);
 
 /** The pages that hold a control, with the layout where there are several. */
+// @req FR-720
 function pagesOf(show: State, name: string): string {
   const found = show.layouts.flatMap((l) =>
     l.pages
@@ -201,7 +202,7 @@ function pagesOf(show: State, name: string): string {
   return [...new Set(found)].join(", ");
 }
 
-// @req FR-1025, FR-1026
+// @req FR-846, FR-1025, FR-1026
 function controlMember(show: State, control: Control): Member {
   const remote = isChannelRemote(control);
   // A Level fader on a scene sends through the fader of that scene.
@@ -296,7 +297,7 @@ function members(show: State, flows: FixtureFlow[]): Member[] {
   // A source that no page holds, e.g. of a control deleted since it sent.
   const unknown = flows
     .flatMap((f) => f.channels)
-    .flatMap(connectedSources)
+    .flatMap((c) => c.sources)
     .filter((s) => s.kind === "Control" && s.name !== CHANNEL_VALUE && !seen.has(s.name))
     .map((s) => s.name);
   return [
@@ -369,7 +370,7 @@ export function controlCards(show: State, flows: FixtureFlow[]): Card[] {
   const channels = patched
     .flatMap((fixture) => flows.filter((f) => f.fixture === fixture.id))
     .flatMap((flow) =>
-      flow.channels.map((channel) => ({ flow, channel, sources: connectedSources(channel) })),
+      flow.channels.map((channel) => ({ flow, channel, sources: channel.sources })),
     );
   return members(show, flows).flatMap(({ pick, ...member }): Card[] => {
     const outputs = channels.flatMap(({ flow, channel, sources }) => {
