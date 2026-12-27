@@ -14,6 +14,7 @@ mod blackout;
 mod channel_value;
 mod channels;
 mod channels_view;
+mod colour_grid;
 mod control_channels;
 mod control_levels;
 mod crossfader;
