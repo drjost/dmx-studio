@@ -28,8 +28,21 @@ use crate::stageplan::Placement;
 /// Value of the `format` field of every project file.
 pub const FORMAT: &str = "dmx-studio-project";
 
-/// The format version this server writes and the newest it reads.
-pub const FORMAT_VERSION: u32 = 1;
+/// The format version this server writes and the only one it reads: files of
+/// an older version are refused, not converted (FR-1075), and files of a
+/// newer one are refused too (FR-157).
+pub const FORMAT_VERSION: u32 = 2;
+
+/// Whether the stored project file `data` states another format version than
+/// this server reads; such a file must not be written over.
+// @req FR-1075, FR-157
+pub(crate) fn of_other_version(data: &str) -> bool {
+    #[derive(Deserialize)]
+    struct Head {
+        version: u32,
+    }
+    serde_json::from_str::<Head>(data).is_ok_and(|head| head.version != FORMAT_VERSION)
+}
 
 /// Largest project file the server accepts (NFR-011).
 pub const MAX_FILE_BYTES: usize = 50 * 1024 * 1024;
@@ -260,6 +273,11 @@ pub enum ProjectError {
         file: u32,
         server: u32,
     },
+    /// The file has the format of an older dmx-studio (FR-1075).
+    OlderVersion {
+        file: u32,
+        server: u32,
+    },
     /// The file is damaged, incomplete or not a project file.
     Unreadable {
         file: Option<String>,
@@ -311,6 +329,11 @@ impl std::fmt::Display for ProjectError {
                 f,
                 "the project file has format version {file}, this server reads up to \
                  version {server}; update dmx-studio to open it"
+            ),
+            ProjectError::OlderVersion { file, server } => write!(
+                f,
+                "the project file has format version {file}, this server reads format \
+                 version {server} only; the file is left unchanged"
             ),
             ProjectError::Unreadable {
                 file: Some(file),
@@ -527,6 +550,14 @@ mod v1 {
         /// them have none.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub targets: Vec<crate::layouts::Link>,
+        /// The action lists of a button (FR-1050); a button without them
+        /// has targets and a behaviour (FR-1054).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub press: Vec<crate::layouts::Action>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub release: Vec<crate::layouts::Action>,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        pub latch: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub label: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -731,6 +762,9 @@ fn from_v1_layout(layout: v1::Layout) -> Layout {
                         h: c.h,
                         link: c.link,
                         targets: c.targets,
+                        press: c.press,
+                        release: c.release,
+                        latch: c.latch,
                         label: c.label,
                         colour: c.colour,
                         behaviour: c.behaviour,
@@ -831,7 +865,7 @@ fn from_v1_colour(colour: v1::Colour) -> PaletteColour {
 fn to_v1(project: &Project) -> v1::File {
     v1::File {
         format: FORMAT.to_string(),
-        version: 1,
+        version: FORMAT_VERSION,
         name: project.name.clone(),
         fixture_types: project
             .fixture_types
@@ -975,6 +1009,9 @@ fn to_v1(project: &Project) -> v1::File {
                                 h: c.h,
                                 link: c.link.clone(),
                                 targets: c.targets.clone(),
+                                press: c.press.clone(),
+                                release: c.release.clone(),
+                                latch: c.latch,
                                 label: c.label.clone(),
                                 colour: c.colour,
                                 behaviour: c.behaviour,
@@ -1193,10 +1230,10 @@ pub fn to_file(project: &Project) -> Result<Vec<u8>, ProjectError> {
     serde_json::to_vec_pretty(&to_v1(project)).map_err(|e| ProjectError::Io(e.to_string()))
 }
 
-/// Reads a project file of this or an older format version: checks the size,
-/// the format and the version, upgrades older versions step by step and
-/// refuses unknown fields (ADR-0036).
-// @req FR-153, FR-156, FR-157, FR-158, NFR-011, NFR-025
+/// Reads a project file of the current format version: checks the size, the
+/// format and the version, refuses older and newer versions and unknown
+/// fields (ADR-0036).
+// @req FR-153, FR-157, FR-158, FR-1075, NFR-011, NFR-025
 pub fn from_file(bytes: &[u8]) -> Result<Project, ProjectError> {
     if bytes.len() > MAX_FILE_BYTES {
         return Err(ProjectError::TooLarge { bytes: bytes.len() });
@@ -1218,9 +1255,13 @@ pub fn from_file(bytes: &[u8]) -> Result<Project, ProjectError> {
             server: FORMAT_VERSION,
         });
     }
-    // The upgrade steps N -> N+1 on the plain JSON go here once version 2
-    // exists; version 1 needs none.
-    file["version"] = FORMAT_VERSION.into();
+    // Older versions are refused, not converted (FR-1075).
+    if version < FORMAT_VERSION {
+        return Err(ProjectError::OlderVersion {
+            file: version,
+            server: FORMAT_VERSION,
+        });
+    }
     let load_messages = drop_removed(&mut file);
     group_to_targets(&mut file);
     let file: v1::File = serde_json::from_value(file).map_err(|e| unreadable(e.to_string()))?;

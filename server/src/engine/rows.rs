@@ -373,6 +373,19 @@ impl Engine {
             } else {
                 &control.targets
             };
+            // @req FR-1056: a flash of a channel is a source of it.
+            if control.kind == ControlKind::Button && control.has_actions() {
+                for action in control.press.iter().chain(&control.release) {
+                    if let &crate::layouts::Action::FlashChannel {
+                        universe, channel, ..
+                    } = action
+                        && let Some(key) = self.fixture_channel(universe, channel)
+                    {
+                        add(key, RowKey::new(RowKind::Control, &control.name, None));
+                    }
+                }
+                continue;
+            }
             let behaviour = behaviour_of(control, targets);
             let fader = matches!(control.kind, ControlKind::Fader | ControlKind::Knob);
             let colour = |t: &Link| {

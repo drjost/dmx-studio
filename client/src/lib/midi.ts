@@ -10,8 +10,10 @@ import type { MidiInput } from "../protocol/MidiInput";
 import type { MidiKind } from "../protocol/MidiKind";
 import type { MidiLink } from "../protocol/MidiLink";
 import type { State } from "../protocol/State";
-import { levelMessages, pressMessages, releaseMessages } from "./controls";
+import { batched, levelMessages, pageOf, pressMessages, releaseMessages } from "./controls";
+import { requestPage } from "./navigate";
 import { DEFAULT_CHANGE } from "./palettes";
+import { labelOf, targetsOf } from "./pages";
 
 /** A message of a button or fader: value 0 to 127; note off has 0. */
 export interface MidiEvent {
@@ -111,13 +113,23 @@ function controlFor(link: Link, event: MidiEvent, input: MidiInput): Control {
   };
 }
 
+/** The Live button a MIDI button is linked to, if it still exists. */
+function liveButton(link: Link, show: State): Control | undefined {
+  if (link.type !== "Button") return undefined;
+  return show.layouts
+    .find((l) => l.name === link.layout)
+    ?.pages.flatMap((p) => p.controls)
+    .find((c) => c.kind === "Button" && c.name === link.control);
+}
+
 /**
  * The messages a linked input sends: a fader function the value as a level;
  * a button function on press what an on-screen button with this target
- * sends, on release the end of a flash (FR-032, FR-213, FR-818). `wasDown`
+ * sends, on release the end of a flash (FR-032, FR-213, FR-818); a button
+ * linked to a Live button runs its press and release lists (FR-1069). `wasDown`
  * says whether the button was held before this message.
  */
-// @req FR-032, FR-213, FR-818
+// @req FR-032, FR-213, FR-818, FR-1069
 export function midiMessages(
   link: MidiLink,
   event: MidiEvent,
@@ -126,6 +138,14 @@ export function midiMessages(
   selection: number[],
 ): ClientMessage[] {
   const target = link.link;
+  const down = isDown(event);
+  if (target.type === "Button") {
+    const button = liveButton(target, show);
+    if (!button || down === wasDown) return [];
+    return batched(
+      down ? pressMessages(button, show, selection) : releaseMessages(button, show, selection),
+    );
+  }
   const scene =
     target.type === "Scene"
       ? target.name
@@ -137,7 +157,6 @@ export function midiMessages(
   if (control.kind === "Fader") {
     return levelMessages(control, show, selection, levelOf(event.value));
   }
-  const down = isDown(event);
   if (down && !wasDown) return pressMessages(control, show, selection);
   if (!down && wasDown) return releaseMessages(control, show, selection);
   return [];
@@ -295,9 +314,13 @@ export class MidiRouter {
     if (!show) return;
     const link = (show.midi_links ?? []).find((l) => sameInput(l.input, input));
     if (!link) return;
+    // @req FR-1062: the page is shown on the device that reads the controller.
+    const button = liveButton(link.link, show);
+    const page = button && isDown(event) !== wasDown ? pageOf(button, show, isDown(event)) : null;
     for (const message of midiMessages(link, event, wasDown, show, this.selection)) {
       this.send(message);
     }
+    if (page) requestPage(page);
   }
 }
 
@@ -327,9 +350,10 @@ export interface MidiFunction {
 /**
  * The functions offered for assigning (FR-031): blackout and freeze, every
  * scene to recall or fade and to flash, the intensity of every group, the
- * effect instances to start and stop, and four crossfaders.
+ * effect instances to start and stop, four crossfaders, and every Live
+ * button with its actions.
  */
-// @req FR-031, FR-213, FR-818
+// @req FR-031, FR-213, FR-818, FR-1069
 export function midiFunctions(show: State): MidiFunction[] {
   const list: MidiFunction[] = [
     { group: "Masters", label: "Blackout", link: { type: "Blackout" } },
@@ -371,6 +395,21 @@ export function midiFunctions(show: State): MidiFunction[] {
       link: { type: "Crossfader", number },
     });
   }
+  // @req FR-1069: linked copies are one button.
+  const listed = new Set<string>();
+  for (const layout of show.layouts ?? []) {
+    for (const c of layout.pages.flatMap((p) => p.controls)) {
+      // A colour row is no button with actions.
+      if (c.kind !== "Button" || targetsOf(c)[0]?.type === "Palette") continue;
+      if (c.linked && listed.has(c.name)) continue;
+      listed.add(c.name);
+      list.push({
+        group: "Live buttons",
+        label: `${labelOf(c, show)} · ${layout.name}`,
+        link: { type: "Button", layout: layout.name, control: c.name },
+      });
+    }
+  }
   // @req FR-950
   for (const p of show.palettes) {
     list.push({
@@ -404,6 +443,8 @@ export function functionName(link: Link, show: State): string {
       const gone = !show.scenes.some((s) => s.name === target.name);
       return `Flash ${target.name}${gone ? " (deleted)" : ""}`;
     }
+    case "Button":
+      return `Button ${link.control} (deleted)`;
     case "Attribute":
       return link.group ? `${link.group} ${link.attribute.toLowerCase()}` : link.attribute;
     default:

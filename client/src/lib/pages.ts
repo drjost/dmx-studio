@@ -2,6 +2,7 @@
 // pages, the drawer, dropping items, moving, resizing and styling controls.
 // Free of the DOM so that it can be tested; every function returns the new
 // layout, which the page sends with SetLayout while in edit mode.
+import type { Action } from "../protocol/Action";
 import type { Control } from "../protocol/Control";
 import type { ControlColour } from "../protocol/ControlColour";
 import type { ControlKind } from "../protocol/ControlKind";
@@ -12,6 +13,7 @@ import type { Page } from "../protocol/Page";
 import type { State } from "../protocol/State";
 import { DISPLAY_KINDS, displayLabel, isDisplay } from "./displays";
 import { groupChannelLabel } from "./mixing";
+import { hasActions, isPlain, legacyView, withTargets } from "./actions";
 
 /** Columns and rows of every page on the wide layout (FR-382). */
 export const COLUMNS = 8;
@@ -104,6 +106,8 @@ export function drawerItems(show: State, tab: DrawerTab): { name: string; item: 
 
 /** The targets of a control; a control of ADR-0022 has its one link (FR-544). */
 export function targetsOf(control: Control): Link[] {
+  // @req FR-1050: the targets that the press list of a button names.
+  if (hasActions(control)) return legacyView(control).targets ?? [];
   if (control.targets && control.targets.length > 0) return control.targets;
   return control.link ? [control.link] : [];
 }
@@ -147,6 +151,8 @@ export function targetName(link: Link, show?: State): string {
     case "Blackout":
     case "Freeze":
       return link.type;
+    case "Button":
+      return link.control;
   }
 }
 
@@ -189,6 +195,7 @@ const TARGET_COLOURS: Record<Link["type"], string> = {
   Clip: COLOURS.Amber,
   Row: COLOURS.Amber,
   StopColumn: "#A0A8B4",
+  Button: "#A0A8B4",
 };
 
 /** The colour a control shows: the one chosen, else that of the type of its first target (FR-396). */
@@ -333,7 +340,30 @@ export function renamePage(layout: Layout, index: number, name: string): Edit {
   if (layout.pages.some((p, i) => i !== index && p.name === trimmed)) {
     return refuse(layout, `Another page is already called "${trimmed}".`);
   }
-  return { layout: withPage(layout, index, { ...page, name: trimmed }), error: null, page: index };
+  const renamed = withPage(layout, index, { ...page, name: trimmed });
+  return { layout: followPage(renamed, page.name, trimmed), error: null, page: index };
+}
+
+/** The "Go to page" actions of the buttons of the layout follow a renamed page. */
+// @req FR-1074
+function followPage(layout: Layout, from: string, to: string): Layout {
+  const follow = (list: Action[]) =>
+    list.map((a) => (a.type === "GoToPage" && a.page === from ? { ...a, page: to } : a));
+  return {
+    ...layout,
+    pages: layout.pages.map((p) => ({
+      ...p,
+      controls: p.controls.map((c) =>
+        c.press || c.release
+          ? {
+              ...c,
+              ...(c.press ? { press: follow(c.press) } : {}),
+              ...(c.release ? { release: follow(c.release) } : {}),
+            }
+          : c,
+      ),
+    })),
+  };
 }
 
 /** Moves a page one place to the left (-1) or right (+1). */
@@ -460,7 +490,7 @@ export function dropItem(
     if (targets.some((t) => sameLink(t, link))) {
       return { layout, error: null, page: index, selected: hit };
     }
-    const changed: Control = { ...control, link: undefined, targets: [...targets, link] };
+    const changed = withLinks(control, [...targets, link]);
     const controls = page.controls.map((c, i) => (i === hit ? changed : c));
     return {
       layout: withPage(layout, index, { ...page, controls }),
@@ -534,6 +564,37 @@ export function resizeControlBy(
   return replaceControl(layout, index, at, { ...control, w: control.w + dw, h: control.h + dh });
 }
 
+/** The control with these targets, whichever way it is written. */
+function withLinks(control: Control, targets: Link[]): Control {
+  return hasActions(control)
+    ? withTargets(control, targets)
+    : { ...control, link: undefined, targets };
+}
+
+/**
+ * The control with a change applied. Targets, behaviour and send amounts of a
+ * button with action lists change the lists where they say all of them, else
+ * only the actions concerned.
+ */
+// @req FR-1054
+function changed(control: Control, change: Partial<Control>): Control {
+  const operates = "targets" in change || "behaviour" in change || "sends" in change;
+  if (!hasActions(control) || !operates) return { ...control, ...change };
+  if (isPlain(control)) return { ...legacyView(control), ...change };
+  const { targets, behaviour: _behaviour, link: _link, sends, ...rest } = change;
+  void _behaviour;
+  void _link;
+  const next = { ...(targets ? withTargets(control, targets) : control), ...rest };
+  if (!("sends" in change) || !next.press) return next;
+  // A send amount is the level of a flashed channel.
+  const level = (universe: number, channel: number) =>
+    sends?.find((s) => s.target === `channel:${universe}.${channel}`)?.amount ?? 100;
+  const press = next.press.map((a) =>
+    a.type === "FlashChannel" ? { ...a, level: level(a.universe, a.channel) } : a,
+  );
+  return { ...next, press };
+}
+
 /** Changes settings of a control that do not move it (label, colour, targets, behaviour …). */
 // @req FR-389, FR-396
 export function updateControl(
@@ -544,7 +605,7 @@ export function updateControl(
 ): Edit {
   const control = layout.pages[index]?.controls[at];
   if (!control) return refuse(layout, "There is no such control.");
-  return replaceControl(layout, index, at, { ...control, ...change });
+  return replaceControl(layout, index, at, changed(control, change));
 }
 
 /** Sets the label of a control; an empty label shows the name of its first target (FR-396). */
@@ -578,7 +639,7 @@ export function removeTarget(layout: Layout, index: number, at: number, t: numbe
   const control = layout.pages[index]?.controls[at];
   if (!control) return refuse(layout, "There is no such control.");
   const targets = targetsOf(control).filter((_, i) => i !== t);
-  return replaceControl(layout, index, at, { ...control, link: undefined, targets });
+  return replaceControl(layout, index, at, withLinks(control, targets));
 }
 
 /** Places a copy on the first free place where it fits, row by row from the top left, and selects it (FR-397). */

@@ -19,6 +19,7 @@ import type { EffectWrite } from "../protocol/EffectWrite";
 import type { LaneType } from "../protocol/LaneType";
 import type { State } from "../protocol/State";
 import type { StepKind } from "../protocol/StepKind";
+import { asToggle, takesToggle } from "./actions";
 
 export const MAX_STEPS = 16;
 export const MAX_LANES = 24;
@@ -1624,11 +1625,7 @@ export function linkSwitch(
   if (!found) return [];
   const inputs = { ...found.inputs, [input]: { from: "Control", control } as const };
   // Linked copies of a control share their behaviour (FR-718).
-  const plain = (c: Control) =>
-    c.name === control &&
-    c.kind === "Button" &&
-    c.behaviour !== "Flash" &&
-    c.behaviour !== "Toggle";
+  const plain = (c: Control) => c.name === control && takesToggle(c);
   const layouts = show.layouts
     .filter((l) => l.pages.some((p) => p.controls.some(plain)))
     .map((layout): ClientMessage => ({
@@ -1637,7 +1634,7 @@ export function linkSwitch(
         ...layout,
         pages: layout.pages.map((p) => ({
           ...p,
-          controls: p.controls.map((c) => (plain(c) ? { ...c, behaviour: "Toggle" } : c)),
+          controls: p.controls.map((c) => (plain(c) ? asToggle(c) : c)),
         })),
       },
     }));

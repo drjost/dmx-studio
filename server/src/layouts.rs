@@ -285,6 +285,200 @@ pub enum Link {
     Function {
         function: Function,
     },
+    /// A MIDI button runs the press and release lists of this Live button
+    /// (FR-1069, Q-564).
+    Button {
+        layout: String,
+        control: String,
+    },
+}
+
+/// What a Blackout or Freeze action does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum Switching {
+    On,
+    Off,
+    Toggle,
+}
+
+/// One action of the press or release list of a button (FR-1050, FR-1051,
+/// ADR-0125). Levels are percent. The `Flash…` actions hold while the button
+/// is held, or while a Latch button is on (FR-1052, FR-1053).
+// @req FR-1050, FR-1051, FR-1054
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "type")]
+#[ts(export)]
+pub enum Action {
+    RecallScene {
+        name: String,
+    },
+    FlashScene {
+        name: String,
+    },
+    StartEffect {
+        name: String,
+    },
+    StopEffect {
+        name: String,
+    },
+    ToggleEffect {
+        name: String,
+    },
+    FlashEffect {
+        name: String,
+    },
+    /// Runs the instance from its first step (FR-1057).
+    RestartEffect {
+        name: String,
+    },
+    /// Speed of an instance, 0 to 200 % (FR-1058).
+    EffectSpeed {
+        name: String,
+        level: f32,
+    },
+    /// Size of an instance, 0 to 100 % (FR-1058).
+    EffectSize {
+        name: String,
+        level: f32,
+    },
+    FlashGroup {
+        group: String,
+    },
+    FlashFixture {
+        fixture: FixtureId,
+    },
+    FlashFixtures {
+        fixtures: Vec<FixtureId>,
+    },
+    /// One DMX channel at a level while held (FR-421, FR-1056).
+    FlashChannel {
+        universe: u16,
+        channel: u16,
+        level: f32,
+    },
+    /// The Switch inputs that this button feeds (FR-846).
+    FlashSwitch,
+    /// The channel value of a group channel or DMX channel (FR-1055): the
+    /// target is a `GroupChannel` or a `Channel` link.
+    SetChannel {
+        target: Link,
+        level: f32,
+    },
+    MasterPalette {
+        palette: String,
+        change: PaletteChange,
+    },
+    NextPalette,
+    PreviousPalette,
+    Blackout {
+        mode: Switching,
+    },
+    Freeze {
+        mode: Switching,
+    },
+    LaunchClip {
+        column: String,
+        scene: String,
+    },
+    LaunchRow {
+        scene: String,
+    },
+    StopColumn {
+        column: String,
+    },
+    Function {
+        function: Function,
+    },
+    /// The grand master (FR-1066).
+    GrandMaster {
+        level: f32,
+    },
+    /// The show tempo (FR-1059).
+    TapTempo,
+    DoubleTempo,
+    HalveTempo,
+    SetTempo {
+        bpm: f32,
+    },
+    /// Overrides the fade time of later scene recalls; without seconds it is
+    /// off (FR-1060).
+    FadeTime {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        seconds: Option<f32>,
+    },
+    NextRecallInstantly,
+    /// Shows a page on the device that pressed; without a page the Session
+    /// page (FR-1062).
+    GoToPage {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        page: Option<String>,
+    },
+}
+
+impl Action {
+    /// Whether the action lasts only while the button is held (FR-1052).
+    pub fn is_flash(&self) -> bool {
+        matches!(
+            self,
+            Self::FlashScene { .. }
+                | Self::FlashEffect { .. }
+                | Self::FlashGroup { .. }
+                | Self::FlashFixture { .. }
+                | Self::FlashFixtures { .. }
+                | Self::FlashChannel { .. }
+                | Self::FlashSwitch
+        )
+    }
+}
+
+/// A name in an action that a rename has to follow (FR-1074).
+pub enum Named<'a> {
+    Scene(&'a mut String),
+    Effect(&'a mut String),
+    Group(&'a mut String),
+    /// A group channel of `group`.
+    Channel {
+        group: &'a str,
+        channel: &'a mut String,
+    },
+    Palette(&'a mut String),
+    Column(&'a mut String),
+}
+
+impl Action {
+    /// Hands every name of this action to `f`.
+    // @req FR-1074
+    pub fn names(&mut self, f: &mut dyn FnMut(Named<'_>)) {
+        match self {
+            Self::RecallScene { name } | Self::FlashScene { name } => f(Named::Scene(name)),
+            Self::StartEffect { name }
+            | Self::StopEffect { name }
+            | Self::ToggleEffect { name }
+            | Self::FlashEffect { name }
+            | Self::RestartEffect { name }
+            | Self::EffectSpeed { name, .. }
+            | Self::EffectSize { name, .. } => f(Named::Effect(name)),
+            Self::FlashGroup { group } => f(Named::Group(group)),
+            Self::SetChannel {
+                target: Link::GroupChannel { group, channel },
+                ..
+            } => {
+                f(Named::Channel { group, channel });
+                f(Named::Group(group));
+            }
+            Self::MasterPalette { palette, .. } => f(Named::Palette(palette)),
+            Self::LaunchClip { column, scene } => {
+                f(Named::Column(column));
+                f(Named::Scene(scene));
+            }
+            Self::LaunchRow { scene } => f(Named::Scene(scene)),
+            Self::StopColumn { column } => f(Named::Column(column)),
+            _ => {}
+        }
+    }
 }
 
 /// What the knob stripe of a fader shows instead of the automatic colour
@@ -374,6 +568,20 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<Link>>")]
     pub targets: Vec<Link>,
+    /// The actions of a button on press (FR-1050). A button with actions
+    /// has no behaviour and keeps in `targets` only those that did nothing.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<Action>>")]
+    pub press: Vec<Action>,
+    /// The actions of a button on release, or on the next press of a Latch
+    /// button (FR-1051, FR-1053).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<Action>>")]
+    pub release: Vec<Action>,
+    /// Whether the button stays on until the next press (FR-1053).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub latch: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub label: Option<String>,
@@ -435,6 +643,9 @@ impl Control {
         }
         self.link = None;
         self.targets.clear();
+        self.press.clear();
+        self.release.clear();
+        self.latch = false;
         self.behaviour = None;
         self.attribute = None;
         self.mixer = None;
@@ -443,6 +654,21 @@ impl Control {
         self.move_ms = 0;
         self.shape = None;
         self.sends.clear();
+    }
+
+    /// Whether the control is a button written as action lists (FR-1050).
+    pub fn has_actions(&self) -> bool {
+        self.latch || !self.press.is_empty() || !self.release.is_empty()
+    }
+
+    /// Whether the button flashes while held rather than being toggled on,
+    /// as far as its Switch inputs go (FR-846).
+    pub fn is_flash_button(&self) -> bool {
+        if self.has_actions() {
+            !self.latch && self.press.iter().any(Action::is_flash)
+        } else {
+            self.behaviour == Some(Behaviour::Flash)
+        }
     }
 
     /// A control without targets or settings.
@@ -456,6 +682,9 @@ impl Control {
             h,
             link: None,
             targets: Vec::new(),
+            press: Vec::new(),
+            release: Vec::new(),
+            latch: false,
             indicator: None,
             label: None,
             colour: None,

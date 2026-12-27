@@ -62,6 +62,7 @@
   } from "../lib/linking";
   import { DEFAULT_CHANGE, changeOf, cssColour, nameRemoval, rgbOf } from "../lib/palettes";
   import TargetPicker from "./TargetPicker.svelte";
+  import { isPlain, legacyView } from "../lib/actions";
   import DisplayProperties from "./DisplayProperties.svelte";
   import { isDisplay, setDisplay } from "../lib/displays";
   import IndicatorPicker from "./IndicatorPicker.svelte";
@@ -95,7 +96,11 @@
     onmatrix?: () => void;
   } = $props();
 
-  const control: Control = $derived(layout.pages[page]!.controls[index]!);
+  const written: Control = $derived(layout.pages[page]!.controls[index]!);
+  // @req FR-1054: a button with action lists shows as targets and behaviour.
+  const control: Control = $derived(legacyView(written));
+  // Lists that say more than one behaviour keep their behaviour.
+  const mixed = $derived(!isPlain(written));
   // @req FR-950
   const switching = $derived(targetsOf(control).find((t) => t.type === "MasterPalette"));
   /** A button that switches the master palette operates nothing else. */
@@ -617,7 +622,9 @@
     {#if behaviours.length > 0 || control.kind === "ColourMixer"}
       <div class="field">
         <span>How it behaves</span>
-        {#if behaviours.length > 0}
+        {#if mixed}
+          <span class="help">This button runs a list of actions on press and on release.</span>
+        {:else if behaviours.length > 0}
           <!-- @req FR-399, FR-401, FR-402 -->
           <div class="segment" role="group" aria-label="Behaviour">
             {#each behaviours as b (b)}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
   // One control of a page outside edit mode (FR-393, FR-399 to FR-409): it
   // operates all of its targets with its one behaviour.
   import type { ClientMessage } from "../protocol/ClientMessage";
@@ -19,8 +20,9 @@
     presetMessage,
     presetsOf,
     presetTable,
-    pressMessages,
-    releaseMessages,
+    isHeld,
+    operateButton,
+    releaseLater,
     rowColours,
     rowPressMessages,
     travelOf,
@@ -82,25 +84,31 @@
     for (const m of messages) send(m);
   }
 
-  // Buttons (FR-399, FR-400).
+  // Buttons (FR-399, FR-400, FR-1051): one that acts when it is let go is held.
   let held: boolean = $state(false);
+  const holds = $derived(isHeld(control));
   function press() {
-    if (behaviour === "Flash") return;
-    sendAll(pressMessages(control, show, selection));
+    if (holds) return;
+    operateButton(control, show, selection, true, send);
   }
   function hold(event: PointerEvent | KeyboardEvent) {
-    if (behaviour !== "Flash" || held) return;
+    if (!holds || held) return;
     if (event instanceof PointerEvent) {
       (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
     }
     held = true;
-    sendAll(pressMessages(control, show, selection));
+    operateButton(control, show, selection, true, send);
   }
   function letGo() {
     if (!held) return;
     held = false;
-    sendAll(releaseMessages(control, show, selection));
+    operateButton(control, show, selection, false, send);
   }
+  // A held button that leaves the screen, as by "Go to page", still releases.
+  onDestroy(() => {
+    if (!held) return;
+    releaseLater(control, show, selection, send);
+  });
   function key(event: KeyboardEvent, down: boolean) {
     if (event.key !== " " && event.key !== "Enter") return;
     if (down && !event.repeat) hold(event);

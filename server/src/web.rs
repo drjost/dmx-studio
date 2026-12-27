@@ -28,11 +28,11 @@ use crate::effects::{
     EffectChannel, EffectDefinition, EffectDirection, EffectInstance, EffectTarget,
 };
 use crate::engine::{
-    Attribute, Cell, ChannelRoute, ChannelRule, ChannelType, ChannelsReport, Command, EngineError,
-    EngineHandle, FixtureCopy, FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget,
-    FlowQuery, FlowReport, HangOutput, MuteTarget, NewFixture, Orientation, PROGRAMMER,
-    PaletteChange, Percent, Processing, Quantise, Rgb, RowKey, SceneTiming, State, ValuesQuery,
-    ValuesReport,
+    Attribute, Cell, ChannelRoute, ChannelRule, ChannelType, ChannelsReport, Command, EffectRate,
+    EngineError, EngineHandle, FixtureCopy, FixtureEdit, FixtureId, FixtureKey, FixtureType,
+    FlashTarget, FlowQuery, FlowReport, HangOutput, MuteTarget, NewFixture, Orientation,
+    PROGRAMMER, PaletteChange, Percent, Processing, Quantise, Rgb, RowKey, SceneTiming, State,
+    ValuesQuery, ValuesReport,
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
@@ -570,6 +570,30 @@ pub enum ClientMessage {
     /// Stops an effect instance like a clip, on the beat (FR-818).
     ReleaseEffect {
         name: String,
+    },
+    /// Runs an instance from its first step, on the beat (FR-1057).
+    RestartEffect {
+        name: String,
+    },
+    /// Sets the speed or size of an instance, in percent (FR-1058).
+    SetEffectRate {
+        name: String,
+        rate: EffectRate,
+        level: f32,
+    },
+    /// Recalls every later scene over `fade_ms`, or over its own fade time
+    /// without it (FR-1060).
+    SetRecallFade {
+        #[serde(default)]
+        #[ts(optional)]
+        fade_ms: Option<u32>,
+    },
+    /// Lets the next recall cut, or takes that back (FR-1061).
+    ToggleNextInstant,
+    /// The messages of one press or release of a button, carried out before
+    /// the next frame (FR-1050).
+    Batch {
+        messages: Vec<ClientMessage>,
     },
     StartEffect {
         name: String,
@@ -1249,6 +1273,29 @@ impl TryFrom<ClientMessage> for Command {
             }
             ClientMessage::MovePositions { positions, fade_ms } => {
                 Command::MovePositions { positions, fade_ms }
+            }
+            ClientMessage::RestartEffect { name } => Command::RestartEffect { name },
+            ClientMessage::SetEffectRate { name, rate, level } => {
+                Command::SetEffectRate { name, rate, level }
+            }
+            ClientMessage::SetRecallFade { fade_ms } => Command::SetRecallFade {
+                fade: fade_ms.map(|ms| std::time::Duration::from_millis(u64::from(ms))),
+            },
+            ClientMessage::ToggleNextInstant => Command::ToggleNextInstant,
+            // @req FR-1050
+            ClientMessage::Batch { messages } => {
+                if messages
+                    .iter()
+                    .any(|m| matches!(m, ClientMessage::Batch { .. }))
+                {
+                    return Err(EngineError("a batch holds no batch".into()));
+                }
+                Command::Batch(
+                    messages
+                        .into_iter()
+                        .map(Command::try_from)
+                        .collect::<Result<_, _>>()?,
+                )
             }
             ClientMessage::Ping => {
                 return Err(EngineError("a ping is not an engine command".into()));
@@ -2449,11 +2496,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                     Ok(message) => match Command::try_from(message) {
                         Ok(mut command) => {
                             // @req FR-210
-                            if let Command::PressFlash { holder, .. }
-                            | Command::ReleaseFlash { holder, .. } = &mut command
-                            {
-                                *holder = device;
-                            }
+                            command.held_by(device);
                             app.engine.execute(command).await.map(|()| None).map_err(|e| e.0)
                         }
                         Err(error) => Err(error.0),
