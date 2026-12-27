@@ -11493,7 +11493,7 @@ Source:: drjost, 2026-12-27 (review remark 4); FR-1087; refines FR-1094
 
 [#FR-1269]
 === FR-1269: Next and previous page buttons in Live
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-012>>
 Priority:: should
@@ -11506,7 +11506,7 @@ Source:: drjost, 2026-12-27 (review remark 5: "add next/prev live control panel 
 
 [#FR-1270]
 === FR-1270: Step through the pages in a circle
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-012>>
 Priority:: should
@@ -11523,7 +11523,7 @@ Source:: drjost, 2026-12-27 (review remark 5: "circular motion")
 
 [#FR-1271]
 === FR-1271: Next and previous page as button actions
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: should
@@ -11540,7 +11540,7 @@ Source:: drjost, 2026-12-27 (review remark 5); refines FR-1062, FR-1070
 
 [#FR-1272]
 === FR-1272: Next and previous page from a MIDI button
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-012>>, <<NEED-015>>
 Priority:: should

@@ -8,7 +8,14 @@
   import type { Control } from "./protocol/Control";
   import type { Layout } from "./protocol/Layout";
   import type { State } from "./protocol/State";
-  import { chooseLayout, chosenLayout, editMessage, pageTabs, phoneGrid } from "./lib/controlpages";
+  import {
+    chooseLayout,
+    chosenLayout,
+    editMessage,
+    pageTabs,
+    phoneGrid,
+    stepPage,
+  } from "./lib/controlpages";
   import {
     COLUMNS,
     DRAWER_TABS,
@@ -102,6 +109,11 @@
   // @req FR-1062: a button of this device asks for a page.
   $effect(() =>
     onPageRequest((request) => {
+      // @req FR-1271, FR-1272
+      if (request.step !== undefined) {
+        step(request.step);
+        return;
+      }
       // @req FR-1260: an old request for the Session page shows nothing.
       if (request.page === undefined) return;
       // @req FR-1082
@@ -232,6 +244,13 @@
     page = pageTabs(layout!).find((t) => `page:${t.name}` === id)?.index ?? 0;
     selected = undefined;
     confirmDelete = false;
+  }
+
+  // @req FR-1270: the page after or before, in a circle; also in edit mode.
+  function step(delta: 1 | -1) {
+    const pages = layout?.pages ?? [];
+    const next = pages[stepPage(pages.length, current, delta)];
+    if (next) pickTab(`page:${next.name}`);
   }
 
   function stopEditing() {
@@ -411,6 +430,8 @@
       chosen: chosenTab,
       onPick: pickTab,
       trailing: addPageTab,
+      // @req FR-1269
+      ...(layout ? { step: { what: "page", previous: () => step(-1), next: () => step(1) } } : {}),
     }}
     status={editing || holdHint ? status : undefined}
     help={editing ? editHint : undefined}

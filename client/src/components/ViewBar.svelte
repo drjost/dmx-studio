@@ -36,6 +36,8 @@
     onPick: (id: string) => void;
     /** Stands at the end of the control, e.g. "+" for a new page. */
     trailing?: Snippet;
+    /** Buttons before and after the control that step through the sub-views. */
+    step?: { what: string; previous: () => void; next: () => void };
   }
 
   /**
@@ -274,6 +276,18 @@
   {#if tabs}
     <!-- @req FR-1082 -->
     <div class="vb-zone vb-tabs" data-zone="tabs">
+      {#if tabs.step}
+        <!-- @req FR-1269 -->
+        <button
+          type="button"
+          class="vb-btn vb-icon"
+          aria-label={`Previous ${tabs.step.what}`}
+          title={`Previous ${tabs.step.what}`}
+          onclick={tabs.step.previous}
+        >
+          ‹
+        </button>
+      {/if}
       <div class="vb-seg" role="tablist" aria-label={tabs.label}>
         {#each tabs.items as item (item.id)}
           <button
@@ -287,6 +301,17 @@
         {/each}
         {@render tabs.trailing?.()}
       </div>
+      {#if tabs.step}
+        <button
+          type="button"
+          class="vb-btn vb-icon"
+          aria-label={`Next ${tabs.step.what}`}
+          title={`Next ${tabs.step.what}`}
+          onclick={tabs.step.next}
+        >
+          ›
+        </button>
+      {/if}
     </div>
   {/if}
 {/snippet}

@@ -19,7 +19,7 @@ import { fedSwitches } from "./effects";
 import { colourLinks, colourValueMessages } from "./groupcolour";
 import { fixtureSend, sendOf, shapedLevel } from "./linking";
 import { slotNames } from "./show";
-import { targetsOf } from "./pages";
+import { targetsOf, PAGE_FUNCTIONS } from "./pages";
 import { buttonBehaviour, hasActions, isFlashAction, toActions } from "./actions";
 import { requestPage, type PageRequest } from "./navigate";
 import { DEFAULT_CHANGE } from "./palettes";
@@ -118,6 +118,10 @@ export function functionMessages(fn: ControlFunction, show: State): ClientMessag
       );
     case "StopAllEffects":
       return [{ type: "StopAllEffects" }];
+    // The device changes its page itself (FR-1272).
+    case "NextPage":
+    case "PreviousPage":
+      return [];
   }
 }
 
@@ -513,17 +517,34 @@ export function batched(messages: ClientMessage[]): ClientMessage[] {
   return [{ type: "Batch", messages }];
 }
 
-/** The page the list that is about to run shows, if it shows one. */
-// @req FR-1062
-export function pageOf(control: Control, show: State, down: boolean): PageRequest | null {
+/** What an action asks of the pages of this device, if anything. */
+// @req FR-1062, FR-1271
+function pageRequestOf(action: Action): PageRequest[] {
+  switch (action.type) {
+    case "GoToPage":
+      return [action.page === undefined ? {} : { page: action.page }];
+    case "NextPage":
+      return [{ step: 1 }];
+    case "PreviousPage":
+      return [{ step: -1 }];
+    case "Function": {
+      const found = PAGE_FUNCTIONS.find((f) => f.function === action.function);
+      return found ? [{ step: found.step }] : [];
+    }
+    default:
+      return [];
+  }
+}
+
+/** The page changes of the list that is about to run, in its order. */
+// @req FR-1062, FR-1271
+export function pagesOf(control: Control, show: State, down: boolean): PageRequest[] {
   const c = toActions(control);
   let list = down ? c.press : c.release;
   if (c.latch) {
     list = down ? (latchOn(c, show, hasActions(control)) ? c.release : c.press) : undefined;
   }
-  const found = list?.findLast((a) => a.type === "GoToPage");
-  if (found?.type !== "GoToPage") return null;
-  return found.page === undefined ? {} : { page: found.page };
+  return (list ?? []).flatMap(pageRequestOf);
 }
 
 /** Presses (`down`) or releases a button: sends its messages and shows its page. */
@@ -535,12 +556,12 @@ export function operateButton(
   down: boolean,
   send: (message: ClientMessage) => void,
 ): void {
-  const page = pageOf(control, show, down);
+  const pages = pagesOf(control, show, down);
   const messages = down
     ? pressMessages(control, show, selection)
     : releaseMessages(control, show, selection);
   for (const message of batched(messages)) send(message);
-  if (page) requestPage(page);
+  pages.forEach(requestPage);
 }
 
 /** Releases a held button that left the screen, when the finger or key is let go. */

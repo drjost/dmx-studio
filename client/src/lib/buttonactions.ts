@@ -433,6 +433,9 @@ export const ACTION_KINDS: Record<Action["type"], ActionKind> = {
     make: () => ({ type: "FadeTime", seconds: 0 }),
   },
   NextRecallInstantly: plain("Next recall instantly", "Show", { type: "NextRecallInstantly" }),
+  // @req FR-1271
+  NextPage: plain("Next page", "Show", { type: "NextPage" }),
+  PreviousPage: plain("Previous page", "Show", { type: "PreviousPage" }),
   GoToPage: {
     name: "Go to page",
     group: "Show",

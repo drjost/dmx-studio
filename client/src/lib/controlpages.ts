@@ -347,6 +347,12 @@ export function pageTabs(layout: Layout): { index: number; name: string }[] {
   return layout.pages.map((p, index) => ({ index, name: p.name }));
 }
 
+/** The page after (1) or before (-1) `current` of `count` pages, in a circle. */
+// @req FR-1270
+export function stepPage(count: number, current: number, step: 1 | -1): number {
+  return count > 0 ? (current + step + count) % count : 0;
+}
+
 /** Remembers on this device which layout it shows. */
 // @req FR-042
 export function chooseLayout(storage: DeviceStorage, name: string): void {

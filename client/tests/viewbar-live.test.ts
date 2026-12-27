@@ -91,7 +91,7 @@ describe("the view bar of Live", () => {
     const { opened } = open(LiveScreen);
     expect(all(".viewbar")).toHaveLength(1);
     expect(zones()).toEqual(["tabs", "actions", "menu", "right"]);
-    expect(names("tabs")).toEqual(["Show", "Page 2"]);
+    expect(names("tabs")).toEqual(["‹", "Show", "Page 2", "›"]);
     expect(names("actions")).toEqual(["Edit page"]);
     expect(names("right")).toEqual(["Scenes", "Palettes · Brand", "Position"]);
     // The masters stay in their strip, without a toggle (FR-380).
@@ -150,7 +150,7 @@ describe("the view bar of Live", () => {
     vi.advanceTimersByTime(700);
     flushSync();
     expect(text(zone("status"))).toBe("Editing page");
-    expect(names("tabs")).toEqual(["Show", "Page 2", "+"]);
+    expect(names("tabs")).toEqual(["‹", "Show", "Page 2", "+", "›"]);
     expect(names("primary")).toEqual(["Done"]);
     expect(help()).toContain("Drag from the drawer onto an empty cell to add a control");
     expect(document.querySelector('[aria-label="Drawer"]')).not.toBeNull();

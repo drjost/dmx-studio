@@ -6,7 +6,7 @@
   import { setContext } from "svelte";
   import type { Layout } from "../protocol/Layout";
   import { OPEN_VIEW, type OpenView, type ScreenContext } from "../screens/context";
-  import { chooseLayout, chosenLayout, pageTabs, phoneGrid } from "../lib/controlpages";
+  import { chooseLayout, chosenLayout, pageTabs, phoneGrid, stepPage } from "../lib/controlpages";
   import { cardMinHeight, phoneSubtitle, phoneTempo } from "../lib/phone";
   import { displayMinHeight, isDisplay, phoneStatus, statusView } from "../lib/displays";
   import PhoneControl from "./PhoneControl.svelte";
@@ -32,6 +32,11 @@
   // @req FR-1062: a button of this device asks for a page.
   $effect(() =>
     onPageRequest((request) => {
+      // @req FR-1271, FR-1272
+      if (request.step !== undefined) {
+        step(request.step);
+        return;
+      }
       // @req FR-1260: an old request for the Session page shows nothing.
       if (request.page === undefined) return;
       const found = layout?.pages.findIndex((p) => p.name === request.page) ?? -1;
@@ -74,6 +79,11 @@
     return () => phoneSubtitle.set("");
   });
 
+  // @req FR-1270
+  function step(delta: 1 | -1) {
+    page = stepPage(layout?.pages.length ?? 0, current, delta);
+  }
+
   function choose(name: string) {
     chooseLayout(localStorage, name);
     choice += 1;
@@ -96,16 +106,23 @@
     </select>
   {/if}
   {#if layout}
-    {#each pageTabs(layout) as { index, name } (name)}
-      <button
-        type="button"
-        role="tab"
-        aria-selected={index === current}
-        onclick={() => (page = index)}
-      >
-        {name}
-      </button>
-    {/each}
+    <!-- @req FR-1269 -->
+    <button type="button" class="step" aria-label="Previous page" onclick={() => step(-1)}>
+      ‹
+    </button>
+    <div class="pagetabs noscroll">
+      {#each pageTabs(layout) as { index, name } (name)}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={index === current}
+          onclick={() => (page = index)}
+        >
+          {name}
+        </button>
+      {/each}
+    </div>
+    <button type="button" class="step" aria-label="Next page" onclick={() => step(1)}>›</button>
   {/if}
   <!-- @req FR-949 -->
   <button
@@ -166,6 +183,17 @@
   }
   .noscroll::-webkit-scrollbar {
     display: none;
+  }
+  .pagetabs {
+    display: flex;
+    gap: 6px;
+    min-width: 6rem;
+    overflow-x: auto;
+  }
+  .tabs .step {
+    min-width: 40px;
+    padding: 0 8px;
+    font-size: 18px;
   }
   .tabs button {
     flex-shrink: 0;

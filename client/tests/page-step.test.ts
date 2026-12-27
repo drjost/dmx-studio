@@ -114,7 +114,7 @@ describe("in edit mode", () => {
     flushSync();
     click("Next page");
     expect(shown()).toBe("B");
-    expect(text(document.querySelector('[role="status"]'))).toBe("Editing page");
+    expect(text(document.querySelector('.viewbar [role="status"]'))).toBe("Editing page");
   });
 });
 
@@ -179,7 +179,7 @@ describe("Next page and Previous page from a MIDI button", () => {
     const asked = listen();
     const sent: ClientMessage[] = [];
     const layout = layoutOf("A", "B");
-    layout.pages[0]!.controls = [cue([{ type: "NextPage" }])];
+    must(layout.pages[0]).controls = [cue([{ type: "NextPage" }])];
     const input = (number: number) => ({
       device: "Pad",
       kind: "Note" as const,

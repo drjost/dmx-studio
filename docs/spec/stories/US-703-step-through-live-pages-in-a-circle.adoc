@@ -1,6 +1,6 @@
 [#US-703]
 = US-703: Step through the Live pages in a circle
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1269>>, <<FR-1270>>, <<FR-1271>>, <<FR-1272>>
 
 As a lighting operator, I want next and previous page buttons that wrap
