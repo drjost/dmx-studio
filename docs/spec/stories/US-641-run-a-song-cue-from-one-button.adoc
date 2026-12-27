@@ -1,0 +1,23 @@
+[#US-641]
+= US-641: Run a song cue from one button
+Status:: draft
+Traces to:: <<FR-1050>>, <<FR-1051>>, <<FR-1052>>, <<FR-1054>>, <<FR-1055>>, <<FR-1056>>, <<FR-1057>>, <<FR-1058>>, <<FR-1059>>, <<FR-1060>>, <<FR-1061>>, <<FR-1062>>, <<FR-1066>>, <<FR-1067>>, <<FR-1068>>, <<FR-1069>>, <<FR-1072>>
+
+As a lighting operator, I want a button to recall a scene, start an effect
+and set the haze at once, and to do something else when I let go, from the
+screen, the phone or a MIDI controller, so that each cue of a song takes
+one finger.
+
+== Acceptance criteria
+
+* Given a button with "Recall scene Chorus", "Start effect Strobe" and "Set channel Haze to 40 %" on press, when the operator presses it, then Chorus is the current scene, Strobe runs and Haze outputs 102 in the same frame.
+* Given "Start effect Strobe" on press and "Stop effect Strobe" on release, when the operator holds the button and lets go, then Strobe runs while held and stops on release.
+* Given a Flash action "Flash scene Blinder" and no release actions, when the button is released, then the Blinder flash ends as with the Flash behaviour today.
+* Given "Grand master 50 %" on press and "Grand master 100 %" on release, then the grand master shows 50 % while held on every device and 100 % after.
+* Given the palettes Warm, Cold, Festival with Festival the master palette, when a button with "Next palette" is pressed, then Warm becomes the master palette.
+* Given a MIDI button linked to the Live button, when the MIDI button is pressed and released, then the same press and release lists run, also while another page is shown.
+* Given a button whose first action with a state is "Start effect Strobe", then the button is lit exactly while Strobe runs.
+* Given a button with "Flash channel Fog 60 %" on press, when the operator holds it, then the Fog channel outputs 153 while held and returns to its other sources on release.
+* Given "Fade time 0 s" on press, when the next scene is recalled from any device, then it cuts; after "Fade time Off" scenes fade over their own times again.
+* Given "Next recall instantly", when the operator then recalls Verse from the Session page, then Verse cuts in and the following recall fades again.
+* Given "Go to page Session" on a button pressed on the tablet, then the tablet shows the Session page and the laptop stays on its page.

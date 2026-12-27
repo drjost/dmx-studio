@@ -437,3 +437,7 @@ include::US-638-see-what-each-control-drives-now-and-could-drive.adoc[leveloffse
 include::US-639-mix-each-output-channel-by-its-order-and-rule.adoc[leveloffset=+1]
 
 include::US-640-choose-the-mix-rule-of-a-channel.adoc[leveloffset=+1]
+
+include::US-641-run-a-song-cue-from-one-button.adoc[leveloffset=+1]
+
+include::US-642-set-up-the-actions-of-a-button.adoc[leveloffset=+1]

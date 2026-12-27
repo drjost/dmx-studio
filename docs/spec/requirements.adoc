@@ -9286,3 +9286,416 @@ Priority:: should
 When the operator folds a step in the definition editor, the system shall show it as a narrow column with its number, its name and whether it is on or off, with the lanes passing through, until the operator opens it again, and keep this choice per definition and step on the device.
 
 Source:: drjost, 2026-12-27 (chat: "also in the effects definiton: if we have alot of steps, we have to scroll horizotally. only the steps sections needs to scrool. also make sigle steps collapsible horizontally")
+
+== Button actions: several actions per button, on press and on release
+
+Draft for NEED-079 (drjost, 2026-12-27). A button control holds an ordered
+list of actions in place of its targets and its one behaviour (ADR-0125).
+Faders, knobs and the other control kinds keep their targets and behaviour
+(FR-393, FR-401). FR-1063 to FR-1065 depend on the rework of the scene model
+(scenes as snapshots of Live controls with a Default scene), which is not
+specified yet (Q-561).
+
+[#FR-1050]
+=== FR-1050: A button holds an ordered list of actions
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-015>>
+Priority:: should
+
+When the operator presses a button control, the system shall carry out the
+actions of its press list one after another in their order, each on its own
+target with its own value, all within the same output frame.
+
+For example, a button with "Recall scene Chorus", "Start effect Strobe" and
+"Set channel Haze to 40 %" does all three with one press. A button may hold
+actions of any kinds; there is no limit on their number. This takes the
+place of the one behaviour for all targets of FR-393 and FR-399 for buttons.
+
+Source:: drjost, 2026-12-27 (item 1 of the agent's list: "several actions per button"); ADR-0125
+
+[#FR-1051]
+=== FR-1051: Separate actions on press and on release
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-015>>
+Priority:: should
+
+When the operator releases a button control, the system shall carry out the
+actions of its release list in their order as FR-1050 does for the press
+list.
+
+An empty release list does nothing on release. For example, "Start effect
+Strobe" on press and "Stop effect Strobe" on release, or "Recall scene A" on
+press and "Previous scene" (FR-1063) on release.
+
+Source:: drjost, 2026-12-27 (item 2 of the agent's list: "separate actions on press and on release")
+
+[#FR-1052]
+=== FR-1052: Hold actions end on release
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-015>>, <<NEED-036>>
+Priority:: should
+
+While the operator holds a button control, the system shall apply each
+Flash action of its press list (flash a scene, flash fixtures, flash a
+channel at a level, flash an effect instance or a Switch input) as the Flash
+behaviour does today (FR-206 to FR-212, FR-421, FR-846), and end it when the
+button is released, before the release list runs.
+
+A Flash action needs no entry in the release list. The Flash behaviour of
+older buttons becomes Flash actions (FR-1071).
+
+Source:: drjost, 2026-12-27 ("relate to the existing Flash behaviour"); ADR-0125
+
+[#FR-1053]
+=== FR-1053: Latching buttons run the release list on the next press
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-015>>
+Priority:: could
+
+Where a button control is set to Latch, the system shall carry out its press
+list on one press and keep the button on, and carry out its release list on
+the next press and turn the button off, instead of reacting to the release
+of the finger; Flash actions apply while the button is on.
+
+A button is Momentary (FR-1050, FR-1051) unless set to Latch. Where the
+press list starts effect instances, the button counts as on while all of
+them run, so that a stop from elsewhere turns it off, as the Toggle
+behaviour does today. Latch takes the place of the Toggle behaviour of a
+whole button (FR-399); single Toggle actions stay (FR-1054).
+
+Source:: agent proposal, 2026-12-27 (Q-566)
+
+[#FR-1054]
+=== FR-1054: The links and behaviours of today as actions
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-015>>
+Priority:: should
+
+The system shall offer as actions everything a button can do today: recall
+a scene (FR-521), flash a scene (FR-206), start, stop, toggle and flash an
+effect instance (FR-818, FR-846), flash fixtures and groups (FR-207), flash a
+channel at full (FR-421), switch the master palette to a named palette
+(FR-950), blackout and freeze on, off and toggle (FR-026, FR-027), launch a
+clip or a scene row and stop a column of a Session page (FR-458), next scene,
+release all channels (FR-343) and stop all effects (FR-991).
+
+These exist today as links with a behaviour (Link, Behaviour and Function in
+the protocol); this requirement keeps them and makes each one action. Stop
+effect, and the Off and On choices of blackout and freeze, are new as
+separate actions; today they come only from Toggle.
+
+Source:: drjost, 2026-12-27 (start/stop effects and switch scenes, asked in the chat); code: client/src/lib/controls.ts pressMessages, client/src/protocol/Link.ts
+
+[#FR-1055]
+=== FR-1055: Set a channel to a value from a button
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-020>>
+Priority:: should
+
+When a button runs an action "Set channel" with a group channel or a fixture
+channel (raw channels included) and a value from 0 to 100 %, the system
+shall set the channel value of that channel (FR-721) to that value, from 0
+at 0 % to 255 at 100 %, so that faders with the behaviour Channel value on
+it follow (FR-722) and the value competes with the other sources of the
+channel by its mix rule.
+
+The value stays until something else changes the channel value; a release
+action "Set channel" with another value, for example 0 %, takes it back.
+New: today a button reaches a channel only as a flash at 255 (FR-421).
+
+Source:: drjost, 2026-12-27 ("send output values to channel")
+
+[#FR-1056]
+=== FR-1056: Flash a channel at a chosen level
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-020>>
+Priority:: could
+
+While the operator holds a button whose press list holds an action "Flash
+channel" with a single DMX channel and a level from 0 to 100 %, the system
+shall output that level on the channel, from 0 at 0 % to 255 at 100 %, as
+FR-421 does with 255.
+
+FR-421 is the case of this action with 100 %.
+
+Source:: drjost, 2026-12-27 ("send output values to channel"); extends FR-421
+
+[#FR-1057]
+=== FR-1057: Restart an effect instance at its first step
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-070>>
+Priority:: should
+
+When a button runs an action "Restart effect" with an effect instance, the
+system shall run that instance from its first step with every Clock and
+phase at its start, starting it if it is stopped, at the next beat or bar
+where launch quantise is set, as a start does (FR-818).
+
+Source:: drjost, 2026-12-27 (item 5 of the agent's list: "restart an effect at its first step")
+
+[#FR-1058]
+=== FR-1058: Set the speed or size of an effect instance to a value
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-070>>
+Priority:: should
+
+When a button runs an action "Effect speed" with an effect instance and a
+value from 0 to 200 %, or "Effect size" with a value from 0 to 100 %, the
+system shall set the speed or size of that instance to the value as a Speed
+or Size fader at that position does (FR-916), without restarting it, and
+move every Speed or Size fader of that instance to it.
+
+New: today only faders and knobs set speed and size.
+
+Source:: drjost, 2026-12-27 (item 5 of the agent's list: "set an effect instance's speed or size to a fixed value")
+
+[#FR-1059]
+=== FR-1059: Tempo actions
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-050>>
+Priority:: should
+
+When a button runs a tempo action, the system shall change the one show
+tempo (FR-381): "Tap tempo" counts the press as a tap by the rule of
+FR-381, "Tempo × 2" doubles and "Tempo ÷ 2" halves the tempo, and "Set
+tempo" sets the beats per minute of the action, each kept within 40 to 240
+beats per minute and without moving beat 1.
+
+Today the show tempo is tapped only in the fixed strip and on the phone
+masters bar (FR-381, FR-503); a tap from a MIDI button through such an
+action is new as well (FR-1069).
+
+Source:: drjost, 2026-12-27 (item 4 of the agent's list: "tap tempo, ×2 / ÷2, set a fixed BPM")
+
+[#FR-1060]
+=== FR-1060: Override the fade time of scene recalls
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-003>>
+Priority:: could
+
+When a button runs an action "Fade time" with a time from 0 to 60 seconds
+or Off, the system shall recall every later scene over that time instead of
+the fade time of the scene until the action sets Off, and show the override
+in the fixed strip of Live and in the phone masters bar while it is set.
+
+What the override covers and whether it outlives a restart is open (Q-565).
+
+Source:: drjost, 2026-12-27 (item 6 of the agent's list: "set a global fade time")
+
+[#FR-1061]
+=== FR-1061: Recall the next scene at once
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-003>>
+Priority:: could
+
+When a button runs the action "Next recall instantly", the system shall
+recall the next scene that is recalled from any device, MIDI included,
+without a fade, then fall back to the fade times in use, and show "Next
+instant" in the fixed strip of Live until then; running the action again
+before that cancels it.
+
+Source:: drjost, 2026-12-27 (item 6 of the agent's list: "next recall instantly")
+
+[#FR-1062]
+=== FR-1062: Jump to a Live page
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-015>>
+Priority:: could
+
+When a button runs an action "Go to page" with a page of the layout, a
+Session page included, the system shall show that page on the device on
+which the button was pressed and leave the other devices on their pages.
+
+"Open the Session page" is this action with a Session page (FR-440). For a
+MIDI button the device is the one that reads the controller (ADR-0078,
+Q-564). A page that the layout no longer has makes the action do nothing.
+
+Source:: drjost, 2026-12-27 (item 7 of the agent's list: "jump to a Live page; open the Session page")
+
+[#FR-1063]
+=== FR-1063: Back to the previous scene
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-003>>
+Priority:: should
+
+When a button runs the action "Previous scene", the system shall recall the
+scene that was current before the last scene recall, over the fade time of
+that scene.
+
+Depends on the scene rework (scenes as snapshots of Live controls with a
+Default scene), not specified yet; to be built with it or before it as
+Q-561 decides. "Next scene" exists today (FR-1054).
+
+Source:: drjost, 2026-12-27 (item 3 of the agent's list); needs the scene rework (Q-561)
+
+[#FR-1064]
+=== FR-1064: Back to the Default scene
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-003>>
+Priority:: should
+
+When a button runs the action "Default scene", the system shall recall the
+Default scene of the show over its fade time.
+
+Depends on the scene rework, which brings the Default scene; not specified
+yet (Q-561).
+
+Source:: drjost, 2026-12-27 (item 3 of the agent's list); needs the scene rework (Q-561)
+
+[#FR-1065]
+=== FR-1065: Save the current scene from a button only when allowed
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-003>>
+Priority:: could
+
+When a button runs the action "Save current scene", if saving from buttons
+is allowed, the system shall store the present state into the current scene
+as the "save to current scene" button of the scene rework does; otherwise
+it shall do nothing and show on the button that saving is not allowed.
+
+Saving from buttons is not allowed until the operator allows it, so that
+nobody overwrites a scene by accident during a show; how it is allowed is
+open (Q-563). Depends on the scene rework, not specified yet (Q-561).
+
+Source:: drjost, 2026-12-27 (item 3 of the agent's list: "save current scene, off by default"); needs the scene rework (Q-561)
+
+[#FR-1066]
+=== FR-1066: Set the grand master to a level
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-035>>
+Priority:: should
+
+When a button runs an action "Grand master" with a level from 0 to 100 %,
+the system shall set the grand master to that level as FR-202 does and move
+the grand master on every device to it.
+
+For example, 50 % on press and 100 % on release. New: today the grand master
+is set only by its own fader.
+
+Source:: drjost, 2026-12-27 (item 8 of the agent's list: "grand master to a level")
+
+[#FR-1067]
+=== FR-1067: Next and previous master palette
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-077>>
+Priority:: should
+
+When a button runs the action "Next palette" or "Previous palette", the
+system shall make the palette after or before the master palette in the
+list of palettes the master palette, from the last back to the first and
+the other way round, with the Cut or Fade of FR-934.
+
+New: today a button switches only to one named palette (FR-950).
+
+Source:: drjost, 2026-12-27 (item 9 of the agent's list: "master palette: next / previous palette")
+
+[#FR-1068]
+=== FR-1068: Lit state of a button with several actions
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-015>>
+Priority:: should
+
+The system shall show a button control lit on every device while the first
+action of its press list that has a state is active (scene current, effect
+instance running, blackout or freeze on, master palette chosen, channel at
+the value of the action), lit while it is held if no action has a state,
+and lit while it is on for a Latch button (FR-1053).
+
+Takes the place of FR-400 for buttons with more than one action; a button
+with one action shows the state of FR-400. The rule is open (Q-562).
+
+Source:: agent proposal, 2026-12-27 (Q-562)
+
+[#FR-1069]
+=== FR-1069: MIDI buttons run the action lists of a Live button
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-012>>
+Priority:: should
+
+When a button of a MIDI controller linked to a Live button is pressed, the
+system shall carry out the press list of that Live button, and when it is
+released, its release list and the end of its Flash actions, as a press and
+release on the screen do, whether or not the page of the Live button is
+shown.
+
+Today a MIDI button links to one target (MidiLink with one Link, FR-031,
+FR-032); these links keep working. The link to a Live button is new; the
+choice between linking to a button and giving MIDI links action lists of
+their own is open (Q-564).
+
+Source:: drjost, 2026-12-27 (task: "MIDI-mapped buttons should run the same action lists"); ADR-0078
+
+[#FR-1070]
+=== FR-1070: Edit the action list of a button in edit mode
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-015>>
+Priority:: should
+
+While a control page is in edit mode and a button is selected, the system
+shall show in its properties a Press section and a Release section, each
+listing its actions in order with kind, target and value, and let the
+operator add an action, change its target or value, remove it and drag it
+to another place or into the other section.
+
+The Latch choice (FR-1053) sits above the two sections. The phone layout
+offers no editing (FR-1072).
+
+Source:: drjost, 2026-12-27 (task: "editing UI for the action list in Edit page mode")
+
+[#FR-1071]
+=== FR-1071: Open older shows with buttons of one behaviour
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-015>>
+Priority:: must
+
+When the system loads a show whose button controls have targets and one
+behaviour, the system shall give each such button a press list with one
+action per target in the order of the targets that does what the behaviour
+did (Go: recall, start or run; Flash: Flash actions; Palette: switch the
+master palette) and an empty release list, and make a Toggle button a Latch
+button (FR-1053) whose press list recalls and starts its targets and whose
+release list stops its effect instances, so that every button acts as
+before.
+
+The send amount of a target (ADR-0074) goes into the value of its action.
+The show is saved in the new form.
+
+Source:: drjost, 2026-12-27 (task: "list of actions must load older single-link shows"); FR-544 moved the one link of ADR-0022 into targets the same way
+
+[#FR-1072]
+=== FR-1072: Buttons with actions on the phone
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-002>>
+Priority:: should
+
+While the phone layout shows a control page, the system shall carry out the
+press and release lists of every button as on the wide layout, show its
+label and lit state, and offer no editing of the actions.
+
+Source:: drjost, 2026-12-26 ("phone: no editinng on the phone"), applied to button actions 2026-12-27
+
+[#FR-1073]
+=== FR-1073: Label of a button with several actions
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-015>>
+Priority:: should
+
+Where a button has no label of its own (FR-396), the system shall show on
+it the name of the target of the first action of its press list and, if the
+lists hold more actions, their number as "+2".
+
+Source:: agent proposal, 2026-12-27
+
+[#FR-1074]
+=== FR-1074: An action on a deleted target
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-015>>
+Priority:: should
+
+When the operator deletes or renames a scene, effect instance, group,
+palette, page or channel that an action of a button names, the system shall
+rename the target in the action, or keep a deleted target in the action
+marked as missing in edit mode and skip that action when the button runs,
+and carry out the other actions.
+
+Source:: agent proposal, 2026-12-27; as FR-998 does for effect instances
