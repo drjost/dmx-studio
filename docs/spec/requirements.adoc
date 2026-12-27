@@ -1286,7 +1286,7 @@ universe, and at most 200.
 === FR-170: Built-in fixture library
 Status:: implemented
 Approved by:: drjost, 2026-12-22
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 Priority:: must
 
 The system shall contain, without internet access, a built-in fixture library
@@ -1294,11 +1294,13 @@ with the fixture types of Open Fixture Library and QLC+, each with its
 manufacturer, name, version where the source has one, and all its modes with
 their channels and named value ranges.
 
+To be replaced by:: FR-1310 and ADR-0138 (the built-in library holds only dmx-studio's own fixture types; release builds ship no converted library, decided by drjost, 2026-12-27, Q-656); becomes obsolete when FR-1310 is implemented
+
 [#FR-171]
 === FR-171: Search the fixture library
 Status:: implemented
 Approved by:: drjost, 2026-12-22
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 Priority:: must
 
 When the operator enters text in the fixture search, the system shall list
@@ -1309,7 +1311,7 @@ ignoring case.
 === FR-172: Browse the fixture library by manufacturer
 Status:: implemented
 Approved by:: drjost, 2026-12-22
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 Priority:: must
 
 When the operator chooses a manufacturer in the fixture library, the system
@@ -1319,7 +1321,7 @@ shall list the fixture types of that manufacturer in alphabetical order.
 === FR-173: Tell versions of a fixture apart
 Status:: implemented
 Approved by:: drjost, 2026-12-22
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 Priority:: must
 
 While two or more fixture types share manufacturer and name, the system shall
@@ -1329,7 +1331,7 @@ show the version of each wherever they are listed.
 === FR-174: Show the modes of a fixture type
 Status:: implemented
 Approved by:: drjost, 2026-12-22
-Traces to:: <<NEED-032>>, <<NEED-001>>
+Traces to:: <<NEED-084>>, <<NEED-001>>
 Priority:: must
 
 When the operator selects a fixture type to add a fixture, the system shall
@@ -1340,7 +1342,7 @@ channel, for the operator to choose one.
 === FR-175: Show the source of a fixture type
 Status:: implemented
 Approved by:: drjost, 2026-12-22
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 Priority:: must
 
 When the operator opens a fixture type, the system shall show where it comes
@@ -1351,7 +1353,7 @@ in dmx-studio) and whether it was changed in dmx-studio.
 === FR-176: Library updates leave projects unchanged
 Status:: implemented
 Approved by:: drjost, 2026-12-22
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 Priority:: must
 
 If a newer version of the server brings a changed built-in fixture library,
@@ -2145,6 +2147,8 @@ When the operator changes the hotspot password on a device, the system shall
 protect the fallback hotspot with the new password from the next time it
 opens; until the first change the password is `dmx-studio`.
 
+To be replaced by:: FR-1318, FR-1319 and ADR-0140 (a random password per device instead of `dmx-studio`, drafted 2026-12-27, waits for drjost); becomes obsolete when they are implemented
+
 [#FR-140]
 === FR-140: Keep controls when columns are reduced
 Status:: obsolete
@@ -2430,7 +2434,7 @@ show the change on every connected device within 10 seconds.
 Status:: implemented
 Approved by:: drjost, 2026-12-22
 Quality:: performance efficiency
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 
 When the operator enters text in the fixture search on a server on a
 Raspberry Pi 4 with a library of 10,000 fixture types, the system shall show
@@ -2441,7 +2445,7 @@ the matching fixture types within 300 milliseconds at the 95th percentile.
 Status:: implemented
 Approved by:: drjost, 2026-12-22
 Quality:: performance efficiency
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 
 The built-in fixture library shall add at most 50 MB to the installed server.
 
@@ -2509,7 +2513,7 @@ Q-236 (2026-12-23). All are drafts and wait for the person's approval.
 === FR-300: Browse the library as a tree of manufacturer, fixture type and mode
 Status:: implemented
 Approved by:: drjost, 2026-12-23
-Traces to:: <<NEED-032>>, <<NEED-040>>
+Traces to:: <<NEED-084>>, <<NEED-040>>
 Priority:: must
 
 The system shall show the fixture library as a tree with the manufacturers
@@ -2523,7 +2527,7 @@ Source:: prototype board Setup (library), Q-213
 === FR-301: Filter the library tree by the search text
 Status:: implemented
 Approved by:: drjost, 2026-12-23
-Traces to:: <<NEED-032>>
+Traces to:: <<NEED-084>>
 Priority:: must
 
 While the operator has entered text in the library search, the system shall
@@ -2537,7 +2541,7 @@ Source:: prototype board Setup (library search)
 === FR-302: Queue a fixture per click on a mode
 Status:: implemented
 Approved by:: drjost, 2026-12-23
-Traces to:: <<NEED-040>>, <<NEED-032>>
+Traces to:: <<NEED-040>>, <<NEED-084>>
 Priority:: must
 
 When the operator clicks or taps a mode in the library tree, the system
@@ -2578,7 +2582,7 @@ Source:: Q-217, Q-218, prototype boards Setup and Tablet ("Goes after …, into 
 === FR-305: Add the queued fixtures to the patch
 Status:: implemented
 Approved by:: drjost, 2026-12-23
-Traces to:: <<NEED-040>>, <<NEED-032>>
+Traces to:: <<NEED-040>>, <<NEED-084>>
 Priority:: must
 
 When the operator adds the queued fixtures to the patch, the system shall
@@ -12473,3 +12477,212 @@ show examples/demo-venue.dmxstudio.json and its builder are rewritten in the
 new format when this is built. FR-1075 and FR-1142 refuse the same way.
 
 Source:: drjost, 2026-12-27 (interview: "Yes, v4, refuse older"; standing rule: no conversion, update the example project only)
+
+== Licences, third-party notices and legal credits
+
+From the licence check of 2026-12-27 (NEED-083). Nothing has been released
+yet; these items must hold before the first `v*` tag. Release builds ship no
+converted fixture library (Q-656, ADR-0138); third-party notices come from
+an own standard-library tool (Q-655, ADR-0139).
+
+[#FR-1303]
+=== FR-1303: Third-party notices in every release archive
+Status:: draft
+Traces to:: <<NEED-083>>
+Priority:: must
+
+When the release workflow packs a release archive, the release workflow
+shall put the file `THIRD_PARTY_LICENSES.txt` into the archive next to the
+program, `README.adoc` and `LICENSE`.
+
+[#FR-1304]
+=== FR-1304: Content of the third-party notices
+Status:: draft
+Traces to:: <<NEED-083>>
+Priority:: must
+
+The file `THIRD_PARTY_LICENSES.txt` shall list every third-party component
+contained in the program (the Rust crates built into it, the npm packages
+whose code is in the client bundle, and the Inter font) with its name,
+version, the licence that dmx-studio uses it under and its copyright lines,
+followed by the full text of each licence used, once each, and a statement
+that the bundled SQLite is in the public domain.
+
+[#FR-1305]
+=== FR-1305: Generate the notices with an own tool
+Status:: draft
+Traces to:: <<NEED-083>>
+Priority:: must
+
+When the maintainer runs `python tools/third_party_licences.py`, the tool
+shall write `THIRD_PARTY_LICENSES.txt` from `server/Cargo.lock`, the licence
+files of the crates in the local cargo registry, `client/package-lock.json`
+restricted to the packages whose code is in the client bundle, and the
+licence file of the Inter font, using only the Python standard library.
+
+[#FR-1306]
+=== FR-1306: Refuse components without a known licence
+Status:: draft
+Traces to:: <<NEED-083>>
+Priority:: must
+
+If a component contained in the program has no licence, only licences
+outside the allow list of FR-1308, or no licence text that the tool finds,
+then the notices tool shall stop with an error that names the component,
+leaving `THIRD_PARTY_LICENSES.txt` unchanged.
+
+[#FR-1307]
+=== FR-1307: Keep the notices current
+Status:: draft
+Traces to:: <<NEED-083>>
+Priority:: must
+
+If `THIRD_PARTY_LICENSES.txt` in the repository differs from what the notices
+tool writes for the current lock files, then the check that CI runs on every
+push and the release workflow shall fail with a message to regenerate the
+file.
+
+[#FR-1308]
+=== FR-1308: Allow list for dependency licences
+Status:: draft
+Traces to:: <<NEED-083>>
+Priority:: should
+
+When a pull request adds or changes a dependency, the dependency review
+shall fail unless at least one licence the dependency offers is one of MIT,
+Apache-2.0, Apache-2.0 WITH LLVM-exception, BSD-2-Clause, BSD-3-Clause, ISC,
+0BSD, Zlib, Unicode-3.0, BSL-1.0, Unlicense, CC0-1.0, MIT-0 or BlueOak-1.0.0,
+or MPL-2.0 for a build tool that is not shipped; a dependency with an
+unknown or missing licence fails.
+
+[#FR-1309]
+=== FR-1309: Show the licences in the app
+Status:: draft
+Traces to:: <<NEED-083>>
+Priority:: should
+
+When the operator opens the About section of Settings, the system shall
+show the version of dmx-studio, its licence (MIT, copyright drjost) and the
+third-party notices built into the program, without internet access.
+
+[#FR-1310]
+=== FR-1310: The built-in library holds only dmx-studio's own fixture types
+Status:: draft
+Traces to:: <<NEED-083>>, <<NEED-084>>
+Priority:: must
+
+Where the program is built without a local library file (FR-1313), the
+system shall contain as built-in fixture library only fixture types made in
+dmx-studio; fixture types of Open Fixture Library, QLC+ and other sources
+reach the fixture library only through the operator's import (FR-021 to
+FR-024).
+
+[#FR-1311]
+=== FR-1311: Guard the repository against converted library data
+Status:: draft
+Traces to:: <<NEED-083>>
+Priority:: must
+
+If the committed `server/library/builtin.json.gz` holds a fixture type whose
+source is not dmx-studio, or is larger than 64 KB, then the server's test
+suite shall fail with a message that names the file and the first such
+fixture type.
+
+[#FR-1312]
+=== FR-1312: The library build writes outside the repository
+Status:: draft
+Traces to:: <<NEED-083>>
+Priority:: must
+
+If the maintainer runs the library build (`build_library`) without an output
+path, or with an output path inside the repository's working tree, then the
+library build shall stop with an error and write no file.
+
+[#FR-1313]
+=== FR-1313: Embed a local library in a local build
+Status:: draft
+Traces to:: <<NEED-083>>
+Priority:: should
+
+Where the build environment variable `DMX_STUDIO_LIBRARY` names a library
+file, the server build shall embed that file as the built-in library instead
+of `server/library/builtin.json.gz`; the release workflow never sets the
+variable.
+
+[#FR-1314]
+=== FR-1314: Copyright line and licence fields
+Status:: draft
+Traces to:: <<NEED-083>>
+Priority:: must
+
+The repository shall carry `Copyright (c) 2026 drjost` as the copyright
+line of `LICENSE`, `license = "MIT"` and
+`repository = "https://github.com/drjost/dmx-studio"` in `server/Cargo.toml`,
+and `"license": "MIT"` in `client/package.json`.
+
+[#FR-1315]
+=== FR-1315: Trademark notice in the README
+Status:: draft
+Traces to:: <<NEED-083>>
+Priority:: should
+
+The README shall contain a section "Trademarks" that reads "Art-Net™
+Designed by and Copyright Artistic Licence Holdings Ltd", says that sACN
+refers to ANSI E1.31 of ESTA, and says that GDTF, QLC+, DMXControl, Open
+Fixture Library and the other product names it mentions are trademarks of
+their owners and that dmx-studio is not affiliated with or endorsed by them.
+
+[#FR-1316]
+=== FR-1316: The README describes fixture libraries as imports
+Status:: draft
+Traces to:: <<NEED-083>>
+Priority:: must
+
+The README shall describe fixtures of Open Fixture Library, QLC+, GDTF and
+DMXControl 3 as files the operator imports, not as built in, and the library
+build as a local tool whose output never goes into git or a release.
+
+[#FR-1317]
+=== FR-1317: Credit arc42 in the architecture description
+Status:: draft
+Traces to:: <<NEED-083>>
+Priority:: could
+
+The architecture description shall credit the arc42 template by Gernot
+Starke and Peter Hruschka with links to https://arc42.org and to the CC BY-SA
+4.0 licence, say that only its section headings are used, and state that its
+content is original and licensed under the repository's MIT licence.
+
+[#FR-1318]
+=== FR-1318: A random hotspot password per device
+Status:: draft
+Traces to:: <<NEED-017>>, <<NEED-016>>
+Priority:: should
+
+When the server opens the fallback hotspot and the operator has not set a
+hotspot password on this device, the system shall protect the hotspot with a
+random password of 12 characters that it generated once for this device and
+stored with the device's settings, never with a password that is the same
+on every device.
+
+[#FR-1319]
+=== FR-1319: Show the hotspot password
+Status:: draft
+Traces to:: <<NEED-017>>, <<NEED-016>>
+Priority:: should
+
+When the operator opens the hotspot section of Settings, the system shall
+show the current hotspot password of the device, which the server also
+prints to its console output at every start on a device with a Wi-Fi
+adapter.
+
+[#FR-1320]
+=== FR-1320: Hotspot password on the boot partition
+Status:: draft
+Traces to:: <<NEED-017>>
+Priority:: should
+
+When the server generates or changes the hotspot password on a Raspberry Pi
+with a boot partition, the system shall write the current password to the
+file `dmx-studio-hotspot.txt` on the boot partition, readable from the SD
+card on any computer.
