@@ -442,6 +442,10 @@ include::US-641-run-a-song-cue-from-one-button.adoc[leveloffset=+1]
 
 include::US-642-set-up-the-actions-of-a-button.adoc[leveloffset=+1]
 
+include::US-643-find-the-controls-of-every-view-in-the-same-place.adoc[leveloffset=+1]
+
+include::US-644-live-and-effects-with-the-view-bar.adoc[leveloffset=+1]
+
 include::US-650-recall-a-scene-that-sets-only-its-parts.adoc[leveloffset=+1]
 
 include::US-651-save-the-current-scene-from-the-masters-strip.adoc[leveloffset=+1]

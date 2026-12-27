@@ -2914,6 +2914,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>
 Priority:: must
+Refined by:: FR-1082, FR-1091 (the sub-views sit in the view bar; drjost, 2026-12-27, ADR-0126)
 
 When the operator switches the setup page between the views Fixtures and
 Addresses, the system shall show the same patch with the same selection and
@@ -2929,6 +2930,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-040>>
 Priority:: could
+Refined by:: FR-1082, FR-1091 (Stage plan is a sub-view in the view bar; ADR-0126)
 
 Where the stage plan is built, the system shall offer it as a third view Stage
 plan of the setup page beside Fixtures and Addresses, with the same patch,
@@ -3108,6 +3110,7 @@ Source:: prototype board Channels
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
+Refined by:: FR-1095 (the switch is a filter of the view bar; ADR-0126)
 
 While the "Used only" switch of the Channels view is on, the system shall hide the channels that
 no fixture uses; while it is off, the system shall show all 512 channels, with unused channels in
@@ -3220,6 +3223,7 @@ Source:: prototype board Channels
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-001>>
+Refined by:: FR-1095 (Release all is an action of the Channels view bar; ADR-0126)
 
 When the operator chooses "Release all" in the Channels view, the system shall release every
 channel that is set by hand in every universe and show the number of channels set by hand as 0.
@@ -3243,6 +3247,7 @@ Source:: Q-247
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>, <<NEED-018>>
+Refined by:: FR-1095 (the choice is a filter of the view bar; ADR-0126)
 
 When the operator chooses the view "Both", "Groups" or "Fixtures" in the Channels view, the system
 shall show the group strips before the fixture faders, only the group strips, or only the fixture
@@ -3267,6 +3272,7 @@ Source:: Q-225, prototype board Channels
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-020>>
+Refined by:: FR-1083, FR-1095 (the filter field is the search field of the view bar; ADR-0126)
 
 When the operator types a filter in the Channels view, the system shall show only the channels
 with these addresses if the filter consists of numbers, ranges and lists (for example "45",
@@ -3984,6 +3990,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-015>>
 Priority:: should
+Refined by:: FR-1094 (Edit page and Done sit in the actions of the view bar, the hint of the edit mode in its status and ? popover; ADR-0126)
 
 When the operator holds the lock of the Live screen, the system shall put the
 shown control page into edit mode and show a bar across the page that names
@@ -4295,6 +4302,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-003>>
 Priority:: should
+Refined by:: FR-1094 (Scenes is one of the right-panel toggles of the Live view bar; ADR-0126)
 
 When the operator opens the Scenes panel from the Live screen, the system
 shall list the scenes of the project there for editing, with no separate
@@ -4680,6 +4688,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-048>>, <<NEED-015>>
 Priority:: should
+Refined by:: FR-1091, FR-1094, FR-1101 (Connections opens from ⋯ of Setup and Live; the matrix has its own view bar; ADR-0126)
 
 When the operator opens the connection matrix, the system shall show one row
 per control with its name, kind and page and one column per fixture with its
@@ -4796,6 +4805,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-050>>, <<NEED-015>>
 Priority:: should
+Refined by:: FR-1094 (the Session tab is a sub-view of the Live view bar; ADR-0126)
 
 The system shall offer a Session page as a kind of Live page, listed with the
 control pages and shown beside the fixed strip of masters, blackout, freeze,
@@ -5940,6 +5950,7 @@ Source:: Q-235, ADR-0023, prototype board Tablet
 Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-002>>
+Refined by:: FR-1087, FR-1089 (panels open and close with the toggles of the view bar; ADR-0126)
 
 While the wide layout is shown on a screen less than 1280 CSS pixels wide,
 the system shall show the fixture library, the property panel, the macros and
@@ -6184,6 +6195,7 @@ Source:: Q-264
 Status:: implemented
 Traces to:: <<NEED-020>>
 Approved by:: drjost, 2026-12-24
+Refined by:: FR-1095 (the count stays in the view bar, the legend moves into its ? popover; ADR-0126)
 
 While the operator views the Channels view, the system shall show the number
 of faders shown beside the number of channels set by hand, and a legend that
@@ -6196,6 +6208,7 @@ Source:: prototype board Channels (toolbar: "115 faders shown . 2 set by hand", 
 Status:: implemented
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Approved by:: drjost, 2026-12-24
+To be replaced by:: FR-1104, FR-1097 and FR-1103 (description, mute and solo hint and legend in the ? popover of the view bar, column headings inside each card, the view named by the top-bar tab and the sub-view; ADR-0126); becomes obsolete when they are implemented (drjost, 2026-12-27)
 
 While the operator views the Signal flow view, the system shall show the name
 of the fixture or control it traces as a title with its group and address, a
@@ -6362,6 +6375,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-040>>, <<NEED-038>>
 Priority:: should
+Refined by:: FR-1091 (Duplicate of the selection is in ⋯ of the Setup view bar at every width; ADR-0126)
 
 When the operator chooses Duplicate in the menu of a fixture row or of the
 selection in the patch list in Setup, the system shall add for each chosen
@@ -6605,6 +6619,363 @@ output the value of the other sources again when locate ends (FR-215).
 
 Source:: drjost, 2026-12-25 (chat), after FR-701: a shutter the file starts closed (Q-452) left located fixtures dark; refines the "open shutter" of FR-214
 
+== View bar: one layout for the controls of every view
+
+These requirements follow the design canvas "Harmonized view bar"
+(prototype docs/prototypes/view-bar) and ADR-0126, accepted by drjost on
+2026-12-27: "yes ... implement the layout change for sub panels. make sure
+no functionality get removed without me asking". The global top bar stays
+as it is. Setup, Live, Channels, Signal flow, Effects and Connections get
+one view bar directly below it with fixed zones in this order:
+
+. left-panel toggle: the left panel is always the source one drags from;
+. sub-views as one segmented control;
+. filters, the search field (same width everywhere), the count or status;
+. right-aligned actions, at most one filled primary button, then the ? button (legends and long hints) and the ⋯ button (rare actions);
+. right-panel toggle: the right panel always shows details of the selection.
+
+Settings and Projects get no view bar: each is one scrolling form with
+section headings, without sub-views, panels or a selection (FR-1102).
+
+=== Inventory: every item of the views and its new place
+
+Every control, filter, count, hint, legend and panel the views show today
+(read from client/src/screens and the components they use, 2026-12-27) and
+its place with the view bar. "Stays" means unchanged in the content; no item
+is removed (FR-1090). Rows, cards and cells inside the content (patch rows,
+fader strips, Signal flow cards, effect rows, matrix cells) keep their own
+buttons and are not listed one by one.
+
+[cols="1,3,3,3,1",options="header"]
+|===
+|View |Item |Today |With the view bar |FR
+
+|Setup |Sub-views Fixtures, Addresses, Stage plan |bar of the centre column |zone 2 |FR-1091
+|Setup |Library: manufacturer tree, its search, hint "Click to queue · drag to a group" |left column from 1280 px; button "Library (n)" in the bar below 1280 px |left panel with the toggle "Library (n)" at every width; content unchanged |FR-1093
+|Setup |To add: queue chips with ×, Clear, placement hint, plan error, "Add to patch (n)" |bottom of the Library |stays at the bottom of the left panel |FR-1093
+|Setup |Count "N fixtures · M selected" |bar |zone 3 count |FR-1091
+|Setup |Connections |link in the bar |⋯ |FR-1091
+|Setup |New group from N (with a selection) |bar, filled accent |zone 4 action, outlined |FR-1091
+|Setup |Select none |bar |⋯ |FR-1091
+|Setup |Locate (selection) |bar |zone 4 action |FR-1091
+|Setup |Duplicate of the selection (Ctrl+D) |bar below 1280 px only |⋯ at every width; row menu and Ctrl+D stay |FR-1091
+|Setup |Properties panel, Group channels panel, hint "Select one or more fixtures …" |right column from 1280 px; button "Properties (n)" below 1280 px |right panel with the toggle "Properties (n)" at every width; content unchanged |FR-1093
+|Setup |Notice of universes without a node with "Output settings" and "Dismiss"; drop error; banner "Move N fixtures" with Cancel |below the bar |stay below the view bar |FR-1091
+|Setup |Group headers (M, S, channels, ⋯), rows, area "Drop fixtures … for a new group" |content |stay |-
+|Setup |(new) search field "Search fixtures or groups"; primary "+ Add fixtures" |- |zone 3 search (Fixtures only); zone 4 primary opens the Library |FR-1092, FR-1093
+
+|Live |Fixed strip: grand master, Blackout, Freeze, Stop all, Tap, Speed |left of the page |stays left, always shown, no toggle (FR-380) |FR-1094
+|Live |Page tabs and the Session tab |page bar |zone 2 |FR-1094
+|Live |+ (add a page, edit mode) |end of the page tabs |end of zone 2 |FR-1094
+|Live |Session: bar and beat, BPM, Launch quantisation |page bar on the Session page |zone 3 status on the Session page |FR-1094
+|Live |Hint of the edit mode "Drag from the drawer …" |page bar |zone 3 status "Editing page"; full text in the ? popover |FR-1094
+|Live |Hint "Hold the button to edit this page." |page bar |zone 3 status |FR-1094
+|Live |Scenes, "Palettes · name", Position |page bar |right-panel toggle group in zone 5, one panel at a time |FR-1094
+|Live |Scenes, Palettes and Position panels |side panel, drawer or sheet |right panel, content unchanged |FR-1094
+|Live |Connections |page bar |⋯ |FR-1094
+|Live |Edit page (hold) and Done |page bar, far right |zone 4 action |FR-1094
+|Live |Drawer of the edit mode |below the page |stays below the page (Q-570) |FR-1094
+|Live |Page panel and Control properties of the edit mode |right of the page |stay right of the page |FR-1094
+|Live |Error, notice of left-out controls with Dismiss, "Create a layout" |content |stay |-
+
+|Channels |Universe tabs |toolbar |zone 2 |FR-1095
+|Channels |Used only / All 512; Both / Groups / Fixtures |toolbar |zone 3 filters |FR-1095
+|Channels |Filter field with × "Name, type, group or channels 1-24" |toolbar |zone 3 search |FR-1095
+|Channels |Count "N faders shown · M set by hand" |toolbar |zone 3 count |FR-1095
+|Channels |Legend "set by hand" and "16-bit: one fader for coarse and fine" |toolbar |? popover |FR-1095
+|Channels |Group mixer (drawer with group mixer, sliders of the selected fixtures, Clear selection) |toolbar |zone 4 action, drawer unchanged |FR-1095
+|Channels |Release all |toolbar |zone 4 action |FR-1095
+|Channels |Fixture properties (type, address, Change patch in Setup, quick colours, Release this fixture, Locate) |right column when a fixture header is clicked |right panel with the toggle "Properties" |FR-1096
+|Channels |Why sheet, text "Nothing matches …" |sheet, content |stay |-
+
+|Signal flow |Title "Signal flow · by fixture" or "· by control" |title row |shown by the selected top-bar tab and sub-view (Q-567) |FR-1103
+|Signal flow |Description "Every fixture channel with its sources …" with the mute and solo hint |title row |? popover, with a description for By control too |FR-1104
+|Signal flow |By fixture / By control |title row, right |zone 2 |FR-1097
+|Signal flow |Collapse all, Expand all |tool row |⋯ |FR-1097
+|Signal flow |Search field of each sub-view |tool row |zone 3 search |FR-1097
+|Signal flow |Count "N fixtures match" |tool row |zone 3 count |FR-1097
+|Signal flow |Filters All outputs / Drives now K / Could drive J (By control) |tool row |zone 3 filter |FR-1097
+|Signal flow |Legend Scene, Control, Effect, By hand, Processing |tool row, right |? popover |FR-1104
+|Signal flow |Column headings of By fixture and By control |inside each open card |stay inside each open card |FR-1104
+|Signal flow |Cards, links "Mix defaults" |content |stay |-
+|Signal flow |(new) Mix defaults |Settings only |right panel "Mix defaults"; Settings keeps it |FR-1098
+
+|Effects |Title "Effects" |title row |shown by the selected top-bar tab (Q-567) |FR-1103
+|Effects |In the show / Definitions |title row |zone 2 |FR-1099
+|Effects |Warnings of refused and flashing effects |below the title row |stay below the view bar |FR-1099
+|Effects |Groups and fixtures with its hint, counts, drag and click filter |left column |left panel with the toggle "Groups and fixtures" |FR-1099
+|Effects |Heading "1 of 1 in this show" |bar |zone 3 count |FR-1099
+|Effects |Find… |bar |zone 3 search |FR-1099
+|Effects |+ Effect with the menu of definitions, drop target "+ New effect on …" |bar |zone 4 primary, same menu and drop target |FR-1099
+|Effects |Running: chips with ■ each |second row |zone 3 status; chips that do not fit open from "+N" |FR-1099
+|Effects |Stop all effects |second row |zone 4 action |FR-1099
+|Effects |Rows, popups of a row (Apply to, drives, input, order, menu) |content |stay (Q-568) |-
+|Effects |Definitions list |left column of Definitions |stays as the left column |FR-1100
+|Effects |+ New effect |left column of Definitions |zone 4 primary |FR-1100
+|Effects |From library |left column of Definitions |zone 4 action |FR-1100
+|Effects |Store in library, Rename, Copy, Delete |left column of Definitions |⋯ |FR-1100
+|Effects |Status line, library dialog, rename, copy and delete dialogs |content, dialogs |stay |-
+
+|Connections |Title "Connections" |title row |name at the start of the view bar (the view has no top-bar tab) |FR-1101
+|Connections |All and the page tabs |title row |zone 2 |FR-1101
+|Connections |Layout choice (with more than one layout) |title row |zone 3 filter |FR-1101
+|Connections |Legend of the chip colours |title row, right |? popover |FR-1101
+|Connections |Details of the chosen fixture or control, hint "Click a fixture …" |right column from 1280 px, panel below |right panel with the toggle "Details" |FR-1101
+
+|Settings, Projects |All sections and their controls |one scrolling page |stay; no view bar |FR-1102
+|Phone tabs |Live: page tabs, Session, Palettes; Channels: filter, Release all; Setup: search; Effects: Stop all |own top rows |stay (FR-505, FR-949, FR-346, FR-510, FR-992) |FR-1089
+|===
+
+[#FR-1080]
+=== FR-1080: One view bar below the top bar
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-016>>
+Priority:: should
+
+While the wide layout shows Setup, Live, Channels, Signal flow, Effects or Connections, the system shall show directly below the unchanged top bar one view bar of one row that holds the controls of the view listed for it in the inventory, and no other toolbar row above the content.
+
+Source:: drjost, 2026-12-27 (asked for "a harmonized layout for all using an extended top bar"; after the prototype: "yes ... implement the layout change for sub panels"); ADR-0126
+
+[#FR-1081]
+=== FR-1081: Fixed order of the zones of the view bar
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+The system shall arrange the view bar from left to right as the left-panel toggle, the sub-view switch, the filters, the search field, the count or status, a gap, the actions, the primary action, the ? button, the ⋯ button and the right-panel toggle, and leave out each zone that a view or sub-view does not have without moving the others out of this order.
+
+Source:: prototype docs/prototypes/view-bar/Main.dc.html; ADR-0126
+
+[#FR-1082]
+=== FR-1082: Sub-views as one segmented control
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+When the operator picks a sub-view in the segmented control of the view bar, the system shall show that sub-view, mark it as chosen and show it again the next time the view opens on this device.
+
+Source:: ADR-0126 (Setup Fixtures, Addresses, Stage plan; Live pages and Session; Channels universes; Signal flow By fixture, By control; Effects In the show, Definitions; Connections All and pages)
+
+[#FR-1083]
+=== FR-1083: One search field in the same place and width
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+Where a view or sub-view has a search, the system shall show it in the view bar after the filters as one field 260 CSS pixels wide with a magnifier, a placeholder that names what it searches and a × button that clears it, clear it on Escape, and keep its text per sub-view until the operator clears it.
+
+Source:: ADR-0126; the matching rules of each search stay as in FR-346, FR-1021, FR-1030 and FR-987
+
+[#FR-1084]
+=== FR-1084: At most one filled primary button
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+The system shall show at most one filled primary button in a view bar, right of the other actions, and show every other action as an outlined button.
+
+Source:: ADR-0126 (primary: Setup "+ Add fixtures", Effects "+ Effect", Definitions "+ New effect")
+
+[#FR-1085]
+=== FR-1085: Rare actions in the ⋯ menu
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+When the operator opens the ⋯ menu of a view bar, the system shall list the rare actions of that view with their keyboard shortcut where one exists, show an action that does not apply to the current selection as disabled, run the chosen action and close the menu on a choice, on Escape or on a press outside it.
+
+Source:: ADR-0126; the entries per view are in FR-1091 to FR-1101
+
+[#FR-1086]
+=== FR-1086: Legends and long hints in a ? popover
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+When the operator presses the ? button of a view bar, the system shall show a popover with the legends and the long hints of that view and sub-view, and close it on a second press, on Escape or on a press outside it.
+
+Source:: ADR-0126; drjost, 2026-12-27 (legends and long hints move out of the bars; the description of Signal flow and the legends of Channels, Signal flow and Connections go there)
+
+[#FR-1087]
+=== FR-1087: Panel toggles remembered per view
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+When the operator presses the left-panel or the right-panel toggle of a view bar, the system shall open or close that panel beside the content from 1280 CSS pixels and as a drawer below 1280 CSS pixels (FR-502), show the toggle as pressed while the panel is open, and from 1280 CSS pixels open each panel again as it was left the next time the view opens on this device, starting with the panels open that are shown beside the content today.
+
+Source:: ADR-0126; panels shown beside the content today from 1280 px: Setup Library and Properties, Effects Groups and fixtures, Connections Details
+
+[#FR-1088]
+=== FR-1088: The view bar stays one row
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+If the zones of a view bar do not fit into one row, then the system shall move the actions other than the primary action into the ⋯ menu first and the filters next, keeping the panel toggles, the sub-view switch, the search field and the primary action in the row.
+
+Source:: ADR-0126 (wide layout from 1024 px, FR-501)
+
+[#FR-1089]
+=== FR-1089: The view bar on the phone
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+While the phone layout shows a view with a view bar, the system shall show in the view bar only the sub-view switch, a search button that opens the search field across the row and the ⋯ menu with the primary action first, then the filters, the other actions and the panels, open the panels as sheets from the bottom (FR-502), and keep the phone header (FR-500), the masters bar (FR-503) and the own top rows of the phone tabs Live, Channels, Setup and Effects (FR-505, FR-949, FR-346, FR-510, FR-992) as they are.
+
+Source:: ADR-0126; drjost, 2026-12-27 ("Phone: view bar shrinks to sub-views, a search icon and ⋯; panels open as sheets"); today this applies to Signal flow on the phone (FR-1031): Collapse all, Expand all and the filters of By control go into ⋯
+
+[#FR-1090]
+=== FR-1090: No item of a view is removed
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: must
+
+The system shall keep every control, filter, count, hint, legend and panel that Setup, Live, Channels, Signal flow, Effects and Connections offered before the view bar reachable in the view bar, its ⋯ menu, its ? popover, a panel or its old place in the content, as the inventory of this section lists it.
+
+Source:: drjost, 2026-12-27 ("make sure no functionality get removed without me asking")
+
+[#FR-1091]
+=== FR-1091: View bar of Setup
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Setup, the system shall show in its view bar the toggle "Library (n)", the sub-views Fixtures, Addresses and Stage plan, the count "N fixtures · M selected", the actions "New group from N" while fixtures are selected and Locate, the primary "+ Add fixtures", a ⋯ menu with Duplicate (Ctrl+D), Select none and Connections, and the toggle "Properties (n)", and keep the notice of universes without a node, the drop error and the banner of a move by touch below the view bar.
+
+Source:: ADR-0126; prototype docs/prototypes/view-bar (Setup); refines FR-322, FR-527, FR-319, FR-214, FR-712, FR-435
+
+[#FR-1092]
+=== FR-1092: Search the patch list in Setup
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-018>>
+Priority:: could
+
+While text is in the search field of Setup and the sub-view Fixtures is shown, the system shall list only the fixtures whose name, fixture type or group contains the text, ignoring case, and hide the groups with no such fixture.
+
+Source:: prototype docs/prototypes/view-bar ("Search fixtures or groups"); same rule as the phone list (FR-510); the sub-views Addresses and Stage plan show no search field
+
+[#FR-1093]
+=== FR-1093: Panels of Setup
+Status:: draft
+Traces to:: <<NEED-040>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Setup, the system shall show the Library with the fixtures to add and "Add to patch" as the left panel and the property panel, the group channels panel or the hint for an empty selection as the right panel, each with unchanged content, and open the left panel with the focus in its search field when the operator chooses "+ Add fixtures".
+
+Source:: ADR-0126; refines FR-303, FR-502, FR-322
+
+[#FR-1094]
+=== FR-1094: View bar of Live
+Status:: draft
+Traces to:: <<NEED-015>>, <<NEED-050>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Live, the system shall show in its view bar the page tabs and the Session tab with "+" in edit mode, on the Session page the bar and beat, BPM and Launch, in edit mode the status "Editing page" with the hint of the edit mode in the ? popover, the action "Edit page" held to edit or Done, a ⋯ menu with Connections, and the toggles Scenes, "Palettes · name" and Position that open one right panel at a time, and keep the fixed strip of FR-380 at the left without a toggle and the drawer and the page or control properties of the edit mode at their places.
+
+Source:: ADR-0126; prototype docs/prototypes/view-bar (Live); refines FR-505, FR-440, FR-455, FR-444, FR-545, FR-525, FR-937, FR-435; FR-380 unchanged (the masters stay in reach)
+
+[#FR-1095]
+=== FR-1095: View bar of Channels
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Channels, the system shall show in its view bar the universe tabs as sub-views, the filters Used only or All 512 and Both, Groups or Fixtures, the filter field, the count of faders shown and set by hand, the actions Group mixer and Release all, the ? popover with the legend of a channel set by hand and of a 16-bit fader, and the toggle "Properties".
+
+Source:: ADR-0126; prototype docs/prototypes/view-bar (Channels); refines FR-334, FR-344, FR-346, FR-343, FR-640; Release all stays a visible action (it undoes settings by hand at once) where the prototype put it into ⋯
+
+[#FR-1096]
+=== FR-1096: Fixture properties as the right panel of Channels
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-002>>
+Priority:: should
+
+When the operator clicks the header of a fixture in Channels, the system shall show the properties of that fixture in the right panel, mark the toggle "Properties" as pressed and, after the panel is closed with the toggle or its close button, show the same fixture when the toggle opens the panel again.
+
+Source:: ADR-0126; refines FR-331, FR-332, FR-349 (properties beside the faders)
+
+[#FR-1097]
+=== FR-1097: View bar of Signal flow
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Signal flow, the system shall show in its view bar the sub-views By fixture and By control, the three output filters of By control (FR-1030) while By control is shown, the search field of the chosen sub-view, the count of matches, a ⋯ menu with Collapse all and Expand all, the ? popover with the description of the sub-view and the legend of the source colours, and the toggle "Mix defaults".
+
+Source:: ADR-0126; prototype docs/prototypes/view-bar (Signal flow); the content of the ? popover and the column headings: FR-1104; replaces FR-641 with FR-1104 and FR-1103; refines FR-1019, FR-1021, FR-1029, FR-1030, FR-1032, FR-1045
+
+[#FR-1098]
+=== FR-1098: Mix defaults as the right panel of Signal flow
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-078>>
+Priority:: could
+
+While the right panel of Signal flow is open, the system shall show in it the mix rule of each channel type of FR-1037, changeable there with the same effect as in Settings, which keeps its own Mix defaults section.
+
+Source:: ADR-0126; prototype docs/prototypes/view-bar (right panel "Mix defaults"); the links "Mix defaults" of a channel keep opening Settings (FR-1017)
+
+[#FR-1099]
+=== FR-1099: View bar of Effects, In the show
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows the sub-view In the show of Effects, the system shall show in its view bar the toggle "Groups and fixtures", the sub-views In the show and Definitions, the search field "Find an effect", the count of shown instances, the running instances as chips with a stop button each and "+N" opening the chips that do not fit, the action Stop all effects and the primary "+ Effect" with its menu of definitions and its drop target, and keep the warnings of refused and flashing effects below the view bar.
+
+Source:: ADR-0126; prototype docs/prototypes/view-bar (Effects: "The second toolbar row moves up into the view bar"); refines FR-981, FR-986, FR-987, FR-991, FR-838, NFR-072
+
+[#FR-1100]
+=== FR-1100: View bar of Effects, Definitions
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows the sub-view Definitions of Effects, the system shall show in its view bar the sub-views, the action "From library", the primary "+ New effect" and a ⋯ menu with Store in library, Rename, Copy and Delete for the chosen definition, and keep the list of definitions as the left column.
+
+Source:: ADR-0126; refines FR-800, FR-821, FR-845
+
+[#FR-1101]
+=== FR-1101: View bar of Connections
+Status:: draft
+Traces to:: <<NEED-048>>, <<NEED-002>>
+Priority:: should
+
+While the wide layout shows Connections, the system shall show in its view bar the name Connections, All and the page tabs of the layout as sub-views, the choice of the layout where the show has more than one, the ? popover with the legend of the chip colours and the toggle "Details" of the right panel with the details of the chosen fixture or control.
+
+Source:: ADR-0126; Connections has no tab in the top bar, so its name stays at the start of the view bar; refines FR-435, FR-437, FR-439
+
+[#FR-1102]
+=== FR-1102: Settings and Projects without a view bar
+Status:: draft
+Traces to:: <<NEED-016>>, <<NEED-031>>
+Priority:: should
+
+The system shall show Settings and Projects without a view bar, each as one scrolling page with its section headings and controls as today.
+
+Source:: ADR-0126 (no sub-views, panels or selection to put into a view bar); FR-526 unchanged
+
+[#FR-1103]
+=== FR-1103: No page title inside Signal flow and Effects
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: could
+
+While the wide layout shows Signal flow or Effects, the system shall show no page title inside the view, the selected tab of the top bar and the selected sub-view naming what is shown.
+
+Source:: prototype docs/prototypes/view-bar ("page titles and descriptions inside content go"); waits for Q-567
+
+[#FR-1104]
+=== FR-1104: Description, hint, legend and column headings of Signal flow
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-020>>
+Priority:: should
+
+While the wide layout shows Signal flow, the system shall show in the ? popover of the view bar the description of the chosen sub-view, for By fixture "Every fixture channel with its sources in priority order (drag to change) and its mix rule. Set by hand always wins. M mutes a fixture, S solos it." and for By control that each card lists the output channels a fader, scene or effect instance is connected to, with whether it drives each now, and that a row opens to all sources of that channel, together with the legend of the colours of Scene, Control, Effect, By hand and Processing, and show the column headings inside every open card, SOURCES · TOP = HIGHER PRIORITY, MIX RULE, PROCESSING, MASTERS and DMX OUTPUT in By fixture and OUTPUT CHANNEL · VIA, ADDRESS, STATUS, SENDS and OUTPUT in By control.
+
+Source:: drjost, 2026-12-27 (via the coordinator: FR-641 no longer fits the By fixture and By control design; write its replacement, legend and hint into the ? popover, nothing dropped); ADR-0126; replaces FR-641 together with FR-1097 and FR-1103. The title naming the traced fixture or control of FR-641 has no successor since By fixture and By control show all fixtures and controls as cards, each card naming its own fixture or control with group and address (FR-1032, FR-1045); the view itself is named by the top-bar tab and the sub-view (FR-1103, Q-567). The hint "Pick a fixture … / Pick a control …" of FR-641 described the picking of the old design and becomes the description of each sub-view above.
+
 == Effects as inputs: definitions, steps and instances
 
 These requirements follow ADR-0110 and ADR-0111 (both proposed) and the
@@ -6619,6 +6990,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
+Refined by:: FR-1100 (+ New effect, Rename, Copy and Delete sit in the view bar of Definitions; ADR-0126)
 
 The system shall let the operator create, name, copy and delete effect
 definitions, each made of one Input block of named lanes, an ordered list of
@@ -6913,6 +7285,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-007>>
 Priority:: should
+Refined by:: FR-1100 (From library and Store in library sit in the view bar of Definitions; ADR-0126)
 
 The system shall save each definition used by a show in its show file, and
 let the operator store a definition in a library on the server from which
@@ -7730,6 +8103,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-077>>, <<NEED-019>>
 Priority:: should
+Refined by:: FR-1094 ("Palettes · name" is one of the right-panel toggles of the Live view bar; ADR-0126)
 
 When the operator opens Palettes from the top bar of the Live screen, whose
 button shows "Palettes" and the name of the master palette, the system
@@ -8289,6 +8663,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
+Refined by:: FR-1097 (Collapse all and Expand all are in ⋯ of the view bar; ADR-0126)
 
 When the operator chooses Collapse all or Expand all in the By fixture view,
 the system shall fold or unfold every fixture card of the view.
@@ -8315,6 +8690,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
+Refined by:: FR-1083, FR-1097 (the search field sits in the view bar; ADR-0126)
 
 When the operator types into the search field of the By fixture view, the
 system shall match the text against fixture names, channel names, source
@@ -8396,6 +8772,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
+Refined by:: FR-1097 (the view switch is the sub-view control of the view bar; ADR-0126)
 
 When the operator switches the Signal flow view to By control with the view
 switch in its header, the system shall show one card for each fader, scene
@@ -8471,6 +8848,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
+Refined by:: FR-1083, FR-1097 (search and filters sit in the view bar; ADR-0126)
 
 While the operator searches or filters in the By control view, the system
 shall match control names, output channel names, channel numbers and DMX
@@ -8502,6 +8880,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
+Refined by:: FR-1097 (the view switch is the sub-view control of the view bar; ADR-0126)
 
 When the operator opens the Signal flow view By fixture, chosen with the
 view switch in its header, the system shall show one card for every patched
@@ -8511,6 +8890,23 @@ and when it is folded one line naming each channel with its value and the
 source that counts, such as "Dimmer 80% from Fader 1 · Red 100% from Scenes".
 
 Source:: drjost, 2026-12-27 ("for the by fixture view we also dont need the left sidebar"); prototype Main.dc.html (fixture cards, M and S as today, folded summary)
+
+[#FR-1046]
+=== FR-1046: Signal flow by fixture: hide channels without a source
+Status:: implemented
+Approved by:: drjost, 2026-12-27
+Traces to:: <<NEED-044>>, <<NEED-020>>
+Priority:: should
+
+While the option "Hide channels without a source" of the By fixture view is
+on, which it is until the operator turns it off and which the device
+remembers, the system shall hide, also on a phone, every output channel that
+has no connected source, not even a value set by hand, from the channel
+cards, the folded line and the search results, and shall show on each fixture
+card with hidden channels, which stays visible, how many are hidden, such as
+"5 channels without a source hidden".
+
+Source:: drjost, 2026-12-27 ("signal flow per fixture: add an option to hide unassigned output channels to declutter the ui. this option is default on")
 
 [#FR-1033]
 === FR-1033: Each output channel keeps a priority order of its sources
@@ -9036,6 +9432,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
+Refined by:: FR-1099 (the screen gets the view bar of Effects; ADR-0126)
 
 While the effects screen is shown on a tablet or computer, the system shall
 show a scrollable list with one row per instance, each with a narrow input
@@ -9106,6 +9503,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
+Refined by:: FR-1099 ("+ Effect" is the primary button of the view bar; ADR-0126)
 
 When the operator chooses "+ Effect" on the effects screen and picks a
 definition, the system shall add an instance of it named after the
@@ -9121,6 +9519,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: could
+Refined by:: FR-1099 (Groups and fixtures is the left panel with a toggle; ADR-0126)
 
 The system shall show beside the effect list the groups with their fixtures
 and group channels, each with the number of instances that use it, show only
@@ -9176,6 +9575,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-006>>
 Priority:: should
+Refined by:: FR-1099 (the running chips and Stop all effects sit in the view bar; ADR-0126)
 
 The system shall list the running instances with their targets and a stop
 button each, stop every one of them, however it was started, with one Stop
