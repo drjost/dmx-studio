@@ -12461,7 +12461,7 @@ an own standard-library tool (Q-655, ADR-0139).
 
 [#FR-1303]
 === FR-1303: Third-party notices in every release archive
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
@@ -12472,7 +12472,7 @@ program, `README.adoc` and `LICENSE`.
 
 [#FR-1304]
 === FR-1304: Content of the third-party notices
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
@@ -12486,7 +12486,7 @@ that the bundled SQLite is in the public domain.
 
 [#FR-1305]
 === FR-1305: Generate the notices with an own tool
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
@@ -12499,7 +12499,7 @@ licence file of the Inter font, using only the Python standard library.
 
 [#FR-1306]
 === FR-1306: Refuse components without a known licence
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
@@ -12511,7 +12511,7 @@ leaving `THIRD_PARTY_LICENSES.txt` unchanged.
 
 [#FR-1307]
 === FR-1307: Keep the notices current
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
@@ -12536,7 +12536,7 @@ unknown or missing licence fails.
 
 [#FR-1309]
 === FR-1309: Show the licences in the app
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: should

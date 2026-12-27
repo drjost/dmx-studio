@@ -2766,13 +2766,20 @@
 |<<FR-1300,FR-1300>> |One view bar for Effects |draft |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |<<ADR-0137,ADR-0137>> |– |–
 |<<FR-1301,FR-1301>> |Groups and fixtures as the right panel of Effects |draft |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-708,US-708>> |– |– |–
 |<<FR-1302,FR-1302>> |Search effects and instances |draft |<<NEED-070,NEED-070>> |<<US-708,US-708>> |– |– |–
-|<<FR-1303,FR-1303>> |Third-party notices in every release archive |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
-|<<FR-1304,FR-1304>> |Content of the third-party notices |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
-|<<FR-1305,FR-1305>> |Generate the notices with an own tool |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
-|<<FR-1306,FR-1306>> |Refuse components without a known licence |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
-|<<FR-1307,FR-1307>> |Keep the notices current |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
+|<<FR-1303,FR-1303>> |Third-party notices in every release archive |implemented |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
+|<<FR-1304,FR-1304>> |Content of the third-party notices |implemented |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |`+client/tests/about.test.ts+` +
+`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
+|<<FR-1305,FR-1305>> |Generate the notices with an own tool |implemented |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |`+client/tests/about.test.ts+` +
+`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
+|<<FR-1306,FR-1306>> |Refuse components without a known licence |implemented |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
+|<<FR-1307,FR-1307>> |Keep the notices current |implemented |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |`+server/tests/it/licences.rs+` |`+server/src/licences.rs+`
 |<<FR-1308,FR-1308>> |Allow list for dependency licences |draft |<<NEED-083,NEED-083>> |<<US-712,US-712>> |<<ADR-0139,ADR-0139>> |– |–
-|<<FR-1309,FR-1309>> |Show the licences in the app |draft |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |– |–
+|<<FR-1309,FR-1309>> |Show the licences in the app |implemented |<<NEED-083,NEED-083>> |<<US-709,US-709>> |<<ADR-0139,ADR-0139>> |`+client/tests/about.test.ts+` +
+`+server/tests/it/licences.rs+` |`+client/src/phone/PhoneSettings.svelte+` +
+`+client/src/screens/SettingsScreen.svelte+` +
+`+client/src/screens/settings/About.svelte+` +
+`+server/src/licences.rs+` +
+`+server/src/web.rs+`
 |<<FR-1310,FR-1310>> |The built-in library holds only dmx-studio's own fixture types |draft |<<NEED-083,NEED-083>>, <<NEED-084,NEED-084>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
 |<<FR-1311,FR-1311>> |Guard the repository against converted library data |draft |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–
 |<<FR-1312,FR-1312>> |The library build writes outside the repository |draft |<<NEED-083,NEED-083>> |<<US-710,US-710>> |<<ADR-0138,ADR-0138>> |– |–

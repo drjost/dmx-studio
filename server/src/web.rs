@@ -38,6 +38,7 @@ use crate::engine::{
 use crate::hotspot::HotspotSettings;
 use crate::import;
 use crate::layouts::{Layout, Link, StoredPosition};
+use crate::licences::{self, About};
 use crate::library::{self, Found, Library};
 use crate::mdns::{HostName, check_host_name};
 use crate::midi::{MidiInput, MidiLink};
@@ -1678,6 +1679,7 @@ impl WebServer {
             .route("/api/projects/{name}/file", get(download))
             .route("/api/projects/files", post(upload))
             .route("/api/library/files/{name}", post(import_fixture_file))
+            .route("/api/about", get(about))
             .fallback(get(file))
             .with_state(app);
         if let Some(network) = &network {
@@ -1743,6 +1745,11 @@ impl Drop for WebServer {
             let _ = thread.join();
         }
     }
+}
+
+// @req FR-1309
+async fn about() -> axum::Json<About> {
+    axum::Json(licences::about())
 }
 
 // @req FR-008

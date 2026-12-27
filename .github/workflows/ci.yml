@@ -122,6 +122,10 @@ jobs:
 
       - name: Setup
         run: python3 tools/sdd_profile.py run setup
+      # rust-ts: THIRD_PARTY_LICENSES.txt matches the lock files (ADR-0139).
+      - if: steps.profile.outputs.name == 'rust-ts'
+        name: Third-party notices are current
+        run: python3 tools/third_party_licences.py --check
       - name: Lint
         run: python3 tools/sdd_profile.py run lint
       - name: Test

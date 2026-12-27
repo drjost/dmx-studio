@@ -9,6 +9,7 @@ pub mod fade;
 pub mod hotspot;
 pub mod import;
 pub mod layouts;
+pub mod licences;
 pub mod library;
 pub mod library_build;
 pub mod mdns;

@@ -33,6 +33,10 @@ jobs:
           npm --prefix client ci --no-fund --no-audit
           npm --prefix client run build
           test -f client/dist/index.html || { echo "::error::client/dist/index.html missing"; exit 1; }
+      # The notices do not depend on the platform; one job checks them (ADR-0139).
+      - name: Third-party notices are current
+        if: matrix.name == 'linux-x86_64'
+        run: python3 tools/third_party_licences.py --check
       - name: Build the server
         run: |
           cargo build --manifest-path server/Cargo.toml --release --locked
@@ -52,10 +56,10 @@ jobs:
           base="dmx-studio-${GITHUB_REF_NAME#v}-${{ matrix.name }}"
           if [ "${{ matrix.name }}" = windows-x86_64 ]; then
             cp "$PROGRAM.exe" dmx-studio.exe
-            7z a "dist/$base.zip" dmx-studio.exe README.adoc LICENSE*
+            7z a "dist/$base.zip" dmx-studio.exe README.adoc LICENSE* THIRD_PARTY_LICENSES.txt
           else
             [ "$PROGRAM" = dmx-studio ] || cp "$PROGRAM" dmx-studio
-            tar -czf "dist/$base.tar.gz" dmx-studio README.adoc LICENSE*
+            tar -czf "dist/$base.tar.gz" dmx-studio README.adoc LICENSE* THIRD_PARTY_LICENSES.txt
           fi
       - uses: actions/upload-artifact@v7
         with:
