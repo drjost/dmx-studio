@@ -8070,7 +8070,7 @@ Source:: drjost, 2026-12-26 (decision 17: "saved instances convert automatically
 
 [#FR-968]
 === FR-968: Run a definition once per fixture in the instance order
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-004>>
 Priority:: should
@@ -8085,7 +8085,7 @@ Source:: orchestrator with drjost, 2026-12-26 (agreed in principle: "the instanc
 
 [#FR-969]
 === FR-969: A lane that does not differ per fixture is sent to all
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8098,7 +8098,7 @@ Source:: orchestrator with drjost, 2026-12-26 (agreed in principle: "single-valu
 
 [#FR-970]
 === FR-970: Built-in input Position
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8142,7 +8142,7 @@ Source:: drjost, 2026-12-26 (decision 5: "shown only for phased effects"); proto
 
 [#FR-973]
 === FR-973: A per-fixture output lane is found from the definition
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8157,7 +8157,7 @@ Source:: drjost, 2026-12-26 (answer "yes" to: phased is derived from the definit
 
 [#FR-974]
 === FR-974: Each target on its own
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8186,7 +8186,7 @@ Source:: drjost, 2026-12-26 (decision 10; answer to the error scope: "yes only o
 
 [#FR-976]
 === FR-976: An instance on a group channel mixes with its fader
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
@@ -8213,7 +8213,7 @@ Source:: drjost, 2026-12-26 (decision 6: Spread loses its order choices but keep
 
 [#FR-978]
 === FR-978: Pattern step along the instance order
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: should
@@ -8227,7 +8227,7 @@ Source:: drjost, 2026-12-26 (decision 6: Pattern counts in the instance order); 
 
 [#FR-979]
 === FR-979: Built-in inputs added by hand
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
@@ -8461,7 +8461,7 @@ Source:: drjost, 2026-12-26 (answer "ok to your recommendation": a fixture in tw
 
 [#FR-997]
 === FR-997: Direction Same for all
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should

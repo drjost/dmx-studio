@@ -2,6 +2,7 @@
 import type { ChannelValue } from "./ChannelValue";
 import type { ControlLevel } from "./ControlLevel";
 import type { CrossfaderState } from "./CrossfaderState";
+import type { EffectCellError } from "./EffectCellError";
 import type { Effects } from "./Effects";
 import type { FixtureId } from "./FixtureId";
 import type { FixtureState } from "./FixtureState";
@@ -191,4 +192,15 @@ flashing_effects?: Array<string>,
  * The messages about effect definitions refused from the loaded project
  * (NFR-072).
  */
-refused_effects?: Array<string>, };
+refused_effects?: Array<string>, 
+/**
+ * By definition name, the outputs whose value differs between fixtures;
+ * only the instances of a listed definition have a Direction (FR-972,
+ * FR-973).
+ */
+per_fixture_outputs?: { [key in string]: Array<string> }, 
+/**
+ * The group channels that a lane does not drive because its value
+ * differs between fixtures (FR-975).
+ */
+effect_errors?: Array<EffectCellError>, };

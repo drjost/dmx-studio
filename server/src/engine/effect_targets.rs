@@ -4,10 +4,10 @@
 //!
 //! @req FR-960, FR-962, FR-963, FR-964, FR-965, FR-966, FR-996
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use super::{Attribute, Engine, EngineError, Fixture, FixtureId, Group, NAMED, Placement};
-use crate::effects::{EffectChannel, EffectChoice, EffectInstance, EffectTarget};
+use crate::effects::{EffectChannel, EffectChoice, EffectDirection, EffectInstance, EffectTarget};
 
 /// The group of the first targeted group that holds `fixture`.
 // @req FR-996
@@ -23,6 +23,63 @@ pub(super) fn owner<'a>(
             .then_some(group.as_str()),
         _ => None,
     })
+}
+
+/// The number of each fixture of the order, from 0, and the count of its
+/// line: the whole order, or with Each target on its own the fixtures of one
+/// targeted group or the single fixtures together. An effect that is not
+/// `phased` numbers from the first.
+// @req FR-968, FR-971, FR-972, FR-974, FR-997
+pub(super) fn numbers(
+    instance: &EffectInstance,
+    groups: &[Group],
+    phased: bool,
+) -> Vec<(usize, usize)> {
+    let direction = if phased {
+        instance.direction
+    } else {
+        EffectDirection::LeftToRight
+    };
+    let lines: Vec<Option<&str>> = instance
+        .order
+        .iter()
+        .map(|&f| {
+            instance
+                .each_target
+                .then(|| owner(instance, groups, f))
+                .flatten()
+        })
+        .collect();
+    let mut counts: HashMap<Option<&str>, usize> = HashMap::new();
+    let places: Vec<usize> = lines
+        .iter()
+        .map(|line| {
+            let count = counts.entry(*line).or_default();
+            *count += 1;
+            *count - 1
+        })
+        .collect();
+    lines
+        .iter()
+        .zip(places)
+        .map(|(line, place)| number(direction, place, counts[line]))
+        .collect()
+}
+
+/// The number and the count that `direction` gives the fixture at `place` of
+/// a line of `n`.
+// @req FR-971, FR-997
+fn number(direction: EffectDirection, place: usize, n: usize) -> (usize, usize) {
+    // The distance from the nearer end, and how many distances there are.
+    let from_end = place.min(n - 1 - place);
+    let half = n.div_ceil(2);
+    match direction {
+        EffectDirection::LeftToRight => (place, n),
+        EffectDirection::RightToLeft => (n - 1 - place, n),
+        EffectDirection::Mirror => (from_end, half),
+        EffectDirection::CentreOut => (half - 1 - from_end, half),
+        EffectDirection::SameForAll => (0, 1),
+    }
 }
 
 /// The fixtures of the targeted groups and the single fixtures, each once, in
@@ -84,8 +141,7 @@ pub(super) fn settle(instance: &mut EffectInstance, groups: &[Group], fixtures: 
     }
     instance.targets = targets;
     let members = members(&instance.targets, groups, fixtures);
-    let group_of: std::collections::HashMap<FixtureId, Option<&str>> =
-        members.iter().copied().collect();
+    let group_of: HashMap<FixtureId, Option<&str>> = members.iter().copied().collect();
     let mut placed = HashSet::new();
     let mut order: Vec<FixtureId> = instance
         .order
@@ -273,6 +329,26 @@ impl Engine {
         if choices.is_empty() {
             instance.channels.remove(&output);
         }
+        self.replace_instance(instance)
+    }
+
+    /// Sets how the order of one instance gives its fixtures their numbers.
+    // @req FR-971, FR-997
+    pub fn set_effect_direction(
+        &mut self,
+        name: &str,
+        direction: EffectDirection,
+    ) -> Result<(), EngineError> {
+        let mut instance = self.instance(name)?.clone();
+        instance.direction = direction;
+        self.replace_instance(instance)
+    }
+
+    /// Numbers each target of one instance on its own, or all as one line.
+    // @req FR-974
+    pub fn set_effect_each_target(&mut self, name: &str, on: bool) -> Result<(), EngineError> {
+        let mut instance = self.instance(name)?.clone();
+        instance.each_target = on;
         self.replace_instance(instance)
     }
 

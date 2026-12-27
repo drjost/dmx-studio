@@ -135,6 +135,26 @@ pub enum BuiltIn {
     Count,
     /// The mixed value of the channel the instance acts on (FR-816).
     Before,
+    /// The place of the fixture along the order, 0 at the first to 1 at the
+    /// last (FR-970).
+    Position,
+}
+
+/// How the fixtures of a phased instance are numbered along its order
+/// (FR-971).
+// @req FR-971, FR-997
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum EffectDirection {
+    #[default]
+    LeftToRight,
+    RightToLeft,
+    /// From both ends towards the centre.
+    Mirror,
+    /// From the centre towards both ends.
+    CentreOut,
+    /// Every fixture is number 1 of 1.
+    SameForAll,
 }
 
 /// An input of a definition (FR-801).
@@ -784,6 +804,15 @@ pub struct EffectInstance {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<FixtureId>>")]
     pub order: Vec<FixtureId>,
+    /// How the order gives the fixtures their numbers (FR-971).
+    #[serde(default, skip_serializing_if = "is_default")]
+    #[ts(optional, as = "Option<EffectDirection>")]
+    pub direction: EffectDirection,
+    /// Each targeted group and the single fixtures together are numbered on
+    /// their own (FR-974).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub each_target: bool,
     /// By input name; an input without one keeps its default.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     #[ts(optional, as = "Option<BTreeMap<String, EffectConnection>>")]
@@ -806,6 +835,10 @@ impl EffectInstance {
         let choices = self.channels.get(output)?;
         choices.iter().find(|c| c.target.as_ref() == target)
     }
+}
+
+fn is_default(direction: &EffectDirection) -> bool {
+    *direction == EffectDirection::default()
 }
 
 fn is_zero(value: &u32) -> bool {

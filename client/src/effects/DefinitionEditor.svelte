@@ -264,6 +264,9 @@
               <button type="button" class="fx-mi" onclick={() => builtin("Fixture")}>
                 Fixture · index and count
               </button>
+              <button type="button" class="fx-mi" onclick={() => builtin("Position")}>
+                Position · 0 to 1 along the order
+              </button>
               <button type="button" class="fx-mi" onclick={() => builtin("Before")}>
                 Value before the effect
               </button>

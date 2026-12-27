@@ -624,7 +624,7 @@ export function addInput(
   return { value: { ...d, inputs: [...d.inputs, input] } };
 }
 
-export type BuiltInChoice = "Tempo" | "Fixture" | "Before";
+export type BuiltInChoice = "Tempo" | "Fixture" | "Position" | "Before";
 
 /** The built-in inputs, added by hand; Fixture brings index and count (FR-979). */
 export function addBuiltin(d: EffectDefinition, which: BuiltInChoice): Result<EffectDefinition> {
@@ -647,7 +647,16 @@ export function addBuiltin(d: EffectDefinition, which: BuiltInChoice): Result<Ef
               builtin: "Before" as const,
             },
           ]
-        : (["Fixture", "Count"] as const).map((name) => ({
+        : which === "Position"
+          ? [
+              {
+                name: "Position",
+                kind: { type: "Number" as const, low: 0, high: 1 },
+                default: 0,
+                builtin: "Position" as const,
+              },
+            ]
+          : (["Fixture", "Count"] as const).map((name) => ({
             name,
             kind: { type: "Number" as const, low: 0, high: 255 },
             default: 0,
@@ -997,7 +1006,8 @@ export function laneGrid(d: EffectDefinition): LaneRow[] {
   const list = steps(d);
   const perFixture = new Map<string, number>();
   d.inputs.forEach((i) => {
-    if (i.builtin === "Fixture" || i.builtin === "Before") perFixture.set(i.name, 0);
+    if (i.builtin === "Fixture" || i.builtin === "Position" || i.builtin === "Before")
+      perFixture.set(i.name, 0);
   });
   list.forEach((step, k) => {
     const random = step.kind === "Random" && (step.settings?.per_fixture?.value ?? 1) > 0.5;

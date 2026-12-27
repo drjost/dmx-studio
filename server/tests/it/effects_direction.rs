@@ -267,9 +267,7 @@ fn a_definition_is_phased_only_when_an_output_can_differ_between_fixtures() {
             lane,
         )
     };
-    let script = |text: &str| {
-        step(1, StepKind::Script, &[], &[formula(change("Level"), text)])
-    };
+    let script = |text: &str| step(1, StepKind::Script, &[], &[formula(change("Level"), text)]);
     let cases = [
         // Per fixture through a chain of steps; the other output is not.
         (
@@ -305,11 +303,21 @@ fn a_definition_is_phased_only_when_an_output_can_differ_between_fixtures() {
             vec![],
         ),
         (
-            definition("Script", vec![dmx("Level")], vec![script("i / n")], &["Level"]),
+            definition(
+                "Script",
+                vec![dmx("Level")],
+                vec![script("i / n")],
+                &["Level"],
+            ),
             vec!["Level"],
         ),
         (
-            definition("Wave", vec![dmx("Level")], vec![script("value")], &["Level"]),
+            definition(
+                "Wave",
+                vec![dmx("Level")],
+                vec![script("value")],
+                &["Level"],
+            ),
             vec![],
         ),
         // A step that replaces the lane ends the difference.
@@ -382,7 +390,12 @@ fn a_phased_lane_on_a_group_channel_is_an_error_except_with_same_for_all() {
         .set_effect_definition(definition(
             "Fan",
             Vec::new(),
-            vec![step(1, StepKind::Spread, &[("phase", 0.4)], &[add("Intensity")])],
+            vec![step(
+                1,
+                StepKind::Spread,
+                &[("phase", 0.4)],
+                &[add("Intensity")],
+            )],
             &["Intensity"],
         ))
         .unwrap();
