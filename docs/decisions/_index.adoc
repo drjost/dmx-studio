@@ -153,3 +153,7 @@ include::0122-effect-instances-have-several-targets-and-one-fixture-order-that-s
 include::0123-sources-of-a-channel-form-ordered-stacks-with-a-selectable-mix-mode.adoc[leveloffset=+1]
 
 include::0124-each-output-channel-has-a-source-priority-order-and-a-selectable-mix-rule.adoc[leveloffset=+1]
+
+include::0125-a-button-holds-an-ordered-list-of-actions-for-press-and-release.adoc[leveloffset=+1]
+
+include::0126-one-view-bar-with-fixed-zones-below-the-top-bar-in-every-view.adoc[leveloffset=+1]
