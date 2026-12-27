@@ -1,0 +1,17 @@
+[#US-651]
+= US-651: Save the current scene from the masters strip
+Status:: draft
+Traces to:: <<FR-1125>>, <<FR-1128>>, <<FR-1129>>, <<FR-1130>>, <<FR-1131>>, <<FR-1141>>
+
+As a lighting operator, I want to see in the fixed strip which scene is
+current and whether I changed it, and to save it or save the desk as a new
+scene there, so that I keep my changes without leaving Live.
+
+== Acceptance criteria
+
+* Given Verse recalled and its fade finished, then the SCENE block under the grand master shows Verse and "as saved", and Save is disabled.
+* Given Verse holds Front wash, when the operator moves Front wash, then the block shows "● modified" blinking (steady with reduced motion) and the scene button of Verse blinks.
+* Given the operator also moved Haze, which Verse does not hold, when they press Save without ticking Haze, then Verse stores the new Front wash level and still holds no part for Haze; with the chip Haze ticked, Save adds Haze with its level.
+* Given any state, when the operator presses Save as new, then a scene "Scene 5" holding every part with its present setting becomes the current scene and is selected in the Scenes panel for renaming.
+* Given a recall with a fade time of 3 s, then the block shows "fading" with the seconds left and the fade itself does not mark the scene modified.
+* Given the operator set the raw channel Fog of a fixture to DMX 128 by hand on the Channels page, which no control owns, when they press Save as new, then the look of that fixture in the new scene holds Fog at DMX 128.

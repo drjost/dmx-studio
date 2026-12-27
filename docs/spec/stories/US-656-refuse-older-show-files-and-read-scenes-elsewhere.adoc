@@ -1,0 +1,18 @@
+[#US-656]
+= US-656: Refuse older show files and read scenes elsewhere as before
+Status:: draft
+Traces to:: <<FR-1142>>, <<FR-1140>>, <<FR-1144>>, <<FR-1145>>, <<FR-1146>>
+
+As a lighting operator, I want a clear message when I open a show file of
+the format before scene parts, and scenes to show up correctly in Signal
+flow, flash, fallback, crossfader and the Status display, so that I know
+where I stand and nothing behaves unexpectedly.
+
+== Acceptance criteria
+
+* Given a project file of the format version before scene parts, when the operator imports it, then it is refused with a message that its format version is no longer supported, naming its version and the version the server reads, and all projects are unchanged.
+* Given the example show examples/demo-venue.dmxstudio.json, when it is opened, then it loads in the new format with its Default scene.
+* Given a recalled scene, then Signal flow shows values set through faders as the rows of those faders and the look values in the one row Scenes with the name of the latest scene.
+* Given a scene chosen as fallback look or flashed from a button, then its look values are output and no control moves.
+* Given a crossfader halfway to Chorus, then the fader parts of Chorus are halfway to their stored levels, and its palette switches when the crossfader reaches the end.
+* Given a Status display, then it names the current scene and shows "modified" while it is modified.
