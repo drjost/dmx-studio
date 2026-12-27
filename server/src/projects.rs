@@ -17,7 +17,7 @@ use ts_rs::TS;
 use crate::effects::Effects;
 use crate::engine::{
     Attribute, Cell, ChannelDetail, ChannelMixSetting, Fixture, FixtureId, FixtureType, Group,
-    MixDefaults, Mode, Palette, PaletteChange, PaletteColour, Rgb, Scene, SceneColour, SceneTiming,
+    MixDefaults, Mode, Palette, PaletteChange, PaletteColour, Rgb, Scene, SceneColour, SceneEffect, SceneTiming,
     SceneValue, Session, Source, State, ValueRange,
 };
 use crate::layouts::{Control, Layout, Page};
@@ -29,13 +29,13 @@ use crate::stageplan::Placement;
 pub const FORMAT: &str = "dmx-studio-project";
 
 /// The format version this server writes and the only one it reads: files of
-/// an older version are refused, not converted (FR-1075), and files of a
+/// an older version are refused, not converted (FR-1075, FR-1142), and files of a
 /// newer one are refused too (FR-157).
-pub const FORMAT_VERSION: u32 = 2;
+pub const FORMAT_VERSION: u32 = 3;
 
 /// Whether the stored project file `data` states another format version than
 /// this server reads; such a file must not be written over.
-// @req FR-1075, FR-157
+// @req FR-1075, FR-1142, FR-157
 pub(crate) fn of_other_version(data: &str) -> bool {
     #[derive(Deserialize)]
     struct Head {
@@ -99,6 +99,8 @@ pub struct Project {
     pub mix_defaults: MixDefaults,
     /// The display order of the channels by fixture type (FR-1020).
     pub channel_orders: BTreeMap<String, Vec<Attribute>>,
+    /// Whether buttons may save scenes (FR-1065, Q-563).
+    pub buttons_save: bool,
     /// What reading the project left out, to tell the operator; not saved.
     pub load_messages: Vec<String>,
 }
@@ -131,6 +133,7 @@ impl Default for Project {
             channel_mix: Vec::new(),
             mix_defaults: MixDefaults::default(),
             channel_orders: BTreeMap::new(),
+            buttons_save: false,
             load_messages: Vec::new(),
         }
     }
@@ -184,6 +187,7 @@ impl Project {
             channel_mix: state.channel_mix.clone(),
             mix_defaults: state.mix_defaults,
             channel_orders: state.channel_orders.clone(),
+            buttons_save: state.buttons_save,
             fixture_types,
             fixtures: state.fixtures.iter().map(|f| f.fixture.clone()).collect(),
             scenes: state.scenes.clone(),
@@ -445,6 +449,8 @@ mod v1 {
         /// The display order of the channels by fixture type (FR-1020).
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         pub channel_orders: BTreeMap<String, Vec<Attribute>>,
+        #[serde(default, skip_serializing_if = "is_false")]
+        pub buttons_save: bool,
     }
 
     fn default_show_tempo() -> f32 {
@@ -592,6 +598,9 @@ mod v1 {
         /// The indicator of a fader (FR-915); older files have none.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub indicator: Option<crate::layouts::Indicator>,
+        /// The scenes of a scene list (FR-1138).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub scenes: Vec<String>,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -692,6 +701,15 @@ mod v1 {
         /// FR-112, ADR-0049).
         #[serde(default, skip_serializing_if = "is_default_timing")]
         pub timing: SceneTiming,
+        /// The parts of the scene (FR-1120, ADR-0127).
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        pub controls: BTreeMap<String, f32>,
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        pub effects: BTreeMap<String, SceneEffect>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub palette: Option<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub looks: Vec<u32>,
     }
 
     fn is_default_timing(timing: &SceneTiming) -> bool {
@@ -785,6 +803,7 @@ fn from_v1_layout(layout: v1::Layout) -> Layout {
                         linked: c.linked,
                         display: c.display,
                         indicator: c.indicator,
+                        scenes: c.scenes,
                     })
                     .collect(),
             })
@@ -944,6 +963,10 @@ fn to_v1(project: &Project) -> v1::File {
                     .collect(),
                 clips: s.clips.clone(),
                 timing: s.timing,
+                controls: s.controls.clone(),
+                effects: s.effects.clone(),
+                palette: s.palette.clone(),
+                looks: s.looks.iter().map(|f| f.0).collect(),
             })
             .collect(),
         outputs: project
@@ -991,6 +1014,7 @@ fn to_v1(project: &Project) -> v1::File {
         mix_defaults: (project.mix_defaults != MixDefaults::default())
             .then_some(project.mix_defaults),
         channel_orders: project.channel_orders.clone(),
+        buttons_save: project.buttons_save,
         layouts: project
             .layouts
             .iter()
@@ -1034,6 +1058,7 @@ fn to_v1(project: &Project) -> v1::File {
                                 linked: c.linked,
                                 display: c.display.clone(),
                                 indicator: c.indicator.clone(),
+                                scenes: c.scenes.clone(),
                             })
                             .collect(),
                     })
@@ -1156,6 +1181,10 @@ fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
                     .collect(),
                 clips: s.clips,
                 timing: s.timing,
+                controls: s.controls,
+                effects: s.effects,
+                palette: s.palette,
+                looks: s.looks.into_iter().map(FixtureId).collect(),
             })
             .collect(),
         groups: file
@@ -1219,6 +1248,7 @@ fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
         channel_mix: file.channel_mix,
         mix_defaults: file.mix_defaults.unwrap_or_default(),
         channel_orders: file.channel_orders,
+        buttons_save: file.buttons_save,
         layouts: file.layouts.into_iter().map(from_v1_layout).collect(),
         midi_links: file.midi_links,
         placements: file

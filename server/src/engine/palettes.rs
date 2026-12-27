@@ -405,6 +405,7 @@ impl Engine {
             name,
             colours: checked,
         });
+        self.sync_default();
         Ok(())
     }
 
@@ -476,6 +477,7 @@ impl Engine {
         if self.palettes.master.as_deref() == Some(from) {
             self.palettes.master = Some(to.clone());
         }
+        self.rename_palette_parts(from, Some(&to));
         self.palettes.list[index].name = to;
         Ok(())
     }
@@ -557,6 +559,8 @@ impl Engine {
                 .clips
                 .retain(|_, c| !matches!(c, Cell::Palette { palette, .. } if palette == name));
         }
+        self.rename_palette_parts(name, None);
+        self.sync_default();
         // A colour row of an older client names a palette; keep it on one.
         let master = self.palettes.master.clone().unwrap_or_default();
         for link in self.links_mut() {
