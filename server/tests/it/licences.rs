@@ -121,3 +121,105 @@ fn the_server_gives_its_version_and_the_built_in_notices() {
         repository_file("THIRD_PARTY_LICENSES.txt")
     );
 }
+
+// @req US-712, FR-1314
+#[test]
+fn the_licence_and_the_manifests_name_mit_and_the_copyright_holder() {
+    assert!(repository_file("LICENSE").contains("Copyright (c) 2026 drjost\n"));
+    let cargo = repository_file("server/Cargo.toml");
+    assert!(cargo.contains("\nlicense = \"MIT\"\n"));
+    assert!(cargo.contains("\nrepository = \"https://github.com/drjost/dmx-studio\"\n"));
+    assert!(repository_file("client/package.json").contains("\"license\": \"MIT\""));
+}
+
+/// The text with its line breaks as spaces.
+fn flat(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+// @req US-712, FR-1315
+#[test]
+fn the_readme_credits_the_trademarks() {
+    let readme = repository_file("README.adoc");
+
+    let section = readme.split("\n== Trademarks\n").nth(1).expect("section");
+    let section = flat(section.split("\n== ").next().unwrap());
+    for expected in [
+        "Art-Net™ Designed by and Copyright Artistic Licence Holdings Ltd",
+        "ANSI E1.31",
+        "ESTA",
+        "GDTF",
+        "QLC+",
+        "DMXControl",
+        "Open Fixture Library",
+        "trademarks of their owners",
+        "not affiliated with or endorsed by",
+    ] {
+        assert!(section.contains(expected), "no '{expected}'");
+    }
+}
+
+// @req US-712, FR-1316
+#[test]
+fn the_readme_describes_fixture_libraries_as_imports() {
+    let readme = flat(&repository_file("README.adoc"));
+
+    assert!(!readme.contains("built in from Open Fixture Library"));
+    for expected in ["you import", "never goes into git or a release", "--out"] {
+        assert!(readme.contains(expected), "no '{expected}'");
+    }
+}
+
+// @req US-712, FR-1317
+#[test]
+fn the_architecture_credits_arc42() {
+    let architecture = repository_file("docs/architecture.adoc");
+    let opening = flat(architecture.split("\n== ").next().unwrap());
+
+    for expected in [
+        "Gernot Starke",
+        "Peter Hruschka",
+        "https://arc42.org",
+        "https://creativecommons.org/licenses/by-sa/4.0/",
+        "Only its section headings are used",
+        "original and licensed under the repository's MIT licence",
+    ] {
+        assert!(opening.contains(expected), "no '{expected}'");
+    }
+}
+
+// @req US-712, FR-1308
+#[test]
+fn the_dependency_review_allows_only_the_listed_licences() {
+    let ci = repository_file(".github/workflows/ci.yml");
+
+    assert!(!ci.contains("deny-licenses"));
+    let allowed: Vec<&str> = ci
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("allow-licenses: "))
+        .expect("an allow list")
+        .split(", ")
+        .collect();
+    assert_eq!(
+        allowed,
+        [
+            "MIT",
+            "Apache-2.0",
+            "Apache-2.0 WITH LLVM-exception",
+            "BSD-2-Clause",
+            "BSD-3-Clause",
+            "ISC",
+            "0BSD",
+            "Zlib",
+            "Unicode-3.0",
+            "BSL-1.0",
+            "Unlicense",
+            "CC0-1.0",
+            "MIT-0",
+            "BlueOak-1.0.0",
+            "MPL-2.0",
+        ]
+    );
+    // The action only warns about a licence it cannot tell.
+    assert!(ci.contains("invalid-license-changes"));
+}

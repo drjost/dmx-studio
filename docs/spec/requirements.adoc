@@ -12523,7 +12523,8 @@ file.
 
 [#FR-1308]
 === FR-1308: Allow list for dependency licences
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: should
 
@@ -12595,7 +12596,8 @@ variable.
 
 [#FR-1314]
 === FR-1314: Copyright line and licence fields
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
 
@@ -12606,7 +12608,8 @@ and `"license": "MIT"` in `client/package.json`.
 
 [#FR-1315]
 === FR-1315: Trademark notice in the README
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: should
 
@@ -12618,7 +12621,8 @@ their owners and that dmx-studio is not affiliated with or endorsed by them.
 
 [#FR-1316]
 === FR-1316: The README describes fixture libraries as imports
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
 
@@ -12628,7 +12632,8 @@ build as a local tool whose output never goes into git or a release.
 
 [#FR-1317]
 === FR-1317: Credit arc42 in the architecture description
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: could
 
