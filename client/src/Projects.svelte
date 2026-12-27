@@ -6,6 +6,7 @@
   import type { Outputs } from "./protocol/Outputs";
   import type { ProjectRow } from "./protocol/ProjectRow";
   import type { ProjectList } from "./lib/connection";
+  import PhoneSheet from "./phone/PhoneSheet.svelte";
   import {
     addToLibraryMessage,
     createProjectMessage,
@@ -24,10 +25,13 @@
     show,
     projects,
     send,
+    phone = false,
   }: {
     show: State;
     projects: ProjectList | undefined;
     send: (message: ClientMessage) => void;
+    /** Draws the list for the phone, the actions of a row in a sheet (FR-1205, FR-1206). */
+    phone?: boolean;
   } = $props();
 
   const rows: ProjectRow[] = $derived(projects?.projects ?? []);
@@ -37,6 +41,13 @@
   let newName = $state("");
   let fadeSeconds = $state(3);
   let importing: ProjectRow | undefined = $state();
+  /** The project whose sheet is open on the phone (FR-1206). */
+  let chosen: string | undefined = $state();
+  const chosenRow = $derived(rows.find((r) => r.name === chosen));
+  function closeSheet() {
+    chosen = undefined;
+    importing = undefined;
+  }
   let outputs: Outputs = $state("FromFile");
   let onClash: OnClash = $state("Copy");
 
@@ -59,7 +70,9 @@
   // @req FR-159, FR-160
   function switchTo(name: string) {
     const message = switchProjectMessage(name, active, (q) => window.confirm(q));
-    if (message) send(message);
+    if (!message) return;
+    send(message);
+    closeSheet();
   }
 
   // @req FR-151
@@ -91,7 +104,7 @@
       return;
     }
     send(importProjectMessage(row.file, outputs, clash));
-    importing = undefined;
+    closeSheet();
   }
 
   // @req FR-161
@@ -105,13 +118,16 @@
   // @req FR-161
   function rename(name: string) {
     const to = window.prompt(`New name for the project "${name}"`, name);
-    if (to && to.trim() && to.trim() !== name) send(renameProjectMessage(name, to));
+    if (!to?.trim() || to.trim() === name) return;
+    send(renameProjectMessage(name, to));
+    closeSheet();
   }
 
   // @req FR-161, FR-162
   function remove(name: string) {
     if (window.confirm(`Delete the project "${name}"? This cannot be undone.`)) {
       send(deleteProjectMessage(name));
+      closeSheet();
     }
   }
 
@@ -121,6 +137,54 @@
     send(switchFadeMessage(fadeSeconds));
   }
 </script>
+
+{#snippet words(row: ProjectRow)}
+  <strong>{row.name}</strong>
+  <small>
+    {row.stored ? "on the server" : "file only"}{row.file ? ` · file ${row.file}` : ""}
+  </small>
+  {#if newerText(row)}<small>{newerText(row)}</small>{/if}
+{/snippet}
+
+{#snippet actions(row: ProjectRow)}
+  {#if row.stored && row.name !== active}
+    <button type="button" onclick={() => switchTo(row.name)}>Switch</button>
+  {/if}
+  {#if row.file}
+    <button type="button" onclick={() => startImport(row)}>Import file</button>
+  {/if}
+  {#if row.stored}
+    <a class="button" href={exportUrl(row.name)} download>Export</a>
+    <button type="button" onclick={() => rename(row.name)}>Rename</button>
+    {#if row.name !== active}
+      <button type="button" class="danger" onclick={() => remove(row.name)}>Delete</button>
+    {/if}
+  {/if}
+{/snippet}
+
+{#snippet importForm(from: ProjectRow)}
+  <form class="callout" onsubmit={confirmImport}>
+    <h3>Import {from.file}</h3>
+    <fieldset>
+      <legend>Outputs</legend>
+      <label>
+        <input type="radio" bind:group={outputs} value="FromFile" /> those of the file
+      </label>
+      <label>
+        <input type="radio" bind:group={outputs} value="FromActive" /> those of the active project
+      </label>
+    </fieldset>
+    {#if from.file && needsClashQuestion(from.file, rows)}
+      <fieldset>
+        <legend>A project "{from.name}" exists</legend>
+        <label><input type="radio" bind:group={onClash} value="Copy" /> add as a copy</label>
+        <label><input type="radio" bind:group={onClash} value="Replace" /> replace it</label>
+      </fieldset>
+    {/if}
+    <button type="submit">Import</button>
+    <button type="button" onclick={() => (importing = undefined)}>Cancel</button>
+  </form>
+{/snippet}
 
 <section>
   <h2>Projects</h2>
@@ -136,57 +200,39 @@
     <p class="problem" role="alert">{problem}</p>
   {/if}
 
-  <ul class="list projects">
-    {#each rows as row (row.name)}
-      <li class={{ active: row.name === active }}>
-        <div class="grow">
-          <strong>{row.name}</strong>
-          <small>
-            {row.stored ? "on the server" : "file only"}{row.file ? ` · file ${row.file}` : ""}
-          </small>
-          {#if newerText(row)}<small>{newerText(row)}</small>{/if}
-        </div>
-        <div class="actions">
-          {#if row.stored && row.name !== active}
-            <button type="button" onclick={() => switchTo(row.name)}>Switch</button>
-          {/if}
-          {#if row.file}
-            <button type="button" onclick={() => startImport(row)}>Import file</button>
-          {/if}
-          {#if row.stored}
-            <a class="button" href={exportUrl(row.name)} download>Export</a>
-            <button type="button" onclick={() => rename(row.name)}>Rename</button>
-            {#if row.name !== active}
-              <button type="button" class="danger" onclick={() => remove(row.name)}>Delete</button>
-            {/if}
-          {/if}
-        </div>
-      </li>
-    {/each}
-  </ul>
+  {#if phone}
+    <!-- @req FR-1205 -->
+    <div class="projects">
+      {#each rows as row (row.name)}
+        <button
+          type="button"
+          class={["phonerow", { active: row.name === active }]}
+          aria-label={`${row.name}, actions`}
+          onclick={() => (chosen = row.name)}
+        >
+          <span class="words">{@render words(row)}</span>
+          {#if row.name === active}<small>active</small>{/if}
+          <span class="chev" aria-hidden="true">›</span>
+        </button>
+      {/each}
+    </div>
+  {:else}
+    <ul class="list projects">
+      {#each rows as row (row.name)}
+        <li class={{ active: row.name === active }}>
+          <div class="grow">
+            {@render words(row)}
+          </div>
+          <div class="actions">
+            {@render actions(row)}
+          </div>
+        </li>
+      {/each}
+    </ul>
+  {/if}
 
-  {#if importing}
-    <form class="callout" onsubmit={confirmImport}>
-      <h3>Import {importing.file}</h3>
-      <fieldset>
-        <legend>Outputs</legend>
-        <label>
-          <input type="radio" bind:group={outputs} value="FromFile" /> those of the file
-        </label>
-        <label>
-          <input type="radio" bind:group={outputs} value="FromActive" /> those of the active project
-        </label>
-      </fieldset>
-      {#if importing.file && needsClashQuestion(importing.file, rows)}
-        <fieldset>
-          <legend>A project "{importing.name}" exists</legend>
-          <label><input type="radio" bind:group={onClash} value="Copy" /> add as a copy</label>
-          <label><input type="radio" bind:group={onClash} value="Replace" /> replace it</label>
-        </fieldset>
-      {/if}
-      <button type="submit">Import</button>
-      <button type="button" onclick={() => (importing = undefined)}>Cancel</button>
-    </form>
+  {#if importing && !phone}
+    {@render importForm(importing)}
   {/if}
 
   <div class="toolbar tools">
@@ -222,6 +268,17 @@
   {/if}
 </section>
 
+{#if phone && chosenRow}
+  <!-- @req FR-1206 -->
+  <PhoneSheet title={chosenRow.name} onclose={closeSheet}>
+    {#if importing}
+      {@render importForm(importing)}
+    {:else}
+      <div class="rowactions">{@render actions(chosenRow)}</div>
+    {/if}
+  </PhoneSheet>
+{/if}
+
 <style>
   /* Shared tokens and base styles: app.css (ADR-0042).
      @req NFR-020: the 44 px touch areas of every control come from app.css. */
@@ -252,6 +309,19 @@
     min-height: 24px;
     padding: 0 8px;
     font-size: var(--fs-small);
+  }
+  .rowactions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rowactions button,
+  .rowactions .button {
+    min-height: 48px;
+  }
+  /* Away from Switch, at the end (Q-621). */
+  .rowactions .danger {
+    margin-top: 16px;
   }
   .tools {
     margin-top: var(--pad);

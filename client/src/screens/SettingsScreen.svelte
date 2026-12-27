@@ -9,6 +9,7 @@
   import MixDefaults from "./settings/MixDefaults.svelte";
   import NetworkSettings from "./settings/NetworkSettings.svelte";
   import NodeList from "./settings/NodeList.svelte";
+  import OutputSettings from "./settings/OutputSettings.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
   let output: HTMLElement | undefined = $state();
@@ -25,18 +26,7 @@
 </script>
 
 <section bind:this={output} id="output">
-  <div class="heading">
-    <h2>Output</h2>
-    <!-- @req FR-136 -->
-    <button
-      type="button"
-      class={["switch", { off: !ctx.show.output_enabled }]}
-      aria-pressed={ctx.show.output_enabled}
-      onclick={() => ctx.send({ type: "SetOutputEnabled", enabled: !ctx.show.output_enabled })}
-    >
-      DMX output {ctx.show.output_enabled ? "on" : "off"}
-    </button>
-  </div>
+  <OutputSettings show={ctx.show} send={ctx.send} />
 </section>
 <!-- @req FR-073, FR-074, FR-078, FR-081 -->
 <MasterDevice
@@ -60,26 +50,3 @@
 {#if ctx.midi}
   <MidiLinks show={ctx.show} send={ctx.send} router={ctx.midi.router} version={ctx.midi.version} />
 {/if}
-
-<style>
-  .heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--pad);
-  }
-  .heading h2 {
-    margin: 0;
-  }
-  .switch {
-    font-weight: 600;
-    background: var(--ok-bg);
-    border-color: var(--ok-line);
-    color: var(--ok);
-  }
-  .switch.off {
-    background: var(--line-strong);
-    border-color: var(--muted);
-    color: #fff;
-  }
-</style>

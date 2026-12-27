@@ -9,6 +9,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Phone: Settings is a list of its sections, each with its state and a page of its own, and Projects a list with a sheet of actions per project; both fit the width of the screen (US-680, US-681: FR-1200 to FR-1207). A view opened from More has a back button and the name that was tapped as its title (FR-1208), and only views without a phone layout are marked "wide".
 * Setup, Channels and Connections have one view bar below the top bar with fixed zones: left panel, sub-views, filters, a search field with × and Escape, the count, actions with at most one filled button, the ? popover with legends, the ⋯ menu and the right panel; what does not fit moves into ⋯. Panels and sub-views are remembered on the device, the library and the properties of Setup, the fixture properties of Channels and the details of Connections can be closed, and Setup has a search for fixtures and groups. No control, hint or legend was removed (US-643: FR-1080 to FR-1088, FR-1090 to FR-1093, FR-1095, FR-1096, FR-1101, FR-1102).
 * Live, Signal flow and Effects have the same view bar. Live: pages and Session, the Session controls, Edit page and Done, Connections in ⋯ and the toggles Scenes, Palettes and Position. Signal flow: By fixture and By control, their filters and search, Collapse all and Expand all in ⋯, description and legend in ?, and Mix defaults as a right panel; on a phone the bar holds the sub-views, a search button and ⋯. Effects: Groups and fixtures as a panel, the running effects with "+N" for those that do not fit, Stop all effects, "+ Effect", and the actions of Definitions in the bar. The page titles of Signal flow and Effects are gone. The Effects list no longer fails for a fixture that is in two groups (US-643, US-644: FR-1089, FR-1094, FR-1097 to FR-1100, FR-1103, FR-1104).
 * The properties of a button show a Latch switch and its Press and Release actions: add, change, remove and drag them, also between the sections. They take the place of the targets and behaviour of a button. A button is lit while the first press action with a state is active, or while held without one, and a button without a label shows its first target and the number of further actions, such as "Chorus +2" (US-642, US-641: FR-1068, FR-1070, FR-1072, FR-1073).
@@ -48,6 +49,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* Phone: a sheet no longer covers the top edge of the masters bar on touch (FR-503).
 * Phone held sideways: sheets end at the masters strip instead of running under it (FR-552, FR-503).
 * Phone, Live: a page starts at its top when another page was scrolled down (FR-505).
 * Touch: the colour of a fixture under Channels, the sliders of a colour mixer, the next scene of a crossfader and the sub-views in the view bar are 44 pixels large; on a phone a mixer with more than three channels takes the full width (NFR-020, FR-504).

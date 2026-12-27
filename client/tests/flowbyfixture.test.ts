@@ -513,7 +513,7 @@ describe("Signal flow on a phone", () => {
   it("draws Signal flow in the phone's own layout, not the wide one", () => {
     expect(drawnWide("Signal flow")).toBe(false);
     expect(drawnWide("Effects")).toBe(false);
-    expect(drawnWide("Settings")).toBe(true);
+    expect(drawnWide("Connections")).toBe(true);
     expect(drawnWide(undefined)).toBe(false);
   });
 });
