@@ -1,7 +1,7 @@
 [#US-512]
 = US-512: Play effects from a phone and from generated controls
 Status:: implemented
-Traces to:: <<FR-823>>, <<FR-824>>, <<FR-846>>
+Traces to:: <<FR-992>>, <<FR-824>>, <<FR-846>>
 
 As a lighting operator, I want instance cards on my phone and a ready Live
 page per instance, so that I play effects without building controls by hand.

@@ -6884,7 +6884,8 @@ Source:: Q-498 (values to be checked by the benchmark of NFR-070)
 
 [#FR-823]
 === FR-823: Instance cards on a phone
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-992>>
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
@@ -8396,7 +8397,8 @@ Source:: as FR-835, with the targets of FR-960 in place of the group; takes the 
 
 [#FR-992]
 === FR-992: Effects on a phone as a simple list
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
 

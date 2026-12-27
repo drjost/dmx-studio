@@ -4,7 +4,7 @@
 // the DOM; the server checks every definition again.
 //
 // @req FR-800, FR-801, FR-805, FR-807, FR-808, FR-809, FR-810, FR-811
-// @req FR-812, FR-813, FR-960, FR-961, FR-816, FR-823, FR-824, FR-825, FR-827, FR-978
+// @req FR-812, FR-813, FR-960, FR-961, FR-816, FR-992, FR-824, FR-825, FR-827, FR-978
 // @req FR-977, FR-831, FR-834, FR-835, FR-979
 import { channelChoice, drivesGroupChannel, instanceChannels, instanceLanes } from "./mixing";
 import type { Attribute } from "../protocol/Attribute";
@@ -1730,8 +1730,8 @@ export interface Card {
   instance: EffectInstance;
 }
 
-/** One card per instance with the inputs connected to fixed values (FR-823). */
-// @req FR-823
+/** One card per instance with the inputs connected to fixed values (FR-992). */
+// @req FR-992
 export function phoneCards(show: State): Card[] {
   return (show.effects?.instances ?? []).map((instance) => {
     const found = show.effects?.definitions?.find((d) => d.name === instance.definition);
@@ -1754,7 +1754,7 @@ export function phoneCards(show: State): Card[] {
 }
 
 /** The instance with a fixed value at one input. */
-// @req FR-823
+// @req FR-992
 export function setFixedInput(
   instance: EffectInstance,
   input: string,

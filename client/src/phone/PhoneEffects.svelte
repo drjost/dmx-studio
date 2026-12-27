@@ -20,7 +20,7 @@
     ctx.send({ type: "SetEffectInstance", instance: setFixedInput(card.instance, input, value) });
 </script>
 
-<!-- @req FR-808, FR-823 -->
+<!-- @req FR-808, FR-992 -->
 <div class="list" aria-label="Effects">
   <p class="intro">Effects are edited on a tablet or computer.</p>
   <!-- @req NFR-072 -->
