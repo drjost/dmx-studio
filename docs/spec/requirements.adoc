@@ -11815,7 +11815,8 @@ Source:: drjost, 2026-12-27 (review remark 10: arrow keys and the value display 
 
 [#FR-1291]
 === FR-1291: Effects tree as the left panel of Effects
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
 
@@ -11832,7 +11833,8 @@ Source:: drjost, 2026-12-27 (review remark 8, prototype "Effects tree" approved:
 
 [#FR-1292]
 === FR-1292: Start and stop an instance in the effects tree
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-050>>
 Priority:: should
 
@@ -11845,7 +11847,8 @@ Source:: drjost, 2026-12-27 (review remark 8: "play/pause buttons in the treevie
 
 [#FR-1293]
 === FR-1293: Start and stop all instances of an effect
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-050>>
 Priority:: should
 
@@ -11860,7 +11863,8 @@ Source:: drjost, 2026-12-27 (review remark 8: "also at the definition to start/s
 
 [#FR-1294]
 === FR-1294: New instance from the effects tree
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -11872,7 +11876,8 @@ Source:: drjost, 2026-12-27 (review remark 8: "a plus symbol in the treeview to 
 
 [#FR-1295]
 === FR-1295: New effect and library at the foot of the tree
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
 
@@ -11884,7 +11889,8 @@ Source:: drjost, 2026-12-27 (review remark 8, prototype); takes the place of FR-
 
 [#FR-1296]
 === FR-1296: Menu of an effect node
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-052>>
 Priority:: should
 
@@ -11898,7 +11904,8 @@ Source:: drjost, 2026-12-27 (review remark 8: "Rename, Copy, Delete and Save to 
 
 [#FR-1297]
 === FR-1297: An effect node opens its definition
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -11914,7 +11921,8 @@ Source:: drjost, 2026-12-27 (review remark 8: "make sure that effect definition 
 
 [#FR-1298]
 === FR-1298: An instance node shows the instances of its effect
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -11926,7 +11934,8 @@ Source:: drjost, 2026-12-27 (review remark 8, prototype); refines FR-981, FR-990
 
 [#FR-1299]
 === FR-1299: All instances
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
@@ -11941,7 +11950,8 @@ Source:: drjost, 2026-12-27 (review remark 8, prototype); Q-653; refines FR-981
 
 [#FR-1300]
 === FR-1300: One view bar for Effects
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
 
@@ -11961,7 +11971,8 @@ Source:: drjost, 2026-12-27 (review remarks 8 and 9, prototype); Q-654; takes th
 
 [#FR-1301]
 === FR-1301: Groups and fixtures as the right panel of Effects
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-018>>
 Priority:: could
 
@@ -11973,7 +11984,8 @@ Source:: drjost, 2026-12-27 (review remark 8: the drag source for targets moves 
 
 [#FR-1302]
 === FR-1302: Search effects and instances
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>
 Priority:: should
 
