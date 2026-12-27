@@ -666,3 +666,20 @@ controller, to do several things at once in an order they choose, such as
 recalling a scene, starting an effect and setting the haze to 40 %, and to
 do something else when the button is let go, so that a song cue, a strobe
 hit or a jump back to the previous look takes one finger during the show.
+
+[#NEED-081]
+=== NEED-081: Keep the whole state of the desk as scenes and recall it from Live
+Status:: approved
+Approved by:: drjost, 2026-12-27
+Traces to:: <<STK-001>>
+Priority:: should
+Source:: drjost, 2026-12-27 (chat: "my take an scenes: they describe a predefined state of everything: fader settings, color palettes, effect status, etc."; "it should only affect the parts that are saved within a scene. so if manuel faders were moved, and a new scene is recalled and this fader is not part of the scenes values, the fader stays"; "lets combine live view and scenes. live views are control surfaces and scenes settings on controls and channels"; "puh, lets use the current live layout and integrate scenes in there"); prototype docs/prototypes/scenes-live
+
+The lighting operator wants a scene to hold the settings of the Live
+controls and channels they chose (fader levels, the master palette, which
+effects run, the channel values of the look), to start every show from a
+known state, to save what they see on the desk as a new scene or into the
+scene they are in, and to recall scenes from the Live screen, so that a
+recall changes exactly what the scene holds, faders moved by hand that the
+scene does not hold stay where they are, and they always see whether the
+desk still shows the scene as saved.

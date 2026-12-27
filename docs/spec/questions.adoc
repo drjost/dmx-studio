@@ -3227,6 +3227,76 @@ Answer:: As recommended.
 Answered by:: drjost, 2026-12-27
 Applied in:: <<FR-1053>>, <<FR-1071>>
 
+[#Q-580]
+== Q-580: What does a recall do on a channel that is set by hand?
+Status:: answered
+Traces to:: <<FR-1141>>, <<FR-1121>>
+Asked:: 2026-12-27, agent (spec drafts for scenes in Live)
+Recommended:: Save stores values set by hand as plain look values. A recall whose scene holds the look of a fixture releases the hand-set hold (FR-371) on exactly the channels that look holds and fades them to the stored values, so that the recalled scene is what the operator sees; channels set by hand that the scene does not hold stay held and keep winning. Alternative: a value set by hand keeps winning over every recall until it is released by hand (FR-371 unchanged), so the stored value shows only after Release.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1148>>, <<FR-1141>>
+
+[#Q-581]
+== Q-581: What becomes of the scene faders of an older show?
+Status:: answered
+Traces to:: <<FR-1143>>
+Asked:: 2026-12-27, agent (spec drafts for scenes in Live)
+Recommended:: Each fader linked to a scene becomes a scene button (press list "Recall scene <name>", FR-1054, FR-1137) at the same place and size on its page with the same label, and a MIDI link to the fader becomes a link to that button; the notice of FR-1143 lists each converted fader with its page. The scaling of a scene's intensity by a fader is gone, as drjost decided. Alternatives: keep each such fader as an unlinked fader marked "scene fader removed" for the operator to relink or delete; or remove them and list them in the notice only.
+Answer:: Not migrated: "do nothing for older shows, just update the example, discard old file versions". Show files of the older format are not supported any more and are refused; only the example show examples/demo-venue.dmxstudio.json is rewritten in the new format by the implementer.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1142>>, <<FR-1143>>
+
+[#Q-582]
+== Q-582: Do older scenes still stop the effects of the scene they replace?
+Status:: answered
+Traces to:: <<FR-1142>>, <<FR-1121>>
+Asked:: 2026-12-27, agent (spec drafts for scenes in Live)
+Recommended:: Yes, on loading: each older scene gets the part "stopped" for every effect instance that another scene of the show starts, so recalling it fades out the effects of the scene it replaces as FR-521 and FR-819 do today; the operator can untick these parts afterwards. New scenes follow the new rule only. Alternative: older scenes get no such parts, and effects keep running after a recall until a scene that holds them, a button or Stop all stops them (a change of behaviour of older shows).
+Answer:: No conversion: older show files are not loaded any more ("see 2.", answer to Q-581); new scenes follow the new rule only.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1142>>, <<FR-1121>>
+
+[#Q-583]
+== Q-583: Is "Save selected fixtures" kept?
+Status:: answered
+Traces to:: <<FR-1136>>, <<FR-1120>>
+Asked:: 2026-12-27, agent (spec drafts for scenes in Live)
+Recommended:: Replace the button by a step in the contents: while fixtures are selected in Setup or Channels, the contents of the selected scene offer "Keep only the selected fixtures", which unticks the looks of all other fixtures and every control part in one step. Save as new followed by this step gives the scene "Save selected fixtures" makes today (FR-012). Alternative: keep "Save selected fixtures" as a third action in the ⋯ of the Scenes panel, which saves a new scene holding only the looks of the selected fixtures.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1147>>, <<FR-1136>>
+
+[#Q-584]
+== Q-584: Which settings besides controls, palette, effects and looks are parts of a scene?
+Status:: answered
+Traces to:: <<FR-1120>>
+Asked:: 2026-12-27, agent (spec drafts for scenes in Live)
+Recommended:: None of the fixed strip: grand master, blackout, freeze and the speed master stay outside scenes, because they are safety and overall masters that a recall must not change, and the tempo stays outside so that recalling Default does not change the tempo of a running song. Buttons are not parts: the effect instances, palette and channel values they switch are. Alternatives: the tempo as a part that is unticked in new scenes; the speed master as a part as well.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1120>>
+
+[#Q-585]
+== Q-585: Does a restart of the server recall the Default scene?
+Status:: answered
+Traces to:: <<FR-1127>>
+Asked:: 2026-12-27, agent (spec drafts for scenes in Live)
+Recommended:: No. Opening a show, also by switching to it, recalls Default; a start of the server after a crash or a power cut brings back the state before it, as the grand master does (FR-204), so that a show in progress does not jump to Default. Alternative: every start of the server recalls Default, which is simpler and always gives a known state.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1127>>
+
+[#Q-586]
+== Q-586: An older show already has a scene named Default
+Status:: answered
+Traces to:: <<FR-1142>>, <<FR-1126>>
+Asked:: 2026-12-27, agent (spec drafts for scenes in Live)
+Recommended:: The older scene is renamed "Default (older)", with links, buttons and the fallback look following the new name, and a new Default scene is made; the notice of FR-1143 names the renaming. Alternative: the older scene becomes the Default scene and gets every other part with its setting when the show opens.
+Answer:: Not needed: older show files are not loaded (Q-581).
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1142>>
+
 [#Q-567]
 == Q-567: May the page titles inside Signal flow and Effects go?
 Status:: answered
