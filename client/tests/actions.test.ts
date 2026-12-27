@@ -1,6 +1,6 @@
 // Button actions: press and release lists (NEED-079, ADR-0125).
 import { describe, expect, it } from "vitest";
-import { asToggle, legacyView, toActions, withTargets } from "../src/lib/actions";
+import { asToggle, toActions, withTargets } from "../src/lib/actions";
 import {
   batched,
   buttonState,
@@ -272,16 +272,14 @@ describe("older buttons", () => {
   });
 
   // @req US-642, FR-1054
-  it("shows the lists as targets and behaviour and keeps them on an edit", () => {
+  it("shows the targets of the lists and keeps what Toggle did on an edit", () => {
     const written = button({ latch: true, press: [chorus], release: [chorus] });
-    expect(legacyView(written)).toEqual(button({ behaviour: "Toggle", targets: [scene] }));
     expect(targetsOf(written)).toEqual([scene]);
-    expect(labelOf(written)).toBe("Chorus");
-    expect(withTargets(written, [scene, strobe]).targets).toEqual([scene, strobe]);
+    expect(labelOf(written)).toBe("Chorus +1");
 
-    const layout = layoutOf(written);
-    const go = updateControl(layout, 0, 0, { behaviour: "Go" }).layout.pages[0]?.controls[0];
-    expect(go).toEqual(button({ behaviour: "Go", targets: [scene] }));
+    const both = withTargets(written, [scene, strobe]);
+    expect(both).toEqual(button({ latch: true, press: [chorus, strobeOn], release: [strobeOff] }));
+    expect(targetsOf(both)).toEqual([scene, strobe]);
   });
 
   // @req US-642, FR-1054
@@ -310,7 +308,7 @@ describe("older buttons", () => {
 });
 
 describe("MIDI buttons", () => {
-  // @req US-641, FR-1069
+  // @req US-641, FR-1069, FR-1073
   it("runs the lists of the Live button it is linked to, on any page", () => {
     const cue = button({ press: [strobeOn], release: [strobeOff] });
     const state = rig({
@@ -324,7 +322,7 @@ describe("MIDI buttons", () => {
     });
     expect(midiFunctions(state)).toContainEqual({
       group: "Live buttons",
-      label: "Strobe · Desk",
+      label: "Strobe +1 · Desk",
       link: { type: "Button", layout: "Desk", control: "Cue" },
     });
     const sent: ClientMessage[] = [];
