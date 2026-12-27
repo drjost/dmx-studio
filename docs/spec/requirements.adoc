@@ -9301,7 +9301,7 @@ specified yet (Q-561).
 
 [#FR-1050]
 === FR-1050: A button holds an ordered list of actions
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: should
@@ -9319,7 +9319,7 @@ Source:: drjost, 2026-12-27 (item 1 of the agent's list: "several actions per bu
 
 [#FR-1051]
 === FR-1051: Separate actions on press and on release
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: should
@@ -9336,7 +9336,7 @@ Source:: drjost, 2026-12-27 (item 2 of the agent's list: "separate actions on pr
 
 [#FR-1052]
 === FR-1052: Hold actions end on release
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>, <<NEED-036>>
 Priority:: should
@@ -9354,7 +9354,7 @@ Source:: drjost, 2026-12-27 ("relate to the existing Flash behaviour"); ADR-0125
 
 [#FR-1053]
 === FR-1053: Latching buttons run the release list on the next press
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: could
@@ -9374,7 +9374,7 @@ Source:: agent proposal, 2026-12-27 (Q-566)
 
 [#FR-1054]
 === FR-1054: The links and behaviours of today as actions
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: should
@@ -9396,7 +9396,7 @@ Source:: drjost, 2026-12-27 (start/stop effects and switch scenes, asked in the 
 
 [#FR-1055]
 === FR-1055: Set a channel to a value from a button
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-020>>
 Priority:: should
@@ -9416,7 +9416,7 @@ Source:: drjost, 2026-12-27 ("send output values to channel")
 
 [#FR-1056]
 === FR-1056: Flash a channel at a chosen level
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-020>>
 Priority:: could
@@ -9432,7 +9432,7 @@ Source:: drjost, 2026-12-27 ("send output values to channel"); extends FR-421
 
 [#FR-1057]
 === FR-1057: Restart an effect instance at its first step
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-070>>
 Priority:: should
@@ -9446,7 +9446,7 @@ Source:: drjost, 2026-12-27 (item 5 of the agent's list: "restart an effect at i
 
 [#FR-1058]
 === FR-1058: Set the speed or size of an effect instance to a value
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-070>>
 Priority:: should
@@ -9463,7 +9463,7 @@ Source:: drjost, 2026-12-27 (item 5 of the agent's list: "set an effect instance
 
 [#FR-1059]
 === FR-1059: Tempo actions
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-050>>
 Priority:: should
@@ -9482,7 +9482,7 @@ Source:: drjost, 2026-12-27 (item 4 of the agent's list: "tap tempo, ×2 / ÷2, 
 
 [#FR-1060]
 === FR-1060: Override the fade time of scene recalls
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-003>>
 Priority:: could
@@ -9498,7 +9498,7 @@ Source:: drjost, 2026-12-27 (item 6 of the agent's list: "set a global fade time
 
 [#FR-1061]
 === FR-1061: Recall the next scene at once
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-003>>
 Priority:: could
@@ -9513,7 +9513,7 @@ Source:: drjost, 2026-12-27 (item 6 of the agent's list: "next recall instantly"
 
 [#FR-1062]
 === FR-1062: Jump to a Live page
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: could
@@ -9577,7 +9577,7 @@ Source:: drjost, 2026-12-27 (item 3 of the agent's list: "save current scene, of
 
 [#FR-1066]
 === FR-1066: Set the grand master to a level
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-035>>
 Priority:: should
@@ -9593,7 +9593,7 @@ Source:: drjost, 2026-12-27 (item 8 of the agent's list: "grand master to a leve
 
 [#FR-1067]
 === FR-1067: Next and previous master palette
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-077>>
 Priority:: should
@@ -9626,7 +9626,7 @@ Source:: agent proposal, 2026-12-27 (Q-562)
 
 [#FR-1069]
 === FR-1069: MIDI buttons run the action lists of a Live button
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-012>>
 Priority:: should
@@ -9709,7 +9709,7 @@ Source:: agent proposal, 2026-12-27
 
 [#FR-1074]
 === FR-1074: An action on a deleted target
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-015>>
 Priority:: should
@@ -9724,7 +9724,7 @@ Source:: agent proposal, 2026-12-27; as FR-998 does for effect instances
 
 [#FR-1075]
 === FR-1075: Refuse show files of the format before button action lists
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-079>>, <<NEED-030>>
 Priority:: must
