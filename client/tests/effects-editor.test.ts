@@ -155,7 +155,7 @@ describe("inputs, steps and outputs", () => {
     expect(toggleBypass(d, 1).steps?.[1]?.bypass).toBeFalsy();
   });
 
-  // @req FR-836
+  // @req FR-979
   it("adds the built-in inputs by hand", () => {
     const d = ok(addBuiltin(newDefinition("B"), "Tempo"));
     expect(d.inputs.at(-1)).toMatchObject({ name: "Tempo", builtin: "Tempo" });

@@ -243,7 +243,7 @@
         <div class="t">Input</div>
         <div class="kv">
           <button type="button" class="v dashed" onclick={() => (adding = true)}>+ Channel</button>
-          <!-- @req FR-836 -->
+          <!-- @req FR-979 -->
           <button
             type="button"
             class="v dashed"
@@ -260,6 +260,9 @@
               </button>
               <button type="button" class="fx-mi" onclick={() => builtin("Fixture")}>
                 Fixture · index and count
+              </button>
+              <button type="button" class="fx-mi" onclick={() => builtin("Position")}>
+                Position · 0 to 1 along the order
               </button>
               <button type="button" class="fx-mi" onclick={() => builtin("Before")}>
                 Value before the effect

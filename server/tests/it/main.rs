@@ -26,6 +26,7 @@ mod duplicate_fixtures;
 mod effect_faders;
 mod effect_sources;
 mod effects_buttons;
+mod effects_direction;
 mod effects_editor;
 mod effects_instances;
 mod effects_library;

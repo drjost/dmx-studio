@@ -1,21 +1,20 @@
-// Instance cards for a phone, the controls made from an instance, collapsed
+// The effects on a phone, the controls made from an instance, collapsed
 // lanes kept in the definition and MIDI learn of the test sliders.
 import { describe, expect, it } from "vitest";
 import {
   addInput,
   newDefinition,
-  phoneCards,
+  phoneRows,
   setCollapsed,
-  setFixedInput,
   testValue,
 } from "../src/lib/effects";
 import { makeControls } from "../src/lib/effectscreen";
+import phoneRaw from "../src/phone/PhoneEffects.svelte?raw";
 import { isLinked, subText } from "../src/lib/livecard";
 import { MidiRouter } from "../src/lib/midi";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { Control } from "../src/protocol/Control";
 import type { EffectDefinition } from "../src/protocol/EffectDefinition";
-import type { EffectInstance } from "../src/protocol/EffectInstance";
 import type { Layout } from "../src/protocol/Layout";
 import type { State } from "../src/protocol/State";
 
@@ -60,24 +59,35 @@ function show(layouts: Layout[] = []): State {
   } as unknown as State;
 }
 
-describe("instance cards on a phone", () => {
-  // @req FR-823
-  it("has a card per instance with its state and its fixed-value inputs only", () => {
-    const cards = phoneCards(show());
-    expect(cards.map((c) => [c.name, c.group, c.running])).toEqual([
-      ["Glow", "Front", true],
-      ["Idle", "Front", false],
+describe("the effects on a phone", () => {
+  // @req FR-992
+  it("has a row per instance with its name, its definition and whether it runs", () => {
+    expect(phoneRows(show()).map((r) => [r.name, r.definition, r.on])).toEqual([
+      ["Glow", "Chase", true],
+      ["Idle", "Chase", false],
     ]);
-    expect(cards[0]?.inputs.map((i) => [i.name, i.value])).toEqual([["Speed", 2]]);
-    expect(cards[1]?.inputs).toEqual([]);
+    expect(phoneRows({} as State)).toEqual([]);
   });
 
-  // @req FR-823
-  it("changes one fixed value and keeps the other connections", () => {
-    const instance = phoneCards(show()).flatMap((c) => c.instance)[0] as EffectInstance;
-    const next = setFixedInput(instance, "Speed", 5);
-    expect(next.inputs?.Speed).toEqual({ from: "Fixed", value: 5 });
-    expect(next.inputs?.On).toEqual(instance.inputs?.On);
+  // @req FR-992
+  it("counts a start or stop that waits for its beat", () => {
+    const waiting = show();
+    waiting.queued_effects = [
+      { name: "Glow", start: false, beat: 4 },
+      { name: "Idle", start: true, beat: 4 },
+    ];
+    expect(phoneRows(waiting).map((r) => [r.on, r.waiting])).toEqual([
+      [false, "stops on the beat"],
+      [true, "starts on the beat"],
+    ]);
+  });
+
+  // @req FR-992
+  it("starts, stops and stops all, and edits nothing", () => {
+    for (const message of ["LaunchEffect", "ReleaseEffect", "StopAllEffects"]) {
+      expect(phoneRaw).toContain(message);
+    }
+    expect(phoneRaw).not.toMatch(/<input|<select|SetEffect|MoveEffect|RemoveEffect/);
   });
 });
 

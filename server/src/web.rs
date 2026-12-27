@@ -24,7 +24,9 @@ use ts_rs::TS;
 
 use crate::discovery::{DiscoveryHandle, NodeId, NodeList};
 use crate::effects::preview::{EffectPreviewQuery, EffectPreviewReport, Follow, Followed, Preview};
-use crate::effects::{EffectChannel, EffectDefinition, EffectInstance, EffectTarget};
+use crate::effects::{
+    EffectChannel, EffectDefinition, EffectDirection, EffectInstance, EffectTarget,
+};
 use crate::engine::{
     Attribute, Cell, ChannelRoute, ChannelsReport, Command, EngineError, EngineHandle, FixtureCopy,
     FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery, FlowReport,
@@ -537,6 +539,16 @@ pub enum ClientMessage {
         group: String,
         other: EffectTarget,
         after: bool,
+    },
+    /// Sets the Direction of an instance (FR-971).
+    SetEffectDirection {
+        name: String,
+        direction: EffectDirection,
+    },
+    /// Numbers each target of an instance on its own, or not (FR-974).
+    SetEffectEachTarget {
+        name: String,
+        on: bool,
     },
     /// Sorts the targets once by stage position, left to right (FR-965).
     SortEffectByStage {
@@ -1118,6 +1130,12 @@ impl TryFrom<ClientMessage> for Command {
                 other,
                 after,
             },
+            ClientMessage::SetEffectDirection { name, direction } => {
+                Command::SetEffectDirection { name, direction }
+            }
+            ClientMessage::SetEffectEachTarget { name, on } => {
+                Command::SetEffectEachTarget { name, on }
+            }
             ClientMessage::SortEffectByStage { name } => Command::SortEffectByStage { name },
             ClientMessage::RenameEffectInstance { from, to } => {
                 Command::RenameEffectInstance { from, to }

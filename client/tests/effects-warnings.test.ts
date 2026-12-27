@@ -5,7 +5,7 @@ import editorRaw from "../src/effects/DefinitionEditor.svelte?raw";
 import rowRaw from "../src/effects/InstanceRow.svelte?raw";
 import phoneRaw from "../src/phone/PhoneEffects.svelte?raw";
 import screenRaw from "../src/screens/EffectsScreen.svelte?raw";
-import { FLASH_WARNING, instancesOf, phoneCards } from "../src/lib/effects";
+import { FLASH_WARNING, instancesOf, phoneRows } from "../src/lib/effects";
 import type { State } from "../src/protocol/State";
 
 const show = {
@@ -29,7 +29,7 @@ describe("warnings about flashing effects", () => {
   // @req US-606, FR-838
   it("marks the flashing instance wherever instances are listed", () => {
     expect(instancesOf(show, "Strobe").map((u) => u.flashing)).toEqual([true, false]);
-    expect(phoneCards(show).map((c) => c.flashing)).toEqual([true, false]);
+    expect(phoneRows(show).map((c) => c.flashing)).toEqual([true, false]);
     // The strip of running effects names them from the state itself.
     expect(screenRaw).toContain("flashing_effects");
   });
