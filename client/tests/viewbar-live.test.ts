@@ -87,17 +87,17 @@ const pointer = (target: Element, type: string) => {
 
 describe("the view bar of Live", () => {
   // @req US-644, FR-1080, FR-1081, FR-1090, FR-1094
-  it("holds the pages, Session, Edit page, Connections and the panel toggles", () => {
+  it("holds the pages, Edit page, the menu and the panel toggles", () => {
     const { opened } = open(LiveScreen);
     expect(all(".viewbar")).toHaveLength(1);
     expect(zones()).toEqual(["tabs", "actions", "menu", "right"]);
-    expect(names("tabs")).toEqual(["Show", "Page 2", "Session"]);
+    expect(names("tabs")).toEqual(["Show", "Page 2"]);
     expect(names("actions")).toEqual(["Edit page"]);
     expect(names("right")).toEqual(["Scenes", "Palettes · Brand", "Position"]);
     // The masters stay in their strip, without a toggle (FR-380).
     expect(document.body.textContent).toContain("Blackout");
     expect(bar().textContent).not.toContain("Blackout");
-    press(must(menu()[0]));
+    press(must(menu().find((m) => text(m) === "Connections")));
     expect(opened).toEqual(["Connections"]);
   });
 
