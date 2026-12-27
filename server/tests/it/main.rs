@@ -64,6 +64,7 @@ mod hotspot;
 mod large_patch;
 mod layouts;
 mod licences;
+mod local_library;
 mod library;
 mod library_build;
 mod linking;

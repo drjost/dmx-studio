@@ -12547,7 +12547,8 @@ third-party notices built into the program, without internet access.
 
 [#FR-1310]
 === FR-1310: The built-in library holds only dmx-studio's own fixture types
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>, <<NEED-084>>
 Priority:: must
 
@@ -12559,7 +12560,8 @@ FR-024).
 
 [#FR-1311]
 === FR-1311: Guard the repository against converted library data
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
 
@@ -12570,7 +12572,8 @@ fixture type.
 
 [#FR-1312]
 === FR-1312: The library build writes outside the repository
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
 
@@ -12580,7 +12583,8 @@ library build shall stop with an error and write no file.
 
 [#FR-1313]
 === FR-1313: Embed a local library in a local build
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: should
 
