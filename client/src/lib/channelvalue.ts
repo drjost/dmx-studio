@@ -81,22 +81,27 @@ export function channelSourceName(
   source: { name: string; group: string | null; channel: string | null },
 ): string {
   if (source.name !== CHANNEL_VALUE) return source.name;
-  return channelInputName(
-    channelFaders(show).filter((c) => {
-      // @req FR-726
-      if (colourLinks(c).some((g) => g === source.group)) {
-        return COLOUR_PARTS.some(([part]) => part === source.channel);
-      }
-      const link = channelLink(c);
-      if (link?.type === "GroupChannel") {
-        return link.group === source.group && link.channel === source.channel;
-      }
-      return (
-        link?.type === "Channel" &&
-        !source.group &&
-        link.universe === channel.universe &&
-        channel.addresses.includes(link.channel)
-      );
-    }),
+  return channelInputName(channelFaders(show).filter((c) => feedsChannel(c, channel, source)));
+}
+
+/** Whether a channel value control is the one behind a "Channel value" source. */
+export function feedsChannel(
+  control: Control,
+  channel: FlowChannel,
+  source: { group: string | null; channel: string | null },
+): boolean {
+  // @req FR-726
+  if (colourLinks(control).some((g) => g === source.group)) {
+    return COLOUR_PARTS.some(([part]) => part === source.channel);
+  }
+  const link = channelLink(control);
+  if (link?.type === "GroupChannel") {
+    return link.group === source.group && link.channel === source.channel;
+  }
+  return (
+    link?.type === "Channel" &&
+    !source.group &&
+    link.universe === channel.universe &&
+    channel.addresses.includes(link.channel)
   );
 }

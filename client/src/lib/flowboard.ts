@@ -74,7 +74,7 @@ export function flowColumns(by: "fixture" | "control", kind?: string): string[] 
 }
 
 /** The line under the title: the group and address of the fixture, or what By control shows. */
-// @req FR-374, FR-378
+// @req FR-374
 export function flowSubtitle(
   show: State,
   by: "fixture" | "control",
@@ -137,7 +137,7 @@ export interface SourceChip {
  * The source chips of a channel. For "By control" (`only` is the control)
  * just that control, marked "overruled by …" where it does not count.
  */
-// @req FR-374, FR-378
+// @req FR-374
 export function flowSourceChips(
   channel: FlowChannel,
   only: string | null,

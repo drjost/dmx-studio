@@ -3,7 +3,6 @@ import {
   addressLabel,
   channelKindLabel,
   fixtureDarkness,
-  flowSources,
   groupChannelFaderMessage,
   groupDarkness,
   groupMaster,
@@ -270,15 +269,7 @@ describe("signal flow", () => {
     expect(addressLabel(pan)).toBe("U2 · 11/12");
   });
 
-  // @req US-122, FR-378
-  it("offers the controls with a link and the effect instances to pick", () => {
-    expect(flowSources(show())).toEqual([
-      { kind: "control", name: "Front fader" },
-      { kind: "effect", name: "Chase" },
-    ]);
-  });
-
-  // @req US-121, US-122, FR-374, FR-378
+  // @req US-121, FR-374, FR-1025
   it("asks the server to watch fixtures or a source, or to stop", () => {
     expect(watchMessage({ Fixtures: { fixtures: [1] } })).toEqual({
       type: "WatchFlow",

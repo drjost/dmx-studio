@@ -24,8 +24,9 @@
     type Fader,
   } from "../lib/channelsview";
   import ColourSwatch from "../components/ColourSwatch.svelte";
+  import FlowPhoneChannel from "../components/FlowPhoneChannel.svelte";
   import { fixtureColour } from "../lib/groupcolours";
-  import { channelRange, functionColour, ruleWords } from "../lib/phone";
+  import { channelRange, functionColour } from "../lib/phone";
   import type { ScreenContext } from "../screens/context";
   import PhoneSheet from "./PhoneSheet.svelte";
 
@@ -115,7 +116,6 @@
       : undefined,
   );
   const explained = $derived(channel ? explain(channel) : undefined);
-  const rule = $derived(channel ? ruleWords(channel.rule) : undefined);
   const output = $derived(why && report ? faderValue(report.output, why.fader) : undefined);
 
   // @req FR-348
@@ -232,25 +232,13 @@
     onclose={() => (why = undefined)}
   >
     {#if explained}
-      {#each explained.sources as s, i (i)}
-        <div class={["source", { wins: s.wins }]}>
-          <span class="chip" aria-hidden="true"></span>
-          <span class="who">
-            <span class="sname">{s.text}</span>
-            <span class="via">{s.route === "direct" ? "scene value" : s.route}</span>
-          </span>
-          <span class="mono sval">{s.value}</span>
-        </div>
-      {:else}
-        <div class="source">
-          <span class="who">
-            <span class="sname">Nothing sends to this channel</span>
-            <span class="via">no scene, control or effect</span>
-          </span>
-        </div>
-      {/each}
-      {#if rule}
-        <div class="rule"><strong>{rule.name}</strong><span>{rule.hint}</span></div>
+      <!-- @req FR-1031 -->
+      {#if channel}
+        <FlowPhoneChannel
+          show={ctx.show}
+          {channel}
+          name={channelKind(channel.attribute, why.fader.name ?? null).name}
+        />
       {/if}
       <div class="masters">
         <span>
@@ -385,62 +373,6 @@
     color: var(--accent-text);
     font-size: 13px;
     font-weight: 700;
-  }
-  .source {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 48px;
-    padding: 6px 10px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--surface-2);
-    opacity: 0.55;
-  }
-  .source.wins {
-    opacity: 1;
-    border-color: var(--accent-text);
-  }
-  .chip {
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
-    background: var(--warn);
-  }
-  .wins .chip {
-    background: var(--accent-text);
-  }
-  .who {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .sname {
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .via {
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .sval {
-    font-size: 13px;
-    font-weight: 700;
-  }
-  .rule {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    background: #0f1217;
-    border: 1px dashed var(--line-strong);
-    font-size: 12px;
-  }
-  .rule span {
-    color: var(--muted);
   }
   .masters {
     display: flex;

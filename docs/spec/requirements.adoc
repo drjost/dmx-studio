@@ -3775,7 +3775,7 @@ Source:: Q-226, prototype board Flow (column DMX OUTPUT)
 
 [#FR-378]
 === FR-378: Signal flow of a control
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-044>>, <<NEED-015>>
 
@@ -3785,7 +3785,7 @@ group channel and processing it passes, its universe and address, the output
 value, and whether its value counts there or which source overrules it, or
 state that it reaches no fixture channel.
 
-To be replaced by:: FR-1025 to FR-1030 (one card per control with its outputs); becomes obsolete when they are implemented (Signal flow rework decided by drjost, 2026-12-27)
+Replaced by:: FR-1025 to FR-1030 (one card per control with its outputs) (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-226, prototype board Flow ("By control")
 
@@ -6357,7 +6357,7 @@ Source:: Q-455
 
 [#FR-715]
 === FR-715: Signal flow of a fixture: every connected input in a stable order
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
@@ -6371,13 +6371,13 @@ when an input starts or stops sending (by kind in this order, then by name),
 with each input that sends nothing at the moment greyed and marked "not
 sending" in its place.
 
-To be replaced by:: FR-1016 and FR-1043 (sources in the priority order of the channel); becomes obsolete when it is implemented (Signal flow rework decided by drjost, 2026-12-27)
+Replaced by:: FR-1016 and FR-1043 (sources in the priority order of the channel) (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-456; replaces FR-700 when implemented
 
 [#FR-716]
 === FR-716: Signal flow of a control: every connected channel
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-25
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
@@ -6388,7 +6388,7 @@ the system shall list every fixture channel it is connected to, in patch
 order and then in channel order, also those it sends nothing to at the moment,
 each of these greyed and marked "not sending" in its place.
 
-To be replaced by:: FR-1025 to FR-1030 (one card per control with its outputs); becomes obsolete when they are implemented (Signal flow rework decided by drjost, 2026-12-27)
+Replaced by:: FR-1025 to FR-1030 (one card per control with its outputs) (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-456; refines FR-378
 
@@ -7179,7 +7179,7 @@ Source:: risk R-06; takes the place of FR-043 for effects (Q-500)
 
 [#FR-839]
 === FR-839: Signal flow of a fixture: inputs including effect instances
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-070>>
 Priority:: should
@@ -7194,13 +7194,13 @@ kind in this order, then by name), with each input that sends nothing at the
 moment greyed and marked "not sending" in its place, and the effect
 instances that act after the mix (FR-816) listed after the mix.
 
-To be replaced by:: FR-1016 and FR-1043 (sources in the priority order of the channel); becomes obsolete when it is implemented (Signal flow rework decided by drjost, 2026-12-27)
+Replaced by:: FR-1016 and FR-1043 (sources in the priority order of the channel) (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-456, Q-500, ADR-0110; replaces FR-715 when the animations and Session clips and devices are removed
 
 [#FR-840]
 === FR-840: Signal flow of a control or an effect instance
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-044>>, <<NEED-048>>, <<NEED-070>>
 Priority:: should
@@ -7212,7 +7212,7 @@ the channels of that instance, in patch order and then in channel order, also
 those it sends nothing to at the moment, each of these greyed and marked
 "not sending" in its place.
 
-To be replaced by:: FR-1025 to FR-1030 (one card per control with its outputs); becomes obsolete when they are implemented (Signal flow rework decided by drjost, 2026-12-27)
+Replaced by:: FR-1025 to FR-1030 (one card per control with its outputs) (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-456, Q-500, ADR-0110; replaces FR-716 when the animations are removed; drjost, 2026-12-26: a control that feeds an input of an instance counts as connected to its channels
 
@@ -8196,7 +8196,8 @@ Dropped 2026-12-27: the UI follows the current engine (drjost).
 
 [#FR-1016]
 === FR-1016: Signal flow of a fixture: sources as rows in priority order
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-078>>
 Priority:: should
 
@@ -8215,7 +8216,8 @@ Source:: drjost, 2026-12-27 ("we only need priority per output channel"; "yes, a
 
 [#FR-1017]
 === FR-1017: Signal flow of a fixture: choose the mix rule of a channel
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-078>>
 Priority:: should
 
@@ -8232,7 +8234,8 @@ Source:: drjost, 2026-12-27 ("in the prototype i cant change the mixing rule"; "
 
 [#FR-1018]
 === FR-1018: Fold a channel to the source that counts
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8244,7 +8247,8 @@ Source:: drjost, 2026-12-27 (decision 8, applied to today's rules); prototype Ma
 
 [#FR-1019]
 === FR-1019: Collapse all and Expand all fixtures
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8255,7 +8259,7 @@ Source:: drjost, 2026-12-27; prototype Main.dc.html
 
 [#FR-1020]
 === FR-1020: Reorder the channels of a fixture type for display
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
@@ -8269,7 +8273,8 @@ Source:: drjost, 2026-12-27 (decision 9: order per fixture type, display only); 
 
 [#FR-1021]
 === FR-1021: Search the By fixture view
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
 
@@ -8283,7 +8288,8 @@ Source:: drjost, 2026-12-27 (decision 10: search for the channel number, and a n
 
 [#FR-1022]
 === FR-1022: Show the search results in By fixture
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8331,7 +8337,8 @@ Dropped 2026-12-27: the UI follows the current engine (drjost).
 
 [#FR-1025]
 === FR-1025: Signal flow of controls: one card per control
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 
@@ -8346,7 +8353,8 @@ Source:: drjost, 2026-12-27 ("make rows for each control like a row per output c
 
 [#FR-1026]
 === FR-1026: Signal flow of controls: the output list of a card
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 
@@ -8360,7 +8368,8 @@ Source:: drjost, 2026-12-27 ("i want to see a control, like a fader and see what
 
 [#FR-1027]
 === FR-1027: Signal flow of controls: drives now or could drive, with the reason
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8375,7 +8384,8 @@ Source:: drjost, 2026-12-27 (reasons follow the rule of each output channel, FR-
 
 [#FR-1028]
 === FR-1028: Signal flow of controls: open the sources of an output
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8388,7 +8398,8 @@ Source:: drjost, 2026-12-27; prototype ByControl.dc.html ("All sources of … ·
 
 [#FR-1029]
 === FR-1029: Signal flow of controls: fold cards
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8401,7 +8412,8 @@ Source:: drjost, 2026-12-27 ("also collapsible"); prototype ByControl.dc.html
 
 [#FR-1030]
 === FR-1030: Signal flow of controls: search and filter
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8417,7 +8429,8 @@ Source:: drjost, 2026-12-27; prototype ByControl.dc.html (search field, filters,
 
 [#FR-1031]
 === FR-1031: Signal flow on a phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8430,7 +8443,8 @@ Source:: drjost, 2026-12-27 (answer to Q-543: "yes")
 
 [#FR-1032]
 === FR-1032: Signal flow by fixture: one collapsible card per fixture
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
 
@@ -8513,7 +8527,7 @@ Source:: drjost, 2026-12-27; prototype Main.dc.html; wording from FR-1008 (obsol
 
 [#FR-1037]
 === FR-1037: Mix defaults per channel type in the show settings
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>, <<NEED-001>>
 Priority:: should
@@ -8529,7 +8543,7 @@ Source:: drjost, 2026-12-27 ("Per output channel, defaults per type"); prototype
 
 [#FR-1038]
 === FR-1038: An output channel with a rule of its own
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>
 Priority:: should
@@ -8543,7 +8557,7 @@ Source:: drjost, 2026-12-27; prototype Main.dc.html ("Set on this channel", "Bac
 
 [#FR-1039]
 === FR-1039: Apply a rule to the same channel of every fixture of a type
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>
 Priority:: should
@@ -8602,7 +8616,7 @@ Source:: drjost, 2026-12-27 (decision 11 of the stack design, kept); order of AD
 
 [#FR-1043]
 === FR-1043: Reorder the sources of an output channel
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-078>>, <<NEED-044>>
 Priority:: should

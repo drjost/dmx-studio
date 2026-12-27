@@ -7,11 +7,13 @@
   let { ctx }: { ctx: ScreenContext } = $props();
 </script>
 
-<!-- @req FR-374, FR-375, FR-376, FR-377, FR-378, FR-379 -->
+<!-- @req FR-374, FR-375, FR-376, FR-377, FR-379, FR-1031 -->
 <SignalFlow
   show={ctx.show}
   send={ctx.send}
   report={ctx.flow}
   connected={ctx.connected}
+  phone={ctx.layout === "phone"}
+  open={ctx.open}
   initial={Number(ctx.section) || null}
 />

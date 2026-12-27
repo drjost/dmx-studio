@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { flowSources } from "../src/lib/mixing";
+import { controlCards } from "../src/lib/bycontrol";
 import { matrixRows } from "../src/lib/linking";
 import { deleteControl, duplicateControl } from "../src/lib/pages";
 import { linkedCopy, pageNames, placementCount, shareEdit } from "../src/lib/placements";
@@ -105,7 +105,28 @@ describe("linked copies", () => {
   it("is one source in Signal flow and one row in the matrix, naming its pages", () => {
     const desk = layout("Desk", [fader({ linked: true })], [fader({ linked: true })]);
     const state = show({ layouts: [desk] });
-    expect(flowSources(state).map((s) => s.name)).toEqual(["Fader 1"]);
+    const sent = { kind: "Control", name: "Fader 1", group: null, channel: null } as const;
+    const channel = {
+      attribute: "Intensity",
+      rule: "OneSource",
+      sources: [{ ...sent, sent: 50, level: 50, counts: true, state: "Counts" }],
+      processing: null,
+      masters: [],
+      level: 50,
+      universe: 1,
+      addresses: [1],
+      dmx: [128],
+    } as const;
+    const cards = controlCards(state, [
+      {
+        fixture: 1,
+        name: "Par 1",
+        channels: [
+          { ...channel, sources: [...channel.sources], addresses: [1], dmx: [128], masters: [] },
+        ],
+      },
+    ]);
+    expect(cards.map((c) => [c.name, c.where])).toEqual([["Fader 1", "fader · Desk 1, Desk 2"]]);
     const matrix = matrixRows(desk, state, "all");
     expect(matrix.rows).toHaveLength(1);
     expect(matrix.rows[0]?.page).toBe("Desk 1, Desk 2");

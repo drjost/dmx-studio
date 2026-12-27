@@ -1,0 +1,664 @@
+<script lang="ts">
+  // Signal flow By control (US-638): one card per control with every output
+  // channel it drives now or could drive. The header view switch of
+  // SignalFlow.svelte places it and passes what it shows.
+  import { untrack } from "svelte";
+  import type { ClientMessage } from "./protocol/ClientMessage";
+  import type { FlowQuery } from "./protocol/FlowQuery";
+  import type { FlowReport } from "./protocol/FlowReport";
+  import type { State } from "./protocol/State";
+  import type { OpenView } from "./screens/context";
+  import "./screens/board.css";
+  import { controlCards, scenePlaying, searchCards, type Card, type Filter } from "./lib/bycontrol";
+  import {
+    behaviourOf,
+    buttonState,
+    levelMessages,
+    levelOf,
+    positionMessage,
+    pressMessages,
+    releaseMessages,
+    travelOf,
+  } from "./lib/controls";
+  import { watchMessage } from "./lib/mixing";
+
+  let {
+    show,
+    send,
+    report,
+    connected,
+    open,
+    onopenfixture,
+  }: {
+    show: State;
+    send: (message: ClientMessage) => void;
+    report: FlowReport | undefined;
+    connected: boolean;
+    /** Accepted from the screen; the narrow layout follows the width. */
+    phone?: boolean;
+    open?: OpenView;
+    /** Shows a fixture in By fixture; without it the view is opened with the fixture. */
+    onopenfixture?: (fixture: number) => void;
+  } = $props();
+
+  // @req FR-1025: every fixture, to find every channel a control is connected to.
+  const query: FlowQuery = $derived({ Fixtures: { fixtures: show.fixtures.map((f) => f.id) } });
+  const asked = $derived(JSON.stringify(query));
+  $effect(() => {
+    const wanted = JSON.parse(asked) as FlowQuery;
+    if (connected) untrack(() => send(watchMessage(wanted)));
+  });
+  $effect(() => () => send(watchMessage(null)));
+  const current = $derived(report && JSON.stringify(report.query) === asked ? report : undefined);
+  const cards = $derived(current ? controlCards(show, current.fixtures) : []);
+
+  let search = $state("");
+  let filter: Filter = $state("all");
+  // @req FR-1029: the folded cards; a search opens all and folds its own.
+  let folded: string[] = $state([]);
+  let foldedFound: string[] = $state([]);
+  let opened: string[] = $state([]);
+
+  const searching = $derived(search.trim() !== "");
+  const shown = $derived(searchCards(cards, search, filter));
+  const outputs = $derived(cards.flatMap((c) => c.outputs));
+  const driving = $derived(outputs.filter((o) => o.drives).length);
+  const filters: { id: Filter; label: string }[] = $derived([
+    { id: "all", label: "All outputs" },
+    { id: "now", label: `Drives now ${driving}` },
+    { id: "could", label: `Could drive ${outputs.length - driving}` },
+  ]);
+
+  const toggled = (list: string[], id: string) =>
+    list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+
+  function fold(id: string) {
+    if (searching) foldedFound = toggled(foldedFound, id);
+    else folded = toggled(folded, id);
+  }
+  function foldAll(close: boolean) {
+    const ids = close ? cards.map((c) => c.id) : [];
+    folded = ids;
+    foldedFound = ids;
+  }
+
+  function summary(card: Card): string {
+    const names = card.outputs.filter((o) => o.drives).map((o) => o.name);
+    return names.length > 0 ? `Drives now: ${names.join(", ")}` : "Drives nothing right now";
+  }
+
+  function openFixture(event: Event, fixture: number) {
+    event.preventDefault();
+    if (onopenfixture) onopenfixture(fixture);
+    else open?.("Signal flow", String(fixture));
+  }
+
+  // Faders and knobs: the position moved here until it is let go.
+  let moved: Record<string, number> = $state({});
+
+  /** The level of the fader of a scene, read from what it sends. */
+  function sceneLevel(card: Card): number {
+    const scene = show.scenes.find((s) => s.name === card.source);
+    const levels = (current?.fixtures ?? []).flatMap((f) =>
+      f.channels.flatMap((c) => {
+        const full = scene?.values.find(
+          (v) => v.fixture === f.fixture && v.attribute === c.attribute,
+        )?.level;
+        const sent = c.sources.find((s) => s.kind === "Fader" && s.name === card.source)?.sent;
+        return full && sent !== undefined ? [Math.min(100, (sent / full) * 100)] : [];
+      }),
+    );
+    return Math.round(Math.max(0, ...levels));
+  }
+
+  const playing = (card: Card) =>
+    card.kind === "effect"
+      ? (show.running_effects?.includes(card.source) ?? false)
+      : scenePlaying(show, card.source) || card.outputs.some((o) => o.drives);
+
+  /** Whether the card has a level slider: faders, knobs and scene faders. */
+  const slides = (card: Card) =>
+    card.kind === "scene" ||
+    (card.control !== undefined && ["Fader", "Knob"].includes(card.control.kind));
+
+  function level(card: Card): number {
+    const here = moved[card.id];
+    if (here !== undefined) return here;
+    if (card.kind === "scene") return sceneLevel(card);
+    return Math.round(levelOf(card.control!, show, []) ?? 0);
+  }
+
+  // @req FR-1025: the messages of the Live page.
+  function slide(card: Card, event: Event) {
+    const value = Number((event.target as HTMLInputElement).value);
+    moved[card.id] = value;
+    if (card.kind === "scene") {
+      send({ type: "SetSceneFader", name: card.source, level: value });
+      return;
+    }
+    send(positionMessage(card.control!, value));
+    levelMessages(card.control!, show, [], value).forEach(send);
+  }
+
+  function startOrStop(card: Card) {
+    if (card.kind === "effect") {
+      send({ type: playing(card) ? "StopEffect" : "StartEffect", name: card.source });
+    } else if (show.raised_scenes?.includes(card.source)) {
+      send({ type: "SetSceneFader", name: card.source, level: 0 });
+    } else {
+      send({ type: "RecallScene", name: card.source });
+    }
+  }
+
+  // Buttons: a flash button is held, any other is pressed.
+  let held: string | undefined = $state();
+  function hold(card: Card) {
+    if (behaviourOf(card.control!) !== "Flash" || held) return;
+    held = card.id;
+    pressMessages(card.control!, show, []).forEach(send);
+  }
+  function letGo(card: Card) {
+    if (held !== card.id) return;
+    held = undefined;
+    releaseMessages(card.control!, show, []).forEach(send);
+  }
+  function press(card: Card) {
+    if (behaviourOf(card.control!) !== "Flash") {
+      pressMessages(card.control!, show, []).forEach(send);
+    }
+  }
+  function key(card: Card, event: KeyboardEvent, down: boolean) {
+    if (event.key !== " " && event.key !== "Enter") return;
+    if (down && !event.repeat) hold(card);
+    if (!down) letGo(card);
+  }
+</script>
+
+<!-- @req FR-1025, FR-1026, FR-1027, FR-1028, FR-1029, FR-1030 -->
+<div class="bycontrol">
+  <div class="tools">
+    <button class="tool" onclick={() => foldAll(true)}>Collapse all</button>
+    <button class="tool" onclick={() => foldAll(false)}>Expand all</button>
+    <input
+      type="search"
+      value={search}
+      placeholder="Search control, fixture, channel or address"
+      aria-label="Search controls and output channels"
+      oninput={(e) => {
+        search = e.currentTarget.value;
+        foldedFound = [];
+      }}
+    />
+    {#each filters as f (f.id)}
+      <button class="tool" aria-pressed={filter === f.id} onclick={() => (filter = f.id)}>
+        {f.label}
+      </button>
+    {/each}
+  </div>
+
+  {#if !current}
+    <p class="empty">Loading …</p>
+  {:else if cards.length === 0}
+    <p class="empty">No control, scene or effect instance reaches an output channel.</p>
+  {:else if shown.length === 0}
+    <p class="empty">No control or output channel matches.</p>
+  {/if}
+
+  {#each shown as { card, outputs: rows, nameHit, hits } (card.id)}
+    {const open = $derived(!(searching ? foldedFound : folded).includes(card.id))}
+    {const now = $derived(card.outputs.filter((o) => o.drives).length)}
+    <article class={["card", { found: nameHit }]} aria-label={card.name}>
+      <button
+        class="fold"
+        aria-expanded={open}
+        aria-label={`${open ? "Collapse" : "Show the outputs of"} ${card.name}`}
+        onclick={() => fold(card.id)}
+      >
+        {open ? "▾" : "▸"}
+      </button>
+      <div class="body">
+        <header>
+          <div class="who">
+            <div class="title">
+              <span class="sq" style={`background: ${card.colour}`}></span>
+              <h2>{card.name}</h2>
+            </div>
+            <span class="where">{card.where}</span>
+          </div>
+          <div class="state">
+            {#if card.kind !== "control"}
+              {const on = $derived(playing(card))}
+              <button
+                class={["switch", { on }]}
+                aria-label={`${on ? "Stop" : "Play"} ${card.name}`}
+                disabled={card.kind === "scene" && on && !show.raised_scenes?.includes(card.source)}
+                onclick={() => startOrStop(card)}
+              >
+                {on ? "playing" : "stopped"}
+              </button>
+            {:else if card.control?.kind === "Button"}
+              {const status = $derived(buttonState(card.control, show, held === card.id))}
+              <button
+                class={["switch", { on: status !== "Go" && status !== "Off" }]}
+                aria-label={`Press ${card.name}`}
+                onclick={() => press(card)}
+                onpointerdown={() => hold(card)}
+                onpointerup={() => letGo(card)}
+                onpointercancel={() => letGo(card)}
+                onkeydown={(e) => key(card, e, true)}
+                onkeyup={(e) => key(card, e, false)}
+              >
+                {status}
+              </button>
+            {:else}
+              {const on = $derived(card.outputs.some((o) => o.sends !== "—"))}
+              <span class={["switch", { on }]}>{on ? "on" : "off"}</span>
+            {/if}
+            {#if slides(card)}
+              {const at = $derived(level(card))}
+              <input
+                type="range"
+                min="0"
+                max={card.control ? travelOf(card.control) : 100}
+                value={at}
+                aria-label={`Level of ${card.name}`}
+                style={`accent-color: ${card.colour}`}
+                oninput={(e) => slide(card, e)}
+                onchange={() => delete moved[card.id]}
+              />
+              <span class="mono level">{at}%</span>
+            {/if}
+          </div>
+          <div class="counts">
+            <span><b>{card.outputs.length}</b> outputs</span>
+            <span class="now"><b>{now}</b> drives now</span>
+            <span class="could"><b>{card.outputs.length - now}</b> could drive</span>
+          </div>
+        </header>
+
+        {#if !open}
+          <div class="summary">{summary(card)}</div>
+        {:else}
+          <div class="outputs">
+            <div class="cols head">
+              <span></span><span>OUTPUT CHANNEL · VIA</span><span>ADDRESS</span>
+              <span>STATUS</span><span>SENDS</span><span>OUTPUT</span>
+            </div>
+            {#each rows as o (o.key)}
+              {const id = $derived(`${card.id}|${o.key}`)}
+              {const stacked = $derived(opened.includes(id))}
+              <div class={["out", { hit: hits.has(o.key) }]}>
+                <div class="cols">
+                  <button
+                    class="fold small"
+                    aria-expanded={stacked}
+                    aria-label={`Show all sources of ${o.name}`}
+                    onclick={() => (opened = toggled(opened, id))}
+                  >
+                    {stacked ? "▾" : "▸"}
+                  </button>
+                  <span class="name">
+                    <span class="oname">{o.name}</span>
+                    <span class="via">{o.via}</span>
+                  </span>
+                  <span class="mono address">{o.label}</span>
+                  <span class="status">
+                    <span class={["tag", o.drives ? "now" : "could"]}>
+                      {o.drives ? "drives now" : "could drive"}
+                    </span>
+                    <span class="why">{o.reason}</span>
+                  </span>
+                  <span class="mono sends">{o.sends}</span>
+                  <span class="output">
+                    <span class="bar">
+                      <span style={`width: ${o.meter}%; background: ${o.colour}`}></span>
+                    </span>
+                    <span class="mono value">{o.value}</span>
+                  </span>
+                </div>
+                {#if stacked}
+                  <div class="stack">
+                    <span class="of">
+                      All sources of {o.name} · {o.rule} ·
+                      <a href="#fixture" onclick={(e) => openFixture(e, o.fixture)}>
+                        change order or rule in By fixture
+                      </a>
+                    </span>
+                    <ul>
+                      {#each o.sources as x, i (i)}
+                        <li
+                          class={{ mine: x.mine }}
+                          style={`border-color: ${x.counts ? x.colour : "var(--b-line)"}`}
+                        >
+                          <span class="sq" style={`background: ${x.colour}`}></span>
+                          <span class="xname">
+                            {x.name}{#if x.via}<span class="via"> · via {x.via}</span>{/if}
+                          </span>
+                          <span class="mono">{x.level}</span>
+                          <span class={["word", { counting: x.counts }]}>{x.state}</span>
+                        </li>
+                      {/each}
+                    </ul>
+                  </div>
+                {/if}
+              </div>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    </article>
+  {/each}
+</div>
+
+<style>
+  .bycontrol {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: auto;
+    padding: 14px 16px 24px;
+  }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .tool {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--b-line-2);
+    background: var(--b-card);
+    color: var(--b-text);
+    font-size: 13px;
+  }
+  .tool[aria-pressed="true"] {
+    background: var(--b-sel);
+  }
+  input[type="search"] {
+    flex: 0 1 320px;
+    min-width: 180px;
+    min-height: 36px;
+    font-size: 13px;
+  }
+  .empty {
+    margin: 0;
+    padding: 14px 16px;
+    color: var(--b-muted);
+  }
+  .card {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    flex-shrink: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--b-line);
+    border-radius: 12px;
+    background: var(--b-panel);
+  }
+  .card.found {
+    border-color: var(--b-amber);
+  }
+  .fold {
+    width: 30px;
+    min-height: 30px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid var(--b-line-2);
+    background: var(--b-card);
+    color: var(--b-text);
+    font-size: 12px;
+  }
+  .fold.small {
+    width: 26px;
+    min-height: 26px;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+  }
+  .who {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .title,
+  .state,
+  .status,
+  .output {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  h2 {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  h2,
+  .where,
+  .summary,
+  .oname,
+  .via,
+  .why {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .where,
+  .via {
+    font-size: 12px;
+    color: var(--b-muted);
+  }
+  .sq {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .switch {
+    flex: none;
+    min-width: 70px;
+    min-height: 30px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border: 1px solid var(--b-line-2);
+    background: var(--b-card);
+    color: var(--b-muted);
+    font-size: 12px;
+    box-sizing: border-box;
+  }
+  .switch.on {
+    color: var(--b-green);
+    border-color: var(--b-green);
+  }
+  .state input {
+    flex: 1;
+    min-width: 0;
+  }
+  .level {
+    width: 40px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .counts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .counts span {
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--b-line);
+    background: var(--b-card);
+  }
+  .counts .now,
+  .tag.now {
+    color: var(--b-green);
+  }
+  .counts .could,
+  .tag.could {
+    color: var(--b-amber-text);
+  }
+  .summary {
+    font-size: 12px;
+    color: var(--b-muted);
+  }
+  .outputs {
+    border: 1px solid var(--b-line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1.2fr) 130px minmax(0, 1.8fr) 48px 130px;
+    gap: 12px;
+    align-items: center;
+    padding: 6px 12px;
+  }
+  .cols.head {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--b-muted);
+  }
+  .out {
+    border-top: 1px solid var(--b-line);
+  }
+  .out.hit {
+    background: var(--b-sel);
+  }
+  .name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .oname {
+    font-weight: 600;
+  }
+  .address,
+  .sends {
+    font-size: 12px;
+    color: var(--b-muted);
+  }
+  .tag {
+    flex: none;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--b-card);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .why {
+    font-size: 12px;
+    color: var(--b-muted);
+  }
+  .bar {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--b-line);
+    overflow: hidden;
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+  }
+  .value {
+    width: 34px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .stack {
+    margin: 0 12px 10px 50px;
+    padding: 8px 10px;
+    border-left: 2px solid var(--b-line-2);
+    font-size: 12px;
+  }
+  .of {
+    color: var(--b-muted);
+  }
+  ul {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 3px 6px;
+    border: 1px solid;
+    border-radius: 6px;
+  }
+  li.mine {
+    font-weight: 800;
+  }
+  .xname {
+    flex: 1;
+    min-width: 0;
+  }
+  .word {
+    width: 84px;
+    color: var(--b-muted);
+  }
+  .word.counting {
+    color: var(--b-text);
+  }
+
+  /* A phone: the header and each output on several lines. */
+  @media (max-width: 800px) {
+    header {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    .counts {
+      justify-content: flex-start;
+    }
+    .cols.head {
+      display: none;
+    }
+    .cols {
+      grid-template-columns: 26px minmax(0, 1fr) auto;
+    }
+    .status {
+      grid-column: 2 / -1;
+      flex-wrap: wrap;
+    }
+    .why {
+      white-space: normal;
+    }
+    .sends {
+      grid-column: 2;
+    }
+    .output {
+      width: 110px;
+    }
+    .stack {
+      margin-left: 12px;
+    }
+  }
+</style>

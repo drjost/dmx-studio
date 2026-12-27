@@ -71,7 +71,7 @@ describe("Connection", () => {
   });
 
   // @req US-121, FR-715, FR-1023
-  it("leaves the connected sources that send nothing out of a report", () => {
+  it("passes on the connected sources that send nothing, as rows of their channel", () => {
     const reports: unknown[] = [];
     new Connection("ws://x/ws", {
       state: () => {},
@@ -89,7 +89,7 @@ describe("Connection", () => {
       data: JSON.stringify({ type: "Flow", report: { query: null, fixtures } }),
     });
 
-    expect(reports).toMatchObject([{ fixtures: [{ channels: [{ sources: [sources[0]] }] }] }]);
+    expect(reports).toMatchObject([{ fixtures: [{ channels: [{ sources }] }] }]);
   });
 
   // @req US-146, FR-337

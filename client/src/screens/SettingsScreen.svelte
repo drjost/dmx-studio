@@ -5,17 +5,21 @@
   import MidiLinks from "../MidiLinks.svelte";
   import Settings from "../Settings.svelte";
   import type { ScreenContext } from "./context";
+  import MixDefaults from "./settings/MixDefaults.svelte";
   import NetworkSettings from "./settings/NetworkSettings.svelte";
   import NodeList from "./settings/NodeList.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
   let output: HTMLElement | undefined = $state();
   let network: HTMLElement | undefined = $state();
+  let mix: HTMLElement | undefined = $state();
 
   // @req FR-526
   $effect(() => {
     if (ctx.section === "Output") output?.scrollIntoView?.({ block: "start" });
     if (ctx.section === "Network") network?.scrollIntoView?.({ block: "start" });
+    // @req FR-1017
+    if (ctx.section === "Mix") mix?.scrollIntoView?.({ block: "start" });
   });
 </script>
 
@@ -41,6 +45,10 @@
   previous={ctx.master.previous}
 />
 <Settings show={ctx.show} send={ctx.send} nodes={ctx.nodes} />
+<!-- @req FR-1037 -->
+<div bind:this={mix} id="mix">
+  <MixDefaults show={ctx.show} send={ctx.send} />
+</div>
 <!-- @req FR-085, FR-086, FR-087, FR-088 -->
 <NodeList nodes={ctx.nodes} send={ctx.send} />
 <div bind:this={network} id="network">
