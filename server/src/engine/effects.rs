@@ -15,7 +15,8 @@ use ts_rs::TS;
 use super::effect_targets::{attributes, drives_channel, numbers, owner, settle};
 use super::mixing::{ChannelMix, Routing};
 use super::{
-    Attribute, Engine, EngineError, Fixture, FixtureId, FlashTarget, PaletteColour, Processing, Rgb,
+    Attribute, Engine, EngineError, Fixture, FixtureId, FlashTarget, PaletteColour, Processing,
+    Rgb, RowKey, RowKind,
 };
 use crate::effects::flash::FlashWatch;
 use crate::effects::plan::Moment;
@@ -229,8 +230,10 @@ pub(super) struct EffectSource<'a> {
     pub(super) sent: f32,
     pub(super) level: f32,
     pub(super) order: u64,
-    /// The share the instance has faded in.
-    pub(super) weight: f32,
+    /// The share of its fade in or out (FR-818).
+    pub(super) fade: f32,
+    /// The share that the Size fader of the instance leaves (FR-916).
+    pub(super) size: f32,
     /// The group and group channel it passes, with their processing.
     pub(super) via: Via<'a>,
 }
@@ -540,6 +543,11 @@ impl Engine {
             }
         }
         self.rename_effect_uses(from, &to);
+        self.rename_rows(|row| {
+            if row.kind == RowKind::Effect && row.name == from {
+                row.name.clone_from(&to);
+            }
+        });
         self.relink();
         Ok(())
     }
@@ -593,6 +601,8 @@ impl Engine {
             Err(_) => self.effects.show.instances.push(instance),
         }
         self.relink();
+        // @req FR-1034
+        self.settle_rows();
         Ok(())
     }
 
@@ -605,6 +615,8 @@ impl Engine {
             settle(instance, &self.groups, &self.fixtures);
         }
         self.relink();
+        // @req FR-1034
+        self.settle_rows();
     }
 
     /// Takes removed fixtures out of the targets and channel choices.
@@ -1005,6 +1017,7 @@ impl Engine {
     pub fn remove_effect_instance(&mut self, name: &str) -> Result<(), EngineError> {
         let index = self.instance_index(name)?;
         self.effects.show.instances.remove(index);
+        self.forget_rows(|row| row.kind == RowKind::Effect && row.name == name);
         self.effects.queued.retain(|q| q.0 != name);
         self.forget_effect_clips(name);
         self.runtime_mut().running.retain(|r| r.name != name);
@@ -1608,8 +1621,8 @@ impl Engine {
                 *runs += 1;
             }
             // @req FR-916
-            let weight = running.level.at(now) * running.size;
-            if running.stopping && weight <= 0.0 {
+            let (fade, size) = (running.level.at(now), running.size);
+            if running.stopping && fade * size <= 0.0 {
                 continue;
             }
             memory
@@ -1636,11 +1649,52 @@ impl Engine {
                     sent,
                     level,
                     order: running.order,
-                    weight,
+                    fade,
+                    size,
                     via,
                 });
             }
             memory.flashing = flashes.iter().any(|f| f.flashing(t));
+        }
+    }
+
+    /// The rows that the instances add to the order of the channels they
+    /// drive; one that acts after the mix is no row (FR-1042).
+    // @req FR-1033, FR-1042
+    pub(super) fn effect_rows(&self, add: &mut dyn FnMut((FixtureId, Attribute), RowKey)) {
+        let show = &self.effects.show;
+        if show.instances.is_empty() {
+            return;
+        }
+        let routing = self.routing();
+        for instance in &show.instances {
+            let found = show
+                .definitions
+                .iter()
+                .find(|d| d.name == instance.definition && !d.reads_before());
+            let (Some(definition), Some(plan)) =
+                (found, self.effects.plans.get(&instance.definition))
+            else {
+                continue;
+            };
+            let (entries, _) = self.entries(instance, !plan.per_fixture_outputs().is_empty());
+            let places: HashMap<FixtureId, usize> = entries
+                .iter()
+                .enumerate()
+                .map(|(k, e)| (e.fixture, k))
+                .collect();
+            for drive in self.drives(instance, definition, plan, &entries, &places) {
+                let fixture = entries[drive.entry].fixture;
+                if let Some((attribute, _, via)) =
+                    self.passed(instance, fixture, drive.to, 0.0, &routing)
+                {
+                    let via = via.map(|(group, channel, _)| (group, channel));
+                    add(
+                        (fixture, attribute),
+                        RowKey::new(RowKind::Effect, &instance.name, via),
+                    );
+                }
+            }
         }
     }
 

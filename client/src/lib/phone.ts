@@ -168,6 +168,11 @@ export function ruleWords(rule: MixRule): { name: string; hint: string } {
     ByHand: { name: "BY HAND", hint: "set on this page" },
     Highest: { name: "HTP", hint: "highest value wins" },
     Latest: { name: "LTP", hint: "latest change wins" },
+    // @req FR-1035, FR-1036
+    Top: { name: "TOP", hint: "highest row wins" },
+    Lowest: { name: "LOWEST", hint: "lowest value wins" },
+    Add: { name: "ADD", hint: "all values added up" },
+    Average: { name: "AVERAGE", hint: "the average of all values" },
     OneSource: { name: "ONE SOURCE", hint: "nothing else sends" },
     Nothing: { name: "NOTHING SENDS", hint: "the channel stays at 0" },
   }[rule];

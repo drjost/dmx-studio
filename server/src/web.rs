@@ -28,10 +28,11 @@ use crate::effects::{
     EffectChannel, EffectDefinition, EffectDirection, EffectInstance, EffectTarget,
 };
 use crate::engine::{
-    Attribute, Cell, ChannelRoute, ChannelsReport, Command, EngineError, EngineHandle, FixtureCopy,
-    FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget, FlowQuery, FlowReport,
-    HangOutput, MuteTarget, NewFixture, Orientation, PROGRAMMER, PaletteChange, Percent,
-    Processing, Quantise, Rgb, SceneTiming, State, ValuesQuery, ValuesReport,
+    Attribute, Cell, ChannelRoute, ChannelRule, ChannelType, ChannelsReport, Command, EngineError,
+    EngineHandle, FixtureCopy, FixtureEdit, FixtureId, FixtureKey, FixtureType, FlashTarget,
+    FlowQuery, FlowReport, HangOutput, MuteTarget, NewFixture, Orientation, PROGRAMMER,
+    PaletteChange, Percent, Processing, Quantise, Rgb, RowKey, SceneTiming, State, ValuesQuery,
+    ValuesReport,
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
@@ -700,6 +701,39 @@ pub enum ClientMessage {
         group: String,
         level: f32,
     },
+    /// Moves a source row of a fixture channel above the row `before`, or to
+    /// the bottom without one (FR-1043).
+    MoveSource {
+        fixture: FixtureId,
+        attribute: Attribute,
+        source: RowKey,
+        #[ts(optional)]
+        before: Option<RowKey>,
+    },
+    /// Gives a fixture channel its own mix rule; `null` is "Back to default"
+    /// (FR-1038).
+    SetChannelRule {
+        fixture: FixtureId,
+        attribute: Attribute,
+        rule: Option<ChannelRule>,
+    },
+    /// "Apply to all": the rule of this channel to the same channel of every
+    /// fixture of its type (FR-1039).
+    ApplyRuleToType {
+        fixture: FixtureId,
+        attribute: Attribute,
+    },
+    /// Sets the default mix rule of a channel type (FR-1037).
+    SetMixDefault {
+        channel_type: ChannelType,
+        rule: ChannelRule,
+    },
+    /// Sets the display order of the channels of a fixture type; an empty
+    /// list goes back to the order of the fixture (FR-1020).
+    SetChannelOrder {
+        fixture_type: String,
+        channels: Vec<Attribute>,
+    },
     /// Watches fixtures or a control in Signal flow, or stops with `null`;
     /// the device gets `Flow` up to 10 times per second (ADR-0060).
     WatchFlow {
@@ -796,7 +830,7 @@ impl TryFrom<ClientMessage> for Command {
                 level,
                 source,
             } => match source {
-                // @req FR-372, FR-378
+                // @req FR-1037, FR-378
                 Some(source) => Command::SetFrom {
                     source,
                     fixtures,
@@ -1035,6 +1069,41 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::SetGroupMaster { group, level } => Command::SetGroupMaster {
                 group,
                 level: Percent(level),
+            },
+            // @req FR-1043
+            ClientMessage::MoveSource {
+                fixture,
+                attribute,
+                source,
+                before,
+            } => Command::MoveSource {
+                fixture,
+                attribute,
+                source,
+                before,
+            },
+            // @req FR-1038, FR-1039, FR-1037, FR-1020
+            ClientMessage::SetChannelRule {
+                fixture,
+                attribute,
+                rule,
+            } => Command::SetChannelRule {
+                fixture,
+                attribute,
+                rule,
+            },
+            ClientMessage::ApplyRuleToType { fixture, attribute } => {
+                Command::ApplyRuleToType { fixture, attribute }
+            }
+            ClientMessage::SetMixDefault { channel_type, rule } => {
+                Command::SetMixDefault { channel_type, rule }
+            }
+            ClientMessage::SetChannelOrder {
+                fixture_type,
+                channels,
+            } => Command::SetChannelOrder {
+                fixture_type,
+                channels,
             },
             // @req FR-037
             ClientMessage::SetOrientation {

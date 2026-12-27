@@ -1,14 +1,18 @@
-//! Group channels, the sources of each fixture channel and the one mix rule
-//! (ADR-0060), with the report that the Signal flow view shows.
+//! Group channels, the sources of each fixture channel and the mix of them
+//! by the rule of the channel (ADR-0060, ADR-0124), with the report that the
+//! Signal flow view shows.
 
+use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashMap};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::rows::{ChannelSettings, Connected, default_order};
 use super::{
-    Attribute, Engine, EngineError, Fixture, FixtureId, Group, Percent, is_default, lights,
+    Attribute, ChannelRule, ChannelType, Engine, EngineError, Fixture, FixtureId, Group, Percent,
+    RowKey, RowKind, is_default, lights,
 };
 
 /// Name of the source of changes that no control names: the property panel
@@ -225,6 +229,34 @@ pub enum MixRule {
     Latest,
     OneSource,
     Nothing,
+    Top,
+    Lowest,
+    Add,
+    Average,
+}
+
+/// What one row of a channel does in the mix (FR-1023).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub enum RowState {
+    /// Its value is the output of the mix.
+    Counts,
+    /// A higher row sends (Top of list wins).
+    Below,
+    /// Another row changed later (Last changed wins).
+    Older,
+    /// Another row has a higher level (Highest wins).
+    Lower,
+    /// Another row has a lower level (Lowest wins).
+    Higher,
+    /// Its level is part of the sum (Add up).
+    Adds,
+    /// Its level is part of the average (Average).
+    InAverage,
+    /// Connected, but it gives no value now (FR-839).
+    NotSending,
+    /// Set by hand overrules it (FR-371).
+    ByHandWins,
 }
 
 /// What kind of source gives a value (FR-374).
@@ -256,6 +288,22 @@ pub struct FlowSource {
     pub level: f32,
     /// Whether this value counts; the others are overruled.
     pub counts: bool,
+    /// The row of the order, by which it is moved; none for set by hand and
+    /// for an effect instance that acts after the mix.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub key: Option<RowKey>,
+    #[ts(optional, as = "Option<RowState>")]
+    pub state: RowState,
+    /// The number of its last change, a later change has a higher one; none
+    /// while it sends nothing.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional, type = "number")]
+    pub changed: Option<u64>,
+    /// Whether it acts on the output of the mix, as an effect instance that
+    /// reads the value before it does (FR-816).
+    #[ts(optional, as = "Option<bool>")]
+    pub after_mix: bool,
 }
 
 /// The processing of the group channel that the counting value passes.
@@ -288,7 +336,18 @@ pub enum FlowMaster {
 #[ts(export)]
 pub struct FlowChannel {
     pub attribute: Attribute,
+    /// What decided the value (FR-375).
     pub rule: MixRule,
+    /// The mix rule of the channel.
+    #[ts(optional, as = "Option<ChannelRule>")]
+    pub mix_rule: ChannelRule,
+    /// Whether `mix_rule` is the default of the type of the channel.
+    #[ts(optional, as = "Option<bool>")]
+    pub default_rule: bool,
+    #[ts(optional, as = "Option<ChannelType>")]
+    pub channel_type: ChannelType,
+    /// Set by hand first, then the rows in priority order, then what acts
+    /// after the mix (FR-1023).
     pub sources: Vec<FlowSource>,
     pub processing: Option<FlowProcessing>,
     pub masters: Vec<FlowMaster>,
@@ -397,6 +456,30 @@ pub(super) struct Contribution<'a> {
     hand: bool,
     /// Below 1 while an effect instance fades in or out (FR-818).
     weight: f32,
+    /// Put there by an effect instance after the mix (FR-816).
+    after: bool,
+}
+
+/// The kind, name and group channel that name a row.
+type Row<'a> = (RowKind, &'a str, Option<(&'a str, &'a str)>);
+
+impl<'a> Contribution<'a> {
+    /// The row of the order; none for a value set by hand.
+    fn row(&self) -> Option<Row<'a>> {
+        let kind = match self.kind {
+            SourceKind::ByHand => return None,
+            SourceKind::Scene | SourceKind::Programmer => RowKind::Scenes,
+            SourceKind::Fader => RowKind::Fader,
+            SourceKind::Control => RowKind::Control,
+            SourceKind::Effect => RowKind::Effect,
+        };
+        let name = if kind == RowKind::Scenes {
+            ""
+        } else {
+            self.name
+        };
+        Some((kind, name, self.via.map(|v| (v.group, v.channel))))
+    }
 }
 
 /// The name of a counting source, the group channel it comes through and
@@ -409,7 +492,13 @@ pub(super) struct ChannelMix<'a> {
     pub(super) attribute: Attribute,
     sources: Vec<Contribution<'a>>,
     winner: Option<usize>,
+    /// The winner of the mix, which an effect after it does not change.
+    mixed: Option<usize>,
     rule: MixRule,
+    /// The mix rule of the channel.
+    chosen: ChannelRule,
+    /// The order of the channel, if the show has one.
+    settings: Option<&'a ChannelSettings>,
     /// The mixed value and the order of its last change.
     pub(super) level: Option<(f32, u64)>,
     by_hand: bool,
@@ -419,12 +508,19 @@ pub(super) struct ChannelMix<'a> {
 }
 
 impl<'a> ChannelMix<'a> {
-    fn new(attribute: Attribute) -> Self {
+    fn new(
+        attribute: Attribute,
+        chosen: ChannelRule,
+        settings: Option<&'a ChannelSettings>,
+    ) -> Self {
         ChannelMix {
             attribute,
             sources: Vec::new(),
             winner: None,
+            mixed: None,
             rule: MixRule::Nothing,
+            chosen,
+            settings,
             level: None,
             by_hand: false,
             rest: 0.0,
@@ -440,10 +536,85 @@ impl<'a> ChannelMix<'a> {
         Some((source.name, via, hand))
     }
 
-    /// Applies the mix rule (Q-225): set by hand wins, then the highest
-    /// intensity, then the latest change.
-    // @req FR-339, FR-371, FR-372, FR-373, FR-379
+    /// Whether the rule combines all sources instead of picking one.
+    fn combines(&self) -> bool {
+        matches!(self.chosen, ChannelRule::Add | ChannelRule::Average)
+    }
+
+    /// The place of a row in the order; rows it does not hold come last.
+    fn place(&self, (kind, name, via): Row<'_>) -> usize {
+        self.settings
+            .and_then(|s| s.order.iter().position(|r| r.is(kind, name, via)))
+            .unwrap_or(usize::MAX)
+    }
+
+    /// `Less` where the row `a` stands above the row `b`.
+    fn by_order(&self, a: Row<'_>, b: Row<'_>) -> Ordering {
+        self.place(a)
+            .cmp(&self.place(b))
+            .then_with(|| default_order(a, b))
+    }
+
+    /// `Greater` where the contribution `a` wins over `b`; between equal
+    /// ones the higher row does (FR-1035).
+    // @req FR-1035, FR-1040
+    fn beats(&self, a: &Contribution<'a>, b: &Contribution<'a>) -> Ordering {
+        let higher_row = || match (a.row(), b.row()) {
+            (Some(a), Some(b)) => self.by_order(b, a),
+            _ => Ordering::Equal,
+        };
+        match self.chosen {
+            ChannelRule::Latest => a.order.cmp(&b.order).then_with(higher_row),
+            ChannelRule::Highest => a.level.total_cmp(&b.level).then_with(higher_row),
+            ChannelRule::Lowest => b.level.total_cmp(&a.level).then_with(higher_row),
+            ChannelRule::Top | ChannelRule::Add | ChannelRule::Average => higher_row(),
+        }
+    }
+
+    /// The contribution that wins among those `keep` accepts.
+    fn strongest(&self, keep: impl Fn(&Contribution<'a>) -> bool) -> Option<usize> {
+        self.sources
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| keep(c))
+            .max_by(|(_, a), (_, b)| self.beats(a, b))
+            .map(|(i, _)| i)
+    }
+
+    /// Leaves one contribution per row, where two outputs of a source give a
+    /// value to the channel.
+    // @req FR-1033
+    fn one_per_row(&mut self) {
+        let mut i = 0;
+        while i < self.sources.len() {
+            let mut j = i + 1;
+            while j < self.sources.len() {
+                let (a, b) = (&self.sources[i], &self.sources[j]);
+                if a.row().is_none() || a.row() != b.row() {
+                    j += 1;
+                    continue;
+                }
+                let later = if self.combines() {
+                    b.level.total_cmp(&a.level)
+                } else {
+                    self.beats(b, a)
+                };
+                if later != Ordering::Less {
+                    self.sources.swap(i, j);
+                }
+                self.sources.remove(j);
+            }
+            i += 1;
+        }
+    }
+
+    /// Applies the mix of the channel: set by hand wins, else the rule of the
+    /// channel.
+    // @req FR-339, FR-371, FR-379, FR-1035, FR-1036, FR-1041
     fn decide(&mut self) {
+        if self.sources.len() > 1 {
+            self.one_per_row();
+        }
         let direct = self
             .sources
             .iter()
@@ -455,66 +626,111 @@ impl<'a> ChannelMix<'a> {
             .filter(|(_, c)| c.hand)
             .max_by_key(|(_, c)| c.order)
             .map(|(i, _)| i);
-        self.winner = if let Some(hand) = direct.or(through_group) {
+        if let Some(hand) = direct.or(through_group) {
             self.by_hand = true;
-            Some(hand)
-        } else if self.attribute == Attribute::Intensity {
-            self.sources
-                .iter()
-                .enumerate()
-                .max_by(|(_, a), (_, b)| a.level.total_cmp(&b.level).then(a.order.cmp(&b.order)))
-                .map(|(i, _)| i)
+            self.winner = Some(hand);
+            self.level = Some((self.sources[hand].level, self.sources[hand].order));
+        } else if self.combines() {
+            self.combine();
         } else {
-            self.sources
-                .iter()
-                .enumerate()
-                .max_by_key(|(_, c)| c.order)
-                .map(|(i, _)| i)
-        };
-        self.level = self
-            .winner
-            .map(|w| (self.blended(w), self.sources[w].order));
+            self.pick();
+        }
+        self.mixed = self.winner;
         self.name_rule();
     }
 
-    /// The value of the winner `w`. Where it fades in or out, the fading
-    /// sources newer than the latest full one blend from that one's value;
-    /// intensity is already scaled by its fade.
-    // @req FR-818, FR-819
-    fn blended(&self, w: usize) -> f32 {
-        let winner = &self.sources[w];
-        if winner.weight >= 1.0 || self.by_hand || self.attribute == Attribute::Intensity {
-            return winner.level;
+    /// Add up and Average, each source with the share of its fade; while the
+    /// shares do not make up one whole source, the channel's own value fills
+    /// the rest.
+    // @req FR-1036, FR-1041
+    fn combine(&mut self) {
+        self.winner = self.strongest(|_| true);
+        let (mut shares, mut sum, mut order) = (0.0, 0.0, 0);
+        for source in &self.sources {
+            let share = source.weight.clamp(0.0, 1.0);
+            shares += share;
+            sum += share * source.level;
+            order = order.max(source.order);
+        }
+        sum += self.rest * (1.0 - shares).max(0.0);
+        let level = if self.chosen == ChannelRule::Add {
+            sum.min(100.0)
+        } else {
+            sum / shares.max(1.0)
+        };
+        self.level = self.winner.map(|_| (level, order));
+    }
+
+    /// The rules that pick one source. Where it fades in or out, the fading
+    /// sources that win over the best full one blend from that one's value,
+    /// the strongest last.
+    // @req FR-818, FR-819, FR-1035, FR-1041
+    fn pick(&mut self) {
+        self.winner = self.strongest(|_| true);
+        let Some(winner) = self.winner.map(|w| &self.sources[w]) else {
+            self.level = None;
+            return;
+        };
+        if winner.weight >= 1.0 {
+            self.level = Some((winner.level, winner.order));
+            return;
         }
         let under = self
-            .sources
-            .iter()
-            .filter(|c| c.weight >= 1.0)
-            .max_by_key(|c| c.order);
+            .strongest(|c| c.weight >= 1.0)
+            .map(|i| &self.sources[i]);
         let mut level = under.map_or(self.rest, |c| c.level);
-        let mut fading: Vec<&Contribution> = self
+        let mut fading: Vec<&Contribution<'a>> = self
             .sources
             .iter()
-            .filter(|c| c.weight < 1.0 && under.is_none_or(|u| c.order > u.order))
+            .filter(|c| c.weight < 1.0)
+            .filter(|c| under.is_none_or(|u| self.beats(c, u) == Ordering::Greater))
             .collect();
-        fading.sort_by_key(|c| c.order);
+        fading.sort_by(|a, b| self.beats(a, b));
         for source in fading {
             level += source.weight * (source.level - level);
         }
-        level
+        self.level = Some((level, winner.order));
     }
 
     fn name_rule(&mut self) {
         self.rule = if self.by_hand {
             MixRule::ByHand
         } else {
-            match self.sources.len() {
-                0 => MixRule::Nothing,
-                1 => MixRule::OneSource,
-                _ if self.attribute == Attribute::Intensity => MixRule::Highest,
-                _ => MixRule::Latest,
+            match (self.sources.len(), self.chosen) {
+                (0, _) => MixRule::Nothing,
+                (1, _) => MixRule::OneSource,
+                (_, ChannelRule::Top) => MixRule::Top,
+                (_, ChannelRule::Latest) => MixRule::Latest,
+                (_, ChannelRule::Highest) => MixRule::Highest,
+                (_, ChannelRule::Lowest) => MixRule::Lowest,
+                (_, ChannelRule::Add) => MixRule::Add,
+                (_, ChannelRule::Average) => MixRule::Average,
             }
         };
+    }
+
+    /// What the contribution `i` does in the mix.
+    // @req FR-1023
+    fn state_of(&self, i: usize) -> RowState {
+        if self.sources[i].after {
+            RowState::Counts
+        } else if self.by_hand {
+            if self.mixed == Some(i) {
+                RowState::Counts
+            } else {
+                RowState::ByHandWins
+            }
+        } else {
+            match self.chosen {
+                ChannelRule::Add => RowState::Adds,
+                ChannelRule::Average => RowState::InAverage,
+                _ if self.mixed == Some(i) => RowState::Counts,
+                ChannelRule::Top => RowState::Below,
+                ChannelRule::Latest => RowState::Older,
+                ChannelRule::Highest => RowState::Lower,
+                ChannelRule::Lowest => RowState::Higher,
+            }
+        }
     }
 
     /// The mixed value, or that of the channel where nothing drives it.
@@ -542,6 +758,7 @@ impl<'a> ChannelMix<'a> {
             order,
             hand: false,
             weight: 1.0,
+            after: true,
         });
         self.winner = Some(self.sources.len() - 1);
         self.level = Some((level, order));
@@ -825,6 +1042,7 @@ impl Engine {
             processing: Processing::default(),
         };
         self.stored_channel(group, &state).added = true;
+        self.settle_rows();
         Ok(())
     }
 
@@ -894,6 +1112,11 @@ impl Engine {
             send.channel = to.clone();
         }
         self.rename_value_channel(group, from, &to);
+        self.rename_rows(|row| {
+            if row.via() == Some((group, from)) {
+                row.channel = Some(to.clone());
+            }
+        });
         self.rename_channel_in_layouts(group, from, &to);
         self.stored_channel(group, &state).name = to.clone();
         self.rename_effect_channel(group, from, &to);
@@ -918,6 +1141,7 @@ impl Engine {
         // @req FR-998
         self.forget_effect_group(group, Some(channel));
         self.settle_effects();
+        self.forget_rows(|row| row.via() == Some((group, channel)));
         Ok(())
     }
 
@@ -961,6 +1185,8 @@ impl Engine {
             }
         }
         self.stored_channel(group, &state).routes = Some(routes);
+        // @req FR-1034
+        self.settle_rows();
         Ok(())
     }
 
@@ -980,6 +1206,7 @@ impl Engine {
             let index = self.group_index(group)?;
             self.groups[index].channels.retain(|c| c.name != channel);
         }
+        self.settle_rows();
         Ok(())
     }
 
@@ -1071,6 +1298,19 @@ impl Engine {
         let position = self.sends.iter().position(|s| {
             s.by_hand == by_hand && s.source == source && s.group == group && s.channel == channel
         });
+        // @req FR-1034
+        if position.is_none() && !by_hand {
+            for route in self.send_routes(group, channel) {
+                if let Some(attribute) = route.attribute {
+                    self.join_row(
+                        (route.fixture, attribute),
+                        RowKind::Control,
+                        source,
+                        Some((group, channel)),
+                    );
+                }
+            }
+        }
         match position {
             Some(position) => {
                 let from = glide(&self.sends[position], processing, now);
@@ -1092,6 +1332,36 @@ impl Engine {
             }),
         }
         Ok(())
+    }
+
+    /// The routes of a group that has no group channel of this name: to the
+    /// fixtures that have the attribute the name stands for (FR-054).
+    fn implicit_routes(&self, group: &str, channel: &str) -> Vec<ChannelRoute> {
+        let Some(attribute) = self.implicit_attribute(channel) else {
+            return Vec::new();
+        };
+        let Some(group) = self.groups.iter().find(|g| g.name == group) else {
+            return Vec::new();
+        };
+        self.members(group)
+            .iter()
+            .filter(|f| f.channels.contains(&attribute))
+            .map(|f| ChannelRoute {
+                fixture: f.id,
+                attribute: Some(attribute),
+                scale: 100.0,
+                invert: false,
+            })
+            .collect()
+    }
+
+    /// Where a value sent to the group channel `channel` of `group` goes.
+    pub(super) fn send_routes(&self, group: &str, channel: &str) -> Vec<ChannelRoute> {
+        self.groups
+            .iter()
+            .find(|g| g.name == group)
+            .and_then(|g| self.channels_of(g).into_iter().find(|c| c.name == channel))
+            .map_or_else(|| self.implicit_routes(group, channel), |c| c.routes)
     }
 
     /// The attribute a channel name stands for when the group has no channel
@@ -1142,8 +1412,8 @@ impl Engine {
     }
 
     /// Sends `level` from the control `source` to `attribute` of the given
-    /// fixtures; it mixes with the other sources (FR-372, FR-373).
-    // @req FR-372, FR-373
+    /// fixtures; it mixes with the other sources by the rule of each channel.
+    // @req FR-1034, FR-1040
     pub fn set_from(
         &mut self,
         source: &str,
@@ -1154,16 +1424,20 @@ impl Engine {
         self.order += 1;
         let order = self.order;
         let values = self.controls.entry(source.to_string()).or_default();
+        let mut joined = Vec::new();
         for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
             if fixture.channels.contains(&attribute) {
-                values.insert(
-                    (fixture.id, attribute),
-                    super::Value {
-                        level: Percent(level.0.clamp(0.0, 100.0)),
-                        order,
-                    },
-                );
+                let value = super::Value {
+                    level: Percent(level.0.clamp(0.0, 100.0)),
+                    order,
+                };
+                if values.insert((fixture.id, attribute), value).is_none() {
+                    joined.push((fixture.id, attribute));
+                }
             }
+        }
+        for key in joined {
+            self.join_row(key, RowKind::Control, source, None);
         }
     }
 
@@ -1309,10 +1583,11 @@ impl Engine {
                     order,
                     hand: false,
                     weight: 1.0,
+                    after: false,
                 },
             );
         }
-        // @req FR-130, FR-372
+        // @req FR-130
         for scene in &self.scenes {
             let Some(fader) = self.scene_faders.get(&scene.name) else {
                 continue;
@@ -1342,6 +1617,7 @@ impl Engine {
                         order: fader.order,
                         hand: false,
                         weight: 1.0,
+                        after: false,
                     },
                 );
             }
@@ -1359,6 +1635,7 @@ impl Engine {
                         order: value.order,
                         hand: false,
                         weight: 1.0,
+                        after: false,
                     },
                 );
             }
@@ -1381,6 +1658,7 @@ impl Engine {
                     order: o.order,
                     hand: false,
                     weight: 1.0,
+                    after: false,
                 },
             );
         }
@@ -1395,24 +1673,7 @@ impl Engine {
             };
             let routes: Vec<ChannelRoute> = match channel {
                 Some(channel) => channel.routes.clone(),
-                None => {
-                    let Some(attribute) = self.implicit_attribute(&send.channel) else {
-                        continue;
-                    };
-                    let Some(group) = self.groups.iter().find(|g| g.name == send.group) else {
-                        continue;
-                    };
-                    self.members(group)
-                        .iter()
-                        .filter(|f| f.channels.contains(&attribute))
-                        .map(|f| ChannelRoute {
-                            fixture: f.id,
-                            attribute: Some(attribute),
-                            scale: 100.0,
-                            invert: false,
-                        })
-                        .collect()
-                }
+                None => self.implicit_routes(&send.group, &send.channel),
             };
             let via = Via {
                 group: &send.group,
@@ -1438,6 +1699,7 @@ impl Engine {
                         order: send.order,
                         hand: send.by_hand,
                         weight: 1.0,
+                        after: false,
                     },
                 );
             }
@@ -1446,8 +1708,8 @@ impl Engine {
     }
 
     /// The contributions of the sources to every channel of `fixture`, mixed
-    /// by the rule (ADR-0060, steps 1 to 3).
-    // @req FR-371, FR-372, FR-373
+    /// by the rule of each channel (ADR-0060, steps 1 to 3; ADR-0124).
+    // @req FR-371, FR-1037, FR-1038, FR-1042
     fn mix_sources<'a>(
         &'a self,
         fixture: &Fixture,
@@ -1461,7 +1723,11 @@ impl Engine {
                 continue;
             }
             let key = (fixture.id, attribute);
-            let mut mix = ChannelMix::new(attribute);
+            let settings = self.channel_mix.get(&key);
+            let chosen = settings
+                .and_then(|s| s.rule)
+                .unwrap_or_else(|| self.mix_defaults.of(attribute));
+            let mut mix = ChannelMix::new(attribute, chosen, settings);
             mix.rest = self
                 .details
                 .get(&fixture.id)
@@ -1489,6 +1755,7 @@ impl Engine {
                     order: value.order,
                     hand: false,
                     weight: 1.0,
+                    after: false,
                 });
             }
             if let Some(more) = table.remove(&key) {
@@ -1537,16 +1804,22 @@ impl Engine {
                             processing,
                         }),
                         sent: source.sent,
-                        // An intensity that fades counts with its share, as
-                        // the highest wins.
+                        // The Size of an intensity effect scales it; its
+                        // fade blends it in the mix.
+                        // @req FR-916, FR-1041
                         level: if source.attribute == Attribute::Intensity {
-                            source.level * source.weight
+                            source.level * source.size
                         } else {
                             source.level
                         },
                         order: source.order,
                         hand: false,
-                        weight: source.weight,
+                        weight: if source.attribute == Attribute::Intensity {
+                            source.fade
+                        } else {
+                            source.fade * source.size
+                        },
+                        after: false,
                     });
             });
         }
@@ -1572,10 +1845,12 @@ impl Engine {
 
     /// The report of the fixture channels that `query` asks for at `now`
     /// (FR-374 to FR-378); its DMX values are those of the frame.
-    // @req FR-374, FR-375, FR-376, FR-377, FR-378, NFR-044
+    // @req FR-374, FR-375, FR-376, FR-377, FR-378, FR-1023, NFR-044
     pub fn flow(&self, query: &FlowQuery, now: Instant) -> FlowReport {
         let frame = self.frame_at(now);
         let mut tables = self.prepare(Mode::Frame, now);
+        let connected: Connected = self.connected_rows();
+        let rows = |key: (FixtureId, Attribute)| connected.get(&key).map_or(&[][..], Vec::as_slice);
         let mut fixtures = Vec::new();
         for fixture in &self.fixtures {
             let wanted = match query {
@@ -1591,15 +1866,22 @@ impl Engine {
                 .into_iter()
                 .filter(|mix| match query {
                     FlowQuery::Fixtures { .. } => true,
-                    FlowQuery::Source { name } => mix.sources.iter().any(|s| {
-                        s.name == name
-                            && matches!(
-                                s.kind,
-                                SourceKind::Control | SourceKind::Effect | SourceKind::Fader
-                            )
-                    }),
+                    FlowQuery::Source { name } => {
+                        mix.sources.iter().any(|s| {
+                            s.name == name
+                                && matches!(
+                                    s.kind,
+                                    SourceKind::Control | SourceKind::Effect | SourceKind::Fader
+                                )
+                        }) || rows((fixture.id, mix.attribute))
+                            .iter()
+                            .any(|r| r.name == *name && r.kind != RowKind::Scenes)
+                    }
                 })
-                .map(|mix| self.report_channel(fixture, mix, &data))
+                .map(|mix| {
+                    let connected = rows((fixture.id, mix.attribute));
+                    self.report_channel(fixture, mix, &data, connected)
+                })
                 .collect();
             if !channels.is_empty() {
                 fixtures.push(FixtureFlow {
@@ -1695,7 +1977,14 @@ impl Engine {
         }
     }
 
-    fn report_channel(&self, fixture: &Fixture, mix: ChannelMix<'_>, data: &[u8]) -> FlowChannel {
+    // @req FR-1023
+    fn report_channel(
+        &self,
+        fixture: &Fixture,
+        mix: ChannelMix<'_>,
+        data: &[u8],
+        connected: &[RowKey],
+    ) -> FlowChannel {
         let addresses: Vec<u16> = fixture
             .channels
             .iter()
@@ -1707,26 +1996,89 @@ impl Engine {
             .iter()
             .map(|&a| data[usize::from(a) - 1])
             .collect();
-        let mut rule = mix.rule;
-        let mut winner = mix.winner;
-        let mut sources: Vec<FlowSource> = mix
-            .sources
-            .iter()
-            .map(|c| FlowSource {
-                kind: c.kind,
-                name: c.name.to_string(),
-                group: c.via.map(|v| v.group.to_string()),
-                channel: c.via.map(|v| v.channel.to_string()),
-                sent: c.sent,
-                level: c.level,
-                counts: false,
-            })
-            .collect();
         // A raw channel set by hand in the channel view counts as set by
         // hand on its fixture channel (FR-339).
         let hand = addresses
             .first()
             .and_then(|&a| self.overrides.get(&(fixture.universe, a)));
+        let rule = if hand.is_some() {
+            MixRule::ByHand
+        } else {
+            mix.rule
+        };
+        // Every contribution counts in a sum or an average, unless an effect
+        // after the mix gives the value.
+        let all_count = mix.combines() && !mix.by_hand && mix.winner == mix.mixed;
+        let mut sources: Vec<FlowSource> = mix
+            .sources
+            .iter()
+            .enumerate()
+            .map(|(i, c)| {
+                let (state, counts) = match hand {
+                    Some(_) if !c.after => (RowState::ByHandWins, false),
+                    Some(_) => (mix.state_of(i), false),
+                    None => (mix.state_of(i), all_count || mix.winner == Some(i)),
+                };
+                FlowSource {
+                    kind: c.kind,
+                    name: c.name.to_string(),
+                    group: c.via.map(|v| v.group.to_string()),
+                    channel: c.via.map(|v| v.channel.to_string()),
+                    sent: c.sent,
+                    level: c.level,
+                    counts,
+                    key: c
+                        .row()
+                        .filter(|_| !c.after)
+                        .map(|(kind, name, via)| RowKey::new(kind, name, via)),
+                    state,
+                    changed: Some(c.order),
+                    after_mix: c.after,
+                }
+            })
+            .collect();
+        let silent: Vec<FlowSource> = connected
+            .iter()
+            .filter(|row| !sources.iter().any(|s| s.key.as_ref() == Some(*row)))
+            .map(|row| FlowSource {
+                kind: match row.kind {
+                    RowKind::Scenes => SourceKind::Scene,
+                    RowKind::Fader => SourceKind::Fader,
+                    RowKind::Control => SourceKind::Control,
+                    RowKind::Effect => SourceKind::Effect,
+                },
+                name: if row.kind == RowKind::Scenes {
+                    "Scenes".to_string()
+                } else {
+                    row.name.clone()
+                },
+                group: row.group.clone(),
+                channel: row.channel.clone(),
+                sent: 0.0,
+                level: 0.0,
+                counts: false,
+                key: Some(row.clone()),
+                state: RowState::NotSending,
+                changed: None,
+                after_mix: false,
+            })
+            .collect();
+        sources.extend(silent);
+        // Set by hand on top, then the rows in their order, then what acts
+        // after the mix.
+        sources.sort_by(|a, b| {
+            let part = |s: &FlowSource| match (&s.key, s.after_mix) {
+                (_, true) => 2,
+                (Some(_), false) => 1,
+                (None, false) => 0,
+            };
+            part(a).cmp(&part(b)).then_with(|| match (&a.key, &b.key) {
+                (Some(a), Some(b)) => {
+                    mix.by_order((a.kind, &a.name, a.via()), (b.kind, &b.name, b.via()))
+                }
+                _ => Ordering::Equal,
+            })
+        });
         if let Some(set) = hand {
             let level = f32::from(set.value) / 255.0 * 100.0;
             sources.insert(
@@ -1738,14 +2090,13 @@ impl Engine {
                     channel: None,
                     sent: level,
                     level,
-                    counts: false,
+                    counts: true,
+                    key: None,
+                    state: RowState::Counts,
+                    changed: Some(set.order),
+                    after_mix: false,
                 },
             );
-            rule = MixRule::ByHand;
-            winner = Some(0);
-        }
-        if let Some(w) = winner {
-            sources[w].counts = true;
         }
         let processing = match (hand, mix.winner) {
             (None, Some(w)) => mix.sources[w].via.map(|v| FlowProcessing {
@@ -1758,6 +2109,9 @@ impl Engine {
         FlowChannel {
             attribute: mix.attribute,
             rule,
+            mix_rule: mix.chosen,
+            default_rule: mix.chosen == self.mix_defaults.of(mix.attribute),
+            channel_type: ChannelType::of(mix.attribute),
             sources,
             processing,
             masters: self.masters_of(fixture, mix.attribute),

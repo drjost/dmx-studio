@@ -687,3 +687,15 @@ Expected:: Both nodes appear with name, address and the universes they
 output within 3 seconds after the server starts. An unplugged node is shown
 as unreachable on both devices within 10 seconds, and as reachable again
 within 10 seconds after it is plugged in.
+
+[#TC-116]
+=== TC-116: Mix by order and rule on a Raspberry Pi 4
+Traces to:: <<NFR-092>>, <<US-639>>
+
+Steps:: On a Raspberry Pi 4 open a show with 4 universes whose channels are
+each driven by up to 8 sources, give the mix defaults and some channels rules
+other than the defaults, start effects on them and open the Signal flow view
+By fixture with 100 fixtures on one client. Record the Art-Net packets for
+60 s and count the updates of the shown values.
+Expected:: Each universe is sent 40 times per second with no gap longer than
+50 ms, and the view updates the values at least 5 times per second.

@@ -3,4 +3,4 @@
 /**
  * The rule that decided the value of a fixture channel (FR-375).
  */
-export type MixRule = "ByHand" | "Highest" | "Latest" | "OneSource" | "Nothing";
+export type MixRule = "ByHand" | "Highest" | "Latest" | "OneSource" | "Nothing" | "Top" | "Lowest" | "Add" | "Average";

@@ -16,9 +16,9 @@ use ts_rs::TS;
 
 use crate::effects::Effects;
 use crate::engine::{
-    Attribute, Cell, ChannelDetail, Fixture, FixtureId, FixtureType, Group, Mode, Palette,
-    PaletteChange, PaletteColour, Rgb, Scene, SceneColour, SceneTiming, SceneValue, Session,
-    Source, State, ValueRange,
+    Attribute, Cell, ChannelDetail, ChannelMixSetting, Fixture, FixtureId, FixtureType, Group,
+    MixDefaults, Mode, Palette, PaletteChange, PaletteColour, Rgb, Scene, SceneColour, SceneTiming,
+    SceneValue, Session, Source, State, ValueRange,
 };
 use crate::layouts::{Control, Layout, Page};
 use crate::midi::MidiLink;
@@ -80,6 +80,12 @@ pub struct Project {
     pub session: Session,
     /// The effect definitions and instances (ADR-0113).
     pub effects: Effects,
+    /// The source order and own rule of the fixture channels (ADR-0124).
+    pub channel_mix: Vec<ChannelMixSetting>,
+    /// The default rule of each channel type (FR-1037).
+    pub mix_defaults: MixDefaults,
+    /// The display order of the channels by fixture type (FR-1020).
+    pub channel_orders: BTreeMap<String, Vec<Attribute>>,
     /// What reading the project left out, to tell the operator; not saved.
     pub load_messages: Vec<String>,
 }
@@ -109,6 +115,9 @@ impl Default for Project {
             show_tempo: crate::engine::DEFAULT_TEMPO,
             session: Session::default(),
             effects: Effects::default(),
+            channel_mix: Vec::new(),
+            mix_defaults: MixDefaults::default(),
+            channel_orders: BTreeMap::new(),
             load_messages: Vec::new(),
         }
     }
@@ -158,6 +167,10 @@ impl Project {
         Project {
             name: name.to_string(),
             effects: state.effects.clone(),
+            // @req FR-1033, FR-1037, FR-1020
+            channel_mix: state.channel_mix.clone(),
+            mix_defaults: state.mix_defaults,
+            channel_orders: state.channel_orders.clone(),
             fixture_types,
             fixtures: state.fixtures.iter().map(|f| f.fixture.clone()).collect(),
             scenes: state.scenes.clone(),
@@ -399,6 +412,16 @@ mod v1 {
         /// have none.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub effects: Option<Effects>,
+        /// The source order and own rule of the fixture channels (ADR-0124);
+        /// files of before have none and get the order of FR-839.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub channel_mix: Vec<crate::engine::ChannelMixSetting>,
+        /// The mix defaults (FR-1037), if changed.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub mix_defaults: Option<crate::engine::MixDefaults>,
+        /// The display order of the channels by fixture type (FR-1020).
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        pub channel_orders: BTreeMap<String, Vec<Attribute>>,
     }
 
     fn default_show_tempo() -> f32 {
@@ -923,6 +946,10 @@ fn to_v1(project: &Project) -> v1::File {
         show_tempo: project.show_tempo,
         session: (project.session != Session::default()).then(|| project.session.clone()),
         effects: (!project.effects.is_empty()).then(|| project.effects.clone()),
+        channel_mix: project.channel_mix.clone(),
+        mix_defaults: (project.mix_defaults != MixDefaults::default())
+            .then_some(project.mix_defaults),
+        channel_orders: project.channel_orders.clone(),
         layouts: project
             .layouts
             .iter()
@@ -1143,6 +1170,9 @@ fn from_v1(mut file: v1::File) -> Result<Project, ProjectError> {
         show_tempo: file.show_tempo,
         session: file.session.unwrap_or_default(),
         effects: file.effects.unwrap_or_default(),
+        channel_mix: file.channel_mix,
+        mix_defaults: file.mix_defaults.unwrap_or_default(),
+        channel_orders: file.channel_orders,
         layouts: file.layouts.into_iter().map(from_v1_layout).collect(),
         midi_links: file.midi_links,
         placements: file

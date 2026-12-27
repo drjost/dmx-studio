@@ -182,6 +182,11 @@ export function ruleLabel(rule: MixRule): string {
     ByHand: "set by hand",
     Highest: "highest value",
     Latest: "latest change",
+    // @req FR-1035, FR-1036
+    Top: "top of list",
+    Lowest: "lowest value",
+    Add: "added up",
+    Average: "average",
     OneSource: "one source",
     Nothing: "nothing sends",
   }[rule];

@@ -10,6 +10,25 @@ import type { State } from "../protocol/State";
 import type { ValuesReport } from "../protocol/ValuesReport";
 import type { MasterStatus } from "./master";
 
+/**
+ * The report with the sources that give a value only. The report lists every
+ * connected source (FR-1023); today's views find those that send nothing in
+ * the show themselves (FR-715).
+ */
+// @req FR-715, FR-1023
+export function sendingSources(report: FlowReport): FlowReport {
+  return {
+    ...report,
+    fixtures: report.fixtures.map((f) => ({
+      ...f,
+      channels: f.channels.map((c) => ({
+        ...c,
+        sources: c.sources.filter((s) => s.state !== "NotSending"),
+      })),
+    })),
+  };
+}
+
 /** connecting: first attempt; connected: state is current; outdated: connection lost. */
 export type Status = "connecting" | "connected" | "outdated";
 
@@ -95,7 +114,7 @@ export class Connection {
       if (message.type === "State") this.handlers.state(message.state);
       else if (message.type === "Error") this.handlers.error(message.message);
       else if (message.type === "Projects") this.handlers.projects?.(message);
-      else if (message.type === "Flow") this.handlers.flow?.(message.report);
+      else if (message.type === "Flow") this.handlers.flow?.(sendingSources(message.report));
       else if (message.type === "Channels") this.handlers.channels?.(message.report);
       // @req FR-902
       else if (message.type === "Values") this.handlers.values?.(message.report);

@@ -147,7 +147,7 @@ fn a_group_channel_set_in_the_channels_view_counts_as_set_by_hand() {
     assert_eq!(output(&engine, 5), dmx(80.0), "released: the scene again");
 }
 
-// @req US-120, FR-372
+// @req US-120, FR-1037
 #[test]
 fn the_highest_intensity_of_a_scene_and_a_control_wins() {
     let (mut engine, _) = rig();
@@ -165,7 +165,7 @@ fn the_highest_intensity_of_a_scene_and_a_control_wins() {
     assert_eq!(output(&engine, 1), dmx(90.0), "the control is higher");
 }
 
-// @req US-120, FR-372
+// @req US-120, FR-1037
 #[test]
 fn the_latest_scene_wins_inside_the_scenes_and_a_scene_fader_counts_on_its_own() {
     let (mut engine, _) = rig();
@@ -180,7 +180,7 @@ fn the_latest_scene_wins_inside_the_scenes_and_a_scene_fader_counts_on_its_own()
     assert_eq!(output(&engine, 1), dmx(20.0), "scenes are higher");
 }
 
-// @req US-120, FR-372
+// @req US-120, FR-1037
 #[test]
 fn a_lower_control_change_does_not_take_a_higher_scene_down() {
     let (mut engine, ids) = rig();
@@ -191,7 +191,7 @@ fn a_lower_control_change_does_not_take_a_higher_scene_down() {
     assert_eq!(output(&engine, 1), dmx(80.0));
 }
 
-// @req US-120, FR-373
+// @req US-120, FR-1040
 #[test]
 fn the_latest_change_wins_for_colour_through_a_group_channel_and_the_fixture() {
     let (mut engine, ids) = rig();
