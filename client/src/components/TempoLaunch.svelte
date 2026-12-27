@@ -1,6 +1,7 @@
 <script lang="ts">
   // BPM, tap tempo and launch quantisation, opened from the menu of the Live
-  // view bar since the Session bar is hidden (FR-1263, Q-641).
+  // view bar since the Session bar is hidden (FR-1263, Q-641); on the phone
+  // inside a bottom sheet, which brings its own title and close button.
   import type { ClientMessage } from "../protocol/ClientMessage";
   import type { Quantise } from "../protocol/Quantise";
   import type { State } from "../protocol/State";
@@ -11,10 +12,13 @@
     show,
     send,
     onclose,
+    sheet = false,
   }: {
     show: State;
     send: (message: ClientMessage) => void;
     onclose: () => void;
+    /** Inside a phone sheet: no popover frame and no close button of its own. */
+    sheet?: boolean;
   } = $props();
 
   const bpm = $derived(show.show_tempo ?? 120);
@@ -36,7 +40,7 @@
 <svelte:window onkeydown={(e) => e.key === "Escape" && onclose()} />
 
 <!-- @req FR-1263, FR-444 -->
-<div class="tempo" role="dialog" aria-label="Tempo and launch">
+<div class={["tempo", { sheet }]} role={sheet ? "group" : "dialog"} aria-label="Tempo and launch">
   <div class="line">
     <label>
       BPM
@@ -65,7 +69,9 @@
       {/each}
     </select>
   </label>
-  <button type="button" aria-label="Close tempo and launch" onclick={onclose}>Close</button>
+  {#if !sheet}
+    <button type="button" aria-label="Close tempo and launch" onclick={onclose}>Close</button>
+  {/if}
 </div>
 
 <style>
@@ -81,6 +87,12 @@
     background: var(--surface-2);
     border: 1px solid var(--control-line);
     border-radius: var(--radius);
+  }
+  .tempo.sheet {
+    position: static;
+    padding: 0;
+    background: none;
+    border: none;
   }
   .line,
   label {

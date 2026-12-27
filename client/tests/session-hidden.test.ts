@@ -201,4 +201,21 @@ describe("tempo and launch without the Session bar", () => {
     click("Close tempo and launch");
     expect(document.querySelector('[role="dialog"][aria-label="Tempo and launch"]')).toBeNull();
   });
+
+  // @req US-700, FR-1090, FR-444
+  it("sets tempo, taps and sets the launch quantisation on the phone too", () => {
+    const sent = open(PhoneLive, false);
+    click("Tempo and launch");
+    const group = must(document.querySelector('[role="group"][aria-label="Tempo and launch"]'));
+    change(must(group.querySelector('[aria-label="Tempo in beats per minute"]')), "96");
+    change(must(group.querySelector('[aria-label="Launch quantisation"]')), "Beat");
+    button("Tap", group).click();
+    flushSync();
+    expect(sent.slice(0, 2)).toEqual([
+      { type: "SetShowTempo", bpm: 96, beat_one: false },
+      { type: "SetQuantise", quantise: "Beat" },
+    ]);
+    click("Close");
+    expect(document.querySelector('[aria-label="Tempo and launch"][role="group"]')).toBeNull();
+  });
 });

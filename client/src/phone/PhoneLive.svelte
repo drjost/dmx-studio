@@ -14,6 +14,7 @@
   import { placementCount } from "../lib/placements";
   import PhoneSheet from "./PhoneSheet.svelte";
   import Palettes from "../Palettes.svelte";
+  import TempoLaunch from "../components/TempoLaunch.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
 
@@ -28,6 +29,8 @@
   let page = $state(0);
   /** Whether the Palettes sheet is open (FR-949). */
   let palettes = $state(false);
+  /** Whether the Tempo and launch sheet is open (FR-1090, FR-444). */
+  let tempo = $state(false);
 
   // @req FR-1062: a button of this device asks for a page.
   $effect(() =>
@@ -133,7 +136,25 @@
   >
     Palettes
   </button>
+  <!-- @req FR-1090, FR-444: BPM, tap and launch quantisation stay reachable on
+       the phone now that the Session page is hidden, as "Tempo and launch" in
+       the menu of Live does on wide screens (FR-1263). -->
+  <button
+    type="button"
+    class="open-tempo"
+    aria-haspopup="dialog"
+    aria-label="Tempo and launch"
+    onclick={() => (tempo = true)}
+  >
+    Tempo
+  </button>
 </div>
+
+{#if tempo}
+  <PhoneSheet title="Tempo and launch" onclose={() => (tempo = false)}>
+    <TempoLaunch show={ctx.show} send={ctx.send} onclose={() => (tempo = false)} sheet />
+  </PhoneSheet>
+{/if}
 
 {#if palettes}
   <PhoneSheet title="Palettes" onclose={() => (palettes = false)}>
