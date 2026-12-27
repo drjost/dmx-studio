@@ -4,6 +4,7 @@
 //! an [`EngineHandle`] and watch the published [`State`].
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::net::Ipv4Addr;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, mpsc};
 use std::thread::{self, JoinHandle};
@@ -22,8 +23,12 @@ use crate::layouts::{
 };
 use crate::library;
 use crate::midi::{self, MidiInput, MidiLink};
-use crate::output::{ListeningNode, Output, Route, RouteSetting};
+use crate::output::{
+    self, FRAME_RATES, ListeningNode, Output, OutputSettings, Route, RouteSetting,
+};
 use crate::projects::Project;
+use crate::sender::{Change, Sender};
+use crate::shared::{KeyMap, Shared};
 use crate::stageplan::Placement;
 use crate::watchdog::{self, Watchdog};
 
@@ -32,6 +37,8 @@ mod effect_targets;
 mod effects;
 pub use effects::{EffectCellError, EffectRate, QueuedEffect};
 mod mixing;
+mod reports;
+use reports::{Board, Reporter, Request};
 mod palettes;
 mod scenes;
 mod session;
@@ -44,7 +51,7 @@ pub use values::{
 
 pub use channel_value::ChannelValue;
 use channel_value::ValueChannel;
-use mixing::{ChannelMix, GroupSend, Mode as MixMode};
+use mixing::{ChannelMix, GroupSend, Mode as MixMode, RoutingCache};
 mod rows;
 pub use mixing::RowState;
 pub use mixing::{
@@ -972,22 +979,23 @@ struct Transition {
     duration: Duration,
 }
 
-/// The show and the values set by the operator.
-#[derive(Debug, Default)]
+/// The show and the values set by the operator. A copy shares the show and
+/// is what reports are built from (ADR-0128).
+#[derive(Clone, Debug, Default)]
 pub struct Engine {
     /// The name of the loaded project.
     project: Option<String>,
     /// The fixture types of the loaded project (Q-103).
-    fixture_types: Vec<FixtureType>,
+    fixture_types: Shared<Vec<FixtureType>>,
     transition: Option<Transition>,
-    fixtures: Vec<Fixture>,
+    fixtures: Shared<Vec<Fixture>>,
     /// The scenes and the changes no control names: one source per
     /// channel in which the latest change wins (FR-1040, Q-246).
-    values: HashMap<(FixtureId, Attribute), Value>,
+    values: KeyMap<(FixtureId, Attribute), Value>,
     /// The scene that set each value of `values`; none for other changes.
-    origins: HashMap<(FixtureId, Attribute), String>,
+    origins: KeyMap<(FixtureId, Attribute), String>,
     /// Values set by hand on fixture channels, with their order (FR-535).
-    hand: HashMap<(FixtureId, Attribute), (f32, u64)>,
+    hand: KeyMap<(FixtureId, Attribute), (f32, u64)>,
     /// Values that named controls send to fixture channels.
     controls: BTreeMap<String, HashMap<(FixtureId, Attribute), Value>>,
     /// Values sent to group channels by controls or by hand (FR-360).
@@ -1003,8 +1011,8 @@ pub struct Engine {
     /// Raw channels that named controls drive (FR-420, FR-421), by universe,
     /// channel and control; a value set by hand wins over them (FR-371).
     channel_controls: BTreeMap<(u16, u16, String), Override>,
-    fades: HashMap<(FixtureId, Attribute), Fade>,
-    scenes: Vec<Scene>,
+    fades: KeyMap<(FixtureId, Attribute), Fade>,
+    scenes: Shared<Vec<Scene>>,
     /// Recalled levels on their way, the current scene's baseline (ADR-0127).
     scene_state: scenes::SceneState,
     /// Whether blackout is active.
@@ -1014,7 +1022,7 @@ pub struct Engine {
     /// The located fixtures (FR-214); never saved, so a restart ends locate.
     located: Vec<FixtureId>,
     /// The channel details of the mode of each fixture that has them (ADR-0044).
-    details: HashMap<FixtureId, Vec<ChannelDetail>>,
+    details: Shared<HashMap<FixtureId, Vec<ChannelDetail>>>,
     grand_master: GrandMaster,
     /// The flashes held on devices, oldest first.
     flashes: Vec<Flash>,
@@ -1026,14 +1034,14 @@ pub struct Engine {
     /// Whether the fallback look is sent for the DMX nodes to record.
     preparing_nodes: bool,
     /// The layouts of control pages (FR-039).
-    layouts: Vec<Layout>,
+    layouts: Shared<Vec<Layout>>,
     /// The fixtures on the stage plan (FR-034).
-    placements: Vec<Placement>,
+    placements: Shared<Vec<Placement>>,
     /// The buttons and faders of MIDI controllers linked to functions
     /// (FR-031, ADR-0078).
-    midi_links: Vec<MidiLink>,
+    midi_links: Shared<Vec<MidiLink>>,
     /// The groups of fixtures (FR-051).
-    groups: Vec<Group>,
+    groups: Shared<Vec<Group>>,
     /// The colour names, palettes and master palette (FR-930, FR-931).
     palettes: palettes::Palettes,
     /// The colour name each fixture shows, until one of its colour
@@ -1073,11 +1081,13 @@ pub struct Engine {
     /// The effect definitions and instances (ADR-0110).
     effects: effects::EffectEngine,
     /// The source order and own rule of the fixture channels (ADR-0124).
-    channel_mix: BTreeMap<(FixtureId, Attribute), ChannelSettings>,
+    channel_mix: Shared<BTreeMap<(FixtureId, Attribute), ChannelSettings>>,
     /// The default rule of each channel type (FR-1037).
     mix_defaults: MixDefaults,
     /// The display order of the channels by fixture type (FR-1020).
     channel_orders: BTreeMap<String, Vec<Attribute>>,
+    /// The group channels of every group, built on change (ADR-0129).
+    routing_cache: RoutingCache,
 }
 
 /// The lowest and highest show tempo in beats per minute (FR-381).
@@ -1107,7 +1117,7 @@ impl Engine {
     /// until a project is loaded.
     pub fn new() -> Self {
         Self {
-            fixture_types: library::generic(),
+            fixture_types: library::generic().into(),
             master_timeout: Some(DEFAULT_MASTER_TIMEOUT),
             palettes: palettes::Palettes::new(),
             ..Self::default()
@@ -2581,7 +2591,7 @@ impl Engine {
             .filter(|f| self.located.contains(&f.id))
         {
             let details = self.details.get(&fixture.id).map_or(&[][..], Vec::as_slice);
-            let levels: HashMap<Attribute, (f32, u64)> = fixture
+            let levels: KeyMap<Attribute, (f32, u64)> = fixture
                 .channels
                 .iter()
                 .filter_map(|&attribute| {
@@ -2607,7 +2617,7 @@ impl Engine {
                 .universes
                 .entry(fixture.universe)
                 .or_insert([0; CHANNELS]);
-            for (offset, out) in render(fixture, details, &levels).into_iter().enumerate() {
+            for (offset, out) in render(fixture, details, levels).into_iter().enumerate() {
                 if let Some((value, _)) = out {
                     data[usize::from(fixture.address) - 1 + offset] = value;
                 }
@@ -2689,7 +2699,7 @@ impl Engine {
             .find(|s| Some(&s.name) == self.fallback.as_ref())?;
         let mut frame = Frame::default();
         for fixture in &self.fixtures {
-            let levels: HashMap<Attribute, (f32, u64)> = scene
+            let levels: KeyMap<Attribute, (f32, u64)> = scene
                 .values
                 .iter()
                 .filter(|v| v.fixture == fixture.id)
@@ -2703,7 +2713,7 @@ impl Engine {
                 .universes
                 .entry(fixture.universe)
                 .or_insert([0; CHANNELS]);
-            for (offset, out) in render(fixture, details, &levels).into_iter().enumerate() {
+            for (offset, out) in render(fixture, details, levels).into_iter().enumerate() {
                 if let Some((value, _)) = out {
                     data[usize::from(fixture.address) - 1 + offset] = value;
                 }
@@ -2836,7 +2846,7 @@ impl Engine {
 
     /// Replaces the scenes, for example with the scenes of a saved show.
     pub fn restore_scenes(&mut self, scenes: Vec<Scene>) {
-        self.scenes = scenes;
+        self.scenes = scenes.into();
     }
 
     /// Starts the fade to the scene `name` at `now`: continuous attributes
@@ -3052,8 +3062,8 @@ impl Engine {
         self.project = Some(project.name.clone());
         // @req FR-225
         self.load_messages = project.load_messages.clone();
-        self.fixture_types = project.fixture_types.clone();
-        self.fixtures = project.fixtures.clone();
+        self.fixture_types = project.fixture_types.clone().into();
+        self.fixtures = project.fixtures.clone().into();
         self.details = self
             .fixtures
             .iter()
@@ -3067,7 +3077,8 @@ impl Engine {
                     .find(|m| m.name == f.mode)?;
                 (!mode.details.is_empty()).then(|| (f.id, mode.details.clone()))
             })
-            .collect();
+            .collect::<HashMap<_, _>>()
+            .into();
         self.next_id = self.fixtures.iter().map(|f| f.id.0).max().unwrap_or(0);
         self.values.clear();
         self.origins.clear();
@@ -3102,9 +3113,9 @@ impl Engine {
                 );
             }
         }
-        self.scenes = project.scenes.clone();
+        self.scenes = project.scenes.clone().into();
         // @req FR-051, FR-931, FR-952
-        self.groups = project.groups.clone();
+        self.groups = project.groups.clone().into();
         self.palettes = palettes::Palettes::load(
             &project.colour_names,
             &project.palettes,
@@ -3120,11 +3131,11 @@ impl Engine {
         // @req FR-815
         self.load_effects(&project.effects);
         self.load_session(&project.session);
-        self.layouts = project.layouts.clone();
+        self.layouts = project.layouts.clone().into();
         // @req FR-033
-        self.midi_links = project.midi_links.clone();
+        self.midi_links = project.midi_links.clone().into();
         // @req FR-544
-        for layout in &mut self.layouts {
+        for layout in self.layouts.iter_mut() {
             layouts::convert(layout);
         }
         self.current_scene = None;
@@ -3142,7 +3153,8 @@ impl Engine {
             .iter()
             .filter(|p| self.fixtures.iter().any(|f| f.id == p.fixture))
             .filter_map(|p| p.on_plan())
-            .collect();
+            .collect::<Vec<_>>()
+            .into();
         self.fallback = project
             .fallback
             .clone()
@@ -3356,7 +3368,7 @@ impl Engine {
         let mut frame = Frame::default();
         let mut tables = self.prepare(MixMode::Frame, now);
         for fixture in &self.fixtures {
-            let levels: HashMap<Attribute, (f32, u64)> = self
+            let levels: KeyMap<Attribute, (f32, u64)> = self
                 .mix_fixture(fixture, &mut tables, MixMode::Frame, now)
                 .into_iter()
                 .filter_map(|c| c.level.map(|l| (c.attribute, l)))
@@ -3366,7 +3378,7 @@ impl Engine {
                 .universes
                 .entry(fixture.universe)
                 .or_insert([0; CHANNELS]);
-            for (offset, out) in render(fixture, details, &levels).into_iter().enumerate() {
+            for (offset, out) in render(fixture, details, levels).into_iter().enumerate() {
                 let channel = fixture.address + offset as u16;
                 data[usize::from(channel) - 1] = match out {
                     Some((value, _)) => value,
@@ -3398,7 +3410,7 @@ impl Engine {
         let flashes = self.flash_values(now);
         if !flashes.is_empty() {
             for fixture in &self.fixtures {
-                let levels: HashMap<Attribute, (f32, u64)> = fixture
+                let levels: KeyMap<Attribute, (f32, u64)> = fixture
                     .channels
                     .iter()
                     .filter_map(|&attribute| {
@@ -3414,7 +3426,7 @@ impl Engine {
                     .universes
                     .entry(fixture.universe)
                     .or_insert([0; CHANNELS]);
-                for (offset, out) in render(fixture, details, &levels).into_iter().enumerate() {
+                for (offset, out) in render(fixture, details, levels).into_iter().enumerate() {
                     if let Some((value, _)) = out {
                         data[usize::from(fixture.address) - 1 + offset] = value;
                     }
@@ -3797,9 +3809,8 @@ fn is_colour(attribute: Attribute) -> bool {
 fn render(
     fixture: &Fixture,
     details: &[ChannelDetail],
-    levels: &HashMap<Attribute, (f32, u64)>,
+    mut levels: KeyMap<Attribute, (f32, u64)>,
 ) -> Vec<Option<(u8, u64)>> {
-    let mut levels = levels.clone();
     for (inverted, attribute) in [
         (fixture.invert_pan, Attribute::Pan),
         (fixture.invert_tilt, Attribute::Tilt),
@@ -4124,6 +4135,15 @@ pub enum Command {
     /// Stops (`false`) or resumes (`true`) sending every universe.
     SetOutputEnabled {
         enabled: bool,
+    },
+    /// The frames computed and sent per second, one of
+    /// [`FRAME_RATES`] (FR-1180).
+    SetFrameRate {
+        frame_rate: u16,
+    },
+    /// Sends unchanged universes less often (FR-1182).
+    SetSparseSend {
+        on: bool,
     },
     /// The nodes of the node list that listen to Art-Net Port-Addresses,
     /// for the automatic targets (FR-133).
@@ -4618,6 +4638,10 @@ pub struct State {
     pub hang_output: HangOutput,
     /// Whether the universes are sent (FR-136).
     pub output_enabled: bool,
+    /// Frames per second (FR-1180).
+    pub frame_rate: u16,
+    /// Whether unchanged universes are sent less often (FR-1182).
+    pub sparse_send: bool,
     /// Whether blackout is active (FR-026).
     pub blackout: bool,
     /// Whether freeze is active (FR-028).
@@ -4798,12 +4822,6 @@ pub struct CrossfaderState {
 
 enum Message {
     Command(Command, Option<oneshot::Sender<Result<(), EngineError>>>),
-    /// Asks for the Signal flow report of a query (ADR-0060).
-    Report(FlowQuery, oneshot::Sender<FlowReport>),
-    /// Asks for the live values of a universe (ADR-0072).
-    Channels(u16, oneshot::Sender<ChannelsReport>),
-    /// Asks for the values a Live page watches (ADR-0120).
-    Values(Box<ValuesQuery>, oneshot::Sender<ValuesReport>),
     Stop,
 }
 
@@ -4812,18 +4830,27 @@ enum Message {
 pub struct EngineHandle {
     messages: mpsc::Sender<Message>,
     state: watch::Receiver<Arc<State>>,
+    /// Where devices ask for reports (ADR-0128).
+    reports: Arc<Board>,
+    refused: Arc<AtomicU64>,
 }
 
 impl std::fmt::Debug for Message {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Message::Command(c, _) => write!(f, "Command({c:?})"),
-            Message::Channels(u, _) => write!(f, "Channels({u})"),
-            Message::Report(q, _) => write!(f, "Report({q:?})"),
-            Message::Values(q, _) => write!(f, "Values({q:?})"),
             Message::Stop => f.write_str("Stop"),
         }
     }
+}
+
+/// What the engine could not do in time since it started.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Performance {
+    /// Report cycles skipped because earlier reports took too long (FR-1185).
+    pub skipped_report_cycles: u64,
+    /// Packets the network refused, which were dropped (FR-1183).
+    pub refused_packets: u64,
 }
 
 impl EngineHandle {
@@ -4837,43 +4864,41 @@ impl EngineHandle {
         let (reply, result) = oneshot::channel();
         self.messages
             .send(Message::Command(command, Some(reply)))
-            .map_err(|_| EngineError("the engine has stopped".into()))?;
-        result
-            .await
-            .unwrap_or_else(|_| Err(EngineError("the engine has stopped".into())))
+            .map_err(|_| stopped())?;
+        result.await.unwrap_or_else(|_| Err(stopped()))
     }
 
-    /// The Signal flow report of `query` at this moment.
+    /// The Signal flow report of `query`, from the next finished frame.
+    // @req FR-1184
     pub async fn report(&self, query: FlowQuery) -> Result<FlowReport, EngineError> {
         let (reply, result) = oneshot::channel();
-        self.messages
-            .send(Message::Report(query, reply))
-            .map_err(|_| EngineError("the engine has stopped".into()))?;
-        result
-            .await
-            .map_err(|_| EngineError("the engine has stopped".into()))
+        self.reports.ask(Request::Flow(query, reply));
+        result.await.map_err(|_| stopped())
     }
 
     /// The live values of `universe` for the Channels view (ADR-0072).
+    // @req FR-1184
     pub async fn channels(&self, universe: u16) -> Result<ChannelsReport, EngineError> {
         let (reply, result) = oneshot::channel();
-        self.messages
-            .send(Message::Channels(universe, reply))
-            .map_err(|_| EngineError("the engine has stopped".into()))?;
-        result
-            .await
-            .map_err(|_| EngineError("the engine has stopped".into()))
+        self.reports.ask(Request::Channels(universe, reply));
+        result.await.map_err(|_| stopped())
     }
 
-    /// The values `query` asks for at this moment (ADR-0120).
+    /// The values `query` asks for (ADR-0120).
+    // @req FR-1184
     pub async fn values(&self, query: ValuesQuery) -> Result<ValuesReport, EngineError> {
         let (reply, result) = oneshot::channel();
-        self.messages
-            .send(Message::Values(Box::new(query), reply))
-            .map_err(|_| EngineError("the engine has stopped".into()))?;
-        result
-            .await
-            .map_err(|_| EngineError("the engine has stopped".into()))
+        self.reports.ask(Request::Values(Box::new(query), reply));
+        result.await.map_err(|_| stopped())
+    }
+
+    /// The counts of skipped report cycles and refused packets.
+    // @req FR-1183, FR-1185
+    pub fn performance(&self) -> Performance {
+        Performance {
+            skipped_report_cycles: self.reports.skipped(),
+            refused_packets: self.refused.load(Ordering::Relaxed),
+        }
     }
 
     /// The state that devices show; changes when the engine applies a command.
@@ -4882,7 +4907,12 @@ impl EngineHandle {
     }
 }
 
-/// An engine running on its own thread, sending 40 frames per second.
+fn stopped() -> EngineError {
+    EngineError("the engine has stopped".into())
+}
+
+/// An engine running on its own thread, sending the frames at the chosen
+/// rate.
 #[derive(Debug)]
 pub struct Running {
     handle: EngineHandle,
@@ -4909,9 +4939,10 @@ impl Running {
     }
 }
 
-/// Starts the engine thread that sends every frame through `output`, and
-/// the watchdog that sends the fallback look when it hangs (ADR-0024).
-// @req NFR-001, NFR-002, FR-070
+/// Starts the engine thread that computes every frame, the sender thread
+/// that sends it through `output`, the report thread (ADR-0128) and the
+/// watchdog that sends the fallback look when the engine hangs (ADR-0024).
+// @req NFR-001, NFR-002, FR-070, FR-1183, FR-1184
 pub fn spawn(engine: Engine, output: Output) -> Running {
     let (messages, inbox) = mpsc::channel();
     let heartbeat = Arc::new(AtomicU64::new(0));
@@ -4923,9 +4954,17 @@ pub fn spawn(engine: Engine, output: Output) -> Running {
             None
         }
     };
+    let reports = Arc::new(Board::default());
+    let refused = output.refused();
+    let frame = Arc::new(engine.frame());
     let mut worker = Worker {
+        routes: output.routes().clone(),
+        enabled: output.is_enabled(),
+        settings: output.settings(),
+        sender: Sender::start(output),
+        reporter: Reporter::start(reports.clone()),
         engine,
-        output,
+        frame,
         library: library::generic(),
         state: None,
         heartbeat,
@@ -4938,7 +4977,12 @@ pub fn spawn(engine: Engine, output: Output) -> Running {
         .spawn(move || worker.run(&inbox))
         .expect("start the engine thread");
     Running {
-        handle: EngineHandle { messages, state },
+        handle: EngineHandle {
+            messages,
+            state,
+            reports,
+            refused,
+        },
         thread,
         watchdog,
     }
@@ -4965,7 +5009,15 @@ pub(crate) fn next_frame_at(due: Instant, now: Instant, period: Duration) -> Ins
 
 struct Worker {
     engine: Engine,
-    output: Output,
+    sender: Sender,
+    reporter: Reporter,
+    /// The route of every assigned universe and whether the output is on, as
+    /// the sender has them.
+    routes: BTreeMap<u16, Route>,
+    enabled: bool,
+    settings: OutputSettings,
+    /// The frame computed last.
+    frame: Arc<Frame>,
     /// The fixture types of the library of the server.
     library: Vec<FixtureType>,
     state: Option<watch::Sender<Arc<State>>>,
@@ -4975,8 +5027,9 @@ struct Worker {
 }
 
 impl Worker {
-    /// Sends a frame every period, whether or not devices are connected.
-    // @req FR-010
+    /// Computes a frame every period, whether or not devices are connected,
+    /// and hands it to the sender.
+    // @req FR-010, FR-1180, FR-1181, FR-1184
     fn run(&mut self, inbox: &mpsc::Receiver<Message>) {
         let mut next = Instant::now();
         self.update_watchdog();
@@ -5000,15 +5053,6 @@ impl Worker {
                             let _ = reply.send(result);
                         }
                     }
-                    Ok(Message::Report(query, reply)) => {
-                        let _ = reply.send(self.engine.flow(&query, Instant::now()));
-                    }
-                    Ok(Message::Channels(universe, reply)) => {
-                        let _ = reply.send(self.engine.channels(universe, Instant::now()));
-                    }
-                    Ok(Message::Values(query, reply)) => {
-                        let _ = reply.send(self.engine.values(&query, Instant::now()));
-                    }
                     Ok(Message::Stop) | Err(mpsc::TryRecvError::Disconnected) => return,
                     Err(mpsc::TryRecvError::Empty) => break,
                 }
@@ -5019,16 +5063,26 @@ impl Worker {
             }
             let now = Instant::now();
             self.engine.set_frame_time(now);
-            let frame = self.engine.frame_at(now);
-            // A failed send is repeated with the next frame; nothing to do here.
-            let _ = self.output.send(&frame);
-            let _ = self.updates.send(watchdog::Update::Frame(frame));
-            self.heartbeat.fetch_add(1, Ordering::Release);
+            self.frame = Arc::new(self.engine.frame_at(now));
+            self.sender.frame(self.frame.clone());
+            let _ = self
+                .updates
+                .send(watchdog::Update::Frame(self.frame.clone()));
+            // A sender thread that failed counts as a hang, so that the
+            // watchdog takes over (ADR-0024, ADR-0128). The report thread
+            // does not: the frames still go out, and the watchdog would send
+            // its look between them.
+            if self.sender.runs() {
+                self.heartbeat.fetch_add(1, Ordering::Release);
+            }
+            if self.reporter.board.wants(now) {
+                self.reporter.board.hand_over(self.engine.clone(), now);
+            }
             if changed && let Some(publish) = &self.state {
                 publish.send_replace(Arc::new(self.state()));
             }
             let now = Instant::now();
-            next = next_frame_at(next, now, FRAME_PERIOD);
+            next = next_frame_at(next, now, self.settings.frame_period());
             if next > now {
                 thread::sleep(next - now);
             }
@@ -5038,10 +5092,11 @@ impl Worker {
     /// Tells the watchdog the routes and what to send on a hang.
     fn update_watchdog(&self) {
         let _ = self.updates.send(watchdog::Update::Setup {
-            routes: self.output.routes().clone(),
+            routes: self.routes.clone(),
             fallback: self.engine.fallback_frame(),
             hang_output: self.engine.hang_output(),
-            enabled: self.output.is_enabled(),
+            enabled: self.enabled,
+            period: self.settings.frame_period(),
         });
     }
 
@@ -5167,8 +5222,8 @@ impl Worker {
                     return Err(EngineError("universes are counted from 1".into()));
                 }
                 match route {
-                    Some(route) => self.output.assign(universe, route),
-                    None => self.output.unassign(universe),
+                    Some(route) => self.assign(universe, route),
+                    None => self.unassign(universe),
                 }
                 Ok(())
             }
@@ -5326,13 +5381,13 @@ impl Worker {
             Command::LoadProject { project, fade } => {
                 // @req FR-1127
                 self.engine.open_project(&project, Instant::now(), fade)?;
-                let assigned: Vec<u16> = self.output.routes().keys().copied().collect();
+                let assigned: Vec<u16> = self.routes.keys().copied().collect();
                 for universe in assigned {
-                    self.output.unassign(universe);
+                    self.unassign(universe);
                 }
                 for (&universe, setting) in &project.outputs {
                     match Route::try_from(setting.clone()) {
-                        Ok(route) => self.output.assign(universe, route),
+                        Ok(route) => self.assign(universe, route),
                         Err(error) => eprintln!("project output of universe {universe}: {error}"),
                     }
                 }
@@ -5353,19 +5408,38 @@ impl Worker {
             }
             // @req FR-136
             Command::SetOutputEnabled { enabled } => {
-                self.output.set_enabled(enabled);
+                self.enabled = enabled;
+                self.sender.change(Change::Enabled(enabled));
                 Ok(())
             }
             // @req FR-133
             Command::SetListeningNodes { nodes } => {
-                self.output.set_listening_nodes(nodes);
+                self.sender.change(Change::Listening(nodes));
                 Ok(())
             }
             // @req FR-045
-            Command::SetOutputAddress { address } => self
-                .output
-                .set_local_address(address)
-                .map_err(|e| EngineError(e.to_string())),
+            Command::SetOutputAddress { address } => {
+                let local = address.unwrap_or(Ipv4Addr::UNSPECIFIED);
+                let socket = output::bind(local).map_err(|e| EngineError(e.to_string()))?;
+                self.sender.change(Change::Interface(socket, local));
+                Ok(())
+            }
+            // @req FR-1180
+            Command::SetFrameRate { frame_rate } => {
+                if !FRAME_RATES.contains(&frame_rate) {
+                    return Err(EngineError(format!(
+                        "there is no frame rate of {frame_rate} frames per second"
+                    )));
+                }
+                self.settings.frame_rate = frame_rate;
+                Ok(())
+            }
+            // @req FR-1182
+            Command::SetSparseSend { on } => {
+                self.settings.sparse_send = on;
+                self.sender.change(Change::SparseSend(on));
+                Ok(())
+            }
             Command::SetBlackout { active } => {
                 self.engine.set_blackout(active);
                 Ok(())
@@ -5667,6 +5741,16 @@ impl Worker {
             .collect()
     }
 
+    fn assign(&mut self, universe: u16, route: Route) {
+        self.routes.insert(universe, route.clone());
+        self.sender.change(Change::Assign(universe, route));
+    }
+
+    fn unassign(&mut self, universe: u16) {
+        self.routes.remove(&universe);
+        self.sender.change(Change::Unassign(universe));
+    }
+
     fn state(&self) -> State {
         let mut levels = self.engine.programmed_levels();
         let fixtures = self
@@ -5678,16 +5762,16 @@ impl Worker {
                 levels: levels.remove(&f.id).unwrap_or_default(),
             })
             .collect();
-        let frame = self.engine.frame();
+        let frame = &self.frame;
         let mut numbers: Vec<u16> = frame.universes();
-        numbers.extend(self.output.routes().keys());
+        numbers.extend(self.routes.keys());
         numbers.sort_unstable();
         numbers.dedup();
         let universes = numbers
             .into_iter()
             .map(|universe| UniverseState {
                 universe,
-                route: self.output.routes().get(&universe).map(RouteSetting::from),
+                route: self.routes.get(&universe).map(RouteSetting::from),
                 values: frame.universe(universe).to_vec(),
                 set_channels: self.engine.set_channels(universe),
             })
@@ -5724,7 +5808,9 @@ impl Worker {
             project: self.engine.project_name().map(str::to_string),
             fallback: self.engine.fallback().map(str::to_string),
             hang_output: self.engine.hang_output(),
-            output_enabled: self.output.is_enabled(),
+            output_enabled: self.enabled,
+            frame_rate: self.settings.frame_rate,
+            sparse_send: self.settings.sparse_send,
             blackout: self.engine.blackout(),
             layouts: self.engine.layouts().to_vec(),
             placements: self.engine.placements().to_vec(),
@@ -5798,6 +5884,24 @@ impl Worker {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // @req NFR-102
+    #[test]
+    fn the_group_channels_are_built_once_while_the_show_does_not_change() {
+        let mut engine = Engine::new();
+        let dimmer = engine.fixture_types()[0].clone();
+        let mode = dimmer.modes[0].name.clone();
+        let id = engine.add_fixture("D", &dimmer, &mode, 1, 1).unwrap();
+        engine.save_group("All", &[id]).unwrap();
+        let built = engine.routing();
+
+        engine.tick(Instant::now());
+        engine.frame_at(Instant::now());
+
+        assert!(Arc::ptr_eq(&built, &engine.routing()));
+        engine.save_group("Other", &[id]).unwrap();
+        assert!(!Arc::ptr_eq(&built, &engine.routing()));
+    }
 
     /// Sends frames for two seconds while every fifth wake-up comes 40 ms
     /// late, as on a busy computer, and counts the frames sent.

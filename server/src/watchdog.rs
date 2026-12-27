@@ -29,9 +29,11 @@ pub enum Update {
         hang_output: HangOutput,
         /// Whether the operator has the DMX output switched on (FR-136).
         enabled: bool,
+        /// The time between two frames at the chosen rate (FR-1180).
+        period: Duration,
     },
-    /// The frame the engine has just sent.
-    Frame(Frame),
+    /// The frame the engine has just computed.
+    Frame(Arc<Frame>),
 }
 
 /// A running watchdog; stops when dropped.
@@ -57,9 +59,9 @@ impl Watchdog {
                 let mut next = Instant::now();
                 while !stopping.load(Ordering::Relaxed) {
                     // The same fixed schedule as the engine: a late wake-up is
-                    // made up, so the fallback look keeps 40 frames per second.
+                    // made up, so the fallback look keeps the frame rate.
                     let now = Instant::now();
-                    next = next_frame_at(next, now, FRAME_PERIOD);
+                    next = next_frame_at(next, now, watched.period.unwrap_or(FRAME_PERIOD));
                     if next > now {
                         thread::sleep(next - now);
                     }
@@ -98,7 +100,8 @@ struct Watched {
     routes: BTreeMap<u16, Route>,
     fallback: Option<Frame>,
     hang_output: HangOutput,
-    last: Frame,
+    last: Arc<Frame>,
+    period: Option<Duration>,
 }
 
 impl Watched {
@@ -109,7 +112,9 @@ impl Watched {
                 fallback,
                 hang_output,
                 enabled,
+                period,
             } => {
+                self.period = Some(period);
                 // While the operator has the output off, a hang sends nothing either.
                 output.set_enabled(enabled);
                 let raise = fallback.is_some();
@@ -135,7 +140,7 @@ impl Watched {
     fn on_hang(&self) -> Frame {
         match (&self.fallback, self.hang_output) {
             (Some(fallback), _) => fallback.clone(),
-            (None, HangOutput::Hold) => self.last.clone(),
+            (None, HangOutput::Hold) => self.last.as_ref().clone(),
             (None, HangOutput::Zero) => Frame::default(),
         }
     }

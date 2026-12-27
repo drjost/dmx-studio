@@ -3,6 +3,9 @@
 use std::collections::BTreeMap;
 use std::io;
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, UdpSocket};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant};
 
 use sacn::source::SacnSource;
 use serde::{Deserialize, Serialize};
@@ -110,6 +113,19 @@ fn check_port_address(port_address: u16) -> Result<(), EngineError> {
         )));
     }
     Ok(())
+}
+
+/// A socket that sends from `local`, with broadcast and without blocking.
+pub(crate) fn bind(local: Ipv4Addr) -> io::Result<UdpSocket> {
+    let socket = UdpSocket::bind((local, 0)).map_err(|e| {
+        io::Error::new(
+            e.kind(),
+            format!("{local} is not an address of this computer: {e}"),
+        )
+    })?;
+    socket.set_broadcast(true)?;
+    socket.set_nonblocking(true)?;
+    Ok(socket)
 }
 
 /// Reads an IPv4 address with an optional port.
@@ -235,6 +251,82 @@ impl From<&Route> for RouteSetting {
     }
 }
 
+/// The frame rates the operator can choose, in frames per second (FR-1180).
+pub const FRAME_RATES: [u16; 4] = [25, 30, 40, 44];
+
+/// After how many sends of the same values Sparse send pauses, and after how
+/// long it sends them again (FR-1182, E1.31).
+const SAME_SENDS: u8 = 3;
+const KEEP_ALIVE: Duration = Duration::from_millis(900);
+
+/// How the frames are sent; a setting of the server.
+// @req FR-1180, FR-1182
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OutputSettings {
+    /// Frames per second, one of [`FRAME_RATES`].
+    pub frame_rate: u16,
+    /// Whether unchanged universes are sent less often.
+    pub sparse_send: bool,
+}
+
+impl Default for OutputSettings {
+    fn default() -> Self {
+        OutputSettings {
+            frame_rate: 40,
+            sparse_send: false,
+        }
+    }
+}
+
+impl OutputSettings {
+    /// The time between two frames.
+    pub fn frame_period(&self) -> Duration {
+        Duration::from_secs(1) / u32::from(self.frame_rate.max(1))
+    }
+}
+
+/// What a universe was sent last, for Sparse send.
+#[derive(Debug)]
+struct Sent {
+    data: [u8; CHANNELS],
+    /// How often in a row, at most [`SAME_SENDS`].
+    times: u8,
+    at: Instant,
+}
+
+/// Which universes Sparse send has to send.
+#[derive(Debug, Default)]
+struct Sparse {
+    sent: BTreeMap<u16, Sent>,
+}
+
+impl Sparse {
+    /// Whether `universe` with `data` is to be sent at `now`; if so, it
+    /// counts as sent.
+    // @req FR-1182
+    fn due(&mut self, universe: u16, data: &[u8; CHANNELS], now: Instant) -> bool {
+        match self.sent.get_mut(&universe) {
+            Some(sent) if sent.data == *data => {
+                if sent.times >= SAME_SENDS && now.saturating_duration_since(sent.at) < KEEP_ALIVE {
+                    return false;
+                }
+                sent.times = (sent.times + 1).min(SAME_SENDS);
+                sent.at = now;
+                true
+            }
+            _ => {
+                let sent = Sent {
+                    data: *data,
+                    times: 1,
+                    at: now,
+                };
+                self.sent.insert(universe, sent);
+                true
+            }
+        }
+    }
+}
+
 /// Sends frames to the routes assigned to their universes.
 pub struct Output {
     socket: UdpSocket,
@@ -244,6 +336,11 @@ pub struct Output {
     sequence: u8,
     sacn: Option<SacnSource>,
     local: Ipv4Addr,
+    frame_rate: u16,
+    /// What was sent last, while Sparse send is on.
+    sparse: Option<Sparse>,
+    /// The packets the network refused, shared with the engine.
+    refused: Arc<AtomicU64>,
 }
 
 impl std::fmt::Debug for Output {
@@ -256,8 +353,7 @@ impl std::fmt::Debug for Output {
 
 impl Output {
     pub fn new() -> io::Result<Self> {
-        let socket = UdpSocket::bind("0.0.0.0:0")?;
-        socket.set_broadcast(true)?;
+        let socket = bind(Ipv4Addr::UNSPECIFIED)?;
         Ok(Self {
             socket,
             routes: BTreeMap::new(),
@@ -266,12 +362,54 @@ impl Output {
             sequence: 0,
             sacn: None,
             local: Ipv4Addr::UNSPECIFIED,
+            frame_rate: OutputSettings::default().frame_rate,
+            sparse: None,
+            refused: Arc::default(),
         })
+    }
+
+    /// Sets the frame rate and Sparse send; a rate that is not offered
+    /// keeps the previous one.
+    // @req FR-1180, FR-1182
+    pub fn set_settings(&mut self, settings: OutputSettings) {
+        if FRAME_RATES.contains(&settings.frame_rate) {
+            self.frame_rate = settings.frame_rate;
+        }
+        self.set_sparse_send(settings.sparse_send);
+    }
+
+    /// The frame rate and Sparse send.
+    pub fn settings(&self) -> OutputSettings {
+        OutputSettings {
+            frame_rate: self.frame_rate,
+            sparse_send: self.sparse.is_some(),
+        }
+    }
+
+    pub(crate) fn set_sparse_send(&mut self, on: bool) {
+        if on != self.sparse.is_some() {
+            self.sparse = on.then(Sparse::default);
+        }
+    }
+
+    /// The count of refused packets, which stays valid while this output
+    /// sends on another thread.
+    pub(crate) fn refused(&self) -> Arc<AtomicU64> {
+        self.refused.clone()
+    }
+
+    /// Sends every universe afresh with the next frame, whatever Sparse send
+    /// sent before.
+    fn forget_sent(&mut self) {
+        if let Some(sparse) = &mut self.sparse {
+            sparse.sent.clear();
+        }
     }
 
     /// Sends the given universe (counted from 1) to `route`.
     // @req FR-044
     pub fn assign(&mut self, universe: u16, route: Route) {
+        self.forget_sent();
         if let Some(old) = self.routes.insert(universe, route) {
             self.end_sacn(&old);
         }
@@ -279,6 +417,7 @@ impl Output {
 
     /// Stops sending the given universe.
     pub fn unassign(&mut self, universe: u16) {
+        self.forget_sent();
         if let Some(old) = self.routes.remove(&universe) {
             self.end_sacn(&old);
         }
@@ -295,18 +434,18 @@ impl Output {
     // @req FR-045
     pub fn set_local_address(&mut self, address: Option<Ipv4Addr>) -> io::Result<()> {
         let local = address.unwrap_or(Ipv4Addr::UNSPECIFIED);
-        let socket = UdpSocket::bind((local, 0)).map_err(|e| {
-            io::Error::new(
-                e.kind(),
-                format!("{local} is not an address of this computer: {e}"),
-            )
-        })?;
-        socket.set_broadcast(true)?;
+        let socket = bind(local)?;
+        self.use_socket(socket, local);
+        Ok(())
+    }
+
+    /// Sends from `socket`, which [`bind`] bound to `local`.
+    pub(crate) fn use_socket(&mut self, socket: UdpSocket, local: Ipv4Addr) {
         self.socket = socket;
         self.local = local;
         // The sACN source starts again from the new address with its next frame.
         self.sacn = None;
-        Ok(())
+        self.forget_sent();
     }
 
     /// The local address DMX is sent from; unspecified for every interface.
@@ -317,7 +456,10 @@ impl Output {
     /// The nodes of the node list with the Port-Addresses they listen to.
     // @req FR-133
     pub fn set_listening_nodes(&mut self, nodes: Vec<ListeningNode>) {
-        self.listening = nodes;
+        if nodes != self.listening {
+            self.listening = nodes;
+            self.forget_sent();
+        }
     }
 
     /// The Art-Net addresses the given universe is sent to: the listed nodes
@@ -349,7 +491,10 @@ impl Output {
     /// values keep changing, the next frame after switching on carries them.
     // @req FR-136
     pub fn set_enabled(&mut self, enabled: bool) {
-        self.enabled = enabled;
+        if enabled != self.enabled {
+            self.enabled = enabled;
+            self.forget_sent();
+        }
     }
 
     /// Whether universes are sent.
@@ -383,6 +528,14 @@ impl Output {
     /// Sends every assigned universe of the frame once.
     // @req FR-006, FR-007
     pub fn send(&mut self, frame: &Frame) -> io::Result<()> {
+        self.send_at(frame, Instant::now())
+    }
+
+    /// Sends the frame at `now`: every assigned universe, or with Sparse
+    /// send those that are due. The socket does not block: a packet the
+    /// network refuses is counted and dropped.
+    // @req FR-1182, FR-1183
+    pub(crate) fn send_at(&mut self, frame: &Frame, now: Instant) -> io::Result<()> {
         if !self.enabled {
             return Ok(());
         }
@@ -392,6 +545,11 @@ impl Output {
         let routes: Vec<(u16, Route)> = self.routes.iter().map(|(&u, r)| (u, r.clone())).collect();
         for (universe, route) in routes {
             let data = frame.universe(universe);
+            if let Some(sparse) = &mut self.sparse
+                && !sparse.due(universe, &data, now)
+            {
+                continue;
+            }
             let sent = match route {
                 Route::ArtNet {
                     target,
@@ -417,6 +575,11 @@ impl Output {
                 }
             };
             if let Err(error) = sent {
+                self.refused.fetch_add(1, Ordering::Relaxed);
+                // Not sent, so it is due again with the next frame.
+                if let Some(sparse) = &mut self.sparse {
+                    sparse.sent.remove(&universe);
+                }
                 result = Err(error);
             }
         }
@@ -438,5 +601,27 @@ impl Output {
         source
             .send(&[universe], &packet, Some(priority), target, None)
             .map_err(io::Error::other)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // @req FR-1182
+    #[test]
+    fn sparse_send_sends_the_same_values_three_times_and_then_about_once_a_second() {
+        let mut sparse = Sparse::default();
+        let start = Instant::now();
+        let data = [7; CHANNELS];
+        let sent: Vec<u64> = (0..120)
+            .map(|frame| frame * 25)
+            .filter(|&ms| sparse.due(1, &data, start + Duration::from_millis(ms)))
+            .collect();
+        assert_eq!(sent, [0, 25, 50, 950, 1850, 2750]);
+
+        let changed = [8; CHANNELS];
+        assert!(sparse.due(1, &changed, start + Duration::from_millis(3000)));
+        assert!(sparse.due(1, &changed, start + Duration::from_millis(3025)));
     }
 }

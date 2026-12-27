@@ -2639,12 +2639,35 @@
 |<<FR-1166,FR-1166>> |Edit the colours of a colour grid |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-660,US-660>> |– |`+client/tests/colourgrid.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/colourgrid.ts+`
 |<<FR-1167,FR-1167>> |Keep a colour grid in the show |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-660,US-660>> |– |`+server/tests/it/colour_grid.rs+` |`+server/src/layouts.rs+`
-|<<FR-1180,FR-1180>> |Frame rate in the settings |draft |<<NEED-001,NEED-001>>, <<NEED-017,NEED-017>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-130,TC-130>> |–
-|<<FR-1181,FR-1181>> |Effects and fades keep their timing at every frame rate |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |– |–
-|<<FR-1182,FR-1182>> |Sparse send as an option |draft |<<NEED-001,NEED-001>>, <<NEED-017,NEED-017>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-131,TC-131>> |–
-|<<FR-1183,FR-1183>> |A slow node never holds a frame |draft |<<NEED-001,NEED-001>>, <<NEED-017,NEED-017>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-131,TC-131>> |–
-|<<FR-1184,FR-1184>> |Reports from the last finished frame |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>>, <<NEED-075,NEED-075>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-130,TC-130>> |–
-|<<FR-1185,FR-1185>> |Skip a report cycle under load |draft |<<NEED-001,NEED-001>>, <<NEED-044,NEED-044>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-130,TC-130>> |–
+|<<FR-1180,FR-1180>> |Frame rate in the settings |implemented |<<NEED-001,NEED-001>>, <<NEED-017,NEED-017>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-130,TC-130>> +
+`+client/tests/output-settings.test.ts+` +
+`+server/tests/it/performance.rs+` |`+client/src/screens/settings/OutputSettings.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/output.rs+` +
+`+server/src/startup.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-1181,FR-1181>> |Effects and fades keep their timing at every frame rate |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |`+server/tests/it/performance.rs+` |`+server/src/engine.rs+`
+|<<FR-1182,FR-1182>> |Sparse send as an option |implemented |<<NEED-001,NEED-001>>, <<NEED-017,NEED-017>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-131,TC-131>> +
+`+client/tests/output-settings.test.ts+` +
+`+server/tests/it/performance.rs+` |`+client/src/screens/settings/OutputSettings.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/output.rs+` +
+`+server/src/startup.rs+` +
+`+server/src/store.rs+` +
+`+server/src/web.rs+`
+|<<FR-1183,FR-1183>> |A slow node never holds a frame |implemented |<<NEED-001,NEED-001>>, <<NEED-017,NEED-017>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-131,TC-131>> +
+`+server/tests/it/performance.rs+` |`+server/src/engine.rs+` +
+`+server/src/output.rs+` +
+`+server/src/sender.rs+`
+|<<FR-1184,FR-1184>> |Reports from the last finished frame |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>>, <<NEED-075,NEED-075>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-130,TC-130>> +
+`+server/tests/it/performance.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/reports.rs+` +
+`+server/src/shared.rs+` +
+`+server/src/web.rs+`
+|<<FR-1185,FR-1185>> |Skip a report cycle under load |implemented |<<NEED-001,NEED-001>>, <<NEED-044,NEED-044>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-130,TC-130>> |`+server/src/engine.rs+` +
+`+server/src/engine/reports.rs+` +
+`+server/src/web.rs+`
 |<<FR-1186,FR-1186>> |Send only what changed in a report |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>>, <<NEED-075,NEED-075>> |<<US-671,US-671>> |<<ADR-0128,ADR-0128>> |– |–
 |<<FR-1187,FR-1187>> |Report only what the device shows |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-671,US-671>> |– |– |–
 |<<FR-1188,FR-1188>> |One message per device per report cycle |draft |<<NEED-044,NEED-044>>, <<NEED-075,NEED-075>> |<<US-671,US-671>> |– |– |–
@@ -2656,7 +2679,9 @@
 |<<FR-1201,FR-1201>> |Settings and Projects fit the width of the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-680,US-680>>, <<US-681,US-681>> |<<ADR-0135,ADR-0135>> |`+client/tests/phone-settings.test.ts+` |`+client/src/lib/phone.ts+` +
 `+client/src/phone/PhoneProjects.svelte+` +
 `+client/src/phone/PhoneSettings.svelte+`
-|<<FR-1202,FR-1202>> |All settings stay available on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-680,US-680>> |<<ADR-0135,ADR-0135>> |`+client/tests/phone-settings.test.ts+` |`+client/src/phone/PhoneSettings.svelte+`
+|<<FR-1202,FR-1202>> |All settings stay available on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-680,US-680>> |<<ADR-0135,ADR-0135>> |`+client/tests/output-settings.test.ts+` +
+`+client/tests/phone-settings.test.ts+` |`+client/src/phone/PhoneSettings.svelte+` +
+`+client/src/screens/settings/OutputSettings.svelte+`
 |<<FR-1203,FR-1203>> |Open the output settings from the phone header |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-680,US-680>> |<<ADR-0135,ADR-0135>> |`+client/tests/phone-settings.test.ts+` |`+client/src/lib/phonesettings.ts+` +
 `+client/src/phone/PhoneSettings.svelte+`
 |<<FR-1204,FR-1204>> |Edit a universe in a sheet on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-680,US-680>> |<<ADR-0135,ADR-0135>> |`+client/tests/phone-settings.test.ts+` |`+client/src/phone/PhoneSettings.svelte+` +
@@ -2864,11 +2889,21 @@
 `+server/tests/it/mix_timing.rs+` |–
 |<<NFR-100,NFR-100>> |The same output as before |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-670,US-670>> |<<ADR-0129,ADR-0129>> |– |–
 |<<NFR-101,NFR-101>> |Frame time on the dev PC |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-670,US-670>> |<<ADR-0129,ADR-0129>> |– |–
-|<<NFR-102,NFR-102>> |Frame time on a Raspberry Pi 4 |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-017,NEED-017>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>>, <<ADR-0129,ADR-0129>> |<<TC-130,TC-130>> |–
-|<<NFR-103,NFR-103>> |Steady sends at the chosen frame rate |draft |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-017,NEED-017>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-130,TC-130>> |–
-|<<NFR-104,NFR-104>> |Shown values follow the output |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>>, <<NEED-075,NEED-075>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-130,TC-130>> |–
+|<<NFR-102,NFR-102>> |Frame time on a Raspberry Pi 4 |approved |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-017,NEED-017>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>>, <<ADR-0129,ADR-0129>> |<<TC-130,TC-130>> |`+server/src/engine.rs+` +
+`+server/src/engine/mixing.rs+` +
+`+server/src/shared.rs+`
+|<<NFR-103,NFR-103>> |Steady sends at the chosen frame rate |approved |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>>, <<NEED-017,NEED-017>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-130,TC-130>> +
+`+server/tests/timing.rs+` |–
+|<<NFR-104,NFR-104>> |Shown values follow the output |approved |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>>, <<NEED-075,NEED-075>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-130,TC-130>> +
+`+server/tests/timing.rs+` |–
 |<<NFR-105,NFR-105>> |Views stay smooth with a large patch |draft |<<NEED-020,NEED-020>>, <<NEED-040,NEED-040>>, <<NEED-044,NEED-044>> |<<US-671,US-671>> |– |– |–
-|<<NFR-106,NFR-106>> |Frames keep their core on a Raspberry Pi 4 |draft |<<NEED-001,NEED-001>>, <<NEED-017,NEED-017>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-130,TC-130>> |–
+|<<NFR-106,NFR-106>> |Frames keep their core on a Raspberry Pi 4 |approved |<<NEED-001,NEED-001>>, <<NEED-017,NEED-017>> |<<US-670,US-670>> |<<ADR-0128,ADR-0128>> |<<TC-130,TC-130>> |`+server/src/discovery.rs+` +
+`+server/src/hotspot.rs+` +
+`+server/src/main.rs+` +
+`+server/src/mdns.rs+` +
+`+server/src/store.rs+` +
+`+server/src/threads.rs+` +
+`+server/src/web.rs+`
 |===
 
 == Questions

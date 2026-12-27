@@ -48,34 +48,42 @@ struct Server {
     port: u16,
 }
 
-fn start_with(trial: Duration, projects: Option<(ProjectStore, Folder)>) -> Server {
+/// Starts a server on a free port. Another test can take the chosen port
+/// before the server binds it, so a taken port is tried again with a new one.
+fn start_with(trial: Duration, projects: impl Fn() -> Option<(ProjectStore, Folder)>) -> Server {
     let running = engine::spawn(Engine::new(), Output::new().unwrap());
     let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/client");
-    let port = free_port();
-    let web = WebServer::start_with(
-        SocketAddr::from((Ipv4Addr::LOCALHOST, port)),
-        Assets::Dir(assets),
-        running.handle(),
-        Parts {
-            projects,
-            network: Some(NetworkOptions {
-                settings: NetworkSettings {
-                    web_port: port,
-                    output_address: None,
-                },
-                trial,
-                system: Arc::new(TwoInterfaces),
-                host_name: Some(HostName::new("dmx-studio")),
-            }),
-            ..Parts::default()
-        },
-    )
-    .unwrap();
-    Server { web, running, port }
+    let mut attempts = 0;
+    loop {
+        let port = free_port();
+        let started = WebServer::start_with(
+            SocketAddr::from((Ipv4Addr::LOCALHOST, port)),
+            Assets::Dir(assets.clone()),
+            running.handle(),
+            Parts {
+                projects: projects(),
+                network: Some(NetworkOptions {
+                    settings: NetworkSettings {
+                        web_port: port,
+                        output_address: None,
+                    },
+                    trial,
+                    system: Arc::new(TwoInterfaces),
+                    host_name: Some(HostName::new("dmx-studio")),
+                }),
+                ..Parts::default()
+            },
+        );
+        match started {
+            Ok(web) => return Server { web, running, port },
+            Err(e) if e.kind() == std::io::ErrorKind::AddrInUse && attempts < 10 => attempts += 1,
+            Err(e) => panic!("server did not start: {e}"),
+        }
+    }
 }
 
 fn start(trial: Duration) -> Server {
-    start_with(trial, None)
+    start_with(trial, || None)
 }
 
 async fn connect(port: u16) -> Socket {
@@ -344,10 +352,11 @@ async fn kept_settings_are_stored_in_the_show_file() {
     let path = temp_path("network").with_extension("db");
     let store = ProjectStore::open(&path).unwrap();
     assert_eq!(store.network(), NetworkSettings::default());
-    let server = start_with(
-        Duration::from_secs(5),
-        Some((store, Folder::new(temp_dir("network-folder")))),
-    );
+    drop(store);
+    let folder = Folder::new(temp_dir("network-folder"));
+    let server = start_with(Duration::from_secs(5), || {
+        Some((ProjectStore::open(&path).unwrap(), folder.clone()))
+    });
     let mut phone = connect(server.port).await;
     let new_port = free_port();
     set_network(&mut phone, new_port, Some("127.0.0.2")).await;
@@ -375,10 +384,11 @@ async fn the_host_name_is_shown_changed_on_one_device_and_kept_in_the_show_file(
     let path = temp_path("host-name").with_extension("db");
     let store = ProjectStore::open(&path).unwrap();
     assert_eq!(store.host_name(), "dmx-studio");
-    let server = start_with(
-        Duration::from_secs(5),
-        Some((store, Folder::new(temp_dir("host-name-folder")))),
-    );
+    drop(store);
+    let folder = Folder::new(temp_dir("host-name-folder"));
+    let server = start_with(Duration::from_secs(5), || {
+        Some((ProjectStore::open(&path).unwrap(), folder.clone()))
+    });
     let mut phone = connect(server.port).await;
     let mut laptop = connect(server.port).await;
     let status = network_where(&mut phone, |_| true).await;
