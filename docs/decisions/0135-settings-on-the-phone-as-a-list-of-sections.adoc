@@ -1,8 +1,8 @@
 [#ADR-0135]
 = ADR-0135: On the phone, Settings is a list of sections and Projects a list with a sheet per project
-:status: proposed
+:status: accepted
 :date: 2026-12-27
-:decision-makers: to be decided by drjost, written by agent
+:decision-makers: drjost (accepted 2026-12-27), written by agent
 
 Status:: {status}
 Traces to:: <<ADR-0063>>, <<ADR-0126>>, <<FR-1200>>, <<FR-1201>>, <<FR-1202>>, <<FR-1203>>, <<FR-1204>>, <<FR-1205>>, <<FR-1206>>, <<FR-1207>>, <<FR-1208>>
@@ -28,7 +28,7 @@ Performance. How are both arranged on a phone?
 
 == Decision outcome
 
-Proposed: option 3. The list shows the state of each section in one line, so
+Chosen option 3. The list shows the state of each section in one line, so
 that a look at it often is enough, and a new section adds one row. The wide
 layout stays one scrolling page (<<FR-1102>>).
 

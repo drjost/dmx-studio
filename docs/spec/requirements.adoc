@@ -11093,7 +11093,9 @@ Source:: drjost, 2026-12-27 ("maybe design threads an split work to coform with 
 
 == Settings and Projects on the phone
 
-Draft from the review of the phone pages on 2026-12-27 (ADR-0135). Today both
+From the review of the phone pages on 2026-12-27 (ADR-0135). drjost approved
+FR-1200 to FR-1208 as written on 2026-12-27; the status approved is set together
+with the failing tests of each. Today both
 are drawn in the wide layout on a phone and run out of the screen. The wide
 layout stays as it is (FR-1102). Patch from the library, Connections and the
 Live page editor stay wide on the phone (FR-511).

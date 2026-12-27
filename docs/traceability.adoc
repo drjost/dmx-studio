@@ -3049,7 +3049,7 @@
 |<<Q-604,Q-604>> |What does "load" in the performance display show? |answered |<<FR-1191,FR-1191>> |<<FR-1191,FR-1191>> |drjost, 2026-12-27
 |<<Q-605,Q-605>> |Compress report messages? |answered |<<FR-1189,FR-1189>> |<<FR-1189,FR-1189>> |drjost, 2026-12-27
 |<<Q-606,Q-606>> |How should the benchmark fail tests without failing on a slow machine? |answered |<<NFR-101,NFR-101>>, <<NFR-102,NFR-102>> |<<NFR-101,NFR-101>> |drjost, 2026-12-27
-|<<Q-620,Q-620>> |Is Settings on the phone a list of sections or one long page? |open |<<FR-1200,FR-1200>>, <<ADR-0135,ADR-0135>> |– |–
-|<<Q-621,Q-621>> |May a project be deleted from the phone? |open |<<FR-1206,FR-1206>> |– |–
-|<<Q-622,Q-622>> |Does every view opened from More get the back button and the name that was tapped? |open |<<FR-1208,FR-1208>> |– |–
+|<<Q-620,Q-620>> |Is Settings on the phone a list of sections or one long page? |answered |<<FR-1200,FR-1200>>, <<ADR-0135,ADR-0135>> |<<FR-1200,FR-1200>>, <<ADR-0135,ADR-0135>> |drjost, 2026-12-27
+|<<Q-621,Q-621>> |May a project be deleted from the phone? |answered |<<FR-1206,FR-1206>> |<<FR-1206,FR-1206>> |drjost, 2026-12-27
+|<<Q-622,Q-622>> |Does every view opened from More get the back button and the name that was tapped? |answered |<<FR-1208,FR-1208>> |<<FR-1208,FR-1208>> |drjost, 2026-12-27
 |===

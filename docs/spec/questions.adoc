@@ -3419,21 +3419,30 @@ Applied in:: <<NFR-101>>
 
 [#Q-620]
 == Q-620: Is Settings on the phone a list of sections or one long page?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1200>>, <<ADR-0135>>
 Asked:: 2026-12-27, agent (phone layouts)
 Recommended:: A list of sections, each opening as its own page. There are eight sections and Performance will follow; the list shows the state of each in one line, and a new section adds only one row.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1200>>, <<ADR-0135>>
 
 [#Q-621]
 == Q-621: May a project be deleted from the phone?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1206>>
 Asked:: 2026-12-27, agent (phone layouts)
 Recommended:: Yes, with the same question as on the wide layout, so that no function is missing on the phone (NFR-008). Delete stands apart at the end of the sheet, away from Switch.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1206>>
 
 [#Q-622]
 == Q-622: Does every view opened from More get the back button and the name that was tapped?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1208>>
 Asked:: 2026-12-27, agent (phone layouts)
 Recommended:: Yes, also Signal flow, Effects, Connections, Patch and the page editor, so that More works the same everywhere. Tapping the More tab goes back to the list as today.
+Answer:: As recommended.
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1208>>
