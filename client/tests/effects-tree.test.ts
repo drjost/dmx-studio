@@ -1,5 +1,5 @@
 // The effects tree and the one view bar of Effects (US-708, ADR-0137).
-import { flushSync, mount, unmount } from "svelte";
+import { flushSync, mount, tick, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import EffectsScreen from "../src/screens/EffectsScreen.svelte";
 import type { ScreenContext } from "../src/screens/context";
@@ -150,7 +150,9 @@ describe("the effects tree", () => {
 
   // @req US-708, FR-1294
   it("makes a new instance with + and shows it selected", () => {
-    const show = two();
+    // Without a fixture in two groups, which "Apply to" cannot list yet.
+    const groups = [{ name: "Wash", fixtures: [1, 2, 3, 4] }];
+    const show = two({ groups });
     const { sent, update } = open(show);
     pick("Flat 1");
     click("New instance of Chase", tree());
@@ -158,9 +160,8 @@ describe("the effects tree", () => {
       type: "SetEffectInstance",
       instance: { name: "Chase", definition: "Chase", targets: [] },
     });
-    update(
-      state([...(show.effects?.instances ?? []), make({ name: "Chase", targets: [], order: [] })]),
-    );
+    const made = make({ name: "Chase", targets: [], order: [] });
+    update(state([...(show.effects?.instances ?? []), made], { groups }));
     expect(instances()).toContain("Chase");
     expect(rows()).toEqual(["Chase", "Back chase", "Wash chase"]);
     expect(chosenRow()).toBe("Chase");
@@ -219,7 +220,7 @@ describe("the effects tree", () => {
   });
 
   // @req US-708, FR-1298
-  it("shows the rows of the effect of a chosen instance, which it marks", () => {
+  it("shows the rows of the effect of a chosen instance, which it marks", async () => {
     const scrolled: (string | null)[] = [];
     Element.prototype.scrollIntoView = function (this: Element) {
       scrolled.push(this.querySelector("article")?.getAttribute("aria-label") ?? null);
@@ -229,6 +230,7 @@ describe("the effects tree", () => {
       pick("Back chase");
       expect(rows()).toEqual(["Back chase", "Wash chase"]);
       expect(chosenRow()).toBe("Back chase");
+      await tick();
       expect(scrolled).toContain("Back chase");
     } finally {
       delete (Element.prototype as Partial<Element>).scrollIntoView;
