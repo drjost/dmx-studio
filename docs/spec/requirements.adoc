@@ -6205,10 +6205,10 @@ Source:: prototype board Channels (toolbar: "115 faders shown . 2 set by hand", 
 
 [#FR-641]
 === FR-641: Title, hint and legend of the Signal flow view
-Status:: implemented
+Status:: obsolete
+Replaced by:: <<FR-1104>>, <<FR-1097>>, <<FR-1103>>
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Approved by:: drjost, 2026-12-24
-To be replaced by:: FR-1104, FR-1097 and FR-1103 (description, mute and solo hint and legend in the ? popover of the view bar, column headings inside each card, the view named by the top-bar tab and the sub-view; ADR-0126); becomes obsolete when they are implemented (drjost, 2026-12-27)
 
 While the operator views the Signal flow view, the system shall show the name
 of the fixture or control it traces as a title with its group and address, a
@@ -6827,7 +6827,7 @@ Source:: ADR-0126 (wide layout from 1024 px, FR-501)
 
 [#FR-1089]
 === FR-1089: The view bar on the phone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
@@ -6882,7 +6882,7 @@ Source:: ADR-0126; refines FR-303, FR-502, FR-322
 
 [#FR-1094]
 === FR-1094: View bar of Live
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-050>>, <<NEED-002>>
 Priority:: should
@@ -6915,7 +6915,7 @@ Source:: ADR-0126; refines FR-331, FR-332, FR-349 (properties beside the faders)
 
 [#FR-1097]
 === FR-1097: View bar of Signal flow
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-002>>
 Priority:: should
@@ -6926,7 +6926,7 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Signal flow); the content
 
 [#FR-1098]
 === FR-1098: Mix defaults as the right panel of Signal flow
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-078>>
 Priority:: could
@@ -6937,7 +6937,7 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (right panel "Mix defaults
 
 [#FR-1099]
 === FR-1099: View bar of Effects, In the show
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
@@ -6948,7 +6948,7 @@ Source:: ADR-0126; prototype docs/prototypes/view-bar (Effects: "The second tool
 
 [#FR-1100]
 === FR-1100: View bar of Effects, Definitions
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-070>>, <<NEED-002>>
 Priority:: should
@@ -6981,7 +6981,7 @@ Source:: ADR-0126 (no sub-views, panels or selection to put into a view bar); FR
 
 [#FR-1103]
 === FR-1103: No page title inside Signal flow and Effects
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: could
@@ -6992,7 +6992,7 @@ Source:: prototype docs/prototypes/view-bar ("page titles and descriptions insid
 
 [#FR-1104]
 === FR-1104: Description, hint, legend and column headings of Signal flow
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should

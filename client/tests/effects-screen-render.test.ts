@@ -18,6 +18,7 @@ describe("the effects screen", () => {
           show: state([running, still], { running_effects: ["Wash chase"], ...patch }),
           send: () => {},
           connected: false,
+          panels: "side",
           section: undefined,
         } as unknown as ScreenContext,
       },

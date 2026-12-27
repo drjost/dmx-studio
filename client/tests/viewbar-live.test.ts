@@ -61,7 +61,7 @@ const bar = () => document.querySelector(".viewbar") as HTMLElement;
 const zones = () => all("[data-zone]", bar()).map((z) => z.getAttribute("data-zone"));
 const zone = (name: string) => bar().querySelector(`[data-zone="${name}"]`) as HTMLElement;
 const names = (name: string) => all("button", zone(name)).map(text);
-const items = () => all('[role="menuitem"]', bar()) as HTMLButtonElement[];
+const items = () => all('[role^="menuitem"]', bar()) as HTMLButtonElement[];
 const menu = () => {
   click("More actions", bar());
   return items();
@@ -232,7 +232,9 @@ describe("the view bar of Signal flow", () => {
     search("U1.41");
     expect(text(zone("status"))).toBe("2 controls match");
     click("By fixture", bar());
-    expect(must(bar().querySelector<HTMLInputElement>('[data-zone="search"] input')).value).toBe("");
+    expect(must(bar().querySelector<HTMLInputElement>('[data-zone="search"] input')).value).toBe(
+      "",
+    );
     click("By control", bar());
     expect(must(bar().querySelector<HTMLInputElement>('[data-zone="search"] input')).value).toBe(
       "U1.41",
@@ -260,7 +262,7 @@ describe("the view bar of Signal flow", () => {
   // @req US-643, FR-1104
   it("heads the columns inside every open card", () => {
     flow();
-    const head = text(document.querySelector("article"));
+    const head = text(all("article").find((a) => text(a).includes("SOURCES")));
     for (const heading of [
       "SOURCES · TOP = HIGHER PRIORITY",
       "MIX RULE",
@@ -275,7 +277,10 @@ describe("the view bar of Signal flow", () => {
   // @req US-643, FR-1104
   it("heads the columns of the cards of By control", () => {
     byControl();
-    const head = text(document.querySelector("article .head"));
+    const head = all("span", must(document.querySelector("article .head")))
+      .map(text)
+      .join(" ")
+      .trim();
     expect(head).toBe("OUTPUT CHANNEL · VIA ADDRESS STATUS SENDS OUTPUT");
   });
 
@@ -285,9 +290,7 @@ describe("the view bar of Signal flow", () => {
     const sent = flow({ show });
     expect(dialog("Mix defaults")).toBeUndefined();
     click("Mix defaults", bar());
-    const select = must(
-      must(dialog("Mix defaults")).querySelector<HTMLSelectElement>("select"),
-    );
+    const select = must(must(dialog("Mix defaults")).querySelector<HTMLSelectElement>("select"));
     select.value = "Lowest";
     select.dispatchEvent(new Event("change", { bubbles: true }));
     expect(sent).toContainEqual(expect.objectContaining({ type: "SetMixDefault", rule: "Lowest" }));
@@ -373,6 +376,13 @@ describe("the view bar of Effects, In the show", () => {
     await leave();
     open(EffectsScreen, { show: running() });
     expect(list()).toBeNull();
+  });
+
+  // @req FR-987
+  it("lists a fixture that is in two groups under both", () => {
+    open(EffectsScreen, { show: state([], {}) });
+    const rows = all('nav[aria-label="Groups and fixtures"] button').map(text);
+    expect(rows.filter((r) => r.startsWith("Wash 1"))).toHaveLength(2);
   });
 
   // @req US-644, FR-1083, FR-1099

@@ -242,3 +242,26 @@ describe("a bar that does not fit", () => {
     expect(document.querySelector('[role="menu"] .f')).not.toBeNull();
   });
 });
+
+describe("the view bar on the phone", () => {
+  // @req US-643, FR-1089
+  it("lists the primary first, then filters, actions, panels and the legend", () => {
+    const { done } = bar({ phone: true, name: undefined, status: undefined });
+    expect(zones()).toEqual(["tabs", "find", "menu"]);
+    click("More actions");
+    const pop = must(document.querySelector('[role="menu"]'));
+    const order = [...pop.children].map(text);
+    expect(order).toEqual([
+      "+ Add",
+      "Filter",
+      "Locate",
+      "Duplicate Ctrl+D",
+      "Connections",
+      "Library",
+      "Properties",
+      "A legend",
+    ]);
+    click("Properties");
+    expect(done).toEqual(["right"]);
+  });
+});

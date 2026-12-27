@@ -6,12 +6,21 @@
   import type { ClientMessage } from "../../protocol/ClientMessage";
   import type { State } from "../../protocol/State";
 
-  let { show, send }: { show: State; send: (message: ClientMessage) => void } = $props();
+  let {
+    show,
+    send,
+    heading = true,
+  }: {
+    show: State;
+    send: (message: ClientMessage) => void;
+    /** A panel that names itself leaves the heading out. */
+    heading?: boolean;
+  } = $props();
 </script>
 
 <!-- @req FR-1037 -->
 <section>
-  <h2>Mix defaults</h2>
+  {#if heading}<h2>Mix defaults</h2>{/if}
   <p class="hint">
     The mix rule of an output channel by its type. Changing a default changes every channel that
     still uses it; a channel with its own rule (set in Signal flow) keeps it.

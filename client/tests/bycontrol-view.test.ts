@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import SignalFlowByControl from "../src/SignalFlowByControl.svelte";
 import SignalFlow from "../src/SignalFlow.svelte";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
+import { forgetSearches } from "../src/lib/viewbar";
 import { desk, flows } from "./fixtures/bycontrol";
 import { liveProps } from "./fixtures/props.svelte";
 
@@ -14,6 +15,8 @@ afterEach(async () => {
   if (mounted) await unmount(mounted);
   mounted = undefined;
   document.body.innerHTML = "";
+  localStorage.clear();
+  forgetSearches();
 });
 
 function view() {
@@ -42,6 +45,11 @@ function click(label: string, within: ParentNode = document.body) {
   if (!found) throw new Error(`no button ${label}`);
   (found as HTMLElement).click();
   flushSync();
+}
+/** Chooses an action of the ⋯ menu of the view bar. */
+function choose(name: string) {
+  click("More actions");
+  click(name);
 }
 function type(input: Element, value: string) {
   (input as HTMLInputElement).value = value;
@@ -102,18 +110,18 @@ describe("the view By control", () => {
     click("Collapse Fader 9");
     expect(text(cards()[1])).toContain("Drives now: Wash 2 · Intensity");
     expect(card(0).querySelector(".outputs")).not.toBeNull();
-    click("Collapse all");
+    choose("Collapse all");
     expect(document.querySelector(".outputs")).toBeNull();
     expect(text(cards()[2])).toContain("Drives nothing right now");
-    click("Expand all");
+    choose("Expand all");
     expect(document.querySelectorAll(".outputs")).toHaveLength(3);
   });
 
   // @req US-638, FR-1030
   it("searches folded cards and filters their rows", () => {
     view();
-    click("Collapse all");
-    const search = document.querySelector('input[type="search"]') as Element;
+    choose("Collapse all");
+    const search = document.querySelector('[data-zone="search"] input') as Element;
     type(search, "U1.41");
     expect(names()).toEqual(["Fader 1", "Fader 9"]);
     expect(card(0).querySelectorAll(".out")).toHaveLength(1);
@@ -144,7 +152,7 @@ describe("the view switch of Signal flow", () => {
     expect(sent.at(-1)).toEqual({ type: "WatchFlow", query });
     click("Show all sources of Wash 2 · Intensity", card(0));
     click("change order or rule in By fixture", card(0));
-    expect(text(document.querySelector("h1"))).toBe("Signal flow · by fixture");
+    expect(text(document.querySelector('[role="tab"][aria-selected="true"]'))).toBe("By fixture");
     expect(sent.at(-1)).toEqual({ type: "WatchFlow", query });
   });
 });

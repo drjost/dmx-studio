@@ -248,8 +248,7 @@
 `+server/tests/it/layouts.rs+` |`+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+`
 |<<FR-041,FR-041>> |Protect a layout during the event |implemented |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0022,ADR-0022>> |<<TC-023,TC-023>> +
-`+client/tests/controlpages.test.ts+` |`+client/src/ControlPages.svelte+` +
-`+client/src/lib/controlpages.ts+`
+`+client/tests/controlpages.test.ts+` |`+client/src/lib/controlpages.ts+`
 |<<FR-042,FR-042>> |Choose a layout per device |implemented |<<NEED-015,NEED-015>> |<<US-015,US-015>> |<<ADR-0022,ADR-0022>> |`+client/tests/controlpages.test.ts+` |`+client/src/lib/controlpages.ts+`
 |<<FR-043,FR-043>> |Warn about flashing light |obsolete |<<NEED-004,NEED-004>> |<<US-011,US-011>>, <<US-047,US-047>> |– |<<TC-040,TC-040>> |–
 |<<FR-044,FR-044>> |Assign a universe to an output |implemented |<<NEED-016,NEED-016>> |<<US-021,US-021>> |– |`+client/tests/settings.test.ts+` +
@@ -1244,8 +1243,7 @@
 `+client/src/lib/targetpicker.ts+`
 |<<FR-434,FR-434>> |Leave the target picker without changes |implemented |<<NEED-015,NEED-015>> |<<US-170,US-170>> |– |`+client/tests/targetpicker-tree.test.ts+` |`+client/src/components/TargetPicker.svelte+` +
 `+client/src/lib/targetpicker.ts+`
-|<<FR-435,FR-435>> |Show the connection matrix |implemented |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/ControlPages.svelte+` +
-`+client/src/lib/linking.ts+` +
+|<<FR-435,FR-435>> |Show the connection matrix |implemented |<<NEED-015,NEED-015>>, <<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
 `+client/src/screens/ConnectionsScreen.svelte+` +
 `+client/src/screens/LiveScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
@@ -1548,8 +1546,7 @@
 `+server/src/import.rs+`
 |<<FR-640,FR-640>> |Legend and count of faders in the Channels view |implemented |<<NEED-020,NEED-020>> |<<US-345,US-345>> |– |`+client/tests/boardlooks.test.ts+` |`+client/src/lib/channelsview.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
-|<<FR-641,FR-641>> |Title, hint and legend of the Signal flow view |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-346,US-346>> |– |`+client/tests/boardlooks.test.ts+` |`+client/src/SignalFlow.svelte+` +
-`+client/src/lib/flowboard.ts+`
+|<<FR-641,FR-641>> |Title, hint and legend of the Signal flow view |obsolete |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-346,US-346>> |– |– |–
 |<<FR-660,FR-660>> |Header of the phone layout |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-347,US-347>> |– |`+client/tests/phone.test.ts+` |`+client/src/lib/phone.ts+`
 |<<FR-700,FR-700>> |Signal flow of a fixture: sources that are not sending |obsolete |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |– |– |– |–
 |<<FR-701,FR-701>> |Attribute Shutter for shutter and strobe channels |implemented |<<NEED-057,NEED-057>> |<<US-370,US-370>> |– |`+client/tests/attributes.test.ts+` +
@@ -2149,10 +2146,12 @@
 `+client/src/lib/effectscreen.ts+`
 |<<FR-986,FR-986>> |Make an instance with + Effect |implemented |<<NEED-070,NEED-070>> |<<US-629,US-629>> |– |`+client/tests/effects-screen-render.test.ts+` +
 `+client/tests/effects-screen.test.ts+` |`+client/src/effects/DefinitionEditor.svelte+` +
+`+client/src/effects/InstanceList.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+client/src/lib/effectscreen.ts+`
 |<<FR-987,FR-987>> |Groups and fixtures beside the effect list |implemented |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-629,US-629>> |– |`+client/tests/effects-screen-render.test.ts+` +
-`+client/tests/effects-screen.test.ts+` |`+client/src/effects/InstanceList.svelte+` +
+`+client/tests/effects-screen.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/InstanceList.svelte+` +
 `+client/src/lib/effectscreen.ts+`
 |<<FR-988,FR-988>> |Menu on the name of an instance |implemented |<<NEED-070,NEED-070>> |<<US-631,US-631>> |– |`+client/tests/effects-screen.test.ts+` +
 `+server/tests/it/effects_targets.rs+` |`+client/src/effects/InstanceRow.svelte+` +
@@ -2173,6 +2172,7 @@
 `+server/tests/it/effects_scheduling.rs+` +
 `+server/tests/it/session.rs+` |`+client/src/Masters.svelte+` +
 `+client/src/effects/InstanceList.svelte+` +
+`+client/src/effects/RunningChips.svelte+` +
 `+client/src/lib/effects.ts+` +
 `+client/src/lib/shell.ts+` +
 `+server/src/engine/effects.rs+` +
@@ -2301,7 +2301,8 @@
 `+server/tests/it/effect_sources.rs+` +
 `+server/tests/it/mix_order.rs+` +
 `+server/tests/it/mixing.rs+` +
-`+server/tests/it/scenes.rs+` |`+client/src/lib/flowfixture.ts+` +
+`+server/tests/it/scenes.rs+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/lib/flowfixture.ts+` +
 `+client/src/lib/linking.ts+` +
 `+client/src/screens/SettingsScreen.svelte+` +
 `+client/src/screens/settings/MixDefaults.svelte+` +
@@ -2370,59 +2371,102 @@
 |<<FR-1072,FR-1072>> |Buttons with actions on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-079,NEED-079>> |<<US-641,US-641>>, <<US-642,US-642>> |– |– |–
 |<<FR-1073,FR-1073>> |Label of a button with several actions |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |– |–
 |<<FR-1074,FR-1074>> |An action on a deleted target |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |– |–
-|<<FR-1080,FR-1080>> |One view bar below the top bar |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
-`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
+|<<FR-1080,FR-1080>> |One view bar below the top bar |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
+`+client/tests/viewbar-screens.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/components/ViewBar.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/ConnectionsScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
-|<<FR-1081,FR-1081>> |Fixed order of the zones of the view bar |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
+|<<FR-1081,FR-1081>> |Fixed order of the zones of the view bar |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
+`+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+`
-|<<FR-1082,FR-1082>> |Sub-views as one segmented control |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
-`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
+|<<FR-1082,FR-1082>> |Sub-views as one segmented control |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
+`+client/tests/viewbar-screens.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/SignalFlow.svelte+` +
+`+client/src/components/ViewBar.svelte+` +
 `+client/src/lib/viewbar.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/ConnectionsScreen.svelte+` +
+`+client/src/screens/EffectsScreen.svelte+` +
+`+client/src/screens/LiveScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
-|<<FR-1083,FR-1083>> |One search field in the same place and width |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
-`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
+|<<FR-1083,FR-1083>> |One search field in the same place and width |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
+`+client/tests/viewbar-screens.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
+`+client/src/SignalFlowByFixture.svelte+` +
+`+client/src/components/ViewBar.svelte+` +
+`+client/src/effects/InstanceList.svelte+` +
 `+client/src/lib/viewbar.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+`
-|<<FR-1084,FR-1084>> |At most one filled primary button |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
+|<<FR-1084,FR-1084>> |At most one filled primary button |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
+`+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+`
-|<<FR-1085,FR-1085>> |Rare actions in the ⋯ menu |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
+|<<FR-1085,FR-1085>> |Rare actions in the ⋯ menu |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
+`+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
-|<<FR-1086,FR-1086>> |Legends and long hints in a ? popover |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
-`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
+|<<FR-1086,FR-1086>> |Legends and long hints in a ? popover |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
+`+client/tests/viewbar-screens.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/components/FlowHelp.svelte+` +
+`+client/src/components/ViewBar.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/ConnectionsScreen.svelte+`
-|<<FR-1087,FR-1087>> |Panel toggles remembered per view |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` +
-`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+` +
+|<<FR-1087,FR-1087>> |Panel toggles remembered per view |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
+`+client/tests/viewbar-screens.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/components/ViewBar.svelte+` +
+`+client/src/effects/InstanceList.svelte+` +
 `+client/src/lib/viewbar.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/ConnectionsScreen.svelte+` +
+`+client/src/screens/LiveScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
-|<<FR-1088,FR-1088>> |The view bar stays one row |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+`
-|<<FR-1089,FR-1089>> |The view bar on the phone |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1090,FR-1090>> |No item of a view is removed |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ChannelsScreen.svelte+` +
+|<<FR-1088,FR-1088>> |The view bar stays one row |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/components/ViewBar.svelte+`
+|<<FR-1089,FR-1089>> |The view bar on the phone |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
+`+client/tests/viewbar.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
+`+client/src/SignalFlowByFixture.svelte+` +
+`+client/src/components/ViewBar.svelte+`
+|<<FR-1090,FR-1090>> |No item of a view is removed |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
+`+client/tests/viewbar-screens.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/SignalFlowByControl.svelte+` +
+`+client/src/SignalFlowByFixture.svelte+` +
+`+client/src/effects/Definitions.svelte+` +
+`+client/src/effects/InstanceList.svelte+` +
+`+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/ConnectionsScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-1091,FR-1091>> |View bar of Setup |implemented |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
 |<<FR-1092,FR-1092>> |Search the patch list in Setup |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/lib/setup.ts+` +
 `+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-1093,FR-1093>> |Panels of Setup |implemented |<<NEED-002,NEED-002>>, <<NEED-040,NEED-040>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/SetupScreen.svelte+`
-|<<FR-1094,FR-1094>> |View bar of Live |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |– |–
+|<<FR-1094,FR-1094>> |View bar of Live |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/viewbar.ts+` +
+`+client/src/screens/LiveScreen.svelte+`
 |<<FR-1095,FR-1095>> |View bar of Channels |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ChannelsScreen.svelte+`
 |<<FR-1096,FR-1096>> |Fixture properties as the right panel of Channels |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ChannelsScreen.svelte+`
-|<<FR-1097,FR-1097>> |View bar of Signal flow |draft |<<NEED-002,NEED-002>>, <<NEED-044,NEED-044>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1098,FR-1098>> |Mix defaults as the right panel of Signal flow |draft |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1099,FR-1099>> |View bar of Effects, In the show |draft |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1100,FR-1100>> |View bar of Effects, Definitions |draft |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |– |–
+|<<FR-1097,FR-1097>> |View bar of Signal flow |implemented |<<NEED-002,NEED-002>>, <<NEED-044,NEED-044>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/SignalFlowByControl.svelte+` +
+`+client/src/SignalFlowByFixture.svelte+`
+|<<FR-1098,FR-1098>> |Mix defaults as the right panel of Signal flow |implemented |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/SignalFlow.svelte+`
+|<<FR-1099,FR-1099>> |View bar of Effects, In the show |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/InstanceList.svelte+` +
+`+client/src/effects/RunningChips.svelte+` +
+`+client/src/screens/EffectsScreen.svelte+`
+|<<FR-1100,FR-1100>> |View bar of Effects, Definitions |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/effects/Definitions.svelte+` +
+`+client/src/screens/EffectsScreen.svelte+`
 |<<FR-1101,FR-1101>> |View bar of Connections |implemented |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ConnectionsScreen.svelte+`
 |<<FR-1102,FR-1102>> |Settings and Projects without a view bar |implemented |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ProjectsScreen.svelte+` +
 `+client/src/screens/SettingsScreen.svelte+`
-|<<FR-1103,FR-1103>> |No page title inside Signal flow and Effects |draft |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1104,FR-1104>> |Description, hint, legend and column headings of Signal flow |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |–
+|<<FR-1103,FR-1103>> |No page title inside Signal flow and Effects |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/SignalFlow.svelte+` +
+`+client/src/screens/EffectsScreen.svelte+`
+|<<FR-1104,FR-1104>> |Description, hint, legend and column headings of Signal flow |implemented |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/boardlooks.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
+`+client/src/SignalFlowByFixture.svelte+` +
+`+client/src/components/FlowHelp.svelte+` +
+`+client/src/lib/flowboard.ts+`
 |<<FR-1120,FR-1120>> |The parts of a scene |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |– |–
 |<<FR-1121,FR-1121>> |A recall sets only the parts of the scene |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |– |–
 |<<FR-1122,FR-1122>> |Faders fade to their recalled level |draft |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |– |– |–

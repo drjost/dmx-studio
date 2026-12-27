@@ -2,7 +2,10 @@
   // Signal flow By control (US-638): one card per control with every output
   // channel it drives now or could drive. The header view switch of
   // SignalFlow.svelte places it and passes what it shows.
-  import { untrack } from "svelte";
+  import { untrack, type Snippet } from "svelte";
+  import FlowHelp from "./components/FlowHelp.svelte";
+  import ViewBar, { type PanelToggle, type ViewTabs } from "./components/ViewBar.svelte";
+  import { keepSearch, searchText } from "./lib/viewbar";
   import type { ClientMessage } from "./protocol/ClientMessage";
   import type { FlowQuery } from "./protocol/FlowQuery";
   import type { FlowReport } from "./protocol/FlowReport";
@@ -29,16 +32,24 @@
     connected,
     open,
     onopenfixture,
+    phone = false,
+    tabs,
+    right = [],
+    aside,
   }: {
     show: State;
     send: (message: ClientMessage) => void;
     report: FlowReport | undefined;
     connected: boolean;
-    /** Accepted from the screen; the narrow layout follows the width. */
+    /** The phone layout of the view bar; the cards follow the width. */
     phone?: boolean;
     open?: OpenView;
     /** Shows a fixture in By fixture; without it the view is opened with the fixture. */
     onopenfixture?: (fixture: number) => void;
+    /** The sub-views of Signal flow and its right panel, for the view bar. */
+    tabs?: ViewTabs;
+    right?: PanelToggle[];
+    aside?: Snippet;
   } = $props();
 
   // @req FR-1045: every fixture, to find every channel a control is connected to.
@@ -52,7 +63,13 @@
   const current = $derived(report && JSON.stringify(report.query) === asked ? report : undefined);
   const cards = $derived(current ? controlCards(show, current.fixtures) : []);
 
-  let search = $state("");
+  // @req FR-1083
+  let search = $state(searchText("Signal flow/control"));
+  function searchFor(value: string) {
+    search = value;
+    keepSearch("Signal flow/control", value);
+    foldedFound = [];
+  }
   let filter: Filter = $state("all");
   // @req FR-1029: the folded cards; a search opens all and folds its own.
   let folded: string[] = $state([]);
@@ -174,215 +191,242 @@
   }
 </script>
 
-<!-- @req FR-1045, FR-1026, FR-1027, FR-1028, FR-1029, FR-1030 -->
-<div class="bycontrol">
-  <div class="tools">
-    <button class="tool" onclick={() => foldAll(true)}>Collapse all</button>
-    <button class="tool" onclick={() => foldAll(false)}>Expand all</button>
-    <input
-      type="search"
-      value={search}
-      placeholder="Search control, fixture, channel or address"
-      aria-label="Search controls and output channels"
-      oninput={(e) => {
-        search = e.currentTarget.value;
-        foldedFound = [];
-      }}
-    />
+{#snippet outputFilters()}
+  <!-- @req FR-1030 -->
+  <div class="outputfilters" role="group" aria-label="Outputs">
     {#each filters as f (f.id)}
-      <button class="tool" aria-pressed={filter === f.id} onclick={() => (filter = f.id)}>
+      <button
+        type="button"
+        class={["vb-btn", { on: filter === f.id }]}
+        aria-pressed={filter === f.id}
+        onclick={() => (filter = f.id)}
+      >
         {f.label}
       </button>
     {/each}
   </div>
+{/snippet}
 
-  {#if !current}
-    <p class="empty">Loading …</p>
-  {:else if cards.length === 0}
-    <p class="empty">No control, scene or effect instance reaches an output channel.</p>
-  {:else if shown.length === 0}
-    <p class="empty">No control or output channel matches.</p>
-  {/if}
+{#snippet count()}
+  <span class="count" role="status">
+    {shown.length === 1 ? "1 control matches" : `${shown.length} controls match`}
+  </span>
+{/snippet}
 
-  {#each shown as { card, outputs: rows, nameHit, hits } (card.id)}
-    {const open = $derived(!(searching ? foldedFound : folded).includes(card.id))}
-    {const now = $derived(card.outputs.filter((o) => o.drives).length)}
-    <article class={["card", { found: nameHit }]} aria-label={card.name}>
-      <button
-        class="fold"
-        aria-expanded={open}
-        aria-label={`${open ? "Collapse" : "Show the outputs of"} ${card.name}`}
-        onclick={() => fold(card.id)}
-      >
-        {open ? "▾" : "▸"}
-      </button>
-      <div class="body">
-        <header>
-          <div class="who">
-            <div class="title">
-              <span class="sq" style={`background: ${card.colour}`}></span>
-              <h2>{card.name}</h2>
-            </div>
-            <span class="where">{card.where}</span>
-          </div>
-          <div class="state">
-            {#if card.kind !== "control"}
-              {const on = $derived(playing(card))}
-              <button
-                class={["switch", { on }]}
-                aria-label={`${on ? "Stop" : "Play"} ${card.name}`}
-                disabled={card.kind === "scene" && on && !show.raised_scenes?.includes(card.source)}
-                onclick={() => startOrStop(card)}
-              >
-                {on ? "playing" : "stopped"}
-              </button>
-            {:else if card.control?.kind === "Button"}
-              {const status = $derived(buttonState(card.control, show, held === card.id))}
-              <button
-                class={["switch", { on: status !== "Go" && status !== "Off" }]}
-                aria-label={`Press ${card.name}`}
-                onclick={() => press(card)}
-                onpointerdown={() => hold(card)}
-                onpointerup={() => letGo(card)}
-                onpointercancel={() => letGo(card)}
-                onkeydown={(e) => key(card, e, true)}
-                onkeyup={(e) => key(card, e, false)}
-              >
-                {status}
-              </button>
-            {:else}
-              {const on = $derived(card.outputs.some((o) => o.sends !== "—"))}
-              <span class={["switch", { on }]}>{on ? "on" : "off"}</span>
-            {/if}
-            {#if slides(card)}
-              {const at = $derived(level(card))}
-              <input
-                type="range"
-                min="0"
-                max={card.control ? travelOf(card.control) : 100}
-                value={at}
-                aria-label={`Level of ${card.name}`}
-                style={`accent-color: ${card.colour}`}
-                oninput={(e) => slide(card, e)}
-                onchange={() => delete moved[card.id]}
-              />
-              <span class="mono level">{at}%</span>
-            {/if}
-          </div>
-          <div class="counts">
-            <span><b>{card.outputs.length}</b> outputs</span>
-            <span class="now"><b>{now}</b> drives now</span>
-            <span class="could"><b>{card.outputs.length - now}</b> could drive</span>
-          </div>
-        </header>
+{#snippet help()}
+  <FlowHelp by="control" />
+{/snippet}
 
-        {#if !open}
-          <div class="summary">{summary(card)}</div>
-        {:else}
-          <div class="outputs">
-            <div class="cols head">
-              <span></span><span>OUTPUT CHANNEL · VIA</span><span>ADDRESS</span>
-              <span>STATUS</span><span>SENDS</span><span>OUTPUT</span>
-            </div>
-            {#each rows as o (o.key)}
-              {const id = $derived(`${card.id}|${o.key}`)}
-              {const stacked = $derived(opened.includes(id))}
-              <div class={["out", { hit: hits.has(o.key) }]}>
-                <div class="cols">
-                  <button
-                    class="fold small"
-                    aria-expanded={stacked}
-                    aria-label={`Show all sources of ${o.name}`}
-                    onclick={() => (opened = toggled(opened, id))}
-                  >
-                    {stacked ? "▾" : "▸"}
-                  </button>
-                  <span class="name">
-                    <span class="oname">{o.name}</span>
-                    <span class="via">{o.via}</span>
-                  </span>
-                  <span class="mono address">{o.label}</span>
-                  <span class="status">
-                    <span class={["tag", o.drives ? "now" : "could"]}>
-                      {o.drives ? "drives now" : "could drive"}
-                    </span>
-                    <span class="why">{o.reason}</span>
-                  </span>
-                  <span class="mono sends">{o.sends}</span>
-                  <span class="output">
-                    <span class="bar">
-                      <span style={`width: ${o.meter}%; background: ${o.colour}`}></span>
-                    </span>
-                    <span class="mono value">{o.value}</span>
-                  </span>
-                </div>
-                {#if stacked}
-                  <div class="stack">
-                    <span class="of">
-                      All sources of {o.name} · {o.rule} ·
-                      <a href="#fixture" onclick={(e) => openFixture(e, o.fixture)}>
-                        change order or rule in By fixture
-                      </a>
-                    </span>
-                    <ul>
-                      {#each o.sources as x, i (i)}
-                        <li
-                          class={{ mine: x.mine }}
-                          style={`border-color: ${x.counts ? x.colour : "var(--b-line)"}`}
-                        >
-                          <span class="sq" style={`background: ${x.colour}`}></span>
-                          <span class="xname">
-                            {x.name}{#if x.via}<span class="via"> · via {x.via}</span>{/if}
-                          </span>
-                          <span class="mono">{x.level}</span>
-                          <span class={["word", { counting: x.counts }]}>{x.state}</span>
-                        </li>
-                      {/each}
-                    </ul>
-                  </div>
-                {/if}
+<!-- @req FR-1029, FR-1030, FR-1089, FR-1090, FR-1097 -->
+<ViewBar
+  label="Signal flow"
+  {phone}
+  {tabs}
+  filters={outputFilters}
+  search={{
+    label: "Search controls and output channels",
+    placeholder: "Search control, fixture, channel or address",
+    value: search,
+    oninput: searchFor,
+  }}
+  status={searching && current ? count : undefined}
+  {help}
+  menu={[
+    { label: "Collapse all", run: () => foldAll(true) },
+    { label: "Expand all", run: () => foldAll(false) },
+  ]}
+  {right}
+/>
+
+<!-- @req FR-1045, FR-1026, FR-1027, FR-1028, FR-1029, FR-1030, FR-1104 -->
+<div class="under">
+  <div class="bycontrol">
+    {#if !current}
+      <p class="empty">Loading …</p>
+    {:else if cards.length === 0}
+      <p class="empty">No control, scene or effect instance reaches an output channel.</p>
+    {:else if shown.length === 0}
+      <p class="empty">No control or output channel matches.</p>
+    {/if}
+
+    {#each shown as { card, outputs: rows, nameHit, hits } (card.id)}
+      {const open = $derived(!(searching ? foldedFound : folded).includes(card.id))}
+      {const now = $derived(card.outputs.filter((o) => o.drives).length)}
+      <article class={["card", { found: nameHit }]} aria-label={card.name}>
+        <button
+          class="fold"
+          aria-expanded={open}
+          aria-label={`${open ? "Collapse" : "Show the outputs of"} ${card.name}`}
+          onclick={() => fold(card.id)}
+        >
+          {open ? "▾" : "▸"}
+        </button>
+        <div class="body">
+          <header>
+            <div class="who">
+              <div class="title">
+                <span class="sq" style={`background: ${card.colour}`}></span>
+                <h2>{card.name}</h2>
               </div>
-            {/each}
-          </div>
-        {/if}
-      </div>
-    </article>
-  {/each}
+              <span class="where">{card.where}</span>
+            </div>
+            <div class="state">
+              {#if card.kind !== "control"}
+                {const on = $derived(playing(card))}
+                <button
+                  class={["switch", { on }]}
+                  aria-label={`${on ? "Stop" : "Play"} ${card.name}`}
+                  disabled={card.kind === "scene" &&
+                    on &&
+                    !show.raised_scenes?.includes(card.source)}
+                  onclick={() => startOrStop(card)}
+                >
+                  {on ? "playing" : "stopped"}
+                </button>
+              {:else if card.control?.kind === "Button"}
+                {const status = $derived(buttonState(card.control, show, held === card.id))}
+                <button
+                  class={["switch", { on: status !== "Go" && status !== "Off" }]}
+                  aria-label={`Press ${card.name}`}
+                  onclick={() => press(card)}
+                  onpointerdown={() => hold(card)}
+                  onpointerup={() => letGo(card)}
+                  onpointercancel={() => letGo(card)}
+                  onkeydown={(e) => key(card, e, true)}
+                  onkeyup={(e) => key(card, e, false)}
+                >
+                  {status}
+                </button>
+              {:else}
+                {const on = $derived(card.outputs.some((o) => o.sends !== "—"))}
+                <span class={["switch", { on }]}>{on ? "on" : "off"}</span>
+              {/if}
+              {#if slides(card)}
+                {const at = $derived(level(card))}
+                <input
+                  type="range"
+                  min="0"
+                  max={card.control ? travelOf(card.control) : 100}
+                  value={at}
+                  aria-label={`Level of ${card.name}`}
+                  style={`accent-color: ${card.colour}`}
+                  oninput={(e) => slide(card, e)}
+                  onchange={() => delete moved[card.id]}
+                />
+                <span class="mono level">{at}%</span>
+              {/if}
+            </div>
+            <div class="counts">
+              <span><b>{card.outputs.length}</b> outputs</span>
+              <span class="now"><b>{now}</b> drives now</span>
+              <span class="could"><b>{card.outputs.length - now}</b> could drive</span>
+            </div>
+          </header>
+
+          {#if !open}
+            <div class="summary">{summary(card)}</div>
+          {:else}
+            <div class="outputs">
+              <!-- @req FR-1104 -->
+              <div class="cols head">
+                <span></span><span>OUTPUT CHANNEL · VIA</span><span>ADDRESS</span>
+                <span>STATUS</span><span>SENDS</span><span>OUTPUT</span>
+              </div>
+              {#each rows as o (o.key)}
+                {const id = $derived(`${card.id}|${o.key}`)}
+                {const stacked = $derived(opened.includes(id))}
+                <div class={["out", { hit: hits.has(o.key) }]}>
+                  <div class="cols">
+                    <button
+                      class="fold small"
+                      aria-expanded={stacked}
+                      aria-label={`Show all sources of ${o.name}`}
+                      onclick={() => (opened = toggled(opened, id))}
+                    >
+                      {stacked ? "▾" : "▸"}
+                    </button>
+                    <span class="name">
+                      <span class="oname">{o.name}</span>
+                      <span class="via">{o.via}</span>
+                    </span>
+                    <span class="mono address">{o.label}</span>
+                    <span class="status">
+                      <span class={["tag", o.drives ? "now" : "could"]}>
+                        {o.drives ? "drives now" : "could drive"}
+                      </span>
+                      <span class="why">{o.reason}</span>
+                    </span>
+                    <span class="mono sends">{o.sends}</span>
+                    <span class="output">
+                      <span class="bar">
+                        <span style={`width: ${o.meter}%; background: ${o.colour}`}></span>
+                      </span>
+                      <span class="mono value">{o.value}</span>
+                    </span>
+                  </div>
+                  {#if stacked}
+                    <div class="stack">
+                      <span class="of">
+                        All sources of {o.name} · {o.rule} ·
+                        <a href="#fixture" onclick={(e) => openFixture(e, o.fixture)}>
+                          change order or rule in By fixture
+                        </a>
+                      </span>
+                      <ul>
+                        {#each o.sources as x, i (i)}
+                          <li
+                            class={{ mine: x.mine }}
+                            style={`border-color: ${x.counts ? x.colour : "var(--b-line)"}`}
+                          >
+                            <span class="sq" style={`background: ${x.colour}`}></span>
+                            <span class="xname">
+                              {x.name}{#if x.via}<span class="via"> · via {x.via}</span>{/if}
+                            </span>
+                            <span class="mono">{x.level}</span>
+                            <span class={["word", { counting: x.counts }]}>{x.state}</span>
+                          </li>
+                        {/each}
+                      </ul>
+                    </div>
+                  {/if}
+                </div>
+              {/each}
+            </div>
+          {/if}
+        </div>
+      </article>
+    {/each}
+  </div>
+  {@render aside?.()}
 </div>
 
 <style>
+  .under {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+  .outputfilters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .outputfilters .on {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+  .count {
+    font-size: 12px;
+  }
   .bycontrol {
     flex: 1;
+    min-width: 0;
     min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 10px;
     overflow: auto;
     padding: 14px 16px 24px;
-  }
-  .tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-  .tool {
-    min-height: 36px;
-    padding: 0 12px;
-    border-radius: 8px;
-    border: 1px solid var(--b-line-2);
-    background: var(--b-card);
-    color: var(--b-text);
-    font-size: 13px;
-  }
-  .tool[aria-pressed="true"] {
-    background: var(--b-sel);
-  }
-  input[type="search"] {
-    flex: 0 1 320px;
-    min-width: 180px;
-    min-height: 36px;
-    font-size: 13px;
   }
   .empty {
     margin: 0;
