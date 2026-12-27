@@ -1,0 +1,15 @@
+[#US-700]
+= US-700: Hide the Session page
+Status:: draft
+Traces to:: <<FR-1260>>, <<FR-1261>>, <<FR-1262>>, <<FR-1263>>
+
+As a lighting operator, I want the Session page out of my way, so that Live
+shows only the control pages I use, while the Session code stays for later.
+
+== Acceptance criteria
+
+* Given Live in the wide layout, in play and in edit mode, then the view bar shows no Session tab and no "+ Session", and the phone page tabs show no Session tab.
+* Given a show with a Session page, when it is opened, then it loads, its control pages are listed and no way leads to the Session page.
+* Given the target picker of a control link, a button action or a MIDI link, then it offers no Session page, cell, row or column stop, and "Go to page" lists control pages only.
+* Given a button that launches a Session clip in an existing show, then its properties list that action marked "Session" with a way to remove it, and pressing the button does what Q-640 decides.
+* Given Live, when the operator opens "Tempo and launch" in the ⋯ menu, then BPM, tap tempo and the launch quantisation can be set, and an instance started from a button starts on the chosen beat or bar.

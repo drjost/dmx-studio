@@ -165,3 +165,5 @@ include::0128-frames-on-the-engine-thread-sending-and-reports-on-threads-of-thei
 include::0129-incremental-mixing-from-a-channel-table-built-on-show-changes.adoc[leveloffset=+1]
 
 include::0135-settings-on-the-phone-as-a-list-of-sections.adoc[leveloffset=+1]
+
+include::0137-review-connections-and-effects-tree-in-their-views-session-hidden-one-live-panel-source-mute.adoc[leveloffset=+1]

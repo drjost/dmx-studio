@@ -1,0 +1,16 @@
+[#US-707]
+= US-707: Turn a knob by dragging up and down
+Status:: draft
+Traces to:: <<FR-1287>>, <<FR-1288>>, <<FR-1289>>, <<FR-1290>>
+
+As a lighting operator, I want to turn a knob by pressing it and moving up or
+down, so that the knob card needs no extra fader and works the same with
+mouse and touch.
+
+== Acceptance criteria
+
+* Given a knob card, then it shows the dial with its name and value and no fader below it.
+* Given a knob at 20 %, when the operator presses it and moves 100 CSS pixels up, then it shows 70 %; moving sideways changes nothing.
+* Given a knob, when the operator presses it and releases without moving, then its value stays.
+* Given a drag by touch on a knob on a tablet, then the page does not scroll and the knob keeps changing when the finger leaves the dial until it is lifted.
+* Given a knob with the keyboard focus at 50 %, when the operator presses Up, then it shows 51 %, and End sets it to the end of its travel.

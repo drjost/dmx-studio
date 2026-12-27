@@ -1,0 +1,16 @@
+[#US-701]
+= US-701: Rename a group in place
+Status:: draft
+Traces to:: <<FR-1264>>, <<FR-1265>>, <<FR-1266>>
+
+As a lighting operator, I want to rename a group right where its name is in
+the Setup patch tree, so that renaming takes one gesture instead of a menu.
+
+== Acceptance criteria
+
+* Given the group "Front" in the patch tree, when the operator double-clicks its name, then a field with "Front" selected appears in its place and the group neither folds nor unfolds.
+* Given the header of "Front" with the keyboard focus, when the operator presses F2, then the same field appears.
+* Given the field, when the operator types "Front wash" and presses Enter or clicks elsewhere, then the group is called "Front wash" everywhere.
+* Given the field, when the operator presses Escape, then the group keeps the name "Front".
+* Given a second group "Back", when the operator enters "Back" or an empty name and presses Enter, then the field stays open with the reason below it and the group keeps its old name.
+* Given the ⋯ menu of the header, then Rename is still there and works as before.
