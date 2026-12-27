@@ -1,7 +1,7 @@
 [#US-500]
 = US-500: Build an effect definition from inputs, steps and outputs
 Status:: implemented
-Traces to:: <<FR-800>>, <<FR-801>>, <<FR-802>>, <<FR-803>>, <<FR-804>>, <<FR-809>>, <<FR-836>>
+Traces to:: <<FR-800>>, <<FR-801>>, <<FR-802>>, <<FR-803>>, <<FR-804>>, <<FR-809>>, <<FR-979>>, <<FR-1000>>
 
 As a lighting operator, I want to build an effect as a row of steps between
 the inputs I declare and the outputs I name, so that I can read at a glance
@@ -23,3 +23,6 @@ the name is refused with a message that names the first output.
 name is refused.
 * Given the Input block, when I add the built-in input Tempo, then it shows
 the show tempo in beats per minute.
+* Given a definition, when I choose "+ Add step" and click a step name, then
+the step is added and the list closes; "Step library" shows the full
+descriptions.

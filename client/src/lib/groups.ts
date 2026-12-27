@@ -11,7 +11,7 @@ export function selectGroup(groups: Group[], name: string): number[] {
 }
 
 /** The names of the controls and effect instances that use the group `group`. */
-// @req FR-056
+// @req FR-056, FR-998
 export function groupUsers(
   group: string,
   layouts: Layout[],
@@ -28,7 +28,13 @@ export function groupUsers(
       ),
     )
     .map((c) => c.name);
-  const effects = instances.filter((i) => i.group === group).map((i) => i.name);
+  const effects = instances
+    .filter(
+      (i) =>
+        i.targets?.some((t) => t.type !== "Fixture" && t.group === group) ||
+        Object.values(i.inputs ?? {}).some((c) => c?.from === "GroupChannel" && c.group === group),
+    )
+    .map((i) => i.name);
   return [...controls, ...effects];
 }
 

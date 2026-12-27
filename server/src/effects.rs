@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::engine::{Attribute, Step};
+use crate::engine::{Attribute, FixtureId, Step};
 use crate::expression;
 
 pub(crate) mod flash;
@@ -123,7 +123,7 @@ pub fn convert(value: f32, lane: LaneType, to: SettingRange) -> f32 {
     }
 }
 
-/// An input that the show fills for every fixture, not a connection (FR-836).
+/// An input that the show fills for every fixture, not a connection (FR-979).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub enum BuiltIn {
@@ -135,6 +135,26 @@ pub enum BuiltIn {
     Count,
     /// The mixed value of the channel the instance acts on (FR-816).
     Before,
+    /// The place of the fixture along the order, 0 at the first to 1 at the
+    /// last (FR-970).
+    Position,
+}
+
+/// How the fixtures of a phased instance are numbered along its order
+/// (FR-971).
+// @req FR-971, FR-997
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum EffectDirection {
+    #[default]
+    LeftToRight,
+    RightToLeft,
+    /// From both ends towards the centre.
+    Mirror,
+    /// From the centre towards both ends.
+    CentreOut,
+    /// Every fixture is number 1 of 1.
+    SameForAll,
 }
 
 /// An input of a definition (FR-801).
@@ -146,7 +166,7 @@ pub struct EffectInput {
     /// The value while nothing is connected, in lane units.
     #[serde(default)]
     pub default: f32,
-    /// Filled from the show (FR-836).
+    /// Filled from the show (FR-979).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub builtin: Option<BuiltIn>,
@@ -719,7 +739,7 @@ impl EffectDefinition {
     }
 }
 
-/// Where an input of an instance gets its value (FR-814).
+/// Where an input of an instance gets its value (FR-961).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "from")]
 #[ts(export)]
@@ -734,40 +754,91 @@ pub enum EffectConnection {
     Output { instance: String, output: String },
 }
 
-/// What an output of an instance drives, on the fixtures of its group.
+/// A target of an instance: a whole group, one fixture or one group channel
+/// (FR-960).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(tag = "type")]
+#[ts(export)]
+pub enum EffectTarget {
+    Group { group: String },
+    Fixture { fixture: FixtureId },
+    GroupChannel { group: String, channel: String },
+}
+
+/// A channel that an output lane drives: of a fixture by its attribute, of a
+/// group channel target by the name of the group channel.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "to")]
 #[ts(export)]
-pub enum EffectTarget {
-    Attribute {
-        attribute: Attribute,
-    },
-    /// A group channel of the instance's group.
-    Channel {
-        channel: String,
-    },
+pub enum EffectChannel {
+    Attribute { attribute: Attribute },
+    Channel { channel: String },
 }
 
-/// An instance of a definition acting across one group (FR-814).
+/// The channels an output lane drives on one target, set by hand; none of
+/// them means Nothing (FR-963).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct EffectChoice {
+    /// The fixture, group or group channel it is for; without one it is for
+    /// all targets.
+    #[serde(rename = "for", default, skip_serializing_if = "Option::is_none")]
+    #[ts(rename = "for", optional)]
+    pub target: Option<EffectTarget>,
+    pub channels: Vec<EffectChannel>,
+}
+
+/// An instance of a definition acting across its targets (FR-960).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct EffectInstance {
     pub name: String,
     pub definition: String,
-    pub group: String,
+    /// In the order they were chosen; a fixture of two targeted groups counts
+    /// for the first (FR-996).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<EffectTarget>>")]
+    pub targets: Vec<EffectTarget>,
+    /// The fixtures of the targets in the order the effect runs through them
+    /// (FR-964); the engine completes it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<FixtureId>>")]
+    pub order: Vec<FixtureId>,
+    /// How the order gives the fixtures their numbers (FR-971).
+    #[serde(default, skip_serializing_if = "is_default")]
+    #[ts(optional, as = "Option<EffectDirection>")]
+    pub direction: EffectDirection,
+    /// Each targeted group and the single fixtures together are numbered on
+    /// their own (FR-974).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub each_target: bool,
     /// By input name; an input without one keeps its default.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     #[ts(optional, as = "Option<BTreeMap<String, EffectConnection>>")]
     pub inputs: BTreeMap<String, EffectConnection>,
-    /// By output name; an output without one drives nothing.
+    /// By output name, the channels set by hand; without a choice a lane
+    /// drives the channel of its name (FR-962).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    #[ts(optional, as = "Option<BTreeMap<String, EffectTarget>>")]
-    pub outputs: BTreeMap<String, EffectTarget>,
+    #[ts(optional, as = "Option<BTreeMap<String, Vec<EffectChoice>>>")]
+    pub channels: BTreeMap<String, Vec<EffectChoice>>,
     /// The time over which it fades in when it starts and out when it stops,
     /// in milliseconds (FR-818).
     #[serde(default, skip_serializing_if = "is_zero")]
     #[ts(optional, as = "Option<u32>")]
     pub fade_ms: u32,
+}
+
+impl EffectInstance {
+    /// The choice of the lane `output` for exactly `target`.
+    pub fn choice(&self, output: &str, target: Option<&EffectTarget>) -> Option<&EffectChoice> {
+        let choices = self.channels.get(output)?;
+        choices.iter().find(|c| c.target.as_ref() == target)
+    }
+}
+
+fn is_default(direction: &EffectDirection) -> bool {
+    *direction == EffectDirection::default()
 }
 
 fn is_zero(value: &u32) -> bool {

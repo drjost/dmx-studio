@@ -6,9 +6,9 @@ use crate::common;
 
 use std::time::{Duration, Instant};
 
+use common::effects::through;
 use common::effects::{on_group, sawtooth};
 use common::fixture_type;
-use dmx_studio::effects::EffectTarget;
 use dmx_studio::engine::{
     Attribute, Engine, FixtureId, FlowQuery, Percent, Processing, ResponseCurve,
 };
@@ -83,13 +83,7 @@ fn rig(now: Instant, through_groups: bool) -> (Engine, Vec<FixtureId>) {
             let instance = format!("{name} {universe}");
             let mut effect = on_group(&instance, "Ramp", &group, attribute);
             if through_groups {
-                effect.outputs = [(
-                    "Level".into(),
-                    EffectTarget::Channel {
-                        channel: name.into(),
-                    },
-                )]
-                .into();
+                through(&mut effect, "Level", &group, name);
             }
             engine.set_effect_instance(effect).unwrap();
             engine.start_effect(&instance, now).unwrap();

@@ -432,7 +432,7 @@ fn a_column_stops_at_the_next_quantised_moment() {
     );
 }
 
-// @req US-175, FR-451, FR-835
+// @req US-175, FR-451, FR-991
 #[test]
 fn stop_all_stops_every_clip_at_once_and_drops_waiting_launches() {
     let start = Instant::now();

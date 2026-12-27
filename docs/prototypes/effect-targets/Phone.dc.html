@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Effects on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0e1014}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #4c9aff;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#0e1014;color:#e6e9ee;font-family:Inter,system-ui,sans-serif;font-size:15px;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #262c35;background:#12151b">
+<h1 style="margin:0;flex:1;font-size:19px;font-weight:700">Effects</h1>
+<button type="button" onClick="{{stopAll}}" style="min-height:44px;padding:0 14px;border:1px solid #333b47;border-radius:8px;background:transparent;color:#e6e9ee;font-size:14px;font-weight:600">Stop all</button>
+</div>
+<div style="flex:1;min-height:0;overflow:auto">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<div style="display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 16px;box-sizing:border-box;border-bottom:1px solid #1e232b">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{r.name}}</span><span style="font-size:13px;color:#a0a8b4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{r.type}}</span></div>
+<button type="button" onClick="{{r.toggle}}" aria-label="{{r.aria}}" style="min-width:84px;min-height:48px;border:1px solid {{r.line}};border-radius:8px;background:{{r.bg}};color:{{r.ink}};font-size:14px;font-weight:600">{{r.text}}</button>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { list: [['Mover sweep', 'Ballyhoo with colour', true], ['Wash chase', 'Chase', true], ['Rainbow front', 'Rainbow', false], ['Hits', 'Strobe hits', false], ['Slow pulse', 'Old pulse', true], ['Front breathe', 'Breathe', true], ['Wash rainbow', 'Rainbow', true], ['Audience sweep', 'Ballyhoo with colour', false], ['Everything chase', 'Chase', false], ['Blinder pulse', 'Breathe', false], ['Slow colours', 'Rainbow', false], ['Spare strobe', 'Strobe hits', false]] };
+  }
+  renderVals() {
+    return {
+      stopAll: () => this.setState((s) => ({ list: s.list.map((r) => [r[0], r[1], false]) })),
+      rows: this.state.list.map(([name, type, run], k) => ({ name, type, text: run ? 'Stop' : 'Start', aria: (run ? 'Stop ' : 'Start ') + name, line: run ? '#2f9e6b' : '#333b47', bg: run ? '#12301f' : '#161a20', ink: run ? '#3fcf8e' : '#e6e9ee', toggle: () => this.setState((s) => ({ list: s.list.map((r, n) => n === k ? [r[0], r[1], !r[2]] : r) })) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

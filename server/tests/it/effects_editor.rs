@@ -119,7 +119,7 @@ fn a_map_step_writes_its_input_or_a_new_lane_through_the_curve() {
     }
 }
 
-// @req FR-836
+// @req FR-979
 #[test]
 fn built_in_inputs_are_filled_for_every_fixture() {
     let definition = definition(
@@ -149,9 +149,17 @@ fn built_in_inputs_are_filled_for_every_fixture() {
                 },
                 BuiltIn::Count,
             ),
+            builtin(
+                "Position",
+                LaneType::Number {
+                    low: 0.0,
+                    high: 1.0,
+                },
+                BuiltIn::Position,
+            ),
         ],
         vec![],
-        &["Tempo", "Fixture", "Count"],
+        &["Tempo", "Fixture", "Count", "Position"],
     );
     definition.check().unwrap();
     let mut runner = Runner::new(&definition, 6, &[]).unwrap();
@@ -161,6 +169,8 @@ fn built_in_inputs_are_filled_for_every_fixture() {
         assert!((runner.output(i, "Tempo").unwrap() - 90.0).abs() < 0.01);
         assert_eq!(runner.output(i, "Fixture"), Some(i as f32));
         assert_eq!(runner.output(i, "Count"), Some(6.0));
+        let position = runner.output(i, "Position").unwrap();
+        assert!((position - i as f32 / 5.0).abs() < 0.001);
     }
 }
 
@@ -192,7 +202,7 @@ fn the_script_cases_shared_with_the_client_hold() {
     }
 }
 
-// @req FR-812
+// @req FR-999
 #[test]
 fn a_test_run_gives_six_fixtures_and_the_value_each_step_writes() {
     let definition = definition(
@@ -259,7 +269,7 @@ async fn send(socket: &mut Socket, message: Value) {
         .unwrap();
 }
 
-// @req FR-812
+// @req FR-999
 #[tokio::test(flavor = "multi_thread")]
 async fn a_watched_test_run_reports_without_sending_to_the_lights() {
     let mut engine = Engine::new();

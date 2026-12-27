@@ -23,7 +23,6 @@ import {
   mapCurve,
   moveDropLanes,
   newDefinition,
-  previewMovers,
   promoteSetting,
   publishLane,
   renameOutput,
@@ -128,7 +127,9 @@ describe("inputs, steps and outputs", () => {
     const show = {
       effects: {
         definitions: [unset],
-        instances: [{ name: "Left", definition: "Chase", group: "Front" }],
+        instances: [
+          { name: "Left", definition: "Chase", targets: [{ type: "Group", group: "Front" }] },
+        ],
       },
     } as unknown as State;
     expect(instancesOf(show, "Chase")[0]?.warn).toBe(1);
@@ -153,7 +154,7 @@ describe("inputs, steps and outputs", () => {
     expect(toggleBypass(d, 1).steps?.[1]?.bypass).toBeFalsy();
   });
 
-  // @req FR-836
+  // @req FR-979
   it("adds the built-in inputs by hand", () => {
     const d = ok(addBuiltin(newDefinition("B"), "Tempo"));
     expect(d.inputs.at(-1)).toMatchObject({ name: "Tempo", builtin: "Tempo" });
@@ -195,34 +196,9 @@ describe("the lanes area", () => {
   });
 });
 
-describe("test run and where used", () => {
-  // @req FR-812
-  it("places six movers from the published outputs", () => {
-    const d: EffectDefinition = {
-      name: "M",
-      inputs: [
-        { name: "Pan", kind: { type: "Dmx16" }, default: 0 },
-        { name: "Red", kind: { type: "Dmx8" }, default: 0 },
-      ],
-      outputs: [
-        { name: "Pan", lane: "Pan" },
-        { name: "Red", lane: "Red" },
-      ],
-    };
-    const report = {
-      definition: "M",
-      lanes: ["Pan", "Red"],
-      values: Array.from({ length: 6 }, () => [65535, 255]),
-      writes: [],
-    };
-    const movers = previewMovers(report, d);
-    expect(movers).toHaveLength(6);
-    expect(movers[0]?.colour).toBe("rgb(255,0,0)");
-    expect(movers[0]?.dx).toBeGreaterThan(0);
-  });
-
-  // @req FR-813, FR-814
-  it("lists the instances with their group and connections", () => {
+describe("where used", () => {
+  // @req FR-990, FR-960, FR-961
+  it("lists the instances with their targets and connections", () => {
     const show = {
       groups: [{ name: "Left", fixtures: [] }],
       effects: {
@@ -231,11 +207,11 @@ describe("test run and where used", () => {
           {
             name: "Chase · Left",
             definition: "Chase",
-            group: "Left",
+            targets: [{ type: "Group", group: "Left" }],
             inputs: { Speed: { from: "Control", control: "FX speed" } },
-            outputs: { Intensity: { to: "Attribute", attribute: "Intensity" } },
+            channels: { Intensity: [{ channels: [{ to: "Attribute", attribute: "Intensity" }] }] },
           },
-          { name: "Other", definition: "Else", group: "Left" },
+          { name: "Other", definition: "Else", targets: [{ type: "Group", group: "Left" }] },
         ],
       },
     } as unknown as State;
@@ -251,7 +227,11 @@ describe("test run and where used", () => {
 describe("the fade time of an instance", () => {
   // @req FR-818
   it("saves the typed milliseconds and keeps the rest of the instance", () => {
-    const instance = { name: "Left", definition: "Chase", group: "Front" };
+    const instance = {
+      name: "Left",
+      definition: "Chase",
+      targets: [{ type: "Group" as const, group: "Front" }],
+    };
     expect(withFade(instance, "1500")).toEqual({ ...instance, fade_ms: 1500 });
     expect(withFade(instance, "250.6").fade_ms).toBe(251);
     expect(withFade(instance, "-5").fade_ms).toBe(0);
@@ -356,7 +336,7 @@ describe("the lanes area without inputs", () => {
     ]);
   });
 
-  // @req FR-801, FR-812
+  // @req FR-801, FR-999
   it("sizes a row by what it holds", () => {
     const d = ok(addInput(chase(), "Spare", { type: "Switch" }));
     // Value is published, Speed is read, nothing uses Spare.

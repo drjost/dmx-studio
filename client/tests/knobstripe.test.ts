@@ -81,7 +81,9 @@ function show(changes: Partial<State> = {}): State {
           outputs: [{ name: "Level", lane: "Level" }],
         },
       ],
-      instances: [{ name: "Glow", definition: "Level", group: "Wash" }],
+      instances: [
+        { name: "Glow", definition: "Level", targets: [{ type: "Group", group: "Wash" }] },
+      ],
     },
     ...changes,
   } as State;

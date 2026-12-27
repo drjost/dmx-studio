@@ -287,33 +287,97 @@ export function routed(
 export const groupMembers = (show: State, group: string) =>
   show.groups.find((g) => g.name === group)?.fixtures ?? [];
 
-/** The channel of `fixture` an output of an instance on `group` drives, as the engine routes it. */
-// @req FR-815
-function effectChannel(
+/** The targeted group of `instance` that holds `fixture`, the first of them. */
+// @req FR-996
+function targetedGroup(show: State, instance: EffectInstance, fixture: number): string | null {
+  for (const t of instance.targets ?? []) {
+    if (t.type === "Group" && groupMembers(show, t.group).includes(fixture)) return t.group;
+  }
+  return null;
+}
+
+const sameTarget = (a: EffectTarget | undefined, b: EffectTarget | undefined) =>
+  JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+/** The channels set by hand for exactly `target`, or for all targets without one. */
+export const channelChoice = (instance: EffectInstance, lane: string, target?: EffectTarget) =>
+  instance.channels?.[lane]?.find((c) => sameTarget(c.for, target))?.channels;
+
+/** The lanes of an instance: those it has choices for and those of its definition. */
+export function instanceLanes(show: State, instance: EffectInstance): string[] {
+  const published = show.effects?.definitions
+    ?.find((d) => d.name === instance.definition)
+    ?.outputs?.filter((o) => o.lane !== null)
+    .map((o) => o.name);
+  return [...new Set([...(published ?? []), ...Object.keys(instance.channels ?? {})])];
+}
+
+const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+/**
+ * The attributes a lane drives on a targeted fixture: those set for the
+ * fixture, else for its group, else for all, else the one of its name.
+ */
+// @req FR-962, FR-963
+function laneAttributes(
   show: State,
-  group: string,
-  target: EffectTarget,
+  instance: EffectInstance,
+  lane: string,
   fixture: FixtureState,
-): Attribute | null {
-  if (!groupMembers(show, group).includes(fixture.id)) return null;
-  if (target.to === "Channel") return routed(show, group, target.channel, fixture.id);
-  // An attribute goes through the group channel of that attribute, if the group has one.
+): Attribute[] {
+  const group = targetedGroup(show, instance, fixture.id);
+  const targeted =
+    group !== null ||
+    (instance.targets ?? []).some((t) => t.type === "Fixture" && t.fixture === fixture.id);
+  if (!targeted) return [];
+  const set =
+    channelChoice(instance, lane, { type: "Fixture", fixture: fixture.id }) ??
+    (group === null ? undefined : channelChoice(instance, lane, { type: "Group", group })) ??
+    channelChoice(instance, lane);
+  if (!set) return fixture.channels.filter((a) => sameName(a, lane));
+  return set.flatMap((c) => (c.to === "Attribute" ? [c.attribute] : []));
+}
+
+/** The channel of `fixture` that an attribute driven on it reaches, as the engine routes it. */
+// @req FR-815
+function reached(show: State, attribute: Attribute, fixture: FixtureState): Attribute | null {
+  // It goes through the group channel of that attribute, if the group has one.
+  const home = show.groups.find((g) => g.fixtures.includes(fixture.id))?.name;
   const channel = show.group_channels
-    ?.find((g) => g.group === group)
-    ?.channels.find((c) => c.attribute === target.attribute);
+    ?.find((g) => g.group === home)
+    ?.channels.find((c) => c.attribute === attribute);
   if (channel) return channel.routes.find((r) => r.fixture === fixture.id)?.attribute ?? null;
-  return fixture.channels.includes(target.attribute) ? target.attribute : null;
+  return fixture.channels.includes(attribute) ? attribute : null;
+}
+
+/** Whether a lane drives the group channel target with the channel `channel`. */
+// @req FR-960, FR-963
+export function drivesGroupChannel(
+  instance: EffectInstance,
+  lane: string,
+  target: EffectTarget & { type: "GroupChannel" },
+): boolean {
+  const set = channelChoice(instance, lane, target) ?? channelChoice(instance, lane);
+  if (!set) return sameName(lane, target.channel);
+  return set.some((c) =>
+    c.to === "Channel" ? c.channel === target.channel : sameName(c.attribute, target.channel),
+  );
 }
 
 /** The channels of `fixture` that the outputs of `instance` drive. */
-// @req FR-815, FR-840
+// @req FR-815, FR-840, FR-995
 export function instanceChannels(
   show: State,
   instance: EffectInstance,
   fixture: FixtureState,
 ): Attribute[] {
-  return Object.values(instance.outputs ?? {}).flatMap((target) => {
-    const found = target ? effectChannel(show, instance.group, target, fixture) : null;
-    return found === null ? [] : [found];
-  });
+  const found = instanceLanes(show, instance).flatMap((lane) => [
+    ...laneAttributes(show, instance, lane, fixture).map((a) => reached(show, a, fixture)),
+    ...(instance.targets ?? []).map((t) =>
+      t.type === "GroupChannel" && drivesGroupChannel(instance, lane, t)
+        ? routed(show, t.group, t.channel, fixture.id)
+        : null,
+    ),
+  ]);
+  return [...new Set(found.filter((a) => a !== null))];
 }

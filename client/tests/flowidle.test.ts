@@ -1,12 +1,13 @@
 // Signal flow: every connected input of a fixture channel and every channel
 // connected to a control, in a stable order (FR-715, FR-716, Q-456).
+import { driven } from "./fixtures/effects";
+import type { EffectChannel } from "../src/protocol/EffectChannel";
 import { describe, expect, it } from "vitest";
 import type { SourceChip } from "../src/lib/flowboard";
 import { controlRows, inputChips } from "../src/lib/flowidle";
 import { instanceCell } from "../src/lib/session";
 import type { Control } from "../src/protocol/Control";
 import type { EffectInstance } from "../src/protocol/EffectInstance";
-import type { EffectTarget } from "../src/protocol/EffectTarget";
 import type { FlowChannel } from "../src/protocol/FlowChannel";
 import type { FlowSource } from "../src/protocol/FlowSource";
 import type { State } from "../src/protocol/State";
@@ -142,8 +143,8 @@ describe("connected inputs of a fixture channel", () => {
             {
               name: "Wave",
               definition: "Chase",
-              group: "Pars",
-              outputs: { Level: { to: "Attribute", attribute: "Intensity" } },
+              targets: [{ type: "Group", group: "Pars" }],
+              channels: { Level: [{ channels: [{ to: "Attribute", attribute: "Intensity" }] }] },
             },
           ],
         },
@@ -194,8 +195,8 @@ describe("connected inputs of a fixture channel", () => {
           {
             name: "Zulu",
             definition: "Chase",
-            group: "Pars",
-            outputs: { Level: { to: "Attribute", attribute: "Intensity" } },
+            targets: [{ type: "Group", group: "Pars" }],
+            channels: { Level: [{ channels: [{ to: "Attribute", attribute: "Intensity" }] }] },
           },
         ],
       },
@@ -208,8 +209,8 @@ describe("effect instances among the inputs of a fixture channel", () => {
   const instance = (
     name: string,
     group: string,
-    outputs: Record<string, EffectTarget>,
-  ): EffectInstance => ({ name, definition: "Chase", group, outputs });
+    outputs: Record<string, EffectChannel>,
+  ): EffectInstance => ({ name, definition: "Chase", ...driven(group, outputs) });
 
   // @req US-509, FR-815
   it("lists the instances whose outputs drive the channel as their own kind, greyed while idle", () => {
@@ -279,8 +280,8 @@ describe("channels connected to a control or an effect instance", () => {
           {
             name: "Wave",
             definition: "Chase",
-            group: "Pars",
-            outputs: { Level: { to: "Attribute", attribute: "Intensity" } },
+            targets: [{ type: "Group", group: "Pars" }],
+            channels: { Level: [{ channels: [{ to: "Attribute", attribute: "Intensity" }] }] },
           },
         ],
       },

@@ -4,16 +4,14 @@
 // the DOM; the server checks every definition again.
 //
 // @req FR-800, FR-801, FR-805, FR-807, FR-808, FR-809, FR-810, FR-811
-// @req FR-812, FR-813, FR-814, FR-816, FR-823, FR-824, FR-825, FR-827, FR-829
-// @req FR-830, FR-831, FR-834, FR-835, FR-836
-import type { Attribute } from "../protocol/Attribute";
+// @req FR-999, FR-960, FR-961, FR-816, FR-992, FR-825, FR-827, FR-978, FR-986, FR-990
+// @req FR-977, FR-831, FR-834, FR-979, FR-991
+import { instanceChannels, instanceLanes } from "./mixing";
 import type { ClientMessage } from "../protocol/ClientMessage";
 import type { Control } from "../protocol/Control";
-import type { Layout } from "../protocol/Layout";
 import type { EffectConnection } from "../protocol/EffectConnection";
 import type { EffectDefinition } from "../protocol/EffectDefinition";
 import type { EffectInstance } from "../protocol/EffectInstance";
-import type { EffectPreviewReport } from "../protocol/EffectPreviewReport";
 import type { EffectSetting } from "../protocol/EffectSetting";
 import type { EffectStep } from "../protocol/EffectStep";
 import type { EffectTarget } from "../protocol/EffectTarget";
@@ -273,13 +271,7 @@ export const STEPS: Record<StepKind, StepInfo> = {
     "Gives each fixture its own phase offset.",
     "Phase per fixture",
     ["Spread"],
-    [
-      share("phase"),
-      choice("order", ["Forward", "Mirrored"]),
-      choice("along", ["Stage left to right", "Front to back", "Patch order"]),
-      share("amount", 1),
-      span("wings", 1, 8, 1),
-    ],
+    [share("phase"), share("amount", 1), span("wings", 1, 8, 1)],
   ),
   Hold: info(
     "Hold",
@@ -627,9 +619,9 @@ export function addInput(
   return { value: { ...d, inputs: [...d.inputs, input] } };
 }
 
-export type BuiltInChoice = "Tempo" | "Fixture" | "Before";
+export type BuiltInChoice = "Tempo" | "Fixture" | "Position" | "Before";
 
-/** The built-in inputs, added by hand; Fixture brings index and count (FR-836). */
+/** The built-in inputs, added by hand; Fixture brings index and count (FR-979). */
 export function addBuiltin(d: EffectDefinition, which: BuiltInChoice): Result<EffectDefinition> {
   const inputs =
     which === "Tempo"
@@ -650,12 +642,21 @@ export function addBuiltin(d: EffectDefinition, which: BuiltInChoice): Result<Ef
               builtin: "Before" as const,
             },
           ]
-        : (["Fixture", "Count"] as const).map((name) => ({
-            name,
-            kind: { type: "Number" as const, low: 0, high: 255 },
-            default: 0,
-            builtin: name,
-          }));
+        : which === "Position"
+          ? [
+              {
+                name: "Position",
+                kind: { type: "Number" as const, low: 0, high: 1 },
+                default: 0,
+                builtin: "Position" as const,
+              },
+            ]
+          : (["Fixture", "Count"] as const).map((name) => ({
+              name,
+              kind: { type: "Number" as const, low: 0, high: 255 },
+              default: 0,
+              builtin: name,
+            }));
   if (inputs.some((i) => d.inputs.some((other) => other.builtin === i.builtin)))
     return { error: `the input ${which} is there already` };
   for (const input of inputs) {
@@ -1000,7 +1001,8 @@ export function laneGrid(d: EffectDefinition): LaneRow[] {
   const list = steps(d);
   const perFixture = new Map<string, number>();
   d.inputs.forEach((i) => {
-    if (i.builtin === "Fixture" || i.builtin === "Before") perFixture.set(i.name, 0);
+    if (i.builtin === "Fixture" || i.builtin === "Position" || i.builtin === "Before")
+      perFixture.set(i.name, 0);
   });
   list.forEach((step, k) => {
     const random = step.kind === "Random" && (step.settings?.per_fixture?.value ?? 1) > 0.5;
@@ -1069,7 +1071,7 @@ export function lineEnds(kind: CellKind): { left: boolean; right: boolean } {
 }
 
 /** How high a row is: folded away, holding a test slider or holding ports. */
-// @req FR-801, FR-812
+// @req FR-801, FR-999
 export function rowSize(row: LaneRow): "fold" | "slider" | "ports" {
   if (!row.used) return "fold";
   return row.input && !row.builtin ? "slider" : "ports";
@@ -1410,48 +1412,6 @@ export function curvePath(at: (x: number) => number, w: number, h: number, sampl
   return path;
 }
 
-// ---- test run -----------------------------------------------------------
-
-export interface Mover {
-  /** The offsets from the resting place, -1 to 1. */
-  dx: number;
-  dy: number;
-  colour: string;
-}
-
-/** The six movers of the preview, from the published outputs (FR-812). */
-export function previewMovers(report: EffectPreviewReport, d: EffectDefinition): Mover[] {
-  const lanes = allLanes(d);
-  const read = (values: number[], ...names: string[]): number | undefined => {
-    const output = d.outputs.find((o) => names.includes(o.name.toLowerCase()) && o.lane !== null);
-    if (!output) return undefined;
-    const at = report.lanes.indexOf(output.lane ?? "");
-    const kind = lanes.find((l) => l.name === output.lane)?.kind;
-    return at < 0 || !kind ? undefined : normalise(kind, values[at] ?? 0);
-  };
-  return report.values.map((values) => {
-    const pan = read(values, "pan");
-    const tilt = read(values, "tilt");
-    const rgb = [read(values, "red"), read(values, "green"), read(values, "blue")];
-    let level = read(values, "intensity", "dimmer", "white");
-    let base = rgb.map((c) => (c ?? 0) * 255);
-    if (rgb.every((c) => c === undefined)) {
-      base = [200, 200, 200];
-      // Another single output shows as brightness.
-      if (level === undefined && pan === undefined && tilt === undefined) {
-        const first = d.outputs.find((o) => o.lane !== null);
-        level = first ? read(values, first.name.toLowerCase()) : undefined;
-      }
-    }
-    const colour = base.map((c) => Math.round(c * (level ?? 1))).join(",");
-    return {
-      dx: pan === undefined ? 0 : (pan - 0.5) * 2,
-      dy: tilt === undefined ? 0 : (tilt - 0.5) * 2,
-      colour: `rgb(${colour})`,
-    };
-  });
-}
-
 // ---- instances ----------------------------------------------------------
 
 /** What an input of an instance is connected to, in words. */
@@ -1490,7 +1450,30 @@ export const FLASH_WARNING =
 
 const flashes = (show: State, name: string) => show.flashing_effects?.includes(name) ?? false;
 
-/** The instances of a definition and what each is connected to (FR-813). */
+/** The targets of an instance by name. */
+// @req FR-960
+export function targetsText(show: State, instance: EffectInstance): string {
+  return (instance.targets ?? [])
+    .map((t) => {
+      if (t.type === "Group") return t.group;
+      if (t.type === "GroupChannel") return `${t.group} › ${t.channel}`;
+      return show.fixtures?.find((f) => f.id === t.fixture)?.name ?? `Fixture ${t.fixture}`;
+    })
+    .join(", ");
+}
+
+/** Whether a lane drives anything by a choice or, without one, by its name. */
+function connected(show: State, instance: EffectInstance, lane: string): boolean {
+  const choices = instance.channels?.[lane];
+  if (choices) return choices.some((c) => c.channels.length > 0);
+  return (show.fixtures ?? []).some((f) =>
+    instanceChannels(show, { ...instance, channels: { [lane]: [] } }, f).some(
+      (a) => a.toLowerCase() === lane.toLowerCase(),
+    ),
+  );
+}
+
+/** The instances of a definition and what each is connected to (FR-990). */
 export function instancesOf(show: State, definition: string): Used[] {
   const found = show.effects?.definitions?.find((d) => d.name === definition);
   return (show.effects?.instances ?? [])
@@ -1499,14 +1482,13 @@ export function instancesOf(show: State, definition: string): Used[] {
       const inputs = (found?.inputs ?? [])
         .filter((i) => !i.builtin)
         .map((i) => `${i.name} ← ${connectionText(instance.inputs?.[i.name], i.default)}`);
-      const outputs = Object.keys(instance.outputs ?? {});
+      const outputs = instanceLanes(show, instance).filter((l) => connected(show, instance, l));
+      const targets = targetsText(show, instance);
       return {
         name: instance.name,
-        group: instance.group,
+        group: targets,
         inputs: inputs.join(" · ") || "no inputs",
-        outputs: outputs.length
-          ? `${outputs.join(", ")} → ${instance.group}`
-          : "no output connected",
+        outputs: outputs.length ? `${outputs.join(", ")} → ${targets}` : "no output connected",
         warn: found ? unsetCount(found) : 0,
         running: show.running_effects?.includes(instance.name) ?? false,
         flashing: flashes(show, instance.name),
@@ -1515,36 +1497,12 @@ export function instancesOf(show: State, definition: string): Used[] {
     });
 }
 
-/** The running instances with their group, in the order they started. */
+/** The running instances with their targets, in the order they started (FR-991). */
 export function runningInstances(show: State): { name: string; group: string }[] {
-  return (show.running_effects ?? []).map((name) => ({
-    name,
-    group: show.effects?.instances?.find((i) => i.name === name)?.group ?? "",
-  }));
-}
-
-/** The attributes and group channels of a group that an output can drive. */
-export function targetsOfGroup(
-  show: State,
-  group: string,
-): { label: string; target: EffectTarget }[] {
-  const found = show.groups.find((g) => g.name === group);
-  if (!found) return [];
-  const attributes: Attribute[] = [];
-  for (const fixture of show.fixtures) {
-    if (!found.fixtures.includes(fixture.id)) continue;
-    for (const a of fixture.channels) if (!attributes.includes(a)) attributes.push(a);
-  }
-  return [
-    ...attributes.map((attribute) => ({
-      label: attribute,
-      target: { to: "Attribute" as const, attribute },
-    })),
-    ...(found.channels ?? []).map((c) => ({
-      label: `Group channel ${c.name}`,
-      target: { to: "Channel" as const, channel: c.name },
-    })),
-  ];
+  return (show.running_effects ?? []).map((name) => {
+    const found = show.effects?.instances?.find((i) => i.name === name);
+    return { name, group: found ? targetsText(show, found) : "" };
+  });
 }
 
 /**
@@ -1579,85 +1537,55 @@ export function buttonNames(show: State): string[] {
 }
 
 /**
- * A new instance on a group (FR-814); outputs whose names match a channel of
- * the group are connected to it.
+ * A new instance of a definition, stopped and named after it, with a number
+ * where the name is taken (FR-986).
  */
-export function newInstance(show: State, d: EffectDefinition, group: string): EffectInstance {
-  const targets = targetsOfGroup(show, group);
-  const outputs: Record<string, EffectTarget> = {};
-  for (const output of d.outputs) {
-    const name = output.name.toLowerCase();
-    const match = targets.find(
-      (t) => (t.target.to === "Channel" ? t.target.channel : t.label).toLowerCase() === name,
-    );
-    if (match) outputs[output.name] = match.target;
-  }
+// @req FR-986
+export function newInstance(
+  show: State,
+  d: EffectDefinition,
+  target?: EffectTarget,
+): EffectInstance {
   return {
     name: freeName(
       (show.effects?.instances ?? []).map((i) => i.name),
-      `${d.name} · ${group}`,
+      d.name,
     ),
     definition: d.name,
-    group,
-    outputs,
+    targets: target ? [target] : [],
   };
 }
 
-// ---- instance cards on a phone ------------------------------------------
+// ---- the list of effects on a phone ---------------------------------------
 
-export interface FixedInput {
-  name: string;
-  kind: LaneType;
-  value: number;
-}
-
-export interface Card {
+export interface PhoneRow {
   name: string;
   definition: string;
-  group: string;
-  running: boolean;
+  /** It runs, or it waits for its beat to start; the button then stops it. */
+  on: boolean;
+  /** What waits for the beat, else empty. */
+  waiting: string;
   /** It switches light more than 3 times per second (FR-838). */
   flashing: boolean;
   /** The unset places of the definition (FR-808). */
   warn: number;
-  inputs: FixedInput[];
-  instance: EffectInstance;
 }
 
-/** One card per instance with the inputs connected to fixed values (FR-823). */
-// @req FR-823
-export function phoneCards(show: State): Card[] {
-  return (show.effects?.instances ?? []).map((instance) => {
-    const found = show.effects?.definitions?.find((d) => d.name === instance.definition);
+/** One row per instance, without anything to edit (FR-992). */
+// @req FR-992
+export function phoneRows(show: State): PhoneRow[] {
+  return (show.effects?.instances ?? []).map(({ name, definition }) => {
+    const found = show.effects?.definitions?.find((d) => d.name === definition);
+    const queued = show.queued_effects?.find((q) => q.name === name);
     return {
-      name: instance.name,
-      definition: instance.definition,
-      group: instance.group,
-      running: show.running_effects?.includes(instance.name) ?? false,
-      flashing: flashes(show, instance.name),
+      name,
+      definition,
+      on: queued ? queued.start : (show.running_effects?.includes(name) ?? false),
+      waiting: queued ? `${queued.start ? "starts" : "stops"} on the beat` : "",
+      flashing: flashes(show, name),
       warn: found ? unsetCount(found) : 0,
-      inputs: (found?.inputs ?? []).flatMap((input) => {
-        const connection = instance.inputs?.[input.name];
-        return !input.builtin && connection?.from === "Fixed"
-          ? [{ name: input.name, kind: input.kind, value: connection.value }]
-          : [];
-      }),
-      instance,
     };
   });
-}
-
-/** The instance with a fixed value at one input. */
-// @req FR-823
-export function setFixedInput(
-  instance: EffectInstance,
-  input: string,
-  value: number,
-): EffectInstance {
-  return {
-    ...instance,
-    inputs: { ...instance.inputs, [input]: { from: "Fixed", value } },
-  };
 }
 
 // ---- buttons on Switch inputs --------------------------------------------
@@ -1725,77 +1653,4 @@ export function unlinkSwitch(show: State, instance: string, input: string): Clie
     Object.entries(found.inputs ?? {}).filter(([name]) => name !== input),
   );
   return [{ type: "SetEffectInstance", instance: { ...found, inputs } }];
-}
-
-// ---- controls made from an instance -------------------------------------
-
-/**
- * What "Make controls" sends (FR-824): a new page of the first layout with a
- * start and stop button and one fader per input of the instance, the faders
- * where the inputs are now, and the instance connected to them.
- */
-// @req FR-824
-export function makeControls(show: State, name: string): ClientMessage[] {
-  const instance = show.effects?.instances?.find((i) => i.name === name);
-  const definition = show.effects?.definitions?.find((d) => d.name === instance?.definition);
-  if (!instance || !definition) return [];
-  const layout: Layout = show.layouts[0] ?? { name: "Live", columns: 8, rows: 6, pages: [] };
-  // Fader positions are kept by control name, over all layouts.
-  const taken = show.layouts.flatMap((l) => l.pages.flatMap((p) => p.controls.map((c) => c.name)));
-  const unique = (base: string) => {
-    const free = freeName(taken, base);
-    taken.push(free);
-    return free;
-  };
-  const button: Control = {
-    name: unique(`${name} · start`),
-    label: name,
-    kind: "Button",
-    behaviour: "Toggle",
-    targets: [{ type: "Effect", name }],
-    x: 1,
-    y: 1,
-    w: 2,
-    h: 1,
-  };
-  const inputs: NonNullable<EffectInstance["inputs"]> = {};
-  const levels: ClientMessage[] = [];
-  const faders = definition.inputs
-    .filter((input) => !input.builtin)
-    .map((input, i): Control => {
-      const connection = instance.inputs?.[input.name];
-      const now =
-        connection?.from === "Control"
-          ? show.control_levels?.find((c) => c.control === connection.control)?.level
-          : undefined;
-      const value = connection?.from === "Fixed" ? connection.value : input.default;
-      const control = unique(`${name} · ${input.name}`);
-      levels.push({
-        type: "SetControlLevel",
-        control,
-        level: now ?? Math.round(normalise(input.kind, value) * 1000) / 10,
-      });
-      inputs[input.name] = { from: "Control", control };
-      return {
-        name: control,
-        label: input.name,
-        kind: "Fader",
-        x: (i % 8) + 1,
-        y: 2,
-        w: 1,
-        h: 5,
-      };
-    });
-  const pageNames = layout.pages.map((p) => p.name);
-  const pages = Array.from({ length: Math.max(1, Math.ceil(faders.length / 8)) }, (_, i) => {
-    const title = freeName(pageNames, name);
-    pageNames.push(title);
-    const onPage = faders.slice(i * 8, i * 8 + 8);
-    return { name: title, controls: i === 0 ? [button, ...onPage] : onPage };
-  });
-  return [
-    { type: "SetLayout", layout: { ...layout, pages: [...layout.pages, ...pages] } },
-    ...levels,
-    { type: "SetEffectInstance", instance: { ...instance, inputs } },
-  ];
 }

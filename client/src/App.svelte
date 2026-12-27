@@ -111,7 +111,7 @@
       values: (r) => valueWatch.receive(r),
       // @req FR-337
       channels: (r) => (channelsReport = r),
-      // @req FR-812
+      // @req FR-999
       effectPreview: (r) => (effectPreview = r),
       effectPreviewMoved: (from, to) => (effectMoved = { from, to }),
       effectLibrary: (names) => (effectLibrary = names),
@@ -232,8 +232,8 @@
   const forcedWide = $derived(
     layout === "phone" && phoneMore !== undefined && phoneMore !== "Effects",
   );
-  /** Setup is drawn edge to edge in the wide layout: its panels reach the top bar (board Setup). */
-  const flush = $derived(layout === "wide" && view === "Setup");
+  /** Setup and Effects are drawn edge to edge in the wide layout: their panels reach the top bar. */
+  const flush = $derived(layout === "wide" && (view === "Setup" || view === "Effects"));
   /** The phone's own screens fill the page themselves (board Phone). */
   const phoned = $derived(layout === "phone" && !forcedWide);
   const Screen = $derived(SCREENS[view]);

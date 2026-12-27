@@ -1,0 +1,21 @@
+[#US-630]
+= US-630: Read and set the output matrix of an effect
+Status:: implemented
+Traces to:: <<FR-984>>, <<FR-985>>, <<FR-995>>
+
+As a lighting operator, I want each lane against each fixture in order, so
+that I see at a glance which channel an effect drives where.
+
+== Acceptance criteria
+
+* Given an instance with lanes Pan, Tilt and Red on four movers, when I look at its row, then the
+matrix has three rows and four columns in the order, each cell naming the
+channel driven.
+* Given a lane set to Nothing on one fixture, when I look at the matrix, then its cell reads "off" and
+is marked as set by hand.
+* Given an instance on Movers, Wash and Front (11 fixtures), when the effects screen opens, then each group
+first shows as one column with its number range, and selecting its header
+unfolds it.
+* Given an instance targets Wash › Level, when I look at its row, then a column Wash › Level follows
+the fixtures, and the connection matrix and Signal flow count the washes
+that Level is routed to as reached by the instance.

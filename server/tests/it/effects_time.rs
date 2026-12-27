@@ -45,7 +45,7 @@ fn pattern(settings: &[(&str, f32)], n: usize) -> Vec<f32> {
     outputs(&runner, n)
 }
 
-// @req FR-829
+// @req FR-978
 #[test]
 fn a_pattern_picks_fixtures_and_invert_picks_the_others() {
     let odd = [1.0, 0.0, 1.0, 0.0, 1.0, 0.0];
@@ -71,7 +71,7 @@ fn spread(settings: &[(&str, f32)], phase: f32) -> Vec<f32> {
     outputs(&runner, 6)
 }
 
-// @req FR-830
+// @req FR-977
 #[test]
 fn spread_offsets_each_fixture_by_amount_along_the_order_and_over_wings() {
     let sixths = |parts: [u8; 6], of: f32| parts.map(|p| f32::from(p) / of);
@@ -84,11 +84,6 @@ fn spread_offsets_each_fixture_by_amount_along_the_order_and_over_wings() {
     near(
         &spread(&[], 0.5),
         &[0.5, 0.6667, 0.8333, 0.0, 0.1667, 0.3333],
-    );
-    // Mirrored: the outer two fixtures have the same phase.
-    near(
-        &spread(&[("order", 1.0)], 0.0),
-        &sixths([0, 1, 2, 2, 1, 0], 3.0),
     );
     // Two wings: fixtures 1 and 4 have the same phase.
     near(
@@ -234,7 +229,7 @@ fn an_envelope_rises_holds_and_falls_each_time_its_switch_turns_on() {
     near(&got, &[0.0, 0.0, 0.5, 1.0, 1.0, 0.5, 0.0, 0.0, 0.0, 1.0]);
 }
 
-// @req FR-836
+// @req FR-979
 #[test]
 fn a_setting_that_reads_the_fixture_index_is_offset_by_index_over_count() {
     let built = |name: &str, builtin| EffectInput {

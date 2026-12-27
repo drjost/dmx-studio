@@ -40,7 +40,7 @@ async fn send(socket: &mut Socket, message: Value) -> Value {
     answer(socket).await
 }
 
-// @req FR-800, FR-814, FR-815, FR-808
+// @req FR-800, FR-960, FR-963, FR-965, FR-815, FR-808, FR-971, FR-972, FR-974
 #[tokio::test(flavor = "multi_thread")]
 async fn devices_edit_definitions_and_instances() {
     let mut engine = Engine::new();
@@ -73,8 +73,9 @@ async fn devices_edit_definitions_and_instances() {
     )
     .await;
     let instance = json!({
-        "name": "Glow", "definition": "Level", "group": "Front",
-        "outputs": {"Value": {"to": "Attribute", "attribute": "Red"}}
+        "name": "Glow", "definition": "Level",
+        "targets": [{"type": "Group", "group": "Front"}],
+        "channels": {"Value": [{"channels": [{"to": "Attribute", "attribute": "Red"}]}]}
     });
     send(
         &mut socket,
@@ -93,6 +94,39 @@ async fn devices_edit_definitions_and_instances() {
         "Full"
     );
     assert_eq!(state["state"]["universes"][0]["values"][1], 255);
+    for message in [
+        json!({"type": "SetEffectTarget", "name": "Glow",
+            "target": {"type": "Fixture", "fixture": a.0}, "on": false}),
+        json!({"type": "SetEffectTarget", "name": "Glow",
+            "target": {"type": "Fixture", "fixture": a.0}, "on": true}),
+        json!({"type": "SetEffectChannels", "name": "Glow", "output": "Value",
+            "target": {"type": "Fixture", "fixture": a.0},
+            "channels": [{"to": "Attribute", "attribute": "Intensity"}]}),
+        json!({"type": "MoveEffectFixture", "name": "Glow", "fixture": a.0, "to": 0}),
+        json!({"type": "SortEffectByStage", "name": "Glow"}),
+        json!({"type": "SetEffectDirection", "name": "Glow", "direction": "Mirror"}),
+        json!({"type": "SetEffectEachTarget", "name": "Glow", "on": true}),
+    ] {
+        let state = send(&mut socket, message.clone()).await;
+        assert_eq!(state["type"], "State", "{message}");
+    }
+    let refused = send(
+        &mut socket,
+        json!({"type": "MoveEffectGroup", "name": "Glow", "group": "Front",
+            "other": {"type": "Fixture", "fixture": a.0}, "after": true}),
+    )
+    .await;
+    assert_eq!(refused["type"], "Error");
+    // Every device gets the Direction and whether it applies (FR-972).
+    let state = send(
+        &mut socket,
+        json!({"type": "SetEffectDirection", "name": "Glow", "direction": "CentreOut"}),
+    )
+    .await;
+    let found = &state["state"]["effects"]["instances"][0];
+    assert_eq!(found["direction"], "CentreOut");
+    assert_eq!(found["each_target"], true);
+    assert!(state["state"]["per_fixture_outputs"].is_null());
     let state = send(&mut socket, json!({"type": "StopEffect", "name": "Glow"})).await;
     assert!(state["state"]["running_effects"].is_null());
     send(

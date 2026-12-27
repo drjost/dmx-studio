@@ -437,7 +437,12 @@ function effectWord(show: State, fixture: number, attribute: Attribute): string 
 /** What the instance drives on each fixture of its group, running or not. */
 // @req FR-917
 function instanceRow(show: State, instance: EffectInstance): InstanceRow {
-  const reaches = groupMembers(show, instance.group).flatMap((id): Reach[] => {
+  // The members of its targeted groups and of those of its group channels,
+  // and its single fixtures.
+  const members = (instance.targets ?? []).flatMap((t) =>
+    t.type === "Fixture" ? [t.fixture] : groupMembers(show, t.group),
+  );
+  const reaches = [...new Set(members)].flatMap((id): Reach[] => {
     const f = show.fixtures.find((x) => x.id === id);
     if (!f) return [];
     const channels = channelsOf(f, instanceChannels(show, instance, f));

@@ -131,13 +131,13 @@ describe("output state and running effects", () => {
     expect(outputState(state({ output_enabled: false }))).toBe("Output off");
   });
 
-  // @req US-104, FR-553, FR-835
+  // @req US-104, FR-553, FR-991
   it("counts the running effect instances", () => {
     expect(runningCount(state())).toBe(0);
     expect(runningCount(state({ running_effects: ["Chase", "Wave"] }))).toBe(2);
   });
 
-  // @req US-103, FR-503, FR-835
+  // @req US-103, FR-503, FR-991
   it("stops every running effect instance with Stop all", () => {
     expect(stopAllMessages(state({ running_effects: ["Chase", "Wave"] }))).toEqual([
       { type: "StopAllEffects" },

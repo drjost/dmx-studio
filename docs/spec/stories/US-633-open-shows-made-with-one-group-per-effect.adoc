@@ -1,0 +1,18 @@
+[#US-633]
+= US-633: Open shows made with one group per effect
+Status:: implemented
+Traces to:: <<FR-967>>
+
+As a lighting operator, I want my saved effects to open in the new form
+without changes to the light, so that I do not rebuild them.
+
+== Acceptance criteria
+
+* Given a show with an instance on Movers whose output Pan drives the
+attribute Pan, when I open it, then Movers is its only target, Pan drives
+Pan on every mover and the first frame equals the one before.
+* Given an output connected to the group channel Wash › Level, then the
+converted instance targets Wash › Level with that lane and drives nothing
+else with it.
+* Given a Spread step with the order Front to back, then the order is
+dropped and the step spreads along the instance order.

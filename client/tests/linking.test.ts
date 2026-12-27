@@ -1,3 +1,5 @@
+import { driven } from "./fixtures/effects";
+import type { EffectChannel } from "../src/protocol/EffectChannel";
 import { describe, expect, it } from "vitest";
 import { levelMessages, pressMessages, releaseMessages } from "../src/lib/controls";
 import {
@@ -396,9 +398,9 @@ describe("effect instances in the connection matrix", () => {
     name: string,
     definition: string,
     group: string,
-    outputs: EffectInstance["outputs"],
+    outputs: Record<string, EffectChannel>,
     inputs: EffectInstance["inputs"] = {},
-  ): EffectInstance => ({ name, definition, group, outputs, inputs });
+  ): EffectInstance => ({ name, definition, ...driven(group, outputs), inputs });
   const drive = (attribute: Attribute) => ({ to: "Attribute", attribute }) as const;
   const definition = (name: string): EffectDefinition => ({ name, inputs: [], outputs: [] });
   const button = (name: string, targets: Link[]): Control =>
@@ -492,7 +494,7 @@ describe("effect instances in the connection matrix", () => {
     expect(matrixCell(instanceRow("Wave"), 2)).toEqual(effect("Colour"));
     expect(matrixCell(instanceRow("Wave"), 3)).toEqual({ kind: "empty", text: "" });
     const s = state();
-    at(s.effects?.instances ?? [], 0).group = "Pars";
+    at(s.effects?.instances ?? [], 0).targets = [{ type: "Group", group: "Pars" }];
     const none = matrixRows(desk(), s, "all").instances.find((r) => r.name === "Circle");
     expect(none && matrixCell(none, 1)).toEqual({ kind: "dash", text: "–" });
   });
@@ -500,7 +502,10 @@ describe("effect instances in the connection matrix", () => {
   // @req US-611, FR-917
   it("follows an output to a group channel to the channel it is routed to", () => {
     const s = state();
-    at(s.effects?.instances ?? [], 0).outputs = { Level: { to: "Channel", channel: "Focus" } };
+    Object.assign(
+      at(s.effects?.instances ?? [], 0),
+      driven("Spots", { Level: { to: "Channel", channel: "Focus" } }),
+    );
     s.group_channels = [
       {
         group: "Spots",

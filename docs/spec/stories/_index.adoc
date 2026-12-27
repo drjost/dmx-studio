@@ -406,6 +406,24 @@ include::US-623-switch-palettes-on-a-phone.adoc[leveloffset=+1]
 
 include::US-624-random-writes-chosen-lanes.adoc[leveloffset=+1]
 
+include::US-625-apply-an-effect-to-groups-fixtures-and-group-channels.adoc[leveloffset=+1]
+
+include::US-626-order-the-fixtures-of-an-effect.adoc[leveloffset=+1]
+
+include::US-627-run-an-effect-along-its-order-with-a-direction.adoc[leveloffset=+1]
+
+include::US-628-see-a-phased-lane-on-a-group-channel-as-an-error.adoc[leveloffset=+1]
+
+include::US-629-work-with-effects-in-one-list.adoc[leveloffset=+1]
+
+include::US-630-read-and-set-the-output-matrix.adoc[leveloffset=+1]
+
+include::US-631-rename-duplicate-and-make-controls-for-an-effect.adoc[leveloffset=+1]
+
+include::US-632-start-and-stop-effects-on-a-phone.adoc[leveloffset=+1]
+
+include::US-633-open-shows-made-with-one-group-per-effect.adoc[leveloffset=+1]
+
 include::US-634-mix-each-channel-by-an-ordered-stack.adoc[leveloffset=+1]
 
 include::US-635-choose-how-a-stack-mixes.adoc[leveloffset=+1]

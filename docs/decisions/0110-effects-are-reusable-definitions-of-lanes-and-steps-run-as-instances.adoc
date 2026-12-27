@@ -63,3 +63,6 @@ ADR-0030, ADR-0048 and ADR-0049 superseded (done 2026-12-25).
 
 Accepted by drjost, 2026-12-25, together with the answers to Q-500 and Q-501
 and the approval of NEED-070.
+
+Instance part (one group per instance, one target per output, fixture order
+in the Spread step) amended by ADR-0122 (proposed 2026-12-26).
