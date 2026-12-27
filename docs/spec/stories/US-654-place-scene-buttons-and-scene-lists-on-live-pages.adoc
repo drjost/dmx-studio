@@ -1,0 +1,13 @@
+[#US-654]
+= US-654: Place scene buttons and scene lists on Live pages
+Status:: draft
+Traces to:: <<FR-1137>>, <<FR-1138>>
+
+As a lighting operator, I want scene buttons and a scene list on my Live
+pages, so that I recall the scenes of a song with one tap where I play.
+
+== Acceptance criteria
+
+* Given a button whose press list recalls Chorus, then it is lit while Chorus is current, blinks while Chorus is current and modified, and otherwise shows the number of parts and the fade time of Chorus.
+* Given the operator places a Scene list control in edit mode, then it shows one button per scene; after choosing Verse and Chorus in its properties it shows only these two in that order.
+* Given a Scene list on the page, when the operator taps Verse in it, then Verse is recalled and lit in the list and in the SCENE block.

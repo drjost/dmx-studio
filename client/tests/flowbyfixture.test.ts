@@ -7,17 +7,24 @@ import MixDefaults from "../src/screens/settings/MixDefaults.svelte";
 import SignalFlow from "../src/SignalFlow.svelte";
 import { explain } from "../src/lib/channelsview";
 import { drawnWide } from "../src/lib/phone";
+import type { FlowReport } from "../src/protocol/FlowReport";
 import type { State } from "../src/protocol/State";
-import { flowReport, flowShow } from "./fixtures/flow";
+import { channel, flowReport, flowShow } from "./fixtures/flow";
 
 let mounted: Record<string, unknown>[] = [];
 afterEach(() => {
   mounted.forEach((m) => void unmount(m));
   mounted = [];
   document.body.innerHTML = "";
+  localStorage.clear();
 });
 
-function view(props: { show?: State; phone?: boolean; open?: () => void } = {}) {
+/** Shows the channels without a source too, as with the option off (FR-1046). */
+const showAll = () => localStorage.setItem("dmxstudio.flow.hideUnassigned", "off");
+
+function view(
+  props: { show?: State; report?: FlowReport; phone?: boolean; open?: () => void } = {},
+) {
   const send = vi.fn();
   mounted.push(
     mount(SignalFlow, {
@@ -25,7 +32,7 @@ function view(props: { show?: State; phone?: boolean; open?: () => void } = {}) 
       props: {
         show: props.show ?? flowShow(),
         send,
-        report: flowReport(),
+        report: props.report ?? flowReport(),
         connected: true,
         phone: props.phone ?? false,
         open: props.open ?? (() => {}),
@@ -295,6 +302,7 @@ describe("Signal flow By fixture: folding and channel order", () => {
 
   // @req US-637, FR-1019
   it("folds and unfolds every fixture card", () => {
+    showAll();
     view();
     press(button("Collapse all"));
     expect(all("article section[aria-label]")).toEqual([]);
@@ -304,6 +312,7 @@ describe("Signal flow By fixture: folding and channel order", () => {
 
   // @req US-637, FR-1020
   it("shows the channels in the order stored for the fixture type", () => {
+    showAll();
     view({ show: flowShow({ channel_orders: { "LED PAR RGBW": ["Red", "Intensity"] } }) });
     expect(channels("Wash 1")).toEqual(["Wash 1 · Red", "Wash 1 · Intensity"]);
     expect(channels("Wash 2")).toEqual(["Wash 2 · Red", "Wash 2 · Intensity"]);
@@ -311,6 +320,7 @@ describe("Signal flow By fixture: folding and channel order", () => {
 
   // @req US-637, FR-1020
   it("reorders the channels of a fixture type with the buttons and the handle", () => {
+    showAll();
     const send = view();
     press(button("Move Red up", card("Wash 2 · Red")));
     drag(one(".handle", card("Wash 1 · Red")), card("Wash 1 · Intensity"));
@@ -360,6 +370,101 @@ describe("Signal flow By fixture: search", () => {
     search("xyz");
     expect(cards()).toEqual([]);
     expect(text(document.body)).toContain("No fixture, channel or source matches “xyz”");
+  });
+});
+
+describe("Signal flow By fixture: channels without a source", () => {
+  const option = () =>
+    all("label")
+      .find((l) => text(l) === "Hide channels without a source")
+      ?.querySelector("input") as HTMLInputElement;
+
+  /** Wash 1 has no source at all, Wash 2 none on Red. */
+  function partly(): FlowReport {
+    const report = flowReport();
+    Object.assign(report.fixtures[1]?.channels[1] ?? {}, { sources: [] });
+    return report;
+  }
+
+  // @req US-636, FR-1046
+  it("hides them by default and says on each card how many are hidden", () => {
+    view({ report: partly() });
+    expect(option().checked).toBe(true);
+    expect(cards()).toEqual(["Wash 1", "Wash 2", "Hazer"]);
+    expect(channels("Wash 1")).toEqual([]);
+    expect(text(card("Wash 1"))).toContain("2 channels without a source hidden");
+    expect(text(card("Wash 1"))).not.toContain("nothing sends");
+    expect(button("Show the channels of Wash 1").hasAttribute("disabled")).toBe(true);
+    expect(channels("Wash 2")).toEqual(["Wash 2 · Intensity"]);
+    expect(text(card("Wash 2").lastElementChild)).toBe("1 channel without a source hidden");
+    // A value set by hand is a source.
+    expect(channels("Hazer")).toEqual(["Hazer · Intensity"]);
+    expect(text(card("Hazer"))).not.toContain("hidden");
+  });
+
+  // @req US-636, FR-1046
+  it("leaves them out of the folded line, too", () => {
+    view({ report: partly() });
+    press(button("Collapse Wash 2"));
+    expect(text(card("Wash 2"))).toContain("Intensity 80% from Fader 1");
+    expect(text(card("Wash 2"))).not.toContain("Red");
+    expect(text(card("Wash 2"))).toContain("1 channel without a source hidden");
+  });
+
+  // @req US-636, FR-1046
+  it("shows them when turned off and remembers the choice", () => {
+    view({ report: partly() });
+    press(option());
+    expect(channels("Wash 1")).toEqual(["Wash 1 · Intensity", "Wash 1 · Red"]);
+    expect(channels("Wash 2")).toEqual(["Wash 2 · Intensity", "Wash 2 · Red"]);
+    expect(text(document.body)).not.toContain("without a source hidden");
+    mounted.forEach((m) => void unmount(m));
+    mounted = [];
+    document.body.innerHTML = "";
+    view({ report: partly() });
+    expect(option().checked).toBe(false);
+    expect(channels("Wash 1")).toHaveLength(2);
+  });
+
+  // @req US-636, FR-1046
+  it("does not find hidden channels in a search", () => {
+    view({ report: partly() });
+    search("U1.42");
+    expect(cards()).toEqual([]);
+    search("wash 1");
+    expect(cards()).toEqual(["Wash 1"]);
+    expect(channels("Wash 1")).toEqual([]);
+    press(option());
+    search("U1.42");
+    expect(channels("Wash 2")).toEqual(["Wash 2 · Red"]);
+  });
+
+  // @req US-636, FR-1046
+  it("moves a channel past a hidden one", () => {
+    const parts = ["Intensity", "Green", "Red"] as const;
+    const show = flowShow();
+    Object.assign(show.fixtures[1] ?? {}, { channels: [...parts] });
+    const report = flowReport();
+    const wash = report.fixtures[1];
+    wash?.channels.splice(1, 0, channel("Green", 43, 0, []));
+    const send = view({ show, report });
+    expect(button("Move Red down", card("Wash 2 · Red")).hasAttribute("disabled")).toBe(true);
+    press(button("Move Red up", card("Wash 2 · Red")));
+    expect(commands(send)).toEqual([
+      {
+        type: "SetChannelOrder",
+        fixture_type: "LED PAR RGBW",
+        channels: ["Red", "Intensity", "Green"],
+      },
+    ]);
+  });
+
+  // @req US-636, FR-1046, FR-1031
+  it("hides them on a phone as well", () => {
+    view({ report: partly(), phone: true });
+    expect(channels("Wash 1")).toEqual([]);
+    expect(text(card("Wash 1"))).toContain("2 channels without a source hidden");
+    expect(channels("Wash 2")).toEqual(["Wash 2 · Intensity"]);
   });
 });
 

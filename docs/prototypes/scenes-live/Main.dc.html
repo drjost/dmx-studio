@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live with scenes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0f131b}
+a{color:#8ab8ff}a:hover{color:#b9d4ff}
+button{font-family:inherit;cursor:pointer}
+select{font-family:inherit}
+input[type=range]{accent-color:#e9eef7;width:100%}
+input[type=checkbox]{accent-color:#e5c14a;width:18px;height:18px}
+@keyframes blink{50%{opacity:.3}}
+.blink{animation:blink 1s step-end infinite}
+@media (prefers-reduced-motion: reduce){.blink{animation:none}}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 1000px; box-sizing: border-box; background: #0f131b; color: #e6ebf5; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 16px; height: 60px; border-bottom: 1px solid #222a38; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; margin-right: 40px"><span style="font-weight: 700; font-size: 15px">dmx-studio</span><span style="font-size: 12px; color: #aab4c6">● Show · Connected</span></div>
+<span style="padding: 12px 16px; color: #c4cbd8">Setup</span>
+<span style="padding: 12px 16px; background: #1c2840; border-radius: 8px; font-weight: 600">Live</span>
+<span style="padding: 12px 16px; color: #c4cbd8">Channels</span><span style="padding: 12px 16px; color: #c4cbd8">Signal flow</span><span style="padding: 12px 16px; color: #c4cbd8">Effects</span>
+<span style="flex: 1"></span><span style="font-size: 12px; color: #aab4c6">● Output on · 1 universe</span>
+</div>
+
+<div style="display: flex; flex: 1; min-height: 0; flex-wrap: wrap">
+
+<aside style="width: 136px; padding: 10px; box-sizing: border-box; border-right: 1px solid #222a38; display: flex; flex-direction: column; gap: 10px">
+<div style="background: #171c26; border: 1px solid #262e3d; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: #c4cbd8">GRAND MASTER</span>
+<div style="height: 200px; width: 6px; background: #e9eef7; border-radius: 3px"></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-weight: 600">100%</span>
+</div>
+
+<div style="background: #171c26; border: 2px solid {{stripBorder}}; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: #c4cbd8">SCENE</span>
+<select onChange="{{pickScene}}" aria-label="Recall a scene" style="background: #0f131b; color: #e6ebf5; border: 1px solid #3a465c; border-radius: 8px; padding: 8px 6px; font-weight: 700; width: 100%">
+<sc-for list="{{sceneOptions}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></sc-for>
+</select>
+<span class="{{statusCls}}" style="font-size: 12px; font-weight: 600; color: {{statusColor}}">{{statusText}}</span>
+<button onClick="{{save}}" disabled="{{saveOff}}" style="padding: 10px 6px; border-radius: 8px; border: 1px solid {{saveBorder}}; background: {{saveBg}}; color: {{saveColor}}; font-weight: 700">Save</button>
+<button onClick="{{saveNew}}" style="padding: 10px 6px; border-radius: 8px; border: 1px solid #3a465c; background: #1c2840; color: #e6ebf5; font-weight: 600; font-size: 13px">Save as new</button>
+</div>
+
+<button style="padding: 16px 6px; border-radius: 10px; border: 2px solid #b8433f; background: #3a1a1c; color: #ff7a70; font-weight: 800; letter-spacing: 0.04em">BLACKOUT</button>
+<button style="padding: 14px 6px; border-radius: 10px; border: 2px solid #3f62a8; background: #1a2848; color: #a9c4ff; font-weight: 800">FREEZE</button>
+<div style="background: #171c26; border: 1px solid #262e3d; border-radius: 10px; padding: 10px; text-align: center"><div style="font-size: 12px; font-weight: 700; color: #c4cbd8">TAP</div><div style="font-family: 'JetBrains Mono', monospace; font-size: 20px; color: #e5c14a">138</div><div style="font-size: 11px; color: #aab4c6">BPM</div></div>
+</aside>
+
+<main style="flex: 999 1 640px; min-width: 0; padding: 10px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+<span style="padding: 10px 16px; background: #1c2840; border: 1px solid #33415c; border-radius: 8px; font-weight: 600">Page 1</span>
+<span style="padding: 10px 16px; border: 1px solid #262e3d; border-radius: 8px; color: #c4cbd8">Effect · Bühne MITTE</span>
+<span style="padding: 10px 16px; border: 1px solid #262e3d; border-radius: 8px; color: #c4cbd8">Session</span>
+<span style="flex: 1"></span>
+<button onClick="{{togglePanel}}" aria-pressed="{{panelOpen}}" style="padding: 10px 16px; border-radius: 8px; border: 1px solid {{panelBorder}}; background: {{panelBg}}; color: #e6ebf5; font-weight: 600">Scenes · {{lastName}}</button>
+<span style="padding: 10px 16px; border: 1px solid #33415c; border-radius: 8px; font-weight: 600">Palettes · {{desk.palette}}</span>
+<span style="padding: 10px 16px; border: 1px solid #33415c; border-radius: 8px; font-weight: 600">Position</span>
+<span style="padding: 10px 16px; border: 1px solid #33415c; border-radius: 8px; font-weight: 600">Edit page</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{faders}}" as="f" hint-placeholder-count="4">
+<div style="background: #171c26; border: 1px solid {{f.border}}; border-top: 3px solid {{f.stripe}}; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; grid-row: span 2">
+<span style="font-weight: 700; font-size: 13px">{{f.name}}</span>
+<input type="range" min="0" max="100" value="{{f.value}}" onInput="{{f.set}}" aria-label="{{f.name}}" style="writing-mode: vertical-lr; direction: rtl; height: 200px; width: 28px">
+<span style="font-family: 'JetBrains Mono', monospace; color: #e5c14a">{{f.value}} %</span>
+<span style="font-size: 11px; text-align: center; color: {{f.tagColor}}">{{f.tag}}</span>
+</div>
+</sc-for>
+<sc-for list="{{sceneButtons}}" as="b" hint-placeholder-count="2">
+<button onClick="{{b.recall}}" style="background: {{b.bg}}; border: 1px solid #262e3d; border-top: 3px solid {{b.stripe}}; border-radius: 8px; padding: 10px; color: #e6ebf5; text-align: left; display: flex; flex-direction: column; gap: 4px; min-height: 96px">
+<span style="font-size: 11px; color: #aab4c6; font-weight: 600">SCENE</span>
+<span style="font-weight: 700; font-size: 15px">{{b.name}}</span>
+<span class="{{b.cls}}" style="font-size: 12px; font-weight: 600; color: {{b.subColor}}">{{b.sub}}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{effects}}" as="e" hint-placeholder-count="3">
+<div style="background: #171c26; border: 1px solid {{e.border}}; border-top: 3px solid #3fb6a8; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 700; font-size: 13px">{{e.name}}</span>
+<button onClick="{{e.toggle}}" aria-pressed="{{e.on}}" style="padding: 10px; border-radius: 8px; border: 1px solid {{e.btnBorder}}; background: {{e.btnBg}}; color: #e6ebf5; font-weight: 700">{{e.state}}</button>
+<span style="font-size: 11px; color: {{e.tagColor}}">{{e.tag}}</span>
+</div>
+</sc-for>
+<div style="grid-column: span 3; background: #171c26; border: 1px solid #262e3d; border-top: 3px solid #8a6fd6; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 700; font-size: 13px">Scene list <span style="font-weight: 500; color: #aab4c6">· control</span></span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{sceneList}}" as="b" hint-placeholder-count="5">
+<button onClick="{{b.recall}}" style="padding: 10px 8px; border-radius: 8px; border: 1px solid {{b.border}}; background: {{b.bg}}; color: #e6ebf5; font-weight: 600; text-align: left"><span class="{{b.cls}}">{{b.name}}</span></button>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="background: #171c26; border: 1px solid {{look.border}}; border-top: 3px solid #5d6880; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-weight: 700; font-size: 13px">Look <span style="font-weight: 500; color: #aab4c6">· channel values, not a control (shown here for the prototype)</span></span>
+<span style="font-weight: 600">{{look.value}}</span>
+<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+<button onClick="{{byHand}}" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #3a465c; background: none; color: #c4cbd8; font-size: 13px">Simulate: set a channel by hand</button>
+<span style="font-size: 11px; color: {{look.tagColor}}">{{look.tag}}</span>
+</div>
+</div>
+<div style="background: #171c26; border: 1px solid {{palette.border}}; border-top: 3px solid #e5c14a; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-weight: 700; font-size: 13px">Master palette</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{palette.options}}" as="p" hint-placeholder-count="3">
+<button onClick="{{p.pick}}" style="padding: 8px 12px; border-radius: 8px; border: 1px solid {{p.border}}; background: {{p.bg}}; color: #e6ebf5; font-weight: 600">{{p.name}}</button>
+</sc-for>
+</div>
+<span style="font-size: 11px; color: {{palette.tagColor}}">{{palette.tag}}</span>
+</div>
+</div>
+<p style="margin: 0; font-size: 12px; color: #8b96aa">A scene never switches the Live page. Blue frame on a control: part of the scene open in the Scenes panel.</p>
+</main>
+
+<sc-if value="{{panelOpen}}" hint-placeholder-val="{{ true }}">
+<section style="flex: 1 1 340px; min-width: 0; max-width: 420px; border-left: 1px solid #222a38; background: #131824; padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><h2 style="margin: 0; font-size: 16px; flex: 1">Scenes</h2><button onClick="{{togglePanel}}" aria-label="Close panel" style="padding: 6px 10px; border-radius: 6px; border: 1px solid #33415c; background: none; color: #c4cbd8">✕</button></div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{sceneRows}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; border: 1px solid {{s.border}}; background: {{s.bg}}">
+<button onClick="{{s.select}}" style="flex: 1; text-align: left; background: none; border: none; color: #e6ebf5; padding: 6px 0"><span style="font-weight: 600">{{s.name}}</span> <span style="font-size: 12px; color: #8b96aa">{{s.meta}}</span></button>
+<button onClick="{{s.recall}}" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #33415c; background: #1c2840; color: #fff; font-weight: 600">Recall</button>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{hasExtra}}" hint-placeholder-val="{{ false }}">
+<div style="border: 1px solid #6b5420; background: #1d1a10; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px">
+<span style="color: #ffc46b; font-size: 13px">Changed, not in {{lastName}}. Include on Save?</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{extra}}" as="x" hint-placeholder-count="2">
+<button onClick="{{x.add}}" style="padding: 6px 10px; border-radius: 999px; border: 1px solid #6b5420; background: {{x.bg}}; color: #ffd690; font-size: 13px">{{x.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid #222a38; padding-top: 10px; flex-wrap: wrap">
+<h3 style="margin: 0; font-size: 14px; flex: 1">{{edName}} · contents</h3>
+<label style="color: #aab4c6; display: flex; align-items: center; gap: 6px; font-size: 13px">Fade
+<select onChange="{{setFade}}" style="background: #0f131b; color: #e6ebf5; border: 1px solid #3a465c; border-radius: 6px; padding: 6px">
+<sc-for list="{{fadeOptions}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}" selected="{{o.sel}}">{{o.label}}</option></sc-for>
+</select></label>
+</div>
+<p style="margin: 0; font-size: 12px; color: {{edNoteColor}}">{{edNote}}</p>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{parts}}" as="p" hint-placeholder-count="9">
+<label style="display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 2px; border-top: 1px solid #222a38; color: {{p.color}}">
+<input type="checkbox" checked="{{p.included}}" disabled="{{p.locked}}" onChange="{{p.toggle}}">
+<span><span style="font-weight: 500">{{p.name}}</span> <span style="font-size: 12px; color: #8b96aa">{{p.kind}}</span></span>
+<span style="font-variant-numeric: tabular-nums; font-size: 13px; color: {{p.valColor}}">{{p.stored}}</span>
+</label>
+</sc-for>
+</div>
+<button onClick="{{reset}}" style="align-self: flex-start; padding: 8px 12px; border-radius: 8px; border: 1px solid #2a3448; background: none; color: #aab4c6">Reopen show (recalls Default)</button>
+</section>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1000}}'>
+const FADERS = [['front','Front wash'],['back','Back light'],['house','House lights'],['haze','Haze']];
+const EFFECTS = [['chase','Chase · front'],['rainbow','Rainbow · back'],['strobe','Strobe · all']];
+const PALETTES = ['Palette 1','Palette 2','Palette 3'];
+const KEYS = [...FADERS.map(f => f[0]), 'palette', ...EFFECTS.map(e => e[0]), 'look'];
+const DEFAULT = { front: 50, back: 30, house: 80, haze: 0, palette: 'Palette 1', chase: false, rainbow: false, strobe: false, look: 'Open white, centre' };
+function initial() {
+  return {
+    desk: { ...DEFAULT },
+    atRecall: { ...DEFAULT },
+    scenes: [
+      { name: 'Default', fade: 2, parts: { ...DEFAULT } },
+      { name: 'Preshow', fade: 3, parts: { front: 0, back: 30, house: 80, palette: 'Palette 1', rainbow: true } },
+      { name: 'Verse', fade: 2, parts: { front: 60, back: 70, house: 10, palette: 'Palette 2', chase: true, look: 'Verse: blue sweep' } },
+      { name: 'Chorus', fade: 1, parts: { front: 100, back: 100, palette: 'Palette 3', chase: false, strobe: true, look: 'Chorus: gobo dots' } },
+      { name: 'Effects off', fade: 0, parts: { chase: false, rainbow: false, strobe: false } }
+    ],
+    edit: 0, last: 0, fade: null, adds: [], hand: 0, panel: true
+  };
+}
+const label = k => (FADERS.find(x => x[0] === k) || EFFECTS.find(x => x[0] === k) || [0, k === 'palette' ? 'Master palette' : 'Look'])[1];
+const kindOf = k => FADERS.some(f => f[0] === k) ? 'fader' : EFFECTS.some(e => e[0] === k) ? 'effect' : k === 'palette' ? 'palette' : 'channel values';
+const show = (k, v) => FADERS.some(x => x[0] === k) ? v + ' %' : EFFECTS.some(x => x[0] === k) ? (v ? 'on' : 'off') : v;
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = initial(); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  setDesk(k, v) { this.setState(s => ({ desk: { ...s.desk, [k]: v } })); }
+  recall(i) {
+    const s = this.state, sc = s.scenes[i], from = { ...s.desk }, target = { ...s.desk, ...sc.parts };
+    clearInterval(this.timer);
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const snap = Object.fromEntries(Object.entries(sc.parts).filter(([k]) => !FADERS.some(f => f[0] === k)));
+    if (!sc.fade || reduce) { this.setState({ desk: target, atRecall: target, last: i, edit: i, fade: null, adds: [] }); return; }
+    const start = Date.now(), ms = sc.fade * 1000;
+    this.setState({ last: i, edit: i, adds: [], atRecall: target, fade: { left: sc.fade }, desk: { ...from, ...snap } });
+    this.timer = setInterval(() => {
+      const t = Math.min(1, (Date.now() - start) / ms), d = { ...this.state.desk };
+      for (const [k] of FADERS) if (k in sc.parts) d[k] = Math.round(from[k] + (sc.parts[k] - from[k]) * t);
+      this.setState({ desk: d, fade: t < 1 ? { left: ((ms - (Date.now() - start)) / 1000).toFixed(1) } : null });
+      if (t >= 1) clearInterval(this.timer);
+    }, 50);
+  }
+  changeScene(i, fn) { this.setState(s => ({ scenes: s.scenes.map((x, j) => j === i ? fn(x) : x) })); }
+  renderVals() {
+    const s = this.state, desk = s.desk, ed = s.scenes[s.edit], last = s.scenes[s.last];
+    const changedIn = k => !s.fade && k in last.parts && desk[k] !== last.parts[k];
+    const modified = KEYS.some(changedIn);
+    const extraKeys = s.fade ? [] : KEYS.filter(k => !(k in last.parts) && desk[k] !== s.atRecall[k]);
+    const dirty = modified || s.adds.length > 0;
+    const tagOf = k => {
+      const inEd = k in ed.parts, ch = changedIn(k), extra = extraKeys.includes(k);
+      return {
+        border: inEd ? '#4f7fd6' : '#262e3d',
+        tag: ch ? 'changed since ' + last.name : extra ? 'changed · not in ' + last.name : inEd ? 'in ' + ed.name + ': ' + show(k, ed.parts[k]) : 'not in ' + ed.name,
+        tagColor: ch || extra ? '#ffc46b' : inEd ? '#8ab8ff' : '#8b96aa'
+      };
+    };
+    const opts = sel => s.scenes.map((x, i) => ({ v: String(i), label: x.name, sel: i === sel }));
+    const sceneBtn = (x, i) => {
+      const active = i === s.last;
+      return { name: x.name, recall: () => this.recall(i), active,
+        stripe: active ? (modified ? '#ffb347' : '#4cc38a') : '#8a6fd6',
+        bg: active ? '#162a20' : '#171c26', border: active ? (modified ? '#ffb347' : '#4cc38a') : '#33415c',
+        sub: active ? (modified ? 'active · modified' : 'active') : Object.keys(x.parts).length + ' parts · ' + x.fade + ' s',
+        subColor: active ? (modified ? '#ffc46b' : '#7fd69e') : '#8b96aa', cls: active && modified ? 'blink' : '' };
+    };
+    return {
+      desk,
+      sceneOptions: opts(s.last),
+      pickScene: e => this.recall(Number(e.target.value)),
+      lastName: last.name,
+      statusText: s.fade ? 'fading ' + s.fade.left + ' s' : modified ? '● modified' : 'as saved',
+      statusColor: s.fade ? '#8ad0ff' : modified ? '#ffc46b' : '#7fd69e', statusCls: modified && !s.fade ? 'blink' : '',
+      stripBorder: modified ? '#8a6a28' : '#262e3d',
+      saveOff: !dirty, saveBg: dirty ? '#1d4a2e' : 'transparent', saveBorder: dirty ? '#3f9b62' : '#2a3448', saveColor: dirty ? '#fff' : '#5d6880',
+      save: () => { this.changeScene(s.last, x => { const p = {}; for (const k of [...Object.keys(x.parts), ...s.adds]) p[k] = desk[k]; return { ...x, parts: p }; }); this.setState({ adds: [], atRecall: { ...desk } }); },
+      saveNew: () => this.setState(st => ({ scenes: [...st.scenes, { name: 'Scene ' + st.scenes.length, fade: 2, parts: { ...st.desk } }], last: st.scenes.length, edit: st.scenes.length, adds: [], atRecall: { ...st.desk } })),
+      togglePanel: () => this.setState(st => ({ panel: !st.panel })),
+      panelOpen: s.panel, panelBg: s.panel ? '#1c2840' : 'transparent', panelBorder: s.panel ? '#5577b8' : '#33415c',
+      sceneButtons: s.scenes.slice(1, 5).map((x, j) => sceneBtn(x, j + 1)),
+      sceneList: s.scenes.map(sceneBtn),
+      faders: FADERS.map(([k, n]) => ({ name: n, value: desk[k], stripe: '#e5c14a', ...tagOf(k), set: e => this.setDesk(k, Number(e.target.value)) })),
+      effects: EFFECTS.map(([k, n]) => ({ name: n, on: desk[k], state: desk[k] ? 'On' : 'Off', btnBg: desk[k] ? '#1d4a2e' : '#1c2840', btnBorder: desk[k] ? '#3f9b62' : '#3a465c', ...tagOf(k), toggle: () => this.setDesk(k, !desk[k]) })),
+      palette: { ...tagOf('palette'), options: PALETTES.map(p => ({ name: p, bg: desk.palette === p ? '#1c2840' : 'transparent', border: desk.palette === p ? '#e5c14a' : '#3a465c', pick: () => this.setDesk('palette', p) })) },
+      look: { value: desk.look, ...tagOf('look') },
+      byHand: () => this.setState(st => ({ hand: st.hand + 1, desk: { ...st.desk, look: st.desk.look.replace(/ \+ .*$/, '') + ' + ' + (st.hand + 1) + ' by hand' } })),
+      sceneRows: s.scenes.map((x, i) => ({ name: x.name + (i === s.last ? ' ●' : ''), meta: Object.keys(x.parts).length + ' parts · ' + x.fade + ' s', border: i === s.edit ? '#4f7fd6' : '#262e3d', bg: i === s.edit ? '#16203a' : 'transparent', select: () => this.setState({ edit: i }), recall: () => this.recall(i) })),
+      hasExtra: extraKeys.length > 0,
+      extra: extraKeys.map(k => { const on = s.adds.includes(k); return { label: (on ? '✓ ' : '+ ') + label(k), bg: on ? '#3a2e12' : 'transparent', add: () => this.setState(st => ({ adds: on ? st.adds.filter(a => a !== k) : [...st.adds, k] })) }; }),
+      edName: ed.name,
+      edNote: s.edit === 0 ? 'Default holds every part. It is recalled when the show opens and cannot be deleted.' : 'Ticked parts are stored and set on recall. Unticked parts are left alone.',
+      edNoteColor: s.edit === 0 ? '#8ab8ff' : '#8b96aa',
+      parts: KEYS.map(k => {
+        const inc = k in ed.parts;
+        return { name: label(k), kind: kindOf(k), included: inc, locked: s.edit === 0, stored: inc ? show(k, ed.parts[k]) : '—', color: inc ? '#e6ebf5' : '#8b96aa', valColor: inc ? '#8ab8ff' : '#5d6880',
+          toggle: () => this.changeScene(s.edit, x => { const p = { ...x.parts }; if (k in p) delete p[k]; else p[k] = desk[k]; return { ...x, parts: p }; }) };
+      }),
+      fadeOptions: [0, 1, 2, 3, 5].map(v => ({ v: String(v), label: v + ' s', sel: ed.fade === v })),
+      setFade: e => this.changeScene(s.edit, x => ({ ...x, fade: Number(e.target.value) })),
+      reset: () => { clearInterval(this.timer); this.setState(initial()); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+[#ADR-0126]
+= ADR-0126: One view bar with fixed zones below the top bar in every view
+:status: accepted
+:date: 2026-12-27
+:decision-makers: drjost (accepted 2026-12-27), written by agent
+
+Status:: {status}
+Traces to:: <<ADR-0063>>, <<ADR-0090>>, <<FR-1080>>, <<FR-1081>>, <<FR-1082>>, <<FR-1083>>, <<FR-1084>>, <<FR-1085>>, <<FR-1086>>, <<FR-1087>>, <<FR-1088>>, <<FR-1089>>, <<FR-1090>>, <<FR-1091>>, <<FR-1092>>, <<FR-1093>>, <<FR-1094>>, <<FR-1095>>, <<FR-1096>>, <<FR-1097>>, <<FR-1098>>, <<FR-1099>>, <<FR-1100>>, <<FR-1101>>, <<FR-1102>>, <<FR-1103>>, <<FR-1104>>
+Affects existing items:: <<FR-322>>, <<FR-435>>, <<FR-502>>, <<FR-545>>, <<FR-640>>, <<FR-712>>, <<FR-937>>, <<FR-986>>, <<FR-987>>, <<FR-991>>, <<FR-1019>>, <<FR-1032>>, <<FR-1045>> (implemented; marked "Refined by", they stay valid); <<FR-641>> (implemented; marked "To be replaced by" FR-1104, FR-1097 and FR-1103, obsolete once they are implemented)
+
+== Context and problem statement
+
+drjost (2026-12-27): "most views have sub panels where the controls are all
+over the place. can you suggest a harmonized layout for all using an
+extended top bar?" Today Setup has a bar inside its centre column, Live a
+page bar, Channels a toolbar with legends, Signal flow a title row plus a
+tool row, Effects a title row plus a bar and a Running row. After the
+prototype (docs/prototypes/view-bar): "yes ... implement the layout change
+for sub panels. make sure no functionality get removed without me asking".
+
+== Decision drivers
+
+* The same control is found in the same place in every view.
+* No functionality is removed (drjost); every item has a new place (inventory in the requirements, section "View bar").
+* The top bar with the masters stays unchanged (FR-553, ADR-0063); panel modes stay as in FR-502.
+
+== Considered options
+
+. *Do nothing*: each view keeps its own toolbars.
+. *Extend the global top bar* with the view's controls: one row less, but the top bar would change with every view and crowd the masters.
+. *One view bar below the top bar* with fixed zones: left-panel toggle, sub-views, filters, search, count or status, actions with at most one primary, ?, ⋯, right-panel toggle.
+
+== Decision outcome
+
+Chosen option 3, as in the prototype drjost agreed to. The left panel is
+always what one drags from, the right panel always shows details of the
+selection. Legends and long hints move into a ? popover, rare actions into
+⋯. Settings and Projects keep their layout (single scrolling forms without
+sub-views, panels or selection). On the phone the bar shrinks to sub-views,
+a search button and ⋯; phone tabs keep their own rows.
+
+=== Consequences
+
+* Good, because every view reads the same way and second toolbar rows go.
+* Good, because panels can be closed in every view for more room.
+* Bad, because some items move one click deeper (⋯, ?); each is listed in the inventory.
+* Bad, because a few prototype ideas wait for answers (Q-567 to Q-570).
+
+=== Confirmation
+
+Review of each view against the inventory table (FR-1090) and component
+tests of the view bar order (FR-1081).

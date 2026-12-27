@@ -1,0 +1,16 @@
+[#US-652]
+= US-652: Edit the contents of scenes in the Scenes panel
+Status:: draft
+Traces to:: <<FR-1132>>, <<FR-1133>>, <<FR-1134>>, <<FR-1135>>, <<FR-1136>>, <<FR-1147>>
+
+As a lighting operator, I want to see in the Scenes panel what each scene
+holds and tick parts in or out, so that I decide what a recall changes.
+
+== Acceptance criteria
+
+* Given Live with Chorus current, then the Scenes toggle reads "Scenes · Chorus" and opens the panel with every scene, Default first, each with its number of parts, fade time and Recall, Chorus marked.
+* Given the operator selects Verse in the list, then its contents list every part with kind, tick and stored value, the controls Verse holds are framed on the Live page with their stored value, and Chorus stays current.
+* Given the contents of Verse, when the operator unticks Back light, then a later recall of Verse leaves Back light alone; ticking it again stores its present level.
+* Given the contents of Default, then every tick is locked and Default offers no Rename and no Delete.
+* Given the panel, then Rename, Delete, Timing per scene, Move in black and the section "When control fails" are there as before.
+* Given Spot 1 and Spot 2 selected in Channels and the contents of a scene other than Default shown, when the operator chooses "Keep only the selected fixtures", then the scene holds only the looks of Spot 1 and Spot 2.

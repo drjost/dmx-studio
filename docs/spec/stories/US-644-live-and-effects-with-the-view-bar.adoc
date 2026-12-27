@@ -1,0 +1,18 @@
+[#US-644]
+= US-644: Live and Effects with the view bar
+Status:: draft
+Traces to:: <<FR-1094>>, <<FR-1099>>, <<FR-1100>>, <<FR-1090>>, <<FR-1087>>
+
+As a lighting operator, I want the pages, scenes and palettes of Live and
+the running effects of Effects in the same view bar as in the other views,
+without the second toolbar rows, so that the controls I use during a show
+are where I expect them and nothing I relied on is gone.
+
+== Acceptance criteria
+
+* Given Live on a 1440 px screen, then the view bar shows the page tabs and Session first, "Edit page" and ⋯ with Connections at the right, and the toggles Scenes, "Palettes · Palette 1" and Position at the far right; the masters strip stays at the left with no toggle.
+* Given Live, when the operator presses Palettes and then Scenes, then the right panel shows Palettes, then Scenes in its place; pressing Scenes again closes it.
+* Given the Session page, then the bar and beat, BPM and Launch show in the view bar.
+* Given Effects In the show with two running instances, then the view bar shows "Groups and fixtures", In the show / Definitions, "Find an effect", the count, the two running chips with ■, Stop all effects and the filled "+ Effect"; there is no second row.
+* Given a group dragged from the left panel onto "+ Effect", then the menu of definitions opens with that group as target, as before (FR-986).
+* Given Definitions with a chosen definition, when the operator opens ⋯, then Store in library, Rename, Copy and Delete are offered; without a chosen definition they are disabled.
