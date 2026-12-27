@@ -5,6 +5,7 @@
   import Dialog from "./Dialog.svelte";
   import { untrack } from "svelte";
   import { freeName } from "../lib/effects";
+  import { moveFolded } from "../lib/stepfold";
   import type { ScreenContext } from "../screens/context";
   import "./effects.css";
 
@@ -24,7 +25,7 @@
 
   // A definition renamed on the server takes the choice and the test sliders
   // with it; a deleted one is told.
-  // @req FR-812
+  // @req FR-999
   let told = $state("");
   // What was moved before this screen was opened is old news.
   let handled = untrack(() => ctx.effectMoved);
@@ -34,6 +35,8 @@
     handled = moved;
     untrack(() => {
       const { from, to } = moved;
+      // @req FR-1002
+      moveFolded(localStorage, from, to);
       if (to === null) told = `“${from}” was deleted.`;
       else {
         if (tested[from]) tested = { ...tested, [to]: tested[from] };
@@ -73,7 +76,7 @@
   type Action = "New" | "Copy" | "Rename" | "Delete";
   let action: Action | undefined = $state();
   let name = $state("");
-  // The test sliders by definition; they move with a rename (FR-812).
+  // The test sliders by definition; they move with a rename (FR-999).
   let tested: Record<string, Record<string, number>> = $state({});
   const users = $derived(
     (ctx.show.effects?.instances ?? []).filter((i) => i.definition === definition?.name),

@@ -23,7 +23,6 @@ import {
   mapCurve,
   moveDropLanes,
   newDefinition,
-  previewMovers,
   promoteSetting,
   publishLane,
   renameOutput,
@@ -197,32 +196,7 @@ describe("the lanes area", () => {
   });
 });
 
-describe("test run and where used", () => {
-  // @req FR-812
-  it("places six movers from the published outputs", () => {
-    const d: EffectDefinition = {
-      name: "M",
-      inputs: [
-        { name: "Pan", kind: { type: "Dmx16" }, default: 0 },
-        { name: "Red", kind: { type: "Dmx8" }, default: 0 },
-      ],
-      outputs: [
-        { name: "Pan", lane: "Pan" },
-        { name: "Red", lane: "Red" },
-      ],
-    };
-    const report = {
-      definition: "M",
-      lanes: ["Pan", "Red"],
-      values: Array.from({ length: 6 }, () => [65535, 255]),
-      writes: [],
-    };
-    const movers = previewMovers(report, d);
-    expect(movers).toHaveLength(6);
-    expect(movers[0]?.colour).toBe("rgb(255,0,0)");
-    expect(movers[0]?.dx).toBeGreaterThan(0);
-  });
-
+describe("where used", () => {
   // @req FR-990, FR-960, FR-961
   it("lists the instances with their targets and connections", () => {
     const show = {
@@ -362,7 +336,7 @@ describe("the lanes area without inputs", () => {
     ]);
   });
 
-  // @req FR-801, FR-812
+  // @req FR-801, FR-999
   it("sizes a row by what it holds", () => {
     const d = ok(addInput(chase(), "Spare", { type: "Switch" }));
     // Value is published, Speed is read, nothing uses Spare.

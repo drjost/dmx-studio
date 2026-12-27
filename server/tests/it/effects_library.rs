@@ -166,7 +166,7 @@ async fn every_show_copies_a_definition_from_the_library() {
     assert_eq!(library["names"], json!(["Chase"]), "{library}");
 }
 
-// @req FR-812
+// @req FR-999
 #[tokio::test(flavor = "multi_thread")]
 async fn the_test_run_follows_a_renamed_definition_and_tells_of_a_deleted_one() {
     let store = temp_path("effect-preview").with_extension("db");

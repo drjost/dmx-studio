@@ -44,9 +44,9 @@ export interface ScreenContext {
   flow: FlowReport | undefined;
   /** The last live values of the universe this device watches (ADR-0072). */
   channels: ChannelsReport | undefined;
-  /** The last frame of the effect test run this device watches (FR-812). */
+  /** The last frame of the effect test run this device watches (FR-999). */
   effectPreview: EffectPreviewReport | undefined;
-  /** The last rename or deletion of a watched definition (FR-812). */
+  /** The last rename or deletion of a watched definition (FR-999). */
   effectMoved?: { from: string; to: string | null };
   /** The definitions of the shared effect library (FR-821). */
   effectLibrary?: string[];

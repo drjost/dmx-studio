@@ -253,7 +253,7 @@ impl Plan {
     }
 
     /// As [`Plan::run`], and tells `wrote` the step id, the slot and the
-    /// value after each write, for the live values of the editor (FR-812).
+    /// value after each write, for the live values of the editor (FR-999).
     pub fn run_traced(
         &self,
         values: &mut [f32],
