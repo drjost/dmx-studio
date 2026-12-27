@@ -12072,7 +12072,7 @@ Source:: drjost, 2026-12-27 (interview: "the row names the fixtures left alone")
 
 [#FR-1224]
 === FR-1224: The same target on several rows
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-018>>
 Priority:: should
@@ -12144,7 +12144,7 @@ Source:: drjost, 2026-12-27 (interview; each row keeps its send %)
 
 [#FR-1228]
 === FR-1228: Each row is a source of the channels it drives
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-001>>, <<NEED-078>>
 Priority:: must
@@ -12456,7 +12456,7 @@ Source:: drjost, 2026-12-27 ("which - when enabled - are outputs too")
 
 [#FR-1246]
 === FR-1246: Refuse show files of the format before link rows
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-082>>, <<NEED-030>>
 Priority:: must

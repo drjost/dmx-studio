@@ -511,3 +511,32 @@ fn rows_are_kept_with_the_project_file_and_follow_a_renamed_group() {
         }
     );
 }
+
+// @req US-697, FR-1243, FR-1245
+#[test]
+fn a_colour_picker_has_rows_for_the_parts_its_colour_channels_add() {
+    let (mut engine, _) = rig();
+    let mut picker = control(ControlKind::ColourPicker, Vec::new());
+    picker.targets = vec![front()];
+    engine.set_layout(layout(picker.clone())).unwrap();
+    assert!(rows_of(&engine).is_empty(), "RGB has no rows");
+
+    picker.mixer = Some(MixerMode::RgbawUv);
+    engine.set_layout(layout(picker.clone())).unwrap();
+
+    let drives: Vec<RowDrive> = rows_of(&engine).into_iter().map(|r| r.drive).collect();
+    let part = |output, attribute| RowDrive::Output { output, attribute };
+    assert_eq!(
+        drives,
+        [
+            part(RowOutput::White, Attribute::White),
+            part(RowOutput::Amber, Attribute::Amber),
+            part(RowOutput::Uv, Attribute::UV),
+        ]
+    );
+
+    picker.mixer = Some(MixerMode::Rgb);
+    picker.rows = rows_of(&engine);
+    engine.set_layout(layout(picker)).unwrap();
+    assert!(rows_of(&engine).is_empty());
+}
