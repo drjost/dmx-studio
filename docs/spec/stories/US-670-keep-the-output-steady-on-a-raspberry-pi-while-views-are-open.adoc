@@ -1,0 +1,18 @@
+[#US-670]
+= US-670: Keep the output steady on a Raspberry Pi while views are open
+Status:: draft
+Traces to:: <<FR-1180>>, <<FR-1181>>, <<FR-1182>>, <<FR-1183>>, <<FR-1184>>, <<FR-1185>>, <<NFR-100>>, <<NFR-101>>, <<NFR-102>>, <<NFR-103>>, <<NFR-104>>, <<NFR-106>>
+
+As a lighting operator, I want the output to run smoothly on a Raspberry Pi
+while several devices watch Signal flow and Channels, so that the lights
+never stutter because someone looks at a view (part 1).
+
+== Acceptance criteria
+
+* Given a new server, when the operator opens Settings > Output, then the frame rate is 40 and the output is the same as before the change.
+* Given the frame rate is set to 25, when an effect runs, then it runs at the same speed and each universe is sent 25 times per second.
+* Given Sparse send is off, as at the start, when a look stands, then every universe is sent in every frame; given it is on, when nothing changes for 5 s, then each universe is sent again every 800 ms to 1 s.
+* Given a node that does not take packets, when frames are due, then they are computed on time and the other nodes get every frame.
+* Given 5 devices watching Signal flow with 100 fixtures, when effects run on 4 universes, then no gap between two sends is longer than two frame periods and the shown values follow within 250 ms.
+* Given a Raspberry Pi 4 with 4 or with 2 cores, when a project is imported during effects, then 99 % of the frames start within 2 ms of their due time.
+* Given the recorded scenario, when it is played at 40 frames per second, then every byte of every frame equals the recording from before the change.
