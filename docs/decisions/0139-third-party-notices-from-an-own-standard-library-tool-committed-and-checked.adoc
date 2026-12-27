@@ -1,0 +1,49 @@
+[#ADR-0139]
+= ADR-0139: Third-party notices from an own standard-library tool, committed, checked and built into the program
+:status: proposed
+:date: 2026-12-27
+:decision-makers: drjost (answer to Q-655), written by agent
+
+Status:: {status}
+Traces to:: <<FR-1303>>, <<FR-1304>>, <<FR-1305>>, <<FR-1306>>, <<FR-1307>>, <<FR-1308>>, <<FR-1309>>, <<NEED-083>>
+
+== Context and problem statement
+
+The release archive holds only the program, `README.adoc` and `LICENSE`. The
+program contains about 140 Rust crates (MIT, Apache-2.0, BSD-3-Clause, Zlib
+and others), the Svelte runtime (MIT) and the Inter font (SIL OFL 1.1),
+whose licences require their texts and copyright lines to go with every
+copy. How are the notices made and kept current?
+
+== Considered options
+
+. *Do nothing*: rely on the SBOM, which lists licence names but no texts.
+. *cargo-about plus rollup-plugin-license*: standard tools, but two new dependencies.
+. *Own tool* `tools/third_party_licences.py`, Python standard library only.
+
+== Decision outcome
+
+Option 3, as drjost decided ("yes to the own tool"). The tool reads
+`server/Cargo.lock` (`tomllib`) and the crates' `LICENSE*`/`COPYING*` files
+from the cargo registry (after `cargo fetch`), the client packages whose
+code is in the bundle from `client/package-lock.json`, and
+`client/src/fonts/LICENSE.txt`. For a crate with several licences it records
+the first allowed one in the order MIT, Apache-2.0, BSD, others; standard
+texts it cannot find in a crate come from `tools/licences/`. It writes
+`THIRD_PARTY_LICENSES.txt` at the repository root, which is committed;
+`--check` compares instead of writing and runs in CI on every push and in
+`release.yml` (FR-1307). The server embeds the file and serves it to the
+About section of Settings (FR-1309); `release.yml` packs it (FR-1303). The
+same allow list is used for the dependency review on pull requests
+(FR-1308); no cargo-deny (Q-662).
+
+=== Consequences
+
+* Good, because no new dependency, and the notices are in every archive and on every device.
+* Good, because a crate with an unknown licence stops the check before it ships.
+* Bad, because the tool is ours to maintain, and a new licence needs its text in `tools/licences/`.
+
+=== Confirmation
+
+`python tools/third_party_licences.py --check` in CI and in the release
+workflow; a test of the tool with a small sample lock file.
