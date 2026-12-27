@@ -15,5 +15,6 @@
   connected={ctx.connected}
   phone={ctx.layout === "phone"}
   open={ctx.open}
+  panels={ctx.panels}
   initial={Number(ctx.section) || null}
 />

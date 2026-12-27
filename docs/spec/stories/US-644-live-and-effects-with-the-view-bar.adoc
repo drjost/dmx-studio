@@ -1,6 +1,6 @@
 [#US-644]
 = US-644: Live and Effects with the view bar
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1094>>, <<FR-1099>>, <<FR-1100>>, <<FR-1090>>, <<FR-1087>>
 
 As a lighting operator, I want the pages, scenes and palettes of Live and

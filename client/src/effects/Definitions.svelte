@@ -3,7 +3,8 @@
   // (ADR-0110, docs/prototypes/effects).
   import DefinitionEditor from "./DefinitionEditor.svelte";
   import Dialog from "./Dialog.svelte";
-  import { untrack } from "svelte";
+  import { untrack, type Snippet } from "svelte";
+  import ViewBar, { type ViewAction, type ViewTabs } from "../components/ViewBar.svelte";
   import { freeName } from "../lib/effects";
   import { moveFolded } from "../lib/stepfold";
   import type { ScreenContext } from "../screens/context";
@@ -12,10 +13,16 @@
   let {
     ctx,
     openInstance,
+    tabs,
+    warnings,
   }: {
     ctx: ScreenContext;
     /** Shows an instance in the list, e.g. to choose its targets (FR-990). */
     openInstance: (name: string, panel: "menu" | "targets") => void;
+    /** The sub-views of Effects, for the view bar. */
+    tabs?: ViewTabs;
+    /** The warnings below the view bar. */
+    warnings?: Snippet;
   } = $props();
 
   const definitions = $derived(ctx.show.effects?.definitions ?? []);
@@ -105,59 +112,71 @@
     }
     action = undefined;
   }
+
+  // @req FR-800, FR-821, FR-1100
+  const rare: ViewAction[] = $derived(
+    [
+      { label: "Store in library", run: store },
+      { label: "Rename", run: () => start("Rename") },
+      { label: "Copy", run: () => start("Copy") },
+      { label: "Delete", run: () => start("Delete") },
+    ].map((a) => ({ ...a, disabled: definition === undefined })),
+  );
 </script>
 
+<!-- @req FR-1090, FR-1100 -->
+<ViewBar
+  label="Effects"
+  {tabs}
+  actions={[{ label: "From library", run: browse }]}
+  primary={{ label: "+ New effect", run: () => start("New") }}
+  menu={rare}
+/>
+{@render warnings?.()}
+
 <!-- @req FR-800 -->
-<div class="effects">
-  <nav aria-label="Effects">
-    {#each definitions as d (d.name)}
-      <button
-        type="button"
-        class={["fx-sb", "solid", { on: d.name === definition?.name }]}
-        aria-current={d.name === definition?.name ? "true" : undefined}
-        onclick={() => (selected = d.name)}
-      >
-        {d.name}
-      </button>
-    {/each}
-    <button type="button" class="fx-sb" onclick={() => start("New")}>+ New effect</button>
-    <!-- @req FR-821 -->
-    <button type="button" class="fx-sb" onclick={browse}>From library</button>
-    <span class="fx-grow"></span>
-    {#if definition}
-      <button type="button" class="fx-sb" onclick={store}>Store in library</button>
-      <button type="button" class="fx-sb" onclick={() => start("Rename")}>Rename</button>
-      <button type="button" class="fx-sb" onclick={() => start("Copy")}>Copy</button>
-      <button type="button" class="fx-sb" onclick={() => start("Delete")}>Delete</button>
+<div class="scroll">
+  <div class="effects">
+    <nav aria-label="Effects">
+      {#each definitions as d (d.name)}
+        <button
+          type="button"
+          class={["fx-sb", "solid", { on: d.name === definition?.name }]}
+          aria-current={d.name === definition?.name ? "true" : undefined}
+          onclick={() => (selected = d.name)}
+        >
+          {d.name}
+        </button>
+      {/each}
+    </nav>
+    {#if told}
+      <p class="told" role="status">{told}</p>
     {/if}
-  </nav>
-  {#if told}
-    <p class="told" role="status">{told}</p>
-  {/if}
 
-  <!-- @req NFR-072 -->
-  {#each ctx.show.refused_effects ?? [] as message, i (i)}
-    <p class="warning" role="alert">⚠ {message}</p>
-  {/each}
+    <!-- @req NFR-072 -->
+    {#each ctx.show.refused_effects ?? [] as message, i (i)}
+      <p class="warning" role="alert">⚠ {message}</p>
+    {/each}
 
-  {#if definition}
-    {#key definition.name}
-      {const values = $derived(tested[definition.name] ?? {})}
-      <DefinitionEditor
-        {ctx}
-        {definition}
-        {values}
-        {openInstance}
-        setValue={(input, value) =>
-          (tested = { ...tested, [definition.name]: { ...values, [input]: value } })}
-      />
-    {/key}
-  {:else}
-    <p class="empty">
-      No effect yet. An effect is built once from inputs, steps and outputs and then used on any
-      group. Start with “+ New effect”.
-    </p>
-  {/if}
+    {#if definition}
+      {#key definition.name}
+        {const values = $derived(tested[definition.name] ?? {})}
+        <DefinitionEditor
+          {ctx}
+          {definition}
+          {values}
+          {openInstance}
+          setValue={(input, value) =>
+            (tested = { ...tested, [definition.name]: { ...values, [input]: value } })}
+        />
+      {/key}
+    {:else}
+      <p class="empty">
+        No effect yet. An effect is built once from inputs, steps and outputs and then used on any
+        group. Start with “+ New effect”.
+      </p>
+    {/if}
+  </div>
 </div>
 
 {#if browsing}
@@ -222,6 +241,12 @@
 {/if}
 
 <style>
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 16px 0;
+  }
   .effects {
     display: flex;
     flex-direction: column;

@@ -8,6 +8,8 @@
     run: () => void;
     disabled?: boolean;
     title?: string;
+    /** The accessible name where it says more than the label. */
+    ariaLabel?: string;
     /** Shown beside the label in the ⋯ menu, e.g. "Ctrl+D". */
     shortcut?: string;
     /** More behaviour of the button, e.g. press and hold or a drop target. */
@@ -27,12 +29,18 @@
   export interface ViewTabs {
     /** The accessible name of the control. */
     label: string;
-    items: { id: string; label: string }[];
+    items: { id: string; label: string; title?: string }[];
     chosen: string;
     onPick: (id: string) => void;
     /** Stands at the end of the control, e.g. "+" for a new page. */
     trailing?: Snippet;
   }
+
+  /**
+   * An attachment of an action that is done while still pressed (press and
+   * hold) sends this event from its button to close the ⋯ menu.
+   */
+  export const CLOSE_MENU = "vbclose";
 
   /** The search field; the view keeps the text (`lib/viewbar.ts`). */
   export interface ViewSearch {
@@ -64,7 +72,8 @@
   //   right   toggles of the right panel(s) (`right`)
   //
   // If the row does not fit, the actions move into the ⋯ menu first and the
-  // filters next (FR-1088). The bar holds no state of the view: panels,
+  // filters next (FR-1088). On the phone only the sub-views, a search button
+  // and the ⋯ menu with all the rest are shown (FR-1089). The bar holds no state of the view: panels,
   // sub-view and search text come in as props.
 
   let {
@@ -80,6 +89,8 @@
     help,
     menu = [],
     right = [],
+    stretch = false,
+    phone = false,
   }: {
     /** The view, as the accessible name of the bar. */
     label: string;
@@ -94,20 +105,31 @@
     help?: Snippet;
     menu?: ViewAction[];
     right?: PanelToggle[];
+    /** The status takes the free width and scrolls or shortens in it. */
+    stretch?: boolean;
+    /** The phone layout (FR-1089). */
+    phone?: boolean;
   } = $props();
+
+  /** On the phone: whether the search field is open across the row. */
+  let finding = $state(false);
 
   let bar: HTMLElement | undefined = $state();
   /** 0: all in the row; 1: actions in the menu; 2: filters in the menu too. */
   let level = $state(0);
   let popup: "help" | "menu" | undefined = $state();
 
-  const listed = $derived(level > 0 ? [...actions, ...menu] : menu);
-  const filtersListed = $derived(level > 1 && filters !== undefined);
+  /** A primary that is a plain action stands first in the menu of the phone. */
+  const first = $derived(phone && primary && typeof primary !== "function" ? [primary] : []);
+  const listed = $derived(phone || level > 0 ? [...actions, ...menu] : menu);
+  const filtersListed = $derived((phone || level > 1) && filters !== undefined);
+  /** The panel toggles that the menu of the phone holds. */
+  const panels = $derived(phone ? [...(left ? [left] : []), ...right] : []);
 
   // @req FR-1088
   $effect(() => {
     const row = bar;
-    if (!row) return;
+    if (!row || phone) return;
     const fit = () => {
       // An open popover is part of the width; measured again when it closes.
       if (popup !== undefined) return;
@@ -144,6 +166,13 @@
   function escape(event: KeyboardEvent) {
     if (event.key === "Escape") popup = undefined;
   }
+
+  /** Closes the menu when an action says it is done while still pressed. */
+  const closable: Attachment<HTMLElement> = (node) => {
+    const close = () => (popup = undefined);
+    node.addEventListener(CLOSE_MENU, close);
+    return () => node.removeEventListener(CLOSE_MENU, close);
+  };
 
   function choose(action: ViewAction) {
     popup = undefined;
@@ -184,6 +213,7 @@
     class={["vb-btn", { "vb-primary": primaryButton }]}
     disabled={a.disabled}
     title={a.title}
+    aria-label={a.ariaLabel}
     onclick={a.run}
     {@attach a.attach}
   >
@@ -191,19 +221,51 @@
   </button>
 {/snippet}
 
-<!-- @req FR-1080, FR-1081, FR-1084 -->
-<div
-  class={["viewbar", { tight: level > 1 }]}
-  role="toolbar"
-  aria-label={`${label} view bar`}
-  bind:this={bar}
->
-  {#if left}
-    <div class="vb-zone" data-zone="left">{@render panel("left", left)}</div>
-  {/if}
-  {#if name}
-    <div class="vb-zone" data-zone="name"><h1>{name}</h1></div>
-  {/if}
+{#snippet magnifier()}
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    aria-hidden="true"
+  >
+    <circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path>
+  </svg>
+{/snippet}
+
+{#snippet field(search: ViewSearch)}
+  <!-- @req FR-1083 -->
+  <div class={["vb-zone", "vb-search", { wide: phone }]} data-zone="search">
+    {@render magnifier()}
+    <input
+      aria-label={search.label}
+      placeholder={search.placeholder}
+      value={search.value}
+      oninput={(e) => search.oninput(e.currentTarget.value)}
+      onkeydown={(e) => {
+        if (e.key !== "Escape") return;
+        e.stopPropagation();
+        e.currentTarget.value = "";
+        search.oninput("");
+        finding = false;
+      }}
+    />
+    {#if search.value}
+      <button
+        type="button"
+        class="vb-clear"
+        aria-label={search.clearLabel ?? "Clear search"}
+        onclick={() => search.oninput("")}
+      >
+        ×
+      </button>
+    {/if}
+  </div>
+{/snippet}
+
+{#snippet subviews()}
   {#if tabs}
     <!-- @req FR-1082 -->
     <div class="vb-zone vb-tabs" data-zone="tabs">
@@ -222,85 +284,26 @@
       </div>
     </div>
   {/if}
-  {#if filters && !filtersListed}
-    <div class="vb-zone" data-zone="filters">{@render filters()}</div>
-  {/if}
-  {#if search}
-    <!-- @req FR-1083 -->
-    <div class="vb-zone vb-search" data-zone="search">
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        aria-hidden="true"
-      >
-        <circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path>
-      </svg>
-      <input
-        aria-label={search.label}
-        placeholder={search.placeholder}
-        value={search.value}
-        oninput={(e) => search.oninput(e.currentTarget.value)}
-        onkeydown={(e) => {
-          if (e.key !== "Escape") return;
-          e.stopPropagation();
-          e.currentTarget.value = "";
-          search.oninput("");
-        }}
-      />
-      {#if search.value}
-        <button
-          type="button"
-          class="vb-clear"
-          aria-label={search.clearLabel ?? "Clear search"}
-          onclick={() => search.oninput("")}
-        >
-          ×
-        </button>
-      {/if}
-    </div>
-  {/if}
-  {#if status}
-    <div class="vb-zone vb-status" data-zone="status">{@render status()}</div>
-  {/if}
-  <div class="vb-gap"></div>
-  {#if level === 0 && actions.length > 0}
-    <div class="vb-zone" data-zone="actions">
-      {#each actions as a (a.label)}
-        {@render button(a, false)}
-      {/each}
-    </div>
-  {/if}
-  {#if primary}
-    <div class="vb-zone" data-zone="primary">
-      {#if typeof primary === "function"}
-        {@render primary()}
-      {:else}
-        {@render button(primary, true)}
-      {/if}
-    </div>
-  {/if}
-  {#if help}
-    <!-- @req FR-1086 -->
-    <div class="vb-zone vb-anchor" data-zone="help">
-      <button
-        type="button"
-        class="vb-btn vb-icon"
-        aria-label="Help"
-        aria-expanded={popup === "help"}
-        onclick={() => toggle("help")}
-      >
-        ?
-      </button>
-      {#if popup === "help"}
-        <div class="vb-pop" role="note">{@render help()}</div>
-      {/if}
-    </div>
-  {/if}
-  {#if listed.length > 0 || filtersListed}
+{/snippet}
+
+{#snippet menuItem(a: ViewAction)}
+  <button
+    type="button"
+    role="menuitem"
+    class="vb-item"
+    disabled={a.disabled}
+    title={a.title}
+    aria-label={a.ariaLabel}
+    onclick={() => choose(a)}
+    {@attach a.attach}
+  >
+    <span>{a.label}</span>
+    {#if a.shortcut}{" "}<kbd>{a.shortcut}</kbd>{/if}
+  </button>
+{/snippet}
+
+{#snippet more()}
+  {#if listed.length > 0 || filtersListed || panels.length > 0 || (phone && (help || primary))}
     <!-- @req FR-1085 -->
     <div class="vb-zone vb-anchor" data-zone="menu">
       <button
@@ -314,34 +317,148 @@
         ⋯
       </button>
       {#if popup === "menu"}
-        <div class="vb-pop" role="menu">
+        <div class="vb-pop vb-menu" role="menu" {@attach closable}>
+          <!-- On the phone the primary stands first, then the filters (FR-1089). -->
+          {#each first as a (a.label)}
+            {@render menuItem(a)}
+          {/each}
+          {#if phone && typeof primary === "function"}
+            {@render primary()}
+          {/if}
           {#if filtersListed}
             <div class="vb-popfilters">{@render filters?.()}</div>
           {/if}
           {#each listed as a (a.label)}
+            {@render menuItem(a)}
+          {/each}
+          {#each panels as t (t.label)}
             <button
               type="button"
-              role="menuitem"
-              class="vb-item"
-              disabled={a.disabled}
-              title={a.title}
-              onclick={() => choose(a)}
-              {@attach a.attach}
+              role="menuitemcheckbox"
+              class={["vb-item", "vb-toggle", { on: t.pressed }]}
+              aria-checked={t.pressed}
+              disabled={t.disabled}
+              onclick={() => {
+                popup = undefined;
+                t.onToggle();
+              }}
             >
-              <span>{a.label}</span>
-              {#if a.shortcut}{" "}<kbd>{a.shortcut}</kbd>{/if}
+              <span>{t.label}</span>
             </button>
           {/each}
+          {#if phone && help}
+            <div class="vb-pophelp">{@render help()}</div>
+          {/if}
         </div>
       {/if}
     </div>
   {/if}
-  {#if right.length > 0}
-    <div class="vb-zone" data-zone="right">
-      {#each right as t (t.label)}
-        {@render panel("right", t)}
-      {/each}
-    </div>
+{/snippet}
+
+<!-- @req FR-1080, FR-1081, FR-1084 -->
+<div
+  class={["viewbar", { tight: phone || level > 1 }]}
+  role="toolbar"
+  aria-label={`${label} view bar`}
+  bind:this={bar}
+>
+  {#if phone}
+    <!-- @req FR-1089 -->
+    {#if search && finding}
+      {@render field(search)}
+      {#if status}
+        <div class="vb-zone vb-status" data-zone="status">{@render status()}</div>
+      {/if}
+      <div class="vb-gap"></div>
+      <div class="vb-zone" data-zone="close">
+        <button
+          type="button"
+          class="vb-btn vb-icon"
+          aria-label="Close search"
+          onclick={() => (finding = false)}
+        >
+          Close
+        </button>
+      </div>
+    {:else}
+      {@render subviews()}
+      <div class="vb-gap"></div>
+      {#if search}
+        <div class="vb-zone" data-zone="find">
+          <button
+            type="button"
+            class={["vb-btn", "vb-icon", "vb-toggle", { on: search.value !== "" }]}
+            aria-label="Search"
+            onclick={() => {
+              popup = undefined;
+              finding = true;
+            }}
+          >
+            {@render magnifier()}
+          </button>
+        </div>
+      {/if}
+      {@render more()}
+    {/if}
+  {:else}
+    {#if left}
+      <div class="vb-zone" data-zone="left">{@render panel("left", left)}</div>
+    {/if}
+    {#if name}
+      <div class="vb-zone" data-zone="name"><h1>{name}</h1></div>
+    {/if}
+    {@render subviews()}
+    {#if filters && !filtersListed}
+      <div class="vb-zone" data-zone="filters">{@render filters()}</div>
+    {/if}
+    {#if search}
+      {@render field(search)}
+    {/if}
+    {#if status}
+      <div class={["vb-zone", "vb-status", { stretch }]} data-zone="status">{@render status()}</div>
+    {/if}
+    <div class="vb-gap"></div>
+    {#if level === 0 && actions.length > 0}
+      <div class="vb-zone" data-zone="actions">
+        {#each actions as a (a.label)}
+          {@render button(a, false)}
+        {/each}
+      </div>
+    {/if}
+    {#if primary}
+      <div class="vb-zone" data-zone="primary">
+        {#if typeof primary === "function"}
+          {@render primary()}
+        {:else}
+          {@render button(primary, true)}
+        {/if}
+      </div>
+    {/if}
+    {#if help}
+      <!-- @req FR-1086 -->
+      <div class="vb-zone vb-anchor" data-zone="help">
+        <button
+          type="button"
+          class="vb-btn vb-icon"
+          aria-label="Help"
+          aria-expanded={popup === "help"}
+          onclick={() => toggle("help")}
+        >
+          ?
+        </button>
+        {#if popup === "help"}
+          <div class="vb-pop" role="note">{@render help()}</div>
+        {/if}
+      </div>
+    {/if}
+    {@render more()}
+    {#if right.length > 0}
+      <div class="vb-zone" data-zone="right">
+        {#each right as t (t.label)}
+          {@render panel("right", t)}
+        {/each}
+      </div>
+    {/if}
   {/if}
 </div>
 
@@ -400,7 +517,8 @@
     background: var(--accent);
     color: var(--accent-ink);
   }
-  .vb-toggle.on {
+  .vb-toggle.on,
+  .vb-item.vb-toggle.on {
     border-color: var(--accent);
     background: var(--accent-bg);
   }
@@ -472,8 +590,29 @@
     text-overflow: ellipsis;
     color: var(--muted);
   }
+  .vb-status.stretch {
+    flex: 100 1 0;
+    min-width: 12rem;
+    overflow: visible;
+  }
   .vb-anchor {
     position: relative;
+  }
+  .vb-search.wide {
+    flex: 1;
+    width: auto;
+  }
+  .vb-menu {
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  .vb-pophelp {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 8px 0;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
   }
   .vb-pop {
     position: absolute;
