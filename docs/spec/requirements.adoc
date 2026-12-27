@@ -10813,7 +10813,8 @@ inputs at the same frame times (NFR-100).
 
 [#FR-1180]
 === FR-1180: Frame rate in the settings
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-001>>, <<NEED-017>>
 Priority:: should
 
@@ -10830,7 +10831,8 @@ Source:: drjost, 2026-12-27 ("the framerate may be adjustable in the global sett
 
 [#FR-1181]
 === FR-1181: Effects and fades keep their timing at every frame rate
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-004>>, <<NEED-001>>
 Priority:: should
 
@@ -10847,7 +10849,8 @@ Source:: idea list item 1 ("output and effects use it")
 
 [#FR-1182]
 === FR-1182: Sparse send as an option
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-001>>, <<NEED-017>>
 Priority:: should
 
@@ -10869,7 +10872,8 @@ Source:: idea list item 9; drjost, 2026-12-27 (answer to Q-601: "add an option t
 
 [#FR-1183]
 === FR-1183: A slow node never holds a frame
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-001>>, <<NEED-017>>
 Priority:: must
 
@@ -10885,7 +10889,8 @@ Source:: idea list item 10 ("network sending on its own thread so a slow node ne
 
 [#FR-1184]
 === FR-1184: Reports from the last finished frame
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-075>>
 Priority:: must
 
@@ -10902,7 +10907,8 @@ Source:: drjost, 2026-12-27 ("reporting to web clients should not stall the anim
 
 [#FR-1185]
 === FR-1185: Skip a report cycle under load
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-001>>, <<NEED-044>>
 Priority:: must
 
@@ -11046,7 +11052,8 @@ Source:: idea list item 15; measured 2026-12-27 (frame 7 to 11 ms)
 
 [#NFR-102]
 === NFR-102: Frame time on a Raspberry Pi 4
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Quality:: performance efficiency
 Traces to:: <<NEED-001>>, <<NEED-004>>, <<NEED-017>>
 
@@ -11062,7 +11069,8 @@ Source:: NFR-070, NFR-092 (Raspberry Pi 4 as the reference computer)
 
 [#NFR-103]
 === NFR-103: Steady sends at the chosen frame rate
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Quality:: performance efficiency
 Traces to:: <<NEED-001>>, <<NEED-004>>, <<NEED-017>>
 
@@ -11079,7 +11087,8 @@ Source:: NFR-001, NFR-070, NFR-092; FR-1180
 
 [#NFR-104]
 === NFR-104: Shown values follow the output
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Quality:: performance efficiency
 Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-075>>
 
@@ -11112,7 +11121,8 @@ Source:: idea list items 11 and 13; NFR-058 (500 fixtures)
 
 [#NFR-106]
 === NFR-106: Frames keep their core on a Raspberry Pi 4
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Quality:: performance efficiency
 Traces to:: <<NEED-001>>, <<NEED-017>>
 
