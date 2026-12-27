@@ -4,12 +4,13 @@
 //!
 //! @req FR-803, FR-805, FR-810, FR-826, FR-828, FR-832, FR-833
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use super::steps::{self, SettingRange};
 use super::timed;
 use super::{
-    BuiltIn, EffectDefinition, EffectError, LaneType, MAX_RANDOM_WRITES, StepKind, convert,
+    BuiltIn, EffectDefinition, EffectError, EffectStep, LaneType, MAX_RANDOM_WRITES, StepKind,
+    convert,
 };
 use crate::engine::{DEFAULT_TEMPO, PaletteColour, Rgb, Step};
 use crate::expression::{self, Formula, Vars};
@@ -80,11 +81,13 @@ pub struct Plan {
     /// The lanes: inputs first, then those the steps add, in order.
     lanes: Vec<(String, LaneType)>,
     inputs: usize,
-    /// The input slots that the show fills (FR-836).
+    /// The input slots that the show fills (FR-979).
     builtins: Vec<(usize, BuiltIn)>,
     /// The bypassed steps are left out (FR-810).
     ops: Vec<Op>,
     outputs: Vec<(String, Option<usize>)>,
+    /// The outputs whose value can differ between fixtures (FR-973).
+    per_fixture: Vec<String>,
     states: usize,
 }
 
@@ -148,6 +151,7 @@ impl Plan {
             });
         }
         Ok(Plan {
+            per_fixture: per_fixture_outputs(definition),
             inputs: definition.inputs.len(),
             builtins: definition
                 .inputs
@@ -164,6 +168,13 @@ impl Plan {
             ops,
             states,
         })
+    }
+
+    /// The outputs whose value can differ between fixtures; with one the
+    /// definition is phased.
+    // @req FR-972, FR-973
+    pub fn per_fixture_outputs(&self) -> &[String] {
+        &self.per_fixture
     }
 
     /// The number of values of one fixture.
@@ -251,7 +262,7 @@ impl Plan {
         at: &Moment,
         mut wrote: impl FnMut(u32, usize, f32),
     ) {
-        // @req FR-836
+        // @req FR-979
         for &(slot, source) in &self.builtins {
             values[slot] = match source {
                 // Before any time has passed the value of the input stays.
@@ -260,6 +271,8 @@ impl Plan {
                 BuiltIn::Tempo => values[slot],
                 BuiltIn::Fixture => at.i as f32,
                 BuiltIn::Count => at.n as f32,
+                // @req FR-970
+                BuiltIn::Position => at.i as f32 / at.n.saturating_sub(1).max(1) as f32,
                 // The caller sets it from the mix (FR-816).
                 BuiltIn::Before => values[slot],
             };
@@ -268,7 +281,7 @@ impl Plan {
             *value = lane.1.range().0;
         }
         // The index of the fixture counts over the fixtures, so that a
-        // setting reading it is index / count (FR-836).
+        // setting reading it is index / count (FR-979).
         let index = self
             .builtins
             .iter()
@@ -360,6 +373,84 @@ impl Plan {
     }
 }
 
+/// Whether the step computes a value of its own for each fixture, whatever
+/// it reads.
+fn counts_fixtures(step: &EffectStep) -> bool {
+    match step.kind {
+        StepKind::Spread | StepKind::Pattern => true,
+        // A setting that reads a lane may switch it on.
+        StepKind::Random => step
+            .settings
+            .get("per_fixture")
+            .is_none_or(|s| s.lane.is_some() || s.value > 0.5),
+        _ => false,
+    }
+}
+
+/// The outputs of a spelled `definition` whose value can differ between
+/// fixtures, found by following the lanes through the steps.
+// @req FR-973
+fn per_fixture_outputs(definition: &EffectDefinition) -> Vec<String> {
+    let mut differ: HashSet<&str> = definition
+        .inputs
+        .iter()
+        .filter(|i| {
+            matches!(
+                i.builtin,
+                Some(BuiltIn::Fixture | BuiltIn::Count | BuiltIn::Position)
+            )
+        })
+        .map(|i| i.name.as_str())
+        .collect();
+    for step in definition.steps.iter().filter(|s| !s.bypass) {
+        let reads = counts_fixtures(step)
+            || step
+                .settings
+                .values()
+                .any(|s| s.lane.as_deref().is_some_and(|l| differ.contains(l)));
+        let writes: Vec<(&str, bool)> = step
+            .writes
+            .iter()
+            .filter_map(|write| {
+                let lane = write.lane.as_deref()?;
+                let formula = write
+                    .formula
+                    .as_ref()
+                    .filter(|_| step.kind == StepKind::Script);
+                let formula = formula.is_some_and(|f| {
+                    // The text that runs: the last valid one while the typed
+                    // one is refused.
+                    let text = if f.error.is_some() {
+                        &f.last_valid
+                    } else {
+                        &f.text
+                    };
+                    expression::words(text).iter().any(|&word| {
+                        matches!(word, "i" | "n")
+                            || (word == "value" && differ.contains(lane))
+                            || differ.iter().any(|d| d.eq_ignore_ascii_case(word))
+                    })
+                });
+                Some((lane, reads || formula))
+            })
+            .collect();
+        // A write replaces what the lane held.
+        for (lane, differs) in writes {
+            if differs {
+                differ.insert(lane);
+            } else {
+                differ.remove(lane);
+            }
+        }
+    }
+    definition
+        .outputs
+        .iter()
+        .filter(|o| o.lane.as_deref().is_some_and(|l| differ.contains(l)))
+        .map(|o| o.name.clone())
+        .collect()
+}
+
 /// The values of the lanes a step writes, in the order of its writes.
 type Results = [f32; MAX_RANDOM_WRITES];
 
@@ -371,7 +462,7 @@ fn results<const N: usize>(values: [f32; N]) -> Results {
 }
 
 /// What the step computes, 0 to 1 of the range of each lane it writes.
-// @req FR-826, FR-828, FR-829, FR-831, FR-977, FR-918
+// @req FR-826, FR-828, FR-978, FR-831, FR-977, FR-918
 fn compute(
     op: &Op,
     set: &[f32; MAX_SETTINGS],

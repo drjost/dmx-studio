@@ -2,7 +2,7 @@
 //! that act over time (FR-831). A memory value that was never set is not a
 //! number. Nothing allocates (NFR-070).
 //!
-//! @req FR-829, FR-831, FR-977
+//! @req FR-978, FR-831, FR-977
 
 use super::StepKind;
 use super::plan::Moment;
@@ -24,7 +24,7 @@ pub(super) fn memories(kind: StepKind) -> usize {
     }
 }
 
-// @req FR-829
+// @req FR-978
 pub(super) fn pattern(kind: u8, size: f32, invert: bool, at: &Moment) -> f32 {
     let size = (size.round() as usize).max(1);
     let picked = match kind {

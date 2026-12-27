@@ -13,7 +13,9 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::{oneshot, watch};
 use ts_rs::TS;
 
-use crate::effects::{EffectChannel, EffectDefinition, EffectInstance, EffectTarget, Effects};
+use crate::effects::{
+    EffectChannel, EffectDefinition, EffectDirection, EffectInstance, EffectTarget, Effects,
+};
 use crate::fade::fade_point;
 use crate::layouts::{self, Display, Indicator, Layout, Link, MeterSource, StoredPosition};
 use crate::library;
@@ -26,7 +28,7 @@ use crate::watchdog::{self, Watchdog};
 mod channel_value;
 mod effect_targets;
 mod effects;
-pub use effects::QueuedEffect;
+pub use effects::{EffectCellError, QueuedEffect};
 mod mixing;
 mod palettes;
 mod session;
@@ -4188,6 +4190,16 @@ pub enum Command {
         other: EffectTarget,
         after: bool,
     },
+    /// Sets the Direction of an instance (FR-971).
+    SetEffectDirection {
+        name: String,
+        direction: EffectDirection,
+    },
+    /// Numbers each target of an instance on its own, or not (FR-974).
+    SetEffectEachTarget {
+        name: String,
+        on: bool,
+    },
     /// Sorts the targets of an instance once by stage position (FR-965).
     SortEffectByStage {
         name: String,
@@ -4382,6 +4394,20 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub refused_effects: Vec<String>,
+    /// By definition name, the outputs whose value differs between fixtures;
+    /// only the instances of a listed definition have a Direction (FR-972,
+    /// FR-973).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    #[ts(
+        optional,
+        as = "Option<std::collections::BTreeMap<String, Vec<String>>>"
+    )]
+    pub per_fixture_outputs: std::collections::BTreeMap<String, Vec<String>>,
+    /// The group channels that a lane does not drive because its value
+    /// differs between fixtures (FR-975).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<EffectCellError>>")]
+    pub effect_errors: Vec<EffectCellError>,
 }
 
 /// The position of a fader or knob, as devices show it (FR-401, FR-009).
@@ -5119,6 +5145,12 @@ impl Worker {
                 other,
                 after,
             } => self.engine.move_effect_group(&name, &group, &other, after),
+            Command::SetEffectDirection { name, direction } => {
+                self.engine.set_effect_direction(&name, direction)
+            }
+            Command::SetEffectEachTarget { name, on } => {
+                self.engine.set_effect_each_target(&name, on)
+            }
             Command::SortEffectByStage { name } => self.engine.sort_effect_by_stage(&name),
             Command::RemoveEffectInstance { name } => self.engine.remove_effect_instance(&name),
             Command::LaunchEffect { name } => self.engine.launch_effect(&name, Instant::now()),
@@ -5282,6 +5314,8 @@ impl Worker {
             switched_on: self.engine.switched_on(),
             flashing_effects: self.engine.flashing_effects(),
             refused_effects: self.engine.refused_effects().to_vec(),
+            per_fixture_outputs: self.engine.per_fixture_outputs(),
+            effect_errors: self.engine.effect_errors(),
         }
     }
 }

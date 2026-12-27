@@ -2,7 +2,7 @@
 //! (FR-826, FR-828). Every value a step computes is 0 to 1 of the range of
 //! the lane it writes.
 //!
-//! @req FR-826, FR-828, FR-829, FR-831, FR-977
+//! @req FR-826, FR-828, FR-978, FR-831, FR-977
 
 use super::{EffectStep, LaneType, StepKind};
 
@@ -161,7 +161,7 @@ const fn switch(name: &'static str) -> SettingSpec {
     }
 }
 
-// @req FR-829
+// @req FR-978
 const PATTERN: &[SettingSpec] = &[
     choice(
         "pattern",

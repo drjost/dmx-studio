@@ -45,7 +45,7 @@ fn pattern(settings: &[(&str, f32)], n: usize) -> Vec<f32> {
     outputs(&runner, n)
 }
 
-// @req FR-829
+// @req FR-978
 #[test]
 fn a_pattern_picks_fixtures_and_invert_picks_the_others() {
     let odd = [1.0, 0.0, 1.0, 0.0, 1.0, 0.0];
@@ -229,7 +229,7 @@ fn an_envelope_rises_holds_and_falls_each_time_its_switch_turns_on() {
     near(&got, &[0.0, 0.0, 0.5, 1.0, 1.0, 0.5, 0.0, 0.0, 0.0, 1.0]);
 }
 
-// @req FR-836
+// @req FR-979
 #[test]
 fn a_setting_that_reads_the_fixture_index_is_offset_by_index_over_count() {
     let built = |name: &str, builtin| EffectInput {

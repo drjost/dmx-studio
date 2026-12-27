@@ -4,8 +4,8 @@
 // the DOM; the server checks every definition again.
 //
 // @req FR-800, FR-801, FR-805, FR-807, FR-808, FR-809, FR-810, FR-811
-// @req FR-812, FR-813, FR-960, FR-961, FR-816, FR-823, FR-824, FR-825, FR-827, FR-829
-// @req FR-977, FR-831, FR-834, FR-835, FR-836
+// @req FR-812, FR-813, FR-960, FR-961, FR-816, FR-992, FR-824, FR-825, FR-827, FR-978
+// @req FR-977, FR-831, FR-834, FR-835, FR-979
 import { channelChoice, drivesGroupChannel, instanceChannels, instanceLanes } from "./mixing";
 import type { Attribute } from "../protocol/Attribute";
 import type { ClientMessage } from "../protocol/ClientMessage";
@@ -624,9 +624,9 @@ export function addInput(
   return { value: { ...d, inputs: [...d.inputs, input] } };
 }
 
-export type BuiltInChoice = "Tempo" | "Fixture" | "Before";
+export type BuiltInChoice = "Tempo" | "Fixture" | "Position" | "Before";
 
-/** The built-in inputs, added by hand; Fixture brings index and count (FR-836). */
+/** The built-in inputs, added by hand; Fixture brings index and count (FR-979). */
 export function addBuiltin(d: EffectDefinition, which: BuiltInChoice): Result<EffectDefinition> {
   const inputs =
     which === "Tempo"
@@ -647,12 +647,21 @@ export function addBuiltin(d: EffectDefinition, which: BuiltInChoice): Result<Ef
               builtin: "Before" as const,
             },
           ]
-        : (["Fixture", "Count"] as const).map((name) => ({
-            name,
-            kind: { type: "Number" as const, low: 0, high: 255 },
-            default: 0,
-            builtin: name,
-          }));
+        : which === "Position"
+          ? [
+              {
+                name: "Position",
+                kind: { type: "Number" as const, low: 0, high: 1 },
+                default: 0,
+                builtin: "Position" as const,
+              },
+            ]
+          : (["Fixture", "Count"] as const).map((name) => ({
+              name,
+              kind: { type: "Number" as const, low: 0, high: 255 },
+              default: 0,
+              builtin: name,
+            }));
   if (inputs.some((i) => d.inputs.some((other) => other.builtin === i.builtin)))
     return { error: `the input ${which} is there already` };
   for (const input of inputs) {
@@ -997,7 +1006,8 @@ export function laneGrid(d: EffectDefinition): LaneRow[] {
   const list = steps(d);
   const perFixture = new Map<string, number>();
   d.inputs.forEach((i) => {
-    if (i.builtin === "Fixture" || i.builtin === "Before") perFixture.set(i.name, 0);
+    if (i.builtin === "Fixture" || i.builtin === "Position" || i.builtin === "Before")
+      perFixture.set(i.name, 0);
   });
   list.forEach((step, k) => {
     const random = step.kind === "Random" && (step.settings?.per_fixture?.value ?? 1) > 0.5;
@@ -1699,61 +1709,36 @@ export function newInstance(show: State, d: EffectDefinition, group: string): Ef
   return instance;
 }
 
-// ---- instance cards on a phone ------------------------------------------
+// ---- the list of effects on a phone ---------------------------------------
 
-export interface FixedInput {
-  name: string;
-  kind: LaneType;
-  value: number;
-}
-
-export interface Card {
+export interface PhoneRow {
   name: string;
   definition: string;
-  group: string;
-  running: boolean;
+  /** It runs, or it waits for its beat to start; the button then stops it. */
+  on: boolean;
+  /** What waits for the beat, else empty. */
+  waiting: string;
   /** It switches light more than 3 times per second (FR-838). */
   flashing: boolean;
   /** The unset places of the definition (FR-808). */
   warn: number;
-  inputs: FixedInput[];
-  instance: EffectInstance;
 }
 
-/** One card per instance with the inputs connected to fixed values (FR-823). */
-// @req FR-823
-export function phoneCards(show: State): Card[] {
-  return (show.effects?.instances ?? []).map((instance) => {
-    const found = show.effects?.definitions?.find((d) => d.name === instance.definition);
+/** One row per instance, without anything to edit (FR-992). */
+// @req FR-992
+export function phoneRows(show: State): PhoneRow[] {
+  return (show.effects?.instances ?? []).map(({ name, definition }) => {
+    const found = show.effects?.definitions?.find((d) => d.name === definition);
+    const queued = show.queued_effects?.find((q) => q.name === name);
     return {
-      name: instance.name,
-      definition: instance.definition,
-      group: targetsText(show, instance),
-      running: show.running_effects?.includes(instance.name) ?? false,
-      flashing: flashes(show, instance.name),
+      name,
+      definition,
+      on: queued ? queued.start : (show.running_effects?.includes(name) ?? false),
+      waiting: queued ? `${queued.start ? "starts" : "stops"} on the beat` : "",
+      flashing: flashes(show, name),
       warn: found ? unsetCount(found) : 0,
-      inputs: (found?.inputs ?? []).flatMap((input) => {
-        const connection = instance.inputs?.[input.name];
-        return !input.builtin && connection?.from === "Fixed"
-          ? [{ name: input.name, kind: input.kind, value: connection.value }]
-          : [];
-      }),
-      instance,
     };
   });
-}
-
-/** The instance with a fixed value at one input. */
-// @req FR-823
-export function setFixedInput(
-  instance: EffectInstance,
-  input: string,
-  value: number,
-): EffectInstance {
-  return {
-    ...instance,
-    inputs: { ...instance.inputs, [input]: { from: "Fixed", value } },
-  };
 }
 
 // ---- buttons on Switch inputs --------------------------------------------
