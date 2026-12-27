@@ -1,0 +1,16 @@
+[#US-680]
+= US-680: Change settings on a phone
+Status:: draft
+Traces to:: <<FR-1200>>, <<FR-1201>>, <<FR-1202>>, <<FR-1203>>, <<FR-1204>>, <<FR-1208>>
+
+As a lighting operator with only a phone, I want the settings in a list that
+fits my screen, so that I can check and change the output where I stand.
+
+== Acceptance criteria
+
+* Given a phone 360 pixels wide, when I open Settings under More, then I see one row per section with its state and nothing runs out of the screen.
+* Given the list of sections, when I tap Network, then the page Network opens with every control of the wide layout.
+* Given the page Network, when I tap the back button, then I see the list of sections, and after one more tap the list of More.
+* Given any tab, when I tap the output state in the header, then the page Output opens.
+* Given the page Universes, when I tap universe 1, then its sheet opens and Blackout stays in reach, upright and sideways.
+* Given a target address without a reachable node, when I open the page Universes, then the warning is readable in full.

@@ -1,0 +1,15 @@
+[#US-681]
+= US-681: Switch and maintain projects on a phone
+Status:: draft
+Traces to:: <<FR-1201>>, <<FR-1205>>, <<FR-1206>>, <<FR-1207>>, <<FR-1208>>
+
+As a lighting operator with only a phone, I want the projects in a list with
+their actions in a sheet, so that I can change the show without a laptop.
+
+== Acceptance criteria
+
+* Given two projects, when I open Projects, then both are listed, the active one is marked and nothing runs out of the screen at 360 pixels.
+* Given a project that is not active, when I tap its row and Switch and confirm, then the server changes to it as on the wide layout.
+* Given the question before switching, when I cancel, then the active project stays.
+* Given a project file in the project folder, when I tap its row and Import, then I am asked for the outputs and, if the name exists, for copy or replace.
+* Given the project list, when I scroll below it, then I can upload a file, make a new project, set the fade time and add fixture types to the library.

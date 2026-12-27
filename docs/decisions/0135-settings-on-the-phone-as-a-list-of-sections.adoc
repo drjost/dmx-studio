@@ -1,0 +1,43 @@
+[#ADR-0135]
+= ADR-0135: On the phone, Settings is a list of sections and Projects a list with a sheet per project
+:status: accepted
+:date: 2026-12-27
+:decision-makers: drjost (accepted 2026-12-27), written by agent
+
+Status:: {status}
+Traces to:: <<ADR-0063>>, <<ADR-0126>>, <<FR-1200>>, <<FR-1201>>, <<FR-1202>>, <<FR-1203>>, <<FR-1204>>, <<FR-1205>>, <<FR-1206>>, <<FR-1207>>, <<FR-1208>>
+
+== Context and problem statement
+
+On a phone, Settings and Projects are drawn in the wide layout: the text runs
+out of the screen and has to be scrolled sideways to be read (UI review,
+2026-12-27, 390 × 844). Settings has eight sections today and gets
+Performance. How are both arranged on a phone?
+
+== Decision drivers
+
+* All functions stay reachable on a phone (<<NFR-008>>).
+* No text or control needs sideways scrolling; touch areas of 44 pixels (<<NFR-020>>).
+* The masters stay visible, also over sheets (<<FR-503>>).
+
+== Considered options
+
+. *Do nothing*: the wide layout, scrolled sideways.
+. *One long page* in one column: least change, but nine sections make a long way to Network and MIDI.
+. *A list of sections, each a page of its own*; Projects as a list with a sheet per project.
+
+== Decision outcome
+
+Chosen option 3. The list shows the state of each section in one line, so
+that a look at it often is enough, and a new section adds one row. The wide
+layout stays one scrolling page (<<FR-1102>>).
+
+=== Consequences
+
+* Good, because every setting is two taps from More and readable.
+* Bad, because the phone gets a second arrangement of the same sections to maintain; the sections themselves are shared with the wide layout.
+
+=== Confirmation
+
+Component tests of the section list, and a check of the page width at 360
+pixels in a browser.
