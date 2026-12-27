@@ -130,8 +130,6 @@ pub enum RowKind {
     /// The recalled scenes and the changes that no control names, one row
     /// per channel (Q-547).
     Scenes,
-    /// The on-screen fader of a scene.
-    Fader,
     /// A control, or the channel value.
     Control,
     /// An effect instance.
@@ -183,7 +181,7 @@ pub(super) fn default_order(
     b: (RowKind, &str, Option<(&str, &str)>),
 ) -> Ordering {
     let rank = |kind, name: &str| match kind {
-        RowKind::Scenes | RowKind::Fader => 1,
+        RowKind::Scenes => 1,
         RowKind::Control if name != CHANNEL_VALUE => 2,
         RowKind::Control => 3,
         RowKind::Effect => 5,
@@ -227,7 +225,7 @@ pub(super) type Connected = HashMap<(FixtureId, Attribute), Vec<RowKey>>;
 
 /// What a fader or knob sends, or the channel value of a remote (the client
 /// sends for the control in the same way).
-fn behaviour_of(control: &Control, targets: &[Link]) -> Behaviour {
+pub(super) fn behaviour_of(control: &Control, targets: &[Link]) -> Behaviour {
     let one_channel = matches!(targets, [Link::GroupChannel { .. } | Link::Channel { .. }]);
     match control.behaviour {
         Some(Behaviour::ChannelValue) if control.kind == ControlKind::Fader && one_channel => {
@@ -340,23 +338,8 @@ impl Engine {
                 add(key, RowKey::new(RowKind::Control, source, None));
             }
         }
-        for name in self.scene_faders.keys() {
-            self.fader_rows(name, &mut add);
-        }
         self.effect_rows(&mut add);
         rows
-    }
-
-    /// The rows of the fader of the scene `name`.
-    fn fader_rows(&self, name: &str, add: &mut dyn FnMut((FixtureId, Attribute), RowKey)) {
-        for scene in self.scenes.iter().filter(|s| s.name == name) {
-            for value in &scene.values {
-                add(
-                    (value.fixture, value.attribute),
-                    RowKey::new(RowKind::Fader, name, None),
-                );
-            }
-        }
     }
 
     /// The rows of the faders and knobs of the control pages, and of the
@@ -411,9 +394,6 @@ impl Engine {
                 }
                 let row = RowKey::new(RowKind::Control, name, None);
                 match target {
-                    Link::Scene { name } if fader && behaviour == Behaviour::Level => {
-                        self.fader_rows(name, add);
-                    }
                     &Link::Channel { universe, channel } => {
                         if let Some(key) = self.fixture_channel(universe, channel) {
                             add(key, row);

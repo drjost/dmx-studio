@@ -13,10 +13,9 @@ import type { State } from "../protocol/State";
 import { channelName } from "./channelnames";
 import { channelKind } from "./channelsview";
 import { CHANNEL_VALUE, channelSourceName, feedsChannel, isChannelRemote } from "./channelvalue";
-import { behaviourOf } from "./controls";
 import { flowOutput, kindColour, SOURCE_COLOURS } from "./flowboard";
 import { fedInstances, groupChannelLabel } from "./mixing";
-import { kindInfo, targetsOf } from "./pages";
+import { kindInfo } from "./pages";
 
 export type CardKind = "control" | "scene" | "effect";
 
@@ -206,17 +205,11 @@ function pagesOf(show: State, name: string): string {
 function controlMember(show: State, control: Control): Member {
   const remote = isChannelRemote(control);
   // A Level fader on a scene sends through the fader of that scene.
-  const scenes = new Set(
-    behaviourOf(control) === "Level" && control.kind !== "Button"
-      ? targetsOf(control).flatMap((t) => (t.type === "Scene" ? [t.name] : []))
-      : [],
-  );
   const fed = new Set(fedInstances(show, control.name).map((i) => i.name));
   const own = (channel: FlowChannel, s: FlowSource) =>
     remote
       ? s.kind === "Control" && s.name === CHANNEL_VALUE && feedsChannel(control, channel, s)
-      : (s.kind === "Control" && s.name === control.name) ||
-        (s.kind === "Fader" && scenes.has(s.name));
+      : s.kind === "Control" && s.name === control.name;
   return {
     id: `control:${control.name}`,
     kind: "control",
@@ -231,12 +224,10 @@ function controlMember(show: State, control: Control): Member {
   };
 }
 
-/** Whether the scene is up: recalled last, on its fader or in a Session column. */
+/** Whether the scene is up: recalled last or in a Session column. */
 export function scenePlaying(show: State, name: string): boolean {
   return (
-    show.current_scene === name ||
-    (show.raised_scenes?.includes(name) ?? false) ||
-    (show.session?.columns.some((c) => c.playing === name) ?? false)
+    show.current_scene === name || (show.session?.columns.some((c) => c.playing === name) ?? false)
   );
 }
 
@@ -254,9 +245,7 @@ function sceneMember(show: State, scene: State["scenes"][number]): Member {
     where: columns.length > 0 ? `scene · Session column ${columns.join(", ")}` : "scene",
     colour: SOURCE_COLOURS.scene,
     pick: (fixture, channel, sources) => {
-      const own = sources.filter(
-        (s) => (s.kind === "Fader" || s.kind === "Scene") && s.name === scene.name,
-      );
+      const own = sources.filter((s) => s.kind === "Scene" && s.name === scene.name);
       if (own.some(sending)) return best(own);
       if (!holds(fixture, channel.attribute)) return best(own);
       // The one row of all recalled scenes, which another scene holds now.

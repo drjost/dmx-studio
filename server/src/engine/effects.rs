@@ -556,6 +556,7 @@ impl Engine {
             }
         }
         self.rename_effect_uses(from, &to);
+        self.rename_effect_parts(from, &to);
         self.rename_rows(|row| {
             if row.kind == RowKind::Effect && row.name == from {
                 row.name.clone_from(&to);
@@ -614,6 +615,8 @@ impl Engine {
             Err(_) => self.effects.show.instances.push(instance),
         }
         self.relink();
+        // @req FR-1126
+        self.sync_default();
         // @req FR-1034
         self.settle_rows();
         Ok(())
@@ -1035,7 +1038,40 @@ impl Engine {
         self.forget_effect_clips(name);
         self.runtime_mut().running.retain(|r| r.name != name);
         self.relink();
+        self.sync_default();
         Ok(())
+    }
+
+    /// The setting of the instance as a scene keeps it: whether it runs or
+    /// waits to start, with its speed and size.
+    // @req FR-1120
+    pub(super) fn scene_effect(&self, name: &str) -> super::SceneEffect {
+        let queued = self
+            .effects
+            .queued
+            .iter()
+            .rev()
+            .find(|q| q.0 == name)
+            .map(|q| q.1);
+        let running = queued.unwrap_or_else(|| self.runs(name));
+        let waiting = |rate: EffectRate| {
+            self.effects
+                .waiting_rates
+                .iter()
+                .find(|(n, r, _)| n == name && *r == rate)
+                .map(|w| w.2)
+        };
+        let (speed, size) = self
+            .runtime()
+            .running
+            .iter()
+            .find(|r| r.name == name)
+            .map_or((100.0, 100.0), |r| (r.speed * 100.0, r.size * 100.0));
+        super::SceneEffect {
+            running,
+            speed: waiting(EffectRate::Speed).unwrap_or(speed),
+            size: waiting(EffectRate::Size).unwrap_or(size),
+        }
     }
 
     /// Whether the instance `name` runs and does not fade out.

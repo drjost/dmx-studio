@@ -19,7 +19,6 @@ export function row(
   const rows: Partial<Record<FlowSource["kind"], RowKind>> = {
     Scene: "Scenes",
     Programmer: "Scenes",
-    Fader: "Fader",
     Control: "Control",
     Effect: "Effect",
   };
@@ -121,7 +120,7 @@ export function flows(): FixtureFlow[] {
       name: "Wash 1",
       channels: [
         channel(
-          [row("Control", "Fader 1", "Counts", 80, via), row("Fader", "Warm", "NotSending")],
+          [row("Control", "Fader 1", "Counts", 80, via), row("Scene", "Warm", "NotSending")],
           {
             addresses: [21],
             dmx: [204],

@@ -96,7 +96,7 @@ mod raw_group_channel_names;
 mod sacn;
 mod scene_devices;
 mod scene_fade_shape;
-mod scene_fader;
+mod scene_parts;
 mod scenes;
 mod session;
 mod settings;

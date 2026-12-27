@@ -11,6 +11,7 @@
   import NetworkSettings from "../screens/settings/NetworkSettings.svelte";
   import NodeList from "../screens/settings/NodeList.svelte";
   import OutputSettings from "../screens/settings/OutputSettings.svelte";
+  import SceneSettings from "../screens/settings/SceneSettings.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
 
@@ -49,6 +50,8 @@
       <Settings show={ctx.show} send={ctx.send} nodes={ctx.nodes} part="wifi" />
     {:else if section === "Mix"}
       <MixDefaults show={ctx.show} send={ctx.send} />
+    {:else if section === "Scenes"}
+      <SceneSettings show={ctx.show} send={ctx.send} />
     {:else if section === "Nodes"}
       <NodeList nodes={ctx.nodes} send={ctx.send} />
     {:else if section === "Network"}

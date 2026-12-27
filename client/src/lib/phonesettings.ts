@@ -13,6 +13,7 @@ export const SETTINGS_SECTIONS = [
   { id: "Universes", name: "Universes" },
   { id: "Wifi", name: "Fallback Wi-Fi" },
   { id: "Mix", name: "Mix defaults" },
+  { id: "Scenes", name: "Scenes" },
   { id: "Nodes", name: "Nodes" },
   { id: "Network", name: "Network" },
   { id: "Midi", name: "MIDI" },
@@ -53,6 +54,8 @@ export function settingsState(section: SettingsSection, ctx: ScreenContext): str
       const rule = first && MIX_RULES.find((r) => r.id === show.mix_defaults?.[first.key]);
       return rule ? `${first.name}: ${rule.label}` : "Not offered by this server";
     }
+    case "Scenes":
+      return show.buttons_save ? "Buttons may save scenes" : "Buttons may not save scenes";
     case "Nodes": {
       if (!nodes) return "Not offered by this server";
       if (nodes.nodes.length === 0) return "No node found yet";

@@ -1,6 +1,6 @@
 [#US-681]
 = US-681: Switch and maintain projects on a phone
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1201>>, <<FR-1205>>, <<FR-1206>>, <<FR-1207>>, <<FR-1208>>
 
 As a lighting operator with only a phone, I want the projects in a list with

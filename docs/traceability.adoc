@@ -103,22 +103,20 @@
 `+server/tests/it/control_levels.rs+` +
 `+server/tests/it/devices.rs+` |`+client/src/lib/controls.ts+` +
 `+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+` +
 `+server/src/web.rs+`
 |<<FR-010,FR-010>> |Keep the lights running without devices |implemented |<<NEED-002,NEED-002>>, <<NEED-011,NEED-011>> |<<US-004,US-004>> |<<ADR-0012,ADR-0012>> |`+server/tests/it/devices.rs+` |`+server/src/engine.rs+`
 |<<FR-011,FR-011>> |Show a lost connection |implemented |<<NEED-002,NEED-002>> |<<US-004,US-004>> |– |`+client/tests/connection.test.ts+` +
 `+client/tests/valuewatch.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/connection.ts+` +
 `+client/src/lib/valuewatch.ts+`
-|<<FR-012,FR-012>> |Save a scene |implemented |<<NEED-003,NEED-003>> |<<US-006,US-006>> |<<ADR-0013,ADR-0013>>, <<ADR-0026,ADR-0026>> |`+client/tests/scenes.test.ts+` +
-`+server/tests/it/scene_devices.rs+` +
-`+server/tests/it/scenes.rs+` |`+client/src/Scenes.svelte+` +
-`+client/src/lib/scenes.ts+` +
-`+server/src/engine.rs+`
+|<<FR-012,FR-012>> |Save a scene |obsolete |<<NEED-003,NEED-003>> |– |<<ADR-0013,ADR-0013>>, <<ADR-0026,ADR-0026>> |– |–
 |<<FR-013,FR-013>> |Recall a scene |implemented |<<NEED-003,NEED-003>> |<<US-007,US-007>>, <<US-044,US-044>> |– |`+client/tests/scenes.test.ts+` +
 `+server/tests/it/scene_devices.rs+` +
 `+server/tests/it/scenes.rs+` |`+client/src/Scenes.svelte+` +
 `+client/src/lib/scenes.ts+` +
-`+server/src/engine.rs+`
+`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
 |<<FR-014,FR-014>> |Switch stepped attributes at once |implemented |<<NEED-003,NEED-003>>, <<NEED-014,NEED-014>> |<<US-007,US-007>>, <<US-044,US-044>> |– |`+server/tests/it/scenes.rs+` |`+server/src/engine.rs+`
 |<<FR-015,FR-015>> |Maintain scenes |implemented |<<NEED-003,NEED-003>> |<<US-006,US-006>> |– |`+client/tests/scenes.test.ts+` +
 `+server/tests/it/scene_devices.rs+` +
@@ -244,9 +242,7 @@
 `+server/tests/it/layouts.rs+` |`+client/src/lib/controlpages.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/layouts.rs+`
-|<<FR-040,FR-040>> |Link an on-screen control |implemented |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>> |`+client/tests/controlpages.test.ts+` +
-`+server/tests/it/layouts.rs+` |`+client/src/lib/controlpages.ts+` +
-`+server/src/engine.rs+`
+|<<FR-040,FR-040>> |Link an on-screen control |implemented |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0016,ADR-0016>> |`+client/tests/controlpages.test.ts+` |`+client/src/lib/controlpages.ts+`
 |<<FR-041,FR-041>> |Protect a layout during the event |implemented |<<NEED-015,NEED-015>> |<<US-014,US-014>> |<<ADR-0022,ADR-0022>> |<<TC-023,TC-023>> +
 `+client/tests/controlpages.test.ts+` |`+client/src/lib/controlpages.ts+`
 |<<FR-042,FR-042>> |Choose a layout per device |implemented |<<NEED-015,NEED-015>> |<<US-015,US-015>> |<<ADR-0022,ADR-0022>> |`+client/tests/controlpages.test.ts+` |`+client/src/lib/controlpages.ts+`
@@ -461,14 +457,17 @@
 `+server/tests/it/scene_fade_shape.rs+` |`+client/src/SceneTiming.svelte+` +
 `+client/src/Scenes.svelte+` +
 `+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+` +
 `+server/src/fade.rs+`
 |<<FR-111,FR-111>> |S-curve fade |implemented |<<NEED-003,NEED-003>> |<<US-044,US-044>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/scene_fade_shape.rs+` |`+client/src/SceneTiming.svelte+` +
 `+client/src/Scenes.svelte+` +
 `+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+` +
 `+server/src/fade.rs+`
 |<<FR-112,FR-112>> |Move in black |implemented |<<NEED-003,NEED-003>>, <<NEED-014,NEED-014>> |<<US-045,US-045>> |<<ADR-0049,ADR-0049>> |`+server/tests/it/move_in_black.rs+` |`+client/src/SceneTiming.svelte+` +
 `+client/src/Scenes.svelte+` +
-`+server/src/engine.rs+`
+`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
 |<<FR-113,FR-113>> |Fade an animation in and out |obsolete |<<NEED-004,NEED-004>> |<<US-046,US-046>> |<<ADR-0048,ADR-0048>> |– |–
 |<<FR-114,FR-114>> |Start from a preset |obsolete |<<NEED-004,NEED-004>> |<<US-047,US-047>> |<<ADR-0048,ADR-0048>> |– |–
 |<<FR-115,FR-115>> |Preview changes while editing |obsolete |<<NEED-004,NEED-004>> |<<US-047,US-047>> |<<ADR-0048,ADR-0048>> |<<TC-041,TC-041>> |–
@@ -480,11 +479,7 @@
 `+server/src/engine.rs+`
 |<<FR-118,FR-118>> |Dim below the intensity underneath |obsolete |<<NEED-004,NEED-004>> |<<US-041,US-041>> |<<ADR-0030,ADR-0030>> |– |–
 |<<FR-119,FR-119>> |Keep the colour of a step whose palette colour is deleted |obsolete |<<NEED-004,NEED-004>>, <<NEED-019,NEED-019>> |<<US-040,US-040>> |<<ADR-0050,ADR-0050>> |– |–
-|<<FR-130,FR-130>> |Fade a scene with a fader |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-051,US-051>> |– |`+client/tests/controlpages.test.ts+` +
-`+server/tests/it/layouts.rs+` +
-`+server/tests/it/scene_fader.rs+` |`+client/src/lib/controlpages.ts+` +
-`+server/src/engine.rs+` +
-`+server/src/engine/mixing.rs+`
+|<<FR-130,FR-130>> |Fade a scene with a fader |obsolete |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>> |<<US-051,US-051>> |– |– |–
 |<<FR-131,FR-131>> |Choose the column count of a layout |obsolete |<<NEED-015,NEED-015>> |<<US-052,US-052>> |<<ADR-0022,ADR-0022>> |– |–
 |<<FR-132,FR-132>> |Find Art-Net nodes |obsolete |<<NEED-016,NEED-016>> |– |– |– |–
 |<<FR-133,FR-133>> |Send to listening nodes automatically |implemented |<<NEED-001,NEED-001>>, <<NEED-016,NEED-016>>, <<NEED-024,NEED-024>> |<<US-053,US-053>> |<<ADR-0041,ADR-0041>> |`+server/tests/it/art_net_targets.rs+` |`+client/src/lib/settings.ts+` +
@@ -497,7 +492,7 @@
 |<<FR-136,FR-136>> |Switch the DMX output off and on |implemented |<<NEED-013,NEED-013>>, <<NEED-016,NEED-016>> |<<US-055,US-055>> |– |<<TC-020,TC-020>> +
 `+client/tests/shell.test.ts+` +
 `+server/tests/it/output_switch.rs+` |`+client/src/lib/shell.ts+` +
-`+client/src/screens/SettingsScreen.svelte+` +
+`+client/src/screens/settings/OutputSettings.svelte+` +
 `+server/src/engine.rs+` +
 `+server/src/output.rs+`
 |<<FR-137,FR-137>> |Send a universe to several targets |implemented |<<NEED-016,NEED-016>> |<<US-053,US-053>> |<<ADR-0041,ADR-0041>> |`+server/tests/it/art_net_targets.rs+` |`+client/src/lib/settings.ts+` +
@@ -1134,7 +1129,7 @@
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/livecard.ts+` +
 `+client/src/phone/PhoneControl.svelte+` +
-`+server/src/engine.rs+`
+`+server/src/engine/scenes.rs+`
 |<<FR-401,FR-401>> |Behaviours of a fader |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` +
 `+client/tests/livecard.test.ts+` +
 `+server/tests/it/control_levels.rs+` |`+client/src/components/ControlProperties.svelte+` +
@@ -1142,7 +1137,8 @@
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/livecard.ts+` +
 `+client/src/phone/PhoneControl.svelte+` +
-`+server/src/engine.rs+`
+`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
 |<<FR-402,FR-402>> |Behaviours of a knob |implemented |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` +
 `+client/tests/livecard.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
@@ -1389,6 +1385,7 @@
 `+client/src/lib/shell.ts+` +
 `+client/src/screens/Panel.svelte+`
 |<<FR-503,FR-503>> |Masters bar on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-006,NEED-006>>, <<NEED-035,NEED-035>> |<<US-103,US-103>>, <<US-155,US-155>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
+`+client/tests/phone-settings.test.ts+` +
 `+client/tests/phone-touch.test.ts+` +
 `+client/tests/phone.test.ts+` +
 `+client/tests/shell.test.ts+` +
@@ -1423,6 +1420,7 @@
 `+client/src/phone/PhoneSetup.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-511,FR-511>> |Reach every screen from More on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-108,US-108>> |<<ADR-0063,ADR-0063>> |<<TC-092,TC-092>> +
+`+client/tests/phone-settings.test.ts+` +
 `+client/tests/phone.test.ts+` +
 `+client/tests/shell.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/lib/phone.ts+` +
@@ -1448,8 +1446,7 @@
 `+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
 `+server/src/engine/session.rs+`
-|<<FR-521,FR-521>> |Recall a scene from a button or crossfader as before |implemented |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>> |<<US-178,US-178>> |<<ADR-0061,ADR-0061>> |`+server/tests/it/session.rs+` |`+server/src/engine.rs+` +
-`+server/src/engine/session.rs+`
+|<<FR-521,FR-521>> |Recall a scene from a button or crossfader as before |obsolete |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>> |<<US-178,US-178>> |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-522,FR-522>> |Turn the scenes of an older project into rows of clips |implemented |<<NEED-003,NEED-003>>, <<NEED-030,NEED-030>>, <<NEED-050,NEED-050>> |<<US-178,US-178>> |<<ADR-0061,ADR-0061>> |`+server/tests/it/projects.rs+` |`+server/src/engine/session.rs+`
 |<<FR-523,FR-523>> |Launch a playing clip again |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
 `+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
@@ -1757,9 +1754,7 @@
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/mixing.rs+` +
 `+server/src/engine/session.rs+`
-|<<FR-819,FR-819>> |Scenes crossfade their instances |implemented |<<NEED-003,NEED-003>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |<<ADR-0115,ADR-0115>> |`+server/tests/it/effects_scheduling.rs+` +
-`+server/tests/it/session.rs+` |`+server/src/engine/mixing.rs+` +
-`+server/src/engine/session.rs+`
+|<<FR-819,FR-819>> |Scenes crossfade their instances |obsolete |<<NEED-003,NEED-003>>, <<NEED-070,NEED-070>> |– |<<ADR-0115,ADR-0115>> |– |–
 |<<FR-820,FR-820>> |The speed master scales the effects |implemented |<<NEED-009,NEED-009>>, <<NEED-070,NEED-070>> |<<US-510,US-510>> |– |`+server/tests/it/effect_faders.rs+` +
 `+server/tests/it/effect_sources.rs+` +
 `+server/tests/it/effects_scheduling.rs+` |`+server/src/effects/plan.rs+` +
@@ -1919,6 +1914,7 @@
 `+server/tests/it/displays.rs+` |`+client/src/components/StatusDisplay.svelte+` +
 `+client/src/lib/displays.ts+` +
 `+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+` +
 `+server/src/engine/session.rs+`
 |<<FR-914,FR-914>> |Displays on a phone |implemented |<<NEED-002,NEED-002>>, <<NEED-075,NEED-075>> |<<US-605,US-605>> |– |`+client/tests/displays.test.ts+` |`+client/src/App.svelte+` +
 `+client/src/components/DisplayControl.svelte+` +
@@ -1934,9 +1930,9 @@
 `+server/src/layouts.rs+`
 |<<FR-916,FR-916>> |Speed and Size faders drive effect instances |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-610,US-610>> |– |`+client/tests/controls.test.ts+` +
 `+server/tests/it/effect_faders.rs+` |`+client/src/lib/controls.ts+` +
-`+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
-`+server/src/engine/mixing.rs+`
+`+server/src/engine/mixing.rs+` +
+`+server/src/engine/scenes.rs+`
 |<<FR-917,FR-917>> |Show effect instances in the connection matrix |implemented |<<NEED-048,NEED-048>>, <<NEED-070,NEED-070>> |<<US-611,US-611>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
 `+client/src/screens/ConnectionsScreen.svelte+`
 |<<FR-918,FR-918>> |Random writes chosen lanes, one or several |implemented |<<NEED-070,NEED-070>> |<<US-624,US-624>> |– |`+client/tests/effects-random.test.ts+` +
@@ -2402,9 +2398,21 @@
 `+client/src/lib/midi.ts+` +
 `+client/src/lib/navigate.ts+` +
 `+client/src/phone/PhoneLive.svelte+`
-|<<FR-1063,FR-1063>> |Back to the previous scene |draft |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |– |– |– |–
-|<<FR-1064,FR-1064>> |Back to the Default scene |draft |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |– |– |– |–
-|<<FR-1065,FR-1065>> |Save the current scene from a button only when allowed |draft |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |– |– |– |–
+|<<FR-1063,FR-1063>> |Back to the previous scene |implemented |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |– |– |`+client/tests/scenes-live.test.ts+` +
+`+server/tests/it/scene_parts.rs+` |`+client/src/lib/buttonactions.ts+` +
+`+client/src/lib/controls.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1064,FR-1064>> |Back to the Default scene |implemented |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |– |– |`+client/tests/scenes-live.test.ts+` |`+client/src/lib/buttonactions.ts+` +
+`+client/src/lib/controls.ts+`
+|<<FR-1065,FR-1065>> |Save the current scene from a button only when allowed |implemented |<<NEED-003,NEED-003>>, <<NEED-079,NEED-079>> |– |– |`+client/tests/scenes-live.test.ts+` +
+`+server/tests/it/scene_parts.rs+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/buttonactions.ts+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/scenes.ts+` +
+`+client/src/screens/settings/SceneSettings.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
 |<<FR-1066,FR-1066>> |Set the grand master to a level |implemented |<<NEED-035,NEED-035>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+`
 |<<FR-1067,FR-1067>> |Next and previous master palette |implemented |<<NEED-077,NEED-077>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+`
 |<<FR-1068,FR-1068>> |Lit state of a button with several actions |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/button-editor.test.ts+` |`+client/src/components/LiveControl.svelte+` +
@@ -2526,35 +2534,84 @@
 `+client/src/SignalFlowByFixture.svelte+` +
 `+client/src/components/FlowHelp.svelte+` +
 `+client/src/lib/flowboard.ts+`
-|<<FR-1120,FR-1120>> |The parts of a scene |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |– |–
-|<<FR-1121,FR-1121>> |A recall sets only the parts of the scene |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |– |–
-|<<FR-1122,FR-1122>> |Faders fade to their recalled level |draft |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |– |– |–
-|<<FR-1123,FR-1123>> |Palette and effects switch by their own timing on a recall |draft |<<NEED-003,NEED-003>>, <<NEED-070,NEED-070>>, <<NEED-077,NEED-077>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |– |– |–
-|<<FR-1124,FR-1124>> |MIDI faders without motor pick up the recalled level |draft |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |– |– |–
-|<<FR-1125,FR-1125>> |Current scene and modified marker |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |– |–
-|<<FR-1126,FR-1126>> |A Default scene in every show |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |<<ADR-0127,ADR-0127>> |– |–
-|<<FR-1127,FR-1127>> |Opening a show recalls the Default scene |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |– |– |–
-|<<FR-1128,FR-1128>> |SCENE block in the fixed strip of Live |draft |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |– |–
-|<<FR-1129,FR-1129>> |Save into the current scene |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |– |–
-|<<FR-1130,FR-1130>> |Offer changed controls that are not in the scene |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |– |– |–
-|<<FR-1131,FR-1131>> |Save as new scene |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |– |–
-|<<FR-1132,FR-1132>> |The Scenes toggle shows the current scene |draft |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |– |–
-|<<FR-1133,FR-1133>> |List and recall scenes in the Scenes panel |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |– |–
-|<<FR-1134,FR-1134>> |Contents of the selected scene |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |– |–
-|<<FR-1135,FR-1135>> |Mark the parts of the selected scene on the Live page |draft |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |– |–
-|<<FR-1136,FR-1136>> |Keep the scene functions of today in the Scenes panel |draft |<<NEED-003,NEED-003>>, <<NEED-023,NEED-023>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |– |–
-|<<FR-1137,FR-1137>> |Scene buttons lit while active and blinking while modified |draft |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-654,US-654>> |– |– |–
-|<<FR-1138,FR-1138>> |Scene list control on a Live page |draft |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-654,US-654>> |– |– |–
-|<<FR-1139,FR-1139>> |Recall scenes on the phone, no saving there |draft |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-655,US-655>> |– |– |–
-|<<FR-1140,FR-1140>> |Recalled scenes in Signal flow |draft |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |<<ADR-0127,ADR-0127>> |– |–
-|<<FR-1141,FR-1141>> |Values set by hand go into the look |draft |<<NEED-020,NEED-020>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |– |– |–
-|<<FR-1142,FR-1142>> |Refuse show files of the format before scene parts |draft |<<NEED-030,NEED-030>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |<<ADR-0127,ADR-0127>> |– |–
+|<<FR-1120,FR-1120>> |The parts of a scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1121,FR-1121>> |A recall sets only the parts of the scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/effects_scheduling.rs+` +
+`+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/session.rs+` |`+server/src/engine/scenes.rs+` +
+`+server/src/engine/session.rs+`
+|<<FR-1122,FR-1122>> |Faders fade to their recalled level |implemented |<<NEED-003,NEED-003>>, <<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |– |`+server/tests/it/scene_parts.rs+` |`+client/src/lib/controls.ts+` +
+`+server/src/engine/scenes.rs+` +
+`+server/src/engine/session.rs+`
+|<<FR-1123,FR-1123>> |Palette and effects switch by their own timing on a recall |implemented |<<NEED-003,NEED-003>>, <<NEED-070,NEED-070>>, <<NEED-077,NEED-077>>, <<NEED-081,NEED-081>> |<<US-510,US-510>>, <<US-650,US-650>> |– |`+server/tests/it/effects_scheduling.rs+` +
+`+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/session.rs+` |`+server/src/engine/mixing.rs+` +
+`+server/src/engine/scenes.rs+` +
+`+server/src/engine/session.rs+`
+|<<FR-1124,FR-1124>> |MIDI faders without motor pick up the recalled level |implemented |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/lib/midi.ts+`
+|<<FR-1125,FR-1125>> |Current scene and modified marker |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_parts.rs+` |`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1126,FR-1126>> |A Default scene in every show |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` +
+`+server/tests/it/scene_parts.rs+` |`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1127,FR-1127>> |Opening a show recalls the Default scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-653,US-653>> |– |`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1128,FR-1128>> |SCENE block in the fixed strip of Live |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` |`+client/src/Masters.svelte+` +
+`+client/src/components/SceneBlock.svelte+` +
+`+client/src/lib/scenes.ts+`
+|<<FR-1129,FR-1129>> |Save into the current scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-006,US-006>>, <<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` +
+`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1130,FR-1130>> |Offer changed controls that are not in the scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |– |`+client/tests/scenes-live.test.ts+` +
+`+server/tests/it/scene_parts.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1131,FR-1131>> |Save as new scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-006,US-006>>, <<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` +
+`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1132,FR-1132>> |The Scenes toggle shows the current scene |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/viewbar-live.test.ts+` |`+client/src/screens/LiveScreen.svelte+`
+|<<FR-1133,FR-1133>> |List and recall scenes in the Scenes panel |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/Scenes.svelte+`
+|<<FR-1134,FR-1134>> |Contents of the selected scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/scenes-live.test.ts+` +
+`+server/tests/it/scene_parts.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1135,FR-1135>> |Mark the parts of the selected scene on the Live page |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/scenes.ts+`
+|<<FR-1136,FR-1136>> |Keep the scene functions of today in the Scenes panel |implemented |<<NEED-003,NEED-003>>, <<NEED-023,NEED-023>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/Scenes.svelte+`
+|<<FR-1137,FR-1137>> |Scene buttons lit while active and blinking while modified |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-654,US-654>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/livecard.ts+` +
+`+client/src/lib/scenes.ts+`
+|<<FR-1138,FR-1138>> |Scene list control on a Live page |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-654,US-654>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/components/SceneListProperties.svelte+` +
+`+client/src/lib/pages.ts+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/layouts.rs+`
+|<<FR-1139,FR-1139>> |Recall scenes on the phone, no saving there |implemented |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-655,US-655>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/Masters.svelte+` +
+`+client/src/components/SceneBlock.svelte+` +
+`+client/src/screens/LiveScreen.svelte+`
+|<<FR-1140,FR-1140>> |Recalled scenes in Signal flow |implemented |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_parts.rs+` |`+server/src/engine/mixing.rs+`
+|<<FR-1141,FR-1141>> |Values set by hand go into the look |implemented |<<NEED-020,NEED-020>>, <<NEED-081,NEED-081>> |<<US-651,US-651>> |– |`+server/tests/it/scene_parts.rs+` |`+server/src/engine/scenes.rs+`
+|<<FR-1142,FR-1142>> |Refuse show files of the format before scene parts |implemented |<<NEED-030,NEED-030>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_parts.rs+` |`+server/src/projects.rs+`
 |<<FR-1143,FR-1143>> |Scene faders of older shows |obsolete |<<NEED-030,NEED-030>>, <<NEED-081,NEED-081>> |– |– |– |–
-|<<FR-1144,FR-1144>> |Flash and fallback use the look of a scene |draft |<<NEED-023,NEED-023>>, <<NEED-036,NEED-036>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |– |–
-|<<FR-1145,FR-1145>> |Crossfade to a scene with parts |draft |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |– |–
-|<<FR-1146,FR-1146>> |Status display names the current scene |draft |<<NEED-075,NEED-075>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |– |–
-|<<FR-1147,FR-1147>> |Keep only the selected fixtures in a scene |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |<<ADR-0127,ADR-0127>> |– |–
-|<<FR-1148,FR-1148>> |A recall releases the hand-set hold on the channels of its look |draft |<<NEED-020,NEED-020>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |– |–
+|<<FR-1144,FR-1144>> |Flash and fallback use the look of a scene |implemented |<<NEED-023,NEED-023>>, <<NEED-036,NEED-036>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+`
+|<<FR-1145,FR-1145>> |Crossfade to a scene with parts |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1146,FR-1146>> |Status display names the current scene |implemented |<<NEED-075,NEED-075>>, <<NEED-081,NEED-081>> |<<US-656,US-656>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/lib/displays.ts+`
+|<<FR-1147,FR-1147>> |Keep only the selected fixtures in a scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/scene_devices.rs+` +
+`+server/tests/it/scene_parts.rs+` +
+`+server/tests/it/scenes.rs+` |`+client/src/Scenes.svelte+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1148,FR-1148>> |A recall releases the hand-set hold on the channels of its look |implemented |<<NEED-020,NEED-020>>, <<NEED-081,NEED-081>> |<<US-650,US-650>> |<<ADR-0127,ADR-0127>> |`+server/tests/it/mixing.rs+` +
+`+server/tests/it/scene_parts.rs+` |`+server/src/engine/scenes.rs+`
 |<<FR-1160,FR-1160>> |Create a colour grid control |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>>, <<NEED-019,NEED-019>> |<<US-660,US-660>> |– |`+client/tests/colourgrid.test.ts+` |`+client/src/lib/colourgrid.ts+` +
 `+client/src/lib/pages.ts+` +
 `+server/src/layouts.rs+`
@@ -2584,15 +2641,24 @@
 |<<FR-1189,FR-1189>> |Compressed report messages |draft |<<NEED-017,NEED-017>>, <<NEED-044,NEED-044>> |<<US-671,US-671>> |– |– |–
 |<<FR-1190,FR-1190>> |Draw only the visible cards and faders |draft |<<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-671,US-671>> |– |– |–
 |<<FR-1191,FR-1191>> |Performance display in the settings |draft |<<NEED-001,NEED-001>>, <<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-671,US-671>> |<<ADR-0128,ADR-0128>> |– |–
-|<<FR-1200,FR-1200>> |Settings on the phone as a list of sections |draft |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-680,US-680>> |<<ADR-0135,ADR-0135>> |– |–
-|<<FR-1201,FR-1201>> |Settings and Projects fit the width of the phone |draft |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-680,US-680>>, <<US-681,US-681>> |<<ADR-0135,ADR-0135>> |– |–
-|<<FR-1202,FR-1202>> |All settings stay available on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-680,US-680>> |<<ADR-0135,ADR-0135>> |– |–
-|<<FR-1203,FR-1203>> |Open the output settings from the phone header |draft |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-680,US-680>> |<<ADR-0135,ADR-0135>> |– |–
-|<<FR-1204,FR-1204>> |Edit a universe in a sheet on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-680,US-680>> |<<ADR-0135,ADR-0135>> |– |–
-|<<FR-1205,FR-1205>> |Projects on the phone as a list |draft |<<NEED-002,NEED-002>>, <<NEED-031,NEED-031>> |<<US-681,US-681>> |<<ADR-0135,ADR-0135>> |– |–
-|<<FR-1206,FR-1206>> |Actions of a project in a sheet on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-031,NEED-031>> |<<US-681,US-681>> |<<ADR-0135,ADR-0135>> |– |–
-|<<FR-1207,FR-1207>> |Upload, new project, fade time and library on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-031,NEED-031>> |<<US-681,US-681>> |<<ADR-0135,ADR-0135>> |– |–
-|<<FR-1208,FR-1208>> |Back from a view opened under More |draft |<<NEED-002,NEED-002>> |<<US-680,US-680>>, <<US-681,US-681>> |<<ADR-0135,ADR-0135>> |– |–
+|<<FR-1200,FR-1200>> |Settings on the phone as a list of sections |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-680,US-680>> |<<ADR-0135,ADR-0135>> |`+client/tests/phone-settings.test.ts+` |`+client/src/lib/phonesettings.ts+` +
+`+client/src/phone/PhoneSettings.svelte+`
+|<<FR-1201,FR-1201>> |Settings and Projects fit the width of the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-680,US-680>>, <<US-681,US-681>> |<<ADR-0135,ADR-0135>> |`+client/tests/phone-settings.test.ts+` |`+client/src/lib/phone.ts+` +
+`+client/src/phone/PhoneProjects.svelte+` +
+`+client/src/phone/PhoneSettings.svelte+`
+|<<FR-1202,FR-1202>> |All settings stay available on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-680,US-680>> |<<ADR-0135,ADR-0135>> |`+client/tests/phone-settings.test.ts+` |`+client/src/phone/PhoneSettings.svelte+`
+|<<FR-1203,FR-1203>> |Open the output settings from the phone header |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-680,US-680>> |<<ADR-0135,ADR-0135>> |`+client/tests/phone-settings.test.ts+` |`+client/src/lib/phonesettings.ts+` +
+`+client/src/phone/PhoneSettings.svelte+`
+|<<FR-1204,FR-1204>> |Edit a universe in a sheet on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-016,NEED-016>> |<<US-680,US-680>> |<<ADR-0135,ADR-0135>> |`+client/tests/phone-settings.test.ts+` |`+client/src/phone/PhoneSettings.svelte+` +
+`+client/src/phone/phone.css+`
+|<<FR-1205,FR-1205>> |Projects on the phone as a list |implemented |<<NEED-002,NEED-002>>, <<NEED-031,NEED-031>> |<<US-681,US-681>> |<<ADR-0135,ADR-0135>> |`+client/tests/phone-settings.test.ts+` |`+client/src/Projects.svelte+` +
+`+client/src/phone/PhoneProjects.svelte+`
+|<<FR-1206,FR-1206>> |Actions of a project in a sheet on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-031,NEED-031>> |<<US-681,US-681>> |<<ADR-0135,ADR-0135>> |`+client/tests/phone-settings.test.ts+` |`+client/src/Projects.svelte+` +
+`+client/src/phone/PhoneProjects.svelte+`
+|<<FR-1207,FR-1207>> |Upload, new project, fade time and library on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-031,NEED-031>> |<<US-681,US-681>> |<<ADR-0135,ADR-0135>> |`+client/tests/phone-settings.test.ts+` |`+client/src/phone/PhoneProjects.svelte+`
+|<<FR-1208,FR-1208>> |Back from a view opened under More |implemented |<<NEED-002,NEED-002>> |<<US-680,US-680>>, <<US-681,US-681>> |<<ADR-0135,ADR-0135>> |`+client/tests/phone-settings.test.ts+` +
+`+client/tests/phone.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/lib/phone.ts+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`

@@ -1,6 +1,6 @@
 [#US-652]
 = US-652: Edit the contents of scenes in the Scenes panel
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1132>>, <<FR-1133>>, <<FR-1134>>, <<FR-1135>>, <<FR-1136>>, <<FR-1147>>
 
 As a lighting operator, I want to see in the Scenes panel what each scene

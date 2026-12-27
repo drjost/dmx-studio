@@ -201,6 +201,10 @@ export const ACTION_KINDS: Record<Action["type"], ActionKind> = {
     type: "RecallScene",
     name,
   })),
+  // @req FR-1063, FR-1064, FR-1065
+  PreviousScene: plain("Previous scene", "Scenes", { type: "PreviousScene" }),
+  DefaultScene: plain("Default scene", "Scenes", { type: "DefaultScene" }),
+  SaveScene: plain("Save current scene", "Scenes", { type: "SaveScene" }),
   FlashScene: ofName("Flash scene", "Flash", "Scene", "name", scenes, (name) => ({
     type: "FlashScene",
     name,

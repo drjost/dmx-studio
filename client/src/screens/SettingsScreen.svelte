@@ -10,6 +10,7 @@
   import NetworkSettings from "./settings/NetworkSettings.svelte";
   import NodeList from "./settings/NodeList.svelte";
   import OutputSettings from "./settings/OutputSettings.svelte";
+  import SceneSettings from "./settings/SceneSettings.svelte";
 
   let { ctx }: { ctx: ScreenContext } = $props();
   let output: HTMLElement | undefined = $state();
@@ -40,6 +41,7 @@
 <div bind:this={mix} id="mix">
   <MixDefaults show={ctx.show} send={ctx.send} />
 </div>
+<SceneSettings show={ctx.show} send={ctx.send} />
 <!-- @req FR-085, FR-086, FR-087, FR-088 -->
 <NodeList nodes={ctx.nodes} send={ctx.send} />
 <div bind:this={network} id="network">

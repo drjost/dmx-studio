@@ -1,6 +1,6 @@
 [#US-653]
 = US-653: Start every show from its Default scene
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1126>>, <<FR-1127>>
 
 As a lighting operator, I want every show to open in its Default scene, so

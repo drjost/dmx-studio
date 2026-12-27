@@ -4,13 +4,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import appRaw from "../src/App.svelte?raw";
 import phoneCss from "../src/phone/phone.css?raw";
 import { drawnWide, phoneBack, phoneHeader } from "../src/lib/phone";
-import { settingsSection, settingsState } from "../src/lib/phonesettings";
+import { SETTINGS_SECTIONS, settingsSection, settingsState } from "../src/lib/phonesettings";
 import { OUTPUT_TARGET } from "../src/lib/shell";
 import PhoneMore from "../src/phone/PhoneMore.svelte";
 import PhoneProjects from "../src/phone/PhoneProjects.svelte";
 import PhoneSettings from "../src/phone/PhoneSettings.svelte";
 import type { ClientMessage } from "../src/protocol/ClientMessage";
 import type { ProjectRow } from "../src/protocol/ProjectRow";
+import SettingsScreen from "../src/screens/SettingsScreen.svelte";
 import type { ScreenContext } from "../src/screens/context";
 import { show } from "./fixtures/show";
 
@@ -136,11 +137,20 @@ describe("Settings on the phone", () => {
       "Universes",
       "Fallback Wi-Fi",
       "Mix defaults",
+      "Scenes",
       "Nodes",
       "Network",
       "MIDI",
     ]);
     for (const r of rows) expect(r.querySelector(".sub")?.textContent.trim()).not.toBe("");
+  });
+
+  // A section added to the wide layout only would be missing on the phone.
+  // @req FR-1200, FR-1202
+  it("has a row for every heading of the wide layout, in its order", () => {
+    view = mount(SettingsScreen, { target: document.body, props: { ctx: context() } });
+    const headings = [...document.querySelectorAll("h2")].map((h) => h.textContent.trim());
+    expect(SETTINGS_SECTIONS.map((s) => s.name)).toEqual(headings);
   });
 
   // @req FR-1200
@@ -150,6 +160,7 @@ describe("Settings on the phone", () => {
     expect(settingsState("Master", ctx)).toBe("This device is the master device");
     expect(settingsState("Universes", ctx)).toBe("1 sent · ⚠ 1 warning");
     expect(settingsState("Mix", ctx)).toBe("Intensity: Highest wins");
+    expect(settingsState("Scenes", ctx)).toBe("Buttons may not save scenes");
     expect(settingsState("Nodes", ctx)).toBe("1 node · 1 not reachable · 1 new");
     expect(settingsState("Network", ctx)).toBe("dmx.local · port 8080");
     expect(settingsState("Midi", ctx)).toBe("Not used on this device");
@@ -171,6 +182,7 @@ describe("Settings on the phone", () => {
     ["Universes", ["U1", "not sent"], ["Fallback Wi-Fi"]],
     ["Wifi", ["Set password"], ["Universes"]],
     ["Mix", ["Colour"], ["Network"]],
+    ["Scenes", ["Buttons may save scenes"], ["Nodes"]],
     ["Nodes", ["Confirm", "Add node"], ["Network"]],
     ["Network", ["Rename", "Apply", "Web port"], ["Nodes"]],
     ["Midi", ["Use MIDI on this device"], ["Nodes"]],

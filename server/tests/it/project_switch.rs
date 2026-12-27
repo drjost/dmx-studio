@@ -38,6 +38,7 @@ fn rehearsal() -> Project {
             colours: Vec::new(),
             clips: BTreeMap::new(),
             timing: SceneTiming::default(),
+            ..Scene::default()
         }],
         levels: vec![SceneValue {
             fixture: FixtureId(1),
@@ -102,7 +103,8 @@ fn after_a_switch_the_engine_holds_the_show_of_the_other_project() {
     let fixtures: Vec<_> = engine.fixtures().iter().map(|f| f.name.as_str()).collect();
     assert_eq!(fixtures, vec!["Lamp"]);
     let scenes: Vec<_> = engine.scenes().iter().map(|s| s.name.as_str()).collect();
-    assert_eq!(scenes, vec!["Warm"]);
+    // Every show has a Default scene (FR-1126).
+    assert_eq!(scenes, vec!["Default", "Warm"]);
     assert_eq!(engine.project_name(), Some("Rehearsal"));
 }
 

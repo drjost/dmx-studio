@@ -198,6 +198,7 @@ fn open(path: &Path) -> Result<Connection, ProjectError> {
                     colours: Vec::new(),
                     clips: std::collections::BTreeMap::new(),
                     timing: SceneTiming::default(),
+                    ..Scene::default()
                 })
             })
             .collect::<Result<Vec<_>, ProjectError>>()?;

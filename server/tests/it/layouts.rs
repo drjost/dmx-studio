@@ -5,7 +5,7 @@ use crate::common;
 use std::time::{Duration, Instant};
 
 use common::fixture_type;
-use dmx_studio::engine::{self, Attribute, Command, Engine, FixtureId, Percent, State};
+use dmx_studio::engine::{self, Attribute, Command, Engine, Percent, State};
 use dmx_studio::layouts::{
     COLUMNS, Control, ControlKind, Layout, Link, Page, ROWS, StoredPosition,
 };
@@ -404,34 +404,4 @@ fn switching_projects_brings_the_layouts_of_the_other_project() {
         .unwrap();
 
     assert_eq!(engine.layouts(), &[laptop]);
-}
-
-// @req US-014, FR-040, FR-130
-#[test]
-fn a_fader_linked_to_a_scene_fades_it_from_any_device() {
-    let mut engine = Engine::new();
-    let par = fixture_type("Par", &[Attribute::Intensity]);
-    let id: FixtureId = engine.add_fixture("Front", &par, "Standard", 1, 1).unwrap();
-    engine.set(&[id], Attribute::Intensity, Percent(80.0));
-    engine
-        .save_scene("Warm wash", &[id], Duration::ZERO)
-        .unwrap();
-    engine.set(&[id], Attribute::Intensity, Percent(0.0));
-    let running = engine::spawn(engine, Output::new().unwrap());
-    let state = running.handle().state();
-
-    running.send(Command::SetSceneFader {
-        name: "Warm wash".into(),
-        level: Percent(50.0),
-    });
-
-    let expected = Percent(40.0).to_dmx();
-    let s = wait_for(&state, |s| {
-        s.universes
-            .iter()
-            .any(|u| u.universe == 1 && u.values[0] == expected)
-    });
-    let universe = s.universes.iter().find(|u| u.universe == 1).unwrap();
-    assert_eq!(universe.values[0], expected);
-    running.stop();
 }
