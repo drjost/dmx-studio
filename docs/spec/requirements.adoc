@@ -8196,7 +8196,8 @@ Dropped 2026-12-27: the UI follows the current engine (drjost).
 
 [#FR-1016]
 === FR-1016: Signal flow of a fixture: sources as rows in priority order
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-078>>
 Priority:: should
 
@@ -8215,7 +8216,8 @@ Source:: drjost, 2026-12-27 ("we only need priority per output channel"; "yes, a
 
 [#FR-1017]
 === FR-1017: Signal flow of a fixture: choose the mix rule of a channel
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-078>>
 Priority:: should
 
@@ -8232,7 +8234,8 @@ Source:: drjost, 2026-12-27 ("in the prototype i cant change the mixing rule"; "
 
 [#FR-1018]
 === FR-1018: Fold a channel to the source that counts
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8244,7 +8247,8 @@ Source:: drjost, 2026-12-27 (decision 8, applied to today's rules); prototype Ma
 
 [#FR-1019]
 === FR-1019: Collapse all and Expand all fixtures
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8269,7 +8273,8 @@ Source:: drjost, 2026-12-27 (decision 9: order per fixture type, display only); 
 
 [#FR-1021]
 === FR-1021: Search the By fixture view
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
 
@@ -8283,7 +8288,8 @@ Source:: drjost, 2026-12-27 (decision 10: search for the channel number, and a n
 
 [#FR-1022]
 === FR-1022: Show the search results in By fixture
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8417,7 +8423,8 @@ Source:: drjost, 2026-12-27; prototype ByControl.dc.html (search field, filters,
 
 [#FR-1031]
 === FR-1031: Signal flow on a phone
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8430,7 +8437,8 @@ Source:: drjost, 2026-12-27 (answer to Q-543: "yes")
 
 [#FR-1032]
 === FR-1032: Signal flow by fixture: one collapsible card per fixture
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-020>>
 Priority:: should
 
