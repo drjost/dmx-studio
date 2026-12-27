@@ -11149,8 +11149,8 @@ section as a page of its own when its row is tapped.
 
 The sections today are Output, Master device, Universes, Fallback Wi-Fi, Mix
 defaults, Scenes, Nodes, Network and MIDI; Performance (FR-1191) becomes one
-more row and the frame rate (FR-1180) belongs to the page Output. Example of a state: "On · 2
-universes".
+more row and the frame rate (FR-1180) belongs to the page Output. Example of a
+state: "On · 2 universes".
 
 Source:: UI review on the phone, 2026-12-27; drjost, 2026-12-27 ("draft the phone layouts"); Q-620; refines FR-1102 for the phone
 

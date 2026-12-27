@@ -50,6 +50,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Fixed
 
+* Phone: the scene choice has a row of its own in the masters bar, so that the grand master fader keeps its width (it was down to 16 px), and fits the masters strip of a sideways phone (FR-503, FR-1139).
 * Phone: a sheet no longer covers the top edge of the masters bar on touch (FR-503).
 * Phone held sideways: sheets end at the masters strip instead of running under it (FR-552, FR-503).
 * Phone, Live: a page starts at its top when another page was scrolled down (FR-505).
