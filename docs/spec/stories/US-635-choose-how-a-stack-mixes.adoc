@@ -1,6 +1,6 @@
 [#US-635]
 = US-635: Choose how a stack mixes
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-1009>>, <<FR-1010>>, <<FR-1011>>, <<FR-1017>>
 
 As a lighting operator, I want a mix mode per channel type in the show
@@ -13,3 +13,5 @@ combines its sources the way the show needs.
 * Given Colour set to Top of list wins in Mix defaults, when a Colour channel without its own mode is mixed, then it uses Top of list wins at once.
 * Given the open stack of a group channel, when the operator chooses Lowest wins, then that stack mixes by Lowest wins and keeps it after saving and reopening; "Back to default" brings back the default of its type.
 * Given a fixture channel card in Signal flow, when the operator looks at its mix mode, then it is read-only with "Default for" its type and a link that opens Mix defaults.
+
+Dropped 2026-12-27: the UI follows the current engine (drjost).

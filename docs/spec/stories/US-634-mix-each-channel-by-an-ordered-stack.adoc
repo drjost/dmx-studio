@@ -1,6 +1,6 @@
 [#US-634]
 = US-634: Mix each channel by an ordered stack of its sources
-Status:: draft
+Status:: obsolete
 Traces to:: <<FR-1003>>, <<FR-1004>>, <<FR-1005>>, <<FR-1006>>, <<FR-1007>>, <<FR-1008>>, <<FR-1012>>, <<FR-1013>>, <<FR-1014>>, <<FR-1024>>, <<NFR-092>>
 
 As a lighting operator, I want the sources of each channel in an order that
@@ -15,3 +15,5 @@ fixtures, so that I can tell and decide which source drives a light.
 * Given an older show with HTP intensity and LTP colour, when it is opened, then every channel outputs the same value as before and every stack uses the defaults.
 * Given a fixture that leaves its group, when its stack is read, then the group channel row is gone and the other rows keep their order; a newly linked fader joins at the bottom.
 * Given an effect instance that fades in over 2 s on a Last changed wins stack, when it starts, then the output blends from the old value to the effect's value over 2 s without a jump.
+
+Dropped 2026-12-27: the UI follows the current engine (drjost).

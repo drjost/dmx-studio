@@ -32,7 +32,7 @@ select{font-family:inherit}
 <div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap">
 <div style="flex: 1 1 500px">
 <h1 style="margin: 0; font-size: 22px; font-weight: 700">Signal flow · by control</h1>
-<p style="margin: 4px 0 0; color: #aab4c6">One row per control: every output channel it is connected to, what it drives now and what it could drive but does not, with the reason.</p>
+<p style="margin: 4px 0 0; color: #aab4c6">One row per control: every output channel it reaches, what it drives now and what it could drive but does not, with the reason. Set by hand always wins; on intensity the highest value wins, on other channels the latest change.</p>
 </div>
 <div style="display: flex; gap: 6px">
 <a href="Main.dc.html" style="padding: 10px 16px; text-decoration: none; background: transparent; color: #aab4c6; border: 1px solid #2a3346; border-radius: 8px">By fixture</a>
@@ -101,7 +101,7 @@ select{font-family:inherit}
 </div>
 <sc-if value="{{ o.open }}" hint-placeholder-val="{{ false }}">
 <div style="margin: 0 14px 10px 56px; padding: 8px 10px; border-left: 2px solid #34405a; background: #0b0f17; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px">
-<span style="color: #8a96ab">Stack of {{ o.name }} · {{ o.mode }} · <a href="Main.dc.html">change the order in By fixture</a></span>
+<span style="color: #8a96ab">All sources of {{ o.name }} · {{ o.mode }} · <a href="Main.dc.html">open in By fixture</a></span>
 <sc-for list="{{ o.stack }}" as="x" hint-placeholder-count="3">
 <span style="display: flex; gap: 10px; align-items: center; padding: 3px 6px; border-radius: 6px; border: 1px solid {{ x.border }}">
 <span style="width: 8px; height: 8px; border-radius: 2px; background: {{ x.colour }}"></span>
@@ -178,35 +178,33 @@ class Component extends DCLogic {
     // Mix every output channel once and note, per control, its status there.
     var per = {}; SOURCES.forEach(function (s) { per[s.id] = []; });
     CHANNELS.forEach(function (ch) {
-      var mode = ch.type === 'Intensity' ? 'Highest' : 'Latest';
+      var intensity = ch.type === 'Intensity';
       var g = ch.group ? GROUPS[ch.group] : null;
-      var gRows = g ? g.ids.filter(function (id) { return byId[id].sends[ch.attr] !== undefined; }).map(function (id) { return row(id, ch.attr); }) : [];
-      var gRes = g ? mix(g.mode, gRows) : null;
-      var rows = (g ? [{ id: 'group', name: g.name, kind: 'Group', on: gRes.on, value: gRes.value, changed: gRes.on ? gRows[gRes.win].changed : 0 }] : [])
-        .concat(ch.direct.map(function (id) { return row(id, ch.attr); }));
-      var top = ch.hand !== undefined ? { on: true, value: ch.hand, win: -2 } : mix(mode, rows);
+      var ids = (g ? g.ids.filter(function (id) { return byId[id].sends[ch.attr] !== undefined; }) : []).concat(ch.direct);
+      var rows = ids.map(function (id) { var r = row(id, ch.attr); r.via = g && g.ids.indexOf(id) >= 0 ? g.name : ''; return r; });
+      var on = rows.filter(function (r) { return r.on; }).sort(function (x, y) { return intensity ? y.value - x.value : y.changed - x.changed; });
+      var hand = ch.hand !== undefined;
+      var win = hand ? null : on[0];
+      var value = hand ? ch.hand : (win ? win.value : 0);
+      var rule = hand ? 'Set by hand' : (on.length <= 1 ? 'One source' : (intensity ? 'Highest wins' : 'Latest change wins'));
       var stackOf = function (meId) {
         var out = [];
-        if (ch.hand !== undefined) out.push({ name: 'Set by hand', colour: COLOUR.Hand, value: ch.hand + '%', state: 'counts', stateFg: '#e6ebf5', border: COLOUR.Hand, weight: 600 });
-        rows.forEach(function (r, i) {
-          var w = ch.hand === undefined && i === top.win;
-          var mine = r.id === meId || (r.id === 'group' && gRows.some(function (x) { return x.id === meId; }));
-          out.push({ name: r.id === 'group' ? r.name + '  ›  ' + (gRes.on ? gRows[gRes.win].name : 'nothing') : r.name, colour: COLOUR[r.kind], value: r.value + '%',
-            state: !r.on ? 'off' : (w ? 'counts' : 'overruled'), stateFg: w ? '#e6ebf5' : '#7d889c', border: w ? COLOUR[r.kind] : '#1f2737', weight: mine ? 700 : 500 });
+        if (hand) out.push({ name: 'Set by hand', colour: COLOUR.Hand, value: ch.hand + '%', state: 'counts', stateFg: '#e6ebf5', border: COLOUR.Hand, weight: 600 });
+        on.concat(rows.filter(function (r) { return !r.on; })).forEach(function (r) {
+          var w = r === win;
+          out.push({ name: r.name + (r.via ? '  · via ' + r.via : ''), colour: COLOUR[r.kind], value: r.value + '%',
+            state: !r.on ? 'not sending' : (w ? 'counts' : (hand ? 'by hand wins' : (intensity ? 'lower' : 'older change'))),
+            stateFg: w ? '#e6ebf5' : '#7d889c', border: w ? COLOUR[r.kind] : '#1f2737', weight: r.id === meId ? 700 : 500 });
         });
         return out;
       };
-      var ids = gRows.map(function (r) { return r.id; }).concat(ch.direct);
-      ids.forEach(function (id) {
-        var me = row(id, ch.attr), inGroup = gRows.some(function (r) { return r.id === id; });
+      rows.forEach(function (me) {
         var ok = false, why;
         if (!me.on) why = 'This control is not sending';
-        else if (ch.hand !== undefined) why = 'Set by hand on this channel';
-        else if (inGroup && gRows[gRes.win].id !== id) why = 'In the group: ' + because(g.mode, gRows[gRes.win]);
-        else if (inGroup && rows[top.win].id !== 'group') why = 'Group channel lost: ' + because(mode, rows[top.win]);
-        else if (!inGroup && rows[top.win].id !== id) why = because(mode, rows[top.win]);
-        else { ok = true; why = inGroup ? 'wins in the group and on the fixture' : 'wins on the fixture'; }
-        per[id].push({ ch: ch, ok: ok, why: why, sends: me.value, top: top, mode: mode, via: inGroup ? 'via ' + g.name : 'direct', stack: stackOf(id) });
+        else if (hand) why = 'Set by hand on this channel';
+        else if (win !== me) why = intensity ? win.name + ' is higher (' + win.value + '%)' : win.name + ' changed later';
+        else { ok = true; why = on.length > 1 ? (intensity ? 'highest of ' + on.length + ' sources' : 'changed last') : 'only source'; }
+        per[me.id].push({ ch: ch, ok: ok, why: why, sends: me.value, top: { value: value }, rule: rule, via: me.via ? 'via ' + me.via : 'direct', stack: stackOf(me.id) });
       });
     });
     var q = st.query.trim().toLowerCase();
@@ -223,7 +221,7 @@ class Component extends DCLogic {
           tag: p.ok ? 'drives now' : 'could drive', tagBg: p.ok ? '#102a22' : '#2a2010', tagFg: p.ok ? '#5fe0b0' : '#f0b56a', why: p.why, ok: p.ok,
           sends: p.sends + '%', dmx: Math.round(p.top.value * 2.55), bar: p.top.value + '%',
           barColour: { Red: '#ff5a5a', Green: '#5fd47a', Blue: '#5a8cff', Fan: '#aab4c6' }[p.ch.attr] || '#f5c84b',
-          open: !!st.open[key], caret: st.open[key] ? '▾' : '▸', mode: LABEL[p.mode] + ' (default)', stack: p.stack,
+          open: !!st.open[key], caret: st.open[key] ? '▾' : '▸', mode: p.rule, stack: p.stack,
           fold: function () { var o = Object.assign({}, self.state.open); o[key] = !o[key]; self.setState({ open: o }); },
           bg: hit ? '#2a2412' : 'transparent', hit: hit,
           pass: st.filter === 'all' || (st.filter === 'now') === p.ok

@@ -1,12 +1,17 @@
 [#ADR-0123]
 = ADR-0123: Sources of a channel form ordered stacks with a selectable mix mode
-:status: proposed
+:status: rejected
 :date: 2026-12-27
-:decision-makers: drjost (decisions of 2026-12-27), written by agent
+:decision-makers: drjost (decided and then dropped on 2026-12-27), written by agent
 
 Status:: {status}
 Traces to:: <<ADR-0060>>, <<ADR-0115>>, <<FR-1003>>, <<FR-1004>>, <<FR-1007>>, <<FR-1008>>, <<FR-1009>>, <<FR-1010>>, <<FR-1011>>, <<FR-1012>>, <<FR-1013>>, <<FR-1023>>, <<FR-1024>>, <<FR-1025>>, <<FR-1027>>, <<NFR-092>>
-Affects existing items:: <<FR-372>>, <<FR-373>>, <<FR-374>>, <<FR-375>>, <<FR-378>>, <<FR-715>>, <<FR-716>>, <<FR-839>>, <<FR-840>> (implemented; marked "To be replaced by", obsolete once the new items are implemented)
+Affects existing items:: none (rejected)
+
+Rejected 2026-12-27: the UI follows the current engine (drjost: "the engine
+should not change because we overhaul the ui atm", "the ui should follow
+whats implemented in the engine"). ADR-0060 stays as it is; the Signal flow
+view shows today's rules (FR-1016 to FR-1032).
 
 == Context and problem statement
 
