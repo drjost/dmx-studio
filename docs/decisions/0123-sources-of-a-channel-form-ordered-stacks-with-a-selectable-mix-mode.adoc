@@ -10,8 +10,9 @@ Affects existing items:: none (rejected)
 
 Rejected 2026-12-27: the UI follows the current engine (drjost: "the engine
 should not change because we overhaul the ui atm", "the ui should follow
-whats implemented in the engine"). ADR-0060 stays as it is; the Signal flow
-view shows today's rules (FR-1016 to FR-1032).
+whats implemented in the engine"). Later the same day drjost chose an order
+and a rule per output channel with pass-through groups instead (ADR-0124);
+this record stays as the earlier analysis.
 
 == Context and problem statement
 

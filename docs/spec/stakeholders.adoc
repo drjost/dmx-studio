@@ -640,13 +640,14 @@ look without reprogramming, and to set and edit palettes quickly by touch
 without pop-up dialogs.
 
 [#NEED-078]
-=== NEED-078: Decide which source wins on a channel by a priority order
+=== NEED-078: Decide which source wins on a channel by a priority order and a mix rule
 Status:: draft
 Traces to:: <<STK-001>>
-Priority:: could
-Source:: drjost, 2026-12-27 (chat: "we only need priority per output channel"; asked to clarify, "Priority per output channel = engine"; "the engine should not change because we overhaul the ui atm"); waits until the UI overhaul is done
+Priority:: should
+Source:: drjost, 2026-12-27 (chat: "we only need priority per output channel"; "Priority per output channel = engine"; "in the prototype i cant change the mixing rule"; "yes, add it but let's spec engine and UI changes together"); to be built together with the Signal flow UI after the UI overhaul (ADR-0124)
 
 The lighting operator wants to set, per output channel, an order of
-priority among the sources that drive it, and see and drag the sources in
-that order in Signal flow, so that the source they choose wins when several
-send at once.
+priority among the sources that drive it and how they combine (highest,
+lowest, latest, top of the list, added up or averaged), and see and drag
+the sources in that order in Signal flow, so that the source they choose
+wins when several send at once.

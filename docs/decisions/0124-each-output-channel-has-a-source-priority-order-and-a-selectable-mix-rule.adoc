@@ -1,0 +1,82 @@
+[#ADR-0124]
+= ADR-0124: Each output channel has a source priority order and a selectable mix rule
+:status: proposed
+:date: 2026-12-27
+:decision-makers: drjost (decisions of 2026-12-27), written by agent
+
+Status:: {status}
+Traces to:: <<ADR-0060>>, <<ADR-0115>>, <<ADR-0123>>, <<FR-1033>>, <<FR-1034>>, <<FR-1035>>, <<FR-1036>>, <<FR-1037>>, <<FR-1038>>, <<FR-1039>>, <<FR-1040>>, <<FR-1041>>, <<FR-1042>>, <<FR-1043>>, <<FR-1044>>, <<FR-1023>>, <<NFR-092>>
+Affects existing items:: <<FR-372>>, <<FR-373>>, <<FR-715>>, <<FR-839>> (implemented; marked "To be replaced by", obsolete once the new items are implemented)
+
+== Context and problem statement
+
+ADR-0060 mixes every fixture channel by one fixed rule: by hand wins, the
+highest intensity wins, otherwise the latest change wins. drjost wants a
+priority order of the sources per output channel and a rule he can choose
+("in the prototype i cant change the mixing rule"; "yes, add it but let's
+spec engine and UI changes together"). A first design with stacks on group
+channels (ADR-0123, rejected the same day) holds the earlier analysis.
+
+== Decision drivers
+
+* NEED-078: the operator decides which source wins on a channel.
+* Existing shows keep their output (FR-372, FR-373).
+* Group channels stay as they are (ADR-0060 bus, processing per source).
+* NFR-001: the engine mixes every frame on a Raspberry Pi 4.
+* drjost: "the engine should not change because we overhaul the ui atm".
+
+== Considered options
+
+. *Do nothing*: keep the fixed rule; the view only shows it.
+. *Priority only breaks ties* under today's rules.
+. *Order and rule per output channel*, defaults per channel type.
+. *Stacks on group channels plus fixture channels* (ADR-0123).
+
+== Decision outcome
+
+Chosen (drjost, 2026-12-27, answer to Q-549): option 3, "Per output channel,
+defaults per type", groups "Pass-through as today". Each fixture channel
+keeps an order of its sources (Set by hand pinned on top and always winning,
+FR-371) and a rule: Top of list wins, Last changed wins, Highest wins,
+Lowest wins (order breaks ties), Add up (capped at 100 %) or Average (order
+irrelevant). A source through a group channel is a row of its own on each
+member fixture channel, after the group channel's processing and route.
+Mix defaults per channel type live in the show settings (Intensity Highest
+wins, all others Last changed wins); a channel may set its own rule, go back
+to the default, or copy its rule to the same channel of every fixture of its
+type. New sources join at the bottom. FR-816 effects, modifiers, flash and
+masters stay after the mix; fades blend under every rule (extends ADR-0115).
+Option 2 cannot express Top of list, Lowest, Add up or Average; option 4 was
+dropped for group stacks that drjost does not want.
+
+This amends ADR-0060 in its step Mix only: the rule of each fixture channel
+replaces the fixed HTP/LTP; routing, buses and the steps after the mix stay.
+
+*Timing:* "Spec all now, build all after the UI overhaul". Engine and UI
+(FR-1016 to FR-1044) are built together on one branch after the UI overhaul.
+
+=== Consequences
+
+* Good, because the defaults reproduce today's output exactly: with no
+  group mixing, Highest wins and Last changed wins on the same sources are
+  FR-372 and FR-373.
+* Good, because the Signal flow view shows what decides a value; the report
+  (FR-1023) comes from the same mix as the frame.
+* Bad, because a group channel's sources are ordered once per member
+  fixture; "Apply to all" copies rules, not orders.
+* Bad, because Lowest wins and Average make sending faders at zero count.
+* Show file: each fixture channel stores the order of its sources and its
+  rule, or none for the default; the show settings store the mix defaults;
+  each fixture type stores a display order of its channels (FR-1020).
+  Older shows: orders in FR-839 order, default rules (FR-1044).
+* Performance: an order is a small flat array per fixture channel, built
+  when the show or a link changes; a frame mixes each of at most 2048
+  channels once over up to 8 rows, as ADR-0060 estimates (about 16,000
+  steps per frame), with no allocation per frame (NFR-092).
+
+=== Confirmation
+
+Engine tests per rule with ties, sources at zero and fades; a test that old
+shows give the same output before and after migration; a property test that
+the report's states equal the frame; the NFR-001 measurement repeated for
+NFR-092.

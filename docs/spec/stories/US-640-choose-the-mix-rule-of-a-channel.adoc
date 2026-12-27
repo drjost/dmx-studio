@@ -1,0 +1,18 @@
+[#US-640]
+= US-640: Choose the mix rule of a channel
+Status:: draft
+Traces to:: <<FR-1037>>, <<FR-1038>>, <<FR-1039>>, <<FR-1017>>
+
+As a lighting operator, I want default mix rules per channel type in
+Settings and a rule of its own for any channel, copied to all fixtures of a
+type in one step, so that each channel combines its sources the way the
+show needs.
+
+Engine and UI are built together after the UI overhaul (ADR-0124).
+
+== Acceptance criteria
+
+* Given a new show, when the operator opens Settings, Mix defaults, then Intensity shows Highest wins and Colour, Position, Beam, gobo and focus and Everything else show Last changed wins.
+* Given Colour set to Top of list wins in Mix defaults, then every Colour channel without its own rule mixes by Top of list wins at once.
+* Given Wash 2 · Dimmer in By fixture, when the operator chooses Lowest wins, then the label reads "Set on this channel", the channel mixes by Lowest wins and keeps it after reopening; "Back to default" brings back "Default for Intensity".
+* Given "Apply to all LED PAR RGBW · Dimmer", then the Dimmer of every LED PAR RGBW gets the same rule and the orders stay unchanged.

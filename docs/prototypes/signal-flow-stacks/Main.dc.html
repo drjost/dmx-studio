@@ -34,7 +34,7 @@ input[type=range]{accent-color:#8ab8ff}
 <div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap">
 <div style="flex: 1 1 500px">
 <h1 style="margin: 0; font-size: 22px; font-weight: 700">Signal flow · by fixture</h1>
-<p style="margin: 4px 0 0; color: #aab4c6">Every fixture channel with the sources that give it a value, in a fixed order; the one that counts is marked. Set by hand always wins; on intensity the highest value wins, on all other channels the latest change.</p>
+<p style="margin: 4px 0 0; color: #aab4c6">Every fixture channel with its sources in priority order (drag to change) and its mix rule. Set by hand always wins. New sources join at the bottom; new channels take the default rule of their type from Settings.</p>
 </div>
 <div style="display: flex; gap: 6px">
 <span style="padding: 10px 16px; background: #1a2338; color: #fff; border: 1px solid #3a4a6a; border-radius: 8px; font-weight: 600">By fixture</span>
@@ -75,11 +75,11 @@ input[type=range]{accent-color:#8ab8ff}
 <div style="font-size: 12px; color: #aab4c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ fx.summary }}</div>
 </sc-if>
 <sc-if value="{{ fx.open }}" hint-placeholder-val="{{ true }}">
-<div style="display: grid; grid-template-columns: 30px minmax(0, 1fr) 150px 120px 90px 130px; gap: 14px; padding: 0 14px; color: #8a96ab; font-size: 11px; font-weight: 600; letter-spacing: 0.06em">
-<span></span><span>SOURCES · AS CONNECTED</span><span>RULE</span><span>PROCESSING</span><span>MASTERS</span><span>DMX OUTPUT</span>
+<div style="display: grid; grid-template-columns: 30px minmax(0, 1fr) 170px 110px 80px 130px; gap: 14px; padding: 0 14px; color: #8a96ab; font-size: 11px; font-weight: 600; letter-spacing: 0.06em">
+<span></span><span>SOURCES · TOP = HIGHER PRIORITY</span><span>MIX RULE</span><span>PROCESSING</span><span>MASTERS</span><span>DMX OUTPUT</span>
 </div>
 <sc-for list="{{ fx.chans }}" as="ch" hint-placeholder-count="3">
-<div draggable="true" onDragStart="{{ ch.dragStart }}" onDragOver="{{ ch.dragOver }}" onDrop="{{ ch.drop }}" onDragEnd="{{ ch.dragEnd }}" style="display: grid; grid-template-columns: 30px minmax(0, 1fr) 150px 120px 90px 130px; gap: 14px; padding: 10px 14px; background: {{ ch.bg }}; border: 1px solid {{ ch.border }}; border-radius: 10px; align-items: start">
+<div draggable="true" onDragStart="{{ ch.dragStart }}" onDragOver="{{ ch.dragOver }}" onDrop="{{ ch.drop }}" onDragEnd="{{ ch.dragEnd }}" style="display: grid; grid-template-columns: 30px minmax(0, 1fr) 170px 110px 80px 130px; gap: 14px; padding: 10px 14px; background: {{ ch.bg }}; border: 1px solid {{ ch.border }}; border-radius: 10px; align-items: start">
 <div style="display: flex; flex-direction: column; align-items: center; gap: 5px">
 <button class="btn" onClick="{{ ch.fold }}" aria-expanded="{{ ch.open }}" aria-label="{{ ch.foldLabel }}" title="{{ ch.foldLabel }}" style="width: 26px; height: 26px; padding: 0; background: #1a2232; border: 1px solid #2a3346; border-radius: 6px; color: #cdd5e3; font-size: 11px">{{ ch.caret }}</button>
 <span aria-hidden="true" title="Drag to reorder channels" style="color: #6b7890; cursor: grab; font-size: 14px; line-height: 1">⠿</span>
@@ -88,7 +88,19 @@ input[type=range]{accent-color:#8ab8ff}
 </div>
 <div style="display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <sc-for list="{{ ch.rows }}" as="r" hint-placeholder-count="2">
-<div style="display: grid; grid-template-columns: minmax(0, 1fr) 46px 46px 84px; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 8px; background: {{ r.bg }}; border: 1px solid {{ r.border }}">
+<div draggable="{{ r.movable }}" onDragStart="{{ r.dragStart }}" onDragOver="{{ r.dragOver }}" onDrop="{{ r.drop }}" onDragEnd="{{ r.dragEnd }}" style="display: grid; grid-template-columns: 34px minmax(0, 1fr) 46px 46px 84px; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 8px; background: {{ r.bg }}; border: 1px solid {{ r.border }}">
+<sc-if value="{{ r.movable }}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; align-items: center; gap: 2px">
+<span aria-hidden="true" style="color: #6b7890; cursor: grab; font-size: 13px">⠿</span>
+<span style="display: flex; flex-direction: column; gap: 1px">
+<button class="btn" onClick="{{ r.up }}" aria-label="Raise the priority of {{ r.name }}" style="padding: 0; height: 13px; width: 14px; font-size: 8px; line-height: 1; background: #1a2232; color: #aab4c6; border: 1px solid #2a3346; border-radius: 3px">▲</button>
+<button class="btn" onClick="{{ r.down }}" aria-label="Lower the priority of {{ r.name }}" style="padding: 0; height: 13px; width: 14px; font-size: 8px; line-height: 1; background: #1a2232; color: #aab4c6; border: 1px solid #2a3346; border-radius: 3px">▼</button>
+</span>
+</span>
+</sc-if>
+<sc-if value="{{ r.pinned }}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8a96ab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+</sc-if>
 <span style="display: flex; align-items: center; gap: 8px; min-width: 0">
 <span style="flex: none; width: 9px; height: 9px; border-radius: 2px; background: {{ r.colour }}"></span>
 <span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 600">{{ r.name }}</span> <span style="color: #8a96ab; font-size: 12px">{{ r.kind }}</span></span>
@@ -108,8 +120,15 @@ input[type=range]{accent-color:#8ab8ff}
 </sc-if>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px">
-<span style="padding: 6px 10px; border: 1px solid #2a3346; border-radius: 8px; font-weight: 600; font-size: 13px; background: #0e1320">{{ ch.rule }}</span>
-<span style="font-size: 12px; color: #8a96ab; line-height: 1.4">{{ ch.ruleWhy }}</span>
+<select value="{{ ch.mode }}" onChange="{{ ch.setMode }}" aria-label="Mix rule of {{ ch.name }}" style="background: #161e2e; color: #e6ebf5; border: 1px solid #34405a; border-radius: 8px; padding: 7px 8px; font-weight: 600; font-size: 13px">
+<sc-for list="{{ modes }}" as="m" hint-placeholder-count="6"><option value="{{ m.id }}">{{ m.label }}</option></sc-for>
+</select>
+<span style="font-size: 12px; color: #aab4c6; line-height: 1.4">{{ ch.ruleWhy }}</span>
+<span style="font-size: 12px; color: #8a96ab">{{ ch.from }}</span>
+<sc-if value="{{ ch.custom }}" hint-placeholder-val="{{ false }}">
+<button class="btn" onClick="{{ ch.reset }}" style="align-self: flex-start; font-size: 12px; background: none; border: 1px solid #2f3a50; color: #aab4c6; border-radius: 6px; padding: 3px 8px">Back to default</button>
+</sc-if>
+<button class="btn" onClick="{{ ch.applyAll }}" style="align-self: flex-start; font-size: 12px; background: none; border: 1px solid #2f3a50; color: #8ab8ff; border-radius: 6px; padding: 3px 8px">{{ ch.applyLabel }}</button>
 </div>
 <span style="font-size: 12px; color: #aab4c6; line-height: 1.4">{{ ch.processing }}</span>
 <span style="font-size: 12px"><span style="padding: 4px 8px; border-radius: 6px; background: #1a2232; color: #cdd5e3">{{ ch.master }}</span></span>
@@ -133,6 +152,15 @@ input[type=range]{accent-color:#8ab8ff}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
 var COLOUR = { Scene: '#f0a24a', Control: '#6aa5ff', Effect: '#3cc9b4', Palette: '#8ab8ff', Hand: '#f5c84b' };
+var MODES = [
+  { id: 'Top', label: 'Top of list wins', why: 'The highest row that sends wins.' },
+  { id: 'Latest', label: 'Last changed wins', why: 'The row that changed last wins; a higher row wins a tie.' },
+  { id: 'Highest', label: 'Highest wins', why: 'The highest value wins; a higher row wins a tie.' },
+  { id: 'Lowest', label: 'Lowest wins', why: 'The lowest value wins, like a limit; a higher row wins a tie.' },
+  { id: 'Add', label: 'Add up', why: 'All sending rows are added, up to 100 %.' },
+  { id: 'Average', label: 'Average', why: 'The average of all sending rows.' }
+];
+function modeLabel(id) { for (var i = 0; i < MODES.length; i++) if (MODES[i].id === id) return MODES[i]; return MODES[0]; }
 var KIND = { Scene: 'scenes', Control: 'fader', Effect: 'effect', Palette: 'palette', Hand: 'pinned' };
 // A source: name, kind, sent %, changed (bigger = later), on, via group channel.
 function S(name, kind, sent, changed, via, on) { return { name: name, kind: kind, sent: sent, changed: changed, via: via || '', on: on !== false }; }
@@ -155,6 +183,7 @@ function initial() {
   fx.push({ id: 'Hazer', name: 'Hazer', where: 'no group · U1 · 101–102', type: 'Hazer', chans: [
     { id: 'HzO', name: 'Output', type: 'Intensity', no: 1, addr: 'U1 · 101', proc: 'none', src: [S('Scenes · Haze low', 'Scene', 50, 11)] },
     { id: 'HzF', name: 'Fan', type: 'Other', no: 2, addr: 'U1 · 102', proc: 'none', src: [S('Scenes · Haze low', 'Scene', 40, 11), S('Fader 1 · Front', 'Control', 80, 5), S('Scenes · Warm look', 'Scene', 30, 7)] } ] });
+  fx.forEach(function (f) { f.chans.forEach(function (c) { c.def = c.type === 'Intensity' ? 'Highest' : 'Latest'; c.mode = c.def; }); });
   return { fixtures: fx, closed: { 'Wash 3': true, 'Spot 1': true }, chClosed: {}, query: '', over: '' };
 }
 
@@ -172,29 +201,45 @@ class Component extends DCLogic {
         var intensity = ch.type === 'Intensity';
         var live = ch.src.map(function (s) { var lvl = ch.limit && s.via ? Math.min(s.sent, ch.limit) : s.sent; return Object.assign({}, s, { level: lvl }); });
         var on = live.filter(function (s) { return s.on; });
-        var win = null;
-        if (ch.hand === undefined) on.forEach(function (s) { if (!win || (intensity ? s.level > win.level : s.changed > win.changed)) win = s; });
-        var value = ch.hand !== undefined ? ch.hand : (win ? win.level : 0);
-        var rule = ch.hand !== undefined ? 'Set by hand' : (on.length === 0 ? 'Nothing' : (on.length === 1 ? 'One source' : (intensity ? 'Highest wins' : 'Latest change wins')));
-        var ruleWhy = { 'Set by hand': 'A value set by hand overrules every source until released.', 'Nothing': 'No source sends; the channel keeps its rest value.', 'One source': 'Only one source sends.', 'Highest wins': 'Intensity: the highest value of all sources.', 'Latest change wins': 'The source that changed last.' }[rule];
+        var hand = ch.hand !== undefined, mode = ch.mode, all = mode === 'Add' || mode === 'Average';
+        var win = null, value = 0;
+        if (hand) value = ch.hand;
+        else if (all && on.length) { var sum = 0; on.forEach(function (x) { sum += x.level; }); value = mode === 'Add' ? Math.min(100, sum) : Math.round(sum / on.length); }
+        else { on.forEach(function (x) { if (!win || (mode === 'Highest' && x.level > win.level) || (mode === 'Lowest' && x.level < win.level) || (mode === 'Latest' && x.changed > win.changed)) win = win && mode === 'Top' ? win : x; }); value = win ? win.level : 0; }
+        var rule = modeLabel(mode).label;
+        var ruleWhy = hand ? 'Set by hand overrules every source until released.' : modeLabel(mode).why;
         var rows = [];
-        if (ch.hand !== undefined) rows.push({ name: 'Set by hand', kind: 'pinned', colour: COLOUR.Hand, sent: ch.hand + '%', level: ch.hand + '%', state: 'counts', stateFg: '#e6ebf5', border: COLOUR.Hand, bg: '#0e1320' });
-        live.forEach(function (s) {
-          var counts = s === win;
-          var state = !s.on ? 'not sending' : (counts ? 'counts' : (ch.hand !== undefined ? 'by hand wins' : (intensity ? 'lower' : 'older change')));
-          rows.push({ name: s.name, kind: (KIND[s.kind]) + (s.via ? ' · via ' + s.via : ''), colour: COLOUR[s.kind], sent: s.sent + '%', level: s.level + '%', state: state,
-            stateFg: counts ? '#e6ebf5' : '#7d889c', border: counts ? COLOUR[s.kind] : '#1f2737', bg: has(s.name) ? '#2a2412' : '#0e1320' });
+        var dk0 = 'c:' + fi + ':' + ci;
+        if (hand) rows.push({ name: 'Set by hand', kind: 'pinned on top', colour: COLOUR.Hand, sent: ch.hand + '%', level: ch.hand + '%', state: 'counts', stateFg: '#e6ebf5', border: COLOUR.Hand, bg: '#0e1320', pinned: true, movable: false });
+        live.forEach(function (x, si) {
+          var counts = !hand && (all ? x.on : x === win);
+          var lose = { Top: 'below', Latest: 'older change', Highest: 'lower', Lowest: 'higher', Add: '', Average: '' }[mode];
+          var state = !x.on ? 'not sending' : (hand ? 'by hand wins' : (counts ? (all ? (mode === 'Add' ? 'adds' : 'in average') : 'counts') : lose));
+          var rk = dk0 + ':' + si;
+          var move = function (d) { return function () { var fs = JSON.parse(JSON.stringify(self.state.fixtures)); var l = fs[fi].chans[ci].src, j = si + d; if (j < 0 || j >= l.length) return; var t = l[si]; l[si] = l[j]; l[j] = t; self.setState({ fixtures: fs }); }; };
+          rows.push({ name: x.name, kind: (KIND[x.kind]) + (x.via ? ' · via ' + x.via : ''), colour: COLOUR[x.kind], sent: x.sent + '%', level: x.level + '%', state: state,
+            stateFg: counts ? '#e6ebf5' : '#7d889c', border: st.over === rk ? '#8ab8ff' : (counts ? COLOUR[x.kind] : '#1f2737'), bg: st.over === rk ? '#16213a' : (has(x.name) ? '#2a2412' : '#0e1320'),
+            pinned: false, movable: true, up: move(-1), down: move(1),
+            dragStart: function (e) { e.stopPropagation(); self.dragging = { kind: 'row', fi: fi, ci: ci, si: si }; if (e.dataTransfer) e.dataTransfer.setData('text/plain', rk); },
+            dragOver: function (e) { var d = self.dragging; if (!d || d.kind !== 'row' || d.fi !== fi || d.ci !== ci) return; e.preventDefault(); e.stopPropagation(); if (self.state.over !== rk) self.setState({ over: rk }); },
+            drop: function (e) { var d = self.dragging; if (!d || d.kind !== 'row' || d.fi !== fi || d.ci !== ci) return; e.preventDefault(); e.stopPropagation(); self.dragging = null; var fs = JSON.parse(JSON.stringify(self.state.fixtures)); var l = fs[fi].chans[ci].src; var it = l.splice(d.si, 1)[0]; l.splice(si, 0, it); self.setState({ fixtures: fs, over: '' }); },
+            dragEnd: function () { self.dragging = null; self.setState({ over: '' }); } });
         });
         var srcHit = ch.src.some(function (s) { return has(s.name) || has(s.via); });
         var chHit = has(ch.name) || numHit(ch);
         var key = f.id + '|' + ch.id;
         var closed = !!st.chClosed[key] && !srcHit;
-        var top = ch.hand !== undefined ? { text: 'Set by hand', kind: 'pinned', colour: COLOUR.Hand } : (win ? { text: win.name, kind: KIND[win.kind] + (win.via ? ' · via ' + win.via : ''), colour: COLOUR[win.kind] } : { text: 'Nothing sends', kind: '', colour: '#3a4458' });
+        var top = ch.hand !== undefined ? { text: 'Set by hand', kind: 'pinned', colour: COLOUR.Hand } : (all && on.length ? { text: rule + ' of ' + on.length + ' sources', kind: '', colour: '#8ab8ff' } : win ? { text: win.name, kind: KIND[win.kind] + (win.via ? ' · via ' + win.via : ''), colour: COLOUR[win.kind] } : { text: 'Nothing sends', kind: '', colour: '#3a4458' });
         top.value = value + '%'; top.border = top.colour; top.more = rows.length > 1 ? '+' + (rows.length - 1) + ' more' : 'show';
         var dk = 'c:' + fi + ':' + ci;
         var swap = function (d) { return function () { var fs = JSON.parse(JSON.stringify(self.state.fixtures)); var l = fs[fi].chans, j = ci + d; if (j < 0 || j >= l.length) return; var t = l[ci]; l[ci] = l[j]; l[j] = t; self.setState({ fixtures: fs }); }; };
         return {
-          name: ch.name, label: 'Ch ' + ch.no + ' · ' + ch.addr, rule: rule, ruleWhy: ruleWhy,
+          name: ch.name, label: 'Ch ' + ch.no + ' · ' + ch.addr, rule: rule, ruleWhy: ruleWhy, mode: mode,
+          from: mode === ch.def ? 'Default for ' + ch.type + ' · Settings' : 'Set on this channel', custom: mode !== ch.def,
+          setMode: function (e) { var v = e.target.value; var fs = JSON.parse(JSON.stringify(self.state.fixtures)); fs[fi].chans[ci].mode = v; self.setState({ fixtures: fs }); },
+          reset: function () { var fs = JSON.parse(JSON.stringify(self.state.fixtures)); fs[fi].chans[ci].mode = fs[fi].chans[ci].def; self.setState({ fixtures: fs }); },
+          applyLabel: 'Apply to all ' + f.type + ' · ' + ch.name,
+          applyAll: function () { var fs = JSON.parse(JSON.stringify(self.state.fixtures)); fs.forEach(function (g) { if (g.type === f.type) g.chans.forEach(function (c) { if (c.name === ch.name) c.mode = mode; }); }); self.setState({ fixtures: fs }); },
           processing: ch.proc === 'none' ? 'no processing' : ch.proc, master: intensity ? 'GM 100 %' : 'none',
           rows: closed ? [] : rows, open: !closed, closed: closed, sum: top, caret: closed ? '▸' : '▾',
           foldLabel: (closed ? 'Show all sources of ' : 'Collapse ') + f.name + ' · ' + ch.name,
@@ -203,9 +248,9 @@ class Component extends DCLogic {
           barColour: { Red: '#ff5a5a', Green: '#5fd47a', Blue: '#5a8cff' }[ch.name] || (intensity ? '#f5c84b' : '#aab4c6'),
           bg: st.over === dk ? '#16213a' : '#111725', border: st.over === dk ? '#8ab8ff' : (chHit ? '#f5c84b' : '#222b3c'),
           up: swap(-1), down: swap(1),
-          dragStart: function (e) { self.dragging = { fi: fi, ci: ci }; if (e.dataTransfer) e.dataTransfer.setData('text/plain', dk); },
-          dragOver: function (e) { var d = self.dragging; if (!d || d.fi !== fi) return; e.preventDefault(); if (self.state.over !== dk) self.setState({ over: dk }); },
-          drop: function (e) { var d = self.dragging; if (!d || d.fi !== fi) return; e.preventDefault(); self.dragging = null; var fs = JSON.parse(JSON.stringify(self.state.fixtures)); var l = fs[fi].chans; var it = l.splice(d.ci, 1)[0]; l.splice(ci, 0, it); self.setState({ fixtures: fs, over: '' }); },
+          dragStart: function (e) { self.dragging = { kind: 'chan', fi: fi, ci: ci }; if (e.dataTransfer) e.dataTransfer.setData('text/plain', dk); },
+          dragOver: function (e) { var d = self.dragging; if (!d || d.kind !== 'chan' || d.fi !== fi) return; e.preventDefault(); if (self.state.over !== dk) self.setState({ over: dk }); },
+          drop: function (e) { var d = self.dragging; if (!d || d.kind !== 'chan' || d.fi !== fi) return; e.preventDefault(); self.dragging = null; var fs = JSON.parse(JSON.stringify(self.state.fixtures)); var l = fs[fi].chans; var it = l.splice(d.ci, 1)[0]; l.splice(ci, 0, it); self.setState({ fixtures: fs, over: '' }); },
           dragEnd: function () { self.dragging = null; self.setState({ over: '' }); },
           hit: chHit || srcHit, summaryText: ch.name + ' ' + value + '% from ' + top.text
         };
@@ -226,6 +271,7 @@ class Component extends DCLogic {
     var shown = fixtures.filter(function (f) { return f.visible; });
     var all = function (c) { return function () { var m = {}; self.state.fixtures.forEach(function (f) { m[f.id] = c; }); self.setState({ closed: m }); }; };
     return {
+      modes: MODES.map(function (m) { return { id: m.id, label: m.label }; }),
       fixtures: shown, none: !!q && shown.length === 0, searching: !!q, found: nFound + (nFound === 1 ? ' fixture matches' : ' fixtures match'),
       query: st.query, search: function (e) { self.setState({ query: e.target.value }); },
       collapseAll: all(true), expandAll: all(false)

@@ -3118,7 +3118,10 @@ Dropped 2026-12-27: the UI follows the current engine (drjost); group channels h
 
 [#Q-549]
 == Q-549: How does a user-set priority per output channel combine with today's rules?
-Status:: open
+Status:: answered
 Traces to:: <<NEED-078>>
 Asked:: 2026-12-27, agent (spec drafts for the Signal flow UI)
 Recommended:: Waits until the UI overhaul is done (drjost: "the engine should not change because we overhaul the ui atm"). Options: (a) priority replaces HTP and LTP: the top sending source wins; (b) priority only breaks ties under today's rules (equal intensity, or changes in the same frame); (c) a mix mode per channel (Top of list, Last changed, Highest, Lowest, Add up, Average), with the priority order used by Top of list and to break ties. Recommendation: (b) first, because it keeps FR-371 to FR-373 and every existing show unchanged and needs no migration; offer (a) per channel as an opt-in later if (b) is not enough. In every option Set by hand stays pinned on top and wins (FR-371), a group channel would need its own order for its member fixtures (ADR-0060 bus), and new sources would join at the bottom. Once implemented, By fixture shows the rows in priority order and lets the operator drag them (today they keep the order of the report, FR-1016). The earlier analysis is in the rejected ADR-0123 and the obsolete FR-1003 to FR-1015; new items take new IDs.
+Answer:: A mix rule per output channel together with the priority order: "Per output channel, defaults per type" (new channels take the default rule of their type from Settings, so nothing changes until the operator changes it; "Apply to all" copies a rule to the same channel of every fixture of that type); groups "Pass-through as today" (a group channel stays a bus, each of its sources is a row of its own on the fixture channel); "Spec all now, build all after the UI overhaul" ("yes, add it but let's spec engine and UI changes together").
+Answered by:: drjost, 2026-12-27
+Applied in:: <<FR-1033>>, <<FR-1035>>, <<FR-1036>>, <<FR-1037>>, <<FR-1038>>, <<FR-1039>>, <<ADR-0124>>

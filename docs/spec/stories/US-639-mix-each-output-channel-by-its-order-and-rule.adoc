@@ -1,0 +1,19 @@
+[#US-639]
+= US-639: Mix each output channel by its priority order and rule
+Status:: draft
+Traces to:: <<FR-1033>>, <<FR-1034>>, <<FR-1035>>, <<FR-1036>>, <<FR-1040>>, <<FR-1041>>, <<FR-1042>>, <<FR-1043>>, <<FR-1044>>, <<FR-1023>>, <<NFR-092>>
+
+As a lighting operator, I want each output channel to mix its sources by an
+order I set and a rule, with today's behaviour as the default, so that I
+decide which source wins without breaking my existing shows.
+
+Engine and UI are built together after the UI overhaul (ADR-0124).
+
+== Acceptance criteria
+
+* Given Wash 2's Dimmer with Fader 1 via Front wash · Dimmer and Fader 9 on the fixture, when its order is read, then it lists Set by hand, then both faders as rows of their own, Fader 1 labelled with its group channel.
+* Given a Colour channel on Top of list wins with two sending rows, when the lower row changes, then the output keeps the upper row's value; on Last changed wins it takes the lower row's value; with two rows equal under Highest wins the upper row counts.
+* Given Add up with 70 % and 50 %, then the output is 100 %; given Lowest wins with a fader at zero that sends, then the output is 0.
+* Given an older show with HTP intensity and LTP colour, when it is opened, then every channel outputs the same value as before, uses the default rule and lists its sources in the FR-839 order.
+* Given a newly linked fader, then it joins the bottom of each channel it reaches; given an effect fading in over 2 s on Last changed wins, then the output blends without a jump.
+* Given a dragged row, then the new order is mixed from the next frame on and kept after saving and reopening; a row cannot go above Set by hand or into another channel.

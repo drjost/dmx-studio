@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mix defaults in Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+select{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 560px; height: 560px; box-sizing: border-box; padding: 28px; background: #111725; color: #e6ebf5; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 14px">
+<div style="color: #8a96ab; font-size: 12px; font-weight: 600; letter-spacing: 0.06em">SETTINGS · SHOW</div>
+<h1 style="margin: 0; font-size: 20px">Mix defaults</h1>
+<p style="margin: 0; color: #aab4c6; line-height: 1.45">The mix rule a new output channel starts with. Changing a default changes every channel that still uses it; a channel with its own rule (set in Signal flow) keeps it.</p>
+<div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px">
+<label style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: #0e1320; border: 1px solid #1f2737; border-radius: 8px"><span>Intensity</span>
+<select style="background: #161e2e; color: #e6ebf5; border: 1px solid #34405a; border-radius: 6px; padding: 6px 8px; width: 190px"><option>Highest wins</option><option>Top of list wins</option><option>Last changed wins</option><option>Lowest wins</option><option>Add up</option><option>Average</option></select></label>
+<label style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: #0e1320; border: 1px solid #1f2737; border-radius: 8px"><span>Colour</span>
+<select style="background: #161e2e; color: #e6ebf5; border: 1px solid #34405a; border-radius: 6px; padding: 6px 8px; width: 190px"><option>Last changed wins</option><option>Top of list wins</option><option>Highest wins</option><option>Lowest wins</option><option>Add up</option><option>Average</option></select></label>
+<label style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: #0e1320; border: 1px solid #1f2737; border-radius: 8px"><span>Position</span>
+<select style="background: #161e2e; color: #e6ebf5; border: 1px solid #34405a; border-radius: 6px; padding: 6px 8px; width: 190px"><option>Last changed wins</option><option>Top of list wins</option><option>Highest wins</option><option>Lowest wins</option><option>Add up</option><option>Average</option></select></label>
+<label style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: #0e1320; border: 1px solid #1f2737; border-radius: 8px"><span>Beam, gobo, focus</span>
+<select style="background: #161e2e; color: #e6ebf5; border: 1px solid #34405a; border-radius: 6px; padding: 6px 8px; width: 190px"><option>Last changed wins</option><option>Top of list wins</option><option>Highest wins</option><option>Lowest wins</option><option>Add up</option><option>Average</option></select></label>
+<label style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: #0e1320; border: 1px solid #1f2737; border-radius: 8px"><span>Everything else</span>
+<select style="background: #161e2e; color: #e6ebf5; border: 1px solid #34405a; border-radius: 6px; padding: 6px 8px; width: 190px"><option>Last changed wins</option><option>Top of list wins</option><option>Highest wins</option><option>Lowest wins</option><option>Add up</option><option>Average</option></select></label>
+</div>
+<p style="margin: 4px 0 0; color: #8a96ab; font-size: 12px">A new source joins the bottom of each output channel’s list; drag it up in Signal flow to give it priority.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":560,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

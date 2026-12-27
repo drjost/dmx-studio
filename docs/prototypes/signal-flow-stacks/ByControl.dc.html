@@ -32,7 +32,7 @@ select{font-family:inherit}
 <div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap">
 <div style="flex: 1 1 500px">
 <h1 style="margin: 0; font-size: 22px; font-weight: 700">Signal flow · by control</h1>
-<p style="margin: 4px 0 0; color: #aab4c6">One row per control: every output channel it reaches, what it drives now and what it could drive but does not, with the reason. Set by hand always wins; on intensity the highest value wins, on other channels the latest change.</p>
+<p style="margin: 4px 0 0; color: #aab4c6">One row per control: every output channel it reaches, what it drives now and what it could drive but does not, with the reason. Order and mix rule of each output channel are set in By fixture; here they are shown as they are.</p>
 </div>
 <div style="display: flex; gap: 6px">
 <a href="Main.dc.html" style="padding: 10px 16px; text-decoration: none; background: transparent; color: #aab4c6; border: 1px solid #2a3346; border-radius: 8px">By fixture</a>
@@ -101,7 +101,7 @@ select{font-family:inherit}
 </div>
 <sc-if value="{{ o.open }}" hint-placeholder-val="{{ false }}">
 <div style="margin: 0 14px 10px 56px; padding: 8px 10px; border-left: 2px solid #34405a; background: #0b0f17; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px">
-<span style="color: #8a96ab">All sources of {{ o.name }} · {{ o.mode }} · <a href="Main.dc.html">open in By fixture</a></span>
+<span style="color: #8a96ab">All sources of {{ o.name }} · {{ o.mode }} · <a href="Main.dc.html">change order or rule in By fixture</a></span>
 <sc-for list="{{ o.stack }}" as="x" hint-placeholder-count="3">
 <span style="display: flex; gap: 10px; align-items: center; padding: 3px 6px; border-radius: 6px; border: 1px solid {{ x.border }}">
 <span style="width: 8px; height: 8px; border-radius: 2px; background: {{ x.colour }}"></span>
