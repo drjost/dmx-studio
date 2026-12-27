@@ -23,6 +23,8 @@
     pressed: boolean;
     onToggle: () => void;
     disabled?: boolean;
+    /** Only keeps the place of the toggle of another sub-view, unseen. */
+    reserved?: boolean;
   }
 
   /** The sub-views as one segmented control. */
@@ -124,7 +126,9 @@
   const listed = $derived(phone || level > 0 ? [...actions, ...menu] : menu);
   const filtersListed = $derived((phone || level > 1) && filters !== undefined);
   /** The panel toggles that the menu of the phone holds. */
-  const panels = $derived(phone ? [...(left ? [left] : []), ...right] : []);
+  const panels = $derived(
+    phone ? [...(left ? [left] : []), ...right].filter((t) => !t.reserved) : [],
+  );
 
   // @req FR-1088
   $effect(() => {
@@ -186,9 +190,10 @@
   <!-- @req FR-1087 -->
   <button
     type="button"
-    class={["vb-btn", "vb-toggle", { on: t.pressed }]}
+    class={["vb-btn", "vb-toggle", { on: t.pressed, "vb-reserved": t.reserved }]}
     aria-pressed={t.pressed}
-    disabled={t.disabled}
+    aria-hidden={t.reserved ? "true" : undefined}
+    disabled={t.disabled || t.reserved}
     onclick={t.onToggle}
   >
     <svg
@@ -521,6 +526,10 @@
   .vb-item.vb-toggle.on {
     border-color: var(--accent);
     background: var(--accent-bg);
+  }
+  /* Keeps the sub-views in place across sub-views (FR-1081). */
+  .vb-reserved {
+    visibility: hidden;
   }
   .vb-icon {
     min-width: 40px;
