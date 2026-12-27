@@ -414,4 +414,4 @@ include::US-636-read-and-reorder-stacks-in-signal-flow.adoc[leveloffset=+1]
 
 include::US-637-fold-order-and-search-channels-in-signal-flow.adoc[leveloffset=+1]
 
-include::US-638-see-every-output-channel-a-control-influences.adoc[leveloffset=+1]
+include::US-638-see-what-a-control-drives-now-and-could-drive.adoc[leveloffset=+1]

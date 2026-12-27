@@ -1,7 +1,7 @@
 [#US-636]
 = US-636: Read and reorder the stacks of a fixture in Signal flow
 Status:: draft
-Traces to:: <<FR-1015>>, <<FR-1016>>, <<FR-1023>>
+Traces to:: <<FR-1015>>, <<FR-1016>>, <<FR-1023>>, <<FR-1031>>
 
 As a lighting operator, I want each channel of a fixture shown as a list of
 rows that I can drag into another order, so that I see and change what wins
@@ -13,3 +13,4 @@ without leaving the Signal flow view.
 * Given a group channel row, when the operator opens it, then it shows the group channel's own rows, its mode and the fixtures it applies to.
 * Given a row, when the operator drags it above the row before it or presses its move up button with the keyboard, then the order changes, the output follows in the next frame and the order is kept in the show.
 * Given a row inside a group channel stack, when the operator drags it into the fixture's own rows or above Set by hand, then it is refused and the order stays.
+* Given a phone, when the operator opens the 'Why' sheet of a fixture, then each channel shows only the source that drives it, its mix mode and the number of further rows, a tap opens the stack read-only, and no move buttons or mode choices are shown.

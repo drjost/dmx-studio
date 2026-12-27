@@ -1,0 +1,17 @@
+[#US-638]
+= US-638: See what a control drives now and what it could drive
+Status:: draft
+Traces to:: <<FR-1025>>, <<FR-1026>>, <<FR-1027>>, <<FR-1028>>, <<FR-1029>>, <<FR-1030>>
+
+As a lighting operator, I want to pick a control such as a fader and see
+every output channel it is connected to, with what it drives now and what
+it could drive and why not, so that I understand at once what moving it
+will do.
+
+== Acceptance criteria
+
+* Given Fader 1 connected to the group channel Front wash · Dimmer of Wash 1, 2 and 3, to Spot 1 · Dimmer and to Hazer · Fan, when the operator picks it under Faders, then it is highlighted in the side list, its card shows name, kind and place, a level slider, "5 outputs" with the numbers that drive now and could drive, and "Connected to" with these three routes, and the list on the right has 5 rows, three marked "via Front wash · Dimmer" and two "direct".
+* Given Wash 2's Dimmer at Highest wins where Fader 9 sends 95 % and Fader 1 sends 80 %, then its row is tagged "could drive" with "Fader 9 is higher (95%)"; given a Colour channel at Last changed wins, the reason reads "… changed later"; given a channel set by hand, it reads "Set by hand on this channel".
+* Given a row where Fader 1 loses inside the group channel stack, then the reason starts with "In the group:".
+* Given an output row, when the operator opens it, then the whole stack of that channel is shown read-only with its default mode, Fader 1 in bold and a link "change the order in By fixture" that opens By fixture for that fixture.
+* Given the filter "Could drive", then only the rows tagged "could drive" stay and the button shows their number; typing "U1.42" keeps only the row at that address, and an unknown text shows "No output channel matches".

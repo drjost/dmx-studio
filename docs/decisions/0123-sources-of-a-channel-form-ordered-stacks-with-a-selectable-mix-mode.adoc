@@ -5,7 +5,7 @@
 :decision-makers: drjost (decisions of 2026-12-27), written by agent
 
 Status:: {status}
-Traces to:: <<ADR-0060>>, <<ADR-0115>>, <<FR-1003>>, <<FR-1004>>, <<FR-1007>>, <<FR-1008>>, <<FR-1009>>, <<FR-1010>>, <<FR-1011>>, <<FR-1012>>, <<FR-1013>>, <<FR-1023>>, <<FR-1024>>, <<FR-1025>>, <<NFR-092>>
+Traces to:: <<ADR-0060>>, <<ADR-0115>>, <<FR-1003>>, <<FR-1004>>, <<FR-1007>>, <<FR-1008>>, <<FR-1009>>, <<FR-1010>>, <<FR-1011>>, <<FR-1012>>, <<FR-1013>>, <<FR-1023>>, <<FR-1024>>, <<FR-1025>>, <<FR-1027>>, <<NFR-092>>
 Affects existing items:: <<FR-372>>, <<FR-373>>, <<FR-374>>, <<FR-375>>, <<FR-378>>, <<FR-715>>, <<FR-716>>, <<FR-839>>, <<FR-840>> (implemented; marked "To be replaced by", obsolete once the new items are implemented)
 
 == Context and problem statement
@@ -54,6 +54,13 @@ masters stay after the mix. Option 2 was rejected as harder to explain, 3a
 cannot order two faders of the same kind, 3c makes the operator order the
 same group sources once per fixture. The undecided play/scale/shift/hold
 "signal path" concept is set aside.
+
+The Signal flow view shows the stacks By fixture, where rows and channels
+are reordered, and By control as one flat list of every output channel a
+control is connected to, each tagged "drives now" or "could drive" with the
+reason, read-only: priority is changed only in By fixture (group channel
+stacks there too). Both come from the report of FR-1023, so ADR-0060's "By
+control is the report filtered to one control" still holds.
 
 This amends ADR-0060 in its steps Routing (a group channel mixes its own
 stack before its processing; it is no longer a pure bus) and Mix (the mode
