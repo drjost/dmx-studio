@@ -17,24 +17,57 @@
     type ChipKind,
     type MatrixRow,
   } from "../lib/linking";
+  import ViewBar from "../components/ViewBar.svelte";
+  import { panelOpen, storePanel, storeTab, storedTab } from "../lib/viewbar";
   import Panel from "./Panel.svelte";
   import type { ScreenContext } from "./context";
 
   let { ctx }: { ctx: ScreenContext } = $props();
 
   let layoutName: string | undefined = $state();
-  let page: number | "all" = $state("all");
+  // @req FR-1082
+  const stored = storedTab("Connections");
+  let asked: number | "all" = $state(stored === null || stored === "all" ? "all" : Number(stored));
   let fixture: number | undefined = $state();
   let row: string | undefined = $state();
 
   const layout = $derived(
     ctx.show.layouts.find((l) => l.name === layoutName) ?? ctx.show.layouts[0],
   );
+  /** The page shown: all of them where the layout lacks the one asked for. */
+  const page = $derived(asked !== "all" && !layout?.pages[asked] ? "all" : asked);
   const matrix = $derived(layout ? matrixRows(layout, ctx.show, page) : undefined);
   const chosenRow = $derived(matrix?.rows.find((r) => rowKey(r) === row));
   const chosenFixture = $derived(matrix?.fixtures.find((f) => f.id === fixture));
   /** From 1280 px the details sit beside the matrix, below that they open as a panel (FR-502). */
   const beside = $derived(ctx.panels === "side");
+  /** The details beside the matrix as left on this device, and the empty drawer (FR-1087). */
+  let besideOpen = $state(panelOpen("Connections", "right", true));
+  let drawerOpen = $state(false);
+  const drawerShown = $derived(
+    drawerOpen || chosenFixture !== undefined || chosenRow !== undefined,
+  );
+  const detailsShown = $derived(beside ? besideOpen : drawerShown);
+
+  function closeDrawer() {
+    fixture = undefined;
+    row = undefined;
+    drawerOpen = false;
+  }
+
+  // @req FR-1087, FR-1101
+  function showDetails(open: boolean) {
+    if (beside) {
+      besideOpen = open;
+      storePanel("Connections", "right", open);
+    } else if (open) drawerOpen = true;
+    else closeDrawer();
+  }
+
+  function pickPage(id: string) {
+    asked = id === "all" ? "all" : Number(id);
+    storeTab("Connections", id);
+  }
 
   function pick(kind: "fixture" | "row", value: number | string) {
     if (kind === "fixture") {
@@ -44,6 +77,9 @@
       row = row === value ? undefined : (value as string);
       fixture = undefined;
     }
+    // A choice opens the details, also when they were closed.
+    if (beside && (fixture !== undefined || row !== undefined)) showDetails(true);
+    if (!beside) drawerOpen = false;
   }
   const address = (a: number, f: number) => `${a}.${f}`;
   const rowKey = (r: { pageIndex: number; index: number }) => `${r.pageIndex}/${r.index}`;
@@ -172,44 +208,52 @@
   {/if}
 {/snippet}
 
-<div class={["connections", { wide: ctx.layout === "wide", beside }]}>
-  <div class="titlebar">
-    <h1>Connections</h1>
-    {#if ctx.show.layouts.length > 1}
-      <label class="layoutpick">
-        <span class="visually-hidden">Layout</span>
-        <select bind:value={layoutName}>
-          {#each ctx.show.layouts as l (l.name)}
-            <option value={l.name}>{l.name}</option>
-          {/each}
-        </select>
-      </label>
-    {/if}
-    <!-- @req FR-435 -->
-    {#if layout}
-      <div class="tabs" role="tablist" aria-label="Page">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={page === "all"}
-          onclick={() => (page = "all")}
-        >
-          All
-        </button>
-        {#each layout.pages as p, i (i)}
-          <button type="button" role="tab" aria-selected={page === i} onclick={() => (page = i)}>
-            {p.name}
-          </button>
-        {/each}
-      </div>
-    {/if}
-    <span class="spacer"></span>
-    <div class="legend" aria-label="Legend">
-      {#each Object.entries(CHIP_COLOURS) as [name, colour] (name)}
-        <span><span class="mark" style:background={colour}></span>{name}</span>
+{#snippet layoutChoice()}
+  <label class="layoutpick">
+    <span class="visually-hidden">Layout</span>
+    <select bind:value={() => layout?.name, (v) => (layoutName = v)}>
+      {#each ctx.show.layouts as l (l.name)}
+        <option value={l.name}>{l.name}</option>
       {/each}
-    </div>
+    </select>
+  </label>
+{/snippet}
+
+<!-- @req FR-1086, FR-1101 -->
+{#snippet legend()}
+  <div class="legend" aria-label="Legend">
+    {#each Object.entries(CHIP_COLOURS) as [name, colour] (name)}
+      <span><span class="mark" style:background={colour}></span>{name}</span>
+    {/each}
   </div>
+{/snippet}
+
+<div class={["connections", { wide: ctx.layout === "wide", beside }]}>
+  <!-- @req FR-1080, FR-1090, FR-1101, FR-435 -->
+  <ViewBar
+    label="Connections"
+    name="Connections"
+    tabs={layout
+      ? {
+          label: "Page",
+          items: [
+            { id: "all", label: "All" },
+            ...layout.pages.map((p, i) => ({ id: String(i), label: p.name })),
+          ],
+          chosen: String(page),
+          onPick: pickPage,
+        }
+      : undefined}
+    filters={ctx.show.layouts.length > 1 ? layoutChoice : undefined}
+    help={legend}
+    right={[
+      {
+        label: "Details",
+        pressed: detailsShown,
+        onToggle: () => showDetails(!detailsShown),
+      },
+    ]}
+  />
 
   <div class="work">
     <div class="scroll">
@@ -287,7 +331,7 @@
         {/if}
       </div>
     </div>
-    {#if beside}
+    {#if beside && besideOpen}
       <aside class="details" aria-label="Details">
         <div class="dhead">
           <h2>
@@ -307,19 +351,15 @@
   </div>
 </div>
 
-{#if !beside && matrix && chosenFixture}
+{#if !beside && drawerShown}
   <Panel
-    title={`What affects ${chosenFixture.name}`}
+    title={chosenFixture
+      ? `What affects ${chosenFixture.name}`
+      : chosenRow
+        ? `What ${chosenRow.name} drives`
+        : "Details"}
     mode={ctx.panels}
-    onclose={() => (fixture = undefined)}
-  >
-    {@render fixtureDetails()}
-  </Panel>
-{:else if !beside && matrix && chosenRow}
-  <Panel
-    title={`What ${chosenRow.name} drives`}
-    mode={ctx.panels}
-    onclose={() => (row = undefined)}
+    onclose={closeDrawer}
   >
     {@render fixtureDetails()}
   </Panel>
@@ -341,41 +381,6 @@
   .connections.wide {
     margin: calc(-1 * var(--pad));
     height: calc(100% + 2 * var(--pad));
-  }
-  .titlebar {
-    flex: none;
-    min-height: 56px;
-    box-sizing: border-box;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 16px;
-    border-bottom: 1px solid var(--line);
-  }
-  h1 {
-    margin: 0;
-    font-size: 16px;
-  }
-  .tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .tabs button {
-    min-height: 36px;
-    padding: 0 14px;
-    font-size: var(--fs-button);
-    border-color: var(--line-strong);
-    background: var(--surface-2);
-    color: var(--muted);
-  }
-  .tabs button[aria-selected="true"] {
-    background: var(--accent-bg);
-    color: var(--text);
-  }
-  .spacer {
-    flex: 1;
   }
   .legend {
     display: flex;
