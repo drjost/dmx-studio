@@ -1,0 +1,16 @@
+[#US-637]
+= US-637: Fold, order and search the channels in Signal flow
+Status:: draft
+Traces to:: <<FR-1018>>, <<FR-1019>>, <<FR-1020>>, <<FR-1021>>, <<FR-1022>>
+
+As a lighting operator, I want to fold channels to the source that drives
+them, put the channels of a fixture type in my order and search them, so
+that I find the channel I need fast on a fixture with many channels.
+
+== Acceptance criteria
+
+* Given a Dimmer driven by Fader 1 through the group channel, when the operator folds its card, then it shows "Front wash · Dimmer › Fader 1", the value and how many rows are hidden; with Add up it shows "Add up of 3 sources".
+* Given Collapse all, when chosen, then every card is folded; Expand all unfolds every card.
+* Given a fixture type, when the operator moves Pan above Dimmer on one fixture, then every fixture of that type shows Pan first after saving and reopening, and the output does not change.
+* Given a Red channel at U1 address 42 and a source named "Fader 42", when the operator types "42", "U1.42", "U1 42" or "u1:42", then the Red card is shown, and "42" also shows the card with Fader 42 highlighted.
+* Given a folded card whose group channel stack contains "Rainbow", when the operator types "rain", then the card and the group stack open, the match is highlighted and the count is shown; "xyz" shows the no-match message.

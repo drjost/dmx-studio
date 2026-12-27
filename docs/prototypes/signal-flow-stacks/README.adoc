@@ -1,0 +1,34 @@
+= Signal flow stacks prototype (design canvas "Signal flow stacks")
+
+Reference design for the sources of a channel as ordered stacks with a mix
+mode, in the Signal flow view By fixture and By control and in the show
+settings (FR-1003 to FR-1030, NFR-092, US-634 to US-638, ADR-0123, all
+drafts). Made 2026-12-27 with drjost on a Design canvas; the live canvas is
+the private artifact https://claude.ai/artifact/FxkuLAGSHD2u2eFsLLYkNU.
+
+[cols="2,1,4",options="header"]
+|===
+|File |Status |Content
+|Main.dc.html |reference |"Signal flow · stacks per channel", 1440×1240: Signal flow By fixture for Wash 2. One card per channel: a narrow first column with the fold control (▾ / ▸), a drag handle and ▲ ▼ for the channel order; the stack rows top to bottom (Set by hand pinned on top, the group channel row such as "Front wash · Dimmer" that opens to its own stack with a mode choice, "Back to default" and "applies to Wash 1 · 2 · 3", then the direct sources), each row with ⠿ ▲ ▼, name, kind, value and state (counts, overruled, off, adds, in average); then the columns MIX MODE (read-only "Default for … · change it in Settings"), MASTERS and DMX OUTPUT. Above the cards: Collapse all, Expand all and a search field with a match count; a folded card shows the driving source as a path and how many rows are hidden.
+|ByControl.dc.html |reference |"Signal flow · by control", 1440×1240: the left list groups controls as Faders, Scenes, Effects and Palettes. The header shows the chosen control (here the scene Warm look) with playing/stopped and its level, and the chips "N output channels · M fixtures · K counts · J overruled". The output channels it influences are grouped in one section per group channel ("Front wash · Dimmer", "Front wash · Colour") and a section "Directly"; a group channel section shows its shared stack once with the row "this control", "Place 2 of 3 in this stack", ▲ ▼ and drag, and the mix mode. One row per output channel with OUTPUT CHANNEL, ADDRESS, THIS CONTROL THERE ("Counts", "Counts, mixed with others", "Overruled in the group by …", "Group overruled by …", "Overruled by …", "Overruled by Set by hand", "Off: this control is not sending"), SENDS and OUTPUT; a row opens to the whole read-only stack of that channel with a link to By fixture. Tools: fold per section in a first column, Collapse all, Expand all, search and "Only where overruled". No channel reordering.
+|Defaults.dc.html |reference |"Settings · mix defaults", 560×560: one mix mode per channel type (Intensity, Colour, Position, Beam/gobo/focus, Everything else) and the note that a new source joins a stack at the bottom.
+|canvas.json |- |Positions and titles of the artboards on the canvas and the "Try it" note.
+|===
+
+The files are canvas artboards (`<x-dc>` markup with `{{…}}` bindings and a
+`DCLogic` class); they need the canvas runtime (`support.js`, not in this
+repository) to render, so view them through the artifact link. The markup
+and the behaviour in the script, including the `mix` function of the six
+modes and the search matcher, are readable as plain text. Fixtures,
+sources and values in the artboards are examples. The on/off switches and
+sliders on the rows only simulate sources sending or changing; whether a
+row may be switched off by hand is open (Q-546).
+
+Decided after or beside the artboards (drjost, 2026-12-27), not all shown
+in them: a fixture channel stack never overrides its type's default; new
+sources join at the bottom; the channel order is saved per fixture type
+and does not affect mixing; a number in the search also matches names; By
+control lists output channels (one row per fixture channel), not stack
+cards. Open (Q-543 to Q-548): the phone view, what "changed" means for
+running effects, fades in the new modes, when a row is off, recalled scenes
+as one row, and a group channel set by hand in its stack.

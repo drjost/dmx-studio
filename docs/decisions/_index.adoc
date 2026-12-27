@@ -147,3 +147,5 @@ include::0115-a-fading-effect-blends-like-a-scene-fade-and-controls-are-looked-u
 include::0120-live-pages-watch-the-values-their-displays-and-faders-show.adoc[leveloffset=+1]
 
 include::0121-colours-are-referred-to-by-colour-name-resolved-through-the-master-palette.adoc[leveloffset=+1]
+
+include::0123-sources-of-a-channel-form-ordered-stacks-with-a-selectable-mix-mode.adoc[leveloffset=+1]

@@ -3697,6 +3697,8 @@ system shall output the highest of these values, where all recalled scenes
 count as one source per channel in which the latest scene wins with its fade,
 and each scene fader counts as a source of its own.
 
+To be replaced by:: FR-1007, FR-1009 and ADR-0123 (Highest wins becomes the mix default for Intensity); becomes obsolete when they are implemented (Signal flow rework decided by drjost, 2026-12-27)
+
 Source:: Q-225, Q-246
 
 [#FR-373]
@@ -3709,6 +3711,8 @@ While two or more sources give a value to a fixture channel other than
 intensity and none is set by hand, the system shall output the value of the
 source that changed last, treating a group channel and the fixture's own
 channel alike.
+
+To be replaced by:: FR-1007, FR-1009, FR-1012 and ADR-0123 (Last changed wins becomes the mix default for the other channel types); becomes obsolete when they are implemented (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-225
 
@@ -3724,6 +3728,8 @@ control, animation, set by hand), each with its name, the group channel it
 comes through, if any, and its level, or "nothing sends" if there is none.
 Refined by:: FR-700 (Q-450, drjost 2026-12-24)
 
+To be replaced by:: FR-1016 and FR-1023 (sources as stack rows); becomes obsolete when they are implemented (Signal flow rework decided by drjost, 2026-12-27)
+
 Source:: Q-226, prototype board Flow ("By fixture")
 
 [#FR-375]
@@ -3736,6 +3742,8 @@ While the Signal flow view shows a fixture channel, the system shall name the
 rule that decides its value (set by hand, highest value, latest change, or
 one source), mark the source whose value counts and mark every other source
 as overruled.
+
+To be replaced by:: FR-1016, FR-1017 and FR-1023 (mix modes and row states in place of the rule names); becomes obsolete when they are implemented (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-225, Q-226, prototype board Flow (rule labels BY HAND, HTP, LTP, ONE SOURCE)
 
@@ -3776,6 +3784,8 @@ the system shall list every fixture channel that it reaches, each with the
 group channel and processing it passes, its universe and address, the output
 value, and whether its value counts there or which source overrules it, or
 state that it reaches no fixture channel.
+
+To be replaced by:: FR-1025 to FR-1030 (By control with output channels grouped by the way they are reached); becomes obsolete when they are implemented (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-226, prototype board Flow ("By control")
 
@@ -6361,6 +6371,8 @@ when an input starts or stops sending (by kind in this order, then by name),
 with each input that sends nothing at the moment greyed and marked "not
 sending" in its place.
 
+To be replaced by:: FR-1016 (stack order in place of the order by kind and name); becomes obsolete when they are implemented (Signal flow rework decided by drjost, 2026-12-27)
+
 Source:: Q-456; replaces FR-700 when implemented
 
 [#FR-716]
@@ -6375,6 +6387,8 @@ flow view,
 the system shall list every fixture channel it is connected to, in patch
 order and then in channel order, also those it sends nothing to at the moment,
 each of these greyed and marked "not sending" in its place.
+
+To be replaced by:: FR-1025 and FR-1026 (By control with output channels grouped by the way they are reached); becomes obsolete when they are implemented (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-456; refines FR-378
 
@@ -7171,6 +7185,8 @@ kind in this order, then by name), with each input that sends nothing at the
 moment greyed and marked "not sending" in its place, and the effect
 instances that act after the mix (FR-816) listed after the mix.
 
+To be replaced by:: FR-1016 (stack order in place of the order by kind and name); becomes obsolete when they are implemented (Signal flow rework decided by drjost, 2026-12-27)
+
 Source:: Q-456, Q-500, ADR-0110; replaces FR-715 when the animations and Session clips and devices are removed
 
 [#FR-840]
@@ -7186,6 +7202,8 @@ control that feeds an input of an effect instance counting as connected to
 the channels of that instance, in patch order and then in channel order, also
 those it sends nothing to at the moment, each of these greyed and marked
 "not sending" in its place.
+
+To be replaced by:: FR-1025 to FR-1030 (By control with output channels grouped by the way they are reached); becomes obsolete when they are implemented (Signal flow rework decided by drjost, 2026-12-27)
 
 Source:: Q-456, Q-500, ADR-0110; replaces FR-716 when the animations are removed; drjost, 2026-12-26: a control that feeds an input of an instance counts as connected to its channels
 
@@ -7933,3 +7951,422 @@ one frame, and keep sending each universe 40 times per second with no gap
 longer than 50 ms.
 
 Source:: frame rate and gap from NFR-001; the panel and Live displays of other devices follow within NFR-090
+
+== Signal flow with source stacks
+
+These requirements follow the design canvas "Signal flow stacks" (prototype
+docs/prototypes/signal-flow-stacks) and drjost's decisions of 2026-12-27
+(ADR-0123, proposed). A *stack* is the ordered list of the sources of one
+channel; the order from top to bottom is priority (top = more important).
+Each group channel has a stack of its own sources, stored on the group
+channel and applied to all its member fixtures. Each fixture channel has a
+stack made of Set by hand (pinned on top), the row of its group channel, if
+any, and the sources that drive the fixture channel directly. Each stack is
+mixed by one *mix mode*. Once implemented, they take over FR-372, FR-373,
+FR-374, FR-375, FR-378, FR-715, FR-716, FR-839 and FR-840.
+
+[#FR-1003]
+=== FR-1003: The sources of a fixture channel form an ordered stack
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-018>>, <<NEED-044>>
+Priority:: should
+
+The system shall keep for each fixture channel one stack of rows, ordered
+from the most important at the top, made of the row Set by hand pinned on
+top (FR-371), the row of its group channel, if the fixture is in a group
+whose group channel is routed to that channel, and one row for each
+source that drives the fixture channel directly, such as a fader, a scene,
+the channel value of FR-721 or an effect instance targeting the fixture.
+
+Source:: drjost, 2026-12-27 (decisions 1, 2 and 5: stacks like the effect editor's Input column, top = more important, Set by hand pinned on top); prototype Main.dc.html
+
+[#FR-1004]
+=== FR-1004: A group channel has a stack of its own
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-001>>
+Priority:: should
+
+The system shall keep for each group channel one stack with a row for each
+source that drives the group channel, store it on the group channel, mix it
+by its mix mode, and give the result, after the processing of the group
+channel and the route of each fixture (FR-360), as the value of the group
+channel row in the stack of every routed member fixture channel.
+
+Source:: drjost, 2026-12-27 (decision 2: "two levels", the group channel stack applies to all its member fixtures); prototype Main.dc.html ("mixes its own sources with", "applies to Wash 1 · 2 · 3")
+
+[#FR-1005]
+=== FR-1005: The group channel row follows the group
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: should
+
+When a fixture joins a group, a group channel is added to its group or a
+route makes a group channel reach a fixture channel, the system shall add
+the group channel row to the stack of that fixture channel directly below
+Set by hand, and remove that row again when the fixture leaves the group or
+the group, the group channel or the route is deleted.
+
+As a fixture is in one group at most (FR-313), a fixture channel stack has
+at most one group channel row.
+
+Source:: drjost, 2026-12-27 (decision 2: the row is added automatically and disappears when the group or group channel is deleted); place below Set by hand as in the prototype and as migrated (FR-1024)
+
+[#FR-1006]
+=== FR-1006: A new source joins a stack at the bottom
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-044>>
+Priority:: should
+
+When a source is first connected to a group channel or a fixture channel,
+such as by linking a fader, storing the channel in a scene or targeting it
+with an effect instance, the system shall add its row at the bottom of that
+channel's stack and keep the order of the other rows.
+
+Source:: drjost, 2026-12-27 (decision 6); prototype Defaults.dc.html ("A new source always joins a stack at the bottom")
+
+[#FR-1007]
+=== FR-1007: Mix modes that pick one row
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-018>>
+Priority:: should
+
+While a stack is mixed by Top of list wins, Last changed wins, Highest wins
+or Lowest wins and none of its rows is set by hand, the system shall output
+the value of the sending row that is highest in the list, that changed last,
+that has the highest value or that has the lowest value respectively, where
+between rows that are equal by the mode the row higher in the list wins.
+
+Source:: drjost, 2026-12-27 (decision 3: "For Highest, Lowest and Last changed, the order breaks ties"); prototype Main.dc.html (MODES)
+
+[#FR-1008]
+=== FR-1008: Mix modes that combine all rows
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-018>>
+Priority:: should
+
+While a stack is mixed by Add up or by Average and none of its rows is set
+by hand, the system shall output the sum of the values of all sending rows,
+capped at 100 %, or the average of these values respectively, whatever
+their order.
+
+Source:: drjost, 2026-12-27 (decision 3: "Add up (sum, capped at 100 %), Average ... the order does not matter"); prototype Main.dc.html
+
+[#FR-1009]
+=== FR-1009: Mix defaults per channel type in the show settings
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-018>>
+Priority:: should
+
+The system shall keep in the settings of the show one mix mode per channel
+type, Intensity, Colour, Position, Beam, gobo and focus, and Everything
+else, starting with Highest wins for Intensity and Last changed wins for
+all others, let the operator change each of them under "Mix defaults", and
+apply a change at once to every stack that uses that default.
+
+Source:: drjost, 2026-12-27 (decision 4: default per channel type in show Settings); prototype Defaults.dc.html; the starting values give the behaviour of FR-372 and FR-373
+
+[#FR-1010]
+=== FR-1010: A group channel sets its own mix mode
+Status:: draft
+Traces to:: <<NEED-018>>
+Priority:: should
+
+When the operator chooses a mix mode for the stack of a group channel, the
+system shall mix that stack by the chosen mode and store it on the group
+channel, until the operator chooses "Back to default", which makes the stack
+use the default of its channel type again (FR-1009).
+
+Source:: drjost, 2026-12-27 (decision 4: a group channel overrides the default, with "Back to default"); prototype Main.dc.html (mode list in the open group channel row)
+
+[#FR-1011]
+=== FR-1011: A fixture channel stack uses the default of its type
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-044>>
+Priority:: should
+
+The system shall mix the stack of each fixture channel by the mix default
+of its channel type (FR-1009) and show that mode in the Signal flow view as
+read-only with the text "Default for", the channel type, and a link to the
+Mix defaults in the settings.
+
+Source:: drjost, 2026-12-27 (decision 4: a fixture channel stack never overrides); prototype Main.dc.html ("Default for … · change it in Settings")
+
+[#FR-1012]
+=== FR-1012: What counts as a change for Last changed wins
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-018>>
+Priority:: should
+
+While a stack is mixed by Last changed wins, the system shall take as the
+time of change of a row the last recall, move of a control, launch, start
+or stop, or update of its source, not the running of an effect or of
+smoothing, and for a group channel row the latest such time among the rows
+that count in the group channel stack.
+
+Source:: definition of a change in ADR-0060 (step Mix); prototype Main.dc.html (a group row carries the change time of its result); see Q-544
+
+[#FR-1013]
+=== FR-1013: Fading rows blend in every mix mode
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-003>>, <<NEED-001>>
+Priority:: should
+
+While a row fades in or out, such as an effect instance started or stopped
+with a fade time (FR-818) or crossfaded by a scene (FR-819), the system
+shall, for Add up, scale the row's value by its fade level, for Average,
+weight the row by its fade level, and for the modes that pick one row, blend
+the stack's output from its value without the row to its value with the row
+by the fade level.
+
+Source:: drjost, 2026-12-27 (task: define fades in the new modes); extends ADR-0115 ("blend like a scene fade"); see Q-545
+
+[#FR-1014]
+=== FR-1014: Effects that read the mixed value and masters act after the stack
+Status:: draft
+Traces to:: <<NEED-070>>, <<NEED-044>>, <<NEED-006>>
+Priority:: should
+
+The system shall apply effect instances that read the value before the
+effect (FR-816), relative modifiers, flash and the masters (mute and solo,
+group master, grand master, blackout, freeze) to the output of the fixture
+channel stack, after the mix, and never list them as rows of a stack.
+
+Source:: drjost, 2026-12-27 (decision 11); prototype Main.dc.html (note under the channels); keeps the order of ADR-0060 after its step Mix
+
+[#FR-1015]
+=== FR-1015: Reorder the rows of a stack
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-001>>
+Priority:: should
+
+When the operator drags a row of a stack to another place in the same
+stack, or moves it with its move up or move down button, the system shall
+put the row there, mix the stack in the new order from the next frame on,
+store the order in the show, and refuse to move a row into another stack
+or above Set by hand.
+
+Source:: drjost, 2026-12-27 (decision 7: drag and drop plus keyboard-accessible move up/down; a row moves only within its own stack); prototype Main.dc.html (⠿, ▲, ▼)
+
+[#FR-1016]
+=== FR-1016: Signal flow of a fixture: each channel as a stack
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-020>>
+Priority:: should
+
+When the operator picks a fixture in the Signal flow view, the system shall
+show for each of its channels a card with the rows of its stack as vertical
+rows in stack order, each with its name, its kind, its value and its state
+(counts, overruled, off, adds or in average), and a group channel row that
+opens on a click to show the group channel's own stack in the same
+way, with the fixtures it applies to.
+
+Source:: drjost, 2026-12-27 (decisions 1 and 2: rows like the effect editor's Input column, not wrapping chips; the group row opens to its stack); prototype Main.dc.html; takes the place of FR-374, FR-715 and FR-839 for the order and the layout
+
+[#FR-1017]
+=== FR-1017: Signal flow shows the mix mode of each stack
+Status:: draft
+Traces to:: <<NEED-044>>
+Priority:: should
+
+While the Signal flow view shows a channel card, the system shall show the
+mix mode of the fixture channel stack with a one-line explanation, the mix
+mode of an opened group channel stack as a choice the operator changes there
+(FR-1010), and the masters and the DMX output of the channel as in FR-376
+and FR-377.
+
+Source:: drjost, 2026-12-27 (decisions 3 and 4); prototype Main.dc.html (columns MIX MODE, MASTERS, DMX OUTPUT); takes the place of FR-375 for the rule names
+
+[#FR-1018]
+=== FR-1018: Fold a channel to the source that drives it
+Status:: draft
+Traces to:: <<NEED-044>>
+Priority:: should
+
+When the operator folds a channel card with the fold control in its first
+column, the system shall show only the source that drives the channel, as a
+path such as "Front wash · Dimmer › Fader 1" when it comes through the
+group channel, or "Add up of N sources" or "Average of N sources" for those
+modes, with its value and the number of hidden rows.
+
+Source:: drjost, 2026-12-27 (decision 8); prototype Main.dc.html (▾ / ▸, folded summary)
+
+[#FR-1019]
+=== FR-1019: Collapse all and Expand all
+Status:: draft
+Traces to:: <<NEED-044>>
+Priority:: should
+
+When the operator chooses Collapse all or Expand all in the Signal flow
+view, the system shall fold or unfold every channel card of the view.
+
+Source:: drjost, 2026-12-27 (decision 8); prototype Main.dc.html
+
+[#FR-1020]
+=== FR-1020: Reorder the channels of a fixture type for display
+Status:: draft
+Traces to:: <<NEED-044>>
+Priority:: should
+
+When the operator drags a channel card by its handle in the first column, or
+moves it with its move up or move down button, the system shall show the
+channels in the new order for every fixture of that fixture type, store the
+order per fixture type in the show, and leave the mix unchanged.
+
+Source:: drjost, 2026-12-27 (decision 9: order per fixture type, display only); prototype Main.dc.html (first column ⠿, ▲, ▼)
+
+[#FR-1021]
+=== FR-1021: Search the Signal flow view
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-020>>
+Priority:: should
+
+When the operator types into the search field of the Signal flow view, the
+system shall match the text against channel names, source names including
+those inside group channel stacks, the fixture channel number and the DMX
+address written as "42", "U1.42", "U1 42" or "u1:42" in any letter case,
+and let a number also match every name that contains it.
+
+Source:: drjost, 2026-12-27 (decision 10: search for the channel number, and a number also in names); prototype Main.dc.html (search field)
+
+[#FR-1022]
+=== FR-1022: Show the search results
+Status:: draft
+Traces to:: <<NEED-044>>
+Priority:: should
+
+While the search field of the Signal flow view holds text, the system shall
+hide every channel card without a match, open folded cards and group channel
+stacks that contain a match, highlight each match, show the number of
+matching channels, and show "No channel or source matches" with the text
+when nothing matches.
+
+Source:: drjost, 2026-12-27 (decision 10); prototype Main.dc.html ("{{ found }}", no-match message)
+
+[#FR-1023]
+=== FR-1023: The Signal flow report carries the stacks
+Status:: draft
+Traces to:: <<NEED-044>>
+Priority:: should
+
+When a client watches a fixture or a control in Signal flow, the system
+shall report for each watched fixture channel the mix mode and whether it is
+the default, the rows in stack order with source, kind, value and state
+(counts, overruled, off, adds or in average), the group channel stack with
+its own mode and rows, and the output value, all computed by the same mix
+that makes the frame.
+
+Source:: drjost, 2026-12-27 (task: the report needs the mode, the stack order and the state of each row); ADR-0060 (report and frame from one function); takes the place of the rule names ByHand, Highest, Latest, OneSource and Nothing
+
+[#FR-1024]
+=== FR-1024: Open older shows with stacks that keep their behaviour
+Status:: draft
+Traces to:: <<NEED-001>>, <<NEED-018>>
+Priority:: should
+
+When the system opens a show without stacks, it shall build every group
+channel stack and fixture channel stack from the sources connected to the
+channel, the group channel row directly below Set by hand and the other
+rows in the order of FR-839 (by kind, then by name), set every stack to the
+default of its type with the defaults of FR-1009, and store the stacks and
+modes when the show is next saved.
+
+Source:: ADR-0123 (migration); the defaults reproduce FR-372 and FR-373
+
+[#FR-1025]
+=== FR-1025: Signal flow of a control: header and counts
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-048>>
+Priority:: should
+
+When the operator picks a control from the list of Faders, Scenes, Effects
+and Palettes in the Signal flow view, the system shall show its name, its
+state (playing or stopped) and its level, and the counts of the output
+channels it influences, of their fixtures, of the output channels where it
+counts and of those where it is overruled.
+
+Source:: drjost, 2026-12-27 ("see what output channel a control influences, so there should be multiple output channels per control"); prototype ByControl.dc.html (header, count chips "N output channels · M fixtures · K counts · J overruled"); takes the place of FR-378, FR-716 and FR-840
+
+[#FR-1026]
+=== FR-1026: Signal flow of a control: output channels by the way they are reached
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-048>>
+Priority:: should
+
+While the Signal flow view shows a control, the system shall list every
+fixture channel the control influences as one row, in one section per group
+channel it reaches them through and a section "Directly" for those it drives
+without a group channel, each row with fixture and channel name, channel
+number and DMX address, the state of the control there, the value the
+control sends and the output value with a DMX bar.
+
+Source:: drjost, 2026-12-27; prototype ByControl.dc.html (sections "Front wash · Dimmer", "Front wash · Colour", "Directly"; columns OUTPUT CHANNEL, ADDRESS, THIS CONTROL THERE, SENDS, OUTPUT); a scene gives one row per stored channel
+
+[#FR-1027]
+=== FR-1027: Signal flow of a control: the shared group stack once per section
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-018>>
+Priority:: should
+
+While the Signal flow view shows a control, the system shall show in the
+header of each group channel section the stack of that group channel once,
+with the control's row marked "this control" and the text "Place P of N in
+this stack", and let the operator reorder its rows (FR-1015) and choose its
+mix mode (FR-1010) there, with no shared stack in the section "Directly".
+
+Source:: drjost, 2026-12-27; prototype ByControl.dc.html ("Change its priority in the stack at the top of each group"); priority of direct rows is changed in By fixture
+
+[#FR-1028]
+=== FR-1028: Signal flow of a control: where it stands on each output channel
+Status:: draft
+Traces to:: <<NEED-044>>
+Priority:: should
+
+While the Signal flow view shows a control, the system shall state on each
+output channel row "Counts", "Counts, mixed with others" for Add up or
+Average, "Overruled in the group by" with the winning row of the group
+channel stack, "Group overruled by" with the winning row of the fixture
+channel stack, "Overruled by" with the winning direct row, "Overruled by Set
+by hand", or "Off: this control is not sending".
+
+Source:: drjost, 2026-12-27; prototype ByControl.dc.html (column THIS CONTROL THERE)
+
+[#FR-1029]
+=== FR-1029: Signal flow of a control: open the whole stack of an output channel
+Status:: draft
+Traces to:: <<NEED-044>>
+Priority:: should
+
+When the operator opens an output channel row in the By control view, the
+system shall show the whole stack of that fixture channel read-only with its
+mix mode marked as the default, the control's row in bold and a link that
+opens the fixture in By fixture.
+
+Source:: drjost, 2026-12-27; prototype ByControl.dc.html ("Whole stack of … · (default) · open in By fixture")
+
+[#FR-1030]
+=== FR-1030: Signal flow of a control: fold, search and filter
+Status:: draft
+Traces to:: <<NEED-044>>
+Priority:: should
+
+While the Signal flow view shows a control, the system shall fold or unfold
+a section with the fold control in its first column and all sections with
+Collapse all and Expand all, filter the rows by the search of FR-1021 on
+fixture name, channel name, channel number and DMX address, and with "Only
+where overruled" show only the rows where the control is overruled.
+
+Source:: drjost, 2026-12-27; prototype ByControl.dc.html (Collapse all, Expand all, search, "Only where overruled", "No output channel matches"); no channel reordering in this view
+
+[#NFR-092]
+=== NFR-092: Mixing stacks keeps the output steady
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-001>>, <<NEED-044>>
+
+While 4 universes on a Raspberry Pi 4 have every channel driven by a stack
+of up to 8 rows, part of them through group channel stacks with modes other
+than the defaults, effects run on them and one client watches a Signal flow
+view of 20 fixtures, the system shall send each universe 40 times per second
+with no gap longer than 50 ms.
+
+Source:: NFR-001 (steady output); ADR-0123 (performance)

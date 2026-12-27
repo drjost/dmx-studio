@@ -1,0 +1,17 @@
+[#US-634]
+= US-634: Mix each channel by an ordered stack of its sources
+Status:: draft
+Traces to:: <<FR-1003>>, <<FR-1004>>, <<FR-1005>>, <<FR-1006>>, <<FR-1007>>, <<FR-1008>>, <<FR-1012>>, <<FR-1013>>, <<FR-1014>>, <<FR-1024>>, <<NFR-092>>
+
+As a lighting operator, I want the sources of each channel in an order that
+means priority, with a group channel's sources ordered once for all its
+fixtures, so that I can tell and decide which source drives a light.
+
+== Acceptance criteria
+
+* Given a fixture in group Front wash with Fader 1 on the group channel Dimmer and Fader 9 on the fixture's own Dimmer, when the fixture's stack is read, then it lists Set by hand, then the row "Front wash · Dimmer" holding Fader 1, then Fader 9.
+* Given a Colour stack in Top of list wins with two sending rows, when the lower row changes, then the output keeps the value of the upper row; with Last changed wins it takes the lower row's value.
+* Given Highest wins and two rows at 60 %, when the stack is mixed, then the upper row counts and the lower one is overruled; given Add up with 70 % and 50 %, then the output is 100 %.
+* Given an older show with HTP intensity and LTP colour, when it is opened, then every channel outputs the same value as before and every stack uses the defaults.
+* Given a fixture that leaves its group, when its stack is read, then the group channel row is gone and the other rows keep their order; a newly linked fader joins at the bottom.
+* Given an effect instance that fades in over 2 s on a Last changed wins stack, when it starts, then the output blends from the old value to the effect's value over 2 s without a jump.
