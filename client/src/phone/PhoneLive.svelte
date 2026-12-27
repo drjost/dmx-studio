@@ -140,31 +140,34 @@
 {#if session}
   <PhoneSession show={ctx.show} send={ctx.send} />
 {:else}
-  <div class="scroll">
-    {#if !layout}
-      <p class="note">
-        No layout yet. Make one in the Live page editor under More; the controls then show here.
-      </p>
-    {:else}
-      <!-- @req FR-382, FR-504 -->
-      <div class="grid">
-        {#each placed as control (`${control.name}:${control.x}:${control.y}`)}
-          <div
-            class="cell"
-            style:grid-column={`${control.x} / span ${control.w}`}
-            style:grid-row={`${control.y} / span ${control.h}`}
-          >
-            <PhoneControl {control} show={ctx.show} selection={ctx.selection} send={ctx.send} />
-            <PlacementMark count={placementCount(ctx.show.layouts, control)} />
-          </div>
-        {/each}
-      </div>
-      <p class="note">
-        Controls follow the page order of the desktop page, 4 columns wide. Arrange pages on a
-        tablet or computer.
-      </p>
-    {/if}
-  </div>
+  <!-- @req FR-505: a page starts at its top, wherever the page before was scrolled to -->
+  {#key `${layout?.name}:${current}`}
+    <div class="scroll">
+      {#if !layout}
+        <p class="note">
+          No layout yet. Make one in the Live page editor under More; the controls then show here.
+        </p>
+      {:else}
+        <!-- @req FR-382, FR-504 -->
+        <div class="grid">
+          {#each placed as control (`${control.name}:${control.x}:${control.y}`)}
+            <div
+              class="cell"
+              style:grid-column={`${control.x} / span ${control.w}`}
+              style:grid-row={`${control.y} / span ${control.h}`}
+            >
+              <PhoneControl {control} show={ctx.show} selection={ctx.selection} send={ctx.send} />
+              <PlacementMark count={placementCount(ctx.show.layouts, control)} />
+            </div>
+          {/each}
+        </div>
+        <p class="note">
+          Controls follow the page order of the desktop page, 4 columns wide. Arrange pages on a
+          tablet or computer.
+        </p>
+      {/if}
+    </div>
+  {/key}
 {/if}
 
 <style>

@@ -956,6 +956,23 @@
     width: 34px;
     height: auto;
   }
+  /* @req NFR-020: touch size for what is not a button; app.css covers buttons. */
+  @media (pointer: coarse) {
+    .channels label {
+      flex: 1;
+    }
+    .channels input {
+      width: min(100%, var(--touch));
+      min-width: 34px;
+    }
+    .ab select {
+      height: var(--touch);
+    }
+    /* "B ·" beside the choice: a card one cell high has no room for it above. */
+    .ab .b {
+      flex-direction: row;
+    }
+  }
   .letter {
     font-size: 12px;
     font-weight: 800;

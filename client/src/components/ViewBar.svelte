@@ -656,5 +656,12 @@
     .vb-item {
       min-height: var(--live-h);
     }
+    /* @req NFR-020: the frame scrolls, so it cuts off the touch area of app.css. */
+    .vb-seg {
+      padding: 1px;
+    }
+    .vb-seg :global(button) {
+      min-height: var(--touch);
+    }
   }
 </style>

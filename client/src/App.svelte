@@ -534,7 +534,8 @@
   }
   .shell.layout-phone.tabs-rail {
     --sheet-left: var(--rail-w);
-    --sheet-right: 96px;
+    /* The masters strip: 96 px, its padding and its line (Masters.svelte). */
+    --sheet-right: calc(96px + 2 * var(--gap) + 1px);
   }
   .top {
     min-height: var(--top-h);
