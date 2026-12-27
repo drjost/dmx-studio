@@ -75,7 +75,7 @@ fn the_grand_master_at_half_halves_the_intensity_of_an_active_scene() {
 fn the_grand_master_scales_scene_faders_and_manual_changes() {
     let (mut engine, ids) = front();
     engine.set_scene_fader("Front", Percent(100.0)).unwrap();
-    // Above the fader, as the highest intensity wins (FR-372).
+    // Above the fader, as the highest intensity wins (FR-1037).
     engine.set(&ids[1..], Attribute::Intensity, Percent(90.0));
 
     engine.set_grand_master(Percent(50.0));

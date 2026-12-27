@@ -41,6 +41,8 @@ pub use values::{
 pub use channel_value::ChannelValue;
 use channel_value::ValueChannel;
 use mixing::{ChannelMix, GroupSend, Mode as MixMode};
+mod rows;
+pub use mixing::RowState;
 pub use mixing::{
     ChannelRoute, ChannelSource, ChannelsReport, FixtureFlow, FlowChannel, FlowMaster,
     FlowProcessing, FlowQuery, FlowReport, FlowSource, GroupChannel, GroupChannelKind,
@@ -48,6 +50,8 @@ pub use mixing::{
     OfferedAttribute, PROGRAMMER, Processing, ResponseCurve, SourceKind,
 };
 pub use palettes::{DEFAULT_COLOUR_NAMES, DEFAULT_FADE_MS, PaletteChange};
+use rows::ChannelSettings;
+pub use rows::{ChannelMixSetting, ChannelRule, ChannelType, MixDefaults, RowKey, RowKind};
 use session::ColumnRun;
 pub use session::{Cell, ColumnState, Quantise, Queued, Session, SessionState};
 
@@ -936,7 +940,7 @@ pub struct Engine {
     transition: Option<Transition>,
     fixtures: Vec<Fixture>,
     /// The scenes and the changes no control names: one source per
-    /// channel in which the latest change wins (FR-372, Q-246).
+    /// channel in which the latest change wins (FR-1040, Q-246).
     values: HashMap<(FixtureId, Attribute), Value>,
     /// The scene that set each value of `values`; none for other changes.
     origins: HashMap<(FixtureId, Attribute), String>,
@@ -1021,6 +1025,12 @@ pub struct Engine {
     show_tempo: ShowTempo,
     /// The effect definitions and instances (ADR-0110).
     effects: effects::EffectEngine,
+    /// The source order and own rule of the fixture channels (ADR-0124).
+    channel_mix: BTreeMap<(FixtureId, Attribute), ChannelSettings>,
+    /// The default rule of each channel type (FR-1037).
+    mix_defaults: MixDefaults,
+    /// The display order of the channels by fixture type (FR-1020).
+    channel_orders: BTreeMap<String, Vec<Attribute>>,
 }
 
 /// The lowest and highest show tempo in beats per minute (FR-381).
@@ -1167,6 +1177,7 @@ impl Engine {
                 *f = new;
             }
         }
+        self.settle_rows();
         Ok(())
     }
 
@@ -1368,6 +1379,7 @@ impl Engine {
         self.leave_groups(fixtures);
         self.placements.retain(|p| !gone(&p.fixture));
         self.values.retain(|(id, _), _| !gone(id));
+        self.channel_mix.retain(|(id, _), _| !gone(id));
         self.origins.retain(|(id, _), _| !gone(id));
         self.hand.retain(|(id, _), _| !gone(id));
         for values in self.controls.values_mut() {
@@ -1573,6 +1585,7 @@ impl Engine {
     pub fn set(&mut self, fixtures: &[FixtureId], attribute: Attribute, level: Percent) {
         self.order += 1;
         self.end_fallback();
+        let mut set = Vec::new();
         for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
             if fixture.channels.contains(&attribute) {
                 let order = self.order;
@@ -1583,8 +1596,18 @@ impl Engine {
                 if is_colour(attribute) {
                     self.showing.remove(&fixture.id);
                 }
+                set.push((fixture.id, attribute));
             }
         }
+        for key in set {
+            self.join_scenes(key);
+        }
+    }
+
+    /// Lists the row of the scenes and unnamed changes on a channel.
+    // @req FR-1034
+    fn join_scenes(&mut self, key: (FixtureId, Attribute)) {
+        self.join_row(key, RowKind::Scenes, "", None);
     }
 
     /// Sets how pan and tilt of `fixture` are mounted; every position it
@@ -1686,10 +1709,17 @@ impl Engine {
         self.order += 1;
         self.end_fallback();
         let order = self.order;
-        self.channel_controls.insert(
-            (universe, channel, source.to_string()),
-            Override { value, order },
-        );
+        let first = self
+            .channel_controls
+            .insert(
+                (universe, channel, source.to_string()),
+                Override { value, order },
+            )
+            .is_none();
+        // @req FR-1034
+        if first && let Some(key) = self.fixture_channel(universe, channel) {
+            self.join_row(key, RowKind::Control, source, None);
+        }
         Ok(())
     }
 
@@ -1812,6 +1842,8 @@ impl Engine {
             Some(existing) => *existing = scene,
             None => self.scenes.push(scene),
         }
+        // @req FR-1034
+        self.settle_rows();
         Ok(())
     }
 
@@ -1841,6 +1873,11 @@ impl Engine {
         if self.status_recall.as_deref() == Some(from) {
             self.status_recall = Some(to.clone());
         }
+        self.rename_rows(|row| {
+            if row.kind == RowKind::Fader && row.name == from {
+                row.name.clone_from(&to);
+            }
+        });
         self.scenes[index].name = to;
         Ok(())
     }
@@ -1851,6 +1888,7 @@ impl Engine {
         let index = self.scene_index(name)?;
         self.scenes.remove(index);
         self.scene_faders.remove(name);
+        self.forget_rows(|row| row.kind == RowKind::Fader && row.name == name);
         if self.fallback.as_deref() == Some(name) {
             self.fallback = None;
         }
@@ -1875,7 +1913,10 @@ impl Engine {
                 level: Percent(level.0.min(100.0)),
                 order: self.order,
             };
-            self.scene_faders.insert(name.to_string(), fader);
+            // @req FR-1034
+            if self.scene_faders.insert(name.to_string(), fader).is_none() {
+                self.settle_rows();
+            }
         }
         Ok(())
     }
@@ -1960,6 +2001,11 @@ impl Engine {
         }
         // @req FR-441
         self.rename_column_data(from, &to);
+        self.rename_rows(|row| {
+            if row.group.as_deref() == Some(from) {
+                row.group = Some(to.clone());
+            }
+        });
         self.groups[index].name = to;
         self.settle_effects();
         Ok(())
@@ -2024,6 +2070,7 @@ impl Engine {
         self.forget_value_group(name, None);
         // @req FR-441
         self.forget_column(name);
+        self.forget_rows(|row| row.group.as_deref() == Some(name));
         Ok(())
     }
 
@@ -2052,6 +2099,7 @@ impl Engine {
         self.end_fallback();
         let order = self.order;
         let mut coloured = Vec::new();
+        let mut set = Vec::new();
         for fixture in self.fixtures.iter().filter(|f| fixtures.contains(&f.id)) {
             let levels = colour_levels(fixture, value);
             if levels.is_empty() {
@@ -2067,8 +2115,12 @@ impl Engine {
                     },
                 );
                 self.fades.remove(&key);
+                set.push(key);
             }
             coloured.push(fixture.id);
+        }
+        for key in set {
+            self.join_scenes(key);
         }
         coloured
     }
@@ -2557,6 +2609,8 @@ impl Engine {
             Some(existing) => *existing = layout,
             None => self.layouts.push(layout),
         }
+        // @req FR-1034
+        self.settle_rows();
         Ok(())
     }
 
@@ -2666,7 +2720,7 @@ impl Engine {
 
     /// Starts the fade to the scene `name` at `now`: continuous attributes
     /// change linearly over the fade time, stepped ones switch at once.
-    // @req FR-372, FR-013, FR-014
+    // @req FR-1037, FR-013, FR-014
     // @req FR-110, FR-111, FR-112, FR-521
     pub fn recall_scene(&mut self, name: &str, now: Instant) -> Result<(), EngineError> {
         self.recall(name, now, false)
@@ -2711,6 +2765,7 @@ impl Engine {
                 },
             );
             self.origins.insert(key, scene.name.clone());
+            self.join_scenes(key);
             let split = split_of(scene, value.attribute);
             let stepped = value.attribute.is_stepped();
             let in_black = dark.contains(&value.fixture)
@@ -2816,6 +2871,7 @@ impl Engine {
                 }
                 let key = (position.fixture, attribute);
                 let from = self.current(key, now);
+                self.join_scenes(key);
                 self.values.insert(
                     key,
                     Value {
@@ -2949,6 +3005,12 @@ impl Engine {
             .fallback
             .clone()
             .filter(|name| self.scenes.iter().any(|s| &s.name == name));
+        // @req FR-1044
+        self.load_mix(
+            &project.channel_mix,
+            project.mix_defaults,
+            &project.channel_orders,
+        );
         // @req FR-078, FR-082
         self.master_timeout = project.master_timeout_s.map(|s| {
             Duration::from_secs(u64::from(s)).clamp(MASTER_TIMEOUT_MIN, MASTER_TIMEOUT_MAX)
@@ -3126,7 +3188,7 @@ impl Engine {
     /// animations, the channels set by hand, the flashes and the masters
     /// (ADR-0060).
     // @req FR-004, FR-013, FR-130, FR-036, FR-037, FR-200, FR-206
-    // @req FR-339, FR-371, FR-372, FR-373, FR-537, FR-538, FR-539
+    // @req FR-339, FR-371, FR-1036, FR-1037, FR-1040, FR-537, FR-538, FR-539
     fn live_frame(&self, now: Instant) -> Frame {
         self.mastered_frame(self.mixed_frame(now), now)
     }
@@ -3538,6 +3600,7 @@ impl Engine {
             },
         );
         self.origins.insert(key, scene.to_string());
+        self.join_scenes(key);
         self.fades.remove(&key);
         if is_colour(value.attribute) {
             self.showing.remove(&value.fixture);
@@ -4080,7 +4143,7 @@ pub enum Command {
         positions: Vec<StoredPosition>,
         fade_ms: u32,
     },
-    /// Sends a level from a named control to fixtures (FR-372, FR-373).
+    /// Sends a level from a named control to fixtures (FR-1037, FR-1040).
     SetFrom {
         source: String,
         fixtures: Vec<FixtureId>,
@@ -4167,6 +4230,35 @@ pub enum Command {
     SetGroupMaster {
         group: String,
         level: Percent,
+    },
+    /// Moves a source of a fixture channel above `before`, or to the bottom
+    /// (FR-1043).
+    MoveSource {
+        fixture: FixtureId,
+        attribute: Attribute,
+        source: RowKey,
+        before: Option<RowKey>,
+    },
+    /// Gives a fixture channel its own mix rule, or the default (FR-1038).
+    SetChannelRule {
+        fixture: FixtureId,
+        attribute: Attribute,
+        rule: Option<ChannelRule>,
+    },
+    /// Copies the rule of a channel to every fixture of its type (FR-1039).
+    ApplyRuleToType {
+        fixture: FixtureId,
+        attribute: Attribute,
+    },
+    /// Sets the default mix rule of a channel type (FR-1037).
+    SetMixDefault {
+        channel_type: ChannelType,
+        rule: ChannelRule,
+    },
+    /// Sets the display order of the channels of a fixture type (FR-1020).
+    SetChannelOrder {
+        fixture_type: String,
+        channels: Vec<Attribute>,
     },
     /// Blocks the engine thread, as a hang does. For tests only; devices
     /// cannot send it.
@@ -4456,6 +4548,18 @@ pub struct State {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<EffectCellError>>")]
     pub effect_errors: Vec<EffectCellError>,
+    /// The default mix rule of each channel type (FR-1037).
+    #[ts(optional, as = "Option<MixDefaults>")]
+    pub mix_defaults: MixDefaults,
+    /// The display order of the channels by fixture type (FR-1020).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[ts(optional, as = "Option<BTreeMap<String, Vec<Attribute>>>")]
+    pub channel_orders: BTreeMap<String, Vec<Attribute>>,
+    /// The source order and own rule of the fixture channels, for the
+    /// project that is saved; devices get them in the Signal flow report.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub channel_mix: Vec<ChannelMixSetting>,
 }
 
 /// The position of a fader or knob, as devices show it (FR-401, FR-009).
@@ -4973,6 +5077,32 @@ impl Worker {
                 Ok(())
             }
             Command::SetGroupMaster { group, level } => self.engine.set_group_master(&group, level),
+            // @req FR-1043
+            Command::MoveSource {
+                fixture,
+                attribute,
+                source,
+                before,
+            } => self
+                .engine
+                .move_source(fixture, attribute, &source, before.as_ref()),
+            // @req FR-1038, FR-1039, FR-1037, FR-1020
+            Command::SetChannelRule {
+                fixture,
+                attribute,
+                rule,
+            } => self.engine.set_channel_rule(fixture, attribute, rule),
+            Command::ApplyRuleToType { fixture, attribute } => {
+                self.engine.apply_rule_to_type(fixture, attribute)
+            }
+            Command::SetMixDefault { channel_type, rule } => {
+                self.engine.set_mix_default(channel_type, rule);
+                Ok(())
+            }
+            Command::SetChannelOrder {
+                fixture_type,
+                channels,
+            } => self.engine.set_channel_order(&fixture_type, channels),
             Command::LoadProject { project, fade } => {
                 self.engine.load_project(&project, Instant::now(), fade)?;
                 let assigned: Vec<u16> = self.output.routes().keys().copied().collect();
@@ -5367,6 +5497,9 @@ impl Worker {
             refused_effects: self.engine.refused_effects().to_vec(),
             per_fixture_outputs: self.engine.per_fixture_outputs(),
             effect_errors: self.engine.effect_errors(),
+            mix_defaults: self.engine.mix_defaults(),
+            channel_orders: self.engine.channel_orders().clone(),
+            channel_mix: self.engine.channel_mix(),
         }
     }
 }

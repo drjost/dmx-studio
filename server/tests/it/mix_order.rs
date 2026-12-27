@@ -215,7 +215,9 @@ fn a_new_source_joins_at_the_bottom_whatever_its_name() {
 
     // The first scene that holds the channel.
     engine.set(&ids[..1], INTENSITY, Percent(30.0));
-    engine.save_scene("Look", &ids[..1], Duration::ZERO).unwrap();
+    engine
+        .save_scene("Look", &ids[..1], Duration::ZERO)
+        .unwrap();
     // An effect instance that targets it.
     engine.set_effect_definition(sawtooth("Ramp", 2.0)).unwrap();
     engine
@@ -367,7 +369,9 @@ fn a_channel_keeps_its_own_rule_until_back_to_default() {
 #[test]
 fn apply_to_all_copies_the_rule_to_the_fixtures_of_the_type_only() {
     let (mut engine, ids) = two_faders();
-    engine.move_source(ids[0], RED, &row("B"), Some(&row("A"))).unwrap();
+    engine
+        .move_source(ids[0], RED, &row("B"), Some(&row("A")))
+        .unwrap();
     engine
         .set_channel_rule(ids[0], INTENSITY, Some(ChannelRule::Add))
         .unwrap();
@@ -397,8 +401,12 @@ fn a_recall_and_a_move_are_changes_but_a_running_effect_is_not() {
     let (mut engine, ids) = rig();
     let start = Instant::now();
     engine.set(&ids[..2], RED, Percent(20.0));
-    engine.save_scene("Look", &ids[..2], Duration::ZERO).unwrap();
-    engine.set_effect_definition(steady("Level", 255.0)).unwrap();
+    engine
+        .save_scene("Look", &ids[..2], Duration::ZERO)
+        .unwrap();
+    engine
+        .set_effect_definition(steady("Level", 255.0))
+        .unwrap();
     engine
         .set_effect_instance(on_group("Full", "Level", "Front", RED))
         .unwrap();
@@ -423,7 +431,9 @@ fn fading(level: f32) -> (Engine, Vec<FixtureId>, Instant) {
     let start = Instant::now();
     engine.set_from("A", &ids[..1], RED, Percent(40.0));
     engine.set_from("A", &ids[..1], INTENSITY, Percent(40.0));
-    engine.set_effect_definition(steady("Level", level)).unwrap();
+    engine
+        .set_effect_definition(steady("Level", level))
+        .unwrap();
     let mut instance: EffectInstance = on_group("Fade", "Level", "Front", RED);
     instance.fade_ms = 2000;
     instance.channels = common::effects::drives(&[("Level", RED)]);
@@ -451,7 +461,11 @@ fn half_way(level: f32, rule: ChannelRule, effect_on_top: bool) -> u8 {
 // @req US-639, FR-1041
 #[test]
 fn a_fading_source_scales_in_add_up_and_is_weighted_in_the_average() {
-    assert_near(half_way(255.0, ChannelRule::Add, false), 90.0, "40 + half of 100");
+    assert_near(
+        half_way(255.0, ChannelRule::Add, false),
+        90.0,
+        "40 + half of 100",
+    );
     assert_near(
         half_way(255.0, ChannelRule::Average, false),
         60.0,
@@ -463,7 +477,11 @@ fn a_fading_source_scales_in_add_up_and_is_weighted_in_the_average() {
 #[test]
 fn a_fading_source_blends_the_output_under_the_rules_that_pick_one() {
     assert_near(half_way(255.0, ChannelRule::Latest, false), 70.0, "latest");
-    assert_near(half_way(255.0, ChannelRule::Highest, false), 70.0, "highest");
+    assert_near(
+        half_way(255.0, ChannelRule::Highest, false),
+        70.0,
+        "highest",
+    );
     assert_near(half_way(51.0, ChannelRule::Lowest, false), 30.0, "lowest");
     assert_near(half_way(255.0, ChannelRule::Top, true), 70.0, "top");
     assert_near(half_way(255.0, ChannelRule::Top, false), 40.0, "below");
@@ -568,7 +586,9 @@ fn older_show() -> (Engine, Vec<FixtureId>) {
     let (mut engine, ids) = rig();
     engine.set(&ids[..2], INTENSITY, Percent(35.0));
     engine.set(&ids[..2], RED, Percent(80.0));
-    engine.save_scene("Look", &ids[..2], Duration::ZERO).unwrap();
+    engine
+        .save_scene("Look", &ids[..2], Duration::ZERO)
+        .unwrap();
     engine.set_effect_definition(sawtooth("Ramp", 2.0)).unwrap();
     let mut breathe = on_group("Breathe", "Ramp", "Front", INTENSITY);
     through(&mut breathe, "Level", "Front", "Intensity");
@@ -718,7 +738,9 @@ fn the_report_carries_rule_kind_levels_and_the_order_of_changes() {
 fn a_connected_source_that_sends_nothing_keeps_its_row() {
     let (mut engine, ids) = rig();
     engine.set(&ids[..1], RED, Percent(30.0));
-    engine.save_scene("Look", &ids[..1], Duration::ZERO).unwrap();
+    engine
+        .save_scene("Look", &ids[..1], Duration::ZERO)
+        .unwrap();
     engine
         .set_layout(layout(&[("A", on_front("Red"))]))
         .unwrap();
@@ -727,7 +749,10 @@ fn a_connected_source_that_sends_nothing_keeps_its_row() {
 
     let [a]: [FlowSource; 1] = flow.sources.try_into().unwrap();
     assert_eq!(a.state, RowState::NotSending);
-    assert_eq!((a.sent, a.level, a.counts, a.changed), (0.0, 0.0, false, None));
+    assert_eq!(
+        (a.sent, a.level, a.counts, a.changed),
+        (0.0, 0.0, false, None)
+    );
     assert_eq!(a.group.as_deref(), Some("Front"));
     assert_eq!(flow.rule, MixRule::Nothing);
 }
@@ -849,7 +874,10 @@ async fn a_device_changes_orders_and_rules_and_watches_them() {
     assert_eq!(red["channel_type"], "Colour");
     assert_eq!(red["sources"][0]["state"], "Counts");
     assert_eq!(red["sources"][1]["state"], "Below");
-    assert_eq!(red["sources"][0]["key"], json!({"kind": "Control", "name": "B"}));
+    assert_eq!(
+        red["sources"][0]["key"],
+        json!({"kind": "Control", "name": "B"})
+    );
 
     say(
         &mut socket,

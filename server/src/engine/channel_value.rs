@@ -11,7 +11,7 @@ use super::{Engine, EngineError, FixtureId, MixMode, Percent};
 use crate::layouts::Link;
 
 /// The name of the source of every channel value in the mix.
-const CHANNEL_VALUE: &str = "Channel value";
+pub(super) const CHANNEL_VALUE: &str = "Channel value";
 
 /// The channel a value belongs to.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -37,7 +37,7 @@ pub struct ChannelValue {
 impl Engine {
     /// Sets the value of the group channel or DMX channel `target`; it is not
     /// set by hand and mixes like any source.
-    // @req FR-721, FR-371, FR-372, FR-373
+    // @req FR-721, FR-371, FR-1036, FR-1037, FR-1040
     pub fn set_channel_value(
         &mut self,
         target: &Link,

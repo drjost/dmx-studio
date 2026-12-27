@@ -110,7 +110,7 @@ fn an_effect_on_a_group_keeps_running_when_the_group_is_renamed() {
     }
 }
 
-// @req FR-372, FR-815
+// @req FR-1037, FR-815
 #[test]
 fn an_effect_wins_on_intensity_only_where_it_is_higher_and_replaces_a_colour() {
     let (mut engine, ids) = pars(1);

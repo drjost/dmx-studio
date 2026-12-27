@@ -9,6 +9,8 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Server: every output channel has a priority order of its sources and a mix rule (Top of list wins, Last changed wins, Highest wins, Lowest wins, Add up, Average), with mix defaults per channel type in the show, Back to default and Apply to all for a fixture type; commands `MoveSource`, `SetChannelRule`, `ApplyRuleToType` and `SetMixDefault` (NEED-078, US-639, US-640: FR-1033 to FR-1044). The controls for them in the view follow.
+* Server: the Signal flow report carries the order, the rule, the change order and the state of every row, including connected sources that send nothing (US-636, US-637: FR-1023); a display order of the channels per fixture type is stored in the show and set with `SetChannelOrder` (FR-1020).
 * Deleting a group or a group channel also removes it from every effect instance: targets, fixture order, channel choices and inputs; the question before deleting a group names the instances (US-625: FR-998).
 * The effects screen is a list of the instances: each row has its inputs as source, level and name, start and stop with name, type and Direction, and a matrix of output lanes against fixtures in order, where a cell chooses the channels and a fixture is dragged to another place. Groups and fixtures beside the list filter it and are dragged onto an effect; "+ Effect" makes a new one (US-629, US-630: FR-981 to FR-987, FR-996, FR-972, FR-975).
 * The lane menu of every setting of a step offers Fixture and Position and adds the chosen one to the Input block (FR-980).
@@ -19,6 +21,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Changed
 
+* Server: the fixed rules (highest intensity, latest change otherwise) are now the default mix rules; older shows open with the same output. While a source fades in or out under Highest wins, the value now blends from the value without it, and reading a Flow report no longer counts sources that send nothing as sources of a control (FR-1037, FR-1041, FR-1044, FR-715).
 * Effect definition editor: the test preview picture and the step catalogue at the bottom are gone, the test sliders and live values stay; "+ Add step" opens a short list with a search, "Step library" the full descriptions; only the step columns scroll sideways; a single step folds to a narrow column, remembered on the device (US-500, US-503: FR-999, FR-1000, FR-1001, FR-1002).
 * The connection matrix, the details of a fixture and Signal flow count every fixture an effect instance reaches through its groups, single fixtures and group channels; the Session page puts only existing instances into a cell (FR-995, FR-993).
 * **Breaking:** the dialog of an effect instance is gone; the definitions are under "Definitions" on the effects screen, and "Make instance" there adds an instance without targets (FR-986, FR-990).

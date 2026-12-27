@@ -251,7 +251,7 @@ export function faderMessage(
     return { type: "MoveCrossfader", crossfader: link.number, position: level };
   }
   // The control names itself, so that Signal flow shows it as a source
-  // and the mix treats it as one (FR-372, FR-378).
+  // and the mix treats it as one (FR-1037, FR-378).
   // @req FR-054, FR-360, FR-378
   if (link.type === "Attribute" && link.group !== undefined) {
     const group = link.group;

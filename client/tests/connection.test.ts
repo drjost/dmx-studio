@@ -70,6 +70,28 @@ describe("Connection", () => {
     expect(reports).toEqual([{ query: { Source: { name: "A" } }, fixtures: [] }]);
   });
 
+  // @req US-121, FR-715, FR-1023
+  it("leaves the connected sources that send nothing out of a report", () => {
+    const reports: unknown[] = [];
+    new Connection("ws://x/ws", {
+      state: () => {},
+      error: () => {},
+      status: () => {},
+      flow: (r) => reports.push(r),
+    });
+    const sources = [
+      { name: "A", state: "Counts" },
+      { name: "B", state: "NotSending" },
+    ];
+    const fixtures = [{ fixture: 1, name: "Par", channels: [{ attribute: "Red", sources }] }];
+
+    FakeSocket.last.onmessage?.({
+      data: JSON.stringify({ type: "Flow", report: { query: null, fixtures } }),
+    });
+
+    expect(reports).toMatchObject([{ fixtures: [{ channels: [{ sources: [sources[0]] }] }] }]);
+  });
+
   // @req US-146, FR-337
   it("passes the live values of a watched universe to the page", () => {
     const reports: unknown[] = [];

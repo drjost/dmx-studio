@@ -1,7 +1,7 @@
 [#US-120]
 = US-120: Highest intensity and latest change win
 Status:: draft
-Traces to:: <<FR-372>>, <<FR-373>>
+Traces to:: <<FR-1037>>, <<FR-1040>>
 
 As a lighting operator, I want intensities to mix by the highest value and
 other attributes by the latest change, so that controls and scenes combine

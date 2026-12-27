@@ -90,7 +90,7 @@ async fn a_fixture_channel_value_is_shared_plain_and_reported() {
     assert_eq!(state["channel_values"][0]["level"], 40.0);
     assert_eq!(state["channel_values"][0]["output"], 100.0);
 
-    // Moved again, the channel value wins by being the latest (FR-373).
+    // Moved again, the channel value wins by being the latest (FR-1040).
     let state = send(&mut socket, set(&red, 20.0)).await;
     assert_eq!(state["universes"][0]["values"][1], 51);
     assert_eq!(state["channel_values"].as_array().unwrap().len(), 1);
@@ -109,7 +109,7 @@ async fn a_group_channel_value_competes_like_any_source() {
     assert_eq!(state["universes"][0]["values"][0], 102);
     assert!(state.get("group_hand").is_none(), "not by hand");
 
-    // Intensity: the highest value wins (FR-372).
+    // Intensity: the highest value wins (FR-1037).
     let state = send(
         &mut socket,
         json!({"type": "SetChannel", "universe": 1, "channel": 1, "value": 255, "source": "Full"}),

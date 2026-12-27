@@ -102,6 +102,15 @@ export function flowRule(channel: FlowChannel): { label: string; hint: string } 
       return { label: "HTP", hint: "highest value wins" };
     case "Latest":
       return { label: "LTP", hint: "latest change wins" };
+    // @req FR-1035, FR-1036
+    case "Top":
+      return { label: "TOP", hint: "highest row wins" };
+    case "Lowest":
+      return { label: "LOWEST", hint: "lowest value wins" };
+    case "Add":
+      return { label: "ADD", hint: "all values added up" };
+    case "Average":
+      return { label: "AVERAGE", hint: "the average of all values" };
     case "OneSource":
       return { label: "ONE SOURCE", hint: "" };
     case "Nothing":
