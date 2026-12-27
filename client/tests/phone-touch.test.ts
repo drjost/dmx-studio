@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import appRaw from "../src/App.svelte?raw";
 import mastersRaw from "../src/Masters.svelte?raw";
 import liveControlRaw from "../src/components/LiveControl.svelte?raw";
+import viewBarRaw from "../src/components/ViewBar.svelte?raw";
 import { phoneGrid } from "../src/lib/controlpages";
 import PhoneChannels from "../src/phone/PhoneChannels.svelte";
 import PhoneLive from "../src/phone/PhoneLive.svelte";
@@ -70,6 +71,13 @@ describe("phone layout", () => {
     const touch = /@media \(pointer: coarse\) \{([\s\S]*?)\n {2}\}/.exec(liveControlRaw)?.[1] ?? "";
     expect(touch).toMatch(/\.channels input \{[^}]*width: min\(100%, var\(--touch\)\);/);
     expect(touch).toMatch(/\.ab select \{[^}]*height: var\(--touch\);/);
+  });
+
+  // The frame scrolls sideways and so cuts off the touch area app.css adds around a button.
+  // @req NFR-020, FR-1082
+  it("makes the sub-views of the view bar themselves 44 pixels high on touch", () => {
+    const touch = /@media \(pointer: coarse\) \{([\s\S]*?)\n {2}\}/.exec(viewBarRaw)?.[1] ?? "";
+    expect(touch).toMatch(/\.vb-seg :global\(button\) \{[^}]*min-height: var\(--touch\);/);
   });
 
   // @req FR-504, NFR-020

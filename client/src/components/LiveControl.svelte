@@ -858,9 +858,9 @@
     .ab select {
       height: var(--touch);
     }
-    /* Room for the taller choice in a card one cell high. */
-    .cross {
-      padding-block: 4px;
+    /* "B ·" beside the choice: a card one cell high has no room for it above. */
+    .ab .b {
+      flex-direction: row;
     }
   }
   .letter {
