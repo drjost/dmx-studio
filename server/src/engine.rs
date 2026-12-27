@@ -5068,9 +5068,11 @@ impl Worker {
             let _ = self
                 .updates
                 .send(watchdog::Update::Frame(self.frame.clone()));
-            // A sender or report thread that failed counts as a hang, so
-            // that the watchdog takes over (ADR-0024, ADR-0128).
-            if self.sender.runs() && self.reporter.runs() {
+            // A sender thread that failed counts as a hang, so that the
+            // watchdog takes over (ADR-0024, ADR-0128). The report thread
+            // does not: the frames still go out, and the watchdog would send
+            // its look between them.
+            if self.sender.runs() {
                 self.heartbeat.fetch_add(1, Ordering::Release);
             }
             if self.reporter.board.wants(now) {

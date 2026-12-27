@@ -11142,7 +11142,7 @@ Source:: NFR-070, NFR-092 (Raspberry Pi 4 as the reference computer)
 
 [#NFR-103]
 === NFR-103: Steady sends at the chosen frame rate
-Status:: implemented
+Status:: approved
 Approved by:: drjost, 2026-12-27
 Quality:: performance efficiency
 Traces to:: <<NEED-001>>, <<NEED-004>>, <<NEED-017>>
@@ -11160,7 +11160,7 @@ Source:: NFR-001, NFR-070, NFR-092; FR-1180
 
 [#NFR-104]
 === NFR-104: Shown values follow the output
-Status:: implemented
+Status:: approved
 Approved by:: drjost, 2026-12-27
 Quality:: performance efficiency
 Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-075>>
@@ -11194,7 +11194,7 @@ Source:: idea list items 11 and 13; NFR-058 (500 fixtures)
 
 [#NFR-106]
 === NFR-106: Frames keep their core on a Raspberry Pi 4
-Status:: implemented
+Status:: approved
 Approved by:: drjost, 2026-12-27
 Quality:: performance efficiency
 Traces to:: <<NEED-001>>, <<NEED-017>>

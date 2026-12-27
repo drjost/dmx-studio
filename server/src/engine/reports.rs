@@ -2,6 +2,7 @@
 //! value reports from a copy of the engine taken after a frame, so that no
 //! report holds a frame.
 
+use std::panic::{self, AssertUnwindSafe};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, JoinHandle};
@@ -192,6 +193,17 @@ fn answer(job: Job) {
     }
 }
 
+/// Answers the jobs of `board` with `answer` until it stops. A report that
+/// fails loses its answers, which tells the devices that asked, but not the
+/// thread: the next cycle is built again and the frames never notice.
+// @req FR-1184
+fn serve(board: &Board, mut answer: impl FnMut(Job)) {
+    while let Some(job) = board.next() {
+        let _ = panic::catch_unwind(AssertUnwindSafe(|| answer(job)));
+        board.done();
+    }
+}
+
 /// A running report thread; stops when dropped.
 #[derive(Debug)]
 pub(super) struct Reporter {
@@ -206,21 +218,13 @@ impl Reporter {
             .name("report".into())
             .spawn(move || {
                 crate::threads::lower_priority();
-                while let Some(job) = work.next() {
-                    answer(job);
-                    work.done();
-                }
+                serve(&work, answer);
             })
             .expect("start the report thread");
         Reporter {
             board,
             thread: Some(thread),
         }
-    }
-
-    /// Whether the thread still runs; it ends early only if it failed.
-    pub(super) fn runs(&self) -> bool {
-        self.thread.as_ref().is_some_and(|t| !t.is_finished())
     }
 }
 
@@ -265,6 +269,39 @@ mod tests {
         answer(job);
         board.done();
         assert!(board.wants(start + Duration::from_millis(225)));
+    }
+
+    // @req FR-1184
+    #[test]
+    fn a_report_that_fails_does_not_stop_the_reports() {
+        let board = Arc::new(Board::default());
+        let work = board.clone();
+        let thread = thread::spawn(move || {
+            let mut failed = false;
+            serve(&work, |job| {
+                if !std::mem::replace(&mut failed, true) {
+                    panic!("a report that fails");
+                }
+                answer(job);
+            });
+        });
+        let start = Instant::now();
+        let first = ask(&board);
+        board.hand_over(Engine::new(), start);
+        assert!(
+            first.blocking_recv().is_err(),
+            "the failed report is dropped"
+        );
+
+        let second = ask(&board);
+        let later = start + REPORT_CYCLE;
+        while !board.wants(later) {
+            thread::yield_now();
+        }
+        board.hand_over(Engine::new(), later);
+        assert!(second.blocking_recv().is_ok(), "the next report comes");
+        board.stop();
+        thread.join().unwrap();
     }
 
     // @req FR-1184
