@@ -1,0 +1,115 @@
+// The view By control as it is drawn and operated (US-638).
+import { flushSync, mount, unmount } from "svelte";
+import { afterEach, describe, expect, it } from "vitest";
+import SignalFlowByControl from "../src/SignalFlowByControl.svelte";
+import { SCREEN_CONTEXT, type ScreenContext } from "../src/screens/context";
+import type { ClientMessage } from "../src/protocol/ClientMessage";
+import { desk, flows } from "./fixtures/bycontrol";
+
+const query = { Fixtures: { fixtures: [1, 2, 3] } };
+let mounted: ReturnType<typeof mount> | undefined;
+
+afterEach(async () => {
+  if (mounted) await unmount(mounted);
+  mounted = undefined;
+  document.body.innerHTML = "";
+});
+
+function view() {
+  const sent: ClientMessage[] = [];
+  const opened: unknown[] = [];
+  const ctx = {
+    show: desk(),
+    send: (m: ClientMessage) => sent.push(m),
+    connected: true,
+    flow: { query, fixtures: flows() },
+    open: (...args: unknown[]) => opened.push(args),
+  } as unknown as ScreenContext;
+  mounted = mount(SignalFlowByControl, {
+    target: document.body,
+    context: new Map([[SCREEN_CONTEXT, () => ctx]]),
+  });
+  flushSync();
+  return { sent, opened };
+}
+
+const cards = () => [...document.querySelectorAll("article")];
+const names = () => cards().map((c) => c.getAttribute("aria-label"));
+const text = (e: Element | undefined | null) => (e?.textContent ?? "").replace(/\s+/g, " ").trim();
+function click(label: string, within: ParentNode = document.body) {
+  const found = [...within.querySelectorAll("button, a")].find(
+    (b) => (b.getAttribute("aria-label") ?? text(b)) === label,
+  );
+  if (!found) throw new Error(`no button ${label}`);
+  (found as HTMLElement).click();
+  flushSync();
+}
+function type(input: Element, value: string) {
+  (input as HTMLInputElement).value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  flushSync();
+}
+
+describe("the view By control", () => {
+  // @req US-638, FR-1025, FR-1026
+  it("watches every fixture and shows one card per control with its counts", () => {
+    const { sent } = view();
+    expect(sent).toContainEqual({ type: "WatchFlow", query });
+    expect(names()).toEqual(["Fader 1", "Fader 9", "Warm"]);
+    const first = text(cards()[0]);
+    expect(first).toContain("fader · Live page 1");
+    expect(first).toContain("3 outputs");
+    expect(first).toContain("1 drives now");
+    expect(first).toContain("2 could drive");
+    expect(first).toContain("Fader 9 is higher (95%)");
+    expect(document.querySelector("aside")).toBeNull();
+  });
+
+  // @req US-638, FR-1025
+  it("operates a fader as the Live page does", () => {
+    const { sent } = view();
+    type(cards()[0]!.querySelector('input[type="range"]')!, "40");
+    expect(sent).toContainEqual({ type: "SetControlLevel", control: "Fader 1", level: 40 });
+    expect(sent).toContainEqual(expect.objectContaining({ type: "SetGroup", level: 40 }));
+    click("Play Warm", cards()[2]);
+    expect(sent).toContainEqual({ type: "RecallScene", name: "Warm" });
+  });
+
+  // @req US-638, FR-1028
+  it("opens the sources of an output and goes to the fixture in By fixture", () => {
+    const { opened } = view();
+    click("Show all sources of Wash 2 · Dimmer", cards()[0]);
+    expect(text(cards()[0])).toContain("All sources of Wash 2 · Dimmer · Highest wins");
+    expect(text(cards()[0]!.querySelector("li.mine"))).toContain("Fader 1");
+    click("change order or rule in By fixture", cards()[0]);
+    expect(opened).toEqual([["Signal flow", "2"]]);
+  });
+
+  // @req US-638, FR-1029
+  it("folds one card or all of them to the line of what they drive", () => {
+    view();
+    click("Collapse Fader 9");
+    expect(text(cards()[1])).toContain("Drives now: Wash 2 · Dimmer");
+    expect(cards()[0]!.querySelector(".outputs")).not.toBeNull();
+    click("Collapse all");
+    expect(document.querySelector(".outputs")).toBeNull();
+    expect(text(cards()[2])).toContain("Drives nothing right now");
+    click("Expand all");
+    expect(document.querySelectorAll(".outputs")).toHaveLength(3);
+  });
+
+  // @req US-638, FR-1030
+  it("searches folded cards and filters their rows", () => {
+    view();
+    click("Collapse all");
+    const search = document.querySelector('input[type="search"]')!;
+    type(search, "U1.41");
+    expect(names()).toEqual(["Fader 1", "Fader 9"]);
+    expect(cards()[0]!.querySelectorAll(".out")).toHaveLength(1);
+    type(search, "xyz");
+    expect(text(document.body)).toContain("No control or output channel matches");
+    type(search, "");
+    click("Could drive 3");
+    expect(names()).toEqual(["Fader 1", "Warm"]);
+  });
+});

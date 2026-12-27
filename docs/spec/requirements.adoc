@@ -8331,7 +8331,8 @@ Dropped 2026-12-27: the UI follows the current engine (drjost).
 
 [#FR-1025]
 === FR-1025: Signal flow of controls: one card per control
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 
@@ -8346,7 +8347,8 @@ Source:: drjost, 2026-12-27 ("make rows for each control like a row per output c
 
 [#FR-1026]
 === FR-1026: Signal flow of controls: the output list of a card
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
 
@@ -8360,7 +8362,8 @@ Source:: drjost, 2026-12-27 ("i want to see a control, like a fader and see what
 
 [#FR-1027]
 === FR-1027: Signal flow of controls: drives now or could drive, with the reason
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8375,7 +8378,8 @@ Source:: drjost, 2026-12-27 (reasons follow the rule of each output channel, FR-
 
 [#FR-1028]
 === FR-1028: Signal flow of controls: open the sources of an output
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8388,7 +8392,8 @@ Source:: drjost, 2026-12-27; prototype ByControl.dc.html ("All sources of … ·
 
 [#FR-1029]
 === FR-1029: Signal flow of controls: fold cards
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
@@ -8401,7 +8406,8 @@ Source:: drjost, 2026-12-27 ("also collapsible"); prototype ByControl.dc.html
 
 [#FR-1030]
 === FR-1030: Signal flow of controls: search and filter
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-044>>
 Priority:: should
 
