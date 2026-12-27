@@ -634,3 +634,87 @@ fn a_renamed_instance_keeps_running_and_what_points_at_it_follows() {
     );
     assert_eq!(lit(&r.engine, start)[0], 200);
 }
+
+// @req FR-998, FR-056
+#[test]
+fn a_deleted_group_leaves_every_instance_and_does_not_come_back() {
+    let now = Instant::now();
+    let mut r = rig();
+    let targets = vec![
+        group("Wash"),
+        group_channel("Wash", "Intensity"),
+        single(r.par),
+    ];
+    let mut on = instance("A", "Level", targets);
+    on.inputs.insert(
+        "In".into(),
+        EffectConnection::GroupChannel {
+            group: "Wash".into(),
+            channel: "Intensity".into(),
+        },
+    );
+    run(&mut r.engine, on, now);
+    let white = vec![attribute(Attribute::White)];
+    for target in [group("Wash"), group_channel("Wash", "Intensity")] {
+        r.engine
+            .set_effect_channels("A", "Intensity", Some(target), Some(white.clone()))
+            .unwrap();
+    }
+
+    let refused = r.engine.delete_group("Wash", false).unwrap_err();
+    assert!(refused.0.contains("used by A"), "{refused}");
+    r.engine.delete_group("Wash", true).unwrap();
+    r.engine.save_group("Wash", &r.wash).unwrap();
+
+    let kept = &r.engine.effects().instances[0];
+    assert_eq!(kept.targets, [single(r.par)]);
+    assert!(kept.channels.is_empty(), "{:?}", kept.channels);
+    assert!(kept.inputs.is_empty(), "{:?}", kept.inputs);
+    assert_eq!(order(&r.engine, "A"), [r.par]);
+    assert_eq!(lit(&r.engine, now), [0, 0, 0, 0, 200]);
+}
+
+// @req FR-998
+#[test]
+fn a_deleted_group_channel_leaves_the_targets_of_every_instance() {
+    let mut r = rig();
+    r.engine.create_group_channel("Wash", "Extra").unwrap();
+    let extra = group_channel("Wash", "Extra");
+    let targets = vec![extra.clone(), single(r.par)];
+    r.engine
+        .set_effect_instance(instance("A", "Level", targets))
+        .unwrap();
+    r.engine
+        .set_effect_channels("A", "Intensity", Some(extra), Some(Vec::new()))
+        .unwrap();
+
+    r.engine.delete_group_channel("Wash", "Extra").unwrap();
+
+    let kept = &r.engine.effects().instances[0];
+    assert_eq!(kept.targets, [single(r.par)]);
+    assert!(kept.channels.is_empty(), "{:?}", kept.channels);
+}
+
+// @req FR-998
+#[test]
+fn a_show_opens_without_the_targets_of_a_group_it_no_longer_has() {
+    let mut r = rig();
+    let targets = vec![group("Wash"), single(r.par)];
+    r.engine
+        .set_effect_instance(instance("A", "Level", targets))
+        .unwrap();
+    let project = Project {
+        name: "Show".into(),
+        fixtures: r.engine.fixtures().to_vec(),
+        fixture_types: r.engine.fixture_types().to_vec(),
+        effects: r.engine.effects().clone(),
+        ..Project::default()
+    };
+
+    let mut engine = Engine::new();
+    engine
+        .load_project(&project, Instant::now(), Duration::ZERO)
+        .unwrap();
+
+    assert_eq!(engine.effects().instances[0].targets, [single(r.par)]);
+}

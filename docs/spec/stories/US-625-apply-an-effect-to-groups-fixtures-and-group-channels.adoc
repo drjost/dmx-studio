@@ -1,7 +1,7 @@
 [#US-625]
 = US-625: Apply one effect to groups, fixtures and group channels
 Status:: implemented
-Traces to:: <<FR-960>>, <<FR-961>>, <<FR-962>>, <<FR-963>>, <<FR-994>>
+Traces to:: <<FR-960>>, <<FR-961>>, <<FR-962>>, <<FR-963>>, <<FR-994>>, <<FR-998>>
 
 As a lighting operator, I want one effect instance on several groups, single
 fixtures and group channels, with its lanes on the channels of the same name
@@ -21,3 +21,6 @@ cell is marked and the lane drives nothing on it.
 the instance, and setting Intensity again for Wash clears that choice.
 * Given an input Speed, when I connect it to the output Intensity of an
 instance that already reads this instance, then the connection is refused.
+* Given an instance on the group Wash and the fixture PAR 1, when I delete
+Wash and make a group of that name again, then the instance drives PAR 1
+only.
