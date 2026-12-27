@@ -1,16 +1,17 @@
 <script lang="ts">
   // More on the phone (board Phone, FR-511, FR-526): a page that lists the
-  // views of the wide layout. They open drawn wide: scroll sideways, pinch to zoom.
-  import { MORE_LIST } from "../lib/phone";
-  import type { MoreItem } from "../lib/shell";
+  // other views. Those without a phone layout open drawn wide: scroll sideways,
+  // pinch to zoom.
+  import { MORE_LIST, drawnWide } from "../lib/phone";
+  import { moreTarget, type MoreItem } from "../lib/shell";
 
   let { open }: { open: (item: MoreItem) => void } = $props();
 </script>
 
 <section class="more" aria-label="More">
   <p class="intro">
-    These open in the wide layout: scroll sideways and pinch to zoom. They work best on a tablet or
-    computer.
+    Views marked “wide” open in the wide layout: scroll sideways and pinch to zoom. They work best
+    on a tablet or computer.
   </p>
   {#each MORE_LIST as m (m.item)}
     <button type="button" class="card" onclick={() => open(m.item)}>
@@ -18,7 +19,7 @@
         <span class="name">{m.name}</span>
         <span class="sub">{m.sub}</span>
       </span>
-      {#if m.item !== "Effects"}<span class="wide">wide</span>{/if}
+      {#if drawnWide(moreTarget(m.item).view)}<span class="wide">wide</span>{/if}
       <span class="chev" aria-hidden="true">›</span>
     </button>
   {/each}

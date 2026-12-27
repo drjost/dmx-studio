@@ -9,6 +9,7 @@ import type { MoreItem, PhoneTab, View } from "./shell";
 import { buttonState } from "./controls";
 import { isLinked } from "./livecard";
 import { targetsOf } from "./pages";
+import { SETTINGS_SECTIONS } from "./phonesettings";
 
 /** The page the Live tab shows; the header reads it as its subtitle. */
 export const phoneSubtitle = writable("");
@@ -26,26 +27,46 @@ export const PHONE_ICONS: Record<PhoneTab, string> = {
 
 /**
  * Title and subtitle of the phone header: the tab, and beside it the Live page
- * or the show; for a view opened from More, "More" and the name of the view.
+ * or the show; for a view opened from More, or a section of Settings, its name
+ * as it stands in the list it was opened from.
  */
-// @req FR-500, FR-660
+// @req FR-500, FR-660, FR-1208
 export function phoneHeader(
   tab: PhoneTab | View,
   page: string,
   project: string | undefined,
-  fromMore = false,
+  more?: MoreItem,
+  section?: string,
 ): { title: string; subtitle: string } {
-  if (fromMore) return { title: "More", subtitle: tab };
+  if (more) {
+    const part =
+      more === "Settings" ? SETTINGS_SECTIONS.find((s) => s.id === section)?.name : undefined;
+    const name = part ?? MORE_LIST.find((m) => m.item === more)?.name ?? more;
+    return { title: name, subtitle: project ?? "" };
+  }
   return { title: tab, subtitle: tab === "Live" ? page : (project ?? "") };
 }
 
 /**
- * Whether a view opened from More is drawn in the wide layout. Effects and
- * Signal flow have a layout of their own for the phone.
+ * Where the back button of the header leads: from a section of Settings to the
+ * list of sections, else to the list of More.
  */
-// @req FR-511, FR-992, FR-1031
+// @req FR-1208
+export function phoneBack(
+  more: MoreItem,
+  section: string | undefined,
+): { more: MoreItem | undefined; section: undefined } {
+  const part = more === "Settings" && SETTINGS_SECTIONS.some((s) => s.id === section);
+  return { more: part ? more : undefined, section: undefined };
+}
+
+/** The views of More that have a layout of their own for the phone. */
+const OWN_LAYOUT: View[] = ["Effects", "Signal flow", "Settings", "Projects"];
+
+/** Whether a view opened from More is drawn in the wide layout. */
+// @req FR-511, FR-992, FR-1031, FR-1201
 export function drawnWide(more: View | undefined): boolean {
-  return more !== undefined && more !== "Effects" && more !== "Signal flow";
+  return more !== undefined && !OWN_LAYOUT.includes(more);
 }
 
 /** The output state at the right of the phone header (FR-660). */

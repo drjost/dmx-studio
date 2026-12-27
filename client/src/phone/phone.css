@@ -24,3 +24,104 @@ select.pfield.pfield:focus-visible {
 input.pfield.pfield::placeholder {
   font-style: normal;
 }
+
+/*
+ * Settings and Projects in one column inside the width of the phone: fields
+ * below each other, long text wraps (FR-1201).
+ */
+.phonepage {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* The header names the page; the heading stays for screen readers. */
+.phonepage h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Twice the class: the sections bring row layouts of their own. */
+.phonepage.phonepage :is(form, .tools) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+
+.phonepage.phonepage .tools {
+  gap: 20px;
+}
+
+.phonepage.phonepage :is(.hint, .empty, .heading, .callout) {
+  margin-block: 0 10px;
+}
+
+.phonepage form :is(input:not([type="radio"], [type="checkbox"]), select),
+.phonepage .tools input {
+  width: 100%;
+}
+
+.phonepage .heading,
+.phonepage .list > li {
+  flex-wrap: wrap;
+}
+
+.phonepage .meta,
+.phonepage .list .grow {
+  white-space: normal;
+  overflow: visible;
+}
+
+/* @req FR-1204: between the header and the masters bar. */
+.phonepage .sheet {
+  max-height: calc(100dvh - var(--sheet-bottom, 0px) - 60px);
+}
+
+.phonerow.phonerow {
+  width: 100%;
+  min-height: 60px;
+  justify-content: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+  white-space: normal;
+}
+
+.phonerow.active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.phonerow .words {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.phonerow :is(.name, strong) {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.phonerow :is(.sub, small) {
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.phonerow .chev {
+  color: #5e6673;
+  font-weight: 400;
+}

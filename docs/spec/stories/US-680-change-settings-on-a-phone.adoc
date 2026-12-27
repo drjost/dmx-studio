@@ -1,6 +1,6 @@
 [#US-680]
 = US-680: Change settings on a phone
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1200>>, <<FR-1201>>, <<FR-1202>>, <<FR-1203>>, <<FR-1204>>, <<FR-1208>>
 
 As a lighting operator with only a phone, I want the settings in a list that

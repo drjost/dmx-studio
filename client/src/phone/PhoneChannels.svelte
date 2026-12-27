@@ -166,7 +166,7 @@
             colour={light}
             value={picker}
             label={`Colour of ${band.fixtures.map((f) => f.name).join(", ")}`}
-            size={36}
+            size={44}
             onpick={(c) =>
               sendAll(
                 pickColourMessages(

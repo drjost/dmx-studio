@@ -23,6 +23,7 @@
   import {
     PHONE_ICONS,
     drawnWide,
+    phoneBack,
     phoneHeader,
     phoneOutputText,
     phoneSubtitle,
@@ -213,8 +214,11 @@
   // a view opened from More, drawn in the wide layout (FR-511).
   let wideView: View = $state("Live");
   let phoneTab = $state<PhoneTab>("Live");
-  let phoneMore: View | undefined = $state();
+  let phoneItem: MoreItem | undefined = $state();
+  const phoneMore: View | undefined = $derived(phoneItem && moreTarget(phoneItem).view);
   let showMenu = $state(false);
+  /** The height of the masters bar on the phone, for the sheets above it (FR-503). */
+  let mastersHeight = $state(0);
   let section: string | undefined = $state();
 
   // @req FR-500, FR-501
@@ -225,11 +229,11 @@
   /** The list of More, a page of its own on the phone (board Phone). */
   const morePage = $derived(layout === "phone" && phoneTab === "More" && phoneMore === undefined);
   const phoneHead = $derived(
-    phoneHeader(phoneMore ?? phoneTab, $phoneSubtitle, show?.project, phoneMore !== undefined),
+    phoneHeader(phoneTab, $phoneSubtitle, show?.project, phoneItem, section),
   );
   // @req FR-503, FR-552, FR-553, NFR-012
   const placed = $derived(frame(width, height, view));
-  // Effects and Signal flow have a phone layout of their own.
+  // Some views of More have a phone layout of their own.
   const forcedWide = $derived(layout === "phone" && drawnWide(phoneMore));
   /** Setup and Effects are drawn edge to edge in the wide layout: their panels reach the top bar. */
   const flush = $derived(layout === "wide" && (view === "Setup" || view === "Effects"));
@@ -282,25 +286,30 @@
     if (layout === "wide") {
       wideView = next;
     } else if (next === "Live" || next === "Channels" || next === "Setup") {
-      phoneMore = undefined;
+      phoneItem = undefined;
       phoneTab = next;
     } else {
-      phoneMore = next;
+      phoneItem = next;
       phoneTab = "More";
     }
   }
 
   // @req FR-500
   function chooseTab(tab: PhoneTab) {
-    phoneMore = undefined;
+    phoneItem = undefined;
     section = undefined;
     phoneTab = tab;
   }
 
   // @req FR-511
   function chooseMore(item: MoreItem) {
-    phoneMore = moreTarget(item).view;
+    phoneItem = item;
     section = undefined;
+  }
+
+  // @req FR-1208
+  function goBack() {
+    if (phoneItem) ({ more: phoneItem, section } = phoneBack(phoneItem, section));
   }
 </script>
 
@@ -309,12 +318,17 @@
 
 <div
   class={["shell", `layout-${placed.layout}`, `tabs-${placed.tabs}`, `masters-${placed.masters}`]}
+  style:--masters-h={placed.masters === "bar" && mastersHeight ? `${mastersHeight}px` : undefined}
 >
   <!-- @req FR-011, FR-026, FR-028, FR-501, FR-526, FR-553 -->
   <header class="top">
     {#if layout === "phone"}
       <!-- @req FR-500, FR-553: the phone header of the board Phone: title, page or show, output state -->
       <div class="phonehead">
+        {#if phoneMore}
+          <!-- @req FR-1208 -->
+          <button type="button" class="plain back" aria-label="Back" onclick={goBack}>‹</button>
+        {/if}
         <strong>{phoneHead.title}</strong>
         <span class="phonesub">{phoneHead.subtitle}</span>
         <span class="grow"></span>
@@ -478,7 +492,14 @@
     {#if layout === "phone"}
       {#if show}
         <!-- @req FR-503, FR-552 -->
-        <Masters {show} {send} place={placed.masters === "right" ? "right" : "bar"} />
+        {#if placed.masters === "right"}
+          <Masters {show} {send} place="right" />
+        {:else}
+          <!-- Measured: sheets end above the bar, however high touch makes it. -->
+          <div bind:offsetHeight={mastersHeight}>
+            <Masters {show} {send} place="bar" />
+          </div>
+        {/if}
       {/if}
       <!-- @req FR-500, FR-552, NFR-012, NFR-057 -->
       <nav class="tabs phonetabs" aria-label="Main">
@@ -534,7 +555,8 @@
   }
   .shell.layout-phone.tabs-rail {
     --sheet-left: var(--rail-w);
-    --sheet-right: 96px;
+    /* The masters strip: 96 px, its padding and its line (Masters.svelte). */
+    --sheet-right: calc(96px + 2 * var(--gap) + 1px);
   }
   .top {
     min-height: var(--top-h);
@@ -558,6 +580,15 @@
     display: flex;
     align-items: center;
     gap: 10px;
+  }
+  .phonehead .back {
+    border: 0;
+    background: transparent;
+    width: 44px;
+    height: 44px;
+    margin-left: -12px;
+    padding: 0;
+    font-size: 26px;
   }
   .phonehead strong {
     font-size: 16px;

@@ -71,11 +71,11 @@ describe("the phone header", () => {
     expect(app).toContain("phoneOutputText(show.output_enabled)");
   });
 
-  // @req FR-500, FR-511, FR-660
-  it("shows More and the name of a view opened from More", () => {
-    expect(phoneHeader("Signal flow", "", "Club Night", true)).toEqual({
-      title: "More",
-      subtitle: "Signal flow",
+  // @req FR-500, FR-511, FR-1208
+  it("shows the name of a view opened from More and the show beside it", () => {
+    expect(phoneHeader("More", "", "Club Night", "Signal flow")).toEqual({
+      title: "Signal flow",
+      subtitle: "Club Night",
     });
   });
 
