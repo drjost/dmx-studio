@@ -19,7 +19,14 @@
     show,
     send,
     nodes,
-  }: { show: State; send: (message: ClientMessage) => void; nodes?: NodeList } = $props();
+    part,
+  }: {
+    show: State;
+    send: (message: ClientMessage) => void;
+    nodes?: NodeList;
+    /** Only this section, for a page of its own on the phone (FR-1200). */
+    part?: "universes" | "wifi";
+  } = $props();
 
   const outputs = $derived(nodeOutputs(nodes));
   let chosenOutput = $state("");
@@ -70,26 +77,28 @@
   }
 </script>
 
-<section>
-  <h2>Universes</h2>
-  <ul class="list universes">
-    {#each universesToShow(show.universes) as universe (universe)}
-      <li>
-        <button type="button" onclick={() => open(universe)}>
-          <strong>U{universe}</strong>
-          <span class="meta">
-            {describeRoute(routeOf(universe))}
-            {#if warningText(nodes, universe)}
-              <!-- @req FR-090 -->
-              <span class="warning" role="status">⚠ {warningText(nodes, universe)}</span>
-            {/if}
-          </span>
-          <span class="chevron" aria-hidden="true">›</span>
-        </button>
-      </li>
-    {/each}
-  </ul>
-</section>
+{#if part !== "wifi"}
+  <section>
+    <h2>Universes</h2>
+    <ul class="list universes">
+      {#each universesToShow(show.universes) as universe (universe)}
+        <li>
+          <button type="button" onclick={() => open(universe)}>
+            <strong>U{universe}</strong>
+            <span class="meta">
+              {describeRoute(routeOf(universe))}
+              {#if warningText(nodes, universe)}
+                <!-- @req FR-090 -->
+                <span class="warning" role="status">⚠ {warningText(nodes, universe)}</span>
+              {/if}
+            </span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </button>
+        </li>
+      {/each}
+    </ul>
+  </section>
+{/if}
 
 {#if edit}
   <div class="backdrop" role="presentation" onclick={() => (edit = undefined)}></div>
@@ -174,27 +183,29 @@
   </div>
 {/if}
 
-<section>
-  <h2>Fallback Wi-Fi</h2>
-  <p class="hint">
-    On a Raspberry Pi without a network 2 minutes after start, the server opens the Wi-Fi
-    "dmx-studio". Its password is "dmx-studio" until you change it.
-  </p>
-  <form onsubmit={setPassword}>
-    <label>
-      New password
-      <input
-        type="password"
-        bind:value={password}
-        minlength="8"
-        maxlength="63"
-        autocomplete="new-password"
-        required
-      />
-    </label>
-    <button type="submit">Set password</button>
-  </form>
-</section>
+{#if part !== "universes"}
+  <section>
+    <h2>Fallback Wi-Fi</h2>
+    <p class="hint">
+      On a Raspberry Pi without a network 2 minutes after start, the server opens the Wi-Fi
+      "dmx-studio". Its password is "dmx-studio" until you change it.
+    </p>
+    <form onsubmit={setPassword}>
+      <label>
+        New password
+        <input
+          type="password"
+          bind:value={password}
+          minlength="8"
+          maxlength="63"
+          autocomplete="new-password"
+          required
+        />
+      </label>
+      <button type="submit">Set password</button>
+    </form>
+  </section>
+{/if}
 
 <style>
   /* Shared tokens and base styles: app.css (ADR-0042). */

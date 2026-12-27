@@ -6227,6 +6227,7 @@ Source:: prototype board Flow (title, hint, column headings, legend); Q-420
 Status:: implemented
 Traces to:: <<NEED-002>>, <<NEED-020>>
 Approved by:: drjost, 2026-12-24
+Refined by:: FR-1208 (replaces the last clause: a view opened from More has a back button and its name as the title)
 
 While the phone layout is shown, the system shall show in the header the name
 of the tab as the title, the name of the Live page (on Live) or of the show
@@ -11129,15 +11130,15 @@ Source:: drjost, 2026-12-27 ("maybe design threads an split work to coform with 
 == Settings and Projects on the phone
 
 From the review of the phone pages on 2026-12-27 (ADR-0135). drjost approved
-FR-1200 to FR-1208 as written on 2026-12-27; the status approved is set together
-with the failing tests of each. Today both
+FR-1200 to FR-1208 as written on 2026-12-27. Today both
 are drawn in the wide layout on a phone and run out of the screen. The wide
 layout stays as it is (FR-1102). Patch from the library, Connections and the
 Live page editor stay wide on the phone (FR-511).
 
 [#FR-1200]
 === FR-1200: Settings on the phone as a list of sections
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>, <<NEED-016>>
 Priority:: should
 
@@ -11147,15 +11148,16 @@ row per section with its name and its current state in one line, and open a
 section as a page of its own when its row is tapped.
 
 The sections today are Output, Master device, Universes, Fallback Wi-Fi, Mix
-defaults, Nodes, Network and MIDI; Performance (draft on branch docs/engine-performance) becomes one more row
-and the frame rate belongs to the page Output. Example of a state: "On · 2
-universes".
+defaults, Scenes, Nodes, Network and MIDI; Performance (FR-1191) becomes one
+more row and the frame rate (FR-1180) belongs to the page Output. Example of a
+state: "On · 2 universes".
 
 Source:: UI review on the phone, 2026-12-27; drjost, 2026-12-27 ("draft the phone layouts"); Q-620; refines FR-1102 for the phone
 
 [#FR-1201]
 === FR-1201: Settings and Projects fit the width of the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>, <<NEED-016>>, <<NEED-031>>
 Priority:: must
 
@@ -11167,7 +11169,8 @@ Source:: UI review on the phone, 2026-12-27; drjost, 2026-12-27 ("draft the phon
 
 [#FR-1202]
 === FR-1202: All settings stay available on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>, <<NEED-016>>
 Priority:: must
 
@@ -11178,7 +11181,8 @@ Source:: NFR-008; drjost, 2026-12-27 ("make sure no functionality get removed wi
 
 [#FR-1203]
 === FR-1203: Open the output settings from the phone header
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>, <<NEED-016>>
 Priority:: should
 
@@ -11189,7 +11193,8 @@ Source:: FR-526, FR-660; the target stays as today
 
 [#FR-1204]
 === FR-1204: Edit a universe in a sheet on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>, <<NEED-016>>
 Priority:: should
 
@@ -11201,7 +11206,8 @@ Source:: FR-503, FR-552; the sheet of the wide layout, placed for the phone
 
 [#FR-1205]
 === FR-1205: Projects on the phone as a list
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>, <<NEED-031>>
 Priority:: should
 
@@ -11213,7 +11219,8 @@ Source:: UI review on the phone, 2026-12-27; drjost, 2026-12-27 ("draft the phon
 
 [#FR-1206]
 === FR-1206: Actions of a project in a sheet on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>, <<NEED-031>>
 Priority:: should
 
@@ -11226,7 +11233,8 @@ Source:: UI review on the phone, 2026-12-27; drjost, 2026-12-27 ("draft the phon
 
 [#FR-1207]
 === FR-1207: Upload, new project, fade time and library on the phone
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>, <<NEED-031>>
 Priority:: should
 
@@ -11238,7 +11246,8 @@ Source:: NFR-008; the controls of the wide layout (FR-151, FR-161)
 
 [#FR-1208]
 === FR-1208: Back from a view opened under More
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-002>>
 Priority:: should
 

@@ -3,6 +3,7 @@
 import { flushSync, mount, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import appRaw from "../src/App.svelte?raw";
+import Masters from "../src/Masters.svelte";
 import mastersRaw from "../src/Masters.svelte?raw";
 import liveControlRaw from "../src/components/LiveControl.svelte?raw";
 import viewBarRaw from "../src/components/ViewBar.svelte?raw";
@@ -42,6 +43,23 @@ describe("phone layout", () => {
     expect(strip).toContain("border-left: 1px");
     const rail = /\.shell\.layout-phone\.tabs-rail \{([^}]*)\}/.exec(appRaw)?.[1] ?? "";
     expect(rail).toContain("--sheet-right: calc(96px + 2 * var(--gap) + 1px);");
+  });
+
+  // @req FR-503, FR-1139
+  it("gives the scene choice a row of its own, so that the grand master keeps its width", () => {
+    view = mount(Masters, {
+      target: document.body,
+      props: { show: show({}), send: () => {}, place: "bar" },
+    });
+    flushSync();
+    const bar = document.querySelector(".masters.bar") as HTMLElement;
+    expect(bar.firstElementChild?.classList.contains("sceneblock")).toBe(true);
+    expect(bar.querySelector("[aria-label='Grand master']")).not.toBeNull();
+    const rule = (selector: string) =>
+      mastersRaw.split(`\n  ${selector} {`)[1]?.split("}")[0] ?? "";
+    expect(rule(".bar")).toContain("flex-wrap: wrap;");
+    expect(rule(".bar > :global(.sceneblock)")).toContain("flex: 1 0 100%;");
+    expect(rule(".right > :global(.sceneblock)")).toContain("width: 100%;");
   });
 
   // @req FR-505

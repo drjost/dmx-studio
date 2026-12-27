@@ -119,6 +119,11 @@
   </div>
 {:else}
   <div class={["masters", place]} role="group" aria-label="Masters">
+    {#if place === "bar"}
+      <!-- @req FR-1139: the current scene and its picker on the phone, in a row of their own
+           so that the grand master keeps its width (FR-503). -->
+      <SceneBlock {show} {send} editable={false} />
+    {/if}
     <label class={["master", { lowered: show.grand_master < 100 }]}>
       <span class="gm">GM <span class="mono value">{Math.round(show.grand_master)}%</span></span>
       <input
@@ -131,8 +136,8 @@
         oninput={setGrandMaster}
       />
     </label>
-    {#if place === "bar" || place === "right"}
-      <!-- @req FR-1139: the current scene and its picker on the phone. -->
+    {#if place === "right"}
+      <!-- @req FR-1139 -->
       <SceneBlock {show} {send} editable={false} />
     {/if}
     {#if place === "bar"}
@@ -295,11 +300,22 @@
 
   /* Phone: a bar above the tabs (board Phone): 48 px buttons, short labels. */
   .bar {
+    flex-wrap: wrap;
     min-width: 0;
     gap: 6px;
     padding: 8px 10px;
     background: var(--surface);
     border-top: 1px solid var(--line);
+  }
+  .bar > :global(.sceneblock) {
+    flex: 1 0 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  .bar > :global(.sceneblock > *) {
+    flex: 1 1 0;
+    min-width: 0;
   }
   .bar .master {
     flex: 1 1 0;
@@ -372,12 +388,21 @@
     flex-direction: column;
     align-items: stretch;
     padding: var(--gap);
+    /* Tight, so that Tap fits a screen 390 px high (FR-503). */
+    padding-block: 6px;
+    gap: 4px;
     background: var(--surface);
     overflow-y: auto;
   }
   .right {
     width: 96px;
     border-left: 1px solid var(--line);
+  }
+  .right > :global(.sceneblock) {
+    width: 100%;
+  }
+  .right > :global(.sceneblock > .status) {
+    white-space: normal;
   }
   .right .master input {
     width: 100%;
