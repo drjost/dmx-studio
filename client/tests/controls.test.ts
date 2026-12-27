@@ -119,7 +119,8 @@ describe("buttons", () => {
     const change = { fade: false, fade_ms: 2000 };
     const cold = control("Button", [{ type: "MasterPalette", palette: "Cold", change }]);
     expect(behaviourOf(cold)).toBe("Palette");
-    expect(behavioursOf(cold)).toContain("Palette");
+    // A button has actions, not a choice of behaviour (FR-1070).
+    expect(behavioursOf(cold)).toEqual([]);
     expect(pressMessages(cold, show(), [])).toEqual([
       { type: "SwitchMasterPalette", palette: "Cold", change },
     ]);

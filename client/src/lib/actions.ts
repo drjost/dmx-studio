@@ -1,6 +1,7 @@
 // The press and release lists of a button (FR-1050 to FR-1054, ADR-0125):
-// how a button with targets and one behaviour reads as actions, and how the
-// actions read as targets for what shows and edits them. Free of the DOM.
+// how a button written short, with targets and one behaviour (as drops and
+// linked Switch inputs write it), reads as actions, and how the actions read
+// as targets for what shows and links them. Free of the DOM.
 import type { Action } from "../protocol/Action";
 import type { Behaviour } from "../protocol/Behaviour";
 import type { Control } from "../protocol/Control";
@@ -100,7 +101,7 @@ function goAction(target: Link): Action | null {
 }
 
 /** What a Toggle button did on the press that found everything running. */
-function releaseOfToggle(press: Action[]): Action[] {
+export function releaseOfToggle(press: Action[]): Action[] {
   const effects = press.some((a) => a.type === "StartEffect");
   // Without an effect a Toggle button did the same on every press.
   if (!effects) return [...press];
@@ -124,8 +125,7 @@ function strip(control: Control): Control {
 
 /**
  * A button with targets and one behaviour as action lists that act as before;
- * any other control, and a colour row, as it is. The button editor still
- * writes targets and one behaviour (until FR-1070).
+ * any other control, and a colour row, as it is.
  */
 // @req FR-1054
 export function toActions(control: Control): Control {
@@ -211,28 +211,24 @@ export function buttonBehaviour(control: Control): Behaviour {
   return hasActions(control) ? behaviourOfLists(control) : legacyBehaviour(control);
 }
 
-/**
- * A button with action lists as targets and one behaviour, for the properties
- * of the control; actions without a target are not in it. Any other control
- * as it is.
- */
-export function legacyView(control: Control): Control {
-  if (!hasActions(control)) return control;
+/** The targets the press list of a button names, each once, then those that do nothing. */
+// @req FR-1050
+export function actionTargets(control: Control): Link[] {
   const targets: Link[] = [];
-  const sends: TargetSend[] = [...(control.sends ?? [])];
   for (const action of control.press ?? []) {
     const link = actionLink(action);
-    if (!link || targets.some((t) => JSON.stringify(t) === JSON.stringify(link))) continue;
-    targets.push(link);
-    if (action.type === "FlashChannel" && action.level !== 100) {
-      sends.push({ target: channelKey(action.universe, action.channel), amount: action.level });
-    }
+    if (link && !targets.some((t) => same(t, link))) targets.push(link);
   }
-  targets.push(...(control.targets ?? []));
-  const out: Control = { ...strip(control), behaviour: behaviourOfLists(control) };
-  if (targets.length > 0) out.targets = targets;
-  if (sends.length > 0) out.sends = sends;
-  return out;
+  return [...targets, ...(control.targets ?? [])];
+}
+
+/** The levels of the flashed channels, as the send amounts of a button (FR-424). */
+export function actionSends(control: Control): TargetSend[] {
+  return (control.press ?? []).flatMap((a) =>
+    a.type === "FlashChannel" && a.level < 100
+      ? [{ target: channelKey(a.universe, a.channel), amount: a.level }]
+      : [],
+  );
 }
 
 /** The same value with the keys of every object sorted. */
@@ -244,52 +240,55 @@ function canon(value: unknown): string {
   );
 }
 
-const lists = (c: Control) => canon([c.press ?? [], c.release ?? [], !!c.latch, c.targets ?? []]);
+const same = (a: unknown, b: unknown) => canon(a) === canon(b);
 
 /**
- * Whether targets and one behaviour say all the lists of a button say, so
- * that the lists may be written from them again.
+ * The button with these targets, as a drop or the connection matrix sets
+ * them: the actions of a target that is gone are taken from both lists, a new
+ * target gets its action at the end of the press list; other actions stay.
  */
-export function isPlain(control: Control): boolean {
-  return !hasActions(control) || lists(toActions(legacyView(control))) === lists(control);
-}
-
-/**
- * The button with these targets: the actions of a target that is gone are
- * taken from both lists, a new target gets its action at the end of the press
- * list; other actions stay.
- */
+// @req FR-1054, FR-1070
 export function withTargets(control: Control, targets: Link[]): Control {
-  if (isPlain(control)) return { ...strip(legacyView(control)), ...rewritten(control, targets) };
-  const before = legacyView(control).targets ?? [];
-  const has = (list: Link[], link: Link) => list.some((l) => canon(l) === canon(link));
+  // A colour row has no lists.
+  if (targets[0]?.type === "Palette" && !hasActions(control)) return { ...control, targets };
+  const from = toActions(control);
+  const before = actionTargets(from);
+  const has = (list: Link[], link: Link) => list.some((l) => same(l, link));
   const gone = before.filter((l) => !has(targets, l));
   const keep = (a: Action) => {
     const link = actionLink(a);
     return !link || !has(gone, link);
   };
-  const press = (control.press ?? []).filter(keep);
-  const inert = (control.targets ?? []).filter((l) => !has(gone, l));
-  const flash = behaviourOfLists(control) === "Flash";
-  for (const link of targets.filter((l) => !has(before, l))) {
-    const action = flash ? flashAction(link, 100) : goAction(link);
-    if (action) press.push(action);
-    else inert.push(link);
+  const press = (from.press ?? []).filter(keep);
+  let release = (from.release ?? []).filter(keep);
+  const inert = (from.targets ?? []).filter((l) => !has(gone, l));
+  const added = targets.filter((l) => !has(before, l));
+  const empty = !hasActions(from) && before.length === 0;
+  // As a drop of effects on an empty button did: it toggles them.
+  const latch =
+    !!from.latch || (empty && added.length > 0 && added.every((l) => l.type === "Effect"));
+  // A release list that does what Toggle did is written again from the press list.
+  const toggled = latch && same(release, releaseOfToggle(press));
+  const flash = behaviourOfLists(from) === "Flash";
+  for (const link of added) {
+    // A group or fixture can only be flashed by a button.
+    const action = (flash ? null : goAction(link)) ?? flashAction(link, 100);
+    if (!action || action.type === "FlashSwitch") {
+      inert.push(link);
+      continue;
+    }
+    press.push(action);
+    if (latch && !toggled && action.type === "StartEffect") {
+      release.push({ type: "StopEffect", name: action.name });
+    }
   }
-  const out: Control = { ...control, press, release: (control.release ?? []).filter(keep) };
-  out.targets = inert;
-  if (inert.length === 0) delete out.targets;
+  if (toggled) release = releaseOfToggle(press).filter((a) => !isFlashAction(a));
+  const out: Control = { ...strip(from), press, release };
+  if (latch) out.latch = true;
+  if (inert.length > 0) out.targets = inert;
+  if (press.length === 0) delete out.press;
+  if (release.length === 0) delete out.release;
   return out;
-}
-
-/** The parts of a plain button that its targets and behaviour make up. */
-function rewritten(control: Control, targets: Link[]): Partial<Control> {
-  const view = legacyView(control);
-  return {
-    ...(view.behaviour ? { behaviour: view.behaviour } : {}),
-    ...(view.sends ? { sends: view.sends } : {}),
-    ...(targets.length > 0 ? { targets } : {}),
-  };
 }
 
 /** Every target and action target of a control, both lists, for "who uses this". */
@@ -321,6 +320,6 @@ export function takesToggle(control: Control): boolean {
 /** The button as a Toggle, or with action lists as a Latch button (FR-846). */
 export function asToggle(control: Control): Control {
   if (!hasActions(control)) return { ...control, behaviour: "Toggle" };
-  if (!isPlain(control)) return { ...control, latch: true };
-  return toActions({ ...legacyView(control), behaviour: "Toggle" });
+  const release = control.release?.length ? control.release : releaseOfToggle(control.press ?? []);
+  return { ...control, latch: true, ...(release.length > 0 ? { release } : {}) };
 }

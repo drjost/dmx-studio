@@ -125,6 +125,7 @@
   }
   function letGo() {
     endSave();
+    touched = false;
     if (!held) return;
     held = false;
     operateButton(control, show, selection, false, send);
@@ -139,7 +140,9 @@
     if (down && !event.repeat) hold(event);
     if (!down) letGo();
   }
-  const status = $derived(buttonState(control, show, held));
+  // @req FR-1068: a button that only acts on a press is lit while it is held too.
+  let touched: boolean = $state(false);
+  const status = $derived(buttonState(control, show, held || touched));
   const sub = $derived(subText(control, show));
   // @req FR-989, FR-846: a control may feed an effect input without a target.
   const idle = $derived(!isLinked(control, show));
@@ -156,7 +159,7 @@
             ? "Scene missing"
             : idle
               ? "Not linked"
-              : behaviour === "Flash" && status !== "Flashing"
+              : behaviour === "Flash" && status === "Go"
                 ? "Hold to flash"
                 : status,
   );
@@ -349,8 +352,12 @@
         type="button"
         class={["press", { blink: status === "Modified" }]}
         onclick={press}
-        onpointerdown={hold}
+        onpointerdown={(e) => {
+          touched = true;
+          hold(e);
+        }}
         onpointerup={letGo}
+        onpointerleave={() => (touched = false)}
         onpointercancel={letGo}
         onlostpointercapture={letGo}
         onkeydown={(e) => key(e, true)}

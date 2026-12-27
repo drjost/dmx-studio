@@ -44,7 +44,6 @@ export function behaviourOf(control: Control): Behaviour {
 
 /** The behaviours a kind offers (FR-399, FR-401, FR-402). */
 export function behavioursOf(control: Control): Behaviour[] {
-  if (control.kind === "Button") return ["Go", "Toggle", "Flash", "Palette"];
   if (control.kind === "Fader") {
     const faders: Behaviour[] = ["Level", "Attribute", "Speed", "Size"];
     return channelLink(control) ? [...faders, "ChannelValue"] : faders;
@@ -133,12 +132,6 @@ function effectStarted(show: State, name: string): boolean {
   return queued ? queued.start : (show.running_effects?.includes(name) ?? false);
 }
 
-/** Whether everything a control starts runs: its effect instances. */
-function allRunning(control: Control, ran: (name: string) => boolean): boolean {
-  const effects = effectTargets(control);
-  return effects.length > 0 && effects.every(ran);
-}
-
 // ---- Buttons: press and release lists (FR-1050 to FR-1067, ADR-0125) ----
 
 /** The taps of the "Tap tempo" actions of this device (FR-381). */
@@ -156,7 +149,7 @@ const instanceExists = (show: State, name: string) =>
  * did and leaves the refusal to the server.
  */
 // @req FR-1074
-function isMissing(action: Action, show: State): boolean {
+export function isMissing(action: Action, show: State): boolean {
   switch (action.type) {
     case "RecallScene":
     case "FlashScene":
@@ -588,38 +581,82 @@ export function recalledScenes(control: Control): string[] {
 }
 
 /** The state a button shows on every device (FR-400). */
-// @req FR-400
+/** What the state an action looks for is called while it is there; `undefined` without one. */
+// @req FR-1068
+function actionState(
+  action: Action,
+  control: Control,
+  show: State,
+  held: boolean,
+): { on: boolean; word: "Running" | "Active" | "Modified" | "Flashing" } | undefined {
+  const active = (on: boolean) => ({ on, word: "Active" as const });
+  switch (action.type) {
+    // @req FR-1137
+    case "RecallScene":
+      return {
+        on: show.current_scene === action.name,
+        word: show.scene_modified ? "Modified" : "Active",
+      };
+    case "StartEffect":
+    case "ToggleEffect":
+      return { on: show.running_effects?.includes(action.name) ?? false, word: "Running" };
+    case "Blackout":
+      return action.mode === "Off" ? undefined : active(show.blackout);
+    case "Freeze":
+      return action.mode === "Off" ? undefined : active(show.frozen);
+    // @req FR-950
+    case "MasterPalette":
+      return active(show.master_palette === action.palette);
+    case "SetChannel": {
+      const key = JSON.stringify(action.target);
+      const value = show.channel_values?.find((v) => JSON.stringify(v.target) === key);
+      return active(value !== undefined && Math.abs(value.level - action.level) < 0.5);
+    }
+    // @req FR-846
+    case "FlashSwitch":
+      return feedsSwitch(control, show)
+        ? { on: held || switchedOn(control, show), word: "Flashing" }
+        : undefined;
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * The state a button shows on every device (FR-400, FR-1068): that of the
+ * first action of its press list that has one, lit while held without any;
+ * a Latch button is lit while it is on.
+ */
+// @req FR-400, FR-1068
 export function buttonState(
   control: Control,
   show: State,
   held: boolean,
 ): "Running" | "Active" | "Modified" | "Flashing" | "Off" | "Go" {
-  const behaviour = behaviourOf(control);
-  if (behaviour === "Flash" && (held || switchedOn(control, show))) return "Flashing";
-  if (allRunning(control, (name) => show.running_effects?.includes(name) ?? false)) {
-    return "Running";
-  }
-  const scenes = [
-    ...targetsOf(control).flatMap((t) => (t.type === "Scene" ? [t.name] : [])),
-    ...recalledScenes(control),
-  ];
-  // @req FR-1137
-  if (show.current_scene !== undefined && scenes.includes(show.current_scene)) {
-    return show.scene_modified ? "Modified" : "Active";
-  }
-  // @req FR-846
-  if (switchedOn(control, show)) return "Active";
-  // @req FR-1053
   const lists = toActions(control);
-  if (lists.latch && keepsOn(lists, show, hasActions(control)) && levelOn(control, show)) {
-    return "Active";
+  const skips = hasActions(control);
+  const idle = lists.latch ? "Off" : "Go";
+  // @req FR-846, FR-1053
+  if (lists.latch) {
+    const effects = startedBy(lists, show, skips).length > 0;
+    // Else nothing keeps that it is on, and its actions tell.
+    if (effects || keepsOn(lists, show, skips) || switchedOn(control, show)) {
+      if (!latchOn(lists, show, skips)) return "Off";
+      return effects ? "Running" : "Active";
+    }
   }
-  // @req FR-950
-  const palettes = targetsOf(control).flatMap((t) =>
-    t.type === "MasterPalette" ? [t.palette] : [],
-  );
-  if (show.master_palette !== undefined && palettes.includes(show.master_palette)) return "Active";
-  return behaviour === "Toggle" ? "Off" : "Go";
+  const press = lists.press ?? [];
+  const flashes = press.some(isFlashAction);
+  // @req FR-846
+  if (flashes && switchedOn(control, show)) return "Flashing";
+  for (const action of press) {
+    if (skips && isMissing(action, show)) continue;
+    const state = actionState(action, lists, show, held);
+    if (state) return state.on ? state.word : idle;
+  }
+  if (switchedOn(control, show)) return "Active";
+  if (!held) return idle;
+  return flashes ? "Flashing" : "Active";
 }
 
 /** The top of the travel of a fader or knob: 200 % for Speed, else 100 % (FR-401). */

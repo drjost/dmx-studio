@@ -2,6 +2,7 @@
 // FR-439, ADR-0074): the shaping of a fader or knob, the send amount of each
 // target, what a control reaches per fixture, and the connection matrix.
 // Free of the DOM.
+import { actionSends, hasActions } from "./actions";
 import type { Attribute } from "../protocol/Attribute";
 import { GRID_CHANNELS } from "./colourgrid";
 import type { Control } from "../protocol/Control";
@@ -103,14 +104,19 @@ export function setShape(control: Control, change: Partial<Shape>): Control {
 // @req FR-424
 export function sendOf(control: Control, link: Link): number {
   const key = linkKey(link);
-  return control.sends?.find((s) => s.target === key)?.amount ?? 100;
+  return sendsOf(control).find((s) => s.target === key)?.amount ?? 100;
 }
+
+/** The send amounts, those of a button with lists as its actions have them. */
+// @req FR-1054
+const sendsOf = (control: Control) =>
+  hasActions(control) ? actionSends(control) : (control.sends ?? []);
 
 /** Sets the send amount of a target; 100 % removes the entry (FR-424, FR-425). */
 // @req FR-424, FR-425
 export function setSend(control: Control, link: Link, amount: number): Control {
   const key = linkKey(link);
-  const others = (control.sends ?? []).filter((s) => s.target !== key);
+  const others = sendsOf(control).filter((s) => s.target !== key);
   const value = clamp(Math.round(amount * 10) / 10);
   const sends = value >= 100 ? others : [...others, { target: key, amount: value }];
   const { sends: _old, ...rest } = control;
