@@ -133,7 +133,7 @@ Priority:: must
 When the operator saves a scene under a name, the system shall store the
 current attribute values of the selected fixtures in that scene.
 
-To be replaced by:: FR-1129, FR-1131 and FR-1134 (a scene holds parts; Save, Save as new and unticking parts; storing chosen fixtures only as Q-583 decides; ADR-0127); becomes obsolete when they are implemented
+To be replaced by:: FR-1129, FR-1131 and FR-1134 (a scene holds parts; Save, Save as new and unticking parts; storing chosen fixtures only by FR-1147; ADR-0127); becomes obsolete when they are implemented
 
 [#FR-013]
 === FR-013: Recall a scene
@@ -1161,6 +1161,8 @@ Priority:: should
 When the operator imports a project file of an older format version, the
 system shall convert it to the current format version.
 
+Refined by:: FR-1142 (files of the format versions before scene parts are refused, not converted; drjost, 2026-12-27)
+
 [#FR-157]
 === FR-157: Refuse newer project files
 Status:: implemented
@@ -2037,7 +2039,7 @@ While an on-screen fader linked to a scene is above zero, the system shall
 output the intensities of the scene scaled by the position of the fader and
 the other attributes of the scene at their stored values.
 
-To be replaced by:: FR-1143 (scene faders are dropped, drjost 2026-12-27; faders of older shows are replaced as Q-581 decides); becomes obsolete when FR-1143 is implemented
+To be replaced by:: FR-1120 and FR-1142 (scene faders are dropped, drjost 2026-12-27; a scene holds no scene fader and show files of the older format are not loaded, Q-581; ADR-0127); becomes obsolete when they are implemented
 
 [#FR-131]
 === FR-131: Choose the column count of a layout
@@ -3699,6 +3701,8 @@ system shall output the hand-set value on that channel in place of the values
 of scenes, controls, group channels and animations, relative animations
 included.
 
+Refined by:: FR-1148 (a recall releases the hand-set hold on the channels the look of the scene holds)
+
 Source:: Q-225, Q-247
 
 [#FR-372]
@@ -5073,7 +5077,7 @@ a control page, the system shall fade in the clips of that scene and fade out
 what only the scene it replaces holds, over the fade time of the new scene, as
 FR-108 does today.
 
-To be replaced by:: FR-1121 and FR-1123 (a recall sets only the parts of the scene; what only the replaced scene holds is not faded out, older scenes as Q-582 decides; ADR-0127); becomes obsolete when they are implemented
+To be replaced by:: FR-1121 and FR-1123 (a recall sets only the parts of the scene; what only the replaced scene holds is not faded out; ADR-0127); becomes obsolete when they are implemented
 
 Source:: Q-239
 
@@ -5088,7 +5092,7 @@ When the system loads a project whose scenes hold values, the system shall
 make the values of each scene for the fixtures of a group the look clip of
 that group's column, so that recalling the scene behaves as before.
 
-Refined by:: FR-1142 (older scenes become scenes of their look with a Default scene added)
+To be replaced by:: FR-1142 (show files of the format before scene parts are refused, not converted; drjost, 2026-12-27, Q-581); becomes obsolete when FR-1142 is implemented
 
 Source:: Q-239, ADR-0061 (persistence and migration)
 
@@ -6886,7 +6890,7 @@ When the operator recalls a scene, the system shall fade out the instances
 that only the scene it replaces contains, fade in those that only the new
 scene contains, and keep running, without a jump, those that both contain.
 
-To be replaced by:: FR-1121 and FR-1123 (a recall starts and stops only the effect instances the scene holds; instances running in both keep running without a jump; older scenes as Q-582 decides; ADR-0127); becomes obsolete when they are implemented
+To be replaced by:: FR-1121 and FR-1123 (a recall starts and stops only the effect instances the scene holds; an instance that is running and that the scene holds as running keeps running without a jump; ADR-0127); becomes obsolete when they are implemented
 
 Source:: Q-492; takes the place of FR-108 and FR-109 (Q-500)
 
@@ -9328,7 +9332,7 @@ list of actions in place of its targets and its one behaviour (ADR-0125).
 Faders, knobs and the other control kinds keep their targets and behaviour
 (FR-393, FR-401). FR-1063 to FR-1065 depend on the rework of the scene model
 (scenes as snapshots of Live controls with a Default scene), drafted in the
-section "Scenes as snapshots of the Live controls" (FR-1120 to FR-1146,
+section "Scenes as snapshots of the Live controls" (FR-1120 to FR-1148,
 ADR-0127), and are built with it (Q-561).
 
 [#FR-1050]
@@ -9557,7 +9561,7 @@ When a button runs the action "Previous scene", the system shall recall the
 scene that was current before the last scene recall, over the fade time of
 that scene.
 
-Depends on the scene rework (FR-1120 to FR-1146, ADR-0127) and is built
+Depends on the scene rework (FR-1120 to FR-1148, ADR-0127) and is built
 with it (Q-561); the scene recalled before is kept with the current scene
 (FR-1125). "Next scene" exists today (FR-1054).
 
@@ -9765,8 +9769,9 @@ of the scene.
 
 The look of a fixture holds the values set for selected fixtures and the
 values set by hand on the Channels page (FR-1141), with colour names as
-today (FR-932). Which other settings, such as the grand master, the tempo
-or the state of a button, are parts is open (Q-584). A scene holds no Live
+today (FR-932). The grand master, blackout, freeze, the speed master and
+the tempo are not parts, and buttons are not parts: the effect instances,
+palette and channel values they switch are (Q-584). A scene holds no Live
 page and no scene fader.
 
 Source:: drjost, 2026-12-27 ("they describe a predefined state of everything: fader settings, color palettes, effect status, etc."; "values set by hand on the Channels page are part of a scene's look"; "a scene does not store which Live page is shown"); prototype docs/prototypes/scenes-live; one look part per fixture is an agent proposal that keeps storing chosen fixtures only (FR-012, Q-583)
@@ -9784,7 +9789,7 @@ palette and fixture channel that the scene does not hold as it is.
 For example, the operator raised the fader Haze by hand and recalls Chorus,
 which holds no part for Haze: Haze stays where it is. A recall never
 switches the shown Live page. This refines FR-013 and replaces the fading
-out of what only the replaced scene holds in FR-521 and FR-819 (Q-582).
+out of what only the replaced scene holds in FR-521 and FR-819.
 
 Source:: drjost, 2026-12-27 ("it should only affect the parts that are saved within a scene ... the fader stays"); ADR-0127
 
@@ -9867,11 +9872,13 @@ Status:: draft
 Traces to:: <<NEED-081>>, <<NEED-003>>
 Priority:: should
 
-When the system opens a show, the system shall recall its Default scene at
-once without a fade, leaving the grand master as FR-204 keeps it.
+When the system opens a show, also by switching to it, the system shall
+recall its Default scene at once without a fade, leaving the grand master
+as FR-204 keeps it.
 
-Whether a restart of the server after a failure also recalls Default is
-open (Q-585).
+A start of the server after a crash or a power cut is not opening a show:
+it brings back the state before it, as FR-204 does for the grand master,
+so that a show in progress does not jump to Default (Q-585).
 
 Source:: drjost, 2026-12-27, agreed suggestion (a) ("recalled when the show opens"); prototype ("Reopen show (recalls Default)")
 
@@ -10010,7 +10017,8 @@ FR-112), and in the panel the Move in black switch (FR-112) and the
 section "When control fails" with the fallback look and the output on a
 hang (FR-069, FR-083), as today.
 
-What becomes of "Save selected fixtures" is open (Q-583).
+"Save selected fixtures" is replaced by "Keep only the selected fixtures"
+in the contents of a scene (FR-1147, Q-583).
 
 Source:: drjost, 2026-12-27 (rule: "no functionality is removed without asking"); client/src/Scenes.svelte today
 
@@ -10069,7 +10077,7 @@ latest scene (Q-547).
 
 A recall sets controls, so controls stay the sources and keep their places
 in the priority order (FR-1033). Scene fader rows go with the scene faders
-(FR-1143).
+(FR-130).
 
 Source:: task (signal flow priority model ADR-0124, row "Scenes"); ADR-0127
 
@@ -10084,38 +10092,45 @@ fixture the values that are set on its channels by hand on the Channels
 page or set for selected fixtures and that no control owns, raw channels
 with their DMX value (FR-560).
 
-What a recall does on a channel that is set by hand at that moment (FR-371)
-is open (Q-580).
+What a recall does on a channel that is set by hand at that moment is
+FR-1148 (Q-580).
 
 Source:: drjost, 2026-12-27 ("values set by hand on the Channels page ARE part of a scene's look (channel values no control owns, together with programmer values)")
 
 [#FR-1142]
-=== FR-1142: Older scenes open as scenes of their look
+=== FR-1142: Refuse show files of the format before scene parts
 Status:: draft
 Traces to:: <<NEED-081>>, <<NEED-030>>
 Priority:: must
 
-When the system loads a show saved before scene parts, the system shall
-turn each of its scenes into a scene whose parts are the looks of the
-fixtures it holds values or colour names for, with its fade time, timing
-and Session row cells unchanged, and add a Default scene made from the
-state the show opens with.
+If a project file or a stored project has a format version older than the
+one with scene parts, then the system shall refuse to open or import it,
+say that its format version is no longer supported and name its version
+and the version the server reads, and leave the file and all projects
+unchanged.
 
-What becomes of the effect instances an older scene stops today (FR-819)
-and of a scene already named Default is open (Q-582, Q-586). The show is
-saved in the new form.
+Scenes with parts make a new format version of the project file (today
+version 1, `FORMAT_VERSION` in server/src/projects.rs); its files are
+written with the next version. Nothing is converted: no scenes, no scene
+faders and no effect parts of older files (Q-581, Q-582). Only the example
+show examples/demo-venue.dmxstudio.json is rewritten in the new format when
+this is built. Today the loader refuses only newer versions (FR-157) and
+upgrades older ones (FR-156); this replaces FR-156 for the versions before
+scene parts.
 
-Source:: task ("today's scenes become scenes containing only their look values (plus timing, clips)"); FR-522
+Source:: drjost, 2026-12-27 (answer to Q-581 and Q-582: "do nothing for older shows, just update the example, discard old file versions")
 
 [#FR-1143]
 === FR-1143: Scene faders of older shows
-Status:: draft
+Status:: obsolete
 Traces to:: <<NEED-081>>, <<NEED-030>>
 Priority:: must
 
 When the system loads a show with a control linked to a scene as a scene
 fader (FR-130), the system shall replace it as Q-581 decides and list
 every replaced control in a notice that the operator closes.
+
+Replaced by:: <<FR-1142>> (older show files are not loaded, so nothing is replaced; drjost, 2026-12-27, Q-581)
 
 Source:: drjost, 2026-12-27 ("scene faders (scaling a scene's intensity) are dropped"); task ("nothing silently lost")
 
@@ -10157,6 +10172,35 @@ While a Status display is shown, the system shall name the current scene
 and show "modified" after it while it is modified (FR-1125).
 
 The list of raised scene faders after the name (FR-913, "+2") goes with the
-scene faders (FR-1143).
+scene faders (FR-130).
 
 Source:: task (status FR-913); refines FR-913
+
+[#FR-1147]
+=== FR-1147: Keep only the selected fixtures in a scene
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-003>>
+Priority:: should
+
+While fixtures are selected in Setup or Channels and the Scenes panel shows
+the contents of a scene other than Default, the system shall offer "Keep
+only the selected fixtures", which removes from that scene the looks of all
+other fixtures and every control, effect and palette part in one step.
+
+Save as new followed by this step gives the scene that "Save selected
+fixtures" makes today (FR-012).
+
+Source:: drjost, 2026-12-27 (answer to Q-583: as recommended)
+
+[#FR-1148]
+=== FR-1148: A recall releases the hand-set hold on the channels of its look
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-020>>
+Priority:: should
+
+When the operator recalls a scene whose look holds a fixture channel that is
+set by hand, the system shall release the hand-set hold (FR-371) on that
+channel and fade it to the stored value, and keep the hold on every channel
+set by hand that the scene does not hold.
+
+Source:: drjost, 2026-12-27 (answer to Q-580: as recommended)

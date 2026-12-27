@@ -1,12 +1,12 @@
 [#ADR-0127]
 = ADR-0127: Scenes are snapshots of the Live controls and the look, and a recall sets only the stored parts
-:status: proposed
+:status: accepted
 :date: 2026-12-27
-:decision-makers: drjost (to decide), written by agent (spec drafts for scenes in Live)
+:decision-makers: drjost (accepted 2026-12-27), written by agent (spec drafts for scenes in Live)
 
 Status:: {status}
-Traces to:: <<FR-1120>>, <<FR-1121>>, <<FR-1125>>, <<FR-1126>>, <<FR-1128>>, <<FR-1129>>, <<FR-1131>>, <<FR-1140>>, <<FR-1142>>, <<FR-1143>>, <<ADR-0124>>, <<ADR-0125>>, <<ADR-0061>>, <<ADR-0063>>
-Affects existing items:: <<FR-012>>, <<FR-013>>, <<FR-130>>, <<FR-380>>, <<FR-400>>, <<FR-521>>, <<FR-525>>, <<FR-819>>, <<FR-913>>, <<FR-1016>>, <<FR-1063>>, <<FR-1064>>, <<FR-1065>>
+Traces to:: <<FR-1120>>, <<FR-1121>>, <<FR-1125>>, <<FR-1126>>, <<FR-1128>>, <<FR-1129>>, <<FR-1131>>, <<FR-1140>>, <<FR-1142>>, <<FR-1147>>, <<FR-1148>>, <<ADR-0124>>, <<ADR-0125>>, <<ADR-0061>>, <<ADR-0063>>
+Affects existing items:: <<FR-012>>, <<FR-013>>, <<FR-130>>, <<FR-380>>, <<FR-400>>, <<FR-521>>, <<FR-525>>, <<FR-819>>, <<FR-913>>, <<FR-1016>>, <<FR-1063>>, <<FR-1064>>, <<FR-1065>>, <<FR-156>>, <<FR-371>>
 
 == Context and problem statement
 
@@ -23,7 +23,7 @@ what does a recall touch?
 * A recall changes exactly what the scene holds; faders moved by hand that it does not hold stay (drjost).
 * The operator sees on the desk whether it still shows the scene as saved.
 * One priority model: Signal flow keeps controls as sources (ADR-0124, Q-547).
-* Older shows open and recall as before; nothing is lost silently.
+* Existing functions are kept or their change is decided by drjost (Q-580 to Q-586).
 
 == Considered options
 
@@ -45,12 +45,12 @@ control and leave the faders where they were.
 * Good, because what the operator sees on the faders is what is recalled.
 * Good, because Save, Save as new and the modified marker work per part, and the Default scene gives every show a known start.
 * Good, because FR-1063 to FR-1065 get the scene model they wait for (Q-561).
-* Bad, because scene faders go (drjost, 2026-12-27); older shows need a migration (Q-581) and older scenes a rule for their effects (Q-582).
-* Bad, because the show file changes form; older versions of the app cannot read shows saved with scene parts.
+* Bad, because scene faders go (drjost, 2026-12-27).
+* Bad, because the show file gets a new format version: files of the older format are refused, not converted (drjost: "discard old file versions", Q-581, FR-1142); only the example show is rewritten; older versions of the app cannot read the new files.
 * Bad, because MIDI faders without motor need pick-up (FR-1124).
 
 === Confirmation
 
 Tests for FR-1121 (a fader that the scene does not hold keeps its level) and
-FR-1142: every scene of the demo show sets the same output after loading as
-before.
+FR-1142 (a file of the older format is refused with both versions named);
+the rewritten example show examples/demo-venue.dmxstudio.json loads.

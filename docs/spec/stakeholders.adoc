@@ -669,7 +669,8 @@ hit or a jump back to the previous look takes one finger during the show.
 
 [#NEED-081]
 === NEED-081: Keep the whole state of the desk as scenes and recall it from Live
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<STK-001>>
 Priority:: should
 Source:: drjost, 2026-12-27 (chat: "my take an scenes: they describe a predefined state of everything: fader settings, color palettes, effect status, etc."; "it should only affect the parts that are saved within a scene. so if manuel faders were moved, and a new scene is recalled and this fader is not part of the scenes values, the fader stays"; "lets combine live view and scenes. live views are control surfaces and scenes settings on controls and channels"; "puh, lets use the current live layout and integrate scenes in there"); prototype docs/prototypes/scenes-live

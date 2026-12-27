@@ -454,4 +454,4 @@ include::US-654-place-scene-buttons-and-scene-lists-on-live-pages.adoc[leveloffs
 
 include::US-655-recall-scenes-on-the-phone.adoc[leveloffset=+1]
 
-include::US-656-open-older-shows-with-their-scenes.adoc[leveloffset=+1]
+include::US-656-refuse-older-show-files-and-read-scenes-elsewhere.adoc[leveloffset=+1]

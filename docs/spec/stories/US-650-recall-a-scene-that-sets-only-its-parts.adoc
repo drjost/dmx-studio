@@ -1,7 +1,7 @@
 [#US-650]
 = US-650: Recall a scene that sets only its parts
 Status:: draft
-Traces to:: <<FR-1120>>, <<FR-1121>>, <<FR-1122>>, <<FR-1123>>, <<FR-1124>>
+Traces to:: <<FR-1120>>, <<FR-1121>>, <<FR-1122>>, <<FR-1123>>, <<FR-1124>>, <<FR-1148>>
 
 As a lighting operator, I want a recall to set exactly the controls,
 effects, palette and looks the scene holds, so that faders I moved by hand
@@ -13,3 +13,4 @@ for something the scene does not cover stay where they are.
 * Given Chorus holds Palette 3 and the effect Strobe running, when it is recalled, then the master palette switches with its Cut or Fade and Strobe starts with its fade and launch quantise; an effect Chase that Chorus does not hold keeps running.
 * Given the operator moves Front wash by hand during the fade of Chorus, then that fader stops at the hand position and the other parts finish their fade.
 * Given a MIDI fader without motor linked to Front wash at 20 % and Chorus recalled to 100 %, when the MIDI fader is moved from 20 % to 60 %, then Front wash stays at 100 %, and once the MIDI fader is moved through 100 % it is followed again; the shown Live page does not change on any recall.
+* Given the channel Dimmer of Spot 1 set by hand to 30 % and the channel Dimmer of Spot 2 set by hand to 70 %, and Verse holds the look of Spot 1 only, when Verse is recalled, then Spot 1 is released from the hand-set hold and fades to its stored value, and Spot 2 stays at 70 % by hand.

@@ -1,8 +1,8 @@
 = Scenes in Live prototype (design canvas "Scenes as desk snapshots")
 
 Reference design for scenes as snapshots of the Live controls and the look,
-integrated into the present Live layout (NEED-081, FR-1120 to FR-1146,
-US-650 to US-656, ADR-0127, all drafts). Made 2026-12-27 with drjost on a
+integrated into the present Live layout (NEED-081 and ADR-0127 approved, FR-1120 to FR-1148 drafts,
+US-650 to US-656). Made 2026-12-27 with drjost on a
 Design canvas. Earlier variants with a separate scene screen were dropped:
 "puh, lets use the current live layout and integrate scenes in there".
 
@@ -25,4 +25,4 @@ values are examples; the Look row stands for the per-fixture look parts
 Decided beside the artboard (drjost, 2026-12-27): a scene does not store
 the shown Live page; values set by hand on the Channels page belong to the
 look; scene faders are dropped; physical MIDI faders without motor pick up
-the recalled level. Open: Q-580 to Q-586.
+the recalled level. Answers to Q-580 to Q-586 (drjost, 2026-12-27): show files of the older format are refused, not converted; only the example show is rewritten (FR-1142); "Keep only the selected fixtures" replaces "Save selected fixtures" (FR-1147); a recall releases hand-set holds on the channels of its look (FR-1148).
