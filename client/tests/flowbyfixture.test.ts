@@ -109,10 +109,10 @@ describe("Signal flow By fixture: fixture cards", () => {
   it("sums up a folded fixture in one line", () => {
     view();
     press(button("Collapse Wash 2"));
-    expect(text(card("Wash 2"))).toContain("Dimmer 80% from Fader 1 · Red 100% from Scenes");
+    expect(text(card("Wash 2"))).toContain("Intensity 80% from Fader 1 · Red 100% from Scenes");
     expect(channels("Wash 2")).toEqual([]);
     press(button("Show the channels of Wash 2"));
-    expect(channels("Wash 2")).toEqual(["Wash 2 · Dimmer", "Wash 2 · Red"]);
+    expect(channels("Wash 2")).toEqual(["Wash 2 · Intensity", "Wash 2 · Red"]);
   });
 
   // @req US-636, FR-1032
@@ -130,7 +130,7 @@ describe("Signal flow By fixture: source rows", () => {
   // @req US-636, FR-1016
   it("lists the sources of a channel as rows with via, sent, level and state", () => {
     view();
-    const [first, second] = rows("Wash 2 · Dimmer").map(text);
+    const [first, second] = rows("Wash 2 · Intensity").map(text);
     for (const part of ["Fader 1", "fader", "via Front wash · Dimmer", "90%", "80%", "counts"]) {
       expect(first).toContain(part);
     }
@@ -144,7 +144,7 @@ describe("Signal flow By fixture: source rows", () => {
   // @req US-636, FR-1016
   it("pins the value set by hand on top, with a lock and without move buttons", () => {
     view();
-    const [hand, under] = rows("Hazer · Dimmer");
+    const [hand, under] = rows("Hazer · Intensity");
     expect(text(hand as Element)).toContain("Set by hand");
     expect(hand?.querySelector(".lock")).not.toBeNull();
     expect(all("button", hand)).toEqual([]);
@@ -155,8 +155,8 @@ describe("Signal flow By fixture: source rows", () => {
   // @req US-636, US-639, FR-1043
   it("moves a row with its move up and move down buttons", () => {
     const send = view();
-    press(button("Raise the priority of Fader 9", card("Wash 2 · Dimmer")));
-    press(button("Lower the priority of Fader 1", card("Wash 2 · Dimmer")));
+    press(button("Raise the priority of Fader 9", card("Wash 2 · Intensity")));
+    press(button("Lower the priority of Fader 1", card("Wash 2 · Intensity")));
     const viaKey = { kind: "Control", name: "Fader 1", group: "Front wash", channel: "Dimmer" };
     const nine = { kind: "Control", name: "Fader 9" };
     expect(commands(send)).toEqual([
@@ -168,7 +168,7 @@ describe("Signal flow By fixture: source rows", () => {
   // @req US-636, US-639, FR-1043
   it("moves a row by dragging it, only within its channel", () => {
     const send = view();
-    const [first, second] = rows("Wash 2 · Dimmer") as [HTMLElement, HTMLElement];
+    const [first, second] = rows("Wash 2 · Intensity") as [HTMLElement, HTMLElement];
     drag(second, rows("Wash 2 · Red")[0] as Element);
     expect(commands(send)).toEqual([]);
     drag(second, first);
@@ -195,8 +195,8 @@ describe("Signal flow By fixture: mix rule", () => {
   it("offers the six rules with an explanation, the default of the type and the output", () => {
     const open = vi.fn();
     view({ open });
-    const dimmer = card("Wash 2 · Dimmer");
-    const choice = labelled("Mix rule of Wash 2 · Dimmer", dimmer) as HTMLSelectElement;
+    const dimmer = card("Wash 2 · Intensity");
+    const choice = labelled("Mix rule of Wash 2 · Intensity", dimmer) as HTMLSelectElement;
     expect([...choice.options].map((o) => o.textContent)).toEqual([
       "Top of list wins",
       "Last changed wins",
@@ -218,12 +218,12 @@ describe("Signal flow By fixture: mix rule", () => {
   // @req US-640, FR-1038, FR-1039
   it("sets a rule on the channel and applies it to all fixtures of the type", () => {
     const send = view();
-    const dimmer = card("Wash 2 · Dimmer");
-    const choice = labelled("Mix rule of Wash 2 · Dimmer", dimmer) as HTMLSelectElement;
+    const dimmer = card("Wash 2 · Intensity");
+    const choice = labelled("Mix rule of Wash 2 · Intensity", dimmer) as HTMLSelectElement;
     choice.value = "Lowest";
     choice.dispatchEvent(new Event("change", { bubbles: true }));
     flushSync();
-    press(button("Apply to all LED PAR RGBW · Dimmer", dimmer));
+    press(button("Apply to all LED PAR RGBW · Intensity", dimmer));
     expect(commands(send)).toEqual([
       { type: "SetChannelRule", fixture: 2, attribute: "Intensity", rule: "Lowest" },
       { type: "ApplyRuleToType", fixture: 2, attribute: "Intensity" },
@@ -246,7 +246,7 @@ describe("Signal flow By fixture: mix rule", () => {
       }),
     );
     flushSync();
-    const dimmer = card("Wash 2 · Dimmer");
+    const dimmer = card("Wash 2 · Intensity");
     expect(text(dimmer)).toContain("Set on this channel");
     press(button("Back to default", dimmer));
     expect(commands(send)).toEqual([
@@ -283,14 +283,14 @@ describe("Signal flow By fixture: folding and channel order", () => {
   // @req US-637, FR-1018
   it("folds a channel to the source that counts", () => {
     view();
-    press(button("Collapse Wash 2 · Dimmer"));
-    const dimmer = card("Wash 2 · Dimmer");
-    expect(rows("Wash 2 · Dimmer")).toEqual([]);
+    press(button("Collapse Wash 2 · Intensity"));
+    const dimmer = card("Wash 2 · Intensity");
+    expect(rows("Wash 2 · Intensity")).toEqual([]);
     for (const part of ["Fader 1", "via Front wash · Dimmer", "80%", "+1 more"]) {
       expect(text(dimmer)).toContain(part);
     }
     press(button("+1 more", dimmer));
-    expect(rows("Wash 2 · Dimmer")).toHaveLength(2);
+    expect(rows("Wash 2 · Intensity")).toHaveLength(2);
   });
 
   // @req US-637, FR-1019
@@ -305,15 +305,15 @@ describe("Signal flow By fixture: folding and channel order", () => {
   // @req US-637, FR-1020
   it("shows the channels in the order stored for the fixture type", () => {
     view({ show: flowShow({ channel_orders: { "LED PAR RGBW": ["Red", "Intensity"] } }) });
-    expect(channels("Wash 1")).toEqual(["Wash 1 · Red", "Wash 1 · Dimmer"]);
-    expect(channels("Wash 2")).toEqual(["Wash 2 · Red", "Wash 2 · Dimmer"]);
+    expect(channels("Wash 1")).toEqual(["Wash 1 · Red", "Wash 1 · Intensity"]);
+    expect(channels("Wash 2")).toEqual(["Wash 2 · Red", "Wash 2 · Intensity"]);
   });
 
   // @req US-637, FR-1020
   it("reorders the channels of a fixture type with the buttons and the handle", () => {
     const send = view();
     press(button("Move Red up", card("Wash 2 · Red")));
-    drag(one(".handle", card("Wash 1 · Red")), card("Wash 1 · Dimmer"));
+    drag(one(".handle", card("Wash 1 · Red")), card("Wash 1 · Intensity"));
     const message = {
       type: "SetChannelOrder",
       fixture_type: "LED PAR RGBW",
@@ -346,11 +346,11 @@ describe("Signal flow By fixture: search", () => {
   // @req US-637, FR-1021, FR-1022
   it("opens folded fixtures and channels that match the group channel of a source", () => {
     view();
-    press(button("Collapse Wash 2 · Dimmer"));
+    press(button("Collapse Wash 2 · Intensity"));
     press(button("Collapse all"));
     search("front wash · dim");
     expect(cards()).toEqual(["Wash 2"]);
-    expect(rows("Wash 2 · Dimmer")).toHaveLength(2);
+    expect(rows("Wash 2 · Intensity")).toHaveLength(2);
     expect(all("mark").length).toBeGreaterThan(0);
   });
 
@@ -367,13 +367,13 @@ describe("Signal flow on a phone", () => {
   // @req US-636, FR-1031
   it("shows each channel folded, read-only, and opens its rows on a tap", () => {
     view({ phone: true });
-    const dimmer = card("Wash 2 · Dimmer");
+    const dimmer = card("Wash 2 · Intensity");
     for (const part of ["Fader 1", "80%", "Highest wins", "+1 more"]) {
       expect(text(dimmer)).toContain(part);
     }
-    expect(rows("Wash 2 · Dimmer")).toEqual([]);
+    expect(rows("Wash 2 · Intensity")).toEqual([]);
     press(button("+1 more", dimmer));
-    expect(rows("Wash 2 · Dimmer")).toHaveLength(2);
+    expect(rows("Wash 2 · Intensity")).toHaveLength(2);
     expect(document.querySelector("select")).toBeNull();
     expect(document.querySelector('[draggable="true"]')).toBeNull();
     const names = all("button").map((b) => b.getAttribute("aria-label") ?? text(b));
@@ -387,7 +387,7 @@ describe("Signal flow on a phone", () => {
     mounted.push(
       mount(FlowPhoneChannel, {
         target: document.body,
-        props: { show: flowShow(), channel, name: "Dimmer" },
+        props: { show: flowShow(), channel, name: "Intensity" },
       }),
     );
     flushSync();

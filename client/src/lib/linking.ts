@@ -672,7 +672,7 @@ export interface Conflict {
 }
 
 /** The channels of the fixture that more than one control drives, with the mixing rule (FR-438). */
-// @req FR-438
+// @req FR-438, FR-1037
 export function conflicts(matrix: Matrix, fixture: number): Conflict[] {
   const byChannel = new Map<string, { channel: ReachChannel; controls: string[] }>();
   // @req FR-723: the faders of a channel value are one input, not a conflict.
@@ -693,8 +693,8 @@ export function conflicts(matrix: Matrix, fixture: number): Conflict[] {
       controls: v.controls,
       rule:
         v.channel.function === "Intensity"
-          ? "The highest value wins (FR-372)."
-          : "The value that changed last wins (FR-373).",
+          ? "The highest value wins, unless the channel has another rule (FR-1037)."
+          : "The value that changed last wins, unless the channel has another rule (FR-1037).",
     }));
 }
 

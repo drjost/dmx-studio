@@ -89,7 +89,7 @@ describe("Connection", () => {
       data: JSON.stringify({ type: "Flow", report: { query: null, fixtures } }),
     });
 
-    expect(reports).toMatchObject([{ fixtures: [{ channels: [{ sources: [sources[0]] }] }] }]);
+    expect(reports).toMatchObject([{ fixtures: [{ channels: [{ sources }] }] }]);
   });
 
   // @req US-146, FR-337

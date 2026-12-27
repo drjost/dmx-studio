@@ -22,6 +22,7 @@
   import { PHONE_SCREENS } from "./phone";
   import {
     PHONE_ICONS,
+    drawnWide,
     phoneHeader,
     phoneOutputText,
     phoneSubtitle,
@@ -228,10 +229,8 @@
   );
   // @req FR-503, FR-552, FR-553, NFR-012
   const placed = $derived(frame(width, height, view));
-  // Effects have a phone list of their own: the editor needs a wider screen.
-  const forcedWide = $derived(
-    layout === "phone" && phoneMore !== undefined && phoneMore !== "Effects",
-  );
+  // Effects and Signal flow have a phone layout of their own.
+  const forcedWide = $derived(layout === "phone" && drawnWide(phoneMore));
   /** Setup and Effects are drawn edge to edge in the wide layout: their panels reach the top bar. */
   const flush = $derived(layout === "wide" && (view === "Setup" || view === "Effects"));
   /** The phone's own screens fill the page themselves (board Phone). */
