@@ -9,6 +9,7 @@
   import { blackoutMessage, freezeMessage, grandMasterMessage, stopAllMessages } from "./lib/shell";
   import { createShowTap, tapTempoMessage, tempoText } from "./lib/tempo";
   import { sessionActive, stopAllMessage } from "./lib/session";
+  import SceneBlock from "./components/SceneBlock.svelte";
 
   let {
     show,
@@ -66,6 +67,8 @@
       />
       <span class="mono gmvalue">{Math.round(show.grand_master)}%</span>
     </div>
+    <!-- @req FR-1128 -->
+    <SceneBlock {show} {send} editable />
     <button
       type="button"
       class={["big blackout", { on: show.blackout }]}
@@ -128,6 +131,10 @@
         oninput={setGrandMaster}
       />
     </label>
+    {#if place === "bar" || place === "right"}
+      <!-- @req FR-1139: the current scene and its picker on the phone. -->
+      <SceneBlock {show} {send} editable={false} />
+    {/if}
     {#if place === "bar"}
       <!-- The bar of the board Phone: Blackout first, short labels (FR-503). -->
       <button

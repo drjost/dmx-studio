@@ -265,7 +265,6 @@ pub enum RowState {
 pub enum SourceKind {
     ByHand,
     Scene,
-    Fader,
     Control,
     /// An output of a running effect instance (FR-815).
     Effect,
@@ -469,7 +468,6 @@ impl<'a> Contribution<'a> {
         let kind = match self.kind {
             SourceKind::ByHand => return None,
             SourceKind::Scene | SourceKind::Programmer => RowKind::Scenes,
-            SourceKind::Fader => RowKind::Fader,
             SourceKind::Control => RowKind::Control,
             SourceKind::Effect => RowKind::Effect,
         };
@@ -664,7 +662,7 @@ impl<'a> ChannelMix<'a> {
     /// The rules that pick one source. Where it fades in or out, the fading
     /// sources that win over the best full one blend from that one's value,
     /// the strongest last.
-    // @req FR-818, FR-819, FR-1035, FR-1041
+    // @req FR-818, FR-1035, FR-1041, FR-1123
     fn pick(&mut self) {
         self.winner = self.strongest(|_| true);
         let Some(winner) = self.winner.map(|w| &self.sources[w]) else {
@@ -1587,41 +1585,6 @@ impl Engine {
                 },
             );
         }
-        // @req FR-130
-        for scene in &self.scenes {
-            let Some(fader) = self.scene_faders.get(&scene.name) else {
-                continue;
-            };
-            for stored in &scene.values {
-                let level = if stored.attribute == Attribute::Intensity {
-                    stored.level * fader.level.0 / 100.0
-                } else if mode == Mode::Frame {
-                    self.blended(
-                        &scene.colours,
-                        stored.fixture,
-                        stored.attribute,
-                        stored.level,
-                        now,
-                    )
-                } else {
-                    stored.level
-                };
-                add(
-                    (stored.fixture, stored.attribute),
-                    Contribution {
-                        kind: SourceKind::Fader,
-                        name: &scene.name,
-                        via: None,
-                        sent: level,
-                        level,
-                        order: fader.order,
-                        hand: false,
-                        weight: 1.0,
-                        after: false,
-                    },
-                );
-            }
-        }
         for (source, values) in &self.controls {
             for (&key, value) in values {
                 add(
@@ -1845,7 +1808,7 @@ impl Engine {
 
     /// The report of the fixture channels that `query` asks for at `now`
     /// (FR-374 to FR-378); its DMX values are those of the frame.
-    // @req FR-374, FR-375, FR-376, FR-377, FR-1023, NFR-044
+    // @req FR-374, FR-375, FR-376, FR-377, FR-1023, FR-1140, NFR-044
     pub fn flow(&self, query: &FlowQuery, now: Instant) -> FlowReport {
         let frame = self.frame_at(now);
         let mut tables = self.prepare(Mode::Frame, now);
@@ -1869,10 +1832,7 @@ impl Engine {
                     FlowQuery::Source { name } => {
                         mix.sources.iter().any(|s| {
                             s.name == name
-                                && matches!(
-                                    s.kind,
-                                    SourceKind::Control | SourceKind::Effect | SourceKind::Fader
-                                )
+                                && matches!(s.kind, SourceKind::Control | SourceKind::Effect)
                         }) || rows((fixture.id, mix.attribute))
                             .iter()
                             .any(|r| r.name == *name && r.kind != RowKind::Scenes)
@@ -2043,7 +2003,6 @@ impl Engine {
             .map(|row| FlowSource {
                 kind: match row.kind {
                     RowKind::Scenes => SourceKind::Scene,
-                    RowKind::Fader => SourceKind::Fader,
                     RowKind::Control => SourceKind::Control,
                     RowKind::Effect => SourceKind::Effect,
                 },

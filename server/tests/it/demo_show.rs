@@ -41,7 +41,11 @@ fn the_example_show_opens_without_loss() {
 
     assert_eq!(project.name, "Demo Venue");
     assert_eq!(project.fixtures.len(), 24, "fixtures");
-    assert_eq!(project.scenes.len(), 5, "scenes");
+    // Five scenes and the Default scene, which holds the look of every
+    // fixture and is what the show opens with (FR-1126, FR-1127).
+    assert_eq!(project.scenes.len(), 6, "scenes");
+    assert_eq!(project.scenes[0].name, "Default");
+    assert_eq!(project.scenes[0].looks.len(), 24, "Default looks");
     assert_eq!(project.groups.len(), 5, "groups");
     assert_eq!(project.layouts.len(), 1, "layouts");
     let pages: Vec<&str> = project.layouts[0]
@@ -1004,5 +1008,18 @@ async fn build(d: &mut Device) {
     d.send(json!({ "type": "RecallScene", "name": "Walk-in" }))
         .await;
     tokio::time::sleep(Duration::from_millis(3500)).await;
+    d.settle().await;
+    // The Default scene, which the show opens with, takes that look.
+    let ids: Vec<u64> = d.state["fixtures"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["id"].as_u64().unwrap())
+        .collect();
+    for id in ids {
+        d.send(json!({ "type": "SetScenePart", "scene": "Default",
+            "part": { "type": "Look", "fixture": id }, "on": true }))
+            .await;
+    }
     d.settle().await;
 }

@@ -80,7 +80,6 @@ export function isFader(link: Link, kind: MidiKind): boolean {
     case "GroupChannel":
     case "Channel":
       return true;
-    case "Scene":
     case "Group":
     case "Fixture":
       return kind === "ControlChange";
@@ -172,6 +171,50 @@ interface Learned {
 }
 
 /**
+ * Picks up MIDI faders without motor after a recall (FR-1124): a fader whose
+ * function a recalled control also drives is ignored until it is moved
+ * through the level of that control.
+ */
+// @req FR-1124
+export class Pickup {
+  private inputs = new Map<string, { last: number; stamp: string; caught: boolean }>();
+
+  /** Whether the message of the fader `key` at `value` percent takes effect. */
+  passes(key: string, link: Link, value: number, show: State): boolean {
+    const level = recalledLevel(link, show);
+    const before = this.inputs.get(key);
+    if (level === undefined) {
+      this.inputs.set(key, { last: value, stamp: "", caught: true });
+      return true;
+    }
+    const stamp = `${show.current_scene ?? ""}|${level}`;
+    const state = before?.stamp === stamp ? before : undefined;
+    const last = before?.last;
+    const caught =
+      (state?.caught ?? false) ||
+      Math.abs(value - level) <= 1 ||
+      (last !== undefined && (last - level) * (value - level) < 0);
+    this.inputs.set(key, { last: value, stamp, caught });
+    return caught;
+  }
+
+  /** A new recall: every fader has to be picked up again. */
+  reset(): void {
+    for (const state of this.inputs.values()) state.stamp = "";
+  }
+}
+
+/** The level a recall gave a control that drives `link`, if one did. */
+function recalledLevel(link: Link, show: State): number | undefined {
+  const wanted = JSON.stringify(link);
+  const names = show.recalled_controls ?? [];
+  const control = (show.layouts ?? [])
+    .flatMap((l) => l.pages.flatMap((p) => p.controls))
+    .find((c) => names.includes(c.name) && targetsOf(c).some((t) => JSON.stringify(t) === wanted));
+  return show.control_levels?.find((c) => c.control === control?.name)?.level;
+}
+
+/**
  * Reads every connected controller, also one connected later (FR-033), and
  * either links the next moved button or fader to the function being
  * assigned (FR-031) or sends what its linked function sends (FR-032).
@@ -180,6 +223,7 @@ export class MidiRouter {
   private show: State | undefined;
   private selection: number[] = [];
   private held = new Set<string>();
+  private readonly pickup = new Pickup();
   private assigned: string | null = null;
   private access: MidiAccess | undefined;
   /** The controls linked to a test slider, by input, for this session only. */
@@ -197,6 +241,8 @@ export class MidiRouter {
 
   /** The show and the selected fixtures the next message acts on. */
   update(show: State, selection: number[]): void {
+    // @req FR-1124
+    if ((show.scene_fading_ms ?? 0) > (this.show?.scene_fading_ms ?? 0)) this.pickup.reset();
     this.show = show;
     this.selection = selection;
   }
@@ -314,6 +360,13 @@ export class MidiRouter {
     if (!show) return;
     const link = (show.midi_links ?? []).find((l) => sameInput(l.input, input));
     if (!link) return;
+    // @req FR-1124
+    if (
+      isFader(link.link, event.kind) &&
+      !this.pickup.passes(key, link.link, levelOf(event.value), show)
+    ) {
+      return;
+    }
     // @req FR-1062: the page is shown on the device that reads the controller.
     const button = liveButton(link.link, show);
     const page = button && isDown(event) !== wasDown ? pageOf(button, show, isDown(event)) : null;

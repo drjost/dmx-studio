@@ -42,6 +42,8 @@ pub enum ControlKind {
     LevelMeter,
     /// A display of tempo, scene, running effects and masters (FR-913).
     Status,
+    /// One recall button for each scene, or for chosen ones (FR-1138).
+    SceneList,
 }
 
 impl ControlKind {
@@ -330,6 +332,12 @@ pub enum Action {
     RecallScene {
         name: String,
     },
+    /// The scene that was current before the last recall (FR-1063).
+    PreviousScene,
+    /// The Default scene of the show (FR-1064).
+    DefaultScene,
+    /// Save of the current scene, where the show allows it (FR-1065).
+    SaveScene,
     FlashScene {
         name: String,
     },
@@ -658,6 +666,12 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub indicator: Option<Indicator>,
+    /// The scenes a scene list shows, in their order; without them every
+    /// scene of the show (FR-1138).
+    // @req FR-1138
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub scenes: Vec<String>,
 }
 
 impl Control {
@@ -728,6 +742,7 @@ impl Control {
             sends: Vec::new(),
             linked: false,
             display: None,
+            scenes: Vec::new(),
         }
     }
 }

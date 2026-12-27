@@ -1,6 +1,8 @@
 // What a live control card shows besides its own control (UI prototype 2,
 // board Live): the sub line with its targets, the value text of a fader, the
 // dial of a knob and the colour of a mixer channel.
+import { recalledScenes } from "./controls";
+import { sceneSummary } from "./scenes";
 import type { Behaviour } from "../protocol/Behaviour";
 import type { Control } from "../protocol/Control";
 import type { Link } from "../protocol/Link";
@@ -35,6 +37,11 @@ export function isLinked(control: Control, show?: State): boolean {
   );
 }
 
+function recalledScene(control: Control, show?: State) {
+  const [name] = recalledScenes(control);
+  return show?.scenes.find((s) => s.name === name);
+}
+
 /** The targets of a control in one line ("Back chase + Strobe"); "Not linked" without targets. */
 // @req FR-393, FR-400
 export function subText(control: Control, show?: State): string {
@@ -42,6 +49,9 @@ export function subText(control: Control, show?: State): string {
   if (control.kind === "Label" && targets.length === 0) return "";
   // A fader with targets shows them alone; a button also the inputs it switches.
   const fed = targets.length === 0 || control.kind === "Button" ? fedInputs(control, show) : [];
+  // @req FR-1137: a button of a scene that is not current says what it holds.
+  const scene = control.kind === "Button" ? recalledScene(control, show) : undefined;
+  if (scene && show?.current_scene !== scene.name) return sceneSummary(scene);
   const named = [...targets.map((t) => targetName(t, show)), ...fed].join(" + ");
   if (named) return named;
   // A button whose actions name nothing, such as "Tap tempo".

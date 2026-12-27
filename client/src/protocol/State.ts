@@ -23,6 +23,7 @@ import type { PaletteColour } from "./PaletteColour";
 import type { Placement } from "./Placement";
 import type { QueuedEffect } from "./QueuedEffect";
 import type { Scene } from "./Scene";
+import type { ScenePart } from "./ScenePart";
 import type { SessionState } from "./SessionState";
 import type { UniverseState } from "./UniverseState";
 
@@ -147,9 +148,25 @@ next_instant?: boolean,
  */
 status_scene?: string, 
 /**
- * The other scenes up on a scene fader (FR-913).
+ * Whether a part of the current scene was changed (FR-1125).
  */
-raised_scenes?: Array<string>, 
+scene_modified?: boolean, 
+/**
+ * The parts changed since the current scene was recalled (FR-1130).
+ */
+changed_parts?: Array<ScenePart>, 
+/**
+ * The time the latest recall still fades (FR-1128).
+ */
+scene_fading_ms?: number, 
+/**
+ * The controls a recall set that nobody has moved since (FR-1124).
+ */
+recalled_controls?: Array<string>, 
+/**
+ * The show setting "Buttons may save scenes" (FR-1065).
+ */
+buttons_save?: boolean, 
 /**
  * The groups and fixtures that are muted or soloed (FR-366, FR-367).
  */

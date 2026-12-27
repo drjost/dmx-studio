@@ -59,6 +59,7 @@ export const KINDS: { kind: ControlKind; name: string; w: number; h: number }[] 
   { kind: "PositionPad", name: "XY pad", w: 2, h: 2 },
   { kind: "Knob", name: "Knob", w: 1, h: 1 },
   { kind: "Crossfader", name: "Crossfader", w: 3, h: 1 },
+  { kind: "SceneList", name: "Scene list", w: 2, h: 3 },
   { kind: "GoboWheel", name: "Gobo wheel", w: 3, h: 1 },
   { kind: "Label", name: "Label", w: 2, h: 1 },
   { kind: "ColourMixer", name: "Colour mixer", w: 3, h: 2 },
@@ -538,6 +539,14 @@ export function dropItem(
     if (!control) return refuse(layout, "There is no such control.");
     // @req FR-907
     if (isDisplay(control)) return refuse(layout, "A display has no targets.");
+    // @req FR-1138
+    if (control.kind === "SceneList") {
+      return refuse(layout, "Choose the scenes of a scene list in its properties.");
+    }
+    // A scene has no fader (ADR-0127).
+    if (item.type === "Scene" && (control.kind === "Fader" || control.kind === "Knob")) {
+      return refuse(layout, "A scene has no fader; drop it on a button.");
+    }
     const link = linkOf(item);
     const targets = targetsOf(control);
     if (targets.some((t) => sameLink(t, link))) {

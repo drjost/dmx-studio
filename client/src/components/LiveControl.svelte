@@ -23,6 +23,8 @@
     isHeld,
     operateButton,
     releaseLater,
+    SAVE_HOLD_MS,
+    savesScene,
     rowColours,
     rowPressMessages,
     travelOf,
@@ -43,6 +45,8 @@
   import { channelMark } from "../lib/channelvalue";
   import { hueSaturation, remoteColour } from "../lib/groupcolour";
   import { linkMissing } from "../lib/controlpages";
+  import { controlTag, recallSceneMessage, sceneMark, sceneSummary } from "../lib/scenes";
+  import { scenesView } from "../lib/scenesview.svelte";
   import { useStripe } from "../lib/stripe.svelte";
   import { isDisplay } from "../lib/displays";
   import DisplayControl from "./DisplayControl.svelte";
@@ -87,12 +91,31 @@
 
   // Buttons (FR-399, FR-400, FR-1051): one that acts when it is let go is held.
   let held: boolean = $state(false);
-  const holds = $derived(isHeld(control));
+  const saves = $derived(savesScene(control));
+  const holds = $derived(!saves && isHeld(control));
+  // @req FR-1065: a button that saves the scene acts after a hold of 1 s.
+  let saving: ReturnType<typeof setTimeout> | undefined;
+  let saved: boolean = $state(false);
+  function startSave() {
+    if (!saves || saving) return;
+    saving = setTimeout(() => {
+      operateButton(control, show, selection, true, send);
+      operateButton(control, show, selection, false, send);
+      saved = show.buttons_save === true;
+      setTimeout(() => (saved = false), 1000);
+    }, SAVE_HOLD_MS);
+  }
+  function endSave() {
+    clearTimeout(saving);
+    saving = undefined;
+  }
+  onDestroy(endSave);
   function press() {
-    if (holds) return;
+    if (holds || saves) return;
     operateButton(control, show, selection, true, send);
   }
   function hold(event: PointerEvent | KeyboardEvent) {
+    startSave();
     if (!holds || held) return;
     if (event instanceof PointerEvent) {
       (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
@@ -101,6 +124,7 @@
     operateButton(control, show, selection, true, send);
   }
   function letGo() {
+    endSave();
     touched = false;
     if (!held) return;
     held = false;
@@ -125,17 +149,35 @@
   const lit = $derived(status !== "Go" && status !== "Off");
   /** The colour of the button state text and dot. */
   const stateText = $derived(
-    missing
-      ? "Scene missing"
-      : idle
-        ? "Not linked"
-        : behaviour === "Flash" && status === "Go"
-          ? "Hold to flash"
-          : status,
+    saves && !show.buttons_save
+      ? "Saving not allowed"
+      : saved
+        ? "Saved"
+        : saves
+          ? "Hold 1 s to save"
+          : missing
+            ? "Scene missing"
+            : idle
+              ? "Not linked"
+              : behaviour === "Flash" && status === "Go"
+                ? "Hold to flash"
+                : status,
   );
   /** A colour of the row chosen on this device (marked with a white ring). */
   let chosenColour: string | undefined = $state();
   const crossCurrent = $derived(show.current_scene ?? "");
+  // @req FR-1138: the scenes of a scene list, the chosen ones in their order.
+  const listed = $derived(
+    control.scenes?.length
+      ? control.scenes.flatMap((name) => show.scenes.filter((s) => s.name === name))
+      : show.scenes,
+  );
+  // @req FR-1135: what the Scenes panel shows about this control.
+  const tag = $derived(
+    scenesView.selected && (control.kind === "Fader" || control.kind === "Knob")
+      ? controlTag(show, scenesView.selected, control.name)
+      : null,
+  );
 
   // Faders and knobs (FR-401, FR-402): the position moved here, else what devices see.
   let moved: number | undefined = $state();
@@ -247,14 +289,34 @@
   <DisplayControl {control} {show} {send} />
 {:else}
   <div
-    class={["live", control.kind, { missing, lit }]}
+    class={["live", control.kind, { missing, lit, framed: tag?.framed }]}
     style:--kind={colour}
     data-kind={control.kind}
   >
     <span class="strip" aria-hidden="true"></span>
+    {#if tag}
+      <span class="scenetag">{tag.text}</span>
+    {/if}
     {#if control.kind === "Label"}
       <!-- @req FR-396 -->
       <div class="label-only">{label}</div>
+    {:else if control.kind === "SceneList"}
+      <!-- @req FR-1138, FR-1137 -->
+      <div class="card scenelist" role="group" aria-label={label}>
+        <span class="title">{label}</span>
+        {#each listed as s (s.name)}
+          {const mark = $derived(sceneMark(show, s.name))}
+          <button
+            type="button"
+            class={{ on: mark !== "off", blink: mark === "modified" }}
+            aria-pressed={mark !== "off"}
+            title={sceneSummary(s)}
+            onclick={() => send(recallSceneMessage(s.name))}
+          >
+            {s.name}
+          </button>
+        {/each}
+      </div>
     {:else if control.kind === "ColourGrid"}
       <!-- @req FR-1161, FR-1163 -->
       <ColourGrid {control} {show} {selection} {send} />
@@ -288,7 +350,7 @@
       <!-- @req FR-393, FR-399, FR-400 -->
       <button
         type="button"
-        class="press"
+        class={["press", { blink: status === "Modified" }]}
         onclick={press}
         onpointerdown={(e) => {
           touched = true;
@@ -559,8 +621,49 @@
 {/if}
 
 <style>
+  /* @req FR-1135, FR-1137 */
+  .live.framed {
+    outline: 2px solid var(--accent);
+  }
+  .scenetag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 0 4px;
+    font-size: var(--fs-label);
+    background: var(--surface-3);
+    color: var(--accent);
+    pointer-events: none;
+  }
+  .scenelist {
+    overflow: auto;
+    gap: 4px;
+  }
+  .scenelist button.on {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .blink {
+    animation: scene-blink 1s steps(2, start) infinite;
+  }
+  @keyframes scene-blink {
+    to {
+      opacity: 0.45;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .blink {
+      animation: none;
+    }
+  }
   /* One card per control (UI prototype 2, board Live, ADR-0090). */
   .live {
+    position: relative;
     height: 100%;
     min-width: 0;
     display: flex;
