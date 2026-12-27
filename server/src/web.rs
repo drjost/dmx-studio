@@ -36,7 +36,7 @@ use crate::engine::{
 };
 use crate::hotspot::HotspotSettings;
 use crate::import;
-use crate::layouts::{Layout, Link, StoredPosition};
+use crate::layouts::{Layout, Link, LinkRow, OutputValue, StoredPosition};
 use crate::library::{self, Found, Library};
 use crate::mdns::{HostName, check_host_name};
 use crate::midi::{MidiInput, MidiLink};
@@ -287,6 +287,34 @@ pub enum ClientMessage {
     /// Adds a layout of control pages or replaces the one of the same name.
     SetLayout {
         layout: Layout,
+    },
+    /// Adds a target with its first rows to a control (FR-1221).
+    AddRow {
+        layout: String,
+        control: String,
+        target: Link,
+    },
+    /// Replaces the row `index`, counted from 0 (FR-1222).
+    SetRow {
+        layout: String,
+        control: String,
+        index: u32,
+        row: LinkRow,
+    },
+    DuplicateRow {
+        layout: String,
+        control: String,
+        index: u32,
+    },
+    RemoveRow {
+        layout: String,
+        control: String,
+        index: u32,
+    },
+    /// The values of the outputs of an XY pad or colour control (FR-1239).
+    SetControlOutputs {
+        control: String,
+        outputs: Vec<OutputValue>,
     },
     DeleteLayout {
         name: String,
@@ -986,6 +1014,47 @@ impl TryFrom<ClientMessage> for Command {
             ClientMessage::LocateNext => Command::LocateNext,
             ClientMessage::LocatePrevious => Command::LocatePrevious,
             ClientMessage::SetLayout { layout } => Command::SetLayout { layout },
+            ClientMessage::AddRow {
+                layout,
+                control,
+                target,
+            } => Command::AddRow {
+                layout,
+                control,
+                target,
+            },
+            ClientMessage::SetRow {
+                layout,
+                control,
+                index,
+                row,
+            } => Command::SetRow {
+                layout,
+                control,
+                index: index as usize,
+                row,
+            },
+            ClientMessage::DuplicateRow {
+                layout,
+                control,
+                index,
+            } => Command::DuplicateRow {
+                layout,
+                control,
+                index: index as usize,
+            },
+            ClientMessage::RemoveRow {
+                layout,
+                control,
+                index,
+            } => Command::RemoveRow {
+                layout,
+                control,
+                index: index as usize,
+            },
+            ClientMessage::SetControlOutputs { control, outputs } => {
+                Command::SetControlOutputs { control, outputs }
+            }
             ClientMessage::DeleteLayout { name } => Command::DeleteLayout { name },
             ClientMessage::SetPlacement { placement } => Command::SetPlacement { placement },
             ClientMessage::RemovePlacement { fixture } => Command::RemovePlacement { fixture },

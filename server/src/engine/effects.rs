@@ -14,6 +14,7 @@ use ts_rs::TS;
 
 use super::effect_targets::{attributes, drives_channel, numbers, owner, settle};
 use super::mixing::{ChannelMix, Routing};
+use super::shaped_level;
 use super::{
     Attribute, Engine, EngineError, Fixture, FixtureId, FlashTarget, PaletteColour, Processing,
     Rgb, RowKey, RowKind,
@@ -25,7 +26,7 @@ use crate::effects::{
     EffectTarget, Effects, LaneType, MAX_RUNNING, Plan, StepKind, spelling,
 };
 use crate::fade::Ramp;
-use crate::layouts::{Behaviour, ControlKind, Link};
+use crate::layouts::{ControlKind, Link, RowDrive, Shaping};
 
 /// A running instance.
 #[derive(Debug)]
@@ -122,6 +123,8 @@ struct Input {
     /// Filled with the value before (FR-816).
     before: bool,
     from: Option<From>,
+    /// The shaping and send amount of the link row that feeds it (FR-1232).
+    row: Option<(Option<Shaping>, f32)>,
 }
 
 /// Where an input gets its value.
@@ -174,7 +177,7 @@ struct Runtime {
 /// The effects of the engine.
 #[derive(Debug, Default)]
 pub(super) struct EffectEngine {
-    show: Effects,
+    pub(super) show: Effects,
     /// The compiled plan of each definition, by name.
     plans: HashMap<String, Arc<Plan>>,
     runtime: Mutex<Runtime>,
@@ -601,7 +604,10 @@ impl Engine {
                 *output = self.check_feed(&instance.name, from, output, after)?;
             }
         }
-        self.replace_instance(instance)
+        self.replace_instance(instance)?;
+        // @req FR-1232
+        self.sync_input_rows();
+        Ok(())
     }
 
     /// Stores a checked instance with its order brought up to date.
@@ -763,7 +769,7 @@ impl Engine {
     /// Orders the running instances so that each comes after its feeders and
     /// resolves their names, so that a frame needs no lookup by name.
     // @req FR-815
-    fn relink(&mut self) {
+    pub(super) fn relink(&mut self) {
         let mut waiting = std::mem::take(&mut self.runtime_mut().running);
         let mut running: Vec<Running> = Vec::with_capacity(waiting.len());
         while !waiting.is_empty() {
@@ -838,7 +844,15 @@ impl Engine {
                     }
                     other => Some(From::Connection(other.clone())),
                 });
+                // @req FR-1232
+                let row = match instance.inputs.get(&input.name) {
+                    Some(EffectConnection::Control { control }) => {
+                        self.input_row(control, &instance.name, &input.name)
+                    }
+                    _ => None,
+                };
                 Input {
+                    row,
                     kind: input.kind,
                     default: input.default,
                     before: input.builtin == Some(BuiltIn::Before),
@@ -1240,31 +1254,38 @@ impl Engine {
         }
     }
 
-    /// Gives the position of a Speed or Size fader or knob to the running
-    /// instances among its targets; they go on from where they are.
-    // @req FR-916
+    /// Gives the position of a fader or knob with Speed or Size rows to the
+    /// running instances of these rows; they go on from where they are. A
+    /// Speed row maps the travel to 0 to 200 % (FR-1231).
+    // @req FR-916, FR-1231
     pub(super) fn drive_effects(&mut self, control: &str, level: f32) {
-        let faders: Vec<(Behaviour, String)> = self
+        let mut faders: Vec<(bool, String, f32)> = Vec::new();
+        for c in self
             .layouts
             .iter()
             .flat_map(|l| &l.pages)
             .flat_map(|p| &p.controls)
-            .filter(|c| c.name == control)
-            .filter(|c| matches!(c.kind, ControlKind::Fader | ControlKind::Knob))
-            .filter_map(|c| Some((c.behaviour?, &c.targets)))
-            .flat_map(|(behaviour, targets)| {
-                targets.iter().filter_map(move |t| match t {
-                    Link::Effect { name } => Some((behaviour, name.clone())),
-                    _ => None,
-                })
-            })
-            .collect();
+            .filter(|c| c.name == control && c.is_level())
+        {
+            let value = shaped_level(c.shape.as_ref(), level, 0, 1);
+            for row in &c.rows {
+                let Link::Effect { name } = &row.target else {
+                    continue;
+                };
+                let speed = match row.drive {
+                    RowDrive::Speed => true,
+                    RowDrive::Size => false,
+                    _ => continue,
+                };
+                faders.push((speed, name.clone(), value * row.send / 100.0));
+            }
+        }
         for running in &mut self.runtime_mut().running {
-            for (behaviour, _) in faders.iter().filter(|f| f.1 == running.name) {
-                match behaviour {
-                    Behaviour::Speed => running.speed = level.clamp(0.0, 200.0) / 100.0,
-                    Behaviour::Size => running.size = level.clamp(0.0, 100.0) / 100.0,
-                    _ => {}
+            for (speed, _, value) in faders.iter().filter(|f| f.1 == running.name) {
+                if *speed {
+                    running.speed = value * 2.0 / 100.0;
+                } else {
+                    running.size = value / 100.0;
                 }
             }
         }
@@ -1320,27 +1341,29 @@ impl Engine {
         level: f32,
     ) -> Result<(), EngineError> {
         self.instance_index(name)?;
-        let (behaviour, max) = match rate {
-            EffectRate::Speed => (Behaviour::Speed, 200.0),
-            EffectRate::Size => (Behaviour::Size, 100.0),
+        let (drive, max) = match rate {
+            EffectRate::Speed => (RowDrive::Speed, 200.0),
+            EffectRate::Size => (RowDrive::Size, 100.0),
         };
         let level = level.clamp(0.0, max);
-        let faders: Vec<String> = self
+        // @req FR-1231
+        let faders: Vec<(String, f32)> = self
             .layouts
             .iter()
             .flat_map(|l| &l.pages)
             .flat_map(|p| &p.controls)
-            .filter(|c| matches!(c.kind, ControlKind::Fader | ControlKind::Knob))
-            .filter(|c| c.behaviour == Some(behaviour))
-            .filter(|c| {
-                c.targets
-                    .iter()
-                    .any(|t| matches!(t, Link::Effect { name: n } if n == name))
+            .filter(|c| c.is_level())
+            .filter_map(|c| {
+                let row = c.rows.iter().find(|r| {
+                    r.drive == drive
+                        && matches!(&r.target, Link::Effect { name: n } if n == name)
+                })?;
+                let position = level * 100.0 / max * 100.0 / row.send.max(1.0);
+                Some((c.name.clone(), position.clamp(0.0, 100.0)))
             })
-            .map(|c| c.name.clone())
             .collect();
-        for fader in faders {
-            self.control_levels.insert(fader, level);
+        for (fader, position) in faders {
+            self.control_levels.insert(fader, position);
         }
         self.effects
             .waiting_rates
@@ -1594,7 +1617,12 @@ impl Engine {
 
     /// The value that the connection gives an input of the type `kind`, or
     /// none to keep the default.
-    fn connected(&self, connection: &EffectConnection, kind: LaneType) -> Option<f32> {
+    fn connected(
+        &self,
+        connection: &EffectConnection,
+        kind: LaneType,
+        row: Option<&(Option<Shaping>, f32)>,
+    ) -> Option<f32> {
         match connection {
             EffectConnection::Fixed { value } => Some(*value),
             EffectConnection::Control { control } => {
@@ -1603,9 +1631,12 @@ impl Engine {
                 {
                     return Some(f32::from(u8::from(on)));
                 }
-                self.control_levels
-                    .get(control)
-                    .map(|level| kind.denormalise(level / 100.0))
+                self.control_levels.get(control).map(|&level| {
+                    let level = row.map_or(level, |(shape, send)| {
+                        shaped_level(shape.as_ref(), level, 0, 1) * send / 100.0
+                    });
+                    kind.denormalise(level / 100.0)
+                })
             }
             EffectConnection::GroupChannel { group, channel } => self
                 .sends
@@ -1911,7 +1942,9 @@ impl Engine {
                         input.kind.denormalise(m.plan.kind(*from).normalise(value))
                     })
                 }
-                Some(From::Connection(c)) => self.connected(c, input.kind).unwrap_or(input.default),
+                Some(From::Connection(c)) => self
+                    .connected(c, input.kind, input.row.as_ref())
+                    .unwrap_or(input.default),
                 None => input.default,
             };
             memory.inputs[k * count + slot] = value;

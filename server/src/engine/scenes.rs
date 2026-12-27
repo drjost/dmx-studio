@@ -13,8 +13,7 @@ use super::{
     SceneColour, SceneValue, Value, fade_point, scene_length, scene_name,
 };
 use crate::engine::channel_value::ValueChannel;
-use crate::engine::rows::behaviour_of;
-use crate::layouts::{Behaviour, Control, ControlKind, Link, Shaping};
+use crate::layouts::{Control, ControlKind, Link, RowDrive, Shaping};
 
 /// The name of the scene every show has (FR-1126).
 pub const DEFAULT_SCENE: &str = "Default";
@@ -103,7 +102,7 @@ pub(super) struct SceneState {
 
 /// The level of fixture `index` of `count` at the position `level` of a
 /// fader (FR-416 to FR-419), as the client computes it.
-fn shaped_level(shape: Option<&Shaping>, level: f32, index: usize, count: usize) -> f32 {
+pub(super) fn shaped_level(shape: Option<&Shaping>, level: f32, index: usize, count: usize) -> f32 {
     let level = level.clamp(0.0, 100.0);
     let Some(shape) = shape else {
         return level;
@@ -123,14 +122,6 @@ fn shaped_level(shape: Option<&Shaping>, level: f32, index: usize, count: usize)
         value += shape.fan * (index as f32 / (count - 1) as f32 - 0.5);
     }
     value.clamp(0.0, 100.0)
-}
-
-fn send_of(control: &Control, key: &str) -> f32 {
-    control
-        .sends
-        .iter()
-        .find(|s| s.target == key)
-        .map_or(100.0, |s| s.amount)
 }
 
 fn close(a: f32, b: f32) -> bool {
@@ -168,43 +159,39 @@ impl Engine {
         let set = |fixture: FixtureId, attribute: Attribute| {
             self.values.get(&(fixture, attribute)).map(|v| v.level.0)
         };
-        match behaviour_of(control, &control.targets) {
-            Behaviour::Speed | Behaviour::Size => 100.0,
-            Behaviour::ChannelValue => control
-                .targets
-                .first()
-                .and_then(|t| match t {
-                    Link::GroupChannel { group, channel } => Some(ValueChannel::Group {
-                        group: group.clone(),
-                        channel: channel.clone(),
-                    }),
-                    &Link::Channel { universe, channel } => {
-                        Some(ValueChannel::Dmx { universe, channel })
-                    }
-                    _ => None,
-                })
-                .and_then(|key| self.channel_values.get(&key).copied())
-                .unwrap_or(0.0),
-            Behaviour::Level => control
-                .targets
-                .iter()
-                .find_map(|t| match t {
-                    Link::Group { name } => self
-                        .groups
-                        .iter()
-                        .find(|g| &g.name == name)
-                        .map(|g| g.master),
-                    &Link::Fixture { fixture } => set(fixture, Attribute::Intensity),
-                    _ => None,
-                })
-                .unwrap_or(0.0),
-            _ => {
-                let attribute = control.attribute.unwrap_or(Attribute::Intensity);
-                self.control_fixtures(control)
-                    .into_iter()
-                    .find_map(|id| set(id, attribute))
-                    .unwrap_or(0.0)
+        let Some(row) = control.rows.first() else {
+            return 0.0;
+        };
+        match &row.drive {
+            // 100 % speed stands at the middle (Q-634).
+            RowDrive::Speed => 50.0,
+            RowDrive::Size => 100.0,
+            RowDrive::ChannelValue => match &row.target {
+                Link::GroupChannel { group, channel } => Some(ValueChannel::Group {
+                    group: group.clone(),
+                    channel: channel.clone(),
+                }),
+                &Link::Channel { universe, channel } => {
+                    Some(ValueChannel::Dmx { universe, channel })
+                }
+                _ => None,
             }
+            .and_then(|key| self.channel_values.get(&key).copied())
+            .unwrap_or(0.0),
+            RowDrive::GroupMaster => match &row.target {
+                Link::Group { name } => self
+                    .groups
+                    .iter()
+                    .find(|g| &g.name == name)
+                    .map_or(0.0, |g| g.master),
+                _ => 0.0,
+            },
+            &RowDrive::Attribute { attribute } => self
+                .row_fixtures(&row.target)
+                .into_iter()
+                .find_map(|id| set(id, attribute))
+                .unwrap_or(0.0),
+            _ => 0.0,
         }
     }
 
@@ -222,35 +209,6 @@ impl Engine {
         })
     }
 
-    /// The fixtures of the group and fixture targets of a control.
-    fn control_fixtures(&self, control: &Control) -> Vec<FixtureId> {
-        let mut ids: Vec<FixtureId> = Vec::new();
-        for target in &control.targets {
-            let found = match target {
-                Link::Group { name }
-                | Link::Attribute {
-                    group: Some(name), ..
-                }
-                | Link::Palette {
-                    group: Some(name), ..
-                } => self
-                    .groups
-                    .iter()
-                    .find(|g| &g.name == name)
-                    .map(|g| g.fixtures.clone())
-                    .unwrap_or_default(),
-                &Link::Fixture { fixture } => vec![fixture],
-                _ => Vec::new(),
-            };
-            for id in found {
-                if !ids.contains(&id) {
-                    ids.push(id);
-                }
-            }
-        }
-        ids
-    }
-
     /// Sends what the fader or knob `name` at `level` sends to its targets,
     /// as a move of it on a device does (FR-401, FR-1122).
     // @req FR-1122
@@ -261,102 +219,7 @@ impl Engine {
             .map(|c| c.iter().map(|&c| c.clone()).collect())
             .unwrap_or_default();
         for control in controls {
-            self.drive_targets(&control, level, now);
-        }
-    }
-
-    fn drive_targets(&mut self, control: &Control, level: f32, now: Instant) {
-        let behaviour = behaviour_of(control, &control.targets);
-        let shape = control.shape.as_ref();
-        let name = control.name.as_str();
-        match behaviour {
-            // A target that is gone takes nothing.
-            Behaviour::ChannelValue => {
-                if let Some(target) = control.targets.first() {
-                    let _ = self.set_channel_value(target, level, now);
-                }
-                return;
-            }
-            // The position itself drives the effects (FR-916).
-            Behaviour::Speed | Behaviour::Size => return,
-            _ => {}
-        }
-        let shaped = |send: f32| shaped_level(shape, level, 0, 1) * send / 100.0;
-        let by_fixture = control
-            .targets
-            .iter()
-            .any(|t| matches!(t, Link::Group { .. } | Link::Fixture { .. }));
-        for target in &control.targets {
-            match target {
-                Link::Group { name: group } if behaviour == Behaviour::Level => {
-                    let send = send_of(control, &format!("group:{group}"));
-                    let _ = self.set_group_master(group, Percent(shaped(send)));
-                }
-                Link::GroupChannel { group, channel } => {
-                    let send = send_of(control, &format!("groupchannel:{group}/{channel}"));
-                    let level = Percent(shaped(send));
-                    let _ = self.send_group_channel(name, group, channel, level, now);
-                }
-                Link::Attribute {
-                    attribute,
-                    group: Some(group),
-                } if !by_fixture => {
-                    let level = Percent(shaped(100.0));
-                    let channel = format!("{attribute:?}");
-                    let _ = self.send_group_channel(name, group, &channel, level, now);
-                }
-                &Link::Channel { universe, channel } => {
-                    let send = send_of(control, &format!("channel:{universe}.{channel}"));
-                    let value = (shaped(send) / 100.0 * 255.0).round() as u8;
-                    let _ = self.set_channel_from(name, universe, channel, value);
-                }
-                _ => {}
-            }
-        }
-        let fixtures: Vec<FixtureId> = if behaviour == Behaviour::Attribute {
-            if by_fixture {
-                self.control_fixtures(control)
-            } else {
-                Vec::new()
-            }
-        } else {
-            control
-                .targets
-                .iter()
-                .filter_map(|t| match t {
-                    &Link::Fixture { fixture } => Some(fixture),
-                    _ => None,
-                })
-                .collect()
-        };
-        let attribute = match behaviour {
-            Behaviour::Attribute => control.attribute.unwrap_or(Attribute::Intensity),
-            _ => Attribute::Intensity,
-        };
-        let count = fixtures.len();
-        for (i, fixture) in fixtures.into_iter().enumerate() {
-            let own = format!("fixture:{}", fixture.0);
-            let send = if control.sends.iter().any(|s| s.target == own) {
-                send_of(control, &own)
-            } else {
-                control
-                    .targets
-                    .iter()
-                    .find_map(|t| match t {
-                        Link::Group { name }
-                            if self
-                                .groups
-                                .iter()
-                                .any(|g| &g.name == name && g.fixtures.contains(&fixture)) =>
-                        {
-                            Some(send_of(control, &format!("group:{name}")))
-                        }
-                        _ => None,
-                    })
-                    .unwrap_or(100.0)
-            };
-            let level = Percent(shaped_level(shape, level, i, count) * send / 100.0);
-            self.set_from(name, &[fixture], attribute, level);
+            self.drive_rows(&control, level, true, now);
         }
     }
 
@@ -369,10 +232,13 @@ impl Engine {
     /// Remembers the position `level` of the fader or knob `control`, which
     /// the operator moved: a fade of it ends there (FR-1122).
     // @req FR-401, FR-009, FR-916, FR-1122
+    // @req FR-1228
     pub fn set_control_level(&mut self, control: &str, level: f32) {
         self.scene_state.glides.remove(control);
         self.scene_state.recalled.remove(control);
-        self.place_control(control, level.clamp(0.0, 200.0));
+        let level = level.clamp(0.0, 200.0);
+        self.place_control(control, level);
+        self.drive_control(control, level, Instant::now());
     }
 
     /// The controls a recall set that no operator has moved since: a MIDI

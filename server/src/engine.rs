@@ -19,6 +19,7 @@ use crate::effects::{
 use crate::fade::fade_point;
 use crate::layouts::{
     self, Action, ControlKind, Display, Indicator, Layout, Link, MeterSource, Named, StoredPosition,
+    LinkRow, OutputValue,
 };
 use crate::library;
 use crate::midi::{self, MidiInput, MidiLink};
@@ -30,10 +31,12 @@ use crate::watchdog::{self, Watchdog};
 mod channel_value;
 mod effect_targets;
 mod effects;
+mod link_rows;
 pub use effects::{EffectCellError, EffectRate, QueuedEffect};
 mod mixing;
 mod palettes;
 mod scenes;
+use scenes::shaped_level;
 mod session;
 mod values;
 pub use scenes::{DEFAULT_SCENE, SceneEffect, ScenePart};
@@ -2121,7 +2124,12 @@ impl Engine {
                         ..
                     } => group == name,
                     _ => false,
-                }) || c.link.iter().chain(&c.targets).any(|link| match link {
+                }) || c
+                    .link
+                    .iter()
+                    .chain(&c.targets)
+                    .chain(c.rows.iter().map(|r| &r.target))
+                    .any(|link| match link {
                     Link::Attribute { group, .. } | Link::Palette { group, .. } => {
                         group.as_deref() == Some(name)
                     }
@@ -2343,7 +2351,10 @@ impl Engine {
             .iter_mut()
             .flat_map(|l| &mut l.pages)
             .flat_map(|p| &mut p.controls)
-            .flat_map(|c| c.link.iter_mut().chain(c.targets.iter_mut()))
+            .flat_map(|c| {
+                let rows = c.rows.iter_mut().map(|r| &mut r.target);
+                c.link.iter_mut().chain(c.targets.iter_mut()).chain(rows)
+            })
     }
 
     /// The fixtures, in this order, after checking that each exists.
@@ -2724,10 +2735,14 @@ impl Engine {
     pub fn set_layout(&mut self, mut layout: Layout) -> Result<(), EngineError> {
         layouts::convert(&mut layout);
         layouts::check(&layout)?;
+        let old = self.rows_by_control();
+        self.add_new_parts(&mut layout);
         match self.layouts.iter_mut().find(|l| l.name == layout.name) {
             Some(existing) => *existing = layout,
             None => self.layouts.push(layout),
         }
+        // @req FR-1232
+        self.apply_rows(&old);
         // @req FR-1126
         self.sync_default();
         // @req FR-1034
@@ -2739,10 +2754,12 @@ impl Engine {
     // @req FR-039
     pub fn delete_layout(&mut self, name: &str) -> Result<(), EngineError> {
         let before = self.layouts.len();
+        let old = self.rows_by_control();
         self.layouts.retain(|l| l.name != name);
         if self.layouts.len() == before {
             return Err(EngineError(format!("there is no layout '{name}'")));
         }
+        self.apply_rows(&old);
         self.sync_default();
         Ok(())
     }
@@ -4168,6 +4185,34 @@ pub enum Command {
     SetLayout {
         layout: Layout,
     },
+    /// Adds a target with its first rows to a control (FR-1221).
+    AddRow {
+        layout: String,
+        control: String,
+        target: Link,
+    },
+    /// Replaces one row of a control (FR-1222).
+    SetRow {
+        layout: String,
+        control: String,
+        index: usize,
+        row: LinkRow,
+    },
+    DuplicateRow {
+        layout: String,
+        control: String,
+        index: usize,
+    },
+    RemoveRow {
+        layout: String,
+        control: String,
+        index: usize,
+    },
+    /// The values of the outputs of an XY pad or colour control (FR-1239).
+    SetControlOutputs {
+        control: String,
+        outputs: Vec<OutputValue>,
+    },
     DeleteLayout {
         name: String,
     },
@@ -5396,6 +5441,31 @@ impl Worker {
             }
             // @req FR-039
             Command::SetLayout { layout } => self.engine.set_layout(layout),
+            // @req FR-1221, FR-1222, FR-1225, FR-1226, FR-1239
+            Command::AddRow {
+                layout,
+                control,
+                target,
+            } => self.engine.add_row(&layout, &control, target),
+            Command::SetRow {
+                layout,
+                control,
+                index,
+                row,
+            } => self.engine.set_row(&layout, &control, index, row),
+            Command::DuplicateRow {
+                layout,
+                control,
+                index,
+            } => self.engine.duplicate_row(&layout, &control, index),
+            Command::RemoveRow {
+                layout,
+                control,
+                index,
+            } => self.engine.remove_row(&layout, &control, index),
+            Command::SetControlOutputs { control, outputs } => {
+                self.engine.set_control_outputs(&control, &outputs)
+            }
             Command::DeleteLayout { name } => self.engine.delete_layout(&name),
             // @req FR-034
             Command::SetPlacement { placement } => self.engine.set_placement(placement),

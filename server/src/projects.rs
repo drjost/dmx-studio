@@ -31,7 +31,8 @@ pub const FORMAT: &str = "dmx-studio-project";
 /// The format version this server writes and the only one it reads: files of
 /// an older version are refused, not converted (FR-1075, FR-1142), and files of a
 /// newer one are refused too (FR-157).
-pub const FORMAT_VERSION: u32 = 3;
+// @req FR-1246
+pub const FORMAT_VERSION: u32 = 4;
 
 /// Whether the stored project file `data` states another format version than
 /// this server reads; such a file must not be written over.
@@ -589,6 +590,9 @@ mod v1 {
         pub shape: Option<crate::layouts::Shaping>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pub sends: Vec<crate::layouts::TargetSend>,
+        /// The link rows (FR-1220); format 4.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub rows: Vec<crate::layouts::LinkRow>,
         /// A placement of a linked control (FR-717); false in older files.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         pub linked: bool,
@@ -800,6 +804,7 @@ fn from_v1_layout(layout: v1::Layout) -> Layout {
                         move_ms: c.move_ms,
                         shape: c.shape,
                         sends: c.sends,
+                        rows: c.rows,
                         linked: c.linked,
                         display: c.display,
                         indicator: c.indicator,
@@ -1055,6 +1060,7 @@ fn to_v1(project: &Project) -> v1::File {
                                 move_ms: c.move_ms,
                                 shape: c.shape.clone(),
                                 sends: c.sends.clone(),
+                                rows: c.rows.clone(),
                                 linked: c.linked,
                                 display: c.display.clone(),
                                 indicator: c.indicator.clone(),
