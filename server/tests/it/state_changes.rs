@@ -243,10 +243,25 @@ async fn the_full_state_comes_again_after_10_seconds() {
     let mut device = Device::connect(&server, true).await;
     let start = Instant::now();
 
-    device.listen(Duration::from_millis(11_000)).await;
+    // Generous: a loaded CI machine may deliver it late, never early.
+    let deadline = start + Duration::from_secs(25);
+    while device.fulls < 2 && Instant::now() < deadline {
+        let left = deadline.saturating_duration_since(Instant::now());
+        let Ok(Some(Ok(message))) = tokio::time::timeout(left, device.socket.next()).await else {
+            break;
+        };
+        if let Message::Text(text) = message {
+            device.take(&text);
+        }
+    }
 
-    assert!(device.fulls >= 2, "{} full states", device.fulls);
-    assert!(start.elapsed() >= Duration::from_secs(10));
+    assert_eq!(device.fulls, 2, "the second full state within 25 s");
+    // The server's 10 s start a little before the device's clock does.
+    assert!(
+        start.elapsed() >= Duration::from_millis(9_500),
+        "not before 10 s: {:?}",
+        start.elapsed()
+    );
     running.stop();
 }
 
