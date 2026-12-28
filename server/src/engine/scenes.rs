@@ -101,17 +101,6 @@ pub(super) struct SceneState {
     pub(super) buttons_save: bool,
     /// The one state slot, for the running session only (FR-1407).
     slot: Option<Scene>,
-    /// The values of a left scene on their way out (FR-1418).
-    releasing: Vec<Release>,
-}
-
-/// A value that is removed once it has faded to what the channel has without
-/// it, unless it was set anew meanwhile.
-#[derive(Clone, Copy, Debug)]
-struct Release {
-    key: (FixtureId, Attribute),
-    order: u64,
-    until: Instant,
 }
 
 /// The level of fixture `index` of `count` at the position `level` of a
@@ -1239,116 +1228,13 @@ impl Engine {
         self.fade_for(now, look.max(moving));
     }
 
-    /// Makes no scene current and releases the look of the one that was, over
-    /// its fade time or the "Fade time"; controls, effects and the palette
-    /// stay (FR-1418).
-    // @req FR-1418, FR-1420
-    pub fn leave_scene(&mut self, now: Instant) {
+    /// Makes no scene current, so that none can be saved or overwritten; no
+    /// value, fade or source changes (FR-1509).
+    // @req FR-1509, FR-1420
+    pub fn leave_scene(&mut self) {
+        self.current_scene = None;
         self.status_recall = None;
         self.scene_state.baseline = None;
-        let Some(name) = self.current_scene.take() else {
-            return;
-        };
-        self.end_fallback();
-        let Some(scene) = self.scenes.iter().find(|s| s.name == name).cloned() else {
-            return;
-        };
-        let fade = self
-            .recall_fade
-            .unwrap_or(Duration::from_millis(u64::from(scene.fade_ms)));
-        let mut keys: BTreeSet<(FixtureId, Attribute)> = scene
-            .values
-            .iter()
-            .map(|v| (v.fixture, v.attribute))
-            .collect();
-        for colour in &scene.colours {
-            keys.extend(COLOUR_ATTRIBUTES.map(|a| (colour.fixture, a)));
-            if self.showing.get(&colour.fixture) == Some(&colour.colour) {
-                self.showing.remove(&colour.fixture);
-            }
-        }
-        self.release_values(keys, now, fade, scene.timing.curve);
-    }
-
-    /// Fades the set values of `keys` to what their channels have without
-    /// them, and removes them then; a stepped one at once.
-    fn release_values(
-        &mut self,
-        keys: BTreeSet<(FixtureId, Attribute)>,
-        now: Instant,
-        fade: Duration,
-        curve: Curve,
-    ) {
-        let held: Vec<((FixtureId, Attribute), Value, f32)> = keys
-            .into_iter()
-            .filter_map(|key| {
-                let value = *self.values.get(&key)?;
-                Some((key, value, self.current(key, now)))
-            })
-            .collect();
-        for (key, ..) in &held {
-            self.values.remove(key);
-            self.fades.remove(key);
-            self.origins.remove(key);
-        }
-        if fade.is_zero() {
-            return;
-        }
-        let without = self.programmed_levels();
-        for (key, value, from) in held {
-            if key.1.is_stepped() {
-                continue;
-            }
-            let to = without
-                .get(&key.0)
-                .and_then(|levels| levels.get(&key.1))
-                .copied()
-                .unwrap_or_else(|| self.rest_level(key.0, key.1));
-            // The order stays, so that the value wins only where it did.
-            self.values.insert(
-                key,
-                Value {
-                    level: Percent(to),
-                    order: value.order,
-                },
-            );
-            self.fades.insert(
-                key,
-                super::Fade {
-                    from,
-                    start: now,
-                    delay: Duration::ZERO,
-                    duration: fade,
-                    curve,
-                    order: value.order,
-                },
-            );
-            self.scene_state.releasing.push(Release {
-                key,
-                order: value.order,
-                until: now + fade,
-            });
-        }
-        self.fade_for(now, fade);
-    }
-
-    /// Removes the released values whose fade has ended; whether one was.
-    // @req FR-1418
-    pub(super) fn tick_releases(&mut self, now: Instant) -> bool {
-        let (done, running): (Vec<Release>, Vec<Release>) = self
-            .scene_state
-            .releasing
-            .iter()
-            .partition(|r| now >= r.until);
-        self.scene_state.releasing = running;
-        for release in &done {
-            let same = |v: &Value| v.order == release.order;
-            if self.values.get(&release.key).is_some_and(same) {
-                self.values.remove(&release.key);
-                self.fades.remove(&release.key);
-            }
-        }
-        !done.is_empty()
     }
 
     /// Recalls the scene that was current before the last recall (FR-1063).

@@ -57,7 +57,7 @@ function render<P extends Record<string, unknown>>(
 }
 
 describe("the actions Save state, Recall state and No scene", () => {
-  // @req US-802, US-805, FR-1411, FR-1418
+  // @req US-802, US-805, FR-1411, FR-1509
   it("send their messages and are offered to buttons under their names", () => {
     const actions: Action[] = [{ type: "SaveState" }, { type: "RecallState" }, { type: "NoScene" }];
     expect(actions.map((a) => pressMessages(act(a), rig(), [])[0]?.type)).toEqual([
@@ -71,6 +71,12 @@ describe("the actions Save state, Recall state and No scene", () => {
       "No scene",
     ]);
     expect(actions.map((a) => actionName(a))).toEqual(["Save state", "Recall state", "No scene"]);
+  });
+
+  // @req US-805, FR-1509
+  it("sends nothing but the request to leave the scene, so no value changes", () => {
+    const messages = pressMessages(act({ type: "NoScene" }), rig({ current_scene: "Default" }), []);
+    expect(messages).toEqual([{ type: "LeaveScene" }]);
   });
 
   // @req US-802, FR-1409

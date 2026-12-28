@@ -336,7 +336,7 @@ function listMessages(
       case "StopColumn":
         messages.push({ type: "StopColumn", column: a.column });
         break;
-      // @req FR-1411, FR-1418
+      // @req FR-1411, FR-1509
       case "SaveState":
         messages.push({ type: "SaveState" });
         break;
