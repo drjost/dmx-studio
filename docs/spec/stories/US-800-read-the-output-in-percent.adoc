@@ -1,0 +1,25 @@
+[#US-800]
+= US-800: Read the output in percent
+Status:: draft
+Traces to:: <<FR-1400>>, <<FR-1401>>, <<FR-1402>>, <<FR-1403>>, <<FR-1404>>
+
+As a lighting operator, I want Signal flow and the "Why this value?" sheet
+to show what a channel sends in percent, with the DMX value small below,
+so that I compare it with my faders at a glance and do not mistake 156 for
+"no change".
+
+== Acceptance criteria
+
+* Given a Live fader at 61 % drives the Intensity of a par alone, when I
+open the par in By fixture, then its output column shows "61 %" large and
+"156" small below it, under the heading OUTPUT.
+* Given a 16-bit Pan channel at 32768, when I open it in By fixture, then
+it shows "50 %" large and "128/0" small.
+* Given a control card open in By control, when I look at a row, then
+SENDS shows what the control sends as today and OUTPUT shows the percent
+with the DMX value small below.
+* Given the Why sheet of a channel sending 69, when it opens on a wide
+screen, then it shows "27 %" with "DMX 69" small; on a phone its title
+reads "Why 27 %?".
+* Given Q-700 is answered yes, when I open Channels on a phone, then every
+row shows the percent with the 0–255 value small below.

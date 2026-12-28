@@ -1,0 +1,25 @@
+[#US-802]
+= US-802: Save and recall a state with one key
+Status:: draft
+Traces to:: <<FR-1407>>, <<FR-1408>>, <<FR-1409>>, <<FR-1410>>, <<FR-1411>>, <<FR-1412>>, <<FR-1413>>
+
+As a lighting operator, I want to put the current state into a numbered
+slot and bring it back with one key, button or MIDI pad, so that I can keep
+a good moment during a show without naming and managing a scene.
+
+== Acceptance criteria
+
+* Given the Live page with faders at 30 % and 70 %, when I press Shift+3,
+then "Saved to slot 3" shows for 2 seconds.
+* Given I then move both faders to 0 and press 3, then both faders and the
+light go back to 30 % and 70 % at once, and a motor fader of a linked MIDI
+controller moves with them.
+* Given slot 5 was never saved, when I press 5, then "Slot 5 is empty"
+shows and nothing changes.
+* Given the cursor is in a text field, when I press 3, then the digit is
+typed and no slot is recalled.
+* Given a Live button with the action "Recall state slot 3" and a MIDI pad
+linked to the function "Save state slot 4", when I use them, then slot 3 is
+recalled and slot 4 saved.
+* Given slots 1 to 3 are saved, when the server restarts and I open the
+show, then pressing 2 recalls slot 2 (Q-706).

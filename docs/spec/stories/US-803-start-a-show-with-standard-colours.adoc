@@ -1,0 +1,20 @@
+[#US-803]
+= US-803: Start a show with standard colours
+Status:: draft
+Traces to:: <<FR-1414>>, <<FR-1415>>
+
+As a lighting operator, I want a new show to have a Standard palette on the
+colour names right away, so that colour rows, scenes and effects using
+Primary 1 or Accent show a colour before I have made any palette.
+
+== Acceptance criteria
+
+* Given I create a new show, when I open Palettes, then a palette
+"Standard" is the master palette with Primary 1 red, Primary 2 blue,
+Secondary amber, Accent magenta, Highlight white and Background deep blue.
+* Given that show, when I rename, edit or delete Standard, then it behaves
+like any other palette.
+* Given a show without a Standard palette, when I tap "+ Standard palette"
+in Edit, then a palette "Standard" with the standard colours on the
+matching colour names is added; with one already there it is named
+"Standard 2".

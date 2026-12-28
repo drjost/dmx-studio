@@ -175,3 +175,5 @@ include::0138-releases-ship-no-converted-fixture-library-it-stays-on-the-maintai
 include::0139-third-party-notices-from-an-own-standard-library-tool-committed-and-checked.adoc[leveloffset=+1]
 
 include::0140-a-random-hotspot-password-per-device-replaces-the-shared-default.adoc[leveloffset=+1]
+
+include::0150-signal-flow-and-group-faders-show-the-resulting-output-in-percent.adoc[leveloffset=+1]

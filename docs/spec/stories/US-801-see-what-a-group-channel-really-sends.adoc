@@ -1,0 +1,22 @@
+[#US-801]
+= US-801: See what a group channel really sends
+Status:: draft
+Traces to:: <<FR-1405>>, <<FR-1406>>
+
+As a lighting operator, I want a group channel fader to show a ghost mark
+where its fixtures actually are, so that a fader reading "not set" does not
+make me think the group is dark while a Live fader drives it.
+
+== Acceptance criteria
+
+* Given a Live fader at 100 % drives pars 2 to 4 directly and the group
+channel Intensity is not set, when I open the group strip in Channels, then
+the fader reads "not set" and shows a ghost mark at 100 %.
+* Given the same, when I open the group on the Groups page, then the "Set
+by hand" fader shows the same ghost mark.
+* Given the members send 20 % and 80 %, when I look at the group fader,
+then the mark spans 20 % to 80 % (Q-701).
+* Given I set the group channel by hand to 50 % and it wins on every
+member, when I look at the fader, then no ghost mark shows (Q-704).
+* Given the grand master is at 50 %, when the members mix to 100 %, then
+the mark stays at 100 % (before the masters, Q-702).
