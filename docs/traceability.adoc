@@ -2957,11 +2957,11 @@
 `+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+` +
 `+server/src/layouts.rs+`
-|<<FR-1550,FR-1550>> |Keep the hotspot password in the data folder |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |– |<<TC-021,TC-021>> +
+|<<FR-1550,FR-1550>> |Keep the hotspot password in the data folder |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |<<ADR-0140,ADR-0140>> |<<TC-021,TC-021>> +
 `+server/tests/it/hotspot.rs+` |`+server/src/hotspot.rs+` +
 `+server/src/main.rs+` +
 `+server/src/web.rs+`
-|<<FR-1551,FR-1551>> |The old default hotspot password counts as not set |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |– |<<TC-021,TC-021>> +
+|<<FR-1551,FR-1551>> |The old default hotspot password counts as not set |implemented |<<NEED-016,NEED-016>>, <<NEED-017,NEED-017>> |<<US-875,US-875>> |<<ADR-0140,ADR-0140>> |<<TC-021,TC-021>> +
 `+server/tests/it/hotspot.rs+` |`+server/src/hotspot.rs+` +
 `+server/src/store.rs+`
 |<<FR-1552,FR-1552>> |Tempo and launch on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>>, <<NEED-009,NEED-009>> |<<US-876,US-876>> |– |`+client/tests/session-hidden.test.ts+` |`+client/src/phone/PhoneLive.svelte+`

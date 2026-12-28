@@ -148,7 +148,7 @@ describe("no Session targets offered", () => {
 });
 
 describe("Session targets a show already holds", () => {
-  // @req US-700, FR-1262
+  // @req US-700, FR-1262, US-876, FR-1553
   it("lists them marked Session, without a choice and with Remove", () => {
     const { changes } = actions(sessionActions);
     const rows = all("li");
