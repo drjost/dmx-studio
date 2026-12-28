@@ -513,3 +513,7 @@ include::US-710-keep-converted-fixture-libraries-out-of-git-and-releases.adoc[le
 include::US-711-a-hotspot-password-of-its-own-on-each-device.adoc[leveloffset=+1]
 
 include::US-712-name-the-copyright-holder-and-credit-other-names.adoc[leveloffset=+1]
+
+include::US-830-uniform-names-and-precise-wording-in-the-ui.adoc[leveloffset=+1]
+
+include::US-831-one-colour-per-meaning-in-every-view.adoc[leveloffset=+1]

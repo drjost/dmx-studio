@@ -3776,3 +3776,117 @@ Recommended:: No. cargo-deny would be a new CI tool; the own notices tool alread
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-27 ("yes accept all recommendations for q-658 to q-662")
 Applied in:: <<FR-1308>>, <<ADR-0139>>
+
+[#Q-760]
+== Q-760: What does "effect" mean in the UI?
+Status:: answered
+Traces to:: <<FR-1473>>, <<FR-1470>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-1)
+Recommended:: Effect = the definition, instance = the running copy ("+ Instance", "No instance yet"), because the Effects view already has the tree "Effects and instances".
+Answer:: Definition + effect: "definition" is the recipe, "effect" is the running copy; the Definitions list keeps "definition", "+ Effect" makes a running effect, "+ New effect" in the definitions area becomes "+ New definition" (not the recommendation).
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1473>>, <<FR-1470>>
+
+[#Q-761]
+== Q-761: Intensity or Dimmer?
+Status:: answered
+Traces to:: <<FR-1474>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-2)
+Recommended:: Intensity, the attribute name of the model, used by the Link rows (FR-1221), group channels and scenes; ETC Eos, ChamSys MagicQ, QLC+ and the Open Fixture Library say Intensity, grandMA and GDTF say Dimmer.
+Answer:: Intensity (after asking "what's industry standard?").
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1474>>
+
+[#Q-762]
+== Q-762: What is the Live "Position" panel called, given the planned position library?
+Status:: answered
+Traces to:: <<FR-1470>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-3)
+Recommended:: Decide together with the position library: once it exists, call the panel "Positions" (as "Palettes") with the wheels under a heading of their own; until then keep "Position".
+Answer:: Decide with the position library (review remark 9); until then the panel keeps the name "Position".
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1470>>
+
+[#Q-763]
+== Q-763: "Project" or "show" in the UI?
+Status:: answered
+Traces to:: <<FR-1475>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-4)
+Recommended:: Project, for the stored thing the operator opens, imports and exports.
+Answer:: Project.
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1475>>
+
+[#Q-764]
+== Q-764: Percent format in the UI: "80 %" or "80%"?
+Status:: answered
+Traces to:: <<FR-1472>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-5)
+Recommended:: "80 %" with a no-break space, as the spec writes it.
+Answer:: "80%" without a space (not the recommendation).
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1472>>
+
+[#Q-765]
+== Q-765: What does amber mean?
+Status:: answered
+Traces to:: <<FR-1482>>, <<ADR-0160>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-6)
+Recommended:: A new ADR: amber (`--warn`) means attention: the output differs from the programming or something needs attention (a master below 100 %, muted, not soloed, fallback look, Locate, warnings); Blackout stays red and Freeze blue, as ADR-0090 says.
+Answer:: Amber = attention, as recommended; Blackout red, Freeze blue.
+Answered by:: drjost, 2026-12-28
+Applied in:: <<ADR-0160>>, <<FR-1482>>, <<FR-1484>>
+
+[#Q-766]
+== Q-766: Which colour do effects have, and which the group targets of Live?
+Status:: answered
+Traces to:: <<FR-1483>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-7)
+Recommended:: Effect teal in Live and Session as in the FR-1104 legend; group, fixture and attribute targets mint like group channels.
+Answer:: Teal everywhere, as recommended; targets mint.
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1483>>, <<FR-1482>>, <<ADR-0160>>
+
+[#Q-767]
+== Q-767: One letter for two mutes?
+Status:: answered
+Traces to:: <<FR-1478>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-8)
+Recommended:: Keep "M" for the mute of a source and of a fixture or group, and tell them apart by tooltip, aria-label and the Signal flow help.
+Answer:: Keep M for both, with precise tooltips.
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1478>>, <<FR-1479>>
+
+[#Q-768]
+== Q-768: What replaces "Not linked"?
+Status:: answered
+Traces to:: <<FR-1476>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-9)
+Recommended:: "No target" ("No target or action" for a button with neither), in the wide and the phone layout.
+Answer:: "No target".
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1476>>
+
+[#Q-769]
+== Q-769: What replaces the Palettes mode "Apply"?
+Status:: answered
+Traces to:: <<FR-1477>>
+Asked:: 2026-12-28, agent (UI audit, audit question Q-10)
+Recommended:: "Use" / "Edit"; "Apply" stays for committing a form.
+Answer:: "Use".
+Answered by:: drjost, 2026-12-28
+Applied in:: <<FR-1477>>
+
+[#Q-770]
+== Q-770: How do Scene amber and the attention amber stay apart?
+Status:: open
+Traces to:: <<FR-1482>>, <<ADR-0160>>
+Asked:: 2026-12-28, agent (UI terms spec)
+Recommended:: Keep the agreed FR-1104 legend hues (Scene #e8a33d, By hand #f5c26b) and give By hand its own variable instead of `--warn-text`; show attention only as a shape -- a filled mark with dark ink (lit M, "Muted" chip), a notice band or the ⚠ sign -- never as plain text colour, so a scene name in amber text and an attention mark differ by form. Alternative: move Scene to another hue, which changes the agreed legend of FR-1104.
+
+[#Q-771]
+== Q-771: Does the "Effect library" keep its name, now that its entries are definitions?
+Status:: open
+Traces to:: <<FR-1470>>, <<FR-1473>>
+Asked:: 2026-12-28, agent (UI terms spec)
+Recommended:: Keep "Effect library", and "From library" and "Store in library" inside Effects (FR-1295, FR-1296): it is the common name for a collection of effects, and the empty state can say "Definitions stored on this server for every project". Alternative: "Definition library", which is precise but unusual.
