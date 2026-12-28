@@ -4233,6 +4233,11 @@ pub enum Command {
     },
     /// Recalls the scene that was current before the last recall (FR-1063).
     RecallPreviousScene,
+    /// Saves into or recalls the state slot (FR-1407, FR-1408).
+    SaveState,
+    RecallState,
+    /// Makes no scene current (FR-1418).
+    LeaveScene,
     /// The show setting "Buttons may save scenes" (Q-563).
     SetButtonsSave {
         on: bool,
@@ -4707,6 +4712,10 @@ pub struct State {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     #[ts(optional, as = "Option<bool>")]
     pub scene_modified: bool,
+    /// Whether the state slot holds a state (FR-1409).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub state_saved: bool,
     /// The parts changed since the current scene was recalled (FR-1130).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<ScenePart>>")]
@@ -5499,6 +5508,19 @@ impl Worker {
             }
             // @req FR-1063
             Command::RecallPreviousScene => self.engine.recall_previous_scene(Instant::now()),
+            // @req FR-1407, FR-1408, FR-1418
+            Command::SaveState => {
+                self.engine.save_state(Instant::now());
+                Ok(())
+            }
+            Command::RecallState => {
+                self.engine.recall_state(Instant::now());
+                Ok(())
+            }
+            Command::LeaveScene => {
+                self.engine.leave_scene(Instant::now());
+                Ok(())
+            }
             // @req FR-1065
             Command::SetButtonsSave { on } => {
                 self.engine.set_buttons_save(on);
@@ -5830,6 +5852,7 @@ impl Worker {
             status_scene: self.engine.status_scene().map(str::to_string),
             scene_modified,
             changed_parts,
+            state_saved: self.engine.state_saved(),
             scene_fading_ms: self
                 .engine
                 .scene_fading(Instant::now())

@@ -1,6 +1,6 @@
 [#US-805]
 = US-805: Switch to no scene
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1418>>, <<FR-1419>>, <<FR-1420>>, <<FR-1421>>
 
 As a lighting operator, I want one action that leaves the current scene, so

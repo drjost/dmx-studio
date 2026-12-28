@@ -10,6 +10,19 @@ import type { State } from "../protocol/State";
 // @req FR-1126
 export const DEFAULT_SCENE = "Default";
 
+/** The first choice of the scene picker and the Scenes panel (FR-1419). */
+export const NO_SCENE = "No scene";
+
+/** Leaves the current scene (FR-1418). */
+// @req FR-1418, FR-1419
+export const leaveSceneMessage = (): ClientMessage => ({ type: "LeaveScene" });
+
+/** The name of the Scenes toggle; on a wide screen it says which scene is current. */
+// @req FR-1132, FR-1420
+export function scenesToggle(show: State, wide: boolean): string {
+  return wide ? `Scenes · ${show.current_scene ?? NO_SCENE}` : "Scenes";
+}
+
 // @req FR-015
 export function renameSceneMessage(from: string, to: string): ClientMessage {
   return { type: "RenameScene", from, to: to.trim() };
@@ -63,7 +76,7 @@ export function sceneMark(show: State, name: string): "off" | "active" | "modifi
 /** The status of the current scene in the SCENE block; `fadingMs` is the time a recall still fades. */
 // @req FR-1128
 export function statusText(show: State, fadingMs: number): string {
-  if (show.current_scene === undefined) return "no scene";
+  if (show.current_scene === undefined) return NO_SCENE;
   if (fadingMs > 0) return `fading ${Math.ceil(fadingMs / 1000)} s`;
   return show.scene_modified ? "● modified" : "as saved";
 }

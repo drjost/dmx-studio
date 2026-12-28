@@ -1,6 +1,6 @@
 [#US-803]
 = US-803: Start a show with standard colours
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1414>>
 
 As a lighting operator, I want a new show to have a Standard palette on the
