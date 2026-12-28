@@ -555,3 +555,5 @@ include::US-872-choose-palettes-and-functions-for-a-control.adoc[leveloffset=+1]
 include::US-875-the-hotspot-password-stays-on-the-device.adoc[leveloffset=+1]
 
 include::US-876-tempo-on-the-phone-and-old-session-buttons.adoc[leveloffset=+1]
+
+include::US-880-run-dmx-studio-on-a-raspberry-pi-5-with-docker.adoc[leveloffset=+1]

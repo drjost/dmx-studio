@@ -861,3 +861,23 @@ state equals the server's state field by field in every run; a dropped
 update always leads to a full-state request and never to an applied change.
 Result:: passed on 2026-12-28 (server/tests/it/state_changes.rs and
 client/tests/state-changes.test.ts).
+
+[#TC-360]
+=== TC-360: The container image on a Raspberry Pi 5 and a PC
+Traces to:: <<NFR-140>>, <<FR-1570>>, <<FR-1572>>, <<FR-1576>>, <<FR-1577>>, <<FR-1578>>, <<FR-1579>>
+
+Steps:: Automatic part in the release workflow (FR-1579): start each platform
+image with `--network host` and an empty volume on `/data`, fetch
+`http://127.0.0.1:8080/` and look for `<title>dmx-studio</title>`. Manual
+part: on a Raspberry Pi 5 with 64-bit Raspberry Pi OS and on a Debian 13 PC,
+run the Compose file of the README, open the user interface from a phone,
+add a fixture and move a fader while a node or Wireshark receives universe 1;
+open Settings > Fallback Wi-Fi; run `docker compose down` and `up` with the
+image of the next version; time `docker stop`.
+Expected:: The start page answers within 60 s on both platforms; the node
+receives the changed values; Settings says that the fallback Wi-Fi is not
+available on this computer and the console prints it once; the fixture is
+still there after the container was replaced; `docker stop` ends within 2 s;
+`docker image inspect` shows the labels of FR-1575 and
+`/usr/share/doc/dmx-studio/THIRD_PARTY_LICENSES.txt` exists in the image.
+Result:: not run yet (no image built yet).

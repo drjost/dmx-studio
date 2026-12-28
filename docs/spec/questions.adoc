@@ -4448,3 +4448,23 @@ Recommended:: No: Settings refuses it with "Choose another password: this one wa
 Answer:: "No": Settings accepts "dmx-studio"; it counts as not set and is replaced at the next start (FR-1551).
 Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
 Applied in:: <<FR-1551>>
+
+[#Q-840]
+== Q-840: Which user runs the server in the container?
+Status:: answered
+Traces to:: <<FR-1572>>, <<ADR-0180>>
+Asked:: 2026-12-28, agent (spec of the Docker target)
+Recommended:: An unprivileged user with user and group ID 1000 who owns `/data`. The server needs no root: it binds port 8080 and UDP ports above 1024 and has no ping yet (ADR-0032); with the host network a root process in the container would be root on the host's network. ID 1000 is the first user of Raspberry Pi OS, so a bind mount in `/home/<user>` works without `chown`; other hosts can override it with `--user`. Options: unprivileged user 1000 (recommended); root (no permission problems with bind mounts, but root on the host network).
+Answer:: "Unprivileged uid 1000 (Recommended)".
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1572>>
+
+[#Q-841]
+== Q-841: Does the GitHub release wait for the container image?
+Status:: answered
+Traces to:: <<FR-1570>>, <<FR-1579>>, <<ADR-0180>>
+Asked:: 2026-12-28, agent (spec of the Docker target)
+Recommended:: Yes: the image job needs the program jobs, and the release job needs the image job, so a version tag never has a GitHub release without its image; a failing image job leaves no release and is rerun. Options: release waits for the image (recommended); image after the release (the archives are out even when the image fails, but `latest` may lag behind the release).
+Answer:: "Release waits for image (Recommended)".
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1570>>
