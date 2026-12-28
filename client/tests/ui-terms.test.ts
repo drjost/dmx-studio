@@ -1,0 +1,190 @@
+// One set of terms, capitals, numbers and delete questions in the UI (US-830).
+import { flushSync, mount, unmount, type Component } from "svelte";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import ControlPages from "../src/ControlPages.svelte";
+import { addressText, percentText } from "../src/lib/format";
+import { channelLook } from "../src/lib/channelsboard";
+import { addControl } from "../src/lib/controlpages";
+import { FLOW_DESCRIPTION } from "../src/lib/flowboard";
+import { paletteModes } from "../src/lib/palettes";
+import { idleText } from "../src/lib/livecard";
+import type { Layout } from "../src/protocol/Layout";
+import { button, click, must, text } from "./fixtures/dom";
+import { liveProps } from "./fixtures/props.svelte";
+import { show } from "./fixtures/show";
+
+const sources = import.meta.glob("../src/**/*.{svelte,ts}", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+/** Every source line outside the generated protocol and the comments. */
+const lines = Object.entries(sources)
+  .filter(([file]) => !file.includes("/protocol/"))
+  .flatMap(([file, code]) =>
+    code
+      .replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ""))
+      .split("\n")
+      .map((line, i) => ({ at: `${file}:${i + 1}`, line: line.replace(/(^|\s)\/\/.*$/, "") })),
+  );
+const found = (pattern: RegExp) => lines.filter((l) => pattern.test(l.line)).map((l) => l.at);
+
+let mounted: Record<string, unknown> | undefined;
+beforeEach(() => window.localStorage.clear());
+afterEach(async () => {
+  if (mounted) await unmount(mounted);
+  mounted = undefined;
+  document.body.innerHTML = "";
+});
+
+function render<P extends Record<string, unknown>>(component: Component<P>, initial: P) {
+  mounted = mount(component, { target: document.body, props: liveProps(initial) });
+  flushSync();
+}
+
+const layout: Layout = {
+  name: "Desk",
+  columns: 8,
+  rows: 6,
+  pages: [{ name: "A", controls: [] }],
+};
+
+describe("terms", () => {
+  // @req US-830, FR-1470
+  it("uses the word of the glossary", () => {
+    expect(found(/Make instance|Make controls|Add to library|Live page editor/)).toEqual([]);
+    expect(
+      found(/Control pages|Group intensity|Connection matrix"|>\s*Connection matrix\s*$/),
+    ).toEqual([]);
+    expect(found(/Colour stripe in the knob|Raw channel|New own channel|"Session page"/)).toEqual(
+      [],
+    );
+    expect(found(/Create a layout|Center out/)).toEqual([]);
+  });
+
+  // @req US-830, FR-1470
+  it("names a new control after its kind in the drawer", () => {
+    const added = (kind: "ColourPicker" | "PositionPad" | "ColourMixer") =>
+      addControl(layout, 0, kind, 1, 1).layout.pages[0]?.controls[0]?.name;
+    expect(added("ColourPicker")).toBe("Colour picker 1");
+    expect(added("PositionPad")).toBe("XY pad 1");
+    expect(added("ColourMixer")).toBe("Colour mixer 1");
+  });
+
+  // @req US-830, FR-1471
+  it("writes texts without a space before the ellipsis, dashes or an error prefix", () => {
+    expect(
+      found(/(choose|Choose|Loading|Connecting|reconnecting|copy|scene|output|controller) …/),
+    ).toEqual([]);
+    expect(found(/(—|[a-z] – [a-z])/)).toEqual([]);
+    expect(found(/["'`>]Error:/)).toEqual([]);
+    expect(found(/\bClick\b|double-click to|Each click/)).toEqual([]);
+  });
+
+  // @req US-830, FR-1472
+  it("writes percentages, addresses and channels in one way", () => {
+    expect(percentText(80)).toBe("80%");
+    expect(percentText(79.6)).toBe("80%");
+    expect(addressText(1, 5)).toBe("U1 · 5");
+    expect(addressText(1, 5, 12)).toBe("U1 · 5–12");
+    expect(found(/(\}|[0-9]) %(?![0-9a-zA-Z_])/)).toEqual([]);
+    expect(found(/Fade \(ms\)/)).toEqual([]);
+  });
+
+  // @req US-830, FR-1473
+  it("shows no instance, but definitions and effects", () => {
+    expect(
+      found(/\+ New effect["“<]|All instances|No effect instance|and their instances/),
+    ).toEqual([]);
+    expect(found(/["'`>][^"'`<>{}]*\b(No|an|this|effect) instance\b/)).toEqual([]);
+    expect(sources["../src/effects/EffectsTree.svelte"]).toContain("+ New definition");
+    expect(sources["../src/effects/EffectsTree.svelte"]).toContain("All effects");
+  });
+
+  // @req US-830, FR-1474
+  it("labels the intensity fader Intensity", () => {
+    expect(channelLook("Intensity", null).label).toBe("Intensity");
+  });
+
+  // @req US-830, FR-1475
+  it("calls the stored thing a project", () => {
+    expect(found(/show menu|into the show|Copy into show|this show|every show|Shows keep/)).toEqual(
+      [],
+    );
+  });
+
+  // @req US-830, FR-1476
+  it("says No target on a control without one", () => {
+    expect(found(/Not linked|not linked|Saving not allowed/)).toEqual([]);
+    expect(idleText("Fader")).toBe("No target");
+    expect(idleText("Button")).toBe("No target or action");
+  });
+
+  // @req US-830, FR-1477
+  it("offers the palette modes Use and Edit", () => {
+    expect(paletteModes(false)).toEqual(["Use", "Edit"]);
+    expect(paletteModes(true)).toEqual(["Use"]);
+  });
+
+  // @req US-830, FR-1478
+  it("tells the mutes and solos apart by tooltip", () => {
+    expect(found(/Mute: no light from this group \(programming stays\)/).length).toBeGreaterThan(0);
+    expect(found(/Mute: no light from this fixture \(programming stays\)/).length).toBeGreaterThan(
+      0,
+    );
+    expect(found(/Mute: take out of the output|Solo: only soloed (fixtures|groups give)/)).toEqual(
+      [],
+    );
+  });
+
+  // @req US-830, FR-1479
+  it("describes Signal flow", () => {
+    expect(FLOW_DESCRIPTION.fixture).toContain(
+      "M on a fixture mutes its light, S solos it; M on a source row takes that source out of the mix.",
+    );
+    expect(FLOW_DESCRIPTION.control).toContain("a control, scene or effect is connected to");
+  });
+
+  // @req US-830, FR-1480
+  it("drops the old mixing sentence of Connections", () => {
+    expect(found(/higher value wins for intensity|FR-1037\)\./)).toEqual([]);
+  });
+
+  // @req US-830, FR-1481
+  it("points to Universe settings", () => {
+    expect(found(/Output settings/)).toEqual([]);
+    for (const file of [
+      "../src/screens/SetupScreen.svelte",
+      "../src/screens/setup/AddressView.svelte",
+    ])
+      expect(sources[file]).toContain("Universe settings");
+  });
+});
+
+describe("delete asks in the page", () => {
+  // @req US-830, FR-1485
+  it("asks before it deletes a layout, naming it", () => {
+    const sent: unknown[] = [];
+    render(ControlPages as unknown as Component<Record<string, unknown>>, {
+      show: show({ layouts: [layout] }),
+      selection: [],
+      send: (m: unknown) => sent.push(m),
+      wide: true,
+      editing: true,
+    });
+    click("Delete layout");
+    expect(sent).toEqual([]);
+    const asked = must(document.querySelector('[role="alertdialog"]'));
+    expect(text(asked)).toContain("Desk");
+    expect(button("Delete layout", asked).className).toContain("solid");
+    button("Delete layout", asked).click();
+    flushSync();
+    expect(sent).toContainEqual({ type: "DeleteLayout", name: "Desk" });
+  });
+
+  // @req US-830, FR-1485
+  it("asks in no browser dialog", () => {
+    expect(found(/window\.(confirm|prompt)|(^|[^.\w])(confirm|prompt)\(`/)).toEqual([]);
+  });
+});
