@@ -350,10 +350,10 @@ pub enum Action {
     /// Save of the current scene, where the show allows it (FR-1065).
     SaveScene,
     /// Saves into or recalls the state slot (FR-1411).
-    // @req FR-1411, FR-1418
+    // @req FR-1411, FR-1509
     SaveState,
     RecallState,
-    /// Makes no scene current and releases its look (FR-1418).
+    /// Makes no scene current (FR-1509).
     NoScene,
     FlashScene {
         name: String,

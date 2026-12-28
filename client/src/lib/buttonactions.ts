@@ -207,7 +207,7 @@ export const ACTION_KINDS: Record<Action["type"], ActionKind> = {
   PreviousScene: plain("Previous scene", "Scenes", { type: "PreviousScene" }),
   DefaultScene: plain("Default scene", "Scenes", { type: "DefaultScene" }),
   SaveScene: plain("Save current scene", "Scenes", { type: "SaveScene" }),
-  // @req FR-1411, FR-1418
+  // @req FR-1411, FR-1509
   SaveState: plain("Save state", "Scenes", { type: "SaveState" }),
   RecallState: plain("Recall state", "Scenes", { type: "RecallState" }),
   NoScene: plain("No scene", "Scenes", { type: "NoScene" }),

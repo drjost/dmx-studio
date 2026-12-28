@@ -14,8 +14,8 @@ export const DEFAULT_SCENE = "Default";
 /** The first choice of the scene picker and the Scenes panel (FR-1419). */
 export const NO_SCENE = "No scene";
 
-/** Leaves the current scene (FR-1418). */
-// @req FR-1418, FR-1419
+/** Leaves the current scene (FR-1509). */
+// @req FR-1509, FR-1419
 export const leaveSceneMessage = (): ClientMessage => ({ type: "LeaveScene" });
 
 /** The name of the Scenes toggle; on a wide screen it says which scene is current. */
