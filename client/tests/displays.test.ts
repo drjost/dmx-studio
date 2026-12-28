@@ -256,9 +256,10 @@ describe("the status display", () => {
   });
 
   // @req FR-913
-  it("shows None without a scene or a running effect", () => {
+  it("shows no scene and no effect while neither is on", () => {
     const view = statusView(show({ session }), now);
-    expect(view.scene).toBe("None");
+    // @req FR-1420
+    expect(view.scene).toBe("No scene");
     expect(view.effects).toEqual([]);
     expect([view.speed, view.bpm]).toEqual([100, 120]);
   });
