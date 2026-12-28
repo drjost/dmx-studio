@@ -14,5 +14,5 @@ are where I expect them and nothing I relied on is gone.
 * Given Live, when the operator presses Palettes and then Scenes, then the right panel shows Palettes, then Scenes in its place; pressing Scenes again closes it.
 * Given the Session page, then the bar and beat, BPM and Launch show in the view bar.
 
-The view bar of Effects is now that of <<US-708>> (FR-1099 and FR-1100 are
+The view bar of Effects is now that of US-708 (FR-1099 and FR-1100 are
 obsolete).

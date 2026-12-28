@@ -2524,8 +2524,8 @@
 `+client/src/SignalFlowByControl.svelte+` +
 `+client/src/SignalFlowByFixture.svelte+`
 |<<FR-1098,FR-1098>> |Mix defaults as the right panel of Signal flow |implemented |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/SignalFlow.svelte+`
-|<<FR-1099,FR-1099>> |View bar of Effects, In the show |obsolete |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1100,FR-1100>> |View bar of Effects, Definitions |obsolete |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-644,US-644>> |<<ADR-0126,ADR-0126>> |– |–
+|<<FR-1099,FR-1099>> |View bar of Effects, In the show |obsolete |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |– |<<ADR-0126,ADR-0126>> |– |–
+|<<FR-1100,FR-1100>> |View bar of Effects, Definitions |obsolete |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |– |<<ADR-0126,ADR-0126>> |– |–
 |<<FR-1101,FR-1101>> |View bar of Connections |implemented |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ConnectionsScreen.svelte+`
 |<<FR-1102,FR-1102>> |Settings and Projects without a view bar |implemented |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ProjectsScreen.svelte+` +
 `+client/src/screens/SettingsScreen.svelte+`
