@@ -11469,7 +11469,8 @@ Source:: FR-226; drjost, 2026-12-27 (review remark 3)
 
 [#FR-1267]
 === FR-1267: Scenes, Palettes and Position as the right panel of Live
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-002>>
 Priority:: should
 
@@ -11488,7 +11489,8 @@ Source:: drjost, 2026-12-27 (review remark 4: "scene, position, palettes all beh
 
 [#FR-1268]
 === FR-1268: Open and close the right panel of Live like Setup
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-015>>, <<NEED-002>>
 Priority:: should
 
