@@ -372,7 +372,7 @@ Status:: implemented
 Approved by:: drjost, 2026-12-23
 Traces to:: <<NEED-012>>
 Priority:: must
-Refined by:: FR-1272 (Next page and Previous page as functions) (review 2026-12-27)
+Refined by:: FR-1272 (Next page and Previous page as functions) (review 2026-12-27); FR-1412 and FR-1421 (Save state, Recall state and No scene functions; review 2026-12-28)
 
 While the operator assigns a function, when a button or fader of a MIDI
 controller connected to the server is moved, the system shall link that
@@ -873,6 +873,8 @@ Priority:: must
 
 The system shall show on every connected device whether it is the master
 device and offer the operator to make it the master device.
+
+Refined by:: FR-1416 and FR-1417 (a small master icon in the top bar of the master device only; review 2026-12-28)
 
 [#FR-074]
 === FR-074: Take over the master role
@@ -3075,6 +3077,8 @@ system shall show each channel as a vertical fader with its address, its value
 from 0 to 255 and its value in percent, both before the masters, and a mark on
 the fader while a master lowers the output of that channel.
 
+Refined by:: FR-1404 (percent and the 0 to 255 value beside the phone sliders; Q-700)
+
 Source:: Q-210, Q-213, prototype board Channels, Q-254
 
 [#FR-331]
@@ -3272,6 +3276,8 @@ The system shall show each group of the universe in the Channels view as a
 strip with one fader per group channel, each showing its value or "not set"
 and the number of fixtures it passes its value to.
 
+Refined by:: FR-1405 (ghost mark of the members' output on group channel faders; review 2026-12-28, ADR-0150)
+
 Source:: Q-225, prototype board Channels
 
 [#FR-346]
@@ -3301,6 +3307,8 @@ channel with its value and the route it takes, the winning source marked, the
 rule that decides (set by hand, highest value for intensity, latest change,
 one source, or nothing sends), the masters that act on the channel, the
 resulting DMX value, and a link to the full Signal flow.
+
+Refined by:: FR-1403 (the resulting output in percent with the DMX value small; review 2026-12-28, ADR-0150)
 
 Source:: Q-234, prototype board Phone, Q-254 (every layout)
 
@@ -3807,6 +3815,8 @@ its universe and DMX address (both addresses for a 16-bit channel), the value
 it sends there and a meter of that value, and update them when the value
 changes.
 
+Refined by:: FR-1400 (output in percent with the DMX value small below; review 2026-12-28, ADR-0150)
+
 Source:: Q-226, prototype board Flow (column DMX OUTPUT)
 
 [#FR-378]
@@ -3836,6 +3846,8 @@ system shall set the group channel to the fader's value, pass it to the routed
 fixture channels as given by FR-360 and treat these channels as set by hand
 until the operator releases it, where a fixture channel set by hand itself
 wins over the group channel.
+
+Refined by:: FR-1406 (ghost mark on the group channel fader of the Groups page; ADR-0150)
 
 Source:: prototype board Channels (group strips, view "Both / Groups / Fixtures"); Q-247
 
@@ -7072,6 +7084,8 @@ While the wide layout shows Signal flow, the system shall show in the ? popover 
 
 Refined by:: FR-1479 (description of By fixture names both mutes, By control says control, scene or effect) and FR-1483 (the legend colours hold in every view) (UI audit 2026-12-28)
 
+Refined by:: FR-1402 (the output column of By fixture is headed OUTPUT instead of DMX OUTPUT; review 2026-12-28, ADR-0150)
+
 Source:: drjost, 2026-12-27 (via the coordinator: FR-641 no longer fits the By fixture and By control design; write its replacement, legend and hint into the ? popover, nothing dropped); ADR-0126; replaces FR-641 together with FR-1097 and FR-1103. The title naming the traced fixture or control of FR-641 has no successor since By fixture and By control show all fixtures and controls as cards, each card naming its own fixture or control with group and address (FR-1032, FR-1045); the view itself is named by the top-bar tab and the sub-view (FR-1103, Q-567). The hint "Pick a fixture … / Pick a control …" of FR-641 described the picking of the old design and becomes the description of each sub-view above.
 
 == Effects as inputs: definitions, steps and instances
@@ -8110,6 +8124,8 @@ same order, each with its own colour in each palette or none, and start a
 new show with the colour names Primary 1, Primary 2, Secondary, Accent,
 Highlight and Background.
 
+Refined by:: FR-1414 (a new show starts with the palette Standard as master palette; review 2026-12-28)
+
 Source:: drjost, 2026-12-26 (chat: colour-agnostic names); prototype docs/prototypes/palettes/Main.dc.html; Q-531
 
 [#FR-931]
@@ -8122,6 +8138,8 @@ Priority:: should
 While a show has at least one palette, the system shall keep exactly one of
 its palettes as the master palette, store it in the project file, and make
 the first palette the master palette when none is.
+
+Refined by:: FR-1414 (the Standard palette is the master palette of a new show)
 
 Source:: drjost, 2026-12-26 (chat: "the master palette"); Q-530
 
@@ -8904,6 +8922,8 @@ every fixture channel the control is connected to as one row, each with
 fixture and channel name and below it "via" and the group channel or
 "direct", the channel number and DMX address, the status of the control
 there, the value the control sends and the output value with a DMX bar.
+
+Refined by:: FR-1401 (OUTPUT column in percent with the DMX value small below, SENDS unchanged; review 2026-12-28, ADR-0150)
 
 Source:: drjost, 2026-12-27 ("i want to see a control, like a fader and see what it curretly drives, and could possibly drive"); prototype ByControl.dc.html (columns OUTPUT CHANNEL · VIA, ADDRESS, STATUS, SENDS, OUTPUT)
 
@@ -10508,6 +10528,8 @@ Changes made by the fade of the recall itself do not mark it modified.
 Changing a control or a channel that the current scene does not hold does
 not mark it modified; it is offered on Save (FR-1130).
 
+Refined by:: FR-1420 (while no scene is current nothing is marked modified; review 2026-12-28)
+
 Source:: drjost, 2026-12-27 ("moving a control that is part of the last recalled scene marks it modified"); agreed suggestion (b)
 
 [#FR-1126]
@@ -10556,6 +10578,8 @@ new.
 
 The blinking stops where the device asks for reduced motion. This adds the
 SCENE block to the controls of FR-380.
+
+Refined by:: FR-1419 and FR-1420 (No scene as first choice of the picker and as status; review 2026-12-28)
 
 Source:: drjost, 2026-12-27 ("a button to save to current scene"; "use the current live layout and integrate scenes in there"); prototype Main.dc.html (SCENE block)
 
@@ -10637,6 +10661,8 @@ fade time and a Recall button, and show the contents of the scene the
 operator selects in the list (FR-1134).
 
 Selecting a scene does not recall it.
+
+Refined by:: FR-1419 (No scene as first entry of the list; review 2026-12-28)
 
 Source:: prototype Main.dc.html (Scenes panel); refines FR-525
 
@@ -13049,6 +13075,28 @@ Source:: drjost, 2026-12-28 (Q-765: amber = attention; Q-766: effects teal every
 
 [#FR-1483]
 === FR-1483: Source kinds in the colours of the Signal flow legend everywhere
+
+[#FR-1400]
+=== FR-1400: Output in percent with the DMX value below in By fixture
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-020>>
+Priority:: should
+
+While the By fixture view of Signal flow shows a fixture channel, the
+system shall show in its output column the value the channel sends as a
+whole percent of full (255, or 65535 for a 16-bit channel) in the main
+type, and below it in small type the DMX value sent (both values, coarse
+and fine, for a 16-bit channel), next to the universe, the DMX address and
+the meter, and update them when the value changes.
+
+Percent is rounded as the Live faders round their value, so a channel that
+a Live fader at 61% drives alone reads "61%" here. Today an 8-bit channel
+shows only the DMX value (e.g. "69") and a 16-bit channel only the percent.
+
+Source:: drjost, 2026-12-28 (review remark 1: "Show the output in %, with the DMX value small underneath"); refines FR-377
+
+[#FR-1401]
+=== FR-1401: Output in percent with the DMX value below in By control
 Status:: draft
 Traces to:: <<NEED-044>>, <<NEED-048>>
 Priority:: should
@@ -13110,3 +13158,330 @@ Styles use the CSS variables of FR-1482; scripts pass variable names such as
 value go with it.
 
 Source:: UI audit 2026-12-28 (findings C-10, C-16)
+
+While a control card is open in the By control view of Signal flow, the
+system shall show in the OUTPUT column of each row the output value of that
+fixture channel as a whole percent in the main type and the DMX value sent
+small below it, as FR-1400 says, next to the DMX bar, and keep the SENDS
+column as it is.
+
+Source:: drjost, 2026-12-28 (review remark 3: "keep the SENDS column as it is", the OUTPUT column at the end of each row shows % with the small DMX value); refines FR-1026
+
+[#FR-1402]
+=== FR-1402: Output column heading of By fixture
+Status:: draft
+Traces to:: <<NEED-044>>
+Priority:: could
+
+While the wide layout shows an open card in the By fixture view of Signal
+flow, the system shall head the output column "OUTPUT" instead of "DMX
+OUTPUT", the same word as the last column of By control.
+
+The other headings of FR-1104 stay. The DMX value stays visible in small
+type under the percent (FR-1400), so the heading no longer names only DMX.
+
+Source:: drjost, 2026-12-28 (review remark 1: check the "DMX OUTPUT" heading texts; "fr1104 is agreed": refined, not replaced); refines FR-1104
+
+[#FR-1403]
+=== FR-1403: Output in percent in the "Why this value?" sheet
+Status:: draft
+Traces to:: <<NEED-044>>, <<NEED-020>>, <<NEED-002>>
+Priority:: should
+
+When the "Why this value?" sheet of a channel is shown, in any layout, the
+system shall show the resulting output as a whole percent with the DMX
+value sent small after or below it, as FR-1400 says, in place of the DMX
+value alone, and name the percent in the title of the sheet on the phone
+("Why 27%?" instead of "Why 69?").
+
+Today the wide sheet says "DMX value sent: 69" and the phone sheet shows
+"Why 69?" and "DMX 69".
+
+Source:: drjost, 2026-12-28 (review remark 1; the coordinator found the same DMX-only display in WhySheet.svelte and the phone sheet of PhoneChannels.svelte); refines FR-347
+
+[#FR-1404]
+=== FR-1404: Percent and DMX value beside the phone channel sliders
+Status:: draft
+Traces to:: <<NEED-020>>, <<NEED-002>>
+Priority:: could
+
+While the phone layout shows the Channels view, the system shall show
+beside the slider of each channel its value as a whole percent in the main
+type and the value from 0 to 255 (0 to 65535 for a 16-bit function) small
+below it.
+
+Today the phone row shows only the value from 0 to 255, while FR-330 asks
+for both values (Q-700: yes).
+
+Source:: agent, 2026-12-28 (found while checking remark 1 in PhoneChannels.svelte); Q-700; refines FR-330 for the phone layout
+
+[#FR-1405]
+=== FR-1405: Ghost mark of the output on group channel faders in the Channels view
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-020>>, <<NEED-044>>
+Priority:: should
+
+While the fixture channels that a group channel is routed to send a level
+that differs from the group channel's own value, or the group channel is
+not set, the system shall show on the fader of that group channel in the
+group strip of the Channels view a ghost mark at that level, beside the
+fader's own value or "not set", and move it within the time of NFR-042
+when the level changes.
+
+The level is taken after the mix and before the masters, converted into
+the range of the group channel by its route (scale and invert), as the mark
+of FR-722 does for a fader on a group channel (Q-702: before the masters).
+Where the member fixtures send different levels, the mark spans the lowest
+to the highest level (Q-701). The mark is hidden where it equals the
+fader's own value (Q-704). The phone shows no group channel faders, so it
+gets no mark for now (Q-703).
+
+Example: a Live fader at 100 % drives pars 2 to 4 directly (link row to the
+group, Intensity); the group channel Intensity has no value set by hand, so
+its fader reads "not set" and shows the ghost mark at 100 %.
+
+Source:: drjost, 2026-12-28 (review remark 2, decision "ghost mark"); Q-701, Q-702, Q-704; refines FR-345
+
+[#FR-1406]
+=== FR-1406: Ghost mark of the output on the group channel fader of the Groups page
+Status:: draft
+Traces to:: <<NEED-018>>, <<NEED-020>>
+Priority:: should
+
+While the group channels of a group are shown on the Groups page, the
+system shall show on the "Set by hand" fader of the chosen group channel
+the ghost mark of FR-1405, at the same level and with the same rules.
+
+Source:: drjost, 2026-12-28 (review remark 2, decision "ghost mark"; GroupMixer.svelte); refines FR-379
+
+[#FR-1407]
+=== FR-1407: Save the state into the state slot
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-079>>
+Priority:: should
+
+When the operator saves the state, the system shall store in the one state
+slot of the server, shared by every device, the current setting of every
+part a scene holds (FR-1120): the level of every fader and knob control,
+the running state with speed and size of every effect instance, the master
+palette and the values set by hand that form the look (FR-1141), and
+replace what the slot held before without asking.
+
+There is one slot only; for more states the operator uses scenes. The slot
+has no name, no fade time and no parts to choose, and nothing shows what it
+holds. It lives for the running session of the server: it is not stored in
+the show file and is empty after a restart or when another show is opened.
+
+Source:: drjost, 2026-12-28 (review remark 7: "state save and recall ... keyboard, midi ... does not need to show whats saved in there"; answer to Q-706: "just one. for the other use cases we have scenes which do the same", session only); Q-705, Q-706, Q-708
+
+[#FR-1408]
+=== FR-1408: Recall the state slot
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-012>>
+Priority:: should
+
+When the operator recalls the state slot while it holds a state, the system
+shall set every part to its stored setting as a scene recall does
+(FR-1121, FR-1122, FR-1148), at once or over the time of a "Fade time"
+action (FR-1060), move the Live controls on every device and the motor
+faders of MIDI controllers (FR-1124), and keep the current scene current,
+marked modified where a part it holds now differs (FR-1125).
+
+Source:: drjost, 2026-12-28 (review remark 7; answers to Q-707 and Q-709); Q-707, Q-709
+
+[#FR-1409]
+=== FR-1409: Short notice on save and on an empty slot
+Status:: draft
+Traces to:: <<NEED-081>>
+Priority:: could
+
+When the operator saves or recalls the state slot, the system shall show for
+2 seconds on the device that did it the notice "State saved" or "State
+recalled", and when the slot holds nothing, show "No state saved" and
+change nothing.
+
+Source:: drjost, 2026-12-28 (review remark 7; answer to Q-708); Q-708
+
+[#FR-1410]
+=== FR-1410: State slot keys
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-002>>
+Priority:: could
+
+While the wide layout is shown and neither a text field has the keyboard
+focus nor a dialog is open, when the operator presses the key for saving or
+recalling the state, the system shall save or recall the state slot as
+FR-1407 and FR-1408 say.
+
+Deferred: drjost decides the keys later (Q-710, 2026-12-28). Ctrl with a
+digit cannot be used, the browser switches tabs with it. Until then the
+slot works from Live buttons (FR-1411) and MIDI (FR-1412).
+
+Source:: drjost, 2026-12-28 (review remark 7: "keyboard"; answer to Q-710: "later"); Q-710
+
+[#FR-1411]
+=== FR-1411: State slot actions for buttons
+Status:: draft
+Traces to:: <<NEED-079>>, <<NEED-081>>
+Priority:: should
+
+When a button runs the action "Save state" or "Recall state", the system
+shall save into or recall the state slot as FR-1407 and FR-1408 say.
+
+A MIDI button linked to a Live button runs these actions by FR-1069.
+
+Source:: drjost, 2026-12-28 (review remark 7: "probably a Live button action")
+
+[#FR-1412]
+=== FR-1412: State slot from a MIDI controller
+Status:: draft
+Traces to:: <<NEED-012>>, <<NEED-081>>
+Priority:: should
+
+When a MIDI button linked to the function "Save state" or "Recall state" is
+pressed, the system shall save into or recall the state slot, the
+assignment of a MIDI control (FR-031) offering these two functions.
+
+Source:: drjost, 2026-12-28 (review remark 7: "midi"; answer to Q-711: yes); Q-711; refines FR-031, FR-032
+
+[#FR-1413]
+=== FR-1413: Keep the state slots in the show
+Status:: obsolete
+Traces to:: <<NEED-081>>, <<NEED-030>>
+Priority:: should
+
+The system shall store the state slots in the project file of the show,
+keep them across a restart of the server and export and import them with
+the show, and drop every stored setting of a slot that refers to a control,
+effect instance, palette or fixture that no longer exists.
+
+Obsolete before it was approved: drjost decided on one slot kept for the
+session only, not in the show file (Q-706, drjost, 2026-12-28); FR-1407
+says so. No show format change is needed, so Q-712 is moot.
+
+Source:: drjost, 2026-12-28 (review remark 7); Q-706, Q-712
+
+[#FR-1414]
+=== FR-1414: A new show starts with the Standard palette
+Status:: draft
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: should
+
+When the operator creates a new show, the system shall give it a palette
+"Standard" as its master palette, with Primary 1 red, Primary 2 blue,
+Secondary amber, Accent magenta, Highlight white and Background deep blue,
+to be renamed, edited and deleted like any palette.
+
+Today a new show has the colour names of FR-930 but no palette, so the
+colour names give no colour until the operator makes one. Only new shows
+get it (Q-715); existing shows and the example project are not changed, and
+there is no "reset to standard" (Q-716). One palette, no set (Q-714).
+
+Source:: drjost, 2026-12-28 (review remark 8: "add a standard predefined master palette"); Q-713, Q-714, Q-715, Q-716; refines FR-930, FR-931
+
+[#FR-1415]
+=== FR-1415: Add the Standard palette to a show
+Status:: obsolete
+Traces to:: <<NEED-077>>, <<NEED-019>>
+Priority:: could
+
+When the operator taps "+ Standard palette" in Edit of the Palettes panel,
+the system shall add a palette with the name "Standard" (or a free name
+such as "Standard 2") and the standard colours of FR-1414 on the colour
+names of the show with the same name, and no colour on every other colour
+name.
+
+A standard colour whose name the show no longer has is not added.
+
+Obsolete before it was approved: drjost decided that only new shows get the
+Standard palette and that there is no "+ Standard palette" button (Q-715,
+drjost, 2026-12-28); Q-717 is moot with it.
+
+Source:: drjost, 2026-12-28 (review remark 8); Q-715, Q-716, Q-717; refines FR-946
+
+[#FR-1416]
+=== FR-1416: Master icon in the top bar of the master device
+Status:: draft
+Traces to:: <<NEED-023>>
+Priority:: should
+
+While this device is the master device, the system shall show a small
+master icon in the top bar of the wide layout, with the tooltip "This
+device is the master device", open Settings > Master device when the
+operator clicks it, and show no icon on every other device.
+
+An icon, not a text chip (Q-719, drjost, 2026-12-28).
+
+Source:: drjost, 2026-12-28 (review remark 10: "when a client is master, show it in the top bar (small ...)"; "other devices show nothing"); Q-719; refines FR-073
+
+[#FR-1417]
+=== FR-1417: Master icon in the phone header
+Status:: draft
+Traces to:: <<NEED-023>>, <<NEED-002>>
+Priority:: could
+
+While this device is the master device and shows the phone layout, the
+system shall show the master icon of FR-1416 in the phone header, and
+open Settings > Master device when the operator taps it.
+
+Decided with Q-718 (drjost, 2026-12-28).
+
+Source:: drjost, 2026-12-28 (review remark 10; answers to Q-718 and Q-719); Q-718, Q-719
+
+[#FR-1418]
+=== FR-1418: The action "No scene"
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-079>>
+Priority:: should
+
+When a button runs the action "No scene", the system shall make no scene
+current, release the look of the scene that was current (FR-1140, FR-1141)
+over the fade time of that scene or the time of a "Fade time" action
+(FR-1060), so that its channels fall back to their other sources, and leave
+every Live control, effect instance and the master palette as they are.
+
+Decided with Q-720, Q-721 and Q-722 (drjost, 2026-12-28).
+
+Source:: drjost, 2026-12-28 (review remark 11: "make a control to switch to \"no scene\""); Q-720, Q-721, Q-722
+
+[#FR-1419]
+=== FR-1419: "No scene" in the Scenes panel and the SCENE block
+Status:: draft
+Traces to:: <<NEED-081>>, <<NEED-015>>
+Priority:: should
+
+The system shall offer "No scene" as the first entry of the list of the
+Scenes panel (above Default) with a button that does what the action "No
+scene" does (FR-1418), and as the first choice of the scene picker of the
+SCENE block (FR-1128).
+
+Source:: drjost, 2026-12-28 (review remark 11); refines FR-1128, FR-1133
+
+[#FR-1420]
+=== FR-1420: Showing that no scene is current
+Status:: draft
+Traces to:: <<NEED-081>>
+Priority:: should
+
+While no scene is current, the system shall show "No scene" in the SCENE
+block, on the Scenes toggle and on Status displays, mark no scene in the
+Scenes panel and on scene buttons, offer Save as new and disable Save.
+
+Changes of controls while no scene is current mark nothing modified.
+
+Source:: drjost, 2026-12-28 (review remark 11); refines FR-1125, FR-1132, FR-1146
+
+[#FR-1421]
+=== FR-1421: "No scene" from a MIDI controller
+Status:: draft
+Traces to:: <<NEED-012>>, <<NEED-081>>
+Priority:: could
+
+When a MIDI button linked to the function "No scene" is pressed, the system
+shall do what the action "No scene" does (FR-1418), the assignment of a
+MIDI control (FR-031) offering this function.
+
+A MIDI button linked to a Live button with the action runs it by FR-1069
+(Q-711: both).
+
+Source:: drjost, 2026-12-28 (review remark 11); Q-711; refines FR-031, FR-032

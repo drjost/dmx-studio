@@ -514,6 +514,18 @@ include::US-711-a-hotspot-password-of-its-own-on-each-device.adoc[leveloffset=+1
 
 include::US-712-name-the-copyright-holder-and-credit-other-names.adoc[leveloffset=+1]
 
+include::US-800-read-the-output-in-percent.adoc[leveloffset=+1]
+
+include::US-801-see-what-a-group-channel-really-sends.adoc[leveloffset=+1]
+
+include::US-802-save-and-recall-one-state-from-a-live-button-or-midi.adoc[leveloffset=+1]
+
+include::US-803-start-a-show-with-standard-colours.adoc[leveloffset=+1]
+
+include::US-804-know-which-device-is-the-master.adoc[leveloffset=+1]
+
+include::US-805-switch-to-no-scene.adoc[leveloffset=+1]
+
 include::US-830-uniform-names-and-precise-wording-in-the-ui.adoc[leveloffset=+1]
 
 include::US-831-one-colour-per-meaning-in-every-view.adoc[leveloffset=+1]
