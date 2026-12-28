@@ -1,8 +1,8 @@
 [#ADR-0160]
 = ADR-0160: Amber marks attention and every colour meaning has one CSS variable
-:status: proposed
+:status: accepted
 :date: 2026-12-28
-:decision-makers: drjost (answers Q-765 and Q-766 of 2026-12-28; acceptance pending)
+:decision-makers: drjost (accepted 2026-12-28)
 
 Status:: {status}
 Traces to:: <<FR-1482>>, <<FR-1483>>, <<FR-1484>>, <<NFR-120>>, <<Q-765>>, <<Q-766>>, <<Q-770>>
