@@ -1,0 +1,29 @@
+[#US-830]
+= US-830: Uniform names and precise wording in the UI
+Status:: draft
+Traces to:: <<FR-1470>>, <<FR-1471>>, <<FR-1472>>, <<FR-1473>>, <<FR-1474>>, <<FR-1475>>, <<FR-1476>>, <<FR-1477>>, <<FR-1478>>, <<FR-1479>>, <<FR-1480>>, <<FR-1481>>, <<FR-1485>>
+
+As an operator, I want every view to call each thing by one name and to
+write values, units and messages the same way, so that I never wonder
+whether two words mean two things.
+
+== Acceptance criteria
+
+* Given the Effects view, when I read the effects tree, then its foot shows
+"+ New definition", its first entry "All effects", and no text shows the
+word "instance".
+* Given the wide Channels view, when a fixture has an intensity channel,
+then its fader is labelled "Intensity", not "Dimmer".
+* Given the grand master at 80 percent, when I look at the masters, the
+notice and Signal flow, then each shows "80%" without a space.
+* Given a control without a target, when I look at it on the wide and the
+phone layout, then it shows "No target".
+* Given the Palettes panel, when I open it, then its modes are "Use" and
+"Edit".
+* Given a muted group and a muted source, when I hover their M, then the
+group says "Mute: no light from this group (programming stays)" and the
+source says "Mute this source: it leaves the mix".
+* Given a layout, when I choose "Delete layout", then the page asks for
+confirmation naming the layout before it is deleted.
+* Given a universe with fixtures but no node, when Setup shows its notice,
+then its button "Universe settings" opens Settings › Universes.

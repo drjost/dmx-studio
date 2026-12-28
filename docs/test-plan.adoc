@@ -757,3 +757,46 @@ without one is named as left alone and keeps its values. By control lists
 the fader with Bühne MITTE · Intensity and its channels; By fixture lists
 the fader in the order of the intensity channel. With Red and Blue at 60 %
 the fixtures show magenta, blue at 60 % of red.
+
+[#TC-350]
+=== TC-350: Bytes and delay of state updates during a fader sweep
+Traces to:: <<NFR-130>>, <<NFR-131>>, <<FR-1500>>, <<FR-1504>>, <<FR-1505>>
+
+Steps:: Automatic test on the dev PC with the demo show and 5 simulated
+devices on one test server (not on port 8080). Device 1 sends the batches of
+a Live fader linked to a group as the client of FR-1505 does, moving 0 to
+100 % and back once per second for 30 s; devices 2 to 5 only listen. Count
+the bytes every device receives and note, for each position device 1 sent,
+when each other device holds a state with it. Before the first change run
+the same scenario on main and keep its byte counts as the baseline.
+Expected:: Each device receives at most 64 KB per second on average and at
+most 5 % of the baseline bytes; 95 % of the positions reach the other
+devices within 150 ms; no device gets more than one update per 50 ms.
+
+[#TC-351]
+=== TC-351: State updates on a Raspberry Pi 4 with a phone on Wi-Fi
+Traces to:: <<NFR-131>>, <<NFR-133>>, <<NFR-102>>
+
+Steps:: On a Raspberry Pi 4 open the demo show. Connect a laptop by cable
+and 4 phones over Wi-Fi, all on the Live page. Sweep a group fader on the
+laptop for 60 s; film the laptop and one phone together at 120 frames per
+second. Read Settings > Performance and the CPU use of the server threads
+(`top -H`) every 10 s.
+Expected:: The phone follows the laptop within 150 ms at the 95th
+percentile; building and sending updates use at most 10 % of one core;
+frame times stay within NFR-102.
+Result:: not run yet (manual, open).
+
+[#TC-352]
+=== TC-352: Every device ends at the server's state
+Traces to:: <<NFR-132>>, <<FR-1501>>, <<FR-1502>>, <<FR-1503>>, <<FR-1508>>
+
+Steps:: Property test of the change building and applying code: from random
+show states and random sequences of commands (including project switches
+and lists that grow, shrink and reorder), build the changes the server
+would send with random coalescing, delay, dropped updates and reconnects,
+and apply them as the client does, asking for full states when FR-1502
+says so.
+Expected:: After the last change and the 200 ms of NFR-132 the client's
+state equals the server's state field by field in every run; a dropped
+update always leads to a full-state request and never to an applied change.
