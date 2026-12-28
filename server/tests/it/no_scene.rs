@@ -6,9 +6,7 @@ use std::time::{Duration, Instant};
 
 use common::fixture_type;
 use dmx_studio::engine::{Attribute, Engine, FixtureId, Percent};
-use dmx_studio::layouts::{
-    Behaviour, COLUMNS, Control, ControlKind, Layout, Link, Page, ROWS,
-};
+use dmx_studio::layouts::{Behaviour, COLUMNS, Control, ControlKind, Layout, Link, Page, ROWS};
 use dmx_studio::projects::Project;
 
 const SEC: Duration = Duration::from_secs(1);
@@ -99,5 +97,8 @@ fn changes_while_no_scene_is_current_mark_nothing() {
     assert!(engine.save_current_scene(&[], t0).is_err());
     // A second time there is nothing to leave.
     engine.leave_scene(t0);
-    assert_eq!(engine.level(spot, Attribute::Intensity), Some(Percent(20.0)));
+    assert_eq!(
+        engine.level(spot, Attribute::Intensity),
+        Some(Percent(20.0))
+    );
 }

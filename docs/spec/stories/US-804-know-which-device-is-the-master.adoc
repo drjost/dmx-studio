@@ -1,6 +1,6 @@
 [#US-804]
 = US-804: Know which device is the master
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1416>>, <<FR-1417>>
 
 As a lighting operator, I want the master device to say so in its top bar,

@@ -9,6 +9,7 @@
   import Palettes from "../Palettes.svelte";
   import PositionPad from "../PositionPad.svelte";
   import Scenes from "../Scenes.svelte";
+  import { scenesToggle } from "../lib/scenes";
   import TempoLaunch from "../components/TempoLaunch.svelte";
   import Panel from "./Panel.svelte";
   import { storedRight, storeRight } from "../lib/viewbar";
@@ -41,8 +42,8 @@
       label:
         p === "Palettes"
           ? paletteButtonLabel(ctx.show)
-          : p === "Scenes" && wide && ctx.show.current_scene !== undefined
-            ? `Scenes · ${ctx.show.current_scene}`
+          : p === "Scenes"
+            ? scenesToggle(ctx.show, wide)
             : p,
       pressed: panel === p,
       onToggle: () => choose(panel === p ? undefined : p),

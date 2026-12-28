@@ -160,6 +160,10 @@ status_scene?: string,
  */
 scene_modified?: boolean, 
 /**
+ * Whether the state slot holds a state (FR-1409).
+ */
+state_saved?: boolean, 
+/**
  * The parts changed since the current scene was recalled (FR-1130).
  */
 changed_parts?: Array<ScenePart>, 

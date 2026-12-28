@@ -8,9 +8,7 @@ use common::effects::*;
 use common::fixture_type;
 use dmx_studio::effects::EffectInstance;
 use dmx_studio::engine::{Attribute, Engine, FixtureId, Percent, Quantise};
-use dmx_studio::layouts::{
-    Behaviour, COLUMNS, Control, ControlKind, Layout, Link, Page, ROWS,
-};
+use dmx_studio::layouts::{Behaviour, COLUMNS, Control, ControlKind, Layout, Link, Page, ROWS};
 use dmx_studio::projects::Project;
 
 const SEC: Duration = Duration::from_secs(1);
@@ -154,8 +152,6 @@ fn the_slot_is_one_and_empty_until_saved_and_after_opening_a_show() {
     engine.recall_state(now);
     assert_eq!(engine.control_level("Front"), Some(60.0), "the last save");
 
-    engine
-        .open_project(&show(), now, Duration::ZERO)
-        .unwrap();
+    engine.open_project(&show(), now, Duration::ZERO).unwrap();
     assert!(!engine.state_saved());
 }

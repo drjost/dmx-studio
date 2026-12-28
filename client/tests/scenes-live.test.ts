@@ -127,7 +127,8 @@ describe("the SCENE block", () => {
     render(SceneBlock, { show: rig(), send, editable: false });
 
     expect(all("button")).toHaveLength(0);
-    expect(all("option").map((o) => text(o))).toEqual(["Default", "Chorus"]);
+    // @req FR-1419
+    expect(all("option").map((o) => text(o))).toEqual(["No scene", "Default", "Chorus"]);
   });
 });
 

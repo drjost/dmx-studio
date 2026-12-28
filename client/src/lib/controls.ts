@@ -22,6 +22,7 @@ import { slotNames } from "./show";
 import { targetsOf, PAGE_FUNCTIONS } from "./pages";
 import { buttonBehaviour, hasActions, isFlashAction, toActions } from "./actions";
 import { requestPage, type PageRequest } from "./navigate";
+import { slotNotices } from "./notice";
 import { DEFAULT_CHANGE } from "./palettes";
 import { clampTempo, createShowTap, tapTempoMessage } from "./tempo";
 import type { Action } from "../protocol/Action";
@@ -118,6 +119,13 @@ export function functionMessages(fn: ControlFunction, show: State): ClientMessag
       );
     case "StopAllEffects":
       return [{ type: "StopAllEffects" }];
+    // @req FR-1412, FR-1421
+    case "SaveState":
+      return [{ type: "SaveState" }];
+    case "RecallState":
+      return [{ type: "RecallState" }];
+    case "NoScene":
+      return [{ type: "LeaveScene" }];
     // The device changes its page itself (FR-1272).
     case "NextPage":
     case "PreviousPage":
@@ -327,6 +335,17 @@ function listMessages(
         break;
       case "StopColumn":
         messages.push({ type: "StopColumn", column: a.column });
+        break;
+      // @req FR-1411, FR-1418
+      case "SaveState":
+        messages.push({ type: "SaveState" });
+        break;
+      case "RecallState":
+        messages.push({ type: "RecallState" });
+        break;
+      case "NoScene":
+        scene = undefined;
+        messages.push({ type: "LeaveScene" });
         break;
       // @req FR-1063, FR-1064, FR-1065
       case "PreviousScene":
@@ -561,6 +580,7 @@ export function operateButton(
     ? pressMessages(control, show, selection)
     : releaseMessages(control, show, selection);
   for (const message of batched(messages)) send(message);
+  slotNotices(messages, show);
   pages.forEach(requestPage);
 }
 

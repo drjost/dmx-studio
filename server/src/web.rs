@@ -349,6 +349,11 @@ pub enum ClientMessage {
     },
     /// Recalls the scene that was current before (FR-1063).
     RecallPreviousScene,
+    /// Saves into or recalls the state slot (FR-1407, FR-1408).
+    SaveState,
+    RecallState,
+    /// Makes no scene current (FR-1418).
+    LeaveScene,
     /// The show setting "Buttons may save scenes" (FR-1065).
     SetButtonsSave {
         on: bool,
@@ -1020,6 +1025,9 @@ impl TryFrom<ClientMessage> for Command {
                 Command::KeepOnlyFixtures { scene, fixtures }
             }
             ClientMessage::RecallPreviousScene => Command::RecallPreviousScene,
+            ClientMessage::SaveState => Command::SaveState,
+            ClientMessage::RecallState => Command::RecallState,
+            ClientMessage::LeaveScene => Command::LeaveScene,
             ClientMessage::SetButtonsSave { on } => Command::SetButtonsSave { on },
             // @req FR-051, FR-055, FR-930, FR-940
             ClientMessage::SaveGroup { name, fixtures } => Command::SaveGroup { name, fixtures },

@@ -7,7 +7,7 @@ use dmx_studio::engine::{DEFAULT_COLOUR_NAMES, Rgb};
 use dmx_studio::projects::{self, Project};
 use dmx_studio::store::ProjectStore;
 
-const fn rgb(red: u8, green: u8, blue: u8) -> Rgb {
+const fn rgb(red: f32, green: f32, blue: f32) -> Rgb {
     Rgb { red, green, blue }
 }
 
@@ -24,12 +24,12 @@ fn check(project: &Project) {
     assert_eq!(
         colours,
         [
-            ("Primary 1", rgb(255, 0, 0)),
-            ("Primary 2", rgb(0, 0, 255)),
-            ("Secondary", rgb(255, 160, 0)),
-            ("Accent", rgb(255, 0, 255)),
-            ("Highlight", rgb(255, 255, 255)),
-            ("Background", rgb(0, 0, 96)),
+            ("Primary 1", rgb(100.0, 0.0, 0.0)),
+            ("Primary 2", rgb(0.0, 0.0, 100.0)),
+            ("Secondary", rgb(100.0, 63.0, 0.0)),
+            ("Accent", rgb(100.0, 0.0, 100.0)),
+            ("Highlight", rgb(100.0, 100.0, 100.0)),
+            ("Background", rgb(0.0, 0.0, 40.0)),
         ]
     );
 }

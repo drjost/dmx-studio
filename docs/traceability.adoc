@@ -2571,7 +2571,8 @@
 |<<FR-1131,FR-1131>> |Save as new scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-006,US-006>>, <<US-651,US-651>> |<<ADR-0127,ADR-0127>> |`+client/tests/scenes-live.test.ts+` +
 `+server/tests/it/scene_parts.rs+` |`+server/src/engine.rs+` +
 `+server/src/engine/scenes.rs+`
-|<<FR-1132,FR-1132>> |The Scenes toggle shows the current scene |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/viewbar-live.test.ts+` |`+client/src/screens/LiveScreen.svelte+`
+|<<FR-1132,FR-1132>> |The Scenes toggle shows the current scene |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/viewbar-live.test.ts+` |`+client/src/lib/scenes.ts+` +
+`+client/src/screens/LiveScreen.svelte+`
 |<<FR-1133,FR-1133>> |List and recall scenes in the Scenes panel |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/Scenes.svelte+`
 |<<FR-1134,FR-1134>> |Contents of the selected scene |implemented |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/scenes-live.test.ts+` +
 `+server/tests/it/scene_parts.rs+` |`+client/src/Scenes.svelte+` +
@@ -2831,21 +2832,53 @@
 |<<FR-1404,FR-1404>> |Percent and DMX value beside the phone channel sliders |draft |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-800,US-800>> |<<ADR-0150,ADR-0150>> |– |–
 |<<FR-1405,FR-1405>> |Ghost mark of the output on group channel faders in the Channels view |draft |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>>, <<NEED-044,NEED-044>> |<<US-801,US-801>> |<<ADR-0150,ADR-0150>> |– |–
 |<<FR-1406,FR-1406>> |Ghost mark of the output on the group channel fader of the Groups page |draft |<<NEED-018,NEED-018>>, <<NEED-020,NEED-020>> |<<US-801,US-801>> |<<ADR-0150,ADR-0150>> |– |–
-|<<FR-1407,FR-1407>> |Save the state into the state slot |draft |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
-|<<FR-1408,FR-1408>> |Recall the state slot |draft |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
-|<<FR-1409,FR-1409>> |Short notice on save and on an empty slot |draft |<<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
+|<<FR-1407,FR-1407>> |Save the state into the state slot |implemented |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+server/tests/it/state_slot.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1408,FR-1408>> |Recall the state slot |implemented |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+server/tests/it/state_slot.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1409,FR-1409>> |Short notice on save and on an empty slot |implemented |<<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+client/tests/state-slot.test.ts+` +
+`+server/tests/it/state_slot.rs+` |`+client/src/App.svelte+` +
+`+client/src/lib/midi.ts+` +
+`+client/src/lib/notice.ts+` +
+`+server/src/engine/scenes.rs+`
 |<<FR-1410,FR-1410>> |State slot keys |draft |<<NEED-002,NEED-002>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
-|<<FR-1411,FR-1411>> |State slot actions for buttons |draft |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
-|<<FR-1412,FR-1412>> |State slot from a MIDI controller |draft |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |– |–
+|<<FR-1411,FR-1411>> |State slot actions for buttons |implemented |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+client/tests/state-slot.test.ts+` |`+client/src/lib/buttonactions.ts+` +
+`+client/src/lib/controls.ts+` +
+`+server/src/layouts.rs+`
+|<<FR-1412,FR-1412>> |State slot from a MIDI controller |implemented |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-802,US-802>> |– |`+client/tests/state-slot.test.ts+` |`+client/src/lib/controls.ts+` +
+`+client/src/lib/midi.ts+` +
+`+client/src/lib/pages.ts+` +
+`+server/src/layouts.rs+`
 |<<FR-1413,FR-1413>> |Keep the state slots in the show |obsolete |<<NEED-030,NEED-030>>, <<NEED-081,NEED-081>> |– |– |– |–
-|<<FR-1414,FR-1414>> |A new show starts with the Standard palette |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-803,US-803>> |– |– |–
+|<<FR-1414,FR-1414>> |A new show starts with the Standard palette |implemented |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-803,US-803>> |– |`+server/tests/it/standard_palette.rs+` |`+server/src/projects.rs+` +
+`+server/src/store.rs+`
 |<<FR-1415,FR-1415>> |Add the Standard palette to a show |obsolete |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |– |– |– |–
-|<<FR-1416,FR-1416>> |Master icon in the top bar of the master device |draft |<<NEED-023,NEED-023>> |<<US-804,US-804>> |– |– |–
-|<<FR-1417,FR-1417>> |Master icon in the phone header |draft |<<NEED-002,NEED-002>>, <<NEED-023,NEED-023>> |<<US-804,US-804>> |– |– |–
-|<<FR-1418,FR-1418>> |The action "No scene" |draft |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-805,US-805>> |– |– |–
-|<<FR-1419,FR-1419>> |"No scene" in the Scenes panel and the SCENE block |draft |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-805,US-805>> |– |– |–
-|<<FR-1420,FR-1420>> |Showing that no scene is current |draft |<<NEED-081,NEED-081>> |<<US-805,US-805>> |– |– |–
-|<<FR-1421,FR-1421>> |"No scene" from a MIDI controller |draft |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-805,US-805>> |– |– |–
+|<<FR-1416,FR-1416>> |Master icon in the top bar of the master device |implemented |<<NEED-023,NEED-023>> |<<US-804,US-804>> |– |`+client/tests/state-slot.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/components/MasterMark.svelte+` +
+`+client/src/screens/SettingsScreen.svelte+`
+|<<FR-1417,FR-1417>> |Master icon in the phone header |implemented |<<NEED-002,NEED-002>>, <<NEED-023,NEED-023>> |<<US-804,US-804>> |– |`+client/tests/state-slot.test.ts+` |`+client/src/App.svelte+` +
+`+client/src/components/MasterMark.svelte+`
+|<<FR-1418,FR-1418>> |The action "No scene" |implemented |<<NEED-079,NEED-079>>, <<NEED-081,NEED-081>> |<<US-805,US-805>> |– |`+client/tests/state-slot.test.ts+` +
+`+server/tests/it/no_scene.rs+` |`+client/src/lib/buttonactions.ts+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine.rs+` +
+`+server/src/engine/scenes.rs+` +
+`+server/src/layouts.rs+`
+|<<FR-1419,FR-1419>> |"No scene" in the Scenes panel and the SCENE block |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-805,US-805>> |– |`+client/tests/scenes-live.test.ts+` +
+`+client/tests/state-slot.test.ts+` |`+client/src/Scenes.svelte+` +
+`+client/src/components/SceneBlock.svelte+` +
+`+client/src/lib/scenes.ts+`
+|<<FR-1420,FR-1420>> |Showing that no scene is current |implemented |<<NEED-081,NEED-081>> |<<US-805,US-805>> |– |`+client/tests/displays.test.ts+` +
+`+client/tests/state-slot.test.ts+` +
+`+server/tests/it/no_scene.rs+` |`+client/src/Scenes.svelte+` +
+`+client/src/lib/displays.ts+` +
+`+client/src/lib/scenes.ts+` +
+`+server/src/engine/scenes.rs+`
+|<<FR-1421,FR-1421>> |"No scene" from a MIDI controller |implemented |<<NEED-012,NEED-012>>, <<NEED-081,NEED-081>> |<<US-805,US-805>> |– |`+client/tests/state-slot.test.ts+` |`+client/src/lib/controls.ts+` +
+`+client/src/lib/midi.ts+` +
+`+client/src/lib/pages.ts+` +
+`+server/src/layouts.rs+`
 |<<NFR-001,NFR-001>> |Steady output |implemented |<<NEED-001,NEED-001>>, <<NEED-004,NEED-004>> |<<US-001,US-001>> |<<ADR-0012,ADR-0012>> |<<TC-001,TC-001>> +
 `+server/tests/it/large_patch.rs+` +
 `+server/tests/timing.rs+` |`+server/src/engine.rs+`

@@ -13,6 +13,8 @@
     fadeMessage,
     holds,
     keepOnlyMessage,
+    leaveSceneMessage,
+    NO_SCENE,
     partCount,
     partKey,
     partKind,
@@ -115,6 +117,18 @@
   <h2>Scenes</h2>
   <!-- @req FR-1133 -->
   <ul class="list scenes">
+    <!-- @req FR-1419, FR-1420 -->
+    <li>
+      <span class="noscene">
+        <span class="grow">
+          {NO_SCENE}
+          {#if show.current_scene === undefined}<span class="mark">current</span>{/if}
+        </span>
+      </span>
+      <button aria-label={`Recall ${NO_SCENE}`} onclick={() => send(leaveSceneMessage())}>
+        Recall
+      </button>
+    </li>
     {#each listed as scene (scene.name)}
       <li class={{ selected: scene.name === scenesView.selected }}>
         <button
@@ -281,7 +295,9 @@
   .scenes li.selected {
     outline: 2px solid var(--accent);
   }
-  .pick {
+  .pick,
+  .noscene {
+    display: flex;
     flex: 1;
     min-width: 0;
     justify-content: space-between;
