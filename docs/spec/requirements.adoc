@@ -7813,7 +7813,7 @@ Source:: drjost, 2026-12-26 (request: each display shows "Output" by default or 
 
 [#FR-902]
 === FR-902: Colour stripe in a fader knob
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-076>>
 Priority:: should
@@ -7838,7 +7838,7 @@ Source:: drjost, 2026-12-26 (chat: "I like the faders with colour indication in 
 
 [#FR-903]
 === FR-903: No stripe on a fader that reaches no fixture
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-26
 Traces to:: <<NEED-076>>
 Priority:: should
@@ -12768,7 +12768,7 @@ card on any computer.
 
 [#FR-1430]
 === FR-1430: One card layout for every Live control
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-015>>
 Priority:: should
@@ -12788,7 +12788,7 @@ Source:: drjost, 2026-12-28 (review remark 6: "one shared card layout for ALL Li
 
 [#FR-1431]
 === FR-1431: The title on one line
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-015>>
 Priority:: should
@@ -12802,7 +12802,7 @@ Source:: drjost, 2026-12-28 (prototype answer Q7: "Always show title")
 
 [#FR-1432]
 === FR-1432: "M" on every kind but displays and labels
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-045>>
 Priority:: should
@@ -12821,7 +12821,7 @@ Source:: drjost, 2026-12-28 (prototype answer Q3: "All but display/label"); Q-73
 
 [#FR-1433]
 === FR-1433: The value is never cut
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>
 Priority:: should
@@ -12840,7 +12840,7 @@ Source:: drjost, 2026-12-28 (prototype board "Anatomy": "Never cut: the descript
 
 [#FR-1434]
 === FR-1434: Short values on narrow cards
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-002>>
 Priority:: should
@@ -12862,7 +12862,7 @@ Source:: drjost, 2026-12-28 (prototype answer Q4: "Short form"); Q-731
 
 [#FR-1435]
 === FR-1435: The value of a display is its readout
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-075>>
 Priority:: should
@@ -12877,7 +12877,7 @@ Source:: drjost, 2026-12-28 (prototype answer Q9: "Yes")
 
 [#FR-1436]
 === FR-1436: A label shows only its title
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-015>>
 Priority:: should
@@ -12889,7 +12889,7 @@ Source:: drjost, 2026-12-28 (prototype board "Anatomy", row Label: none, none, n
 
 [#FR-1437]
 === FR-1437: A description of its own for each control
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-015>>
 Priority:: should
@@ -12905,7 +12905,7 @@ Source:: drjost, 2026-12-28 (review remark 4: "make this line freely editable");
 
 [#FR-1438]
 === FR-1438: Default description of a fader or knob
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-082>>
 Priority:: should
@@ -12923,7 +12923,7 @@ Source:: drjost, 2026-12-28 (review remark 4: "When nothing is set, show the fir
 
 [#FR-1439]
 === FR-1439: Default description of the other kinds
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-015>>
 Priority:: should
@@ -12943,7 +12943,7 @@ Source:: agent proposal, 2026-12-28 (prototype board "Anatomy", column "Descript
 
 [#FR-1440]
 === FR-1440: Edit the description next to the label
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-015>>
 Priority:: should
@@ -12957,7 +12957,7 @@ Source:: drjost, 2026-12-28 (review remark 4: "Properties panel next to Label (p
 
 [#FR-1441]
 === FR-1441: The value does not repeat the description
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-082>>
 Priority:: should
@@ -12976,7 +12976,7 @@ Source:: drjost, 2026-12-28 (prototype answer Q2: variant C, "description and nu
 
 [#FR-1442]
 === FR-1442: Value of a fader, knob or crossfader
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>
 Priority:: should
@@ -12989,7 +12989,7 @@ Source:: drjost, 2026-12-28 (prototype answer Q8: "Show as is"; UI wording audit
 
 [#FR-1443]
 === FR-1443: Value of an XY pad
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-014>>
 Priority:: should
@@ -13003,7 +13003,7 @@ Source:: drjost, 2026-12-28 (review remark 6: "the XY pad shows none today (shou
 
 [#FR-1444]
 === FR-1444: Value of a colour picker
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-001>>
 Priority:: should
@@ -13019,7 +13019,7 @@ Source:: drjost, 2026-12-28 (review remark 6: "colour controls show their parts"
 
 [#FR-1445]
 === FR-1445: Value of a colour mixer
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-001>>
 Priority:: should
@@ -13033,7 +13033,7 @@ Source:: drjost, 2026-12-28 (review remark 6); prototype boards "Wide" and "Phon
 
 [#FR-1446]
 === FR-1446: Strips of a colour picker beside the wheel
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-001>>
 Priority:: should
@@ -13050,7 +13050,7 @@ Source:: drjost, 2026-12-28 (prototype feedback 2: "A and W sliders vertical to 
 
 [#FR-1447]
 === FR-1447: One strip per part of a colour mixer
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-001>>
 Priority:: should
@@ -13064,7 +13064,7 @@ Source:: drjost, 2026-12-28 (prototype feedback 2: "LED bar (colour mixer) has m
 
 [#FR-1448]
 === FR-1448: Only the parts the fixtures have
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-001>>
 Priority:: should
@@ -13082,7 +13082,7 @@ Source:: drjost, 2026-12-28 (prototype answer N3: "Only parts the fixtures have"
 
 [#FR-1449]
 === FR-1449: Value of a colour grid and a colour row
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-019>>
 Priority:: should
@@ -13096,7 +13096,7 @@ Source:: drjost, 2026-12-28 (review remark 6); prototype board "Anatomy" (colour
 
 [#FR-1450]
 === FR-1450: Value of positions, a gobo wheel and a scene list
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-015>>
 Priority:: should
@@ -13110,7 +13110,7 @@ Source:: prototype board "Anatomy" ("Scene list, positions and gobo wheel follow
 
 [#FR-1451]
 === FR-1451: Value of a button: its state
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-079>>
 Priority:: should
@@ -13127,7 +13127,7 @@ Source:: prototype boards "Buttons" and "Wide" ("On", "Off", "Held", "Current");
 
 [#FR-1452]
 === FR-1452: Any colour for a button
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-015>>
 Priority:: should
@@ -13144,7 +13144,7 @@ Source:: drjost, 2026-12-28 (review remark 5: "can be fully coloured"; prototype
 
 [#FR-1453]
 === FR-1453: A button that is off looks dimmed and hatched
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>
 Priority:: should
@@ -13157,7 +13157,7 @@ Source:: drjost, 2026-12-28 (prototype answer Q6: "dimmed and schraffiert"; answ
 
 [#FR-1454]
 === FR-1454: A button that is on looks full
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>
 Priority:: should
@@ -13170,7 +13170,7 @@ Source:: drjost, 2026-12-28 (prototype answer Q6: on = full colour); prototype b
 
 [#FR-1455]
 === FR-1455: Text and symbol in contrast to the fill
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-002>>
 Priority:: should
@@ -13184,7 +13184,7 @@ Source:: drjost, 2026-12-28 (review remark 5: "text/symbol contrast picked autom
 
 [#FR-1456]
 === FR-1456: Own colour and symbol for the on state
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-079>>
 Priority:: should
@@ -13201,7 +13201,7 @@ Source:: drjost, 2026-12-28 (review remark 5: "Each state is set on its own: off
 
 [#FR-1457]
 === FR-1457: Symbols on a button
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>
 Priority:: should
@@ -13220,7 +13220,7 @@ Source:: drjost, 2026-12-28 (review remark 5: own SVG set chosen; prototype boar
 
 [#FR-1458]
 === FR-1458: Buttons one row high on the phone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-002>>
 Priority:: should
@@ -13237,7 +13237,7 @@ Source:: drjost, 2026-12-28 (prototype answer Q10: "Symbol+M top, title below");
 
 [#FR-1459]
 === FR-1459: The phone shows the same card
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-002>>
 Priority:: should
@@ -13253,7 +13253,7 @@ Source:: drjost, 2026-12-28 (review remark 6: "Check the phone cards (PhoneContr
 
 [#FR-1460]
 === FR-1460: A slim fader with a cap that fits the card
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>
 Priority:: should
@@ -13270,7 +13270,7 @@ Source:: drjost, 2026-12-28 (feedback on the first prototype: "ignore the wide f
 
 [#FR-1461]
 === FR-1461: Every part inside its card
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-015>>
 Priority:: should
@@ -13286,7 +13286,7 @@ Source:: drjost, 2026-12-28 ("the wide faders and controls overlap the control b
 
 [#FR-1462]
 === FR-1462: The cap stripe in the colour of the track
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-076>>
 Priority:: should
@@ -13302,7 +13302,7 @@ Source:: drjost, 2026-12-28 (prototype feedback 2: "intensity faders are red on 
 
 [#FR-1463]
 === FR-1463: A muted card
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-045>>
 Priority:: should
@@ -13318,7 +13318,7 @@ Source:: drjost, 2026-12-28 (prototype board "Anatomy": "Lit amber when muted; t
 
 [#FR-1464]
 === FR-1464: Example project with descriptions, colours and symbols
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-030>>
 Priority:: could
@@ -13332,7 +13332,7 @@ Source:: drjost, 2026-12-28 (standing rule: no conversion, update the example pr
 
 [#FR-1465]
 === FR-1465: The new fields join show format 4
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-030>>
 Priority:: must
@@ -13350,7 +13350,7 @@ Source:: drjost, 2026-12-28 (prototype answer Q12: "Format 4 before #163")
 
 [#FR-1466]
 === FR-1466: A muted control that is not a source ignores presses
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-045>>
 Priority:: should
@@ -13367,7 +13367,7 @@ Source:: drjost, 2026-12-28 (answer to Q-730: "Ignore presses")
 
 [#FR-1467]
 === FR-1467: The scenes of a scene list in the button look
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-081>>
 Priority:: should
@@ -13384,7 +13384,7 @@ Source:: drjost, 2026-12-28 (answer to Q-737: "Scene list yes, colour row no")
 
 [#FR-1468]
 === FR-1468: The light of the first fixture as an indicator choice
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-076>>
 Priority:: should
@@ -13402,7 +13402,7 @@ Source:: drjost, 2026-12-28 (answer to Q-738: "Yes, as an option")
 
 [#FR-1469]
 === FR-1469: The output of a Channel value fader in place of the description
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-090>>, <<NEED-020>>
 Priority:: should

@@ -1,6 +1,6 @@
 [#US-812]
 = US-812: Coloured buttons with symbols that show on and off
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1451>>, <<FR-1452>>, <<FR-1453>>, <<FR-1454>>, <<FR-1455>>, <<FR-1456>>, <<FR-1457>>, <<FR-1458>>, <<FR-1464>>, <<FR-1467>>, <<FR-1465>>
 
 As a lighting operator, I want buttons filled with a colour of my choice and
