@@ -1382,6 +1382,7 @@ impl Engine {
             }
         }
         self.settle_effects();
+        self.rebind_rows();
         Ok(ids)
     }
 
@@ -2004,6 +2005,8 @@ impl Engine {
         self.leave_groups(&fixtures);
         self.groups.push(Group::new(&name, fixtures));
         self.settle_effects();
+        // @req FR-1228
+        self.rebind_rows();
         Ok(())
     }
 
@@ -2107,6 +2110,8 @@ impl Engine {
         self.leave_groups(&fixtures);
         self.groups[index].fixtures = fixtures;
         self.settle_effects();
+        // @req FR-1228
+        self.rebind_rows();
         Ok(())
     }
 
@@ -2168,6 +2173,8 @@ impl Engine {
         // @req FR-441
         self.forget_column(name);
         self.forget_rows(|row| row.group.as_deref() == Some(name));
+        // @req FR-1228
+        self.rebind_rows();
         Ok(())
     }
 

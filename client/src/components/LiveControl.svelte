@@ -1021,6 +1021,8 @@
   }
   .part {
     display: flex;
+    flex-direction: row;
+    align-self: stretch;
     align-items: center;
     gap: 6px;
     min-height: 24px;

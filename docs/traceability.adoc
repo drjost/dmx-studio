@@ -297,12 +297,14 @@
 |<<FR-055,FR-055>> |Maintain groups |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+server/tests/it/effect_sources.rs+` +
 `+server/tests/it/groups.rs+` +
 `+server/tests/it/palettes.rs+` |`+server/src/engine.rs+` +
+`+server/src/engine/link_rows.rs+` +
 `+server/src/web.rs+`
 |<<FR-056,FR-056>> |Confirm deleting a group in use |implemented |<<NEED-018,NEED-018>> |<<US-024,US-024>> |<<ADR-0050,ADR-0050>> |`+client/tests/groups.test.ts+` +
 `+server/tests/it/effects_targets.rs+` +
 `+server/tests/it/groups.rs+` |`+client/src/lib/groups.ts+` +
 `+server/src/engine.rs+` +
-`+server/src/engine/effects.rs+`
+`+server/src/engine/effects.rs+` +
+`+server/src/engine/link_rows.rs+`
 |<<FR-057,FR-057>> |Save a colour palette |obsolete |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0047,ADR-0047>>, <<ADR-0050,ADR-0050>> |– |–
 |<<FR-058,FR-058>> |Apply a palette colour |implemented |<<NEED-019,NEED-019>> |<<US-026,US-026>> |<<ADR-0050,ADR-0050>> |`+server/tests/it/palettes.rs+` |`+client/src/screens/LiveScreen.svelte+` +
 `+server/src/engine.rs+`

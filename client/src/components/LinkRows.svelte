@@ -290,14 +290,16 @@
     font-size: 13px;
     font-weight: 600;
   }
+  /* Wide enough to read the attribute; the line wraps before it is cut. */
   .drive {
-    flex: 1;
-    min-width: 0;
+    flex: 1 1 8em;
+    min-width: 6em;
     min-height: 36px;
     font-size: 13px;
   }
   .send {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 2px;
     white-space: nowrap;
