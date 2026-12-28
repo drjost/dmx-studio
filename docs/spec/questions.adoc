@@ -3776,3 +3776,233 @@ Recommended:: No. cargo-deny would be a new CI tool; the own notices tool alread
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-27 ("yes accept all recommendations for q-658 to q-662")
 Applied in:: <<FR-1308>>, <<ADR-0139>>
+
+[#Q-700]
+== Q-700: Should the phone Channels rows also show percent with the DMX value small below?
+Status:: answered
+Traces to:: <<FR-1404>>
+Asked:: 2026-12-28, agent (review remark 1)
+Recommended:: Yes. The phone row beside each slider shows only 0–255 today, while FR-330 already asks for both values; the same "61 % large, 156 small" look as Signal flow keeps all layouts alike. Options: (a) yes, as FR-1404; (b) leave the phone rows as they are and change only Signal flow and the Why sheet.
+Answer:: Yes, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1404>>
+
+[#Q-701]
+== Q-701: Group channel ghost mark: what does it show when the member fixtures send different levels?
+Status:: answered
+Traces to:: <<FR-1405>>, <<FR-1406>>
+Asked:: 2026-12-28, agent (review remark 2)
+Recommended:: A band from the lowest to the highest level of the members, a single line when all are equal. Options: (a) band lowest–highest; (b) one line at the highest level; (c) one line at the level of the first member fixture (what the FR-722 mark does today).
+Answer:: Band from the lowest to the highest level, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1405>>, <<FR-1406>>
+
+[#Q-702]
+== Q-702: Group channel ghost mark: level before or after the masters?
+Status:: answered
+Traces to:: <<FR-1405>>, <<FR-1406>>
+Asked:: 2026-12-28, agent (review remark 2)
+Recommended:: After the mix, before the masters (group master and grand master), converted into the group channel's range by its route; that is what the FR-722 mark on a fader on a group channel shows and what the Channels faders show (FR-330, "before the masters"). Options: (a) before the masters; (b) after the masters, i.e. what actually goes out on DMX.
+Answer:: Before the masters, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1405>>, <<FR-1406>>
+
+[#Q-703]
+== Q-703: Group channel ghost mark on the phone?
+Status:: answered
+Traces to:: <<FR-1405>>
+Asked:: 2026-12-28, agent (review remark 2)
+Recommended:: Nothing on the phone for now: the phone Channels view shows fixture rows only, no group channel faders. If group faders come to the phone later, they get the same mark. Options: (a) nothing now; (b) add group channel faders with the mark to the phone Channels view (a new feature).
+Answer:: Nothing on the phone for now, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1405>>
+
+[#Q-704]
+== Q-704: Group channel ghost mark: always, or only while it differs from the fader's own value?
+Status:: answered
+Traces to:: <<FR-1405>>, <<FR-1406>>
+Asked:: 2026-12-28, agent (review remark 2)
+Recommended:: Only while it differs from the fader's own value or the fader is "not set", like the FR-722 mark appears only while another source wins; a mark sitting on the knob adds nothing. Options: (a) only while different; (b) always.
+Answer:: Only while it differs from the fader's own value, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1405>>, <<FR-1406>>
+
+[#Q-705]
+== Q-705: State slots: what does a slot capture?
+Status:: answered
+Traces to:: <<FR-1407>>
+Asked:: 2026-12-28, agent (review remark 7)
+Recommended:: Everything a scene can hold, all parts ticked: every fader and knob level, effect instances running with speed and size, the master palette and the values set by hand (the look). A recall then works like a scene recall and the controls follow. Options: (a) all scene parts; (b) the full DMX output as a frozen snapshot (controls would not follow and would jump on the next move); (c) only the Live control positions, no hand values.
+Answer:: All scene parts, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1407>>
+
+[#Q-706]
+== Q-706: State slots: how many, and kept in the show or only until restart?
+Status:: answered
+Traces to:: <<FR-1407>>, <<FR-1413>>
+Asked:: 2026-12-28, agent (review remark 7)
+Recommended:: 9 slots (one per digit key), kept in the show file so they survive a restart and travel with an export. Options: (a) 9, in the show; (b) 9, only for the running session (lost on restart, no file format change); (c) another number, e.g. 10 with key 0 or 16 for a MIDI pad grid.
+Answer:: Only one slot ("just one. for the other use cases we have scenes which do the same"), kept for the running session only, not in the show file.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1407>>, <<FR-1408>>, <<FR-1409>>, <<FR-1410>>, <<FR-1411>>, <<FR-1412>>, <<FR-1413>>
+
+[#Q-707]
+== Q-707: State slots: recall at once or with a fade; do controls move?
+Status:: answered
+Traces to:: <<FR-1408>>
+Asked:: 2026-12-28, agent (review remark 7)
+Recommended:: At once, unless a "Fade time" action (FR-1060) is set, then over that time; Live controls on every device and MIDI motor faders move to the recalled levels, faders without a motor pick up (FR-1124). Options: (a) as recommended; (b) one show-wide state slot fade time in Settings; (c) at once and controls do not move.
+Answer:: At once or over the time of a Fade time action; Live controls and motor faders move, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1408>>
+
+[#Q-708]
+== Q-708: State slots: overwrite without asking, and a short notice?
+Status:: answered
+Traces to:: <<FR-1407>>, <<FR-1409>>
+Asked:: 2026-12-28, agent (review remark 7)
+Recommended:: Overwrite without asking; show "Saved to slot 3" / "Slot 3 recalled" for 2 seconds on the device that did it; recalling an empty slot shows "Slot 3 is empty" and changes nothing. Options: (a) as recommended; (b) no notice at all; (c) ask before overwriting a filled slot.
+Answer:: Yes: overwrite without asking, 2-second notice, an empty slot says so and changes nothing.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1407>>, <<FR-1409>>
+
+[#Q-709]
+== Q-709: State slots: what happens to the current scene, and a "save slot as scene"?
+Status:: answered
+Traces to:: <<FR-1408>>
+Asked:: 2026-12-28, agent (review remark 7)
+Recommended:: A recall keeps the current scene and marks it modified where its parts now differ, as if the operator had moved the controls; no extra "save slot as scene" action, since Save as new after a recall does the same. Options: (a) as recommended; (b) a recall makes no scene current ("No scene", remark 11); (c) add a "Save slot as scene" action.
+Answer:: The scene stays current and is marked modified, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1408>>
+
+[#Q-710]
+== Q-710: State slots: which keys, and where do they work?
+Status:: answered
+Traces to:: <<FR-1410>>
+Asked:: 2026-12-28, agent (review remark 7)
+Recommended:: 1–9 recall, Shift+1–9 save, read from the physical key (works on every keyboard layout), on every screen of the wide layout, but not while typing in a text field or with a dialog open. Ctrl+1–9 is not usable: browsers switch tabs with it before the page sees the key. Options: (a) as recommended; (b) only on the Live screen; (c) Alt+1–9 save (but Alt is taken by menus on some systems).
+Answer:: "later": the keys are decided later; FR-1410 stays draft and deferred, the slot works from Live buttons and MIDI meanwhile.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1410>>
+
+[#Q-711]
+== Q-711: State slots and "No scene" on MIDI: as MIDI functions, via a Live button, or both?
+Status:: answered
+Traces to:: <<FR-1412>>, <<FR-1421>>
+Asked:: 2026-12-28, agent (review remarks 7 and 11)
+Recommended:: Both: the MIDI assignment (FR-031) offers "Recall state slot 1–9", "Save state slot 1–9" and "No scene" as functions, like Next page (FR-1272), so a controller needs no Live button; a MIDI button linked to a Live button with these actions works anyway (FR-1069). Options: (a) both; (b) only via Live buttons (no new MIDI functions).
+Answer:: Yes, both: MIDI functions and via Live buttons.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1412>>, <<FR-1421>>
+
+[#Q-712]
+== Q-712: Can the state slots join show format 4 before PR #163 ships?
+Status:: answered
+Traces to:: <<FR-1413>>
+Asked:: 2026-12-28, agent (review remark 7)
+Recommended:: Yes, if #163 (format 4) is not merged yet: add the slots to format 4, so there is one format bump instead of two; if #163 has shipped by then, format 5. Old show files are refused, never converted (FR-1142). The Standard palette (FR-1414) needs no format change: it is an ordinary palette in a new show. Options: (a) join format 4 before #163 ships; (b) always a format of their own (5); (c) no storage (Q-706 b), no format change.
+Answer:: Moot: the state slot is kept for the session only (Q-706), so no show format change is needed.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1413>>
+
+[#Q-713]
+== Q-713: Which colours has the Standard palette?
+Status:: answered
+Traces to:: <<FR-1414>>
+Asked:: 2026-12-28, agent (review remark 8)
+Recommended:: Primary 1 red, Primary 2 blue, Secondary amber, Accent magenta, Highlight white, Background deep blue (the exact RGB values fixed in the implementation and shown in the pull request). Options: (a) as recommended; (b) other colours drjost names; (c) agree them on a small prototype first.
+Answer:: Red, blue, amber, magenta, white, deep blue, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1414>>
+
+[#Q-714]
+== Q-714: One Standard palette, or a small set (Standard, Warm, Cool, Party)?
+Status:: answered
+Traces to:: <<FR-1414>>
+Asked:: 2026-12-28, agent (review remark 8)
+Recommended:: One Standard palette now; the operator duplicates it (FR-947) for variants. A set can follow later. Options: (a) one; (b) a set of four, Standard as master, to switch between with Next palette (FR-1067).
+Answer:: One Standard palette, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1414>>
+
+[#Q-715]
+== Q-715: Standard palette in every new show, on demand, or both? And the example project?
+Status:: answered
+Traces to:: <<FR-1414>>, <<FR-1415>>
+Asked:: 2026-12-28, agent (review remark 8)
+Recommended:: Both: every new show starts with it as master palette (editable and deletable), and Edit offers "+ Standard palette" for shows that have none or changed it; the example project file gets it too (no conversion of other files). Options: (a) both; (b) only in new shows; (c) only on demand.
+Answer:: New shows only; no "+ Standard palette" button, the example project is not changed.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1414>>, <<FR-1415>>
+
+[#Q-716]
+== Q-716: A "reset to standard" action?
+Status:: answered
+Traces to:: <<FR-1415>>
+Asked:: 2026-12-28, agent (review remark 8)
+Recommended:: No: "+ Standard palette" (FR-1415) adds a fresh copy, which covers it without overwriting the operator's work. Options: (a) no; (b) a "Reset to standard colours" item on the Standard palette.
+Answer:: No reset action, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1414>>
+
+[#Q-717]
+== Q-717: Adding the Standard palette to a show whose colour names were renamed or reordered
+Status:: answered
+Traces to:: <<FR-1415>>
+Asked:: 2026-12-28, agent (review remark 8)
+Recommended:: Match by name: a colour name that still has its standard name gets the standard colour, every other colour name gets none; missing standard names are not added. Options: (a) by name; (b) by position (first name gets red, second blue, …); (c) by name and add the missing standard names to all palettes.
+Answer:: Moot: there is no "+ Standard palette" button (Q-715).
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1415>>
+
+[#Q-718]
+== Q-718: Master mark also on the phone, tap opens Settings > Master device?
+Status:: answered
+Traces to:: <<FR-1417>>
+Asked:: 2026-12-28, agent (review remark 10)
+Recommended:: Yes, a small mark in the phone header on the master device only; a tap opens Settings > Master device. Options: (a) yes; (b) wide layout only.
+Answer:: Yes, on the phone too; a tap opens Settings > Master device.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1417>>
+
+[#Q-719]
+== Q-719: How does the master mark look?
+Status:: answered
+Traces to:: <<FR-1416>>
+Asked:: 2026-12-28, agent (review remark 10)
+Recommended:: A small text chip "Master" at the right of the top bar, near the output state, with a tooltip; a click opens Settings > Master device. Text needs no new symbol set (remark 5 decides about symbols). Options: (a) text chip; (b) a crown or dot symbol with tooltip; (c) chip without click action.
+Answer:: An icon instead of a text chip, with the tooltip "This device is the master device"; a click or tap opens Settings > Master device; other devices show nothing.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1416>>, <<FR-1417>>
+
+[#Q-720]
+== Q-720: "No scene": release what the scene held, or only clear the "current" mark?
+Status:: answered
+Traces to:: <<FR-1418>>
+Asked:: 2026-12-28, agent (review remark 11)
+Recommended:: Release the look of the scene (the fixture channel values stored with it, FR-1141), so those channels fall back to their other sources or defaults; clear the current mark. Options: (a) release the look and clear the mark; (b) only clear the mark, the output stays exactly as it is.
+Answer:: Release the look, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1418>>
+
+[#Q-721]
+== Q-721: "No scene": with a fade or at once?
+Status:: answered
+Traces to:: <<FR-1418>>
+Asked:: 2026-12-28, agent (review remark 11)
+Recommended:: Over the fade time of the scene that was current, or the time of a "Fade time" action (FR-1060) when set; at once when that time is 0. Options: (a) as recommended; (b) always at once.
+Answer:: Over the scene's fade time (or a Fade time action), as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1418>>
+
+[#Q-722]
+== Q-722: "No scene": what happens to Live controls, effects and the palette the scene set?
+Status:: answered
+Traces to:: <<FR-1418>>
+Asked:: 2026-12-28, agent (review remark 11)
+Recommended:: They stay where they are: they are the operator's controls now and keep driving their targets. Options: (a) stay; (b) faders and knobs the scene held go to 0 and its effect instances stop; (c) go back to where they were before the scene was recalled (needs a history of each recall).
+Answer:: Controls, effects and the palette stay where they are, as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1418>>
