@@ -1284,7 +1284,7 @@ the system shall send it with a priority one above the priority of that
 universe, and at most 200.
 [#FR-170]
 === FR-170: Built-in fixture library
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-084>>
 Priority:: must
@@ -1294,7 +1294,7 @@ with the fixture types of Open Fixture Library and QLC+, each with its
 manufacturer, name, version where the source has one, and all its modes with
 their channels and named value ranges.
 
-To be replaced by:: FR-1310 and ADR-0138 (the built-in library holds only dmx-studio's own fixture types; release builds ship no converted library, decided by drjost, 2026-12-27, Q-656); becomes obsolete when FR-1310 is implemented
+Replaced by:: <<FR-1310>> (drjost, 2026-12-27, ADR-0138: the built-in library holds only dmx-studio's own fixture types)
 
 [#FR-171]
 === FR-171: Search the fixture library
@@ -2138,7 +2138,7 @@ with the hotspot password, and offer the user interface through it.
 
 [#FR-139]
 === FR-139: Set the hotspot password
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-22
 Traces to:: <<NEED-017>>, <<NEED-016>>
 Priority:: should
@@ -2147,7 +2147,7 @@ When the operator changes the hotspot password on a device, the system shall
 protect the fallback hotspot with the new password from the next time it
 opens; until the first change the password is `dmx-studio`.
 
-To be replaced by:: FR-1318, FR-1319 and ADR-0140 (a random password per device instead of `dmx-studio`, drafted 2026-12-27, waits for drjost); becomes obsolete when they are implemented
+Replaced by:: <<FR-1318>> and <<FR-1319>> (drjost, 2026-12-27, ADR-0140: a random hotspot password per device instead of `dmx-studio`)
 
 [#FR-140]
 === FR-140: Keep controls when columns are reduced
@@ -12484,7 +12484,8 @@ an own standard-library tool (Q-655, ADR-0139).
 
 [#FR-1303]
 === FR-1303: Third-party notices in every release archive
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
 
@@ -12494,7 +12495,8 @@ program, `README.adoc` and `LICENSE`.
 
 [#FR-1304]
 === FR-1304: Content of the third-party notices
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
 
@@ -12507,7 +12509,8 @@ that the bundled SQLite is in the public domain.
 
 [#FR-1305]
 === FR-1305: Generate the notices with an own tool
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
 
@@ -12519,7 +12522,8 @@ licence file of the Inter font, using only the Python standard library.
 
 [#FR-1306]
 === FR-1306: Refuse components without a known licence
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
 
@@ -12530,7 +12534,8 @@ leaving `THIRD_PARTY_LICENSES.txt` unchanged.
 
 [#FR-1307]
 === FR-1307: Keep the notices current
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
 
@@ -12541,7 +12546,8 @@ file.
 
 [#FR-1308]
 === FR-1308: Allow list for dependency licences
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: should
 
@@ -12554,7 +12560,8 @@ unknown or missing licence fails.
 
 [#FR-1309]
 === FR-1309: Show the licences in the app
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: should
 
@@ -12564,7 +12571,8 @@ third-party notices built into the program, without internet access.
 
 [#FR-1310]
 === FR-1310: The built-in library holds only dmx-studio's own fixture types
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>, <<NEED-084>>
 Priority:: must
 
@@ -12576,7 +12584,8 @@ FR-024).
 
 [#FR-1311]
 === FR-1311: Guard the repository against converted library data
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
 
@@ -12587,7 +12596,8 @@ fixture type.
 
 [#FR-1312]
 === FR-1312: The library build writes outside the repository
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
 
@@ -12597,7 +12607,8 @@ library build shall stop with an error and write no file.
 
 [#FR-1313]
 === FR-1313: Embed a local library in a local build
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: should
 
@@ -12608,7 +12619,8 @@ variable.
 
 [#FR-1314]
 === FR-1314: Copyright line and licence fields
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
 
@@ -12619,7 +12631,8 @@ and `"license": "MIT"` in `client/package.json`.
 
 [#FR-1315]
 === FR-1315: Trademark notice in the README
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: should
 
@@ -12631,7 +12644,8 @@ their owners and that dmx-studio is not affiliated with or endorsed by them.
 
 [#FR-1316]
 === FR-1316: The README describes fixture libraries as imports
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: must
 
@@ -12641,7 +12655,8 @@ build as a local tool whose output never goes into git or a release.
 
 [#FR-1317]
 === FR-1317: Credit arc42 in the architecture description
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-083>>
 Priority:: could
 
@@ -12652,7 +12667,8 @@ content is original and licensed under the repository's MIT licence.
 
 [#FR-1318]
 === FR-1318: A random hotspot password per device
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-017>>, <<NEED-016>>
 Priority:: should
 
@@ -12664,7 +12680,8 @@ on every device.
 
 [#FR-1319]
 === FR-1319: Show the hotspot password
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-017>>, <<NEED-016>>
 Priority:: should
 
@@ -12675,7 +12692,8 @@ adapter.
 
 [#FR-1320]
 === FR-1320: Hotspot password on the boot partition
-Status:: draft
+Status:: implemented
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-017>>
 Priority:: should
 

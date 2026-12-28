@@ -11,7 +11,8 @@
     "noUnusedParameters": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
+    "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "vitest.config.ts", "vite.config.ts"]
+  "include": ["src", "tests", "vitest.config.ts", "vite.config.ts", "bundled.ts"]
 }

@@ -30,7 +30,7 @@ fn channels(t: &FixtureType) -> Vec<(&str, &[Attribute])> {
         .collect()
 }
 
-// @req US-080, FR-170, FR-175
+// @req US-080, FR-175
 #[test]
 fn the_build_keeps_one_type_per_manufacturer_and_name_with_its_source_and_licence() {
     let built = library_build::build(&Sources::pinned(), &samples("ofl"), &samples("qlcplus"))
@@ -71,7 +71,7 @@ fn the_build_keeps_one_type_per_manufacturer_and_name_with_its_source_and_licenc
     assert!(types.iter().all(|t| !t.changed && t.version.is_none()));
 }
 
-// @req US-080, FR-170, FR-175
+// @req US-080, FR-175
 #[test]
 fn the_report_names_the_refused_files_with_their_reason_and_the_source_tags() {
     let built = library_build::build(&Sources::pinned(), &samples("ofl"), &samples("qlcplus"))
@@ -91,7 +91,7 @@ fn the_report_names_the_refused_files_with_their_reason_and_the_source_tags() {
     );
 }
 
-// @req US-080, FR-170
+// @req US-080
 #[test]
 fn a_source_without_fixture_files_stops_the_build() {
     let empty = temp_path("library-no-sources");
@@ -101,7 +101,7 @@ fn a_source_without_fixture_files_stops_the_build() {
     assert!(refused.is_err(), "an incomplete library was built");
 }
 
-// @req US-080, FR-170
+// @req US-080
 #[test]
 fn the_checked_in_source_list_names_both_libraries_and_their_licences() {
     let sources = Sources::pinned();
@@ -116,7 +116,7 @@ fn the_checked_in_source_list_names_both_libraries_and_their_licences() {
     );
 }
 
-// @req US-080, FR-170
+// @req US-080
 #[test]
 fn a_checkout_that_is_not_at_the_listed_tag_is_refused() {
     let mut list = Sources::pinned().ofl;

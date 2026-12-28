@@ -1,6 +1,6 @@
 [#US-709]
 = US-709: Read the licences of everything dmx-studio contains
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1303>>, <<FR-1304>>, <<FR-1305>>, <<FR-1306>>, <<FR-1307>>, <<FR-1309>>
 
 As a product owner, I want every release and the app itself to carry the
