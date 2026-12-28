@@ -13486,7 +13486,7 @@ as a drop of it on the control adds it (FR-392) and remove each unticked one.
 
 The button stands below the lists of FR-1234; the chosen targets are listed
 under "What it operates" as dropped ones are. Drag and drop stays. Scenes
-are not offered (Q-631). What such a target does on these controls: Q-809.
+are not offered (Q-631). Postponed: drjost decided to build this chooser together with the crossfader and palette rework (Q-809); it stays draft until then.
 Refines FR-1234, which offered no way but the two lists and a drop.
 
 Source:: drjost, 2026-12-28 (decision 5a on PR #163: "Add a chooser too", in chat with the coordinator); Q-804

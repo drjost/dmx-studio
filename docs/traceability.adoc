@@ -3503,8 +3503,8 @@
 |<<Q-803,Q-803>> |Should a fader with rows also drive a crossfader or palette linked to it? |answered |<<FR-1220,FR-1220>> |<<FR-1220,FR-1220>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-804,Q-804>> |Are palettes and functions linked to a fader only by drag and drop? |answered |<<FR-1234,FR-1234>>, <<FR-1523,FR-1523>> |<<FR-1523,FR-1523>> |drjost, 2026-12-28 (in chat with the coordinator)
 |<<Q-805,Q-805>> |How does a Speed row map the fader travel? |answered |<<FR-1231,FR-1231>> |<<FR-1231,FR-1231>> |drjost, 2026-12-28 (in chat with the coordinator)
-|<<Q-806,Q-806>> |Do pad, mixer and picker parts fade on a recall and follow a crossfader? |open |<<FR-1521,FR-1521>> |– |–
-|<<Q-807,Q-807>> |Which input does each output of a pad or mixer feed when an effect is linked? |open |<<FR-1522,FR-1522>> |– |–
-|<<Q-808,Q-808>> |Does a colour picker get an Effects list, and where does its wheel colour go in a scene? |open |<<FR-1520,FR-1520>>, <<FR-1522,FR-1522>> |– |–
-|<<Q-809,Q-809>> |What does a palette or function target do on a fader, knob, pad or mixer? |open |<<FR-1523,FR-1523>> |– |–
+|<<Q-806,Q-806>> |Do pad, mixer and picker parts fade on a recall and follow a crossfader? |answered |<<FR-1521,FR-1521>> |<<FR-1521,FR-1521>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-807,Q-807>> |Which input does each output of a pad or mixer feed when an effect is linked? |answered |<<FR-1522,FR-1522>> |<<FR-1522,FR-1522>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-808,Q-808>> |Does a colour picker get an Effects list, and where does its wheel colour go in a scene? |answered |<<FR-1520,FR-1520>>, <<FR-1522,FR-1522>> |<<FR-1520,FR-1520>>, <<FR-1522,FR-1522>> |drjost, 2026-12-28 (in chat with the coordinator)
+|<<Q-809,Q-809>> |What does a palette or function target do on a fader, knob, pad or mixer? |answered |<<FR-1523,FR-1523>> |<<FR-1523,FR-1523>> |drjost, 2026-12-28 (in chat with the coordinator)
 |===

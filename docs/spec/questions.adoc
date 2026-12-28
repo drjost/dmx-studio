@@ -3939,28 +3939,40 @@ Applied in:: <<FR-1231>>
 
 [#Q-806]
 == Q-806: Do pad, mixer and picker parts fade on a recall and follow a crossfader?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1521>>
 Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
 Recommended:: Yes, as fader parts do: each held output fades over the fade time of the scene (FR-1122) and moves with the position of a crossfader (FR-1145). FR-1521 is written this way; crossfaders get reworked later anyway (Q-803).
+Answer:: "Accept all (Recommended)": as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1521>>
 
 [#Q-807]
 == Q-807: Which input does each output of a pad or mixer feed when an effect is linked?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1522>>
 Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
 Recommended:: In order: the first output feeds the first input that is not a Switch input, the second the second, and so on; the operator changes the input on the row. Pairing by name (X to an input called "pan") is not reliable with names the operator chooses. FR-1522 is written this way.
+Answer:: "Accept all (Recommended)": as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1522>>
 
 [#Q-808]
 == Q-808: Does a colour picker get an Effects list, and where does its wheel colour go in a scene?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1520>>, <<FR-1522>>
 Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
 Recommended:: Not now. The picker shows "Fixtures & channels" only (FR-1234) and its wheel has no output rows (FR-1242), so an effect has nothing defined to take from it. Its wheel colour stays in the look of the fixtures as today; the white, amber and UV sliders are parts (FR-1520). A picker linked to the Colour group channel sends that channel as a source, so its wheel colour is in no scene; make the wheel a part when that case matters.
+Answer:: "Accept all (Recommended)": as recommended.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1520>>, <<FR-1522>>
 
 [#Q-809]
 == Q-809: What does a palette or function target do on a fader, knob, pad or mixer?
-Status:: open
+Status:: answered
 Traces to:: <<FR-1523>>
 Asked:: 2026-12-28, agent (spec of drjost's decisions on PR #163)
 Recommended:: Today nothing: the functions of the drawer (Next scene, Release all channels, Stop all effects) and a palette act on a press, and a fader with rows drives only its rows (Q-803). Keep the chooser as decided, list such targets under "What it operates" with the note "Not driven by this control", and define a meaning together with the crossfader rework.
+Answer:: "Postpone the chooser": build the chooser together with the crossfader and palette rework; FR-1523 stays draft until then.
+Answered by:: drjost, 2026-12-28 (in chat with the coordinator)
+Applied in:: <<FR-1523>> (postponed)
