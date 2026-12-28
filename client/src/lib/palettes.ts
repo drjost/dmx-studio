@@ -235,7 +235,7 @@ export interface Deletion {
 /** The controls and Session cells that switch to the palette, and the master. */
 // @req FR-948
 export function paletteDeletion(show: State, name: string): Deletion {
-  const users = show.master_palette === name ? ["the show as its master palette"] : [];
+  const users = show.master_palette === name ? ["the project as its master palette"] : [];
   for (const control of show.layouts.flatMap((l) => l.pages).flatMap((p) => p.controls)) {
     const links = usedLinks(control);
     if (links.some((l) => l.type === "MasterPalette" && l.palette === name)) {

@@ -42,7 +42,7 @@ function recalledScene(control: Control, show?: State) {
   return show?.scenes.find((s) => s.name === name);
 }
 
-/** The targets of a control in one line ("Back chase + Strobe"); "Not linked" without targets. */
+/** The targets of a control in one line ("Back chase + Strobe"); "No target" without targets. */
 // @req FR-393, FR-400
 export function subText(control: Control, show?: State): string {
   const targets = targetsOf(control);

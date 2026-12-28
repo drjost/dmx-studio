@@ -307,7 +307,7 @@
           </button>
           {#if open === "builtin"}
             <div class="fx-menu builtins">
-              <div class="fx-mh">Filled from the show</div>
+              <div class="fx-mh">Filled from the project</div>
               <button type="button" class="fx-mi" onclick={() => builtin("Tempo")}>
                 Tempo · beats per minute
               </button>

@@ -3,6 +3,9 @@
 import { flushSync, mount, unmount, type Component } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ControlPages from "../src/ControlPages.svelte";
+import Confirm from "../src/components/Confirm.svelte";
+import Masters from "../src/Masters.svelte";
+import Palettes from "../src/Palettes.svelte";
 import { addressText, percentText } from "../src/lib/format";
 import { channelLook } from "../src/lib/channelsboard";
 import { addControl } from "../src/lib/controlpages";
@@ -199,5 +202,102 @@ describe("delete asks in the page", () => {
   // @req US-830, FR-1485
   it("asks in no browser dialog", () => {
     expect(found(/window\.(confirm|prompt)|(^|[^.\w])(confirm|prompt)\(`/)).toEqual([]);
+  });
+});
+
+describe("palette delete and grand master", () => {
+  // @req US-830, FR-1485
+  it("asks in the page before it deletes a palette that nothing uses", () => {
+    const sent: unknown[] = [];
+    render(Palettes as unknown as Component<Record<string, unknown>>, {
+      show: show({ palettes: [{ name: "Festival", colours: [] }] }),
+      selection: [],
+      send: (m: unknown) => sent.push(m),
+    });
+    click("Edit");
+    click("Delete");
+    const asked = must(document.querySelector('[role="alertdialog"][aria-modal="true"]'));
+    expect(text(asked)).toContain("Delete the palette “Festival”?");
+    expect(sent).toEqual([]);
+    click("Delete palette", asked);
+    expect(sent).toEqual([{ type: "DeletePalette", name: "Festival", confirmed: false }]);
+  });
+
+  // @req US-830, FR-1470
+  it.each(["top", "right"] as const)("writes Grand master in the %s masters", (place) => {
+    render(Masters as unknown as Component<Record<string, unknown>>, {
+      show: show({}),
+      send: () => {},
+      place,
+    });
+    expect(text(must(document.querySelector(".master .gm")))).toMatch(/^Grand master/);
+    expect(document.body.textContent).not.toMatch(/\bGM\b/);
+  });
+
+  // @req US-830, FR-1470
+  it("reads GM of the phone masters bar as Grand master", () => {
+    render(Masters as unknown as Component<Record<string, unknown>>, {
+      show: show({}),
+      send: () => {},
+      place: "bar",
+    });
+    const gm = must(document.querySelector(".master .gm"));
+    expect(text(must(gm.querySelector('[aria-hidden="true"]')))).toBe("GM");
+    expect(text(must(gm.querySelector(".visually-hidden")))).toBe("Grand master");
+  });
+
+  // @req US-830, FR-1475
+  it("says project where a text means the stored thing", () => {
+    expect(found(/Filled from the show|the show as its/)).toEqual([]);
+  });
+});
+
+describe("the question box", () => {
+  const open = () => {
+    const closed = vi.fn();
+    render(Confirm as unknown as Component<Record<string, unknown>>, {
+      question: "Delete the scene “Night”?",
+      action: "Delete",
+      danger: true,
+      onyes: () => {},
+      onno: closed,
+    });
+    return closed;
+  };
+  const press = (target: Element, key: string, shiftKey = false) => {
+    const event = new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    flushSync();
+    return event;
+  };
+
+  // @req US-830, FR-1485
+  it("is named by its question", () => {
+    open();
+    const box = must(document.querySelector('[role="alertdialog"]'));
+    const id = must(box.getAttribute("aria-labelledby"));
+    expect(text(document.getElementById(id))).toBe("Delete the scene “Night”?");
+  });
+
+  // @req US-830, FR-1485
+  it("closes alone on Escape", () => {
+    const behind = vi.fn();
+    window.addEventListener("keydown", behind);
+    const closed = open();
+    press(button("Cancel"), "Escape");
+    window.removeEventListener("keydown", behind);
+    expect(closed).toHaveBeenCalledOnce();
+    expect(behind).not.toHaveBeenCalled();
+  });
+
+  // @req US-830, FR-1485
+  it("keeps the focus inside", () => {
+    open();
+    const [cancel, yes] = [button("Cancel"), button("Delete")];
+    yes.focus();
+    expect(press(yes, "Tab").defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(cancel);
+    expect(press(cancel, "Tab", true).defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(yes);
   });
 });

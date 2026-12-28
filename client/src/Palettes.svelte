@@ -16,6 +16,7 @@
   import type { Rgb } from "./protocol/Rgb";
   import type { State } from "./protocol/State";
   import ColourEditor from "./components/ColourEditor.svelte";
+  import Confirm from "./components/Confirm.svelte";
   import {
     DEFAULT_CHANGE,
     addedName,
@@ -64,6 +65,8 @@
   let errors: Record<string, string> = $state({});
   /** A deletion that waits for its confirmation. */
   let asking: (Deletion & { key: string }) | null = $state(null);
+  /** The palette whose deletion waits for its confirmation. */
+  let deleting: { question: string; message: ClientMessage } | null = $state(null);
   /** What was asked of the server and is waited for. */
   let waiting: { kind: "palette" | "colour"; before: string[]; p: number } | null = $state(null);
   let root: HTMLElement | undefined = $state();
@@ -368,16 +371,18 @@
               type="button"
               class="tool danger"
               onclick={() => {
-                const deletion = paletteDeletion(show, palette.name);
-                const question = deletion.question ?? `Delete the palette “${palette.name}”?`;
-                remove({ ...deletion, question }, `p${p}`);
+                const { question, message } = paletteDeletion(show, palette.name);
+                asking = null;
+                deleting = {
+                  question: question ?? `Delete the palette “${palette.name}”?`,
+                  message,
+                };
               }}
             >
               Delete
             </button>
           </div>
           {#if errors[`p${p}`]}<p class="problem" role="alert">{errors[`p${p}`]}</p>{/if}
-          {@render question(`p${p}`)}
           <div class="grid" data-tiles={p}>
             {#each swatchesOf(show, palette) as swatch, c (swatch.name)}
               <div
@@ -456,6 +461,20 @@
     <footer>{footerText(mode, change, false, names[0])}</footer>
   {/if}
 </div>
+
+<!-- @req FR-1485 -->
+{#if deleting}
+  <Confirm
+    question={deleting.question}
+    action="Delete palette"
+    danger
+    onyes={() => {
+      confirm(deleting!.message);
+      deleting = null;
+    }}
+    onno={() => (deleting = null)}
+  />
+{/if}
 
 <style>
   .palettes {

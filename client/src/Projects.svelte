@@ -19,6 +19,7 @@
     renameProjectMessage,
     switchFadeMessage,
     switchProjectMessage,
+    switchQuestion,
     uploadProject,
   } from "./lib/projects";
 
@@ -81,7 +82,7 @@
   function switchTo(name: string) {
     if (name === active) return;
     ask = {
-      question: `Switch to the project “${name}”? The output fades to its last state.`,
+      question: switchQuestion(name),
       action: "Switch",
       yes: () => {
         const message = switchProjectMessage(name, active, () => true);

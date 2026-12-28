@@ -263,7 +263,6 @@
     error = "";
   }
 
-  // @req FR-387
   /** The question asked in the page. */
   let ask = $state<{
     question: string;
@@ -287,6 +286,7 @@
     };
   }
 
+  // @req FR-387
   function askDelete() {
     if (!layout) return;
     if (deleteNeedsConfirmation(layout, current)) confirmDelete = true;

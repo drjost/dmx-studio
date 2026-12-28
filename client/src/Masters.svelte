@@ -135,7 +135,14 @@
     {/if}
     <label class={["master", { lowered: grandMaster < 100 }]}>
       <span class="gm">
-        <abbr title="Grand master" aria-label="Grand master">GM</abbr>
+        <!-- @req FR-1470: GM only in the phone masters bar. -->
+        {#if place === "bar"}
+          <span title="Grand master">
+            <span aria-hidden="true">GM</span><span class="visually-hidden">Grand master</span>
+          </span>
+        {:else}
+          <span>Grand master</span>
+        {/if}
         <span class="mono value">{Math.round(grandMaster)}%</span>
       </span>
       <input
@@ -425,6 +432,12 @@
   }
   .right .master input {
     width: 100%;
+  }
+  /* 96 px hold "Grand master" and the value in two lines. */
+  .right .master .gm {
+    display: flex;
+    flex-direction: column;
+    white-space: normal;
   }
 
   /* The strip of Live and Session, from the board: 136 px wide, big targets. */

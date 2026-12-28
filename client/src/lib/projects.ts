@@ -36,6 +36,10 @@ export async function uploadProject(file: Blob, post: Post): Promise<string | nu
   }
 }
 
+/** The question before the switch to another project. */
+export const switchQuestion = (name: string): string =>
+  `Switch to the project “${name}”? The output fades to its last state.`;
+
 /**
  * The message that switches to `name` after the operator confirmed it, or
  * `null` when `name` is already active or the operator cancelled.
@@ -47,9 +51,7 @@ export function switchProjectMessage(
   ask: (question: string) => boolean,
 ): ClientMessage | null {
   if (name === active) return null;
-  if (!ask(`Switch to the project “${name}”? The output fades to its last state.`)) {
-    return null;
-  }
+  if (!ask(switchQuestion(name))) return null;
   return { type: "SwitchProject", name };
 }
 

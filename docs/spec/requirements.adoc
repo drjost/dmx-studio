@@ -4004,6 +4004,8 @@ ask for confirmation before deleting it, delete an empty page without asking,
 show the page to its left afterwards, and not offer deletion while only one
 page is left.
 
+Refined by:: FR-1485 (the question is asked in the page and names the object; an empty page is still deleted without one)
+
 Source:: Q-215, prototype board Live, Q-253
 
 [#FR-545]
@@ -13523,6 +13525,9 @@ group, definition, effect, page or layout, the system shall ask for
 confirmation in the page, naming the object, before it deletes it, and draw
 the Delete button in the danger style and the confirming button in the solid
 danger style.
+
+A page without controls is deleted without a question, since nothing is lost
+(FR-387).
 
 Today "Delete layout" deletes without asking, Projects and Scenes ask in a
 browser dialog, and "Remove" deletes fixtures and effects.
