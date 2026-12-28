@@ -10,6 +10,7 @@
   import {
     channelKind,
     explain,
+    faderOutput,
     faderValue,
     isByHand,
     setByHandMessages,
@@ -52,7 +53,9 @@
       ?.channels.find((c) => c.attribute === fader.attribute),
   );
   const why = $derived(channel ? explain(channel) : undefined);
-  const output = $derived(report ? faderValue(report.output, fader) : undefined);
+  const output = $derived(
+    report ? faderOutput(faderValue(report.output, fader), fader) : undefined,
+  );
 
   // @req FR-348
   function setByHand() {
@@ -60,6 +63,15 @@
     onclose();
   }
 </script>
+
+<!-- @req FR-1403 -->
+{#snippet sent(out: { percent: number; dmx: string })}
+  <p class="outputline">
+    <strong>Output:</strong>
+    <span class="pctvalue">{out.percent}%</span>
+    <small>DMX {out.dmx}</small>
+  </p>
+{/snippet}
 
 <Panel title="Why this value?" {mode} {onclose}>
   <dl class="facts">
@@ -98,13 +110,13 @@
       <strong>Masters:</strong>
       {why.masters.length > 0 ? why.masters.join(" · ") : "none"}
     </p>
-    <p><strong>DMX value sent:</strong> {why.dmx}</p>
+    {@render sent(why)}
   {:else}
     <p>
       <strong>Rule:</strong>
       {isByHand(show, universe, fader) ? "set by hand" : "nothing sends"}
     </p>
-    {#if output !== undefined}<p><strong>DMX value sent:</strong> {output}</p>{/if}
+    {#if output}{@render sent(output)}{/if}
   {/if}
 
   <div class="actions">
@@ -134,8 +146,12 @@
   .sources li.wins {
     box-shadow: inset 3px 0 0 var(--accent);
   }
-  .value {
+  .value,
+  .outputline {
     font-variant-numeric: tabular-nums;
+  }
+  .outputline small {
+    color: var(--muted);
   }
   .tag {
     color: var(--accent);

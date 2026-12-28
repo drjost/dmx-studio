@@ -1,6 +1,6 @@
 [#US-800]
 = US-800: Read the output in percent
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1400>>, <<FR-1401>>, <<FR-1402>>, <<FR-1403>>, <<FR-1404>>
 
 As a lighting operator, I want Signal flow and the "Why this value?" sheet

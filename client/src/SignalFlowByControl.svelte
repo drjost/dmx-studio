@@ -333,7 +333,11 @@
                       <span class="bar">
                         <span style={`width: ${o.meter}%; background: ${o.colour}`}></span>
                       </span>
-                      <span class="mono value">{o.value}</span>
+                      <!-- @req FR-1401 -->
+                      <span class="mono figures">
+                        <span class="value">{o.value}</span>
+                        <span class="dmxsub">{o.dmx}</span>
+                      </span>
                     </span>
                   </div>
                   {#if stacked}
@@ -594,6 +598,16 @@
     border-radius: 3px;
     background: var(--b-line);
     overflow: hidden;
+  }
+  .figures {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 40px;
+  }
+  .dmxsub {
+    font-size: 11px;
+    color: var(--b-muted);
   }
   .bar span {
     display: block;

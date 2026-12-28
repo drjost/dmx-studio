@@ -9,6 +9,7 @@ https://semver.org[Semantic Versioning]. Add requirement IDs to each line.
 
 === Added
 
+* Signal flow, the "Why this value?" sheet and the phone Channels view show a channel in percent with the DMX value small below, and the By fixture column is headed OUTPUT; the group channel faders of Channels and the group mixer show a ghost mark where their fixtures are (US-800, US-801: FR-1400, FR-1401, FR-1402, FR-1403, FR-1404, FR-1405, FR-1406; ADR-0150).
 * State slot: the button actions "Save state" and "Recall state", also as MIDI functions, keep one state of every fader, effect, the master palette and the look for the running session and bring it back; the current scene stays and is marked modified (US-802: FR-1407, FR-1408, FR-1409, FR-1411, FR-1412).
 * A new show starts with the master palette "Standard" on the colour names; existing shows are unchanged (US-803: FR-1414).
 * The master device shows an icon in the top bar and the phone header that opens Settings > Master device (US-804: FR-1416, FR-1417).

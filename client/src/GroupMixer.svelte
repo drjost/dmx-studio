@@ -26,6 +26,9 @@
   } from "./lib/mixing";
   import { routeOptions } from "./lib/channelnames";
   import ColourSwatch from "./components/ColourSwatch.svelte";
+  import GhostMark from "./components/GhostMark.svelte";
+  import { groupGhost } from "./lib/channelsview";
+  import type { GroupLevel } from "./protocol/GroupLevel";
   import {
     COLOUR_CHANNEL,
     groupColourMessages,
@@ -34,7 +37,16 @@
   } from "./lib/groupcolour";
   import { cssColour } from "./lib/palettes";
 
-  let { show, send }: { show: State; send: (message: ClientMessage) => void } = $props();
+  let {
+    show,
+    send,
+    levels,
+  }: {
+    show: State;
+    send: (message: ClientMessage) => void;
+    /** Where the fixtures of each group channel are, from the Channels report. */
+    levels?: GroupLevel[];
+  } = $props();
 
   /** The group whose channels are open, and the channel open in it. */
   let open: string | null = $state(null);
@@ -213,14 +225,21 @@
         <!-- @req FR-379 -->
         <label class="fader">
           <span>Set by hand</span>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            step="1"
-            value={handLevel(open, current.name) ?? 0}
-            oninput={(e) => send(groupChannelFaderMessage(open!, current.name, value(e)))}
-          />
+          <span class="track">
+            <!-- @req FR-1406 -->
+            {const ghost = $derived(
+              groupGhost(levels, open, current.name, handLevel(open, current.name)),
+            )}
+            {#if ghost}<GhostMark {ghost} />{/if}
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={handLevel(open, current.name) ?? 0}
+              oninput={(e) => send(groupChannelFaderMessage(open!, current.name, value(e)))}
+            />
+          </span>
           <output>{handText(open, current.name)}</output>
           <button
             disabled={handLevel(open, current.name) === null}
@@ -440,6 +459,10 @@
   }
   .fader > span {
     min-width: 6rem;
+  }
+  .fader > .track {
+    position: relative;
+    display: flex;
   }
   .wide {
     flex: 1 1 9rem;

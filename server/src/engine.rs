@@ -57,8 +57,8 @@ pub use mixing::RowState;
 pub use mixing::{
     ChannelRoute, ChannelSource, ChannelsReport, FixtureFlow, FlowChannel, FlowMaster,
     FlowProcessing, FlowQuery, FlowReport, FlowSource, GroupChannel, GroupChannelKind,
-    GroupChannelState, GroupChannels, GroupHandSet, HandSet, MixRule, MuteSolo, MuteTarget,
-    OfferedAttribute, PROGRAMMER, Processing, ResponseCurve, SourceKind,
+    GroupChannelState, GroupChannels, GroupHandSet, GroupLevel, HandSet, MixRule, MuteSolo,
+    MuteTarget, OfferedAttribute, PROGRAMMER, Processing, ResponseCurve, SourceKind,
 };
 pub use palettes::{DEFAULT_COLOUR_NAMES, DEFAULT_FADE_MS, PaletteChange};
 use rows::ChannelSettings;
