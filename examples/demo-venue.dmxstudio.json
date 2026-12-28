@@ -4545,7 +4545,8 @@
                     "to": "GroupMaster"
                   }
                 }
-              ]
+              ],
+              "caption": "Intensity"
             },
             {
               "name": "Back bars",
@@ -4573,7 +4574,8 @@
                     "to": "GroupMaster"
                   }
                 }
-              ]
+              ],
+              "caption": "Intensity"
             },
             {
               "name": "Movers",
@@ -4594,7 +4596,8 @@
                     "to": "GroupMaster"
                   }
                 }
-              ]
+              ],
+              "caption": "Intensity"
             },
             {
               "name": "Stage wash",
@@ -4615,7 +4618,8 @@
                     "to": "GroupMaster"
                   }
                 }
-              ]
+              ],
+              "caption": "Intensity"
             },
             {
               "name": "Wash and PARs",
@@ -4653,7 +4657,8 @@
                   },
                   "send": 50.0
                 }
-              ]
+              ],
+              "caption": "Wash and PARs intensity"
             },
             {
               "name": "White fan",
@@ -4682,7 +4687,8 @@
                     "attribute": "White"
                   }
                 }
-              ]
+              ],
+              "caption": "Front PARs white"
             },
             {
               "name": "Movers XY",
@@ -4834,7 +4840,8 @@
                 }
               ],
               "label": "Flash PARs",
-              "colour": "Amber"
+              "fill": "Amber",
+              "symbol": "Bulb"
             },
             {
               "name": "RGBW mixer",
@@ -5070,7 +5077,8 @@
                 }
               ],
               "label": "Strobes",
-              "colour": "Pink"
+              "fill": "Pink",
+              "symbol": "Strobe"
             },
             {
               "name": "Blackout",
@@ -5086,7 +5094,9 @@
                 }
               ],
               "label": "Blackout",
-              "colour": "Grey"
+              "fill": "#7A1F1F",
+              "on_fill": "#FF2A1F",
+              "symbol": "Blackout"
             },
             {
               "name": "Scene Walk-in",
@@ -5102,7 +5112,9 @@
                 }
               ],
               "label": "Walk-in",
-              "colour": "Amber"
+              "fill": "Amber",
+              "symbol": "Number",
+              "badge": 1
             },
             {
               "name": "Scene Warm stage",
@@ -5118,7 +5130,9 @@
                 }
               ],
               "label": "Warm stage",
-              "colour": "Amber"
+              "fill": "Amber",
+              "symbol": "Number",
+              "badge": 2
             },
             {
               "name": "Scene Blue mood",
@@ -5134,7 +5148,9 @@
                 }
               ],
               "label": "Blue mood",
-              "colour": "Blue"
+              "fill": "Blue",
+              "symbol": "Number",
+              "badge": 3
             },
             {
               "name": "Scene Party",
@@ -5150,7 +5166,9 @@
                 }
               ],
               "label": "Party",
-              "colour": "Pink"
+              "fill": "Pink",
+              "symbol": "Number",
+              "badge": 4
             },
             {
               "name": "Scene Blackout",
@@ -5166,7 +5184,9 @@
                 }
               ],
               "label": "Blackout",
-              "colour": "Grey"
+              "fill": "Grey",
+              "symbol": "Number",
+              "badge": 5
             },
             {
               "name": "Next scene",
@@ -5182,7 +5202,8 @@
                 }
               ],
               "label": "Next",
-              "colour": "Teal"
+              "fill": "Teal",
+              "symbol": "Right"
             },
             {
               "name": "Title",
@@ -5219,7 +5240,9 @@
               ],
               "latch": true,
               "label": "PAR chase",
-              "colour": "Amber"
+              "fill": "Amber",
+              "symbol": "Play",
+              "on_symbol": "Stop"
             },
             {
               "name": "Colour wave",
@@ -5242,7 +5265,9 @@
               ],
               "latch": true,
               "label": "Colour wave",
-              "colour": "Blue"
+              "fill": "Blue",
+              "symbol": "Play",
+              "on_symbol": "Stop"
             },
             {
               "name": "Mover circle",
@@ -5265,7 +5290,9 @@
               ],
               "latch": true,
               "label": "Mover circle",
-              "colour": "Purple"
+              "fill": "Purple",
+              "symbol": "Play",
+              "on_symbol": "Stop"
             },
             {
               "name": "Wash pulse",
@@ -5288,7 +5315,9 @@
               ],
               "latch": true,
               "label": "Wash pulse",
-              "colour": "Teal"
+              "fill": "Teal",
+              "symbol": "Play",
+              "on_symbol": "Stop"
             },
             {
               "name": "Speed",
@@ -5335,7 +5364,8 @@
                     "to": "Speed"
                   }
                 }
-              ]
+              ],
+              "caption": "All effects speed"
             },
             {
               "name": "Size",
@@ -5382,7 +5412,8 @@
                     "to": "Size"
                   }
                 }
-              ]
+              ],
+              "caption": "All effects size"
             },
             {
               "name": "Crossfader",
@@ -5413,7 +5444,8 @@
                 }
               ],
               "label": "Stop all",
-              "colour": "Grey"
+              "fill": "Grey",
+              "symbol": "Stop"
             },
             {
               "name": "Next scene",
@@ -5429,7 +5461,8 @@
                 }
               ],
               "label": "Next",
-              "colour": "Teal"
+              "fill": "Teal",
+              "symbol": "Right"
             },
             {
               "name": "Palette",

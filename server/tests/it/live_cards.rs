@@ -124,7 +124,10 @@ fn the_light_of_the_first_fixture_is_an_indicator_of_a_fader() {
 
     let json = serde_json::to_value(&fader).unwrap();
 
-    assert_eq!(json["indicator"], serde_json::json!({"type": "FirstFixture"}));
+    assert_eq!(
+        json["indicator"],
+        serde_json::json!({"type": "FirstFixture"})
+    );
     assert_eq!(serde_json::from_value::<Control>(json).unwrap(), fader);
 }
 

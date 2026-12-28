@@ -2,6 +2,7 @@
 import type { Action } from "./Action";
 import type { Attribute } from "./Attribute";
 import type { Behaviour } from "./Behaviour";
+import type { ButtonSymbol } from "./ButtonSymbol";
 import type { ControlColour } from "./ControlColour";
 import type { ControlKind } from "./ControlKind";
 import type { Display } from "./Display";
@@ -96,4 +97,35 @@ indicator?: Indicator,
  * The scenes a scene list shows, in their order; without them every
  * scene of the show (FR-1138).
  */
-scenes?: Array<string>, };
+scenes?: Array<string>, 
+/**
+ * The description under the title, on every kind but a label
+ * (FR-1437); without one the client shows its default.
+ */
+caption?: string, 
+/**
+ * The colour of a button, a control colour name or "#RRGGBB"
+ * (FR-1452); it takes the place of `colour`.
+ */
+fill?: string, 
+/**
+ * The colour of a button while it is on; absent is Automatic (FR-1456).
+ */
+on_fill?: string, 
+/**
+ * The symbol of a button (FR-1457).
+ */
+symbol?: ButtonSymbol, 
+/**
+ * The symbol while the button is on; absent is Same as off (FR-1456).
+ */
+on_symbol?: ButtonSymbol, 
+/**
+ * The number of the number badge, 1 to 99 (FR-1457).
+ */
+badge?: number, 
+/**
+ * Whether the presses of a button, scene list or colour row are
+ * ignored; every placement of a control has the same (FR-1466).
+ */
+muted?: boolean, };
