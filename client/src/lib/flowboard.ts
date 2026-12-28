@@ -47,6 +47,7 @@ export function kindColour(kind: SourceKind): string {
 
 /** What each sub-view shows, for the ? popover of the view bar. */
 // @req FR-1104
+// @req FR-1479, FR-1471
 export const FLOW_DESCRIPTION = {
   fixture:
     "Every fixture channel with its sources in priority order (drag to change) and its mix " +

@@ -267,6 +267,7 @@ export const COLOURS: Record<ControlColour, string> = {
 };
 
 /** The colour of each type of target (prototype board Live). */
+// @req FR-1483
 const TARGET_COLOURS: Record<Link["type"], string> = {
   Scene: "var(--kind-scene)",
   Flash: "var(--accent-text)",

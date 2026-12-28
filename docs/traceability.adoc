@@ -2892,22 +2892,28 @@
 `+client/src/lib/midi.ts+` +
 `+client/src/lib/pages.ts+` +
 `+server/src/layouts.rs+`
-|<<FR-1470,FR-1470>> |One set of terms in every UI text |draft |<<NEED-002,NEED-002>> |<<US-830,US-830>> |– |– |–
-|<<FR-1471,FR-1471>> |Capitalisation and punctuation of UI texts |draft |<<NEED-002,NEED-002>> |<<US-830,US-830>> |– |– |–
-|<<FR-1472,FR-1472>> |Numbers and units in UI texts |draft |<<NEED-002,NEED-002>> |<<US-830,US-830>> |– |– |–
-|<<FR-1473,FR-1473>> |Definition and effect in the UI |draft |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-830,US-830>> |– |– |–
-|<<FR-1474,FR-1474>> |Intensity, not Dimmer |draft |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-830,US-830>> |– |– |–
-|<<FR-1475,FR-1475>> |Project, not show |draft |<<NEED-002,NEED-002>>, <<NEED-031,NEED-031>> |<<US-830,US-830>> |– |– |–
-|<<FR-1476,FR-1476>> |A control without a target says "No target" |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-830,US-830>> |– |– |–
-|<<FR-1477,FR-1477>> |The modes Use and Edit of Palettes |draft |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-830,US-830>> |– |– |–
-|<<FR-1478,FR-1478>> |Tooltips of mute and solo |draft |<<NEED-002,NEED-002>>, <<NEED-045,NEED-045>> |<<US-830,US-830>> |– |– |–
-|<<FR-1479,FR-1479>> |Help texts of Signal flow |draft |<<NEED-002,NEED-002>>, <<NEED-044,NEED-044>> |<<US-830,US-830>> |– |– |–
-|<<FR-1480,FR-1480>> |The Connections warning names the mix rule of the channel |draft |<<NEED-048,NEED-048>>, <<NEED-078,NEED-078>> |<<US-830,US-830>> |– |– |–
-|<<FR-1481,FR-1481>> |A universe without a node points to Universe settings |draft |<<NEED-002,NEED-002>>, <<NEED-024,NEED-024>> |<<US-830,US-830>> |– |– |–
-|<<FR-1482,FR-1482>> |One colour per meaning |draft |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |– |–
-|<<FR-1483,FR-1483>> |Source kinds in the colours of the Signal flow legend everywhere |draft |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |– |–
-|<<FR-1484,FR-1484>> |Status colours agree |draft |<<NEED-023,NEED-023>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |– |–
-|<<FR-1485,FR-1485>> |Delete asks in the page |draft |<<NEED-002,NEED-002>> |<<US-830,US-830>> |– |– |–
+|<<FR-1470,FR-1470>> |One set of terms in every UI text |implemented |<<NEED-002,NEED-002>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/lib/controlpages.ts+`
+|<<FR-1471,FR-1471>> |Capitalisation and punctuation of UI texts |implemented |<<NEED-002,NEED-002>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/lib/flowboard.ts+`
+|<<FR-1472,FR-1472>> |Numbers and units in UI texts |implemented |<<NEED-002,NEED-002>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/lib/format.ts+`
+|<<FR-1473,FR-1473>> |Definition and effect in the UI |implemented |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/effects/InstanceList.svelte+`
+|<<FR-1474,FR-1474>> |Intensity, not Dimmer |implemented |<<NEED-002,NEED-002>>, <<NEED-020,NEED-020>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/lib/channelsboard.ts+`
+|<<FR-1475,FR-1475>> |Project, not show |implemented |<<NEED-002,NEED-002>>, <<NEED-031,NEED-031>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/App.svelte+`
+|<<FR-1476,FR-1476>> |A control without a target says "No target" |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/lib/livecard.ts+`
+|<<FR-1477,FR-1477>> |The modes Use and Edit of Palettes |implemented |<<NEED-019,NEED-019>>, <<NEED-077,NEED-077>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/Palettes.svelte+`
+|<<FR-1478,FR-1478>> |Tooltips of mute and solo |implemented |<<NEED-002,NEED-002>>, <<NEED-045,NEED-045>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/app.css+`
+|<<FR-1479,FR-1479>> |Help texts of Signal flow |implemented |<<NEED-002,NEED-002>>, <<NEED-044,NEED-044>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/lib/flowboard.ts+`
+|<<FR-1480,FR-1480>> |The Connections warning names the mix rule of the channel |implemented |<<NEED-048,NEED-048>>, <<NEED-078,NEED-078>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/lib/linking.ts+`
+|<<FR-1481,FR-1481>> |A universe without a node points to Universe settings |implemented |<<NEED-002,NEED-002>>, <<NEED-024,NEED-024>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/screens/setup/AddressView.svelte+`
+|<<FR-1482,FR-1482>> |One colour per meaning |implemented |<<NEED-002,NEED-002>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` |`+client/src/app.css+`
+|<<FR-1483,FR-1483>> |Source kinds in the colours of the Signal flow legend everywhere |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` |`+client/src/lib/channelsboard.ts+` +
+`+client/src/lib/pages.ts+`
+|<<FR-1484,FR-1484>> |Status colours agree |implemented |<<NEED-023,NEED-023>>, <<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` |`+client/src/App.svelte+`
+|<<FR-1485,FR-1485>> |Delete asks in the page |implemented |<<NEED-002,NEED-002>> |<<US-830,US-830>> |– |`+client/tests/ui-terms.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/Scenes.svelte+` +
+`+client/src/app.css+` +
+`+client/src/effects/InstancePopup.svelte+` +
+`+client/src/screens/setup/PatchTree.svelte+` +
+`+client/src/screens/setup/PropertyPanel.svelte+`
 |<<FR-1500,FR-1500>> |Send only the changes of the state |draft |<<NEED-002,NEED-002>>, <<NEED-017,NEED-017>> |<<US-850,US-850>>, <<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-350,TC-350>> |–
 |<<FR-1501,FR-1501>> |Full state on connect and on request |draft |<<NEED-002,NEED-002>> |<<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-352,TC-352>> |–
 |<<FR-1502,FR-1502>> |Notice a missed change |draft |<<NEED-002,NEED-002>> |<<US-851,US-851>> |<<ADR-0170,ADR-0170>> |<<TC-352,TC-352>> |–
@@ -3062,7 +3068,7 @@
 `+server/src/store.rs+` +
 `+server/src/threads.rs+` +
 `+server/src/web.rs+`
-|<<NFR-120,NFR-120>> |No colour literal outside app.css |draft |<<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |– |–
+|<<NFR-120,NFR-120>> |No colour literal outside app.css |implemented |<<NEED-056,NEED-056>> |<<US-831,US-831>> |<<ADR-0160,ADR-0160>> |`+client/tests/colours.test.ts+` |`+client/src/app.css+`
 |<<NFR-130,NFR-130>> |Bytes per device during a fader sweep |draft |<<NEED-002,NEED-002>>, <<NEED-017,NEED-017>> |<<US-850,US-850>> |<<ADR-0170,ADR-0170>> |<<TC-350,TC-350>> |–
 |<<NFR-131,NFR-131>> |Another device follows a fader sweep |draft |<<NEED-002,NEED-002>> |<<US-850,US-850>> |<<ADR-0170,ADR-0170>> |<<TC-350,TC-350>> +
 <<TC-351,TC-351>> |–

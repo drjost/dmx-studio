@@ -54,6 +54,7 @@
     onclose?: () => void;
   } = $props();
 
+  // @req FR-1477
   let mode: PaletteMode = $state("Use");
   let group: string | null = $state(last.group);
   let applied: string | undefined = $state(last.colour);

@@ -22,6 +22,7 @@ export interface ChannelLook {
 
 // @req FR-335, NFR-043, FR-701, FR-702, FR-703, FR-704, FR-705, FR-706, FR-707, FR-708, FR-709
 const LOOKS: Record<string, ChannelLook> = {
+  // @req FR-1474
   Intensity: { colour: "var(--attr-intensity)", icon: SUN, light: true, label: "Intensity" },
   Red: { colour: "var(--attr-red)", icon: null, light: true, label: "Red" },
   Green: { colour: "var(--attr-green)", icon: null, light: true, label: "Green" },
@@ -212,6 +213,7 @@ export function channelSource(
 }
 
 /** The colour of the source text under a fader. */
+// @req FR-1483
 export const SOURCE_COLOURS: Record<ChannelSourceText["kind"], string> = {
   hand: "var(--kind-hand)",
   effect: "var(--kind-effect)",

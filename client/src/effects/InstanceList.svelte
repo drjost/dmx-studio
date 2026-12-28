@@ -318,6 +318,7 @@
             <span>{d.outputs.map((o) => o.name).join(", ") || "no output yet"}</span>
           </button>
         {:else}
+          <!-- @req FR-1473 -->
           <p>No definition yet. Make one with “+ New definition”.</p>
         {/each}
       </div>

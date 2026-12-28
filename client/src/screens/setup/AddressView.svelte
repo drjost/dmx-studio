@@ -82,6 +82,7 @@
   <!-- @req FR-528 -->
   <p class="warning" role="status">
     Universe {universe} has no node: its fixtures get no light.
+    <!-- @req FR-1481 -->
     <button type="button" onclick={onoutput}>Universe settings</button>
   </p>
 {/if}

@@ -392,6 +392,7 @@
         {#if layout === "wide"}
           <!-- @req FR-526 -->
           <div class="showmenu">
+            <!-- @req FR-1475 -->
             <button
               type="button"
               class="brand"
@@ -831,6 +832,7 @@
     background: var(--blackout-on);
     color: var(--white);
   }
+  /* @req FR-1484 */
   .notice.output {
     background: var(--danger-bg);
     color: var(--danger);

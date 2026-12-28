@@ -99,6 +99,7 @@ export function addControl(
   if (!target) return { layout, error: "There is no such page." };
   const taken = new Set(layout.pages.flatMap((p) => p.controls.map((c) => c.name)));
   let n = 1;
+  // @req FR-1470
   const { name } = kindInfo(kind);
   while (taken.has(`${name} ${n}`)) n += 1;
   const control: Control = {
