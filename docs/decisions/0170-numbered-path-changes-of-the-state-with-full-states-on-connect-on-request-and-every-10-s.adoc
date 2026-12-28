@@ -1,8 +1,8 @@
 [#ADR-0170]
 = ADR-0170: Numbered path changes of the state instead of the full state, with full states on connect, on request and every 10 s
-:status: proposed
+:status: accepted
 :date: 2026-12-28
-:decision-makers: drjost (to decide), written by agent
+:decision-makers: drjost (accepted 2026-12-28), written by agent
 
 Status:: {status}
 Traces to:: <<FR-1500>>, <<FR-1501>>, <<FR-1502>>, <<FR-1503>>, <<FR-1504>>, <<FR-1505>>, <<FR-1506>>, <<FR-1508>>, <<NFR-130>>, <<NFR-131>>, <<NFR-132>>, <<NFR-133>>, <<ADR-0128>>
