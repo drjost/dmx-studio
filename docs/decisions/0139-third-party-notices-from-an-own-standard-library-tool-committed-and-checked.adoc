@@ -23,11 +23,17 @@ copy. How are the notices made and kept current?
 
 == Decision outcome
 
-Option 3, as drjost decided ("yes to the own tool"). The tool reads
-`server/Cargo.lock` (`tomllib`) and the crates' `LICENSE*`/`COPYING*` files
-from the cargo registry (after `cargo fetch`), the client packages whose
-code is in the bundle from `client/package-lock.json`, and
-`client/src/fonts/LICENSE.txt`. For a crate with several licences it records
+Option 3, as drjost decided ("yes to the own tool"). The tool takes the
+crates from `cargo metadata --locked --filter-platform <target>` for each
+release platform, which resolves `server/Cargo.lock` (as built: this replaces
+reading the lock file with `tomllib`, because only Cargo knows which crates a
+platform links; dev and build dependencies and proc-macros are left out, as
+they are not in the program), and the crates' `LICENSE*`/`COPYING*`/`NOTICE*`
+files from the cargo registry. It reads the client packages whose code is in
+the bundle from `client/package-lock.json`, restricted to
+`client/bundled-packages.json`; a Vite plugin fails the client build when the
+bundle holds code of a package that list does not name. The font licence comes
+from `client/src/fonts/LICENSE.txt`. For a crate with several licences it records
 the first allowed one in the order MIT, Apache-2.0, BSD, others; standard
 texts it cannot find in a crate come from `tools/licences/`. It writes
 `THIRD_PARTY_LICENSES.txt` at the repository root, which is committed;
@@ -46,4 +52,5 @@ same allow list is used for the dependency review on pull requests
 === Confirmation
 
 `python tools/third_party_licences.py --check` in CI and in the release
-workflow; a test of the tool with a small sample lock file.
+workflow; tests of the tool with a small sample project (fake `cargo metadata`
+output, licence files and client packages).
