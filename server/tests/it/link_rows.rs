@@ -593,3 +593,27 @@ fn a_target_added_to_a_colour_picker_gets_a_row_for_every_part() {
     engine.set_layout(layout(picker)).unwrap();
     assert!(rows_of(&engine).is_empty());
 }
+
+// @req US-692, FR-1228
+#[test]
+fn a_fixture_that_leaves_the_group_of_a_row_is_released() {
+    let (mut engine, ids) = rig();
+    with(&mut engine, vec![attribute(front(), Attribute::Intensity)]);
+    engine.set_control_level("F", 60.0);
+
+    // The dimmer moves to a group of its own (FR-313).
+    engine.save_group("Back", &[ids[2]]).unwrap();
+    assert_eq!(dmx(&engine, 9), 0, "no longer reached by the fader");
+
+    engine.set_group_fixtures("Front", &[ids[0]]).unwrap();
+    assert_eq!([dmx(&engine, 1), dmx(&engine, 5)], [153, 0]);
+
+    // One that joins gets the position of the fader at once.
+    engine
+        .set_group_fixtures("Front", &[ids[0], ids[1]])
+        .unwrap();
+    assert_eq!(dmx(&engine, 5), 153);
+
+    engine.delete_group("Front", true).unwrap();
+    assert_eq!([dmx(&engine, 1), dmx(&engine, 5)], [0, 0]);
+}
