@@ -11570,7 +11570,8 @@ Source:: drjost, 2026-12-27 (review remark 5: "for later midi mappable control s
 
 [#FR-1273]
 === FR-1273: Connections as a sub-view of Signal flow
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-048>>, <<NEED-044>>
 Priority:: should
 
@@ -11583,7 +11584,8 @@ Source:: drjost, 2026-12-27 (review remark 6: "connections view should be in sig
 
 [#FR-1274]
 === FR-1274: Connections changes nothing
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-048>>
 Priority:: should
 
@@ -11595,7 +11597,8 @@ Source:: drjost, 2026-12-27 (review remark 6: "without any edit func")
 
 [#FR-1275]
 === FR-1275: View bar of Signal flow while Connections is shown
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-048>>, <<NEED-002>>
 Priority:: should
 
@@ -11612,7 +11615,8 @@ Source:: drjost, 2026-12-27 (review remark 6); Q-645; takes the place of FR-1101
 
 [#FR-1276]
 === FR-1276: Open Connections in Signal flow
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-048>>
 Priority:: should
 
@@ -11624,7 +11628,8 @@ Source:: drjost, 2026-12-27 (review remark 6: "the Live 'Connections' button ope
 
 [#FR-1277]
 === FR-1277: No view of its own for Connections
-Status:: draft
+Status:: approved
+Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-048>>, <<NEED-002>>
 Priority:: should
 

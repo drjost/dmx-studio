@@ -46,7 +46,7 @@ function open(screen: Component<{ ctx: ScreenContext }>, patch: Partial<ScreenCo
       panels: "side",
       selection: [],
       select: () => {},
-      open: (view: string) => opened.push(view),
+      open: (view: string, section?: string) => opened.push(section ? `${view}/${section}` : view),
       connected: true,
       section: undefined,
       ...patch,
@@ -98,7 +98,8 @@ describe("the view bar of Live", () => {
     expect(document.body.textContent).toContain("Blackout");
     expect(bar().textContent).not.toContain("Blackout");
     press(must(menu().find((m) => text(m) === "Connections")));
-    expect(opened).toEqual(["Connections"]);
+    // @req FR-1276
+    expect(opened).toEqual(["Signal flow/Connections"]);
   });
 
   // @req US-652, FR-1132
@@ -216,7 +217,7 @@ describe("the view bar of Signal flow", () => {
     expect(all(".viewbar")).toHaveLength(1);
     expect(all("h1")).toEqual([]);
     expect(zones()).toEqual(["tabs", "filters", "search", "help", "menu", "right"]);
-    expect(names("tabs")).toEqual(["By fixture", "By control"]);
+    expect(names("tabs")).toEqual(["By fixture", "By control", "Connections"]);
     expect(text(zone("filters"))).toBe("Hide channels without a source");
     expect(names("right")).toEqual(["Mix defaults"]);
     search("42");
@@ -303,7 +304,7 @@ describe("the view bar of Signal flow", () => {
   it("shows on the phone the sub-views, a search button and ⋯", () => {
     flow({ phone: true, panels: "sheet" });
     expect(zones()).toEqual(["tabs", "find", "menu"]);
-    expect(names("tabs")).toEqual(["By fixture", "By control"]);
+    expect(names("tabs")).toEqual(["By fixture", "By control", "Connections"]);
     click("Search", bar());
     expect(zones()).toEqual(["search", "close"]);
     search("42");

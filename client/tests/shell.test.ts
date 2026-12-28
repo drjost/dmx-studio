@@ -166,7 +166,6 @@ describe("show-name menu and More", () => {
     expect(MORE_ITEMS).toEqual([
       "Signal flow",
       "Effects",
-      "Connections",
       "Page editor",
       "Fixture library",
       "Projects",
@@ -180,7 +179,6 @@ describe("show-name menu and More", () => {
     expect(moreTarget("Signal flow")).toEqual({ view: "Signal flow", wide: true });
     expect(moreTarget("Page editor")).toEqual({ view: "Live", wide: true });
     expect(moreTarget("Fixture library")).toEqual({ view: "Setup", wide: true });
-    expect(moreTarget("Connections")).toEqual({ view: "Connections", wide: true });
     expect(moreTarget("Settings")).toEqual({ view: "Settings", wide: true });
   });
 });

@@ -237,7 +237,6 @@ describe("the way back from More", () => {
       phoneHeader("More", "", "Club", item, section).title;
     expect(head("Page editor")).toBe("Live page editor");
     expect(head("Fixture library")).toBe("Patch from the library");
-    expect(head("Connections")).toBe("Connection matrix");
     expect(head("Settings")).toBe("Settings");
     expect(head("Settings", "Wifi")).toBe("Fallback Wi-Fi");
     expect(phoneHeader("More", "", "Club", "Projects").subtitle).toBe("Club");
@@ -256,7 +255,7 @@ describe("the way back from More", () => {
     const wide = [...document.querySelectorAll(".card")]
       .filter((c) => c.querySelector(".wide"))
       .map((c) => c.querySelector(".name")?.textContent);
-    expect(wide).toEqual(["Connection matrix", "Live page editor", "Patch from the library"]);
+    expect(wide).toEqual(["Live page editor", "Patch from the library"]);
   });
 });
 

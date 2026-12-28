@@ -2479,7 +2479,8 @@
 `+client/src/components/ViewBar.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/ConnectionsScreen.svelte+`
-|<<FR-1087,FR-1087>> |Panel toggles remembered per view |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
+|<<FR-1087,FR-1087>> |Panel toggles remembered per view |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/signalflow-connections.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
 `+client/tests/viewbar.test.ts+` |`+client/src/SignalFlow.svelte+` +
 `+client/src/components/ViewBar.svelte+` +
@@ -2521,7 +2522,7 @@
 |<<FR-1098,FR-1098>> |Mix defaults as the right panel of Signal flow |implemented |<<NEED-044,NEED-044>>, <<NEED-078,NEED-078>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/SignalFlow.svelte+`
 |<<FR-1099,FR-1099>> |View bar of Effects, In the show |obsolete |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |– |<<ADR-0126,ADR-0126>> |– |–
 |<<FR-1100,FR-1100>> |View bar of Effects, Definitions |obsolete |<<NEED-002,NEED-002>>, <<NEED-070,NEED-070>> |– |<<ADR-0126,ADR-0126>> |– |–
-|<<FR-1101,FR-1101>> |View bar of Connections |implemented |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ConnectionsScreen.svelte+`
+|<<FR-1101,FR-1101>> |View bar of Connections |implemented |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |– |`+client/src/screens/ConnectionsScreen.svelte+`
 |<<FR-1102,FR-1102>> |Settings and Projects without a view bar |implemented |<<NEED-016,NEED-016>>, <<NEED-031,NEED-031>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-screens.test.ts+` |`+client/src/screens/ProjectsScreen.svelte+` +
 `+client/src/screens/SettingsScreen.svelte+`
 |<<FR-1103,FR-1103>> |No page title inside Signal flow and Effects |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` |`+client/src/SignalFlow.svelte+` +
@@ -2840,11 +2841,13 @@
 `+client/src/lib/pages.ts+` +
 `+client/src/phone/PhoneLive.svelte+` +
 `+server/src/layouts.rs+`
-|<<FR-1273,FR-1273>> |Connections as a sub-view of Signal flow |draft |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |<<ADR-0137,ADR-0137>> |– |–
-|<<FR-1274,FR-1274>> |Connections changes nothing |draft |<<NEED-048,NEED-048>> |<<US-704,US-704>> |– |– |–
-|<<FR-1275,FR-1275>> |View bar of Signal flow while Connections is shown |draft |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |– |– |–
-|<<FR-1276,FR-1276>> |Open Connections in Signal flow |draft |<<NEED-048,NEED-048>> |<<US-704,US-704>> |– |– |–
-|<<FR-1277,FR-1277>> |No view of its own for Connections |draft |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |<<ADR-0137,ADR-0137>> |– |–
+|<<FR-1273,FR-1273>> |Connections as a sub-view of Signal flow |approved |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |<<ADR-0137,ADR-0137>> |`+client/tests/signalflow-connections.test.ts+` |–
+|<<FR-1274,FR-1274>> |Connections changes nothing |approved |<<NEED-048,NEED-048>> |<<US-704,US-704>> |– |`+client/tests/signalflow-connections.test.ts+` |–
+|<<FR-1275,FR-1275>> |View bar of Signal flow while Connections is shown |approved |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |– |`+client/tests/signalflow-connections.test.ts+` |–
+|<<FR-1276,FR-1276>> |Open Connections in Signal flow |approved |<<NEED-048,NEED-048>> |<<US-704,US-704>> |– |`+client/tests/signalflow-connections.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` +
+`+client/tests/viewbar-screens.test.ts+` |–
+|<<FR-1277,FR-1277>> |No view of its own for Connections |approved |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |<<ADR-0137,ADR-0137>> |`+client/tests/signalflow-connections.test.ts+` |–
 |<<FR-1278,FR-1278>> |A muted source contributes nothing |draft |<<NEED-044,NEED-044>>, <<NEED-045,NEED-045>> |<<US-705,US-705>> |<<ADR-0137,ADR-0137>> |– |–
 |<<FR-1279,FR-1279>> |A muted source keeps its state |draft |<<NEED-045,NEED-045>> |<<US-705,US-705>> |– |– |–
 |<<FR-1280,FR-1280>> |Unmute a source |draft |<<NEED-045,NEED-045>> |<<US-705,US-705>> |– |– |–
