@@ -112,7 +112,6 @@
 </script>
 
 <section>
-  <h2>Scenes</h2>
   <!-- @req FR-1133 -->
   <ul class="list scenes">
     {#each listed as scene (scene.name)}

@@ -2819,8 +2819,10 @@
 |<<FR-1264,FR-1264>> |Rename a group in place |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-701,US-701>> |– |`+client/tests/group-rename.test.ts+` |`+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-1265,FR-1265>> |Finish or cancel a rename in place |implemented |<<NEED-018,NEED-018>> |<<US-701,US-701>> |– |`+client/tests/group-rename.test.ts+` |`+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-1266,FR-1266>> |Refuse an empty or taken name in place |implemented |<<NEED-018,NEED-018>> |<<US-701,US-701>> |– |`+client/tests/group-rename.test.ts+` |`+client/src/screens/setup/PatchTree.svelte+`
-|<<FR-1267,FR-1267>> |Scenes, Palettes and Position as the right panel of Live |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-702,US-702>> |<<ADR-0137,ADR-0137>> |– |–
-|<<FR-1268,FR-1268>> |Open and close the right panel of Live like Setup |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-702,US-702>> |<<ADR-0137,ADR-0137>> |– |–
+|<<FR-1267,FR-1267>> |Scenes, Palettes and Position as the right panel of Live |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-702,US-702>> |<<ADR-0137,ADR-0137>> |`+client/tests/live-panel.test.ts+` |`+client/src/Palettes.svelte+` +
+`+client/src/screens/LiveScreen.svelte+`
+|<<FR-1268,FR-1268>> |Open and close the right panel of Live like Setup |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-702,US-702>> |<<ADR-0137,ADR-0137>> |`+client/tests/live-panel.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/screens/LiveScreen.svelte+`
 |<<FR-1269,FR-1269>> |Next and previous page buttons in Live |implemented |<<NEED-012,NEED-012>>, <<NEED-015,NEED-015>> |<<US-703,US-703>> |– |`+client/tests/page-step.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/components/ViewBar.svelte+` +
 `+client/src/phone/PhoneLive.svelte+`

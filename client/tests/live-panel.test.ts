@@ -72,9 +72,7 @@ const press = (name: string) => {
   flushSync();
 };
 const pressed = () =>
-  all('[data-zone="right"] button[aria-pressed="true"]', bar()).map(
-    (b) => text(b).split(" ")[0],
-  );
+  all('[data-zone="right"] button[aria-pressed="true"]', bar()).map((b) => text(b).split(" ")[0]);
 
 const NAMES = ["Scenes", "Palettes", "Position"];
 
@@ -112,7 +110,7 @@ describe("the right panel of Live from 1280 px", () => {
     press("Palettes");
     const p = panel();
     const modes = must(p.querySelector('[role="group"][aria-label="Mode"]'));
-    expect(p.querySelector(".dock-head")!.contains(modes)).toBe(false);
+    expect(must(p.querySelector(".dock-head")).contains(modes)).toBe(false);
     expect(all("button", modes).map(text)).toEqual(["Apply", "Edit"]);
   });
 
