@@ -149,12 +149,12 @@ follows the faders again after it is switched on.
 
 [#TC-021]
 === TC-021: Fallback hotspot on a Raspberry Pi
-Traces to:: <<FR-138>>, <<FR-1318>>, <<FR-1319>>, <<FR-1320>>, <<US-056>>
+Traces to:: <<FR-138>>, <<FR-1318>>, <<FR-1319>>, <<FR-1550>>, <<FR-1551>>, <<US-056>>
 
 Steps:: Start the server with a new show file on a Raspberry Pi 4 with
 Raspberry Pi OS, Wi-Fi on and no known network in range. Note the password
-from the console and compare it with `dmx-studio-hotspot.txt` on the boot
-partition. Wait 2 minutes. Join the network "dmx-studio" with a phone, first
+from the console and check that the boot partition holds no
+`dmx-studio-hotspot.txt`. Wait 2 minutes. Join the network "dmx-studio" with a phone, first
 with "dmx-studio", then with that password, and open dmx-studio.local; compare
 the password that Settings shows. Set the hotspot password to "venue-2027",
 restart the Raspberry Pi without a network and join again, first with the old
@@ -162,7 +162,7 @@ password, then with "venue-2027". Repeat the start with a known network in
 range.
 Expected:: The network "dmx-studio" appears with WPA2 after 2 minutes;
 "dmx-studio" is refused and the generated password accepted; console, Settings
-and the file on the boot partition show the same password; the user interface
+show the same password and no file is written to the boot partition; the user interface
 opens; after the change only "venue-2027" is accepted; with a known network in
 range no hotspot opens.
 

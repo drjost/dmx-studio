@@ -12740,7 +12740,7 @@ adapter.
 
 [#FR-1320]
 === FR-1320: Hotspot password on the boot partition
-Status:: implemented
+Status:: obsolete
 Approved by:: drjost, 2026-12-27
 Traces to:: <<NEED-017>>
 Priority:: should
@@ -12750,7 +12750,7 @@ with a boot partition, the system shall write the current password to the
 file `dmx-studio-hotspot.txt` on the boot partition, readable from the SD
 card on any computer.
 
-To be replaced by:: FR-1550 (the password stays in the data folder; nothing is written to the boot partition, which needs root on a Pi); dropped by drjost, 2026-12-28 (Q-830), so this becomes obsolete in the first commit that removes the write to the boot partition and its @req markers
+Replaced by:: <<FR-1550>> (the password stays in the data folder; nothing is written to the boot partition, which needs root on a Pi; dropped by drjost, 2026-12-28, Q-830)
 
 [#FR-1400]
 === FR-1400: Output in percent with the DMX value below in By fixture
@@ -13754,7 +13754,7 @@ Session page buttons stay as built.
 
 [#FR-1550]
 === FR-1550: Keep the hotspot password in the data folder
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-017>>, <<NEED-016>>
 Priority:: should
@@ -13771,7 +13771,7 @@ Source:: drjost, 2026-12-28 (PR #164: FR-1320 "Drop it", in chat with the coordi
 
 [#FR-1551]
 === FR-1551: The old default hotspot password counts as not set
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-017>>, <<NEED-016>>
 Priority:: should
@@ -13788,7 +13788,7 @@ Source:: drjost, 2026-12-28 (PR #164: "Old default = unset", in chat with the co
 
 [#FR-1552]
 === FR-1552: Tempo and launch on the phone
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-009>>, <<NEED-004>>, <<NEED-002>>
 Priority:: should
@@ -13804,7 +13804,7 @@ Source:: drjost, 2026-12-28 (PR #162: "Approve as built", in chat with the coord
 
 [#FR-1553]
 === FR-1553: An action that goes to the Session page does nothing
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-050>>, <<NEED-015>>
 Priority:: should

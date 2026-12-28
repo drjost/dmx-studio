@@ -1,6 +1,6 @@
 [#US-876]
 = US-876: Tempo on the phone and old Session buttons
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1552>>, <<FR-1553>>
 
 As a lighting operator, I want to set the tempo from my phone and have old
