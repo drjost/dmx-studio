@@ -332,3 +332,39 @@ fn a_midi_flash_of_a_deleted_scene_changes_no_value() {
     assert!(refused.is_err());
     assert_eq!(engine.frame_at(Instant::now()).universe(1), &before[..]);
 }
+
+// @req US-703, FR-1271, FR-1272
+#[tokio::test(flavor = "multi_thread")]
+async fn next_and_previous_page_are_kept_as_button_actions_and_midi_functions() {
+    let (running, server) = start(Engine::new());
+    let mut laptop = connect(&server).await;
+    let layout = json!({"name": "Desk", "columns": 8, "rows": 6, "pages": [
+        {"name": "Show", "controls": [
+            {"name": "Cue", "kind": "Button", "x": 1, "y": 1, "w": 1, "h": 1,
+             "press": [{"type": "NextPage"}, {"type": "PreviousPage"}]}
+        ]}
+    ]});
+
+    send(&mut laptop, json!({"type": "SetLayout", "layout": layout})).await;
+    for (number, function) in [(1, "NextPage"), (2, "PreviousPage")] {
+        send(
+            &mut laptop,
+            json!({"type": "SetMidiLink", "link": {
+                "input": {"device": "Pad", "kind": "Note", "channel": 1, "number": number},
+                "link": {"type": "Function", "function": function}
+            }}),
+        )
+        .await;
+    }
+
+    let s = state_where(&mut laptop, |s| {
+        s["midi_links"].as_array().is_some_and(|l| l.len() == 2)
+    })
+    .await;
+    assert_eq!(s["midi_links"][0]["link"]["function"], "NextPage");
+    let press = &s["layouts"][0]["pages"][0]["controls"][0]["press"];
+    assert_eq!(press[0]["type"], "NextPage");
+    assert_eq!(press[1]["type"], "PreviousPage");
+    drop(server);
+    running.stop();
+}

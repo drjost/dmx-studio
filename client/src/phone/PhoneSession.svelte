@@ -67,7 +67,6 @@
   const index = $derived(stepColumn(shown, columns.length, 0));
   const column = $derived(columns[index] as ColumnState | undefined);
 
-  // @req FR-507
   let swipeFrom: number | undefined;
   function swipeStart(event: PointerEvent) {
     swipeFrom = event.clientX;
@@ -111,7 +110,6 @@
       Make groups in Setup and save scenes from Live: groups become the columns, scenes the rows.
     </p>
   {:else}
-    <!-- @req FR-506 -->
     <div class="rows" role="group" aria-label="Scene rows">
       {#each scenes as scene (scene.name)}
         {const state = $derived(rowState(show, scene))}
@@ -129,7 +127,6 @@
       {/each}
     </div>
     {#if column}
-      <!-- @req FR-507 -->
       <div
         class="column"
         role="group"

@@ -13,7 +13,7 @@ import type { State } from "../protocol/State";
 import {
   batched,
   levelMessages,
-  pageOf,
+  pagesOf,
   positionMessage,
   pressMessages,
   releaseMessages,
@@ -21,7 +21,7 @@ import {
 import { drivenByRows } from "./rows";
 import { requestPage } from "./navigate";
 import { DEFAULT_CHANGE } from "./palettes";
-import { labelOf, targetsOf } from "./pages";
+import { labelOf, PAGE_FUNCTIONS, targetsOf } from "./pages";
 
 /** A message of a button or fader: value 0 to 127; note off has 0. */
 export interface MidiEvent {
@@ -378,13 +378,17 @@ export class MidiRouter {
     ) {
       return;
     }
-    // @req FR-1062: the page is shown on the device that reads the controller.
-    const button = liveButton(link.link, show);
-    const page = button && isDown(event) !== wasDown ? pageOf(button, show, isDown(event)) : null;
+    // @req FR-1062, FR-1271, FR-1272: the device that reads the controller
+    // changes its page.
+    const down = isDown(event);
+    const button =
+      liveButton(link.link, show) ??
+      (link.link.type === "Function" ? controlFor(link.link, event, input) : undefined);
+    const pages = button && down !== wasDown ? pagesOf(button, show, down) : [];
     for (const message of midiMessages(link, event, wasDown, show, this.selection)) {
       this.send(message);
     }
-    if (page) requestPage(page);
+    pages.forEach(requestPage);
   }
 }
 
@@ -422,6 +426,12 @@ export function midiFunctions(show: State): MidiFunction[] {
   const list: MidiFunction[] = [
     { group: "Masters", label: "Blackout", link: { type: "Blackout" } },
     { group: "Masters", label: "Freeze", link: { type: "Freeze" } },
+    // @req FR-1272
+    ...PAGE_FUNCTIONS.map((f): MidiFunction => ({
+      group: "Pages",
+      label: f.name,
+      link: { type: "Function", function: f.function },
+    })),
   ];
   for (const s of show.scenes) {
     list.push({ group: "Scenes", label: s.name, link: { type: "Scene", name: s.name } });
@@ -509,6 +519,13 @@ export function functionName(link: Link, show: State): string {
     }
     case "Button":
       return `Button ${link.control} (deleted)`;
+    // @req FR-1262: offered to no one, but still carried out and removable.
+    case "Clip":
+      return `Session clip ${link.scene} · ${link.column}`;
+    case "Row":
+      return `Session row ${link.scene}`;
+    case "StopColumn":
+      return `Session stop ${link.column}`;
     case "Attribute":
       return link.group ? `${link.group} ${link.attribute.toLowerCase()}` : link.attribute;
     default:

@@ -56,6 +56,8 @@ export interface ActionKind {
   name: string;
   group: "Scenes" | "Effects" | "Flash" | "Channels" | "Palettes" | "Session" | "Show" | "Tempo";
   fields: Field[];
+  /** Kept for shows that hold such an action, offered to no one (FR-1261). */
+  session?: boolean;
   /** The action as it is added; `null` where the show has nothing for it. */
   make: (context: Context) => Action | null;
 }
@@ -358,9 +360,11 @@ export const ACTION_KINDS: Record<Action["type"], ActionKind> = {
     fields: [mode],
     make: () => ({ type: "Freeze", mode: "Toggle" }),
   },
+  // @req FR-1261, FR-1262
   LaunchClip: {
     name: "Launch clip",
     group: "Session",
+    session: true,
     fields: [named("Scene", "scene", scenes), named("Column", "column", columns)],
     make: (c) => {
       const scene = scenes(c)[0];
@@ -368,14 +372,20 @@ export const ACTION_KINDS: Record<Action["type"], ActionKind> = {
       return scene && column ? { type: "LaunchClip", column, scene } : null;
     },
   },
-  LaunchRow: ofName("Launch row", "Session", "Scene", "scene", scenes, (scene) => ({
-    type: "LaunchRow",
-    scene,
-  })),
-  StopColumn: ofName("Stop column", "Session", "Column", "column", columns, (column) => ({
-    type: "StopColumn",
-    column,
-  })),
+  LaunchRow: {
+    ...ofName("Launch row", "Session", "Scene", "scene", scenes, (scene) => ({
+      type: "LaunchRow",
+      scene,
+    })),
+    session: true,
+  },
+  StopColumn: {
+    ...ofName("Stop column", "Session", "Column", "column", columns, (column) => ({
+      type: "StopColumn",
+      column,
+    })),
+    session: true,
+  },
   Function: {
     name: "Function",
     group: "Show",
@@ -423,6 +433,9 @@ export const ACTION_KINDS: Record<Action["type"], ActionKind> = {
     make: () => ({ type: "FadeTime", seconds: 0 }),
   },
   NextRecallInstantly: plain("Next recall instantly", "Show", { type: "NextRecallInstantly" }),
+  // @req FR-1271
+  NextPage: plain("Next page", "Show", { type: "NextPage" }),
+  PreviousPage: plain("Previous page", "Show", { type: "PreviousPage" }),
   GoToPage: {
     name: "Go to page",
     group: "Show",
@@ -430,14 +443,25 @@ export const ACTION_KINDS: Record<Action["type"], ActionKind> = {
       {
         label: "Page",
         input: "choice",
-        options: (c) => [{ value: "", label: "Session page" }, ...options(pages(c))],
+        // @req FR-1261: control pages only.
+        options: (c) => options(pages(c)),
         get: (a) => (a as Of<"GoToPage">).page ?? "",
         set: (_, page) => (page === "" ? { type: "GoToPage" } : { type: "GoToPage", page }),
       },
     ],
-    make: () => ({ type: "GoToPage" }),
+    make: (c) => {
+      const page = pages(c)[0];
+      return page === undefined ? null : { type: "GoToPage", page };
+    },
   },
 };
+
+/** Whether the action works on the hidden Session page (FR-1262). */
+// @req FR-1262
+export function isSessionAction(action: Action): boolean {
+  if (action.type === "GoToPage") return action.page === undefined;
+  return ACTION_KINDS[action.type].session ?? false;
+}
 
 export type Section = "press" | "release";
 

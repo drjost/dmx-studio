@@ -1256,10 +1256,7 @@
 `+client/src/screens/ConnectionsScreen.svelte+`
 |<<FR-439,FR-439>> |Show everything a control drives |implemented |<<NEED-048,NEED-048>> |<<US-172,US-172>> |– |`+client/tests/linking.test.ts+` |`+client/src/lib/linking.ts+` +
 `+client/src/screens/ConnectionsScreen.svelte+`
-|<<FR-440,FR-440>> |Session page among the control pages |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` |`+client/src/ControlPages.svelte+` +
-`+client/src/Session.svelte+` +
-`+client/src/phone/PhoneLive.svelte+` +
-`+client/src/screens/LiveScreen.svelte+`
+|<<FR-440,FR-440>> |Session page among the control pages |obsolete |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |– |–
 |<<FR-441,FR-441>> |Columns and rows of the session grid |implemented |<<NEED-003,NEED-003>>, <<NEED-018,NEED-018>>, <<NEED-050,NEED-050>> |<<US-174,US-174>> |<<ADR-0061,ADR-0061>> |`+client/tests/session.test.ts+` +
 `+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/lib/session.ts+` +
@@ -1270,10 +1267,13 @@
 `+server/tests/it/projects.rs+` +
 `+server/tests/it/session.rs+` |–
 |<<FR-443,FR-443>> |One clip plays per column |implemented |<<NEED-050,NEED-050>> |<<US-173,US-173>> |<<ADR-0061,ADR-0061>> |`+server/tests/it/session.rs+` |`+server/src/engine/session.rs+`
-|<<FR-444,FR-444>> |Choose the launch quantisation |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |– |`+client/tests/session.test.ts+` +
+|<<FR-444,FR-444>> |Choose the launch quantisation |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>>, <<NEED-050,NEED-050>> |<<US-173,US-173>> |– |`+client/tests/session-hidden.test.ts+` +
+`+client/tests/session.test.ts+` +
 `+server/tests/it/session.rs+` |`+client/src/Session.svelte+` +
 `+client/src/SessionBar.svelte+` +
+`+client/src/components/TempoLaunch.svelte+` +
 `+client/src/lib/session.ts+` +
+`+client/src/phone/PhoneLive.svelte+` +
 `+client/src/phone/PhoneSession.svelte+` +
 `+server/src/engine/session.rs+` +
 `+server/src/projects.rs+`
@@ -1404,13 +1404,8 @@
 `+client/tests/phone-touch.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/controlpages.ts+` +
 `+client/src/phone/PhoneLive.svelte+`
-|<<FR-506,FR-506>> |Scene rows as launch buttons on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-106,US-106>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
-`+client/src/phone/PhoneSession.svelte+` +
-`+client/src/screens/LiveScreen.svelte+`
-|<<FR-507,FR-507>> |One Session column at a time on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>> |<<US-106,US-106>> |– |`+client/tests/session.test.ts+` |`+client/src/Session.svelte+` +
-`+client/src/lib/session.ts+` +
-`+client/src/phone/PhoneSession.svelte+` +
-`+client/src/screens/LiveScreen.svelte+`
+|<<FR-506,FR-506>> |Scene rows as launch buttons on the phone |obsolete |<<NEED-002,NEED-002>>, <<NEED-003,NEED-003>>, <<NEED-004,NEED-004>> |<<US-106,US-106>> |– |– |–
+|<<FR-507,FR-507>> |One Session column at a time on the phone |obsolete |<<NEED-002,NEED-002>>, <<NEED-004,NEED-004>> |<<US-106,US-106>> |– |– |–
 |<<FR-508,FR-508>> |Quick fixes to a fixture on the phone |implemented |<<NEED-001,NEED-001>>, <<NEED-002,NEED-002>>, <<NEED-018,NEED-018>>, <<NEED-037,NEED-037>> |<<US-107,US-107>> |– |`+client/tests/phone.test.ts+` +
 `+client/tests/phonesetup.test.ts+` |`+client/src/lib/phone.ts+` +
 `+client/src/lib/phonesetup.ts+` +
@@ -2462,7 +2457,6 @@
 `+client/src/lib/viewbar.ts+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/ConnectionsScreen.svelte+` +
-`+client/src/screens/LiveScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
 |<<FR-1083,FR-1083>> |One search field in the same place and width |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` +
@@ -2501,11 +2495,13 @@
 `+client/tests/viewbar.test.ts+` |`+client/src/SignalFlowByControl.svelte+` +
 `+client/src/SignalFlowByFixture.svelte+` +
 `+client/src/components/ViewBar.svelte+`
-|<<FR-1090,FR-1090>> |No item of a view is removed |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/viewbar-live.test.ts+` +
+|<<FR-1090,FR-1090>> |No item of a view is removed |implemented |<<NEED-002,NEED-002>> |<<US-643,US-643>>, <<US-644,US-644>> |<<ADR-0126,ADR-0126>> |`+client/tests/session-hidden.test.ts+` +
+`+client/tests/viewbar-live.test.ts+` +
 `+client/tests/viewbar-screens.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/SignalFlowByControl.svelte+` +
 `+client/src/SignalFlowByFixture.svelte+` +
 `+client/src/effects/InstanceList.svelte+` +
+`+client/src/phone/PhoneLive.svelte+` +
 `+client/src/screens/ChannelsScreen.svelte+` +
 `+client/src/screens/ConnectionsScreen.svelte+` +
 `+client/src/screens/SetupScreen.svelte+`
@@ -2811,19 +2807,39 @@
 `+server/src/engine/link_rows.rs+` +
 `+server/src/layouts.rs+`
 |<<FR-1246,FR-1246>> |Refuse show files of the format before link rows |implemented |<<NEED-030,NEED-030>>, <<NEED-082,NEED-082>> |<<US-698,US-698>> |<<ADR-0136,ADR-0136>> |`+server/tests/it/link_rows.rs+` |`+server/src/projects.rs+`
-|<<FR-1260,FR-1260>> |No way to open the Session page |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-700,US-700>> |<<ADR-0137,ADR-0137>> |– |–
-|<<FR-1261,FR-1261>> |No Session targets offered |draft |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-700,US-700>> |– |– |–
-|<<FR-1262,FR-1262>> |Session targets a show already holds |draft |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>> |<<US-700,US-700>> |– |– |–
-|<<FR-1263,FR-1263>> |Tempo and launch quantisation without the Session bar |draft |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>> |<<US-700,US-700>> |– |– |–
-|<<FR-1264,FR-1264>> |Rename a group in place |draft |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-701,US-701>> |– |– |–
-|<<FR-1265,FR-1265>> |Finish or cancel a rename in place |draft |<<NEED-018,NEED-018>> |<<US-701,US-701>> |– |– |–
-|<<FR-1266,FR-1266>> |Refuse an empty or taken name in place |draft |<<NEED-018,NEED-018>> |<<US-701,US-701>> |– |– |–
+|<<FR-1260,FR-1260>> |No way to open the Session page |implemented |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-700,US-700>> |<<ADR-0137,ADR-0137>> |`+client/tests/session-hidden.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/phone/PhoneLive.svelte+`
+|<<FR-1261,FR-1261>> |No Session targets offered |implemented |<<NEED-015,NEED-015>>, <<NEED-050,NEED-050>> |<<US-700,US-700>> |– |`+client/tests/session-hidden.test.ts+` |`+client/src/components/ButtonActions.svelte+` +
+`+client/src/lib/buttonactions.ts+`
+|<<FR-1262,FR-1262>> |Session targets a show already holds |implemented |<<NEED-003,NEED-003>>, <<NEED-050,NEED-050>> |<<US-700,US-700>> |– |`+client/tests/session-hidden.test.ts+` |`+client/src/components/ButtonActions.svelte+` +
+`+client/src/lib/buttonactions.ts+` +
+`+client/src/lib/midi.ts+`
+|<<FR-1263,FR-1263>> |Tempo and launch quantisation without the Session bar |implemented |<<NEED-004,NEED-004>>, <<NEED-009,NEED-009>> |<<US-700,US-700>> |– |`+client/tests/session-hidden.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/components/TempoLaunch.svelte+`
+|<<FR-1264,FR-1264>> |Rename a group in place |implemented |<<NEED-018,NEED-018>>, <<NEED-040,NEED-040>> |<<US-701,US-701>> |– |`+client/tests/group-rename.test.ts+` |`+client/src/screens/setup/PatchTree.svelte+`
+|<<FR-1265,FR-1265>> |Finish or cancel a rename in place |implemented |<<NEED-018,NEED-018>> |<<US-701,US-701>> |– |`+client/tests/group-rename.test.ts+` |`+client/src/screens/setup/PatchTree.svelte+`
+|<<FR-1266,FR-1266>> |Refuse an empty or taken name in place |implemented |<<NEED-018,NEED-018>> |<<US-701,US-701>> |– |`+client/tests/group-rename.test.ts+` |`+client/src/screens/setup/PatchTree.svelte+`
 |<<FR-1267,FR-1267>> |Scenes, Palettes and Position as the right panel of Live |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-702,US-702>> |<<ADR-0137,ADR-0137>> |– |–
 |<<FR-1268,FR-1268>> |Open and close the right panel of Live like Setup |draft |<<NEED-002,NEED-002>>, <<NEED-015,NEED-015>> |<<US-702,US-702>> |<<ADR-0137,ADR-0137>> |– |–
-|<<FR-1269,FR-1269>> |Next and previous page buttons in Live |draft |<<NEED-012,NEED-012>>, <<NEED-015,NEED-015>> |<<US-703,US-703>> |– |– |–
-|<<FR-1270,FR-1270>> |Step through the pages in a circle |draft |<<NEED-012,NEED-012>>, <<NEED-015,NEED-015>> |<<US-703,US-703>> |– |– |–
-|<<FR-1271,FR-1271>> |Next and previous page as button actions |draft |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-703,US-703>> |– |– |–
-|<<FR-1272,FR-1272>> |Next and previous page from a MIDI button |draft |<<NEED-012,NEED-012>>, <<NEED-015,NEED-015>> |<<US-703,US-703>> |– |– |–
+|<<FR-1269,FR-1269>> |Next and previous page buttons in Live |implemented |<<NEED-012,NEED-012>>, <<NEED-015,NEED-015>> |<<US-703,US-703>> |– |`+client/tests/page-step.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/components/ViewBar.svelte+` +
+`+client/src/phone/PhoneLive.svelte+`
+|<<FR-1270,FR-1270>> |Step through the pages in a circle |implemented |<<NEED-012,NEED-012>>, <<NEED-015,NEED-015>> |<<US-703,US-703>> |– |`+client/tests/page-step.test.ts+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/controlpages.ts+` +
+`+client/src/phone/PhoneLive.svelte+`
+|<<FR-1271,FR-1271>> |Next and previous page as button actions |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-703,US-703>> |– |`+client/tests/page-step.test.ts+` +
+`+server/tests/it/midi.rs+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/buttonactions.ts+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/midi.ts+` +
+`+client/src/phone/PhoneLive.svelte+` +
+`+server/src/layouts.rs+`
+|<<FR-1272,FR-1272>> |Next and previous page from a MIDI button |implemented |<<NEED-012,NEED-012>>, <<NEED-015,NEED-015>> |<<US-703,US-703>> |– |`+client/tests/page-step.test.ts+` +
+`+server/tests/it/midi.rs+` |`+client/src/ControlPages.svelte+` +
+`+client/src/lib/midi.ts+` +
+`+client/src/lib/pages.ts+` +
+`+client/src/phone/PhoneLive.svelte+` +
+`+server/src/layouts.rs+`
 |<<FR-1273,FR-1273>> |Connections as a sub-view of Signal flow |draft |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |<<ADR-0137,ADR-0137>> |– |–
 |<<FR-1274,FR-1274>> |Connections changes nothing |draft |<<NEED-048,NEED-048>> |<<US-704,US-704>> |– |– |–
 |<<FR-1275,FR-1275>> |View bar of Signal flow while Connections is shown |draft |<<NEED-002,NEED-002>>, <<NEED-048,NEED-048>> |<<US-704,US-704>> |– |– |–
