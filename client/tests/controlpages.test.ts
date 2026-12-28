@@ -261,7 +261,10 @@ describe("control pages on the phone", () => {
 
   // @req US-105, FR-504
   it("makes every control at least 2 cells high and at most 4 cells wide", () => {
-    const placed = phoneGrid([control("Small", 1, 1, 1, 1), control("Wide", 2, 1, 6, 1)]);
+    const placed = phoneGrid([
+      { ...control("Small", 1, 1, 1, 1), kind: "Fader" },
+      { ...control("Wide", 2, 1, 6, 1), kind: "Fader" },
+    ]);
 
     expect(placed).toEqual([
       expect.objectContaining({ name: "Small", x: 1, y: 1, w: 1, h: 2 }),

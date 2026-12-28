@@ -14,7 +14,7 @@ function setup() {
 }
 
 describe("the value watch", () => {
-  // @req FR-902, NFR-090
+  // @req FR-1468, NFR-090
   it("asks once for everything the page needs, without doubles", async () => {
     const { watch, send, sent } = setup();
 
@@ -36,7 +36,7 @@ describe("the value watch", () => {
     ]);
   });
 
-  // @req FR-902
+  // @req FR-1468
   it("sends nothing while the needs stay, and null when none is left", async () => {
     const { watch, send, sent } = setup();
     const first = watch.need(send, { fixtures: [1] });
@@ -53,7 +53,7 @@ describe("the value watch", () => {
     expect(sent).toHaveLength(2);
   });
 
-  // @req FR-902, FR-011
+  // @req FR-1468, FR-011
   it("asks again after the connection came back", async () => {
     const { watch, send, sent } = setup();
     watch.need(send, { fixtures: [1] });
@@ -66,7 +66,7 @@ describe("the value watch", () => {
     expect(sent[1]).toEqual(sent[0]);
   });
 
-  // @req FR-902
+  // @req FR-1468
   it("hands each report to its listeners", () => {
     const { watch } = setup();
     const report: ValuesReport = { fixtures: [], channels: [], group_channels: [], outputs: [] };

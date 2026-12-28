@@ -1,6 +1,6 @@
 [#US-814]
 = US-814: A slim fader with a cap in the track colour
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1460>>, <<FR-1461>>, <<FR-1462>>, <<FR-1468>>
 
 As a lighting operator, I want a fader drawn as a slim track with a cap that

@@ -1,6 +1,6 @@
 [#US-813]
 = US-813: Colour strips for the parts the fixtures have
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1444>>, <<FR-1445>>, <<FR-1446>>, <<FR-1447>>, <<FR-1448>>
 
 As a lighting operator, I want the colour picker and the colour mixer to show

@@ -1,6 +1,6 @@
 [#US-811]
 = US-811: Name what a control drives in its description
-Status:: draft
+Status:: implemented
 Traces to:: <<FR-1437>>, <<FR-1438>>, <<FR-1439>>, <<FR-1440>>, <<FR-1441>>, <<FR-1464>>, <<FR-1465>>
 
 As a lighting operator, I want to write a short description under the title

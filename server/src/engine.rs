@@ -37,6 +37,7 @@ mod channel_value;
 mod effect_targets;
 mod effects;
 mod link_rows;
+mod source_mute;
 pub use effects::{EffectCellError, EffectRate, QueuedEffect};
 mod mixing;
 mod reports;
@@ -2754,6 +2755,7 @@ impl Engine {
     pub fn set_layout(&mut self, mut layout: Layout) -> Result<(), EngineError> {
         layouts::convert(&mut layout);
         layouts::check(&layout)?;
+        self.keep_control_mutes(&mut layout);
         let old = self.rows_by_control();
         self.add_new_parts(&mut layout);
         match self.layouts.iter_mut().find(|l| l.name == layout.name) {
@@ -4468,6 +4470,11 @@ pub enum Command {
         target: MuteTarget,
         on: bool,
     },
+    /// Mutes or unmutes a button, scene list or colour row (FR-1466).
+    SetControlMute {
+        control: String,
+        on: bool,
+    },
     /// Solos or ends the solo of a group or a fixture (FR-367).
     SetSolo {
         target: MuteTarget,
@@ -5401,6 +5408,7 @@ impl Worker {
                 self.engine.set_mute(target, on);
                 Ok(())
             }
+            Command::SetControlMute { control, on } => self.engine.set_control_mute(&control, on),
             Command::SetSolo { target, on } => {
                 self.engine.set_solo(target, on);
                 Ok(())

@@ -1096,10 +1096,8 @@
 `+client/src/lib/pages.ts+`
 |<<FR-393,FR-393>> |Operate several targets with one behaviour |implemented |<<NEED-015,NEED-015>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` +
 `+client/tests/livecard.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
-`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
-`+client/src/lib/livecard.ts+` +
-`+client/src/phone/PhoneControl.svelte+`
+`+client/src/lib/livecard.ts+`
 |<<FR-394,FR-394>> |Move a control by dragging |implemented |<<NEED-015,NEED-015>> |<<US-158,US-158>> |<<ADR-0064,ADR-0064>> |<<TC-105,TC-105>> +
 `+client/tests/pages.test.ts+` |`+client/src/ControlPages.svelte+` +
 `+client/src/lib/pages.ts+`
@@ -1118,22 +1116,17 @@
 `+client/tests/pages.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/pages.ts+`
 |<<FR-399,FR-399>> |Behaviours of a button |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-036,NEED-036>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` +
-`+client/tests/livecard.test.ts+` |`+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/actions.ts+` +
+`+client/tests/livecard.test.ts+` |`+client/src/lib/actions.ts+` +
 `+client/src/lib/controls.ts+` +
-`+client/src/lib/livecard.ts+` +
-`+client/src/phone/PhoneControl.svelte+`
+`+client/src/lib/livecard.ts+`
 |<<FR-400,FR-400>> |Show the state of a button |implemented |<<NEED-015,NEED-015>> |<<US-160,US-160>> |– |`+client/tests/controls.test.ts+` +
-`+server/tests/it/layouts.rs+` |`+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+` +
+`+server/tests/it/layouts.rs+` |`+client/src/lib/controls.ts+` +
 `+client/src/lib/livecard.ts+` +
-`+client/src/phone/PhoneControl.svelte+` +
 `+server/src/engine/scenes.rs+`
 |<<FR-401,FR-401>> |Behaviours of a fader |implemented |<<NEED-003,NEED-003>>, <<NEED-004,NEED-004>>, <<NEED-015,NEED-015>>, <<NEED-018,NEED-018>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` +
 `+client/tests/livecard.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
-`+client/src/lib/livecard.ts+` +
-`+client/src/phone/PhoneControl.svelte+`
+`+client/src/lib/livecard.ts+`
 |<<FR-402,FR-402>> |Behaviours of a knob |implemented |<<NEED-004,NEED-004>>, <<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-161,US-161>> |– |`+client/tests/controls.test.ts+` +
 `+client/tests/livecard.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
@@ -1141,8 +1134,7 @@
 |<<FR-403,FR-403>> |Aim fixtures with an XY pad control |implemented |<<NEED-014,NEED-014>>, <<NEED-015,NEED-015>> |<<US-163,US-163>> |– |<<TC-106,TC-106>> +
 `+client/tests/controls.test.ts+` +
 `+client/tests/linkoutputs.test.ts+` |`+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+` +
-`+client/src/phone/PhoneControl.svelte+`
+`+client/src/lib/controls.ts+`
 |<<FR-404,FR-404>> |Set a colour with a colour picker control |implemented |<<NEED-001,NEED-001>>, <<NEED-015,NEED-015>> |<<US-162,US-162>> |– |`+client/tests/attributes.test.ts+` +
 `+client/tests/controls.test.ts+` +
 `+client/tests/livecard.test.ts+` |`+client/src/components/LiveControl.svelte+` +
@@ -1642,7 +1634,6 @@
 |<<FR-722,FR-722>> |Channel value faders follow the channel value |implemented |<<NEED-015,NEED-015>>, <<NEED-020,NEED-020>> |<<US-413,US-413>> |– |`+client/tests/channelvalue.test.ts+` +
 `+server/tests/it/channel_value.rs+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/channelvalue.ts+` +
-`+client/src/phone/PhoneControl.svelte+` +
 `+server/src/engine/channel_value.rs+`
 |<<FR-723,FR-723>> |Channel value faders in the Signal flow and the connection matrix |implemented |<<NEED-044,NEED-044>>, <<NEED-048,NEED-048>> |<<US-413,US-413>> |– |`+client/tests/channelvalue.test.ts+` |`+client/src/lib/bycontrol.ts+` +
 `+client/src/lib/channelvalue.ts+` +
@@ -1848,21 +1839,12 @@
 |<<FR-901,FR-901>> |A display shows the output or the values before the masters |implemented |<<NEED-075,NEED-075>> |<<US-602,US-602>> |<<ADR-0120,ADR-0120>> |`+client/tests/displays.test.ts+` +
 `+client/tests/displayvalues.test.ts+` |`+client/src/lib/displays.ts+` +
 `+client/src/lib/displayvalues.ts+`
-|<<FR-902,FR-902>> |Colour stripe in a fader knob |implemented |<<NEED-076,NEED-076>> |<<US-600,US-600>>, <<US-605,US-605>> |<<ADR-0120,ADR-0120>> |`+client/tests/knobstripe.test.ts+` +
-`+client/tests/valuewatch.test.ts+` +
-`+server/tests/it/live_values.rs+` |`+client/src/App.svelte+` +
-`+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/connection.ts+` +
-`+client/src/lib/knobstripe.ts+` +
-`+client/src/lib/stripe.svelte.ts+` +
-`+client/src/phone/PhoneControl.svelte+` +
-`+server/src/engine/values.rs+` +
-`+server/src/web.rs+`
-|<<FR-903,FR-903>> |No stripe on a fader that reaches no fixture |implemented |<<NEED-076,NEED-076>> |<<US-600,US-600>> |– |`+client/tests/knobstripe.test.ts+` +
-`+server/tests/it/live_values.rs+` |`+client/src/lib/knobstripe.ts+`
+|<<FR-902,FR-902>> |Colour stripe in a fader knob |obsolete |<<NEED-076,NEED-076>> |<<US-600,US-600>>, <<US-605,US-605>> |<<ADR-0120,ADR-0120>> |– |–
+|<<FR-903,FR-903>> |No stripe on a fader that reaches no fixture |obsolete |<<NEED-076,NEED-076>> |<<US-600,US-600>> |– |– |–
 |<<FR-904,FR-904>> |An indicator source chosen for a fader |implemented |<<NEED-076,NEED-076>> |<<US-601,US-601>> |<<ADR-0120,ADR-0120>> |`+client/tests/knobstripe.test.ts+` +
 `+server/tests/it/live_values.rs+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/lib/knobstripe.ts+` +
+`+client/src/lib/stripe.svelte.ts+` +
 `+server/src/engine.rs+` +
 `+server/src/engine/effects.rs+` +
 `+server/src/engine/values.rs+` +
@@ -1916,7 +1898,6 @@
 `+client/src/components/StatusDisplay.svelte+` +
 `+client/src/lib/controlpages.ts+` +
 `+client/src/lib/displays.ts+` +
-`+client/src/phone/PhoneControl.svelte+` +
 `+client/src/phone/PhoneLive.svelte+`
 |<<FR-915,FR-915>> |Displays and fader indicators in the project |implemented |<<NEED-030,NEED-030>>, <<NEED-075,NEED-075>>, <<NEED-076,NEED-076>> |<<US-601,US-601>> |– |`+client/tests/displays.test.ts+` +
 `+server/tests/it/displays.rs+` +
@@ -2042,8 +2023,7 @@
 `+client/tests/controls.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
-`+client/src/lib/palettes.ts+` +
-`+client/src/phone/PhoneControl.svelte+`
+`+client/src/lib/palettes.ts+`
 |<<FR-960,FR-960>> |Several targets of an instance |implemented |<<NEED-018,NEED-018>>, <<NEED-070,NEED-070>> |<<US-625,US-625>> |<<ADR-0122,ADR-0122>> |`+client/tests/effects-editor.test.ts+` +
 `+client/tests/effects-screen.test.ts+` +
 `+client/tests/effects-targets.test.ts+` +
@@ -2356,7 +2336,6 @@
 `+server/src/layouts.rs+` +
 `+server/src/web.rs+`
 |<<FR-1051,FR-1051>> |Separate actions on press and on release |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+` +
-`+client/src/phone/PhoneControl.svelte+` +
 `+server/src/layouts.rs+`
 |<<FR-1052,FR-1052>> |Hold actions end on release |implemented |<<NEED-015,NEED-015>>, <<NEED-036,NEED-036>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` |`+client/src/lib/actions.ts+` +
 `+client/src/lib/controls.ts+`
@@ -2414,8 +2393,7 @@
 |<<FR-1066,FR-1066>> |Set the grand master to a level |implemented |<<NEED-035,NEED-035>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+`
 |<<FR-1067,FR-1067>> |Next and previous master palette |implemented |<<NEED-077,NEED-077>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/actions.test.ts+` |`+client/src/lib/controls.ts+`
 |<<FR-1068,FR-1068>> |Lit state of a button with several actions |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |– |`+client/tests/button-editor.test.ts+` |`+client/src/components/LiveControl.svelte+` +
-`+client/src/lib/controls.ts+` +
-`+client/src/phone/PhoneControl.svelte+`
+`+client/src/lib/controls.ts+`
 |<<FR-1069,FR-1069>> |MIDI buttons run the action lists of a Live button |implemented |<<NEED-012,NEED-012>>, <<NEED-079,NEED-079>> |<<US-641,US-641>> |<<ADR-0125,ADR-0125>> |`+client/tests/actions.test.ts+` |`+client/src/lib/midi.ts+`
 |<<FR-1070,FR-1070>> |Edit the action list of a button in edit mode |implemented |<<NEED-015,NEED-015>>, <<NEED-079,NEED-079>> |<<US-642,US-642>> |– |`+client/tests/button-editor.test.ts+` |`+client/src/components/ButtonActions.svelte+` +
 `+client/src/components/ControlProperties.svelte+` +
@@ -2577,7 +2555,8 @@
 |<<FR-1135,FR-1135>> |Mark the parts of the selected scene on the Live page |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/scenes.ts+`
 |<<FR-1136,FR-1136>> |Keep the scene functions of today in the Scenes panel |implemented |<<NEED-003,NEED-003>>, <<NEED-023,NEED-023>>, <<NEED-081,NEED-081>> |<<US-652,US-652>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/Scenes.svelte+`
-|<<FR-1137,FR-1137>> |Scene buttons lit while active and blinking while modified |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-654,US-654>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+|<<FR-1137,FR-1137>> |Scene buttons lit while active and blinking while modified |implemented |<<NEED-015,NEED-015>>, <<NEED-081,NEED-081>> |<<US-654,US-654>> |– |`+client/tests/scenes-live.test.ts+` |`+client/src/components/LiveCard.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
 `+client/src/lib/controls.ts+` +
 `+client/src/lib/livecard.ts+` +
 `+client/src/lib/scenes.ts+`
@@ -2918,46 +2897,113 @@
 `+server/tests/it/hotspot.rs+` |`+server/src/hotspot.rs+` +
 `+server/src/main.rs+` +
 `+server/src/web.rs+`
-|<<FR-1430,FR-1430>> |One card layout for every Live control |draft |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> |–
-|<<FR-1431,FR-1431>> |The title on one line |draft |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |<<TC-310,TC-310>> |–
-|<<FR-1432,FR-1432>> |"M" on every kind but displays and labels |draft |<<NEED-045,NEED-045>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> |–
-|<<FR-1433,FR-1433>> |The value is never cut |draft |<<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> |–
-|<<FR-1434,FR-1434>> |Short values on narrow cards |draft |<<NEED-002,NEED-002>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> |–
-|<<FR-1435,FR-1435>> |The value of a display is its readout |draft |<<NEED-075,NEED-075>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |<<TC-310,TC-310>> |–
-|<<FR-1436,FR-1436>> |A label shows only its title |draft |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |<<TC-310,TC-310>> |–
-|<<FR-1437,FR-1437>> |A description of its own for each control |draft |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-811,US-811>> |<<ADR-0152,ADR-0152>> |– |–
-|<<FR-1438,FR-1438>> |Default description of a fader or knob |draft |<<NEED-082,NEED-082>>, <<NEED-090,NEED-090>> |<<US-811,US-811>> |<<ADR-0151,ADR-0151>> |– |–
-|<<FR-1439,FR-1439>> |Default description of the other kinds |draft |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-811,US-811>> |– |– |–
-|<<FR-1440,FR-1440>> |Edit the description next to the label |draft |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-811,US-811>> |– |– |–
-|<<FR-1441,FR-1441>> |The value does not repeat the description |draft |<<NEED-082,NEED-082>>, <<NEED-090,NEED-090>> |<<US-810,US-810>>, <<US-811,US-811>> |<<ADR-0151,ADR-0151>> |– |–
-|<<FR-1442,FR-1442>> |Value of a fader, knob or crossfader |draft |<<NEED-090,NEED-090>> |<<US-810,US-810>> |– |– |–
-|<<FR-1443,FR-1443>> |Value of an XY pad |draft |<<NEED-014,NEED-014>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |– |–
-|<<FR-1444,FR-1444>> |Value of a colour picker |draft |<<NEED-001,NEED-001>>, <<NEED-090,NEED-090>> |<<US-813,US-813>> |– |– |–
-|<<FR-1445,FR-1445>> |Value of a colour mixer |draft |<<NEED-001,NEED-001>>, <<NEED-090,NEED-090>> |<<US-813,US-813>> |– |– |–
-|<<FR-1446,FR-1446>> |Strips of a colour picker beside the wheel |draft |<<NEED-001,NEED-001>>, <<NEED-090,NEED-090>> |<<US-813,US-813>> |– |– |–
-|<<FR-1447,FR-1447>> |One strip per part of a colour mixer |draft |<<NEED-001,NEED-001>>, <<NEED-090,NEED-090>> |<<US-813,US-813>> |– |– |–
-|<<FR-1448,FR-1448>> |Only the parts the fixtures have |draft |<<NEED-001,NEED-001>>, <<NEED-090,NEED-090>> |<<US-813,US-813>> |– |– |–
-|<<FR-1449,FR-1449>> |Value of a colour grid and a colour row |draft |<<NEED-019,NEED-019>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |– |–
-|<<FR-1450,FR-1450>> |Value of positions, a gobo wheel and a scene list |draft |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |– |–
-|<<FR-1451,FR-1451>> |Value of a button: its state |draft |<<NEED-079,NEED-079>>, <<NEED-090,NEED-090>> |<<US-810,US-810>>, <<US-812,US-812>> |– |– |–
-|<<FR-1452,FR-1452>> |Any colour for a button |draft |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-812,US-812>> |<<ADR-0152,ADR-0152>> |<<TC-311,TC-311>> |–
-|<<FR-1453,FR-1453>> |A button that is off looks dimmed and hatched |draft |<<NEED-090,NEED-090>> |<<US-812,US-812>> |<<ADR-0152,ADR-0152>> |<<TC-311,TC-311>> |–
-|<<FR-1454,FR-1454>> |A button that is on looks full |draft |<<NEED-090,NEED-090>> |<<US-812,US-812>> |<<ADR-0152,ADR-0152>> |<<TC-311,TC-311>> |–
-|<<FR-1455,FR-1455>> |Text and symbol in contrast to the fill |draft |<<NEED-002,NEED-002>>, <<NEED-090,NEED-090>> |<<US-812,US-812>> |<<ADR-0152,ADR-0152>> |<<TC-311,TC-311>> |–
-|<<FR-1456,FR-1456>> |Own colour and symbol for the on state |draft |<<NEED-079,NEED-079>>, <<NEED-090,NEED-090>> |<<US-812,US-812>> |<<ADR-0152,ADR-0152>> |<<TC-311,TC-311>> |–
-|<<FR-1457,FR-1457>> |Symbols on a button |draft |<<NEED-090,NEED-090>> |<<US-812,US-812>> |<<ADR-0152,ADR-0152>> |<<TC-311,TC-311>> |–
-|<<FR-1458,FR-1458>> |Buttons one row high on the phone |draft |<<NEED-002,NEED-002>>, <<NEED-090,NEED-090>> |<<US-812,US-812>> |– |<<TC-311,TC-311>> |–
-|<<FR-1459,FR-1459>> |The phone shows the same card |draft |<<NEED-002,NEED-002>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> |–
-|<<FR-1460,FR-1460>> |A slim fader with a cap that fits the card |draft |<<NEED-090,NEED-090>> |<<US-814,US-814>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> |–
-|<<FR-1461,FR-1461>> |Every part inside its card |draft |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-810,US-810>>, <<US-814,US-814>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> |–
-|<<FR-1462,FR-1462>> |The cap stripe in the colour of the track |draft |<<NEED-076,NEED-076>>, <<NEED-090,NEED-090>> |<<US-814,US-814>> |<<ADR-0151,ADR-0151>> |– |–
-|<<FR-1463,FR-1463>> |A muted card |draft |<<NEED-045,NEED-045>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |– |–
-|<<FR-1464,FR-1464>> |Example project with descriptions, colours and symbols |draft |<<NEED-030,NEED-030>>, <<NEED-090,NEED-090>> |<<US-811,US-811>>, <<US-812,US-812>> |– |– |–
-|<<FR-1465,FR-1465>> |The new fields join show format 4 |draft |<<NEED-030,NEED-030>>, <<NEED-090,NEED-090>> |<<US-811,US-811>>, <<US-812,US-812>> |<<ADR-0152,ADR-0152>> |– |–
-|<<FR-1466,FR-1466>> |A muted control that is not a source ignores presses |draft |<<NEED-045,NEED-045>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |– |–
-|<<FR-1467,FR-1467>> |The scenes of a scene list in the button look |draft |<<NEED-081,NEED-081>>, <<NEED-090,NEED-090>> |<<US-812,US-812>> |<<ADR-0151,ADR-0151>> |– |–
-|<<FR-1468,FR-1468>> |The light of the first fixture as an indicator choice |draft |<<NEED-076,NEED-076>>, <<NEED-090,NEED-090>> |<<US-814,US-814>> |<<ADR-0151,ADR-0151>> |– |–
-|<<FR-1469,FR-1469>> |The output of a Channel value fader in place of the description |draft |<<NEED-020,NEED-020>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |– |–
+|<<FR-1430,FR-1430>> |One card layout for every Live control |implemented |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> +
+`+client/tests/livecards.test.ts+` |`+client/src/components/LiveCard.svelte+`
+|<<FR-1431,FR-1431>> |The title on one line |implemented |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |<<TC-310,TC-310>> +
+`+client/tests/livecards.test.ts+` |`+client/src/components/LiveCard.svelte+`
+|<<FR-1432,FR-1432>> |"M" on every kind but displays and labels |implemented |<<NEED-045,NEED-045>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> +
+`+client/tests/livecards.test.ts+` |`+client/src/components/LiveCard.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/livecard.ts+`
+|<<FR-1433,FR-1433>> |The value is never cut |implemented |<<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> +
+`+client/tests/livecards.test.ts+` |`+client/src/components/LiveCard.svelte+` +
+`+client/src/lib/livecard.ts+`
+|<<FR-1434,FR-1434>> |Short values on narrow cards |implemented |<<NEED-002,NEED-002>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> +
+`+client/tests/livecards.test.ts+` |`+client/src/components/LiveCard.svelte+` +
+`+client/src/lib/livecard.ts+`
+|<<FR-1435,FR-1435>> |The value of a display is its readout |implemented |<<NEED-075,NEED-075>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |<<TC-310,TC-310>> +
+`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+`
+|<<FR-1436,FR-1436>> |A label shows only its title |implemented |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |<<TC-310,TC-310>> +
+`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+`
+|<<FR-1437,FR-1437>> |A description of its own for each control |implemented |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-811,US-811>> |<<ADR-0152,ADR-0152>> |`+client/tests/livecards.test.ts+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/livecard.ts+`
+|<<FR-1438,FR-1438>> |Default description of a fader or knob |implemented |<<NEED-082,NEED-082>>, <<NEED-090,NEED-090>> |<<US-811,US-811>> |<<ADR-0151,ADR-0151>> |`+client/tests/livecards.test.ts+` |`+client/src/lib/livecard.ts+`
+|<<FR-1439,FR-1439>> |Default description of the other kinds |implemented |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-811,US-811>> |– |`+client/tests/livecards.test.ts+` |`+client/src/lib/livecard.ts+`
+|<<FR-1440,FR-1440>> |Edit the description next to the label |implemented |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-811,US-811>> |– |`+client/tests/livecards.test.ts+` |`+client/src/components/ControlProperties.svelte+`
+|<<FR-1441,FR-1441>> |The value does not repeat the description |implemented |<<NEED-082,NEED-082>>, <<NEED-090,NEED-090>> |<<US-810,US-810>>, <<US-811,US-811>> |<<ADR-0151,ADR-0151>> |`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/livecard.ts+`
+|<<FR-1442,FR-1442>> |Value of a fader, knob or crossfader |implemented |<<NEED-090,NEED-090>> |<<US-810,US-810>> |– |`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/livecard.ts+`
+|<<FR-1443,FR-1443>> |Value of an XY pad |implemented |<<NEED-014,NEED-014>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/livecard.ts+`
+|<<FR-1444,FR-1444>> |Value of a colour picker |implemented |<<NEED-001,NEED-001>>, <<NEED-090,NEED-090>> |<<US-813,US-813>> |– |`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/livecard.ts+`
+|<<FR-1445,FR-1445>> |Value of a colour mixer |implemented |<<NEED-001,NEED-001>>, <<NEED-090,NEED-090>> |<<US-813,US-813>> |– |`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/livecard.ts+`
+|<<FR-1446,FR-1446>> |Strips of a colour picker beside the wheel |implemented |<<NEED-001,NEED-001>>, <<NEED-090,NEED-090>> |<<US-813,US-813>> |– |`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+`
+|<<FR-1447,FR-1447>> |One strip per part of a colour mixer |implemented |<<NEED-001,NEED-001>>, <<NEED-090,NEED-090>> |<<US-813,US-813>> |– |`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+`
+|<<FR-1448,FR-1448>> |Only the parts the fixtures have |implemented |<<NEED-001,NEED-001>>, <<NEED-090,NEED-090>> |<<US-813,US-813>> |– |`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/livecard.ts+`
+|<<FR-1449,FR-1449>> |Value of a colour grid and a colour row |implemented |<<NEED-019,NEED-019>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+`
+|<<FR-1450,FR-1450>> |Value of positions, a gobo wheel and a scene list |implemented |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+`
+|<<FR-1451,FR-1451>> |Value of a button: its state |implemented |<<NEED-079,NEED-079>>, <<NEED-090,NEED-090>> |<<US-810,US-810>>, <<US-812,US-812>> |– |`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/livecard.ts+`
+|<<FR-1452,FR-1452>> |Any colour for a button |implemented |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-812,US-812>> |<<ADR-0152,ADR-0152>> |<<TC-311,TC-311>> +
+`+client/tests/livecards.test.ts+` +
+`+server/tests/it/live_cards.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/components/LiveCard.svelte+` +
+`+client/src/lib/pages.ts+` +
+`+server/src/layouts.rs+`
+|<<FR-1453,FR-1453>> |A button that is off looks dimmed and hatched |implemented |<<NEED-090,NEED-090>> |<<US-812,US-812>> |<<ADR-0152,ADR-0152>> |<<TC-311,TC-311>> +
+`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/buttonlook.ts+`
+|<<FR-1454,FR-1454>> |A button that is on looks full |implemented |<<NEED-090,NEED-090>> |<<US-812,US-812>> |<<ADR-0152,ADR-0152>> |<<TC-311,TC-311>> +
+`+client/tests/livecards.test.ts+` |`+client/src/components/LiveCard.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/buttonlook.ts+`
+|<<FR-1455,FR-1455>> |Text and symbol in contrast to the fill |implemented |<<NEED-002,NEED-002>>, <<NEED-090,NEED-090>> |<<US-812,US-812>> |<<ADR-0152,ADR-0152>> |<<TC-311,TC-311>> +
+`+client/tests/livecards.test.ts+` |`+client/src/components/LiveCard.svelte+` +
+`+client/src/lib/buttonlook.ts+`
+|<<FR-1456,FR-1456>> |Own colour and symbol for the on state |implemented |<<NEED-079,NEED-079>>, <<NEED-090,NEED-090>> |<<US-812,US-812>> |<<ADR-0152,ADR-0152>> |<<TC-311,TC-311>> +
+`+client/tests/livecards.test.ts+` +
+`+server/tests/it/live_cards.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/lib/buttonlook.ts+` +
+`+server/src/layouts.rs+`
+|<<FR-1457,FR-1457>> |Symbols on a button |implemented |<<NEED-090,NEED-090>> |<<US-812,US-812>> |<<ADR-0152,ADR-0152>> |<<TC-311,TC-311>> +
+`+client/tests/livecards.test.ts+` +
+`+server/tests/it/live_cards.rs+` |`+client/src/components/ControlProperties.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/buttonlook.ts+` +
+`+server/src/layouts.rs+`
+|<<FR-1458,FR-1458>> |Buttons one row high on the phone |implemented |<<NEED-002,NEED-002>>, <<NEED-090,NEED-090>> |<<US-812,US-812>> |– |<<TC-311,TC-311>> +
+`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/controlpages.ts+`
+|<<FR-1459,FR-1459>> |The phone shows the same card |implemented |<<NEED-002,NEED-002>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> +
+`+client/tests/livecards.test.ts+` |`+client/src/phone/PhoneControl.svelte+`
+|<<FR-1460,FR-1460>> |A slim fader with a cap that fits the card |implemented |<<NEED-090,NEED-090>> |<<US-814,US-814>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> +
+`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+`
+|<<FR-1461,FR-1461>> |Every part inside its card |implemented |<<NEED-015,NEED-015>>, <<NEED-090,NEED-090>> |<<US-810,US-810>>, <<US-814,US-814>> |<<ADR-0151,ADR-0151>> |<<TC-310,TC-310>> +
+`+client/tests/livecards.test.ts+` |`+client/src/components/LiveCard.svelte+`
+|<<FR-1462,FR-1462>> |The cap stripe in the colour of the track |implemented |<<NEED-076,NEED-076>>, <<NEED-090,NEED-090>> |<<US-814,US-814>> |<<ADR-0151,ADR-0151>> |`+client/tests/knobstripe.test.ts+` +
+`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/knobstripe.ts+` +
+`+client/src/lib/stripe.svelte.ts+`
+|<<FR-1463,FR-1463>> |A muted card |implemented |<<NEED-045,NEED-045>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |– |`+client/tests/livecards.test.ts+` |`+client/src/components/LiveCard.svelte+`
+|<<FR-1464,FR-1464>> |Example project with descriptions, colours and symbols |implemented |<<NEED-030,NEED-030>>, <<NEED-090,NEED-090>> |<<US-811,US-811>>, <<US-812,US-812>> |– |`+server/tests/it/live_cards.rs+` |`+server/src/layouts.rs+`
+|<<FR-1465,FR-1465>> |The new fields join show format 4 |implemented |<<NEED-030,NEED-030>>, <<NEED-090,NEED-090>> |<<US-811,US-811>>, <<US-812,US-812>> |<<ADR-0152,ADR-0152>> |`+server/tests/it/live_cards.rs+` |`+server/src/layouts.rs+`
+|<<FR-1466,FR-1466>> |A muted control that is not a source ignores presses |implemented |<<NEED-045,NEED-045>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |`+client/tests/livecards.test.ts+` +
+`+server/tests/it/live_cards.rs+` |`+client/src/components/ColourGrid.svelte+` +
+`+client/src/components/LiveCard.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/controls.ts+` +
+`+client/src/lib/livecard.ts+` +
+`+server/src/engine/source_mute.rs+` +
+`+server/src/layouts.rs+` +
+`+server/src/web.rs+`
+|<<FR-1467,FR-1467>> |The scenes of a scene list in the button look |implemented |<<NEED-081,NEED-081>>, <<NEED-090,NEED-090>> |<<US-812,US-812>> |<<ADR-0151,ADR-0151>> |`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+`
+|<<FR-1468,FR-1468>> |The light of the first fixture as an indicator choice |implemented |<<NEED-076,NEED-076>>, <<NEED-090,NEED-090>> |<<US-814,US-814>> |<<ADR-0151,ADR-0151>> |`+client/tests/knobstripe.test.ts+` +
+`+client/tests/livecards.test.ts+` +
+`+client/tests/valuewatch.test.ts+` +
+`+server/tests/it/live_cards.rs+` +
+`+server/tests/it/live_values.rs+` |`+client/src/App.svelte+` +
+`+client/src/components/ControlProperties.svelte+` +
+`+client/src/components/LiveControl.svelte+` +
+`+client/src/lib/connection.ts+` +
+`+client/src/lib/knobstripe.ts+` +
+`+client/src/lib/stripe.svelte.ts+` +
+`+server/src/engine/values.rs+` +
+`+server/src/web.rs+`
+|<<FR-1469,FR-1469>> |The output of a Channel value fader in place of the description |implemented |<<NEED-020,NEED-020>>, <<NEED-090,NEED-090>> |<<US-810,US-810>> |<<ADR-0151,ADR-0151>> |`+client/tests/livecards.test.ts+` |`+client/src/components/LiveControl.svelte+`
 |<<FR-1520,FR-1520>> |Scene parts of an XY pad, a colour mixer and a colour picker |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>>, <<NEED-082,NEED-082>> |<<US-870,US-870>> |– |– |–
 |<<FR-1521,FR-1521>> |Recall the outputs of an XY pad, a colour mixer and a colour picker |draft |<<NEED-003,NEED-003>>, <<NEED-081,NEED-081>>, <<NEED-082,NEED-082>> |<<US-870,US-870>> |– |– |–
 |<<FR-1522,FR-1522>> |An XY pad or colour mixer feeds inputs of an effect |draft |<<NEED-014,NEED-014>>, <<NEED-070,NEED-070>>, <<NEED-082,NEED-082>> |<<US-871,US-871>> |– |– |–
@@ -3008,6 +3054,7 @@
 `+client/src/Projects.svelte+` +
 `+client/src/Scenes.svelte+` +
 `+client/src/app.css+` +
+`+client/src/components/LiveCard.svelte+` +
 `+client/src/components/LiveControl.svelte+` +
 `+client/src/components/ViewBar.svelte+` +
 `+client/src/lib/controlpages.ts+` +

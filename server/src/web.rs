@@ -783,6 +783,11 @@ pub enum ClientMessage {
         target: MuteTarget,
         on: bool,
     },
+    /// Mutes or unmutes a button, scene list or colour row (FR-1466).
+    SetControlMute {
+        control: String,
+        on: bool,
+    },
     /// Solos or ends the solo of a group or a fixture (FR-367).
     SetSolo {
         target: MuteTarget,
@@ -1212,6 +1217,10 @@ impl TryFrom<ClientMessage> for Command {
                 processing,
             },
             ClientMessage::SetMute { target, on } => Command::SetMute { target, on },
+            // @req FR-1466
+            ClientMessage::SetControlMute { control, on } => {
+                Command::SetControlMute { control, on }
+            }
             ClientMessage::SetSolo { target, on } => Command::SetSolo { target, on },
             ClientMessage::SetGroupMaster { group, level } => Command::SetGroupMaster {
                 group,
@@ -2420,7 +2429,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
     let mut channels_due: Pending<ChannelsReport> = None;
     // The values the device watches for its Live page, and the report it got
     // last (ADR-0120: at most 10 reports per second, only on change).
-    // @req FR-902, NFR-090
+    // @req FR-1468, NFR-090
     let mut watched: Option<ValuesQuery> = None;
     let mut last_values: Option<ValuesReport> = None;
     let mut value_reports = tokio::time::interval(REPORT_EVERY);
@@ -2644,7 +2653,7 @@ async fn serve(mut socket: WebSocket, app: App, device: u64) {
                         channel_reports.reset_immediately();
                         continue;
                     }
-                    // @req FR-902, FR-904
+                    // @req FR-904, FR-1468
                     Ok(ClientMessage::WatchValues { query }) => {
                         // A page that changes its query is answered at once,
                         // yet no oftener than every interval.

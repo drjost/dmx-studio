@@ -524,6 +524,8 @@ impl Action {
 pub enum Indicator {
     /// No stripe, "None" in the properties (FR-905).
     Off,
+    /// The light of the first fixture the fader reaches (FR-1468).
+    FirstFixture,
     /// The colour of a group with the group channel Colour (FR-725).
     GroupColour {
         group: String,
@@ -807,6 +809,11 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<LinkRow>>")]
     pub rows: Vec<LinkRow>,
+    /// Whether the presses of a button, scene list or colour row are
+    /// ignored; every placement of a control has the same (FR-1466).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub muted: bool,
     /// One placement of a control: the linked controls with the same name,
     /// in this or another layout, are the same control (FR-717, FR-718).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -828,6 +835,33 @@ pub struct Control {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub scenes: Vec<String>,
+    /// The description under the title, on every kind but a label
+    /// (FR-1437); without one the client shows its default.
+    // @req FR-1465, FR-1464: the example project sets these fields.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub caption: Option<String>,
+    /// The colour of a button, a control colour name or "#RRGGBB"
+    /// (FR-1452); it takes the place of `colour`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub fill: Option<String>,
+    /// The colour of a button while it is on; absent is Automatic (FR-1456).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub on_fill: Option<String>,
+    /// The symbol of a button (FR-1457).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub symbol: Option<ButtonSymbol>,
+    /// The symbol while the button is on; absent is Same as off (FR-1456).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub on_symbol: Option<ButtonSymbol>,
+    /// The number of the number badge, 1 to 99 (FR-1457).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub badge: Option<u8>,
 }
 
 impl Control {
@@ -853,6 +887,22 @@ impl Control {
         self.shape = None;
         self.sends.clear();
         self.rows.clear();
+        self.fill = None;
+        self.on_fill = None;
+        self.symbol = None;
+        self.on_symbol = None;
+        self.badge = None;
+        self.muted = false;
+    }
+
+    /// Whether the control takes the mute of FR-1466: a button, a scene list
+    /// or a colour row, which are no source of the mix (FR-1278).
+    // @req FR-1466
+    pub fn can_mute(&self) -> bool {
+        matches!(
+            self.kind,
+            ControlKind::Button | ControlKind::SceneList | ControlKind::ColourRow
+        )
     }
 
     /// Whether the control says on rows what it drives (FR-1220, FR-1239).
@@ -1075,11 +1125,35 @@ impl Control {
             shape: None,
             sends: Vec::new(),
             rows: Vec::new(),
+            muted: false,
             linked: false,
             display: None,
             scenes: Vec::new(),
+            caption: None,
+            fill: None,
+            on_fill: None,
+            symbol: None,
+            on_symbol: None,
+            badge: None,
         }
     }
+}
+
+/// The symbols of a button (FR-1457), drawn by the client.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum ButtonSymbol {
+    Play,
+    Stop,
+    Pause,
+    Blackout,
+    Strobe,
+    Star,
+    Fog,
+    Bulb,
+    Left,
+    Right,
+    Number,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
@@ -1178,6 +1252,36 @@ fn inside(control: &Control) -> bool {
         && u16::from(control.y) + u16::from(control.h) - 1 <= u16::from(ROWS)
 }
 
+/// The colours and the badge number of a button are ones the client can
+/// draw (ADR-0152).
+// @req FR-1452, FR-1457
+fn check_look(control: &Control) -> Result<(), EngineError> {
+    const NAMES: [&str; 6] = ["Amber", "Blue", "Teal", "Pink", "Purple", "Grey"];
+    let colour = |text: &str| {
+        NAMES.contains(&text)
+            || text
+                .strip_prefix('#')
+                .is_some_and(|h| h.len() == 6 && h.chars().all(|c| c.is_ascii_hexdigit()))
+    };
+    if let Some(bad) = [&control.fill, &control.on_fill]
+        .into_iter()
+        .flatten()
+        .find(|c| !colour(c))
+    {
+        return Err(EngineError(format!(
+            "control '{}' has the colour '{bad}', which is no control colour or #RRGGBB",
+            control.name
+        )));
+    }
+    if control.badge.is_some_and(|b| !(1..=99).contains(&b)) {
+        return Err(EngineError(format!(
+            "control '{}' has a badge number outside 1 to 99",
+            control.name
+        )));
+    }
+    Ok(())
+}
+
 /// Checks that the layout has a name, lies on the 8 × 6 grid, and that every
 /// control lies inside its page and overlaps no other control.
 // @req FR-039, FR-382
@@ -1199,6 +1303,10 @@ pub fn check(layout: &Layout) -> Result<(), EngineError> {
                     control.name, page.name
                 )));
             }
+        }
+        // @req FR-1452, FR-1456, FR-1457
+        for control in &page.controls {
+            check_look(control)?;
         }
         // @req FR-1224
         for control in &page.controls {
