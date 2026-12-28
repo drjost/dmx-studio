@@ -3776,3 +3776,52 @@ Recommended:: No. cargo-deny would be a new CI tool; the own notices tool alread
 Answer:: As recommended.
 Answered by:: drjost, 2026-12-27 ("yes accept all recommendations for q-658 to q-662")
 Applied in:: <<FR-1308>>, <<ADR-0139>>
+
+[#Q-780]
+== Q-780: Which way should the server send state changes (ADR-0170)?
+Status:: open
+Traces to:: <<FR-1500>>, <<ADR-0170>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Own numbered path changes (ADR-0170 option 5): set and remove entries by path, numbered per server run, built once per state and shared by devices; no new dependency. Other options: (a) changed top-level fields whole, simpler but a fader step still sends all universes (about 8 KB); (b) JSON Patch RFC 6902, standard but needs a Rust crate and an npm package and is longer; (c) keep full states, only coalesce and compress; (d) do nothing.
+
+[#Q-781]
+== Q-781: How often should the server send the full state besides on connect and on request?
+Status:: open
+Traces to:: <<FR-1503>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Every 30 s per device (counted from the last full state it got). With numbered changes a missed change is noticed anyway (FR-1502); the interval only guards against faults in building or applying changes, and costs the size of one full state per 30 s (a few KB per second for the demo show). Options: every 10 s, every 30 s, every 60 s, never (only on connect, request and gaps).
+
+[#Q-782]
+== Q-782: At most one state update per device in how many milliseconds?
+Status:: open
+Traces to:: <<FR-1504>>, <<NFR-131>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: 50 ms (20 updates per second): half the updates of today's bound of one frame period, still smooth to watch, and well inside NFR-004 (200 ms). The newest state always goes out at the end of the window. Options: one frame period (25 ms at 40 frames per second, as today), 50 ms, 100 ms (the report cycle).
+
+[#Q-783]
+== Q-783: How often should a device send the moves of one fader, knob, pad or colour wheel?
+Status:: open
+Traces to:: <<FR-1505>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Once per frame period of the show (25 ms at 40 frames per second, 22.7 ms at 44), as one batch per control, the newest position always and the release position at once. The engine applies commands once per frame, so more often never reaches the output. Options: once per frame period, once per screen refresh (about 16 ms, depends on the device), every 50 ms.
+
+[#Q-784]
+== Q-784: Should messages to devices also be compressed?
+Status:: open
+Traces to:: <<NFR-130>>, <<ADR-0170>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Not now; measure after FR-1500 with TC-350. With changes only, the remaining big messages are the rare full states. If wanted later: permessage-deflate of the websocket (browsers do it themselves) only if the websocket library offers it without a new crate; otherwise a new dependency, which needs drjost's approval. A third way needs no new crate: deflate only full states with `flate2` (already a dependency) and unpack them in the browser with `DecompressionStream`; it costs CPU on a Raspberry Pi. Options: not now, permessage-deflate (possibly a new dependency), own deflate of full states.
+
+[#Q-785]
+== Q-785: Are the targets of NFR-130, NFR-131 and NFR-133 right?
+Status:: open
+Traces to:: <<NFR-130>>, <<NFR-131>>, <<NFR-133>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Yes: during a fader sweep on the demo show with 5 devices at most 64 KB per second per device and at most 5 % of today's bytes (NFR-130); another device holds each position within 150 ms at the 95th percentile (NFR-131); building and sending updates at most 10 % of one Raspberry Pi 4 core (NFR-133). Today's bytes are measured first (TC-350); if today is already far lower than expected, the 5 % becomes the relevant figure.
+
+[#Q-786]
+== Q-786: Should Settings > Performance show the bytes sent to each device?
+Status:: open
+Traces to:: <<FR-1507>>, <<FR-1191>>
+Asked:: 2026-12-28, agent (state updates)
+Recommended:: Yes, as a "could" (FR-1507): bytes per second per device over the last 10 s and the count of full states, beside the frame numbers of FR-1191. It lets NFR-130 be checked on a Raspberry Pi without a network tool. Options: yes, no (measure with tools only).

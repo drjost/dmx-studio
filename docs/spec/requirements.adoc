@@ -12701,3 +12701,202 @@ When the server generates or changes the hotspot password on a Raspberry Pi
 with a boot partition, the system shall write the current password to the
 file `dmx-studio-hotspot.txt` on the boot partition, readable from the SD
 card on any computer.
+
+== State updates to devices: changes only
+
+Draft for NEED-002 and NEED-017 (drjost, 2026-12-28: "let an agent draft a
+spec how to save bandwidth when sending states to clients. maybe only
+changes and every so often the full state"). Today the server sends the
+whole show state to every device after every change (`ServerMessage::State`
+in `server/src/web.rs`, at most once per frame of 25 ms), serialised again
+for each device; a small show's state is about 12 KB of JSON, the demo show
+(`examples/demo-venue.dmxstudio.json`, 129 KB as a file) much more. A device
+sends every input event at once: a fast fader move gives up to about 100
+messages per second, each a position message plus one message per link
+(`client/src/lib/controls.ts`). Phones on Wi-Fi and a Raspberry Pi as the
+server suffer first. The design is in ADR-0170. Reports (Signal flow,
+Channels, Live values) already send only what changed (FR-1186) and are not
+part of this.
+
+[#FR-1500]
+=== FR-1500: Send only the changes of the state
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-017>>
+Priority:: must
+
+When the show state changes, the system shall send each connected device
+only the parts of the state that differ from the state it sent that device
+last, marked with the numbers of both states.
+
+Parts and numbering in ADR-0170. The device builds the complete new state
+from its state and these parts; every view of the device still gets a
+complete state, so FR-009, FR-068 (US-050) and NFR-004 hold unchanged. If
+the changes would not be shorter than the full state (as after a project
+switch), the full state goes instead.
+
+[#FR-1501]
+=== FR-1501: Full state on connect and on request
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: must
+
+When a device connects or asks for the full state, the system shall send it
+the complete state with its number before any change.
+
+Also after a reconnect (FR-011) and after a server restart: the state number
+belongs to one run of the server (ADR-0170), so a device never applies
+changes to a state of an earlier run.
+
+[#FR-1502]
+=== FR-1502: Notice a missed change
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: must
+
+If a device receives changes whose base number is not the number of the
+state it holds, then the device shall discard them and ask for the full
+state.
+
+Changes that arrive while the device waits for the full state are dropped;
+the full state replaces them. FR-1508 marks a full state that does not come.
+
+[#FR-1508]
+=== FR-1508: Outdated while the full state is missing
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: must
+
+If a device has asked for the full state and it has not arrived within 2
+seconds, then the device shall show its state as outdated (FR-011) until it
+arrives.
+
+Asked after a missed change (FR-1502); a short wait shows nothing, so a gap
+on a busy network does not flash the outdated mark.
+
+[#FR-1503]
+=== FR-1503: Full state at a fixed interval
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: should
+
+While a device is connected, the system shall send it the complete state
+when it has not sent that device a complete state for 30 seconds.
+
+A safety net against faults in building or applying changes; interval in
+Q-781. A full state replaces what the device holds, also during an edit
+(FR-068 keeps the input as today).
+
+[#FR-1504]
+=== FR-1504: At most one state update per device in 50 ms
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-017>>
+Priority:: must
+
+While the state changes faster than once per 50 ms, the system shall send
+each device one state update with the newest state per 50 ms and none in
+between.
+
+The update then holds every change since the one before. Window in Q-782;
+today the bound is one frame period (FR-1180).
+
+[#FR-1505]
+=== FR-1505: A device sends control moves at most once per frame period
+Status:: draft
+Traces to:: <<NEED-002>>, <<NEED-017>>
+Priority:: should
+
+While the operator moves a fader, knob, crossfader, XY pad, colour wheel or
+colour mixer strip, the device shall send the messages of that control with
+its newest position as one batch once per frame period of the show
+(FR-1180) and at release.
+
+The engine applies queued commands once per frame, so earlier positions in
+the same frame never reach the output. Other messages (buttons, scene
+recalls, settings) go out at once and in order: a pending control batch is
+sent before them. Interval in Q-783.
+
+[#FR-1506]
+=== FR-1506: The moving control follows the operator
+Status:: draft
+Traces to:: <<NEED-002>>
+Priority:: must
+
+While the operator moves a control on a device, and after release until the
+server has confirmed the last position or 1 second has passed, that device
+shall show the position the operator set last.
+
+Positions in older state updates are ignored meanwhile. Today a fader jumps briefly to an older position when the operator
+moves back and forth faster than the echoes come: the moved position is
+dropped as soon as one echo matches it, and the later echoes of the way
+there still follow (`client/src/components/LiveControl.svelte`).
+
+[#FR-1507]
+=== FR-1507: Bytes to devices in the performance display
+Status:: draft
+Traces to:: <<NEED-017>>
+Priority:: could
+
+While a device shows Settings > Performance (FR-1191), the system shall show
+there, once per second, the bytes per second the server sent to each
+connected device in the last 10 seconds and the number of full states it
+sent.
+
+Lets the operator check NFR-130 on a Raspberry Pi without tools (Q-786).
+
+[#NFR-130]
+=== NFR-130: Bytes per device during a fader sweep
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-002>>, <<NEED-017>>
+
+While a Live fader linked to a group of the demo show moves from 0 to 100 %
+and back once per second for 30 seconds and 4 other devices show the Live
+page, the system shall send each device at most 64 KB per second on average
+and no more than 5 % of the bytes the version before FR-1500 sends in the same
+scenario.
+
+Measured with TC-350; the baseline is recorded from main before the first
+change. Numbers in Q-785. Full states of FR-1503 count.
+
+Source:: drjost, 2026-12-28 (phones on Wi-Fi, Raspberry Pi as server)
+
+[#NFR-131]
+=== NFR-131: Another device follows a fader sweep
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-002>>
+
+While the sweep of NFR-130 runs, the system shall show each position the
+server applied on the other devices within 150 ms at the 95th percentile,
+measured from the moment the moving device sends it to the moment another
+device holds the state with it.
+
+Stricter than NFR-004 (200 ms) for this case, because the client and server
+windows of FR-1504 and FR-1505 add up to at most 75 ms. Measured with TC-350
+on the dev PC and TC-351 on a Raspberry Pi 4 with a phone on Wi-Fi.
+
+[#NFR-132]
+=== NFR-132: Every device ends at the server's state
+Status:: draft
+Quality:: functional suitability
+Traces to:: <<NEED-002>>
+
+When no state change has happened for 200 ms, the state each connected
+device holds shall equal the server's state field by field, in 100 % of the
+runs of TC-352.
+
+Also after delayed, coalesced and missed updates, reconnects and project
+switches.
+
+[#NFR-133]
+=== NFR-133: State updates cost little on a Raspberry Pi 4
+Status:: draft
+Quality:: performance efficiency
+Traces to:: <<NEED-017>>
+
+While the sweep of NFR-130 runs on a Raspberry Pi 4 with 5 devices, the
+system shall build and send the state updates with at most 10 % of one core
+on average, with frame times within NFR-102.
+
+Today each session serialises the whole state for its own device on every
+change. Measured with TC-351.
