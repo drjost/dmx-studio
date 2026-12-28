@@ -107,6 +107,12 @@
     return found.includes(current) ? found : [current, ...found];
   };
 
+  // @req FR-1530: only operator-given input names are shortened in the row.
+  const choiceText = (drive: RowDrive, full: string) =>
+    (drive.to === "Input" || drive.to === "Feed") && full.length > 22
+      ? `${full.slice(0, 21)}…`
+      : full;
+
   function amount(event: Event, index: number, row: LinkRow) {
     const input = event.target as HTMLInputElement;
     const value = Math.min(100, Math.max(0, Number(input.value) || 0));
@@ -125,14 +131,14 @@
   <div class="target" role="group" aria-label={g.name}>
     <div class="head">
       <span class="mark" style:background={targetColour(g.target)}></span>
-      <strong>{g.name}</strong>
+      <strong title={g.name}>{g.name}</strong>
       <small>{g.target.type === "Group" ? "Group" : typeName(g.target)}</small>
       {#if fixed || g.rows.length === 0}
         <button
           type="button"
           class="plain act"
           aria-label={`Remove ${g.name}`}
-          title="Remove this target"
+          title="Remove"
           onclick={() => onremove?.(g.target)}
         >
           ×
@@ -160,6 +166,7 @@
       )}
       {const reduced = $derived((row.send ?? 100) < 100)}
       {const channel = $derived(row.drive.to === "Value" || row.drive.to === "ChannelValue")}
+      {const operatorName = $derived(row.drive.to === "Input" || row.drive.to === "Feed")}
       {const name = $derived(
         `${g.name} · ${
           row.drive.to === "Output" || row.drive.to === "Feed"
@@ -167,6 +174,7 @@
             : (choices[current]?.text ?? "")
         }`,
       )}
+      <!-- @req FR-1530 -->
       <div class="line">
         <!-- @req FR-1230: the function of a channel stands where an attribute is chosen. -->
         {#if channel}
@@ -190,6 +198,10 @@
         <select
           class="drive"
           aria-label={`Drives of ${name}`}
+          title={choices[current]?.text ?? ""}
+          style:min-width={operatorName
+            ? undefined
+            : `${Math.min(19, (choices[current]?.text.length ?? 5) + 2)}ch`}
           value={String(current)}
           onchange={(e) => choose(e, index, row, current)}
         >
@@ -197,13 +209,12 @@
             {#if c.drive.to === "GroupMaster"}
               <option disabled value="">──────────</option>
             {/if}
-            <option value={String(i)}>{c.text}</option>
+            <option value={String(i)}>{choiceText(c.drive, c.text)}</option>
           {/each}
         </select>
         <!-- @req FR-1227 -->
         {#if row.drive.to !== "ChannelValue"}
-          <label class={["send", { reduced }]} title="Send: how much of this control reaches here">
-            send
+          <label class={["send", { reduced }]} title="Send amount">
             <input
               type="number"
               class="mono"
@@ -222,7 +233,7 @@
           type="button"
           class="plain act"
           aria-label={`Duplicate ${name}`}
-          title="Duplicate with the next unused setting"
+          title="Duplicate"
           disabled={nextDrive(show, control, row) === undefined}
           onclick={() => duplicate(index, row)}
         >
@@ -233,7 +244,7 @@
           type="button"
           class="plain act"
           aria-label={`Remove ${name}`}
-          title="Remove this row"
+          title="Remove"
           onclick={() => send({ type: "RemoveRow", ...at(index) })}
         >
           ×
@@ -258,7 +269,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 8px;
+    padding: 4px;
     border: 1px solid var(--line-strong);
     border-radius: 8px;
     background: var(--surface-2);
@@ -266,15 +277,20 @@
   .head {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 5px;
     min-width: 0;
+    white-space: nowrap;
   }
   .head strong {
     font-size: 14px;
-    overflow-wrap: anywhere;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   small {
     margin-left: auto;
+    flex: none;
     color: var(--muted);
     font-size: var(--fs-small);
   }
@@ -286,29 +302,35 @@
   }
   .line {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 6px;
+    gap: 2px;
+    min-width: 0;
+    white-space: nowrap;
   }
   .output {
-    min-height: 36px;
-    font-size: 13px;
+    min-height: 30px;
+    width: 42px;
+    flex: none;
+    padding: 0 2px;
+    appearance: none;
+    font-size: 12px;
   }
   .meaning {
     font-size: 13px;
     color: var(--muted);
   }
   .function {
-    flex-basis: 100%;
-    font-size: 13px;
+    flex: none;
+    font-size: 12px;
     font-weight: 600;
   }
-  /* Wide enough to read the attribute; the line wraps before it is cut. */
+  /* @req FR-1530: system choices keep their whole name; operator names use the tooltip. */
   .drive {
-    flex: 1 1 8em;
-    min-width: 6em;
-    min-height: 36px;
-    font-size: 13px;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 30px;
+    font-size: 12px;
   }
   .send {
     display: flex;
@@ -321,8 +343,8 @@
     color: var(--muted);
   }
   .send input {
-    width: 48px;
-    min-height: 36px;
+    width: 32px;
+    min-height: 30px;
     box-sizing: border-box;
     padding: 0 4px;
     font-size: 12px;
@@ -336,9 +358,9 @@
     border-color: var(--warn);
   }
   .act {
-    width: 36px;
-    min-width: 36px;
-    min-height: 36px;
+    width: 24px;
+    min-width: 24px;
+    min-height: 30px;
     padding: 0;
     color: var(--muted);
     font-size: 16px;

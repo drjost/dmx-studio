@@ -12843,7 +12843,7 @@ FR-1267) and its rows become compact so that nothing wraps or is cut.
 
 [#FR-1530]
 === FR-1530: Link rows fit the right panel on one line
-Status:: approved
+Status:: implemented
 Approved by:: drjost, 2026-12-28
 Traces to:: <<NEED-082>>, <<NEED-015>>, <<NEED-002>>
 Priority:: should
