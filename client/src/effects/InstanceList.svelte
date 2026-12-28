@@ -1,9 +1,17 @@
 <script lang="ts">
-  // The effects screen of a tablet or computer (FR-981): the groups and
-  // fixtures, then one row per instance.
-  import { untrack, type Snippet } from "svelte";
-  import ViewBar, { type ViewTabs } from "../components/ViewBar.svelte";
-  import { keepSearch, panelOpen, searchText, storePanel } from "../lib/viewbar";
+  // The effects screen of a tablet or computer (FR-981): the effects tree,
+  // then one row per instance or the editor of a definition, then the groups
+  // and fixtures (ADR-0137).
+  import { tick, untrack, type Snippet } from "svelte";
+  import ViewBar from "../components/ViewBar.svelte";
+  import {
+    keepSearch,
+    panelOpen,
+    searchText,
+    storedTab,
+    storePanel,
+    storeTab,
+  } from "../lib/viewbar";
   import Panel from "../screens/Panel.svelte";
   import RunningChips from "./RunningChips.svelte";
   import {
@@ -22,23 +30,16 @@
   import type { ValuesQuery } from "../protocol/ValuesQuery";
   import type { ValuesReport } from "../protocol/ValuesReport";
   import type { ScreenContext } from "../screens/context";
+  import Definitions from "./Definitions.svelte";
+  import EffectsTree, { type Selection } from "./EffectsTree.svelte";
   import InstanceRow from "./InstanceRow.svelte";
   import type { Popup, RowDrag } from "./popup";
 
   let {
     ctx,
-    focus,
-    focused,
-    tabs,
     warnings,
   }: {
     ctx: ScreenContext;
-    /** A panel to open when the list is shown, e.g. from the definitions. */
-    focus?: { name: string; popup: Popup } | undefined;
-    /** Told when `focus` was taken. */
-    focused?: () => void;
-    /** The sub-views of Effects, for the view bar. */
-    tabs?: ViewTabs;
     /** The warnings below the view bar. */
     warnings?: Snippet;
   } = $props();
@@ -56,16 +57,20 @@
     keepSearch("Effects", value);
   }
 
-  // @req FR-987, FR-1087
+  // @req FR-987, FR-1087, FR-1291, FR-1301
   const side = $derived(ctx.panels === "side");
-  let beside = $state(panelOpen("Effects", "left", true));
-  let drawer = $state(false);
-  const listShown = $derived(side ? beside : drawer);
-  function showList(shown: boolean) {
+  let beside = $state({
+    left: panelOpen("Effects", "left", true),
+    right: panelOpen("Effects", "right", true),
+  });
+  let drawer: "left" | "right" | undefined = $state();
+  const treeShown = $derived(side ? beside.left : drawer === "left");
+  const listShown = $derived(side ? beside.right : drawer === "right");
+  function showPanel(edge: "left" | "right", shown: boolean) {
     if (side) {
-      beside = shown;
-      storePanel("Effects", "left", shown);
-    } else drawer = shown;
+      beside = { ...beside, [edge]: shown };
+      storePanel("Effects", edge, shown);
+    } else drawer = shown ? edge : undefined;
   }
   let filter: TreeNode | undefined = $state();
   let open: { name: string; popup: Popup } | undefined = $state();
@@ -73,35 +78,112 @@
   let drag: RowDrag = $state();
   let picking: { target?: EffectTarget | undefined } | undefined = $state();
 
+  // ---- what the main area shows (FR-1297 to FR-1299)
+  // @req FR-1299
+  function restore(): Selection {
+    try {
+      const kept = JSON.parse(storedTab("Effects") ?? "") as Selection;
+      if (kept.kind === "definition" || kept.kind === "instance") return kept;
+    } catch {
+      // Nothing kept yet.
+    }
+    return { kind: "all" };
+  }
+  let selection: Selection = $state(restore());
+  $effect(() => storeTab("Effects", JSON.stringify(selection)));
+  /** What the tree marks: what was chosen, as far as the show still has it. */
+  const marked = $derived.by((): Selection => {
+    const chosen = selection;
+    if (chosen.kind === "all") return chosen;
+    const name = chosen.kind === "definition" ? chosen.name : chosen.definition;
+    if (definitions.some((d) => d.name === name)) return chosen;
+    if (chosen.kind === "instance") return { kind: "all" };
+    return { kind: "definition", name: definitions[0]?.name ?? "" };
+  });
+  const editing = $derived(marked.kind === "definition" ? marked.name : undefined);
+  const chosen = $derived(marked.kind === "instance" ? marked.name : undefined);
+
+  // The mark stays on a renamed instance.
+  // @req FR-1298
+  let known: string[] = [];
   $effect(() => {
-    const next = focus;
-    if (!next) return;
+    const names = instances.map((i) => i.name);
     untrack(() => {
-      open = next;
-      filter = undefined;
-      search("");
-      focused?.();
+      const now = selection;
+      if (now.kind === "instance" && known.includes(now.name) && !names.includes(now.name)) {
+        const fresh = instances.filter(
+          (i) => i.definition === now.definition && !known.includes(i.name),
+        );
+        if (fresh.length === 1) selection = { ...now, name: fresh[0]!.name };
+      }
+      known = names;
     });
   });
 
+  function choose(next: Selection) {
+    selection = next;
+    open = undefined;
+    picking = undefined;
+    drawer = undefined;
+    if (next.kind === "instance") filter = undefined;
+  }
+  function moved(from: string, to: string | null) {
+    const now = selection;
+    if (now.kind === "definition" && now.name === from) {
+      selection = { kind: "definition", name: to ?? "" };
+    } else if (now.kind === "instance" && now.definition === from && to !== null) {
+      selection = { ...now, definition: to };
+    }
+    if (folded[from] !== undefined && to !== null) folded = { ...folded, [to]: folded[from] };
+  }
+  /** "Where used" of the editor selects the instance in the tree. */
+  function openInstance(name: string, panel: "menu" | "targets") {
+    const definition =
+      instances.find((i) => i.name === name)?.definition ??
+      (definitions.find((d) => d.name === editing) ?? definitions[0])?.name ??
+      "";
+    search("");
+    choose({ kind: "instance", name, definition });
+    filter = undefined;
+    folded = { ...folded, [definition]: false };
+    open = { name, popup: { kind: panel } };
+  }
+
   // The newest first; a row with an open panel stays whatever is searched.
-  const rows = $derived(
-    [...instances]
-      .reverse()
-      .filter(
-        (i) =>
-          open?.name === i.name ||
-          ((!filter || usesTarget(show, i, filter.target)) &&
-            `${i.name} ${i.definition} ${targetsText(show, i)}`
-              .toLowerCase()
-              .includes(find.trim().toLowerCase())),
-      ),
+  // @req FR-1302
+  const matching = $derived(
+    [...instances].reverse().filter((i) => {
+      const text = find.trim().toLowerCase();
+      return (
+        open?.name === i.name ||
+        ((!filter || usesTarget(show, i, filter.target)) &&
+          (i.name.toLowerCase().includes(text) ||
+            targetsText(show, i).toLowerCase().includes(text)))
+      );
+    }),
   );
+  // @req FR-1298, FR-1299
+  const rows = $derived.by(() => {
+    const now = marked;
+    if (now.kind === "definition") return [];
+    return now.kind === "instance"
+      ? matching.filter((i) => i.definition === now.definition)
+      : matching;
+  });
+  const count = $derived(editing === undefined ? rows.length : matching.length);
   const heading = $derived(
-    filter
-      ? `${rows.length} on ${filter.label}`
-      : `${rows.length} of ${instances.length} in this show`,
+    filter ? `${count} on ${filter.label}` : `${count} of ${instances.length} in this show`,
   );
+
+  // @req FR-1298
+  let inner: HTMLElement | undefined = $state();
+  const scrollTo = $derived(rows.some((i) => i.name === chosen) ? chosen : undefined);
+  $effect(() => {
+    if (!scrollTo) return;
+    void tick().then(() =>
+      inner?.querySelector('[aria-current="true"]')?.scrollIntoView?.({ block: "nearest" }),
+    );
+  });
 
   // ---- live levels of inputs fed by effects and group channels (FR-983)
   let report = $state.raw<ValuesReport>();
@@ -128,13 +210,23 @@
     ),
   });
 
-  // ---- + Effect (FR-986)
-  function create(definition: EffectDefinition) {
-    const made = newInstance(show, definition, picking?.target);
+  // ---- the tree (FR-1291)
+  let folded: Record<string, boolean> = $state({});
+  let editor: ReturnType<typeof Definitions> | undefined = $state();
+
+  // ---- + Effect (FR-986) and "+" on an effect node (FR-1294)
+  function create(definition: EffectDefinition, node = false) {
+    const made = newInstance(show, definition, node ? undefined : picking?.target);
     ctx.send({ type: "SetEffectInstance", instance: made });
-    picking = undefined;
     search("");
+    // "+ Effect" leaves All instances as it is.
+    choose(
+      !node && selection.kind === "all"
+        ? selection
+        : { kind: "instance", name: made.name, definition: definition.name },
+    );
     filter = undefined;
+    folded = { ...folded, [definition.name]: false };
     open = { name: made.name, popup: { kind: "targets" } };
   }
 
@@ -156,7 +248,7 @@
 
 {#snippet targets()}
   <!-- @req FR-987 -->
-  <nav aria-label="Groups and fixtures">
+  <nav class="groups" aria-label="Groups and fixtures">
     <div class="lb">Groups and fixtures</div>
     <p>Drag one onto an effect to apply it. Click to show only its effects.</p>
     <!-- A fixture stands under each of its groups: the key has the place in the list. -->
@@ -176,6 +268,8 @@
         onclick={() => {
           filter = filter?.key === node.key ? undefined : node;
           open = undefined;
+          // Its effects are rows, which the editor does not show.
+          if (selection.kind !== "all") selection = { kind: "all" };
         }}
       >
         <span class="grow">{node.label}</span>
@@ -224,85 +318,129 @@
             <span>{d.outputs.map((o) => o.name).join(", ") || "no output yet"}</span>
           </button>
         {:else}
-          <p>No definition yet. Make one under Definitions.</p>
+          <p>No definition yet. Make one with “+ New effect”.</p>
         {/each}
       </div>
     {/if}
   </div>
 {/snippet}
 
-<!-- @req FR-1090, FR-1099 -->
+{#snippet tree()}
+  <EffectsTree
+    {ctx}
+    selection={marked}
+    {find}
+    {folded}
+    onFold={(name, now) => (folded = { ...folded, [name]: now })}
+    onSelect={choose}
+    onNew={(name) => {
+      const definition = definitions.find((d) => d.name === name);
+      if (definition) create(definition, true);
+    }}
+    onAction={(action, name) => editor?.run(action, name)}
+    onNewEffect={() => editor?.newEffect()}
+    onLibrary={() => editor?.browse()}
+  />
+{/snippet}
+
+<!-- @req FR-1090, FR-1300 -->
 <ViewBar
   label="Effects"
   left={{
-    label: "Groups and fixtures",
-    pressed: listShown,
-    onToggle: () => showList(!listShown),
+    label: "Effects",
+    pressed: treeShown,
+    onToggle: () => showPanel("left", !treeShown),
   }}
-  {tabs}
   search={{ label: "Find an effect", placeholder: "Find an effect", value: find, oninput: search }}
   {status}
   stretch
   actions={[{ label: "Stop all effects", run: () => ctx.send({ type: "StopAllEffects" }) }]}
   primary={newEffect}
+  right={[
+    {
+      label: "Groups and fixtures",
+      pressed: listShown,
+      onToggle: () => showPanel("right", !listShown),
+    },
+  ]}
 />
 {@render warnings?.()}
 
 <div class={["list", { dragging: drag !== undefined }]}>
-  {#if listShown}
+  {#if treeShown}
     {#if side}
-      {@render targets()}
+      {@render tree()}
     {:else}
-      <Panel
-        title="Groups and fixtures"
-        mode={ctx.panels}
-        edge="left"
-        onclose={() => (drawer = false)}
-      >
-        {@render targets()}
+      <Panel title="Effects" mode={ctx.panels} edge="left" onclose={() => (drawer = undefined)}>
+        {@render tree()}
       </Panel>
     {/if}
   {/if}
 
   <section class="main">
-    <div class="scroll">
-      <div class="inner">
-        <div class="columns" aria-hidden="true">
-          <span class="io"><span>Source</span><span>Input</span></span>
-          <span class="center">Effect</span>
-          <span>Output lane × fixture, in order</span>
+    <Definitions
+      bind:this={editor}
+      {ctx}
+      shown={editing}
+      {openInstance}
+      {moved}
+      select={(name) => choose({ kind: "definition", name })}
+    />
+    {#if editing === undefined}
+      <div class="scroll">
+        <div class="inner" bind:this={inner}>
+          <div class="columns" aria-hidden="true">
+            <span class="io"><span>Source</span><span>Input</span></span>
+            <span class="center">Effect</span>
+            <span>Output lane × fixture, in order</span>
+          </div>
+          {#each rows as instance (instance.name)}
+            <div
+              class={["slot", { chosen: instance.name === chosen }]}
+              aria-current={instance.name === chosen ? "true" : undefined}
+            >
+              <InstanceRow
+                {ctx}
+                {instance}
+                {live}
+                popup={open?.name === instance.name ? open.popup : undefined}
+                setPopup={(popup) => {
+                  picking = undefined;
+                  open = popup ? { name: instance.name, popup } : undefined;
+                }}
+                folds={folds[instance.name] ?? {}}
+                setFolds={(next) => (folds = { ...folds, [instance.name]: next })}
+                {drag}
+                setDrag={(next) => (drag = next)}
+                onDropTarget={() => {
+                  if (dragged && definitionOf(show, instance)) {
+                    for (const m of addTarget(show, instance, dragged.target)) ctx.send(m);
+                  }
+                  drag = undefined;
+                }}
+              />
+            </div>
+          {:else}
+            <p class="empty">
+              {instances.length
+                ? "No effect here."
+                : "No effect yet. “+ Effect” makes one from a definition."}
+            </p>
+          {/each}
         </div>
-        {#each rows as instance (instance.name)}
-          <InstanceRow
-            {ctx}
-            {instance}
-            {live}
-            popup={open?.name === instance.name ? open.popup : undefined}
-            setPopup={(popup) => {
-              picking = undefined;
-              open = popup ? { name: instance.name, popup } : undefined;
-            }}
-            folds={folds[instance.name] ?? {}}
-            setFolds={(next) => (folds = { ...folds, [instance.name]: next })}
-            {drag}
-            setDrag={(next) => (drag = next)}
-            onDropTarget={() => {
-              if (dragged && definitionOf(show, instance)) {
-                for (const m of addTarget(show, instance, dragged.target)) ctx.send(m);
-              }
-              drag = undefined;
-            }}
-          />
-        {:else}
-          <p class="empty">
-            {instances.length
-              ? "No effect here."
-              : "No effect yet. “+ Effect” makes one from a definition."}
-          </p>
-        {/each}
       </div>
-    </div>
+    {/if}
   </section>
+
+  {#if listShown}
+    {#if side}
+      {@render targets()}
+    {:else}
+      <Panel title="Groups and fixtures" mode={ctx.panels} onclose={() => (drawer = undefined)}>
+        {@render targets()}
+      </Panel>
+    {/if}
+  {/if}
 </div>
 
 <style>
@@ -317,7 +455,7 @@
   button {
     min-height: 0;
   }
-  nav {
+  .groups {
     flex: 0 0 200px;
     box-sizing: border-box;
     overflow: auto;
@@ -325,7 +463,7 @@
     flex-direction: column;
     gap: 2px;
     padding: 12px 10px 24px;
-    border-right: 1px solid var(--line);
+    border-left: 1px solid var(--line);
     background: var(--surface);
   }
   .lb,
@@ -339,7 +477,7 @@
   .lb {
     padding: 0 8px 4px;
   }
-  nav p {
+  .groups p {
     margin: 0;
     padding: 0 8px 8px;
     font-size: 12px;
@@ -391,6 +529,7 @@
     pointer-events: none;
   }
   :global(.list .sheet) nav {
+    min-height: 0;
     flex: 1;
     border: 0;
     padding: 0;
@@ -398,7 +537,7 @@
   :global(.list .sheet) .lb {
     display: none;
   }
-  :global(.list .sheet) nav p {
+  :global(.list .sheet) .groups p {
     display: block;
   }
   .main {
@@ -477,6 +616,9 @@
   .center {
     text-align: center;
   }
+  .slot.chosen > :global(.row) {
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
   .empty {
     margin: 0;
     padding: 24px 16px;
@@ -489,10 +631,10 @@
       --mid: 180px;
       --col: 66px;
     }
-    nav {
+    .groups {
       flex-basis: 156px;
     }
-    nav p {
+    .groups p {
       display: none;
     }
   }

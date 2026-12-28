@@ -28,7 +28,7 @@
     return () => size.disconnect();
   });
 
-  // @req FR-1099
+  // @req FR-1300
   $effect(() => {
     void names;
     void width;
@@ -64,7 +64,7 @@
   </span>
 {/snippet}
 
-<!-- @req FR-991, FR-1099 -->
+<!-- @req FR-991, FR-1300 -->
 <div class="running" role="region" aria-label="Running effects">
   <b>Running</b>
   <div class="chips" bind:this={box}>
